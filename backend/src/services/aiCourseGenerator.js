@@ -1,5 +1,6 @@
-// Service de génération de cours avec IA (Gemini)
+// Service de génération de cours avec IA (Mistral pour les cours, Gemini pour les types)
 import { callGeminiWithRotation } from '../config/gemini.js';
+import { callMistralWithRotation } from '../config/mistral.js';
 
 export const aiCourseGenerator = {
   // Générer un cours complet de 30 jours dès l'inscription
@@ -69,61 +70,24 @@ export const aiCourseGenerator = {
     return courseStructure;
   },
 
-  // Générer un module quotidien complet (leçon + exercices + QCM/Quiz)
+  // Générer un module quotidien complet avec Mistral (leçon + exercices + QCM/Quiz)
   async generateDailyModule(subject, dayNumber, level) {
-    const weekNumber = Math.ceil(dayNumber / 7);
-    
     const prompt = `Tu es un expert pédagogique. Génère un module d'apprentissage complet pour le jour ${dayNumber} d'un cours de 30 jours sur "${subject}" (niveau ${level}).
 
 IMPORTANT : Réponds UNIQUEMENT avec un JSON valide, sans texte avant ou après.
 
 Le module doit contenir :
 1. Un titre engageant et spécifique
-2. 5-8 étapes de cours TRÈS DÉTAILLÉES (chaque étape doit contenir AU MINIMUM 8-12 paragraphes complets)
+2. 5-7 étapes de cours DÉTAILLÉES (chaque étape entre 100 et 500 mots)
 3. 2-3 exercices pratiques avec solutions complètes
 4. Un quiz de 5 questions QCM (toutes avec 4 options de réponse)
 
-CRUCIAL : Chaque étape doit être un COURS COMPLET ET DÉTAILLÉ avec :
-
-**Introduction (3-4 paragraphes)** :
-- Présentation du concept avec contexte
-- Pourquoi c'est important
-- Ce que l'étudiant va apprendre
-- Prérequis si nécessaire
-
-**Explications détaillées (4-5 paragraphes)** :
-- Définition précise du concept
-- Comment ça fonctionne en profondeur
-- Les différentes variantes ou approches
-- Comparaison avec d'autres concepts similaires
-- Explication des termes techniques
-
-**Exemples concrets (3-4 paragraphes + code)** :
-- Exemple simple pour commencer
-- Exemple intermédiaire
-- Exemple avancé
-- Code commenté ligne par ligne
-- Explication de chaque partie du code
-
-**Cas d'usage pratiques (3-4 paragraphes)** :
-- Quand utiliser ce concept
-- Dans quels projets réels
-- Exemples d'applications concrètes
-- Scénarios d'utilisation courants
-
-**Bonnes pratiques (3-4 paragraphes)** :
-- Les meilleures façons d'utiliser ce concept
-- Les erreurs courantes à éviter
-- Les pièges et comment les contourner
-- Conseils d'experts
-- Optimisations possibles
-
-**Résumé (2 paragraphes)** :
-- Récapitulatif des points clés
-- Ce qu'il faut retenir absolument
-
-CHAQUE ÉTAPE DOIT FAIRE AU MINIMUM 1000 MOTS (environ 15-20 paragraphes).
-SOIS TRÈS VERBEUX ET DÉTAILLÉ. N'hésite pas à répéter et à expliquer plusieurs fois les concepts importants.
+CRUCIAL : Chaque étape doit contenir entre 100 et 500 mots avec :
+- Introduction du concept (1-2 paragraphes)
+- Explications détaillées avec exemples (2-4 paragraphes)
+- Code ou démonstration pratique si applicable
+- Cas d'usage concrets (1-2 paragraphes)
+- Points clés à retenir (1 paragraphe)
 
 Format JSON EXACT à respecter :
 {
@@ -131,77 +95,53 @@ Format JSON EXACT à respecter :
   "title": "Titre spécifique du module",
   "content": {
     "steps": [
-      "Étape 1 : [Titre de l'étape]\\n\\nIntroduction :\\n[3-4 paragraphes d'introduction détaillée du concept avec contexte, importance, objectifs d'apprentissage et prérequis]\\n\\nExplications détaillées :\\n[4-5 paragraphes avec définitions précises, fonctionnement en profondeur, variantes, comparaisons et explications des termes techniques]\\n\\nExemples concrets :\\n[3-4 paragraphes avec exemples progressifs (simple, intermédiaire, avancé) et code commenté ligne par ligne]\\n\\n[Code d'exemple avec commentaires détaillés]\\n\\nCas d'usage pratiques :\\n[3-4 paragraphes sur quand utiliser ce concept, dans quels projets, applications concrètes et scénarios courants]\\n\\nBonnes pratiques :\\n[3-4 paragraphes sur les meilleures façons d'utiliser, erreurs à éviter, pièges, conseils d'experts et optimisations]\\n\\nRésumé :\\n[2 paragraphes récapitulatifs des points clés et ce qu'il faut absolument retenir]",
-      "Étape 2 : [Même structure TRÈS détaillée avec 15-20 paragraphes]",
-      "Étape 3 : [Même structure TRÈS détaillée avec 15-20 paragraphes]",
-      "Étape 4 : [Même structure TRÈS détaillée avec 15-20 paragraphes]",
-      "Étape 5 : [Même structure TRÈS détaillée avec 15-20 paragraphes]"
+      "Étape 1 : [Titre]\\n\\n[Contenu détaillé de 100-500 mots]",
+      "Étape 2 : [Titre]\\n\\n[Contenu détaillé de 100-500 mots]",
+      "Étape 3 : [Titre]\\n\\n[Contenu détaillé de 100-500 mots]",
+      "Étape 4 : [Titre]\\n\\n[Contenu détaillé de 100-500 mots]",
+      "Étape 5 : [Titre]\\n\\n[Contenu détaillé de 100-500 mots]"
     ]
   },
   "exercises": [
     {
-      "title": "Exercice 1 : Titre de l'exercice",
-      "description": "Description détaillée de ce qu'il faut faire",
-      "solution": "Solution complète de l'exercice"
+      "title": "Exercice 1 : Titre",
+      "description": "Description détaillée",
+      "solution": "Solution complète"
     },
     {
-      "title": "Exercice 2 : Titre de l'exercice",
-      "description": "Description détaillée de ce qu'il faut faire",
-      "solution": "Solution complète de l'exercice"
+      "title": "Exercice 2 : Titre",
+      "description": "Description détaillée",
+      "solution": "Solution complète"
     }
   ],
   "daily_quiz": {
     "questions": [
-      {
-        "type": "qcm",
-        "question": "Question QCM 1 ?",
-        "options": ["Option A", "Option B", "Option C", "Option D"],
-        "correct_answer": "Option correcte"
-      },
-      {
-        "type": "qcm",
-        "question": "Question QCM 2 ?",
-        "options": ["Option A", "Option B", "Option C", "Option D"],
-        "correct_answer": "Option correcte"
-      },
-      {
-        "type": "qcm",
-        "question": "Question QCM 3 ?",
-        "options": ["Option A", "Option B", "Option C", "Option D"],
-        "correct_answer": "Option correcte"
-      },
-      {
-        "type": "qcm",
-        "question": "Question QCM 4 ?",
-        "options": ["Option A", "Option B", "Option C", "Option D"],
-        "correct_answer": "Option correcte"
-      },
-      {
-        "type": "qcm",
-        "question": "Question QCM 5 ?",
-        "options": ["Option A", "Option B", "Option C", "Option D"],
-        "correct_answer": "Option correcte"
-      }
+      {"type": "qcm", "question": "Question 1 ?", "options": ["A", "B", "C", "D"], "correct_answer": "Réponse"},
+      {"type": "qcm", "question": "Question 2 ?", "options": ["A", "B", "C", "D"], "correct_answer": "Réponse"},
+      {"type": "qcm", "question": "Question 3 ?", "options": ["A", "B", "C", "D"], "correct_answer": "Réponse"},
+      {"type": "qcm", "question": "Question 4 ?", "options": ["A", "B", "C", "D"], "correct_answer": "Réponse"},
+      {"type": "qcm", "question": "Question 5 ?", "options": ["A", "B", "C", "D"], "correct_answer": "Réponse"}
     ]
   },
   "estimated_duration": 120
 }`;
 
     try {
-      const result = await callGeminiWithRotation(prompt, {
-        model: "gemini-flash-lite-latest",
+      const result = await callMistralWithRotation(prompt, {
+        model: 'open-mixtral-8x7b',
         temperature: 0.7,
-        maxOutputTokens: 16384 // Augmenté pour permettre du contenu beaucoup plus long
+        maxTokens: 8000
       });
       
+      console.log(`✅ Module complet généré avec Mistral pour jour ${dayNumber}`);
       return result;
     } catch (error) {
-      console.error(`Erreur génération module jour ${dayNumber}:`, error.message);
+      console.error(`❌ Erreur Mistral pour jour ${dayNumber}:`, error.message);
       return this.generateModuleFallback(subject, dayNumber);
     }
   },
 
-  // Générer une évaluation hebdomadaire (récap de la semaine)
+  // Générer une évaluation hebdomadaire avec Mistral (récap de la semaine)
   async generateWeeklyEvaluation(subject, dayNumber, previousModules) {
     const weekNumber = dayNumber / 7;
     const modulesContext = previousModules
@@ -244,20 +184,21 @@ Format JSON EXACT à respecter :
 IMPORTANT : Exactement 10 questions (6 QCM + 4 ouvertes)`;
 
     try {
-      const result = await callGeminiWithRotation(prompt, {
-        model: "gemini-flash-lite-latest",
+      const result = await callMistralWithRotation(prompt, {
+        model: 'open-mixtral-8x7b',
         temperature: 0.7,
-        maxOutputTokens: 3072
+        maxTokens: 4000
       });
       
+      console.log(`✅ Évaluation générée avec Mistral pour jour ${dayNumber}`);
       return result;
     } catch (error) {
-      console.error(`Erreur génération évaluation jour ${dayNumber}:`, error.message);
+      console.error(`❌ Erreur Mistral évaluation jour ${dayNumber}:`, error.message);
       return this.generateEvaluationFallback(subject, dayNumber);
     }
   },
 
-  // Générer l'examen final (récap de tout le programme)
+  // Générer l'examen final avec Mistral (récap de tout le programme)
   async generateFinalExam(subject, allModules) {
     const modulesContext = allModules
       .map(m => `- Jour ${m.day_number}: ${m.title}`)
@@ -297,15 +238,16 @@ Format JSON EXACT à respecter :
 IMPORTANT : Exactement 30 questions (20 QCM + 10 ouvertes)`;
 
     try {
-      const result = await callGeminiWithRotation(prompt, {
-        model: "gemini-flash-lite-latest",
+      const result = await callMistralWithRotation(prompt, {
+        model: 'open-mixtral-8x7b',
         temperature: 0.7,
-        maxOutputTokens: 4096
+        maxTokens: 6000
       });
       
+      console.log('✅ Examen final généré avec Mistral');
       return result;
     } catch (error) {
-      console.error('Erreur génération examen final:', error.message);
+      console.error('❌ Erreur Mistral examen final:', error.message);
       return this.generateFinalExamFallback(subject);
     }
   },

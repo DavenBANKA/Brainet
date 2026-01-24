@@ -1,0 +1,317 @@
+/* Step Detail Page - Ultra Premium */
+.step-detail {
+  padding: 32px 24px;
+  min-height: 100vh;
+  animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* Effet de brillance sur les cartes */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.step-detail-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.step-detail-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transition: left 0.5s;
+}
+
+.step-detail-card:hover::before {
+  left: 100%;
+}
+
+/* AI Chat Trigger Animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+}
+
+.ai-chat-trigger {
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+
+
+
+/* ============================================
+   RESPONSIVE STEP DETAIL
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .step-detail {
+    padding: 20px !important;
+    max-width: 100% !important;
+  }
+
+  .step-detail > div:first-child {
+    margin-bottom: 24px !important;
+  }
+
+  .step-detail-card {
+    padding: 24px !important;
+  }
+
+  .step-detail-card > div:first-child {
+    padding: 20px !important;
+  }
+
+  .step-detail-card > div:first-child > div:first-child {
+    width: 60px !important;
+    height: 60px !important;
+    font-size: 24px !important;
+  }
+
+  .step-detail-card > div:first-child > div:last-child h1 {
+    font-size: 24px !important;
+  }
+
+  .ai-chat-trigger {
+    width: 60px !important;
+    height: 60px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .step-detail {
+    padding: 16px !important;
+  }
+
+  .step-detail > div:first-child {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .step-detail > div:first-child button:first-child {
+    padding: 10px 16px !important;
+    font-size: 14px !important;
+  }
+
+  .step-detail > div:nth-child(2) {
+    font-size: 12px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .step-detail-card {
+    padding: 20px !important;
+    border-radius: 16px !important;
+  }
+
+  .step-detail-card > div:first-child {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+    padding: 16px !important;
+  }
+
+  .step-detail-card > div:first-child > div:first-child {
+    width: 50px !important;
+    height: 50px !important;
+    font-size: 20px !important;
+  }
+
+  .step-detail-card > div:first-child > div:last-child {
+    width: 100% !important;
+  }
+
+  .step-detail-card > div:first-child > div:last-child > div:first-child {
+    font-size: 11px !important;
+  }
+
+  .step-detail-card > div:first-child > div:last-child h1 {
+    font-size: 20px !important;
+  }
+
+  .step-detail-card > div:last-child {
+    font-size: 15px !important;
+    padding: 20px !important;
+  }
+
+  .step-detail-card > div:last-child > div {
+    margin-bottom: 20px !important;
+  }
+
+  .step-detail-card > div:last-child h3 {
+    font-size: 16px !important;
+  }
+
+  .step-detail-card > div:last-child p {
+    font-size: 14px !important;
+  }
+
+  .step-detail-card > div:last-child pre {
+    padding: 12px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+    overflow-x: auto !important;
+  }
+
+  .step-detail > div:last-child {
+    flex-direction: column !important;
+    gap: 12px !important;
+    margin-top: 24px !important;
+  }
+
+  .step-detail > div:last-child button {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 12px 20px !important;
+    font-size: 14px !important;
+  }
+
+  .ai-chat-trigger {
+    width: 50px !important;
+    height: 50px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .step-detail {
+    padding: 12px !important;
+  }
+
+  .step-detail > div:first-child {
+    margin-bottom: 16px !important;
+  }
+
+  .step-detail > div:first-child button:first-child {
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+  }
+
+  .step-detail > div:nth-child(2) {
+    font-size: 11px !important;
+  }
+
+  .step-detail-card {
+    padding: 16px !important;
+  }
+
+  .step-detail-card > div:first-child {
+    padding: 14px !important;
+  }
+
+  .step-detail-card > div:first-child > div:first-child {
+    width: 45px !important;
+    height: 45px !important;
+    font-size: 18px !important;
+  }
+
+  .step-detail-card > div:first-child > div:last-child > div:first-child {
+    font-size: 10px !important;
+  }
+
+  .step-detail-card > div:first-child > div:last-child h1 {
+    font-size: 18px !important;
+  }
+
+  .step-detail-card > div:last-child {
+    font-size: 14px !important;
+    padding: 16px !important;
+  }
+
+  .step-detail-card > div:last-child > div {
+    margin-bottom: 16px !important;
+  }
+
+  .step-detail-card > div:last-child h3 {
+    font-size: 15px !important;
+  }
+
+  .step-detail-card > div:last-child h3 > span {
+    width: 3px !important;
+    height: 14px !important;
+  }
+
+  .step-detail-card > div:last-child p {
+    font-size: 13px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .step-detail-card > div:last-child pre {
+    padding: 10px !important;
+    font-size: 11px !important;
+  }
+
+  .step-detail > div:last-child {
+    margin-top: 20px !important;
+  }
+
+  .step-detail > div:last-child button {
+    padding: 10px 16px !important;
+    font-size: 13px !important;
+  }
+
+  .ai-chat-trigger {
+    width: 45px !important;
+    height: 45px !important;
+  }
+}

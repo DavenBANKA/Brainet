@@ -1,0 +1,78 @@
+import { supabase } from './src/config/supabase.js';
+import bcrypt from 'bcrypt';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+async function fixOrganizationPassword() {
+  try {
+    console.log('🔧 Script de correction du mot de passe organisation\n');
+
+    // Demander l'email de l'organisation
+    const email = process.argv[2];
+    const newPassword = process.argv[3];
+
+    if (!email || !newPassword) {
+      console.log('Usage: node fix_organization_password.js <email> <nouveau_mot_de_passe>');
+      console.log('Exemple: node fix_organization_password.js contact@entreprise.com monmotdepasse123');
+      process.exit(1);
+    }
+
+    // Vérifier si l'organisation existe
+    const { data: org, error: fetchError } = await supabase
+      .from('organizations')
+      .select('*')
+      .eq('email', email)
+      .single();
+
+    if (fetchError || !org) {
+      console.log('❌ Organisation non trouvée avec cet email:', email);
+      process.exit(1);
+    }
+
+    console.log('✅ Organisation trouvée:');
+    console.log('   - ID:', org.id);
+    console.log('   - Nom:', org.name);
+    console.log('   - Email:', org.email);
+    console.log('   - Statut:', org.status);
+    console.log('');
+
+    // Hasher le nouveau mot de passe
+    console.log('🔐 Hashage du nouveau mot de passe...');
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    // Mettre à jour le mot de passe
+    const { data: updated, error: updateError } = await supabase
+      .from('organizations')
+      .update({ password_hash: passwordHash })
+      .eq('id', org.id)
+      .select()
+      .single();
+
+    if (updateError) {
+      console.log('❌ Erreur lors de la mise à jour:', updateError.message);
+      process.exit(1);
+    }
+
+    console.log('✅ Mot de passe mis à jour avec succès!');
+    console.log('');
+    console.log('📋 Informations de connexion:');
+    console.log('   - Email:', email);
+    console.log('   - Mot de passe:', newPassword);
+    console.log('   - Statut:', updated.status);
+    console.log('');
+
+    if (updated.status === 'pending') {
+      console.log('⚠️  ATTENTION: L\'organisation est en statut "pending"');
+      console.log('   Vous devez l\'approuver via le dashboard super admin pour qu\'elle puisse se connecter.');
+    } else if (updated.status === 'active') {
+      console.log('✅ L\'organisation peut maintenant se connecter!');
+    }
+
+  } catch (error) {
+    console.error('❌ Erreur:', error.message);
+    process.exit(1);
+  }
+}
+
+fixOrganizationPassword();

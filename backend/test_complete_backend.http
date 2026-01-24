@@ -1,0 +1,489 @@
+# 🧪 TEST COMPLET DU BACKEND INTELLI
+# Tous les endpoints du système B2B2C
+
+@baseUrl = http://localhost:3000/api
+@adminToken = 
+@orgToken = 
+@studentToken = 
+@orgId = 
+@studentId = 
+@courseId = 
+@enrollmentId = 
+@moduleId = 
+@accessCode = 
+
+###############################################
+# 1. SUPER ADMIN - AUTHENTIFICATION
+###############################################
+
+### 1.1 Connexion Super Admin
+POST {{baseUrl}}/admin/login
+Content-Type: application/json
+
+{
+  "email": "admin@intelli.com",
+  "password": "admin123"
+}
+
+# Copier le token dans @adminToken
+# Copier l'id dans les variables
+
+###############################################
+# 2. SUPER ADMIN - STATISTIQUES
+###############################################
+
+### 2.1 Récupérer les statistiques globales
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{adminToken}}
+
+### 2.2 Récupérer toutes les organisations
+GET {{baseUrl}}/admin/organizations
+Authorization: Bearer {{adminToken}}
+
+### 2.3 Récupérer les organisations actives
+GET {{baseUrl}}/admin/organizations?status=active
+Authorization: Bearer {{adminToken}}
+
+### 2.4 Récupérer les organisations en attente
+GET {{baseUrl}}/admin/organizations?status=pending
+Authorization: Bearer {{adminToken}}
+
+### 2.5 Récupérer les notifications non lues
+GET {{baseUrl}}/admin/notifications
+Authorization: Bearer {{adminToken}}
+
+### 2.6 Récupérer les revenus mensuels
+GET {{baseUrl}}/admin/revenue/monthly
+Authorization: Bearer {{adminToken}}
+
+###############################################
+# 3. ORGANISATION - INSCRIPTION
+###############################################
+
+### 3.1 Inscription d'une organisation
+POST {{baseUrl}}/organization/register
+Content-Type: application/json
+
+{
+  "name": "Test Company",
+  "email": "test@company.com",
+  "password": "test123",
+  "phone": "+228 91596788",
+  "address": "123 Test Street, Lomé",
+  "siret": "12345678901234"
+}
+
+# Copier l'id dans @orgId
+
+### 3.2 Tentative de connexion (devrait échouer - pending)
+POST {{baseUrl}}/organization/login
+Content-Type: application/json
+
+{
+  "email": "test@company.com",
+  "password": "test123"
+}
+
+###############################################
+# 4. SUPER ADMIN - APPROBATION
+###############################################
+
+### 4.1 Approuver l'organisation
+PUT {{baseUrl}}/admin/organizations/{{orgId}}/approve
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "adminId": "ADMIN_ID_FROM_LOGIN"
+}
+
+### 4.2 Marquer la notification comme lue
+PUT {{baseUrl}}/admin/notifications/NOTIFICATION_ID/read
+Authorization: Bearer {{adminToken}}
+
+### 4.3 Suspendre une organisation (optionnel)
+PUT {{baseUrl}}/admin/organizations/{{orgId}}/suspend
+Authorization: Bearer {{adminToken}}
+
+### 4.4 Réactiver une organisation (optionnel)
+PUT {{baseUrl}}/admin/organizations/{{orgId}}/reactivate
+Authorization: Bearer {{adminToken}}
+
+### 4.5 Rejeter une organisation (optionnel)
+PUT {{baseUrl}}/admin/organizations/{{orgId}}/reject
+Authorization: Bearer {{adminToken}}
+
+###############################################
+# 5. ORGANISATION - CONNEXION
+###############################################
+
+### 5.1 Connexion de l'organisation (après approbation)
+POST {{baseUrl}}/organization/login
+Content-Type: application/json
+
+{
+  "email": "test@company.com",
+  "password": "test123"
+}
+
+# Copier le token dans @orgToken
+# Copier l'access_code dans @accessCode
+
+### 5.2 Récupérer les infos de l'organisation
+GET {{baseUrl}}/organization/{{orgId}}
+Authorization: Bearer {{orgToken}}
+
+### 5.3 Récupérer les statistiques de l'organisation
+GET {{baseUrl}}/organization/{{orgId}}/stats
+Authorization: Bearer {{orgToken}}
+
+### 5.4 Récupérer les étudiants de l'organisation
+GET {{baseUrl}}/organization/{{orgId}}/students
+Authorization: Bearer {{orgToken}}
+
+### 5.5 Mettre à jour le profil de l'organisation
+PUT {{baseUrl}}/organization/{{orgId}}
+Authorization: Bearer {{orgToken}}
+Content-Type: application/json
+
+{
+  "phone": "+228 91596789",
+  "address": "456 New Street, Lomé",
+  "siret": "98765432109876"
+}
+
+### 5.6 Régénérer le code d'accès
+POST {{baseUrl}}/organization/{{orgId}}/regenerate-code
+Authorization: Bearer {{orgToken}}
+
+###############################################
+# 6. CODE D'ACCÈS - VALIDATION
+###############################################
+
+### 6.1 Valider un code d'accès
+POST {{baseUrl}}/auth/validate-code
+Content-Type: application/json
+
+{
+  "accessCode": "{{accessCode}}"
+}
+
+# Devrait retourner les infos de l'organisation
+
+### 6.2 Valider un code invalide
+POST {{baseUrl}}/auth/validate-code
+Content-Type: application/json
+
+{
+  "accessCode": "XXXX-XXXX-XXXX"
+}
+
+# Devrait retourner une erreur
+
+###############################################
+# 7. ÉTUDIANT - INSCRIPTION AVEC CODE
+###############################################
+
+### 7.1 Inscription d'un étudiant avec code
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john@example.com",
+  "password": "john123",
+  "accessCode": "{{accessCode}}"
+}
+
+# Copier le token dans @studentToken
+# Copier l'id dans @studentId
+
+### 7.2 Inscription sans code (devrait échouer)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane@example.com",
+  "password": "jane123"
+}
+
+###############################################
+# 8. ÉTUDIANT - CONNEXION
+###############################################
+
+### 8.1 Connexion de l'étudiant
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "john123"
+}
+
+# Copier le token dans @studentToken
+
+###############################################
+# 9. COURS - CHOIX ET INSCRIPTION
+###############################################
+
+### 9.1 Récupérer les cours disponibles
+GET {{baseUrl}}/onboarding/courses
+Authorization: Bearer {{studentToken}}
+
+### 9.2 Choisir un cours (JavaScript par exemple)
+POST {{baseUrl}}/onboarding/choose-course
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "subject": "JavaScript",
+  "level": "débutant"
+}
+
+# Copier le course_id dans @courseId
+# Copier l'enrollment_id dans @enrollmentId
+# ⚠️ Cette requête prend 15-25 secondes (génération du module jour 1)
+
+###############################################
+# 10. COURS - PROGRESSION
+###############################################
+
+### 10.1 Récupérer les cours de l'étudiant
+GET {{baseUrl}}/students/courses
+Authorization: Bearer {{studentToken}}
+
+### 10.2 Récupérer les détails d'un cours
+GET {{baseUrl}}/students/courses/{{courseId}}
+Authorization: Bearer {{studentToken}}
+
+### 10.3 Mettre à jour la progression
+PUT {{baseUrl}}/students/enrollments/{{enrollmentId}}/update-progress
+Authorization: Bearer {{studentToken}}
+
+### 10.4 Récupérer les statistiques de l'étudiant
+GET {{baseUrl}}/students/stats
+Authorization: Bearer {{studentToken}}
+
+###############################################
+# 11. MODULES - ACCÈS ET DÉTAILS
+###############################################
+
+### 11.1 Récupérer les modules du cours
+GET {{baseUrl}}/courses/{{courseId}}/modules
+Authorization: Bearer {{studentToken}}
+
+### 11.2 Récupérer un module spécifique
+GET {{baseUrl}}/modules/{{moduleId}}
+Authorization: Bearer {{studentToken}}
+
+### 11.3 Soumettre le quiz d'un module
+POST {{baseUrl}}/modules/{{moduleId}}/submit-quiz
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "answers": [0, 1, 2, 0, 1]
+}
+
+###############################################
+# 12. ÉVALUATIONS
+###############################################
+
+### 12.1 Récupérer les évaluations du cours
+GET {{baseUrl}}/courses/{{courseId}}/evaluations
+Authorization: Bearer {{studentToken}}
+
+### 12.2 Soumettre une évaluation
+POST {{baseUrl}}/evaluations/EVALUATION_ID/submit
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "answers": [
+    { "questionIndex": 0, "answer": "Réponse 1" },
+    { "questionIndex": 1, "answer": "Option A" },
+    { "questionIndex": 2, "answer": "Réponse 3" }
+  ]
+}
+
+### 12.3 Récupérer les résultats d'une évaluation
+GET {{baseUrl}}/evaluations/EVALUATION_ID/results
+Authorization: Bearer {{studentToken}}
+
+###############################################
+# 13. CERTIFICAT
+###############################################
+
+### 13.1 Vérifier l'éligibilité au certificat
+GET {{baseUrl}}/certificates/check-eligibility/{{courseId}}
+Authorization: Bearer {{studentToken}}
+
+### 13.2 Générer le certificat
+POST {{baseUrl}}/certificates/generate
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "courseId": "{{courseId}}"
+}
+
+### 13.3 Récupérer les certificats de l'étudiant
+GET {{baseUrl}}/certificates/student
+Authorization: Bearer {{studentToken}}
+
+### 13.4 Récupérer un certificat spécifique
+GET {{baseUrl}}/certificates/CERTIFICATE_ID
+Authorization: Bearer {{studentToken}}
+
+### 13.5 Vérifier un certificat (public)
+GET {{baseUrl}}/certificates/verify/CERTIFICATE_CODE
+
+###############################################
+# 14. ASSISTANT IA
+###############################################
+
+### 14.1 Envoyer un message à l'assistant IA
+POST {{baseUrl}}/ai-chat
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "message": "Explique-moi les tableaux en JavaScript",
+  "context": {
+    "courseTitle": "Formation JavaScript",
+    "moduleTitle": "Les Tableaux",
+    "stepTitle": "Introduction aux Tableaux"
+  }
+}
+
+###############################################
+# 15. COURS QUOTIDIENS (FEATURED)
+###############################################
+
+### 15.1 Récupérer le cours du jour
+GET {{baseUrl}}/daily-courses/today
+
+### 15.2 Récupérer l'historique des cours quotidiens
+GET {{baseUrl}}/daily-courses/history
+
+###############################################
+# 16. GESTION DES INSCRIPTIONS
+###############################################
+
+### 16.1 Supprimer une inscription (annuler un cours)
+DELETE {{baseUrl}}/students/enrollments/{{enrollmentId}}
+Authorization: Bearer {{studentToken}}
+
+### 16.2 Récupérer les inscriptions de l'étudiant
+GET {{baseUrl}}/students/enrollments
+Authorization: Bearer {{studentToken}}
+
+###############################################
+# 17. TESTS DE SÉCURITÉ
+###############################################
+
+### 17.1 Accès sans token (devrait échouer)
+GET {{baseUrl}}/students/courses
+
+### 17.2 Accès avec token invalide (devrait échouer)
+GET {{baseUrl}}/students/courses
+Authorization: Bearer invalid_token_here
+
+### 17.3 Étudiant essaie d'accéder aux routes admin (devrait échouer)
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{studentToken}}
+
+### 17.4 Organisation essaie d'accéder aux routes admin (devrait échouer)
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{orgToken}}
+
+### 17.5 Étudiant essaie d'accéder aux routes organisation (devrait échouer)
+GET {{baseUrl}}/organization/{{orgId}}
+Authorization: Bearer {{studentToken}}
+
+###############################################
+# 18. VÉRIFICATIONS FINALES
+###############################################
+
+### 18.1 Vérifier que l'organisation voit son étudiant
+GET {{baseUrl}}/organization/{{orgId}}/students
+Authorization: Bearer {{orgToken}}
+
+### 18.2 Vérifier les stats de l'organisation
+GET {{baseUrl}}/organization/{{orgId}}/stats
+Authorization: Bearer {{orgToken}}
+
+### 18.3 Vérifier les stats globales du super admin
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{adminToken}}
+
+###############################################
+# 19. HEALTH CHECK
+###############################################
+
+### 19.1 Vérifier que le serveur répond
+GET http://localhost:3000/
+
+###############################################
+# RÉSULTATS ATTENDUS
+###############################################
+
+# ✅ Super Admin :
+#    - Peut se connecter
+#    - Voit toutes les organisations
+#    - Peut approuver/rejeter/suspendre
+#    - Voit les statistiques globales
+#    - Voit les revenus
+
+# ✅ Organisation :
+#    - Peut s'inscrire (statut pending)
+#    - Ne peut pas se connecter avant approbation
+#    - Peut se connecter après approbation
+#    - Reçoit un code d'accès automatiquement
+#    - Peut voir ses étudiants
+#    - Peut régénérer son code
+#    - Peut modifier son profil
+
+# ✅ Code d'Accès :
+#    - Peut être validé avant inscription
+#    - Retourne les infos de l'organisation
+#    - Refuse les codes invalides
+
+# ✅ Étudiant :
+#    - Doit utiliser un code pour s'inscrire
+#    - Ne peut pas s'inscrire sans code
+#    - Peut se connecter après inscription
+#    - Peut choisir un cours
+#    - Peut suivre plusieurs cours
+#    - Peut supprimer un cours
+#    - Voit sa progression
+#    - Peut accéder aux modules débloqués
+#    - Peut passer les quiz
+#    - Peut obtenir un certificat
+
+# ✅ Sécurité :
+#    - Les routes sont protégées par token
+#    - Les rôles sont vérifiés
+#    - Pas d'accès croisé entre rôles
+
+# ✅ Génération :
+#    - Module jour 1 généré à l'inscription (15-25s)
+#    - Modules suivants générés en arrière-plan
+#    - Contenu détaillé avec 15-20 paragraphes
+
+###############################################
+# NOTES
+###############################################
+
+# 1. Remplacer les variables {{}} par les vraies valeurs
+# 2. Exécuter les requêtes dans l'ordre
+# 3. Copier les tokens et IDs au fur et à mesure
+# 4. La génération du premier module prend 15-25 secondes
+# 5. Utiliser l'extension REST Client dans VSCode
+
+###############################################
+# FIN DES TESTS
+###############################################

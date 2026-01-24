@@ -1,0 +1,14 @@
+### Test de suppression d'inscription
+
+# 1. Récupérer les inscriptions d'un étudiant
+GET http://localhost:3000/api/students/STUDENT_ID/enrollments
+
+###
+
+# 2. Supprimer une inscription
+DELETE http://localhost:3000/api/students/enrollments/ENROLLMENT_ID
+
+###
+
+# 3. Vérifier que l'inscription a été annulée (status = 'cancelled')
+GET http://localhost:3000/api/students/STUDENT_ID/enrollments

@@ -1,0 +1,76 @@
+### Test du flux complet de la plateforme
+
+### 1. Inscription d'un nouvel utilisateur
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Sophie",
+  "lastName": "Martin",
+  "email": "sophie.martin@example.com",
+  "password": "Test123!"
+}
+
+### 2. Connexion
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "sophie.martin@example.com",
+  "password": "Test123!"
+}
+
+### 3. Choisir une formation (remplacer TOKEN et STUDENT_ID)
+POST http://localhost:3000/api/auth/choose-course
+Content-Type: application/json
+Authorization: Bearer TOKEN
+
+{
+  "studentId": "STUDENT_ID",
+  "courseTitle": "Python pour débutants",
+  "level": "beginner"
+}
+
+### 4. Récupérer les inscriptions (remplacer STUDENT_ID et TOKEN)
+GET http://localhost:3000/api/students/STUDENT_ID/enrollments
+Authorization: Bearer TOKEN
+
+### 5. Récupérer le module du jour (remplacer ENROLLMENT_ID et TOKEN)
+GET http://localhost:3000/api/modules/enrollment/ENROLLMENT_ID/daily
+Authorization: Bearer TOKEN
+
+### 6. Récupérer les statistiques (remplacer STUDENT_ID et TOKEN)
+GET http://localhost:3000/api/stats/student/STUDENT_ID
+Authorization: Bearer TOKEN
+
+### 7. Récupérer une évaluation (remplacer ENROLLMENT_ID, DAY_NUMBER et TOKEN)
+GET http://localhost:3000/api/evaluations/enrollment/ENROLLMENT_ID/day/7
+Authorization: Bearer TOKEN
+
+### 8. Soumettre une réponse au quiz (remplacer MODULE_ID et TOKEN)
+POST http://localhost:3000/api/modules/MODULE_ID/submit-quiz
+Content-Type: application/json
+Authorization: Bearer TOKEN
+
+{
+  "answers": [0, 1, 2, 0, 1]
+}
+
+### 9. Récupérer l'examen final (remplacer ENROLLMENT_ID et TOKEN)
+GET http://localhost:3000/api/exams/enrollment/ENROLLMENT_ID
+Authorization: Bearer TOKEN
+
+### 10. Soumettre l'examen final (remplacer EXAM_ID et TOKEN)
+POST http://localhost:3000/api/exams/EXAM_ID/submit
+Content-Type: application/json
+Authorization: Bearer TOKEN
+
+{
+  "answers": [0, 1, 2, 3, 0, 1, 2, 3, 0, 1]
+}
+
+### 11. Récupérer le certificat (remplacer ENROLLMENT_ID et TOKEN)
+GET http://localhost:3000/api/certificates/enrollment/ENROLLMENT_ID
+Authorization: Bearer TOKEN
+
+###

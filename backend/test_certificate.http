@@ -1,0 +1,25 @@
+### Variables
+@baseUrl = http://localhost:3000
+@token = YOUR_JWT_TOKEN_HERE
+@enrollmentId = YOUR_ENROLLMENT_ID_HERE
+@certificateNumber = INTELLI-2026-30844
+
+### 1. Health Check - Vérifier que le serveur fonctionne
+GET {{baseUrl}}/api/health
+
+### 2. Vérifier si un certificat existe pour un enrollment
+GET {{baseUrl}}/api/certificate-system/check/{{enrollmentId}}
+Authorization: Bearer {{token}}
+
+### 3. Récupérer un certificat par enrollment_id
+GET {{baseUrl}}/api/certificate-system/enrollment/{{enrollmentId}}
+Authorization: Bearer {{token}}
+
+### 4. Vérifier un certificat par son numéro (pas besoin d'auth)
+GET {{baseUrl}}/api/certificate-system/verify/{{certificateNumber}}
+
+### 5. Calculer la note finale et générer le certificat (après examen final)
+POST {{baseUrl}}/api/certificate-system/calculate-and-generate/{{enrollmentId}}
+Authorization: Bearer {{token}}
+
+###

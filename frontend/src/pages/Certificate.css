@@ -1,0 +1,562 @@
+/* Certificate Page Styles */
+.certificate-page {
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+.certificate-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 20px;
+}
+
+.certificate-loading .spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #e5e7eb;
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.certificate-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-back, .btn-print, .btn-download {
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-back {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.btn-back:hover {
+  background: #e5e7eb;
+}
+
+.btn-print {
+  background: #667eea;
+  color: white;
+}
+
+.btn-print:hover {
+  background: #5568d3;
+}
+
+.btn-download {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-download:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* Certificate Wrapper */
+.certificate-wrapper {
+  width: 100%;
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a237e 0%, #4a148c 50%, #311b92 100%);
+  padding: 60px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.certificate-wrapper::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: rotate 60s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.certificate-container {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  width: 100%;
+  max-width: 1000px;
+  padding: 70px 90px;
+  position: relative;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.outer-border {
+  position: absolute;
+  top: 25px;
+  left: 25px;
+  right: 25px;
+  bottom: 25px;
+  border: 2px solid #d4a574;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.inner-border {
+  position: absolute;
+  top: 35px;
+  left: 35px;
+  right: 35px;
+  bottom: 35px;
+  border: 1px solid rgba(212, 165, 116, 0.3);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.watermark-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 380px;
+  height: 380px;
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.content-layer {
+  position: relative;
+  z-index: 2;
+}
+
+.header-section {
+  text-align: center;
+  margin-bottom: 50px;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 30px;
+}
+
+.platform-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.logo-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #1a237e, #4a148c);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(26, 35, 126, 0.3);
+}
+
+.logo-text {
+  font-family: 'Poppins', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.platform-name {
+  font-family: 'Poppins', sans-serif;
+  font-size: 46px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #1a237e, #4a148c, #7b1fa2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 2px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.platform-subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: #666;
+  letter-spacing: 2px;
+  margin-top: 8px;
+  text-transform: uppercase;
+}
+
+.certificate-title {
+  text-align: center;
+  font-family: 'Lora', serif;
+  font-size: 52px;
+  font-weight: 700;
+  color: #1a237e;
+  margin: 40px 0 20px 0;
+  letter-spacing: 3px;
+}
+
+.certificate-subtitle {
+  text-align: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  color: #888;
+  margin-bottom: 50px;
+  letter-spacing: 1px;
+}
+
+.recipient-section {
+  text-align: center;
+  margin: 60px 0;
+  position: relative;
+}
+
+.recipient-label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: #555;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+.recipient-name {
+  font-family: 'Lora', serif;
+  font-size: 48px;
+  font-weight: 700;
+  color: #1a237e;
+  display: inline-block;
+  padding: 15px 50px;
+  margin: 15px 0;
+  position: relative;
+  border-bottom: 3px solid #d4a574;
+  letter-spacing: 2px;
+}
+
+.course-section {
+  text-align: center;
+  margin: 50px 0;
+  padding: 35px 40px;
+  background: linear-gradient(135deg, rgba(26, 35, 126, 0.03), rgba(74, 20, 140, 0.03));
+  border-radius: 8px;
+  border-left: 4px solid #d4a574;
+}
+
+.course-label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.course-name {
+  font-family: 'Lora', serif;
+  font-size: 30px;
+  font-weight: 600;
+  color: #4a148c;
+  margin: 10px 0;
+  letter-spacing: 1px;
+}
+
+.grade-section {
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid rgba(212, 165, 116, 0.3);
+}
+
+.grade-label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.grade-value {
+  font-family: 'Lora', serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: #1a237e;
+  margin: 10px 0;
+}
+
+.grade-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  color: #777;
+  margin-top: 10px;
+}
+
+.completion-text {
+  text-align: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 300;
+  color: #555;
+  line-height: 1.9;
+  margin: 40px auto;
+  max-width: 700px;
+}
+
+.signature-section {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  margin-top: 70px;
+  padding-top: 40px;
+  gap: 50px;
+}
+
+.signature-block {
+  text-align: center;
+  flex: 1;
+}
+
+.signature-line {
+  width: 180px;
+  border-top: 2px solid #333;
+  margin: 0 auto 12px auto;
+}
+
+.signature-name {
+  font-family: 'Lora', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1a237e;
+  margin: 8px 0 5px 0;
+  letter-spacing: 0.5px;
+}
+
+.signature-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.date-section {
+  text-align: center;
+  margin-top: 45px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  color: #666;
+  letter-spacing: 0.5px;
+}
+
+.certificate-number {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #999;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+.certification-badge {
+  position: absolute;
+  bottom: 50px;
+  right: 70px;
+  width: 110px;
+  height: 110px;
+  z-index: 3;
+}
+
+.badge-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d4a574, #f4e4c1, #d4a574);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(212, 165, 116, 0.4);
+  border: 4px solid #ffffff;
+  position: relative;
+}
+
+.badge-circle::before {
+  content: '';
+  position: absolute;
+  width: 85%;
+  height: 85%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.badge-content {
+  text-align: center;
+  z-index: 1;
+}
+
+.badge-icon {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.badge-text {
+  font-family: 'Poppins', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  color: #1a237e;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+
+.decorative-ribbon {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(90deg, #d4a574, #f4e4c1, #d4a574);
+  border-radius: 0 0 12px 12px;
+}
+
+.corner-decoration {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
+
+.corner-decoration.top-left {
+  top: 45px;
+  left: 45px;
+}
+
+.corner-decoration.top-right {
+  top: 45px;
+  right: 45px;
+  transform: rotate(90deg);
+}
+
+.corner-decoration.bottom-left {
+  bottom: 45px;
+  left: 45px;
+  transform: rotate(-90deg);
+}
+
+.corner-decoration.bottom-right {
+  bottom: 45px;
+  right: 45px;
+  transform: rotate(180deg);
+}
+
+/* Print Styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .certificate-page {
+    background: white;
+  }
+
+  .certificate-wrapper {
+    padding: 0;
+    min-height: auto;
+  }
+
+  .certificate-container {
+    box-shadow: none;
+    max-width: 100%;
+    page-break-inside: avoid;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .certificate-container {
+    padding: 50px 40px;
+  }
+
+  .platform-name {
+    font-size: 32px;
+  }
+
+  .certificate-title {
+    font-size: 36px;
+  }
+
+  .recipient-name {
+    font-size: 32px;
+    padding: 10px 30px;
+  }
+
+  .course-name {
+    font-size: 22px;
+  }
+
+  .signature-section {
+    flex-direction: column;
+    gap: 35px;
+  }
+
+  .certification-badge {
+    width: 90px;
+    height: 90px;
+    bottom: 35px;
+    right: 35px;
+  }
+
+  .watermark-logo {
+    width: 280px;
+    height: 280px;
+  }
+
+  .certificate-actions {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .action-buttons {
+    width: 100%;
+    justify-content: center;
+  }
+}

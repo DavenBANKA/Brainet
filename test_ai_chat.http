@@ -1,0 +1,18 @@
+### Test AI Chat Endpoint
+POST http://localhost:3000/api/ai/chat
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN_HERE
+
+{
+  "message": "Qu'est-ce que JavaScript?",
+  "courseContext": {
+    "courseTitle": "Introduction à JavaScript",
+    "moduleTitle": "Les bases",
+    "stepTitle": "Variables et types",
+    "content": "JavaScript est un langage de programmation..."
+  },
+  "conversationHistory": []
+}
+
+### Health Check
+GET http://localhost:3000/api/health

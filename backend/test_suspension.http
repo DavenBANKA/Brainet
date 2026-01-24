@@ -1,0 +1,38 @@
+### Variables
+@baseUrl = http://localhost:3000/api
+@adminToken = YOUR_ADMIN_TOKEN_HERE
+@orgId = YOUR_ORG_ID_HERE
+
+### 1. Suspendre une organisation
+PUT {{baseUrl}}/admin/organizations/{{orgId}}/suspend
+Authorization: Bearer {{adminToken}}
+
+### 2. Réactiver une organisation
+PUT {{baseUrl}}/admin/organizations/{{orgId}}/reactivate
+Authorization: Bearer {{adminToken}}
+
+### 3. Tester la connexion d'une organisation suspendue
+POST {{baseUrl}}/organization/login
+Content-Type: application/json
+
+{
+  "email": "organization@example.com",
+  "password": "password123"
+}
+
+### 4. Tester la connexion d'un étudiant dont l'organisation est suspendue
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "student@example.com",
+  "password": "password123"
+}
+
+### 5. Récupérer toutes les organisations (vérifier le statut)
+GET {{baseUrl}}/admin/organizations
+Authorization: Bearer {{adminToken}}
+
+### 6. Récupérer uniquement les organisations suspendues
+GET {{baseUrl}}/admin/organizations?status=suspended
+Authorization: Bearer {{adminToken}}

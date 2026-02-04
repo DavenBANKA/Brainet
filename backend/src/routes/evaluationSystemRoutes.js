@@ -4,7 +4,7 @@ import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Récupérer l'évaluation du jour
+// RÉ©cupÉ©rer l'É©valuation du jour
 router.get('/weekly/:courseId/:dayNumber', authenticateToken, async (req, res) => {
   try {
     const { courseId, dayNumber } = req.params;
@@ -15,7 +15,7 @@ router.get('/weekly/:courseId/:dayNumber', authenticateToken, async (req, res) =
   }
 });
 
-// Récupérer l'examen final
+// RÉ©cupÉ©rer l'examen final
 router.get('/final/:courseId', authenticateToken, async (req, res) => {
   try {
     const exam = await evaluationSystemService.getFinalExam(req.params.courseId);
@@ -25,13 +25,13 @@ router.get('/final/:courseId', authenticateToken, async (req, res) => {
   }
 });
 
-// Soumettre une évaluation hebdomadaire
+// Soumettre une É©valuation hebdomadaire
 router.post('/weekly/submit', authenticateToken, async (req, res) => {
   try {
     const { enrollmentId, courseId, dayNumber, answers } = req.body;
     
     if (!enrollmentId || !courseId || !dayNumber || !answers) {
-      return res.status(400).json({ error: 'Données manquantes' });
+      return res.status(400).json({ error: 'DonnÉ©es manquantes' });
     }
 
     const result = await evaluationSystemService.submitWeeklyEvaluation(
@@ -42,7 +42,7 @@ router.post('/weekly/submit', authenticateToken, async (req, res) => {
     );
 
     res.json({
-      message: 'Évaluation soumise avec succès',
+      message: 'É‰valuation soumise avec succÉ¨s',
       result: {
         id: result.id,
         score: result.score,
@@ -63,7 +63,7 @@ router.post('/final/submit', authenticateToken, async (req, res) => {
     const { enrollmentId, courseId, answers } = req.body;
     
     if (!enrollmentId || !courseId || !answers) {
-      return res.status(400).json({ error: 'Données manquantes' });
+      return res.status(400).json({ error: 'DonnÉ©es manquantes' });
     }
 
     const result = await evaluationSystemService.submitFinalExam(
@@ -73,7 +73,7 @@ router.post('/final/submit', authenticateToken, async (req, res) => {
     );
 
     res.json({
-      message: 'Examen final soumis avec succès',
+      message: 'Examen final soumis avec succÉ¨s',
       result: {
         id: result.id,
         score: result.score,
@@ -88,7 +88,7 @@ router.post('/final/submit', authenticateToken, async (req, res) => {
   }
 });
 
-// Récupérer les notifications actives
+// RÉ©cupÉ©rer les notifications actives
 router.get('/notifications/:enrollmentId', authenticateToken, async (req, res) => {
   try {
     const notifications = await evaluationSystemService.getActiveNotifications(
@@ -100,7 +100,7 @@ router.get('/notifications/:enrollmentId', authenticateToken, async (req, res) =
   }
 });
 
-// Récupérer le détail d'un résultat (correction complète)
+// RÉ©cupÉ©rer le dÉ©tail d'un rÉ©sultat (correction complÉ¨te)
 router.get('/result/:resultId', authenticateToken, async (req, res) => {
   try {
     const result = await evaluationSystemService.getResultDetail(req.params.resultId);

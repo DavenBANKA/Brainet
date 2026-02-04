@@ -8,9 +8,19 @@ import {
   FileText,
   HelpCircle,
   Award,
-  ChevronRight
+  ChevronRight,
+  Sparkles,
+  ChevronLeft,
+  Zap,
+  BarChart,
+  Check,
+  BookOpen,
+  ArrowRight,
+  Bookmark
 } from 'lucide-react';
 import AIChatAssistant from '../components/AIChatAssistant';
+import { feedbackService } from '../services/feedbackService';
+import { useAuth } from '../context/AuthContext';
 import './ModuleDetail.css';
 
 const ModuleDetail = () => {
@@ -24,9 +34,12 @@ const ModuleDetail = () => {
   const [quizScore, setQuizScore] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     fetchModuleDetails();
+    window.scrollTo(0, 0);
   }, [moduleId]);
 
   const fetchModuleDetails = async () => {
@@ -37,6 +50,41 @@ const ModuleDetail = () => {
       console.error('Erreur:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const checkBookmark = async () => {
+      if (!user || !moduleId) return;
+      try {
+        const userType = user.role === 'organization' ? 'organization' : 'student';
+        const favsRes = await axios.get(`/favorites/${user.id}/${userType}`);
+        const isFav = favsRes.data.some(f => f.item_id === moduleId && f.item_type === 'module');
+        setIsBookmarked(isFav);
+      } catch (e) {
+        console.error('Error checking module bookmark:', e);
+      }
+    };
+    checkBookmark();
+  }, [user, moduleId]);
+
+  const handleToggleBookmark = async () => {
+    if (!user || !moduleId) return;
+    const previousState = isBookmarked;
+    setIsBookmarked(!previousState);
+
+    try {
+      const userType = user.role === 'organization' ? 'organization' : 'student';
+      await axios.post('/favorites/toggle', {
+        userId: user.id,
+        userType: userType,
+        itemId: moduleId,
+        itemType: 'module'
+      });
+      feedbackService.play('SUCCESS');
+    } catch (error) {
+      console.error('Error toggling module bookmark:', error);
+      setIsBookmarked(previousState);
     }
   };
 
@@ -65,6 +113,10 @@ const ModuleDetail = () => {
       const response = await axios.post(`/modules/${moduleId}/submit-quiz`, { answers });
       setQuizScore(response.data);
       setQuizSubmitted(true);
+
+      if (response.data.passed) {
+        feedbackService.success();
+      }
     } catch (error) {
       console.error('Erreur:', error);
     }
@@ -74,184 +126,119 @@ const ModuleDetail = () => {
     return (
       <div className="module-detail-loading">
         <div className="spinner"></div>
-        <p>Chargement du module...</p>
+        <p>Initialisation de la session élite...</p>
       </div>
     );
   }
 
   if (!module) {
-    return <div className="module-detail-error">Module introuvable</div>;
+    return <div className="module-detail-error">Module Introuvable</div>;
   }
 
+  const quizQuestions = module.daily_quiz?.questions || [];
+  const quizProgress = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+
   return (
-    <div className="module-detail">
-      {/* Header */}
-      <div className="module-detail-header">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-          <button className="back-btn" onClick={() => navigate('/dashboard/courses')}>
-            <ArrowLeft size={20} />
-            Retour aux cours
-          </button>
+    <div className="module-detail-v2">
+      {/* ELITE NAV BAR ACCESSIBILITY */}
+      <nav className="module-nav-bar">
+        <button className="nav-back-elite" onClick={() => navigate('/dashboard/courses')}>
+          <ArrowLeft size={18} />
+          <span>RETOUR AU SYLLABUS</span>
+        </button>
+        <button className="nav-ai-button" onClick={() => setIsChatOpen(true)}>
+          <Sparkles size={16} />
+          <span>CONSULTANT IA</span>
+        </button>
+      </nav>
 
-          {/* AI Chat Button */}
-          <button
-            onClick={() => setIsChatOpen(true)}
-            style={{
-              width: '80px',
-              height: '80px',
-              border: 'none',
-              background: 'transparent',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.3s',
-              padding: 0
-            }}
-            onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
-            onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
-            title="Assistant IA"
-          >
-            <img 
-              src="/images/ic.png" 
-              alt="AI Assistant" 
-              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-            />
-          </button>
-        </div>
-
-        <div className="module-header-content">
-          <div className="module-badge">Jour {module.day_number}</div>
-          <h1>{module.title}</h1>
-          <div className="module-meta">
-            <span>
+      {/* CORE HEADER */}
+      <header className="module-hero">
+        <div className="hero-content-elite">
+          <div className="module-status-badge">
+            <div className="status-dot-pulsing"></div>
+            SESSION D'APPRENTISSAGE ACTIVE
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+            <h1 className="module-main-title">{module.title}</h1>
+            <button
+              className={`fav-toggle-btn-lite ${isBookmarked ? 'active' : ''}`}
+              onClick={handleToggleBookmark}
+              title={isBookmarked ? "Retirer des favoris" : "Enregistrer ce module"}
+              style={{
+                background: 'rgba(255,255,255,0.1)',
+                border: '1px solid rgba(255,255,255,0.2)',
+                borderRadius: '12px',
+                padding: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                color: 'white',
+                transition: '0.3s'
+              }}
+            >
+              <Bookmark size={20} fill={isBookmarked ? "white" : "none"} />
+            </button>
+          </div>
+          <div className="module-hero-stats">
+            <div className="hero-stat-box">
               <Clock size={16} />
-              {module.estimated_duration} minutes
-            </span>
-            <span>
+              <span>{module.estimated_duration} MIN</span>
+            </div>
+            <div className="hero-stat-box">
               <FileText size={16} />
-              {module.content?.steps?.length || 0} étapes
-            </span>
-            <span>
-              <HelpCircle size={16} />
-              {module.daily_quiz?.questions?.length || 0} questions
-            </span>
+              <span>{module.content?.steps?.length || 0} CHAPITRES</span>
+            </div>
+            <div className="hero-stat-box">
+              <Award size={16} />
+              <span>CERTIFIACTION IA DISPONIBLE</span>
+            </div>
           </div>
         </div>
+      </header>
+
+      {/* TABS ARCHITECTURE */}
+      <div className="elite-tabs-container">
+        <div className="elite-tabs-track">
+          <button className={`elite-tab-btn ${activeTab === 'lesson' ? 'active' : ''}`} onClick={() => setActiveTab('lesson')}>
+            <BookOpen size={18} />
+            <span>Théorie</span>
+          </button>
+          <button className={`elite-tab-btn ${activeTab === 'exercises' ? 'active' : ''}`} onClick={() => setActiveTab('exercises')}>
+            <Zap size={18} />
+            <span>Pratique</span>
+          </button>
+          <button className={`elite-tab-btn ${activeTab === 'quiz' ? 'active' : ''}`} onClick={() => setActiveTab('quiz')}>
+            <BarChart size={18} />
+            <span>Certification</span>
+          </button>
+        </div>
       </div>
 
-      {/* Tabs */}
-      <div className="module-tabs">
-        <button
-          className={`tab ${activeTab === 'lesson' ? 'active' : ''}`}
-          onClick={() => setActiveTab('lesson')}
-        >
-          <FileText size={18} />
-          Leçon
-        </button>
-        <button
-          className={`tab ${activeTab === 'exercises' ? 'active' : ''}`}
-          onClick={() => setActiveTab('exercises')}
-        >
-          <CheckCircle size={18} />
-          Exercices ({module.exercises?.length || 0})
-        </button>
-        <button
-          className={`tab ${activeTab === 'quiz' ? 'active' : ''}`}
-          onClick={() => setActiveTab('quiz')}
-        >
-          <Award size={18} />
-          Quiz
-        </button>
-      </div>
-
-      {/* Content */}
-      <div className="module-content-area">
-        {/* Lesson Tab */}
+      <main className="module-main-body">
         {activeTab === 'lesson' && (
-          <div className="lesson-content">
-            <h2>Contenu de la leçon</h2>
-            <p style={{ color: '#6b7280', marginBottom: '24px' }}>
-              Cliquez sur une étape pour voir le contenu détaillé complet
-            </p>
-            <div className="steps-list">
+          <div className="lesson-view-elite fadeIn">
+            <h2 className="section-elite-title">Syllabus du Module</h2>
+            <div className="steps-list-v2">
               {module.content?.steps?.map((step, index) => (
-                <div 
-                  key={index} 
-                  className="step-item"
-                  onClick={() => navigate(`/dashboard/module/${moduleId}/step/${index}`, {
-                    state: {
-                      step: step,
-                      stepNumber: index + 1,
-                      moduleTitle: module.title
-                    }
-                  })}
-                  style={{
-                    background: 'white',
-                    borderRadius: '12px',
-                    border: '2px solid #e5e7eb',
-                    marginBottom: '16px',
-                    padding: '24px',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '20px'
-                  }}
-                  onMouseOver={(e) => {
-                    e.currentTarget.style.background = '#fafbfc';
-                    e.currentTarget.style.borderColor = '#667eea';
-                    e.currentTarget.style.transform = 'translateX(4px)';
-                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.15)';
-                  }}
-                  onMouseOut={(e) => {
-                    e.currentTarget.style.background = 'white';
-                    e.currentTarget.style.borderColor = '#e5e7eb';
-                    e.currentTarget.style.transform = 'translateX(0)';
-                    e.currentTarget.style.boxShadow = 'none';
+                <div
+                  key={index}
+                  className="elite-step-card"
+                  onClick={() => {
+                    feedbackService.play('CLICK');
+                    navigate(`/dashboard/module/${moduleId}/step/${index}`, {
+                      state: { step, stepNumber: index + 1, moduleTitle: module.title }
+                    });
                   }}
                 >
-                  <div 
-                    className="step-number"
-                    style={{
-                      width: '56px',
-                      height: '56px',
-                      borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                      color: 'white',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '24px',
-                      fontWeight: '700',
-                      flexShrink: 0,
-                      boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)'
-                    }}
-                  >
-                    {index + 1}
+                  <div className="step-rank">{index + 1}</div>
+                  <div className="step-core">
+                    <h3>{step.split('\n')[0].replace(/^étape \d+ : /, '')}</h3>
+                    <p>Dossier pédagogique complet</p>
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <h3 style={{
-                      fontSize: '18px',
-                      fontWeight: '600',
-                      color: '#111827',
-                      marginBottom: '8px'
-                    }}>
-                      {step.split('\n')[0].replace(/^Étape \d+ : /, '')}
-                    </h3>
-                    <p style={{
-                      fontSize: '14px',
-                      color: '#6b7280',
-                      margin: 0
-                    }}>
-                      Cliquez pour voir le cours complet
-                    </p>
-                  </div>
-                  <div style={{
-                    fontSize: '24px',
-                    color: '#667eea'
-                  }}>
-                    →
+                  <div className="step-action-icon">
+                    <ChevronRight size={20} />
                   </div>
                 </div>
               ))}
@@ -259,266 +246,134 @@ const ModuleDetail = () => {
           </div>
         )}
 
-        {/* Exercises Tab */}
         {activeTab === 'exercises' && (
-          <div className="exercises-content">
-            <h2>Exercices pratiques</h2>
-            {module.exercises?.map((exercise, index) => (
-              <div key={index} className="exercise-card">
-                <div className="exercise-header">
-                  <h3>Exercice {index + 1}: {exercise.title}</h3>
+          <div className="exercises-view-elite fadeIn">
+            <h2 className="section-elite-title">Ateliers Pratiques</h2>
+            <div className="exercise-grid-elite">
+              {module.exercises?.map((exercise, index) => (
+                <div key={index} className="elite-exercise-card">
+                  <div className="ex-header-row">
+                    <span className="ex-number">0{index + 1}</span>
+                    <h3>{exercise.title}</h3>
+                  </div>
+                  <p className="ex-desc">{exercise.description}</p>
+                  <details className="elite-solution-box">
+                    <summary>VOIR L'ANALYSE IA</summary>
+                    <div className="solution-content">
+                      <pre><code>{exercise.solution}</code></pre>
+                    </div>
+                  </details>
                 </div>
-                <p className="exercise-description">{exercise.description}</p>
-                <details className="exercise-solution">
-                  <summary>Voir la solution</summary>
-                  <pre><code>{exercise.solution}</code></pre>
-                </details>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
 
-        {/* Quiz Tab */}
         {activeTab === 'quiz' && (
-          <div className="quiz-content">
-            <h2>Quiz de validation</h2>
+          <div className="quiz-view-elite fadeIn">
             {!quizSubmitted ? (
-              <>
-                <p className="quiz-intro">
-                  Répondez aux questions suivantes pour valider vos acquis.
-                  Score minimum requis : 80%
-                </p>
-                
-                {/* Progress indicator */}
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  gap: '8px',
-                  marginBottom: '32px'
-                }}>
-                  {module.daily_quiz?.questions?.map((_, index) => (
-                    <div
-                      key={index}
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        borderRadius: '50%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '14px',
-                        fontWeight: '600',
-                        cursor: 'pointer',
-                        background: index === currentQuestionIndex 
-                          ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
-                          : quizAnswers[index] !== undefined
-                          ? '#10b981'
-                          : '#e5e7eb',
-                        color: index === currentQuestionIndex || quizAnswers[index] !== undefined
-                          ? 'white'
-                          : '#6b7280',
-                        border: index === currentQuestionIndex ? '3px solid #667eea' : 'none',
-                        transition: 'all 0.2s'
-                      }}
-                      onClick={() => setCurrentQuestionIndex(index)}
-                    >
-                      {index + 1}
-                    </div>
-                  ))}
+              <div className="quiz-engine-container">
+                <div className="quiz-hub-header">
+                  <div className="quiz-progress-meta">
+                    <span>QUESTION {currentQuestionIndex + 1} SUR {quizQuestions.length}</span>
+                    <strong>{Math.round(quizProgress)}%</strong>
+                  </div>
+                  <div className="quiz-track-bar">
+                    <div className="quiz-track-fill" style={{ width: `${quizProgress}%` }}></div>
+                  </div>
                 </div>
 
-                {/* Current Question */}
-                {module.daily_quiz?.questions?.map((q, qIndex) => (
-                  qIndex === currentQuestionIndex && (
-                    <div key={qIndex} className="quiz-question" style={{
-                      background: 'white',
-                      borderRadius: '12px',
-                      padding: '32px',
-                      border: '1px solid #e5e7eb',
-                      marginBottom: '24px'
-                    }}>
-                      <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: '20px'
-                      }}>
-                        <h4 style={{ fontSize: '18px', fontWeight: '600', color: '#111827' }}>
-                          Question {qIndex + 1} sur {module.daily_quiz?.questions?.length}
-                        </h4>
-                        {quizAnswers[qIndex] !== undefined && (
-                          <span style={{
-                            padding: '6px 12px',
-                            background: '#d1fae5',
-                            color: '#065f46',
-                            borderRadius: '6px',
-                            fontSize: '12px',
-                            fontWeight: '600'
-                          }}>
-                            ✓ Répondu
-                          </span>
-                        )}
-                      </div>
-                      <p style={{ fontSize: '16px', color: '#374151', marginBottom: '24px', lineHeight: '1.6' }}>
-                        {q.question}
-                      </p>
-                      <div className="quiz-options" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {q.options?.map((option, oIndex) => (
-                          <label 
-                            key={oIndex} 
-                            className="quiz-option"
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '12px',
-                              padding: '16px',
-                              background: quizAnswers[qIndex] === oIndex ? '#ede9fe' : '#fafbfc',
-                              border: quizAnswers[qIndex] === oIndex ? '2px solid #667eea' : '2px solid #e5e7eb',
-                              borderRadius: '10px',
-                              cursor: 'pointer',
-                              transition: 'all 0.15s'
-                            }}
-                            onMouseOver={(e) => {
-                              if (quizAnswers[qIndex] !== oIndex) {
-                                e.currentTarget.style.background = '#f3f4f6';
-                                e.currentTarget.style.borderColor = '#d1d5db';
-                              }
-                            }}
-                            onMouseOut={(e) => {
-                              if (quizAnswers[qIndex] !== oIndex) {
-                                e.currentTarget.style.background = '#fafbfc';
-                                e.currentTarget.style.borderColor = '#e5e7eb';
-                              }
-                            }}
+                <div className="quiz-active-question">
+                  {quizQuestions[currentQuestionIndex] && (
+                    <>
+                      <h2 className="question-text">{quizQuestions[currentQuestionIndex].question}</h2>
+                      <div className="elite-answer-grid">
+                        {quizQuestions[currentQuestionIndex].options?.map((option, oIndex) => (
+                          <div
+                            key={oIndex}
+                            className={`elite-option-card ${quizAnswers[currentQuestionIndex] === oIndex ? 'selected' : ''}`}
+                            onClick={() => handleQuizAnswer(currentQuestionIndex, oIndex)}
                           >
-                            <input
-                              type="radio"
-                              name={`question-${qIndex}`}
-                              checked={quizAnswers[qIndex] === oIndex}
-                              onChange={() => handleQuizAnswer(qIndex, oIndex)}
-                              style={{ width: '20px', height: '20px', cursor: 'pointer' }}
-                            />
-                            <span style={{ fontSize: '15px', color: '#374151', flex: 1 }}>{option}</span>
-                          </label>
+                            <div className="option-indicator">
+                              {quizAnswers[currentQuestionIndex] === oIndex ? <Check size={14} strokeWidth={3} /> : null}
+                            </div>
+                            <span className="option-label">{option}</span>
+                          </div>
                         ))}
                       </div>
-                    </div>
-                  )
-                ))}
-
-                {/* Navigation buttons */}
-                <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginTop: '24px'
-                }}>
-                  <button
-                    onClick={goToPreviousQuestion}
-                    disabled={currentQuestionIndex === 0}
-                    style={{
-                      padding: '12px 24px',
-                      borderRadius: '10px',
-                      fontSize: '14px',
-                      fontWeight: '600',
-                      cursor: currentQuestionIndex === 0 ? 'not-allowed' : 'pointer',
-                      background: 'white',
-                      color: currentQuestionIndex === 0 ? '#d1d5db' : '#667eea',
-                      border: `2px solid ${currentQuestionIndex === 0 ? '#e5e7eb' : '#667eea'}`,
-                      opacity: currentQuestionIndex === 0 ? 0.5 : 1,
-                      transition: 'all 0.2s'
-                    }}
-                  >
-                    ← Précédent
-                  </button>
-
-                  {currentQuestionIndex === (module.daily_quiz?.questions?.length || 0) - 1 ? (
-                    <button
-                      onClick={submitQuiz}
-                      disabled={Object.keys(quizAnswers).length !== (module.daily_quiz?.questions?.length || 0)}
-                      style={{
-                        padding: '12px 32px',
-                        borderRadius: '10px',
-                        fontSize: '14px',
-                        fontWeight: '600',
-                        cursor: Object.keys(quizAnswers).length !== (module.daily_quiz?.questions?.length || 0) ? 'not-allowed' : 'pointer',
-                        background: Object.keys(quizAnswers).length !== (module.daily_quiz?.questions?.length || 0) 
-                          ? '#d1d5db' 
-                          : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                        color: 'white',
-                        border: 'none',
-                        transition: 'all 0.2s'
-                      }}
-                    >
-                      Soumettre le quiz
-                    </button>
-                  ) : (
-                    <button
-                      onClick={goToNextQuestion}
-                      style={{
-                        padding: '12px 24px',
-                        borderRadius: '10px',
-                        fontSize: '14px',
-                        fontWeight: '600',
-                        cursor: 'pointer',
-                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                        color: 'white',
-                        border: 'none',
-                        transition: 'all 0.2s'
-                      }}
-                      onMouseOver={(e) => {
-                        e.currentTarget.style.transform = 'translateY(-2px)';
-                        e.currentTarget.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.3)';
-                      }}
-                      onMouseOut={(e) => {
-                        e.currentTarget.style.transform = 'translateY(0)';
-                        e.currentTarget.style.boxShadow = 'none';
-                      }}
-                    >
-                      Suivant →
-                    </button>
+                    </>
                   )}
                 </div>
-              </>
-            ) : (
-              <div className="quiz-result">
-                <div className={`result-card ${quizScore.passed ? 'success' : 'failed'}`}>
-                  <Award size={48} />
-                  <h3>{quizScore.passed ? 'Félicitations !' : 'Continuez vos efforts'}</h3>
-                  <div className="score-display">
-                    <span className="score">{quizScore.score}/{quizScore.total}</span>
-                    <span className="percentage">{quizScore.percentage}%</span>
-                  </div>
-                  <p>
-                    {quizScore.passed
-                      ? 'Vous avez validé ce module avec succès !'
-                      : 'Révisez la leçon et réessayez.'}
-                  </p>
-                  <button className="next-btn" onClick={() => navigate('/dashboard/courses')}>
-                    Continuer
-                    <ChevronRight size={20} />
+
+                <footer className="quiz-engine-footer">
+                  <button className="elite-secondary-btn" onClick={goToPreviousQuestion} disabled={currentQuestionIndex === 0}>
+                    PRéCéDENT
                   </button>
+                  {currentQuestionIndex === quizQuestions.length - 1 ? (
+                    <button
+                      className="elite-primary-btn"
+                      onClick={submitQuiz}
+                      disabled={Object.keys(quizAnswers).length !== quizQuestions.length}
+                    >
+                      SOUMETTRE LE TEST FINAL
+                      <Zap size={16} fill="white" />
+                    </button>
+                  ) : (
+                    <button className="elite-primary-btn" onClick={goToNextQuestion}>
+                      CONTINUER
+                      <ArrowRight size={16} />
+                    </button>
+                  )}
+                </footer>
+              </div>
+            ) : (
+              <div className="elite-result-screen fadeIn">
+                <div className={`result-shield ${quizScore.passed ? 'passed' : 'failed'}`}>
+                  <div className="shield-ring">
+                    <Award size={64} className="shield-icon" />
+                  </div>
+                  <h2>{quizScore.passed ? 'Certification Réussie' : 'Analyse Complémentaire Requise'}</h2>
+                  <div className="result-metrics-row">
+                    <div className="metric-box">
+                      <span className="m-label">SCORE</span>
+                      <span className="m-value">{quizScore.score}/{quizScore.total}</span>
+                    </div>
+                    <span className="m-divider"></span>
+                    <div className="metric-box">
+                      <span className="m-label">PRéCISION</span>
+                      <span className="m-value">{quizScore.percentage}%</span>
+                    </div>
+                  </div>
+                  <p className="result-note">
+                    {quizScore.passed
+                      ? 'Félicitations, vos acquis sont désormais validés par le conseil académique Brainet AI.'
+                      : 'Votre score actuel ne permet pas la certification immédiate. Nous recommandons de revoir les points clés du module.'}
+                  </p>
+                  <div className="result-actions">
+                    <button className="elite-primary-btn wide" onClick={() => navigate('/dashboard/courses')}>
+                      RETOURNER À L'ACADéMIE
+                    </button>
+                    {!quizScore.passed && (
+                      <button className="elite-ghost-btn" onClick={() => { setQuizSubmitted(false); setQuizAnswers({}); setCurrentQuestionIndex(0); }}>
+                        RéESSAYER LE TEST
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
           </div>
         )}
-      </div>
+      </main>
 
-      {/* AI Chat Assistant */}
-      {module && (
-        <AIChatAssistant
-          isOpen={isChatOpen}
-          onClose={() => setIsChatOpen(false)}
-          courseContext={{
-            moduleTitle: module.title,
-            content: module.content
-          }}
-        />
-      )}
+      <AIChatAssistant
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        courseContext={{ moduleTitle: module?.title, content: module?.content }}
+      />
     </div>
   );
 };
 
 export default ModuleDetail;
+

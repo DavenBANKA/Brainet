@@ -7,7 +7,7 @@
 PUT {{baseUrl}}/admin/organizations/{{orgId}}/suspend
 Authorization: Bearer {{adminToken}}
 
-### 2. Réactiver une organisation
+### 2. RÉ©activer une organisation
 PUT {{baseUrl}}/admin/organizations/{{orgId}}/reactivate
 Authorization: Bearer {{adminToken}}
 
@@ -20,7 +20,7 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 4. Tester la connexion d'un étudiant dont l'organisation est suspendue
+### 4. Tester la connexion d'un É©tudiant dont l'organisation est suspendue
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -29,10 +29,10 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 5. Récupérer toutes les organisations (vérifier le statut)
+### 5. RÉ©cupÉ©rer toutes les organisations (vÉ©rifier le statut)
 GET {{baseUrl}}/admin/organizations
 Authorization: Bearer {{adminToken}}
 
-### 6. Récupérer uniquement les organisations suspendues
+### 6. RÉ©cupÉ©rer uniquement les organisations suspendues
 GET {{baseUrl}}/admin/organizations?status=suspended
 Authorization: Bearer {{adminToken}}

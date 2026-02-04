@@ -1,104 +1,60 @@
 import React from 'react';
-import PublicNav from '../components/PublicNav';
-import PublicFooter from '../components/PublicFooter';
-import './InfoPages.css';
+import { FileText, ShieldCheck, Scale, AlertCircle } from 'lucide-react';
+import './SolutionPages.css';
 
 const Terms = () => {
   return (
-    <div className="info-page">
-      <PublicNav />
-      
-      <div className="info-hero">
-        <div className="info-hero-content">
-          <h1>Conditions d'utilisation</h1>
-          <p>Dernière mise à jour : 19 Janvier 2026</p>
+    <div className="info-page-pro">
+      {/* º LEGAL HERO */}
+      <header className="info-hero-hq">
+        <div className="hq-bg-mask">
+          <div className="hq-gradient-mask" style={{ background: 'var(--bg-tertiary)' }}></div>
         </div>
-      </div>
+        <div className="container-hq">
+          <div className="badge-hq-elite">
+            <Scale size={12} />
+            <span>PROTOCOLES D'UTILISATION</span>
+          </div>
+          <h1>Conditions Générales <span>d'Usage</span>.</h1>
+          <p className="hq-lead">Le cadre réglementaire régissant votre progression au sein de l'écosystème Brainet.</p>
+        </div>
+      </header>
 
-      <div className="info-content legal-content">
-        <section className="info-section">
-          <h2>1. Acceptation des conditions</h2>
-          <p>
-            En accédant et en utilisant la plateforme Intelli, vous acceptez d'être lié par 
-            ces conditions d'utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas 
-            utiliser notre service.
-          </p>
-        </section>
+      {/* œÅ" LEGAL CONTENT */}
+      <section className="content-section-hq">
+        <div className="container-hq">
+          <div className="legal-matrix-hq">
+            <div className="legal-card-pro">
+              <h2>1. Adhésion au Standard</h2>
+              <p>L'utilisation de la plateforme Brainet implique l'acceptation sans réserve des protocoles décrits ici. Ce standard garantit la qualité et l'intégrité de l'expérience académique pour l'ensemble de la communauté d'élite.</p>
+            </div>
 
-        <section className="info-section">
-          <h2>2. Description du service</h2>
-          <p>
-            Intelli est une plateforme d'apprentissage en ligne qui utilise l'intelligence artificielle 
-            pour générer des cours personnalisés. Nous proposons des formations de 30 jours avec modules 
-            quotidiens, évaluations et certificats de réussite.
-          </p>
-        </section>
+            <div className="legal-card-pro">
+              <h2>2. Cadre Opérationnel de l'IA</h2>
+              <p>L'intelligence artificielle génératrice de cours est un outil d'accompagnement. Bien que hautement précise, ses recommandations sont recalculées quotidiennement pour refléter votre niveau réel. L'utilisateur accepte cette nature adaptative du service.</p>
+            </div>
 
-        <section className="info-section">
-          <h2>3. Compte utilisateur</h2>
-          <ul>
-            <li>Vous devez créer un compte pour accéder aux services</li>
-            <li>Vous êtes responsable de la confidentialité de vos identifiants</li>
-            <li>Vous devez fournir des informations exactes et à jour</li>
-            <li>Un compte par personne uniquement</li>
-            <li>Vous devez avoir au moins 16 ans pour créer un compte</li>
-          </ul>
-        </section>
+            <div className="legal-card-pro">
+              <h2>3. Propriété Intellectuelle HQ</h2>
+              <p>Tous les algorithmes, architectures de cours, interfaces et marques (Brainet, Brainet-Guard) sont la propriété exclusive du groupe Sovereign EdTech. Toute reproduction est soumise à un protocole de licence strict.</p>
+            </div>
 
-        <section className="info-section">
-          <h2>4. Utilisation acceptable</h2>
-          <p>Vous vous engagez à ne pas :</p>
-          <ul>
-            <li>Utiliser la plateforme à des fins illégales</li>
-            <li>Partager votre compte avec d'autres personnes</li>
-            <li>Tenter d'accéder aux systèmes de manière non autorisée</li>
-            <li>Copier ou redistribuer le contenu des cours</li>
-            <li>Perturber le fonctionnement de la plateforme</li>
-          </ul>
-        </section>
+            <div className="legal-card-pro">
+              <h2>4. Intégrité des Certifications</h2>
+              <p>Les certifications émises sont cryptographiques et uniques. Toute tentative de falsification ou de partage de compte entraîne la suspension immédiate du profil et l'annulation des acquis souverains.</p>
+            </div>
 
-        <section className="info-section">
-          <h2>5. Propriété intellectuelle</h2>
-          <p>
-            Tout le contenu de la plateforme (cours, design, code, logos) est la propriété 
-            d'Intelli et est protégé par les lois sur la propriété intellectuelle.
-          </p>
-        </section>
+            <div className="legal-card-pro">
+              <h2>5. Résolution de Litiges</h2>
+              <p>Tout différend relatif à l'utilisation du service sera soumis à un audit de conformité interne avant toute procédure de médiation institutionnelle.</p>
+            </div>
 
-        <section className="info-section">
-          <h2>6. Certificats</h2>
-          <p>
-            Les certificats sont délivrés aux étudiants ayant obtenu une note finale d'au moins 60%. 
-            Ils attestent de la réussite du cours mais ne constituent pas un diplôme officiel reconnu par l'État.
-          </p>
-        </section>
-
-        <section className="info-section">
-          <h2>7. Limitation de responsabilité</h2>
-          <p>
-            Intelli ne peut être tenu responsable des dommages directs ou indirects résultant 
-            de l'utilisation ou de l'impossibilité d'utiliser la plateforme.
-          </p>
-        </section>
-
-        <section className="info-section">
-          <h2>8. Modifications</h2>
-          <p>
-            Nous nous réservons le droit de modifier ces conditions à tout moment. 
-            Les modifications seront effectives dès leur publication sur la plateforme.
-          </p>
-        </section>
-
-        <section className="info-section">
-          <h2>9. Contact</h2>
-          <p>
-            Pour toute question concernant ces conditions, contactez-nous à : 
-            <a href="mailto:lyondaven@gmail.com">lyondaven@gmail.com</a>
-          </p>
-        </section>
-      </div>
-
-      <PublicFooter />
+            <div className="text-center-pro" style={{ marginTop: '4rem' }}>
+              <p style={{ color: 'var(--text-muted)' }}>Mise à jour : Janvier 2026 | <a href="mailto:lyondaven@gmail.com" style={{ color: 'var(--accent-primary)', fontWeight: 800 }}>legal-dept@Brainet-hq.com</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

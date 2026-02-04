@@ -1,0 +1,168 @@
+import express from 'express';
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
+import { supabase } from '../config/supabase.js';
+
+const router = express.Router();
+
+// Config Multer pour stockage local temporaire (ou permanent si on sert les static files)
+// Dans une vraie prod, on enverrait directement sur S3/Supabase Storage.
+// Ici pour le "local feel", on va stocker dans un dossier 'public/uploads'.
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const uploadPath = 'public/uploads';
+        // Assurer que le dossier existe
+        if (!fs.existsSync(uploadPath)) {
+            fs.mkdirSync(uploadPath, { recursive: true });
+        }
+        cb(null, uploadPath);
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        const ext = path.extname(file.originalname);
+        cb(null, file.fieldname + '-' + uniqueSuffix + ext);
+    }
+});
+
+const upload = multer({
+    storage: storage,
+    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
+});
+
+// Route Upload Avatar (Student or Organization)
+router.post('/avatar', upload.single('avatar'), async (req, res) => {
+    try {
+        const { userId, userType } = req.body;
+        const file = req.file;
+
+        if (!file) {
+            return res.status(400).json({ error: 'Aucun fichier uploadÉ©' });
+        }
+
+        // URL accessible (supposons que le serveur sert 'public/uploads' sur /uploads)
+        // Note: Il faudra configurer express.static pour que É§a marche.
+        const avatarUrl = `/uploads/${file.filename}`;
+
+        const table = userType === 'organization' ? 'organizations' : 'students';
+
+        const { error } = await supabase
+            .from(table)
+            .update({ avatar_url: avatarUrl })
+            .eq('id', userId);
+
+        if (error) {
+            console.error('Supabase Update Error:', error);
+            throw error;
+        }
+
+        res.json({ message: 'Avatar mis à jour', url: avatarUrl });
+    } catch (error) {
+        console.error('Avatar Upload Main Error:', error);
+        res.status(500).json({ error: error.message || 'Error uploading' });
+    }
+});
+
+// Route Upload Cover (Bannière)
+router.post('/cover', upload.single('cover'), async (req, res) => {
+    try {
+        const { userId, userType } = req.body;
+        const file = req.file;
+
+        if (!file) {
+            return res.status(400).json({ error: 'Aucun fichier uploadé' });
+        }
+
+        const coverUrl = `/uploads/${file.filename}`;
+        const table = userType === 'organization' ? 'organizations' : 'students';
+
+        const { error } = await supabase
+            .from(table)
+            .update({ cover_url: coverUrl })
+            .eq('id', userId);
+
+        if (error) throw error;
+
+        res.json({ message: 'Couverture mise à jour', url: coverUrl });
+    } catch (error) {
+        console.error('Cover Upload Error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Route Upload Media (pour les posts)
+router.post('/media', upload.single('file'), async (req, res) => {
+    try {
+        const file = req.file;
+        if (!file) return res.status(400).json({ error: 'No file' });
+
+        const mediaUrl = `/uploads/${file.filename}`;
+        // DÉ©terminer le type (image/video/pdf)
+        let mediaType = 'image';
+        if (file.mimetype.includes('pdf')) mediaType = 'document';
+        if (file.mimetype.includes('video')) mediaType = 'video';
+
+        res.json({
+            url: mediaUrl,
+            type: mediaType,
+            filename: file.originalname
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Route Upload Community Cover (Groupe)
+router.post('/community-cover', upload.single('cover'), async (req, res) => {
+    try {
+        const { groupId } = req.body;
+        const file = req.file;
+
+        if (!file) {
+            return res.status(400).json({ error: 'Aucun fichier uploadé' });
+        }
+
+        const coverUrl = `/uploads/${file.filename}`;
+
+        const { error } = await supabase
+            .from('organization_groups')
+            .update({ cover_url: coverUrl })
+            .eq('id', groupId);
+
+        if (error) throw error;
+
+        res.json({ message: 'Couverture de communauté mise à jour', url: coverUrl });
+    } catch (error) {
+        console.error('Community Cover Upload Error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Route Upload Community Avatar (Groupe)
+router.post('/community-avatar', upload.single('avatar'), async (req, res) => {
+    try {
+        const { groupId } = req.body;
+        const file = req.file;
+
+        if (!file) {
+            return res.status(400).json({ error: 'Aucun fichier uploadé' });
+        }
+
+        const avatarUrl = `/uploads/${file.filename}`;
+
+        const { error } = await supabase
+            .from('organization_groups')
+            .update({ avatar_url: avatarUrl })
+            .eq('id', groupId);
+
+        if (error) throw error;
+
+        res.json({ message: 'Avatar de communauté mis à jour', url: avatarUrl });
+    } catch (error) {
+        console.error('Community Avatar Upload Error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+export default router;

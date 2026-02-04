@@ -14,8 +14,8 @@ CREATE INDEX idx_daily_featured_date ON daily_featured_courses(featured_date);
 
 -- Commentaires
 COMMENT ON TABLE daily_featured_courses IS 'Cours quotidiens mis en avant sur la page Types de cours';
-COMMENT ON COLUMN daily_featured_courses.featured_date IS 'Date à laquelle le cours est mis en avant';
+COMMENT ON COLUMN daily_featured_courses.featured_date IS 'Date É  laquelle le cours est mis en avant';
 COMMENT ON COLUMN daily_featured_courses.title IS 'Titre du cours';
 COMMENT ON COLUMN daily_featured_courses.description IS 'Description du cours';
-COMMENT ON COLUMN daily_featured_courses.level IS 'Niveau du cours (Débutant, Intermédiaire, Avancé)';
-COMMENT ON COLUMN daily_featured_courses.category IS 'Catégorie du cours';
+COMMENT ON COLUMN daily_featured_courses.level IS 'Niveau du cours (DÉ©butant, IntermÉ©diaire, AvancÉ©)';
+COMMENT ON COLUMN daily_featured_courses.category IS 'CatÉ©gorie du cours';

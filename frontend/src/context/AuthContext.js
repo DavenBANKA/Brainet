@@ -1,5 +1,15 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import axios from 'axios';
+import { auth } from '../firebase/firebaseConfig';
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  GoogleAuthProvider,
+  signInWithPopup
+} from 'firebase/auth';
 
 const AuthContext = createContext();
 
@@ -13,84 +23,140 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
 
   // Configuration axios
   axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:3000/api';
-  
+
   useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      // Récupérer les infos utilisateur depuis le localStorage
-      const savedUser = localStorage.getItem('user');
-      if (savedUser) {
-        setUser(JSON.parse(savedUser));
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        // L'utilisateur est connecté via Firebase (Étudiants)
+        const token = await firebaseUser.getIdToken();
+        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+        const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['', ''];
+        const userData = {
+          id: firebaseUser.uid,
+          uid: firebaseUser.uid,
+          email: firebaseUser.email,
+          displayName: firebaseUser.displayName,
+          firstName: names[0] || '',
+          lastName: names.slice(1).join(' ') || '',
+          role: 'student'
+        };
+
+        setUser(userData);
+        localStorage.setItem('user', JSON.stringify(userData));
+        localStorage.setItem('token', token);
+      } else {
+        // Vérifier si une organisation est connectée (Legacy Flow)
+        const storedOrgToken = localStorage.getItem('org_token');
+        const orgData = localStorage.getItem('organization');
+
+        if (storedOrgToken && orgData) {
+          const parsedOrg = JSON.parse(orgData);
+          setUser(parsedOrg);
+          axios.defaults.headers.common['Authorization'] = `Bearer ${storedOrgToken}`;
+        } else {
+          setUser(null);
+          localStorage.removeItem('user');
+          localStorage.removeItem('token');
+          delete axios.defaults.headers.common['Authorization'];
+        }
       }
-    }
-    setLoading(false);
-  }, [token]);
+
+      setTimeout(() => setLoading(false), 1500);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const login = async (email, password) => {
-    const response = await axios.post('/auth/unified-login', { email, password });
-    const { userType, token: newToken, user: userData } = response.data;
-    
-    if (userType === 'student') {
-      setToken(newToken);
-      setUser(userData);
-      localStorage.setItem('token', newToken);
-      localStorage.setItem('user', JSON.stringify(userData));
-      localStorage.setItem('student', JSON.stringify(userData));
-      axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-      
-      return { ...response.data, userType: 'student' };
-    } else if (userType === 'organization') {
-      // Pour les organisations, on stocke différemment
-      localStorage.setItem('org_token', newToken);
-      localStorage.setItem('organization', JSON.stringify(userData));
-      axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-      
-      return { ...response.data, userType: 'organization' };
+    try {
+      // Tentative de connexion étudiant (Firebase)
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      return { user: userCredential.user, userType: 'student' };
+    } catch (error) {
+      // Si Firebase échoue, on tente la connexion organisation via l'API classique
+      try {
+        const response = await axios.post('/auth/unified-login', { email, password });
+        const { userType, token: newToken, user: userData } = response.data;
+
+        if (userType === 'organization') {
+          localStorage.setItem('org_token', newToken);
+          localStorage.setItem('organization', JSON.stringify(userData));
+          axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+          setUser(userData);
+          return { user: userData, userType: 'organization' };
+        }
+        throw error; // Re-jeter l'erreur Firebase si ce n'est pas une org
+      } catch (orgError) {
+        console.error("Auth Error:", error);
+        throw error; // On renvoie l'erreur Firebase originale par défaut
+      }
     }
-    
-    return response.data;
   };
 
   const register = async (firstName, lastName, email, password, accessCode) => {
-    const response = await axios.post('/auth/register', {
-      firstName,
-      lastName,
-      email,
-      password,
-      accessCode
-    });
-    const { token: newToken, student } = response.data;
-    
-    setToken(newToken);
-    setUser(student);
-    localStorage.setItem('token', newToken);
-    localStorage.setItem('user', JSON.stringify(student));
-    axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-    
-    return response.data;
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const firebaseUser = userCredential.user;
+
+      // Mettre à jour le profil avec le nom
+      await updateProfile(firebaseUser, {
+        displayName: `${firstName} ${lastName}`
+      });
+
+      return {
+        user: firebaseUser,
+        userType: 'student'
+      };
+    } catch (error) {
+      console.error("Firebase Register Error:", error);
+      throw error;
+    }
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    delete axios.defaults.headers.common['Authorization'];
+  const loginWithGoogle = async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      const userCredential = await signInWithPopup(auth, provider);
+      return {
+        user: userCredential.user,
+        userType: 'student'
+      };
+    } catch (error) {
+      console.error("Firebase Google Login Error:", error);
+      throw error;
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Firebase Logout Error:", error);
+    }
+  };
+
+  const updateUser = (userData) => {
+    setUser(prev => ({ ...prev, ...userData }));
+    localStorage.setItem('user', JSON.stringify({ ...user, ...userData }));
   };
 
   const value = {
     user,
-    token,
+    role: user?.role || 'student',
+    token: localStorage.getItem('token'),
     login,
     register,
+    loginWithGoogle,
     logout,
+    updateUser,
     loading
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
+

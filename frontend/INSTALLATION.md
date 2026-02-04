@@ -1,30 +1,30 @@
-# 🚀 Installation et Démarrage du Frontend
+# ðŸš€ Installation et DÉ©marrage du Frontend
 
-## ✅ Ce qui a été créé
+## œ… Ce qui a É©tÉ© crÉ©É©
 
 ### Pages d'authentification
-- ✅ **Login.js** - Page de connexion
-- ✅ **Register.js** - Page d'inscription (prénom, nom, email, mot de passe)
-- ✅ **ChooseCourse.js** - Choix de formation après inscription
+- œ… **Login.js** - Page de connexion
+- œ… **Register.js** - Page d'inscription (prÉ©nom, nom, email, mot de passe)
+- œ… **ChooseCourse.js** - Choix de formation aprÉ¨s inscription
 
 ### Layout et Navigation
-- ✅ **DashboardLayout.js** - Layout avec sidebar gauche professionnelle
-- ✅ **AuthContext.js** - Gestion de l'authentification JWT
+- œ… **DashboardLayout.js** - Layout avec sidebar gauche professionnelle
+- œ… **AuthContext.js** - Gestion de l'authentification JWT
 
 ### Pages du Dashboard
-- ✅ **Dashboard.js** - Vue d'ensemble avec cartes et statistiques
-- ✅ **MyCourses.js** - Liste des cours avec progression
-- ✅ **CourseTypes.js** - Suggestions de cours
-- ✅ **Settings.js** - Paramètres utilisateur
+- œ… **Dashboard.js** - Vue d'ensemble avec cartes et statistiques
+- œ… **MyCourses.js** - Liste des cours avec progression
+- œ… **CourseTypes.js** - Suggestions de cours
+- œ… **Settings.js** - ParamÉ¨tres utilisateur
 
-## 📦 Installation
+## ðŸ“¦ Installation
 
 ```bash
 cd frontend
 npm install
 ```
 
-## 🚀 Démarrage
+## ðŸš€ DÉ©marrage
 
 ```bash
 npm start
@@ -32,58 +32,58 @@ npm start
 
 L'application sera disponible sur `http://localhost:3000`
 
-## 🔗 Configuration
+## ðŸ”— Configuration
 
 Le frontend se connecte automatiquement au backend sur `http://localhost:3000/api`
 
-**Important** : Assurez-vous que le backend est démarré avant de lancer le frontend !
+**Important** : Assurez-vous que le backend est dÉ©marrÉ© avant de lancer le frontend !
 
-## 📋 Flux utilisateur
+## ðŸ“‹ Flux utilisateur
 
 1. **Inscription** (`/register`)
-   - Prénom, nom, email, mot de passe
-   - Création du compte
+   - PrÉ©nom, nom, email, mot de passe
+   - CrÉ©ation du compte
    - Redirection vers choix de cours
 
 2. **Choix de formation** (`/choose-course`)
    - Saisir le sujet (ex: "Python", "Marketing")
-   - Choisir le niveau (débutant/intermédiaire/avancé)
-   - Le système génère automatiquement 30 modules + évaluations
+   - Choisir le niveau (dÉ©butant/intermÉ©diaire/avancÉ©)
+   - Le systÉ¨me gÉ©nÉ¨re automatiquement 30 modules + É©valuations
    - Redirection vers le dashboard
 
 3. **Dashboard** (`/`)
    - Vue d'ensemble des cours
    - Statistiques et progression
-   - Accès rapide aux modules
+   - AccÉ¨s rapide aux modules
 
 4. **Mes Cours** (`/courses`)
    - Liste des cours en cours
-   - Détails de chaque module
+   - DÉ©tails de chaque module
    - Exercices et quiz
 
 5. **Types de Cours** (`/course-types`)
    - Suggestions de nouveaux cours
-   - Descriptions et catégories
+   - Descriptions et catÉ©gories
 
-6. **Paramètres** (`/settings`)
+6. **ParamÉ¨tres** (`/settings`)
    - Profil utilisateur
-   - Préférences
+   - PrÉ©fÉ©rences
 
-## 🎨 Design
+## ðŸŽ¨ Design
 
-- **Thème** : Moderne et professionnel
+- **ThÉ¨me** : Moderne et professionnel
 - **Couleurs** : Violet/Bleu (#667eea, #764ba2)
-- **Sidebar** : Navigation gauche avec icônes
-- **Responsive** : Adapté mobile/tablette/desktop
+- **Sidebar** : Navigation gauche avec icÉ´nes
+- **Responsive** : AdaptÉ© mobile/tablette/desktop
 
-## 🔐 Sécurité
+## ðŸ” SÉ©curitÉ©
 
-- Routes protégées avec JWT
-- Token stocké dans localStorage
-- Expiration après 30 jours
-- Déconnexion automatique si token invalide
+- Routes protÉ©gÉ©es avec JWT
+- Token stockÉ© dans localStorage
+- Expiration aprÉ¨s 30 jours
+- DÉ©connexion automatique si token invalide
 
-## 📦 Dépendances
+## ðŸ“¦ DÉ©pendances
 
 ```json
 {
@@ -94,22 +94,22 @@ Le frontend se connecte automatiquement au backend sur `http://localhost:3000/ap
 }
 ```
 
-## 🎯 Prochaines étapes
+## ðŸŽ¯ Prochaines É©tapes
 
-1. Installer les dépendances : `npm install`
-2. Démarrer le frontend : `npm start`
-3. Créer un compte sur `/register`
+1. Installer les dÉ©pendances : `npm install`
+2. DÉ©marrer le frontend : `npm start`
+3. CrÉ©er un compte sur `/register`
 4. Choisir une formation
-5. Accéder au dashboard
+5. AccÉ©der au dashboard
 
-## ✅ Statut
+## œ… Statut
 
-Toutes les pages sont maintenant créées et fonctionnelles :
-- ✅ Système d'authentification complet
-- ✅ Layout avec sidebar navigation
-- ✅ Dashboard avec statistiques
-- ✅ Page Mes Cours avec modules quotidiens
-- ✅ Page Types de Cours avec catalogue
-- ✅ Page Paramètres avec gestion du profil
+Toutes les pages sont maintenant crÉ©É©es et fonctionnelles :
+- œ… SystÉ¨me d'authentification complet
+- œ… Layout avec sidebar navigation
+- œ… Dashboard avec statistiques
+- œ… Page Mes Cours avec modules quotidiens
+- œ… Page Types de Cours avec catalogue
+- œ… Page ParamÉ¨tres avec gestion du profil
 
-Le frontend est prêt à être utilisé avec le backend !
+Le frontend est prÉªt É  Éªtre utilisÉ© avec le backend !

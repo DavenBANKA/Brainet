@@ -1,4 +1,4 @@
--- Table pour stocker les résultats des évaluations et examens
+-- Table pour stocker les rÉ©sultats des É©valuations et examens
 CREATE TABLE IF NOT EXISTS evaluation_results (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   enrollment_id UUID NOT NULL REFERENCES enrollments(id) ON DELETE CASCADE,

@@ -10,7 +10,8 @@ import {
   CheckCircle,
   Lock,
   TrendingUp,
-  Target
+  Target,
+  Bookmark
 } from 'lucide-react';
 import AIChatAssistant from '../components/AIChatAssistant';
 import './CourseOverview.css';
@@ -22,6 +23,7 @@ const CourseOverview = () => {
   const [modules, setModules] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isBookmarked, setIsBookmarked] = useState(false);
 
   useEffect(() => {
     fetchCourseDetails();
@@ -29,32 +31,60 @@ const CourseOverview = () => {
 
   const fetchCourseDetails = async () => {
     try {
-      // Récupérer l'inscription active
+      // RÉ©cupÉ©rer l'inscription active
       const enrollmentResponse = await axios.get(`/students/${user.id}/enrollments`);
       const activeEnrollment = enrollmentResponse.data.find(e => e.status === 'active');
-      
+
       if (activeEnrollment) {
-        // Mettre à jour automatiquement la progression basée sur la date d'inscription
+        // Mettre É  jour automatiquement la progression basÉ©e sur la date d'inscription
         try {
           await axios.put(`/students/enrollments/${activeEnrollment.id}/update-progress`);
         } catch (updateError) {
-          console.error('Erreur mise à jour progression:', updateError);
+          console.error('Erreur mise É  jour progression:', updateError);
         }
 
-        // Récupérer à nouveau l'inscription mise à jour
+        // RÉ©cupÉ©rer É  nouveau l'inscription mise É  jour
         const updatedEnrollmentResponse = await axios.get(`/students/${user.id}/enrollments`);
         const updatedEnrollment = updatedEnrollmentResponse.data.find(e => e.status === 'active');
-        
+
         setEnrollment(updatedEnrollment || activeEnrollment);
-        
-        // Récupérer tous les modules du cours
+
+        // RÉ©cupÉ©rer tous les modules du cours
         const modulesResponse = await axios.get(`/courses/${activeEnrollment.course_id}/modules`);
         setModules(modulesResponse.data);
+        // Check if bookmarked
+        try {
+          const userType = user.role === 'organization' ? 'organization' : 'student';
+          const favsRes = await axios.get(`/favorites/${user.id}/${userType}`);
+          const isFav = favsRes.data.some(f => f.item_id === activeEnrollment.course_id && f.item_type === 'course');
+          setIsBookmarked(isFav);
+        } catch (favError) {
+          console.error('Error checking bookmark:', favError);
+        }
       }
     } catch (error) {
       console.error('Erreur:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleToggleBookmark = async () => {
+    if (!enrollment) return;
+    const previousState = isBookmarked;
+    setIsBookmarked(!previousState);
+
+    try {
+      const userType = user.role === 'organization' ? 'organization' : 'student';
+      await axios.post('/favorites/toggle', {
+        userId: user.id,
+        userType: userType,
+        itemId: enrollment.course_id,
+        itemType: 'course'
+      });
+    } catch (error) {
+      console.error('Error toggling bookmark:', error);
+      setIsBookmarked(previousState);
     }
   };
 
@@ -78,7 +108,7 @@ const CourseOverview = () => {
   const progress = ((enrollment.current_day / enrollment.courses.duration_days) * 100).toFixed(0);
   const completedModules = modules.filter(m => m.day_number < enrollment.current_day).length;
 
-  // Calculer le jour actuel basé sur la date d'inscription
+  // Calculer le jour actuel basÉ© sur la date d'inscription
   const enrollmentDate = new Date(enrollment.created_at || enrollment.start_date);
   const today = new Date();
   const daysSinceEnrollment = Math.floor((today - enrollmentDate) / (1000 * 60 * 60 * 24)) + 1; // +1 car jour 1 = jour d'inscription
@@ -86,17 +116,26 @@ const CourseOverview = () => {
 
   return (
     <div className="course-overview">
-      {/* En-tête du cours */}
+      {/* En-tÉªte du cours */}
       <div className="course-overview-header">
         <div className="header-content">
           <div className="header-badge">
             <TrendingUp size={16} />
             <span>Formation en cours</span>
           </div>
-          <h1>{enrollment.courses.title}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+            <h1>{enrollment.courses.title}</h1>
+            <button
+              className={`fav-toggle-btn ${isBookmarked ? 'active' : ''}`}
+              onClick={handleToggleBookmark}
+              title={isBookmarked ? "Retirer des favoris" : "Ajouter aux favoris"}
+            >
+              <Bookmark size={24} fill={isBookmarked ? "var(--accent-primary)" : "none"} />
+            </button>
+          </div>
           <p>{enrollment.courses.description}</p>
         </div>
-        
+
         <div className="header-stats">
           <div className="stat-box">
             <div className="stat-icon">
@@ -107,23 +146,23 @@ const CourseOverview = () => {
               <p className="stat-value">{enrollment.current_day}/{enrollment.courses.duration_days} jours</p>
             </div>
           </div>
-          
+
           <div className="stat-box">
             <div className="stat-icon">
               <Target size={24} />
             </div>
             <div>
-              <p className="stat-label">Complété</p>
+              <p className="stat-label">ComplÉ©tÉ©</p>
               <p className="stat-value">{progress}%</p>
             </div>
           </div>
-          
+
           <div className="stat-box">
             <div className="stat-icon">
               <Award size={24} />
             </div>
             <div>
-              <p className="stat-label">Modules terminés</p>
+              <p className="stat-label">Modules terminÉ©s</p>
               <p className="stat-value">{completedModules}/{modules.length}</p>
             </div>
           </div>
@@ -136,7 +175,7 @@ const CourseOverview = () => {
             <span className="progress-percentage">{progress}%</span>
           </div>
           <div className="progress-bar">
-            <div 
+            <div
               className="progress-fill"
               style={{ width: `${progress}%` }}
             ></div>
@@ -175,9 +214,9 @@ const CourseOverview = () => {
                     )}
                   </div>
                   <div className="module-status">
-                    {isCompleted && <span className="badge completed">Terminé</span>}
+                    {isCompleted && <span className="badge completed">TerminÉ©</span>}
                     {isCurrent && <span className="badge current">En cours</span>}
-                    {isLocked && <span className="badge locked">Verrouillé</span>}
+                    {isLocked && <span className="badge locked">VerrouillÉ©</span>}
                   </div>
                 </div>
 
@@ -194,11 +233,11 @@ const CourseOverview = () => {
                   </span>
                 </div>
 
-                {/* Indicateur d'évaluation */}
+                {/* Indicateur d'É©valuation */}
                 {[7, 14, 21, 28].includes(module.day_number) && (
                   <div className="evaluation-indicator">
                     <Award size={16} />
-                    <span>Évaluation hebdomadaire</span>
+                    <span>évaluation hebdomadaire</span>
                   </div>
                 )}
               </div>

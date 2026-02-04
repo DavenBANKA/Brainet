@@ -1,7 +1,7 @@
 -- Migration pour ajouter l'authentification
--- Exécutez ce script dans Supabase SQL Editor
+-- ExÉ©cutez ce script dans Supabase SQL Editor
 
--- 1. Supprimer l'ancienne table students et toutes ses dépendances
+-- 1. Supprimer l'ancienne table students et toutes ses dÉ©pendances
 DROP TABLE IF EXISTS daily_quiz_submissions CASCADE;
 DROP TABLE IF EXISTS certificates CASCADE;
 DROP TABLE IF EXISTS final_exam_submissions CASCADE;
@@ -14,7 +14,7 @@ DROP TABLE IF EXISTS students CASCADE;
 DROP TABLE IF EXISTS course_metadata CASCADE;
 DROP TABLE IF EXISTS courses CASCADE;
 
--- 2. Recréer toutes les tables avec la nouvelle structure
+-- 2. RecrÉ©er toutes les tables avec la nouvelle structure
 
 -- Table des cours
 CREATE TABLE courses (
@@ -25,17 +25,17 @@ CREATE TABLE courses (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- Table des métadonnées de cours
+-- Table des mÉ©tadonnÉ©es de cours
 CREATE TABLE course_metadata (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id UUID REFERENCES courses(id) ON DELETE CASCADE,
   subject TEXT NOT NULL,
-  level TEXT DEFAULT 'débutant',
+  level TEXT DEFAULT 'dÉ©butant',
   created_at TIMESTAMP DEFAULT NOW(),
   UNIQUE(course_id)
 );
 
--- Table des étudiants (NOUVELLE STRUCTURE AVEC AUTHENTIFICATION)
+-- Table des É©tudiants (NOUVELLE STRUCTURE AVEC AUTHENTIFICATION)
 CREATE TABLE students (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   first_name TEXT NOT NULL,
@@ -72,7 +72,7 @@ CREATE TABLE daily_modules (
   UNIQUE(course_id, day_number)
 );
 
--- Table des évaluations hebdomadaires
+-- Table des É©valuations hebdomadaires
 CREATE TABLE evaluations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id UUID REFERENCES courses(id) ON DELETE CASCADE,
@@ -83,7 +83,7 @@ CREATE TABLE evaluations (
   UNIQUE(course_id, day_number)
 );
 
--- Table des soumissions d'évaluations
+-- Table des soumissions d'É©valuations
 CREATE TABLE evaluation_submissions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   enrollment_id UUID REFERENCES enrollments(id) ON DELETE CASCADE,
@@ -132,7 +132,7 @@ CREATE TABLE daily_quiz_submissions (
   submitted_at TIMESTAMP DEFAULT NOW()
 );
 
--- Index pour améliorer les performances
+-- Index pour amÉ©liorer les performances
 CREATE INDEX idx_daily_modules_course ON daily_modules(course_id, day_number);
 CREATE INDEX idx_evaluations_course ON evaluations(course_id, day_number);
 CREATE INDEX idx_enrollments_student ON enrollments(student_id);

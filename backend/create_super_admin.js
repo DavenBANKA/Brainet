@@ -5,13 +5,13 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 /**
- * Script pour créer le premier super admin
+ * Script pour crÉ©er le premier super admin
  * Usage: node create_super_admin.js
  */
 
 async function createSuperAdmin() {
   try {
-    console.log('🔐 Création du super admin...');
+    console.log('ðŸ” CrÉ©ation du super admin...');
 
     // Informations du super admin
     const adminData = {
@@ -20,7 +20,7 @@ async function createSuperAdmin() {
       password: 'malikapretty7'
     };
 
-    // Vérifier si le super admin existe déjà
+    // VÉ©rifier si le super admin existe dÉ©jÉ 
     const { data: existing } = await supabase
       .from('super_admins')
       .select('id')
@@ -28,14 +28,14 @@ async function createSuperAdmin() {
       .single();
 
     if (existing) {
-      console.log('⚠️  Un super admin avec cet email existe déjà');
+      console.log('š ï¸  Un super admin avec cet email existe dÉ©jÉ ');
       return;
     }
 
     // Hasher le mot de passe
     const passwordHash = await bcrypt.hash(adminData.password, 10);
 
-    // Créer le super admin
+    // CrÉ©er le super admin
     const { data, error } = await supabase
       .from('super_admins')
       .insert({
@@ -48,10 +48,10 @@ async function createSuperAdmin() {
 
     if (error) throw error;
 
-    console.log('✅ Super admin créé avec succès !');
-    console.log('📧 Email:', adminData.email);
-    console.log('🔑 Mot de passe:', adminData.password);
-    console.log('⚠️  IMPORTANT: Changez ce mot de passe en production !');
+    console.log('œ… Super admin crÉ©É© avec succÉ¨s !');
+    console.log('ðŸ“§ Email:', adminData.email);
+    console.log('ðŸ”‘ Mot de passe:', adminData.password);
+    console.log('š ï¸  IMPORTANT: Changez ce mot de passe en production !');
     console.log('');
     console.log('Vous pouvez maintenant vous connecter sur:');
     console.log('POST http://localhost:3000/api/admin/login');
@@ -63,7 +63,7 @@ async function createSuperAdmin() {
     }, null, 2));
 
   } catch (error) {
-    console.error('❌ Erreur:', error.message);
+    console.error('Œ Erreur:', error.message);
   }
 }
 

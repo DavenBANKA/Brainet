@@ -27,27 +27,27 @@ Authorization: Bearer TOKEN
 
 {
   "studentId": "STUDENT_ID",
-  "courseTitle": "Python pour débutants",
+  "courseTitle": "Python pour dÉ©butants",
   "level": "beginner"
 }
 
-### 4. Récupérer les inscriptions (remplacer STUDENT_ID et TOKEN)
+### 4. RÉ©cupÉ©rer les inscriptions (remplacer STUDENT_ID et TOKEN)
 GET http://localhost:3000/api/students/STUDENT_ID/enrollments
 Authorization: Bearer TOKEN
 
-### 5. Récupérer le module du jour (remplacer ENROLLMENT_ID et TOKEN)
+### 5. RÉ©cupÉ©rer le module du jour (remplacer ENROLLMENT_ID et TOKEN)
 GET http://localhost:3000/api/modules/enrollment/ENROLLMENT_ID/daily
 Authorization: Bearer TOKEN
 
-### 6. Récupérer les statistiques (remplacer STUDENT_ID et TOKEN)
+### 6. RÉ©cupÉ©rer les statistiques (remplacer STUDENT_ID et TOKEN)
 GET http://localhost:3000/api/stats/student/STUDENT_ID
 Authorization: Bearer TOKEN
 
-### 7. Récupérer une évaluation (remplacer ENROLLMENT_ID, DAY_NUMBER et TOKEN)
+### 7. RÉ©cupÉ©rer une É©valuation (remplacer ENROLLMENT_ID, DAY_NUMBER et TOKEN)
 GET http://localhost:3000/api/evaluations/enrollment/ENROLLMENT_ID/day/7
 Authorization: Bearer TOKEN
 
-### 8. Soumettre une réponse au quiz (remplacer MODULE_ID et TOKEN)
+### 8. Soumettre une rÉ©ponse au quiz (remplacer MODULE_ID et TOKEN)
 POST http://localhost:3000/api/modules/MODULE_ID/submit-quiz
 Content-Type: application/json
 Authorization: Bearer TOKEN
@@ -56,7 +56,7 @@ Authorization: Bearer TOKEN
   "answers": [0, 1, 2, 0, 1]
 }
 
-### 9. Récupérer l'examen final (remplacer ENROLLMENT_ID et TOKEN)
+### 9. RÉ©cupÉ©rer l'examen final (remplacer ENROLLMENT_ID et TOKEN)
 GET http://localhost:3000/api/exams/enrollment/ENROLLMENT_ID
 Authorization: Bearer TOKEN
 
@@ -69,7 +69,7 @@ Authorization: Bearer TOKEN
   "answers": [0, 1, 2, 3, 0, 1, 2, 3, 0, 1]
 }
 
-### 11. Récupérer le certificat (remplacer ENROLLMENT_ID et TOKEN)
+### 11. RÉ©cupÉ©rer le certificat (remplacer ENROLLMENT_ID et TOKEN)
 GET http://localhost:3000/api/certificates/enrollment/ENROLLMENT_ID
 Authorization: Bearer TOKEN
 

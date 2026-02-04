@@ -1,21 +1,61 @@
 import { supabase } from '../config/supabase.js';
 
 export const examService = {
-  // Récupérer l'examen final d'un cours
+  // RÉ©cupÉ©rer l'examen final d'un cours
   async getFinalExam(courseId) {
     const { data, error } = await supabase
       .from('final_exams')
       .select('*')
       .eq('course_id', courseId)
-      .single();
+      .maybeSingle();
 
-    if (error) throw error;
-    return data;
+    if (data) return data;
+
+    // Si non trouvÉ©, on le gÉ©nÉ¨re à la volÉ©e
+    console.log(`ðŸŽ“ Examen final manquant pour cours ${courseId}. GÉ©nÉ©ration à la volÉ©e...`);
+
+    try {
+      const { aiCourseGenerator } = await import('./aiCourseGenerator.js');
+
+      // RÉ©cupÉ©rer le sujet et les modules
+      const { data: metadata } = await supabase
+        .from('course_metadata')
+        .select('subject')
+        .eq('course_id', courseId)
+        .single();
+
+      const { data: allModules } = await supabase
+        .from('daily_modules')
+        .select('*')
+        .eq('course_id', courseId)
+        .order('day_number', { ascending: true });
+
+      const finalExam = await aiCourseGenerator.generateFinalExam(
+        metadata?.subject || 'Formation',
+        allModules || []
+      );
+
+      const { data: newExam, error: insertError } = await supabase
+        .from('final_exams')
+        .insert({
+          course_id: courseId,
+          questions: finalExam.questions,
+          correct_answers: finalExam.correct_answers
+        })
+        .select()
+        .single();
+
+      if (insertError) throw insertError;
+      return newExam;
+    } catch (genError) {
+      console.error("Erreur gÉ©nÉ©ration examen à la volÉ©e:", genError.message);
+      throw new Error("L'examen final est en cours de prÉ©paration. Veuillez rÉ©essayer dans un instant.");
+    }
   },
 
   // Soumettre l'examen final et calculer la note
   async submitFinalExam(enrollmentId, finalExamId, answers) {
-    // Récupérer les bonnes réponses
+    // RÉ©cupÉ©rer les bonnes rÉ©ponses
     const { data: exam, error: examError } = await supabase
       .from('final_exams')
       .select('correct_answers, questions')
@@ -41,7 +81,7 @@ export const examService = {
 
     if (subError) throw subError;
 
-    // Mettre à jour la note finale dans l'inscription
+    // Mettre É  jour la note finale dans l'inscription
     const { error: updateError } = await supabase
       .from('enrollments')
       .update({
@@ -52,7 +92,7 @@ export const examService = {
 
     if (updateError) throw updateError;
 
-    // Si la note est >= 80%, générer un certificat
+    // Si la note est >= 80%, gÉ©nÉ©rer un certificat
     if (grade >= 80) {
       await generateCertificate(enrollmentId, grade);
     }
@@ -79,14 +119,14 @@ function calculateGrade(studentAnswers, correctAnswers) {
   return (correct / total) * 100;
 }
 
-// Fonction pour générer un certificat
+// Fonction pour gÉ©nÉ©rer un certificat
 async function generateCertificate(enrollmentId, grade) {
-  // Récupérer les informations de l'inscription
+  // RÉ©cupÉ©rer les informations de l'inscription
   const { data: enrollment, error: enrollError } = await supabase
     .from('enrollments')
     .select(`
       *,
-      students (name),
+      students (first_name, last_name),
       courses (title)
     `)
     .eq('id', enrollmentId)
@@ -94,12 +134,12 @@ async function generateCertificate(enrollmentId, grade) {
 
   if (enrollError) throw enrollError;
 
-  // Créer le certificat
+  // CrÉ©er le certificat
   const { data, error } = await supabase
     .from('certificates')
     .insert({
       enrollment_id: enrollmentId,
-      student_name: enrollment.students.name,
+      student_name: `${enrollment.students.first_name} ${enrollment.students.last_name}`,
       course_title: enrollment.courses.title,
       grade: grade,
       issued_at: new Date().toISOString()

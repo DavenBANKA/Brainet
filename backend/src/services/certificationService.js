@@ -1,11 +1,11 @@
-// Service pour gérer la génération et la délivrance des certificats
+// Service pour gÉ©rer la gÉ©nÉ©ration et la dÉ©livrance des certificats
 import { supabase } from '../config/supabase.js';
 
 export const certificationService = {
-  // Calculer la note finale et générer le certificat si réussi
+  // Calculer la note finale et gÉ©nÉ©rer le certificat si rÉ©ussi
   async calculateFinalGradeAndGenerateCertificate(enrollmentId) {
     try {
-      // Récupérer l'inscription et les infos de l'étudiant
+      // RÉ©cupÉ©rer l'inscription et les infos de l'É©tudiant
       const { data: enrollment, error: enrollError } = await supabase
         .from('enrollments')
         .select(`
@@ -18,7 +18,7 @@ export const certificationService = {
 
       if (enrollError) throw enrollError;
 
-      // Récupérer tous les résultats d'évaluations hebdomadaires
+      // RÉ©cupÉ©rer tous les rÉ©sultats d'É©valuations hebdomadaires
       const { data: weeklyEvals, error: evalsError } = await supabase
         .from('evaluation_results')
         .select('percentage')
@@ -28,7 +28,7 @@ export const certificationService = {
 
       if (evalsError) throw evalsError;
 
-      // Récupérer le résultat de l'examen final
+      // RÉ©cupÉ©rer le rÉ©sultat de l'examen final
       const { data: finalExam, error: examError } = await supabase
         .from('evaluation_results')
         .select('percentage')
@@ -38,22 +38,22 @@ export const certificationService = {
 
       if (examError) throw examError;
 
-      // Calculer la moyenne des évaluations hebdomadaires
+      // Calculer la moyenne des É©valuations hebdomadaires
       const evaluationsAverage = weeklyEvals.length > 0
         ? weeklyEvals.reduce((sum, evaluation) => sum + parseFloat(evaluation.percentage), 0) / weeklyEvals.length
         : 0;
 
       const examScore = parseFloat(finalExam.percentage);
 
-      // Calculer la note finale : 60% examen + 40% évaluations
+      // Calculer la note finale : 60% examen + 40% É©valuations
       const finalGrade = (examScore * 0.6) + (evaluationsAverage * 0.4);
 
-      console.log(`📊 Note finale calculée pour ${enrollment.students.name}:`);
+      console.log(`ðŸ“Š Note finale calculÉ©e pour ${enrollment.students.name}:`);
       console.log(`   - Examen final: ${examScore.toFixed(2)}% (60%)`);
-      console.log(`   - Moyenne évaluations: ${evaluationsAverage.toFixed(2)}% (40%)`);
+      console.log(`   - Moyenne É©valuations: ${evaluationsAverage.toFixed(2)}% (40%)`);
       console.log(`   - Note finale: ${finalGrade.toFixed(2)}%`);
 
-      // Si la note finale est >= 60%, générer le certificat
+      // Si la note finale est >= 60%, gÉ©nÉ©rer le certificat
       if (finalGrade >= 60) {
         const certificate = await this.generateCertificate(
           enrollmentId,
@@ -64,7 +64,7 @@ export const certificationService = {
           evaluationsAverage
         );
 
-        // Marquer le cours comme complété avec certificat
+        // Marquer le cours comme complÉ©tÉ© avec certificat
         await supabase
           .from('enrollments')
           .update({
@@ -95,13 +95,13 @@ export const certificationService = {
     }
   },
 
-  // Générer un certificat
+  // GÉ©nÉ©rer un certificat
   async generateCertificate(enrollmentId, studentName, courseName, finalGrade, examScore, evaluationsAverage) {
     try {
-      // Générer un numéro de certificat unique
+      // GÉ©nÉ©rer un numÉ©ro de certificat unique
       const year = new Date().getFullYear();
       const random = Math.floor(Math.random() * 99999).toString().padStart(5, '0');
-      const certificateNumber = `INTELLI-${year}-${random}`;
+      const certificateNumber = `Brainet-${year}-${random}`;
 
       const { data: certificate, error } = await supabase
         .from('certificates')
@@ -120,15 +120,15 @@ export const certificationService = {
 
       if (error) throw error;
 
-      console.log(`🎓 Certificat généré: ${certificateNumber} pour ${studentName}`);
+      console.log(`ðŸŽ“ Certificat gÉ©nÉ©rÉ©: ${certificateNumber} pour ${studentName}`);
       return certificate;
     } catch (error) {
-      console.error('Erreur génération certificat:', error);
+      console.error('Erreur gÉ©nÉ©ration certificat:', error);
       throw error;
     }
   },
 
-  // Récupérer un certificat par enrollment_id
+  // RÉ©cupÉ©rer un certificat par enrollment_id
   async getCertificateByEnrollment(enrollmentId) {
     const { data, error } = await supabase
       .from('certificates')
@@ -138,7 +138,7 @@ export const certificationService = {
 
     if (error) {
       if (error.code === 'PGRST116') {
-        return null; // Pas de certificat trouvé
+        return null; // Pas de certificat trouvÉ©
       }
       throw error;
     }
@@ -146,7 +146,7 @@ export const certificationService = {
     return data;
   },
 
-  // Récupérer un certificat par son numéro
+  // RÉ©cupÉ©rer un certificat par son numÉ©ro
   async getCertificateByNumber(certificateNumber) {
     const { data, error } = await supabase
       .from('certificates')
@@ -158,9 +158,10 @@ export const certificationService = {
     return data;
   },
 
-  // Vérifier si un étudiant a un certificat
+  // VÉ©rifier si un É©tudiant a un certificat
   async hasCertificate(enrollmentId) {
     const certificate = await this.getCertificateByEnrollment(enrollmentId);
     return certificate !== null;
   }
 };
+

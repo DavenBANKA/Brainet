@@ -3,7 +3,7 @@ import { certificateService } from '../services/certificateService.js';
 
 const router = express.Router();
 
-// Récupérer le certificat d'une inscription
+// RÉ©cupÉ©rer le certificat d'une inscription
 router.get('/enrollment/:enrollmentId', async (req, res) => {
   try {
     const certificate = await certificateService.getCertificate(req.params.enrollmentId);
@@ -16,7 +16,7 @@ router.get('/enrollment/:enrollmentId', async (req, res) => {
   }
 });
 
-// Récupérer tous les certificats d'un étudiant
+// RÉ©cupÉ©rer tous les certificats d'un É©tudiant
 router.get('/student/:studentId', async (req, res) => {
   try {
     const certificates = await certificateService.getStudentCertificates(req.params.studentId);

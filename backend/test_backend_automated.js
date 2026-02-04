@@ -1,4 +1,4 @@
-// Script de test automatisé du backend Intelli
+// Script de test automatisÉ© du backend Brainet
 // Usage: node test_backend_automated.js
 
 import axios from 'axios';
@@ -23,15 +23,15 @@ let enrollmentId = '';
 let moduleId = '';
 let accessCode = '';
 
-// Fonction pour afficher les résultats
+// Fonction pour afficher les rÉ©sultats
 function log(message, type = 'info') {
   const timestamp = new Date().toLocaleTimeString();
   const prefix = {
-    success: `${colors.green}✅`,
-    error: `${colors.red}❌`,
-    info: `${colors.blue}ℹ️`,
-    warning: `${colors.yellow}⚠️`,
-    test: `${colors.cyan}🧪`
+    success: `${colors.green}œ…`,
+    error: `${colors.red}Œ`,
+    info: `${colors.blue}„¹ï¸`,
+    warning: `${colors.yellow}š ï¸`,
+    test: `${colors.cyan}ðŸ§ª`
   }[type] || '';
   
   console.log(`${prefix} [${timestamp}] ${message}${colors.reset}`);
@@ -43,59 +43,59 @@ const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 // Tests
 async function runTests() {
   console.log('\n' + '='.repeat(60));
-  log('🚀 DÉMARRAGE DES TESTS DU BACKEND INTELLI', 'info');
+  log('ðŸš€ DÉ‰MARRAGE DES TESTS DU BACKEND Brainet', 'info');
   console.log('='.repeat(60) + '\n');
 
   try {
     // 1. SUPER ADMIN
     console.log('\n' + '-'.repeat(60));
-    log('1️⃣  TESTS SUPER ADMIN', 'test');
+    log('1ï¸ƒ£  TESTS SUPER ADMIN', 'test');
     console.log('-'.repeat(60));
 
     // 1.1 Connexion super admin
     log('Test: Connexion super admin...', 'test');
     try {
       const adminLogin = await axios.post(`${BASE_URL}/admin/login`, {
-        email: 'admin@intelli.com',
+        email: 'admin@Brainet.com',
         password: 'admin123'
       });
       adminToken = adminLogin.data.token;
-      log('Connexion super admin réussie', 'success');
+      log('Connexion super admin rÉ©ussie', 'success');
       log(`Token: ${adminToken.substring(0, 20)}...`, 'info');
     } catch (error) {
       log(`Erreur connexion admin: ${error.response?.data?.error || error.message}`, 'error');
-      log('⚠️  Créez d\'abord le super admin avec: node create_super_admin.js', 'warning');
+      log('š ï¸  CrÉ©ez d\'abord le super admin avec: node create_super_admin.js', 'warning');
       return;
     }
 
     // 1.2 Statistiques globales
-    log('Test: Récupération des statistiques globales...', 'test');
+    log('Test: RÉ©cupÉ©ration des statistiques globales...', 'test');
     try {
       const stats = await axios.get(`${BASE_URL}/admin/stats`, {
         headers: { Authorization: `Bearer ${adminToken}` }
       });
-      log('Statistiques récupérées', 'success');
+      log('Statistiques rÉ©cupÉ©rÉ©es', 'success');
       log(`Entreprises actives: ${stats.data.active_organizations}`, 'info');
       log(`Entreprises en attente: ${stats.data.pending_organizations}`, 'info');
-      log(`Étudiants: ${stats.data.total_students}`, 'info');
+      log(`É‰tudiants: ${stats.data.total_students}`, 'info');
     } catch (error) {
       log(`Erreur stats: ${error.response?.data?.error || error.message}`, 'error');
     }
 
     // 1.3 Liste des organisations
-    log('Test: Récupération de toutes les organisations...', 'test');
+    log('Test: RÉ©cupÉ©ration de toutes les organisations...', 'test');
     try {
       const orgs = await axios.get(`${BASE_URL}/admin/organizations`, {
         headers: { Authorization: `Bearer ${adminToken}` }
       });
-      log(`${orgs.data.total} organisations trouvées`, 'success');
+      log(`${orgs.data.total} organisations trouvÉ©es`, 'success');
     } catch (error) {
       log(`Erreur liste orgs: ${error.response?.data?.error || error.message}`, 'error');
     }
 
     // 2. ORGANISATION
     console.log('\n' + '-'.repeat(60));
-    log('2️⃣  TESTS ORGANISATION', 'test');
+    log('2ï¸ƒ£  TESTS ORGANISATION', 'test');
     console.log('-'.repeat(60));
 
     // 2.1 Inscription organisation
@@ -111,7 +111,7 @@ async function runTests() {
         siret: '12345678901234'
       });
       orgId = orgRegister.data.organization.id;
-      log('Organisation inscrite avec succès', 'success');
+      log('Organisation inscrite avec succÉ¨s', 'success');
       log(`ID: ${orgId}`, 'info');
       log(`Statut: ${orgRegister.data.organization.status}`, 'info');
     } catch (error) {
@@ -119,17 +119,17 @@ async function runTests() {
       return;
     }
 
-    // 2.2 Tentative de connexion (devrait échouer - pending)
-    log('Test: Tentative de connexion (devrait échouer - pending)...', 'test');
+    // 2.2 Tentative de connexion (devrait É©chouer - pending)
+    log('Test: Tentative de connexion (devrait É©chouer - pending)...', 'test');
     try {
       await axios.post(`${BASE_URL}/organization/login`, {
         email: orgEmail,
         password: 'test123'
       });
-      log('ERREUR: La connexion a réussi alors qu\'elle devrait échouer', 'error');
+      log('ERREUR: La connexion a rÉ©ussi alors qu\'elle devrait É©chouer', 'error');
     } catch (error) {
       if (error.response?.status === 403) {
-        log('Connexion refusée comme prévu (statut pending)', 'success');
+        log('Connexion refusÉ©e comme prÉ©vu (statut pending)', 'success');
       } else {
         log(`Erreur inattendue: ${error.response?.data?.error || error.message}`, 'error');
       }
@@ -144,14 +144,14 @@ async function runTests() {
       }, {
         headers: { Authorization: `Bearer ${adminToken}` }
       });
-      log('Organisation approuvée', 'success');
+      log('Organisation approuvÉ©e', 'success');
     } catch (error) {
       log(`Erreur approbation: ${error.response?.data?.error || error.message}`, 'error');
       return;
     }
 
-    // 2.4 Connexion organisation (après approbation)
-    log('Test: Connexion de l\'organisation (après approbation)...', 'test');
+    // 2.4 Connexion organisation (aprÉ¨s approbation)
+    log('Test: Connexion de l\'organisation (aprÉ¨s approbation)...', 'test');
     await sleep(1000); // Attendre 1 seconde
     try {
       const orgLogin = await axios.post(`${BASE_URL}/organization/login`, {
@@ -160,65 +160,65 @@ async function runTests() {
       });
       orgToken = orgLogin.data.token;
       accessCode = orgLogin.data.organization.access_code;
-      log('Connexion organisation réussie', 'success');
-      log(`Code d'accès: ${accessCode}`, 'info');
+      log('Connexion organisation rÉ©ussie', 'success');
+      log(`Code d'accÉ¨s: ${accessCode}`, 'info');
     } catch (error) {
       log(`Erreur connexion org: ${error.response?.data?.error || error.message}`, 'error');
       return;
     }
 
-    // 2.5 Récupération des infos organisation
-    log('Test: Récupération des infos de l\'organisation...', 'test');
+    // 2.5 RÉ©cupÉ©ration des infos organisation
+    log('Test: RÉ©cupÉ©ration des infos de l\'organisation...', 'test');
     try {
       const orgInfo = await axios.get(`${BASE_URL}/organization/${orgId}`, {
         headers: { Authorization: `Bearer ${orgToken}` }
       });
-      log('Infos organisation récupérées', 'success');
+      log('Infos organisation rÉ©cupÉ©rÉ©es', 'success');
       log(`Nom: ${orgInfo.data.name}`, 'info');
       log(`Statut: ${orgInfo.data.status}`, 'info');
     } catch (error) {
       log(`Erreur infos org: ${error.response?.data?.error || error.message}`, 'error');
     }
 
-    // 3. CODE D'ACCÈS
+    // 3. CODE D'ACCÉˆS
     console.log('\n' + '-'.repeat(60));
-    log('3️⃣  TESTS CODE D\'ACCÈS', 'test');
+    log('3ï¸ƒ£  TESTS CODE D\'ACCÉˆS', 'test');
     console.log('-'.repeat(60));
 
     // 3.1 Validation du code
-    log('Test: Validation du code d\'accès...', 'test');
+    log('Test: Validation du code d\'accÉ¨s...', 'test');
     try {
       const codeValidation = await axios.post(`${BASE_URL}/auth/validate-code`, {
         accessCode: accessCode
       });
-      log('Code validé avec succès', 'success');
+      log('Code validÉ© avec succÉ¨s', 'success');
       log(`Organisation: ${codeValidation.data.organization.name}`, 'info');
     } catch (error) {
       log(`Erreur validation code: ${error.response?.data?.error || error.message}`, 'error');
     }
 
     // 3.2 Validation d'un code invalide
-    log('Test: Validation d\'un code invalide (devrait échouer)...', 'test');
+    log('Test: Validation d\'un code invalide (devrait É©chouer)...', 'test');
     try {
       await axios.post(`${BASE_URL}/auth/validate-code`, {
         accessCode: 'XXXX-XXXX-XXXX'
       });
-      log('ERREUR: Le code invalide a été accepté', 'error');
+      log('ERREUR: Le code invalide a É©tÉ© acceptÉ©', 'error');
     } catch (error) {
       if (error.response?.status === 404) {
-        log('Code invalide rejeté comme prévu', 'success');
+        log('Code invalide rejetÉ© comme prÉ©vu', 'success');
       } else {
         log(`Erreur inattendue: ${error.response?.data?.error || error.message}`, 'error');
       }
     }
 
-    // 4. ÉTUDIANT
+    // 4. É‰TUDIANT
     console.log('\n' + '-'.repeat(60));
-    log('4️⃣  TESTS ÉTUDIANT', 'test');
+    log('4ï¸ƒ£  TESTS É‰TUDIANT', 'test');
     console.log('-'.repeat(60));
 
-    // 4.1 Inscription étudiant avec code
-    log('Test: Inscription d\'un étudiant avec code...', 'test');
+    // 4.1 Inscription É©tudiant avec code
+    log('Test: Inscription d\'un É©tudiant avec code...', 'test');
     const studentEmail = `student${Date.now()}@example.com`;
     try {
       const studentRegister = await axios.post(`${BASE_URL}/auth/register`, {
@@ -230,16 +230,16 @@ async function runTests() {
       });
       studentToken = studentRegister.data.token;
       studentId = studentRegister.data.student.id;
-      log('Étudiant inscrit avec succès', 'success');
+      log('É‰tudiant inscrit avec succÉ¨s', 'success');
       log(`ID: ${studentId}`, 'info');
       log(`Organisation: ${studentRegister.data.student.organization_id}`, 'info');
     } catch (error) {
-      log(`Erreur inscription étudiant: ${error.response?.data?.error || error.message}`, 'error');
+      log(`Erreur inscription É©tudiant: ${error.response?.data?.error || error.message}`, 'error');
       return;
     }
 
-    // 4.2 Inscription sans code (devrait échouer)
-    log('Test: Inscription sans code (devrait échouer)...', 'test');
+    // 4.2 Inscription sans code (devrait É©chouer)
+    log('Test: Inscription sans code (devrait É©chouer)...', 'test');
     try {
       await axios.post(`${BASE_URL}/auth/register`, {
         firstName: 'Jane',
@@ -247,35 +247,35 @@ async function runTests() {
         email: `jane${Date.now()}@example.com`,
         password: 'jane123'
       });
-      log('ERREUR: L\'inscription sans code a réussi', 'error');
+      log('ERREUR: L\'inscription sans code a rÉ©ussi', 'error');
     } catch (error) {
       if (error.response?.status === 400) {
-        log('Inscription sans code refusée comme prévu', 'success');
+        log('Inscription sans code refusÉ©e comme prÉ©vu', 'success');
       } else {
         log(`Erreur inattendue: ${error.response?.data?.error || error.message}`, 'error');
       }
     }
 
-    // 4.3 Connexion étudiant
-    log('Test: Connexion de l\'étudiant...', 'test');
+    // 4.3 Connexion É©tudiant
+    log('Test: Connexion de l\'É©tudiant...', 'test');
     try {
       const studentLogin = await axios.post(`${BASE_URL}/auth/login`, {
         email: studentEmail,
         password: 'john123'
       });
       studentToken = studentLogin.data.token;
-      log('Connexion étudiant réussie', 'success');
+      log('Connexion É©tudiant rÉ©ussie', 'success');
     } catch (error) {
-      log(`Erreur connexion étudiant: ${error.response?.data?.error || error.message}`, 'error');
+      log(`Erreur connexion É©tudiant: ${error.response?.data?.error || error.message}`, 'error');
     }
 
     // 5. COURS
     console.log('\n' + '-'.repeat(60));
-    log('5️⃣  TESTS COURS', 'test');
+    log('5ï¸ƒ£  TESTS COURS', 'test');
     console.log('-'.repeat(60));
 
-    // 5.1 Récupération des cours disponibles
-    log('Test: Récupération des cours disponibles...', 'test');
+    // 5.1 RÉ©cupÉ©ration des cours disponibles
+    log('Test: RÉ©cupÉ©ration des cours disponibles...', 'test');
     try {
       const courses = await axios.get(`${BASE_URL}/onboarding/courses`, {
         headers: { Authorization: `Bearer ${studentToken}` }
@@ -287,73 +287,73 @@ async function runTests() {
 
     // 5.2 Choix d'un cours
     log('Test: Choix d\'un cours (JavaScript)...', 'test');
-    log('⏳ Génération du module jour 1 en cours (15-25 secondes)...', 'warning');
+    log('³ GÉ©nÉ©ration du module jour 1 en cours (15-25 secondes)...', 'warning');
     try {
       const chooseCourse = await axios.post(`${BASE_URL}/onboarding/choose-course`, {
         subject: 'JavaScript',
-        level: 'débutant'
+        level: 'dÉ©butant'
       }, {
         headers: { Authorization: `Bearer ${studentToken}` },
         timeout: 60000 // 60 secondes
       });
       courseId = chooseCourse.data.course.id;
       enrollmentId = chooseCourse.data.enrollment.id;
-      log('Cours choisi avec succès', 'success');
+      log('Cours choisi avec succÉ¨s', 'success');
       log(`Course ID: ${courseId}`, 'info');
       log(`Enrollment ID: ${enrollmentId}`, 'info');
     } catch (error) {
       log(`Erreur choix cours: ${error.response?.data?.error || error.message}`, 'error');
       if (error.code === 'ECONNABORTED') {
-        log('Timeout: La génération a pris trop de temps', 'warning');
+        log('Timeout: La gÉ©nÉ©ration a pris trop de temps', 'warning');
       }
       return;
     }
 
-    // 5.3 Récupération des cours de l'étudiant
-    log('Test: Récupération des cours de l\'étudiant...', 'test');
+    // 5.3 RÉ©cupÉ©ration des cours de l'É©tudiant
+    log('Test: RÉ©cupÉ©ration des cours de l\'É©tudiant...', 'test');
     try {
       const studentCourses = await axios.get(`${BASE_URL}/students/courses`, {
         headers: { Authorization: `Bearer ${studentToken}` }
       });
-      log(`${studentCourses.data.length} cours trouvés`, 'success');
+      log(`${studentCourses.data.length} cours trouvÉ©s`, 'success');
     } catch (error) {
-      log(`Erreur cours étudiant: ${error.response?.data?.error || error.message}`, 'error');
+      log(`Erreur cours É©tudiant: ${error.response?.data?.error || error.message}`, 'error');
     }
 
-    // 5.4 Récupération des modules du cours
-    log('Test: Récupération des modules du cours...', 'test');
+    // 5.4 RÉ©cupÉ©ration des modules du cours
+    log('Test: RÉ©cupÉ©ration des modules du cours...', 'test');
     try {
       const modules = await axios.get(`${BASE_URL}/courses/${courseId}/modules`, {
         headers: { Authorization: `Bearer ${studentToken}` }
       });
       if (modules.data.length > 0) {
         moduleId = modules.data[0].id;
-        log(`${modules.data.length} modules trouvés`, 'success');
+        log(`${modules.data.length} modules trouvÉ©s`, 'success');
         log(`Premier module: ${modules.data[0].title}`, 'info');
       } else {
-        log('Aucun module trouvé', 'warning');
+        log('Aucun module trouvÉ©', 'warning');
       }
     } catch (error) {
       log(`Erreur modules: ${error.response?.data?.error || error.message}`, 'error');
     }
 
-    // 6. VÉRIFICATIONS FINALES
+    // 6. VÉ‰RIFICATIONS FINALES
     console.log('\n' + '-'.repeat(60));
-    log('6️⃣  VÉRIFICATIONS FINALES', 'test');
+    log('6ï¸ƒ£  VÉ‰RIFICATIONS FINALES', 'test');
     console.log('-'.repeat(60));
 
-    // 6.1 Organisation voit son étudiant
-    log('Test: L\'organisation voit son étudiant...', 'test');
+    // 6.1 Organisation voit son É©tudiant
+    log('Test: L\'organisation voit son É©tudiant...', 'test');
     try {
       const orgStudents = await axios.get(`${BASE_URL}/organization/${orgId}/students`, {
         headers: { Authorization: `Bearer ${orgToken}` }
       });
-      log(`${orgStudents.data.students.length} étudiant(s) trouvé(s)`, 'success');
+      log(`${orgStudents.data.students.length} É©tudiant(s) trouvÉ©(s)`, 'success');
       if (orgStudents.data.students.length > 0) {
-        log(`Étudiant: ${orgStudents.data.students[0].first_name} ${orgStudents.data.students[0].last_name}`, 'info');
+        log(`É‰tudiant: ${orgStudents.data.students[0].first_name} ${orgStudents.data.students[0].last_name}`, 'info');
       }
     } catch (error) {
-      log(`Erreur étudiants org: ${error.response?.data?.error || error.message}`, 'error');
+      log(`Erreur É©tudiants org: ${error.response?.data?.error || error.message}`, 'error');
     }
 
     // 6.2 Stats organisation
@@ -362,73 +362,73 @@ async function runTests() {
       const orgStats = await axios.get(`${BASE_URL}/organization/${orgId}/stats`, {
         headers: { Authorization: `Bearer ${orgToken}` }
       });
-      log('Statistiques récupérées', 'success');
-      log(`Étudiants: ${orgStats.data.total_students}`, 'info');
-      log(`Étudiants actifs: ${orgStats.data.active_students}`, 'info');
+      log('Statistiques rÉ©cupÉ©rÉ©es', 'success');
+      log(`É‰tudiants: ${orgStats.data.total_students}`, 'info');
+      log(`É‰tudiants actifs: ${orgStats.data.active_students}`, 'info');
     } catch (error) {
       log(`Erreur stats org: ${error.response?.data?.error || error.message}`, 'error');
     }
 
-    // 6.3 Stats globales mises à jour
-    log('Test: Statistiques globales mises à jour...', 'test');
+    // 6.3 Stats globales mises É  jour
+    log('Test: Statistiques globales mises É  jour...', 'test');
     try {
       const finalStats = await axios.get(`${BASE_URL}/admin/stats`, {
         headers: { Authorization: `Bearer ${adminToken}` }
       });
       log('Statistiques finales', 'success');
       log(`Entreprises actives: ${finalStats.data.active_organizations}`, 'info');
-      log(`Étudiants: ${finalStats.data.total_students}`, 'info');
-      log(`Revenus mensuels: ${finalStats.data.active_organizations * 100}€`, 'info');
+      log(`É‰tudiants: ${finalStats.data.total_students}`, 'info');
+      log(`Revenus mensuels: ${finalStats.data.active_organizations * 100}‚¬`, 'info');
     } catch (error) {
       log(`Erreur stats finales: ${error.response?.data?.error || error.message}`, 'error');
     }
 
-    // 7. TESTS DE SÉCURITÉ
+    // 7. TESTS DE SÉ‰CURITÉ‰
     console.log('\n' + '-'.repeat(60));
-    log('7️⃣  TESTS DE SÉCURITÉ', 'test');
+    log('7ï¸ƒ£  TESTS DE SÉ‰CURITÉ‰', 'test');
     console.log('-'.repeat(60));
 
-    // 7.1 Accès sans token
-    log('Test: Accès sans token (devrait échouer)...', 'test');
+    // 7.1 AccÉ¨s sans token
+    log('Test: AccÉ¨s sans token (devrait É©chouer)...', 'test');
     try {
       await axios.get(`${BASE_URL}/students/courses`);
-      log('ERREUR: Accès autorisé sans token', 'error');
+      log('ERREUR: AccÉ¨s autorisÉ© sans token', 'error');
     } catch (error) {
       if (error.response?.status === 401) {
-        log('Accès refusé comme prévu', 'success');
+        log('AccÉ¨s refusÉ© comme prÉ©vu', 'success');
       } else {
         log(`Erreur inattendue: ${error.response?.data?.error || error.message}`, 'error');
       }
     }
 
-    // 7.2 Étudiant essaie d'accéder aux routes admin
-    log('Test: Étudiant essaie d\'accéder aux routes admin (devrait échouer)...', 'test');
+    // 7.2 É‰tudiant essaie d'accÉ©der aux routes admin
+    log('Test: É‰tudiant essaie d\'accÉ©der aux routes admin (devrait É©chouer)...', 'test');
     try {
       await axios.get(`${BASE_URL}/admin/stats`, {
         headers: { Authorization: `Bearer ${studentToken}` }
       });
-      log('ERREUR: Étudiant a accès aux routes admin', 'error');
+      log('ERREUR: É‰tudiant a accÉ¨s aux routes admin', 'error');
     } catch (error) {
       if (error.response?.status === 403) {
-        log('Accès refusé comme prévu', 'success');
+        log('AccÉ¨s refusÉ© comme prÉ©vu', 'success');
       } else {
         log(`Erreur inattendue: ${error.response?.data?.error || error.message}`, 'error');
       }
     }
 
-    // RÉSUMÉ
+    // RÉ‰SUMÉ‰
     console.log('\n' + '='.repeat(60));
-    log('📊 RÉSUMÉ DES TESTS', 'info');
+    log('ðŸ“Š RÉ‰SUMÉ‰ DES TESTS', 'info');
     console.log('='.repeat(60));
-    log('✅ Super Admin: Connexion, stats, approbation', 'success');
-    log('✅ Organisation: Inscription, approbation, connexion, code', 'success');
-    log('✅ Code d\'accès: Validation, génération automatique', 'success');
-    log('✅ Étudiant: Inscription avec code, connexion, cours', 'success');
-    log('✅ Cours: Choix, génération module, progression', 'success');
-    log('✅ Sécurité: Tokens, rôles, accès protégés', 'success');
+    log('œ… Super Admin: Connexion, stats, approbation', 'success');
+    log('œ… Organisation: Inscription, approbation, connexion, code', 'success');
+    log('œ… Code d\'accÉ¨s: Validation, gÉ©nÉ©ration automatique', 'success');
+    log('œ… É‰tudiant: Inscription avec code, connexion, cours', 'success');
+    log('œ… Cours: Choix, gÉ©nÉ©ration module, progression', 'success');
+    log('œ… SÉ©curitÉ©: Tokens, rÉ´les, accÉ¨s protÉ©gÉ©s', 'success');
     console.log('='.repeat(60) + '\n');
 
-    log('🎉 TOUS LES TESTS SONT TERMINÉS !', 'success');
+    log('ðŸŽ‰ TOUS LES TESTS SONT TERMINÉ‰S !', 'success');
 
   } catch (error) {
     log(`Erreur fatale: ${error.message}`, 'error');
@@ -436,5 +436,6 @@ async function runTests() {
   }
 }
 
-// Exécuter les tests
+// ExÉ©cuter les tests
 runTests().catch(console.error);
+

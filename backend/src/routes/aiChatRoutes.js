@@ -1,6 +1,8 @@
+
 import express from 'express';
 import { authenticateToken } from '../middleware/auth.js';
-import { getGeminiModel } from '../config/gemini.js';
+import { Mistral } from '@mistralai/mistralai';
+import { getNextMistralKey } from '../config/mistral.js';
 
 const router = express.Router();
 
@@ -27,7 +29,7 @@ CONTEXTE DU COURS:
         contextPrompt += `📖 Module actuel: ${courseContext.moduleTitle}\n`;
       }
       if (courseContext.stepTitle) {
-        contextPrompt += `📝 Étape actuelle: ${courseContext.stepTitle}\n`;
+        contextPrompt += `📍 Étape actuelle: ${courseContext.stepTitle}\n`;
       }
       if (courseContext.content) {
         contextPrompt += `\n📋 Contenu de la leçon:\n${courseContext.content}\n`;
@@ -107,22 +109,18 @@ HISTORIQUE DE CONVERSATION:`;
 
     contextPrompt += `\n\n👤 Étudiant: ${message}\n\n🤖 Assistant (réponds de manière structurée, professionnelle et avec des émojis):`;
 
-    // Get AI model
-    const model = getGeminiModel();
+    // Generate response with Mistral AI (text mode)
+    const apiKey = getNextMistralKey();
+    const mistralClient = new Mistral({ apiKey });
 
-    // Generate response with specific configuration for better formatting
-    const result = await model.generateContent({
-      contents: [{ role: "user", parts: [{ text: contextPrompt }] }],
-      generationConfig: {
-        temperature: 0.8,
-        topP: 0.95,
-        topK: 40,
-        maxOutputTokens: 2048,
-      }
+    const chatResponse = await mistralClient.chat.complete({
+      model: 'mistral-large-latest',
+      messages: [{ role: 'user', content: contextPrompt }],
+      temperature: 0.7,
+      max_tokens: 2048
     });
-    
-    const response = result.response;
-    const aiResponse = response.text();
+
+    const aiResponse = chatResponse.choices[0].message.content.trim();
 
     res.json({
       response: aiResponse,
@@ -139,4 +137,3 @@ HISTORIQUE DE CONVERSATION:`;
 });
 
 export default router;
-

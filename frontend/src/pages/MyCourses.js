@@ -6,12 +6,16 @@ import {
   BookOpen,
   Calendar,
   Clock,
-  CheckCircle,
-  FileText,
   Award,
   ArrowRight,
   Trash2,
-  AlertCircle
+  Sparkles,
+  TrendingUp,
+  FileText,
+  Bookmark,
+  Plus,
+  Zap,
+  PlayCircle
 } from 'lucide-react';
 import AIChatAssistant from '../components/AIChatAssistant';
 import './MyCourses.css';
@@ -28,6 +32,14 @@ const MyCourses = () => {
 
   useEffect(() => {
     fetchEnrollments();
+
+    const interval = setInterval(() => {
+      if (!document.hidden) {
+        fetchEnrollments();
+      }
+    }, 10000);
+
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -55,465 +67,224 @@ const MyCourses = () => {
       const response = await axios.get(`/modules/enrollment/${enrollmentId}/daily`);
       setDailyModule(response.data);
     } catch (error) {
-      console.error('Erreur:', error);
+      setDailyModule(null);
     }
   };
 
   const handleDeleteCourse = async (enrollmentId) => {
     try {
       await axios.delete(`/students/enrollments/${enrollmentId}`);
-      
-      // Rafraîchir la liste des cours
       const updatedEnrollments = enrollments.filter(e => e.id !== enrollmentId);
       setEnrollments(updatedEnrollments);
-      
-      // Si le cours supprimé était sélectionné, sélectionner le premier cours restant
       if (selectedEnrollment?.id === enrollmentId) {
         setSelectedEnrollment(updatedEnrollments[0] || null);
       }
-      
       setDeleteConfirm(null);
     } catch (error) {
-      console.error('Erreur lors de la suppression:', error);
-      alert('Erreur lors de la suppression du cours');
+      console.error('Erreur:', error);
     }
   };
 
   if (loading) {
-    return <div className="loading">Chargement...</div>;
-  }
-
-  if (enrollments.length === 0) {
     return (
-      <div className="no-courses">
-        <BookOpen size={64} />
-        <h2>Aucun cours en cours</h2>
-        <p>Commencez une nouvelle formation pour débuter votre apprentissage</p>
-        <button className="btn-primary">Choisir une formation</button>
+      <div className="module-detail-loading">
+        <div className="spinner"></div>
+        <p>Chargement...</p>
       </div>
     );
   }
 
-  const activeEnrollment = selectedEnrollment;
-  const progress = activeEnrollment
-    ? ((activeEnrollment.current_day / activeEnrollment.courses.duration_days) * 100).toFixed(0)
+  const progress = selectedEnrollment
+    ? ((selectedEnrollment.current_day / selectedEnrollment.courses.duration_days) * 100).toFixed(0)
     : 0;
 
   return (
-    <div className="my-courses" style={{ maxWidth: '1600px', margin: '0 auto' }}>
-      <div className="page-header" style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <h1 style={{ fontSize: '32px', fontWeight: '700', color: '#111827', marginBottom: '8px' }}>Mes Cours</h1>
-          <p style={{ color: '#6b7280', fontSize: '16px' }}>Suivez votre progression et accédez à vos modules</p>
+    <div className="my-courses">
+      <header className="page-header-elite">
+        <div className="header-text-block">
+          <h1 className="academy-title">Mon Académie</h1>
+          <p className="academy-subtitle">Écosystème de Formation Supérieure & Brainet</p>
         </div>
+        <div className="ai-consultant-btn" onClick={() => setIsChatOpen(true)}>
+          <div className="spark-box">
+            <Sparkles size={16} />
+          </div>
+          <span>Brainet assistant</span>
+        </div>
+      </header>
 
-        {/* AI Chat Button */}
-        <button
-          onClick={() => setIsChatOpen(true)}
-          style={{
-            width: '80px',
-            height: '80px',
-            border: 'none',
-            background: 'transparent',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            transition: 'all 0.3s',
-            padding: 0,
-            flexShrink: 0
-          }}
-          onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
-          onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
-          title="Assistant IA"
-        >
-          <img 
-            src="/images/ic.png" 
-            alt="AI Assistant" 
-            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-          />
-        </button>
-      </div>
-
-      <div className="courses-layout" style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '24px' }}>
-        {/* Sidebar avec liste des cours */}
-        <div className="courses-sidebar" style={{ 
-          background: 'white', 
-          borderRadius: '12px', 
-          padding: '20px', 
-          border: '1px solid #e5e7eb',
-          height: 'fit-content',
-          position: 'sticky',
-          top: '88px'
-        }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '600', color: '#111827', marginBottom: '16px' }}>Vos formations</h3>
-          {enrollments.map((enrollment) => (
-            <div
-              key={enrollment.id}
-              className={`course-item ${
-                selectedEnrollment?.id === enrollment.id ? 'active' : ''
-              }`}
-              style={{
-                padding: '16px',
-                borderRadius: '10px',
-                marginBottom: '12px',
-                border: selectedEnrollment?.id === enrollment.id ? '2px solid #667eea' : '2px solid transparent',
-                background: selectedEnrollment?.id === enrollment.id ? '#ede9fe' : '#fafbfc',
-                transition: 'all 0.15s',
-                position: 'relative'
-              }}
-            >
-              <div 
+      {enrollments.length > 0 ? (
+        <div className="courses-layout">
+          {/* 1. Horizontal navigator for courses */}
+          <div className="course-scroller">
+            {enrollments.map((enrollment) => (
+              <div
+                key={enrollment.id}
+                className={`mini-course-card ${selectedEnrollment?.id === enrollment.id ? 'active' : ''}`}
                 onClick={() => setSelectedEnrollment(enrollment)}
-                style={{ cursor: 'pointer' }}
               >
-                <div className="course-item-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                  <BookOpen size={20} style={{ color: '#667eea' }} />
-                  <span className={`status-badge ${enrollment.status}`} style={{
-                    padding: '4px 10px',
-                    borderRadius: '12px',
-                    fontSize: '11px',
-                    fontWeight: '600',
-                    background: enrollment.status === 'active' ? '#d1fae5' : '#dbeafe',
-                    color: enrollment.status === 'active' ? '#065f46' : '#1e40af'
-                  }}>
-                    {enrollment.status === 'active' ? 'En cours' : 'Terminé'}
-                  </span>
-                </div>
-                <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#111827', marginBottom: '12px' }}>{enrollment.courses.title}</h4>
-                <div className="course-item-progress" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div className="progress-bar-small" style={{ height: '6px', background: '#e5e7eb', borderRadius: '3px', overflow: 'hidden' }}>
-                    <div
-                      className="progress-fill-small"
-                      style={{
-                        height: '100%',
-                        background: 'linear-gradient(90deg, #667eea 0%, #764ba2 100%)',
-                        borderRadius: '3px',
-                        width: `${
-                          (enrollment.current_day / enrollment.courses.duration_days) * 100
-                        }%`,
-                        transition: 'width 0.3s ease'
-                      }}
-                    ></div>
-                  </div>
-                  <span style={{ fontSize: '12px', color: '#6b7280' }}>
-                    Jour {enrollment.current_day}/{enrollment.courses.duration_days}
-                  </span>
-                </div>
-              </div>
-              
-              {/* Bouton de suppression */}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDeleteConfirm(enrollment.id);
-                }}
-                style={{
-                  position: 'absolute',
-                  top: '12px',
-                  right: '12px',
-                  background: 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: '6px',
-                  borderRadius: '6px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  transition: 'all 0.2s',
-                  opacity: 0.6
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.background = '#fee2e2';
-                  e.currentTarget.style.opacity = 1;
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.opacity = 0.6;
-                }}
-                title="Supprimer ce cours"
-              >
-                <Trash2 size={16} style={{ color: '#dc2626' }} />
-              </button>
-            </div>
-          ))}
-        </div>
-
-        {/* Contenu principal */}
-        <div className="course-content" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          {activeEnrollment && (
-            <>
-              {/* En-tête du cours */}
-              <div className="course-detail-header" style={{
-                background: 'white',
-                borderRadius: '12px',
-                padding: '32px',
-                border: '1px solid #e5e7eb'
-              }}>
-                <div>
-                  <h2 style={{ fontSize: '28px', fontWeight: '700', color: '#111827', marginBottom: '8px' }}>{activeEnrollment.courses.title}</h2>
-                  <p style={{ color: '#6b7280', marginBottom: '24px' }}>{activeEnrollment.courses.description}</p>
-                </div>
-                <div className="course-stats" style={{ display: 'flex', gap: '32px' }}>
-                  <div className="stat-item" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <Calendar size={20} style={{ color: '#667eea' }} />
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span className="stat-label" style={{ fontSize: '12px', color: '#6b7280' }}>Jour actuel</span>
-                      <span className="stat-value" style={{ fontSize: '20px', fontWeight: '700', color: '#111827' }}>
-                        {activeEnrollment.current_day}/{activeEnrollment.courses.duration_days}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="stat-item" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <Award size={20} style={{ color: '#667eea' }} />
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span className="stat-label" style={{ fontSize: '12px', color: '#6b7280' }}>Progression</span>
-                      <span className="stat-value" style={{ fontSize: '20px', fontWeight: '700', color: '#111827' }}>{progress}%</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Module du jour - APERÇU COMPACT */}
-              {dailyModule && (
-                <div className="daily-module-card" style={{
-                  background: 'white',
-                  borderRadius: '12px',
-                  padding: '32px',
-                  border: '1px solid #e5e7eb'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '24px' }}>
-                    <div style={{ flex: 1 }}>
-                      <span className="module-badge" style={{
-                        display: 'inline-block',
-                        padding: '6px 12px',
-                        background: '#ede9fe',
-                        color: '#667eea',
-                        borderRadius: '6px',
-                        fontSize: '11px',
-                        fontWeight: '700',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.5px',
-                        marginBottom: '12px'
-                      }}>Module du jour</span>
-                      <h3 style={{ fontSize: '24px', fontWeight: '700', color: '#111827', marginBottom: '12px' }}>{dailyModule.module.title}</h3>
-                      <div className="module-meta" style={{ display: 'flex', gap: '20px', fontSize: '14px', color: '#6b7280', marginBottom: '16px' }}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <Clock size={16} />
-                          {dailyModule.module.estimated_duration} min
-                        </span>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <Calendar size={16} />
-                          Jour {dailyModule.module.day_number}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Stats compactes */}
-                  <div style={{ 
-                    display: 'grid', 
-                    gridTemplateColumns: 'repeat(3, 1fr)', 
-                    gap: '16px',
-                    marginBottom: '24px'
-                  }}>
-                    <div style={{
-                      padding: '16px',
-                      background: '#fafbfc',
-                      borderRadius: '10px',
-                      border: '1px solid #e5e7eb',
-                      textAlign: 'center'
-                    }}>
-                      <CheckCircle size={20} style={{ color: '#10b981', marginBottom: '8px' }} />
-                      <p style={{ fontSize: '20px', fontWeight: '700', color: '#111827', marginBottom: '4px' }}>
-                        {dailyModule.module.content?.steps?.length || 0}
-                      </p>
-                      <p style={{ fontSize: '12px', color: '#6b7280' }}>Étapes</p>
-                    </div>
-                    
-                    <div style={{
-                      padding: '16px',
-                      background: '#fafbfc',
-                      borderRadius: '10px',
-                      border: '1px solid #e5e7eb',
-                      textAlign: 'center'
-                    }}>
-                      <FileText size={20} style={{ color: '#667eea', marginBottom: '8px' }} />
-                      <p style={{ fontSize: '20px', fontWeight: '700', color: '#111827', marginBottom: '4px' }}>
-                        {dailyModule.module.exercises?.length || 0}
-                      </p>
-                      <p style={{ fontSize: '12px', color: '#6b7280' }}>Exercices</p>
-                    </div>
-
-                    <div style={{
-                      padding: '16px',
-                      background: '#fafbfc',
-                      borderRadius: '10px',
-                      border: '1px solid #e5e7eb',
-                      textAlign: 'center'
-                    }}>
-                      <Award size={20} style={{ color: '#f59e0b', marginBottom: '8px' }} />
-                      <p style={{ fontSize: '20px', fontWeight: '700', color: '#111827', marginBottom: '4px' }}>
-                        {dailyModule.module.daily_quiz?.questions?.length || 0}
-                      </p>
-                      <p style={{ fontSize: '12px', color: '#6b7280' }}>Questions</p>
-                    </div>
-                  </div>
-
-                  {/* Bouton pour commencer */}
-                  <button 
-                    onClick={() => navigate(`/dashboard/module/${dailyModule.module.id}`)}
-                    style={{
-                      width: '100%',
-                      padding: '16px',
-                      borderRadius: '10px',
-                      fontSize: '16px',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                      color: 'white',
-                      border: 'none',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '10px',
-                      transition: 'all 0.2s'
-                    }}
-                    onMouseOver={(e) => {
-                      e.currentTarget.style.transform = 'translateY(-2px)';
-                      e.currentTarget.style.boxShadow = '0 4px 16px rgba(102, 126, 234, 0.3)';
-                    }}
-                    onMouseOut={(e) => {
-                      e.currentTarget.style.transform = 'translateY(0)';
-                      e.currentTarget.style.boxShadow = 'none';
-                    }}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '10px', fontWeight: 800, color: 'var(--accent-primary)' }}>{enrollment.status === 'active' ? 'EN COURS' : 'COMPLÉTÉ'}</span>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setDeleteConfirm(enrollment.id); }}
+                    style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
                   >
-                    Commencer le module
-                    <ArrowRight size={20} />
+                    <Trash2 size={12} color="#94a3b8" />
                   </button>
+                </div>
+                <h4>{enrollment.courses.title}</h4>
+                <div className="mini-progress-bar">
+                  <div
+                    className="mini-progress-fill"
+                    style={{ width: `${(enrollment.current_day / enrollment.courses.duration_days) * 100}%` }}
+                  ></div>
+                </div>
+              </div>
+            ))}
+            <div className="mini-course-card" onClick={() => navigate('/choose-course')} style={{ borderStyle: 'dashed', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
+              <Plus size={18} />
+            </div>
+          </div>
 
-                  {dailyModule.is_evaluation_day && (
-                    <div className="evaluation-alert" style={{
-                      marginTop: '24px',
-                      padding: '24px',
-                      background: 'linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%)',
-                      borderRadius: '10px',
-                      border: '2px solid #667eea',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '16px'
-                    }}>
-                      <Award size={24} style={{ color: '#667eea', flexShrink: 0 }} />
-                      <div style={{ flex: 1 }}>
-                        <h4 style={{ fontSize: '18px', fontWeight: '600', color: '#111827', marginBottom: '6px' }}>Évaluation hebdomadaire disponible !</h4>
-                        <p style={{ color: '#6b7280', fontSize: '14px' }}>
-                          Testez vos connaissances de la semaine avec une évaluation
-                          complète
-                        </p>
+          {/* 2. Elite Digital Academy Hub */}
+          {selectedEnrollment && (
+            <div className="elite-academy-grid">
+              {/* GLOBAL OVERVIEW CARD */}
+              <div className="academy-card info-card shadow-pro">
+                <div className="card-header-elite">
+                  <div className="header-icon-box blue"><BookOpen size={20} /></div>
+                  <div className="header-title-stack">
+                    <h2>Vue d'ensemble</h2>
+                    <p>{selectedEnrollment.courses.title}</p>
+                  </div>
+                </div>
+
+                <div className="card-body-elite">
+                  <p className="academy-desc">{selectedEnrollment.courses.description}</p>
+
+                  <div className="academy-metrics">
+                    <div className="metric-item">
+                      <div className="metric-label">
+                        <Calendar size={14} />
+                        <span>Calendrier</span>
                       </div>
-                      <button className="btn-primary" style={{
-                        padding: '12px 24px',
-                        borderRadius: '10px',
-                        fontSize: '14px',
-                        fontWeight: '600',
-                        cursor: 'pointer',
-                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                        color: 'white',
-                        border: 'none'
-                      }}>Passer l'évaluation</button>
+                      <div className="metric-value">Jour {selectedEnrollment.current_day} / {selectedEnrollment.courses.duration_days}</div>
                     </div>
-                  )}
+
+                    <div className="metric-item">
+                      <div className="metric-label">
+                        <Award size={14} />
+                        <span>Progression</span>
+                      </div>
+                      <div className="metric-value">{progress}% Maîtrisé</div>
+                    </div>
+                  </div>
+
+                  <div className="academy-progress-wrapper">
+                    <div className="progress-status-row">
+                      <span>Avancement du parcours</span>
+                      <strong>{progress}%</strong>
+                    </div>
+                    <div className="elite-progress-bar">
+                      <div className="elite-progress-fill" style={{ width: `${progress}%` }}></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* RECOMMENDED DAILY LESSON CARD */}
+              {dailyModule && (
+                <div className="academy-card lesson-card-elite shadow-pro">
+                  <div className="card-header-elite">
+                    <div className="header-icon-box lesson-icon-pro"><PlayCircle size={24} /></div>
+                    <div className="header-title-stack">
+                      <h2>{dailyModule.is_evaluation_day ? "Évaluation requise" : dailyModule.is_exam_day ? "Examen final" : "Leçon du jour"}</h2>
+                      <p>IA - Semaine {Math.ceil(selectedEnrollment.current_day / 7)}, Jour {selectedEnrollment.current_day}</p>
+                    </div>
+                  </div>
+
+                  <div className="daily-lesson-content">
+                    <h3 className="lesson-main-title">
+                      {dailyModule.is_evaluation_day ? "Test de validation hebdomadaire" :
+                        dailyModule.is_exam_day ? "Examen d'accréditation finale" :
+                          dailyModule.module?.title}
+                    </h3>
+
+                    <div className="lesson-indicators">
+                      <div className="indicator-pill">
+                        <Clock size={16} />
+                        <span>{dailyModule.is_evaluation_day || dailyModule.is_exam_day ? '20m' : dailyModule.module?.estimated_duration + 'm'}</span>
+                      </div>
+                      <div className="indicator-pill">
+                        <FileText size={16} />
+                        <span>{dailyModule.is_evaluation_day ? (dailyModule.evaluation?.questions?.length || 10) : dailyModule.is_exam_day ? (dailyModule.exam?.questions?.length || 20) : (dailyModule.module?.content?.steps?.length || 5)} questions.</span>
+                      </div>
+                    </div>
+
+                    <button
+                      className="academy-action-btn"
+                      onClick={() => {
+                        if (dailyModule.is_evaluation_day) {
+                          navigate(`/dashboard/evaluation/${selectedEnrollment.id}`, {
+                            state: { type: 'evaluation', dayNumber: dailyModule.current_day }
+                          });
+                        } else if (dailyModule.is_exam_day) {
+                          navigate(`/dashboard/evaluation/${selectedEnrollment.id}`, {
+                            state: { type: 'exam' }
+                          });
+                        } else if (dailyModule.module) {
+                          navigate(`/dashboard/module/${dailyModule.module.id}`);
+                        }
+                      }}
+                    >
+                      {dailyModule.is_evaluation_day || dailyModule.is_exam_day ? 'COMMENCER' : 'REPRENDRE'}
+                      <ArrowRight size={18} />
+                    </button>
+                  </div>
                 </div>
               )}
-            </>
+            </div>
           )}
         </div>
-      </div>
-
-      {/* AI Chat Assistant */}
-      <AIChatAssistant
-        isOpen={isChatOpen}
-        onClose={() => setIsChatOpen(false)}
-        courseContext={{
-          courseTitle: 'Mes Cours',
-          content: 'Vue d\'ensemble de tous vos cours et modules'
-        }}
-      />
-
-      {/* Modal de confirmation de suppression */}
-      {deleteConfirm && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(0, 0, 0, 0.5)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000
-        }}>
-          <div style={{
-            background: 'white',
-            borderRadius: '12px',
-            padding: '32px',
-            maxWidth: '480px',
-            width: '90%',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-              <AlertCircle size={24} style={{ color: '#dc2626' }} />
-              <h3 style={{ fontSize: '20px', fontWeight: '700', color: '#111827', margin: 0 }}>
-                Supprimer ce cours ?
-              </h3>
+      ) : (
+        <div className="elite-empty-state-academy">
+          <div className="empty-academy-visual">
+            <div className="empty-icon-ring">
+              <BookOpen size={44} className="icon-main" />
+              <div className="sparkle-dot s1"></div>
+              <div className="sparkle-dot s2"></div>
             </div>
-            
-            <p style={{ color: '#6b7280', marginBottom: '24px', lineHeight: '1.6' }}>
-              Êtes-vous sûr de vouloir supprimer ce cours ? Cette action est irréversible et vous perdrez toute votre progression.
-            </p>
+          </div>
+          <div className="empty-academy-text">
+            <h2>Votre Académie est prête</h2>
+            <p>Il est temps de tracer votre propre voie vers l'excellence. Initiez dès maintenant votre premier parcours d'apprentissage par Brainet Artificielle.</p>
+          </div>
+          <button className="initiate-academy-btn" onClick={() => navigate('/choose-course')}>
+            CRÉER MA PREMIÈRE FORMATION
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      )}
 
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-              <button
-                onClick={() => setDeleteConfirm(null)}
-                style={{
-                  padding: '12px 24px',
-                  borderRadius: '8px',
-                  border: '1px solid #e5e7eb',
-                  background: 'white',
-                  color: '#374151',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-                onMouseOver={(e) => e.currentTarget.style.background = '#f9fafb'}
-                onMouseOut={(e) => e.currentTarget.style.background = 'white'}
-              >
-                Annuler
-              </button>
-              <button
-                onClick={() => handleDeleteCourse(deleteConfirm)}
-                style={{
-                  padding: '12px 24px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  background: '#dc2626',
-                  color: 'white',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-                onMouseOver={(e) => e.currentTarget.style.background = '#b91c1c'}
-                onMouseOut={(e) => e.currentTarget.style.background = '#dc2626'}
-              >
-                Supprimer
-              </button>
+      {/* Delete Modal - Simple */}
+      {deleteConfirm && (
+        <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.2)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
+          <div className="modal-content" style={{ background: 'white', padding: '2rem', borderRadius: '12px', maxWidth: '400px', textAlign: 'center' }}>
+            <h3 style={{ fontSize: '18px', marginBottom: '1rem' }}>Supprimer ?</h3>
+            <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '2rem' }}>Cette action est irréversible.</p>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button className="btn-secondary" style={{ flex: 1 }} onClick={() => setDeleteConfirm(null)}>Annuler</button>
+              <button className="premium-button" style={{ flex: 1, background: '#ef4444' }} onClick={() => handleDeleteCourse(deleteConfirm)}>Supprimer</button>
             </div>
           </div>
         </div>
       )}
+
+      <AIChatAssistant
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        courseContext={{ courseTitle: selectedEnrollment?.courses?.title }}
+      />
     </div>
   );
 };

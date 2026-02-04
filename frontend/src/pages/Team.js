@@ -1,102 +1,83 @@
 import React from 'react';
-import { Users as UsersRound, Brain, BookOpen, Sparkles, Users } from 'lucide-react';
+import { Users as UsersRound, Brain, BookOpen, Sparkles, ArrowRight, ShieldCheck, Cpu } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
 import './SolutionPages.css';
 
 const Team = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="solution-page">
+    <div className="solution-page-pro">
       <PublicNav />
 
-      {/* Team Section */}
-      <section className="solution-section team-section">
-        <div className="solution-content">
-          <div className="solution-header">
-            <UsersRound size={48} />
-            <h2>Notre Équipe</h2>
-            <p className="solution-subtitle">Les experts passionnés qui rendent tout cela possible</p>
+      {/* 'º ELITE HERO TEAM */}
+      <header className="solution-hero-hq">
+        <div className="hq-bg-mask">
+          <img src="/c.jpg" alt="Expert Team" className="hq-img-bg" />
+          <div className="hq-gradient-mask"></div>
+        </div>
+        <div className="container-hq">
+          <div className="badge-hq-elite">
+            <UsersRound size={12} />
+            <span>COLLECTIF D'EXPERTS</span>
           </div>
-          <div className="solution-body">
-            <div className="solution-text-block">
-              <h3>Une équipe multidisciplinaire d'exception</h3>
-              <p>
-                Notre équipe réunit des experts en intelligence artificielle, en pédagogie, en design d'expérience 
-                utilisateur et en développement logiciel. Ensemble, nous formons une équipe passionnée par l'éducation 
-                et déterminée à créer la meilleure plateforme d'apprentissage au monde.
-              </p>
-              <p>
-                Chaque membre de notre équipe apporte une expertise unique et une perspective différente. Cette 
-                diversité de compétences et de points de vue est notre plus grande force et nous permet d'innover 
-                constamment pour mieux servir nos étudiants.
-              </p>
+          <h1>L'Brainetgence derrière la <span>Technologie</span>.</h1>
+          <p className="hq-lead">Une coalition mondiale de chercheurs, pédagogues et ingénieurs dédiés é  votre ascension.</p>
+        </div>
+      </header>
+
+      {/* 🏗️ EXPERTISE DEPARTMENTS */}
+      <section className="strategy-section-hq">
+        <div className="container-hq">
+          <div className="strategy-text" style={{ maxWidth: '800px', margin: '0 auto 6rem', textAlign: 'center' }}>
+            <div className="tag-pro">COEUR D'INGéNIERIE</div>
+            <h2>Une synergie multidisciplinaire <span>d'exception</span>.</h2>
+            <p>Chaque aspect de votre parcours Brainet est le fruit d'une collaboration entre les esprits les plus brillants des secteurs technologique et académique.</p>
+          </div>
+
+          <div className="bento-matrix-pro" style={{ gridTemplateRows: 'auto' }}>
+            {/* Dept 1 */}
+            <div className="bm-card">
+              <div className="icon-badge-pro blue"><Cpu size={32} /></div>
+              <h4>IA & Systèmes</h4>
+              <p>Conception des algorithmes souverains et de l'architecture centrale Brainet-Guard.</p>
             </div>
-            <div className="team-departments">
-              <div className="department-card">
-                <div className="department-icon">
-                  <Brain size={48} />
-                </div>
-                <h4>Équipe IA & Technologie</h4>
-                <p>
-                  Nos ingénieurs en intelligence artificielle et data scientists développent les algorithmes 
-                  qui personnalisent l'expérience d'apprentissage. Ils travaillent avec les dernières avancées 
-                  en machine learning pour créer des systèmes toujours plus intelligents et adaptatifs.
-                </p>
-                <ul>
-                  <li>15+ ingénieurs IA et ML</li>
-                  <li>Doctorats de Stanford, MIT, Oxford</li>
-                  <li>Publications dans les meilleures conférences</li>
-                </ul>
-              </div>
-              <div className="department-card">
-                <div className="department-icon">
-                  <BookOpen size={48} />
-                </div>
-                <h4>Équipe Pédagogique</h4>
-                <p>
-                  Nos experts en éducation et en sciences cognitives conçoivent les parcours d'apprentissage 
-                  et s'assurent que chaque cours respecte les meilleures pratiques pédagogiques. Ils collaborent 
-                  avec des professeurs universitaires et des professionnels de l'industrie.
-                </p>
-                <ul>
-                  <li>20+ experts en pédagogie</li>
-                  <li>Spécialistes en sciences cognitives</li>
-                  <li>Partenariats avec universités prestigieuses</li>
-                </ul>
-              </div>
-              <div className="department-card">
-                <div className="department-icon">
-                  <Sparkles size={48} />
-                </div>
-                <h4>Équipe Design & UX</h4>
-                <p>
-                  Nos designers créent des interfaces intuitives et engageantes qui rendent l'apprentissage 
-                  agréable. Chaque pixel est pensé pour faciliter la compréhension et maintenir la motivation 
-                  des étudiants tout au long de leur parcours.
-                </p>
-                <ul>
-                  <li>10+ designers UX/UI</li>
-                  <li>Prix internationaux de design</li>
-                  <li>Tests utilisateurs continus</li>
-                </ul>
-              </div>
-              <div className="department-card">
-                <div className="department-icon">
-                  <Users size={48} />
-                </div>
-                <h4>Équipe Support & Communauté</h4>
-                <p>
-                  Notre équipe de support est disponible 24/7 pour aider nos étudiants. Ils animent également 
-                  notre communauté, organisent des événements et s'assurent que chaque étudiant se sente 
-                  soutenu dans son parcours d'apprentissage.
-                </p>
-                <ul>
-                  <li>Support multilingue 24/7</li>
-                  <li>Temps de réponse moyen: 2 heures</li>
-                  <li>Événements communautaires hebdomadaires</li>
-                </ul>
-              </div>
+
+            {/* Dept 2 */}
+            <div className="bm-card">
+              <div className="icon-badge-pro purple"><BookOpen size={32} /></div>
+              <h4>Ingénierie Pédagogique</h4>
+              <p>Structure des parcours de haute fidélité basés sur les sciences cognitives.</p>
             </div>
+
+            {/* Dept 3 */}
+            <div className="bm-card">
+              <div className="icon-badge-pro orange"><Sparkles size={32} /></div>
+              <h4>Design d'Expérience</h4>
+              <p>Interface et interactions haute résolution pour un focus cognitif maximal.</p>
+            </div>
+
+            {/* Dept 4 */}
+            <div className="bm-card">
+              <div className="icon-badge-pro green"><ShieldCheck size={32} /></div>
+              <h4>Gouvernance & Audit</h4>
+              <p>Garantie du respect des standards académiques mondiaux et de la cybersécurité.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* '  TEAM CTA */}
+      <section className="vision-cta-hq">
+        <div className="container-hq">
+          <div className="cta-box-glass">
+            <h3>Envie de rejoindre le collectif ?</h3>
+            <p>Nous recherchons en permanence des talents souverains pour bé¢tir le futur de la connaissance.</p>
+            <button className="premium-button ripple" onClick={() => navigate('/contact')}>
+              Explorer les opportunités <ArrowRight size={20} />
+            </button>
           </div>
         </div>
       </section>
@@ -107,3 +88,4 @@ const Team = () => {
 };
 
 export default Team;
+

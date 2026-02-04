@@ -1,14 +1,14 @@
-// Service de génération progressive des modules en arrière-plan
+// Service de gÉ©nÉ©ration progressive des modules en arriÉ¨re-plan
 import { supabase } from '../config/supabase.js';
 import { aiCourseGenerator } from './aiCourseGenerator.js';
 
 export const progressiveModuleGenerator = {
-  // Vérifier et générer les modules manquants pour tous les étudiants actifs
+  // VÉ©rifier et gÉ©nÉ©rer les modules manquants pour tous les É©tudiants actifs
   async checkAndGenerateModules() {
-    console.log('🔄 Vérification des modules à générer...');
+    console.log('ðŸ”„ VÉ©rification des modules É  gÉ©nÉ©rer...');
 
     try {
-      // Récupérer toutes les inscriptions actives
+      // RÉ©cupÉ©rer toutes les inscriptions actives
       const { data: enrollments, error } = await supabase
         .from('enrollments')
         .select('*, courses(*), course_metadata:courses(course_metadata(*))')
@@ -17,36 +17,59 @@ export const progressiveModuleGenerator = {
       if (error) throw error;
 
       for (const enrollment of enrollments) {
-        await this.generateMissingModulesForEnrollment(enrollment);
+        // 1. Mettre à jour la progression d'abord (current_day)
+        const enrollmentDate = new Date(enrollment.created_at || enrollment.start_date);
+        const today = new Date();
+        const daysSinceEnrollment = Math.floor((today - enrollmentDate) / (1000 * 60 * 60 * 24)) + 1;
+        const actualCurrentDay = Math.min(daysSinceEnrollment, 30);
+
+        let activeEnrollment = enrollment;
+
+        if (actualCurrentDay !== enrollment.current_day) {
+          console.log(`📈 Mise à jour du jour pour l'inscription ${enrollment.id}: ${enrollment.current_day} -> ${actualCurrentDay}`);
+          const { data: updatedEnrollment } = await supabase
+            .from('enrollments')
+            .update({ current_day: actualCurrentDay })
+            .eq('id', enrollment.id)
+            .select('*, courses(*)')
+            .single();
+
+          if (updatedEnrollment) {
+            activeEnrollment = updatedEnrollment;
+          }
+        }
+
+        // 2. Générer les modules basés sur le jour à jour
+        await this.generateMissingModulesForEnrollment(activeEnrollment);
       }
 
-      console.log('✅ Vérification terminée');
+      console.log('œ… VÉ©rification terminÉ©e');
     } catch (error) {
-      console.error('❌ Erreur lors de la vérification des modules:', error);
+      console.error('Œ Erreur lors de la vÉ©rification des modules:', error);
     }
   },
 
-  // Générer les modules manquants pour une inscription spécifique
+  // GÉ©nÉ©rer les modules manquants pour une inscription spÉ©cifique
   async generateMissingModulesForEnrollment(enrollment) {
     const currentDay = enrollment.current_day;
     const courseId = enrollment.course_id;
-    
-    // Jours spéciaux (pas de modules, seulement évaluations)
+
+    // Jours spÉ©ciaux (pas de modules, seulement É©valuations)
     const evaluationDays = [7, 14, 21, 28];
-    
-    // Générer seulement le jour actuel + 2 jours d'avance (pour anticiper)
+
+    // GÉ©nÉ©rer seulement le jour actuel + 2 jours d'avance (pour anticiper)
     const daysToGenerate = [currentDay, currentDay + 1, currentDay + 2];
 
     for (const dayNumber of daysToGenerate) {
-      if (dayNumber > 30) continue; // Ne pas dépasser 30 jours
-      
-      // Ne pas générer de module pour les jours d'évaluation
+      if (dayNumber > 30) continue; // Ne pas dÉ©passer 30 jours
+
+      // Ne pas gÉ©nÉ©rer de module pour les jours d'É©valuation
       if (evaluationDays.includes(dayNumber)) {
-        console.log(`⏭️  Jour ${dayNumber} : Évaluation (pas de module)`);
+        console.log(`­ï¸  Jour ${dayNumber} : É‰valuation (pas de module)`);
         continue;
       }
 
-      // Vérifier si le module existe déjà
+      // VÉ©rifier si le module existe dÉ©jÉ 
       const { data: existingModule } = await supabase
         .from('daily_modules')
         .select('id')
@@ -55,36 +78,36 @@ export const progressiveModuleGenerator = {
         .single();
 
       if (!existingModule) {
-        console.log(`📚 Génération du module jour ${dayNumber} pour le cours ${courseId}...`);
+        console.log(`ðŸ“š GÉ©nÉ©ration du module jour ${dayNumber} pour le cours ${courseId}...`);
         await this.generateSingleModule(courseId, dayNumber, enrollment);
       }
     }
 
-    // Générer les évaluations si nécessaire
+    // GÉ©nÉ©rer les É©valuations si nÉ©cessaire
     await this.generateMissingEvaluations(enrollment);
   },
 
-  // Générer un seul module
+  // GÉ©nÉ©rer un seul module
   async generateSingleModule(courseId, dayNumber, enrollment) {
     try {
-      // Récupérer les métadonnées du cours
+      // RÉ©cupÉ©rer les mÉ©tadonnÉ©es du cours
       const { data: metadata } = await supabase
         .from('course_metadata')
         .select('subject, level')
         .eq('course_id', courseId)
         .single();
 
-      const subject = metadata?.subject || 'Formation générale';
-      const level = metadata?.level || 'débutant';
+      const subject = metadata?.subject || 'Formation gÉ©nÉ©rale';
+      const level = metadata?.level || 'dÉ©butant';
 
-      // Générer le module avec l'IA
+      // GÉ©nÉ©rer le module avec l'IA
       const module = await aiCourseGenerator.generateDailyModule(
         subject,
         dayNumber,
         level
       );
 
-      // Insérer dans la base de données
+      // InsÉ©rer dans la base de donnÉ©es
       const { error } = await supabase
         .from('daily_modules')
         .insert({
@@ -99,10 +122,10 @@ export const progressiveModuleGenerator = {
 
       if (error) throw error;
 
-      console.log(`✅ Module jour ${dayNumber} généré avec succès`);
+      console.log(`œ… Module jour ${dayNumber} gÉ©nÉ©rÉ© avec succÉ¨s`);
     } catch (error) {
-      console.error(`❌ Erreur génération module jour ${dayNumber}:`, error);
-      
+      console.error(`Œ Erreur gÉ©nÉ©ration module jour ${dayNumber}:`, error);
+
       // Utiliser le fallback en cas d'erreur
       const { data: metadata } = await supabase
         .from('course_metadata')
@@ -127,18 +150,18 @@ export const progressiveModuleGenerator = {
           estimated_duration: fallbackModule.estimated_duration
         });
 
-      console.log(`⚠️  Module jour ${dayNumber} créé avec fallback`);
+      console.log(`š ï¸  Module jour ${dayNumber} crÉ©É© avec fallback`);
     }
   },
 
-  // Générer les évaluations manquantes
+  // GÉ©nÉ©rer les É©valuations manquantes
   async generateMissingEvaluations(enrollment) {
     const currentDay = enrollment.current_day;
     const courseId = enrollment.course_id;
     const evaluationDays = [7, 14, 21, 28];
 
     for (const evalDay of evaluationDays) {
-      // Générer l'évaluation si on a atteint ou dépassé ce jour
+      // GÉ©nÉ©rer l'É©valuation si on a atteint ou dÉ©passÉ© ce jour
       if (currentDay >= evalDay - 1) {
         const { data: existingEval } = await supabase
           .from('evaluations')
@@ -148,13 +171,13 @@ export const progressiveModuleGenerator = {
           .single();
 
         if (!existingEval) {
-          console.log(`📝 Génération de l'évaluation jour ${evalDay}...`);
+          console.log(`ðŸ“ GÉ©nÉ©ration de l'É©valuation jour ${evalDay}...`);
           await this.generateSingleEvaluation(courseId, evalDay);
         }
       }
     }
 
-    // Générer l'examen final si on approche du jour 30
+    // GÉ©nÉ©rer l'examen final si on approche du jour 30
     if (currentDay >= 28) {
       const { data: existingExam } = await supabase
         .from('final_exams')
@@ -163,16 +186,16 @@ export const progressiveModuleGenerator = {
         .single();
 
       if (!existingExam) {
-        console.log('🎓 Génération de l\'examen final...');
+        console.log('ðŸŽ“ GÉ©nÉ©ration de l\'examen final...');
         await this.generateFinalExam(courseId);
       }
     }
   },
 
-  // Générer une évaluation
+  // GÉ©nÉ©rer une É©valuation
   async generateSingleEvaluation(courseId, dayNumber) {
     try {
-      // Récupérer les modules précédents
+      // RÉ©cupÉ©rer les modules prÉ©cÉ©dents
       const { data: previousModules } = await supabase
         .from('daily_modules')
         .select('*')
@@ -188,14 +211,14 @@ export const progressiveModuleGenerator = {
 
       const subject = metadata?.subject || 'Formation';
 
-      // Générer l'évaluation
+      // GÉ©nÉ©rer l'É©valuation
       const evaluation = await aiCourseGenerator.generateWeeklyEvaluation(
         subject,
         dayNumber,
         previousModules || []
       );
 
-      // Insérer dans la base de données
+      // InsÉ©rer dans la base de donnÉ©es
       await supabase
         .from('evaluations')
         .insert({
@@ -205,10 +228,10 @@ export const progressiveModuleGenerator = {
           correct_answers: evaluation.correct_answers
         });
 
-      console.log(`✅ Évaluation jour ${dayNumber} générée`);
+      console.log(`œ… É‰valuation jour ${dayNumber} gÉ©nÉ©rÉ©e`);
     } catch (error) {
-      console.error(`❌ Erreur génération évaluation jour ${dayNumber}:`, error);
-      
+      console.error(`Œ Erreur gÉ©nÉ©ration É©valuation jour ${dayNumber}:`, error);
+
       // Fallback
       const { data: metadata } = await supabase
         .from('course_metadata')
@@ -232,7 +255,7 @@ export const progressiveModuleGenerator = {
     }
   },
 
-  // Générer l'examen final
+  // GÉ©nÉ©rer l'examen final
   async generateFinalExam(courseId) {
     try {
       const { data: allModules } = await supabase
@@ -262,10 +285,10 @@ export const progressiveModuleGenerator = {
           correct_answers: finalExam.correct_answers
         });
 
-      console.log('✅ Examen final généré');
+      console.log('œ… Examen final gÉ©nÉ©rÉ©');
     } catch (error) {
-      console.error('❌ Erreur génération examen final:', error);
-      
+      console.error('Œ Erreur gÉ©nÉ©ration examen final:', error);
+
       const { data: metadata } = await supabase
         .from('course_metadata')
         .select('subject')
@@ -286,25 +309,25 @@ export const progressiveModuleGenerator = {
     }
   },
 
-  // Démarrer la vérification périodique
+  // DÉ©marrer la vÉ©rification pÉ©riodique
   startPeriodicCheck() {
-    console.log('🚀 Démarrage de la génération progressive des modules (jour par jour)...');
-    
-    // Vérification immédiate au démarrage
+    console.log('ðŸš€ DÉ©marrage de la gÉ©nÉ©ration progressive des modules (jour par jour)...');
+
+    // VÉ©rification immÉ©diate au dÉ©marrage
     this.checkAndGenerateModules();
 
-    // Vérification toutes les 30 minutes pour générer les modules du jour
+    // VÉ©rification toutes les 30 minutes (fond)
     setInterval(() => {
       this.checkAndGenerateModules();
-    }, 30 * 60 * 1000); // 30 minutes
+    }, 30 * 60 * 1000);
 
-    // Vérification toutes les 5 minutes pour les modules urgents (jour actuel)
+    // VÉ©rification toutes les 5 minutes pour les modules urgents
     setInterval(() => {
       this.checkUrgentModules();
-    }, 5 * 60 * 1000); // 5 minutes
+    }, 5 * 60 * 1000);
   },
 
-  // Vérifier les modules urgents (jour actuel et suivant)
+  // VÉ©rifier les modules et É©valuations urgentes (jour actuel et suivant)
   async checkUrgentModules() {
     try {
       const { data: enrollments } = await supabase
@@ -312,29 +335,59 @@ export const progressiveModuleGenerator = {
         .select('*, courses(*)')
         .eq('status', 'active');
 
+      const evaluationDays = [7, 14, 21, 28];
+
       for (const enrollment of enrollments || []) {
         const currentDay = enrollment.current_day;
         const courseId = enrollment.course_id;
 
-        // Vérifier jour actuel et suivant
+        // VÉ©rifier jour actuel et suivant
         for (const day of [currentDay, currentDay + 1]) {
           if (day > 30) continue;
 
-          const { data: module } = await supabase
-            .from('daily_modules')
-            .select('id')
-            .eq('course_id', courseId)
-            .eq('day_number', day)
-            .single();
+          if (evaluationDays.includes(day)) {
+            // VÉ©rifier l'É©valuation
+            const { data: evaluation } = await supabase
+              .from('evaluations')
+              .select('id')
+              .eq('course_id', courseId)
+              .eq('day_number', day)
+              .maybeSingle();
 
-          if (!module) {
-            console.log(`⚠️  Module urgent manquant : jour ${day} pour cours ${courseId}`);
-            await this.generateSingleModule(courseId, day, enrollment);
+            if (!evaluation) {
+              console.log(`š ï¸   É‰valuation urgente manquante : jour ${day} pour cours ${courseId}`);
+              await this.generateSingleEvaluation(courseId, day);
+            }
+          } else if (day === 30) {
+            // VÉ©rifier l'examen final
+            const { data: exam } = await supabase
+              .from('final_exams')
+              .select('id')
+              .eq('course_id', courseId)
+              .maybeSingle();
+
+            if (!exam) {
+              console.log(`š ï¸   Examen final urgent manquant pour cours ${courseId}`);
+              await this.generateFinalExam(courseId);
+            }
+          } else {
+            // VÉ©rifier le module standard
+            const { data: module } = await supabase
+              .from('daily_modules')
+              .select('id')
+              .eq('course_id', courseId)
+              .eq('day_number', day)
+              .maybeSingle();
+
+            if (!module) {
+              console.log(`š ï¸   LeÉ§on urgente manquante : jour ${day} pour cours ${courseId}`);
+              await this.generateSingleModule(courseId, day, enrollment);
+            }
           }
         }
       }
     } catch (error) {
-      console.error('❌ Erreur vérification modules urgents:', error);
+      console.error(' Œ Erreur vÉ©rification modules urgents:', error);
     }
   }
 };

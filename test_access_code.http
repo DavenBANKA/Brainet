@@ -1,6 +1,6 @@
-### Test de validation du code d'accès
+### Test de validation du code d'accÉ¨s
 
-### 1. Valider le code d'accès WABEK (avec tirets)
+### 1. Valider le code d'accÉ¨s WABEK (avec tirets)
 POST http://localhost:3000/api/auth/validate-code
 Content-Type: application/json
 
@@ -8,7 +8,7 @@ Content-Type: application/json
   "accessCode": "DGGV-MZJS-A5XJ"
 }
 
-### 2. Valider le code d'accès WABEK (sans tirets)
+### 2. Valider le code d'accÉ¨s WABEK (sans tirets)
 POST http://localhost:3000/api/auth/validate-code
 Content-Type: application/json
 
@@ -16,7 +16,7 @@ Content-Type: application/json
   "accessCode": "DGGVMZJSA5XJ"
 }
 
-### 3. Valider le code d'accès WABEK (minuscules)
+### 3. Valider le code d'accÉ¨s WABEK (minuscules)
 POST http://localhost:3000/api/auth/validate-code
 Content-Type: application/json
 

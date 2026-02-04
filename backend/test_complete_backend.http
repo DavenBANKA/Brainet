@@ -1,5 +1,5 @@
-# 🧪 TEST COMPLET DU BACKEND INTELLI
-# Tous les endpoints du système B2B2C
+# ðŸ§ª TEST COMPLET DU BACKEND Brainet
+# Tous les endpoints du systÉ¨me B2B2C
 
 @baseUrl = http://localhost:3000/api
 @adminToken = 
@@ -21,7 +21,7 @@ POST {{baseUrl}}/admin/login
 Content-Type: application/json
 
 {
-  "email": "admin@intelli.com",
+  "email": "admin@Brainet.com",
   "password": "admin123"
 }
 
@@ -32,27 +32,27 @@ Content-Type: application/json
 # 2. SUPER ADMIN - STATISTIQUES
 ###############################################
 
-### 2.1 Récupérer les statistiques globales
+### 2.1 RÉ©cupÉ©rer les statistiques globales
 GET {{baseUrl}}/admin/stats
 Authorization: Bearer {{adminToken}}
 
-### 2.2 Récupérer toutes les organisations
+### 2.2 RÉ©cupÉ©rer toutes les organisations
 GET {{baseUrl}}/admin/organizations
 Authorization: Bearer {{adminToken}}
 
-### 2.3 Récupérer les organisations actives
+### 2.3 RÉ©cupÉ©rer les organisations actives
 GET {{baseUrl}}/admin/organizations?status=active
 Authorization: Bearer {{adminToken}}
 
-### 2.4 Récupérer les organisations en attente
+### 2.4 RÉ©cupÉ©rer les organisations en attente
 GET {{baseUrl}}/admin/organizations?status=pending
 Authorization: Bearer {{adminToken}}
 
-### 2.5 Récupérer les notifications non lues
+### 2.5 RÉ©cupÉ©rer les notifications non lues
 GET {{baseUrl}}/admin/notifications
 Authorization: Bearer {{adminToken}}
 
-### 2.6 Récupérer les revenus mensuels
+### 2.6 RÉ©cupÉ©rer les revenus mensuels
 GET {{baseUrl}}/admin/revenue/monthly
 Authorization: Bearer {{adminToken}}
 
@@ -69,13 +69,13 @@ Content-Type: application/json
   "email": "test@company.com",
   "password": "test123",
   "phone": "+228 91596788",
-  "address": "123 Test Street, Lomé",
+  "address": "123 Test Street, LomÉ©",
   "siret": "12345678901234"
 }
 
 # Copier l'id dans @orgId
 
-### 3.2 Tentative de connexion (devrait échouer - pending)
+### 3.2 Tentative de connexion (devrait É©chouer - pending)
 POST {{baseUrl}}/organization/login
 Content-Type: application/json
 
@@ -105,7 +105,7 @@ Authorization: Bearer {{adminToken}}
 PUT {{baseUrl}}/admin/organizations/{{orgId}}/suspend
 Authorization: Bearer {{adminToken}}
 
-### 4.4 Réactiver une organisation (optionnel)
+### 4.4 RÉ©activer une organisation (optionnel)
 PUT {{baseUrl}}/admin/organizations/{{orgId}}/reactivate
 Authorization: Bearer {{adminToken}}
 
@@ -117,7 +117,7 @@ Authorization: Bearer {{adminToken}}
 # 5. ORGANISATION - CONNEXION
 ###############################################
 
-### 5.1 Connexion de l'organisation (après approbation)
+### 5.1 Connexion de l'organisation (aprÉ¨s approbation)
 POST {{baseUrl}}/organization/login
 Content-Type: application/json
 
@@ -129,38 +129,38 @@ Content-Type: application/json
 # Copier le token dans @orgToken
 # Copier l'access_code dans @accessCode
 
-### 5.2 Récupérer les infos de l'organisation
+### 5.2 RÉ©cupÉ©rer les infos de l'organisation
 GET {{baseUrl}}/organization/{{orgId}}
 Authorization: Bearer {{orgToken}}
 
-### 5.3 Récupérer les statistiques de l'organisation
+### 5.3 RÉ©cupÉ©rer les statistiques de l'organisation
 GET {{baseUrl}}/organization/{{orgId}}/stats
 Authorization: Bearer {{orgToken}}
 
-### 5.4 Récupérer les étudiants de l'organisation
+### 5.4 RÉ©cupÉ©rer les É©tudiants de l'organisation
 GET {{baseUrl}}/organization/{{orgId}}/students
 Authorization: Bearer {{orgToken}}
 
-### 5.5 Mettre à jour le profil de l'organisation
+### 5.5 Mettre É  jour le profil de l'organisation
 PUT {{baseUrl}}/organization/{{orgId}}
 Authorization: Bearer {{orgToken}}
 Content-Type: application/json
 
 {
   "phone": "+228 91596789",
-  "address": "456 New Street, Lomé",
+  "address": "456 New Street, LomÉ©",
   "siret": "98765432109876"
 }
 
-### 5.6 Régénérer le code d'accès
+### 5.6 RÉ©gÉ©nÉ©rer le code d'accÉ¨s
 POST {{baseUrl}}/organization/{{orgId}}/regenerate-code
 Authorization: Bearer {{orgToken}}
 
 ###############################################
-# 6. CODE D'ACCÈS - VALIDATION
+# 6. CODE D'ACCÉˆS - VALIDATION
 ###############################################
 
-### 6.1 Valider un code d'accès
+### 6.1 Valider un code d'accÉ¨s
 POST {{baseUrl}}/auth/validate-code
 Content-Type: application/json
 
@@ -181,10 +181,10 @@ Content-Type: application/json
 # Devrait retourner une erreur
 
 ###############################################
-# 7. ÉTUDIANT - INSCRIPTION AVEC CODE
+# 7. É‰TUDIANT - INSCRIPTION AVEC CODE
 ###############################################
 
-### 7.1 Inscription d'un étudiant avec code
+### 7.1 Inscription d'un É©tudiant avec code
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
@@ -199,7 +199,7 @@ Content-Type: application/json
 # Copier le token dans @studentToken
 # Copier l'id dans @studentId
 
-### 7.2 Inscription sans code (devrait échouer)
+### 7.2 Inscription sans code (devrait É©chouer)
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
@@ -211,10 +211,10 @@ Content-Type: application/json
 }
 
 ###############################################
-# 8. ÉTUDIANT - CONNEXION
+# 8. É‰TUDIANT - CONNEXION
 ###############################################
 
-### 8.1 Connexion de l'étudiant
+### 8.1 Connexion de l'É©tudiant
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -229,7 +229,7 @@ Content-Type: application/json
 # 9. COURS - CHOIX ET INSCRIPTION
 ###############################################
 
-### 9.1 Récupérer les cours disponibles
+### 9.1 RÉ©cupÉ©rer les cours disponibles
 GET {{baseUrl}}/onboarding/courses
 Authorization: Bearer {{studentToken}}
 
@@ -240,42 +240,42 @@ Content-Type: application/json
 
 {
   "subject": "JavaScript",
-  "level": "débutant"
+  "level": "dÉ©butant"
 }
 
 # Copier le course_id dans @courseId
 # Copier l'enrollment_id dans @enrollmentId
-# ⚠️ Cette requête prend 15-25 secondes (génération du module jour 1)
+# š ï¸ Cette requÉªte prend 15-25 secondes (gÉ©nÉ©ration du module jour 1)
 
 ###############################################
 # 10. COURS - PROGRESSION
 ###############################################
 
-### 10.1 Récupérer les cours de l'étudiant
+### 10.1 RÉ©cupÉ©rer les cours de l'É©tudiant
 GET {{baseUrl}}/students/courses
 Authorization: Bearer {{studentToken}}
 
-### 10.2 Récupérer les détails d'un cours
+### 10.2 RÉ©cupÉ©rer les dÉ©tails d'un cours
 GET {{baseUrl}}/students/courses/{{courseId}}
 Authorization: Bearer {{studentToken}}
 
-### 10.3 Mettre à jour la progression
+### 10.3 Mettre É  jour la progression
 PUT {{baseUrl}}/students/enrollments/{{enrollmentId}}/update-progress
 Authorization: Bearer {{studentToken}}
 
-### 10.4 Récupérer les statistiques de l'étudiant
+### 10.4 RÉ©cupÉ©rer les statistiques de l'É©tudiant
 GET {{baseUrl}}/students/stats
 Authorization: Bearer {{studentToken}}
 
 ###############################################
-# 11. MODULES - ACCÈS ET DÉTAILS
+# 11. MODULES - ACCÉˆS ET DÉ‰TAILS
 ###############################################
 
-### 11.1 Récupérer les modules du cours
+### 11.1 RÉ©cupÉ©rer les modules du cours
 GET {{baseUrl}}/courses/{{courseId}}/modules
 Authorization: Bearer {{studentToken}}
 
-### 11.2 Récupérer un module spécifique
+### 11.2 RÉ©cupÉ©rer un module spÉ©cifique
 GET {{baseUrl}}/modules/{{moduleId}}
 Authorization: Bearer {{studentToken}}
 
@@ -289,27 +289,27 @@ Content-Type: application/json
 }
 
 ###############################################
-# 12. ÉVALUATIONS
+# 12. É‰VALUATIONS
 ###############################################
 
-### 12.1 Récupérer les évaluations du cours
+### 12.1 RÉ©cupÉ©rer les É©valuations du cours
 GET {{baseUrl}}/courses/{{courseId}}/evaluations
 Authorization: Bearer {{studentToken}}
 
-### 12.2 Soumettre une évaluation
+### 12.2 Soumettre une É©valuation
 POST {{baseUrl}}/evaluations/EVALUATION_ID/submit
 Authorization: Bearer {{studentToken}}
 Content-Type: application/json
 
 {
   "answers": [
-    { "questionIndex": 0, "answer": "Réponse 1" },
+    { "questionIndex": 0, "answer": "RÉ©ponse 1" },
     { "questionIndex": 1, "answer": "Option A" },
-    { "questionIndex": 2, "answer": "Réponse 3" }
+    { "questionIndex": 2, "answer": "RÉ©ponse 3" }
   ]
 }
 
-### 12.3 Récupérer les résultats d'une évaluation
+### 12.3 RÉ©cupÉ©rer les rÉ©sultats d'une É©valuation
 GET {{baseUrl}}/evaluations/EVALUATION_ID/results
 Authorization: Bearer {{studentToken}}
 
@@ -317,11 +317,11 @@ Authorization: Bearer {{studentToken}}
 # 13. CERTIFICAT
 ###############################################
 
-### 13.1 Vérifier l'éligibilité au certificat
+### 13.1 VÉ©rifier l'É©ligibilitÉ© au certificat
 GET {{baseUrl}}/certificates/check-eligibility/{{courseId}}
 Authorization: Bearer {{studentToken}}
 
-### 13.2 Générer le certificat
+### 13.2 GÉ©nÉ©rer le certificat
 POST {{baseUrl}}/certificates/generate
 Authorization: Bearer {{studentToken}}
 Content-Type: application/json
@@ -330,22 +330,22 @@ Content-Type: application/json
   "courseId": "{{courseId}}"
 }
 
-### 13.3 Récupérer les certificats de l'étudiant
+### 13.3 RÉ©cupÉ©rer les certificats de l'É©tudiant
 GET {{baseUrl}}/certificates/student
 Authorization: Bearer {{studentToken}}
 
-### 13.4 Récupérer un certificat spécifique
+### 13.4 RÉ©cupÉ©rer un certificat spÉ©cifique
 GET {{baseUrl}}/certificates/CERTIFICATE_ID
 Authorization: Bearer {{studentToken}}
 
-### 13.5 Vérifier un certificat (public)
+### 13.5 VÉ©rifier un certificat (public)
 GET {{baseUrl}}/certificates/verify/CERTIFICATE_CODE
 
 ###############################################
 # 14. ASSISTANT IA
 ###############################################
 
-### 14.1 Envoyer un message à l'assistant IA
+### 14.1 Envoyer un message É  l'assistant IA
 POST {{baseUrl}}/ai-chat
 Authorization: Bearer {{studentToken}}
 Content-Type: application/json
@@ -363,10 +363,10 @@ Content-Type: application/json
 # 15. COURS QUOTIDIENS (FEATURED)
 ###############################################
 
-### 15.1 Récupérer le cours du jour
+### 15.1 RÉ©cupÉ©rer le cours du jour
 GET {{baseUrl}}/daily-courses/today
 
-### 15.2 Récupérer l'historique des cours quotidiens
+### 15.2 RÉ©cupÉ©rer l'historique des cours quotidiens
 GET {{baseUrl}}/daily-courses/history
 
 ###############################################
@@ -377,46 +377,46 @@ GET {{baseUrl}}/daily-courses/history
 DELETE {{baseUrl}}/students/enrollments/{{enrollmentId}}
 Authorization: Bearer {{studentToken}}
 
-### 16.2 Récupérer les inscriptions de l'étudiant
+### 16.2 RÉ©cupÉ©rer les inscriptions de l'É©tudiant
 GET {{baseUrl}}/students/enrollments
 Authorization: Bearer {{studentToken}}
 
 ###############################################
-# 17. TESTS DE SÉCURITÉ
+# 17. TESTS DE SÉ‰CURITÉ‰
 ###############################################
 
-### 17.1 Accès sans token (devrait échouer)
+### 17.1 AccÉ¨s sans token (devrait É©chouer)
 GET {{baseUrl}}/students/courses
 
-### 17.2 Accès avec token invalide (devrait échouer)
+### 17.2 AccÉ¨s avec token invalide (devrait É©chouer)
 GET {{baseUrl}}/students/courses
 Authorization: Bearer invalid_token_here
 
-### 17.3 Étudiant essaie d'accéder aux routes admin (devrait échouer)
+### 17.3 É‰tudiant essaie d'accÉ©der aux routes admin (devrait É©chouer)
 GET {{baseUrl}}/admin/stats
 Authorization: Bearer {{studentToken}}
 
-### 17.4 Organisation essaie d'accéder aux routes admin (devrait échouer)
+### 17.4 Organisation essaie d'accÉ©der aux routes admin (devrait É©chouer)
 GET {{baseUrl}}/admin/stats
 Authorization: Bearer {{orgToken}}
 
-### 17.5 Étudiant essaie d'accéder aux routes organisation (devrait échouer)
+### 17.5 É‰tudiant essaie d'accÉ©der aux routes organisation (devrait É©chouer)
 GET {{baseUrl}}/organization/{{orgId}}
 Authorization: Bearer {{studentToken}}
 
 ###############################################
-# 18. VÉRIFICATIONS FINALES
+# 18. VÉ‰RIFICATIONS FINALES
 ###############################################
 
-### 18.1 Vérifier que l'organisation voit son étudiant
+### 18.1 VÉ©rifier que l'organisation voit son É©tudiant
 GET {{baseUrl}}/organization/{{orgId}}/students
 Authorization: Bearer {{orgToken}}
 
-### 18.2 Vérifier les stats de l'organisation
+### 18.2 VÉ©rifier les stats de l'organisation
 GET {{baseUrl}}/organization/{{orgId}}/stats
 Authorization: Bearer {{orgToken}}
 
-### 18.3 Vérifier les stats globales du super admin
+### 18.3 VÉ©rifier les stats globales du super admin
 GET {{baseUrl}}/admin/stats
 Authorization: Bearer {{adminToken}}
 
@@ -424,66 +424,67 @@ Authorization: Bearer {{adminToken}}
 # 19. HEALTH CHECK
 ###############################################
 
-### 19.1 Vérifier que le serveur répond
+### 19.1 VÉ©rifier que le serveur rÉ©pond
 GET http://localhost:3000/
 
 ###############################################
-# RÉSULTATS ATTENDUS
+# RÉ‰SULTATS ATTENDUS
 ###############################################
 
-# ✅ Super Admin :
+# œ… Super Admin :
 #    - Peut se connecter
 #    - Voit toutes les organisations
 #    - Peut approuver/rejeter/suspendre
 #    - Voit les statistiques globales
 #    - Voit les revenus
 
-# ✅ Organisation :
+# œ… Organisation :
 #    - Peut s'inscrire (statut pending)
 #    - Ne peut pas se connecter avant approbation
-#    - Peut se connecter après approbation
-#    - Reçoit un code d'accès automatiquement
-#    - Peut voir ses étudiants
-#    - Peut régénérer son code
+#    - Peut se connecter aprÉ¨s approbation
+#    - ReÉ§oit un code d'accÉ¨s automatiquement
+#    - Peut voir ses É©tudiants
+#    - Peut rÉ©gÉ©nÉ©rer son code
 #    - Peut modifier son profil
 
-# ✅ Code d'Accès :
-#    - Peut être validé avant inscription
+# œ… Code d'AccÉ¨s :
+#    - Peut Éªtre validÉ© avant inscription
 #    - Retourne les infos de l'organisation
 #    - Refuse les codes invalides
 
-# ✅ Étudiant :
+# œ… É‰tudiant :
 #    - Doit utiliser un code pour s'inscrire
 #    - Ne peut pas s'inscrire sans code
-#    - Peut se connecter après inscription
+#    - Peut se connecter aprÉ¨s inscription
 #    - Peut choisir un cours
 #    - Peut suivre plusieurs cours
 #    - Peut supprimer un cours
 #    - Voit sa progression
-#    - Peut accéder aux modules débloqués
+#    - Peut accÉ©der aux modules dÉ©bloquÉ©s
 #    - Peut passer les quiz
 #    - Peut obtenir un certificat
 
-# ✅ Sécurité :
-#    - Les routes sont protégées par token
-#    - Les rôles sont vérifiés
-#    - Pas d'accès croisé entre rôles
+# œ… SÉ©curitÉ© :
+#    - Les routes sont protÉ©gÉ©es par token
+#    - Les rÉ´les sont vÉ©rifiÉ©s
+#    - Pas d'accÉ¨s croisÉ© entre rÉ´les
 
-# ✅ Génération :
-#    - Module jour 1 généré à l'inscription (15-25s)
-#    - Modules suivants générés en arrière-plan
-#    - Contenu détaillé avec 15-20 paragraphes
+# œ… GÉ©nÉ©ration :
+#    - Module jour 1 gÉ©nÉ©rÉ© É  l'inscription (15-25s)
+#    - Modules suivants gÉ©nÉ©rÉ©s en arriÉ¨re-plan
+#    - Contenu dÉ©taillÉ© avec 15-20 paragraphes
 
 ###############################################
 # NOTES
 ###############################################
 
 # 1. Remplacer les variables {{}} par les vraies valeurs
-# 2. Exécuter les requêtes dans l'ordre
-# 3. Copier les tokens et IDs au fur et à mesure
-# 4. La génération du premier module prend 15-25 secondes
+# 2. ExÉ©cuter les requÉªtes dans l'ordre
+# 3. Copier les tokens et IDs au fur et É  mesure
+# 4. La gÉ©nÉ©ration du premier module prend 15-25 secondes
 # 5. Utiliser l'extension REST Client dans VSCode
 
 ###############################################
 # FIN DES TESTS
 ###############################################
+

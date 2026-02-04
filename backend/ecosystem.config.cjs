@@ -2,10 +2,10 @@
  * Configuration PM2 pour la production
  * 
  * PM2 est un gestionnaire de processus pour Node.js qui permet de :
- * - Garder les applications en vie (redémarrage automatique)
- * - Gérer les logs
+ * - Garder les applications en vie (redÉ©marrage automatique)
+ * - GÉ©rer les logs
  * - Monitorer les performances
- * - Démarrer automatiquement au boot du serveur
+ * - DÉ©marrer automatiquement au boot du serveur
  * 
  * Installation:
  * npm install -g pm2
@@ -16,7 +16,7 @@
  * pm2 logs
  * pm2 restart all
  * pm2 stop all
- * pm2 startup (pour démarrage automatique au boot)
+ * pm2 startup (pour dÉ©marrage automatique au boot)
  * pm2 save (sauvegarder la configuration)
  */
 
@@ -24,7 +24,7 @@ module.exports = {
   apps: [
     {
       // Serveur API principal
-      name: 'intelli-api',
+      name: 'Brainet-api',
       script: './src/server.js',
       instances: 1,
       exec_mode: 'fork',
@@ -47,8 +47,8 @@ module.exports = {
       max_memory_restart: '500M'
     },
     {
-      // Worker en arrière-plan (génération de contenu)
-      name: 'intelli-worker',
+      // Worker en arriÉ¨re-plan (gÉ©nÉ©ration de contenu)
+      name: 'Brainet-worker',
       script: './workers/backgroundWorker.js',
       instances: 1,
       exec_mode: 'fork',
@@ -67,7 +67,8 @@ module.exports = {
       max_restarts: 10,
       min_uptime: '10s',
       max_memory_restart: '500M',
-      cron_restart: '0 0 * * *' // Redémarrage quotidien à minuit
+      cron_restart: '0 0 * * *' // RedÉ©marrage quotidien É  minuit
     }
   ]
 };
+

@@ -1,7 +1,7 @@
-/* Certificate Page Styles */
+/* === ROYAL CERTIFICATION SYSTEM === */
 .certificate-page {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: var(--bg-tertiary);
 }
 
 .certificate-loading {
@@ -10,141 +10,123 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  gap: 20px;
+  background: white;
 }
 
-.certificate-loading .spinner {
-  width: 50px;
-  height: 50px;
-  border: 4px solid #e5e7eb;
-  border-top-color: #667eea;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
+/* Action Header - Executive Style */
 .certificate-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 40px;
+  padding: 1.5rem 4rem;
   background: white;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.action-buttons {
-  display: flex;
-  gap: 12px;
-}
-
-.btn-back, .btn-print, .btn-download {
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: none;
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .btn-back {
-  background: #f3f4f6;
-  color: #374151;
+  background: transparent;
+  border: 1px solid var(--border-light);
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
 .btn-back:hover {
-  background: #e5e7eb;
+  background: var(--bg-tertiary);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.btn-print,
+.btn-download {
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .btn-print {
-  background: #667eea;
-  color: white;
-}
-
-.btn-print:hover {
-  background: #5568d3;
+  background: var(--bg-secondary);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-light);
 }
 
 .btn-download {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--grad-royal);
   color: white;
+  box-shadow: 0 10px 20px -5px rgba(0, 51, 102, 0.2);
 }
 
 .btn-download:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 15px 30px -8px rgba(0, 51, 102, 0.3);
 }
 
-/* Certificate Wrapper */
+/* Certificate Display Area */
 .certificate-wrapper {
   width: 100%;
-  min-height: calc(100vh - 80px);
+  padding: 8rem 2rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #1a237e 0%, #4a148c 50%, #311b92 100%);
-  padding: 60px 20px;
+  background: #001529;
+  /* Deep Oxford Background for focus */
+  background-image: radial-gradient(circle at 50% 50%, #002244 0%, #001529 100%);
   position: relative;
   overflow: hidden;
 }
 
-.certificate-wrapper::before {
+.certificate-wrapper::after {
   content: '';
   position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 50px 50px;
-  animation: rotate 60s linear infinite;
-  pointer-events: none;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM34 4V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 }
 
-@keyframes rotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
+/* The Document - Imperial White */
 .certificate-container {
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  background: #ffffff;
   width: 100%;
-  max-width: 1000px;
-  padding: 70px 90px;
+  max-width: 1100px;
+  aspect-ratio: 1.414/1;
+  /* A4 Ratio */
+  padding: 6rem 8rem;
   position: relative;
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.4);
-  border-radius: 12px;
-  animation: fadeIn 0.8s ease-out;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+  /* Classic flat edge for official docs */
+  animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 2;
+  overflow: hidden;
 }
 
 .outer-border {
   position: absolute;
-  top: 25px;
-  left: 25px;
-  right: 25px;
-  bottom: 25px;
-  border: 2px solid #d4a574;
-  border-radius: 8px;
+  inset: 40px;
+  border: 1px solid #e2e8f0;
   pointer-events: none;
 }
 
 .inner-border {
   position: absolute;
-  top: 35px;
-  left: 35px;
-  right: 35px;
-  bottom: 35px;
-  border: 1px solid rgba(212, 165, 116, 0.3);
-  border-radius: 6px;
+  inset: 50px;
+  border: 4px double #cfb53b;
+  /* Pure Gold Academic Border */
   pointer-events: none;
+  opacity: 0.6;
 }
 
 .watermark-logo {
@@ -152,343 +134,211 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 380px;
-  height: 380px;
-  opacity: 0.04;
+  width: 450px;
+  opacity: 0.02;
   pointer-events: none;
-  z-index: 1;
 }
 
 .content-layer {
   position: relative;
-  z-index: 2;
-}
-
-.header-section {
+  z-index: 5;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  margin-bottom: 50px;
-  border-bottom: 2px solid #f0f0f0;
-  padding-bottom: 30px;
 }
 
-.platform-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 15px;
-}
-
-.logo-icon {
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(135deg, #1a237e, #4a148c);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 15px rgba(26, 35, 126, 0.3);
-}
-
-.logo-text {
-  font-family: 'Poppins', sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
+/* Platform Branding */
+.header-section {
+  margin-bottom: 4rem;
 }
 
 .platform-name {
-  font-family: 'Poppins', sans-serif;
-  font-size: 46px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.25rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #1a237e, #4a148c, #7b1fa2);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: 2px;
+  color: var(--accent-primary) !important;
+  letter-spacing: -0.04em;
   margin: 0;
-  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .platform-subtitle {
-  font-family: 'Poppins', sans-serif;
-  font-size: 13px;
-  font-weight: 400;
-  color: #666;
-  letter-spacing: 2px;
-  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
   text-transform: uppercase;
+  letter-spacing: 0.3em;
+  margin-top: 0.5rem;
 }
 
+/* Title Core */
 .certificate-title {
-  text-align: center;
-  font-family: 'Lora', serif;
-  font-size: 52px;
-  font-weight: 700;
-  color: #1a237e;
-  margin: 40px 0 20px 0;
-  letter-spacing: 3px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: var(--text-primary) !important;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
 }
 
 .certificate-subtitle {
-  text-align: center;
-  font-family: 'Poppins', sans-serif;
-  font-size: 15px;
-  font-weight: 300;
-  color: #888;
-  margin-bottom: 50px;
-  letter-spacing: 1px;
-}
-
-.recipient-section {
-  text-align: center;
-  margin: 60px 0;
-  position: relative;
-}
-
-.recipient-label {
-  font-family: 'Poppins', sans-serif;
-  font-size: 16px;
-  font-weight: 400;
-  color: #555;
-  margin-bottom: 20px;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--text-muted);
   font-style: italic;
+  margin-bottom: 5rem;
+}
+
+/* Recipient */
+.recipient-label {
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
 }
 
 .recipient-name {
-  font-family: 'Lora', serif;
-  font-size: 48px;
-  font-weight: 700;
-  color: #1a237e;
-  display: inline-block;
-  padding: 15px 50px;
-  margin: 15px 0;
-  position: relative;
-  border-bottom: 3px solid #d4a574;
-  letter-spacing: 2px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 4rem;
+  font-weight: 800;
+  color: var(--accent-primary);
+  margin: 1rem 0;
+  padding-bottom: 1rem;
+  background: linear-gradient(to right, transparent, #e2e8f0 20%, #e2e8f0 80%, transparent);
+  background-size: 100% 2px;
+  background-position: bottom;
+  background-repeat: no-repeat;
 }
 
+/* Course Details */
 .course-section {
-  text-align: center;
-  margin: 50px 0;
-  padding: 35px 40px;
-  background: linear-gradient(135deg, rgba(26, 35, 126, 0.03), rgba(74, 20, 140, 0.03));
-  border-radius: 8px;
-  border-left: 4px solid #d4a574;
+  margin-top: 4rem;
 }
 
 .course-label {
-  font-family: 'Poppins', sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  color: #666;
-  margin-bottom: 12px;
+  font-size: 0.813rem;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  font-weight: 800;
+  color: #cfb53b;
+  /* Gold Label */
+  letter-spacing: 0.15em;
+  margin-bottom: 1rem;
 }
 
 .course-name {
-  font-family: 'Lora', serif;
-  font-size: 30px;
-  font-weight: 600;
-  color: #4a148c;
-  margin: 10px 0;
-  letter-spacing: 1px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 2rem;
 }
 
-.grade-section {
-  margin-top: 30px;
-  padding-top: 25px;
-  border-top: 1px solid rgba(212, 165, 116, 0.3);
-}
-
-.grade-label {
-  font-family: 'Poppins', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  color: #666;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 10px;
-}
-
-.grade-value {
-  font-family: 'Lora', serif;
-  font-size: 36px;
-  font-weight: 700;
-  color: #1a237e;
-  margin: 10px 0;
-}
-
-.grade-details {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  font-family: 'Poppins', sans-serif;
-  font-size: 13px;
-  color: #777;
-  margin-top: 10px;
-}
-
-.completion-text {
-  text-align: center;
-  font-family: 'Poppins', sans-serif;
+.grade-display-pill {
+  display: inline-flex;
+  padding: 0.5rem 1.5rem;
+  background: var(--bg-tertiary);
+  border-radius: 50px;
+  font-weight: 800;
   font-size: 14px;
-  font-weight: 300;
-  color: #555;
-  line-height: 1.9;
-  margin: 40px auto;
-  max-width: 700px;
+  color: var(--accent-primary);
+  border: 1px solid var(--border-light);
 }
 
+/* Signature & Validation */
 .signature-section {
+  width: 100%;
   display: flex;
   justify-content: space-around;
-  align-items: flex-end;
-  margin-top: 70px;
-  padding-top: 40px;
-  gap: 50px;
+  margin-top: auto;
+  padding-top: 4rem;
 }
 
 .signature-block {
-  text-align: center;
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .signature-line {
-  width: 180px;
-  border-top: 2px solid #333;
-  margin: 0 auto 12px auto;
+  width: 160px;
+  height: 1px;
+  background: var(--border-light);
+  margin-bottom: 0.5rem;
 }
 
 .signature-name {
-  font-family: 'Lora', serif;
-  font-size: 20px;
-  font-weight: 600;
-  color: #1a237e;
-  margin: 8px 0 5px 0;
-  letter-spacing: 0.5px;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text-primary);
 }
 
 .signature-title {
-  font-family: 'Poppins', sans-serif;
-  font-size: 12px;
-  font-weight: 400;
-  color: #777;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.date-section {
-  text-align: center;
-  margin-top: 45px;
-  font-family: 'Poppins', sans-serif;
-  font-size: 13px;
-  color: #666;
-  letter-spacing: 0.5px;
-}
-
-.certificate-number {
-  margin-top: 8px;
   font-size: 11px;
-  color: #999;
-  font-weight: 500;
-  letter-spacing: 1px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
+/* Seal / Badge */
 .certification-badge {
   position: absolute;
-  bottom: 50px;
-  right: 70px;
-  width: 110px;
-  height: 110px;
-  z-index: 3;
+  bottom: 6rem;
+  right: 6rem;
 }
 
 .badge-circle {
-  width: 100%;
-  height: 100%;
+  width: 120px;
+  height: 120px;
+  background: white;
+  border: 2px solid #cfb53b;
   border-radius: 50%;
-  background: linear-gradient(135deg, #d4a574, #f4e4c1, #d4a574);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 20px rgba(212, 165, 116, 0.4);
-  border: 4px solid #ffffff;
+  box-shadow: 0 10px 25px rgba(207, 181, 59, 0.2);
   position: relative;
 }
 
-.badge-circle::before {
+.badge-circle::after {
   content: '';
   position: absolute;
-  width: 85%;
-  height: 85%;
+  inset: 6px;
+  border: 1px solid #cfb53b;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
-.badge-content {
-  text-align: center;
-  z-index: 1;
-}
-
-.badge-icon {
-  font-size: 28px;
-  margin-bottom: 4px;
-}
-
-.badge-text {
-  font-family: 'Poppins', sans-serif;
-  font-size: 9px;
-  font-weight: 700;
-  color: #1a237e;
+.badge-inner-text {
+  font-size: 10px;
+  font-weight: 800;
+  color: #cfb53b;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  line-height: 1.3;
+  text-align: center;
+  line-height: 1.2;
 }
 
 .decorative-ribbon {
   position: absolute;
   bottom: 0;
   left: 0;
-  right: 0;
-  height: 8px;
-  background: linear-gradient(90deg, #d4a574, #f4e4c1, #d4a574);
-  border-radius: 0 0 12px 12px;
+  width: 100%;
+  height: 12px;
+  background: var(--grad-royal);
 }
 
-.corner-decoration {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  pointer-events: none;
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.corner-decoration.top-left {
-  top: 45px;
-  left: 45px;
-}
-
-.corner-decoration.top-right {
-  top: 45px;
-  right: 45px;
-  transform: rotate(90deg);
-}
-
-.corner-decoration.bottom-left {
-  bottom: 45px;
-  left: 45px;
-  transform: rotate(-90deg);
-}
-
-.corner-decoration.bottom-right {
-  bottom: 45px;
-  right: 45px;
-  transform: rotate(180deg);
-}
-
-/* Print Styles */
+/* Print Overrides */
 @media print {
   .no-print {
     display: none !important;
@@ -496,67 +346,40 @@
 
   .certificate-page {
     background: white;
+    padding: 0;
   }
 
   .certificate-wrapper {
+    background: white;
     padding: 0;
-    min-height: auto;
+    overflow: visible;
   }
 
   .certificate-container {
     box-shadow: none;
+    padding: 2rem;
     max-width: 100%;
-    page-break-inside: avoid;
+    height: 100vh;
+    border: none;
   }
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .certificate-container {
-    padding: 50px 40px;
-  }
-
-  .platform-name {
-    font-size: 32px;
-  }
-
-  .certificate-title {
-    font-size: 36px;
+    padding: 3rem 2rem;
+    aspect-ratio: auto;
   }
 
   .recipient-name {
-    font-size: 32px;
-    padding: 10px 30px;
+    font-size: 2.5rem;
   }
 
-  .course-name {
-    font-size: 22px;
+  .certificate-title {
+    font-size: 2.25rem;
   }
 
   .signature-section {
     flex-direction: column;
-    gap: 35px;
-  }
-
-  .certification-badge {
-    width: 90px;
-    height: 90px;
-    bottom: 35px;
-    right: 35px;
-  }
-
-  .watermark-logo {
-    width: 280px;
-    height: 280px;
-  }
-
-  .certificate-actions {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .action-buttons {
-    width: 100%;
-    justify-content: center;
+    gap: 3rem;
   }
 }

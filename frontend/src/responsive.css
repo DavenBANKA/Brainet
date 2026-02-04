@@ -33,21 +33,27 @@
    ============================================ */
 
 @media (max-width: 1024px) {
+
   /* Public Navigation */
-  .public-nav {
+  .public-nav,
+  .public-nav-hq {
     padding: 15px 20px;
   }
 
-  .public-nav .nav-links {
+  .public-nav .nav-links,
+  .nav-links-executive {
     display: none;
   }
 
-  .public-nav .nav-actions {
+  .public-nav .nav-actions,
+  .nav-actions-hq {
     gap: 8px;
   }
 
   .public-nav .nav-actions button,
-  .public-nav .nav-actions a {
+  .public-nav .nav-actions a,
+  .btn-register-elite,
+  .btn-login-executive {
     padding: 8px 16px;
     font-size: 13px;
   }
@@ -170,6 +176,7 @@
    ============================================ */
 
 @media (max-width: 1024px) {
+
   .stats-grid,
   .courses-grid,
   .modules-grid {
@@ -183,6 +190,7 @@
 }
 
 @media (max-width: 768px) {
+
   .stats-grid,
   .courses-grid,
   .modules-grid {
@@ -241,15 +249,21 @@
    ============================================ */
 
 @media (max-width: 1024px) {
-  .hero-section {
+
+  .hero-section,
+  .hero-elite {
     padding: 60px 30px;
+    height: auto !important;
+    min-height: auto !important;
   }
 
-  .hero-section h1 {
+  .hero-section h1,
+  .hero-elite h1 {
     font-size: 42px;
   }
 
-  .hero-section p {
+  .hero-section p,
+  .hero-subtitle {
     font-size: 18px;
   }
 
@@ -671,6 +685,7 @@
    ============================================ */
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -685,6 +700,7 @@
    ============================================ */
 
 @media (max-width: 768px) {
+
   /* Larger touch targets */
   button,
   a,
@@ -730,6 +746,7 @@
    ============================================ */
 
 @media print {
+
   .no-print,
   .dashboard-sidebar,
   .dashboard-header,

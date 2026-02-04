@@ -1,9 +1,9 @@
 import express from 'express';
-import { getKeyStats, resetKeyRotation } from '../config/gemini.js';
+import { getKeyStats, resetKeyRotation } from '../config/mistral.js';
 
 const router = express.Router();
 
-// Récupérer les statistiques d'utilisation des clés API
+// RÉ©cupÉ©rer les statistiques d'utilisation des clÉ©s API Mistral
 router.get('/api-keys', (req, res) => {
   try {
     const stats = getKeyStats();
@@ -13,11 +13,11 @@ router.get('/api-keys', (req, res) => {
   }
 });
 
-// Réinitialiser l'état des clés (admin uniquement)
+// RÉ©initialiser l'É©tat des clÉ©s Mistral (admin uniquement)
 router.post('/api-keys/reset', (req, res) => {
   try {
     resetKeyRotation();
-    res.json({ message: 'État des clés réinitialisé avec succès' });
+    res.json({ message: 'É‰tat des clÉ©s Mistral rÉ©initialisÉ© avec succÉ¨s' });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

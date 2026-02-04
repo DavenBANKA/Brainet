@@ -1,63 +1,96 @@
 import React from 'react';
-import { Target } from 'lucide-react';
+import { Target, Globe, Award, CheckCircle2, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
 import './SolutionPages.css';
 
 const Mission = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="solution-page">
+    <div className="solution-page-pro">
       <PublicNav />
 
-      {/* Mission Section */}
-      <section className="solution-section mission-section">
-        <div className="solution-content">
-          <div className="solution-header">
-            <Target size={48} />
-            <h2>Notre Mission</h2>
-            <p className="solution-subtitle">Démocratiser l'accès à l'éducation de qualité</p>
+      {/* 'º ELITE HERO MISSION */}
+      <header className="solution-hero-hq">
+        <div className="hq-bg-mask">
+          <img src="/b.jpg" alt="Global Mission" className="hq-img-bg" />
+          <div className="hq-gradient-mask"></div>
+        </div>
+        <div className="container-hq">
+          <div className="badge-hq-elite">
+            <Target size={12} />
+            <span>IMPACT GLOBAL</span>
           </div>
-          <div className="solution-body">
-            <div className="solution-text-block">
-              <h3>Rendre l'apprentissage accessible à tous</h3>
-              <p>
-                Notre mission est simple mais ambitieuse : permettre à chaque personne, quel que soit son origine, 
-                sa localisation ou ses moyens financiers, d'accéder à une éducation de classe mondiale. Nous utilisons 
-                l'intelligence artificielle pour créer des expériences d'apprentissage personnalisées qui s'adaptent 
-                aux besoins uniques de chaque étudiant.
-              </p>
-              <p>
-                Nous nous engageons à éliminer les barrières traditionnelles de l'éducation : coûts élevés, 
-                contraintes géographiques, horaires rigides et contenu standardisé. Notre plateforme offre une 
-                flexibilité totale tout en maintenant les plus hauts standards de qualité pédagogique.
-              </p>
-            </div>
-            <div className="mission-stats">
-              <div className="mission-stat-card">
-                <div className="stat-icon">🎓</div>
-                <div className="stat-content">
-                  <span className="stat-number">10,000+</span>
-                  <span className="stat-label">Étudiants formés</span>
-                  <p>Des milliers de vies transformées grâce à nos formations</p>
+          <h1>Démocratiser l'Excellence <span>Numérique</span>.</h1>
+          <p className="hq-lead">éliminer les barrières de la connaissance en offrant é  chaque individu les outils d'une souveraineté intellectuelle absolue.</p>
+        </div>
+      </header>
+
+      {/* 🏗️ STRATEGIC CORE */}
+      <section className="strategy-section-hq">
+        <div className="container-hq">
+          <div className="strategy-grid">
+            <div className="strategy-text">
+              <div className="tag-pro">NOTRE ENGAGEMENT</div>
+              <h2>Une architecture pour <span>tous</span>.</h2>
+              <p>Brainet ne se contente pas de distribuer du savoir. Nous construisons des ponts entre le potentiel latent et le succès concret, en utilisant l'IA pour ramener l'équité au cÉ…'œur de l'éducation.</p>
+
+              <div className="v-feature-stack">
+                <div className="v-f-item">
+                  <div className="v-f-icon"><Globe size={20} /></div>
+                  <div>
+                    <h4>Inclusion Radicale</h4>
+                    <p>Accessible partout, sans contrainte de ressources ou de situation géographique.</p>
+                  </div>
                 </div>
-              </div>
-              <div className="mission-stat-card">
-                <div className="stat-icon">🌍</div>
-                <div className="stat-content">
-                  <span className="stat-number">50+</span>
-                  <span className="stat-label">Pays couverts</span>
-                  <p>Une présence mondiale pour un impact local</p>
-                </div>
-              </div>
-              <div className="mission-stat-card">
-                <div className="stat-icon">⚡</div>
-                <div className="stat-content">
-                  <span className="stat-number">95%</span>
-                  <span className="stat-label">Taux de satisfaction</span>
-                  <p>Excellence reconnue par nos apprenants</p>
+                <div className="v-f-item">
+                  <div className="v-f-icon"><ShieldCheck size={20} /></div>
+                  <div>
+                    <h4>Excellence Certifiée</h4>
+                    <p>Maintenir les standards académiques les plus élevés pour garantir la valeur de vos acquis.</p>
+                  </div>
                 </div>
               </div>
             </div>
+
+            <div className="strategy-visual">
+              <div className="bento-matrix-mini">
+                <div className="bm-card">
+                  <Award size={32} className="bm-icon orange" />
+                  <h4>Crédibilité</h4>
+                  <p>Partenariats avec les leaders mondiaux de l'industrie.</p>
+                </div>
+                <div className="bm-card">
+                  <Zap size={32} className="bm-icon purple" />
+                  <h4>Agilité</h4>
+                  <p>Cycles d'apprentissage rapides et ultra-efficaces.</p>
+                </div>
+                <div className="bm-card large">
+                  <div className="trend-box">
+                    <CheckCircle2 size={48} className="bm-icon green" />
+                    <div className="trend-stats">
+                      <strong>10k+</strong>
+                      <span>Carrières transformées</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* '  MISSION CTA */}
+      <section className="vision-cta-hq">
+        <div className="container-hq">
+          <div className="cta-box-glass">
+            <h3>Participez é  la révolution.</h3>
+            <p>Votre ascension est le moteur de notre mission. Ensemble, redéfinissons les frontières du possible.</p>
+            <button className="premium-button ripple" onClick={() => navigate('/register')}>
+              Rejoindre la Communauté <ArrowRight size={20} />
+            </button>
           </div>
         </div>
       </section>
@@ -68,3 +101,4 @@ const Mission = () => {
 };
 
 export default Mission;
+

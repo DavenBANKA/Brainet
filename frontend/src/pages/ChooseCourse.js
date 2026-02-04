@@ -1,26 +1,28 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
-import { AlertCircle, Loader } from 'lucide-react';
+import { AlertCircle, Loader, Target, Zap, Award } from 'lucide-react';
 import './ChooseCourse.css';
 
 const ChooseCourse = () => {
   const [subject, setSubject] = useState('');
-  const [level, setLevel] = useState('débutant');
+  const [level, setLevel] = useState('dÉ©butant');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const popularCourses = [
-    'JavaScript Moderne',
-    'Python pour la Data Science',
-    'React et développement web',
-    'Marketing Digital',
-    'Design UI/UX',
-    'Intelligence Artificielle'
-  ];
+  useEffect(() => {
+    const pref = searchParams.get('pref');
+    if (pref) {
+      setSubject(pref);
+      // Log interest when clicking a suggestion
+      axios.post('/courses/log-interest', { userId: user.id, subject: pref })
+        .catch(err => console.error("Interest log failed", err));
+    }
+  }, [searchParams, user.id]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,25 +36,40 @@ const ChooseCourse = () => {
         level
       });
 
-      navigate('/');
+      navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.error || 'Erreur lors de la création du cours');
+      setError(err.response?.data?.error || 'Erreur lors de la crÉ©ation du cours');
     } finally {
       setLoading(false);
     }
   };
 
+  const levels = [
+    { id: 'dÉ©butant', label: 'DÉ©butant', icon: <Zap size={20} /> },
+    { id: 'intermÉ©diaire', label: 'IntermÉ©di.', icon: <Target size={20} /> },
+    { id: 'avancÉ©', label: 'AvancÉ©', icon: <Award size={20} /> }
+  ];
+
   return (
     <div className="choose-course-page">
       <div className="choose-course-container">
         <div className="choose-course-box">
+          {loading && (
+            <div className="loading-overlay">
+              <Loader className="spinner" size={48} />
+              <h2 style={{ marginBottom: '1rem' }}>GÉ©nÉ©ration de votre parcours...</h2>
+              <p style={{ color: 'var(--text-secondary)' }}>Notre IA structure votre programme de 30 jours sur mesure.</p>
+              <small style={{ marginTop: '1rem', color: 'var(--text-muted)' }}>Cela peut prendre environ 30 secondes.</small>
+            </div>
+          )}
+
           <div className="choose-course-logo" onClick={() => navigate('/')}>
             <img src="/logo.png" alt="Logo" />
           </div>
 
           <div className="choose-course-content">
-            <h1>Choisissez votre formation</h1>
-            <p className="welcome-text">Bonjour {user?.firstName}, quelle compétence souhaitez-vous acquérir ?</p>
+            <h1>Nouvelle formation</h1>
+            <p className="welcome-text">Bonjour {user?.firstName}, quel sujet souhaitez-vous maÉ®triser ?</p>
 
             {error && (
               <div className="alert-error">
@@ -61,66 +78,42 @@ const ChooseCourse = () => {
               </div>
             )}
 
-            {loading && (
-              <div className="loading-overlay">
-                <Loader className="spinner" size={40} />
-                <p>Génération de votre cours personnalisé...</p>
-                <small>Cela peut prendre 30-60 secondes</small>
-              </div>
-            )}
-
             <form onSubmit={handleSubmit} className="form">
               <div className="form-field">
-                <label htmlFor="subject">Sujet de formation</label>
+                <label htmlFor="subject">Sujet d'apprentissage</label>
                 <input
                   id="subject"
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Ex: Python, Marketing Digital, Design..."
+                  placeholder="Ex: Python pour la Data Science..."
                   required
                   disabled={loading}
                 />
               </div>
 
-              <div className="popular-suggestions">
-                <p>Suggestions populaires</p>
-                <div className="suggestion-tags">
-                  {popularCourses.map((course) => (
-                    <button
-                      key={course}
-                      type="button"
-                      className="suggestion-tag"
-                      onClick={() => setSubject(course)}
-                      disabled={loading}
-                    >
-                      {course}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               <div className="form-field">
-                <label>Niveau</label>
+                <label>Votre niveau actuel</label>
                 <div className="level-options">
-                  {['débutant', 'intermédiaire', 'avancé'].map((lvl) => (
-                    <label key={lvl} className="level-option">
+                  {levels.map((lvl) => (
+                    <label key={lvl.id} className="level-option">
                       <input
                         type="radio"
                         name="level"
-                        value={lvl}
-                        checked={level === lvl}
+                        value={lvl.id}
+                        checked={level === lvl.id}
                         onChange={(e) => setLevel(e.target.value)}
                         disabled={loading}
                       />
-                      <span>{lvl.charAt(0).toUpperCase() + lvl.slice(1)}</span>
+                      {lvl.icon}
+                      <span>{lvl.label}</span>
                     </label>
                   ))}
                 </div>
               </div>
 
-              <button type="submit" className="btn-submit" disabled={loading || !subject}>
-                {loading ? 'Génération en cours...' : 'Commencer ma formation'}
+              <button type="submit" className="premium-button" style={{ width: '100%', justifyContent: 'center', marginTop: '1rem' }} disabled={loading || !subject}>
+                {loading ? 'GÉ©nÉ©ration...' : 'CrÉ©er ma formation personnalisÉ©e'}
               </button>
             </form>
           </div>

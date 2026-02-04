@@ -3,7 +3,7 @@ import { examService } from '../services/examService.js';
 
 const router = express.Router();
 
-// Récupérer l'examen final d'un cours
+// RÉ©cupÉ©rer l'examen final d'un cours
 router.get('/course/:courseId', async (req, res) => {
   try {
     const exam = await examService.getFinalExam(req.params.courseId);

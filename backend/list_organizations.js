@@ -5,7 +5,7 @@ dotenv.config();
 
 async function listOrganizations() {
   try {
-    console.log('📋 Liste des organisations\n');
+    console.log('ðŸ“‹ Liste des organisations\n');
 
     const { data: organizations, error } = await supabase
       .from('organizations')
@@ -13,12 +13,12 @@ async function listOrganizations() {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.log('❌ Erreur:', error.message);
+      console.log('Œ Erreur:', error.message);
       process.exit(1);
     }
 
     if (!organizations || organizations.length === 0) {
-      console.log('ℹ️  Aucune organisation trouvée');
+      console.log('„¹ï¸  Aucune organisation trouvÉ©e');
       process.exit(0);
     }
 
@@ -29,28 +29,28 @@ async function listOrganizations() {
       console.log(`   - ID: ${org.id}`);
       console.log(`   - Email: ${org.email}`);
       console.log(`   - Statut: ${org.status}`);
-      console.log(`   - Code d'accès: ${org.access_code || 'Non généré'}`);
-      console.log(`   - Téléphone: ${org.phone || 'Non renseigné'}`);
-      console.log(`   - Créé le: ${new Date(org.created_at).toLocaleString('fr-FR')}`);
+      console.log(`   - Code d'accÉ¨s: ${org.access_code || 'Non gÉ©nÉ©rÉ©'}`);
+      console.log(`   - TÉ©lÉ©phone: ${org.phone || 'Non renseignÉ©'}`);
+      console.log(`   - CrÉ©É© le: ${new Date(org.created_at).toLocaleString('fr-FR')}`);
       
       if (org.status === 'pending') {
-        console.log(`   ⚠️  En attente d'approbation`);
+        console.log(`   š ï¸  En attente d'approbation`);
       } else if (org.status === 'active') {
-        console.log(`   ✅ Actif`);
+        console.log(`   œ… Actif`);
       } else if (org.status === 'rejected') {
-        console.log(`   ❌ Rejeté`);
+        console.log(`   Œ RejetÉ©`);
       } else if (org.status === 'suspended') {
-        console.log(`   🚫 Suspendu`);
+        console.log(`   ðŸš« Suspendu`);
       }
       
       console.log('');
     });
 
-    console.log('\n💡 Pour corriger le mot de passe d\'une organisation:');
+    console.log('\nðŸ’¡ Pour corriger le mot de passe d\'une organisation:');
     console.log('   node fix_organization_password.js <email> <nouveau_mot_de_passe>');
 
   } catch (error) {
-    console.error('❌ Erreur:', error.message);
+    console.error('Œ Erreur:', error.message);
     process.exit(1);
   }
 }

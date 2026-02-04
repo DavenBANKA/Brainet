@@ -4,7 +4,7 @@ import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Calculer la note finale et générer le certificat après l'examen final
+// Calculer la note finale et gÉ©nÉ©rer le certificat aprÉ¨s l'examen final
 router.post('/calculate-and-generate/:enrollmentId', authenticateToken, async (req, res) => {
   try {
     const result = await certificationService.calculateFinalGradeAndGenerateCertificate(
@@ -12,12 +12,12 @@ router.post('/calculate-and-generate/:enrollmentId', authenticateToken, async (r
     );
     res.json(result);
   } catch (error) {
-    console.error('Erreur calcul/génération:', error);
+    console.error('Erreur calcul/gÉ©nÉ©ration:', error);
     res.status(500).json({ error: error.message });
   }
 });
 
-// Récupérer le certificat d'un étudiant
+// RÉ©cupÉ©rer le certificat d'un É©tudiant
 router.get('/enrollment/:enrollmentId', authenticateToken, async (req, res) => {
   try {
     const certificate = await certificationService.getCertificateByEnrollment(
@@ -25,7 +25,7 @@ router.get('/enrollment/:enrollmentId', authenticateToken, async (req, res) => {
     );
     
     if (!certificate) {
-      return res.status(404).json({ error: 'Certificat non trouvé' });
+      return res.status(404).json({ error: 'Certificat non trouvÉ©' });
     }
     
     res.json(certificate);
@@ -34,7 +34,7 @@ router.get('/enrollment/:enrollmentId', authenticateToken, async (req, res) => {
   }
 });
 
-// Récupérer un certificat par son numéro (pour vérification)
+// RÉ©cupÉ©rer un certificat par son numÉ©ro (pour vÉ©rification)
 router.get('/verify/:certificateNumber', async (req, res) => {
   try {
     const certificate = await certificationService.getCertificateByNumber(
@@ -42,11 +42,11 @@ router.get('/verify/:certificateNumber', async (req, res) => {
     );
     res.json(certificate);
   } catch (error) {
-    res.status(404).json({ error: 'Certificat non trouvé' });
+    res.status(404).json({ error: 'Certificat non trouvÉ©' });
   }
 });
 
-// Vérifier si un étudiant a un certificat
+// VÉ©rifier si un É©tudiant a un certificat
 router.get('/check/:enrollmentId', authenticateToken, async (req, res) => {
   try {
     const hasCertificate = await certificationService.hasCertificate(

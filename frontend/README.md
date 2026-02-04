@@ -1,32 +1,32 @@
 # Frontend - Plateforme de Formation
 
-## 🎨 Structure créée
+## ðŸŽ¨ Structure crÉ©É©e
 
 ```
 frontend/
-├── public/
-│   └── index.html
-├── src/
-│   ├── components/
-│   │   ├── DashboardLayout.js      # Layout avec sidebar
-│   │   └── DashboardLayout.css
-│   ├── context/
-│   │   └── AuthContext.js          # Gestion authentification
-│   ├── pages/
-│   │   ├── Login.js                # Page de connexion
-│   │   ├── Register.js             # Page d'inscription
-│   │   ├── ChooseCourse.js         # Choix de formation
-│   │   ├── Dashboard.js            # Dashboard principal
-│   │   ├── MyCourses.js            # Mes cours
-│   │   ├── CourseTypes.js          # Types de cours
-│   │   └── Settings.js             # Paramètres
-│   ├── App.js
-│   ├── index.js
-│   └── index.css
-└── package.json
+”œ”€”€ public/
+”‚   ”””€”€ index.html
+”œ”€”€ src/
+”‚   ”œ”€”€ components/
+”‚   ”‚   ”œ”€”€ DashboardLayout.js      # Layout avec sidebar
+”‚   ”‚   ”””€”€ DashboardLayout.css
+”‚   ”œ”€”€ context/
+”‚   ”‚   ”””€”€ AuthContext.js          # Gestion authentification
+”‚   ”œ”€”€ pages/
+”‚   ”‚   ”œ”€”€ Login.js                # Page de connexion
+”‚   ”‚   ”œ”€”€ Register.js             # Page d'inscription
+”‚   ”‚   ”œ”€”€ ChooseCourse.js         # Choix de formation
+”‚   ”‚   ”œ”€”€ Dashboard.js            # Dashboard principal
+”‚   ”‚   ”œ”€”€ MyCourses.js            # Mes cours
+”‚   ”‚   ”œ”€”€ CourseTypes.js          # Types de cours
+”‚   ”‚   ”””€”€ Settings.js             # ParamÉ¨tres
+”‚   ”œ”€”€ App.js
+”‚   ”œ”€”€ index.js
+”‚   ”””€”€ index.css
+”””€”€ package.json
 ```
 
-## 🚀 Installation
+## ðŸš€ Installation
 
 ```bash
 cd frontend
@@ -36,64 +36,64 @@ npm start
 
 L'application sera disponible sur `http://localhost:3000`
 
-## 📋 Fonctionnalités
+## ðŸ“‹ FonctionnalitÉ©s
 
-### ✅ Authentification
-- Inscription (prénom, nom, email, mot de passe)
+### œ… Authentification
+- Inscription (prÉ©nom, nom, email, mot de passe)
 - Connexion
-- Déconnexion
+- DÉ©connexion
 - Protection des routes
 
-### ✅ Dashboard
+### œ… Dashboard
 - Vue d'ensemble des cours
 - Statistiques (jours restants, progression, etc.)
 - Cartes professionnelles
-- Graphiques et métriques
+- Graphiques et mÉ©triques
 
-### ✅ Mes Cours
+### œ… Mes Cours
 - Liste des cours en cours
-- Détails de chaque module
+- DÉ©tails de chaque module
 - Progression jour par jour
-- Accès aux exercices et quiz
+- AccÉ¨s aux exercices et quiz
 
-### ✅ Types de Cours
+### œ… Types de Cours
 - Suggestions de cours
-- Descriptions détaillées
-- Catégories
-- Possibilité de s'inscrire
+- Descriptions dÉ©taillÉ©es
+- CatÉ©gories
+- PossibilitÉ© de s'inscrire
 
-### ✅ Paramètres
+### œ… ParamÉ¨tres
 - Profil utilisateur
-- Préférences
-- Sécurité
+- PrÉ©fÉ©rences
+- SÉ©curitÉ©
 
-## 🎨 Design
+## ðŸŽ¨ Design
 
 - **Sidebar gauche** : Navigation principale
 - **Header** : Informations utilisateur
 - **Contenu** : Pages dynamiques
-- **Responsive** : Adapté mobile/tablette/desktop
-- **Thème** : Professionnel et moderne
+- **Responsive** : AdaptÉ© mobile/tablette/desktop
+- **ThÉ¨me** : Professionnel et moderne
 
-## 🔗 Connexion au Backend
+## ðŸ”— Connexion au Backend
 
 Le frontend se connecte automatiquement au backend sur `http://localhost:3000/api`
 
-Assurez-vous que le backend est démarré avant de lancer le frontend.
+Assurez-vous que le backend est dÉ©marrÉ© avant de lancer le frontend.
 
-## 📦 Dépendances
+## ðŸ“¦ DÉ©pendances
 
 - **React** : Framework UI
 - **React Router** : Navigation
-- **Axios** : Requêtes HTTP
-- **Lucide React** : Icônes modernes
+- **Axios** : RequÉªtes HTTP
+- **Lucide React** : IcÉ´nes modernes
 
-## 🎯 Prochaines étapes
+## ðŸŽ¯ Prochaines É©tapes
 
-1. Installer les dépendances : `npm install`
-2. Démarrer le frontend : `npm start`
-3. Créer un compte
+1. Installer les dÉ©pendances : `npm install`
+2. DÉ©marrer le frontend : `npm start`
+3. CrÉ©er un compte
 4. Choisir une formation
-5. Accéder au dashboard
+5. AccÉ©der au dashboard
 
-Le frontend est prêt et connecté au backend !
+Le frontend est prÉªt et connectÉ© au backend !

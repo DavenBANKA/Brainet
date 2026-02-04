@@ -1,0 +1,525 @@
+/* ==========================================
+   Brainet NOTIFICATIONS PAGE - ELITE UI SYSTEM
+   ========================================== */
+
+.notifications-page {
+    min-height: calc(100vh - 80px);
+    /* Adjust for top nav */
+    background: #f8fafc;
+    display: flex;
+    justify-content: center;
+    padding: 2rem;
+    font-family: 'Outfit', sans-serif;
+}
+
+.notif-container {
+    width: 100%;
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+}
+
+/* --- Sidebar --- */
+.notif-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.sidebar-header-elite {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 1rem;
+}
+
+.sidebar-header-elite .header-icon {
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 8px;
+    border-radius: 12px;
+    box-sizing: content-box;
+}
+
+.sidebar-header-elite h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+}
+
+.notif-nav-pro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: white;
+    padding: 1rem;
+    border-radius: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.nav-item-pro {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+}
+
+.nav-item-pro:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.nav-item-pro.active {
+    background: #eff6ff;
+    color: #2563eb;
+    font-weight: 700;
+}
+
+.notif-settings-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: #0f172a;
+    margin-bottom: 0.75rem;
+}
+
+.notif-settings-card p {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.settings-btn-lite {
+    width: 100%;
+    padding: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    color: #475569;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+.settings-btn-lite:hover {
+    background: white;
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* --- Main Content --- */
+.notif-content-area {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.content-header-pro {
+    background: white;
+    padding: 1.5rem 2rem;
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.content-header-pro h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+
+.content-header-pro p {
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+.header-actions-pro {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mark-all-read-pro {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.mark-all-read-pro:hover {
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
+
+.more-options-btn {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.more-options-btn:hover {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* Dropdown Menu */
+.relative-menu-container {
+    position: relative;
+}
+
+.options-dropdown-elite {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    background: white;
+    min-width: 200px;
+    border-radius: 12px;
+    padding: 8px;
+    z-index: 50;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    animation: fadeIn 0.2s ease;
+}
+
+.dropdown-item {
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    color: #475569;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.dropdown-item:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+/* Loading Spinner */
+.spinner-mini {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(37, 99, 235, 0.2);
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mark-all-read-pro.loading {
+    opacity: 0.8;
+    cursor: wait;
+    background: #f8fafc;
+}
+
+.mark-all-read-pro:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f1f5f9;
+    color: #94a3b8;
+    border-color: #e2e8f0;
+}
+
+/* --- Notification List --- */
+.notif-list-pro {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.notif-card-pro {
+    background: white;
+    padding: 1.25rem;
+    border-radius: 18px;
+    display: flex;
+    gap: 1.25rem;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    cursor: pointer;
+}
+
+.notif-card-pro:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+    border-color: rgba(37, 99, 235, 0.2);
+}
+
+.notif-card-pro.unread {
+    background: #fdfdfd;
+    border-left: 4px solid #2563eb;
+}
+
+.notif-visual {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.icon-wrapper-elite {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+}
+
+.notif-style-icon.like {
+    color: #ef4444;
+    background: #fef2f2;
+}
+
+.notif-style-icon.comment {
+    color: #3b82f6;
+    background: #eff6ff;
+}
+
+.notif-style-icon.repost {
+    color: #10b981;
+    background: #ecfdf5;
+}
+
+.notif-style-icon.follow {
+    color: #8b5cf6;
+    background: #f5f3ff;
+}
+
+.notif-style-icon.community {
+    color: #f59e0b;
+    background: #fffbeb;
+}
+
+.notif-style-icon.dm {
+    color: #06b6d4;
+    background: #ecfeff;
+}
+
+/* Apply backgrounds via parent wrapper override if needed, 
+   but simplistic approach is to style wrapper based on child class or just style icon directly if wrapper is neutral.
+   Let's keep wrapper neutral light gray by default, or specific if we passed classes.
+   For now, simple icons are colored inside the neutral wrapper.
+*/
+.notif-card-pro.unread .icon-wrapper-elite {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+/* Specific overrides for wrapper based on logic would require JS props passed to wrapper className. 
+   Simplifying for now. 
+*/
+
+.unread-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 12px;
+    height: 12px;
+    background: #ef4444;
+    border: 2px solid white;
+    border-radius: 50%;
+}
+
+.notif-body-pro {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.notif-header-pro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notif-title-pro {
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 0.95rem;
+}
+
+.notif-time-pro {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.notif-message-pro {
+    font-size: 0.9rem;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.notif-footer-pro {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+}
+
+.action-btn-lite {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    background: #f1f5f9;
+    color: #475569;
+    transition: all 0.2s;
+}
+
+.action-btn-lite:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.delete-btn-lite {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.delete-btn-lite:hover {
+    background: #fef2f2;
+    color: #ef4444;
+}
+
+/* Empty State */
+.empty-notif-state {
+    background: white;
+    padding: 4rem;
+    text-align: center;
+    border-radius: 20px;
+    border: 2px dashed #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.empty-icon-box-elite {
+    width: 80px;
+    height: 80px;
+    background: #f8fafc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+}
+
+.empty-notif-state h4 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.empty-notif-state p {
+    color: #64748b;
+    max-width: 300px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .notifications-page {
+        padding: 1rem;
+    }
+
+    .notif-container {
+        grid-template-columns: 1fr;
+    }
+
+    .notif-sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 1rem;
+        align-items: center;
+    }
+
+    .notif-nav-pro {
+        flex-direction: row;
+        min-width: max-content;
+    }
+
+    .notif-settings-card {
+        display: none;
+    }
+}

@@ -1,9 +1,9 @@
 import { supabase } from '../config/supabase.js';
 
 export const moduleService = {
-  // Récupérer le module du jour pour un étudiant
+  // RÉ©cupÉ©rer le module du jour pour un É©tudiant (Gére Modules, Évaluations et Examens)
   async getDailyModule(enrollmentId) {
-    // Récupérer l'inscription
+    // 1. RÉ©cupÉ©rer l'inscription
     const { data: enrollment, error: enrollError } = await supabase
       .from('enrollments')
       .select('*, courses(*)')
@@ -13,30 +13,66 @@ export const moduleService = {
     if (enrollError) throw enrollError;
 
     const currentDay = enrollment.current_day;
+    const evaluationDays = [7, 14, 21, 28];
+    const isEvaluationDay = evaluationDays.includes(currentDay);
+    const isExamDay = currentDay >= 30;
 
-    // Récupérer le module du jour
+    // 2. Si c'est un jour d'Évaluation, chercher l'évaluation
+    if (isEvaluationDay) {
+      const { data: evaluation, error: evalError } = await supabase
+        .from('evaluations')
+        .select('*')
+        .eq('course_id', enrollment.course_id)
+        .eq('day_number', currentDay)
+        .maybeSingle();
+
+      return {
+        enrollment,
+        evaluation,
+        is_evaluation_day: true,
+        is_exam_day: false,
+        current_day: currentDay,
+        total_days: enrollment.courses.duration_days
+      };
+    }
+
+    // 3. Si c'est l'examen final (Jour 30+)
+    if (isExamDay) {
+      const { data: exam, error: examError } = await supabase
+        .from('final_exams')
+        .select('*')
+        .eq('course_id', enrollment.course_id)
+        .maybeSingle();
+
+      return {
+        enrollment,
+        exam,
+        is_evaluation_day: false,
+        is_exam_day: true,
+        current_day: currentDay,
+        total_days: enrollment.courses.duration_days
+      };
+    }
+
+    // 4. Sinon, RÉ©cupÉ©rer le module du jour
     const { data: module, error: moduleError } = await supabase
       .from('daily_modules')
       .select('*')
       .eq('course_id', enrollment.course_id)
       .eq('day_number', currentDay)
-      .single();
-
-    if (moduleError) throw moduleError;
-
-    // Vérifier si c'est un jour d'évaluation
-    const isEvaluationDay = [7, 14, 21, 28].includes(currentDay);
+      .maybeSingle();
 
     return {
       enrollment,
       module,
       current_day: currentDay,
       total_days: enrollment.courses.duration_days,
-      is_evaluation_day: isEvaluationDay
+      is_evaluation_day: false,
+      is_exam_day: false
     };
   },
 
-  // Marquer un module comme complété et passer au jour suivant
+  // Marquer un module comme complÉ©tÉ© et passer au jour suivant
   async completeModule(enrollmentId) {
     const { data: enrollment, error: getError } = await supabase
       .from('enrollments')
@@ -49,7 +85,7 @@ export const moduleService = {
     const nextDay = enrollment.current_day + 1;
     const maxDays = enrollment.courses.duration_days;
 
-    // Si on dépasse 30 jours, on passe en révision (jour 31)
+    // Si on dÉ©passe 30 jours, on passe en rÉ©vision (jour 31)
     const newStatus = nextDay > maxDays ? 'revision' : 'active';
 
     const { data, error } = await supabase
@@ -68,7 +104,7 @@ export const moduleService = {
 
   // Soumettre le quiz quotidien et calculer la note
   async submitDailyQuiz(enrollmentId, moduleId, answers) {
-    // Récupérer le module pour avoir les bonnes réponses
+    // RÉ©cupÉ©rer le module pour avoir les bonnes rÉ©ponses
     const { data: module, error: moduleError } = await supabase
       .from('daily_modules')
       .select('daily_quiz')
@@ -80,7 +116,7 @@ export const moduleService = {
     // Calculer la note
     const questions = module.daily_quiz.questions;
     let correct = 0;
-    
+
     for (let i = 0; i < questions.length; i++) {
       if (JSON.stringify(answers[i]) === JSON.stringify(questions[i].correct_answer)) {
         correct++;
@@ -111,7 +147,7 @@ export const moduleService = {
     };
   },
 
-  // Récupérer tous les modules d'un cours
+  // RÉ©cupÉ©rer tous les modules d'un cours
   async getAllModules(courseId) {
     const { data, error } = await supabase
       .from('daily_modules')
@@ -123,26 +159,31 @@ export const moduleService = {
     return data;
   },
 
-  // Récupérer un module par son ID
+  // RÉ©cupÉ©rer un module par son ID
   async getModuleById(moduleId) {
+    // VÉ©rifier si c'est un UUID valide pour É©viter les erreurs de cast SQL
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(moduleId)) {
+      console.warn(`[ModuleService] ID de module invalide fourni : ${moduleId}`);
+      return null;
+    }
+
     const { data, error } = await supabase
       .from('daily_modules')
       .select('*')
       .eq('id', moduleId)
-      .single();
+      .maybeSingle();
 
     if (error) {
-      if (error.code === 'PGRST116') {
-        return null; // Module non trouvé
-      }
+      console.error(`[ModuleService] Erreur rÉ©cupÉ©ration module ${moduleId}:`, error.message);
       throw error;
     }
     return data;
   },
 
-  // Soumettre le quiz d'un module spécifique
+  // Soumettre le quiz d'un module spÉ©cifique
   async submitModuleQuiz(moduleId, answers) {
-    // Récupérer le module pour avoir les bonnes réponses
+    // RÉ©cupÉ©rer le module pour avoir les bonnes rÉ©ponses
     const { data: module, error: moduleError } = await supabase
       .from('daily_modules')
       .select('daily_quiz')
@@ -154,7 +195,7 @@ export const moduleService = {
     // Calculer la note
     const questions = module.daily_quiz.questions;
     let correct = 0;
-    
+
     for (let i = 0; i < questions.length; i++) {
       if (answers[i] === questions[i].correct_answer) {
         correct++;

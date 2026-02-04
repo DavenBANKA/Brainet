@@ -8,16 +8,16 @@ async function testValidateCode() {
   try {
     const testCode = 'DGGV-MZJS-A5XJ';
     
-    console.log(`🧪 Test de validation du code: ${testCode}\n`);
+    console.log(`ðŸ§ª Test de validation du code: ${testCode}\n`);
 
-    // Étape 1: Vérifier ce qui est dans la base de données
-    console.log('📋 Étape 1: Vérification dans la base de données');
+    // É‰tape 1: VÉ©rifier ce qui est dans la base de donnÉ©es
+    console.log('ðŸ“‹ É‰tape 1: VÉ©rification dans la base de donnÉ©es');
     const { data: orgs, error } = await supabase
       .from('organizations')
       .select('*');
     
     if (error) {
-      console.log('❌ Erreur:', error.message);
+      console.log('Œ Erreur:', error.message);
       return;
     }
 
@@ -26,12 +26,12 @@ async function testValidateCode() {
       console.log(`   - ${org.name}: code="${org.access_code}" (status: ${org.status})`);
     });
 
-    // Étape 2: Nettoyer le code comme le fait le service
+    // É‰tape 2: Nettoyer le code comme le fait le service
     const cleanCode = testCode.replace(/[\s-]/g, '').toUpperCase();
-    console.log(`\n🧹 Étape 2: Code nettoyé: "${cleanCode}"`);
+    console.log(`\nðŸ§¹ É‰tape 2: Code nettoyÉ©: "${cleanCode}"`);
 
-    // Étape 3: Chercher avec le code nettoyé
-    console.log('\n🔍 Étape 3: Recherche avec le code nettoyé');
+    // É‰tape 3: Chercher avec le code nettoyÉ©
+    console.log('\nðŸ” É‰tape 3: Recherche avec le code nettoyÉ©');
     const { data: org, error: searchError } = await supabase
       .from('organizations')
       .select('*')
@@ -39,42 +39,42 @@ async function testValidateCode() {
       .single();
 
     if (searchError) {
-      console.log(`   ❌ Erreur: ${searchError.message}`);
+      console.log(`   Œ Erreur: ${searchError.message}`);
       console.log(`   Code: ${searchError.code}`);
     } else if (org) {
-      console.log(`   ✅ Organisation trouvée: ${org.name}`);
+      console.log(`   œ… Organisation trouvÉ©e: ${org.name}`);
       console.log(`   - Status: ${org.status}`);
-      console.log(`   - Code stocké: "${org.access_code}"`);
+      console.log(`   - Code stockÉ©: "${org.access_code}"`);
     } else {
-      console.log('   ❌ Aucune organisation trouvée');
+      console.log('   Œ Aucune organisation trouvÉ©e');
     }
 
-    // Étape 4: Tester le service
-    console.log('\n🎯 Étape 4: Test du service de validation');
+    // É‰tape 4: Tester le service
+    console.log('\nðŸŽ¯ É‰tape 4: Test du service de validation');
     const validation = await accessCodeService.validateAccessCode(testCode);
     
     if (validation.valid) {
-      console.log('   ✅ Code valide !');
+      console.log('   œ… Code valide !');
       console.log(`   - Organisation: ${validation.organization.name}`);
       console.log(`   - Email: ${validation.organization.email}`);
     } else {
-      console.log('   ❌ Code invalide');
+      console.log('   Œ Code invalide');
       console.log(`   - Erreur: ${validation.error}`);
     }
 
-    // Étape 5: Vérifier tous les codes stockés
-    console.log('\n📊 Étape 5: Tous les codes dans la base');
+    // É‰tape 5: VÉ©rifier tous les codes stockÉ©s
+    console.log('\nðŸ“Š É‰tape 5: Tous les codes dans la base');
     orgs.forEach(org => {
       const stored = org.access_code || 'NULL';
       const cleaned = stored.replace(/[\s-]/g, '').toUpperCase();
       console.log(`   - ${org.name}:`);
-      console.log(`     Stocké: "${stored}"`);
-      console.log(`     Nettoyé: "${cleaned}"`);
-      console.log(`     Match: ${cleaned === cleanCode ? '✅' : '❌'}`);
+      console.log(`     StockÉ©: "${stored}"`);
+      console.log(`     NettoyÉ©: "${cleaned}"`);
+      console.log(`     Match: ${cleaned === cleanCode ? 'œ…' : 'Œ'}`);
     });
 
   } catch (error) {
-    console.error('❌ Erreur:', error.message);
+    console.error('Œ Erreur:', error.message);
   }
 }
 

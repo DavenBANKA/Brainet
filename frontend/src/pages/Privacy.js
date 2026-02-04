@@ -1,83 +1,66 @@
 import React from 'react';
-import PublicNav from '../components/PublicNav';
-import PublicFooter from '../components/PublicFooter';
-import './InfoPages.css';
+import { Shield, Lock, Eye, FileText, ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import './SolutionPages.css';
 
 const Privacy = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="info-page">
-      <PublicNav />
-      
-      <div className="info-hero">
-        <div className="info-hero-content">
-          <h1>Politique de confidentialité</h1>
-          <p>Dernière mise à jour : 19 Janvier 2026</p>
+    <div className="info-page-pro">
+      {/* º LEGAL HERO */}
+      <header className="info-hero-hq">
+        <div className="hq-bg-mask">
+          <div className="hq-gradient-mask" style={{ background: 'var(--bg-tertiary)' }}></div>
         </div>
-      </div>
+        <div className="container-hq">
+          <div className="badge-hq-elite">
+            <Shield size={12} />
+            <span>GOUVERNANCE DES DONNÉES</span>
+          </div>
+          <h1>Politique de <span>Confidentialité</span>.</h1>
+          <p className="hq-lead">Dernière mise à jour : 19 Janvier 2026. L'intégrité de vos informations est la clé de voûte de notre architecture.</p>
+        </div>
+      </header>
 
-      <div className="info-content legal-content">
-        <section className="info-section">
-          <h2>1. Introduction</h2>
-          <p>
-            Chez Intelli, nous prenons très au sérieux la protection de vos données personnelles. 
-            Cette politique de confidentialité explique comment nous collectons, utilisons et protégeons 
-            vos informations lorsque vous utilisez notre plateforme.
-          </p>
-        </section>
+      {/* œÅ" LEGAL CONTENT */}
+      <section className="content-section-hq">
+        <div className="container-hq">
+          <div className="legal-matrix-hq">
+            {/* Box 1 */}
+            <div className="legal-card-pro">
+              <h2>1. Principes de Souveraineté</h2>
+              <p>Chez Brainet, nous considérons la donnée personnelle comme une extension de l'identité intellectuelle. Notre protocole Brainet-Guard garantit que vous restez l'unique souverain de vos informations lors de votre ascension académique.</p>
+            </div>
 
-        <section className="info-section">
-          <h2>2. Données collectées</h2>
-          <p>Nous collectons les informations suivantes :</p>
-          <ul>
-            <li><strong>Informations de compte :</strong> nom, prénom, email, mot de passe (crypté)</li>
-            <li><strong>Données d'apprentissage :</strong> progression, résultats, certificats</li>
-            <li><strong>Données techniques :</strong> adresse IP, type de navigateur, système d'exploitation</li>
-            <li><strong>Cookies :</strong> pour améliorer votre expérience utilisateur</li>
-          </ul>
-        </section>
+            {/* Box 2 */}
+            <div className="legal-card-pro">
+              <h2>2. Nature de l'Audit (Données Collectées)</h2>
+              <ul>
+                <li><strong>Identité Digitale :</strong> Nom, structure de compte et vecteurs de contact cryptés.</li>
+                <li><strong>Empreintes Cognitives :</strong> Données de progression, analyses de performance pour le recalibrage de l'IA.</li>
+                <li><strong>Métriques de Session :</strong> Logs techniques sécurisés pour l'optimisation des flux.</li>
+              </ul>
+            </div>
 
-        <section className="info-section">
-          <h2>3. Utilisation des données</h2>
-          <p>Vos données sont utilisées pour :</p>
-          <ul>
-            <li>Fournir et améliorer nos services</li>
-            <li>Personnaliser votre expérience d'apprentissage</li>
-            <li>Générer vos certificats de réussite</li>
-            <li>Communiquer avec vous sur votre progression</li>
-            <li>Assurer la sécurité de la plateforme</li>
-          </ul>
-        </section>
+            {/* Box 3 */}
+            <div className="legal-card-pro">
+              <h2>3. Protocoles de Sécurité</h2>
+              <p>Toutes les données sont traitées via un pipeline de chiffrement AES-256. L'accès aux bases de données est restreint par une authentification multi-facteurs stricte au sein de nos infrastructures.</p>
+            </div>
 
-        <section className="info-section">
-          <h2>4. Protection des données</h2>
-          <p>
-            Nous mettons en œuvre des mesures de sécurité techniques et organisationnelles 
-            pour protéger vos données contre tout accès non autorisé, perte ou altération.
-          </p>
-        </section>
+            {/* Box 4 */}
+            <div className="legal-card-pro">
+              <h2>4. Droits des Apprenants</h2>
+              <p>Conformément aux standards RGPD et aux normes de gouvernance internationales, vous disposez d'un droit d'accès, de rectification et d'effacement total de votre profil sur simple validation d'identité.</p>
+            </div>
 
-        <section className="info-section">
-          <h2>5. Vos droits</h2>
-          <p>Vous avez le droit de :</p>
-          <ul>
-            <li>Accéder à vos données personnelles</li>
-            <li>Rectifier vos informations</li>
-            <li>Supprimer votre compte et vos données</li>
-            <li>Exporter vos données</li>
-            <li>Vous opposer au traitement de vos données</li>
-          </ul>
-        </section>
-
-        <section className="info-section">
-          <h2>6. Contact</h2>
-          <p>
-            Pour toute question concernant cette politique de confidentialité, 
-            contactez-nous à : <a href="mailto:lyondaven@gmail.com">lyondaven@gmail.com</a>
-          </p>
-        </section>
-      </div>
-
-      <PublicFooter />
+            <div className="text-center-pro" style={{ marginTop: '4rem' }}>
+              <p style={{ color: 'var(--text-muted)' }}>Pour toute demande spécifique : <a href="mailto:lyondaven@gmail.com" style={{ color: 'var(--accent-primary)', fontWeight: 800 }}>compliance@Brainet-hq.com</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

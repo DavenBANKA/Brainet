@@ -1,7 +1,7 @@
 import { supabase } from '../config/supabase.js';
 
 export const certificateService = {
-  // Récupérer le certificat d'un étudiant pour un cours
+  // RÉ©cupÉ©rer le certificat d'un É©tudiant pour un cours
   async getCertificate(enrollmentId) {
     const { data, error } = await supabase
       .from('certificates')
@@ -11,7 +11,7 @@ export const certificateService = {
 
     if (error) {
       if (error.code === 'PGRST116') {
-        return null; // Pas de certificat trouvé
+        return null; // Pas de certificat trouvÉ©
       }
       throw error;
     }
@@ -19,7 +19,7 @@ export const certificateService = {
     return data;
   },
 
-  // Récupérer tous les certificats d'un étudiant
+  // RÉ©cupÉ©rer tous les certificats d'un É©tudiant
   async getStudentCertificates(studentId) {
     const { data, error } = await supabase
       .from('certificates')

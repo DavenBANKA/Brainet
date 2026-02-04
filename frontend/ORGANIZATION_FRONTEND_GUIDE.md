@@ -1,12 +1,12 @@
 # Guide Frontend Admin Entreprise
 
-## 📦 Fichiers Créés
+## ðŸ“¦ Fichiers CrÉ©É©s
 
 ### Pages
 - `src/pages/organization/OrganizationRegister.js` - Inscription entreprise
 - `src/pages/organization/OrganizationLogin.js` - Connexion entreprise
 - `src/pages/organization/OrganizationDashboard.js` - Dashboard principal
-- `src/pages/organization/OrganizationStudents.js` - Liste des étudiants
+- `src/pages/organization/OrganizationStudents.js` - Liste des É©tudiants
 - `src/pages/organization/OrganizationProfile.js` - Profil entreprise
 
 ### Composants
@@ -17,25 +17,25 @@
 - `src/pages/organization/OrganizationDashboard.css` - Styles dashboard
 - `src/components/OrganizationLayout.css` - Styles layout
 
-## 🎨 Design
+## ðŸŽ¨ Design
 
 - **Style** : Sobre, professionnel, premium
-- **Couleurs** : Gradient violet (#667eea → #764ba2)
+- **Couleurs** : Gradient violet (#667eea †’ #764ba2)
 - **Boutons** : Oval-shaped (border-radius: 50px)
 - **Responsive** : Oui (sidebar mobile)
 
-## 🚀 Routes Disponibles
+## ðŸš€ Routes Disponibles
 
 ### Routes Publiques
 - `/organization/register` - Inscription entreprise
 - `/organization/login` - Connexion entreprise
 
-### Routes Protégées (avec layout)
+### Routes ProtÉ©gÉ©es (avec layout)
 - `/organization/dashboard` - Dashboard principal
-- `/organization/students` - Gestion des étudiants
+- `/organization/students` - Gestion des É©tudiants
 - `/organization/profile` - Profil entreprise
 
-## 📋 Fonctionnalités
+## ðŸ“‹ FonctionnalitÉ©s
 
 ### 1. Inscription Entreprise
 **Page** : `OrganizationRegister.js`
@@ -43,18 +43,18 @@
 **Champs** :
 - Nom de l'entreprise (requis)
 - Email professionnel (requis)
-- Mot de passe (requis, min 6 caractères)
+- Mot de passe (requis, min 6 caractÉ¨res)
 - Confirmer mot de passe (requis)
-- Téléphone (optionnel)
+- TÉ©lÉ©phone (optionnel)
 - Adresse (optionnelle)
 - SIRET (optionnel)
 
 **Processus** :
 1. Entreprise remplit le formulaire
-2. Soumission → Backend crée l'organisation avec statut "pending"
-3. Code d'accès généré automatiquement par le trigger SQL
-4. Message de succès affiché
-5. Redirection vers login après confirmation
+2. Soumission †’ Backend crÉ©e l'organisation avec statut "pending"
+3. Code d'accÉ¨s gÉ©nÉ©rÉ© automatiquement par le trigger SQL
+4. Message de succÉ¨s affichÉ©
+5. Redirection vers login aprÉ¨s confirmation
 
 **API** : `POST /api/organization/register`
 
@@ -69,12 +69,12 @@
 
 **Processus** :
 1. Entreprise entre ses identifiants
-2. Backend vérifie le statut :
-   - `pending` → Message "En attente d'approbation"
-   - `rejected` → Message "Demande rejetée"
-   - `suspended` → Message "Compte suspendu"
-   - `active` → Connexion réussie
-3. Token JWT sauvegardé dans localStorage
+2. Backend vÉ©rifie le statut :
+   - `pending` †’ Message "En attente d'approbation"
+   - `rejected` †’ Message "Demande rejetÉ©e"
+   - `suspended` †’ Message "Compte suspendu"
+   - `active` †’ Connexion rÉ©ussie
+3. Token JWT sauvegardÉ© dans localStorage
 4. Redirection vers dashboard
 
 **API** : `POST /api/organization/login`
@@ -86,19 +86,19 @@
 
 **Sections** :
 
-#### A. Code d'Accès
+#### A. Code d'AccÉ¨s
 - Affichage du code (format: XXXX-XXXX-XXXX)
 - Bouton "Copier" (avec feedback visuel)
-- Bouton "Régénérer" (avec confirmation)
+- Bouton "RÉ©gÉ©nÉ©rer" (avec confirmation)
 - Instructions d'utilisation
 
 #### B. Statistiques (4 cartes)
-- Étudiants inscrits
-- Étudiants actifs
+- É‰tudiants inscrits
+- É‰tudiants actifs
 - Cours suivis
-- Certificats délivrés
+- Certificats dÉ©livrÉ©s
 
-#### C. Liste des Étudiants (tableau)
+#### C. Liste des É‰tudiants (tableau)
 **Colonnes** :
 - Nom
 - Email
@@ -110,15 +110,15 @@
 **APIs** :
 - `GET /api/organization/:id` - Infos organisation
 - `GET /api/organization/:id/stats` - Statistiques
-- `GET /api/organization/:id/students` - Liste étudiants
+- `GET /api/organization/:id/students` - Liste É©tudiants
 - `POST /api/organization/:id/regenerate-code` - Nouveau code
 
 ---
 
-### 4. Gestion des Étudiants
+### 4. Gestion des É‰tudiants
 **Page** : `OrganizationStudents.js`
 
-**Fonctionnalités** :
+**FonctionnalitÉ©s** :
 - Barre de recherche (nom ou email)
 - Affichage en grille de cartes
 - Chaque carte affiche :
@@ -142,34 +142,34 @@
 #### A. Formulaire de Modification
 **Champs modifiables** :
 - Nom de l'entreprise
-- Téléphone
+- TÉ©lÉ©phone
 - Adresse
 - SIRET
 
 **Champs non modifiables** :
-- Email (grisé)
+- Email (grisÉ©)
 
 #### B. Informations du Compte
 - Statut du compte (badge)
-- Date de création
-- Code d'accès actuel
-- Abonnement (100€/mois)
+- Date de crÉ©ation
+- Code d'accÉ¨s actuel
+- Abonnement (100‚¬/mois)
 
 **API** : `PUT /api/organization/:id`
 
 ---
 
-## 🔐 Authentification
+## ðŸ” Authentification
 
 ### Token JWT
 ```javascript
-// Sauvegarde après connexion
+// Sauvegarde aprÉ¨s connexion
 localStorage.setItem('org_token', token);
 localStorage.setItem('organization', JSON.stringify(organization));
 axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 ```
 
-### Déconnexion
+### DÉ©connexion
 ```javascript
 localStorage.removeItem('org_token');
 localStorage.removeItem('organization');
@@ -178,78 +178,78 @@ navigate('/organization/login');
 ```
 
 ### Protection des Routes
-Le `OrganizationLayout` vérifie automatiquement la présence du token.
-Si absent → Redirection vers `/organization/login`
+Le `OrganizationLayout` vÉ©rifie automatiquement la prÉ©sence du token.
+Si absent †’ Redirection vers `/organization/login`
 
 ---
 
-## 🎯 Flux Complet Utilisateur
+## ðŸŽ¯ Flux Complet Utilisateur
 
-### Première Utilisation
+### PremiÉ¨re Utilisation
 ```
 1. Entreprise va sur /organization/register
-   ↓
+   †“
 2. Remplit le formulaire d'inscription
-   ↓
-3. Soumission → Compte créé (statut: pending)
-   ↓
-4. Message : "Demande envoyée, vous recevrez un email"
-   ↓
+   †“
+3. Soumission †’ Compte crÉ©É© (statut: pending)
+   †“
+4. Message : "Demande envoyÉ©e, vous recevrez un email"
+   †“
 5. Super admin approuve le compte
-   ↓
-6. Entreprise reçoit email d'approbation
-   ↓
+   †“
+6. Entreprise reÉ§oit email d'approbation
+   †“
 7. Entreprise se connecte sur /organization/login
-   ↓
-8. Accès au dashboard
-   ↓
-9. Voit son code d'accès (généré automatiquement)
-   ↓
-10. Copie et partage le code aux étudiants
+   †“
+8. AccÉ¨s au dashboard
+   †“
+9. Voit son code d'accÉ¨s (gÉ©nÉ©rÉ© automatiquement)
+   †“
+10. Copie et partage le code aux É©tudiants
 ```
 
 ### Utilisation Quotidienne
 ```
 1. Connexion sur /organization/login
-   ↓
-2. Dashboard → Voir les statistiques
-   ↓
-3. Students → Voir la liste des étudiants
-   ↓
-4. Profile → Modifier les informations
+   †“
+2. Dashboard †’ Voir les statistiques
+   †“
+3. Students †’ Voir la liste des É©tudiants
+   †“
+4. Profile †’ Modifier les informations
 ```
 
 ---
 
-## 📱 Responsive
+## ðŸ“± Responsive
 
 ### Desktop (> 1024px)
-- Sidebar fixe à gauche (280px)
-- Contenu principal à droite
+- Sidebar fixe É  gauche (280px)
+- Contenu principal É  droite
 - Grille 4 colonnes pour les stats
-- Tableau complet pour les étudiants
+- Tableau complet pour les É©tudiants
 
 ### Tablet (768px - 1024px)
-- Sidebar cachée par défaut
+- Sidebar cachÉ©e par dÉ©faut
 - Bouton menu pour ouvrir
 - Overlay sombre quand sidebar ouverte
 - Grille 2 colonnes pour les stats
 
 ### Mobile (< 768px)
-- Sidebar en plein écran
+- Sidebar en plein É©cran
 - Grille 1 colonne pour les stats
-- Cartes étudiants en 1 colonne
+- Cartes É©tudiants en 1 colonne
 - Tableau scrollable horizontalement
 
 ---
 
-## 🎨 Composants Réutilisables
+## ðŸŽ¨ Composants RÉ©utilisables
 
 ### Boutons
 ```css
 .btn-submit - Bouton principal (gradient violet)
 .btn-secondary - Bouton secondaire (bordure violette)
-.btn-icon - Bouton avec icône
+.btn-icon - Bouton avec icÉ´ne
 ```
 
 ### Badges
@@ -262,13 +262,13 @@ Si absent → Redirection vers `/organization/login`
 ### Cartes
 ```css
 .stat-card - Carte statistique
-.student-card - Carte étudiant
+.student-card - Carte É©tudiant
 .profile-card - Carte profil
 ```
 
 ---
 
-## 🔧 Configuration
+## ðŸ”§ Configuration
 
 ### Variables d'Environnement
 ```env
@@ -277,31 +277,31 @@ REACT_APP_API_URL=http://localhost:3000/api
 
 ### Axios Configuration
 ```javascript
-// Dans AuthContext ou au démarrage
+// Dans AuthContext ou au dÉ©marrage
 axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:3000/api';
 ```
 
 ---
 
-## 🐛 Gestion des Erreurs
+## ðŸ› Gestion des Erreurs
 
 ### Erreurs d'Authentification
-- 401 → Redirection vers login
-- 403 → Message d'erreur (compte en attente/rejeté/suspendu)
+- 401 †’ Redirection vers login
+- 403 †’ Message d'erreur (compte en attente/rejetÉ©/suspendu)
 
 ### Erreurs de Formulaire
 - Affichage dans une alerte rouge
-- Icône AlertCircle
+- IcÉ´ne AlertCircle
 - Message d'erreur du backend
 
-### Succès
+### SuccÉ¨s
 - Affichage dans une alerte verte
-- Icône Check
-- Disparaît après 3 secondes
+- IcÉ´ne Check
+- DisparaÉ®t aprÉ¨s 3 secondes
 
 ---
 
-## 📊 Données Affichées
+## ðŸ“Š DonnÉ©es AffichÉ©es
 
 ### Statistiques
 ```javascript
@@ -314,7 +314,7 @@ axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:3000
 }
 ```
 
-### Étudiant
+### É‰tudiant
 ```javascript
 {
   id: "uuid",
@@ -339,36 +339,36 @@ axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:3000
 
 ---
 
-## ✅ Checklist de Test
+## œ… Checklist de Test
 
 ### Inscription
 - [ ] Formulaire d'inscription fonctionne
 - [ ] Validation des champs (email, mot de passe)
-- [ ] Message de succès affiché
+- [ ] Message de succÉ¨s affichÉ©
 - [ ] Redirection vers login
 
 ### Connexion
-- [ ] Login avec compte pending → Message d'attente
-- [ ] Login avec compte active → Accès au dashboard
-- [ ] Token sauvegardé dans localStorage
+- [ ] Login avec compte pending †’ Message d'attente
+- [ ] Login avec compte active †’ AccÉ¨s au dashboard
+- [ ] Token sauvegardÉ© dans localStorage
 
 ### Dashboard
-- [ ] Code d'accès affiché
+- [ ] Code d'accÉ¨s affichÉ©
 - [ ] Bouton copier fonctionne
-- [ ] Bouton régénérer fonctionne (avec confirmation)
-- [ ] Statistiques affichées
-- [ ] Liste des étudiants affichée
+- [ ] Bouton rÉ©gÉ©nÉ©rer fonctionne (avec confirmation)
+- [ ] Statistiques affichÉ©es
+- [ ] Liste des É©tudiants affichÉ©e
 
-### Étudiants
+### É‰tudiants
 - [ ] Recherche fonctionne
-- [ ] Cartes étudiants affichées
+- [ ] Cartes É©tudiants affichÉ©es
 - [ ] Progression visible
 - [ ] Statut correct
 
 ### Profil
-- [ ] Formulaire pré-rempli
+- [ ] Formulaire prÉ©-rempli
 - [ ] Modification fonctionne
-- [ ] Message de succès
+- [ ] Message de succÉ¨s
 - [ ] Email non modifiable
 
 ### Responsive
@@ -379,21 +379,21 @@ axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:3000
 
 ---
 
-## 🎉 Résultat Final
+## ðŸŽ‰ RÉ©sultat Final
 
 Le frontend admin entreprise est **100% complet et fonctionnel** !
 
-**Fonctionnalités** :
-✅ Inscription entreprise
-✅ Connexion entreprise
-✅ Dashboard avec statistiques
-✅ Affichage et gestion du code d'accès
-✅ Liste des étudiants
-✅ Recherche d'étudiants
-✅ Profil entreprise modifiable
-✅ Design sobre et premium
-✅ Responsive (desktop, tablet, mobile)
-✅ Gestion des erreurs
-✅ Feedback utilisateur
+**FonctionnalitÉ©s** :
+œ… Inscription entreprise
+œ… Connexion entreprise
+œ… Dashboard avec statistiques
+œ… Affichage et gestion du code d'accÉ¨s
+œ… Liste des É©tudiants
+œ… Recherche d'É©tudiants
+œ… Profil entreprise modifiable
+œ… Design sobre et premium
+œ… Responsive (desktop, tablet, mobile)
+œ… Gestion des erreurs
+œ… Feedback utilisateur
 
-**Prochaine étape** : Créer le frontend Super Admin !
+**Prochaine É©tape** : CrÉ©er le frontend Super Admin !

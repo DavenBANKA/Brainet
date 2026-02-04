@@ -1,0 +1,100 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    /* Brainetgence Elite Design System */
+    --bg-primary: #ffffff;
+    --bg-secondary: #fcfdfe;
+    --bg-tertiary: #f5f8ff;
+    /* Very soft blue-tinted white */
+
+    /* The Brainetgence Palette */
+    --accent-primary: #002B67;
+    /* Deep Navy */
+    --accent-secondary: #1E40AF;
+    /* Royal Blue */
+    --accent-vibrant: #3B82F6;
+    /* Cobalt */
+    --accent-soft: rgba(59, 130, 246, 0.05);
+
+    /* Text System */
+    --text-primary: #0F172A;
+    /* Slate 900 */
+    --text-secondary: #334155;
+    /* Slate 700 */
+    --text-muted: #64748B;
+    /* Slate 500 */
+
+    /* Professional Boundaries */
+    --border-light: rgba(226, 232, 240, 0.8);
+    --border-pro: rgba(203, 213, 225, 0.5);
+
+    /* Gradients */
+    --grad-intel: linear-gradient(135deg, #002B67 0%, #1E40AF 100%);
+    --grad-royal: linear-gradient(135deg, #1E40AF 0%, #4F46E5 100%);
+    --grad-surface: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+
+    /* Premium Shadows */
+    --shadow-flat: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-pro: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 10px 15px -3px rgba(0, 0, 0, 0.04);
+    --shadow-elevated: 0 20px 40px -8px rgba(0, 43, 103, 0.08);
+
+    /* Radii */
+    --radius-pro-sm: 12px;
+    --radius-pro-md: 20px;
+    --radius-pro-lg: 32px;
+
+    --transition-pro: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    color: var(--text-primary) !important;
+}
+
+.premium-button {
+    background: var(--grad-royal);
+    color: white;
+    padding: 0.875rem 1.75rem;
+    border-radius: var(--radius-md);
+    border: none;
+    font-weight: 700;
+    font-size: 0.938rem;
+    cursor: pointer;
+    transition: var(--transition-base);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    box-shadow: 0 10px 20px -5px rgba(0, 71, 171, 0.3);
+}
+
+.premium-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px -5px rgba(0, 71, 171, 0.4);
+}
+
+.btn-secondary {
+    background: white;
+    color: var(--accent-primary);
+    border: 1px solid var(--border-light);
+    padding: 0.875rem 1.75rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-base);
+}

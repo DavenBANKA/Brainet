@@ -1,53 +1,49 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import './PublicFooter.css';
 
 const PublicFooter = () => {
-  const navigate = useNavigate();
-
   return (
-    <footer className="landing-footer">
-      <div className="footer-content">
-        <div className="footer-section">
-          <div className="footer-logo">
-            <img src="/logo.png" alt="Logo" style={{ height: '160px', width: 'auto', objectFit: 'contain' }} />
+    <footer className="footer-pro">
+      <div className="footer-grid">
+        <div className="footer-brand">
+          <img src="/logo.png" alt="Brainet Logo" />
+          <p>L'intelligence artificielle au service de l'excellence humaine. Brainet redéfinit les frontières de l'apprentissage.</p>
+        </div>
+
+        <div className="footer-nav">
+          <div className="f-col">
+            <h5>NAVIGATION</h5>
+            <Link to="/" target="_blank" rel="noopener noreferrer">Accueil</Link>
+            <Link to="/vision" target="_blank" rel="noopener noreferrer">Vision</Link>
+            <Link to="/help-center" target="_blank" rel="noopener noreferrer">Aide</Link>
+          </div>
+
+          <div className="f-col">
+            <h5>LÉGAL</h5>
+            <Link to="/terms" target="_blank" rel="noopener noreferrer">Conditions générales</Link>
+            <Link to="/privacy" target="_blank" rel="noopener noreferrer">Confidentialité</Link>
+            <Link to="/accessibility" target="_blank" rel="noopener noreferrer">Accessibilité</Link>
+          </div>
+
+          <div className="f-col">
+            <h5>ASSISTANCE</h5>
+            <Link to="/customer-support" target="_blank" rel="noopener noreferrer">Assistance clientèle</Link>
+            <Link to="/about" target="_blank" rel="noopener noreferrer">Infos</Link>
+            <Link to="/ad-preferences" target="_blank" rel="noopener noreferrer">Préférences Pubs</Link>
+          </div>
+
+          <div className="f-col">
+            <h5>SOLUTIONS</h5>
+            <Link to="/solutions/entreprises" target="_blank" rel="noopener noreferrer">Solutions professionnelles</Link>
+            <Link to="/advertising" target="_blank" rel="noopener noreferrer">Publicité</Link>
+            <Link to="/download" target="_blank" rel="noopener noreferrer">Téléchargez l'application</Link>
           </div>
         </div>
-        <div className="footer-section">
-          <h4>Produit</h4>
-          <a href="/#features" onClick={(e) => { e.preventDefault(); navigate('/'); setTimeout(() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }), 100); }}>
-            Fonctionnalités
-          </a>
-          <a href="/#how-it-works" onClick={(e) => { e.preventDefault(); navigate('/'); setTimeout(() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' }), 100); }}>
-            Comment ça marche
-          </a>
-        </div>
-        <div className="footer-section">
-          <h4>Solutions</h4>
-          <Link to="/vision">Notre Vision</Link>
-          <Link to="/mission">Notre Mission</Link>
-          <Link to="/values">Nos Valeurs</Link>
-          <Link to="/team">Notre Équipe</Link>
-        </div>
-        <div className="footer-section">
-          <h4>Entreprise</h4>
-          <Link to="/about">À propos</Link>
-          <Link to="/blog">Blog</Link>
-          <Link to="/careers">Carrières</Link>
-        </div>
-        <div className="footer-section">
-          <h4>Support</h4>
-          <Link to="/help-center">Centre d'aide</Link>
-          <Link to="/contact">Contact</Link>
-          <Link to="/status">Statut</Link>
-        </div>
       </div>
+
       <div className="footer-bottom">
-        <p>© 2026 Intelli. Tous droits réservés.</p>
-        <div className="footer-links">
-          <Link to="/privacy">Confidentialité</Link>
-          <Link to="/terms">Conditions</Link>
-        </div>
+        <p>© 2026 Brainet Corporation - Excellence institutionnelle</p>
       </div>
     </footer>
   );

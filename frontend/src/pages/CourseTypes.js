@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import {
   Code,
@@ -22,14 +23,14 @@ const CourseTypes = () => {
   useEffect(() => {
     const fetchDailyCourse = async () => {
       try {
-        const response = await fetch('http://localhost:3000/api/daily-course/today');
-        const course = await response.json();
-        
+        const response = await axios.get('/daily-course/today');
+        const course = response.data;
+
         // Ajouter les champs manquants avec des valeurs par défaut
         const today = new Date();
         const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
         const seed = dayOfYear;
-        
+
         setDailyCourse({
           ...course,
           duration: '30 jours',
@@ -41,7 +42,7 @@ const CourseTypes = () => {
         console.error('Erreur chargement cours du jour:', error);
         // Fallback en cas d'erreur
         setDailyCourse({
-          title: 'Intelligence Artificielle Générative',
+          title: 'Brainetgence Artificielle Générative',
           description: 'Explorez GPT, DALL-E et créez vos propres applications d\'IA générative',
           level: 'Avancé',
           category: 'IA',
@@ -56,7 +57,7 @@ const CourseTypes = () => {
     // Charger immédiatement
     fetchDailyCourse();
 
-    // Rafraîchir toutes les 5 minutes pour détecter les nouveaux cours
+    // Rafraé®chir toutes les 5 minutes pour détecter les nouveaux cours
     const interval = setInterval(fetchDailyCourse, 5 * 60 * 1000);
 
     // Nettoyer l'intervalle au démontage
@@ -68,7 +69,7 @@ const CourseTypes = () => {
       id: 1,
       icon: <Code size={32} />,
       title: 'Développement Web',
-      description: 'Apprenez à créer des sites et applications web modernes',
+      description: 'Apprenez é  créer des sites et applications web modernes',
       courses: [
         'HTML, CSS & JavaScript',
         'React & Vue.js',
@@ -94,7 +95,7 @@ const CourseTypes = () => {
       id: 3,
       icon: <Database size={32} />,
       title: 'Data Science & IA',
-      description: 'Maîtrisez l\'analyse de données et l\'intelligence artificielle',
+      description: 'Maé®trisez l\'analyse de données et l\'Brainetgence artificielle',
       courses: [
         'Python pour Data Science',
         'Machine Learning',
@@ -173,7 +174,7 @@ const CourseTypes = () => {
   const staticPopularCourses = [
     {
       title: 'Développement Web Full Stack',
-      description: 'Maîtrisez le développement web de A à Z avec React, Node.js et MongoDB',
+      description: 'Maé®trisez le développement web de A é  Z avec React, Node.js et MongoDB',
       duration: '30 jours',
       level: 'Intermédiaire',
       students: 1250,
@@ -201,7 +202,7 @@ const CourseTypes = () => {
   ];
 
   // Combine daily course with static courses
-  const popularCourses = dailyCourse 
+  const popularCourses = dailyCourse
     ? [dailyCourse, ...staticPopularCourses]
     : staticPopularCourses;
 
@@ -230,7 +231,7 @@ const CourseTypes = () => {
     <div className="course-types">
       <div className="page-header">
         <h1>Types de Cours</h1>
-        <p>Explorez nos formations et trouvez celle qui correspond à vos objectifs</p>
+        <p>Explorez nos formations et trouvez celle qui correspond é  vos objectifs</p>
       </div>
 
       {/* Search Bar */}
@@ -244,12 +245,12 @@ const CourseTypes = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           {searchQuery && (
-            <button 
+            <button
               className="clear-search"
               onClick={() => setSearchQuery('')}
               aria-label="Effacer la recherche"
             >
-              ✕
+              Å“•
             </button>
           )}
         </div>
@@ -270,10 +271,10 @@ const CourseTypes = () => {
                 <div className="popular-card-header">
                   <span className="level-badge">{course.level}</span>
                   <div className="badges-group">
-                    {course.isNew && <span className="new-badge">🔥 Nouveau aujourd'hui</span>}
+                    {course.isNew && <span className="new-badge">'¥ Nouveau aujourd'hui</span>}
                     {course.rating && (
                       <span className="rating">
-                        ⭐ {course.rating.toFixed(1)}
+                        ­ {course.rating.toFixed(1)}
                       </span>
                     )}
                   </div>
@@ -282,8 +283,8 @@ const CourseTypes = () => {
                 <p>{course.description}</p>
                 <div className="popular-card-footer">
                   <div className="course-meta">
-                    <span>📅 {course.duration}</span>
-                    <span>👥 {course.students} étudiants</span>
+                    <span>'œ'¦ {course.duration}</span>
+                    <span>'˜¥ {course.students} étudiants</span>
                   </div>
                   <button
                     className="btn-primary"
@@ -337,7 +338,7 @@ const CourseTypes = () => {
           <Search size={48} />
           <h3>Aucun résultat trouvé</h3>
           <p>Essayez avec d'autres mots-clés comme "web", "python", "design"...</p>
-          <button 
+          <button
             className="btn-primary"
             onClick={() => setSearchQuery('')}
           >
@@ -350,7 +351,7 @@ const CourseTypes = () => {
       {!searchQuery && (
         <section className="cta-section">
           <div className="cta-content">
-            <h2>Prêt à commencer votre formation ?</h2>
+            <h2>Prêt é  commencer votre formation ?</h2>
             <p>
               Rejoignez des milliers d'étudiants qui développent leurs compétences
               avec nos formations de 30 jours
@@ -369,3 +370,4 @@ const CourseTypes = () => {
 };
 
 export default CourseTypes;
+

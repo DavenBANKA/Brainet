@@ -1,10 +1,18 @@
 import express from 'express';
 import { studentService } from '../services/studentService.js';
+import { organizationService } from '../services/organizationService.js';
+import { aiDigestService } from '../services/aiDigestService.js';
+import { moduleService } from '../services/moduleService.js';
+import { progressiveModuleGenerator } from '../services/progressiveModuleGenerator.js';
 import { supabase } from '../config/supabase.js';
 
 const router = express.Router();
 
-// Créer un étudiant
+// --- AUTH & PROFILE ---
+
+// --- AUTH & PROFILE ---
+
+// CrÉ©er un É©tudiant
 router.post('/', async (req, res) => {
   try {
     const student = await studentService.createStudent(req.body);
@@ -14,17 +22,55 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Récupérer un étudiant
-router.get('/:studentId', async (req, res) => {
+// RÉ©cupÉ©rer le Smart Digest IA
+router.get('/:studentId/smart-digest', async (req, res) => {
   try {
-    const student = await studentService.getStudent(req.params.studentId);
-    res.json(student);
+    const digest = await aiDigestService.getSmartDigest(req.params.studentId);
+    res.json(digest);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// Inscrire un étudiant à un cours
+// --- COURSES & PROGRESS ---
+
+// RÉ©cupÉ©rer les prÉ©dictions d'un enrollment
+router.get('/enrollments/:enrollmentId/predictions', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('enrollment_predictions')
+      .select('*')
+      .eq('enrollment_id', req.params.enrollmentId)
+      .maybeSingle();
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// RÉ©cupÉ©rer le module actuel (jour J) pour un enrollment
+router.get('/enrollments/:enrollmentId/current-day-module', async (req, res) => {
+  try {
+    let dailyModule = await moduleService.getDailyModule(req.params.enrollmentId);
+
+    // Si le module est manquant et que ce n'est pas un jour spÉ©cial, on tente la gÉ©nÉ©ration "On-Demand" (Elite UX)
+    if (!dailyModule.module && !dailyModule.is_evaluation_day && !dailyModule.is_exam_day) {
+      console.log(`ðŸ”„ Module manquant pour l'enrollment ${req.params.enrollmentId}. Lancement de la gÉ©nÉ©ration...`);
+      await progressiveModuleGenerator.generateMissingModulesForEnrollment(dailyModule.enrollment);
+
+      // On recharge les donnÉ©es aprÉ¨s gÉ©nÉ©ration
+      dailyModule = await moduleService.getDailyModule(req.params.enrollmentId);
+    }
+
+    res.json(dailyModule);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Inscrire un É©tudiant É  un cours
 router.post('/:studentId/enroll', async (req, res) => {
   try {
     const { courseId, startDate } = req.body;
@@ -39,7 +85,7 @@ router.post('/:studentId/enroll', async (req, res) => {
   }
 });
 
-// Récupérer les inscriptions d'un étudiant
+// RÉ©cupÉ©rer les inscriptions d'un É©tudiant
 router.get('/:studentId/enrollments', async (req, res) => {
   try {
     const enrollments = await studentService.getEnrollments(req.params.studentId);
@@ -49,12 +95,32 @@ router.get('/:studentId/enrollments', async (req, res) => {
   }
 });
 
-// Mettre à jour automatiquement la progression d'une inscription
+// RÉ©cupÉ©rer une inscription spÉ©cifique
+router.get('/enrollments/:enrollmentId', async (req, res) => {
+  try {
+    const enrollment = await studentService.getEnrollmentById(req.params.enrollmentId);
+    res.json(enrollment);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Alias pour compatibilitÉ© avec EvaluationPage.js
+router.get('/enrollment/:enrollmentId', async (req, res) => {
+  try {
+    const enrollment = await studentService.getEnrollmentById(req.params.enrollmentId);
+    res.json(enrollment);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Mettre É  jour automatiquement la progression d'une inscription
 router.put('/enrollments/:enrollmentId/update-progress', async (req, res) => {
   try {
     const result = await studentService.updateEnrollmentProgress(req.params.enrollmentId);
     res.json({
-      message: result.updated ? 'Progression mise à jour' : 'Progression déjà à jour',
+      message: result.updated ? 'Progression mise É  jour' : 'Progression dÉ©jÉ  É  jour',
       ...result
     });
   } catch (error) {
@@ -62,12 +128,10 @@ router.put('/enrollments/:enrollmentId/update-progress', async (req, res) => {
   }
 });
 
-// Supprimer une inscription (désinscrire d'un cours)
+// Supprimer une inscription
 router.delete('/enrollments/:enrollmentId', async (req, res) => {
   try {
     const { enrollmentId } = req.params;
-    
-    // Mettre à jour le statut à 'cancelled' au lieu de supprimer
     const { data, error } = await supabase
       .from('enrollments')
       .update({ status: 'cancelled' })
@@ -76,14 +140,241 @@ router.delete('/enrollments/:enrollmentId', async (req, res) => {
       .single();
 
     if (error) throw error;
+    res.json({ message: 'Inscription annulÉ©e avec succÉ¨s', enrollment: data });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
-    res.json({
-      message: 'Inscription annulée avec succès',
-      enrollment: data
-    });
+// --- COMMUNITIES & GROUPS ---
+
+// Lister TOUTES les communautÉ©s publiques disponibles sur Brainet
+router.get('/groups/public', async (req, res) => {
+  try {
+    const publicGroups = await studentService.getPublicGroups();
+    res.json(publicGroups);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Lister les communautÉ©s "Trending"
+router.get('/groups/trending', async (req, res) => {
+  try {
+    const trending = await studentService.getTrendingGroups(3);
+    res.json(trending);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// CrÉ©er une nouvelle communautÉ© publique (par un É©tudiant)
+router.post('/:studentId/communities', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const community = await studentService.createCommunity(studentId, req.body);
+    res.status(201).json(community);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Rejoindre un groupe (GÉ¨re public ou privÉ© avec code)
+router.post('/:studentId/groups/:groupId/join', async (req, res) => {
+  try {
+    const { studentId, groupId } = req.params;
+    const { accessCode } = req.body;
+    const membership = await studentService.joinGroup(studentId, groupId, accessCode);
+    res.status(201).json({ message: 'CommunautÉ© rejointe !', membership });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Quitter un groupe
+router.delete('/:studentId/groups/:groupId/leave', async (req, res) => {
+  try {
+    const { studentId, groupId } = req.params;
+    await studentService.leaveGroup(studentId, groupId);
+    res.json({ message: 'Vous avez quittÉ© la communautÉ©' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// RÉ©cupÉ©rer un groupe spÉ©cifique par ID
+router.get('/groups/:groupId', async (req, res) => {
+  try {
+    const group = await studentService.getGroupById(req.params.groupId);
+    res.json(group);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Lister les groupes de l'É©tudiant
+router.get('/:studentId/groups', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const groups = await studentService.getStudentGroups(studentId);
+    res.json(groups);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// RÉ©cupÉ©rer les groupes d'une organisation (pour les intranets)
+router.get('/organization/:orgId/groups', async (req, res) => {
+  try {
+    const { orgId } = req.params;
+    const groups = await organizationService.getOrganizationGroups(orgId);
+    res.json(groups);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// RÉ©cupÉ©rer le flux d'un groupe
+router.get('/:studentId/groups/:groupId/feed', async (req, res) => {
+  try {
+    const { groupId } = req.params;
+    const feed = await organizationService.getGroupFeed(groupId);
+    res.json(feed);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// CrÉ©er un post dans un groupe
+router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
+  try {
+    const { groupId, studentId } = req.params;
+    const { content } = req.body;
+    const post = await organizationService.createGroupPost(groupId, studentId, 'student', content);
+    res.status(201).json(post);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// --- NOTIFICATIONS ---
+
+router.get('/:studentId/notifications', async (req, res) => {
+  try {
+    const notifications = await studentService.getNotifications(req.params.studentId);
+    res.json(notifications);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.put('/:studentId/notifications/read-all', async (req, res) => {
+  try {
+    await studentService.markAllNotificationsRead(req.params.studentId);
+    res.json({ message: 'Toutes les notifications sont lues' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.put('/:studentId/notifications/:notificationId/read', async (req, res) => {
+  try {
+    await studentService.markNotificationRead(req.params.studentId, req.params.notificationId);
+    res.json({ message: 'Notification lue' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// --- SEARCH ---
+
+// Simple user search (for @mentions)
+router.get('/search', async (req, res) => {
+  try {
+    const { q } = req.query;
+
+    if (!q || q.trim().length === 0) {
+      return res.json([]);
+    }
+
+    const searchTerm = q.trim().toLowerCase();
+
+    const { data, error } = await supabase
+      .from('students')
+      .select('id, first_name, last_name, email, avatar_url')
+      .or(`first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`)
+      .limit(10);
+
+    if (error) throw error;
+
+    res.json(data || []);
+  } catch (error) {
+    console.error('Error searching students:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.get('/:studentId/search', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const { q } = req.query;
+    const results = await studentService.globalSearch(studentId, q);
+    res.json(results);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// RÉ©cupÉ©rer un É©tudiant (PLAGED AT THE END TO AVOID CONFLICTS)
+router.get('/:studentId', async (req, res) => {
+  try {
+    const student = await studentService.getStudent(req.params.studentId);
+    res.json(student);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Mettre à jour les paramètres (settings)
+router.put('/:studentId/settings', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const { settings } = req.body;
+    const updatedStudent = await studentService.updateSettings(studentId, settings);
+    res.json(updatedStudent);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Mettre à jour les permissions et infos d'un groupe (Seul le créateur peut le faire)
+router.put('/groups/:groupId/permissions', async (req, res) => {
+  try {
+    const { groupId } = req.params;
+    const { userId, whoCanPost, name, description } = req.body;
+
+    // Vérification du créateur
+    const { data: group } = await supabase.from('organization_groups').select('created_by').eq('id', groupId).single();
+    if (!group || String(group.created_by) !== String(userId)) {
+      return res.status(403).json({ error: "Seul l'administrateur peut modifier ces paramètres." });
+    }
+
+    const updateData = {};
+    if (whoCanPost) updateData.who_can_post = whoCanPost;
+    if (name) updateData.name = name;
+    if (description !== undefined) updateData.description = description;
+
+    const { error } = await supabase
+      .from('organization_groups')
+      .update(updateData)
+      .eq('id', groupId);
+
+    if (error) throw error;
+    res.json({ success: true, ...updateData });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
 export default router;
+

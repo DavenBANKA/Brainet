@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, AlertCircle } from 'lucide-react';
+import NeuronBackground from '../components/NeuronBackground';
 import './Auth.css';
 
 const Login = () => {
@@ -9,7 +10,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -18,32 +19,32 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await login(email, password);
-      
-      if (response.userType === 'organization') {
-        // Rediriger vers le dashboard organisation
-        navigate('/organization/dashboard');
-      } else if (response.userType === 'student') {
-        // Rediriger vers le dashboard étudiant ou choix de cours
-        if (response.has_active_course) {
-          navigate('/dashboard');
-        } else {
-          navigate('/choose-course');
-        }
-      }
+      await login(email, password);
+      // La redirection est gérée par l'état d'auth qui change ou manuellement ici
+      navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.error || 'Erreur de connexion');
+      // Traduction simple des erreurs Firebase communes
+      let message = "Erreur de connexion";
+      if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+        message = "Email ou mot de passe incorrect";
+      } else if (err.code === 'auth/too-many-requests') {
+        message = "Trop de tentatives. Veuillez réessayer plus tard.";
+      } else {
+        message = err.message;
+      }
+      setError(message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-page">
+    <div className="auth-page elite-bg-pure">
+      <NeuronBackground opacity={0.15} />
       <div className="auth-container">
-        <div className="auth-box">
-          <div className="auth-logo" onClick={() => navigate('/')}>
-            <img src="/logo.png" alt="Logo" />
+        <div className="auth-box-elite">
+          <div className="auth-logo-center">
+            <img src="/logo.png" alt="Brainet" />
           </div>
 
           <div className="auth-content">
@@ -59,28 +60,34 @@ const Login = () => {
             <form onSubmit={handleSubmit} className="form">
               <div className="form-field">
                 <label htmlFor="email">Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nom@exemple.com"
-                  required
-                  autoComplete="email"
-                />
+                <div className="input-with-icon">
+                  <input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="nom@exemple.com"
+                    required
+                    autoComplete="email"
+                  />
+                  <Lock size={16} className="input-icon" />
+                </div>
               </div>
 
               <div className="form-field">
                 <label htmlFor="password">Mot de passe</label>
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Entrez votre mot de passe"
-                  required
-                  autoComplete="current-password"
-                />
+                <div className="input-with-icon">
+                  <input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    required
+                    autoComplete="current-password"
+                  />
+                  <Lock size={16} className="input-icon" />
+                </div>
               </div>
 
               <button type="submit" className="btn-submit" disabled={loading}>
@@ -88,15 +95,34 @@ const Login = () => {
               </button>
             </form>
 
-            <div className="auth-footer">
-              <span>Pas de compte ?</span>
-              <Link to="/register">Créer un compte</Link>
+            <div className="auth-divider">
+              <span>ou</span>
+            </div>
+
+            <button
+              className="btn-google"
+              onClick={async () => {
+                try {
+                  setLoading(true);
+                  await loginWithGoogle();
+                  navigate('/dashboard');
+                } catch (err) {
+                  setError("Erreur lors de la connexion Google");
+                } finally {
+                  setLoading(false);
+                }
+              }}
+              disabled={loading}
+            >
+              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+              <span>Se connecter avec Google</span>
+            </button>
+
+            <div className="auth-footer-elite">
+              <span>Pas encore de compte ?</span>
+              <Link to="/register" className="elite-link">Rejoindre l'élite</Link>
             </div>
           </div>
-        </div>
-
-        <div className="auth-back-link">
-          <Link to="/">← Retour à l'accueil</Link>
         </div>
       </div>
     </div>

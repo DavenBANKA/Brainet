@@ -1,18 +1,18 @@
 import { supabase } from '../src/config/supabase.js';
 
-// Fonction pour générer les notifications de renouvellement
+// Fonction pour gÉ©nÉ©rer les notifications de renouvellement
 async function generateRenewalNotifications() {
   try {
-    console.log('🔔 Génération des notifications de renouvellement...');
+    console.log('ðŸ”” GÉ©nÉ©ration des notifications de renouvellement...');
 
-    // Récupérer toutes les organisations actives
+    // RÉ©cupÉ©rer toutes les organisations actives
     const { data: organizations, error: orgError } = await supabase
       .from('organizations')
       .select('*')
       .eq('status', 'active');
 
     if (orgError) {
-      console.error('Erreur lors de la récupération des organisations:', orgError);
+      console.error('Erreur lors de la rÉ©cupÉ©ration des organisations:', orgError);
       return;
     }
 
@@ -21,12 +21,12 @@ async function generateRenewalNotifications() {
     const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const daysLeft = lastDayOfMonth - currentDay;
 
-    console.log(`📅 Jour actuel: ${currentDay}, Dernier jour du mois: ${lastDayOfMonth}, Jours restants: ${daysLeft}`);
+    console.log(`ðŸ“… Jour actuel: ${currentDay}, Dernier jour du mois: ${lastDayOfMonth}, Jours restants: ${daysLeft}`);
 
-    // Générer des notifications si on est à 4, 3, 2, 1 ou 0 jours de la fin du mois
+    // GÉ©nÉ©rer des notifications si on est É  4, 3, 2, 1 ou 0 jours de la fin du mois
     if ([4, 3, 2, 1, 0].includes(daysLeft)) {
       for (const org of organizations) {
-        // Vérifier si une notification n'a pas déjà été créée aujourd'hui pour cette organisation
+        // VÉ©rifier si une notification n'a pas dÉ©jÉ  É©tÉ© crÉ©É©e aujourd'hui pour cette organisation
         const { data: existingNotif, error: checkError } = await supabase
           .from('organization_notifications')
           .select('id')
@@ -36,29 +36,29 @@ async function generateRenewalNotifications() {
           .single();
 
         if (checkError && checkError.code !== 'PGRST116') {
-          console.error('Erreur lors de la vérification:', checkError);
+          console.error('Erreur lors de la vÉ©rification:', checkError);
           continue;
         }
 
         if (existingNotif) {
-          console.log(`⏭️  Notification déjà créée aujourd'hui pour ${org.name}`);
+          console.log(`­ï¸  Notification dÉ©jÉ  crÉ©É©e aujourd'hui pour ${org.name}`);
           continue;
         }
 
-        // Créer le message selon les jours restants
+        // CrÉ©er le message selon les jours restants
         let title, message;
         if (daysLeft === 0) {
           title = 'Renouvellement requis aujourd\'hui';
-          message = 'Votre abonnement expire aujourd\'hui. Veuillez renouveler immédiatement pour continuer à utiliser nos services.';
+          message = 'Votre abonnement expire aujourd\'hui. Veuillez renouveler immÉ©diatement pour continuer É  utiliser nos services.';
         } else if (daysLeft === 1) {
           title = 'Renouvellement requis demain';
-          message = 'Votre abonnement expire dans 1 jour. Pensez à renouveler pour éviter toute interruption de service.';
+          message = 'Votre abonnement expire dans 1 jour. Pensez É  renouveler pour É©viter toute interruption de service.';
         } else {
           title = 'Rappel de renouvellement';
-          message = `Votre abonnement expire dans ${daysLeft} jours. Pensez à renouveler votre abonnement.`;
+          message = `Votre abonnement expire dans ${daysLeft} jours. Pensez É  renouveler votre abonnement.`;
         }
 
-        // Insérer la notification
+        // InsÉ©rer la notification
         const { error: insertError } = await supabase
           .from('organization_notifications')
           .insert({
@@ -71,25 +71,25 @@ async function generateRenewalNotifications() {
           });
 
         if (insertError) {
-          console.error(`Erreur lors de la création de la notification pour ${org.name}:`, insertError);
+          console.error(`Erreur lors de la crÉ©ation de la notification pour ${org.name}:`, insertError);
         } else {
-          console.log(`✅ Notification créée pour ${org.name} (${daysLeft} jours restants)`);
+          console.log(`œ… Notification crÉ©É©e pour ${org.name} (${daysLeft} jours restants)`);
         }
       }
     } else {
-      console.log(`ℹ️  Pas de notifications à générer aujourd'hui (${daysLeft} jours restants)`);
+      console.log(`„¹ï¸  Pas de notifications É  gÉ©nÉ©rer aujourd'hui (${daysLeft} jours restants)`);
     }
 
-    console.log('✅ Génération des notifications terminée');
+    console.log('œ… GÉ©nÉ©ration des notifications terminÉ©e');
   } catch (error) {
-    console.error('❌ Erreur lors de la génération des notifications:', error);
+    console.error('Œ Erreur lors de la gÉ©nÉ©ration des notifications:', error);
   }
 }
 
-// Exécuter la fonction immédiatement
+// ExÉ©cuter la fonction immÉ©diatement
 generateRenewalNotifications();
 
-// Exécuter toutes les heures
+// ExÉ©cuter toutes les heures
 setInterval(generateRenewalNotifications, 60 * 60 * 1000);
 
-console.log('🚀 Worker de notifications démarré - Vérification toutes les heures');
+console.log('ðŸš€ Worker de notifications dÉ©marrÉ© - VÉ©rification toutes les heures');

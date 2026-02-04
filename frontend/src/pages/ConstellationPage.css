@@ -1,0 +1,892 @@
+/* ==========================================
+   Brainet ANALYTICS DASHBOARD - PRO UI 
+   ========================================== */
+
+.analytics-page {
+    min-height: calc(100vh - 80px);
+    /* Adjust for top nav */
+    background: #f8fafc;
+    padding: 2rem;
+    font-family: 'Outfit', sans-serif;
+    color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.analytics-loading {
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* Header */
+.analytics-header {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.ana-title {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.ana-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.ana-title h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.ana-title p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+.ana-export-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    color: #475569;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.ana-export-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Grid Layout */
+.ana-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1200px;
+}
+
+/* KPI Cards */
+.ana-kpi-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 140px;
+}
+
+.kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.kpi-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.kpi-icon {
+    padding: 6px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.kpi-icon.yellow {
+    color: #f59e0b;
+    background: #fffbeb;
+}
+
+.kpi-icon.red {
+    color: #ef4444;
+    background: #fef2f2;
+}
+
+.kpi-icon.purple {
+    color: #8b5cf6;
+    background: #f5f3ff;
+}
+
+.kpi-icon.blue {
+    color: #3b82f6;
+    background: #eff6ff;
+}
+
+.kpi-val {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.kpi-trend {
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.kpi-trend.positive {
+    color: #10b981;
+}
+
+.kpi-trend.negative {
+    color: #ef4444;
+}
+
+.kpi-trend.neutral {
+    color: #64748b;
+}
+
+/* Charts */
+.ana-chart-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+}
+
+.ana-chart-card.large {
+    grid-column: span 3;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.chart-header h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.chart-actions {
+    display: flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 8px;
+}
+
+.chart-actions span {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.chart-actions span.active {
+    background: white;
+    color: #0f172a;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Custom CSS Bar Chart */
+.chart-body-bar {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+}
+
+.bar-chart-container {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 20px;
+    /* Space for labels */
+}
+
+.bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 40px;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+    position: relative;
+}
+
+.bar-fill-track {
+    width: 12px;
+    height: 100%;
+    background: #f1f5f9;
+    border-radius: 20px;
+    display: flex;
+    align-items: flex-end;
+    position: relative;
+}
+
+.bar-fill {
+    width: 100%;
+    background: linear-gradient(to top, #3b82f6, #60a5fa);
+    border-radius: 20px;
+    transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    cursor: pointer;
+}
+
+.bar-tooltip {
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+}
+
+.bar-fill:hover .bar-tooltip {
+    opacity: 1;
+}
+
+.bar-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+/* Skill Radar List */
+.chart-body-radar {
+    flex: 1;
+}
+
+.skill-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.skill-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.skill-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.skill-bar-track {
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.skill-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+}
+
+/* Full Width Table Card */
+.ana-full-card {
+    grid-column: span 4;
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.ana-course-table {
+    display: flex;
+    flex-direction: column;
+}
+
+.ana-table-header {
+    display: flex;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.th-col,
+.td-col {
+    padding: 0 8px;
+}
+
+.th-col.name,
+.td-col.name {
+    flex: 3;
+}
+
+.th-col.status,
+.td-col.status {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.th-col.progress,
+.td-col.progress {
+    flex: 2;
+    display: flex;
+    align-items: center;
+}
+
+.th-col.score,
+.td-col.score {
+    flex: 1;
+    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.ana-table-row {
+    display: flex;
+    padding: 16px;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.2s;
+    border-radius: 12px;
+}
+
+.ana-table-row:last-child {
+    border-bottom: none;
+}
+
+.ana-table-row:hover {
+    background: #f8fafc;
+}
+
+.td-col.name {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.td-col.name strong {
+    font-size: 0.95rem;
+    color: #0f172a;
+}
+
+.td-col.name span {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-badge.active {
+    background: #eff6ff;
+    color: #3b82f6;
+}
+
+.status-badge.completed {
+    background: #ecfdf5;
+    color: #10b981;
+}
+
+.mini-progress-track {
+    width: 100%;
+    height: 6px;
+    background: #f1f5f9;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.mini-progress-fill {
+    height: 100%;
+    background: #3b82f6;
+    border-radius: 3px;
+}
+
+.score-val {
+    font-size: 0.95rem;
+    color: #0f172a;
+}
+
+/* ================= SOCIAL SECTION STYLES ================= */
+
+.social-analytics-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.section-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.title-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.icon-badge-social {
+    width: 36px;
+    height: 36px;
+    background: #ecfeff;
+    color: #06b6d4;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.title-block h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.time-filters {
+    display: flex;
+    gap: 8px;
+    background: #f8fafc;
+    padding: 4px;
+    border-radius: 10px;
+}
+
+.filter-pill {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #64748b;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-pill.active {
+    background: white;
+    color: #0f172a;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.social-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+.social-metric-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.social-metric-group h4,
+.followers-cloud-container h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #475569;
+}
+
+.metric-cards-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+}
+
+.metric-box {
+    padding: 1rem;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.metric-box.box-blue {
+    background: #eff6ff;
+    color: #1e3a8a;
+}
+
+.metric-box.box-red {
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.metric-box.box-green {
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.m-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.m-val {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.m-trend {
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.m-trend.up {
+    color: inherit;
+}
+
+.m-trend.neutral {
+    opacity: 0.6;
+}
+
+/* Engagement Chart */
+.engagement-mini-chart {
+    background: #f8fafc;
+    border-radius: 16px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.chart-bars-simple {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 120px;
+    width: 100%;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.s-bar-col {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    position: relative;
+    cursor: pointer;
+}
+
+.s-bar-fill {
+    width: 100%;
+    background: #94a3b8;
+    border-radius: 4px 4px 0 0;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.s-bar-col:hover .s-bar-fill {
+    background: #3b82f6;
+    transform: scaleY(1.05);
+}
+
+.chart-legend-text {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+/* Point Cloud / Bubble Followers */
+.followers-cloud-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    background: #f8fafc;
+    /* Optional container background for contrast if needed, currently transparent fits grid */
+}
+
+.cloud-visual-box {
+    width: 100%;
+    height: 220px;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+.cloud-center-stat {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    padding: 1rem 2rem;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    animation: float 4s ease-in-out infinite;
+}
+
+.cloud-center-stat strong {
+    display: block;
+    font-size: 2rem;
+    color: white;
+    font-weight: 800;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.cloud-center-stat span {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+.follower-dot {
+    position: absolute;
+    background: rgba(59, 130, 246, 0.8);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+    animation: pulseGlow 3s infinite alternate;
+}
+
+@keyframes pulseGlow {
+    from {
+        opacity: 0.4;
+        transform: scale(1);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+.cloud-caption {
+    font-size: 0.8rem;
+    color: #64748b;
+    text-align: center;
+    font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .ana-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ana-chart-card.large {
+        grid-column: span 2;
+    }
+
+    .ana-full-card {
+        grid-column: span 2;
+    }
+
+    .social-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .ana-grid {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+/* Print Styles */
+@media print {
+
+    /* Hide non-printable elements */
+    .ana-export-btn,
+    .analytics-header button,
+    .time-filters,
+    .chart-actions,
+    .sidebar,
+    /* Assuming global sidebar class */
+    .top-nav,
+    /* Assuming global nav class */
+    nav,
+    aside {
+        display: none !important;
+    }
+
+    /* Reset Layout for Print */
+    body,
+    .analytics-page {
+        background: white !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        min-height: auto !important;
+        overflow: visible !important;
+    }
+
+    /* Print Header */
+    .print-header {
+        display: block !important;
+        margin-bottom: 20px;
+        text-align: center;
+        color: #000;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .print-header h1 {
+        font-size: 24px;
+        font-weight: 800;
+        margin: 0 0 10px 0;
+    }
+
+    .print-header p {
+        font-size: 14px;
+        color: #666;
+    }
+
+    /* Grid adjustments */
+    .ana-grid {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        gap: 15px !important;
+    }
+
+    /* KPIs */
+    .ana-kpi-card {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+        margin-bottom: 15px;
+        page-break-inside: avoid;
+        display: inline-block !important;
+        width: 48% !important;
+        /* 2 per row */
+        vertical-align: top;
+        margin-right: 1%;
+    }
+
+    /* Full Charts */
+    .ana-chart-card,
+    .ana-full-card {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+        margin-bottom: 20px;
+        page-break-inside: avoid;
+        width: 100% !important;
+        grid-column: span 4 !important;
+    }
+
+    /* Text Colors */
+    h1,
+    h2,
+    h3,
+    h4,
+    strong,
+    span,
+    p,
+    div {
+        color: #000 !important;
+    }
+
+    /* Ensure graphics (charts) are printable */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .bar-fill,
+    .skill-bar-fill,
+    .s-bar-fill {
+        box-shadow: inset 0 0 0 1000px currentColor;
+        /* Force color print */
+    }
+
+    /* Hide tooltips/animations */
+    .bar-tooltip {
+        display: none !important;
+    }
+
+    .follower-dot {
+        animation: none !important;
+    }
+}

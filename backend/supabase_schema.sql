@@ -1,7 +1,7 @@
 -- Tables pour la plateforme de formation
--- IMPORTANT : Exécuter dans l'ordre pour respecter les dépendances
+-- IMPORTANT : ExÉ©cuter dans l'ordre pour respecter les dÉ©pendances
 
--- 1. Table des cours (doit être créée en premier)
+-- 1. Table des cours (doit Éªtre crÉ©É©e en premier)
 CREATE TABLE IF NOT EXISTS courses (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
@@ -10,17 +10,17 @@ CREATE TABLE IF NOT EXISTS courses (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- 2. Table des métadonnées de cours
+-- 2. Table des mÉ©tadonnÉ©es de cours
 CREATE TABLE IF NOT EXISTS course_metadata (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id UUID REFERENCES courses(id) ON DELETE CASCADE,
   subject TEXT NOT NULL,
-  level TEXT DEFAULT 'débutant',
+  level TEXT DEFAULT 'dÉ©butant',
   created_at TIMESTAMP DEFAULT NOW(),
   UNIQUE(course_id)
 );
 
--- 3. Table des étudiants (avec authentification)
+-- 3. Table des É©tudiants (avec authentification)
 CREATE TABLE IF NOT EXISTS students (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   first_name TEXT NOT NULL,
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS enrollments (
   UNIQUE(student_id, course_id)
 );
 
--- 5. Table des modules quotidiens (leçon + exercices + quiz)
+-- 5. Table des modules quotidiens (leÉ§on + exercices + quiz)
 CREATE TABLE IF NOT EXISTS daily_modules (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id UUID REFERENCES courses(id) ON DELETE CASCADE,
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS daily_modules (
   UNIQUE(course_id, day_number)
 );
 
--- 6. Table des évaluations hebdomadaires
+-- 6. Table des É©valuations hebdomadaires
 CREATE TABLE IF NOT EXISTS evaluations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id UUID REFERENCES courses(id) ON DELETE CASCADE,
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS evaluations (
   UNIQUE(course_id, day_number)
 );
 
--- 7. Table des soumissions d'évaluations
+-- 7. Table des soumissions d'É©valuations
 CREATE TABLE IF NOT EXISTS evaluation_submissions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   enrollment_id UUID REFERENCES enrollments(id) ON DELETE CASCADE,
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS daily_quiz_submissions (
   submitted_at TIMESTAMP DEFAULT NOW()
 );
 
--- Index pour améliorer les performances
+-- Index pour amÉ©liorer les performances
 CREATE INDEX IF NOT EXISTS idx_daily_modules_course ON daily_modules(course_id, day_number);
 CREATE INDEX IF NOT EXISTS idx_evaluations_course ON evaluations(course_id, day_number);
 CREATE INDEX IF NOT EXISTS idx_enrollments_student ON enrollments(student_id);

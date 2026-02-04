@@ -286,7 +286,7 @@
 }
 
 .course-list li::before {
-  content: "✓";
+  content: "œ“";
   color: var(--category-color);
   font-weight: bold;
   margin-right: 8px;

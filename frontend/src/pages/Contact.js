@@ -13,7 +13,7 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert('Message envoyé ! Nous vous répondrons dans les plus brefs délais.');
+    alert('Message envoyÉ© ! Nous vous rÉ©pondrons dans les plus brefs dÉ©lais.');
     setFormData({ name: '', email: '', subject: '', message: '' });
   };
 
@@ -31,7 +31,7 @@ const Contact = () => {
       <div className="info-hero">
         <div className="info-hero-content">
           <h1>Contactez-nous</h1>
-          <p>Notre équipe est là pour répondre à toutes vos questions</p>
+          <p>Notre É©quipe est lÉ  pour rÉ©pondre É  toutes vos questions</p>
         </div>
       </div>
 
@@ -41,7 +41,7 @@ const Contact = () => {
             <h2>Informations de contact</h2>
             
             <div className="contact-method">
-              <div className="contact-icon">📧</div>
+              <div className="contact-icon">ðŸ“§</div>
               <div>
                 <h3>Email</h3>
                 <a href="mailto:lyondaven@gmail.com">lyondaven@gmail.com</a>
@@ -50,15 +50,15 @@ const Contact = () => {
             </div>
 
             <div className="contact-method">
-              <div className="contact-icon">📱</div>
+              <div className="contact-icon">ðŸ“±</div>
               <div>
-                <h3>Téléphone</h3>
+                <h3>TÉ©lÉ©phone</h3>
                 <a href="tel:+22891596788">+228 91 59 67 88</a>
               </div>
             </div>
 
             <div className="contact-method">
-              <div className="contact-icon">⏰</div>
+              <div className="contact-icon">°</div>
               <div>
                 <h3>Horaires</h3>
                 <p>Lundi - Vendredi : 9h - 18h</p>
@@ -67,7 +67,7 @@ const Contact = () => {
             </div>
 
             <div className="contact-method">
-              <div className="contact-icon">🌍</div>
+              <div className="contact-icon">ðŸŒ</div>
               <div>
                 <h3>Localisation</h3>
                 <p>Service disponible partout dans le monde</p>
@@ -126,7 +126,7 @@ const Contact = () => {
                   onChange={handleChange}
                   required
                   rows="6"
-                  placeholder="Décrivez votre demande..."
+                  placeholder="DÉ©crivez votre demande..."
                 ></textarea>
               </div>
 

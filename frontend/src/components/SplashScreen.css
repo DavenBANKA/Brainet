@@ -1,0 +1,81 @@
+.splash-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+    /* Elite white palette */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+
+.splash-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.splash-logo-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px;
+}
+
+.splash-logo-container::before {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+    z-index: -1;
+}
+
+.splash-logo-fixed {
+    width: 160px;
+    height: auto;
+    object-fit: contain;
+    margin-bottom: 50px;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.03));
+}
+
+.linkedin-progress-container {
+    width: 180px;
+    height: 2px;
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+}
+
+.linkedin-progress-bar {
+    width: 30%;
+    height: 100%;
+    background: linear-gradient(to right, #3b82f6, #6366f1);
+    border-radius: 10px;
+    position: absolute;
+    animation: linkedinSlide 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes linkedinSlide {
+    0% {
+        left: -40%;
+        width: 30%;
+    }
+
+    50% {
+        left: 40%;
+        width: 50%;
+    }
+
+    100% {
+        left: 100%;
+        width: 30%;
+    }
+}

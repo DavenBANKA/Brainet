@@ -1,0 +1,1247 @@
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import axios from 'axios';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import {
+    Heart,
+    MessageCircle,
+    Repeat,
+    Share2,
+    Image as ImageIcon,
+    FileText,
+    Send,
+    Loader2,
+    X,
+    Trophy,
+    ShoppingBag,
+    MoreHorizontal,
+    User,
+    Users,
+    ArrowUpRight,
+    Globe,
+    Plus,
+    Clock,
+    Shield,
+    Wind,
+    BarChart2,
+    Link,
+    Flag,
+    UserPlus,
+    UserMinus,
+    Check,
+    Trash2,
+    Pin,
+    PinOff,
+    Bookmark
+} from 'lucide-react';
+import './SocialFeed.css';
+import { feedbackService } from '../services/feedbackService';
+import NotificationCenter from './NotificationCenter';
+
+const SocialPostCard = ({
+    post,
+    user,
+    authorId,
+    authorType,
+    activeMenuId,
+    setActiveMenuId,
+    handleLike,
+    handleToggleFollow,
+    copyToClipboard,
+    toggleComments,
+    initRepost,
+    activeCommentPostId,
+    postComments,
+    commentText,
+    setCommentText,
+    handleAddComment,
+    handleDeletePost,
+    navigate,
+    groupAdminId,
+    handleTogglePin,
+    handleToggleBookmark,
+    userJoinedGroups = [], // New Prop
+    handleJoinPublic, // New Prop
+    role // Add this
+}) => {
+    // Validation stricte de la propriété
+    const isAuthor = authorId && post.author_id && String(authorId) === String(post.author_id);
+    const isGroupAdmin = groupAdminId && String(authorId) === String(groupAdminId);
+    const canDelete = isAuthor || isGroupAdmin;
+
+    const [views, setViews] = useState(post.views_count || 0);
+
+    // Sync views from prop updates (Polling)
+    useEffect(() => {
+        if (post.views_count) {
+            setViews(post.views_count);
+        }
+    }, [post.views_count]);
+
+    useEffect(() => {
+        const incrementPostView = async () => {
+            try {
+                await axios.post(`/social/posts/${post.id}/view`);
+                // Increment local view count to show it's real
+                setViews(prev => prev + 1);
+            } catch (e) {
+                console.error("View increment failed", e);
+            }
+        };
+        // Only increment if not author (optional but cleaner) to avoid self-view spam?
+        // Actually usually "views" counts everyone.
+        incrementPostView();
+    }, [post.id]);
+
+    // DETECT PURE REPOST (No content + has original post)
+    const isPureRepost = !post.content && post.original_post;
+
+    if (isPureRepost) {
+        return (
+
+            <div className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
+                <div className="repost-meta-header-row">
+                    <Repeat size={14} className="repost-icon-meta" />
+                    <span style={{ fontWeight: 500 }}>
+                        <strong onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)} style={{ cursor: 'pointer', color: 'var(--accent-primary)' }}>
+                            {post.author?.first_name || 'Utilisateur'}
+                        </strong> <span style={{ fontSize: '0.9em', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#94a3b8' }}>A REPUBLIÉ</span>
+                    </span>
+
+                    {/* MENU FOR REPOST (Delete, etc) */}
+                    <div className="post-menu-container repost-menu-abs">
+                        <button className="post-menu-trigger" onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveMenuId(activeMenuId === post.id ? null : post.id);
+                        }}>
+                            <MoreHorizontal size={18} />
+                        </button>
+                        {activeMenuId === post.id && (
+                            <div className="post-dropdown shadow-pro bounceIn">
+                                {canDelete && (
+                                    <button className="dropdown-item danger" onClick={() => handleDeletePost(post.id)}>
+                                        <Trash2 size={16} />
+                                        <span>Supprimer</span>
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* RENDER ORIGINAL POST AS MAIN CONTENT */}
+                <div className="repost-main-body">
+                    <div className="post-header-fb">
+                        <div className="post-author-fb">
+                            {/* ORIGINAL AUTHOR AVATAR (Community Priority) */}
+                            <div className={`author-avatar-fb ${post.original_post.group?.avatar_url || post.original_post.author?.avatar_url ? 'no-bg' : ''}`}
+                                onClick={() => {
+                                    if (post.original_post.group) navigate(`/dashboard/group/${post.original_post.group.id}`);
+                                    else navigate(`/dashboard/social?user=${post.original_post.author_id}`);
+                                }}
+                                style={{ cursor: 'pointer' }}>
+
+                                {post.original_post.group ? (
+                                    // GROUP AVATAR
+                                    post.original_post.group.avatar_url ? (
+                                        <img src={`http://localhost:3000${post.original_post.group.avatar_url}`} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                    ) : <Users size={20} />
+                                ) : (
+                                    // USER AVATAR
+                                    post.original_post.author?.avatar_url ? (
+                                        <img src={`http://localhost:3000${post.original_post.author.avatar_url}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                    ) : <>{(post.original_post.author?.first_name || 'U')[0]}</>
+                                )}
+                            </div>
+
+                            <div className="author-info-fb">
+                                <div className="author-name-row">
+                                    {post.original_post.group ? (
+                                        // GROUP NAME as MAIN
+                                        <span className="author-name-elite" onClick={() => navigate(`/dashboard/group/${post.original_post.group.id}`)}>
+                                            {post.original_post.group.name}
+                                        </span>
+                                    ) : (
+                                        // USER NAME as MAIN
+                                        <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)}>
+                                            {post.original_post.author?.first_name
+                                                ? `${post.original_post.author.first_name} ${post.original_post.author.last_name}`
+                                                : post.original_post.author?.name}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="post-date-row">
+                                    {post.original_post.group ? (
+                                        <span>Posté par {post.original_post.author?.first_name || 'Membre'} • {new Date(post.original_post.created_at).toLocaleDateString()}</span>
+                                    ) : (
+                                        <span>{new Date(post.original_post.created_at).toLocaleDateString()}</span>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* JOIN BUTTON IF COMMUNITY */}
+                            {post.original_post.group && (
+                                <button
+                                    className={`join-comm-mini-btn ${userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id)) ? 'viewed' : ''}`}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        const isMember = userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id));
+                                        if (isMember) {
+                                            navigate(`/dashboard/group/${post.original_post.group.id}`);
+                                        } else {
+                                            handleJoinPublic(post.original_post.group.id);
+                                        }
+                                    }}
+                                >
+                                    {userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id)) ? 'Voir' : 'Rejoindre'}
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="post-content-fb">
+                        <p className="post-text">{post.original_post.content}</p>
+                        {post.original_post.media_url && (
+                            <div className="post-media-fb">
+                                <img src={`http://localhost:3000${post.original_post.media_url}`} alt="Media" />
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* INTERACTIONS FOR THE REPOST ITSELF */}
+                <div className="post-actions-fb">
+                    <button className={`action-btn-fb ${post.is_liked ? 'liked' : ''}`} onClick={() => handleLike(post.id)}>
+                        <Heart size={18} fill={post.is_liked ? "#ef4444" : "none"} /> <span>{post.likes_count}</span>
+                    </button>
+                    <button className="action-btn-fb" onClick={() => toggleComments(post.id)}>
+                        <MessageCircle size={18} /> <span>{post.comments_count}</span>
+                    </button>
+                    <div className="post-views-lite">
+                        <BarChart2 size={16} />
+                        <span>{views}</span>
+                    </div>
+                </div>
+
+                {/* COMMENTS SECTION (Same as standard) */}
+                {activeCommentPostId === post.id && (
+                    <div className="post-comments-section fadeInFast">
+                        {/* Simplified Comment Composer for brevity in this view */}
+                        <div className="comment-composer">
+                            <input
+                                type="text"
+                                placeholder="Écrire un commentaire..."
+                                value={commentText}
+                                onChange={(e) => setCommentText(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleAddComment(post.id)}
+                            />
+                            <button onClick={() => handleAddComment(post.id)} disabled={!commentText.trim()}>
+                                <Send size={16} />
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+    }
+
+    return (
+        <div className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
+            {post.is_pinned && (
+                <div className="pinned-indicator-fb">
+                    <Pin size={12} fill="currentColor" />
+                    <span>Épinglé par l'administrateur</span>
+                </div>
+            )}
+            <div className="post-header-fb">
+                {/* STANDARD HEADER... */}
+                <div className="post-author-fb">
+                    <div className={`author-avatar-fb ${post.author?.avatar_url ? 'no-bg' : ''}`} onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
+                        {post.author?.avatar_url ? (
+                            <img
+                                src={post.author.avatar_url.startsWith('http') ? post.author.avatar_url : `http://localhost:3000${post.author.avatar_url}`}
+                                alt="Avatar"
+                                style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
+                            />
+                        ) : (
+                            <>{(post.author?.first_name || post.author?.name || '?')[0]}</>
+                        )}
+                    </div>
+                    <div className="author-info-fb">
+                        <div className="author-name-row">
+                            <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
+                                {post.author?.first_name
+                                    ? `${post.author.first_name} ${post.author.last_name}`
+                                    : (post.author?.name || 'Utilisateur Brainet')}
+                            </span>
+                            {post.author_type === 'organization' && (
+                                <span className="author-type-badge enterprise">PRO</span>
+                            )}
+                            {groupAdminId && String(post.author_id) === String(groupAdminId) && (
+                                <span className="author-type-badge admin-badge">ADMIN</span>
+                            )}
+                            {post.group_id && <span className="group-tag-lite"> • {post.group_name || 'Cercle'}</span>}
+                        </div>
+                        <div className="post-date-row">
+                            <Clock size={10} />
+                            <span>{new Date(post.created_at).toLocaleDateString()}</span>
+                            <span className="dot-sep">•</span>
+                            <Globe size={10} />
+                            <span>Public</span>
+                        </div>
+                    </div>
+                </div>
+                <div className="post-header-right">
+                    {!isAuthor && (
+                        <button
+                            className={`follow-btn-elite ${post.is_following ? 'following' : ''}`}
+                            onClick={() => handleToggleFollow(post.author_id, post.author_type)}
+                        >
+                            {post.is_following ? <UserMinus size={14} /> : <UserPlus size={14} />}
+                            <span>{post.is_following ? 'Désabonné' : 'Suivre'}</span>
+                        </button>
+                    )}
+                    <div className="post-menu-container">
+                        <button className="post-menu-trigger" onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveMenuId(activeMenuId === post.id ? null : post.id);
+                        }}>
+                            <MoreHorizontal size={20} />
+                        </button>
+
+                        {activeMenuId === post.id && (
+                            <div className="post-dropdown shadow-pro bounceIn">
+                                {canDelete && (
+                                    <button className="dropdown-item danger" onClick={() => handleDeletePost(post.id)}>
+                                        <Trash2 size={16} />
+                                        <span>Supprimer le post</span>
+                                    </button>
+                                )}
+                                {isGroupAdmin && post.group_id && (
+                                    <button className="dropdown-item" onClick={() => handleTogglePin(post.id)}>
+                                        {post.is_pinned ? <PinOff size={16} /> : <Pin size={16} />}
+                                        <span>{post.is_pinned ? 'Désépingler' : 'Épingler'}</span>
+                                    </button>
+                                )}
+                                <button className="dropdown-item" onClick={() => copyToClipboard(post.id)}>
+                                    <Link size={16} />
+                                    <span>Copier le lien</span>
+                                </button>
+                                <button className="dropdown-item" onClick={() => alert('Post signalé')}>
+                                    <Flag size={16} />
+                                    <span>Signaler le post</span>
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+            <div className="post-content-fb">
+                <p className="post-text">{post.content}</p>
+                {post.media_url && (
+                    <div className="post-media-fb">
+                        <img src={`http://localhost:3000${post.media_url}`} alt="Media" />
+                    </div>
+                )}
+
+                {/* REPOST CONTENT */}
+                {post.original_post && (
+                    <div className="repost-content-card shadow-sm">
+                        <div className="repost-header-lite">
+                            <div className="repost-avatar-mini"
+                                onClick={() => {
+                                    if (post.original_post.group) navigate(`/dashboard/group/${post.original_post.group.id}`);
+                                    else navigate(`/dashboard/social?user=${post.original_post.author_id}`);
+                                }}
+                                style={{ cursor: 'pointer' }}>
+
+                                {post.original_post.group ? (
+                                    // GROUP AVATAR
+                                    post.original_post.group.avatar_url ? (
+                                        <img src={`http://localhost:3000${post.original_post.group.avatar_url}`} alt="Group" />
+                                    ) : <Users size={16} />
+                                ) : (
+                                    // USER AVATAR
+                                    post.original_post.author?.avatar_url ? (
+                                        <img src={`http://localhost:3000${post.original_post.author.avatar_url}`} alt="Avatar" />
+                                    ) : (
+                                        <div className="initial-avatar-mini">{(post.original_post.author?.first_name || 'U')[0]}</div>
+                                    )
+                                )}
+                            </div>
+                            <div className="repost-meta-col">
+                                {post.original_post.group ? (
+                                    // GROUP NAME as MAIN
+                                    <>
+                                        <span className="repost-author-name" onClick={() => navigate(`/dashboard/group/${post.original_post.group.id}`)} style={{ cursor: 'pointer' }}>
+                                            {post.original_post.group.name}
+                                        </span>
+                                        <span className="repost-group-tag" style={{ fontSize: '0.75rem' }}>
+                                            Posté par {post.original_post.author?.first_name || 'Membre'}
+                                        </span>
+                                    </>
+                                ) : (
+                                    // USER NAME as MAIN
+                                    <span className="repost-author-name" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)} style={{ cursor: 'pointer' }}>
+                                        {post.original_post.author?.first_name || 'Utilisateur'}
+                                    </span>
+                                )}
+                            </div>
+                            {post.original_post.group && (
+                                <button
+                                    className={`join-comm-mini-btn ${userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id)) ? 'viewed' : ''}`}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        const isMember = userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id));
+                                        if (isMember) {
+                                            navigate(`/dashboard/group/${post.original_post.group.id}`);
+                                        } else {
+                                            handleJoinPublic(post.original_post.group.id);
+                                        }
+                                    }}
+                                >
+                                    {userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id)) ? 'Voir' : 'Rejoindre'}
+                                </button>
+                            )}
+                        </div>
+                        <p className="repost-text-body">{post.original_post.content}</p>
+                        {post.original_post.media_url && (
+                            <div className="repost-media-mini">
+                                <img src={`http://localhost:3000${post.original_post.media_url}`} alt="RepostMedia" />
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
+            <div className="post-actions-fb">
+                <button className={`action-btn-fb ${post.is_liked ? 'liked' : ''}`} onClick={() => handleLike(post.id)}>
+                    <Heart size={18} fill={post.is_liked ? "#ef4444" : "none"} /> <span>{post.likes_count}</span>
+                </button>
+                <button className="action-btn-fb" onClick={() => toggleComments(post.id)}>
+                    <MessageCircle size={18} /> <span>{post.comments_count}</span>
+                </button>
+                <button className="action-btn-fb" onClick={() => initRepost(post)}>
+                    <Repeat size={18} /> <span>Republier</span>
+                </button>
+                <button className={`action-btn-fb ${post.is_bookmarked ? 'liked' : ''}`} onClick={() => handleToggleBookmark(post)}>
+                    <Bookmark size={18} fill={post.is_bookmarked ? "var(--accent-primary)" : "none"} />
+                    <span>{post.is_bookmarked ? 'Enregistré' : 'Favori'}</span>
+                </button>
+                <div className="post-views-lite">
+                    <BarChart2 size={16} />
+                    <span>{views}</span>
+                </div>
+            </div>
+
+            {/* COMMENTS SECTION */}
+            {activeCommentPostId === post.id && (
+                <div className="post-comments-section fadeInFast">
+                    <div className="comments-list">
+                        {postComments[post.id]?.length > 0 ? (
+                            postComments[post.id].map(comment => (
+                                <div key={comment.id} className="comment-item">
+                                    <div className={`comment-avatar ${comment.author?.avatar_url ? 'no-bg' : ''}`}>
+                                        {comment.author?.avatar_url ? (
+                                            <img
+                                                src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : `http://localhost:3000${comment.author.avatar_url}`}
+                                                alt="Avatar"
+                                                style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
+                                            />
+                                        ) : (
+                                            <>{(comment.author?.first_name || comment.author?.name || '?')[0]}</>
+                                        )}
+                                    </div>
+                                    <div className="comment-bubble">
+                                        <div className="comment-author-name">
+                                            {comment.author?.first_name ? `${comment.author.first_name} ${comment.author.last_name}` : comment.author?.name}
+                                        </div>
+                                        <p>{comment.content}</p>
+                                    </div>
+                                </div>
+                            ))
+                        ) : (
+                            <div className="no-comments-yet">Aucun commentaire pour le moment.</div>
+                        )}
+                    </div>
+                    <div className="comment-composer">
+                        <input
+                            type="text"
+                            placeholder="Écrire un commentaire..."
+                            value={commentText}
+                            onChange={(e) => setCommentText(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleAddComment(post.id)}
+                        />
+                        <button onClick={() => handleAddComment(post.id)} disabled={!commentText.trim()}>
+                            <Send size={16} />
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+const SocialFeed = ({
+    user,
+    role, // Added
+    organization,
+    filterMode = 'global',
+    groups = [],
+    onRefreshGroups,
+    groupId = null,
+    hideInternalProfileHeader = false,
+    targetUserId = null,
+    groupAdminId = null,
+    externalNewPost = null // NEW PROP: Allows parents to inject a new post
+}) => {
+    const navigate = useNavigate();
+    const [originalFeed, setOriginalFeed] = useState([]);
+    const [feed, setFeed] = useState([]);
+    const [publicCommunities, setPublicCommunities] = useState([]);
+    const [postContent, setPostContent] = useState('');
+    const [reposting, setReposting] = useState(null);
+    const [selectedFile, setSelectedFile] = useState(null);
+    const [uploadPreview, setUploadPreview] = useState(null);
+    const [showModal, setShowModal] = useState(false);
+    const [showCreateModal, setShowCreateModal] = useState(false);
+    const [newCommunity, setNewCommunity] = useState({ name: '', description: '' });
+
+    const authorId = user?.id || organization?.id;
+    const authorType = role || (user ? 'student' : 'organization');
+    const displayName = user ? `${user.firstName} ${user.lastName}` : organization?.name;
+
+    const [likingPosts, setLikingPosts] = useState(new Set());
+    const [activeMenuId, setActiveMenuId] = useState(null);
+    const [targetUserProfile, setTargetUserProfile] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    const [searchParams] = useSearchParams();
+    const userIdInQuery = searchParams.get('user') || targetUserId;
+
+    useEffect(() => {
+        if (userIdInQuery) {
+            const fetchTargetUser = async () => {
+                try {
+                    const res = await axios.get(`/social/profile/${userIdInQuery}`);
+                    setTargetUserProfile(res.data);
+                } catch (e) {
+                    console.error("Target user fetch failed", e);
+                }
+            };
+            fetchTargetUser();
+        } else {
+            setTargetUserProfile(null);
+        }
+    }, [userIdInQuery]);
+
+    // LISTEN FOR EXTERNAL NEW POSTS
+    useEffect(() => {
+        if (externalNewPost) {
+            setFeed(prev => [externalNewPost, ...prev]);
+        }
+    }, [externalNewPost]);
+
+    // REAL-TIME POLLING (Auto-refresh every 8s)
+    useEffect(() => {
+        const interval = setInterval(() => {
+            // Only poll if window is focused to save resources
+            if (!document.hidden) {
+                // We call a silent version of loadFeed logic
+                // To avoid flickering, we don't toggle loading state
+                axios.get('/social/feed', {
+                    params: {
+                        userId: authorId,
+                        userType: authorType,
+                        groupId: groupId
+                    }
+                }).then(res => {
+                    const newFeedData = res.data;
+                    // Comparison logic could be added here to avoid unnecessary state updates
+                    // But for now, direct update is safer for consistency
+                    setOriginalFeed(newFeedData);
+                    applyFilter(newFeedData, filterMode);
+                }).catch(err => {
+                    console.error("Polling error", err);
+                });
+            }
+        }, 8000); // 8 seconds
+
+        return () => clearInterval(interval);
+    }, [authorId, authorType, groupId, filterMode, user, organization]); // Dependencies for stable closure
+
+    const loadFeed = async () => {
+        try {
+            const feedRes = await axios.get('/social/feed', {
+                params: {
+                    userId: authorId,
+                    userType: authorType,
+                    groupId: groupId // Pass groupId if present
+                }
+            });
+            setOriginalFeed(feedRes.data);
+            applyFilter(feedRes.data, filterMode);
+
+            if (filterMode === 'groups' && !groupId) {
+                const publicRes = await axios.get('/students/groups/public');
+                setPublicCommunities(publicRes.data);
+            }
+        } catch (error) {
+            console.error('Erreur chargement:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const applyFilter = (data, mode) => {
+        let filtered = data;
+
+        // Si on cherche le profil d'un utilisateur spécifique via l'URL
+        if (userIdInQuery) {
+            filtered = filtered.filter(post => String(post.author_id) === String(userIdInQuery));
+        }
+
+        if (mode === 'groups' && !groupId) {
+            setFeed(filtered.filter(post => post.group_id));
+        } else {
+            setFeed(filtered);
+        }
+    };
+
+    useEffect(() => {
+        if (user || organization) {
+            loadFeed();
+        }
+    }, [filterMode, user, organization]);
+
+    const handleJoinPublic = async (commId) => {
+        try {
+            await axios.post(`/students/${authorId}/groups/${commId}/join`, { accessCode: null });
+            alert("Communauté rejointe !");
+            loadFeed();
+            if (onRefreshGroups) onRefreshGroups();
+        } catch (error) {
+            alert(error.response?.data?.error || "Erreur lors de l'adhésion.");
+        }
+    };
+
+    const handleCreateCommunity = async () => {
+        if (!newCommunity.name.trim()) return;
+        try {
+            await axios.post(`/students/${authorId}/communities`, newCommunity);
+            setNewCommunity({ name: '', description: '' });
+            setShowCreateModal(false);
+            loadFeed();
+            if (onRefreshGroups) onRefreshGroups();
+            alert("Votre communauté a été créée avec succès !");
+        } catch (error) {
+            console.error('Erreur creation:', error);
+        }
+    };
+
+    const handleFileSelect = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setSelectedFile(file);
+            setUploadPreview(URL.createObjectURL(file));
+        }
+    };
+
+    const handleCreatePost = async () => {
+        if (!postContent.trim() && !selectedFile) return;
+
+        try {
+            let mediaData = null;
+            if (selectedFile) {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                const uploadRes = await axios.post('/upload/media', formData, {
+                    headers: { 'Content-Type': 'multipart/form-data' }
+                });
+                mediaData = uploadRes.data;
+            }
+
+            let newPost = null;
+
+            if (reposting) {
+                const res = await axios.post(`/social/posts/${reposting.id}/repost`, {
+                    authorId,
+                    authorType,
+                    content: postContent
+                });
+                newPost = res.data;
+                setReposting(null);
+            } else {
+                const res = await axios.post('/social/posts', {
+                    authorId,
+                    authorType,
+                    content: postContent,
+                    mediaType: mediaData ? mediaData.type : 'text',
+                    mediaUrl: mediaData ? mediaData.url : null
+                });
+                newPost = res.data;
+            }
+
+            setPostContent('');
+            setSelectedFile(null);
+            setUploadPreview(null);
+            setShowModal(false);
+            feedbackService.play('SUCCESS');
+
+            // OPTIMISTIC UPDATE: Add new post to feed immediately
+            // We need to fetch the real post or construct a mock. Fetching just one is fast.
+            // But simpler: just reload silently? No, user wants "without refreshing page".
+            // Let's try to construct it or fetch just the single new post.
+            // Since we don't get the full object back from standard insert usually (unless modified), 
+            // let's assume we can fetch the latest post or rely on the return.
+            // The previous axios call didn't assign result. Let's fix that.
+
+            // To be safe and minimal: Re-fetch silently (no loading spinner)
+            // But 'loadFeed' sets loading(false) at end. It doesn't set loading(true) at start if we don't tell it to?
+            // Actually loadFeed does verify authorId.
+            // BETTER: Insert the result directly. I will modify the axios call above to return data.
+            if (newPost) {
+                setFeed(prev => [newPost, ...prev]);
+            } else {
+                loadFeed();
+            }
+        } catch (error) {
+            console.error('Erreur publication:', error);
+            alert('Impossible de publier: ' + (error.response?.data?.error || error.message));
+        }
+    };
+
+    const handleLike = async (postId) => {
+        // Prevent double-clicks
+        if (likingPosts.has(postId)) {
+            console.log('Like already in progress for this post');
+            return;
+        }
+
+        // 1. Mark as being processed
+        setLikingPosts(prev => new Set(prev).add(postId));
+
+        // 2. Optimistic Update
+        const originalFeedState = [...feed];
+        const postBeforeUpdate = feed.find(p => p.id === postId);
+        const targetIsLiked = !postBeforeUpdate?.is_liked;
+
+        setFeed(currentFeed => currentFeed.map(post => {
+            if (post.id === postId) {
+                const isNowLiked = !post.is_liked;
+                return {
+                    ...post,
+                    is_liked: isNowLiked,
+                    likes_count: isNowLiked ? (post.likes_count + 1) : Math.max(0, post.likes_count - 1)
+                };
+            }
+            return post;
+        }));
+
+        if (targetIsLiked) {
+            feedbackService.play('CLICK');
+        }
+
+        try {
+            // 3. Server Sync
+            const response = await axios.post(`/social/posts/${postId}/like`, {
+                userId: authorId,
+                userType: authorType
+            });
+            console.log('Like response:', response.data);
+        } catch (error) {
+            console.error('Erreur like:', error);
+            // 4. Revert on failure
+            setFeed(originalFeedState);
+
+            if (error.response?.status === 403 || error.response?.status === 401) {
+                alert("⚠️ ERREUR DE PERMISSIONS\n\nLes 'likes' ne sont pas enregistrés en base de données.\n\n👉 Solution : Exécutez le fichier 'backend/RLS_POLICIES.sql' dans votre Dashboard Supabase (SQL Editor).");
+            } else {
+                alert("Erreur lors de l'action J'aime : " + (error.response?.data?.error || error.message));
+            }
+        } finally {
+            // 5. Remove from processing set
+            setLikingPosts(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(postId);
+                return newSet;
+            });
+        }
+    };
+
+    const handleViewIncrement = async (postId) => {
+        try {
+            await axios.post(`/social/posts/${postId}/view`, { viewerId: authorId });
+        } catch (error) {
+            console.error('Error incrementing view:', error);
+        }
+    };
+
+    const handleToggleFollow = async (followingId, followingType) => {
+        try {
+            const { data } = await axios.post('/social/follow', {
+                followerId: authorId,
+                followerType: authorType,
+                followingId,
+                followingType
+            });
+
+            // UI Update
+            setFeed(current => current.map(p => {
+                if (p.author_id === followingId) {
+                    return { ...p, is_following: data.followed };
+                }
+                return p;
+            }));
+
+            setActiveMenuId(null);
+        } catch (error) {
+            console.error('Error following:', error);
+        }
+    };
+
+    const copyToClipboard = (postId) => {
+        const url = `${window.location.origin}/dashboard/social?post=${postId}`;
+        navigator.clipboard.writeText(url);
+        alert('Lien du post copié !');
+        setActiveMenuId(null);
+    };
+
+    const handleDeletePost = async (postId) => {
+        if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce post ?")) return;
+
+        try {
+            await axios.delete(`/social/posts/${postId}`, {
+                params: { userId: authorId, userType: authorType }
+            });
+
+            // UI Update
+            setFeed(current => current.filter(p => p.id !== postId));
+            setActiveMenuId(null);
+            alert("Post supprimé avec succès.");
+        } catch (error) {
+            console.error('Error deleting post:', error);
+            alert("Erreur lors de la suppression.");
+        }
+    };
+
+    const searchQuery = searchParams.get('q')?.toLowerCase() || '';
+
+    const handleToggleBookmark = async (post) => {
+        const isCurrentlyBookmarked = post.is_bookmarked;
+
+        // Optimistic update
+        setFeed(current => current.map(p => {
+            if (p.id === post.id) {
+                return { ...p, is_bookmarked: !isCurrentlyBookmarked };
+            }
+            return p;
+        }));
+
+        try {
+            await axios.post('/favorites/toggle', {
+                userId: authorId,
+                userType: authorType,
+                itemId: post.id,
+                itemType: 'post'
+            });
+            feedbackService.play('SUCCESS');
+        } catch (error) {
+            console.error('Error toggling bookmark:', error);
+            // Revert
+            setFeed(current => current.map(p => {
+                if (p.id === post.id) {
+                    return { ...p, is_bookmarked: isCurrentlyBookmarked };
+                }
+                return p;
+            }));
+            alert("Erreur lors de l'enregistrement en favoris.");
+        }
+    };
+
+    const handleTogglePin = async (postId) => {
+        try {
+            const res = await axios.post(`/social/posts/${postId}/pin`, { userId: authorId });
+            feedbackService.play('SUCCESS');
+            setFeed(current => current.map(p => p.id === postId ? { ...p, is_pinned: res.data.pinned } : p));
+        } catch (error) {
+            alert(error.response?.data?.error || "Erreur lors de l'épinglage.");
+        }
+    };
+
+    const sortedFeed = [...feed].sort((a, b) => {
+        // First priority: Pinned status
+        if (a.is_pinned && !b.is_pinned) return -1;
+        if (!a.is_pinned && b.is_pinned) return 1;
+
+        // Second priority: Date (newest first)
+        return new Date(b.created_at) - new Date(a.created_at);
+    });
+
+    const filteredFeed = sortedFeed.filter(post => {
+        // Filter by user ID if requested in URL
+        if (userIdInQuery && String(post.author_id) !== String(userIdInQuery)) {
+            return false;
+        }
+
+        const content = post.content?.toLowerCase() || '';
+        const authorStr = post.author ? (post.author.first_name + ' ' + post.author.last_name + ' ' + (post.author.name || '')) : '';
+        return content.includes(searchQuery) || authorStr.toLowerCase().includes(searchQuery);
+    });
+
+    const initRepost = async (post) => {
+        if (!window.confirm("Voulez-vous republier ce post sur votre mur ?")) return;
+
+        try {
+            await axios.post(`/social/posts/${post.id}/repost`, {
+                authorId,
+                authorType,
+                content: '' // Empty content for instant repost
+            });
+            feedbackService.play('SUCCESS');
+            navigate('/dashboard'); // Redirect to dashboard
+        } catch (error) {
+            console.error('Erreur repost instantané:', error);
+            alert("Erreur lors de la republication.");
+        }
+    };
+
+
+
+    const [activeCommentPostId, setActiveCommentPostId] = useState(null);
+    const [postComments, setPostComments] = useState({}); // Map: postId -> [comments]
+    const [commentText, setCommentText] = useState('');
+
+    const toggleComments = async (postId) => {
+        if (activeCommentPostId === postId) {
+            setActiveCommentPostId(null);
+            return;
+        }
+        setActiveCommentPostId(postId);
+        loadComments(postId);
+    };
+
+    const loadComments = async (postId) => {
+        try {
+            const res = await axios.get(`/social/posts/${postId}/comments`);
+            setPostComments(prev => ({ ...prev, [postId]: res.data }));
+        } catch (error) {
+            console.error('Erreur chargement commentaires:', error);
+        }
+    };
+
+    const handleAddComment = async (postId) => {
+        if (!commentText.trim()) return;
+
+        // Optimistic Feed Count Update
+        const previousFeed = [...feed];
+        setFeed(current => current.map(p => p.id === postId ? { ...p, comments_count: p.comments_count + 1 } : p));
+
+        const tempComment = {
+            id: Date.now(), // Temp ID
+            content: commentText,
+            author: user || organization || { firstName: 'Moi' },
+            created_at: new Date().toISOString()
+        };
+        // Optimistic Comment List Update
+        setPostComments(prev => ({
+            ...prev,
+            [postId]: [...(prev[postId] || []), tempComment]
+        }));
+
+        const textToSend = commentText;
+        setCommentText(''); // Clear input immediately
+
+        try {
+            await axios.post(`/social/posts/${postId}/comments`, { authorId, authorType, content: textToSend });
+            feedbackService.play('CLICK');
+            loadComments(postId); // Reload real comments to get correct ID/dates from server
+        } catch (error) {
+            alert('Impossible de commenter.');
+            setFeed(previousFeed); // Revert count
+            loadComments(postId); // Revert list
+        }
+    };
+
+    return (
+        <div className="social-feed-container">
+            {/* PROFILE HEADER VIEW */}
+            {(targetUserProfile && !hideInternalProfileHeader) && (
+                <div className="profile-header-premium fadeInFast">
+                    <div className="profile-cover-mini"></div>
+                    <div className="profile-main-content">
+                        <div className="profile-avatar-wrapper">
+                            <div className="profile-avatar-large">
+                                {targetUserProfile.avatar_url ? (
+                                    <img src={targetUserProfile.avatar_url.startsWith('http') ? targetUserProfile.avatar_url : `http://localhost:3000${targetUserProfile.avatar_url}`} alt="Avatar" />
+                                ) : (
+                                    <span>{(targetUserProfile.first_name || targetUserProfile.name || '?')[0]}</span>
+                                )}
+                            </div>
+                        </div>
+                        <div className="profile-info-block">
+                            <div className="profile-info-header">
+                                <h2 className="profile-display-name">
+                                    {targetUserProfile.first_name ? `${targetUserProfile.first_name} ${targetUserProfile.last_name}` : targetUserProfile.name}
+                                </h2>
+                                <div className="profile-badge-elite">ÉLITE PLATINE</div>
+                            </div>
+                            <p className="profile-bio-lite">Passionné par l'apprentissage continu et l'innovation éducative sur Brainet.</p>
+                            <div className="profile-stats-row">
+                                <div className="p-stat"><strong>{filteredFeed.length}</strong> Post{filteredFeed.length > 1 ? 's' : ''}</div>
+                                <div className="p-stat"><strong>124</strong> Abonnés</div>
+                                <div className="p-stat"><strong>89</strong> Abonnements</div>
+                            </div>
+                        </div>
+                        <button className="close-profile-btn" onClick={() => navigate('/dashboard/social')} title="Retour au fil">
+                            <X size={20} />
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* CONDITIONAL TOP BAR: Only in Global view AND when no profile is selected */}
+            {(filterMode === 'global' && !targetUserProfile) ? (
+                <div className="fb-feed-top-bar">
+                    <div className="fb-composer-trigger" onClick={() => setShowModal(true)}>
+                        <div className="trigger-left">
+                            <div className="user-avatar-fb sm">
+                                <User size={18} />
+                            </div>
+                            <div className="trigger-input-placeholder">
+                                Quoi de neuf, {user?.firstName || 'David'} ?
+                            </div>
+                        </div>
+                        <div className="trigger-right">
+                            <div className="trigger-tool">
+                                <ImageIcon size={20} color="#378fe9" />
+                                <span>Photo</span>
+                            </div>
+                        </div>
+                    </div>
+                    <NotificationCenter user={user} variant="feed" />
+                </div>
+            ) : !groupId ? (
+                /* EXPERTISE HUB HEADER: Specialized navigation for groups - Hidden if inside a specific group */
+                <div className="expertise-hub-header fadeInFast">
+                    <div className="hub-top-row">
+                        <div className="hub-info-row">
+                            <div className="hub-label">VOS ESPACES DE COLLABORATION</div>
+                            <p className="hub-desc">Accédez à vos cercles privés d'entreprise et à vos communautés publiques.</p>
+                        </div>
+                        <button className="create-community-btn" onClick={() => setShowCreateModal(true)}>
+                            <Plus size={16} /> CRÉER UNE COMMUNAUTÉ
+                        </button>
+                    </div>
+
+                    <div className="hub-management-grid">
+                        {/* 1. CORPORATE GROUPS SECTION */}
+                        {groups.some(g => g.group.type === 'private') && (
+                            <div className="hub-category-block">
+                                <div className="hub-mini-divider">GROUPES D'ENTREPRISE</div>
+                                <div className="hub-circles-grid">
+                                    {groups.filter(g => g.group.type === 'private').map(g => (
+                                        <div key={g.group.id} className="hub-circle-card shadow-pro" onClick={() => navigate(`/dashboard/group/${g.group.id}`)}>
+                                            <div className="circle-avatar-box private">
+                                                <Shield size={16} />
+                                            </div>
+                                            <div className="circle-mini-info">
+                                                <h4>{g.group.name}</h4>
+                                                <span className="badge-status private">Salon Privé</span>
+                                            </div>
+                                            <button className="circle-join-mini">ENTRER</button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 2. PUBLIC COMMUNITIES SECTION */}
+                        {groups.some(g => g.group.type === 'public') && (
+                            <div className="hub-category-block">
+                                <div className="hub-mini-divider">VOS COMMUNAUTÉS</div>
+                                <div className="hub-circles-grid">
+                                    {groups.filter(g => g.group.type === 'public').map(g => (
+                                        <div key={g.group.id} className="hub-circle-card shadow-pro" onClick={() => navigate(`/dashboard/group/${g.group.id}`)}>
+                                            <div className="circle-avatar-box public">
+                                                <Globe size={16} />
+                                            </div>
+                                            <div className="circle-mini-info">
+                                                <h4>{g.group.name}</h4>
+                                                <span className="badge-status public">Communauté Libre</span>
+                                            </div>
+                                            <button className="circle-join-mini">VOIR</button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {groups.length === 0 && (
+                            <div className="hub-empty-circles">
+                                Vous n'avez pas encore rejoint d'espaces de collaboration.
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="hub-divider-text">DÉCOUVRIR LES COMMUNAUTÉS PUBLIQUES</div>
+                    <div className="hub-public-discovery">
+                        {publicCommunities.slice(0, 3).map(pc => {
+                            const isJoined = groups.some(g => String(g.group.id) === String(pc.id));
+                            return (
+                                <div key={pc.id} className="discovery-card">
+                                    <div className="discovery-header">
+                                        <Globe size={14} color="var(--accent-primary)" />
+                                        <strong>{pc.name}</strong>
+                                    </div>
+                                    <p>{pc.description || "Aucune description disponible."}</p>
+                                    <button
+                                        className={`discovery-join-btn ${isJoined ? 'viewed' : ''}`}
+                                        onClick={() => isJoined ? navigate(`/dashboard/group/${pc.id}`) : handleJoinPublic(pc.id)}
+                                    >
+                                        {isJoined ? 'VOIR' : 'REJOINDRE LIBREMENT'}
+                                    </button>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            ) : null}
+
+            {/* MODAL: CREATE COMMUNITY */}
+            {showCreateModal && createPortal(
+                <div className="social-feed-modal-overlay" onClick={() => setShowCreateModal(false)}>
+                    <div className="social-feed-modal-content" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header-fb">
+                            <h3>Créer une nouvelle communauté</h3>
+                            <button className="modal-close-btn" onClick={() => setShowCreateModal(false)}><X size={20} /></button>
+                        </div>
+                        <div className="modal-body-fb">
+                            <div className="form-group-elite">
+                                <label>Nom de la communauté</label>
+                                <input
+                                    className="elite-input"
+                                    placeholder="Ex: Brainetgence Artificielle & Santé"
+                                    value={newCommunity.name}
+                                    onChange={(e) => setNewCommunity({ ...newCommunity, name: e.target.value })}
+                                />
+                            </div>
+                            <div className="form-group-elite">
+                                <label>Description (Objectifs, thématiques...)</label>
+                                <textarea
+                                    className="elite-textarea"
+                                    placeholder="Décrivez ce que les membres apprendront ici..."
+                                    value={newCommunity.description}
+                                    onChange={(e) => setNewCommunity({ ...newCommunity, description: e.target.value })}
+                                />
+                            </div>
+                            <div className="community-legal-note">
+                                En créant cette communauté, elle sera visible par tous les utilisateurs de la plateforme Brainet.
+                            </div>
+                        </div>
+                        <div className="modal-footer-fb">
+                            <button className="fb-post-btn-modal" onClick={handleCreateCommunity}>CRÉER LA COMMUNAUTÉ</button>
+                        </div>
+                    </div>
+                </div>,
+                document.body
+            )}
+
+            {/* MODAL: POST COMPOSER */}
+            {showModal && createPortal(
+                <div className="social-feed-modal-overlay" onClick={() => setShowModal(false)}>
+                    <div className="social-feed-modal-content" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header-fb">
+                            <h3>Créer un post</h3>
+                            <button className="modal-close-btn" onClick={() => setShowModal(false)}><X size={20} /></button>
+                        </div>
+                        <div className="modal-body-fb">
+                            <div className="modal-user-row">
+                                <div className="user-avatar-fb">
+                                    {user?.avatar_url ? <img src={`http://localhost:3000${user.avatar_url}`} alt="Avatar" /> : <User size={24} />}
+                                </div>
+                                <div className="modal-user-info">
+                                    <strong>{displayName}</strong>
+                                    <span className="post-visibility">Tout le monde</span>
+                                </div>
+                            </div>
+                            <textarea
+                                className="modal-input-fb"
+                                placeholder={`Quoi de neuf, ${user?.firstName || 'David'} ?`}
+                                value={postContent}
+                                onChange={(e) => setPostContent(e.target.value)}
+                            />
+                            {uploadPreview && (
+                                <div className="preview-container">
+                                    <img src={uploadPreview} alt="Preview" />
+                                    <button className="remove-btn" onClick={() => { setSelectedFile(null); setUploadPreview(null); }}><X size={14} /></button>
+                                </div>
+                            )}
+                        </div>
+                        <div className="modal-footer-fb">
+                            <div className="modal-tool-btn">
+                                <input type="file" id="modal-media" hidden accept="image/*" onChange={handleFileSelect} />
+                                <label htmlFor="modal-media"><ImageIcon size={20} color="#378fe9" /></label>
+                            </div>
+                            <button className="fb-post-btn-modal" disabled={!postContent.trim() && !selectedFile} onClick={handleCreatePost}>PUBLIER</button>
+                        </div>
+                    </div>
+                </div>,
+                document.body
+            )}
+
+            {/* FEED STREAM */}
+            <div className="feed-stream-v2">
+                {loading ? (
+                    <div className="feed-loading-state">
+                        <Loader2 className="spinner-large" size={48} />
+                        <p>Chargement du fil d'actualité...</p>
+                    </div>
+                ) : filteredFeed.length === 0 ? (
+                    <div className="empty-feed-pro fadeIn">
+                        <div className="empty-icon-wrapper">
+                            <Wind size={48} strokeWidth={1.5} />
+                        </div>
+                        <h3>SILENCE ACADÉMIQUE</h3>
+                        <p>
+                            {filterMode === 'global'
+                                ? "Aucun partage n'a encore été publié sur le réseau. Soyez le premier à inspirer la communauté."
+                                : "Vos cercles de recherche sont calmes pour le moment. Lancez une discussion stratégique !"}
+                        </p>
+                    </div>
+                ) : (
+                    filteredFeed.map(post => (
+                        <SocialPostCard
+                            key={post.id}
+                            post={post}
+                            user={user}
+                            authorId={authorId}
+                            authorType={authorType}
+                            activeMenuId={activeMenuId}
+                            setActiveMenuId={setActiveMenuId}
+                            handleLike={handleLike}
+                            handleToggleFollow={handleToggleFollow}
+                            copyToClipboard={copyToClipboard}
+                            toggleComments={toggleComments}
+                            initRepost={initRepost}
+                            activeCommentPostId={activeCommentPostId}
+                            postComments={postComments}
+                            commentText={commentText}
+                            setCommentText={setCommentText}
+                            handleAddComment={handleAddComment}
+                            handleDeletePost={handleDeletePost}
+                            navigate={navigate}
+                            groupAdminId={groupAdminId}
+                            handleTogglePin={handleTogglePin}
+                            handleToggleBookmark={handleToggleBookmark}
+                            userJoinedGroups={groups}
+                            handleJoinPublic={handleJoinPublic}
+                        />
+                    ))
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default SocialFeed;
+

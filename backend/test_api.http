@@ -1,7 +1,7 @@
-### Test de santé de l'API
+### Test de santÉ© de l'API
 GET http://localhost:3000/api/health
 
-### 1. Créer un étudiant
+### 1. CrÉ©er un É©tudiant
 POST http://localhost:3000/api/students
 Content-Type: application/json
 
@@ -10,7 +10,7 @@ Content-Type: application/json
   "email": "jean.dupont@example.com"
 }
 
-### 2. Créer un cours complet
+### 2. CrÉ©er un cours complet
 POST http://localhost:3000/api/courses
 Content-Type: application/json
 
@@ -18,7 +18,7 @@ Content-Type: application/json
   "course_id": "550e8400-e29b-41d4-a716-446655440000",
   "course_info": {
     "title": "Introduction au JavaScript",
-    "description": "Cours complet de JavaScript pour débutants"
+    "description": "Cours complet de JavaScript pour dÉ©butants"
   },
   "lessons": [
     {
@@ -57,7 +57,7 @@ Content-Type: application/json
   }
 }
 
-### 3. Inscrire l'étudiant au cours
+### 3. Inscrire l'É©tudiant au cours
 POST http://localhost:3000/api/students/STUDENT_ID/enroll
 Content-Type: application/json
 
@@ -66,16 +66,16 @@ Content-Type: application/json
   "startDate": "2026-01-16"
 }
 
-### 4. Récupérer la leçon du jour
+### 4. RÉ©cupÉ©rer la leÉ§on du jour
 GET http://localhost:3000/api/lessons/enrollment/ENROLLMENT_ID/daily
 
-### 5. Marquer la leçon comme complétée
+### 5. Marquer la leÉ§on comme complÉ©tÉ©e
 POST http://localhost:3000/api/lessons/enrollment/ENROLLMENT_ID/complete
 
-### 6. Récupérer une évaluation (jour 7)
+### 6. RÉ©cupÉ©rer une É©valuation (jour 7)
 GET http://localhost:3000/api/evaluations/course/550e8400-e29b-41d4-a716-446655440000/day/7
 
-### 7. Soumettre une évaluation
+### 7. Soumettre une É©valuation
 POST http://localhost:3000/api/evaluations/submit
 Content-Type: application/json
 
@@ -85,7 +85,7 @@ Content-Type: application/json
   "answers": ["Langage"]
 }
 
-### 8. Récupérer l'examen final
+### 8. RÉ©cupÉ©rer l'examen final
 GET http://localhost:3000/api/exams/course/550e8400-e29b-41d4-a716-446655440000
 
 ### 9. Soumettre l'examen final
@@ -98,11 +98,11 @@ Content-Type: application/json
   "answers": ["A"]
 }
 
-### 10. Récupérer le certificat
+### 10. RÉ©cupÉ©rer le certificat
 GET http://localhost:3000/api/certificates/enrollment/ENROLLMENT_ID
 
-### 11. Récupérer tous les cours
+### 11. RÉ©cupÉ©rer tous les cours
 GET http://localhost:3000/api/courses
 
-### 12. Récupérer les inscriptions d'un étudiant
+### 12. RÉ©cupÉ©rer les inscriptions d'un É©tudiant
 GET http://localhost:3000/api/students/STUDENT_ID/enrollments

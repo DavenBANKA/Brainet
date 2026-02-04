@@ -1,11 +1,11 @@
-// Service pour gérer le système d'évaluation et d'examen
+// Service pour gÉ©rer le systÉ¨me d'É©valuation et d'examen
 import { supabase } from '../config/supabase.js';
 import { aiCourseGenerator } from './aiCourseGenerator.js';
 
 export const evaluationSystemService = {
-  // Vérifier si c'est un jour d'évaluation ou d'examen
+  // VÉ©rifier si c'est un jour d'É©valuation ou d'examen
   isEvaluationDay(dayNumber) {
-    return [7, 14, 21].includes(dayNumber);
+    return [7, 14, 21, 28].includes(dayNumber);
   },
 
   isFinalExamDay(dayNumber) {
@@ -16,7 +16,7 @@ export const evaluationSystemService = {
     return this.isEvaluationDay(dayNumber) || this.isFinalExamDay(dayNumber);
   },
 
-  // Récupérer l'évaluation du jour
+  // RÉ©cupÉ©rer l'É©valuation du jour
   async getEvaluation(courseId, dayNumber) {
     const { data, error } = await supabase
       .from('evaluations')
@@ -29,7 +29,7 @@ export const evaluationSystemService = {
     return data;
   },
 
-  // Récupérer l'examen final
+  // RÉ©cupÉ©rer l'examen final
   async getFinalExam(courseId) {
     const { data, error } = await supabase
       .from('final_exams')
@@ -41,11 +41,11 @@ export const evaluationSystemService = {
     return data;
   },
 
-  // Soumettre une évaluation hebdomadaire
+  // Soumettre une É©valuation hebdomadaire
   async submitWeeklyEvaluation(enrollmentId, courseId, dayNumber, studentAnswers) {
-    // Récupérer l'évaluation
+    // RÉ©cupÉ©rer l'É©valuation
     const evaluation = await this.getEvaluation(courseId, dayNumber);
-    
+
     // Calculer le score
     const questions = evaluation.questions;
     const correctAnswers = evaluation.correct_answers;
@@ -61,7 +61,7 @@ export const evaluationSystemService = {
     const percentage = (score / totalQuestions) * 100;
     const passed = percentage >= 70;
 
-    // Créer le résultat avec expiration 24h
+    // CrÉ©er le rÉ©sultat avec expiration 24h
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + 24);
 
@@ -85,7 +85,7 @@ export const evaluationSystemService = {
 
     if (error) throw error;
 
-    // Passer au jour suivant si réussi
+    // Passer au jour suivant si rÉ©ussi
     if (passed) {
       await this.advanceToNextDay(enrollmentId);
     }
@@ -95,9 +95,9 @@ export const evaluationSystemService = {
 
   // Soumettre l'examen final
   async submitFinalExam(enrollmentId, courseId, studentAnswers) {
-    // Récupérer l'examen final
+    // RÉ©cupÉ©rer l'examen final
     const exam = await this.getFinalExam(courseId);
-    
+
     // Calculer le score
     const questions = exam.questions;
     const correctAnswers = exam.correct_answers;
@@ -113,7 +113,7 @@ export const evaluationSystemService = {
     const percentage = (score / totalQuestions) * 100;
     const passed = percentage >= 70;
 
-    // Créer le résultat avec expiration 24h
+    // CrÉ©er le rÉ©sultat avec expiration 24h
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + 24);
 
@@ -137,15 +137,15 @@ export const evaluationSystemService = {
 
     if (error) throw error;
 
-    // Après 24h, calculer la note finale et générer le certificat
-    // Note: En production, cela devrait être fait par un cron job
-    // Pour l'instant, on le fait immédiatement après l'examen
-    console.log('📊 Examen final soumis, calcul de la note finale dans 24h...');
+    // AprÉ¨s 24h, calculer la note finale et gÉ©nÉ©rer le certificat
+    // Note: En production, cela devrait Éªtre fait par un cron job
+    // Pour l'instant, on le fait immÉ©diatement aprÉ¨s l'examen
+    console.log('ðŸ“Š Examen final soumis, calcul de la note finale dans 24h...');
 
     return result;
   },
 
-  // Comparer deux réponses (gère QCM et questions ouvertes)
+  // Comparer deux rÉ©ponses (gÉ¨re QCM et questions ouvertes)
   compareAnswers(studentAnswer, correctAnswer) {
     if (typeof studentAnswer === 'string' && typeof correctAnswer === 'string') {
       // Pour les questions ouvertes, comparaison flexible
@@ -170,7 +170,7 @@ export const evaluationSystemService = {
       .eq('id', enrollmentId);
   },
 
-  // Récupérer les notifications actives (< 24h)
+  // RÉ©cupÉ©rer les notifications actives (< 24h)
   async getActiveNotifications(enrollmentId) {
     const now = new Date().toISOString();
 
@@ -195,7 +195,7 @@ export const evaluationSystemService = {
     if (error) throw error;
   },
 
-  // Récupérer le détail d'un résultat
+  // RÉ©cupÉ©rer le dÉ©tail d'un rÉ©sultat
   async getResultDetail(resultId) {
     const { data, error } = await supabase
       .from('evaluation_results')
@@ -211,7 +211,7 @@ export const evaluationSystemService = {
     return data;
   },
 
-  // Nettoyer les notifications expirées (tâche de fond)
+  // Nettoyer les notifications expirÉ©es (tÉ¢che de fond)
   async cleanExpiredNotifications() {
     const now = new Date().toISOString();
 
@@ -223,14 +223,14 @@ export const evaluationSystemService = {
     if (error) {
       console.error('Erreur nettoyage notifications:', error);
     } else {
-      console.log('✅ Notifications expirées nettoyées');
+      console.log('œ… Notifications expirÉ©es nettoyÉ©es');
     }
   },
 
-  // Démarrer le nettoyage périodique
+  // DÉ©marrer le nettoyage pÉ©riodique
   startPeriodicCleanup() {
-    console.log('🧹 Démarrage du nettoyage périodique des notifications...');
-    
+    console.log('ðŸ§¹ DÉ©marrage du nettoyage pÉ©riodique des notifications...');
+
     // Nettoyer toutes les heures
     setInterval(() => {
       this.cleanExpiredNotifications();

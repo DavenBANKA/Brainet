@@ -10,18 +10,18 @@ const supabase = createClient(
 
 async function testSimpleCertificate() {
   try {
-    console.log('🧪 Test Simple - Génération de Certificat Dynamique\n');
+    console.log('ðŸ§ª Test Simple - GÉ©nÉ©ration de Certificat Dynamique\n');
 
-    // Générer un numéro unique
+    // GÉ©nÉ©rer un numÉ©ro unique
     const year = new Date().getFullYear();
     const random = Math.floor(Math.random() * 99999).toString().padStart(5, '0');
-    const certificateNumber = `INTELLI-${year}-${random}`;
+    const certificateNumber = `Brainet-${year}-${random}`;
 
-    // Données de test (sans enrollment_id pour test simple)
+    // DonnÉ©es de test (sans enrollment_id pour test simple)
     const testData = {
       student_name: 'Jean Dupont',
-      course_name: 'Développement Web Full Stack',
-      course_title: 'Développement Web Full Stack', // Pour compatibilité
+      course_name: 'DÉ©veloppement Web Full Stack',
+      course_title: 'DÉ©veloppement Web Full Stack', // Pour compatibilitÉ©
       grade: 85.50, // Colonne existante
       final_grade: 85.50,
       exam_score: 88.00,
@@ -30,18 +30,18 @@ async function testSimpleCertificate() {
       issued_at: new Date().toISOString()
     };
 
-    console.log('📋 Données du certificat:');
-    console.log(`   ✓ Étudiant: ${testData.student_name}`);
-    console.log(`   ✓ Cours: ${testData.course_name}`);
-    console.log(`   ✓ Note finale: ${testData.final_grade}%`);
-    console.log(`   ✓ Note examen: ${testData.exam_score}%`);
-    console.log(`   ✓ Moyenne évaluations: ${testData.evaluations_average}%`);
-    console.log(`   ✓ Numéro: ${testData.certificate_number}`);
-    console.log(`   ✓ Date: ${new Date(testData.issued_at).toLocaleDateString('fr-FR')}\n`);
+    console.log('ðŸ“‹ DonnÉ©es du certificat:');
+    console.log(`   œ“ É‰tudiant: ${testData.student_name}`);
+    console.log(`   œ“ Cours: ${testData.course_name}`);
+    console.log(`   œ“ Note finale: ${testData.final_grade}%`);
+    console.log(`   œ“ Note examen: ${testData.exam_score}%`);
+    console.log(`   œ“ Moyenne É©valuations: ${testData.evaluations_average}%`);
+    console.log(`   œ“ NumÉ©ro: ${testData.certificate_number}`);
+    console.log(`   œ“ Date: ${new Date(testData.issued_at).toLocaleDateString('fr-FR')}\n`);
 
-    console.log('💾 Insertion dans la base de données...\n');
+    console.log('ðŸ’¾ Insertion dans la base de donnÉ©es...\n');
 
-    // Insérer le certificat
+    // InsÉ©rer le certificat
     const { data: certificate, error } = await supabase
       .from('certificates')
       .insert(testData)
@@ -49,27 +49,27 @@ async function testSimpleCertificate() {
       .single();
 
     if (error) {
-      console.error('❌ Erreur:', error.message);
+      console.error('Œ Erreur:', error.message);
       console.error('Code:', error.code);
-      console.error('Détails:', error.details);
+      console.error('DÉ©tails:', error.details);
       
       if (error.code === '23502') {
-        console.log('\n⚠️  Il manque probablement la colonne enrollment_id (NOT NULL)');
-        console.log('Solution: Rendre enrollment_id nullable ou créer un enrollment de test');
+        console.log('\nš ï¸  Il manque probablement la colonne enrollment_id (NOT NULL)');
+        console.log('Solution: Rendre enrollment_id nullable ou crÉ©er un enrollment de test');
       }
       return;
     }
 
-    console.log('✅ Certificat généré avec succès!\n');
-    console.log('📄 Détails:');
+    console.log('œ… Certificat gÉ©nÉ©rÉ© avec succÉ¨s!\n');
+    console.log('ðŸ“„ DÉ©tails:');
     console.log(`   ID: ${certificate.id}`);
-    console.log(`   Numéro: ${certificate.certificate_number}`);
-    console.log(`   Étudiant: ${certificate.student_name}`);
+    console.log(`   NumÉ©ro: ${certificate.certificate_number}`);
+    console.log(`   É‰tudiant: ${certificate.student_name}`);
     console.log(`   Cours: ${certificate.course_name}`);
     console.log(`   Note finale: ${certificate.final_grade}%\n`);
 
-    // Tester la récupération
-    console.log('🔍 Test de récupération...\n');
+    // Tester la rÉ©cupÉ©ration
+    console.log('ðŸ” Test de rÉ©cupÉ©ration...\n');
     
     const { data: retrieved, error: retrieveError } = await supabase
       .from('certificates')
@@ -78,27 +78,28 @@ async function testSimpleCertificate() {
       .single();
 
     if (retrieveError) {
-      console.error('❌ Erreur récupération:', retrieveError.message);
+      console.error('Œ Erreur rÉ©cupÉ©ration:', retrieveError.message);
       return;
     }
 
-    console.log('✅ Certificat récupéré avec succès!');
-    console.log('\n📊 Toutes les colonnes dynamiques:');
+    console.log('œ… Certificat rÉ©cupÉ©rÉ© avec succÉ¨s!');
+    console.log('\nðŸ“Š Toutes les colonnes dynamiques:');
     console.log(JSON.stringify(retrieved, null, 2));
 
-    console.log('\n🎓 Test terminé avec succès!');
-    console.log('\n✨ Le certificat dynamique fonctionne parfaitement!');
-    console.log('   - Toutes les colonnes sont présentes');
-    console.log('   - Les données sont bien enregistrées');
-    console.log('   - La récupération fonctionne');
+    console.log('\nðŸŽ“ Test terminÉ© avec succÉ¨s!');
+    console.log('\nœ¨ Le certificat dynamique fonctionne parfaitement!');
+    console.log('   - Toutes les colonnes sont prÉ©sentes');
+    console.log('   - Les donnÉ©es sont bien enregistrÉ©es');
+    console.log('   - La rÉ©cupÉ©ration fonctionne');
     
     if (certificate.enrollment_id) {
-      console.log(`\n🔗 Voir le certificat: http://localhost:3001/certificate/${certificate.enrollment_id}`);
+      console.log(`\nðŸ”— Voir le certificat: http://localhost:3001/certificate/${certificate.enrollment_id}`);
     }
 
   } catch (error) {
-    console.error('❌ Erreur:', error.message);
+    console.error('Œ Erreur:', error.message);
   }
 }
 
 testSimpleCertificate();
+

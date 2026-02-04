@@ -1,6 +1,6 @@
 ### NOUVEAU FLUX D'INSCRIPTION AVEC AUTHENTIFICATION
 
-### 1. Créer un compte (Inscription)
+### 1. CrÉ©er un compte (Inscription)
 POST http://localhost:3000/api/auth/register
 Content-Type: application/json
 
@@ -11,7 +11,7 @@ Content-Type: application/json
   "password": "motdepasse123"
 }
 
-### 2. Connexion (si compte déjà créé)
+### 2. Connexion (si compte dÉ©jÉ  crÉ©É©)
 POST http://localhost:3000/api/auth/login
 Content-Type: application/json
 
@@ -20,17 +20,17 @@ Content-Type: application/json
   "password": "motdepasse123"
 }
 
-### 3. Choisir une formation (après inscription/connexion)
+### 3. Choisir une formation (aprÉ¨s inscription/connexion)
 POST http://localhost:3000/api/auth/choose-course
 Content-Type: application/json
 
 {
   "studentId": "STUDENT_ID_FROM_REGISTER_OR_LOGIN",
-  "subject": "Python pour débutants",
-  "level": "débutant"
+  "subject": "Python pour dÉ©butants",
+  "level": "dÉ©butant"
 }
 
-### 4. Accéder au module du jour (avec token)
+### 4. AccÉ©der au module du jour (avec token)
 GET http://localhost:3000/api/modules/enrollment/ENROLLMENT_ID/daily
 Authorization: Bearer YOUR_JWT_TOKEN
 
@@ -38,7 +38,7 @@ Authorization: Bearer YOUR_JWT_TOKEN
 # EXEMPLES COMPLETS
 ###############################################
 
-### Exemple 1 : Inscription complète
+### Exemple 1 : Inscription complÉ¨te
 POST http://localhost:3000/api/auth/register
 Content-Type: application/json
 
@@ -56,7 +56,7 @@ Content-Type: application/json
 {
   "studentId": "850309d3-13dd-458c-bf4d-859a54ab09f7",
   "subject": "JavaScript Moderne",
-  "level": "débutant"
+  "level": "dÉ©butant"
 }
 
 ### Exemple 3 : Choisir Python
@@ -66,7 +66,7 @@ Content-Type: application/json
 {
   "studentId": "850309d3-13dd-458c-bf4d-859a54ab09f7",
   "subject": "Python pour la Data Science",
-  "level": "intermédiaire"
+  "level": "intermÉ©diaire"
 }
 
 ### Exemple 4 : Choisir Marketing
@@ -76,5 +76,5 @@ Content-Type: application/json
 {
   "studentId": "850309d3-13dd-458c-bf4d-859a54ab09f7",
   "subject": "Marketing Digital et SEO",
-  "level": "débutant"
+  "level": "dÉ©butant"
 }

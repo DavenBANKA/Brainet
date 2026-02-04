@@ -1,161 +1,140 @@
 import React, { useState } from 'react';
+import { Search, HelpCircle, Book, MessageSquare, ArrowRight, Zap, Target, ShieldCheck } from 'lucide-react';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
-import './InfoPages.css';
+import './SolutionPages.css';
 
 const HelpCenter = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('all');
-
-  const categories = [
-    { id: 'all', name: 'Tout', icon: '📚' },
-    { id: 'getting-started', name: 'Démarrage', icon: '🚀' },
-    { id: 'courses', name: 'Cours', icon: '📖' },
-    { id: 'account', name: 'Compte', icon: '👤' },
-    { id: 'payment', name: 'Paiement', icon: '💳' },
-    { id: 'technical', name: 'Technique', icon: '⚙️' }
-  ];
 
   const faqs = [
     {
-      category: 'getting-started',
-      question: "Comment créer un compte sur Intelli ?",
-      answer: "Cliquez sur 'S'inscrire' en haut de la page, remplissez le formulaire avec vos informations et choisissez votre premier cours. C'est aussi simple que ça !"
+      question: "Comment se déroule un parcours de 30 jours ?",
+      answer: "Chaque parcours est découpé en 30 modules quotidiens. L'IA Brainet analyse votre progression en temps réel pour ajuster la difficulté et le contenu du jour suivant."
     },
     {
-      category: 'getting-started',
-      question: "Comment choisir mon premier cours ?",
-      answer: "Après l'inscription, vous serez dirigé vers la page de sélection de cours. Entrez le sujet qui vous intéresse et notre IA générera un cours personnalisé de 30 jours pour vous."
+      question: "Les certifications sont-elles reconnues ?",
+      answer: "Nos certificats attestent de la maé®trise des compétences via des examens rigoureux audités par l'IA. Ils sont hautement valorisés par les organisations d'élite."
     },
     {
-      category: 'courses',
-      question: "Combien de temps dure un cours ?",
-      answer: "Chaque cours dure 30 jours avec un module quotidien. Vous pouvez progresser à votre rythme, mais nous recommandons de suivre le planning quotidien pour de meilleurs résultats."
+      question: "Puis-je changer de cours en cours de route ?",
+      answer: "Oui, vous pouvez archiver votre progression actuelle et démarrer une nouvelle architecture de compétences é  tout moment depuis votre tableau de bord."
     },
     {
-      category: 'courses',
-      question: "Puis-je suivre plusieurs cours en même temps ?",
-      answer: "Oui ! Vous pouvez vous inscrire à autant de cours que vous le souhaitez et les suivre en parallèle selon votre disponibilité."
-    },
-    {
-      category: 'courses',
-      question: "Comment fonctionnent les évaluations ?",
-      answer: "Vous aurez 4 évaluations hebdomadaires (jours 7, 14, 21, 28) et un examen final. Votre note finale est calculée à 60% sur l'examen final et 40% sur la moyenne des évaluations."
-    },
-    {
-      category: 'courses',
-      question: "Qu'est-ce qu'un certificat et comment l'obtenir ?",
-      answer: "Si vous obtenez une note finale de 60% ou plus, vous recevrez automatiquement un certificat officiel Intelli que vous pourrez télécharger et partager."
-    },
-    {
-      category: 'account',
-      question: "Comment modifier mes informations personnelles ?",
-      answer: "Allez dans 'Paramètres' depuis votre dashboard, puis modifiez vos informations dans la section 'Profil'."
-    },
-    {
-      category: 'account',
-      question: "Comment changer mon mot de passe ?",
-      answer: "Dans 'Paramètres', section 'Sécurité', vous pouvez modifier votre mot de passe en entrant l'ancien puis le nouveau."
-    },
-    {
-      category: 'account',
-      question: "Puis-je supprimer mon compte ?",
-      answer: "Oui, dans 'Paramètres', section 'Compte', vous trouverez l'option pour supprimer définitivement votre compte. Cette action est irréversible."
-    },
-    {
-      category: 'payment',
-      question: "Intelli est-il gratuit ?",
-      answer: "Oui ! Intelli est actuellement gratuit pour tous les utilisateurs. Nous pourrions introduire des fonctionnalités premium à l'avenir."
-    },
-    {
-      category: 'technical',
-      question: "Quels navigateurs sont supportés ?",
-      answer: "Intelli fonctionne sur tous les navigateurs modernes : Chrome, Firefox, Safari, Edge. Nous recommandons d'utiliser la dernière version pour une expérience optimale."
-    },
-    {
-      category: 'technical',
-      question: "L'application est-elle disponible sur mobile ?",
-      answer: "Actuellement, Intelli est optimisé pour desktop. Une version mobile est en développement et sera disponible prochainement."
-    },
-    {
-      category: 'technical',
-      question: "Que faire si je rencontre un bug ?",
-      answer: "Contactez-nous via la page Contact avec une description détaillée du problème. Notre équipe technique vous répondra rapidement."
+      question: "Comment fonctionne l'assistance mentorale ?",
+      answer: "L'assistant IA Brainet est disponible 24/7 dans votre interface d'apprentissage pour répondre é  vos questions techniques ou pédagogiques instantanément."
     }
   ];
 
-  const filteredFaqs = activeCategory === 'all' 
-    ? faqs 
-    : faqs.filter(faq => faq.category === activeCategory);
-
-  const searchedFaqs = searchQuery
-    ? filteredFaqs.filter(faq => 
-        faq.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        faq.answer.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    : filteredFaqs;
-
   return (
-    <div className="info-page">
+    <div className="info-page-pro">
       <PublicNav />
-      
-      <div className="info-hero">
-        <div className="info-hero-content">
-          <h1>Centre d'aide</h1>
-          <p>Trouvez rapidement les réponses à vos questions</p>
-          <div className="help-search">
+
+      {/* 'º HELP HERO */}
+      <header className="info-hero-hq">
+        <div className="hq-bg-mask">
+          <div className="hq-gradient-mask" style={{ background: 'var(--bg-tertiary)' }}></div>
+        </div>
+        <div className="container-hq">
+          <div className="badge-hq-elite">
+            <HelpCircle size={12} />
+            <span>CENTRE D'AUDIT & SUPPORT</span>
+          </div>
+          <h1>Comment pouvons-nous <span>vous aider ?</span></h1>
+          <div className="search-bar-hq">
+            <Search size={20} className="search-icon" />
             <input
               type="text"
-              placeholder="Rechercher une question..."
+              placeholder="Rechercher une directive, un protocole ou un guide..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="info-content">
-        <div className="help-categories">
-          {categories.map(cat => (
-            <button
-              key={cat.id}
-              className={`category-btn ${activeCategory === cat.id ? 'active' : ''}`}
-              onClick={() => setActiveCategory(cat.id)}
-            >
-              <span className="category-icon">{cat.icon}</span>
-              <span>{cat.name}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="faq-list">
-          {searchedFaqs.map((faq, index) => (
-            <details key={index} className="faq-item">
-              <summary className="faq-question">{faq.question}</summary>
-              <div className="faq-answer">{faq.answer}</div>
-            </details>
-          ))}
-        </div>
-
-        {searchedFaqs.length === 0 && (
-          <div className="no-results">
-            <p>Aucune question trouvée pour "{searchQuery}"</p>
-            <p>Essayez avec d'autres mots-clés ou contactez notre support</p>
+      {/* 🏗️ KNOWLEDGE BASE GRID */}
+      <section className="strategy-section-hq">
+        <div className="container-hq">
+          <div className="bento-matrix-pro" style={{ gridTemplateRows: 'auto' }}>
+            <div className="bm-card">
+              <div className="icon-badge-pro blue"><Book size={24} /></div>
+              <h4>Documentation</h4>
+              <p>Guides officiels sur l'utilisation de la plateforme et l'IA.</p>
+              <button className="btn-text-only">Consulter <ArrowRight size={14} /></button>
+            </div>
+            <div className="bm-card">
+              <div className="icon-badge-pro purple"><Target size={24} /></div>
+              <h4>Parcours IA</h4>
+              <p>Comprendre comment l'algorithme structure votre apprentissage.</p>
+              <button className="btn-text-only">Consulter <ArrowRight size={14} /></button>
+            </div>
+            <div className="bm-card">
+              <div className="icon-badge-pro orange"><ShieldCheck size={24} /></div>
+              <h4>Sécurité</h4>
+              <p>Tout sur la protection de vos données et certificats cryptés.</p>
+              <button className="btn-text-only">Consulter <ArrowRight size={14} /></button>
+            </div>
+            <div className="bm-card">
+              <div className="icon-badge-pro green"><MessageSquare size={24} /></div>
+              <h4>Contact Direct</h4>
+              <p>échangez avec nos conseillers académiques pour un support HQ.</p>
+              <button className="btn-text-only">Consulter <ArrowRight size={14} /></button>
+            </div>
           </div>
-        )}
+        </div>
+      </section>
 
-        <section className="cta-section">
-          <h2>Vous ne trouvez pas votre réponse ?</h2>
-          <p>Notre équipe support est là pour vous aider</p>
-          <button className="cta-button" onClick={() => window.location.href = '/contact'}>
-            Contacter le support
-          </button>
-        </section>
-      </div>
+      {/* 'œÅ“ FAQ ACCORDION */}
+      <section className="content-section-hq" style={{ background: 'var(--bg-tertiary)' }}>
+        <div className="container-hq">
+          <div className="legal-matrix-hq">
+            <div className="tag-pro text-center">QUESTIONS FRéQUENTES</div>
+            <h2 className="text-center" style={{ marginBottom: '4rem' }}>Directives <span>Institutionnelles</span></h2>
+
+            {faqs.map((faq, index) => (
+              <div key={index} className="legal-card-pro" style={{ padding: '2.5rem', marginBottom: '1.5rem' }}>
+                <h3 style={{ fontSize: '1.25rem', marginBottom: '1rem', display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-primary)' }}></div>
+                  {faq.question}
+                </h3>
+                <p style={{ margin: 0, paddingLeft: '2rem' }}>{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <PublicFooter />
+
+      {/* Internal Custom CSS for search bar */}
+      <style>{`
+        .search-bar-hq {
+           max-width: 700px;
+           margin: 3rem auto 0;
+           position: relative;
+           background: white;
+           border: 1px solid var(--border-light);
+           border-radius: 1.5rem;
+           display: flex;
+           align-items: center;
+           padding: 0 1.5rem;
+           box-shadow: var(--shadow-md);
+        }
+        .search-bar-hq input {
+           width: 100%;
+           height: 70px;
+           border: none;
+           outline: none;
+           font-size: 1.125rem;
+           padding-left: 1rem;
+           font-family: inherit;
+        }
+        .search-icon { color: var(--text-muted); }
+      `}</style>
     </div>
   );
 };
 
 export default HelpCenter;
+

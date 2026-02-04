@@ -1,7 +1,7 @@
--- Migration pour le système B2B Intelli
--- Exécuter ce script dans Supabase SQL Editor
+-- Migration pour le systÉ¨me B2B Brainet
+-- ExÉ©cuter ce script dans Supabase SQL Editor
 
--- 1. Table des Super Admins (Créateurs)
+-- 1. Table des Super Admins (CrÉ©ateurs)
 CREATE TABLE IF NOT EXISTS super_admins (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email TEXT UNIQUE NOT NULL,
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS organizations (
   phone TEXT,
   address TEXT,
   siret TEXT,
-  access_code TEXT UNIQUE NOT NULL, -- Code de 12 caractères
+  access_code TEXT UNIQUE NOT NULL, -- Code de 12 caractÉ¨res
   status TEXT DEFAULT 'pending', -- pending, active, suspended, rejected
   created_at TIMESTAMP DEFAULT NOW(),
   approved_at TIMESTAMP,
@@ -57,24 +57,24 @@ CREATE TABLE IF NOT EXISTS payments (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- 6. Index pour améliorer les performances
+-- 6. Index pour amÉ©liorer les performances
 CREATE INDEX IF NOT EXISTS idx_organizations_status ON organizations(status);
 CREATE INDEX IF NOT EXISTS idx_organizations_access_code ON organizations(access_code);
 CREATE INDEX IF NOT EXISTS idx_students_organization ON students(organization_id);
 CREATE INDEX IF NOT EXISTS idx_admin_notifications_read ON admin_notifications(read);
 CREATE INDEX IF NOT EXISTS idx_payments_organization ON payments(organization_id);
 
--- 7. Fonction pour générer un code d'accès unique de 12 caractères
+-- 7. Fonction pour gÉ©nÉ©rer un code d'accÉ¨s unique de 12 caractÉ¨res
 CREATE OR REPLACE FUNCTION generate_access_code()
 RETURNS TEXT AS $$
 DECLARE
-  chars TEXT := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; -- Sans O, 0, I, 1 pour éviter confusion
+  chars TEXT := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; -- Sans O, 0, I, 1 pour É©viter confusion
   result TEXT := '';
   i INTEGER;
 BEGIN
   FOR i IN 1..12 LOOP
     result := result || substr(chars, floor(random() * length(chars) + 1)::int, 1);
-    -- Ajouter un tiret tous les 4 caractères (sauf à la fin)
+    -- Ajouter un tiret tous les 4 caractÉ¨res (sauf É  la fin)
     IF i % 4 = 0 AND i < 12 THEN
       result := result || '-';
     END IF;
@@ -83,13 +83,13 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- 8. Trigger pour générer automatiquement un code d'accès lors de la création d'une organisation
+-- 8. Trigger pour gÉ©nÉ©rer automatiquement un code d'accÉ¨s lors de la crÉ©ation d'une organisation
 CREATE OR REPLACE FUNCTION set_access_code()
 RETURNS TRIGGER AS $$
 BEGIN
   IF NEW.access_code IS NULL OR NEW.access_code = '' THEN
     NEW.access_code := generate_access_code();
-    -- Vérifier l'unicité (très rare collision mais on vérifie quand même)
+    -- VÉ©rifier l'unicitÉ© (trÉ¨s rare collision mais on vÉ©rifie quand mÉªme)
     WHILE EXISTS (SELECT 1 FROM organizations WHERE access_code = NEW.access_code) LOOP
       NEW.access_code := generate_access_code();
     END LOOP;
@@ -103,13 +103,13 @@ BEFORE INSERT ON organizations
 FOR EACH ROW
 EXECUTE FUNCTION set_access_code();
 
--- 9. Créer le premier super admin (TOI)
+-- 9. CrÉ©er le premier super admin (TOI)
 -- IMPORTANT : Change l'email et le mot de passe !
--- Le mot de passe 'admin123' sera hashé dans le code, ceci est juste un exemple
+-- Le mot de passe 'admin123' sera hashÉ© dans le code, ceci est juste un exemple
 INSERT INTO super_admins (email, password_hash, name)
 VALUES (
-  'admin@intelli.com',
-  '$2b$10$placeholder', -- Ce sera remplacé par le vrai hash dans le code
+  'admin@Brainet.com',
+  '$2b$10$placeholder', -- Ce sera remplacÉ© par le vrai hash dans le code
   'Super Admin'
 ) ON CONFLICT (email) DO NOTHING;
 
@@ -140,7 +140,7 @@ LEFT JOIN enrollments e ON e.student_id = s.id
 LEFT JOIN certificates c ON c.enrollment_id = e.id
 GROUP BY o.id, o.name;
 
--- 12. Fonction pour créer une notification admin automatiquement
+-- 12. Fonction pour crÉ©er une notification admin automatiquement
 CREATE OR REPLACE FUNCTION create_admin_notification()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -150,7 +150,7 @@ BEGIN
       NEW.id,
       'pending_approval',
       'Nouvelle demande d''inscription',
-      'L''entreprise ' || NEW.name || ' a demandé à rejoindre Intelli.'
+      'L''entreprise ' || NEW.name || ' a demandÉ© É  rejoindre Brainet.'
     );
   END IF;
   RETURN NEW;
@@ -164,12 +164,13 @@ EXECUTE FUNCTION create_admin_notification();
 
 -- 13. Commentaires pour documentation
 COMMENT ON TABLE organizations IS 'Table des entreprises clientes (B2B)';
-COMMENT ON TABLE super_admins IS 'Table des super administrateurs (créateurs de la plateforme)';
+COMMENT ON TABLE super_admins IS 'Table des super administrateurs (crÉ©ateurs de la plateforme)';
 COMMENT ON TABLE admin_notifications IS 'Notifications pour le super admin';
 COMMENT ON TABLE payments IS 'Historique des paiements des entreprises';
-COMMENT ON COLUMN organizations.access_code IS 'Code unique de 12 caractères pour inscription des étudiants';
-COMMENT ON COLUMN organizations.status IS 'pending: en attente, active: approuvé, suspended: suspendu, rejected: rejeté';
-COMMENT ON COLUMN students.organization_id IS 'Lien vers l''entreprise à laquelle appartient l''étudiant';
-COMMENT ON COLUMN students.registered_with_code IS 'Code d''accès utilisé lors de l''inscription';
+COMMENT ON COLUMN organizations.access_code IS 'Code unique de 12 caractÉ¨res pour inscription des É©tudiants';
+COMMENT ON COLUMN organizations.status IS 'pending: en attente, active: approuvÉ©, suspended: suspendu, rejected: rejetÉ©';
+COMMENT ON COLUMN students.organization_id IS 'Lien vers l''entreprise É  laquelle appartient l''É©tudiant';
+COMMENT ON COLUMN students.registered_with_code IS 'Code d''accÉ¨s utilisÉ© lors de l''inscription';
 
 -- Fin de la migration
+

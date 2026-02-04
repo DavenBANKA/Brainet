@@ -1,0 +1,24 @@
+.simple-legal-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.legal-nav-logo {
+    height: 32px;
+    object-fit: contain;
+    transition: opacity 0.2s;
+}
+
+.legal-nav-logo:hover {
+    opacity: 0.8;
+}

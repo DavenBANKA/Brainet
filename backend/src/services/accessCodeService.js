@@ -1,12 +1,12 @@
 import { supabase } from '../config/supabase.js';
 
 export const accessCodeService = {
-  // Valider un code d'accès
+  // Valider un code d'accÉ¨s
   async validateAccessCode(code) {
     // Nettoyer le code (enlever les espaces et tirets)
     const cleanCode = code.replace(/[\s-]/g, '').toUpperCase();
 
-    // Récupérer toutes les organisations actives
+    // RÉ©cupÉ©rer toutes les organisations actives
     const { data: organizations, error } = await supabase
       .from('organizations')
       .select('*');
@@ -18,7 +18,7 @@ export const accessCodeService = {
       };
     }
 
-    // Chercher l'organisation en comparant les codes nettoyés
+    // Chercher l'organisation en comparant les codes nettoyÉ©s
     const organization = organizations.find(org => {
       const orgCleanCode = (org.access_code || '').replace(/[\s-]/g, '').toUpperCase();
       return orgCleanCode === cleanCode;
@@ -27,15 +27,15 @@ export const accessCodeService = {
     if (!organization) {
       return {
         valid: false,
-        error: 'Code d\'accès invalide'
+        error: 'Code d\'accÉ¨s invalide'
       };
     }
 
-    // Vérifier que l'organisation est active
+    // VÉ©rifier que l'organisation est active
     if (organization.status !== 'active') {
       return {
         valid: false,
-        error: 'Ce code d\'accès n\'est plus actif'
+        error: 'Ce code d\'accÉ¨s n\'est plus actif'
       };
     }
 
@@ -49,7 +49,7 @@ export const accessCodeService = {
     };
   },
 
-  // Compter le nombre d'étudiants utilisant un code
+  // Compter le nombre d'É©tudiants utilisant un code
   async countStudentsWithCode(code) {
     const { count, error } = await supabase
       .from('students')
@@ -60,14 +60,14 @@ export const accessCodeService = {
     return count;
   },
 
-  // Générer un code d'accès unique (format: XXXX-XXXX-XXXX)
+  // GÉ©nÉ©rer un code d'accÉ¨s unique (format: XXXX-XXXX-XXXX)
   generateAccessCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Sans O, 0, I, 1
     let code = '';
     
     for (let i = 0; i < 12; i++) {
       code += chars.charAt(Math.floor(Math.random() * chars.length));
-      // Ajouter un tiret tous les 4 caractères (sauf à la fin)
+      // Ajouter un tiret tous les 4 caractÉ¨res (sauf É  la fin)
       if ((i + 1) % 4 === 0 && i < 11) {
         code += '-';
       }
@@ -76,7 +76,7 @@ export const accessCodeService = {
     return code;
   },
 
-  // Vérifier l'unicité d'un code
+  // VÉ©rifier l'unicitÉ© d'un code
   async isCodeUnique(code) {
     const { data, error } = await supabase
       .from('organizations')

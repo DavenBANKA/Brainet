@@ -2,30 +2,30 @@
   "course_id": "550e8400-e29b-41d4-a716-446655440000",
   "course_info": {
     "title": "Introduction au JavaScript",
-    "description": "Cours complet de JavaScript pour débutants sur 30 jours"
+    "description": "Cours complet de JavaScript pour dÉ©butants sur 30 jours"
   },
   "lessons": [
     {
       "day_number": 1,
       "title": "Les bases de JavaScript",
       "steps": [
-        "Comprendre ce qu'est JavaScript et son rôle dans le développement web",
-        "Installer Node.js et configurer votre environnement de développement",
-        "Écrire votre premier programme : console.log('Hello World')",
+        "Comprendre ce qu'est JavaScript et son rÉ´le dans le dÉ©veloppement web",
+        "Installer Node.js et configurer votre environnement de dÉ©veloppement",
+        "É‰crire votre premier programme : console.log('Hello World')",
         "Comprendre les variables avec let, const et var",
-        "Exercice pratique : créer 5 variables de types différents"
+        "Exercice pratique : crÉ©er 5 variables de types diffÉ©rents"
       ],
       "estimated_duration": 120
     },
     {
       "day_number": 2,
-      "title": "Types de données et opérateurs",
+      "title": "Types de donnÉ©es et opÉ©rateurs",
       "steps": [
-        "Découvrir les types primitifs : string, number, boolean, null, undefined",
-        "Apprendre les opérateurs arithmétiques (+, -, *, /, %)",
-        "Utiliser les opérateurs de comparaison (==, ===, !=, !==)",
-        "Comprendre les opérateurs logiques (&&, ||, !)",
-        "Exercice : créer une calculatrice simple"
+        "DÉ©couvrir les types primitifs : string, number, boolean, null, undefined",
+        "Apprendre les opÉ©rateurs arithmÉ©tiques (+, -, *, /, %)",
+        "Utiliser les opÉ©rateurs de comparaison (==, ===, !=, !==)",
+        "Comprendre les opÉ©rateurs logiques (&&, ||, !)",
+        "Exercice : crÉ©er une calculatrice simple"
       ],
       "estimated_duration": 120
     },
@@ -33,11 +33,11 @@
       "day_number": 3,
       "title": "Structures conditionnelles",
       "steps": [
-        "Maîtriser la structure if/else",
+        "MaÉ®triser la structure if/else",
         "Utiliser else if pour plusieurs conditions",
-        "Découvrir l'opérateur ternaire",
+        "DÉ©couvrir l'opÉ©rateur ternaire",
         "Apprendre le switch/case",
-        "Exercice : créer un système de notes (A, B, C, D, F)"
+        "Exercice : crÉ©er un systÉ¨me de notes (A, B, C, D, F)"
       ],
       "estimated_duration": 120
     },
@@ -47,9 +47,9 @@
       "steps": [
         "Comprendre la boucle for",
         "Utiliser la boucle while",
-        "Découvrir la boucle do...while",
+        "DÉ©couvrir la boucle do...while",
         "Apprendre break et continue",
-        "Exercice : afficher les nombres pairs de 1 à 100"
+        "Exercice : afficher les nombres pairs de 1 É  100"
       ],
       "estimated_duration": 120
     },
@@ -57,11 +57,11 @@
       "day_number": 5,
       "title": "Les fonctions",
       "steps": [
-        "Créer des fonctions avec function",
-        "Comprendre les paramètres et arguments",
+        "CrÉ©er des fonctions avec function",
+        "Comprendre les paramÉ¨tres et arguments",
         "Utiliser return pour renvoyer des valeurs",
-        "Découvrir les fonctions fléchées (arrow functions)",
-        "Exercice : créer une fonction qui calcule la moyenne de 3 nombres"
+        "DÉ©couvrir les fonctions flÉ©chÉ©es (arrow functions)",
+        "Exercice : crÉ©er une fonction qui calcule la moyenne de 3 nombres"
       ],
       "estimated_duration": 120
     },
@@ -69,22 +69,22 @@
       "day_number": 6,
       "title": "Les tableaux (Arrays)",
       "steps": [
-        "Créer et manipuler des tableaux",
-        "Accéder aux éléments avec les index",
+        "CrÉ©er et manipuler des tableaux",
+        "AccÉ©der aux É©lÉ©ments avec les index",
         "Utiliser push, pop, shift, unshift",
-        "Découvrir length et slice",
-        "Exercice : créer un tableau de courses et le manipuler"
+        "DÉ©couvrir length et slice",
+        "Exercice : crÉ©er un tableau de courses et le manipuler"
       ],
       "estimated_duration": 120
     },
     {
       "day_number": 7,
-      "title": "Révision et évaluation semaine 1",
+      "title": "RÉ©vision et É©valuation semaine 1",
       "steps": [
-        "Réviser les concepts de la semaine 1",
+        "RÉ©viser les concepts de la semaine 1",
         "Revoir les exercices difficiles",
-        "Préparer l'évaluation",
-        "Passer l'évaluation de la semaine 1"
+        "PrÉ©parer l'É©valuation",
+        "Passer l'É©valuation de la semaine 1"
       ],
       "estimated_duration": 120
     }
@@ -95,39 +95,39 @@
       "questions": [
         {
           "type": "qcm",
-          "question": "Quelle est la différence entre let et const ?",
+          "question": "Quelle est la diffÉ©rence entre let et const ?",
           "options": [
-            "let permet de réassigner, const non",
-            "const permet de réassigner, let non",
-            "Aucune différence",
+            "let permet de rÉ©assigner, const non",
+            "const permet de rÉ©assigner, let non",
+            "Aucune diffÉ©rence",
             "let est plus rapide"
           ]
         },
         {
           "type": "qcm",
-          "question": "Quel opérateur vérifie l'égalité stricte ?",
+          "question": "Quel opÉ©rateur vÉ©rifie l'É©galitÉ© stricte ?",
           "options": ["==", "===", "=", "!="]
         },
         {
           "type": "open",
-          "question": "Écrivez une fonction qui prend deux nombres et retourne leur somme"
+          "question": "É‰crivez une fonction qui prend deux nombres et retourne leur somme"
         },
         {
           "type": "qcm",
-          "question": "Quelle méthode ajoute un élément à la fin d'un tableau ?",
+          "question": "Quelle mÉ©thode ajoute un É©lÉ©ment É  la fin d'un tableau ?",
           "options": ["push()", "pop()", "shift()", "unshift()"]
         },
         {
           "type": "open",
-          "question": "Expliquez la différence entre une boucle for et une boucle while"
+          "question": "Expliquez la diffÉ©rence entre une boucle for et une boucle while"
         }
       ],
       "correct_answers": [
-        "let permet de réassigner, const non",
+        "let permet de rÉ©assigner, const non",
         "===",
         "function sum(a, b) { return a + b; }",
         "push()",
-        "La boucle for est utilisée quand on connaît le nombre d'itérations, while quand on ne le connaît pas à l'avance"
+        "La boucle for est utilisÉ©e quand on connaÉ®t le nombre d'itÉ©rations, while quand on ne le connaÉ®t pas É  l'avance"
       ]
     }
   ],
@@ -139,27 +139,27 @@
         "options": [
           "Un langage de programmation",
           "Un framework",
-          "Une base de données",
-          "Un système d'exploitation"
+          "Une base de donnÉ©es",
+          "Un systÉ¨me d'exploitation"
         ]
       },
       {
         "type": "qcm",
-        "question": "Comment déclarer une variable constante ?",
+        "question": "Comment dÉ©clarer une variable constante ?",
         "options": ["const x = 5", "let x = 5", "var x = 5", "constant x = 5"]
       },
       {
         "type": "open",
-        "question": "Écrivez une fonction qui retourne le plus grand de deux nombres"
+        "question": "É‰crivez une fonction qui retourne le plus grand de deux nombres"
       },
       {
         "type": "qcm",
-        "question": "Quelle méthode parcourt tous les éléments d'un tableau ?",
+        "question": "Quelle mÉ©thode parcourt tous les É©lÉ©ments d'un tableau ?",
         "options": ["forEach()", "for()", "while()", "loop()"]
       },
       {
         "type": "open",
-        "question": "Créez un objet 'personne' avec les propriétés nom, age et ville"
+        "question": "CrÉ©ez un objet 'personne' avec les propriÉ©tÉ©s nom, age et ville"
       }
     ],
     "correct_answers": [

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import axios from 'axios';
-import { AlertCircle, Building2, Mail, Lock, Phone, MapPin, FileText } from 'lucide-react';
-import './OrganizationAuth.css';
+import { AlertCircle, Building2, Mail, Lock, Phone, MapPin, FileText, UserPlus, ArrowLeft } from 'lucide-react';
+import NeuronBackground from '../../components/NeuronBackground';
+import '../Auth.css'; // On utilise le CSS commun
 
 const OrganizationRegister = () => {
   const [formData, setFormData] = useState({
@@ -17,6 +19,7 @@ const OrganizationRegister = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { updateUser } = useAuth();
 
   const handleChange = (e) => {
     setFormData({
@@ -50,17 +53,19 @@ const OrganizationRegister = () => {
         address: formData.address,
         siret: formData.siret
       });
-      
-      // Stocker temporairement le mot de passe pour la vérification automatique
-      localStorage.setItem('temp_password', formData.password);
-      
-      // Rediriger vers la page d'attente avec les informations
-      navigate('/organization/pending-approval', {
-        state: {
-          organizationName: formData.name,
-          email: formData.email
-        }
+
+      const loginRes = await axios.post('/organization/login', {
+        email: formData.email,
+        password: formData.password
       });
+
+      const { token, organization } = loginRes.data;
+      localStorage.setItem('org_token', token);
+      localStorage.setItem('organization', JSON.stringify(organization));
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+      updateUser(organization);
+      navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.error || 'Erreur lors de l\'inscription');
       setLoading(false);
@@ -68,18 +73,21 @@ const OrganizationRegister = () => {
   };
 
   return (
-    <div className="org-auth-page">
-      <div className="org-auth-container">
-        <div className="org-auth-box">
-          <div className="org-auth-logo" onClick={() => navigate('/')}>
-            <img src="/logo.png" alt="Logo" />
+    <div className="auth-page elite-bg-pure">
+      <NeuronBackground opacity={0.15} />
+      <div className="auth-container">
+        <div className="auth-box-elite">
+          <div className="auth-logo-center">
+            <img src="/logo.png" alt="Brainet" />
           </div>
 
-          <div className="org-auth-content">
-            <div className="org-auth-header">
-              <Building2 size={32} className="org-icon" />
-              <h1>Inscription Entreprise</h1>
-              <p>Rejoignez Intelli et offrez des formations à vos équipes</p>
+          <div className="auth-content">
+            <h1>Inscription Entreprise</h1>
+            <p className="auth-subtitle">Offrez l'excellence académique à vos équipes</p>
+
+            <div className="account-type-choice-lite">
+              <button className="type-btn" onClick={() => navigate('/register')}>Étudiant</button>
+              <button className="type-btn active">Entreprise</button>
             </div>
 
             {error && (
@@ -91,135 +99,108 @@ const OrganizationRegister = () => {
 
             <form onSubmit={handleSubmit} className="form">
               <div className="form-field">
-                <label htmlFor="name">
-                  <Building2 size={16} />
-                  Nom de l'entreprise
-                </label>
-                <input
-                  id="name"
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Ex: École ABC"
-                  required
-                />
+                <label htmlFor="name">Nom de l'entreprise</label>
+                <div className="input-with-icon">
+                  <input
+                    id="name"
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Ex: École de l'IA"
+                    required
+                  />
+                  <Lock size={16} className="input-icon" />
+                </div>
               </div>
 
               <div className="form-field">
-                <label htmlFor="email">
-                  <Mail size={16} />
-                  Email professionnel
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="contact@entreprise.com"
-                  required
-                />
+                <label htmlFor="email">Email professionnel</label>
+                <div className="input-with-icon">
+                  <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="contact@entreprise.com"
+                    required
+                  />
+                  <Lock size={16} className="input-icon" />
+                </div>
               </div>
 
               <div className="form-row">
                 <div className="form-field">
-                  <label htmlFor="password">
-                    <Lock size={16} />
-                    Mot de passe
-                  </label>
-                  <input
-                    id="password"
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="Minimum 6 caractères"
-                    required
-                  />
+                  <label htmlFor="password">Mot de passe</label>
+                  <div className="input-with-icon">
+                    <input
+                      id="password"
+                      type="password"
+                      name="password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      placeholder="••••••••"
+                      required
+                    />
+                    <Lock size={16} className="input-icon" />
+                  </div>
                 </div>
 
                 <div className="form-field">
-                  <label htmlFor="confirmPassword">
-                    <Lock size={16} />
-                    Confirmer
-                  </label>
-                  <input
-                    id="confirmPassword"
-                    type="password"
-                    name="confirmPassword"
-                    value={formData.confirmPassword}
-                    onChange={handleChange}
-                    placeholder="Retapez le mot de passe"
-                    required
-                  />
+                  <label htmlFor="confirmPassword">Confirmer</label>
+                  <div className="input-with-icon">
+                    <input
+                      id="confirmPassword"
+                      type="password"
+                      name="confirmPassword"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      placeholder="••••••••"
+                      required
+                    />
+                    <Lock size={16} className="input-icon" />
+                  </div>
                 </div>
               </div>
 
               <div className="form-field">
-                <label htmlFor="phone">
-                  <Phone size={16} />
-                  Téléphone
-                </label>
-                <input
-                  id="phone"
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="+228 91596788"
-                />
+                <label htmlFor="siret">SIRET / Numéro d'entreprise</label>
+                <div className="input-with-icon">
+                  <input
+                    id="siret"
+                    type="text"
+                    name="siret"
+                    value={formData.siret}
+                    onChange={handleChange}
+                    placeholder="14 chiffres"
+                  />
+                  <Lock size={16} className="input-icon" />
+                </div>
               </div>
 
-              <div className="form-field">
-                <label htmlFor="address">
-                  <MapPin size={16} />
-                  Adresse
-                </label>
-                <input
-                  id="address"
-                  type="text"
-                  name="address"
-                  value={formData.address}
-                  onChange={handleChange}
-                  placeholder="123 Rue de l'Éducation, Lomé"
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="siret">
-                  <FileText size={16} />
-                  SIRET / Numéro d'entreprise
-                </label>
-                <input
-                  id="siret"
-                  type="text"
-                  name="siret"
-                  value={formData.siret}
-                  onChange={handleChange}
-                  placeholder="12345678901234"
-                />
-              </div>
-
-              <div className="pricing-info">
-                <p>💰 Tarif : <strong>100€/mois</strong></p>
-                <p>✓ Étudiants illimités</p>
-                <p>✓ Toutes les fonctionnalités incluses</p>
+              <div className="pricing-info-elite">
+                <span>🚀 Pack Entreprise : <strong>100€/mois</strong></span>
               </div>
 
               <button type="submit" className="btn-submit" disabled={loading}>
-                {loading ? 'Envoi en cours...' : 'Créer mon compte entreprise'}
+                {loading ? 'Création...' : (
+                  <>
+                    <UserPlus size={18} />
+                    <span>Créer le compte entreprise</span>
+                  </>
+                )}
               </button>
             </form>
 
-            <div className="auth-footer">
-              <span>Vous avez déjà un compte ?</span>
-              <Link to="/organization/login">Se connecter</Link>
+            <div className="auth-footer-elite">
+              <span>Déjà membre ?</span>
+              <Link to="/login" className="elite-link">Se connecter</Link>
             </div>
           </div>
         </div>
 
-        <div className="auth-back-link">
+        <div className="auth-back-link-center">
           <Link to="/">← Retour à l'accueil</Link>
         </div>
       </div>
@@ -228,3 +209,4 @@ const OrganizationRegister = () => {
 };
 
 export default OrganizationRegister;
+

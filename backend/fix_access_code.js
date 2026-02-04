@@ -3,14 +3,14 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-// Fonction pour générer un code d'accès unique
+// Fonction pour gÉ©nÉ©rer un code d'accÉ¨s unique
 function generateAccessCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Sans O, 0, I, 1
   let code = '';
   
   for (let i = 0; i < 12; i++) {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
-    // Ajouter un tiret tous les 4 caractères (sauf à la fin)
+    // Ajouter un tiret tous les 4 caractÉ¨res (sauf É  la fin)
     if ((i + 1) % 4 === 0 && i < 11) {
       code += '-';
     }
@@ -24,14 +24,14 @@ async function fixAccessCode() {
     const email = process.argv[2];
 
     if (!email) {
-      console.log('❌ Usage: node fix_access_code.js <email>');
+      console.log('Œ Usage: node fix_access_code.js <email>');
       console.log('   Exemple: node fix_access_code.js davenbankachor22@gmail.com');
       process.exit(1);
     }
 
-    console.log(`🔍 Recherche de l'organisation avec l'email: ${email}\n`);
+    console.log(`ðŸ” Recherche de l'organisation avec l'email: ${email}\n`);
 
-    // Récupérer l'organisation
+    // RÉ©cupÉ©rer l'organisation
     const { data: org, error: fetchError } = await supabase
       .from('organizations')
       .select('*')
@@ -39,19 +39,19 @@ async function fixAccessCode() {
       .single();
 
     if (fetchError || !org) {
-      console.log('❌ Organisation non trouvée');
+      console.log('Œ Organisation non trouvÉ©e');
       process.exit(1);
     }
 
-    console.log(`✅ Organisation trouvée: ${org.name}`);
+    console.log(`œ… Organisation trouvÉ©e: ${org.name}`);
     console.log(`   - ID: ${org.id}`);
     console.log(`   - Statut: ${org.status}`);
     console.log(`   - Code actuel: ${org.access_code || 'AUCUN'}\n`);
 
-    // Générer un nouveau code d'accès
+    // GÉ©nÉ©rer un nouveau code d'accÉ¨s
     let newCode = generateAccessCode();
     
-    // Vérifier l'unicité
+    // VÉ©rifier l'unicitÉ©
     let isUnique = false;
     while (!isUnique) {
       const { data: existing } = await supabase
@@ -67,9 +67,9 @@ async function fixAccessCode() {
       }
     }
 
-    console.log(`🔑 Nouveau code d'accès généré: ${newCode}\n`);
+    console.log(`ðŸ”‘ Nouveau code d'accÉ¨s gÉ©nÉ©rÉ©: ${newCode}\n`);
 
-    // Mettre à jour l'organisation
+    // Mettre É  jour l'organisation
     const { data: updated, error: updateError } = await supabase
       .from('organizations')
       .update({ access_code: newCode })
@@ -78,20 +78,20 @@ async function fixAccessCode() {
       .single();
 
     if (updateError) {
-      console.log('❌ Erreur lors de la mise à jour:', updateError.message);
+      console.log('Œ Erreur lors de la mise É  jour:', updateError.message);
       process.exit(1);
     }
 
-    console.log('✅ Code d\'accès mis à jour avec succès !');
-    console.log(`\n📋 Informations de l'organisation:`);
+    console.log('œ… Code d\'accÉ¨s mis É  jour avec succÉ¨s !');
+    console.log(`\nðŸ“‹ Informations de l'organisation:`);
     console.log(`   - Nom: ${updated.name}`);
     console.log(`   - Email: ${updated.email}`);
-    console.log(`   - Code d'accès: ${updated.access_code}`);
+    console.log(`   - Code d'accÉ¨s: ${updated.access_code}`);
     console.log(`   - Statut: ${updated.status}`);
-    console.log(`\n💡 Les étudiants peuvent maintenant utiliser ce code pour s'inscrire !`);
+    console.log(`\nðŸ’¡ Les É©tudiants peuvent maintenant utiliser ce code pour s'inscrire !`);
 
   } catch (error) {
-    console.error('❌ Erreur:', error.message);
+    console.error('Œ Erreur:', error.message);
     process.exit(1);
   }
 }

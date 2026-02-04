@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import AIChatAssistant from './AIChatAssistant';
 import './AIChatButton.css';
 
@@ -10,7 +10,7 @@ const AIChatButton = ({ courseContext, position = 'top-right' }) => {
       <button
         onClick={() => setIsChatOpen(true)}
         className={`ai-chat-btn ${position}`}
-        title="Intelli AI"
+        title="Brainet AI"
       >
         <img 
           src="/images/ic.png" 
@@ -30,3 +30,4 @@ const AIChatButton = ({ courseContext, position = 'top-right' }) => {
 };
 
 export default AIChatButton;
+

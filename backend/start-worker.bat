@@ -4,7 +4,7 @@ echo DEMARRAGE DU WORKER EN ARRIERE-PLAN
 echo ========================================
 echo.
 
-REM Vérifier si PM2 est installé
+REM VÉ©rifier si PM2 est installÉ©
 where pm2 >nul 2>nul
 if %ERRORLEVEL% NEQ 0 (
     echo PM2 n'est pas installe. Installation...
@@ -12,7 +12,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 echo Demarrage du worker avec PM2...
-pm2 start workers/backgroundWorker.js --name intelli-worker
+pm2 start workers/backgroundWorker.js --name Brainet-worker
 
 echo.
 echo ========================================
@@ -28,3 +28,4 @@ echo   pm2 monit           - Monitorer
 echo.
 
 pause
+

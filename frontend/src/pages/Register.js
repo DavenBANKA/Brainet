@@ -1,27 +1,21 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { AlertCircle, Key, Building2, User } from 'lucide-react';
+import { AlertCircle, User, Mail, Lock, UserPlus } from 'lucide-react';
+import NeuronBackground from '../components/NeuronBackground';
 import './Auth.css';
 
 const Register = () => {
-  const [accountType, setAccountType] = useState('personal'); // 'personal' ou 'organization'
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',
     password: '',
-    confirmPassword: '',
-    accessCode: '',
-    organizationName: '',
-    phone: '',
-    address: '',
-    siret: ''
+    confirmPassword: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -31,16 +25,10 @@ const Register = () => {
     });
   };
 
-  const handleAccountTypeChange = (type) => {
-    setAccountType(type);
-    setError('');
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    // Validation des mots de passe
     if (formData.password !== formData.confirmPassword) {
       setError('Les mots de passe ne correspondent pas');
       return;
@@ -54,71 +42,47 @@ const Register = () => {
     setLoading(true);
 
     try {
-      if (accountType === 'personal') {
-        // Inscription étudiant avec code d'accès
-        if (!formData.accessCode) {
-          setError('Veuillez entrer un code d\'accès');
-          setLoading(false);
-          return;
-        }
-
-        // Valider le code d'accès
-        await axios.post('/auth/validate-code', {
-          accessCode: formData.accessCode
-        });
-
-        // Créer le compte étudiant
-        await register(
-          formData.firstName,
-          formData.lastName,
-          formData.email,
-          formData.password,
-          formData.accessCode
-        );
-        
-        navigate('/choose-course');
-      } else {
-        // Inscription entreprise
-        if (!formData.organizationName) {
-          setError('Veuillez entrer le nom de votre entreprise');
-          setLoading(false);
-          return;
-        }
-
-        await axios.post('/organization/register', {
-          name: formData.organizationName,
-          email: formData.email,
-          password: formData.password,
-          phone: formData.phone || null,
-          address: formData.address || null,
-          siret: formData.siret || null
-        });
-
-        // Rediriger vers la page d'attente
-        navigate('/pending-approval', { 
-          state: { 
-            organizationName: formData.organizationName,
-            email: formData.email 
-          } 
-        });
-      }
+      await register(
+        formData.firstName,
+        formData.lastName,
+        formData.email,
+        formData.password
+      );
+      navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.error || 'Erreur lors de l\'inscription');
+      let message = "Erreur lors de l'inscription";
+      if (err.code === 'auth/email-already-in-use') {
+        message = "Cet email est déjà utilisé";
+      } else if (err.code === 'auth/weak-password') {
+        message = "Le mot de passe est trop faible";
+      } else if (err.code === 'auth/invalid-email') {
+        message = "Email invalide";
+      } else {
+        message = err.message || message;
+      }
+      setError(message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-page">
+    <div className="auth-page elite-bg-pure">
+      <NeuronBackground opacity={0.15} />
       <div className="auth-container">
-        <div className="auth-box">
-          <div className="auth-logo" onClick={() => navigate('/')}>
-            <img src="/logo.png" alt="Logo" />
+        <div className="auth-box-elite">
+          <div className="auth-logo-center">
+            <img src="/logo.png" alt="Brainet" />
           </div>
 
           <div className="auth-content">
             <h1>Créer un compte</h1>
+            <p className="auth-subtitle">Rejoignez l'écosystème d'apprentissage de l'élite</p>
+
+            <div className="account-type-choice-lite">
+              <button className="type-btn active">Étudiant</button>
+              <button className="type-btn" onClick={() => navigate('/organization/register')}>Entreprise</button>
+            </div>
 
             {error && (
               <div className="alert-error">
@@ -128,31 +92,10 @@ const Register = () => {
             )}
 
             <form onSubmit={handleSubmit} className="form">
-              {/* Choix du type de compte */}
-              <div className="account-type-selector">
-                <button
-                  type="button"
-                  className={`account-type-btn ${accountType === 'personal' ? 'active' : ''}`}
-                  onClick={() => handleAccountTypeChange('personal')}
-                >
-                  <User size={20} />
-                  <span>Personnel</span>
-                </button>
-                <button
-                  type="button"
-                  className={`account-type-btn ${accountType === 'organization' ? 'active' : ''}`}
-                  onClick={() => handleAccountTypeChange('organization')}
-                >
-                  <Building2 size={20} />
-                  <span>Entreprise</span>
-                </button>
-              </div>
-
-              {/* Champs communs */}
-              {accountType === 'personal' && (
-                <div className="form-row">
-                  <div className="form-field">
-                    <label htmlFor="firstName">Prénom</label>
+              <div className="form-row">
+                <div className="form-field">
+                  <label htmlFor="firstName">Prénom</label>
+                  <div className="input-with-icon">
                     <input
                       id="firstName"
                       type="text"
@@ -161,12 +104,14 @@ const Register = () => {
                       onChange={handleChange}
                       placeholder="Jean"
                       required
-                      autoComplete="given-name"
                     />
+                    <Lock size={16} className="input-icon" />
                   </div>
+                </div>
 
-                  <div className="form-field">
-                    <label htmlFor="lastName">Nom</label>
+                <div className="form-field">
+                  <label htmlFor="lastName">Nom</label>
+                  <div className="input-with-icon">
                     <input
                       id="lastName"
                       type="text"
@@ -175,145 +120,101 @@ const Register = () => {
                       onChange={handleChange}
                       placeholder="Dupont"
                       required
-                      autoComplete="family-name"
                     />
+                    <Lock size={16} className="input-icon" />
                   </div>
                 </div>
-              )}
+              </div>
 
               <div className="form-field">
                 <label htmlFor="email">Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="nom@exemple.com"
-                  required
-                  autoComplete="email"
-                />
+                <div className="input-with-icon">
+                  <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="nom@exemple.com"
+                    required
+                  />
+                  <Lock size={16} className="input-icon" />
+                </div>
               </div>
 
-              {/* Champs spécifiques selon le type */}
-              {accountType === 'personal' ? (
-                <div className="form-field">
-                  <label htmlFor="accessCode">
-                    <Key size={16} />
-                    Code d'accès entreprise
-                  </label>
-                  <input
-                    id="accessCode"
-                    type="text"
-                    name="accessCode"
-                    value={formData.accessCode}
-                    onChange={handleChange}
-                    placeholder="XXXX-XXXX-XXXX"
-                    required
-                    style={{ textTransform: 'uppercase' }}
-                  />
-                  <small className="field-hint">
-                    Demandez ce code à votre entreprise
-                  </small>
-                </div>
-              ) : (
-                <>
-                  <div className="form-field">
-                    <label htmlFor="organizationName">
-                      <Building2 size={16} />
-                      Nom de l'entreprise
-                    </label>
-                    <input
-                      id="organizationName"
-                      type="text"
-                      name="organizationName"
-                      value={formData.organizationName}
-                      onChange={handleChange}
-                      placeholder="Nom de votre entreprise"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor="phone">Téléphone (optionnel)</label>
-                    <input
-                      id="phone"
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder="+228 91596788"
-                    />
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor="address">Adresse (optionnel)</label>
-                    <input
-                      id="address"
-                      type="text"
-                      name="address"
-                      value={formData.address}
-                      onChange={handleChange}
-                      placeholder="Adresse de l'entreprise"
-                    />
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor="siret">SIRET (optionnel)</label>
-                    <input
-                      id="siret"
-                      type="text"
-                      name="siret"
-                      value={formData.siret}
-                      onChange={handleChange}
-                      placeholder="Numéro SIRET"
-                    />
-                  </div>
-                </>
-              )}
-
-              {/* Mots de passe */}
               <div className="form-field">
                 <label htmlFor="password">Mot de passe</label>
-                <input
-                  id="password"
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="Minimum 6 caractères"
-                  required
-                  autoComplete="new-password"
-                />
+                <div className="input-with-icon">
+                  <input
+                    id="password"
+                    type="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="••••••••"
+                    required
+                  />
+                  <Lock size={16} className="input-icon" />
+                </div>
               </div>
 
               <div className="form-field">
                 <label htmlFor="confirmPassword">Confirmer le mot de passe</label>
-                <input
-                  id="confirmPassword"
-                  type="password"
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="Retapez votre mot de passe"
-                  required
-                  autoComplete="new-password"
-                />
+                <div className="input-with-icon">
+                  <input
+                    id="confirmPassword"
+                    type="password"
+                    name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="••••••••"
+                    required
+                  />
+                  <Lock size={16} className="input-icon" />
+                </div>
               </div>
 
               <button type="submit" className="btn-submit" disabled={loading}>
-                {loading ? 'Création...' : 'Créer mon compte'}
+                {loading ? 'Création...' : (
+                  <>
+                    <UserPlus size={18} />
+                    <span>Créer mon compte</span>
+                  </>
+                )}
               </button>
             </form>
 
-            <div className="auth-footer">
+            <div className="auth-divider">
+              <span>ou</span>
+            </div>
+
+            <button
+              className="btn-google"
+              onClick={async () => {
+                try {
+                  setLoading(true);
+                  await loginWithGoogle();
+                  navigate('/dashboard');
+                } catch (err) {
+                  setError("Erreur lors de la connexion Google");
+                } finally {
+                  setLoading(false);
+                }
+              }}
+              disabled={loading}
+            >
+              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+              <span>S'inscrire avec Google</span>
+            </button>
+
+            <div className="auth-footer-elite">
               <span>Vous avez déjà un compte ?</span>
-              <Link to="/login">Se connecter</Link>
+              <Link to="/login" className="elite-link">Se connecter</Link>
             </div>
           </div>
         </div>
 
-        <div className="auth-back-link">
+        <div className="auth-back-link-center">
           <Link to="/">← Retour à l'accueil</Link>
         </div>
       </div>

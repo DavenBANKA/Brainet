@@ -11,7 +11,7 @@ const Blog = () => {
     {
       id: 1,
       title: "L'avenir de l'apprentissage en ligne avec l'IA",
-      excerpt: "Découvrez comment l'intelligence artificielle transforme l'éducation et crée des expériences d'apprentissage personnalisées.",
+      excerpt: "Découvrez comment l'Brainetgence artificielle transforme l'éducation et crée des expériences d'apprentissage personnalisées.",
       date: "15 Janvier 2026",
       category: "Innovation",
       readTime: "5 min"
@@ -26,7 +26,7 @@ const Blog = () => {
     },
     {
       id: 3,
-      title: "Comment Intelli génère des cours personnalisés",
+      title: "Comment Brainet génère des cours personnalisés",
       excerpt: "Plongez dans la technologie qui alimente notre plateforme et découvrez le processus de création de cours.",
       date: "5 Janvier 2026",
       category: "Technologie",
@@ -42,8 +42,8 @@ const Blog = () => {
     },
     {
       id: 5,
-      title: "Témoignages : Ils ont transformé leur carrière avec Intelli",
-      excerpt: "Des histoires inspirantes d'étudiants qui ont atteint leurs objectifs professionnels grâce à notre plateforme.",
+      title: "Témoignages : Ils ont transformé leur carrière avec Brainet",
+      excerpt: "Des histoires inspirantes d'étudiants qui ont atteint leurs objectifs professionnels gré¢ce é  notre plateforme.",
       date: "28 Décembre 2025",
       category: "Success Stories",
       readTime: "8 min"
@@ -64,7 +64,7 @@ const Blog = () => {
       
       <div className="info-hero">
         <div className="info-hero-content">
-          <h1>Blog Intelli</h1>
+          <h1>Blog Brainet</h1>
           <p>Actualités, conseils et insights sur l'apprentissage en ligne</p>
         </div>
       </div>
@@ -81,7 +81,7 @@ const Blog = () => {
               <p>{post.excerpt}</p>
               <div className="blog-card-footer">
                 <span className="blog-date">{post.date}</span>
-                <button className="blog-read-more">Lire plus →</button>
+                <button className="blog-read-more">Lire plus ' '™</button>
               </div>
             </article>
           ))}
@@ -89,7 +89,7 @@ const Blog = () => {
 
         <section className="cta-section">
           <h2>Restez informé</h2>
-          <p>Abonnez-vous à notre newsletter pour recevoir les derniers articles</p>
+          <p>Abonnez-vous é  notre newsletter pour recevoir les derniers articles</p>
           <div className="newsletter-form">
             <input type="email" placeholder="Votre email" />
             <button className="cta-button">S'abonner</button>
@@ -103,3 +103,4 @@ const Blog = () => {
 };
 
 export default Blog;
+

@@ -26,13 +26,36 @@ import Contact from './pages/Contact';
 import Status from './pages/Status';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
+import SolutionsEntreprises from './pages/SolutionsEntreprises';
+import SolutionsIndividuels from './pages/SolutionsIndividuels';
 import DashboardLayout from './components/DashboardLayout';
+import AdminSpace from './pages/AdminSpace';
 import OrganizationRegister from './pages/organization/OrganizationRegister';
-import OrganizationLogin from './pages/organization/OrganizationLogin';
-import OrganizationLayout from './components/OrganizationLayout';
-import OrganizationDashboard from './pages/organization/OrganizationDashboard';
-import OrganizationStudents from './pages/organization/OrganizationStudents';
-import OrganizationProfile from './pages/organization/OrganizationProfile';
+import Accessibility from './pages/Accessibility';
+import CustomerSupport from './pages/CustomerSupport';
+import AdPreferences from './pages/AdPreferences';
+import Advertising from './pages/Advertising';
+import DownloadApp from './pages/DownloadApp';
+
+
+
+import StudentGroup from './pages/StudentGroup';
+import SocialPage from './pages/SocialPage';
+import RewardsPage from './pages/RewardsPage';
+import Communities from './pages/Communities';
+import EvaluationPage from './pages/EvaluationPage';
+import Profile from './pages/Profile';
+import ConstellationPage from './pages/ConstellationPage';
+import PrivateGroups from './pages/PrivateGroups';
+import NotificationsPage from './pages/NotificationsPage';
+import MessagingPage from './pages/MessagingPage';
+import CalendarPage from './pages/CalendarPage';
+import FavoritesPage from './pages/FavoritesPage';
+import AIBrainetPage from './pages/AIBrainetPage';
+import FeedbackPage from './pages/FeedbackPage';
+import HelpCenterInternal from './pages/HelpCenterInternal';
+import SplashScreen from './components/SplashScreen';
+
 
 // Route protégée
 const ProtectedRoute = ({ children }) => {
@@ -40,11 +63,118 @@ const ProtectedRoute = ({ children }) => {
   return user ? children : <Navigate to="/login" />;
 };
 
+// Route publique (redirige vers dashboard si déjà connecté)
+const PublicRoute = ({ children }) => {
+  const { user } = useAuth();
+  return user ? <Navigate to="/dashboard" replace /> : children;
+};
+
+const RootRedirect = () => {
+  const { user } = useAuth();
+  return user ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />;
+};
+
+const MainApp = () => {
+  const { loading } = useAuth();
+
+  // Don't show splash screen for legal pages
+  const isLegalPage = window.location.pathname.match(/\/(privacy|terms|accessibility|customer-support|ad-preferences|advertising|download|about|help-center|status|vision|mission|team|values|contact|blog|careers)/);
+
+  if (loading && !isLegalPage) {
+    return <SplashScreen />;
+  }
+
+  return (
+    <Router>
+      <Routes>
+        {/* Global Entry Point */}
+        <Route path="/" element={<RootRedirect />} />
+
+        {/* Public Routes */}
+        <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+        <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+        <Route path="/pending-approval" element={<PendingApproval />} />
+        <Route path="/choose-course" element={<ChooseCourse />} />
+
+        {/* Solution Presentation Pages */}
+        <Route path="/vision" element={<Vision />} />
+        <Route path="/mission" element={<Mission />} />
+        <Route path="/values" element={<Values />} />
+        <Route path="/team" element={<Team />} />
+        <Route path="/solutions/entreprises" element={<SolutionsEntreprises />} />
+        <Route path="/solutions/individuels" element={<SolutionsIndividuels />} />
+
+        {/* Info Pages */}
+        <Route path="/about" element={<About />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/careers" element={<Careers />} />
+        <Route path="/help-center" element={<HelpCenter />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/status" element={<Status />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/accessibility" element={<Accessibility />} />
+        <Route path="/customer-support" element={<CustomerSupport />} />
+        <Route path="/ad-preferences" element={<AdPreferences />} />
+        <Route path="/advertising" element={<Advertising />} />
+        <Route path="/download" element={<DownloadApp />} />
+
+        {/* Organization Routes */}
+        <Route path="/organization/register" element={<OrganizationRegister />} />
+        <Route path="/organization/pending-approval" element={<PendingApproval />} />
+
+        {/* Certificate Page (Protected) */}
+        <Route
+          path="/certificate/:enrollmentId"
+          element={
+            <ProtectedRoute>
+              <Certificate />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Protected Student Routes with Layout */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="courses" element={<MyCourses />} />
+          <Route path="course-overview" element={<CourseOverview />} />
+          <Route path="module/:moduleId" element={<ModuleDetail />} />
+          <Route path="module/:moduleId/step/:stepIndex" element={<StepDetail />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="admin" element={<AdminSpace />} />
+          <Route path="group/:groupId" element={<StudentGroup />} />
+          <Route path="social" element={<SocialPage />} />
+          <Route path="messages" element={<MessagingPage />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="communities" element={<Communities />} />
+          <Route path="private-groups" element={<PrivateGroups />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="rewards" element={<RewardsPage />} />
+          <Route path="favorites" element={<FavoritesPage />} />
+          <Route path="ai-brainet" element={<AIBrainetPage />} />
+          <Route path="feedback" element={<FeedbackPage />} />
+          <Route path="help" element={<HelpCenterInternal />} />
+          <Route path="evaluation/:enrollmentId" element={<EvaluationPage />} />
+          <Route path="constellation" element={<ConstellationPage />} />
+          <Route path="calendar" element={<CalendarPage />} />
+        </Route>
+      </Routes>
+    </Router>
+  );
+};
+
 function App() {
   // Charger le thème au démarrage
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'light';
-    
+
     const applyTheme = (theme) => {
       if (theme === 'dark') {
         document.documentElement.classList.add('dark-theme');
@@ -62,7 +192,6 @@ function App() {
 
     applyTheme(savedTheme);
 
-    // Écouter les changements de préférence système pour le mode auto
     if (savedTheme === 'auto') {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
       const handleChange = (e) => {
@@ -72,79 +201,15 @@ function App() {
           document.documentElement.classList.remove('dark-theme');
         }
       };
-      
+
       mediaQuery.addEventListener('change', handleChange);
       return () => mediaQuery.removeEventListener('change', handleChange);
     }
   }, []);
+
   return (
     <AuthProvider>
-      <Router>
-        <Routes>
-          {/* Page d'accueil publique */}
-          <Route path="/" element={<LandingPage />} />
-          
-          {/* Routes publiques */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/pending-approval" element={<PendingApproval />} />
-          <Route path="/choose-course" element={<ChooseCourse />} />
-          
-          {/* Pages Solutions */}
-          <Route path="/vision" element={<Vision />} />
-          <Route path="/mission" element={<Mission />} />
-          <Route path="/values" element={<Values />} />
-          <Route path="/team" element={<Team />} />
-          
-          {/* Pages Info */}
-          <Route path="/about" element={<About />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/careers" element={<Careers />} />
-          <Route path="/help-center" element={<HelpCenter />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/status" element={<Status />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/terms" element={<Terms />} />
-          
-          {/* Organization Routes */}
-          <Route path="/organization/register" element={<OrganizationRegister />} />
-          <Route path="/organization/login" element={<OrganizationLogin />} />
-          <Route path="/organization/pending-approval" element={<PendingApproval />} />
-          <Route path="/organization" element={<OrganizationLayout />}>
-            <Route path="dashboard" element={<OrganizationDashboard />} />
-            <Route path="students" element={<OrganizationStudents />} />
-            <Route path="profile" element={<OrganizationProfile />} />
-          </Route>
-          
-          {/* Certificate Page (Protected) */}
-          <Route 
-            path="/certificate/:enrollmentId" 
-            element={
-              <ProtectedRoute>
-                <Certificate />
-              </ProtectedRoute>
-            } 
-          />
-
-          {/* Routes protégées avec layout */}
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <DashboardLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<Dashboard />} />
-            <Route path="courses" element={<MyCourses />} />
-            <Route path="course-overview" element={<CourseOverview />} />
-            <Route path="module/:moduleId" element={<ModuleDetail />} />
-            <Route path="module/:moduleId/step/:stepIndex" element={<StepDetail />} />
-            <Route path="course-types" element={<CourseTypes />} />
-            <Route path="settings" element={<Settings />} />
-          </Route>
-        </Routes>
-      </Router>
+      <MainApp />
     </AuthProvider>
   );
 }

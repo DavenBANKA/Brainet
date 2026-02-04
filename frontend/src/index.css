@@ -345,6 +345,9 @@ button {
     overflow: hidden;
     position: relative;
     transition: box-shadow 0.2s;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .shadow-pro {
@@ -784,8 +787,25 @@ button {
 }
 
 .activity-feed-pro-wrapper {
-    padding: 16px;
-    background: #fafbfc;
+    padding: 16px 0;
+    background: transparent;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.activity-feed-pro-wrapper .social-feed-container {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.activity-feed-pro-wrapper .fb-post-card {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-left: 0;
+    margin-right: 0;
 }
 
 /* --- Elite Edit Modal --- */

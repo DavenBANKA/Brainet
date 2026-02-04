@@ -553,16 +553,29 @@ export const socialService = {
 
     // Abonnement / DÉ©sabonnemnt
     async toggleFollow(followerId, followerType, followingId, followingType) {
-        const { data: existing } = await supabase
+        console.log('🔵 toggleFollow called:', { followerId, followerType, followingId, followingType });
+        const { data: existing, error: checkError } = await supabase
             .from('social_follows')
             .select('id')
             .match({ follower_id: followerId, following_id: followingId })
             .maybeSingle();
 
+        if (checkError) {
+            console.error('❌ Error checking existing follow:', checkError);
+            throw checkError;
+        }
+
         if (existing) {
-            await supabase.from('social_follows').delete().eq('id', existing.id);
+            console.log('🔄 Unfollowing (existing record found):', existing.id);
+            const { error: deleteError } = await supabase.from('social_follows').delete().eq('id', existing.id);
+            if (deleteError) {
+                console.error('❌ Error deleting follow:', deleteError);
+                throw deleteError;
+            }
+            console.log('✅ Unfollowed successfully');
             return { followed: false };
         } else {
+            console.log('🔄 Creating new follow relationship');
             const { data, error } = await supabase.from('social_follows').insert({
                 follower_id: followerId,
                 follower_type: followerType,
@@ -570,11 +583,16 @@ export const socialService = {
                 following_type: followingType
             });
 
-            if (error) throw error;
+            if (error) {
+                console.error('❌ Error inserting follow:', error);
+                throw error;
+            }
+            console.log('✅ Follow inserted successfully');
 
             // Trigger notification for the followed user
             try {
                 if (followingType === 'student') {
+                    console.log('🔔 Creating notification for:', followingId);
                     await this._createNotification(
                         followingId,
                         'follow',
@@ -586,9 +604,10 @@ export const socialService = {
                     );
                 }
             } catch (err) {
-                console.warn('Notification error on follow:', err);
+                console.warn('⚠️ Notification error on follow (non-critical):', err);
             }
 
+            console.log('✅ Follow completed successfully');
             return { followed: true };
         }
     },

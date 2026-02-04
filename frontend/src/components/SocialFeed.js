@@ -295,7 +295,7 @@ const SocialPostCard = ({
                     {!isAuthor && (
                         <button
                             className={`follow-btn-elite ${post.is_following ? 'following' : ''}`}
-                            onClick={() => handleToggleFollow(post.author_id, post.author_type)}
+                            onClick={() => handleToggleFollow(post.author_id, post.author_type || 'student')}
                         >
                             {post.is_following ? <UserMinus size={14} /> : <UserPlus size={14} />}
                             <span>{post.is_following ? 'Désabonné' : 'Suivre'}</span>
@@ -777,6 +777,8 @@ const SocialFeed = ({
     };
 
     const handleToggleFollow = async (followingId, followingType) => {
+        console.log('🔵 handleToggleFollow called with:', { followingId, followingType, authorId, authorType });
+
         try {
             const { data } = await axios.post('/social/follow', {
                 followerId: authorId,
@@ -785,17 +787,26 @@ const SocialFeed = ({
                 followingType
             });
 
+            console.log('✅ Follow response:', data);
+
             // UI Update
             setFeed(current => current.map(p => {
-                if (p.author_id === followingId) {
+                if (String(p.author_id) === String(followingId)) {
+                    console.log('🔄 Updating post:', p.id, 'is_following from', p.is_following, 'to', data.followed);
                     return { ...p, is_following: data.followed };
                 }
                 return p;
             }));
 
+            // Feedback sonore
+            if (data.followed) {
+                feedbackService.play('SUCCESS');
+            }
+
             setActiveMenuId(null);
         } catch (error) {
-            console.error('Error following:', error);
+            console.error('❌ Error following:', error);
+            alert('Erreur lors du suivi de l\'utilisateur: ' + (error.response?.data?.error || error.message));
         }
     };
 

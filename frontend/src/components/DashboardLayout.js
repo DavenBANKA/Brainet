@@ -111,6 +111,26 @@ const DashboardLayout = () => {
     { path: '/dashboard/settings', icon: Settings, label: 'Configuration' }
   ];
 
+  // Add Organization link if applicable
+  if (user?.role === 'organization' || user?.access_code || user?.org_name) {
+    menuItems.push({
+      path: '/dashboard/admin',
+      icon: Building2,
+      label: 'Espace Institution',
+      special: true
+    });
+  }
+
+  // Add Super Admin link if applicable
+  if (user?.role === 'super_admin' || user?.is_super_admin) {
+    menuItems.push({
+      path: '/dashboard/admin',
+      icon: Zap,
+      label: 'Espace Admin',
+      special: true
+    });
+  }
+
 
 
   const getInitials = (name) => {

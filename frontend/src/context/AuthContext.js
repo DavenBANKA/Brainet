@@ -67,7 +67,7 @@ export const AuthProvider = ({ children }) => {
 
         if (storedOrgToken && orgData) {
           const parsedOrg = JSON.parse(orgData);
-          // Optional: Verify org token validity or re-fetch org profile here
+          if (!parsedOrg.role) parsedOrg.role = 'organization';
           setUser(parsedOrg);
           axios.defaults.headers.common['Authorization'] = `Bearer ${storedOrgToken}`;
         } else {
@@ -99,11 +99,12 @@ export const AuthProvider = ({ children }) => {
         const { userType, token: newToken, user: userData } = response.data;
 
         if (userType === 'organization') {
+          const userWithRole = { ...userData, role: 'organization' };
           localStorage.setItem('org_token', newToken);
-          localStorage.setItem('organization', JSON.stringify(userData));
+          localStorage.setItem('organization', JSON.stringify(userWithRole));
           axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-          setUser(userData);
-          return { user: userData, userType: 'organization' };
+          setUser(userWithRole);
+          return { user: userWithRole, userType: 'organization' };
         }
         throw error; // Re-jeter l'erreur Firebase si ce n'est pas une org
       } catch (orgError) {

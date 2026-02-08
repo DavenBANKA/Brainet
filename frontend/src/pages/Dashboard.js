@@ -238,6 +238,12 @@ const Dashboard = () => {
                 {role === 'organization' && (
                   <div className="elite-action-item" onClick={() => navigate('/dashboard/admin')}>
                     <div className="action-icon-circle admin"><ShieldCheck size={18} /></div>
+                    <span>Espace Institution</span>
+                  </div>
+                )}
+                {(user?.role === 'super_admin' || user?.is_super_admin) && (
+                  <div className="elite-action-item" onClick={() => navigate('/dashboard/admin')}>
+                    <div className="action-icon-circle admin"><Zap size={18} /></div>
                     <span>Espace Admin</span>
                   </div>
                 )}
@@ -517,12 +523,6 @@ const Dashboard = () => {
               <span className="premium-tooltip">Groupes Privés</span>
             </NavLink>
 
-            {role === 'organization' && (
-              <NavLink to="/dashboard/admin" className={({ isActive }) => `nav-item-elite admin-trigger ${isActive ? 'active' : ''}`}>
-                <ShieldCheck size={20} />
-                <span className="premium-tooltip">Espace Admin</span>
-              </NavLink>
-            )}
 
             <NavLink to="/dashboard/messages" className={({ isActive }) => `nav-item-elite ${isActive ? 'active' : ''}`}>
               <MessageSquare size={20} />

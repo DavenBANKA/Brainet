@@ -131,7 +131,7 @@ const DashboardLayout = () => {
 
   const location = useLocation();
   const isMessaging = location.pathname === '/dashboard/messages';
-  const isAIBrainet = location.pathname === '/dashboard/ai-brainet';
+  const isAIBrainet = location.pathname.startsWith('/dashboard/ai-brainet');
 
   const userName = user?.firstName
     ? `${user.firstName} ${user.lastName || ''}`

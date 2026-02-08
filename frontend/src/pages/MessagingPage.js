@@ -194,8 +194,24 @@ const MessagingPage = () => {
         setNewMessage(prev => prev + emojiData.emoji);
     };
 
+    // Helper for User ID display
+    const getDisplayName = (participant) => {
+        if (participant?.name && participant.name.trim() !== '' && participant.name !== 'Utilisateur Brainet') {
+            return participant.name;
+        }
+        return `Brainet ID: ${participant?.id?.substring(0, 8).toUpperCase() || '#'}`;
+    };
+
+    const getAvatarLetter = (participant) => {
+        const displayName = getDisplayName(participant);
+        if (displayName.startsWith('Brainet ID:')) {
+            return '#';
+        }
+        return displayName[0]?.toUpperCase() || '#';
+    };
+
     const filteredConversations = (conversations || []).filter(conv => {
-        const name = conv.otherParticipant?.name?.toLowerCase() || '';
+        const name = getDisplayName(conv.otherParticipant).toLowerCase();
         const search = searchTerm.toLowerCase();
         const lastMsg = conv.lastMessage?.content?.toLowerCase() || '';
         return name.includes(search) || lastMsg.includes(search);
@@ -252,13 +268,13 @@ const MessagingPage = () => {
                                         {conv.otherParticipant.avatar_url ? (
                                             <img src={conv.otherParticipant.avatar_url.startsWith('http') ? conv.otherParticipant.avatar_url : `http://localhost:5000${conv.otherParticipant.avatar_url}`} alt="" />
                                         ) : (
-                                            <div className="avatar-placeholder">{(conv.otherParticipant?.name?.[0] || 'U').toUpperCase()}</div>
+                                            <div className="avatar-placeholder">{getAvatarLetter(conv.otherParticipant)}</div>
                                         )}
                                         <div className="online-status"></div>
                                     </div>
                                     <div className="conv-info">
                                         <div className="conv-top">
-                                            <span className="conv-name">{conv.otherParticipant.name}</span>
+                                            <span className="conv-name">{getDisplayName(conv.otherParticipant)}</span>
                                             <span className="conv-time">
                                                 {conv.last_message_at ? formatDistanceToNow(new Date(conv.last_message_at), { addSuffix: false, locale: fr }) : ''}
                                             </span>
@@ -294,11 +310,11 @@ const MessagingPage = () => {
                                         {activeConv.otherParticipant.avatar_url ? (
                                             <img src={activeConv.otherParticipant.avatar_url.startsWith('http') ? activeConv.otherParticipant.avatar_url : `http://localhost:5000${activeConv.otherParticipant.avatar_url}`} alt="" />
                                         ) : (
-                                            <div className="avatar-placeholder">{(activeConv.otherParticipant?.name?.[0] || 'U').toUpperCase()}</div>
+                                            <div className="avatar-placeholder">{getAvatarLetter(activeConv.otherParticipant)}</div>
                                         )}
                                     </div>
                                     <div className="chat-user-info">
-                                        <h3>{activeConv.otherParticipant.name}</h3>
+                                        <h3>{getDisplayName(activeConv.otherParticipant)}</h3>
                                         <span>En ligne</span>
                                     </div>
                                 </div>
@@ -311,20 +327,20 @@ const MessagingPage = () => {
 
                             <div className="messages-container">
                                 {messages.map((msg, idx) => {
-                                    const isOwn = msg.sender_id === user.id;
+                                    // Debug log to check IDs
+                                    // console.log('Msg check:', msg.sender_id, user.id, user.uid);
+
+                                    const isOwn = String(msg.sender_id) === String(user.id) ||
+                                        (user.uid && String(msg.sender_id) === String(user.uid));
+
                                     return (
                                         <div key={msg.id} className={`message-row ${isOwn ? 'own' : 'other'}`}>
-                                            {!isOwn && (
-                                                <div className="message-sender-avatar">
-                                                    {activeConv.otherParticipant.avatar_url ? (
-                                                        <img src={activeConv.otherParticipant.avatar_url.startsWith('http') ? activeConv.otherParticipant.avatar_url : `http://localhost:5000${activeConv.otherParticipant.avatar_url}`} alt="" />
-                                                    ) : (
-                                                        <div className="avatar-placeholder-micro">{(activeConv.otherParticipant?.name?.[0] || 'U').toUpperCase()}</div>
-                                                    )}
-                                                </div>
-                                            )}
                                             <div className="message-bubble-wrapper">
-                                                {!isOwn && <span className="message-sender-name">{activeConv.otherParticipant.name}</span>}
+                                                {!isOwn && (
+                                                    <div className="message-sender-header">
+                                                        <span className="message-sender-name">{getDisplayName(activeConv.otherParticipant)}</span>
+                                                    </div>
+                                                )}
                                                 <div className="message-bubble">
                                                     {msg.media_type === 'image' ? (
                                                         <div className="message-image">

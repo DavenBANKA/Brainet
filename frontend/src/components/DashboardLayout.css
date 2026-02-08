@@ -783,20 +783,48 @@
 }
 
 /* AI Brainet Fullscreen Overrides */
+/* AI Brainet Fullscreen Overrides */
 .dashboard-layout.ai-fullscreen {
-  display: block;
+  display: flex;
+  flex-direction: column;
   height: 100vh;
-  overflow: hidden;
+  width: 100%;
+  /* Avoid 100vw scrollbar issues */
+  right: 0;
+  bottom: 0;
+  overflow: hidden !important;
+  position: fixed !important;
+  /* FREEZE THE PAGE */
+  top: 0;
+  left: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 9999;
+  /* Ensure on top */
+  background: white;
+  overscroll-behavior: none;
+  /* Prevent bounce */
 }
 
 .ai-fullscreen .dashboard-main.no-margin {
+  padding: 0 !important;
   margin-top: 52px !important;
-  height: calc(100vh - 52px);
-  overflow: hidden;
+  flex: 1;
+  /* Take remaining space */
+  height: auto !important;
+  /* Let flex handle height */
+  overflow: hidden !important;
+  width: 100%;
+}
+
+/* Lock body scroll when AI is active */
+body:has(.ai-fullscreen) {
+  overflow: hidden !important;
 }
 
 .ai-fullscreen .page-content.no-padding {
   padding: 0 !important;
-  height: 100%;
   overflow: hidden !important;
+  height: 100vh;
+  /* Force full height */
 }

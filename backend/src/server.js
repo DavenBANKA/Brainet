@@ -11,8 +11,38 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+
 import uploadRoutes from './routes/uploadRoutes.js';
 import gamificationRoutes from './routes/gamificationRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import analyticsRoutes from './routes/analyticsRoutes.js';
+import onboardingRoutes from './routes/onboardingRoutes.js';
+import courseRoutes from './routes/courseRoutes.js';
+import studentRoutes from './routes/studentRoutes.js';
+import moduleRoutes from './routes/moduleRoutes.js';
+import evaluationRoutes from './routes/evaluationRoutes.js';
+import examRoutes from './routes/examRoutes.js';
+import certificateRoutes from './routes/certificateRoutes.js';
+import statsRoutes from './routes/statsRoutes.js';
+import aiChatRoutes from './routes/aiChatRoutes.js';
+import dailyCourseRoutes from './routes/dailyCourseRoutes.js';
+import evaluationSystemRoutes from './routes/evaluationSystemRoutes.js';
+import certificateSystemRoutes from './routes/certificateSystemRoutes.js';
+import organizationRoutes from './routes/organizationRoutes.js';
+import superAdminRoutes from './routes/superAdminRoutes.js';
+import socialRoutes from './routes/socialRoutes.js';
+import constellationRoutes from './routes/constellationRoutes.js';
+import messagingRoutes from './routes/messagingRoutes.js';
+import favoritesRoutes from './routes/favoritesRoutes.js';
+import feedbackRoutes from './routes/feedbackRoutes.js';
+import systemRoutes from './routes/systemRoutes.js';
+import announcementRoutes from './routes/announcementRoutes.js';
+import fluxRoutes from './routes/fluxRoutes.js';
+
+import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
+import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
+import { evaluationSystemService } from './services/evaluationSystemService.js';
+
 
 // ...
 

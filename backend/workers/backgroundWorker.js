@@ -39,7 +39,7 @@ process.on('unhandledRejection', (reason, promise) => {
 // Fonction pour mettre É  jour toutes les progressions
 async function updateAllEnrollmentProgress() {
   console.log('\nðŸ“Š Mise É  jour des progressions des É©tudiants...');
-  
+
   try {
     const { data: enrollments, error } = await supabase
       .from('enrollments')
@@ -96,7 +96,7 @@ async function runWorkerCycle() {
 
     // 4. Nettoyer les notifications expirÉ©es
     console.log('\nðŸ§¹ Nettoyage des notifications expirÉ©es...');
-    await evaluationSystemService.cleanupExpiredNotifications();
+    await evaluationSystemService.cleanExpiredNotifications();
 
     console.log('\nœ… ========================================');
     console.log('œ… CYCLE DE TRAVAIL TERMINÉ‰ AVEC SUCCÉˆS');

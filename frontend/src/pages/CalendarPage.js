@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import {
@@ -162,32 +162,78 @@ const CalendarPage = () => {
         setTasks(newTasks);
     };
 
-    // Simulated Auto-Poster
-    useEffect(() => {
-        const interval = setInterval(() => {
-            const now = new Date();
-            let changed = false;
-            let publishedTitle = "";
+    // Helper to send post to backend
+    const triggerPostPublication = async (post) => {
+        try {
+            console.log("Attempting to publish post:", post);
+            const res = await axios.post('/social/posts', {
+                authorId: user.id,
+                authorType: user.role || 'student',
+                content: post.content,
+                mediaType: 'text',
+                mediaUrl: null
+            });
+            console.log("Post published successfully:", res.data);
+            return true;
+        } catch (err) {
+            console.error("Error publishing post:", err);
+            addNotification("Erreur lors de la publication du post", "error");
+            return false;
+        }
+    };
 
-            const updatedPosts = scheduledPosts.map(post => {
+    // Use Ref to access latest state inside interval without resetting it
+    const scheduledPostsRef = useRef(scheduledPosts);
+
+    useEffect(() => {
+        scheduledPostsRef.current = scheduledPosts;
+    }, [scheduledPosts]);
+
+    // Automatic Poster Service
+    useEffect(() => {
+        const checkAndPublish = async () => {
+            const now = new Date();
+            const currentPosts = scheduledPostsRef.current;
+
+            const postsToPublish = currentPosts.filter(post => {
                 const postTime = new Date(post.scheduledDate);
-                if (post.status === 'scheduled' && postTime <= now) {
-                    changed = true;
-                    publishedTitle = post.content.substring(0, 20) + "...";
-                    return { ...post, status: 'published' };
-                }
-                return post;
+                // "scheduled" AND time is passed
+                return post.status === 'scheduled' && postTime <= now;
             });
 
-            if (changed) {
+            if (postsToPublish.length === 0) return;
+
+            // We found posts to publish.
+            // Create a copy to update
+            const updatedPosts = [...currentPosts];
+            let hasChanges = false;
+            let lastPublishedTitle = "";
+
+            for (const post of postsToPublish) {
+                const success = await triggerPostPublication(post);
+                if (success) {
+                    const index = updatedPosts.findIndex(p => p.id === post.id);
+                    if (index !== -1) {
+                        updatedPosts[index] = { ...updatedPosts[index], status: 'published' };
+                        hasChanges = true;
+                        lastPublishedTitle = post.content.substring(0, 20) + "...";
+                    }
+                }
+            }
+
+            if (hasChanges) {
+                // Update State
                 setScheduledPosts(updatedPosts);
                 localStorage.setItem(`scheduled_posts_${user.id}`, JSON.stringify(updatedPosts));
-                addNotification(`Post publié avec succès : ${publishedTitle}`, 'success');
+                addNotification(`Post publié avec succès : ${lastPublishedTitle}`, 'success');
             }
-        }, 15000); // Check every 15s for more responsiveness
+        };
+
+        // Check every 3 seconds for near-instant publishing
+        const interval = setInterval(checkAndPublish, 3000);
 
         return () => clearInterval(interval);
-    }, [scheduledPosts, user?.id]);
+    }, [user.id]); // Run once on mount (re-run only if user changes)
 
     // Social Scheduler Logic
     useEffect(() => {
@@ -223,14 +269,21 @@ const CalendarPage = () => {
         addNotification("Post annulé.", "warning");
     };
 
-    const publishNow = (postId) => {
-        const updated = scheduledPosts.map(post => {
-            if (post.id === postId) return { ...post, status: 'published', scheduledDate: new Date() };
-            return post;
-        });
-        setScheduledPosts(updated);
-        localStorage.setItem(`scheduled_posts_${user.id}`, JSON.stringify(updated));
-        addNotification("Post publié immédiatement !", "success");
+    const publishNow = async (postId) => {
+        const post = scheduledPosts.find(p => p.id === postId);
+        if (!post) return;
+
+        const success = await triggerPostPublication(post);
+
+        if (success) {
+            const updated = scheduledPosts.map(p => {
+                if (p.id === postId) return { ...p, status: 'published', scheduledDate: new Date() };
+                return p;
+            });
+            setScheduledPosts(updated);
+            localStorage.setItem(`scheduled_posts_${user.id}`, JSON.stringify(updated));
+            addNotification("Post publié immédiatement !", "success");
+        }
     };
 
     const getPostsForDate = (date) => {

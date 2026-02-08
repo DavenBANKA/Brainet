@@ -129,206 +129,215 @@ const DashboardLayout = () => {
     }
   };
 
-  const userName = user?.name || (user?.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Utilisateur');
+  const location = useLocation();
+  const isMessaging = location.pathname === '/dashboard/messages';
+  const isAIBrainet = location.pathname === '/dashboard/ai-brainet';
+
+  const userName = user?.firstName
+    ? `${user.firstName} ${user.lastName || ''}`
+    : (user?.first_name ? `${user.first_name} ${user.last_name || ''}` : (user?.name || 'Utilisateur'));
 
   return (
-    <div className="dashboard-layout top-nav-layout">
+    <div className={`dashboard-layout top-nav-layout ${isMessaging ? 'messaging-fullscreen' : ''} ${isAIBrainet ? 'ai-fullscreen' : ''}`}>
       {/* ELITE TOP NAVIGATION - LINKEDIN STYLE */}
-      <header className="fb-top-nav">
-        <div className="nav-container-elite">
-          <div className="nav-left">
-            <div className="nav-logo" onClick={() => navigate('/')}>
-              <img src="/logo.png" alt="Brainet" />
-            </div>
-            <div className="nav-search-container">
-              <div className="nav-search-elite">
-                <Search size={18} className="search-icon-nav" />
-                <input
-                  type="text"
-                  placeholder="Rechercher des cours, communautés, membres..."
-                  className="nav-search-input"
-                  value={searchValue}
-                  onFocus={() => setShowSearchPopup(true)}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setSearchValue(val);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && searchValue) {
-                      setSearchParams({ q: searchValue });
-                      setShowSearchPopup(false);
-                      navigate(`/dashboard/courses?q=${searchValue}`);
-                    }
-                  }}
-                />
-                {isSearching && <div className="search-spinner-mini"></div>}
-                {searchValue && (
-                  <button className="search-clear-btn" onClick={() => setSearchValue('')}>
-                    <X size={14} />
-                  </button>
-                )}
+      {!isMessaging && (
+        <header className="fb-top-nav">
+          <div className="nav-container-elite">
+            <div className="nav-left">
+              <div className="nav-logo" onClick={() => navigate('/')}>
+                <img src="/logo.png" alt="Brainet" />
               </div>
-
-              {/* SEARCH RESULTS POPUP */}
-              {showSearchPopup && (
-                <div className="search-results-popup shadow-pro">
-                  {searchValue.length < 2 ? (
-                    /* INITIAL SUGGESTIONS */
-                    <div className="search-suggestions">
-                      <div className="search-popup-header">Suggestions populaires</div>
-                      <div className="suggestions-list">
-                        {['Intelligence Artificielle', 'Développement Web', 'Marketing Digital', 'Business Strategy', 'Communautés'].map(sug => (
-                          <div key={sug} className="suggestion-pill" onClick={() => {
-                            setSearchValue(sug);
-                            // We don't set showSearchPopup to false immediately to let the debounced search trigger
-                            // or we can manually trigger search and navigate
-                            navigate(`/dashboard/courses?q=${sug}`);
-                            setShowSearchPopup(false);
-                          }}>
-                            <Zap size={12} />
-                            <span>{sug}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="search-popup-header">
-                        <span>Résultats pour "{searchValue}"</span>
-                      </div>
-
-                      <div className="search-results-content">
-                        {/* COURSES SECTION */}
-                        {searchResults.courses?.length > 0 && (
-                          <div className="search-section">
-                            <div className="section-label"><BookOpen size={14} /> Cours</div>
-                            {searchResults.courses.map(course => (
-                              <div
-                                key={course.id}
-                                className="search-item"
-                                onClick={() => handleSearchResultClick('course', course.id)}
-                              >
-                                <div className="item-icon-box blue"><BookOpen size={16} /></div>
-                                <div className="item-details">
-                                  <div className="item-title">{course.title}</div>
-                                  <div className="item-meta">{course.duration_days} jours • Formation Elite</div>
-                                </div>
-                                <ChevronRight size={14} className="item-arrow" />
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* GROUPS SECTION */}
-                        {searchResults.groups?.length > 0 && (
-                          <div className="search-section">
-                            <div className="section-label"><Globe size={14} /> Communautés</div>
-                            {searchResults.groups.map(group => (
-                              <div
-                                key={group.id}
-                                className="search-item"
-                                onClick={() => handleSearchResultClick('group', group.id)}
-                              >
-                                <div className="item-icon-box purple"><Globe size={16} /></div>
-                                <div className="item-details">
-                                  <div className="item-title">{group.name}</div>
-                                  <div className="item-meta">{group.type === 'public' ? 'Communauté Publique' : 'Cercle Privé'}</div>
-                                </div>
-                                <ChevronRight size={14} className="item-arrow" />
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* STUDENTS SECTION */}
-                        {searchResults.students?.length > 0 && (
-                          <div className="search-section">
-                            <div className="section-label"><User size={14} /> Membres</div>
-                            {searchResults.students.map(student => (
-                              <div
-                                key={student.id}
-                                className="search-item"
-                                onClick={() => handleSearchResultClick('student', student.id)}
-                              >
-                                <div className="item-icon-box green-soft"><User size={16} /></div>
-                                <div className="item-details">
-                                  <div className="item-title">{student.name}</div>
-                                  <div className="item-meta">Membre Brainet Elite</div>
-                                </div>
-                                <ChevronRight size={14} className="item-arrow" />
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {(!searchResults.courses?.length && !searchResults.groups?.length && !searchResults.students?.length) && !isSearching && (
-                          <div className="search-no-results">
-                            <Search size={32} className="no-results-icon" />
-                            <p>Aucun résultat trouvé pour votre recherche.</p>
-                            <span>Essayez avec d'autres mots-clés</span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="search-popup-footer">
-                        <span>Appuyez sur Entrée pour voir tous les résultats</span>
-                      </div>
-                    </>
+              <div className="nav-search-container">
+                <div className="nav-search-elite">
+                  <Search size={18} className="search-icon-nav" />
+                  <input
+                    type="text"
+                    placeholder="Rechercher des cours, communautés, membres..."
+                    className="nav-search-input"
+                    value={searchValue}
+                    onFocus={() => setShowSearchPopup(true)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSearchValue(val);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && searchValue) {
+                        setSearchParams({ q: searchValue });
+                        setShowSearchPopup(false);
+                        navigate(`/dashboard/courses?q=${searchValue}`);
+                      }
+                    }}
+                  />
+                  {isSearching && <div className="search-spinner-mini"></div>}
+                  {searchValue && (
+                    <button className="search-clear-btn" onClick={() => setSearchValue('')}>
+                      <X size={14} />
+                    </button>
                   )}
                 </div>
-              )}
-            </div>
-          </div>
 
-          <nav className="nav-center">
-            {menuItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) => `nav-link-elite ${isActive ? 'active' : ''} ${item.special ? 'special-admin-link' : ''}`}
-                end={item.path === '/dashboard'}
-              >
-                <div className="nav-icon-wrapper">
-                  <item.icon size={24} />
-                </div>
-                <span className="nav-label">{item.label}</span>
-                <div className="active-indicator"></div>
-              </NavLink>
-            ))}
-          </nav>
+                {/* SEARCH RESULTS POPUP */}
+                {showSearchPopup && (
+                  <div className="search-results-popup shadow-pro">
+                    {searchValue.length < 2 ? (
+                      /* INITIAL SUGGESTIONS */
+                      <div className="search-suggestions">
+                        <div className="search-popup-header">Suggestions populaires</div>
+                        <div className="suggestions-list">
+                          {['Intelligence Artificielle', 'Développement Web', 'Marketing Digital', 'Business Strategy', 'Communautés'].map(sug => (
+                            <div key={sug} className="suggestion-pill" onClick={() => {
+                              setSearchValue(sug);
+                              // We don't set showSearchPopup to false immediately to let the debounced search trigger
+                              // or we can manually trigger search and navigate
+                              navigate(`/dashboard/courses?q=${sug}`);
+                              setShowSearchPopup(false);
+                            }}>
+                              <Zap size={12} />
+                              <span>{sug}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="search-popup-header">
+                          <span>Résultats pour "{searchValue}"</span>
+                        </div>
 
-          <div className="nav-right">
-            <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/social')}>
-              <div className={`nav-avatar-mini ${user?.avatar_url ? 'no-bg' : ''}`}>
-                {user?.avatar_url ? (
-                  <img
-                    src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:3000${user.avatar_url}`}
-                    alt="Moi"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
-                  />
-                ) : (
-                  getInitials(userName)
+                        <div className="search-results-content">
+                          {/* COURSES SECTION */}
+                          {searchResults.courses?.length > 0 && (
+                            <div className="search-section">
+                              <div className="section-label"><BookOpen size={14} /> Cours</div>
+                              {searchResults.courses.map(course => (
+                                <div
+                                  key={course.id}
+                                  className="search-item"
+                                  onClick={() => handleSearchResultClick('course', course.id)}
+                                >
+                                  <div className="item-icon-box blue"><BookOpen size={16} /></div>
+                                  <div className="item-details">
+                                    <div className="item-title">{course.title}</div>
+                                    <div className="item-meta">{course.duration_days} jours • Formation Elite</div>
+                                  </div>
+                                  <ChevronRight size={14} className="item-arrow" />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* GROUPS SECTION */}
+                          {searchResults.groups?.length > 0 && (
+                            <div className="search-section">
+                              <div className="section-label"><Globe size={14} /> Communautés</div>
+                              {searchResults.groups.map(group => (
+                                <div
+                                  key={group.id}
+                                  className="search-item"
+                                  onClick={() => handleSearchResultClick('group', group.id)}
+                                >
+                                  <div className="item-icon-box purple"><Globe size={16} /></div>
+                                  <div className="item-details">
+                                    <div className="item-title">{group.name}</div>
+                                    <div className="item-meta">{group.type === 'public' ? 'Communauté Publique' : 'Cercle Privé'}</div>
+                                  </div>
+                                  <ChevronRight size={14} className="item-arrow" />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* STUDENTS SECTION */}
+                          {searchResults.students?.length > 0 && (
+                            <div className="search-section">
+                              <div className="section-label"><User size={14} /> Membres</div>
+                              {searchResults.students.map(student => (
+                                <div
+                                  key={student.id}
+                                  className="search-item"
+                                  onClick={() => handleSearchResultClick('student', student.id)}
+                                >
+                                  <div className="item-icon-box green-soft"><User size={16} /></div>
+                                  <div className="item-details">
+                                    <div className="item-title">{student.name}</div>
+                                    <div className="item-meta">Membre Brainet Elite</div>
+                                  </div>
+                                  <ChevronRight size={14} className="item-arrow" />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {(!searchResults.courses?.length && !searchResults.groups?.length && !searchResults.students?.length) && !isSearching && (
+                            <div className="search-no-results">
+                              <Search size={32} className="no-results-icon" />
+                              <p>Aucun résultat trouvé pour votre recherche.</p>
+                              <span>Essayez avec d'autres mots-clés</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="search-popup-footer">
+                          <span>Appuyez sur Entrée pour voir tous les résultats</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
                 )}
               </div>
-              <div className="nav-profile-meta">
-                <span className="me-text">Moi</span>
-                <ChevronRight size={12} className="meta-arrow" />
-              </div>
             </div>
-            <div className="v-divider"></div>
-            <button className="nav-logout-minimal" onClick={handleLogout} title="Déconnexion">
-              <LogOut size={20} />
-            </button>
-          </div>
-        </div>
-      </header >
 
-      <div className="dashboard-main">
-        <main className="page-content">
+            <nav className="nav-center">
+              {menuItems.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  className={({ isActive }) => `nav-link-elite ${isActive ? 'active' : ''} ${item.special ? 'special-admin-link' : ''}`}
+                  end={item.path === '/dashboard'}
+                >
+                  <div className="nav-icon-wrapper">
+                    <item.icon size={24} />
+                  </div>
+                  <span className="nav-label">{item.label}</span>
+                  <div className="active-indicator"></div>
+                </NavLink>
+              ))}
+            </nav>
+
+            <div className="nav-right">
+
+              <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/social')}>
+                <div className={`nav-avatar-mini ${user?.avatar_url ? 'no-bg' : ''}`}>
+                  {user?.avatar_url ? (
+                    <img
+                      src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`}
+                      alt="Moi"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
+                    />
+                  ) : (
+                    getInitials(userName)
+                  )}
+                </div>
+                <div className="nav-profile-meta">
+                  <span className="me-text">Moi</span>
+                  <ChevronRight size={12} className="meta-arrow" />
+                </div>
+              </div>
+              <div className="v-divider"></div>
+              <button className="nav-logout-minimal" onClick={handleLogout} title="Déconnexion">
+                <LogOut size={20} />
+              </button>
+            </div>
+          </div>
+        </header>
+      )}
+
+      <div className={`dashboard-main ${(isMessaging || isAIBrainet) ? 'no-margin' : ''}`}>
+        <main className={`page-content ${(isMessaging || isAIBrainet) ? 'no-padding' : ''}`}>
           <Outlet />
         </main>
       </div>
-    </div >
+    </div>
   );
 };
 

@@ -277,7 +277,7 @@ const Settings = () => {
               <div className="avatar-engine-row">
                 <div className="avatar-nexus-box">
                   {user.avatar_url ? (
-                    <img src={`http://localhost:3000${user.avatar_url}`} alt="Avatar" className="pro-avatar-img" />
+                    <img src={`http://localhost:5000${user.avatar_url}`} alt="Avatar" className="pro-avatar-img" />
                   ) : (
                     <div className="pro-avatar-placeholder">
                       {getInitials(user.firstName + ' ' + (user.lastName || ''))}

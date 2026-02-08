@@ -1,0 +1,8 @@
+﻿--- Checking Course Recommendations ---
+Courses Error: column courses.is_published does not exist
+
+--- Checking Enrollments ---
+Enrollments Error: invalid input syntax for type uuid: "X4JogI4cNVarTWSy5tGUZoFd2oj1"
+
+--- Checking Notifications ---
+Notifications Error: invalid input syntax for type uuid: "X4JogI4cNVarTWSy5tGUZoFd2oj1"

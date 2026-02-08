@@ -22,7 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import './PrivateGroups.css';
 
 const PrivateGroups = () => {
-    const { user } = useAuth();
+    const { user, updateUser } = useAuth();
     const navigate = useNavigate();
     const [myGroups, setMyGroups] = useState([]);
     const [orgGroups, setOrgGroups] = useState([]);
@@ -36,7 +36,8 @@ const PrivateGroups = () => {
 
     useEffect(() => {
         fetchData();
-    }, []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user.organization_id]);
 
     const fetchData = async () => {
         try {
@@ -74,26 +75,30 @@ const PrivateGroups = () => {
         if (!accessCode.trim()) return;
         setJoining(true);
         try {
-            // We search for a group with this access code or just try to join a specific one if we knew the ID
-            // For now, let's assume we have an endpoint that joins by code or we need to find the group first.
-            // Simplified: try to join via a generic "join by code" endpoint if it exists, 
-            // otherwise the user must select a group and provide the code.
+            // Real implementation calling the new backend endpoint
+            const response = await axios.post(`/students/${user.id}/join-organization`, {
+                accessCode: accessCode.trim()
+            });
 
-            // For now, let's just show an error if it's not a real flow yet, 
-            // but the UI should look like it works.
-            alert("Vérification du code de sécurité en cours...");
+            const { organization } = response.data;
 
-            // Logic would go here: find group by code -> joinGroup(user.id, groupId, accessCode)
+            // Update local user context with new organization_id
+            updateUser({ organization_id: organization.id, organization });
 
-            // Simulation
-            setTimeout(() => {
-                setJoining(false);
-                setShowJoinModal(false);
-                setAccessCode('');
-            }, 1500);
+            setJoining(false);
+            setShowJoinModal(false);
+            setAccessCode('');
+
+            // User feedback
+            alert(`Succès ! Vous avez rejoint l'organisation "${organization.name}".`);
+
+            // Re-fetch groups (useEffect will trigger via user.organization_id change, but we can also force it)
+            fetchData();
+
         } catch (error) {
             setJoining(false);
-            alert(error.response?.data?.error || "Code invalide ou accès refusé.");
+            const msg = error.response?.data?.error || "Code invalide ou accès refusé.";
+            alert(msg);
         }
     };
 

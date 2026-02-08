@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -73,25 +73,36 @@ const SocialPostCard = ({
 
     // Sync views from prop updates (Polling)
     useEffect(() => {
-        if (post.views_count) {
-            setViews(post.views_count);
-        }
-    }, [post.views_count]);
+        setViews(post.views_count || 0);
+    }, [post.id, post.views_count]);
+
+    const hasIncremented = React.useRef(false);
 
     useEffect(() => {
+        // Ne pas incrémenter si déjà fait dans cette instance ou si l'utilisateur est l'auteur
+        if (hasIncremented.current || !authorId || (post.author_id && String(post.author_id) === String(authorId))) {
+            return;
+        }
+
         const incrementPostView = async () => {
             try {
-                await axios.post(`/social/posts/${post.id}/view`);
-                // Increment local view count to show it's real
-                setViews(prev => prev + 1);
+                // We send the increment request. Backend handles authorship check too.
+                const res = await axios.post(`/social/posts/${post.id}/view`, {
+                    viewerId: authorId || 'anonymous'
+                });
+
+                if (res.data.success) {
+                    setViews(prev => prev + 1);
+                }
+                hasIncremented.current = true;
             } catch (e) {
-                console.error("View increment failed", e);
+                // Silent fail for views
             }
         };
-        // Only increment if not author (optional but cleaner) to avoid self-view spam?
-        // Actually usually "views" counts everyone.
-        incrementPostView();
-    }, [post.id]);
+
+        const timer = setTimeout(incrementPostView, 2000);
+        return () => clearTimeout(timer);
+    }, [post.id, authorId, post.author_id]);
 
     // DETECT PURE REPOST (No content + has original post)
     const isPureRepost = !post.content && post.original_post;
@@ -144,12 +155,12 @@ const SocialPostCard = ({
                                 {post.original_post.group ? (
                                     // GROUP AVATAR
                                     post.original_post.group.avatar_url ? (
-                                        <img src={`http://localhost:3000${post.original_post.group.avatar_url}`} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                        <img src={`http://localhost:5000${post.original_post.group.avatar_url}`} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                                     ) : <Users size={20} />
                                 ) : (
                                     // USER AVATAR
                                     post.original_post.author?.avatar_url ? (
-                                        <img src={`http://localhost:3000${post.original_post.author.avatar_url}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                        <img src={`http://localhost:5000${post.original_post.author.avatar_url}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                                     ) : <>{(post.original_post.author?.first_name || 'U')[0]}</>
                                 )}
                             </div>
@@ -203,7 +214,7 @@ const SocialPostCard = ({
                         <p className="post-text">{post.original_post.content}</p>
                         {post.original_post.media_url && (
                             <div className="post-media-fb">
-                                <img src={`http://localhost:3000${post.original_post.media_url}`} alt="Media" />
+                                <img src={`http://localhost:5000${post.original_post.media_url}`} alt="Media" />
                             </div>
                         )}
                     </div>
@@ -259,7 +270,7 @@ const SocialPostCard = ({
                     <div className={`author-avatar-fb ${post.author?.avatar_url ? 'no-bg' : ''}`} onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
                         {post.author?.avatar_url ? (
                             <img
-                                src={post.author.avatar_url.startsWith('http') ? post.author.avatar_url : `http://localhost:3000${post.author.avatar_url}`}
+                                src={post.author.avatar_url.startsWith('http') ? post.author.avatar_url : `http://localhost:5000${post.author.avatar_url}`}
                                 alt="Avatar"
                                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                             />
@@ -340,7 +351,7 @@ const SocialPostCard = ({
                 <p className="post-text">{post.content}</p>
                 {post.media_url && (
                     <div className="post-media-fb">
-                        <img src={`http://localhost:3000${post.media_url}`} alt="Media" />
+                        <img src={`http://localhost:5000${post.media_url}`} alt="Media" />
                     </div>
                 )}
 
@@ -358,12 +369,12 @@ const SocialPostCard = ({
                                 {post.original_post.group ? (
                                     // GROUP AVATAR
                                     post.original_post.group.avatar_url ? (
-                                        <img src={`http://localhost:3000${post.original_post.group.avatar_url}`} alt="Group" />
+                                        <img src={`http://localhost:5000${post.original_post.group.avatar_url}`} alt="Group" />
                                     ) : <Users size={16} />
                                 ) : (
                                     // USER AVATAR
                                     post.original_post.author?.avatar_url ? (
-                                        <img src={`http://localhost:3000${post.original_post.author.avatar_url}`} alt="Avatar" />
+                                        <img src={`http://localhost:5000${post.original_post.author.avatar_url}`} alt="Avatar" />
                                     ) : (
                                         <div className="initial-avatar-mini">{(post.original_post.author?.first_name || 'U')[0]}</div>
                                     )
@@ -407,7 +418,7 @@ const SocialPostCard = ({
                         <p className="repost-text-body">{post.original_post.content}</p>
                         {post.original_post.media_url && (
                             <div className="repost-media-mini">
-                                <img src={`http://localhost:3000${post.original_post.media_url}`} alt="RepostMedia" />
+                                <img src={`http://localhost:5000${post.original_post.media_url}`} alt="RepostMedia" />
                             </div>
                         )}
                     </div>
@@ -443,7 +454,7 @@ const SocialPostCard = ({
                                     <div className={`comment-avatar ${comment.author?.avatar_url ? 'no-bg' : ''}`}>
                                         {comment.author?.avatar_url ? (
                                             <img
-                                                src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : `http://localhost:3000${comment.author.avatar_url}`}
+                                                src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : `http://localhost:5000${comment.author.avatar_url}`}
                                                 alt="Avatar"
                                                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                                             />
@@ -508,12 +519,18 @@ const SocialFeed = ({
 
     const authorId = user?.id || organization?.id;
     const authorType = role || (user ? 'student' : 'organization');
-    const displayName = user ? `${user.firstName} ${user.lastName}` : organization?.name;
+    const displayName = user ? `${user.first_name || user.firstName || ''} ${user.last_name || user.lastName || ''}`.trim() || 'Utilisateur' : organization?.name || 'Organisation';
 
     const [likingPosts, setLikingPosts] = useState(new Set());
+    const [bookmarkingPosts, setBookmarkingPosts] = useState(new Set());
     const [activeMenuId, setActiveMenuId] = useState(null);
     const [targetUserProfile, setTargetUserProfile] = useState(null);
     const [loading, setLoading] = useState(true);
+    const feedRef = useRef(feed);
+
+    useEffect(() => {
+        feedRef.current = feed;
+    }, [feed]);
 
     const [searchParams] = useSearchParams();
     const userIdInQuery = searchParams.get('user') || targetUserId;
@@ -544,22 +561,45 @@ const SocialFeed = ({
     // REAL-TIME POLLING (Auto-refresh every 8s)
     useEffect(() => {
         const interval = setInterval(() => {
-            // Only poll if window is focused to save resources
-            if (!document.hidden) {
+            // Only poll if window is focused AND user is identified
+            if (!document.hidden && authorId) {
                 // We call a silent version of loadFeed logic
                 // To avoid flickering, we don't toggle loading state
                 axios.get('/social/feed', {
                     params: {
                         userId: authorId,
                         userType: authorType,
-                        groupId: groupId
+                        groupId: groupId,
+                        profileUserId: userIdInQuery
                     }
                 }).then(res => {
                     const newFeedData = res.data;
                     // Comparison logic could be added here to avoid unnecessary state updates
                     // But for now, direct update is safer for consistency
-                    setOriginalFeed(newFeedData);
-                    applyFilter(newFeedData, filterMode);
+                    const reconciledFeed = newFeedData.map(post => {
+                        // Si un post est en cours de "like", préserver son état optimiste
+                        if (likingPosts.has(post.id)) {
+                            const currentPost = feedRef.current.find(p => p.id === post.id);
+                            if (currentPost) {
+                                return {
+                                    ...post,
+                                    is_liked: currentPost.is_liked,
+                                    likes_count: currentPost.likes_count // Keep optimistic count
+                                };
+                            }
+                        }
+                        // Si un post est en cours de "favori", préserver son état optimiste
+                        if (bookmarkingPosts.has(post.id)) {
+                            const currentPost = feedRef.current.find(p => p.id === post.id);
+                            if (currentPost) {
+                                return { ...post, is_bookmarked: currentPost.is_bookmarked };
+                            }
+                        }
+                        return post;
+                    });
+
+                    setOriginalFeed(reconciledFeed);
+                    applyFilter(reconciledFeed, filterMode);
                 }).catch(err => {
                     console.error("Polling error", err);
                 });
@@ -575,7 +615,8 @@ const SocialFeed = ({
                 params: {
                     userId: authorId,
                     userType: authorType,
-                    groupId: groupId // Pass groupId if present
+                    groupId: groupId, // Pass groupId if present
+                    profileUserId: userIdInQuery
                 }
             });
             setOriginalFeed(feedRes.data);
@@ -595,10 +636,7 @@ const SocialFeed = ({
     const applyFilter = (data, mode) => {
         let filtered = data;
 
-        // Si on cherche le profil d'un utilisateur spécifique via l'URL
-        if (userIdInQuery) {
-            filtered = filtered.filter(post => String(post.author_id) === String(userIdInQuery));
-        }
+        // Le filtrage est désormais géré côté serveur via profileUserId
 
         if (mode === 'groups' && !groupId) {
             setFeed(filtered.filter(post => post.group_id));
@@ -611,7 +649,7 @@ const SocialFeed = ({
         if (user || organization) {
             loadFeed();
         }
-    }, [filterMode, user, organization]);
+    }, [filterMode, user, organization, userIdInQuery, groupId]);
 
     const handleJoinPublic = async (commId) => {
         try {
@@ -711,21 +749,14 @@ const SocialFeed = ({
     };
 
     const handleLike = async (postId) => {
-        // Prevent double-clicks
-        if (likingPosts.has(postId)) {
-            console.log('Like already in progress for this post');
-            return;
-        }
+        // Prevent double-clicks during active request
+        if (likingPosts.has(postId)) return;
 
         // 1. Mark as being processed
         setLikingPosts(prev => new Set(prev).add(postId));
 
         // 2. Optimistic Update
-        const originalFeedState = [...feed];
-        const postBeforeUpdate = feed.find(p => p.id === postId);
-        const targetIsLiked = !postBeforeUpdate?.is_liked;
-
-        setFeed(currentFeed => currentFeed.map(post => {
+        const updateFeedState = (currentFeed) => currentFeed.map(post => {
             if (post.id === postId) {
                 const isNowLiked = !post.is_liked;
                 return {
@@ -735,7 +766,14 @@ const SocialFeed = ({
                 };
             }
             return post;
-        }));
+        });
+
+        const postBeforeUpdate = feed.find(p => p.id === postId);
+        const targetIsLiked = !postBeforeUpdate?.is_liked;
+
+        const originalFeedStateBefore = [...feed];
+        setFeed(updateFeedState);
+        setOriginalFeed(updateFeedState);
 
         if (targetIsLiked) {
             feedbackService.play('CLICK');
@@ -751,7 +789,8 @@ const SocialFeed = ({
         } catch (error) {
             console.error('Erreur like:', error);
             // 4. Revert on failure
-            setFeed(originalFeedState);
+            setFeed(originalFeedStateBefore);
+            setOriginalFeed(originalFeedStateBefore);
 
             if (error.response?.status === 403 || error.response?.status === 401) {
                 alert("⚠️ ERREUR DE PERMISSIONS\n\nLes 'likes' ne sont pas enregistrés en base de données.\n\n👉 Solution : Exécutez le fichier 'backend/RLS_POLICIES.sql' dans votre Dashboard Supabase (SQL Editor).");
@@ -790,13 +829,14 @@ const SocialFeed = ({
             console.log('✅ Follow response:', data);
 
             // UI Update
-            setFeed(current => current.map(p => {
+            const updateFollowState = current => current.map(p => {
                 if (String(p.author_id) === String(followingId)) {
-                    console.log('🔄 Updating post:', p.id, 'is_following from', p.is_following, 'to', data.followed);
                     return { ...p, is_following: data.followed };
                 }
                 return p;
-            }));
+            });
+            setFeed(updateFollowState);
+            setOriginalFeed(updateFollowState);
 
             // Feedback sonore
             if (data.followed) {
@@ -838,15 +878,21 @@ const SocialFeed = ({
     const searchQuery = searchParams.get('q')?.toLowerCase() || '';
 
     const handleToggleBookmark = async (post) => {
+        if (bookmarkingPosts.has(post.id)) return;
+
         const isCurrentlyBookmarked = post.is_bookmarked;
+        setBookmarkingPosts(prev => new Set(prev).add(post.id));
 
         // Optimistic update
-        setFeed(current => current.map(p => {
+        const updateBookmarkState = current => current.map(p => {
             if (p.id === post.id) {
                 return { ...p, is_bookmarked: !isCurrentlyBookmarked };
             }
             return p;
-        }));
+        });
+
+        setFeed(updateBookmarkState);
+        setOriginalFeed(updateBookmarkState);
 
         try {
             await axios.post('/favorites/toggle', {
@@ -859,13 +905,21 @@ const SocialFeed = ({
         } catch (error) {
             console.error('Error toggling bookmark:', error);
             // Revert
-            setFeed(current => current.map(p => {
+            const revertBookmarkState = current => current.map(p => {
                 if (p.id === post.id) {
                     return { ...p, is_bookmarked: isCurrentlyBookmarked };
                 }
                 return p;
-            }));
+            });
+            setFeed(revertBookmarkState);
+            setOriginalFeed(revertBookmarkState);
             alert("Erreur lors de l'enregistrement en favoris.");
+        } finally {
+            setBookmarkingPosts(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(post.id);
+                return newSet;
+            });
         }
     };
 
@@ -873,7 +927,9 @@ const SocialFeed = ({
         try {
             const res = await axios.post(`/social/posts/${postId}/pin`, { userId: authorId });
             feedbackService.play('SUCCESS');
-            setFeed(current => current.map(p => p.id === postId ? { ...p, is_pinned: res.data.pinned } : p));
+            const updatePinState = current => current.map(p => p.id === postId ? { ...p, is_pinned: res.data.pinned } : p);
+            setFeed(updatePinState);
+            setOriginalFeed(updatePinState);
         } catch (error) {
             alert(error.response?.data?.error || "Erreur lors de l'épinglage.");
         }
@@ -945,7 +1001,9 @@ const SocialFeed = ({
 
         // Optimistic Feed Count Update
         const previousFeed = [...feed];
-        setFeed(current => current.map(p => p.id === postId ? { ...p, comments_count: p.comments_count + 1 } : p));
+        const updateCommentCount = current => current.map(p => p.id === postId ? { ...p, comments_count: (p.comments_count || 0) + 1 } : p);
+        setFeed(updateCommentCount);
+        setOriginalFeed(updateCommentCount);
 
         const tempComment = {
             id: Date.now(), // Temp ID
@@ -969,6 +1027,7 @@ const SocialFeed = ({
         } catch (error) {
             alert('Impossible de commenter.');
             setFeed(previousFeed); // Revert count
+            setOriginalFeed(previousFeed);
             loadComments(postId); // Revert list
         }
     };
@@ -983,7 +1042,7 @@ const SocialFeed = ({
                         <div className="profile-avatar-wrapper">
                             <div className="profile-avatar-large">
                                 {targetUserProfile.avatar_url ? (
-                                    <img src={targetUserProfile.avatar_url.startsWith('http') ? targetUserProfile.avatar_url : `http://localhost:3000${targetUserProfile.avatar_url}`} alt="Avatar" />
+                                    <img src={targetUserProfile.avatar_url.startsWith('http') ? targetUserProfile.avatar_url : `http://localhost:5000${targetUserProfile.avatar_url}`} alt="Avatar" />
                                 ) : (
                                     <span>{(targetUserProfile.first_name || targetUserProfile.name || '?')[0]}</span>
                                 )}
@@ -1168,7 +1227,7 @@ const SocialFeed = ({
                         <div className="modal-body-fb">
                             <div className="modal-user-row">
                                 <div className="user-avatar-fb">
-                                    {user?.avatar_url ? <img src={`http://localhost:3000${user.avatar_url}`} alt="Avatar" /> : <User size={24} />}
+                                    {user?.avatar_url ? <img src={`http://localhost:5000${user.avatar_url}`} alt="Avatar" /> : <User size={24} />}
                                 </div>
                                 <div className="modal-user-info">
                                     <strong>{displayName}</strong>
@@ -1177,7 +1236,7 @@ const SocialFeed = ({
                             </div>
                             <textarea
                                 className="modal-input-fb"
-                                placeholder={`Quoi de neuf, ${user?.firstName || 'David'} ?`}
+                                placeholder={`Quoi de neuf, ${user?.first_name || user?.firstName || 'David'} ?`}
                                 value={postContent}
                                 onChange={(e) => setPostContent(e.target.value)}
                             />

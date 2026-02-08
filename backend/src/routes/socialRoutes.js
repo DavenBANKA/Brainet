@@ -1,13 +1,14 @@
 import express from 'express';
 import { socialService } from '../services/socialService.js';
+import { supabase } from '../config/supabase.js';
 
 const router = express.Router();
 
 // Get Global Feed
 router.get('/feed', async (req, res) => {
     try {
-        const { userId, userType, groupId } = req.query;
-        const posts = await socialService.getGlobalFeed(20, 0, userId, userType, groupId);
+        const { userId, userType, groupId, profileUserId } = req.query;
+        const posts = await socialService.getGlobalFeed(20, 0, userId, userType, groupId, profileUserId);
         res.json(posts);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -136,8 +137,27 @@ router.delete('/posts/:id', async (req, res) => {
 // Get User Profile with Stats
 router.get('/profile/:id', async (req, res) => {
     try {
-        const { userType = 'student', viewerId } = req.query;
-        const profile = await socialService._fetchAuthorProfile(req.params.id, userType);
+        let { userType, viewerId } = req.query;
+        let profile = null;
+
+        if (userType) {
+            profile = await socialService._fetchAuthorProfile(req.params.id, userType);
+        } else {
+            // Auto-detect
+            profile = await socialService._fetchAuthorProfile(req.params.id, 'student');
+            if (profile.name === 'Utilisateur Brainet') {
+                const orgProfile = await socialService._fetchAuthorProfile(req.params.id, 'organization');
+                if (orgProfile.name !== 'Utilisateur Brainet') {
+                    profile = orgProfile;
+                    userType = 'organization';
+                } else {
+                    userType = 'student'; // fallback
+                }
+            } else {
+                userType = 'student';
+            }
+        }
+
         const stats = await socialService.getProfileStats(req.params.id, userType);
 
         let isFollowing = false;
@@ -152,6 +172,7 @@ router.get('/profile/:id', async (req, res) => {
 
         res.json({
             ...profile,
+            author_type: userType,
             stats,
             isFollowing
         });

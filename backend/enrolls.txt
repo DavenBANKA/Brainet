@@ -1,0 +1,31 @@
+﻿Student 4555d74b-ddad-4bae-8c44-74240224a879 has 6 enrollments:
+- ID: 1e0ff46b-549b-4923-bd7e-8977cad40511
+  Title: Formation compl├¿te en salutation
+  Day: 1
+  Created: 2026-01-24T23:42:24.716859
+  Status: cancelled
+- ID: 5af164d7-9750-49e4-affa-e00c5e1cbad5
+  Title: Formation compl├¿te en mathematique classe de Terminale D
+  Day: 1
+  Created: 2026-01-24T23:53:05.617884
+  Status: cancelled
+- ID: 3c8596d7-fb7f-4b5b-a165-5fb55224994e
+  Title: Formation compl├¿te en Intelligence Artificielle
+  Day: 1
+  Created: 2026-01-24T20:14:09.270373
+  Status: cancelled
+- ID: 7f7e33fe-4f4c-49fe-af3c-0ee1c7c93b70
+  Title: Formation compl├¿te en React et d├⌐veloppement web
+  Day: 1
+  Created: 2026-01-24T23:24:44.17718
+  Status: cancelled
+- ID: 3eea39d6-b5a9-4a8a-a539-ebca137d99e9
+  Title: Formation compl├¿te en Marketing Digital
+  Day: 1
+  Created: 2026-01-24T23:18:04.83792
+  Status: cancelled
+- ID: 9c361768-90de-418b-a20c-0f04ad2fc6ef
+  Title: Formation compl├ë┬¿te en mathematique classe de Terminale D
+  Day: 13
+  Created: 2026-01-26T11:44:58.714304
+  Status: active

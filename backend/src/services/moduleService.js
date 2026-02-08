@@ -161,12 +161,7 @@ export const moduleService = {
 
   // RÉ©cupÉ©rer un module par son ID
   async getModuleById(moduleId) {
-    // VÉ©rifier si c'est un UUID valide pour É©viter les erreurs de cast SQL
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(moduleId)) {
-      console.warn(`[ModuleService] ID de module invalide fourni : ${moduleId}`);
-      return null;
-    }
+    if (!moduleId) return null;
 
     const { data, error } = await supabase
       .from('daily_modules')

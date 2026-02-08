@@ -301,6 +301,16 @@
   color: #64748b;
 }
 
+.action-icon-circle.admin {
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+}
+
+.action-icon-circle.orange {
+  background: rgba(245, 158, 11, 0.08);
+  color: #f59e0b;
+}
+
 .elite-action-item span {
   font-size: 0.8rem;
   font-weight: 700;

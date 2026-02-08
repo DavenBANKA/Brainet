@@ -432,6 +432,24 @@
   background: var(--border-pro);
 }
 
+.nav-icon-btn-elite {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.nav-icon-btn-elite:hover {
+  background: rgba(30, 64, 175, 0.05);
+  color: var(--accent-primary);
+}
+
 .nav-logout-minimal {
   background: none;
   border: none;
@@ -735,4 +753,50 @@
     width: 300px;
     right: -50px;
   }
+}
+
+/* Messaging Fullscreen Overrides */
+.dashboard-layout.messaging-fullscreen {
+  background-color: #f0f2f5;
+  display: block;
+  /* Remove flex to avoid constraints */
+}
+
+.dashboard-main.no-margin {
+  margin-top: 0 !important;
+  margin-left: 0 !important;
+  height: 100vh;
+}
+
+.page-content.no-padding {
+  padding: 0 !important;
+  height: 100vh;
+}
+
+.messaging-fullscreen .messaging-page {
+  height: 100vh;
+}
+
+.messaging-fullscreen .messaging-container {
+  height: 100vh;
+  max-width: 100%;
+}
+
+/* AI Brainet Fullscreen Overrides */
+.dashboard-layout.ai-fullscreen {
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.ai-fullscreen .dashboard-main.no-margin {
+  margin-top: 52px !important;
+  height: calc(100vh - 52px);
+  overflow: hidden;
+}
+
+.ai-fullscreen .page-content.no-padding {
+  padding: 0 !important;
+  height: 100%;
+  overflow: hidden !important;
 }

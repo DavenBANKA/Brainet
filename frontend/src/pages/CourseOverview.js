@@ -108,10 +108,15 @@ const CourseOverview = () => {
   const progress = ((enrollment.current_day / enrollment.courses.duration_days) * 100).toFixed(0);
   const completedModules = modules.filter(m => m.day_number < enrollment.current_day).length;
 
-  // Calculer le jour actuel basÉ© sur la date d'inscription
+  // Calculer le jour actuel basé sur la date d'inscription (jours calendaires)
   const enrollmentDate = new Date(enrollment.created_at || enrollment.start_date);
+  enrollmentDate.setHours(0, 0, 0, 0);
+
   const today = new Date();
-  const daysSinceEnrollment = Math.floor((today - enrollmentDate) / (1000 * 60 * 60 * 24)) + 1; // +1 car jour 1 = jour d'inscription
+  today.setHours(0, 0, 0, 0);
+
+  const diffTime = Math.abs(today - enrollmentDate);
+  const daysSinceEnrollment = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 car jour 1 = jour d'inscription
   const actualCurrentDay = Math.min(daysSinceEnrollment, 30); // Max 30 jours
 
   return (

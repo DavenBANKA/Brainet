@@ -1,36 +1,9 @@
+import dotenv from 'dotenv';
+dotenv.config();
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
-import authRoutes from './routes/authRoutes.js';
-import onboardingRoutes from './routes/onboardingRoutes.js';
-import courseRoutes from './routes/courseRoutes.js';
-import studentRoutes from './routes/studentRoutes.js';
-import moduleRoutes from './routes/moduleRoutes.js';
-import evaluationRoutes from './routes/evaluationRoutes.js';
-import examRoutes from './routes/examRoutes.js';
-import certificateRoutes from './routes/certificateRoutes.js';
-import statsRoutes from './routes/statsRoutes.js';
-import aiChatRoutes from './routes/aiChatRoutes.js';
-import dailyCourseRoutes from './routes/dailyCourseRoutes.js';
-import evaluationSystemRoutes from './routes/evaluationSystemRoutes.js';
-import certificateSystemRoutes from './routes/certificateSystemRoutes.js';
-import organizationRoutes from './routes/organizationRoutes.js';
-import superAdminRoutes from './routes/superAdminRoutes.js';
-import socialRoutes from './routes/socialRoutes.js';
-import constellationRoutes from './routes/constellationRoutes.js';
-import messagingRoutes from './routes/messagingRoutes.js';
-import favoritesRoutes from './routes/favoritesRoutes.js';
-import feedbackRoutes from './routes/feedbackRoutes.js';
-import systemRoutes from './routes/systemRoutes.js';
-import announcementRoutes from './routes/announcementRoutes.js';
-import fluxRoutes from './routes/fluxRoutes.js';
-import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
-import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
-import { evaluationSystemService } from './services/evaluationSystemService.js';
 
-dotenv.config();
-
-// Force restart timestamp: 2026-01-30
+// Force restart timestamp: 2026-02-06
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -50,6 +23,7 @@ app.use('/uploads', express.static('public/uploads'));
 app.use('/api/auth', authRoutes);
 app.use('/api/upload', uploadRoutes); // Register upload route
 app.use('/api/gamification', gamificationRoutes);
+app.use('/api/analytics', analyticsRoutes); // <--- Added Analytics Routes
 app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/students', studentRoutes);
@@ -79,14 +53,23 @@ app.get('/api/health', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`ðŸš€ Serveur dÉ©marrÉ© sur le port ${PORT}`);
+  console.log(`🚀 Serveur démarré sur le port ${PORT}`);
 
-  // DÉ©marrer la gÉ©nÉ©ration progressive des modules en arriÉ¨re-plan
+  // Démarrer la génération progressive des modules en arrière-plan
   progressiveModuleGenerator.startPeriodicCheck();
 
-  // DÉ©marrer la gÉ©nÉ©ration automatique des cours quotidiens
+  // Démarrer la génération automatique des cours quotidiens
   dailyCourseGenerator.startDailyGeneration();
 
-  // DÉ©marrer le nettoyage pÉ©riodique des notifications expirÉ©es
+  // Démarrer le nettoyage périodique des notifications expirées
   evaluationSystemService.startPeriodicCleanup();
+});
+
+// Éviter le crash du serveur en cas d'erreurs non gérées
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception thrown:', err);
 });

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import AIChatAssistant from './AIChatAssistant';
 import './AIChatButton.css';
 

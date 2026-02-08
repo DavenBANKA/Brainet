@@ -202,6 +202,18 @@ router.delete('/:studentId/groups/:groupId/leave', async (req, res) => {
   }
 });
 
+// Rejoindre une organisation via code d'accès
+router.post('/:studentId/join-organization', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const { accessCode } = req.body;
+    const result = await studentService.joinOrganizationByCode(studentId, accessCode);
+    res.json(result);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // RÉ©cupÉ©rer un groupe spÉ©cifique par ID
 router.get('/groups/:groupId', async (req, res) => {
   try {

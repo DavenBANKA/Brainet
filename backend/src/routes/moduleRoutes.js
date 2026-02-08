@@ -1,5 +1,6 @@
 import express from 'express';
 import { moduleService } from '../services/moduleService.js';
+import { progressiveModuleGenerator } from '../services/progressiveModuleGenerator.js';
 
 const router = express.Router();
 
@@ -33,8 +34,21 @@ router.post('/:moduleId/submit-quiz', async (req, res) => {
 // RÉ©cupÉ©rer le module du jour pour une inscription
 router.get('/enrollment/:enrollmentId/daily', async (req, res) => {
   try {
-    const module = await moduleService.getDailyModule(req.params.enrollmentId);
-    res.json(module);
+    let dailyModule = await moduleService.getDailyModule(req.params.enrollmentId);
+
+    // Si le module est manquant (pas encore généré), on le génère à la volée (Elite UX)
+    if (!dailyModule.module && !dailyModule.is_evaluation_day && !dailyModule.is_exam_day) {
+      console.log(`[ModuleRoutes] 🔄 Génération On-Demand pour Day ${dailyModule.current_day}`);
+      try {
+        await progressiveModuleGenerator.generateMissingModulesForEnrollment(dailyModule.enrollment);
+        // Recharger après génération
+        dailyModule = await moduleService.getDailyModule(req.params.enrollmentId);
+      } catch (genErr) {
+        console.error("On-demand generation failed:", genErr);
+      }
+    }
+
+    res.json(dailyModule);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

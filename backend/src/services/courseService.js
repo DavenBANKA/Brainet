@@ -116,7 +116,8 @@ export const courseService = {
         .from('enrollments')
         .select('course_id')
         .eq('student_id', userId);
-      const enrolledIds = myEnrollments?.map(e => e.course_id) || [];
+
+      const enrolledIds = myEnrollments?.map(e => String(e.course_id)) || [];
 
       // --- 2. COLLABORATIVE FILTERING (Social Proof) ---
       // "Users who followed your courses also followed..."
@@ -134,23 +135,41 @@ export const courseService = {
 
         if (similarUserIds.length > 0) {
           // Get courses taken by those similar users
-          const { data: socialCourses } = await supabase
+          const { data: socialEnrollments } = await supabase
             .from('enrollments')
-            .select('course_id, courses(*)')
+            .select('course_id')
             .in('student_id', similarUserIds)
-            .not('course_id', 'in', `(${enrolledIds.join(',') || 'NULL'})`)
-            .limit(20);
+            .limit(100);
 
-          // Count occurrences to weight them
-          const counts = {};
-          socialCourses?.forEach(sc => {
-            if (!counts[sc.course_id]) counts[sc.course_id] = { ...sc.courses, weight: 0 };
-            counts[sc.course_id].weight += 1;
-          });
+          if (socialEnrollments && socialEnrollments.length > 0) {
+            const candidateIds = socialEnrollments
+              .map(e => e.course_id)
+              .filter(id => !enrolledIds.includes(String(id)));
 
-          collaborativeRecs = Object.values(counts)
-            .sort((a, b) => b.weight - a.weight)
-            .slice(0, 5);
+            if (candidateIds.length > 0) {
+              // Manual fetch of course details
+              const { data: courses } = await supabase
+                .from('courses')
+                .select('*')
+                .in('id', candidateIds);
+
+              if (courses) {
+                // Count occurrences to weight them
+                const counts = {};
+                socialEnrollments.forEach(se => {
+                  const c = courses.find(cx => String(cx.id) === String(se.course_id));
+                  if (c) {
+                    if (!counts[c.id]) counts[c.id] = { ...c, weight: 0 };
+                    counts[c.id].weight += 1;
+                  }
+                });
+
+                collaborativeRecs = Object.values(counts)
+                  .sort((a, b) => b.weight - a.weight)
+                  .slice(0, 5);
+              }
+            }
+          }
         }
       }
 
@@ -165,46 +184,56 @@ export const courseService = {
 
       let contentRecs = [];
       if (topSubjects.length > 0) {
-        const { data: recsBySubject } = await supabase
+        const { data: metas } = await supabase
           .from('course_metadata')
-          .select('course_id, courses(*)')
+          .select('course_id')
           .in('subject', topSubjects.slice(0, 5))
-          .not('course_id', 'in', `(${enrolledIds.join(',') || 'NULL'})`)
-          .limit(10);
+          .limit(20);
 
-        contentRecs = recsBySubject?.map(r => r.courses) || [];
+        const metaCourseIds = metas?.map(m => m.course_id).filter(id => !enrolledIds.includes(String(id))) || [];
+
+        if (metaCourseIds.length > 0) {
+          const { data: courses } = await supabase
+            .from('courses')
+            .select('*')
+            .in('id', metaCourseIds)
+            .limit(10);
+
+          contentRecs = courses || [];
+        }
       }
 
       // --- 4. HYBRID MERGE ---
-      // Combine both results, prioritizing Social Proof if available
       let finalRecs = [...collaborativeRecs];
 
-      // Fill with content-based
       contentRecs.forEach(cr => {
-        if (!finalRecs.find(f => f.id === cr.id)) {
+        if (!finalRecs.find(f => String(f.id) === String(cr.id))) {
           finalRecs.push(cr);
         }
       });
 
       // --- 5. FALLBACK (Trending) ---
-      if (finalRecs.length < 4) {
+      // If we still don't have enough, or if user is new, show latest courses
+      if (finalRecs.length < 5) {
+        // Since NOT IN syntax can be tricky with empty arrays in Supabase sometimes, we check locally
         const { data: recent } = await supabase
           .from('courses')
           .select('*')
-          .not('id', 'in', `(${enrolledIds.join(',') || 'NULL'})`)
+          .eq('is_published', true)
           .order('created_at', { ascending: false })
           .limit(10);
 
         recent?.forEach(c => {
-          if (!finalRecs.find(f => f.id === c.id)) {
+          if (!finalRecs.find(f => String(f.id) === String(c.id)) && !enrolledIds.includes(String(c.id))) {
             finalRecs.push(c);
           }
         });
       }
 
-      return finalRecs.slice(0, 5);
+      return finalRecs.slice(0, 4); // Limit to 4 cards for UI
     } catch (e) {
       console.error("Hybrid Recommendations failed:", e);
+      // Return empty array instead of crashing so UI can handle it or show skeletons
       return [];
     }
   }

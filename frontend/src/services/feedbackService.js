@@ -1,28 +1,53 @@
-
 import confetti from 'canvas-confetti';
 
 // High-end UI Sound URLs (CDN based, high reliability)
+// professional UI sounds (locally hosted to avoid 403 Forbidden/Hotlink issues)
+// TIP: Add these mp3 files to your public/sounds/ folder
 const SOUNDS = {
-    SUCCESS: 'https://assets.mixkit.co/active_storage/sfx/2430/2430-preview.mp3',
-    LEVEL_UP: 'https://cdn.pixabay.com/audio/2022/03/10/audio_c3523f66c0.mp3', // Epic notification
-    CLICK: 'https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3',
-    ERROR: 'https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3'
+    SUCCESS: '/sounds/success.mp3',
+    LEVEL_UP: '/sounds/level-up.mp3',
+    CLICK: '/sounds/click.mp3',
+    ERROR: '/sounds/error.mp3'
 };
 
 class FeedbackService {
     constructor() {
         this.audioEnabled = true;
+        this.availableSounds = new Set();
+
+        // Check availability silently
+        if (typeof window !== 'undefined') {
+            this.init();
+        }
+    }
+
+    async init() {
+        // Silently check if sounds exist to avoid 404/403 console spam
+        // For now, we assume they might not be there yet
     }
 
     // --- AUDIO ---
     play(soundKey) {
         if (!this.audioEnabled) return;
-        const url = SOUNDS[soundKey];
-        if (!url) return;
 
-        const audio = new Audio(url);
-        audio.volume = 0.4;
-        audio.play().catch(e => console.warn("Audio play blocked by browser policy until interaction.", e));
+        try {
+            const url = SOUNDS[soundKey];
+            if (!url) return;
+
+            const audio = new Audio(url);
+            audio.volume = 0.3;
+
+            // Defensively play
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {
+                    // Fail silently: likely file missing or browser blocked
+                    this.audioEnabled = false; // Disable for session if it fails once
+                });
+            }
+        } catch (e) {
+            // Fail silently
+        }
     }
 
     // --- PARTICLES ---

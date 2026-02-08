@@ -4,13 +4,18 @@ export const messagingService = {
     // Récupérer toutes les conversations d'un utilisateur
     async getConversations(userId) {
         try {
+            console.log(`[MessagingService] Fetching conversations for: ${userId}`);
+
             // 1. Trouver tous les IDs de conversation auxquels l'utilisateur participe
             const { data: participations, error: pError } = await supabase
                 .from('conversation_participants')
                 .select('conversation_id')
                 .eq('user_id', userId);
 
-            if (pError) throw pError;
+            if (pError) {
+                console.error("[MessagingService] Error fetching participations:", pError);
+                throw pError;
+            }
             if (!participations || participations.length === 0) return [];
 
             const conversationIds = participations.map(p => p.conversation_id);
@@ -19,35 +24,49 @@ export const messagingService = {
             const { data: conversations, error: cError } = await supabase
                 .from('conversations')
                 .select(`
-          *,
-          conversation_participants (
-            user_id,
-            user_type
-          )
-        `)
+                    *,
+                    conversation_participants (*)
+                `)
                 .in('id', conversationIds)
                 .order('last_message_at', { ascending: false });
 
-            if (cError) throw cError;
+            if (cError) {
+                console.error("[MessagingService] Error fetching conversations:", cError);
+                throw cError;
+            }
 
             // 3. Enrichir avec le dernier message et les profils des autres participants
             const enrichedConversations = await Promise.all(conversations.map(async (conv) => {
-                // Trouver l'autre participant
-                const otherParticipant = conv.conversation_participants.find(p => p.user_id !== userId);
+                // Trouver l'autre participant (en ignorant le current user)
+                const otherParticipant = (conv.conversation_participants || [])
+                    .find(p => String(p.user_id) !== String(userId));
 
                 // Récupérer le profil de l'autre participant
-                let otherProfile = { name: 'Utilisateur Inconnu' };
+                let otherProfile = { name: 'Utilisateur Brainet', id: otherParticipant?.user_id };
+
                 if (otherParticipant) {
-                    const table = otherParticipant.user_type === 'organization' ? 'organizations' : 'students';
-                    const { data: profile } = await supabase
-                        .from(table)
-                        .select('id, name, first_name, last_name, avatar_url')
-                        .eq('id', otherParticipant.user_id)
-                        .single();
+                    const findInTable = async (table) => {
+                        const { data } = await supabase
+                            .from(table)
+                            .select('*')
+                            .eq('id', otherParticipant.user_id)
+                            .maybeSingle();
+                        return data;
+                    };
+
+                    let profile = await findInTable(otherParticipant.user_type === 'organization' ? 'organizations' : 'students');
+
+                    // Fallback si pas trouvé dans la table attendue
+                    if (!profile) {
+                        profile = await findInTable(otherParticipant.user_type === 'organization' ? 'students' : 'organizations');
+                    }
 
                     if (profile) {
-                        const fullName = profile.first_name ? `${profile.first_name} ${profile.last_name || ''}`.trim() : profile.name;
-                        otherProfile = { ...profile, name: fullName };
+                        const fullName = profile.name ||
+                            (profile.first_name ? `${profile.first_name} ${profile.last_name || ''}`.trim() : null) ||
+                            (profile.firstName ? `${profile.firstName} ${profile.lastName || ''}`.trim() : null) ||
+                            'Utilisateur Brainet';
+                        otherProfile = { ...profile, name: fullName, id: profile.id };
                     }
                 }
 
@@ -58,7 +77,7 @@ export const messagingService = {
                     .eq('conversation_id', conv.id)
                     .order('created_at', { ascending: false })
                     .limit(1)
-                    .single();
+                    .maybeSingle();
 
                 return {
                     ...conv,
@@ -69,7 +88,7 @@ export const messagingService = {
 
             return enrichedConversations;
         } catch (error) {
-            console.error('Error fetching conversations:', error);
+            console.error('[MessagingService] Fatal error in getConversations:', error);
             throw error;
         }
     },
@@ -125,9 +144,9 @@ export const messagingService = {
                     .from(table)
                     .select('name, first_name, last_name')
                     .eq('id', senderId)
-                    .single();
+                    .maybeSingle();
 
-                const senderName = sender.name || (sender.first_name ? `${sender.first_name} ${sender.last_name || ''}`.trim() : 'Un membre');
+                const senderName = sender?.name || (sender?.first_name ? `${sender.first_name} ${sender.last_name || ''}`.trim() : 'Un membre');
 
                 await supabase.from('student_notifications').insert({
                     student_id: recipient.user_id,
@@ -150,60 +169,68 @@ export const messagingService = {
     // Créer ou récupérer une conversation avec un autre utilisateur
     async getOrCreateConversation(userId1, type1, userId2, type2) {
         try {
-            // 1. Chercher si une conversation existe déjà entre ces deux participants
-            // On cherche une conversation qui a exactement ces deux participants
-            const { data: existing, error } = await supabase.rpc('get_conversation_between_users', {
-                user1: userId1,
-                user2: userId2
+            // Déterminer le type réel de l'utilisateur 2 (sécurité)
+            let finalType2 = type2 || 'student';
+            const { data: isStudent } = await supabase.from('students').select('id').eq('id', userId2).maybeSingle();
+            if (isStudent) {
+                finalType2 = 'student';
+            } else {
+                const { data: isOrg } = await supabase.from('organizations').select('id').eq('id', userId2).maybeSingle();
+                if (isOrg) finalType2 = 'organization';
+            }
+
+            // 1. Chercher si une conversation existe déjà
+            console.log(`[MessagingService] Checking for existing conversation between ${userId1} and ${userId2}`);
+            const { data: existing, error: rpcError } = await supabase.rpc('get_conversation_between_users', {
+                user1: String(userId1),
+                user2: String(userId2)
             });
 
+            if (rpcError) {
+                console.error("[MessagingService] RPC Error:", rpcError);
+            }
+
             if (existing && existing.length > 0) {
+                console.log(`[MessagingService] Found existing conversation (via RPC): ${existing[0].conversation_id}`);
                 return existing[0].conversation_id;
             }
 
-            // Si pas de RPC, on le fait manuellement (moins performant mais sûr)
-            // On récupère les convs de user1
-            const { data: convs1 } = await supabase
+            // Fallback manuel: Chercher une conversation qui contient les deux participants
+            console.log(`[MessagingService] RPC not found, trying manual search for ${userId1} and ${userId2}`);
+            const { data: p1Convs } = await supabase
                 .from('conversation_participants')
                 .select('conversation_id')
                 .eq('user_id', userId1);
 
-            const { data: convs2 } = await supabase
-                .from('conversation_participants')
-                .select('conversation_id')
-                .eq('user_id', userId2);
+            if (p1Convs && p1Convs.length > 0) {
+                const convIds = p1Convs.map(p => p.conversation_id);
+                const { data: match } = await supabase
+                    .from('conversation_participants')
+                    .select('conversation_id')
+                    .in('conversation_id', convIds)
+                    .eq('user_id', userId2)
+                    .maybeSingle();
 
-            if (convs1 && convs2) {
-                const ids1 = convs1.map(c => c.conversation_id);
-                const ids2 = convs2.map(c => c.conversation_id);
-                const common = ids1.filter(id => ids2.includes(id));
-
-                if (common.length > 0) {
-                    // Vérifier qu'elles n'ont QUE 2 participants
-                    for (const cid of common) {
-                        const { count } = await supabase
-                            .from('conversation_participants')
-                            .select('id', { count: 'exact', head: true })
-                            .eq('conversation_id', cid);
-
-                        if (count === 2) return cid;
-                    }
+                if (match) {
+                    console.log(`[MessagingService] Found existing conversation (via Manual Search): ${match.conversation_id}`);
+                    return match.conversation_id;
                 }
             }
 
             // 2. Créer une nouvelle conversation
+            console.log(`[MessagingService] No existing conversation found. Creating new one.`);
             const { data: newConv, error: cError } = await supabase
                 .from('conversations')
-                .insert({})
+                .insert({ last_message_at: new Date().toISOString() })
                 .select()
-                .single();
+                .maybeSingle();
 
             if (cError) throw cError;
 
             // 3. Ajouter les participants
             await supabase.from('conversation_participants').insert([
                 { conversation_id: newConv.id, user_id: userId1, user_type: type1 },
-                { conversation_id: newConv.id, user_id: userId2, user_type: type2 }
+                { conversation_id: newConv.id, user_id: userId2, user_type: finalType2 }
             ]);
 
             return newConv.id;

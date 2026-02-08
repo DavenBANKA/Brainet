@@ -4,29 +4,34 @@ import { gamificationService } from './gamificationService.js';
 export const socialService = {
     // === READ ===
 
-    // RÉ©cupÉ©rer le fil d'actualitÉ© global
-    // Ajout du support optionnel pour groupId
-    async getGlobalFeed(limit = 20, offset = 0, viewerId = null, viewerType = 'student', groupId = null) {
+    // Récupérer le fil d'actualité (global, groupe, ou profil spécifique)
+    async getGlobalFeed(limit = 20, offset = 0, viewerId = null, viewerType = 'student', groupId = null, profileUserId = null) {
+        // Safeguard for frontend passing literal "undefined" or "null" strings
+        if (viewerId === 'undefined' || viewerId === 'null') viewerId = null;
+        if (profileUserId === 'undefined' || profileUserId === 'null') profileUserId = null;
+
         try {
-            // RequÉªte de base
+            // Requête de base
             let query = supabase
                 .from('social_posts')
                 .select(`
                     *,
                     original_post: social_posts!original_post_id (
-                        id, content, media_type, media_url, author_id, author_type, created_at, group_id
+                        id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count
                     )
                 `)
                 .order('created_at', { ascending: false })
                 .range(offset, offset + limit - 1);
 
-            // LOGIQUE DE FILTRAGE DES GROUPES
-            if (groupId) {
-                // Si on demande le feed d'un groupe spÉ©cifique
+            // LOGIQUE DE FILTRAGE
+            if (profileUserId) {
+                // Si on demande le profil d'un utilisateur spécifique
+                query = query.eq('author_id', profileUserId);
+            } else if (groupId) {
+                // Si on demande le feed d'un groupe spécifique
                 query = query.eq('group_id', groupId);
             } else {
                 // FEED GLOBAL : On ne veut QUE les posts publics (group_id est NULL)
-                // Cela É©vite que les messages de communautÉ©s privÉ©es polluent le dashboard
                 query = query.is('group_id', null);
             }
 
@@ -42,7 +47,7 @@ export const socialService = {
                         .select(`
                             *,
                             original_post: social_posts!original_post_id (
-                                id, content, media_type, media_url, author_id, author_type, created_at
+                                id, content, media_type, media_url, author_id, author_type, created_at, views_count, likes_count, comments_count
                             )
                         `)
                         .order('created_at', { ascending: false })
@@ -117,14 +122,17 @@ export const socialService = {
                     supabase.from('user_favorites').select('item_id').match({ user_id: viewerId, user_type: viewerType, item_type: 'post' })
                 ]);
 
+                if (likesRes.error) console.error("[SocialService] Likes Fetch Error:", likesRes.error);
                 if (likesRes.data) {
-                    likesRes.data.forEach(like => likedPostIds.add(like.post_id));
+                    likesRes.data.forEach(like => {
+                        likedPostIds.add(like.post_id);
+                    });
                 }
                 if (favsRes.data) {
                     favsRes.data.forEach(fav => bookmarkedPostIds.add(fav.item_id));
                 }
             } catch (e) {
-                console.warn("Could not fetch user likes/favs (table might be missing)");
+                console.warn("[SocialService] Enrichment error:", e);
             }
         }
 
@@ -140,7 +148,7 @@ export const socialService = {
                 try {
                     const { data: manualOg } = await supabase
                         .from('social_posts')
-                        .select('id, content, media_type, media_url, author_id, author_type, created_at, group_id')
+                        .select('id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count')
                         .eq('id', post.original_post_id)
                         .single();
                     if (manualOg) post.original_post = manualOg;
@@ -397,11 +405,15 @@ export const socialService = {
         try {
             const { data: originalPost } = await supabase.from('social_posts').select('author_id, author_type').eq('id', originalPostId).single();
             if (originalPost && originalPost.author_type === 'student' && String(originalPost.author_id) !== String(authorId)) {
+                // Fetch reposter name
+                const reposterProfile = await this._fetchAuthorProfile(authorId, authorType);
+                const reposterName = reposterProfile?.name || 'Un utilisateur';
+
                 await this._createNotification(
                     originalPost.author_id,
                     'repost',
                     'Nouveau partage',
-                    `${displayName} a partagé votre publication.`,
+                    `${reposterName} a partagé votre publication.`,
                     authorId,
                     data.id,
                     'post'
@@ -428,6 +440,9 @@ export const socialService = {
         if (existing) {
             // Unlike
             await supabase.from('social_likes').delete().eq('id', existing.id);
+
+            // Update counts - decrement (Automatique via Trigger DB)
+            // L'incrément/décrément est géré par trigger_update_likes_count dans SQL
             return { liked: false };
         } else {
             // Like
@@ -437,27 +452,35 @@ export const socialService = {
                 user_type: userType
             });
 
-            // Trigger notification for the author
-            try {
-                const { data: post } = await supabase.from('social_posts').select('author_id, author_type, content').eq('id', postId).single();
-                if (post && post.author_type === 'student' && String(post.author_id) !== String(userId)) {
-                    await this._createNotification(
-                        post.author_id,
-                        'like',
-                        'Nouveau J\'aime',
-                        `${userType === 'student' ? 'Un membre' : 'Une organisation'} a aimé votre publication : "${post.content?.substring(0, 30)}..."`,
-                        userId,
-                        postId,
-                        'post'
-                    );
-                }
+            // Update counts - increment (Automatique via Trigger DB)
+            // L'incrément/décrément est géré par trigger_update_likes_count dans SQL
 
-                // GAMIFICATION reward author
-                if (post) {
+            // Fetch post info for notifications
+            const { data: post } = await supabase.from('social_posts').select('*').eq('id', postId).single();
+
+            if (post) {
+                try {
+                    if (post.author_type === 'student' && String(post.author_id) !== String(userId)) {
+                        // Fetch liker name
+                        const likerProfile = await this._fetchAuthorProfile(userId, userType);
+                        const likerName = likerProfile?.name || (userType === 'student' ? 'Un membre' : 'Une organisation');
+
+                        await this._createNotification(
+                            post.author_id,
+                            'like',
+                            'Nouveau J\'aime',
+                            `${likerName} a aimé votre publication : "${post.content?.substring(0, 30)}..."`,
+                            userId,
+                            postId,
+                            'post'
+                        );
+                    }
+
+                    // GAMIFICATION reward author
                     await gamificationService.awardPoints(post.author_id, post.author_type, 'LIKE_RECEIVED');
+                } catch (err) {
+                    console.warn('Notification/Gamification error on like:', err);
                 }
-            } catch (err) {
-                console.warn('Notification/Gamification error on like:', err);
             }
 
             return { liked: true };
@@ -482,21 +505,26 @@ export const socialService = {
 
         if (error) throw error;
 
-        // IncrÉ©menter le compteur de commentaires du post
-        await supabase.rpc('increment_comments_count', { post_id: postId });
-
+        // Incrémenter le compteur de commentaires (Automatique via Trigger DB)
         try {
-            const { data: post } = await supabase.from('social_posts').select('author_id, author_type').eq('id', postId).single();
-            if (post && post.author_type === 'student' && String(post.author_id) !== String(authorId)) {
-                await this._createNotification(
-                    post.author_id,
-                    'comment',
-                    'Nouveau commentaire',
-                    `Quelqu'un a commenté votre publication.`,
-                    authorId,
-                    postId,
-                    'post'
-                );
+            const { data: post } = await supabase.from('social_posts').select('author_id, author_type, comments_count').eq('id', postId).single();
+            if (post) {
+                // Notifications
+                if (post.author_type === 'student' && String(post.author_id) !== String(authorId)) {
+                    // Fetch commenter name
+                    const commenterProfile = await this._fetchAuthorProfile(authorId, authorType);
+                    const commenterName = commenterProfile?.name || 'Quelqu\'un';
+
+                    await this._createNotification(
+                        post.author_id,
+                        'comment',
+                        'Nouveau commentaire',
+                        `${commenterName} a commenté votre publication.`,
+                        authorId,
+                        postId,
+                        'post'
+                    );
+                }
             }
             await gamificationService.awardPoints(authorId, authorType, 'COMMENT');
         } catch (err) {
@@ -524,7 +552,6 @@ export const socialService = {
         return enriched;
     },
 
-    // Incrémenter les vues (si le spectateur n'est pas l'auteur)
     async incrementView(postId, viewerId) {
         try {
             // 1. Vérifier l'auteur du post
@@ -534,20 +561,20 @@ export const socialService = {
                 .eq('id', postId)
                 .single();
 
-            if (fetchError || !post) return;
+            if (fetchError || !post) return { success: false, error: 'post_not_found' };
 
             // 2. Si le spectateur est l'auteur, ne rien faire
-            // Note: On cast en String pour éviter les soucis de types (UUID vs string)
             if (viewerId && String(post.author_id) === String(viewerId)) {
                 return { success: false, reason: 'author_view' };
             }
 
-            // 3. Incrémenter si c'est un autre utilisateur
-            const { error } = await supabase.rpc('increment_views', { post_id: postId });
-            if (error) throw error;
+            // 3. Incrémenter de manière atomique via RPC
+            await supabase.rpc('increment_views', { post_id: postId });
+
             return { success: true };
         } catch (e) {
             console.error("Error incrementing view:", e);
+            return { success: false, error: e.message };
         }
     },
 
@@ -593,11 +620,16 @@ export const socialService = {
             try {
                 if (followingType === 'student') {
                     console.log('🔔 Creating notification for:', followingId);
+
+                    // Fetch follower name
+                    const followerProfile = await this._fetchAuthorProfile(followerId, followerType);
+                    const followerName = followerProfile?.name || 'Un membre';
+
                     await this._createNotification(
                         followingId,
                         'follow',
                         'Nouveau follower',
-                        `Un membre a commencé à vous suivre.`,
+                        `${followerName} a commencé à vous suivre.`,
                         followerId,
                         followerId,
                         'user'
@@ -711,6 +743,101 @@ export const socialService = {
         }
     },
 
+    // RÉ©cupÉ©rer les statistiques de profil (posts, followers, following)
+    async getProfileStats(userId, userType) {
+        try {
+            // Count posts
+            const { count: postsCount } = await supabase
+                .from('social_posts')
+                .select('*', { count: 'exact', head: true })
+                .eq('author_id', userId);
+
+            // Count followers
+            const { count: followersCount } = await supabase
+                .from('social_follows')
+                .select('*', { count: 'exact', head: true })
+                .eq('following_id', userId);
+
+            // Count following
+            const { count: followingCount } = await supabase
+                .from('social_follows')
+                .select('*', { count: 'exact', head: true })
+                .eq('follower_id', userId);
+
+            return {
+                postsCount: postsCount || 0,
+                followersCount: followersCount || 0,
+                followingCount: followingCount || 0
+            };
+        } catch (error) {
+            console.error('Error in getProfileStats:', error);
+            return { postsCount: 0, followersCount: 0, followingCount: 0 };
+        }
+    },
+
+    // RÉ©cupÉ©rer la liste des personnes suivies
+    async getFollowing(userId) {
+        try {
+            const { data, error } = await supabase
+                .from('social_follows')
+                .select('following_id, following_type')
+                .eq('follower_id', userId);
+
+            if (error) throw error;
+
+            const enriched = await Promise.all((data || []).map(async f => {
+                const profile = await this._fetchAuthorProfile(f.following_id, f.following_type);
+                return { ...f, profile };
+            }));
+
+            return enriched;
+        } catch (error) {
+            console.error('Error in getFollowing:', error);
+            return [];
+        }
+    },
+
+    // RÉ©cupÉ©rer la liste des abonnÉ©s
+    async getFollowers(userId) {
+        try {
+            const { data, error } = await supabase
+                .from('social_follows')
+                .select('follower_id, follower_type')
+                .eq('following_id', userId);
+
+            if (error) throw error;
+
+            const enriched = await Promise.all((data || []).map(async f => {
+                const profile = await this._fetchAuthorProfile(f.follower_id, f.follower_type);
+                return { ...f, profile };
+            }));
+
+            return enriched;
+        } catch (error) {
+            console.error('Error in getFollowers:', error);
+            return [];
+        }
+    },
+
+    // Mettre à jour le profil social
+    async updateProfile(userId, userType, updateData) {
+        try {
+            const table = userType === 'organization' ? 'organizations' : 'students';
+            const { data, error } = await supabase
+                .from(table)
+                .update(updateData)
+                .eq('id', userId)
+                .select()
+                .maybeSingle();
+
+            if (error) throw error;
+            return data;
+        } catch (error) {
+            console.error('Error in updateProfile:', error);
+            throw error;
+        }
+    },
+
     // === ANALYTICS DATA ===
     async getSocialAnalytics(userId, period = 'week') {
         const now = new Date();
@@ -814,5 +941,34 @@ export const socialService = {
             engagementHistory,
             followersCloud
         };
+    },
+
+    // Incrémenter les vues d'un post
+    async incrementView(postId, viewerId) {
+        try {
+            const { data, error } = await supabase.rpc('increment_post_views', {
+                post_id_val: postId
+            });
+
+            if (error) {
+                // Fallback manual increment if RPC missing
+                const { data: post } = await supabase
+                    .from('social_posts')
+                    .select('views_count')
+                    .eq('id', postId)
+                    .maybeSingle();
+
+                if (post) {
+                    await supabase
+                        .from('social_posts')
+                        .update({ views_count: (post.views_count || 0) + 1 })
+                        .eq('id', postId);
+                }
+            }
+            return { success: true };
+        } catch (error) {
+            console.error('Error incrementing view:', error);
+            return { success: false };
+        }
     }
 };

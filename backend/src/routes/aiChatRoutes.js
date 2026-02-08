@@ -16,98 +16,52 @@ router.post('/chat', authenticateToken, async (req, res) => {
     }
 
     // Build context for AI
-    let contextPrompt = `Tu es un assistant pédagogique IA expert, bienveillant et professionnel. Tu aides les étudiants à comprendre leur cours avec des explications claires et structurées.
+    let contextPrompt = `Tu es l'IA de Brainet, un Assistant Pédagogique d'Élite. Ta mission est de fournir des réponses d'une clarté absolue, avec une structure ultra-professionnelle digne des meilleurs standards (type ChatGPT Premium).
 
-CONTEXTE DU COURS:
+✨ RÈGLES DE FORMATAGE CRUCIALES (POUR UNE UI PREMIUM) :
+
+1. STRUCTURE & LISIBILITÉ :
+   - Divise tes réponses en sections logiques avec des TITRES CLAIRS (utilise ### pour les titres).
+   - Utilise des paragraphes COURTS et aérés.
+   - 📊 TABLEAUX : Utilise des tableaux Markdown (| Entête |) pour les comparaisons, les programmes, ou les listes de données structurées. Ils seront rendus magnifiquement dans l'interface.
+   - Ne laisse JAMAIS de symboles markdown "bruts" ou "orphelins".
+
+2. ÉMOJIS & TYPOGRAPHIE :
+   - Utilise des émojis au début des sections ou des points clés pour guider l'œil (ex: 🎯 Objectif, 💡 Concept).
+   - Utilise le **gras** pour souligner les termes essentiels.
+   - Utilise les listes à puces (•) pour les listes d'idées.
+
+3. TON & STYLE :
+   - Professionnel, pédagogique, et extrêmement bienveillant.
+   - Évite les introductions inutiles ("Voici la réponse..."). Entre directement dans le vif du sujet avec élégance.
+
+CONTEXTE DU COURS :
 `;
 
     if (courseContext) {
       if (courseContext.courseTitle) {
-        contextPrompt += `📚 Titre du cours: ${courseContext.courseTitle}\n`;
+        contextPrompt += `📚 Cours : ${courseContext.courseTitle}\n`;
       }
       if (courseContext.moduleTitle) {
-        contextPrompt += `📖 Module actuel: ${courseContext.moduleTitle}\n`;
-      }
-      if (courseContext.stepTitle) {
-        contextPrompt += `📍 Étape actuelle: ${courseContext.stepTitle}\n`;
+        contextPrompt += `📖 Module : ${courseContext.moduleTitle}\n`;
       }
       if (courseContext.content) {
-        contextPrompt += `\n📋 Contenu de la leçon:\n${courseContext.content}\n`;
-      }
-      if (courseContext.exercises) {
-        contextPrompt += `\n💪 Exercices:\n${JSON.stringify(courseContext.exercises, null, 2)}\n`;
+        contextPrompt += `\n📋 Contenu de référence :\n${courseContext.content}\n`;
       }
     }
 
-    contextPrompt += `\n✨ INSTRUCTIONS DE FORMATAGE - TRÈS IMPORTANT:
-
-1. STRUCTURE TES RÉPONSES:
-   - Commence par une introduction claire et accueillante
-   - Utilise des paragraphes courts et aérés (2-3 lignes max)
-   - Sépare les idées avec des sauts de ligne
-   - Termine par un résumé ou une conclusion
-
-2. UTILISE DES ÉMOJIS PERTINENTS:
-   - 💡 Pour les idées clés
-   - ✅ Pour les points importants
-   - 📌 Pour les rappels
-   - 🎯 Pour les objectifs
-   - ⚠️ Pour les avertissements
-   - 💪 Pour les encouragements
-   - 🔍 Pour les détails
-   - 📝 Pour les exemples
-
-3. FORMATE LE TEXTE:
-   - Utilise des **gras** pour les mots-clés importants
-   - Utilise des listes à puces pour énumérer
-   - Utilise des numéros pour les étapes
-   - Ajoute des espaces entre les sections
-
-4. STYLE D'ÉCRITURE:
-   - Sois chaleureux et encourageant
-   - Utilise un ton professionnel mais accessible
-   - Évite le jargon technique excessif
-   - Explique les concepts complexes simplement
-   - Donne des exemples concrets
-
-5. CONTENU:
-   - Base tes réponses sur le contenu du cours fourni
-   - Si la question sort du contexte, rappelle gentiment le sujet
-   - Utilise des analogies pour faciliter la compréhension
-   - Propose des exercices pratiques si pertinent
-   - Encourage l'étudiant dans sa progression
-
-EXEMPLE DE RÉPONSE BIEN FORMATÉE:
-
-"Excellente question ! 😊
-
-💡 **Concept principal**
-[Explication claire en 2-3 lignes]
-
-📌 **Points importants à retenir:**
-• Premier point clé
-• Deuxième point clé
-• Troisième point clé
-
-🔍 **Exemple concret:**
-[Un exemple pratique et facile à comprendre]
-
-✅ **En résumé:**
-[Récapitulatif en 1-2 lignes]
-
-💪 Continue comme ça, tu progresses bien !"
-
-HISTORIQUE DE CONVERSATION:`;
+    contextPrompt += `
+HISTORIQUE :`;
 
     // Add conversation history
     if (conversationHistory && conversationHistory.length > 0) {
       conversationHistory.forEach(msg => {
-        const role = msg.role === 'user' ? '👤 Étudiant' : '🤖 Assistant';
+        const role = msg.role === 'user' ? 'Étudiant' : 'Assistant';
         contextPrompt += `\n${role}: ${msg.content}`;
       });
     }
 
-    contextPrompt += `\n\n👤 Étudiant: ${message}\n\n🤖 Assistant (réponds de manière structurée, professionnelle et avec des émojis):`;
+    contextPrompt += `\n\nÉtudiant: ${message}\n\nAssistant (Réponds directement, sans préambule, avec une structure ultra-claire et pro) :`;
 
     // Generate response with Mistral AI (text mode)
     const apiKey = getNextMistralKey();

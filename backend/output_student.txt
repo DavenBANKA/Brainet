@@ -1,0 +1,2 @@
+﻿Error: invalid input syntax for type uuid: "X4JogI4cNVarTWSy5tGUZoFd2oj1"
+RPC Error (likely function missing): Could not find the function public.get_table_info(table_name) in the schema cache

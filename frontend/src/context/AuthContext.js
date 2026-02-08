@@ -26,7 +26,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   // Configuration axios
-  axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:3000/api';
+  axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -35,16 +35,27 @@ export const AuthProvider = ({ children }) => {
         const token = await firebaseUser.getIdToken();
         axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
-        const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['', ''];
-        const userData = {
+        let userData = {
           id: firebaseUser.uid,
           uid: firebaseUser.uid,
           email: firebaseUser.email,
-          displayName: firebaseUser.displayName,
-          firstName: names[0] || '',
-          lastName: names.slice(1).join(' ') || '',
           role: 'student'
         };
+
+        // FETCH FULL PROFILE FROM BACKEND
+        try {
+          const { data: profile } = await axios.get(`/students/${firebaseUser.uid}`);
+          if (profile) {
+            userData = { ...userData, ...profile };
+          }
+        } catch (err) {
+          console.warn("Impossible de récupérer le profil complet, utilisation des données Firebase", err);
+          // Fallback to Firebase data
+          const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['', ''];
+          userData.firstName = names[0] || '';
+          userData.lastName = names.slice(1).join(' ') || '';
+          userData.displayName = firebaseUser.displayName;
+        }
 
         setUser(userData);
         localStorage.setItem('user', JSON.stringify(userData));
@@ -56,12 +67,16 @@ export const AuthProvider = ({ children }) => {
 
         if (storedOrgToken && orgData) {
           const parsedOrg = JSON.parse(orgData);
+          // Optional: Verify org token validity or re-fetch org profile here
           setUser(parsedOrg);
           axios.defaults.headers.common['Authorization'] = `Bearer ${storedOrgToken}`;
         } else {
           setUser(null);
           localStorage.removeItem('user');
           localStorage.removeItem('token');
+          // Clean org data too
+          localStorage.removeItem('organization');
+          localStorage.removeItem('org_token');
           delete axios.defaults.headers.common['Authorization'];
         }
       }

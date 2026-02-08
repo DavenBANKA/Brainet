@@ -58,7 +58,7 @@ const FavoritesPage = () => {
                     } else if (item_type === 'post') {
                         const avatarPath = details.author?.avatar_url || details.author?.logo_url;
                         const avatarUrl = avatarPath
-                            ? (avatarPath.startsWith('http') ? avatarPath : `http://localhost:3000${avatarPath}`)
+                            ? (avatarPath.startsWith('http') ? avatarPath : `http://localhost:5000${avatarPath}`)
                             : null;
 
                         return {
@@ -103,8 +103,8 @@ const FavoritesPage = () => {
     };
 
     const handleOpen = (fav) => {
-        if (fav.type === 'course') navigate(`/dashboard/courses/${fav.id}`);
-        else if (fav.type === 'module') navigate(`/dashboard/modules/${fav.id}`);
+        if (fav.type === 'course') navigate(`/dashboard/course-overview`);
+        else if (fav.type === 'module') navigate(`/dashboard/module/${fav.id}`);
         else if (fav.type === 'post') navigate(`/dashboard/social`);
     };
 

@@ -34,12 +34,13 @@ const AIBrainetPage = () => {
     const inputRef = useRef(null);
 
     useEffect(() => {
+        if (!user?.id) return;
         const savedHistory = JSON.parse(localStorage.getItem(`brainet_ai_history_${user.id}`) || '[]');
         setChatHistory(savedHistory);
         if (savedHistory.length > 0) {
             handleSelectChat(savedHistory[0]);
         }
-    }, [user.id]);
+    }, [user?.id]);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -64,6 +65,7 @@ const AIBrainetPage = () => {
     };
 
     const saveChatToHistory = (newMessages) => {
+        if (!user?.id) return;
         const history = JSON.parse(localStorage.getItem(`brainet_ai_history_${user.id}`) || '[]');
         let updatedHistory;
 
@@ -126,6 +128,7 @@ const AIBrainetPage = () => {
     };
 
     const deleteChat = (id, e) => {
+        if (!user?.id) return;
         e.stopPropagation();
         const history = chatHistory.filter(h => h.id !== id);
         localStorage.setItem(`brainet_ai_history_${user.id}`, JSON.stringify(history));
@@ -136,129 +139,189 @@ const AIBrainetPage = () => {
     };
 
     const formatMessage = (content) => {
-        const elements = [];
+        if (!content) return null;
         const lines = content.split('\n');
+        const elements = [];
         let currentList = [];
         let listType = null;
         let inCodeBlock = false;
         let codeBlockContent = [];
+        let currentTableRows = [];
 
-        lines.forEach((line, i) => {
-            // Handle code blocks
-            if (line.trim().startsWith('```')) {
-                if (inCodeBlock) {
-                    elements.push(
-                        <pre key={`code-${i}`}>
-                            <code>{codeBlockContent.join('\n')}</code>
-                        </pre>
-                    );
-                    codeBlockContent = [];
-                    inCodeBlock = false;
-                } else {
-                    inCodeBlock = true;
-                }
-                return;
-            }
-
-            if (inCodeBlock) {
-                codeBlockContent.push(line);
-                return;
-            }
-
-            // Flush current list if needed
-            const isListItem = line.trim().match(/^[-*•]\s/) || line.trim().match(/^\d+\.\s/);
-            if (!isListItem && currentList.length > 0) {
+        const flushList = (index) => {
+            if (currentList.length > 0) {
+                const ListTag = listType === 'ol' ? 'ol' : 'ul';
                 elements.push(
-                    <ul key={`list-${i}`}>
+                    <ListTag key={`list-${index}`} className="ai-list-refined">
                         {currentList.map((item, idx) => (
                             <li key={idx}>{parseLine(item)}</li>
                         ))}
-                    </ul>
+                    </ListTag>
                 );
                 currentList = [];
                 listType = null;
             }
+        };
 
-            // Handle list items
-            if (line.trim().match(/^[-*•]\s/)) {
-                currentList.push(line.replace(/^[-*•]\s/, '').trim());
+        const flushTable = (index) => {
+            if (currentTableRows.length > 0) {
+                const dataRows = currentTableRows.filter(row => !row.trim().match(/^\|?\s*[:\-|\s]+\s*\|?$/));
+                if (dataRows.length > 0) {
+                    const parseRow = (row) => {
+                        const cells = row.split('|');
+                        if (row.trim().startsWith('|')) cells.shift();
+                        if (row.trim().endsWith('|')) cells.pop();
+                        return cells.map(c => c.trim());
+                    };
+
+                    elements.push(
+                        <div className="table-container-elite" key={`table-${index}`}>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        {parseRow(dataRows[0]).map((cell, idx) => (
+                                            <th key={idx}>{parseLine(cell)}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {dataRows.slice(1).map((row, rIdx) => (
+                                        <tr key={rIdx}>
+                                            {parseRow(row).map((cell, cIdx) => (
+                                                <td key={cIdx}>{parseLine(cell)}</td>
+                                            ))}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    );
+                }
+                currentTableRows = [];
+            }
+        };
+
+        lines.forEach((line, i) => {
+            const trimmedLine = line.trim();
+
+            // 1. Code Blocks
+            if (trimmedLine.startsWith('```')) {
+                if (inCodeBlock) {
+                    elements.push(
+                        <div className="code-block-wrapper" key={`code-${i}`}>
+                            <pre><code>{codeBlockContent.join('\n')}</code></pre>
+                        </div>
+                    );
+                    codeBlockContent = [];
+                    inCodeBlock = false;
+                } else {
+                    flushList(i); flushTable(i);
+                    inCodeBlock = true;
+                }
+                return;
+            }
+            if (inCodeBlock) { codeBlockContent.push(line); return; }
+
+            // 2. Horizontal Rules
+            if (trimmedLine.match(/^([-*_])\1{2,}$/)) {
+                flushList(i); flushTable(i);
+                elements.push(<hr key={`hr-${i}`} className="ai-hr" />);
                 return;
             }
 
-            if (line.trim().match(/^\d+\.\s/)) {
-                currentList.push(line.replace(/^\d+\.\s/, '').trim());
-                listType = 'ol';
+            // 3. Blockquotes
+            if (trimmedLine.startsWith('>')) {
+                flushList(i); flushTable(i);
+                elements.push(<blockquote key={`bq-${i}`} className="ai-blockquote">{parseLine(trimmedLine.substring(1).trim())}</blockquote>);
                 return;
             }
 
-            // Handle headers
-            if (line.trim().startsWith('### ')) {
-                elements.push(<h3 key={i}>{parseLine(line.replace(/^###\s/, ''))}</h3>);
+            // 4. Tables
+            const isTableRow = trimmedLine.includes('|') && (trimmedLine.startsWith('|') || trimmedLine.match(/.*|.*/));
+            if (isTableRow) {
+                flushList(i);
+                currentTableRows.push(line);
                 return;
+            } else {
+                flushTable(i);
             }
-            if (line.trim().startsWith('## ')) {
-                elements.push(<h2 key={i}>{parseLine(line.replace(/^##\s/, ''))}</h2>);
-                return;
-            }
-            if (line.trim().startsWith('# ')) {
-                elements.push(<h1 key={i}>{parseLine(line.replace(/^#\s/, ''))}</h1>);
+
+            // 5. Headers
+            const headerMatch = trimmedLine.match(/^(#{1,6})\s+(.*)/);
+            if (headerMatch) {
+                flushList(i);
+                const level = headerMatch[1].length;
+                const text = headerMatch[2];
+                const HeaderTag = `h${level}`;
+                elements.push(<HeaderTag key={i} className={`ai-h${level}`}>{parseLine(text)}</HeaderTag>);
                 return;
             }
 
-            // Empty lines
-            if (line.trim() === '') {
-                return; // Skip empty lines for cleaner output
+            // 6. Lists
+            const bulletMatch = trimmedLine.match(/^[-*•]\s+(.*)/);
+            const numberMatch = trimmedLine.match(/^\d+\.\s+(.*)/);
+            if (bulletMatch || numberMatch) {
+                const newType = numberMatch ? 'ol' : 'ul';
+                const text = bulletMatch ? bulletMatch[1] : numberMatch[1];
+                if (listType && listType !== newType) flushList(i);
+                listType = newType;
+                currentList.push(text);
+                return;
+            }
+            flushList(i);
+
+            if (trimmedLine === '') {
+                elements.push(<div key={`br-${i}`} className="ai-spacer" />);
+                return;
             }
 
-            // Regular paragraphs
+            // 7. Paragraphs
             elements.push(<p key={i}>{parseLine(line)}</p>);
         });
 
-        // Flush remaining list
-        if (currentList.length > 0) {
-            const ListTag = listType === 'ol' ? 'ol' : 'ul';
-            elements.push(
-                <ListTag key={`list-end`}>
-                    {currentList.map((item, idx) => (
-                        <li key={idx}>{parseLine(item)}</li>
-                    ))}
-                </ListTag>
-            );
-        }
-
+        flushList('final-l'); flushTable('final-t');
         return elements;
     };
 
     const parseLine = (text) => {
         if (!text) return '';
+        let result = [text];
 
-        // Replace **bold** with <strong>
-        let parts = text.split(/(\*\*.*?\*\*)/g);
-        parts = parts.map((part, i) => {
-            if (part.startsWith('**') && part.endsWith('**')) {
-                return <strong key={`b-${i}`}>{part.substring(2, part.length - 2)}</strong>;
-            }
-            return part;
-        });
+        // 1. Bold **text**
+        result = flatMapParts(result, /(\*\*.*?\*\*)/g, (part) => (
+            <strong key={Math.random()}>{part.substring(2, part.length - 2)}</strong>
+        ));
 
-        // Replace inline `code` with <code>
-        const result = [];
-        parts.forEach((part, i) => {
-            if (typeof part === 'string') {
-                const codeParts = part.split(/(`.*?`)/g);
-                codeParts.forEach((cp, j) => {
-                    if (cp.startsWith('`') && cp.endsWith('`')) {
-                        result.push(<code key={`c-${i}-${j}`}>{cp.substring(1, cp.length - 1)}</code>);
-                    } else if (cp) {
-                        result.push(<span key={`s-${i}-${j}`}>{cp}</span>);
+        // 2. Italics *text* or _text_
+        result = flatMapParts(result, /(\*.*?\*|_.*?_)/g, (part) => (
+            <em key={Math.random()}>{part.substring(1, part.length - 1)}</em>
+        ));
+
+        // 3. Inline Code `text`
+        result = flatMapParts(result, /(`.*?`)/g, (part) => (
+            <code key={Math.random()} className="ai-inline-code">{part.substring(1, part.length - 1)}</code>
+        ));
+
+        return result;
+    };
+
+    const flatMapParts = (arr, regex, componentFn) => {
+        const newArr = [];
+        arr.forEach(item => {
+            if (typeof item === 'string') {
+                const parts = item.split(regex);
+                parts.forEach(part => {
+                    if (part.match(regex)) {
+                        newArr.push(componentFn(part));
+                    } else if (part) {
+                        newArr.push(part);
                     }
                 });
             } else {
-                result.push(part);
+                newArr.push(item);
             }
         });
-
-        return result;
+        return newArr;
     };
 
     return (
@@ -305,7 +368,7 @@ const AIBrainetPage = () => {
                         <div className={`user-avatar-small ${user?.avatar_url ? 'has-img' : ''}`}>
                             {user?.avatar_url ? (
                                 <img
-                                    src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:3000${user.avatar_url}`}
+                                    src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`}
                                     alt={user.firstName}
                                 />
                             ) : (
@@ -327,14 +390,11 @@ const AIBrainetPage = () => {
                             {isSidebarOpen ? <PanelLeftClose size={20} /> : <PanelLeftOpen size={20} />}
                         </button>
                         <div className="ai-avatar-glow">
-                            <div className="brainet-logo-minimal">
-                                <img src="/logo.png" alt="Brainet" className="brainet-header-logo" />
-                            </div>
+                            <img src="/logo.png" alt="Brainet" className="brainet-header-logo" />
                             <div className="status-dot"></div>
                         </div>
                         <div className="ai-name-details">
                             <h3>Brainet AI Assistant</h3>
-                            <div className="ai-badge-pro">CORE ENGINE V4.0</div>
                         </div>
                     </div>
 

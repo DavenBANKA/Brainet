@@ -8,19 +8,30 @@ export const feedbackService = {
     async getAllPublicFeedbacks() {
         const { data, error } = await supabase
             .from('feedbacks')
-            .select(`
-                *,
-                student:user_id (
-                    first_name,
-                    last_name,
-                    avatar_url
-                )
-            `)
+            .select('*')
             .eq('is_public', true)
             .order('created_at', { ascending: false });
 
         if (error) throw error;
-        return data;
+
+        // Manually fetch student data for each feedback
+        const enriched = await Promise.all((data || []).map(async (feedback) => {
+            if (feedback.user_id) {
+                const { data: student } = await supabase
+                    .from('students')
+                    .select('first_name, last_name, avatar_url')
+                    .eq('id', feedback.user_id)
+                    .maybeSingle();
+
+                return {
+                    ...feedback,
+                    student: student || null
+                };
+            }
+            return feedback;
+        }));
+
+        return enriched;
     },
 
     /**

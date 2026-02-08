@@ -85,7 +85,7 @@ const MainApp = () => {
   }
 
   return (
-    <Router>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         {/* Global Entry Point */}
         <Route path="/" element={<RootRedirect />} />

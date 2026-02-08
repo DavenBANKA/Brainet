@@ -196,14 +196,14 @@ const Dashboard = () => {
               <div className="elite-profile-header">
                 <div className={`elite-avatar-box ${user?.avatar_url ? 'no-bg' : ''}`}>
                   {user?.avatar_url ? (
-                    <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:3000${user.avatar_url}`} alt="Profil" className="elite-avatar-img" />
+                    <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`} alt="Profil" className="elite-avatar-img" />
                   ) : (
-                    <>{user?.firstName?.[0]}{user?.lastName?.[0]}</>
+                    <>{(user?.firstName || user?.first_name || user?.name || user?.email || '?')[0].toUpperCase()}{(user?.lastName || user?.last_name || '')[0]?.toUpperCase()}</>
                   )}
                   <div className="elite-status-pulsar"></div>
                 </div>
                 <div className="elite-id-stack">
-                  <strong>{user?.firstName ? `${user.firstName} ${user.lastName || ''}` : user?.name}</strong>
+                  <strong>{user?.firstName ? `${user.firstName} ${user.lastName || ''}` : (user?.first_name ? `${user.first_name} ${user.last_name || ''}` : (user?.name || 'Utilisateur'))}</strong>
                   <span className="elite-rank-tag">{user?.role === 'organization' ? 'COMPTE ENTREPRISE' : 'RANG : ÉLITE PLATINE'}</span>
                 </div>
               </div>
@@ -235,6 +235,12 @@ const Dashboard = () => {
                   <div className="action-icon-circle grey"><MoreHorizontal size={18} /></div>
                   <span>Paramètres</span>
                 </div>
+                {role === 'organization' && (
+                  <div className="elite-action-item" onClick={() => navigate('/dashboard/admin')}>
+                    <div className="action-icon-circle admin"><ShieldCheck size={18} /></div>
+                    <span>Espace Admin</span>
+                  </div>
+                )}
               </nav>
             </div>
 
@@ -440,7 +446,7 @@ const Dashboard = () => {
                     <div className="leader-profile-flow">
                       <div className={`leader-avatar-mini ${entry.student?.avatar_url ? 'has-img' : ''}`}>
                         {entry.student?.avatar_url ? (
-                          <img src={entry.student.avatar_url.startsWith('http') ? entry.student.avatar_url : `http://localhost:3000${entry.student.avatar_url}`} alt="avatar" />
+                          <img src={entry.student.avatar_url.startsWith('http') ? entry.student.avatar_url : `http://localhost:5000${entry.student.avatar_url}`} alt="avatar" />
                         ) : (
                           <>{entry.student.firstName?.[0]}</>
                         )}
@@ -528,6 +534,11 @@ const Dashboard = () => {
               <Bell size={20} />
               {unreadCounts.notifications > 0 && <span className="nav-badge-elite">{unreadCounts.notifications}</span>}
               <span className="premium-tooltip">Alertes</span>
+            </NavLink>
+
+            <NavLink to="/dashboard/favorites" className={({ isActive }) => `nav-item-elite ${isActive ? 'active' : ''}`}>
+              <Bookmark size={20} />
+              <span className="premium-tooltip">Mes Favoris</span>
             </NavLink>
 
             <NavLink to="/dashboard/constellation" className={({ isActive }) => `nav-item-elite ${isActive ? 'active' : ''}`}>

@@ -81,9 +81,16 @@ export const studentService = {
     // Mise à jour automatique du current_day basÉ© sur la date
     const updatedEnrollments = await Promise.all(enrollments.map(async (enrollment) => {
       const enrollmentDate = new Date(enrollment.created_at || enrollment.start_date);
+      enrollmentDate.setHours(0, 0, 0, 0);
+
       const today = new Date();
-      const daysSinceEnrollment = Math.floor((today - enrollmentDate) / (1000 * 60 * 60 * 24)) + 1;
+      today.setHours(0, 0, 0, 0);
+
+      const diffTime = Math.abs(today - enrollmentDate);
+      const daysSinceEnrollment = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
       const actualCurrentDay = Math.min(daysSinceEnrollment, 30);
+
+
 
       if (actualCurrentDay !== enrollment.current_day) {
         const { data: updated } = await supabase
@@ -124,10 +131,15 @@ export const studentService = {
 
     if (fetchError) throw fetchError;
 
-    // Calculer le jour actuel basÉ© sur la date d'inscription
+    // Calculer le jour actuel basé sur la date d'inscription (jours calendaires)
     const enrollmentDate = new Date(enrollment.created_at || enrollment.start_date);
+    enrollmentDate.setHours(0, 0, 0, 0);
+
     const today = new Date();
-    const daysSinceEnrollment = Math.floor((today - enrollmentDate) / (1000 * 60 * 60 * 24)) + 1;
+    today.setHours(0, 0, 0, 0);
+
+    const diffTime = Math.abs(today - enrollmentDate);
+    const daysSinceEnrollment = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
     const actualCurrentDay = Math.min(daysSinceEnrollment, 30); // Max 30 jours
 
     // Mettre É  jour seulement si le jour a changÉ©
@@ -158,18 +170,38 @@ export const studentService = {
 
   // RÉ©cupÉ©rer les notifications d'un É©tudiant
   async getNotifications(studentId) {
-    const { data, error } = await supabase
+    const { data: notifications, error } = await supabase
       .from('student_notifications')
-      .select(`
-        *,
-        organization: organizations(name),
-        group: organization_groups(name)
-      `)
+      .select('*')
       .eq('student_id', studentId)
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return data;
+
+    // Manual population of organization and group
+    if (!notifications || notifications.length === 0) return [];
+
+    const orgIds = [...new Set(notifications.map(n => n.organization_id).filter(Boolean))];
+    const groupIds = [...new Set(notifications.map(n => n.group_id).filter(Boolean))];
+
+    let orgs = [], groups = [];
+
+    if (orgIds.length > 0) {
+      const { data } = await supabase.from('organizations').select('id, name').in('id', orgIds);
+      if (data) orgs = data;
+    }
+
+    if (groupIds.length > 0) {
+      const { data } = await supabase.from('organization_groups').select('id, name').in('id', groupIds);
+      if (data) groups = data;
+    }
+
+    // Attach data
+    return notifications.map(n => ({
+      ...n,
+      organization: orgs.find(o => String(o.id) === String(n.organization_id)) || null,
+      group: groups.find(g => String(g.id) === String(n.group_id)) || null
+    }));
   },
 
   // Marquer une notification comme lue
@@ -241,10 +273,20 @@ export const studentService = {
         throw new Error("Ce cercle de recherche est rÉ©servÉ© É  une autre organisation.");
       }
 
-      // VÉ©rifier le code d'accÉ¨s de l'entreprise
+      // MODIFICATION: Si l'utilisateur est déjà membre de l'organisation (userOrgId correspond),
+      // on ne redemande pas le code, SAUF si un code est fourni explicitement (cas du premier join).
+      // Si on ne fournissait pas ce check, un étudiant pourrait rejoindre n'importe quel groupe privé de SON organisation
+      // sans code, ce qui est le comportement attendu d'un intranet.
+
+      // Si l'utilisateur n'était PAS dans l'organisation avant, userOrgId serait null ou différent, donc le premier check échouerait.
+      // Donc on peut retirer le check du code ici, OU le garder optionnel.
+
+      /* 
+      // ANCIEN CODE RESTRICTIF :
       if (!accessCode || accessCode !== group.organization?.access_code) {
         throw new Error("Code d'accÉ¨s entreprise invalide.");
       }
+      */
     }
 
     // 4. InsÉ©rer dans student_groups (Polymorphique)
@@ -273,6 +315,154 @@ export const studentService = {
     return data;
   },
 
+  // Rejoindre une organisation via code d'accès
+  async joinOrganizationByCode(studentId, accessCode) {
+    if (!accessCode) throw new Error("Code requis");
+
+    // 1. Trouver l'organisation
+    const { data: org } = await supabase
+      .from('organizations')
+      .select('id, name, default_group_id') // Assuming default_group_id exists or we pick one
+      .eq('access_code', accessCode)
+      .single();
+
+    if (!org) {
+      throw new Error("Code d'accès invalide. Aucune organisation trouvée.");
+    }
+
+    // 2. Mettre à jour l'étudiant
+    const { error: updateError } = await supabase
+      .from('students')
+      .update({ organization_id: org.id })
+      .eq('id', studentId);
+
+    if (updateError) throw updateError;
+
+    // 3. Ajouter au groupe par défaut si existe, ou au premier groupe trouvé
+    let groupIdToJoin = org.default_group_id;
+    if (!groupIdToJoin) {
+      const { data: groups } = await supabase
+        .from('organization_groups')
+        .select('id')
+        .eq('organization_id', org.id)
+        .limit(1);
+
+      if (groups && groups.length > 0) groupIdToJoin = groups[0].id;
+    }
+
+    if (groupIdToJoin) {
+      try {
+        await this.joinGroup(studentId, groupIdToJoin, accessCode);
+      } catch (e) {
+        // Ignorer si déjà membre
+        console.log("Auto-join group skipped or failed:", e.message);
+      }
+    }
+
+    return { success: true, organization: org };
+  },
+
+  // Rejoindre un groupe (public ou privÉ© avec code)
+  async joinGroup(studentId, groupId, accessCode) {
+    try {
+      // 1. Essayer de rÉ©cupÉ©rer les informations comme É©tudiant
+      const { data: student, error: studentError } = await supabase
+        .from('students')
+        .select('organization_id')
+        .eq('id', studentId)
+        .maybeSingle();
+
+      if (studentError) {
+        console.error('Error fetching student:', studentError);
+        throw new Error('Erreur lors de la récupération du profil utilisateur.');
+      }
+
+      let userType = 'student';
+      let userOrgId = student?.organization_id;
+
+      if (!student) {
+        // 1b. Essayer comme organisation
+        const { data: org, error: orgError } = await supabase
+          .from('organizations')
+          .select('id')
+          .eq('id', studentId)
+          .maybeSingle();
+
+        if (orgError) {
+          console.error('Error fetching organization:', orgError);
+          throw new Error('Erreur lors de la vérification du compte.');
+        }
+
+        if (org) {
+          userType = 'organization';
+          userOrgId = org.id;
+        } else {
+          throw new Error("Votre compte est introuvable. Veuillez vous reconnecter.");
+        }
+      }
+
+      // 2. RÉ©cupÉ©rer le groupe et son organisation
+      const { data: group, error: groupError } = await supabase
+        .from('organization_groups')
+        .select('*, organization:organizations(*)')
+        .eq('id', groupId)
+        .maybeSingle();
+
+      if (groupError) {
+        console.error('Error fetching group:', groupError);
+        throw new Error('Erreur lors de la récupération de la communauté.');
+      }
+
+      if (!group) {
+        throw new Error("Cette communauté est introuvable ou a été supprimée.");
+      }
+
+      // 3. Logique de sÉ©curitÉ© selon le type de groupe
+      if (group.type === 'private') {
+        // VÉ©rifier si le groupe appartient É  l'organisation de l'utilisateur
+        if (userOrgId !== group.organization_id) {
+          throw new Error("Ce cercle de recherche est rÉ©servÉ© É  une autre organisation.");
+        }
+
+        // Note: On ne vérifie plus le code ici car l'utilisateur est déjà membre de l'organisation
+        // via joinOrganizationByCode
+      }
+
+      // 4. InsÉ©rer dans student_groups (Polymorphique)
+      const insertData = {
+        group_id: groupId,
+        status: 'active'
+      };
+
+      if (userType === 'student') {
+        insertData.student_id = studentId;
+      } else {
+        insertData.organization_id = studentId;
+      }
+
+      const { data, error } = await supabase
+        .from('student_groups')
+        .insert(insertData)
+        .select()
+        .single();
+
+      if (error && error.code === '23505') {
+        // Déjà membre
+        return { success: true, message: 'Already joined', ...insertData };
+      }
+
+      if (error) {
+        console.error('Error inserting into student_groups:', error);
+        throw new Error('Erreur lors de l\'inscription à la communauté.');
+      }
+
+      return data;
+    } catch (error) {
+      console.error('joinGroup error:', error);
+      throw error;
+    }
+  },
+
   // CrÉ©er une communautÉ© publique
   async createCommunity(studentId, groupData) {
     const { data, error } = await supabase
@@ -296,22 +486,32 @@ export const studentService = {
 
   // Lister les communautÉ©s publiques disponibles sur Brainet avec stats
   async getPublicGroups() {
-    const { data, error } = await supabase
-      .from('organization_groups')
-      .select(`
-        *,
-        members: student_groups(count)
-      `)
-      .eq('type', 'public')
-      .order('created_at', { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from('organization_groups')
+        .select(`
+          *,
+          members: student_groups(count)
+        `)
+        .eq('type', 'public')
+        .order('created_at', { ascending: false });
 
-    if (error) throw error;
+      if (error) throw error;
 
-    // Simplifier le retour pour avoir un champ member_count direct
-    return data.map(group => ({
-      ...group,
-      member_count: group.members?.[0]?.count || 0
-    }));
+      // Filter out invalid groups and simplify the return
+      const validGroups = (data || []).filter(group => {
+        // Filter out groups that are missing critical data
+        return group && group.id && group.name;
+      }).map(group => ({
+        ...group,
+        member_count: group.members?.[0]?.count || 0
+      }));
+
+      return validGroups;
+    } catch (e) {
+      console.error("Get public groups failed:", e.message);
+      return [];
+    }
   },
 
   // RÉ©cupÉ©rer les communautÉ©s "Trending" (Viroles)

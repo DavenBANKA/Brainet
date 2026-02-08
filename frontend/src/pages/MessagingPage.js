@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
+import EmojiPicker from 'emoji-picker-react';
 import {
     Search,
     Send,
@@ -18,7 +20,9 @@ import {
     Shield,
     Mic,
     MoreHorizontal,
-    X
+    X,
+    File as FileIcon,
+    Download
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import formatDistanceToNow from 'date-fns/formatDistanceToNow';
@@ -26,7 +30,9 @@ import { fr } from 'date-fns/locale/fr';
 import './MessagingPage.css';
 
 const MessagingPage = () => {
-    const { user } = useAuth();
+    const { user, role } = useAuth();
+    const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
     const [conversations, setConversations] = useState([]);
     const [activeConv, setActiveConv] = useState(null);
     const [messages, setMessages] = useState([]);
@@ -34,41 +40,73 @@ const MessagingPage = () => {
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
-    const [showStickerPicker, setShowStickerPicker] = useState(false);
+    const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const messagesEndRef = useRef(null);
-    const stickerPickerRef = useRef(null);
-
-    const STICKERS = [
-        { id: 's1', char: '🚀', name: 'Rocket' }, { id: 's2', char: '💎', name: 'Diamond' },
-        { id: 's3', char: '🔥', name: 'Fire' }, { id: 's4', char: '🧠', name: 'Brain' },
-        { id: 's5', char: '⚡', name: 'Zap' }, { id: 's6', char: '🏆', name: 'Trophy' },
-        { id: 's7', char: '🌟', name: 'Star' }, { id: 's8', char: '💻', name: 'Tech' },
-        { id: 's9', char: '🦁', name: 'Lion' }, { id: 's10', char: '👑', name: 'Crown' },
-        { id: 's11', char: '🦄', name: 'Unicorn' }, { id: 's12', char: '🌈', name: 'Rainbow' },
-        { id: 's13', char: '🎨', name: 'Art' }, { id: 's14', char: '🍕', name: 'Pizza' },
-        { id: 's15', char: '📈', name: 'Chart' }, { id: 's16', char: '🛡️', name: 'Shield' },
-        { id: 's17', char: '🌍', name: 'World' }, { id: 's18', char: '🎮', name: 'Game' },
-        { id: 's19', char: '🦾', name: 'Power' }, { id: 's20', char: '🧘', name: 'Zen' },
-        { id: 's21', char: '🥂', name: 'Cheers' }, { id: 's22', char: '🎁', name: 'Gift' },
-        { id: 's23', char: '🎭', name: 'Drama' }, { id: 's24', char: '🛸', name: 'UFO' },
-        { id: 's25', char: '🎸', name: 'Rock' }, { id: 's26', char: '🧩', name: 'Puzzle' },
-        { id: 's27', char: '🤖', name: 'Robot' }, { id: 's28', char: '🧜', name: 'Magic' },
-        { id: 's29', char: '🦅', name: 'Eagle' }, { id: 's30', char: '🌋', name: 'Volcano' }
-    ];
+    const emojiPickerRef = useRef(null);
+    const fileInputRef = useRef(null);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (stickerPickerRef.current && !stickerPickerRef.current.contains(event.target)) {
-                setShowStickerPicker(false);
+            if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target)) {
+                setShowEmojiPicker(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    const initHandledRef = useRef(false);
+
     useEffect(() => {
-        fetchConversations();
-    }, []);
+        const initialize = async () => {
+            if (!user?.id) return;
+
+            // On ne veut le loading screen que pour le tout premier chargement
+            if (conversations.length === 0) setLoading(true);
+
+            try {
+                // 1. Récupération de la liste
+                const res = await axios.get(`/messages/conversations/${user.id}`);
+                const currentConvs = res.data;
+                setConversations(currentConvs);
+
+                // 2. Vérification s'il y a une demande d'ouverture automatique
+                const targetId = searchParams.get('userId');
+                const targetType = searchParams.get('userType') || 'student';
+
+                if (targetId && targetId !== 'null' && targetId !== 'undefined' && targetId !== user.id && !initHandledRef.current) {
+                    console.log('🔵 Auto-init messaging with:', targetId);
+
+                    const initRes = await axios.post('/messages/conversations/init', {
+                        userId1: user.id,
+                        type1: role || 'student',
+                        userId2: targetId,
+                        type2: targetType
+                    });
+
+                    const conversationId = initRes.data.conversationId;
+                    const refreshRes = await axios.get(`/messages/conversations/${user.id}`);
+                    const updatedConvs = refreshRes.data;
+                    setConversations(updatedConvs);
+
+                    const targetConv = updatedConvs.find(c => String(c.id) === String(conversationId));
+                    if (targetConv) {
+                        console.log('🎯 Basculement vers la conversation:', targetConv.id);
+                        setActiveConv(targetConv);
+                        initHandledRef.current = true;
+                        // Nettoyage URL
+                        navigate('/dashboard/messages', { replace: true });
+                    }
+                }
+            } catch (err) {
+                console.error("❌ Erreur d'initialisation messagerie:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        initialize();
+    }, [user?.id, searchParams, role, navigate]);
 
     useEffect(() => {
         if (activeConv) {
@@ -109,17 +147,17 @@ const MessagingPage = () => {
     const handleSendMessage = async (e, type = 'text', content = null) => {
         if (e) e.preventDefault();
         const finalContent = content || newMessage;
-        if (!finalContent.trim() || !activeConv) return;
+        if (!finalContent.trim() && type === 'text' && !content) return;
+        if (!activeConv) return;
 
         setSending(true);
         if (type === 'text') setNewMessage('');
-        if (type === 'sticker') setShowStickerPicker(false);
 
         try {
             const res = await axios.post('/messages/messages', {
                 conversationId: activeConv.id,
                 senderId: user.id,
-                senderType: 'student',
+                senderType: role || 'student',
                 content: finalContent,
                 mediaType: type
             });
@@ -132,8 +170,28 @@ const MessagingPage = () => {
         }
     };
 
-    const handleSendSticker = (sticker) => {
-        handleSendMessage(null, 'sticker', sticker.char);
+    const handleFileUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file || !activeConv) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            setSending(true);
+            const uploadRes = await axios.post('/upload/media', formData);
+            const { url, type, filename } = uploadRes.data;
+
+            await handleSendMessage(null, type, url);
+        } catch (error) {
+            console.error('File upload error:', error);
+        } finally {
+            setSending(false);
+        }
+    };
+
+    const onEmojiClick = (emojiData) => {
+        setNewMessage(prev => prev + emojiData.emoji);
     };
 
     const filteredConversations = (conversations || []).filter(conv => {
@@ -158,25 +216,28 @@ const MessagingPage = () => {
                 {/* SIDEBAR */}
                 <aside className={`messaging-sidebar ${activeConv ? 'hidden-mobile' : ''}`}>
                     <div className="sidebar-header">
-                        <h2>Messages</h2>
+                        <div className="user-avatar-small">
+                            {user?.avatar_url ? (
+                                <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`} alt="Moi" />
+                            ) : (
+                                <div className="avatar-placeholder-small">{user?.name?.[0]?.toUpperCase() || 'M'}</div>
+                            )}
+                        </div>
                         <div className="header-actions">
-                            <MoreHorizontal size={20} className="action-icon" />
+                            <Clock size={20} title="Statut" className="action-icon" />
+                            <Smile size={20} title="Nouveaux message" className="action-icon" />
+                            <MoreVertical size={20} title="Menu" className="action-icon" />
                         </div>
                     </div>
 
                     <div className="search-box">
+                        <Search size={18} className="search-icon" />
                         <input
                             type="text"
-                            placeholder="Rechercher une discussion..."
+                            placeholder="Rechercher ou démarrer une discussion"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
-                        <Search size={18} className="search-icon" />
-                        {searchTerm && (
-                            <button className="clear-search-btn" onClick={clearSearch}>
-                                <X size={16} />
-                            </button>
-                        )}
                     </div>
 
                     <div className="conversations-list">
@@ -189,9 +250,9 @@ const MessagingPage = () => {
                                 >
                                     <div className="conv-avatar">
                                         {conv.otherParticipant.avatar_url ? (
-                                            <img src={conv.otherParticipant.avatar_url.startsWith('http') ? conv.otherParticipant.avatar_url : `http://localhost:3000${conv.otherParticipant.avatar_url}`} alt="" />
+                                            <img src={conv.otherParticipant.avatar_url.startsWith('http') ? conv.otherParticipant.avatar_url : `http://localhost:5000${conv.otherParticipant.avatar_url}`} alt="" />
                                         ) : (
-                                            <div className="avatar-placeholder">{conv.otherParticipant.name[0]}</div>
+                                            <div className="avatar-placeholder">{(conv.otherParticipant?.name?.[0] || 'U').toUpperCase()}</div>
                                         )}
                                         <div className="online-status"></div>
                                     </div>
@@ -231,9 +292,9 @@ const MessagingPage = () => {
                                     </button>
                                     <div className="chat-avatar">
                                         {activeConv.otherParticipant.avatar_url ? (
-                                            <img src={activeConv.otherParticipant.avatar_url.startsWith('http') ? activeConv.otherParticipant.avatar_url : `http://localhost:3000${activeConv.otherParticipant.avatar_url}`} alt="" />
+                                            <img src={activeConv.otherParticipant.avatar_url.startsWith('http') ? activeConv.otherParticipant.avatar_url : `http://localhost:5000${activeConv.otherParticipant.avatar_url}`} alt="" />
                                         ) : (
-                                            <div className="avatar-placeholder">{activeConv.otherParticipant.name[0]}</div>
+                                            <div className="avatar-placeholder">{(activeConv.otherParticipant?.name?.[0] || 'U').toUpperCase()}</div>
                                         )}
                                     </div>
                                     <div className="chat-user-info">
@@ -249,52 +310,77 @@ const MessagingPage = () => {
                             </header>
 
                             <div className="messages-container">
-                                {messages.map((msg, idx) => (
-                                    <div key={msg.id} className={`message-row ${msg.sender_id === user.id ? 'own' : 'other'} ${msg.media_type === 'sticker' ? 'sticker-row' : ''}`}>
-                                        <div className={`message-bubble ${msg.media_type === 'sticker' ? 'sticker-bubble' : ''}`}>
-                                            {msg.media_type === 'sticker' ? (
-                                                <span className="sticker-content">{msg.content}</span>
-                                            ) : (
-                                                <p>{msg.content}</p>
+                                {messages.map((msg, idx) => {
+                                    const isOwn = msg.sender_id === user.id;
+                                    return (
+                                        <div key={msg.id} className={`message-row ${isOwn ? 'own' : 'other'}`}>
+                                            {!isOwn && (
+                                                <div className="message-sender-avatar">
+                                                    {activeConv.otherParticipant.avatar_url ? (
+                                                        <img src={activeConv.otherParticipant.avatar_url.startsWith('http') ? activeConv.otherParticipant.avatar_url : `http://localhost:5000${activeConv.otherParticipant.avatar_url}`} alt="" />
+                                                    ) : (
+                                                        <div className="avatar-placeholder-micro">{(activeConv.otherParticipant?.name?.[0] || 'U').toUpperCase()}</div>
+                                                    )}
+                                                </div>
                                             )}
-                                            <div className="message-meta">
-                                                <span>{new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                                {msg.sender_id === user.id && (
-                                                    msg.read ? <CheckCheck size={14} className="status-read" /> : <Check size={14} />
-                                                )}
+                                            <div className="message-bubble-wrapper">
+                                                {!isOwn && <span className="message-sender-name">{activeConv.otherParticipant.name}</span>}
+                                                <div className="message-bubble">
+                                                    {msg.media_type === 'image' ? (
+                                                        <div className="message-image">
+                                                            <img src={msg.content.startsWith('http') ? msg.content : `http://localhost:5000${msg.content}`} alt="Envoi" />
+                                                        </div>
+                                                    ) : msg.media_type === 'video' ? (
+                                                        <div className="message-video">
+                                                            <video controls src={msg.content.startsWith('http') ? msg.content : `http://localhost:5000${msg.content}`} />
+                                                        </div>
+                                                    ) : msg.media_type === 'document' ? (
+                                                        <a href={msg.content.startsWith('http') ? msg.content : `http://localhost:5000${msg.content}`} target="_blank" rel="noopener noreferrer" className="message-file">
+                                                            <FileIcon size={24} />
+                                                            <span>Document</span>
+                                                            <Download size={18} />
+                                                        </a>
+                                                    ) : (
+                                                        <p>{msg.content}</p>
+                                                    )}
+                                                    <div className="message-meta">
+                                                        <span>{new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                                        {isOwn && (
+                                                            msg.read ? <CheckCheck size={14} className="status-read" /> : <Check size={14} />
+                                                        )}
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                                 <div ref={messagesEndRef} />
                             </div>
 
                             <footer className="chat-footer">
                                 <div className="input-actions-left">
-                                    <ImageIcon size={22} className="action-icon" />
-                                    <Paperclip size={22} className="action-icon" />
-                                    <div className="sticker-picker-container" ref={stickerPickerRef}>
+                                    <input
+                                        type="file"
+                                        style={{ display: 'none' }}
+                                        ref={fileInputRef}
+                                        onChange={handleFileUpload}
+                                    />
+                                    <ImageIcon size={22} className="action-icon" onClick={() => fileInputRef.current.click()} />
+                                    <Paperclip size={22} className="action-icon" onClick={() => fileInputRef.current.click()} />
+                                    <div className="emoji-picker-container" ref={emojiPickerRef}>
                                         <Smile
                                             size={22}
-                                            className={`action-icon ${showStickerPicker ? 'active' : ''}`}
-                                            onClick={() => setShowStickerPicker(!showStickerPicker)}
+                                            className={`action-icon ${showEmojiPicker ? 'active' : ''}`}
+                                            onClick={() => setShowEmojiPicker(!showEmojiPicker)}
                                         />
-                                        {showStickerPicker && (
-                                            <div className="sticker-picker-overlay animate-slide-up">
-                                                <div className="picker-header">
-                                                    <h4>Stickers Brainet</h4>
-                                                </div>
-                                                <div className="stickers-grid">
-                                                    {STICKERS.map(s => (
-                                                        <div
-                                                            key={s.id}
-                                                            className="sticker-item"
-                                                            onClick={() => handleSendSticker(s)}
-                                                        >
-                                                            {s.char}
-                                                        </div>
-                                                    ))}
-                                                </div>
+                                        {showEmojiPicker && (
+                                            <div className="emoji-picker-overlay animate-slide-up">
+                                                <EmojiPicker
+                                                    onEmojiClick={onEmojiClick}
+                                                    width={320}
+                                                    height={400}
+                                                    searchPlaceholder="Rechercher..."
+                                                />
                                             </div>
                                         )}
                                     </div>

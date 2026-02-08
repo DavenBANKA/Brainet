@@ -13,9 +13,11 @@ import {
     Trophy,
     Clock,
     UserCircle,
-    Palette
+    Palette,
+    Building2
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { VerifiedBadge, GoldBadge, GovernmentBadge } from '../components/RealBadges';
 import './RewardsPage.css';
 
 const RewardsPage = () => {
@@ -107,6 +109,13 @@ const RewardsPage = () => {
                 >
                     <ShoppingBag size={20} />
                     <span>Boutique de Prestige</span>
+                </button>
+                <button
+                    className={`nav-tab-item ${activeTab === 'badges' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('badges')}
+                >
+                    <CheckCircle size={20} />
+                    <span>Badges Premium</span>
                 </button>
             </div>
 
@@ -243,7 +252,7 @@ const RewardsPage = () => {
                         </div>
                     </div>
                 </div>
-            ) : (
+            ) : activeTab === 'shop' ? (
                 <div className="shop-main-layout">
                     {/* 2. COLLECTION FILTER SIDEBAR */}
                     <aside className="shop-sidebar">
@@ -329,8 +338,160 @@ const RewardsPage = () => {
                         </div>
                     </section>
                 </div>
-            )}
-        </div>
+            ) : activeTab === 'badges' ? (
+                <div className="badges-premium-container">
+                    {/* PREMIUM BADGES HEADER */}
+                    <div className="premium-header-hero">
+                        <div className="hero-content">
+                            <Shield size={48} className="hero-icon" />
+                            <h2>Badges de Certification Brainet</h2>
+                            <p>Démarquez-vous avec un badge certifié et accédez à des fonctionnalités exclusives</p>
+                        </div>
+                    </div>
+
+                    {/* BADGES GRID */}
+                    <div className="premium-badges-grid">
+                        {/* BADGE BLEU VÉRIFIÉ */}
+                        <div className="premium-badge-card verified-badge">
+                            <div className="badge-card-glow"></div>
+                            <div className="badge-header">
+                                <div className="badge-icon-premium blue">
+                                    <VerifiedBadge size={60} />
+                                </div>
+                                <div className="badge-label-new">Premium</div>
+                            </div>
+                            <h3>Badge Bleu Vérifié</h3>
+                            <p className="badge-subtitle">Pour utilisateurs individuels</p>
+                            <div className="badge-pricing">
+                                <span className="price-amount">$5</span>
+                                <span className="price-period">/ mois</span>
+                                <div className="price-annual">ou $50 / an</div>
+                            </div>
+                            <ul className="badge-features">
+                                <li><CheckCircle size={14} /> Badge de vérification bleu</li>
+                                <li><CheckCircle size={14} /> Priorité dans les recherches</li>
+                                <li><CheckCircle size={14} /> Profil mis en avant</li>
+                                <li><CheckCircle size={14} /> Support prioritaire</li>
+                                <li><CheckCircle size={14} /> Statistiques avancées</li>
+                            </ul>
+                            <button className="badge-cta-btn blue-btn">
+                                Souscrire Maintenant
+                            </button>
+                        </div>
+
+                        {/* BADGE OR - BUSINESS BASIC */}
+                        <div className="premium-badge-card enterprise-badge popular">
+                            <div className="popular-ribbon">✨ Plus Populaire</div>
+                            <div className="badge-card-glow"></div>
+                            <div className="badge-header">
+                                <div className="badge-icon-premium gold">
+                                    <GoldBadge size={60} />
+                                </div>
+                                <div className="badge-label-new">Business</div>
+                            </div>
+                            <h3>Badge Or - Business Basic</h3>
+                            <p className="badge-subtitle">Pour petites entreprises</p>
+                            <div className="badge-pricing">
+                                <span className="price-amount">$150</span>
+                                <span className="price-period">/ mois</span>
+                                <div className="price-annual">ou $1,500 / an</div>
+                            </div>
+                            <ul className="badge-features">
+                                <li><CheckCircle size={14} /> Badge or certifié</li>
+                                <li><CheckCircle size={14} /> Jusqu'à 10 employés</li>
+                                <li><CheckCircle size={14} /> Dashboard entreprise</li>
+                                <li><CheckCircle size={14} /> Analytics de base</li>
+                                <li><CheckCircle size={14} /> Support email prioritaire</li>
+                                <li><CheckCircle size={14} /> API basique</li>
+                            </ul>
+                            <button className="badge-cta-btn gold-btn">
+                                Souscrire Maintenant
+                            </button>
+                        </div>
+
+                        {/* BADGE OR - BUSINESS FULL */}
+                        <div className="premium-badge-card enterprise-badge">
+                            <div className="badge-card-glow"></div>
+                            <div className="badge-header">
+                                <div className="badge-icon-premium gold">
+                                    <GoldBadge size={60} />
+                                </div>
+                                <div className="badge-label-new">Business Pro</div>
+                            </div>
+                            <h3>Badge Or - Full Access</h3>
+                            <p className="badge-subtitle">Solution complète entreprise</p>
+                            <div className="badge-pricing">
+                                <span className="price-amount">$1,000</span>
+                                <span className="price-period">/ mois</span>
+                                <div className="price-annual">ou $10,000 / an</div>
+                            </div>
+                            <ul className="badge-features">
+                                <li><CheckCircle size={14} /> Badge or premium</li>
+                                <li><CheckCircle size={14} /> Employés illimités</li>
+                                <li><CheckCircle size={14} /> Toutes fonctionnalités</li>
+                                <li><CheckCircle size={14} /> Analytics avancés & BI</li>
+                                <li><CheckCircle size={14} /> Support 24/7 dédié</li>
+                                <li><CheckCircle size={14} /> API complète + webhooks</li>
+                                <li><CheckCircle size={14} /> White-label disponible</li>
+                                <li><CheckCircle size={14} /> Account manager</li>
+                            </ul>
+                            <button className="badge-cta-btn gold-btn">
+                                Souscrire Maintenant
+                            </button>
+                        </div>
+
+                        {/* BADGE GRIS GOUVERNEMENTAL */}
+                        <div className="premium-badge-card government-badge">
+                            <div className="badge-card-glow"></div>
+                            <div className="badge-header">
+                                <div className="badge-icon-premium gray">
+                                    <GovernmentBadge size={60} />
+                                </div>
+                                <div className="badge-label-new">Gouvernement</div>
+                            </div>
+                            <h3>Badge Gris Officiel</h3>
+                            <p className="badge-subtitle">Entités publiques & gouvernementales</p>
+                            <div className="badge-pricing">
+                                <span className="price-amount">$1,000</span>
+                                <span className="price-period">/ mois</span>
+                                <div className="price-annual">ou $10,000 / an</div>
+                            </div>
+                            <ul className="badge-features">
+                                <li><CheckCircle size={14} /> Badge gouvernemental</li>
+                                <li><CheckCircle size={14} /> Contrat personnalisé</li>
+                                <li><CheckCircle size={14} /> Conformité RGPD/ISO</li>
+                                <li><CheckCircle size={14} /> Hébergement sécurisé</li>
+                                <li><CheckCircle size={14} /> Support 24/7 dédié</li>
+                                <li><CheckCircle size={14} /> Formation incluse</li>
+                                <li><CheckCircle size={14} /> SLA 99.9%</li>
+                                <li><CheckCircle size={14} /> Audit sécurité régulier</li>
+                            </ul>
+                            <button className="badge-cta-btn gray-btn">
+                                Nous Contacter
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* FOOTER NOTE */}
+                    <div className="premium-footer-note">
+                        <div className="footer-note-card">
+                            <div className="note-icon">
+                                <Zap size={24} />
+                            </div>
+                            <div className="note-content">
+                                <h4>💡 À savoir sur les Badges Premium</h4>
+                                <ul>
+                                    <li>✓ Tous les badges sont renouvelables automatiquement</li>
+                                    <li>✓ Annulation possible à tout moment sans frais</li>
+                                    <li>✓ Aucun remboursement après activation</li>
+                                    <li>✓ Paiement sécurisé par PayDunya</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ) : null}
+        </div >
     );
 };
 

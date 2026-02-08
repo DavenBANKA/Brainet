@@ -54,6 +54,7 @@ import FavoritesPage from './pages/FavoritesPage';
 import AIBrainetPage from './pages/AIBrainetPage';
 import FeedbackPage from './pages/FeedbackPage';
 import HelpCenterInternal from './pages/HelpCenterInternal';
+import BadgeShop from './pages/BadgeShop';
 import SplashScreen from './components/SplashScreen';
 
 
@@ -164,6 +165,7 @@ const MainApp = () => {
           <Route path="evaluation/:enrollmentId" element={<EvaluationPage />} />
           <Route path="constellation" element={<ConstellationPage />} />
           <Route path="calendar" element={<CalendarPage />} />
+          <Route path="shop" element={<BadgeShop />} />
         </Route>
       </Routes>
     </Router>

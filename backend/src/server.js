@@ -38,6 +38,7 @@ import feedbackRoutes from './routes/feedbackRoutes.js';
 import systemRoutes from './routes/systemRoutes.js';
 import announcementRoutes from './routes/announcementRoutes.js';
 import fluxRoutes from './routes/fluxRoutes.js';
+import badgeRoutes from './routes/badgeRoutes.js';
 
 import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
 import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
@@ -76,6 +77,7 @@ app.use('/api/feedbacks', feedbackRoutes);
 app.use('/api/system', systemRoutes);
 app.use('/api/announcements', announcementRoutes);
 app.use('/api/flux', fluxRoutes);
+app.use('/api/badges', badgeRoutes);
 
 // Route de test
 app.get('/api/health', (req, res) => {

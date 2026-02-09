@@ -421,19 +421,80 @@
 }
 
 /* --- Responsive --- */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
+    .favorites-elite-container {
+        padding: 16px 0 80px;
+        width: 100%;
+        max-width: 100%;
+    }
+
     .fav-header-elite {
         flex-direction: column;
         align-items: flex-start;
+        padding: 0 16px;
+        margin-bottom: 24px;
+        gap: 20px;
+    }
+
+    .header-left {
+        gap: 12px;
+    }
+
+    .fav-icon-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+    }
+
+    .fav-header-elite h1 {
+        font-size: 1.6rem;
+    }
+
+    .subtitle {
+        font-size: 0.85rem;
     }
 
     .fav-search-bar {
         max-width: 100%;
+        height: 48px;
+        border-radius: 14px;
     }
 
     .fav-tabs-elite {
         width: 100%;
         overflow-x: auto;
-        padding-bottom: 10px;
+        padding: 6px 16px;
+        background: transparent;
+        scrollbar-width: none;
+    }
+
+    .fav-tabs-elite::-webkit-scrollbar {
+        display: none;
+    }
+
+    .fav-tab-item {
+        flex-shrink: 0;
+        padding: 8px 16px;
+        font-size: 0.8rem;
+    }
+
+    .fav-grid-elite {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 0 8px;
+    }
+
+    .fav-card-elite {
+        border-radius: 20px;
+        padding: 16px;
+    }
+
+    .card-top {
+        height: 160px;
+        border-radius: 14px;
+    }
+
+    .card-body h3 {
+        font-size: 1.1rem;
     }
 }

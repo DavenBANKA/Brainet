@@ -328,11 +328,47 @@
 }
 
 .about-text-pro {
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 0.95rem;
+    line-height: 1.6;
     color: var(--li-text-main);
     margin: 0;
     white-space: pre-line;
+}
+
+.empty-bio-pro {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+    color: #64748b;
+    border: 1px dashed #e2e8f0;
+}
+
+.empty-bio-pro p {
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin: 0;
+}
+
+.icon-btn-round {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.icon-btn-round:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--li-primary);
 }
 
 /* --- Activity --- */
@@ -674,13 +710,90 @@
     }
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1024px) {
+    .linkedin-profile-container {
+        padding: 0;
+        background: white;
+    }
+
     .profile-main-layout {
         width: 100%;
         grid-template-columns: 1fr;
+        padding: 0;
+        gap: 0;
     }
 
     .profile-right-col {
         display: none;
+    }
+
+    .profile-card {
+        border-radius: 0;
+        box-shadow: none;
+        border-top: 1px solid var(--li-border);
+        border-bottom: 1px solid var(--li-border);
+        margin-bottom: 10px;
+    }
+
+    .profile-cover {
+        height: 140px;
+    }
+
+    .profile-intro-content {
+        padding: 0 16px 20px;
+    }
+
+    .avatar-section {
+        margin-top: -60px;
+    }
+
+    .profile-avatar-nexus {
+        width: 120px;
+        height: 120px;
+        border-width: 3px;
+    }
+
+    .profile-header-actions {
+        position: static;
+        margin-top: 15px;
+        width: 100%;
+    }
+
+    .visitor-actions {
+        width: 100%;
+        gap: 10px;
+    }
+
+    .btn-primary-pill,
+    .btn-outline-pill {
+        flex: 1;
+        justify-content: center;
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+
+    .name-row h1 {
+        font-size: 1.35rem;
+    }
+
+    .profile-headline {
+        font-size: 0.95rem;
+    }
+
+    .analytics-grid-premium {
+        grid-template-columns: 1fr;
+        padding: 10px;
+    }
+
+    .analytics-item-pro {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .card-header {
+        padding: 20px 16px 0;
+    }
+
+    .card-body {
+        padding: 12px 16px 20px;
     }
 }

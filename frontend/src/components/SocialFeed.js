@@ -116,7 +116,7 @@ const SocialPostCard = ({
                     <span style={{ fontWeight: 500 }}>
                         <strong onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)} style={{ cursor: 'pointer', color: 'var(--accent-primary)' }}>
                             {post.author?.first_name || 'Utilisateur'}
-                        </strong> <span style={{ fontSize: '0.9em', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#94a3b8' }}>A REPUBLIÉ</span>
+                        </strong> <span className="repost-meta-label">A REPUBLIÉ</span>
                     </span>
 
                     {/* MENU FOR REPOST (Delete, etc) */}
@@ -432,11 +432,11 @@ const SocialPostCard = ({
                     <MessageCircle size={18} /> <span>{post.comments_count}</span>
                 </button>
                 <button className="action-btn-fb" onClick={() => initRepost(post)}>
-                    <Repeat size={18} /> <span>Republier</span>
+                    <Repeat size={18} /> <span className="action-label">Republier</span>
                 </button>
                 <button className={`action-btn-fb ${post.is_bookmarked ? 'liked' : ''}`} onClick={() => handleToggleBookmark(post)}>
                     <Bookmark size={18} fill={post.is_bookmarked ? "var(--accent-primary)" : "none"} />
-                    <span>{post.is_bookmarked ? 'Enregistré' : 'Favori'}</span>
+                    <span className="action-label">{post.is_bookmarked ? 'Enregistré' : 'Favori'}</span>
                 </button>
                 <div className="post-views-lite">
                     <BarChart2 size={16} />
@@ -1088,7 +1088,6 @@ const SocialFeed = ({
                             </div>
                         </div>
                     </div>
-                    <NotificationCenter user={user} variant="feed" />
                 </div>
             ) : !groupId ? (
                 /* EXPERTISE HUB HEADER: Specialized navigation for groups - Hidden if inside a specific group */

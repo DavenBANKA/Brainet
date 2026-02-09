@@ -79,3 +79,24 @@
         width: 30%;
     }
 }
+
+/* Responsive adjustments for SplashScreen logo - Ultra Minimalist */
+@media (max-width: 768px) {
+    .splash-logo-fixed {
+        width: 70px;
+        margin-bottom: 25px;
+    }
+
+    .splash-logo-container {
+        padding: 20px;
+    }
+
+    .splash-logo-container::before {
+        width: 150px;
+        height: 150px;
+    }
+
+    .linkedin-progress-container {
+        width: 120px;
+    }
+}

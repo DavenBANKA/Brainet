@@ -123,13 +123,14 @@ const MyCourses = () => {
                 className={`mini-course-card ${selectedEnrollment?.id === enrollment.id ? 'active' : ''}`}
                 onClick={() => setSelectedEnrollment(enrollment)}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '10px', fontWeight: 800, color: 'var(--accent-primary)' }}>{enrollment.status === 'active' ? 'EN COURS' : 'COMPLÉTÉ'}</span>
+                <div className="mini-card-header">
+                  <span className="course-status-tag">{enrollment.status === 'active' ? 'EN COURS' : 'COMPLÉTÉ'}</span>
                   <button
+                    className="delete-course-btn"
                     onClick={(e) => { e.stopPropagation(); setDeleteConfirm(enrollment.id); }}
-                    style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
+                    aria-label="Supprimer le cours"
                   >
-                    <Trash2 size={12} color="#94a3b8" />
+                    <Trash2 size={14} />
                   </button>
                 </div>
                 <h4>{enrollment.courses.title}</h4>
@@ -266,15 +267,29 @@ const MyCourses = () => {
         </div>
       )}
 
-      {/* Delete Modal - Simple */}
+      {/* Elite Delete Confirmation Modal */}
       {deleteConfirm && (
-        <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.2)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
-          <div className="modal-content" style={{ background: 'white', padding: '2rem', borderRadius: '12px', maxWidth: '400px', textAlign: 'center' }}>
-            <h3 style={{ fontSize: '18px', marginBottom: '1rem' }}>Supprimer ?</h3>
-            <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '2rem' }}>Cette action est irréversible.</p>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button className="btn-secondary" style={{ flex: 1 }} onClick={() => setDeleteConfirm(null)}>Annuler</button>
-              <button className="premium-button" style={{ flex: 1, background: '#ef4444' }} onClick={() => handleDeleteCourse(deleteConfirm)}>Supprimer</button>
+        <div className="elite-modal-overlay" onClick={() => setDeleteConfirm(null)}>
+          <div className="elite-modal-card delete-confirm-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header-pro">
+              <h3>Réinitialisation du Parcours</h3>
+              <button className="modal-close-btn-pro" onClick={() => setDeleteConfirm(null)}>
+                <Plus size={24} style={{ transform: 'rotate(45deg)' }} />
+              </button>
+            </div>
+            <div className="modal-body-pro">
+              <div className="alert-visual-elite">
+                <Trash2 size={40} />
+              </div>
+              <p className="confirm-text-pro">
+                Êtes-vous certain de vouloir supprimer ce parcours d'excellence ?
+                <br />
+                <span className="warning-subtitle">Cette action effacera définitivement votre progression.</span>
+              </p>
+            </div>
+            <div className="modal-footer-pro">
+              <button className="elite-btn-secondary" onClick={() => setDeleteConfirm(null)}>CONSERVER</button>
+              <button className="elite-btn-danger" onClick={() => handleDeleteCourse(deleteConfirm)}>SUPPRIMER DÉFINITIVEMENT</button>
             </div>
           </div>
         </div>

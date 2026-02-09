@@ -437,8 +437,88 @@
 
     .group-header-student {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 1rem;
+        align-items: center;
+        text-align: center;
+        gap: 1.5rem;
+    }
+
+    .group-title-row-pro {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .student-group-page {
+        padding: 12px;
+    }
+
+    .group-header-student {
+        padding: 2rem 1rem;
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+    }
+
+    .group-header-student.has-cover {
+        min-height: 180px;
+    }
+
+    .community-avatar-box {
+        width: 80px;
+        height: 80px;
+        border-radius: 16px;
+    }
+
+    .header-info h1 {
+        font-size: 1.4rem;
+    }
+
+    .header-info p {
+        font-size: 0.8rem;
+    }
+
+    .group-cover-edit {
+        bottom: 15px;
+        right: 15px;
+    }
+
+    .edit-cover-label-group {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    .composer-card {
+        padding: 1rem;
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+    }
+
+    .composer-card textarea {
+        font-size: 0.85rem;
+        height: 70px;
+    }
+
+    .join-cta-card {
+        padding: 2rem 1rem;
+        border-radius: 16px;
+    }
+
+    .join-cta-icon {
+        width: 70px;
+        height: 70px;
+    }
+
+    .join-cta-card h2 {
+        font-size: 1.2rem;
+    }
+
+    .join-cta-card p {
+        font-size: 0.85rem;
+    }
+
+    .join-now-btn {
+        width: 100%;
+        padding: 0.85rem 1.5rem;
+        font-size: 0.85rem;
     }
 }
 

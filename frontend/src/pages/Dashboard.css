@@ -1913,124 +1913,83 @@
   opacity: 0.8;
 }
 
-@media (max-width: 768px) {
-  .fb-bottom-dock-elite {
-    bottom: 20px;
-    width: 90%;
+/* --- DASHBOARD RESPONSIVITY FOR MOBILE --- */
+@media (max-width: 1024px) {
+  .fb-dashboard-container {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow-x: hidden !important;
   }
 
-  .bottom-dock-glass {
-    width: 100%;
-    justify-content: space-around;
+  .fb-main-grid-executive {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-bottom: 80px;
   }
 
-  .dock-nav-label {
-    display: none;
+  .fb-left-column,
+  .fb-right-column,
+  .fb-right-nav-sidebar {
+    display: none !important;
   }
-}
 
-/* --- ACTIVITY STREAK CARD (RECENT ACTIVITY) --- */
-.activity-streak-card {
-  background: white;
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-}
+  .fb-center-column {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+  }
 
-.streak-stats-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 24px;
-}
+  .training-hero-elite {
+    border-radius: 12px;
+    margin: 10px !important;
+    min-height: auto;
+    padding: 10px;
+    width: auto !important;
+  }
 
-.streak-stat-item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
+  .hero-course-title {
+    font-size: 0.85rem;
+    max-width: 100%;
+    margin-bottom: 2px;
+  }
 
-.stat-details {
-  display: flex;
-  flex-direction: column;
-}
+  .feed-header-elite {
+    padding: 10px 16px;
+    background: white;
+    margin: 0;
+    margin-bottom: 0px;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid var(--border-pro);
+  }
 
-.streak-title {
-  display: block;
-  font-size: 1.2rem;
-  font-weight: 850;
-  color: #0f172a;
-  letter-spacing: -0.02em;
-  font-family: 'Outfit', sans-serif;
-}
+  .feed-header-elite h3 {
+    font-size: 0.85rem;
+  }
 
-.streak-desc {
-  font-size: 0.75rem;
-  color: #64748b;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
+  /* Optimize post creation area for mobile */
+  .social-feed-container {
+    padding: 0 !important;
+  }
 
-.action-icon-circle.orange {
-  background: rgba(249, 115, 22, 0.1);
-  color: #f97316;
-}
+  .elite-post-creator {
+    margin: 0 0 1px 0 !important;
+    border-radius: 0 0 20px 20px !important;
+    border: none !important;
+    border-bottom: 1px solid var(--border-pro) !important;
+    width: 100% !important;
+  }
 
-.streak-weekly-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
-  background: #fffaf5;
-  padding: 16px;
-  border-radius: 16px;
-  border: 1px solid #ffedd5;
-}
-
-.streak-day-dot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  position: relative;
-}
-
-.dot-letter {
-  font-size: 0.65rem;
-  font-weight: 800;
-  color: #94a3b8;
-}
-
-.dot-circle {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  border: 2px solid white;
-}
-
-.streak-day-dot.active .dot-circle {
-  background: #f97316;
-  box-shadow: 0 0 10px rgba(249, 115, 22, 0.4);
-  transform: scale(1.2);
-  border-color: #ffedd5;
-}
-
-.streak-day-dot.active .dot-letter {
-  color: #f97316;
-}
-
-.streak-day-dot.is-today .dot-letter {
-  text-decoration: underline;
-  color: #0f172a;
-}
-
-.streak-day-dot.is-today::after {
-  content: '';
-  position: absolute;
-  top: -4px;
-  width: 4px;
-  height: 4px;
-  background: #f97316;
-  border-radius: 50%;
+  .elite-post-card {
+    margin: 0 0 8px 0 !important;
+    border-radius: 16px !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-top: 1px solid var(--border-pro) !important;
+    border-bottom: 1px solid var(--border-pro) !important;
+    width: 100% !important;
+  }
 }

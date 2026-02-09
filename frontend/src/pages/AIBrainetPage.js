@@ -16,7 +16,8 @@ import {
     PanelLeftClose,
     PanelLeftOpen,
     Brain,
-    ArrowLeft
+    ArrowLeft,
+    X as CloseIcon
 } from 'lucide-react';
 import { feedbackService } from '../services/feedbackService';
 import './AIBrainetPage.css';
@@ -29,7 +30,7 @@ const AIBrainetPage = () => {
     const [loading, setLoading] = useState(false);
     const [chatHistory, setChatHistory] = useState([]);
     const [activeChatId, setActiveChatId] = useState(null);
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 1024);
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
 
@@ -62,6 +63,9 @@ const AIBrainetPage = () => {
     const handleSelectChat = (historyItem) => {
         setMessages(historyItem.messages);
         setActiveChatId(historyItem.id);
+        if (window.innerWidth <= 768) {
+            setIsSidebarOpen(false);
+        }
     };
 
     const saveChatToHistory = (newMessages) => {
@@ -325,16 +329,26 @@ const AIBrainetPage = () => {
     };
 
     return (
-        <div className={`ai-brainet-layout ${!isSidebarOpen ? 'sidebar-closed' : ''}`}>
-            <aside className={`ai-history-sidebar ${!isSidebarOpen ? 'collapsed' : ''}`}>
+        <div
+            className={`ai-brainet-layout ${!isSidebarOpen ? 'sidebar-closed' : ''} ${isSidebarOpen ? 'mobile-sidebar-active' : ''}`}
+            onClick={() => {
+                if (window.innerWidth <= 768 && isSidebarOpen) setIsSidebarOpen(false);
+            }}
+        >
+            <aside className={`ai-history-sidebar ${!isSidebarOpen ? 'collapsed' : ''} ${isSidebarOpen ? 'mobile-open' : ''}`}>
                 <div className="sidebar-header">
                     <div className="sidebar-title-group">
                         <img src="/logo.png" alt="Brainet" className="brainet-mini-logo" />
                         <h2>Historique</h2>
                     </div>
-                    <button className="btn-new-chat" onClick={handleNewChat}>
-                        <Plus size={20} />
-                    </button>
+                    <div className="sidebar-header-actions">
+                        <button className="btn-new-chat" onClick={handleNewChat}>
+                            <Plus size={20} />
+                        </button>
+                        <button className="btn-close-sidebar-mobile" onClick={() => setIsSidebarOpen(false)}>
+                            <CloseIcon size={20} />
+                        </button>
+                    </div>
                 </div>
 
                 <div className="history-list">

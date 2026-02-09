@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import {
@@ -24,6 +25,7 @@ import './Settings.css';
 
 const Settings = () => {
   const { user, logout, updateUser } = useAuth();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('profile');
   const [isSaving, setIsSaving] = useState(false);
   const [savingKey, setSavingKey] = useState(null);
@@ -250,7 +252,7 @@ const Settings = () => {
 
             <div className="nav-divider-elite"></div>
 
-            <button className="nav-logout-btn" onClick={logout}>
+            <button className="nav-logout-btn" onClick={() => { logout(); navigate('/login'); }}>
               <LogOut size={18} />
               <span>Déconnexion complète</span>
             </button>

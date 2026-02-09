@@ -42,7 +42,6 @@
   height: 80px;
   width: auto;
   border-radius: 18px;
-  /* box-shadow: 0 10px 25px rgba(30, 58, 138, 0.15); */
 }
 
 .auth-content h1 {
@@ -63,7 +62,6 @@
   font-weight: 500;
 }
 
-/* Account type selector Refinement */
 .account-type-choice-lite {
   display: flex;
   background: #f1f5f9;
@@ -92,7 +90,6 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
 }
 
-/* Form Fields */
 .form-field {
   margin-bottom: 24px;
 }
@@ -138,11 +135,9 @@
   position: absolute;
   right: 20px;
   color: #ef4444;
-  /* Red lock like in the image */
   opacity: 0.8;
 }
 
-/* Buttons */
 .btn-submit {
   width: 100%;
   margin-top: 10px;
@@ -150,7 +145,6 @@
   background: linear-gradient(135deg, #1a365d 0%, #1e40af 100%);
   color: white;
   border-radius: 100px;
-  /* Oval shape */
   border: none;
   font-weight: 700;
   font-size: 1.05rem;
@@ -207,7 +201,6 @@
   background: white;
   border: 2px solid #f1f5f9;
   border-radius: 100px;
-  /* Oval shape */
   font-size: 1rem;
   font-weight: 700;
   color: var(--auth-text-main);
@@ -227,7 +220,6 @@
   height: 22px;
 }
 
-/* Footer & Back Link */
 .auth-footer-elite {
   margin-top: 40px;
   text-align: center;
@@ -276,7 +268,6 @@
   }
 }
 
-/* Utils */
 .alert-error {
   background: #fff1f2;
   border-left: 4px solid #ef4444;
@@ -310,7 +301,6 @@
   font-size: 1.1rem;
 }
 
-/* Ensure Logo is beautiful and integrated */
 .auth-logo-center {
   display: flex;
   justify-content: center;
@@ -342,4 +332,64 @@
   border-radius: 50%;
   z-index: 1;
   pointer-events: none;
+}
+
+/* --- Responsive & Form Layout --- */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-page {
+    padding: 1.5rem 1rem;
+    align-items: flex-start;
+  }
+
+  .auth-container {
+    max-width: 100%;
+    margin-top: 1rem;
+  }
+
+  .auth-box-elite {
+    padding: 10px;
+  }
+
+  .auth-logo-center img {
+    height: 70px;
+  }
+
+  .auth-content h1 {
+    font-size: 1.8rem;
+    margin-bottom: 24px;
+  }
+
+  .auth-subtitle {
+    font-size: 0.95rem;
+    margin-top: -15px;
+    margin-bottom: 30px;
+  }
+
+  .form-field input {
+    padding: 16px 45px 16px 20px;
+    font-size: 0.95rem;
+  }
+
+  .btn-submit,
+  .btn-google {
+    padding: 16px 20px;
+    font-size: 0.95rem;
+  }
+
+  .auth-divider {
+    margin: 25px 0;
+  }
 }

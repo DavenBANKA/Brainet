@@ -105,7 +105,7 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
                 <div className="notif-dropdown-elite blur-background">
                     <div className="notif-header-elite">
                         <div className="header-title-stack">
-                            <h4>Alertes Brainetgence</h4>
+                            <h4>Alertes Brainet</h4>
                             <span>{notificationCount} non lues</span>
                         </div>
                         <div className="header-actions">

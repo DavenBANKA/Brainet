@@ -3,8 +3,7 @@
    ========================================== */
 
 .analytics-page {
-    min-height: calc(100vh - 80px);
-    /* Adjust for top nav */
+    min-height: calc(100vh - 60px);
     background: #f8fafc;
     padding: 2rem;
     font-family: 'Outfit', sans-serif;
@@ -12,6 +11,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+@media (max-width: 1200px) {
+    .analytics-page {
+        padding: 1.5rem;
+    }
 }
 
 .analytics-loading {
@@ -91,10 +99,25 @@
 .ana-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: auto auto auto;
     gap: 1.5rem;
     width: 100%;
-    max-width: 1200px;
+    max-width: 1216px;
+    /* 1200 + some margin buffer */
+    box-sizing: border-box;
+}
+
+@media (max-width: 1300px) {
+    .ana-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ana-chart-card.large {
+        grid-column: span 2;
+    }
+
+    .ana-full-card {
+        grid-column: span 2;
+    }
 }
 
 /* KPI Cards */
@@ -107,6 +130,8 @@
     flex-direction: column;
     justify-content: space-between;
     min-height: 140px;
+    min-width: 0;
+    /* Important for grid item shrinking */
 }
 
 .kpi-top {
@@ -481,6 +506,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
     border-bottom: 1px solid #f1f5f9;
     padding-bottom: 1rem;
     margin-bottom: 0.5rem;
@@ -519,15 +546,16 @@
 }
 
 .filter-pill {
-    padding: 6px 14px;
+    padding: 6px 12px;
     border: none;
     border-radius: 8px;
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 700;
     color: #64748b;
     background: transparent;
     cursor: pointer;
     transition: all 0.2s;
+    white-space: nowrap;
 }
 
 .filter-pill.active {
@@ -540,6 +568,24 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
+    width: 100%;
+}
+
+@media (max-width: 1200px) {
+    .social-stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .metric-cards-row {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .metric-cards-row {
+        grid-template-columns: 1fr;
+    }
 }
 
 .social-metric-group {
@@ -558,8 +604,9 @@
 
 .metric-cards-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 12px;
+    width: 100%;
 }
 
 .metric-box {
@@ -632,6 +679,7 @@
     width: 100%;
     padding-bottom: 5px;
     border-bottom: 1px solid #cbd5e1;
+    min-width: 0;
 }
 
 .s-bar-col {
@@ -751,28 +799,122 @@
 }
 
 /* Responsive */
+/* Responsive */
 @media (max-width: 1024px) {
+    .analytics-page {
+        padding: 0 !important;
+        background: white;
+        min-height: 100vh;
+        width: 100% !important;
+    }
+
+    .analytics-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 16px;
+        margin-bottom: 0;
+    }
+
+    .ana-title h1 {
+        font-size: 1.5rem;
+    }
+
+    .ana-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+    }
+
+    .ana-export-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 12px;
+    }
+
     .ana-grid {
-        grid-template-columns: 1fr 1fr;
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        gap: 16px;
+        grid-template-columns: 1fr;
     }
 
-    .ana-chart-card.large {
-        grid-column: span 2;
+    .ana-kpi-card {
+        min-height: auto;
+        padding: 16px;
     }
 
+    .ana-chart-card,
+    .ana-chart-card.large,
     .ana-full-card {
-        grid-column: span 2;
+        grid-column: span 1;
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .chart-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .chart-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .chart-actions span {
+        flex: 1;
+        text-align: center;
+    }
+
+    /* Table Mobile Fixes */
+    .ana-course-table {
+        min-width: 100%;
+    }
+
+    .ana-table-header {
+        display: none;
+    }
+
+    .ana-table-row {
+        flex-direction: column;
+        gap: 12px;
+        border: 1px solid #f1f5f9;
+        margin-bottom: 12px;
+        border-radius: 12px;
+    }
+
+    .td-col {
+        width: 100%;
+        justify-content: space-between !important;
+        padding: 0;
+    }
+
+    .td-col.name {
+        margin-bottom: 8px;
+    }
+
+    .td-col.status {
+        justify-content: flex-start !important;
     }
 
     .social-stats-grid {
         grid-template-columns: 1fr;
+        padding: 0 16px 80px;
     }
-}
 
-@media (max-width: 768px) {
-    .ana-grid {
-        display: flex;
-        flex-direction: column;
+    .metric-cards-row {
+        gap: 8px;
+    }
+
+    .metric-box {
+        padding: 12px;
+    }
+
+    .m-val {
+        font-size: 1.1rem;
     }
 }
 

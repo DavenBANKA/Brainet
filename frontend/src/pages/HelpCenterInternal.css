@@ -121,6 +121,92 @@
     margin-bottom: 3rem;
 }
 
+@media (max-width: 1024px) {
+    .help-internal-page {
+        background: white;
+    }
+
+    .help-hero-elite {
+        padding: 3rem 1rem;
+        border-radius: 0 0 24px 24px;
+        margin-bottom: 2rem;
+        box-shadow: none;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+    }
+
+    .help-hero-content h1 {
+        font-size: 1.75rem;
+    }
+
+    .help-hero-content p {
+        font-size: 1rem;
+        padding: 0 10px;
+    }
+
+    .help-search-box-pro {
+        height: 56px;
+        border-radius: 14px;
+        padding: 0 1rem;
+    }
+
+    .help-categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        padding: 0 16px;
+        margin-bottom: 2rem;
+    }
+
+    .category-card-pro {
+        padding: 1.25rem 10px;
+        border-radius: 16px;
+    }
+
+    .category-card-pro .cat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .help-main-layout {
+        display: flex;
+        flex-direction: column;
+        padding: 0 16px 80px;
+        gap: 2rem;
+    }
+
+    .section-header-pro {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .results-count {
+        font-size: 0.8rem;
+    }
+
+    .faq-item-elite {
+        padding: 1.25rem;
+        border-radius: 16px;
+    }
+
+    .faq-question h4 {
+        font-size: 0.95rem;
+    }
+
+    .faq-answer {
+        font-size: 0.85rem;
+        padding-left: 10px;
+    }
+
+    .resource-card-pro,
+    .contact-card-lite {
+        padding: 1.5rem;
+        border-radius: 20px;
+    }
+}
+
 .category-card-pro {
     background: white;
     border: 1px solid #eef2f6;

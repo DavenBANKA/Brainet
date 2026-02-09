@@ -53,7 +53,7 @@ const Profile = () => {
         lastName: '',
         headline: 'Apprenant passionné sur Brainet',
         location: 'France',
-        bio: 'Pas encore de bio. Partagez votre parcours et vos objectifs !'
+        bio: ''
     });
 
     useEffect(() => {
@@ -63,7 +63,7 @@ const Profile = () => {
                 lastName: user.last_name || user.lastName || '',
                 headline: user.headline || 'Apprenant passionné sur Brainet',
                 location: user.location || 'France',
-                bio: user.bio || 'Pas encore de bio. Partagez votre parcours et vos objectifs !'
+                bio: user.bio || ''
             });
         }
     }, [user, isOwnProfile]);
@@ -91,7 +91,7 @@ const Profile = () => {
                         lastName: socialRes.data.last_name || socialRes.data.lastName || '',
                         headline: socialRes.data.headline || 'Apprenant passionné sur Brainet',
                         location: socialRes.data.location || 'France',
-                        bio: socialRes.data.bio || 'Pas encore de bio. Partagez votre parcours et vos objectifs !'
+                        bio: socialRes.data.bio || ''
                     });
                 }
             }
@@ -331,7 +331,14 @@ const Profile = () => {
                             )}
                         </div>
                         <div className="card-body">
-                            <p className="about-text-pro">{profileData.bio}</p>
+                            {profileData.bio ? (
+                                <p className="about-text-pro">{profileData.bio}</p>
+                            ) : (
+                                <div className="empty-bio-pro">
+                                    <Info size={16} />
+                                    <p>Pas de description pour le moment. {isOwnProfile && "Ajoutez un résumé pour vous faire connaître."}</p>
+                                </div>
+                            )}
                         </div>
                     </section>
 

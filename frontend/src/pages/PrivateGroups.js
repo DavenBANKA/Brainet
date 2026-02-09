@@ -142,6 +142,19 @@ const PrivateGroups = () => {
                 </div>
             </header>
 
+            {/* MOBILE FILTER NAV - Only visible on small screens */}
+            <div className="mobile-filter-nav">
+                <button className={`mobile-filter-item ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
+                    TOUS MES RÉSEAUX
+                </button>
+                <button className={`mobile-filter-item ${filter === 'company' ? 'active' : ''}`} onClick={() => setFilter('company')}>
+                    ENTREPRISE
+                </button>
+                <button className={`mobile-filter-item ${filter === 'personal' ? 'active' : ''}`} onClick={() => setFilter('personal')}>
+                    PRIVÉ
+                </button>
+            </div>
+
             <div className="pg-main-layout">
                 <aside className="pg-sidebar">
                     <nav className="pg-nav">

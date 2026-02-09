@@ -151,6 +151,17 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await signOut(auth);
+      // Clean all storage items
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      localStorage.removeItem('organization');
+      localStorage.removeItem('org_token');
+
+      // Clean axios header
+      delete axios.defaults.headers.common['Authorization'];
+
+      // Set user to null immediately to avoid race conditions with router
+      setUser(null);
     } catch (error) {
       console.error("Firebase Logout Error:", error);
     }

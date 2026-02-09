@@ -141,7 +141,7 @@ const Communities = () => {
                     )}
                     <input
                         type="text"
-                        placeholder="Rechercher une technologie, une spécialité..."
+                        placeholder="Rechercher une technologie..."
                         value={searchTerm}
                         onChange={handleSearchChange}
                     />
@@ -151,6 +151,19 @@ const Communities = () => {
                         </button>
                     )}
                 </div>
+            </div>
+
+            {/* MOBILE FILTER NAV - Only visible on small screens */}
+            <div className="mobile-filter-nav">
+                <button className={`mobile-filter-item ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
+                    EXPLORER
+                </button>
+                <button className={`mobile-filter-item ${filter === 'trending' ? 'active' : ''}`} onClick={() => setFilter('trending')}>
+                    TRENDING
+                </button>
+                <button className={`mobile-filter-item ${filter === 'joined' ? 'active' : ''}`} onClick={() => setFilter('joined')}>
+                    MES CERCLES
+                </button>
             </div>
 
             <div className="communities-main-layout">
@@ -251,7 +264,7 @@ const Communities = () => {
                                 <div className="empty-comm-content">
                                     <h3>Aucun cercle trouvé</h3>
                                     <p>Ajustez vos filtres ou créez votre propre communauté de recherche pour commencer à collaborer.</p>
-                                    <button className="create-comm-btn-hq" style={{ margin: '0 auto' }} onClick={() => setShowCreateModal(true)}>
+                                    <button className="create-comm-btn-hq empty-create-btn" onClick={() => setShowCreateModal(true)}>
                                         <Plus size={18} />
                                         Lancer un cercle maintenant
                                     </button>
@@ -293,8 +306,7 @@ const Communities = () => {
                         </div>
                         <div className="modal-footer-pro">
                             <button
-                                className="create-comm-btn-hq"
-                                style={{ width: '100%', height: '56px', borderRadius: '18px' }}
+                                className="create-comm-btn-hq modal-submit-btn"
                                 disabled={!newCommunity.name.trim()}
                                 onClick={handleCreateCommunity}
                             >

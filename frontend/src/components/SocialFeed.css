@@ -161,6 +161,7 @@
     margin: 0;
     background: linear-gradient(135deg, var(--text-primary) 0%, #475569 100%);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
@@ -1526,13 +1527,12 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    background: linear-gradient(to right, #f8fafc, #ffffff);
-    padding: 6px 12px;
-    border-radius: 6px;
-    margin-bottom: 12px;
-    border: 1px solid var(--border-light);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-pro);
+    margin-bottom: 0px;
+    background: #fcfdfe;
 }
 
 .repost-icon-meta {
@@ -1544,6 +1544,249 @@
     margin-left: auto;
 }
 
-.repost-main-body {
-    /* Mimic post body but slightly tightened if needed */
+.repost-meta-label {
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #94a3b8;
+}
+
+.initial-avatar-mini {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+
+@media (max-width: 1024px) {
+    .social-feed-container {
+        gap: 0;
+    }
+
+    .fb-feed-top-bar {
+        padding: 12px;
+        background: white;
+        border-bottom: 1px solid var(--border-pro);
+    }
+
+    .fb-composer-trigger {
+        height: 40px;
+        border-radius: 20px;
+    }
+
+    .user-avatar-fb {
+        width: 30px;
+        height: 30px;
+    }
+
+    .trigger-input-placeholder {
+        font-size: 0.8rem;
+    }
+
+    .trigger-tool {
+        display: none;
+    }
+
+    .fb-post-card {
+        border-radius: 16px !important;
+        margin: 0 0 8px 0 !important;
+        width: 100% !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-top: 1px solid var(--border-pro) !important;
+        border-bottom: 1px solid var(--border-pro) !important;
+        box-shadow: none !important;
+    }
+
+    .post-header-fb {
+        padding: 10px 14px;
+        gap: 8px;
+    }
+
+    .author-info-fb {
+        gap: 6px;
+    }
+
+    .author-avatar-fb {
+        width: 20px;
+        height: 20px;
+    }
+
+    .author-name-elite {
+        font-size: 0.8rem;
+    }
+
+    .post-content-fb {
+        padding: 0 10px 10px;
+    }
+
+    .post-text {
+        font-size: 0.88rem;
+        line-height: 1.4;
+        color: var(--text-primary);
+        padding: 4px 6px;
+    }
+
+    .post-actions-fb {
+        padding: 6px 14px;
+        gap: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .action-btn-fb {
+        padding: 8px 0;
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        font-size: 0.8rem;
+    }
+
+    .action-btn-fb:first-child {
+        justify-content: flex-start;
+    }
+
+    .action-btn-fb:nth-last-child(2) {
+        justify-content: center;
+    }
+
+    .action-label {
+        display: none !important;
+    }
+
+    .post-views-lite {
+        flex: 1;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        font-size: 0.75rem;
+        gap: 4px;
+        color: var(--text-muted);
+    }
+
+    .post-menu-trigger {
+        width: 30px;
+        height: 30px;
+    }
+
+    .follow-btn-elite {
+        padding: 2px 8px;
+        font-size: 0.6rem;
+        gap: 4px;
+    }
+
+    .follow-btn-elite svg {
+        width: 10px !important;
+        height: 10px !important;
+    }
+
+    .hub-management-grid {
+        gap: 16px;
+        padding: 12px;
+    }
+
+    .expertise-hub-header {
+        border-radius: 12px;
+        padding: 14px;
+        margin: 8px;
+        border: 1px solid var(--border-pro);
+    }
+
+    .hub-circle-card {
+        padding: 8px 12px;
+    }
+
+    .circle-avatar-box {
+        width: 32px;
+        height: 32px;
+    }
+
+    .circle-mini-info h4 {
+        font-size: 0.85rem;
+    }
+
+    .community-discovery-grid {
+        grid-template-columns: 1fr !important;
+        padding: 12px !important;
+    }
+
+    .community-card-elite {
+        margin-bottom: 12px;
+    }
+
+    /* Repost Specific Mobile Refinement */
+    .repost-meta-header-row {
+        padding: 8px 12px;
+        margin: 0;
+        background: rgba(30, 64, 175, 0.02);
+        border: none;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+        margin-bottom: 4px;
+    }
+
+    .repost-meta-header-row span {
+        font-size: 0.7rem;
+    }
+
+    .repost-meta-label {
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        opacity: 0.8;
+    }
+
+    .repost-meta-header-row strong {
+        font-size: 0.75rem;
+    }
+
+    .repost-main-body {
+        margin-top: -4px;
+    }
+
+    .repost-header-lite {
+        padding: 8px;
+        gap: 8px;
+    }
+
+    .repost-avatar-mini {
+        width: 22px;
+        height: 22px;
+    }
+
+    .repost-author-name {
+        font-size: 0.75rem;
+    }
+
+    .repost-text-body {
+        font-size: 0.85rem;
+        padding: 8px 12px;
+        line-height: 1.4;
+    }
+
+    .repost-content-card {
+        margin: 6px 0 10px 0;
+        padding: 0;
+        border-radius: 14px;
+        background: #f8fafc;
+        border: 1px solid var(--border-pro);
+        border-left: none;
+        border-right: none;
+        overflow: hidden;
+    }
+
+    /* Standard header inside repost */
+    .repost-content-card .post-header-fb {
+        padding: 10px;
+        background: white;
+    }
 }

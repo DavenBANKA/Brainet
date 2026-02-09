@@ -22,6 +22,8 @@
     margin-bottom: 3.5rem;
     padding-bottom: 2rem;
     border-bottom: 1px solid var(--border-light);
+    flex-wrap: wrap;
+    gap: 1.5rem;
 }
 
 .header-text-block .academy-title {
@@ -372,7 +374,7 @@
     margin-bottom: 2rem;
     display: -webkit-box;
     -webkit-line-clamp: 2;
-    line-clamp: 2;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
     height: 3rem;
@@ -635,12 +637,181 @@
 }
 
 /* Responsive Handling */
-@media (max-width: 1100px) {
+@media (max-width: 1024px) {
+    .communities-page-container {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        background: transparent;
+    }
+
+    .page-header-elite {
+        padding: 24px 16px 20px;
+        margin-bottom: 20px;
+        background: white;
+        border-radius: 0 0 24px 24px;
+        border-bottom: 1px solid var(--border-pro);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+    }
+
+    .communities-action-bar {
+        padding: 0 16px;
+        margin-bottom: 20px;
+        gap: 1rem;
+    }
+
+    .elite-search-wrapper {
+        max-width: none;
+    }
+
     .communities-main-layout {
         grid-template-columns: 1fr;
+        gap: 0;
     }
 
     .communities-filter-sidebar {
+        display: none;
+    }
+
+    .communities-grid-section {
+        padding: 0 10px 90px;
+    }
+
+    .section-header-elite {
+        padding: 0 6px 15px;
+        margin-bottom: 15px;
+    }
+
+    .section-title-elite {
+        font-size: 1.25rem;
+    }
+
+    .communities-pro-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .comm-card-elite {
+        padding: 1.5rem;
+        border-radius: 20px;
+        width: 100%;
+        margin: 0;
+        border-left: none;
+        border-right: none;
+    }
+
+    .comm-icon-ring {
+        width: 56px;
+        height: 56px;
+        margin-bottom: 1rem;
+    }
+
+    .comm-info-stack h3 {
+        font-size: 1.25rem;
+    }
+
+    .comm-desc-pro {
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+        height: auto;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .create-comm-btn-hq span {
+        display: none;
+    }
+
+    .create-comm-btn-hq {
+        padding: 12px;
+        width: 48px;
+        height: 48px;
+        justify-content: center;
+        position: fixed;
+        bottom: 85px;
+        right: 20px;
+        z-index: 100;
+        border-radius: 50%;
+    }
+
+    .comm-card-footer {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .comm-view-btn {
+        width: 100% !important;
+        height: 48px !important;
+        padding: 0;
+        border-radius: 14px;
+    }
+
+    /* Mobile Filter Nav */
+    /* Mobile Filter Nav */
+    .mobile-filter-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        /* Slightly reduced gap for better fit */
+        padding: 0 12px 16px;
+        /* Reduced side padding */
+        justify-content: center;
+        margin-bottom: 12px;
+    }
+
+    .mobile-filter-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-filter-item {
+        /* Remove flex-shrink: 0 to allow natural sizing, but min-width ensures readability */
+        flex: 0 1 auto;
+        padding: 8px 14px;
+        /* Tighter padding */
+        border-radius: 20px;
+        /* Pillow shape */
+        background: white;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .mobile-filter-item.active {
+        background: var(--accent-primary);
+        color: white;
+        border-color: var(--accent-primary);
+        box-shadow: 0 6px 12px rgba(30, 64, 175, 0.2);
+    }
+
+    .empty-create-btn {
+        position: static !important;
+        width: auto !important;
+        height: 48px !important;
+        border-radius: 100px !important;
+        padding: 12px 24px !important;
+        margin: 0 auto !important;
+    }
+
+    .modal-submit-btn {
+        width: 100% !important;
+        height: 56px !important;
+        border-radius: 18px !important;
+        position: static !important;
+    }
+}
+
+@media (min-width: 1025px) {
+    .mobile-filter-nav {
         display: none;
     }
 }

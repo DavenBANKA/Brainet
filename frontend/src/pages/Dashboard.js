@@ -32,7 +32,8 @@ import {
   Activity,
   LogOut,
   Target,
-  ShieldCheck
+  ShieldCheck,
+  Smartphone
 } from 'lucide-react';
 import SocialFeed from '../components/SocialFeed';
 import NotificationCenter from '../components/NotificationCenter';
@@ -235,6 +236,10 @@ const Dashboard = () => {
                   <div className="action-icon-circle grey"><MoreHorizontal size={18} /></div>
                   <span>Paramètres</span>
                 </div>
+                <div className="elite-action-item" onClick={() => navigate('/download')}>
+                  <div className="action-icon-circle blue"><Smartphone size={18} /></div>
+                  <span>Installer l'App</span>
+                </div>
                 {role === 'organization' && (
                   <div className="elite-action-item" onClick={() => navigate('/dashboard/admin')}>
                     <div className="action-icon-circle admin"><ShieldCheck size={18} /></div>
@@ -282,17 +287,16 @@ const Dashboard = () => {
 
             <div className="linkedin-footer">
               <div className="lnk-links">
-                <span onClick={() => window.open('/', '_blank')}>Accueil</span>
-                <span onClick={() => window.open('/vision', '_blank')}>Vision</span>
-                <span onClick={() => window.open('/help-center', '_blank')}>Aide</span>
-                <span onClick={() => window.open('/terms', '_blank')}>Conditions</span>
-                <span onClick={() => window.open('/privacy', '_blank')}>Confidentialité</span>
-                <span onClick={() => window.open('/accessibility', '_blank')}>Accessibilité</span>
-                <span onClick={() => window.open('/customer-support', '_blank')}>Assistance</span>
-                <span onClick={() => window.open('/about', '_blank')}>Infos</span>
-                <span onClick={() => window.open('/ad-preferences', '_blank')}>Préférences Pubs</span>
-                <span onClick={() => window.open('/advertising', '_blank')}>Publicité</span>
-                <span onClick={() => window.open('/download', '_blank')}>Application</span>
+                <span onClick={() => navigate('/vision')}>Vision</span>
+                <span onClick={() => navigate('/help-center')}>Aide</span>
+                <span onClick={() => navigate('/terms')}>Conditions</span>
+                <span onClick={() => navigate('/privacy')}>Confidentialité</span>
+                <span onClick={() => navigate('/accessibility')}>Accessibilité</span>
+                <span onClick={() => navigate('/customer-support')}>Assistance</span>
+                <span onClick={() => navigate('/about')}>Infos</span>
+                <span onClick={() => navigate('/ad-preferences')}>Préférences Pubs</span>
+                <span onClick={() => navigate('/advertising')}>Publicité</span>
+                <span onClick={() => navigate('/download')}>Application</span>
               </div>
               <p className="lnk-copyright">Brainet Corporation © 2026</p>
             </div>

@@ -670,6 +670,106 @@
         font-size: 2rem;
     }
 
+    /* PWA Download Specifics */
+    .pwa-install-info-card {
+        background: linear-gradient(135deg, white 0%, var(--bg-tertiary) 100%);
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 2.3rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 3rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    .pwa-info-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--accent-primary);
+        color: white;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .pwa-info-content h3 {
+        margin-top: 0;
+        font-size: 1.4rem;
+        color: var(--text-primary);
+    }
+
+    .pwa-info-content p {
+        font-size: 1rem;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+    }
+
+    .pwa-badges-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .pwa-badge {
+        background: white;
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: var(--accent-primary);
+        border: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pwa-instructions-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 2rem;
+    }
+
+    .pwa-instr-item {
+        background: #f8fafc;
+        padding: 2rem;
+        border-radius: 16px;
+        border: 1px solid #f1f5f9;
+    }
+
+    .pwa-instr-item h3 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 0;
+        font-size: 1.1rem;
+        color: var(--accent-primary);
+    }
+
+    .pwa-instr-item p {
+        font-size: 0.95rem;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 600px) {
+        .pwa-install-info-card {
+            flex-direction: column;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .pwa-badges-row {
+            justify-content: center;
+        }
+
+        .pwa-instructions-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
     .legal-content {
         padding: 32px 24px;
     }

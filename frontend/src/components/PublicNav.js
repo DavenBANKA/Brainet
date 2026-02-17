@@ -8,8 +8,7 @@ import {
   X,
   Zap,
   ArrowRight,
-  Building2,
-  Rocket
+  Building2
 } from 'lucide-react';
 import './PublicNav.css';
 
@@ -58,9 +57,7 @@ const PublicNav = () => {
         {/* NAVIGATION ARCHITECTURE */}
         <div className={`nav-links-executive ${mobileMenuOpen ? 'mobile-open' : ''}`}>
           <div className="nav-link-group">
-            <a href="/" className="nav-item-pro" onClick={(e) => { e.preventDefault(); navigate('/'); closeMobileMenu(); }}>
-              Accueil
-            </a>
+
 
             <div
               className="nav-dropdown-hq"
@@ -137,14 +134,7 @@ const PublicNav = () => {
           </div>
         </div>
 
-        {/* ACTION CENTER */}
-        <div className="nav-actions-hq hide-mobile">
-          <button className="btn-login-executive" onClick={() => navigate('/login')}>Connexion</button>
-          <button className="btn-register-elite" onClick={() => navigate('/register')}>
-            Réserver mon accès
-            <Rocket size={16} />
-          </button>
-        </div>
+
 
         {/* MOBILE TRIGGER */}
         <button className="mobile-trigger-hq" onClick={toggleMobileMenu}>

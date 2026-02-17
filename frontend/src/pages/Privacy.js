@@ -56,7 +56,7 @@ const Privacy = () => {
             </div>
 
             <div className="text-center-pro" style={{ marginTop: '4rem' }}>
-              <p style={{ color: 'var(--text-muted)' }}>Pour toute demande spécifique : <a href="mailto:lyondaven@gmail.com" style={{ color: 'var(--accent-primary)', fontWeight: 800 }}>compliance@Brainet-hq.com</a></p>
+              <p style={{ color: 'var(--text-muted)' }}>Pour toute demande spécifique : <a href="mailto:contact@lebrainet.com" style={{ color: 'var(--accent-primary)', fontWeight: 800 }}>contact@lebrainet.com</a></p>
             </div>
           </div>
         </div>

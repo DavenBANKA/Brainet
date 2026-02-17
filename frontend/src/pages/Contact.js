@@ -27,7 +27,7 @@ const Contact = () => {
   return (
     <div className="info-page">
       <PublicNav />
-      
+
       <div className="info-hero">
         <div className="info-hero-content">
           <h1>Contactez-nous</h1>
@@ -39,13 +39,13 @@ const Contact = () => {
         <div className="contact-container">
           <div className="contact-info">
             <h2>Informations de contact</h2>
-            
+
             <div className="contact-method">
               <div className="contact-icon">ðŸ“§</div>
               <div>
                 <h3>Email</h3>
-                <a href="mailto:lyondaven@gmail.com">lyondaven@gmail.com</a>
-                <a href="mailto:lionesspretty7@gmail.com">lionesspretty7@gmail.com</a>
+                <a href="mailto:contact@lebrainet.com">contact@lebrainet.com</a>
+                <a href="mailto:support@lebrainet.com">support@lebrainet.com</a>
               </div>
             </div>
 

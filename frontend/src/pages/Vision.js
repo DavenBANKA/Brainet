@@ -24,7 +24,7 @@ const Vision = () => {
             <span>HORIZON 2030</span>
           </div>
           <h1>Une Vision <span>Souveraine </span> de l'Apprentissage.</h1>
-          <p className="hq-lead">Transformer l'éducation mondiale en une architecture de croissance infinie pilotée par l'Brainetgence.</p>
+          <p className="hq-lead">Transformer l'éducation mondiale en une architecture de croissance infinie pilotée par Brainet.</p>
         </div>
       </header>
 
@@ -67,15 +67,7 @@ const Vision = () => {
                   <h4>Focus</h4>
                   <p>Zéro distraction. 100% efficacité sur 30 jours.</p>
                 </div>
-                <div className="bm-card large">
-                  <div className="trend-box">
-                    <TrendingUp size={48} className="bm-icon orange" />
-                    <div className="trend-stats">
-                      <strong>100M</strong>
-                      <span>D'apprenants d'ici 2030</span>
-                    </div>
-                  </div>
-                </div>
+
               </div>
             </div>
           </div>

@@ -1189,7 +1189,7 @@ const SocialFeed = ({
                                 <label>Nom de la communauté</label>
                                 <input
                                     className="elite-input"
-                                    placeholder="Ex: Brainetgence Artificielle & Santé"
+                                    placeholder="Ex: Intelligence Artificielle & Santé"
                                     value={newCommunity.name}
                                     onChange={(e) => setNewCommunity({ ...newCommunity, name: e.target.value })}
                                 />

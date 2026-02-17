@@ -18,16 +18,18 @@ const About = () => {
           <Info size={48} />
         </div>
         <h1>À propos de Brainet</h1>
-        <p className="legal-subtitle">L'avenir de l'apprentissage intelligent</p>
+        <p className="legal-subtitle">Le premier réseau social dédié à l'excellence</p>
       </div>
 
       <div className="legal-content">
         <section className="legal-section">
           <h2>Notre histoire</h2>
           <p>
-            Fondée en 2024, Brainet Corporation est née d'une vision audacieuse : révolutionner l'apprentissage en combinant l'intelligence artificielle
-            de pointe avec les meilleures pratiques pédagogiques. Notre plateforme utilise des algorithmes d'IA avancés pour personnaliser l'expérience
-            d'apprentissage de chaque utilisateur, créant ainsi un parcours unique adapté à ses besoins, son rythme et ses objectifs.
+            Fondée en 2024, Brainet est avant tout un réseau social innovant conçu pour connecter les esprits.
+            Bien plus qu'une simple plateforme d'apprentissage, c'est un écosystème où l'interaction sociale
+            rencontre l'intelligence artificielle pour transformer la manière dont nous partageons et acquérons
+            les connaissances. Notre architecture sociale permet une collaboration fluide, tandis que nos
+            outils d'IA additionnels viennent enrichir l'expérience en personnalisant le parcours de chaque utilisateur.
           </p>
         </section>
 
@@ -36,8 +38,8 @@ const About = () => {
           <div className="mission-box">
             <Target size={40} style={{ color: 'var(--accent-primary)' }} />
             <p className="mission-text">
-              Démocratiser l'accès à une éducation de qualité supérieure en exploitant la puissance de l'intelligence artificielle
-              pour offrir des parcours d'apprentissage personnalisés, engageants et efficaces à des millions d'apprenants à travers le monde.
+              Démocratiser l'excellence à travers un réseau social puissant qui exploite l'intelligence artificielle
+              pour offrir des connexions pertinentes et des outils d'apprentissage personnalisés à des millions d'utilisateurs à travers le monde.
             </p>
           </div>
         </section>
@@ -64,27 +66,7 @@ const About = () => {
           </div>
         </section>
 
-        <section className="legal-section">
-          <h2>En chiffres</h2>
-          <div className="stats-grid">
-            <div className="stat-card">
-              <h3>500K+</h3>
-              <p>Utilisateurs actifs</p>
-            </div>
-            <div className="stat-card">
-              <h3>1000+</h3>
-              <p>Cours disponibles</p>
-            </div>
-            <div className="stat-card">
-              <h3>95%</h3>
-              <p>Taux de satisfaction</p>
-            </div>
-            <div className="stat-card">
-              <h3>50+</h3>
-              <p>Pays couverts</p>
-            </div>
-          </div>
-        </section>
+
 
         <section className="legal-section">
           <h2>Notre équipe</h2>
@@ -102,14 +84,14 @@ const About = () => {
               <Building2 size={24} />
               <div>
                 <strong>Siège social</strong>
-                <p>123 Avenue de l'Innovation, 75001 Paris, France</p>
+                <p>Lomé, Togo</p>
               </div>
             </div>
             <div className="contact-item">
               <Users size={24} />
               <div>
                 <strong>Relations presse</strong>
-                <p>press@brainet.com</p>
+                <p>contact@lebrainet.com</p>
               </div>
             </div>
           </div>

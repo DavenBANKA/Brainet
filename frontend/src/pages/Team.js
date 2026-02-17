@@ -23,7 +23,7 @@ const Team = () => {
             <UsersRound size={12} />
             <span>COLLECTIF D'EXPERTS</span>
           </div>
-          <h1>L'Brainetgence derrière la <span>Technologie</span>.</h1>
+          <h1>L'intelligence derrière la <span>Technologie</span>.</h1>
           <p className="hq-lead">Une coalition mondiale de chercheurs, pédagogues et ingénieurs dédiés é  votre ascension.</p>
         </div>
       </header>

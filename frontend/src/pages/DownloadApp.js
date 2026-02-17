@@ -1,158 +1,188 @@
-import React from 'react';
-import { ArrowLeft, Smartphone, Download, Apple, Play } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import './LegalPage.css';
+import React, { useState, useEffect } from 'react';
+import { Smartphone, Download, Apple, Sparkles, CheckCircle, Tablet, Loader2, Monitor, ShieldCheck, Cpu } from 'lucide-react';
+import PublicNav from '../components/PublicNav';
+import PublicFooter from '../components/PublicFooter';
+import './SolutionPages.css';
 
 const DownloadApp = () => {
-    const navigate = useNavigate();
+    const [deferredPrompt, setDeferredPrompt] = useState(null);
+    const [activeTech, setActiveTech] = useState(null); // 'ios', 'android', 'ipad', 'desktop'
+    const [progress, setProgress] = useState(0);
+    const [statusText, setStatusText] = useState('');
+    const [isStandalone, setIsStandalone] = useState(false);
+
+    useEffect(() => {
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            setIsStandalone(true);
+        }
+
+        const handleBeforeInstall = (e) => {
+            e.preventDefault();
+            setDeferredPrompt(e);
+        };
+
+        window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+        return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+    }, []);
+
+    const startHyperInstallation = (tech) => {
+        setActiveTech(tech);
+        setProgress(0);
+
+        const sequences = [
+            { p: 10, t: 'Initialisation du noyau sécurisé...' },
+            { p: 30, t: 'Vérification de l\'architecture matérielle...' },
+            { p: 45, t: tech === 'desktop' ? 'Préparation du paquet Electron...' : 'Optimisation de l\'accès PWA...' },
+            { p: 70, t: 'Synchronisation des couches neurales...' },
+            { p: 90, t: 'Finalisation de la souveraineté digitale...' },
+            { p: 100, t: 'Système prêt.' }
+        ];
+
+        let seqIdx = 0;
+        const interval = setInterval(() => {
+            if (seqIdx < sequences.length) {
+                setProgress(sequences[seqIdx].p);
+                setStatusText(sequences[seqIdx].t);
+                seqIdx++;
+            } else {
+                clearInterval(interval);
+                finalizeInstall(tech);
+            }
+        }, 600);
+    };
+
+    const finalizeInstall = async (tech) => {
+        if (tech === 'android' && deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            setDeferredPrompt(null);
+        } else if (tech === 'desktop') {
+            // Déclenchement du téléchargement réel de l'exécutable
+            const link = document.createElement('a');
+            link.href = '/Brainet-Elite-Setup.exe';
+            link.download = 'Brainet-Elite-Setup.exe';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setStatusText('TÉLÉCHARGEMENT INITIÉ • VÉRIFIEZ VOTRE NAVIGATEUR');
+        } else {
+            alert(`Architecture ${tech.toUpperCase()} validée. Ajoutez Brainet à votre écran d'accueil via le menu système.`);
+        }
+
+        setTimeout(() => {
+            setActiveTech(null);
+            setProgress(0);
+            setStatusText('');
+        }, 3000);
+    };
 
     return (
-        <div className="legal-page">
-            <button className="back-button" onClick={() => navigate(-1)}>
-                <ArrowLeft size={20} />
-                Retour
-            </button>
+        <div className="solution-page-pro hyper-install-v">
+            <PublicNav />
 
-            <div className="legal-hero">
-                <div className="legal-icon-wrapper">
-                    <Smartphone size={48} />
+            <header className="solution-hero-hq">
+                <div className="hq-bg-mask">
+                    <img src="/b.jpg" alt="Download App" className="hq-img-bg" />
+                    <div className="hq-gradient-mask"></div>
                 </div>
-                <h1>Téléchargez l'application Brainet</h1>
-                <p className="legal-subtitle">Apprenez où que vous soyez, à tout moment</p>
-            </div>
+                <div className="container-hq">
+                    <div className="badge-hq-elite">
+                        <Cpu size={12} />
+                        <span>SOUVERAINETÉ MULTI-PLATEFORME</span>
+                    </div>
+                    <h1>L'Architecture <span>Élite</span>.</h1>
+                    <p className="hq-lead">Installez l'écosystème Brainet sur l'ensemble de vos terminaux personnels et professionnels.</p>
+                </div>
+            </header>
 
-            <div className="legal-content">
-                <section className="legal-section">
-                    <h2>L'apprentissage mobile avec Brainet</h2>
-                    <p>
-                        Emportez Brainet partout avec vous grâce à nos applications mobiles iOS et Android. Profitez d'une expérience
-                        d'apprentissage fluide et optimisée pour mobile, avec toutes les fonctionnalités de la plateforme web à portée de main.
-                    </p>
-                </section>
+            <section className="strategy-section-hq">
+                <div className="container-hq">
+                    {isStandalone ? (
+                        <div className="pwa-success-message-hq fadeIn">
+                            <ShieldCheck size={80} color="var(--accent-primary)" style={{ marginBottom: '2rem' }} />
+                            <h2>Système Connecté</h2>
+                            <p>Toute la puissance de Brainet est déjà déployée sur cet appareil.</p>
+                        </div>
+                    ) : (
+                        <div className="hyper-store-container">
+                            {/* HYPER GRID */}
+                            {!activeTech ? (
+                                <div className="pro-store-grid horizontal fadeIn">
+                                    <div className="pro-store-card elite" onClick={() => startHyperInstallation('ios')}>
+                                        <Apple size={44} strokeWidth={1} />
+                                        <div className="card-info">
+                                            <span className="tech-label">SYSTÈME MOBILE</span>
+                                            <strong>iPhone</strong>
+                                        </div>
+                                    </div>
 
-                <section className="legal-section">
-                    <h2>Téléchargez maintenant</h2>
-                    <div className="download-buttons">
-                        <a href="#" className="download-btn-app">
-                            <Apple size={32} />
-                            <div>
-                                <span className="small-text">Télécharger sur</span>
-                                <strong>App Store</strong>
+                                    <div className="pro-store-card elite" onClick={() => startHyperInstallation('android')}>
+                                        <Smartphone size={44} strokeWidth={1} />
+                                        <div className="card-info">
+                                            <span className="tech-label">SYSTÈME MOBILE</span>
+                                            <strong>Android</strong>
+                                        </div>
+                                    </div>
+
+                                    <div className="pro-store-card elite" onClick={() => startHyperInstallation('ipad')}>
+                                        <Tablet size={44} strokeWidth={1} />
+                                        <div className="card-info">
+                                            <span className="tech-label">SYSTÈME TABLETTE</span>
+                                            <strong>iPad</strong>
+                                        </div>
+                                    </div>
+
+                                    <div className="pro-store-card elite desktop-accent" onClick={() => startHyperInstallation('desktop')}>
+                                        <Monitor size={44} strokeWidth={1} />
+                                        <div className="card-info">
+                                            <span className="tech-label">APPLICATION ÉLITE</span>
+                                            <strong>PC / MAC (Electron)</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                /* HYPER INSTALLER UI */
+                                <div className="cyber-installer-core fadeIn">
+                                    <div className="installer-header">
+                                        <div className="tech-icon-pulse">
+                                            {activeTech === 'ios' && <Apple size={48} />}
+                                            {activeTech === 'android' && <Smartphone size={48} />}
+                                            {activeTech === 'ipad' && <Tablet size={48} />}
+                                            {activeTech === 'desktop' && <Monitor size={48} />}
+                                        </div>
+                                        <div className="installer-label">
+                                            <h3>{activeTech.toUpperCase()} DEPLOYMENT</h3>
+                                            <p className="status-pulse">{statusText}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="progress-container-hq">
+                                        <div className="progress-stats">
+                                            <span>CHARGE DU SYSTÈME</span>
+                                            <span className="percent">{progress}%</span>
+                                        </div>
+                                        <div className="p-bar-track">
+                                            <div className="p-bar-fill" style={{ width: `${progress}%` }}></div>
+                                        </div>
+                                    </div>
+
+                                    <div className="security-check">
+                                        <ShieldCheck size={16} />
+                                        <span>CRYPTOGRAPHIE BRAINET-GUARD™ ACTIVÉE</span>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* FOOTER INFO */}
+                            <div className="store-footer-v" style={{ marginTop: '5rem', opacity: 0.6 }}>
+                                <p>Version 2.4.0 • Signature SHA-256 Vérifiée • Accès Instantané</p>
                             </div>
-                        </a>
-                        <a href="#" className="download-btn-app">
-                            <Play size={32} />
-                            <div>
-                                <span className="small-text">Disponible sur</span>
-                                <strong>Google Play</strong>
-                            </div>
-                        </a>
-                    </div>
-                </section>
+                        </div>
+                    )}
+                </div>
+            </section>
 
-                <section className="legal-section">
-                    <h2>Fonctionnalités de l'application</h2>
-                    <div className="feature-grid">
-                        <div className="feature-card">
-                            <Download size={32} style={{ color: 'var(--accent-primary)' }} />
-                            <h3>Mode hors ligne</h3>
-                            <p>Téléchargez vos cours préférés et apprenez sans connexion internet.</p>
-                        </div>
-                        <div className="feature-card">
-                            <Smartphone size={32} style={{ color: 'var(--accent-primary)' }} />
-                            <h3>Interface optimisée</h3>
-                            <p>Design repensé pour une navigation fluide sur mobile et tablette.</p>
-                        </div>
-                        <div className="feature-card">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" strokeWidth="2">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                            </svg>
-                            <h3>Notifications push</h3>
-                            <p>Restez informé de vos progrès et des nouveaux contenus disponibles.</p>
-                        </div>
-                        <div className="feature-card">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" strokeWidth="2">
-                                <circle cx="12" cy="12" r="10" />
-                                <polyline points="12 6 12 12 16 14" />
-                            </svg>
-                            <h3>Synchronisation</h3>
-                            <p>Vos progrès sont automatiquement synchronisés entre tous vos appareils.</p>
-                        </div>
-                    </div>
-                </section>
-
-                <section className="legal-section">
-                    <h2>Configuration requise</h2>
-                    <div className="requirements-grid">
-                        <div className="requirement-box">
-                            <Apple size={40} style={{ color: '#000' }} />
-                            <h3>iOS</h3>
-                            <ul className="legal-list">
-                                <li>iOS 14.0 ou version ultérieure</li>
-                                <li>Compatible iPhone, iPad et iPod touch</li>
-                                <li>Environ 150 MB d'espace de stockage</li>
-                            </ul>
-                        </div>
-                        <div className="requirement-box">
-                            <Play size={40} style={{ color: '#3DDC84' }} />
-                            <h3>Android</h3>
-                            <ul className="legal-list">
-                                <li>Android 8.0 (Oreo) ou version ultérieure</li>
-                                <li>Compatible smartphones et tablettes</li>
-                                <li>Environ 120 MB d'espace de stockage</li>
-                            </ul>
-                        </div>
-                    </div>
-                </section>
-
-                <section className="legal-section">
-                    <h2>Nouveautés de la dernière version</h2>
-                    <div className="changelog">
-                        <div className="version-item">
-                            <h3>Version 3.2.0 <span className="version-badge">Nouveau</span></h3>
-                            <ul className="legal-list">
-                                <li>Nouvelle interface pour le chat IA Brainet</li>
-                                <li>Amélioration des performances de lecture vidéo</li>
-                                <li>Mode sombre optimisé</li>
-                                <li>Corrections de bugs et améliorations de stabilité</li>
-                            </ul>
-                        </div>
-                    </div>
-                </section>
-
-                <section className="legal-section">
-                    <h2>Avis des utilisateurs</h2>
-                    <div className="reviews-section">
-                        <div className="rating-summary">
-                            <div className="big-rating">4.8 ★</div>
-                            <p>Note moyenne sur 50 000+ avis</p>
-                        </div>
-                        <div className="review-card">
-                            <div className="stars">★★★★★</div>
-                            <p>"Application excellente, interface intuitive et fonctionnalités complètes. Le mode hors ligne est parfait pour apprendre dans le métro !"</p>
-                            <strong>- Marie L.</strong>
-                        </div>
-                        <div className="review-card">
-                            <div className="stars">★★★★★</div>
-                            <p>"Synchronisation parfaite avec la version web. Je peux commencer un cours sur mon PC et le terminer sur mon téléphone."</p>
-                            <strong>- Thomas D.</strong>
-                        </div>
-                    </div>
-                </section>
-
-                <section className="legal-section">
-                    <h2>Assistance</h2>
-                    <p>
-                        Besoin d'aide avec l'application mobile ? Consultez notre <a href="/help-center" target="_blank">centre d'aide</a> ou
-                        contactez notre équipe support à <strong>mobile-support@brainet.com</strong>.
-                    </p>
-                </section>
-            </div>
-
-            <div className="legal-footer">
-                <p>Dernière mise à jour : Janvier 2026</p>
-                <p>© 2026 Brainet Corporation</p>
-            </div>
+            <PublicFooter />
         </div>
     );
 };

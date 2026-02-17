@@ -234,7 +234,7 @@ const ModuleDetail = () => {
                 >
                   <div className="step-rank">{index + 1}</div>
                   <div className="step-core">
-                    <h3>{step.split('\n')[0].replace(/^étape \d+ : /, '')}</h3>
+                    <h3>{step.split('\n')[0].replace(/^[ée]tape \d+\s*:\s*/i, '')}</h3>
                     <p>Dossier pédagogique complet</p>
                   </div>
                   <div className="step-action-icon">

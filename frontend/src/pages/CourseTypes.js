@@ -42,7 +42,7 @@ const CourseTypes = () => {
         console.error('Erreur chargement cours du jour:', error);
         // Fallback en cas d'erreur
         setDailyCourse({
-          title: 'Brainetgence Artificielle Générative',
+          title: 'Intelligence Artificielle Générative',
           description: 'Explorez GPT, DALL-E et créez vos propres applications d\'IA générative',
           level: 'Avancé',
           category: 'IA',
@@ -95,7 +95,7 @@ const CourseTypes = () => {
       id: 3,
       icon: <Database size={32} />,
       title: 'Data Science & IA',
-      description: 'Maé®trisez l\'analyse de données et l\'Brainetgence artificielle',
+      description: 'Maé®trisez l\'analyse de données et l\'intelligence artificielle',
       courses: [
         'Python pour Data Science',
         'Machine Learning',

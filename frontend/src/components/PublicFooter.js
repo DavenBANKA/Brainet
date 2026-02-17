@@ -8,13 +8,12 @@ const PublicFooter = () => {
       <div className="footer-grid">
         <div className="footer-brand">
           <img src="/logo.png" alt="Brainet Logo" />
-          <p>L'intelligence artificielle au service de l'excellence humaine. Brainet redéfinit les frontières de l'apprentissage.</p>
+          <p>Le premier réseau social dédié à l'excellence humaine. Brainet fusionne interactions d'élite et intelligence artificielle.</p>
         </div>
 
         <div className="footer-nav">
           <div className="f-col">
             <h5>NAVIGATION</h5>
-            <Link to="/" target="_blank" rel="noopener noreferrer">Accueil</Link>
             <Link to="/vision" target="_blank" rel="noopener noreferrer">Vision</Link>
             <Link to="/help-center" target="_blank" rel="noopener noreferrer">Aide</Link>
           </div>

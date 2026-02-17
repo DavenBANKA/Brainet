@@ -38,7 +38,7 @@
 }
 
 .logo-main {
-  height: 58px;
+  height: 45px;
   width: auto;
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   filter: drop-shadow(0 4px 12px rgba(0, 71, 171, 0.12));
@@ -48,7 +48,7 @@
 }
 
 .public-nav-hq.scrolled .logo-main {
-  height: 52px;
+  height: 40px;
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.08));
 }
 

@@ -11,7 +11,7 @@ const Blog = () => {
     {
       id: 1,
       title: "L'avenir de l'apprentissage en ligne avec l'IA",
-      excerpt: "Découvrez comment l'Brainetgence artificielle transforme l'éducation et crée des expériences d'apprentissage personnalisées.",
+      excerpt: "Découvrez comment l'intelligence artificielle transforme l'éducation et crée des expériences d'apprentissage personnalisées.",
       date: "15 Janvier 2026",
       category: "Innovation",
       readTime: "5 min"
@@ -61,7 +61,7 @@ const Blog = () => {
   return (
     <div className="info-page">
       <PublicNav />
-      
+
       <div className="info-hero">
         <div className="info-hero-content">
           <h1>Blog Brainet</h1>

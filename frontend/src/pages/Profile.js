@@ -52,7 +52,7 @@ const Profile = () => {
         firstName: '',
         lastName: '',
         headline: 'Apprenant passionné sur Brainet',
-        location: 'France',
+        location: 'Togo',
         bio: ''
     });
 
@@ -62,7 +62,7 @@ const Profile = () => {
                 firstName: user.first_name || user.firstName || '',
                 lastName: user.last_name || user.lastName || '',
                 headline: user.headline || 'Apprenant passionné sur Brainet',
-                location: user.location || 'France',
+                location: user.location || 'Togo',
                 bio: user.bio || ''
             });
         }
@@ -90,7 +90,7 @@ const Profile = () => {
                         firstName: socialRes.data.first_name || socialRes.data.firstName || '',
                         lastName: socialRes.data.last_name || socialRes.data.lastName || '',
                         headline: socialRes.data.headline || 'Apprenant passionné sur Brainet',
-                        location: socialRes.data.location || 'France',
+                        location: socialRes.data.location || 'Togo',
                         bio: socialRes.data.bio || ''
                     });
                 }

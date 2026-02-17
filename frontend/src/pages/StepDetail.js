@@ -33,7 +33,7 @@ const StepDetail = () => {
 
   // Parse Title and Content
   const lines = step.split('\n');
-  const stepTitle = lines[0].replace(/^étape \d+ : /, '');
+  const stepTitle = lines[0].replace(/^[ée]tape \d+\s*:\s*/i, '');
   const stepContent = lines.slice(1).join('\n');
 
   const courseContext = {

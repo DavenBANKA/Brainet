@@ -50,7 +50,7 @@ const Terms = () => {
             </div>
 
             <div className="text-center-pro" style={{ marginTop: '4rem' }}>
-              <p style={{ color: 'var(--text-muted)' }}>Mise à jour : Janvier 2026 | <a href="mailto:lyondaven@gmail.com" style={{ color: 'var(--accent-primary)', fontWeight: 800 }}>legal-dept@Brainet-hq.com</a></p>
+              <p style={{ color: 'var(--text-muted)' }}>Mise à jour : Janvier 2026 | <a href="mailto:contact@lebrainet.com" style={{ color: 'var(--accent-primary)', fontWeight: 800 }}>contact@lebrainet.com</a></p>
             </div>
           </div>
         </div>

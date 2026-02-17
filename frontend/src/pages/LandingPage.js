@@ -39,12 +39,12 @@ const LandingPage = () => {
           <div className="hero-content-pro">
             <div className="premium-badge-pro">
               <Sparkles size={14} className="sparkle-icon" />
-              <span>L'EXCELLENCE ACADéMIQUE PAR L'IA</span>
+              <span>LE RÉSEAU SOCIAL DE L'EXCELLENCE</span>
             </div>
-            <h1>L'apprentissage de prestige, <span>recalculé </span> par l'Brainetgence.</h1>
+            <h1>Le réseau social où l'intelligence <span>recalcule</span> l'avenir.</h1>
             <p className="hero-subtitle">
-              Brainet structure des parcours de haute fidélité en 30 jours pour les leaders et organisations d'élite.
-              Une ingénierie pédagogique souveraine au service de votre carrière.
+              Brainet est le premier écosystème social fusionnant interactions d'élite et ingénierie pédagogique par IA.
+              Connectez-vous, collaborez et accélérez votre carrière grâce à notre architecture souveraine.
             </p>
             <div className="hero-btn-group">
               <button className="premium-button ripple" onClick={() => navigate('/register')}>
@@ -57,22 +57,7 @@ const LandingPage = () => {
               </button>
             </div>
 
-            <div className="hero-trust-bar">
-              <div className="trust-item">
-                <strong>24k+</strong>
-                <span>Apprenants certifiés</span>
-              </div>
-              <div className="trust-divider"></div>
-              <div className="trust-item">
-                <strong>98%</strong>
-                <span>Taux de satisfaction</span>
-              </div>
-              <div className="trust-divider"></div>
-              <div className="trust-item">
-                <strong>30j</strong>
-                <span>Cycle d'expertise</span>
-              </div>
-            </div>
+
           </div>
         </div>
       </header>
@@ -100,7 +85,7 @@ const LandingPage = () => {
         </div>
 
         <div className="bento-matrix-pro">
-          {/* Main Brainetgence Card */}
+          {/* Main Brainet Card */}
           <div className="bento-card-elite span-two">
             <div className="bento-vignette">
               <img src="/b.jpg" alt="AI Deep Learning" />
@@ -150,12 +135,7 @@ const LandingPage = () => {
             <div className="sovereign-visual-stack">
               <div className="dashboard-preview-hq">
                 <img src="/d.jpg" alt="Enterprise Dashboard" className="hq-img" />
-                <div className="glass-stats-overlay">
-                  <div className="stat-pill-hq">
-                    <Activity size={14} color="#10b981" />
-                    <span>98.4% Engagement</span>
-                  </div>
-                </div>
+
               </div>
               <div className="floating-data-card">
                 <Lock size={20} className="lock-icon-gold" />

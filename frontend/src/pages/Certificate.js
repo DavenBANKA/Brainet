@@ -82,7 +82,7 @@ const Certificate = () => {
             {/* Header / Institution */}
             <div className="header-section">
               <h1 className="platform-name">Brainet ACADEMY</h1>
-              <p className="platform-subtitle">INSTITUT D'EXCELLENCE EN BrainetGENCE ARTIFICIELLE</p>
+              <p className="platform-subtitle">INSTITUT D'EXCELLENCE EN INTELLIGENCE ARTIFICIELLE</p>
             </div>
 
             {/* Main Title */}
@@ -125,7 +125,7 @@ const Certificate = () => {
 
             {/* Footer Validation */}
             <div className="date-section">
-              <p>Fait é  Paris, le {formattedDate}</p>
+              <p>Fait é  Lomé, le {formattedDate}</p>
               <p className="certificate-number">Identifiant d'Authenticité : {certificate.certificate_number}</p>
             </div>
           </div>

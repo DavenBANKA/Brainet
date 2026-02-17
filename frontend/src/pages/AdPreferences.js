@@ -123,10 +123,7 @@ const AdPreferences = () => {
                     </p>
                 </section>
 
-                <div className="action-buttons">
-                    <button className="btn-primary-legal">Enregistrer mes préférences</button>
-                    <button className="btn-secondary-legal">Tout refuser</button>
-                </div>
+
             </div>
 
             <div className="legal-footer">

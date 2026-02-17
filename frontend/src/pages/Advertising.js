@@ -37,7 +37,7 @@ const Advertising = () => {
                         <div className="feature-card">
                             <Users size={32} style={{ color: 'var(--accent-primary)' }} />
                             <h3>Audience qualifiée</h3>
-                            <p>Accédez à plus de 500 000 apprenants actifs, professionnels en quête de développement.</p>
+                            <p>Accédez à un réseau d'apprenants actifs et de professionnels en quête de développement.</p>
                         </div>
                         <div className="feature-card">
                             <Target size={32} style={{ color: 'var(--accent-primary)' }} />
@@ -124,34 +124,14 @@ const Advertising = () => {
                     </div>
                 </section>
 
-                <section className="legal-section">
-                    <h2>Tarification</h2>
-                    <div className="pricing-info">
-                        <div className="pricing-card">
-                            <h3>Pay-per-click (CPC)</h3>
-                            <p className="price">À partir de 0,50€/clic</p>
-                            <p>Idéal pour le trafic et la génération de leads</p>
-                        </div>
-                        <div className="pricing-card">
-                            <h3>Pay-per-impression (CPM)</h3>
-                            <p className="price">À partir de 5€/1000 impressions</p>
-                            <p>Parfait pour la notoriété de marque</p>
-                        </div>
-                        <div className="pricing-card">
-                            <h3>Forfait mensuel</h3>
-                            <p className="price">Sur devis</p>
-                            <p>Solutions personnalisées pour grandes campagnes</p>
-                        </div>
-                    </div>
-                </section>
+
 
                 <section className="legal-section">
                     <h2>Contactez notre équipe commerciale</h2>
                     <div className="contact-box">
                         <p>Pour discuter de vos objectifs publicitaires et créer une campagne sur mesure :</p>
-                        <p><strong>Email :</strong> ads@brainet.com</p>
-                        <p><strong>Téléphone :</strong> +33 1 XX XX XX XX</p>
-                        <button className="btn-primary-legal" style={{ marginTop: '20px' }}>Demander une démo</button>
+                        <p><strong>Email :</strong> ads@lebrainet.com</p>
+                        <p><strong>Téléphone :</strong> +228 91596788</p>
                     </div>
                 </section>
             </div>

@@ -37,20 +37,12 @@ const CustomerSupport = () => {
                         <div className="feature-card">
                             <Mail size={32} style={{ color: 'var(--accent-primary)' }} />
                             <h3>Email</h3>
-                            <p>support@brainet.com</p>
-                            <span className="time-badge">Réponse sous 24h</span>
+                            <p>support@lebrainet.com</p>
                         </div>
                         <div className="feature-card">
                             <Phone size={32} style={{ color: 'var(--accent-primary)' }} />
                             <h3>Téléphone</h3>
-                            <p>+33 1 XX XX XX XX</p>
-                            <span className="time-badge">Lun-Ven 9h-18h</span>
-                        </div>
-                        <div className="feature-card">
-                            <Headphones size={32} style={{ color: 'var(--accent-primary)' }} />
-                            <h3>Chat en direct</h3>
-                            <p>Disponible dans l'application</p>
-                            <span className="time-badge">Lun-Ven 9h-19h</span>
+                            <p>+228 91596788</p>
                         </div>
                     </div>
                 </section>
@@ -73,32 +65,7 @@ const CustomerSupport = () => {
                     </div>
                 </section>
 
-                <section className="legal-section">
-                    <h2>Horaires d'ouverture</h2>
-                    <div className="hours-box">
-                        <div className="hour-item">
-                            <Clock size={20} />
-                            <div>
-                                <strong>Du lundi au vendredi</strong>
-                                <p>9h00 - 19h00 (CET)</p>
-                            </div>
-                        </div>
-                        <div className="hour-item">
-                            <Clock size={20} />
-                            <div>
-                                <strong>Samedi</strong>
-                                <p>10h00 - 16h00 (CET)</p>
-                            </div>
-                        </div>
-                        <div className="hour-item">
-                            <Clock size={20} />
-                            <div>
-                                <strong>Dimanche</strong>
-                                <p>Fermé (support email uniquement)</p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+
 
                 <section className="legal-section">
                     <h2>Support technique</h2>

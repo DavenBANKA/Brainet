@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PendingApproval from './pages/PendingApproval';
@@ -11,7 +10,6 @@ import MyCourses from './pages/MyCourses';
 import CourseOverview from './pages/CourseOverview';
 import ModuleDetail from './pages/ModuleDetail';
 import StepDetail from './pages/StepDetail';
-import CourseTypes from './pages/CourseTypes';
 import Settings from './pages/Settings';
 import Vision from './pages/Vision';
 import Mission from './pages/Mission';
@@ -56,6 +54,7 @@ import FeedbackPage from './pages/FeedbackPage';
 import HelpCenterInternal from './pages/HelpCenterInternal';
 import BadgeShop from './pages/BadgeShop';
 import SplashScreen from './components/SplashScreen';
+import PWAInstallPrompt from './components/PWAInstallPrompt';
 
 
 // Route protégée
@@ -87,6 +86,7 @@ const MainApp = () => {
 
   return (
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <PWAInstallPrompt />
       <Routes>
         {/* Global Entry Point */}
         <Route path="/" element={<RootRedirect />} />

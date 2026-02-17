@@ -329,7 +329,7 @@ const SocialPage = () => {
                                 </div>
                                 <p className="profile-headline">{profileData.headline || "Étudiant passionné @ Brainet"}</p>
                                 <div className="profile-sub-info">
-                                    <span className="location"><MapPin size={14} /> {profileData.location || "France"}</span>
+                                    <span className="location"><MapPin size={14} /> {profileData.location || "Togo"}</span>
                                     <span className="separator">•</span>
                                     <span className="connections-link" onClick={() => handleTabChange('followers')}>
                                         {stats.followersCount} abonnés

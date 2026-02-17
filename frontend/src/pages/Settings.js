@@ -53,7 +53,7 @@ const Settings = () => {
   const [preferences, setPreferences] = useState({
     language: localStorage.getItem('language') || 'fr',
     theme: localStorage.getItem('theme') || 'light',
-    timezone: localStorage.getItem('timezone') || 'Europe/Paris'
+    timezone: localStorage.getItem('timezone') || 'Africa/Lome'
   });
 
   useEffect(() => {
@@ -443,7 +443,7 @@ const Settings = () => {
                     onChange={(e) => handlePreferenceChange('language', e.target.value)}
                     className="pro-select"
                   >
-                    <option value="fr">Français (France)</option>
+                    <option value="fr">Français</option>
                     <option value="en">English (Coming soon)</option>
                   </select>
                 </div>

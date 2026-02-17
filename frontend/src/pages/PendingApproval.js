@@ -100,7 +100,7 @@ const PendingApproval = () => {
         <div className="pending-info">
           <div className="info-box">
             <h3>Support Direct</h3>
-            <p style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}><Mail size={14} /> lyondaven@gmail.com</p>
+            <p style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}><Mail size={14} /> support@lebrainet.com</p>
             <p style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Phone size={14} /> +228 91596788</p>
           </div>
           <div className="info-box">

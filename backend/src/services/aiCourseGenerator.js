@@ -69,57 +69,63 @@ export const aiCourseGenerator = {
     return courseStructure;
   },
 
-  // GÉ©nÉ©rer un module quotidien complet avec Mistral (leÉ§on + exercices + QCM/Quiz)
+  // Générer un module quotidien complet avec Mistral (leçon + exercices + QCM/Quiz)
   async generateDailyModule(subject, dayNumber, level) {
-    const prompt = `Tu es un expert pÉ©dagogique. GÉ©nÉ¨re un module d'apprentissage complet pour le jour ${dayNumber} d'un cours de 30 jours sur "${subject}" (niveau ${level}).
+    const prompt = `Tu es un expert pédagogique de haut niveau. Génère un module d'apprentissage complet pour le jour ${dayNumber} d'un cours de 30 jours sur "${subject}" (niveau ${level}).
 
-IMPORTANT : RÉ©ponds UNIQUEMENT avec un JSON valide, sans texte avant ou aprÉ¨s.
+IMPORTANT : Réponds UNIQUEMENT avec un JSON valide, sans texte avant ou après.
 
 Le module doit contenir :
-1. Un titre engageant et spÉ©cifique
-2. 5-7 É©tapes de cours DÉ‰TAILLÉ‰ES (chaque É©tape entre 100 et 500 mots)
-3. 2-3 exercices pratiques avec solutions complÉ¨tes
-4. Un quiz de 5 questions QCM (toutes avec 4 options de rÉ©ponse)
+1. Un titre engageant et spécifique
+2. EXACTEMENT 7 étapes de cours DÉTAILLÉES (chaque étape doit faire entre 150 et 500 mots)
+3. 3 exercices pratiques avec solutions complètes
+4. Un quiz de 5 questions QCM (toutes avec 4 options de réponse)
 
-CRUCIAL : Chaque É©tape doit contenir entre 100 et 500 mots avec :
-- Introduction du concept (1-2 paragraphes)
-- Explications dÉ©taillÉ©es avec exemples (2-4 paragraphes)
-- Code ou dÉ©monstration pratique si applicable
-- Cas d'usage concrets (1-2 paragraphes)
-- Points clÉ©s É  retenir (1 paragraphe)
+CRUCIAL : Chaque étape doit être riche en contenu :
+- Introduction du concept
+- Explications approfondies avec exemples concrets
+- Code ou démonstration pratique (si pertinent)
+- Points clés à retenir
 
-Format JSON EXACT É  respecter :
+Format JSON EXACT à respecter :
 {
   "day_number": ${dayNumber},
-  "title": "Titre spÉ©cifique du module",
+  "title": "Titre spécifique du module",
   "content": {
     "steps": [
-      "É‰tape 1 : [Titre]\\n\\n[Contenu dÉ©taillÉ© de 100-500 mots]",
-      "É‰tape 2 : [Titre]\\n\\n[Contenu dÉ©taillÉ© de 100-500 mots]",
-      "É‰tape 3 : [Titre]\\n\\n[Contenu dÉ©taillÉ© de 100-500 mots]",
-      "É‰tape 4 : [Titre]\\n\\n[Contenu dÉ©taillÉ© de 100-500 mots]",
-      "É‰tape 5 : [Titre]\\n\\n[Contenu dÉ©taillÉ© de 100-500 mots]"
+      "Étape 1 : [Titre]\\n\\n[Contenu détaillé 150-500 mots]",
+      "Étape 2 : [Titre]\\n\\n[Contenu détaillé 150-500 mots]",
+      "Étape 3 : [Titre]\\n\\n[Contenu détaillé 150-500 mots]",
+      "Étape 4 : [Titre]\\n\\n[Contenu détaillé 150-500 mots]",
+      "Étape 5 : [Titre]\\n\\n[Contenu détaillé 150-500 mots]",
+      "Étape 6 : [Titre]\\n\\n[Contenu détaillé 150-500 mots]",
+      "Étape 7 : [Titre]\\n\\n[Contenu détaillé 150-500 mots]"
     ]
   },
   "exercises": [
     {
       "title": "Exercice 1 : Titre",
-      "description": "Description dÉ©taillÉ©e",
-      "solution": "Solution complÉ¨te"
+      "description": "Description détaillée",
+      "solution": "Solution complète"
     },
     {
       "title": "Exercice 2 : Titre",
-      "description": "Description dÉ©taillÉ©e",
-      "solution": "Solution complÉ¨te"
+      "description": "Description détaillée",
+      "solution": "Solution complète"
+    },
+    {
+      "title": "Exercice 3 : Titre",
+      "description": "Description détaillée",
+      "solution": "Solution complète"
     }
   ],
   "daily_quiz": {
     "questions": [
-      {"type": "qcm", "question": "Question 1 ?", "options": ["A", "B", "C", "D"], "correct_answer": "RÉ©ponse"},
-      {"type": "qcm", "question": "Question 2 ?", "options": ["A", "B", "C", "D"], "correct_answer": "RÉ©ponse"},
-      {"type": "qcm", "question": "Question 3 ?", "options": ["A", "B", "C", "D"], "correct_answer": "RÉ©ponse"},
-      {"type": "qcm", "question": "Question 4 ?", "options": ["A", "B", "C", "D"], "correct_answer": "RÉ©ponse"},
-      {"type": "qcm", "question": "Question 5 ?", "options": ["A", "B", "C", "D"], "correct_answer": "RÉ©ponse"}
+      {"type": "qcm", "question": "Question 1 ?", "options": ["A", "B", "C", "D"], "correct_answer": "Réponse"},
+      {"type": "qcm", "question": "Question 2 ?", "options": ["A", "B", "C", "D"], "correct_answer": "Réponse"},
+      {"type": "qcm", "question": "Question 3 ?", "options": ["A", "B", "C", "D"], "correct_answer": "Réponse"},
+      {"type": "qcm", "question": "Question 4 ?", "options": ["A", "B", "C", "D"], "correct_answer": "Réponse"},
+      {"type": "qcm", "question": "Question 5 ?", "options": ["A", "B", "C", "D"], "correct_answer": "Réponse"}
     ]
   },
   "estimated_duration": 120
@@ -132,10 +138,10 @@ Format JSON EXACT É  respecter :
         maxTokens: 8000
       });
 
-      console.log(`œ… Module complet gÉ©nÉ©rÉ© avec Mistral pour jour ${dayNumber}`);
+      console.log(`✅ Module complet généré avec Mistral pour jour ${dayNumber}`);
       return result;
     } catch (error) {
-      console.error(`Œ Erreur Mistral pour jour ${dayNumber}:`, error.message);
+      console.error(`❌ Erreur Mistral pour jour ${dayNumber}:`, error.message);
       return this.generateModuleFallback(subject, dayNumber);
     }
   },
@@ -148,24 +154,24 @@ Format JSON EXACT É  respecter :
       .map(m => `- Jour ${m.day_number}: ${m.title}`)
       .join('\n');
 
-    const prompt = `Tu es un expert pÉ©dagogique. GÉ©nÉ¨re une É©valuation hebdomadaire (semaine ${weekNumber}) pour un cours sur "${subject}".
+    const prompt = `Tu es un expert pédagogique. Génère une évaluation hebdomadaire (semaine ${weekNumber}) pour un cours sur "${subject}".
 
-IMPORTANT : RÉ©ponds UNIQUEMENT avec un JSON valide, sans texte avant ou aprÉ¨s.
+IMPORTANT : Réponds UNIQUEMENT avec un JSON valide, sans texte avant ou après.
 
-Cette É©valuation est un RÉ‰CAPITULATIF des modules de la semaine :
+Cette évaluation est un RÉCAPITULATIF des modules de la semaine :
 ${modulesContext}
 
-L'É©valuation doit :
+L'évaluation doit :
 - Couvrir tous les concepts des modules de la semaine
 - Contenir EXACTEMENT 10 questions (6 QCM + 4 questions ouvertes)
-- Tester la comprÉ©hension globale de la semaine
-- ÉŠtre progressive (facile †’ difficile)
+- Tester la compréhension globale de la semaine
+- Être progressive (facile → difficile)
 
-Format JSON EXACT É  respecter :
+Format JSON EXACT à respecter :
 {
   "day_number": ${dayNumber},
   "week_number": ${weekNumber},
-  "title": "É‰valuation Semaine ${weekNumber} - ${subject}",
+  "title": "Évaluation Semaine ${weekNumber} - ${subject}",
   "questions": [
     {
       "type": "qcm",
@@ -177,7 +183,7 @@ Format JSON EXACT É  respecter :
       "question": "Question ouverte ?"
     }
   ],
-  "correct_answers": ["RÉ©ponse 1", "RÉ©ponse 2", ...]
+  "correct_answers": ["Réponse 1", "Réponse 2", ...]
 }
 
 IMPORTANT : Exactement 10 questions (6 QCM + 4 ouvertes)`;
@@ -203,21 +209,21 @@ IMPORTANT : Exactement 10 questions (6 QCM + 4 ouvertes)`;
       .map(m => `- Jour ${m.day_number}: ${m.title}`)
       .join('\n');
 
-    const prompt = `Tu es un expert pÉ©dagogique. GÉ©nÉ¨re un examen final complet pour un cours de 30 jours sur "${subject}".
+    const prompt = `Tu es un expert pédagogique de haut niveau. Génère un examen final complet pour un cours de 30 jours sur "${subject}".
 
-IMPORTANT : RÉ©ponds UNIQUEMENT avec un JSON valide, sans texte avant ou aprÉ¨s.
+IMPORTANT : Réponds UNIQUEMENT avec un JSON valide, sans texte avant ou après.
 
-Cet examen est un RÉ‰CAPITULATIF COMPLET de tout le programme :
+Cet examen est un RÉCAPITULATIF COMPLET de tout le programme :
 ${modulesContext}
 
 L'examen doit :
 - Couvrir TOUS les concepts des 30 jours de formation
 - Contenir EXACTEMENT 30 questions (20 QCM + 10 questions ouvertes)
-- Tester la maÉ®trise globale du sujet
-- Inclure des questions de synthÉ¨se
-- ÉŠtre É©quilibrÉ© entre tous les modules
+- Tester la maîtrise globale du sujet
+- Inclure des questions de synthèse
+- Être équilibré entre tous les modules
 
-Format JSON EXACT É  respecter :
+Format JSON EXACT à respecter :
 {
   "title": "Examen Final - ${subject}",
   "questions": [
@@ -228,10 +234,10 @@ Format JSON EXACT É  respecter :
     },
     {
       "type": "open",
-      "question": "Question de synthÉ¨se ?"
+      "question": "Question de synthèse ?"
     }
   ],
-  "correct_answers": ["RÉ©ponse 1", "RÉ©ponse 2", ...]
+  "correct_answers": ["Réponse 1", "Réponse 2", ...]
 }
 
 IMPORTANT : Exactement 30 questions (20 QCM + 10 ouvertes)`;

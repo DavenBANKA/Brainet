@@ -309,7 +309,7 @@
 }
 
 .auth-logo-center img {
-  height: 85px;
+  height: 70px;
   width: auto;
   z-index: 2;
   filter: drop-shadow(0 15px 30px rgba(30, 58, 138, 0.25));

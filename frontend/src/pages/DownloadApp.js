@@ -52,21 +52,24 @@ const DownloadApp = () => {
     };
 
     const finalizeInstall = async (tech) => {
-        if (tech === 'android' && deferredPrompt) {
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            setDeferredPrompt(null);
+        if (tech === 'android') {
+            const link = document.createElement('a');
+            link.href = '/Brainet.apk';
+            link.download = 'Brainet.apk';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setStatusText('TÉLÉCHARGEMENT APK LANCÉ');
         } else if (tech === 'desktop') {
-            // Déclenchement du téléchargement réel de l'exécutable
             const link = document.createElement('a');
             link.href = '/Brainet-Elite-Setup.exe';
             link.download = 'Brainet-Elite-Setup.exe';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            setStatusText('TÉLÉCHARGEMENT INITIÉ • VÉRIFIEZ VOTRE NAVIGATEUR');
+            setStatusText('TÉLÉCHARGEMENT EXÉCUTABLE LANCÉ');
         } else {
-            alert(`Architecture ${tech.toUpperCase()} validée. Ajoutez Brainet à votre écran d'accueil via le menu système.`);
+            alert(`Architecture ${tech.toUpperCase()} validée. Ajoutez Brainet à votre écran d'accueil via le menu Safari.`);
         }
 
         setTimeout(() => {

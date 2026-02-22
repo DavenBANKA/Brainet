@@ -213,7 +213,7 @@ const Profile = () => {
                                         <img
                                             src={(isOwnProfile ? user : targetUser).avatar_url.startsWith('http')
                                                 ? (isOwnProfile ? user : targetUser).avatar_url
-                                                : `http://localhost:5000${(isOwnProfile ? user : targetUser).avatar_url}`}
+                                                : `${process.env.REACT_APP_API_ORIGIN || 'http://localhost:5000'}${(isOwnProfile ? user : targetUser).avatar_url}`}
                                             alt="Avatar"
                                         />
                                     ) : (
@@ -428,7 +428,7 @@ const Profile = () => {
                                 <div key={i} className="suggestion-item-pro" onClick={() => navigate(`/dashboard/profile?user=${l.student_id}`)}>
                                     <div className="s-avatar">
                                         {l.student?.avatar_url ? (
-                                            <img src={l.student.avatar_url.startsWith('http') ? l.student.avatar_url : `http://localhost:5000${l.student.avatar_url}`} alt="avatar" />
+                                            <img src={l.student.avatar_url.startsWith('http') ? l.student.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'http://localhost:5000'}${l.student.avatar_url}`} alt="avatar" />
                                         ) : (
                                             <div className="s-placeholder">{l.student?.firstName?.[0]}</div>
                                         )}

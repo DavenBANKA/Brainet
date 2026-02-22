@@ -221,7 +221,7 @@ const Communities = () => {
 
                                     <div className="comm-icon-ring ripple-elite">
                                         {c.avatar_url ? (
-                                            <img src={`http://localhost:5000${c.avatar_url}`} alt={c.name} className="comm-avatar-mini" />
+                                            <img src={`${process.env.REACT_APP_API_ORIGIN || 'http://localhost:5000'}${c.avatar_url}`} alt={c.name} className="comm-avatar-mini" />
                                         ) : (
                                             <Users size={28} />
                                         )}

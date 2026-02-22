@@ -58,7 +58,7 @@ const FavoritesPage = () => {
                     } else if (item_type === 'post') {
                         const avatarPath = details.author?.avatar_url || details.author?.logo_url;
                         const avatarUrl = avatarPath
-                            ? (avatarPath.startsWith('http') ? avatarPath : `http://localhost:5000${avatarPath}`)
+                            ? (avatarPath.startsWith('http') ? avatarPath : `${process.env.REACT_APP_API_ORIGIN || 'http://localhost:5000'}${avatarPath}`)
                             : null;
 
                         return {

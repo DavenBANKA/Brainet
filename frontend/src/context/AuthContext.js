@@ -26,7 +26,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   // Configuration axios
-  const apiOrigin = process.env.REACT_APP_API_ORIGIN || 'http://localhost:5000';
+  const apiOrigin = process.env.REACT_APP_API_ORIGIN || 'http://0.0.0.0:5000';
   axios.defaults.baseURL = process.env.REACT_APP_API_URL || `${apiOrigin}/api`;
 
   useEffect(() => {

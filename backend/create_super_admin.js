@@ -54,7 +54,7 @@ async function createSuperAdmin() {
     console.log('š ï¸  IMPORTANT: Changez ce mot de passe en production !');
     console.log('');
     console.log('Vous pouvez maintenant vous connecter sur:');
-    console.log('POST http://localhost:3000/api/admin/login');
+    console.log('POST http://0.0.0.0:3000/api/admin/login');
     console.log('');
     console.log('Body:');
     console.log(JSON.stringify({

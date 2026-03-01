@@ -214,7 +214,7 @@ const FeedbackPage = () => {
                                     <div className="fb-user-row">
                                         <div className="fb-avatar">
                                             {fb.student?.avatar_url ? (
-                                                <img src={fb.student.avatar_url.startsWith('http') ? fb.student.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'http://localhost:5000'}${fb.student.avatar_url}`} alt="" />
+                                                <img src={fb.student.avatar_url.startsWith('http') ? fb.student.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${fb.student.avatar_url}`} alt="" />
                                             ) : (
                                                 <User size={18} />
                                             )}

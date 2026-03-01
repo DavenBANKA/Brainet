@@ -175,7 +175,7 @@ const AdminSpace = () => {
                     <div className="admin-brand-badge">
                         <div className="brand-logo-placeholder">
                             {organization?.logo_url ? (
-                                <img src={organization.logo_url.startsWith('http') ? organization.logo_url : `${process.env.REACT_APP_API_ORIGIN || 'http://localhost:5000'}${organization.logo_url}`} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '12px' }} />
+                                <img src={organization.logo_url.startsWith('http') ? organization.logo_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${organization.logo_url}`} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '12px' }} />
                             ) : (
                                 organization?.name ? organization.name.charAt(0).toUpperCase() : <Building2 size={24} />
                             )}
@@ -326,7 +326,7 @@ const AdminSpace = () => {
                             </button>
                             <div className="group-card-header-img">
                                 {group.image_url ? (
-                                    <img src={group.image_url.startsWith('http') ? group.image_url : `${process.env.REACT_APP_API_ORIGIN || 'http://localhost:5000'}${group.image_url}`} alt={group.name} />
+                                    <img src={group.image_url.startsWith('http') ? group.image_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${group.image_url}`} alt={group.name} />
                                 ) : (
                                     <div style={{ width: '100%', height: '100%', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                         <ImageIcon size={32} color="#cbd5e1" />

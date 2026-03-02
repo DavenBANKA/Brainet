@@ -5,42 +5,59 @@
 // for the list of available Workbox modules, or add any other
 // code you'd like.
 
-const CACHE_NAME = 'brainet-v1';
-const urlsToCache = [
-    '/',
-    '/index.html',
-    '/logo.png',
-    '/manifest.json'
-];
+const APP_SHELL_CACHE = 'brainet-app-shell-v2';
+const STATIC_CACHE = 'brainet-static-v2';
+const CACHE_PREFIX = 'brainet-';
+const urlsToCache = ['/', '/index.html', '/logo.png', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME)
+        caches.open(APP_SHELL_CACHE)
             .then((cache) => {
                 return cache.addAll(urlsToCache);
             })
     );
+    self.skipWaiting();
 });
 
 self.addEventListener('fetch', (event) => {
-    event.respondWith(
-        caches.match(event.request)
-            .then((response) => {
-                if (response) {
-                    return response;
-                }
-                return fetch(event.request);
-            })
-    );
+    if (event.request.method !== 'GET') return;
+
+    const requestUrl = new URL(event.request.url);
+    const isSameOrigin = requestUrl.origin === self.location.origin;
+
+    if (isSameOrigin && requestUrl.pathname.startsWith('/api/')) {
+        event.respondWith(fetch(event.request));
+        return;
+    }
+
+    const destination = event.request.destination;
+
+    if (event.request.mode === 'navigate' || destination === 'document') {
+        event.respondWith(networkFirst(event.request, APP_SHELL_CACHE));
+        return;
+    }
+
+    if (destination === 'script' || destination === 'style' || destination === 'worker' || destination === 'manifest') {
+        event.respondWith(networkFirst(event.request, STATIC_CACHE));
+        return;
+    }
+
+    if (destination === 'image' || destination === 'font') {
+        event.respondWith(cacheFirst(event.request, STATIC_CACHE));
+        return;
+    }
+
+    event.respondWith(networkFirst(event.request, STATIC_CACHE));
 });
 
 self.addEventListener('activate', (event) => {
-    const cacheWhitelist = [CACHE_NAME];
     event.waitUntil(
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames.map((cacheName) => {
-                    if (cacheWhitelist.indexOf(cacheName) === -1) {
+                    const isCurrent = cacheName === APP_SHELL_CACHE || cacheName === STATIC_CACHE;
+                    if (cacheName.startsWith(CACHE_PREFIX) && !isCurrent) {
                         return caches.delete(cacheName);
                     }
                     return null;
@@ -48,4 +65,43 @@ self.addEventListener('activate', (event) => {
             );
         })
     );
+    self.clients.claim();
 });
+
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
+});
+
+async function networkFirst(request, cacheName) {
+    const cache = await caches.open(cacheName);
+
+    try {
+        const networkResponse = await fetch(request);
+        if (networkResponse && networkResponse.ok) {
+            cache.put(request, networkResponse.clone());
+        }
+        return networkResponse;
+    } catch (error) {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        if (request.mode === 'navigate') {
+            const fallback = await cache.match('/index.html');
+            if (fallback) return fallback;
+        }
+        throw error;
+    }
+}
+
+async function cacheFirst(request, cacheName) {
+    const cache = await caches.open(cacheName);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+
+    const networkResponse = await fetch(request);
+    if (networkResponse && networkResponse.ok) {
+        cache.put(request, networkResponse.clone());
+    }
+    return networkResponse;
+}

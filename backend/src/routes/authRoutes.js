@@ -239,22 +239,76 @@ router.post('/firebase-sync', async (req, res) => {
       return res.status(400).json({ error: 'id et email sont requis' });
     }
 
-    const payload = {
-      id,
-      email,
-      first_name: firstName || '',
-      last_name: lastName || '',
-      avatar_url: avatar_url || null
-    };
+    const safeFirstName = firstName || '';
+    const safeLastName = lastName || '';
+    const safeAvatar = avatar_url || null;
 
-    const { data, error } = await supabase
+    const { data: byId, error: byIdError } = await supabase
       .from('students')
-      .upsert(payload, { onConflict: 'id' })
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (byIdError) throw byIdError;
+
+    if (byId) {
+      const { data: updatedById, error: updateByIdError } = await supabase
+        .from('students')
+        .update({
+          email,
+          first_name: safeFirstName,
+          last_name: safeLastName,
+          avatar_url: safeAvatar
+        })
+        .eq('id', id)
+        .select('*')
+        .single();
+
+      if (updateByIdError) throw updateByIdError;
+      return res.json({ success: true, student: updatedById });
+    }
+
+    const { data: byEmail, error: byEmailError } = await supabase
+      .from('students')
+      .select('*')
+      .eq('email', email)
+      .maybeSingle();
+
+    if (byEmailError) throw byEmailError;
+
+    if (byEmail) {
+      const { data: updatedByEmail, error: updateByEmailError } = await supabase
+        .from('students')
+        .update({
+          first_name: safeFirstName || byEmail.first_name,
+          last_name: safeLastName || byEmail.last_name,
+          avatar_url: safeAvatar || byEmail.avatar_url
+        })
+        .eq('id', byEmail.id)
+        .select('*')
+        .single();
+
+      if (updateByEmailError) throw updateByEmailError;
+      return res.json({ success: true, student: updatedByEmail, mappedFromEmail: true });
+    }
+
+    const passwordHash = await bcrypt.hash(`firebase:${id}:${Date.now()}`, 10);
+
+    const { data: created, error: createError } = await supabase
+      .from('students')
+      .insert({
+        id,
+        email,
+        first_name: safeFirstName,
+        last_name: safeLastName,
+        avatar_url: safeAvatar,
+        password_hash: passwordHash
+      })
       .select('*')
       .single();
 
-    if (error) throw error;
-    res.json({ success: true, student: data });
+    if (createError) throw createError;
+    res.json({ success: true, student: created });
   } catch (error) {
     console.error('Firebase sync error:', error);
     res.status(500).json({ error: error.message });

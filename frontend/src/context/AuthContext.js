@@ -55,7 +55,7 @@ export const AuthProvider = ({ children }) => {
           const fallbackLastName = names.slice(1).join(' ') || '';
 
           try {
-            await axios.post('/auth/firebase-sync', {
+            const { data: syncResult } = await axios.post('/auth/firebase-sync', {
               id: firebaseUser.uid,
               email: firebaseUser.email,
               firstName: fallbackFirstName,
@@ -63,9 +63,14 @@ export const AuthProvider = ({ children }) => {
               avatar_url: firebaseUser.photoURL || null
             });
 
-            const { data: syncedProfile } = await axios.get(`/students/${firebaseUser.uid}`);
+            if (syncResult?.student) {
+              userData = { ...userData, ...syncResult.student, uid: firebaseUser.uid };
+            }
+
+            const resolvedStudentId = syncResult?.student?.id || firebaseUser.uid;
+            const { data: syncedProfile } = await axios.get(`/students/${resolvedStudentId}`);
             if (syncedProfile) {
-              userData = { ...userData, ...syncedProfile };
+              userData = { ...userData, ...syncedProfile, uid: firebaseUser.uid };
             }
           } catch (syncErr) {
             console.warn("Impossible de récupérer le profil complet, utilisation des données Firebase", syncErr);

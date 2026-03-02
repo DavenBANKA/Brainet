@@ -43,38 +43,31 @@ export const AuthProvider = ({ children }) => {
           role: 'student'
         };
 
-        // FETCH FULL PROFILE FROM BACKEND
+        const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['', ''];
+        const fallbackFirstName = names[0] || '';
+        const fallbackLastName = names.slice(1).join(' ') || '';
+
+        // Sync Firebase user first, then fetch full profile
         try {
-          const { data: profile } = await axios.get(`/students/${firebaseUser.uid}`);
+          const { data: syncResult } = await axios.post('/auth/firebase-sync', {
+            id: firebaseUser.uid,
+            email: firebaseUser.email,
+            firstName: fallbackFirstName,
+            lastName: fallbackLastName,
+            avatar_url: firebaseUser.photoURL || null
+          });
+
+          if (syncResult?.student) {
+            userData = { ...userData, ...syncResult.student, uid: firebaseUser.uid };
+          }
+
+          const resolvedStudentId = syncResult?.student?.id || firebaseUser.uid;
+          const { data: profile } = await axios.get(`/students/${resolvedStudentId}`);
           if (profile) {
-            userData = { ...userData, ...profile };
+            userData = { ...userData, ...profile, uid: firebaseUser.uid };
           }
-        } catch (err) {
-          const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['', ''];
-          const fallbackFirstName = names[0] || '';
-          const fallbackLastName = names.slice(1).join(' ') || '';
-
-          try {
-            const { data: syncResult } = await axios.post('/auth/firebase-sync', {
-              id: firebaseUser.uid,
-              email: firebaseUser.email,
-              firstName: fallbackFirstName,
-              lastName: fallbackLastName,
-              avatar_url: firebaseUser.photoURL || null
-            });
-
-            if (syncResult?.student) {
-              userData = { ...userData, ...syncResult.student, uid: firebaseUser.uid };
-            }
-
-            const resolvedStudentId = syncResult?.student?.id || firebaseUser.uid;
-            const { data: syncedProfile } = await axios.get(`/students/${resolvedStudentId}`);
-            if (syncedProfile) {
-              userData = { ...userData, ...syncedProfile, uid: firebaseUser.uid };
-            }
-          } catch (syncErr) {
-            console.warn("Impossible de récupérer le profil complet, utilisation des données Firebase", syncErr);
-          }
+        } catch (syncErr) {
+          console.warn("Impossible de récupérer le profil complet, utilisation des données Firebase", syncErr);
 
           // Fallback to Firebase data
           userData.firstName = fallbackFirstName;

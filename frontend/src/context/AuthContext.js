@@ -50,12 +50,32 @@ export const AuthProvider = ({ children }) => {
             userData = { ...userData, ...profile };
           }
         } catch (err) {
-          console.warn("Impossible de récupérer le profil complet, utilisation des données Firebase", err);
-          // Fallback to Firebase data
           const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['', ''];
-          userData.firstName = names[0] || '';
-          userData.lastName = names.slice(1).join(' ') || '';
+          const fallbackFirstName = names[0] || '';
+          const fallbackLastName = names.slice(1).join(' ') || '';
+
+          try {
+            await axios.post('/auth/firebase-sync', {
+              id: firebaseUser.uid,
+              email: firebaseUser.email,
+              firstName: fallbackFirstName,
+              lastName: fallbackLastName,
+              avatar_url: firebaseUser.photoURL || null
+            });
+
+            const { data: syncedProfile } = await axios.get(`/students/${firebaseUser.uid}`);
+            if (syncedProfile) {
+              userData = { ...userData, ...syncedProfile };
+            }
+          } catch (syncErr) {
+            console.warn("Impossible de récupérer le profil complet, utilisation des données Firebase", syncErr);
+          }
+
+          // Fallback to Firebase data
+          userData.firstName = fallbackFirstName;
+          userData.lastName = fallbackLastName;
           userData.displayName = firebaseUser.displayName;
+          userData.avatar_url = firebaseUser.photoURL || userData.avatar_url;
         }
 
         setUser(userData);

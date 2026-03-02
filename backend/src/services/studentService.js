@@ -22,7 +22,7 @@ export const studentService = {
       .from('students')
       .select('*')
       .eq('id', studentId)
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
     return data;

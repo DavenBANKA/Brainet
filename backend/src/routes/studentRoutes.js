@@ -341,6 +341,9 @@ router.get('/:studentId/search', async (req, res) => {
 router.get('/:studentId', async (req, res) => {
   try {
     const student = await studentService.getStudent(req.params.studentId);
+    if (!student) {
+      return res.status(404).json({ error: 'Étudiant non trouvé' });
+    }
     res.json(student);
   } catch (error) {
     res.status(500).json({ error: error.message });

@@ -231,6 +231,36 @@ router.post('/unified-login', async (req, res) => {
   }
 });
 
+router.post('/firebase-sync', async (req, res) => {
+  try {
+    const { id, email, firstName, lastName, avatar_url } = req.body;
+
+    if (!id || !email) {
+      return res.status(400).json({ error: 'id et email sont requis' });
+    }
+
+    const payload = {
+      id,
+      email,
+      first_name: firstName || '',
+      last_name: lastName || '',
+      avatar_url: avatar_url || null
+    };
+
+    const { data, error } = await supabase
+      .from('students')
+      .upsert(payload, { onConflict: 'id' })
+      .select('*')
+      .single();
+
+    if (error) throw error;
+    res.json({ success: true, student: data });
+  } catch (error) {
+    console.error('Firebase sync error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Connexion É©tudiant (route existante maintenue pour compatibilitÉ©)
 router.post('/login', async (req, res) => {
   try {

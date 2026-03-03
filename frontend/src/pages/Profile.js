@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import SocialFeed from '../components/SocialFeed';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 
 import './Profile.css';
 
@@ -211,9 +212,7 @@ const Profile = () => {
                                 <div className="profile-avatar-nexus">
                                     {(isOwnProfile ? user : targetUser)?.avatar_url ? (
                                         <img
-                                            src={(isOwnProfile ? user : targetUser).avatar_url.startsWith('http')
-                                                ? (isOwnProfile ? user : targetUser).avatar_url
-                                                : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${(isOwnProfile ? user : targetUser).avatar_url}`}
+                                            src={resolveMediaUrl((isOwnProfile ? user : targetUser).avatar_url)}
                                             alt="Avatar"
                                         />
                                     ) : (
@@ -428,7 +427,7 @@ const Profile = () => {
                                 <div key={i} className="suggestion-item-pro" onClick={() => navigate(`/dashboard/profile?user=${l.student_id}`)}>
                                     <div className="s-avatar">
                                         {l.student?.avatar_url ? (
-                                            <img src={l.student.avatar_url.startsWith('http') ? l.student.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${l.student.avatar_url}`} alt="avatar" />
+                                            <img src={resolveMediaUrl(l.student.avatar_url)} alt="avatar" />
                                         ) : (
                                             <div className="s-placeholder">{l.student?.firstName?.[0]}</div>
                                         )}

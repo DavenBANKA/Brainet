@@ -37,6 +37,7 @@ import {
 import './SocialFeed.css';
 import { feedbackService } from '../services/feedbackService';
 import NotificationCenter from './NotificationCenter';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 
 const SocialPostCard = ({
     post,
@@ -155,12 +156,12 @@ const SocialPostCard = ({
                                 {post.original_post.group ? (
                                     // GROUP AVATAR
                                     post.original_post.group.avatar_url ? (
-                                        <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${post.original_post.group.avatar_url}`} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                        <img src={resolveMediaUrl(post.original_post.group.avatar_url)} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                                     ) : <Users size={20} />
                                 ) : (
                                     // USER AVATAR
                                     post.original_post.author?.avatar_url ? (
-                                        <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${post.original_post.author.avatar_url}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                        <img src={resolveMediaUrl(post.original_post.author.avatar_url)} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                                     ) : <>{(post.original_post.author?.first_name || 'U')[0]}</>
                                 )}
                             </div>
@@ -214,7 +215,7 @@ const SocialPostCard = ({
                         <p className="post-text">{post.original_post.content}</p>
                         {post.original_post.media_url && (
                             <div className="post-media-fb">
-                                <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${post.original_post.media_url}`} alt="Media" />
+                                <img src={resolveMediaUrl(post.original_post.media_url)} alt="Media" />
                             </div>
                         )}
                     </div>
@@ -270,7 +271,7 @@ const SocialPostCard = ({
                     <div className={`author-avatar-fb ${post.author?.avatar_url ? 'no-bg' : ''}`} onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
                         {post.author?.avatar_url ? (
                             <img
-                                src={post.author.avatar_url.startsWith('http') ? post.author.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${post.author.avatar_url}`}
+                                src={resolveMediaUrl(post.author.avatar_url)}
                                 alt="Avatar"
                                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                             />
@@ -351,7 +352,7 @@ const SocialPostCard = ({
                 <p className="post-text">{post.content}</p>
                 {post.media_url && (
                     <div className="post-media-fb">
-                        <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${post.media_url}`} alt="Media" />
+                        <img src={resolveMediaUrl(post.media_url)} alt="Media" />
                     </div>
                 )}
 
@@ -369,12 +370,12 @@ const SocialPostCard = ({
                                 {post.original_post.group ? (
                                     // GROUP AVATAR
                                     post.original_post.group.avatar_url ? (
-                                        <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${post.original_post.group.avatar_url}`} alt="Group" />
+                                        <img src={resolveMediaUrl(post.original_post.group.avatar_url)} alt="Group" />
                                     ) : <Users size={16} />
                                 ) : (
                                     // USER AVATAR
                                     post.original_post.author?.avatar_url ? (
-                                        <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${post.original_post.author.avatar_url}`} alt="Avatar" />
+                                        <img src={resolveMediaUrl(post.original_post.author.avatar_url)} alt="Avatar" />
                                     ) : (
                                         <div className="initial-avatar-mini">{(post.original_post.author?.first_name || 'U')[0]}</div>
                                     )
@@ -418,7 +419,7 @@ const SocialPostCard = ({
                         <p className="repost-text-body">{post.original_post.content}</p>
                         {post.original_post.media_url && (
                             <div className="repost-media-mini">
-                                <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${post.original_post.media_url}`} alt="RepostMedia" />
+                                <img src={resolveMediaUrl(post.original_post.media_url)} alt="RepostMedia" />
                             </div>
                         )}
                     </div>
@@ -454,7 +455,7 @@ const SocialPostCard = ({
                                     <div className={`comment-avatar ${comment.author?.avatar_url ? 'no-bg' : ''}`}>
                                         {comment.author?.avatar_url ? (
                                             <img
-                                                src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${comment.author.avatar_url}`}
+                                                src={resolveMediaUrl(comment.author.avatar_url)}
                                                 alt="Avatar"
                                                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                                             />
@@ -1042,7 +1043,7 @@ const SocialFeed = ({
                         <div className="profile-avatar-wrapper">
                             <div className="profile-avatar-large">
                                 {targetUserProfile.avatar_url ? (
-                                    <img src={targetUserProfile.avatar_url.startsWith('http') ? targetUserProfile.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${targetUserProfile.avatar_url}`} alt="Avatar" />
+                                    <img src={resolveMediaUrl(targetUserProfile.avatar_url)} alt="Avatar" />
                                 ) : (
                                     <span>{(targetUserProfile.first_name || targetUserProfile.name || '?')[0]}</span>
                                 )}
@@ -1226,7 +1227,7 @@ const SocialFeed = ({
                         <div className="modal-body-fb">
                             <div className="modal-user-row">
                                 <div className="user-avatar-fb">
-                                    {user?.avatar_url ? <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${user.avatar_url}`} alt="Avatar" /> : <User size={24} />}
+                                    {user?.avatar_url ? <img src={resolveMediaUrl(user.avatar_url)} alt="Avatar" /> : <User size={24} />}
                                 </div>
                                 <div className="modal-user-info">
                                     <strong>{displayName}</strong>

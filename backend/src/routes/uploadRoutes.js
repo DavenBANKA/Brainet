@@ -28,7 +28,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
     storage: storage,
-    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
+    limits: { fileSize: 25 * 1024 * 1024 } // 25MB limit
 });
 
 // Route Upload Avatar (Student or Organization)
@@ -163,6 +163,16 @@ router.post('/community-avatar', upload.single('avatar'), async (req, res) => {
         console.error('Community Avatar Upload Error:', error);
         res.status(500).json({ error: error.message });
     }
+});
+
+router.use((err, req, res, next) => {
+    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(413).json({ error: 'Fichier trop volumineux (max 25MB).' });
+    }
+    if (err) {
+        return res.status(500).json({ error: err.message || 'Erreur upload.' });
+    }
+    return next();
 });
 
 export default router;

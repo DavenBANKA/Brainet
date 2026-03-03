@@ -79,8 +79,12 @@ async function networkFirst(request, cacheName) {
 
     try {
         const networkResponse = await fetch(request);
-        if (networkResponse && networkResponse.ok) {
-            cache.put(request, networkResponse.clone());
+        if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
+            try {
+                await cache.put(request, networkResponse.clone());
+            } catch (_) {
+                // Ignore non-cacheable responses (e.g. partial 206)
+            }
         }
         return networkResponse;
     } catch (error) {
@@ -99,9 +103,21 @@ async function cacheFirst(request, cacheName) {
     const cached = await cache.match(request);
     if (cached) return cached;
 
-    const networkResponse = await fetch(request);
-    if (networkResponse && networkResponse.ok) {
-        cache.put(request, networkResponse.clone());
+    try {
+        const networkResponse = await fetch(request);
+        if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
+            try {
+                await cache.put(request, networkResponse.clone());
+            } catch (_) {
+                // Ignore non-cacheable responses (e.g. partial 206)
+            }
+        }
+        return networkResponse;
+    } catch (error) {
+        if (request.destination === 'image') {
+            const fallback = await cache.match('/logo.png');
+            if (fallback) return fallback;
+        }
+        throw error;
     }
-    return networkResponse;
 }

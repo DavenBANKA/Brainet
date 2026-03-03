@@ -6,6 +6,15 @@ import { accessCodeService } from '../services/accessCodeService.js';
 
 const router = express.Router();
 
+const normalizeExternalUrl = (value) => {
+  if (!value || typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('https//')) return `https://${trimmed.slice('https//'.length)}`;
+  if (trimmed.startsWith('http//')) return `http://${trimmed.slice('http//'.length)}`;
+  return trimmed;
+};
+
 // Valider un code d'accÉ¨s (avant inscription)
 router.post('/validate-code', async (req, res) => {
   try {
@@ -241,7 +250,7 @@ router.post('/firebase-sync', async (req, res) => {
 
     const safeFirstName = firstName || '';
     const safeLastName = lastName || '';
-    const safeAvatar = avatar_url || null;
+    const safeAvatar = normalizeExternalUrl(avatar_url);
 
     const { data: byId, error: byIdError } = await supabase
       .from('students')

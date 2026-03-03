@@ -27,6 +27,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import axios from 'axios';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import './DashboardLayout.css';
 import NotificationCenter from './NotificationCenter';
 
@@ -159,7 +160,7 @@ const DashboardLayout = () => {
               <div className="sidebar-id-stack">
                 <div className={`sidebar-avatar ${user?.avatar_url ? 'has-img' : ''}`}>
                   {user?.avatar_url ? (
-                    <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${user.avatar_url}`} alt="Moi" />
+                    <img src={resolveMediaUrl(user.avatar_url)} alt="Moi" />
                   ) : (
                     getInitials(userName)
                   )}
@@ -389,7 +390,7 @@ const DashboardLayout = () => {
                   <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/social')}>
                     <div className={`nav-avatar-mini ${user?.avatar_url ? 'no-bg' : ''}`}>
                       {user?.avatar_url ? (
-                        <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${user.avatar_url}`} alt="Moi" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                        <img src={resolveMediaUrl(user.avatar_url)} alt="Moi" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                       ) : (
                         getInitials(userName)
                       )}

@@ -37,9 +37,10 @@ const DashboardLayout = () => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState(searchParams.get('q') || '');
-  const [searchResults, setSearchResults] = useState({ courses: [], groups: [] });
+  const [searchResults, setSearchResults] = useState({ courses: [], groups: [], students: [] });
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchPopup, setShowSearchPopup] = useState(false);
+  const [popularUsers, setPopularUsers] = useState([]);
 
   // Debounced search logic
   useEffect(() => {
@@ -48,6 +49,7 @@ const DashboardLayout = () => {
         setIsSearching(true);
         try {
           const response = await axios.get(`/students/${user.id}/search?q=${searchValue}`);
+          console.log('Search results:', response.data); // Debug
           setSearchResults(response.data);
           setShowSearchPopup(true);
         } catch (error) {
@@ -56,13 +58,26 @@ const DashboardLayout = () => {
           setIsSearching(false);
         }
       } else {
-        setSearchResults({ courses: [], groups: [] });
+        setSearchResults({ courses: [], groups: [], students: [] });
         setShowSearchPopup(false);
       }
     }, 400);
 
     return () => clearTimeout(delayDebounceFn);
   }, [searchValue, user?.id]);
+
+  // Load popular users on mount
+  useEffect(() => {
+    const loadPopularUsers = async () => {
+      try {
+        const response = await axios.get(`/students/popular`);
+        setPopularUsers(response.data.slice(0, 6)); // Top 6 users
+      } catch (error) {
+        console.error('Error loading popular users:', error);
+      }
+    };
+    loadPopularUsers();
+  }, []);
 
   useEffect(() => {
     setSearchValue(searchParams.get('q') || '');
@@ -281,21 +296,60 @@ const DashboardLayout = () => {
                   <div className="search-results-popup shadow-pro">
                     {searchValue.length < 2 ? (
                       <div className="search-suggestions">
-                        <div className="search-popup-header">Suggestions populaires</div>
-                        <div className="suggestions-list">
-                          {['AI', 'Web Dev', 'Marketing', 'Strategy'].map(sug => (
-                            <div key={sug} className="suggestion-pill" onClick={() => { setSearchValue(sug); navigate(`/dashboard/courses?q=${sug}`); setShowSearchPopup(false); }}>
-                              <Zap size={12} /><span>{sug}</span>
-                            </div>
-                          ))}
+                        <div className="search-popup-header">
+                          <span>Membres suggérés</span>
+                          {popularUsers.length > 0 && <span style={{ opacity: 0.6 }}>{popularUsers.length} membres</span>}
                         </div>
+                        <div className="suggestions-list-users">
+                          {popularUsers.length > 0 ? (
+                            popularUsers.map(user => (
+                              <div 
+                                key={user.id} 
+                                className="suggestion-user-item" 
+                                onClick={() => { 
+                                  handleSearchResultClick('student', user.id); 
+                                }}
+                              >
+                                <div className="suggestion-user-avatar">
+                                  {user.avatar_url ? (
+                                    <img src={user.avatar_url} alt={user.name} />
+                                  ) : (
+                                    <div className="avatar-placeholder">{getInitials(user.name)}</div>
+                                  )}
+                                </div>
+                                <div className="suggestion-user-info">
+                                  <div className="suggestion-user-name">{user.name}</div>
+                                  {user.headline && <div className="suggestion-user-headline">{user.headline}</div>}
+                                </div>
+                                <ChevronRight size={16} className="item-arrow" style={{ marginLeft: 'auto' }} />
+                              </div>
+                            ))
+                          ) : (
+                            <div className="suggestions-list">
+                              {['AI', 'Web Dev', 'Marketing', 'Strategy'].map(sug => (
+                                <div key={sug} className="suggestion-pill" onClick={() => { setSearchValue(sug); navigate(`/dashboard/courses?q=${sug}`); setShowSearchPopup(false); }}>
+                                  <Zap size={12} /><span>{sug}</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : isSearching ? (
+                      <div className="search-loading-state">
+                        <div className="search-loading-spinner"></div>
+                        <p>Recherche en cours...</p>
                       </div>
                     ) : (
                       <div className="search-results-content">
                         {/* COURSES SECTION */}
                         {searchResults.courses?.length > 0 && (
                           <div className="search-section">
-                            <div className="section-label"><BookOpen size={14} /> Cours</div>
+                            <div className="section-label">
+                              <BookOpen size={14} /> 
+                              <span>Cours</span>
+                              <span className="result-count-badge">{searchResults.courses.length}</span>
+                            </div>
                             {searchResults.courses.map(course => (
                               <div
                                 key={course.id}
@@ -313,7 +367,11 @@ const DashboardLayout = () => {
                         {/* GROUPS SECTION */}
                         {searchResults.groups?.length > 0 && (
                           <div className="search-section">
-                            <div className="section-label"><Globe size={14} /> Communautés</div>
+                            <div className="section-label">
+                              <Globe size={14} /> 
+                              <span>Communautés</span>
+                              <span className="result-count-badge">{searchResults.groups.length}</span>
+                            </div>
                             {searchResults.groups.map(group => (
                               <div
                                 key={group.id}
@@ -331,15 +389,28 @@ const DashboardLayout = () => {
                         {/* STUDENTS SECTION */}
                         {searchResults.students?.length > 0 && (
                           <div className="search-section">
-                            <div className="section-label"><User size={14} /> Membres</div>
+                            <div className="section-label">
+                              <User size={14} /> 
+                              <span>Membres</span>
+                              <span className="result-count-badge">{searchResults.students.length}</span>
+                            </div>
                             {searchResults.students.map(student => (
                               <div
                                 key={student.id}
-                                className="search-item"
+                                className="search-item search-item-user"
                                 onClick={() => handleSearchResultClick('student', student.id)}
                               >
-                                <div className="item-icon-box green-soft"><User size={16} /></div>
-                                <div className="item-title">{student.name}</div>
+                                <div className="search-user-avatar">
+                                  {student.avatar_url ? (
+                                    <img src={student.avatar_url} alt={student.name} />
+                                  ) : (
+                                    <div className="search-avatar-placeholder">{getInitials(student.name)}</div>
+                                  )}
+                                </div>
+                                <div className="search-user-info">
+                                  <div className="item-title">{student.name}</div>
+                                  {student.headline && <div className="search-user-headline">{student.headline}</div>}
+                                </div>
                                 <ChevronRight size={14} className="item-arrow" />
                               </div>
                             ))}

@@ -358,8 +358,8 @@ router.post('/choose-course', async (req, res) => {
       .from('courses')
       .insert({
         id: courseId,
-        title: `Formation complÉ¨te en ${subject}`,
-        description: `Cours de 30 jours pour maÉ®triser ${subject}`,
+        title: `Formation complète en ${subject}`,
+        description: `Cours de 30 jours pour maîtriser ${subject}`,
         duration_days: 30
       })
       .select()

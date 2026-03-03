@@ -19,7 +19,8 @@ import {
     Globe,
     ShieldCheck,
     Calendar,
-    ExternalLink
+    ExternalLink,
+    Plus
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import SocialFeed from '../components/SocialFeed';
@@ -47,6 +48,9 @@ const Profile = () => {
         streak: 0
     });
     const [leaderboard, setLeaderboard] = useState([]);
+    const [activeTab, setActiveTab] = useState('posts');
+    const [relationships, setRelationships] = useState([]);
+    const [loadingRelationships, setLoadingRelationships] = useState(false);
 
     const [profileData, setProfileData] = useState({
         firstName: '',
@@ -71,6 +75,12 @@ const Profile = () => {
     useEffect(() => {
         fetchProfileStats();
     }, [profileUserId]);
+
+    useEffect(() => {
+        if (activeTab !== 'posts') {
+            fetchRelationships();
+        }
+    }, [activeTab, profileUserId]);
 
     const fetchProfileStats = async () => {
         if (!profileUserId) return;
@@ -110,6 +120,46 @@ const Profile = () => {
             }
         } catch (error) {
             console.error('Error fetching profile stats:', error);
+        }
+    };
+
+    const fetchRelationships = async () => {
+        if (!profileUserId) return;
+        setLoadingRelationships(true);
+        try {
+            const endpoint = activeTab === 'followers' 
+                ? `/social/followers/${profileUserId}/student`
+                : `/social/following/${profileUserId}/student`;
+            
+            console.log('Fetching relationships from:', endpoint);
+            const { data } = await axios.get(endpoint);
+            console.log('Relationships data:', data);
+            setRelationships(data || []);
+        } catch (error) {
+            console.error('Error fetching relationships:', error);
+            setRelationships([]);
+        } finally {
+            setLoadingRelationships(false);
+        }
+    };
+
+    const handleTabChange = (tab) => {
+        setActiveTab(tab);
+    };
+
+    const handleFollowFromList = async (targetId, targetType) => {
+        try {
+            const { data } = await axios.post('/social/follow', {
+                followerId: user.id,
+                followerType: 'student',
+                followingId: targetId,
+                followingType: targetType || 'student'
+            });
+            
+            // Refresh relationships
+            fetchRelationships();
+        } catch (error) {
+            console.error('Error following:', error);
         }
     };
 
@@ -356,105 +406,246 @@ const Profile = () => {
                             )}
                         </div>
                         <div className="activity-filters">
-                            <button className="filter-chip active">Posts</button>
-                            <button className="filter-chip">Images</button>
-                            <button className="filter-chip">Vidéos</button>
+                            <button 
+                                className={`filter-chip ${activeTab === 'posts' ? 'active' : ''}`}
+                                onClick={() => handleTabChange('posts')}
+                            >
+                                Posts
+                            </button>
+                            <button 
+                                className={`filter-chip ${activeTab === 'followers' ? 'active' : ''}`}
+                                onClick={() => handleTabChange('followers')}
+                            >
+                                Abonnés
+                            </button>
+                            <button 
+                                className={`filter-chip ${activeTab === 'following' ? 'active' : ''}`}
+                                onClick={() => handleTabChange('following')}
+                            >
+                                Abonnements
+                            </button>
                         </div>
                         <div className="activity-feed-container">
-                            <SocialFeed
-                                user={user}
-                                filterMode="global"
-                                hideInternalProfileHeader={true}
-                                targetUserId={profileUserId}
-                            />
+                            {activeTab === 'posts' ? (
+                                <SocialFeed
+                                    user={user}
+                                    filterMode="global"
+                                    hideInternalProfileHeader={true}
+                                    targetUserId={profileUserId}
+                                />
+                            ) : (
+                                <div className="relationships-container-pro" style={{ background: '#f9fafb', minHeight: '400px' }}>
+                                    <div style={{ padding: '20px', background: '#fff', margin: '10px', borderRadius: '8px' }}>
+                                        <p><strong>Debug Info:</strong></p>
+                                        <p>Active Tab: {activeTab}</p>
+                                        <p>Loading: {loadingRelationships ? 'Yes' : 'No'}</p>
+                                        <p>Relationships Count: {relationships.length}</p>
+                                    </div>
+                                    {loadingRelationships ? (
+                                        <div className="loading-relationships">
+                                            <div className="spinner-pro"></div>
+                                            <p>Chargement...</p>
+                                        </div>
+                                    ) : relationships.length === 0 ? (
+                                        <div className="empty-relationships">
+                                            <Users size={48} color="#cbd5e1" />
+                                            <h4>Aucun {activeTab === 'followers' ? 'abonné' : 'abonnement'}</h4>
+                                            <p>
+                                                {activeTab === 'followers' 
+                                                    ? 'Personne ne suit ce profil pour le moment.'
+                                                    : 'Ce profil ne suit personne pour le moment.'}
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div className="relationships-grid-pro">
+                                            {relationships.reduce((rows, rel, i) => {
+                                                if (i % 2 === 0) rows.push([]);
+                                                rows[rows.length - 1].push(rel);
+                                                return rows;
+                                            }, []).map((row, rowIndex) => (
+                                                <div key={rowIndex} className="relationship-card-pro">
+                                                    {row.map((rel, i) => {
+                                                        const profile = rel.profile || {};
+                                                        const isFollowingThis = rel.isFollowing || false;
+                                                        const isSelf = String(profile.id) === String(user?.id);
+                                                        
+                                                        return (
+                                                            <div 
+                                                                key={i} 
+                                                                className="rel-card-item"
+                                                                onClick={() => navigate(`/dashboard/profile?user=${profile.id}`)}
+                                                            >
+                                                                <div className="rel-avatar-pro">
+                                                                    {profile.avatar_url ? (
+                                                                        <img 
+                                                                            src={profile.avatar_url.startsWith('http') 
+                                                                                ? profile.avatar_url 
+                                                                                : `http://localhost:5000${profile.avatar_url}`} 
+                                                                            alt={profile.name || 'Avatar'} 
+                                                                        />
+                                                                    ) : (
+                                                                        <div className="rel-avatar-placeholder">
+                                                                            {(profile.name || profile.first_name || 'U')[0].toUpperCase()}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                                <div className="rel-info-pro">
+                                                                    <h4>{profile.name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Utilisateur'}</h4>
+                                                                    <p className="rel-headline">{profile.headline || 'Membre Brainet'}</p>
+                                                                    {profile.location && (
+                                                                        <p className="rel-location">
+                                                                            <MapPin size={10} />
+                                                                            {profile.location}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                                <div className="rel-actions" onClick={(e) => e.stopPropagation()}>
+                                                                    {!isSelf && (
+                                                                        <button 
+                                                                            className={`btn-follow-pro ${isFollowingThis ? 'following' : ''}`}
+                                                                            onClick={() => handleFollowFromList(profile.id, profile.type || 'student')}
+                                                                        >
+                                                                            {isFollowingThis ? (
+                                                                                <>
+                                                                                    <Check size={14} />
+                                                                                    <span>Abonné</span>
+                                                                                </>
+                                                                            ) : (
+                                                                                <>
+                                                                                    <Plus size={14} />
+                                                                                    <span>Suivre</span>
+                                                                                </>
+                                                                            )}
+                                                                        </button>
+                                                                    )}
+                                                                    <button 
+                                                                        className="btn-message-pro"
+                                                                        onClick={() => navigate(`/dashboard/messages?userId=${profile.id}&userType=${profile.type || 'student'}`)}
+                                                                    >
+                                                                        <MessageSquare size={14} />
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     </section>
                 </div>
 
                 {/* RIGHT COLUMN: SIDEBAR */}
                 <div className="profile-right-col">
-                    <section className="profile-card p-3">
-                        <div className="sidebar-section">
-                            <div className="section-header">
-                                <h3>Modifier le profil public</h3>
-                                <Info size={14} />
+                    {/* Resources Section */}
+                    <section className="profile-card sidebar-resources">
+                        <div className="resource-item" onClick={() => navigate('/dashboard/profile')}>
+                            <div className="resource-icon">
+                                <Users size={16} />
                             </div>
-                            <p className="sidebar-hint">www.brainet.io/in/{profileData.firstName.toLowerCase()}-{profileData.lastName.toLowerCase()}</p>
+                            <div className="resource-text">
+                                <h4>Profil public</h4>
+                                <p>Gérer votre visibilité</p>
+                            </div>
                         </div>
-                        <div className="divider"></div>
-                        <div className="sidebar-section">
-                            <div className="section-header">
-                                <h3>Langue du profil</h3>
+                        <div className="divider-thin"></div>
+                        <div className="resource-item">
+                            <div className="resource-icon">
+                                <Globe size={16} />
                             </div>
-                            <p className="sidebar-hint">Français</p>
+                            <div className="resource-text">
+                                <h4>Langue</h4>
+                                <p>Français</p>
+                            </div>
                         </div>
                         {isOwnProfile && user?.role === 'organization' && (
                             <>
-                                <div className="divider"></div>
-                                <div className="sidebar-section admin-link-section" onClick={() => navigate('/dashboard/admin')} style={{ cursor: 'pointer' }}>
-                                    <div className="section-header">
-                                        <h3 style={{ color: 'var(--li-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                            <ShieldCheck size={18} /> Espace Admin
-                                        </h3>
-                                        <ExternalLink size={14} color="var(--li-primary)" />
+                                <div className="divider-thin"></div>
+                                <div className="resource-item resource-highlight" onClick={() => navigate('/dashboard/admin')}>
+                                    <div className="resource-icon primary">
+                                        <ShieldCheck size={16} />
                                     </div>
-                                    <p className="sidebar-hint">Gérer votre organisation et vos cours</p>
+                                    <div className="resource-text">
+                                        <h4>Espace Admin</h4>
+                                        <p>Gérer votre organisation</p>
+                                    </div>
+                                    <ExternalLink size={14} color="var(--li-primary)" />
                                 </div>
                             </>
                         )}
                     </section>
 
-                    <section className="profile-card mt-3 boutique-promo">
-                        <div className="promo-content">
-                            <div className="promo-badge">BOUTIQUE ÉLITE</div>
-                            <h4>Boostez votre carrière</h4>
-                            <p>Utilisez vos {stats.xp} XP pour débloquer des certifications exclusives.</p>
-                            <div className="xp-visual">
-                                <Zap size={32} fill="#eab308" color="#eab308" />
-                                <span>{stats.xp}</span>
+                    {/* Premium Card */}
+                    <section className="profile-card mt-3 premium-card-modern">
+                        <div className="premium-header">
+                            <div className="premium-icon">
+                                <Award size={20} />
                             </div>
-                            <button className="btn-premium-full" onClick={() => navigate('/dashboard/rewards')}>
-                                Voir les récompenses
-                            </button>
+                            <div className="premium-badge">PREMIUM</div>
                         </div>
+                        <h3>Accélérez votre progression</h3>
+                        <p>Débloquez des avantages exclusifs avec vos points XP</p>
+                        <div className="premium-stats">
+                            <div className="premium-stat-item">
+                                <span className="stat-value">{stats.xp}</span>
+                                <span className="stat-label">Points XP</span>
+                            </div>
+                            <div className="premium-stat-divider"></div>
+                            <div className="premium-stat-item">
+                                <span className="stat-value">{stats.level}</span>
+                                <span className="stat-label">Niveau</span>
+                            </div>
+                        </div>
+                        <button className="btn-premium-modern" onClick={() => navigate('/dashboard/rewards')}>
+                            Voir la boutique
+                        </button>
                     </section>
 
-                    <section className="profile-card mt-3 suggestions-card">
-                        <div className="card-header">
-                            <h3>Membres suggérés</h3>
+                    {/* Suggestions */}
+                    <section className="profile-card mt-3">
+                        <div className="card-header-simple">
+                            <h3>Suggestions</h3>
+                            <button className="btn-text-link" onClick={() => navigate('/dashboard/social')}>Voir tout</button>
                         </div>
-                        <div className="suggestions-list-pro">
+                        <div className="suggestions-list-modern">
                             {leaderboard.filter(l => String(l.student_id) !== String(profileUserId)).slice(0, 3).map((l, i) => (
-                                <div key={i} className="suggestion-item-pro" onClick={() => navigate(`/dashboard/profile?user=${l.student_id}`)}>
-                                    <div className="s-avatar">
+                                <div key={i} className="suggestion-item-modern" onClick={() => navigate(`/dashboard/profile?user=${l.student_id}`)}>
+                                    <div className="suggestion-avatar">
                                         {l.student?.avatar_url ? (
                                             <img src={l.student.avatar_url.startsWith('http') ? l.student.avatar_url : `http://localhost:5000${l.student.avatar_url}`} alt="avatar" />
                                         ) : (
-                                            <div className="s-placeholder">{l.student?.firstName?.[0]}</div>
+                                            <div className="avatar-placeholder-small">{l.student?.firstName?.[0]}</div>
                                         )}
                                     </div>
-                                    <div className="s-info">
-                                        <strong>{l.student?.firstName} {l.student?.lastName}</strong>
+                                    <div className="suggestion-info">
+                                        <h4>{l.student?.firstName} {l.student?.lastName}</h4>
                                         <p>Niveau {l.level} • {l.xp_points} XP</p>
-                                        <button className="btn-connect-mini">+ Suivre</button>
                                     </div>
+                                    <button className="btn-follow-small" onClick={(e) => {
+                                        e.stopPropagation();
+                                        // Handle follow
+                                    }}>
+                                        <Plus size={14} />
+                                    </button>
                                 </div>
                             ))}
                         </div>
-                        <button className="btn-view-all">Voir tout le classement</button>
                     </section>
 
-                    <footer className="footer-links-nexus">
-                        <div className="links">
-                            <span>À propos</span>
-                            <span>Accessibilité</span>
-                            <span>Centre d'aide</span>
-                            <span>Confidentialité</span>
-                            <span>Conditions</span>
+                    {/* Footer */}
+                    <footer className="sidebar-footer">
+                        <div className="footer-links-compact">
+                            <a href="/about">À propos</a>
+                            <a href="/accessibility">Accessibilité</a>
+                            <a href="/help-center">Aide</a>
+                            <a href="/privacy">Confidentialité</a>
+                            <a href="/terms">Conditions</a>
                         </div>
-                        <div className="copyright">
-                            <img src="/logo.png" alt="Brainet" className="mini-logo" />
-                            <span>Brainet Corporation © 2026</span>
+                        <div className="footer-copyright">
+                            <span>Brainet © 2026</span>
                         </div>
                     </footer>
                 </div>

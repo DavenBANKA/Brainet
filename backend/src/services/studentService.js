@@ -631,16 +631,36 @@ export const studentService = {
     const { data: groups } = await groupsQuery.limit(5);
 
     // 3. Recherche dans les étudiants (Membres de la plateforme)
-    const { data: students } = await supabase
+    // Recherche améliorée qui gère les noms complets
+    const searchPattern = `%${query}%`;
+    
+    const { data: students, error: studentsError } = await supabase
       .from('students')
-      .select('id, name, first_name, last_name, email, avatar_url')
-      .or(`name.ilike.%${query}%,first_name.ilike.%${query}%,last_name.ilike.%${query}%`)
-      .limit(5);
+      .select('id, first_name, last_name, email, avatar_url, headline')
+      .or(`first_name.ilike.${searchPattern},last_name.ilike.${searchPattern},email.ilike.${searchPattern}`)
+      .limit(10);
 
-    const enrichedStudents = (students || []).map(s => ({
+    console.log('Search query:', query);
+    console.log('Students found:', students?.length || 0);
+    if (studentsError) console.error('Students search error:', studentsError);
+
+    // Enrichir et filtrer les étudiants
+    let enrichedStudents = (students || []).map(s => ({
       ...s,
-      name: s.name || (s.first_name ? `${s.first_name} ${s.last_name || ''}`.trim() : 'Étudiant')
+      name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Étudiant',
+      fullName: `${s.first_name || ''} ${s.last_name || ''}`.trim().toLowerCase()
     }));
+
+    // Filtrer aussi par nom complet si la recherche contient un espace
+    if (query.includes(' ')) {
+      const queryLower = query.toLowerCase();
+      enrichedStudents = enrichedStudents.filter(s => 
+        s.fullName.includes(queryLower)
+      );
+    }
+
+    // Limiter à 5 résultats
+    enrichedStudents = enrichedStudents.slice(0, 5);
 
     return {
       courses: courses || [],

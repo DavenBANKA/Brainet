@@ -10,6 +10,28 @@ const router = express.Router();
 
 // --- AUTH & PROFILE ---
 
+// Get popular/recent users (for search suggestions)
+router.get('/popular', async (req, res) => {
+  try {
+    const { data: students, error } = await supabase
+      .from('students')
+      .select('id, first_name, last_name, avatar_url, headline, created_at')
+      .order('created_at', { ascending: false })
+      .limit(10);
+
+    if (error) throw error;
+
+    const enrichedStudents = (students || []).map(s => ({
+      ...s,
+      name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Étudiant'
+    }));
+
+    res.json(enrichedStudents);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // --- AUTH & PROFILE ---
 
 // CrÉ©er un É©tudiant

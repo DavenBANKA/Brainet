@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * WORKER EN ARRIÉˆRE-PLAN - PRODUCTION
+ * WORKER EN ARRIéˆRE-PLAN - PRODUCTION
  * 
- * Ce worker tourne indÉ©pendamment du serveur principal
- * Il peut Éªtre lancÉ© comme :
+ * Ce worker tourne indé©pendamment du serveur principal
+ * Il peut être lancé© comme :
  * - Service systemd (Linux)
  * - Service Windows
  * - PM2 process
@@ -20,25 +20,25 @@ import { supabase } from '../src/config/supabase.js';
 
 dotenv.config();
 
-console.log('ðŸš€ ========================================');
-console.log('ðŸš€ WORKER EN ARRIÉˆRE-PLAN - DÉ‰MARRAGE');
-console.log('ðŸš€ ========================================');
+console.log(' ========================================');
+console.log(' WORKER EN ARRIéˆRE-PLAN - Dé‰MARRAGE');
+console.log(' ========================================');
 console.log(`ðŸ“… Date: ${new Date().toLocaleString()}`);
-console.log(`ðŸŒ Environnement: ${process.env.NODE_ENV || 'development'}`);
-console.log('ðŸš€ ========================================\n');
+console.log(`ðŸ Environnement: ${process.env.NODE_ENV || 'development'}`);
+console.log(' ========================================\n');
 
 // Gestion des erreurs globales
 process.on('uncaughtException', (error) => {
-  console.error('Œ ERREUR NON CAPTURÉ‰E:', error);
+  console.error(' ERREUR NON CAPTURé‰E:', error);
 });
 
 process.on('unhandledRejection', (reason, promise) => {
-  console.error('Œ PROMESSE REJETÉ‰E:', reason);
+  console.error(' PROMESSE REJETé‰E:', reason);
 });
 
-// Fonction pour mettre É  jour toutes les progressions
+// Fonction pour mettre é  jour toutes les progressions
 async function updateAllEnrollmentProgress() {
-  console.log('\nðŸ“Š Mise É  jour des progressions des É©tudiants...');
+  console.log('\nðŸ“ Mise é  jour des progressions des é©tudiants...');
 
   try {
     const { data: enrollments, error } = await supabase
@@ -49,70 +49,70 @@ async function updateAllEnrollmentProgress() {
     if (error) throw error;
 
     if (!enrollments || enrollments.length === 0) {
-      console.log('„¹ï¸  Aucune inscription active trouvÉ©e');
+      console.log('„¹ï¸  Aucune inscription active trouvé©e');
       return;
     }
 
-    console.log(`ðŸ“š ${enrollments.length} inscription(s) active(s) trouvÉ©e(s)`);
+    console.log(`ðŸ“ ${enrollments.length} inscription(s) active(s) trouvé©e(s)`);
 
     let updated = 0;
     for (const enrollment of enrollments) {
       try {
         const result = await studentService.updateEnrollmentProgress(enrollment.id);
         if (result.updated) {
-          console.log(`œ… É‰tudiant ${enrollment.student_id}: jour ${enrollment.current_day} †’ ${result.current_day}`);
+          console.log(`… é‰tudiant ${enrollment.student_id}: jour ${enrollment.current_day} †’ ${result.current_day}`);
           updated++;
         }
       } catch (error) {
-        console.error(`Œ Erreur mise É  jour inscription ${enrollment.id}:`, error.message);
+        console.error(` Erreur mise é  jour inscription ${enrollment.id}:`, error.message);
       }
     }
 
-    console.log(`œ… ${updated} progression(s) mise(s) É  jour\n`);
+    console.log(`… ${updated} progression(s) mise(s) é  jour\n`);
   } catch (error) {
-    console.error('Œ Erreur mise É  jour progressions:', error);
+    console.error(' Erreur mise é  jour progressions:', error);
   }
 }
 
 // Fonction principale du worker
 async function runWorkerCycle() {
   console.log('\nðŸ”„ ========================================');
-  console.log('ðŸ”„ DÉ‰BUT DU CYCLE DE TRAVAIL');
+  console.log('ðŸ”„ Dé‰BUT DU CYCLE DE TRAVAIL');
   console.log('ðŸ”„ ========================================');
   console.log(`° ${new Date().toLocaleString()}\n`);
 
   try {
-    // 1. Mettre É  jour les progressions des É©tudiants
+    // 1. Mettre é  jour les progressions des é©tudiants
     await updateAllEnrollmentProgress();
 
-    // 2. GÉ©nÉ©rer les modules manquants
-    console.log('ðŸ“š GÉ©nÉ©ration des modules manquants...');
+    // 2. Gé©né©rer les modules manquants
+    console.log('ðŸ“ Gé©né©ration des modules manquants...');
     await progressiveModuleGenerator.checkAndGenerateModules();
 
-    // 3. GÉ©nÉ©rer le cours du jour
-    console.log('\nðŸ”¥ GÉ©nÉ©ration du cours du jour...');
+    // 3. Gé©né©rer le cours du jour
+    console.log('\nðŸ”¥ Gé©né©ration du cours du jour...');
     await dailyCourseGenerator.generateDailyCourse();
     await dailyCourseGenerator.preGenerateUpcomingCourses();
 
-    // 4. Nettoyer les notifications expirÉ©es
-    console.log('\nðŸ§¹ Nettoyage des notifications expirÉ©es...');
+    // 4. Nettoyer les notifications expiré©es
+    console.log('\n¹ Nettoyage des notifications expiré©es...');
     await evaluationSystemService.cleanExpiredNotifications();
 
-    console.log('\nœ… ========================================');
-    console.log('œ… CYCLE DE TRAVAIL TERMINÉ‰ AVEC SUCCÉˆS');
-    console.log('œ… ========================================\n');
+    console.log('\n… ========================================');
+    console.log('… CYCLE DE TRAVAIL TERMINé‰ AVEC SUCCéˆS');
+    console.log('… ========================================\n');
   } catch (error) {
-    console.error('\nŒ ========================================');
-    console.error('Œ ERREUR DURANT LE CYCLE DE TRAVAIL');
-    console.error('Œ ========================================');
+    console.error('\n ========================================');
+    console.error(' ERREUR DURANT LE CYCLE DE TRAVAIL');
+    console.error(' ========================================');
     console.error(error);
-    console.error('Œ ========================================\n');
+    console.error(' ========================================\n');
   }
 }
 
-// Fonction pour vÉ©rifier les modules urgents (jour actuel et suivant)
+// Fonction pour vé©rifier les modules urgents (jour actuel et suivant)
 async function checkUrgentModules() {
-  console.log('\nš¡ VÉ©rification des modules urgents...');
+  console.log('\n¡ Vé©rification des modules urgents...');
   await progressiveModuleGenerator.checkUrgentModules();
 }
 
@@ -121,15 +121,15 @@ const MAIN_CYCLE_INTERVAL = 60 * 60 * 1000; // 1 heure
 const URGENT_CHECK_INTERVAL = 10 * 60 * 1000; // 10 minutes
 const PROGRESS_UPDATE_INTERVAL = 30 * 60 * 1000; // 30 minutes
 
-// DÉ©marrage du worker
+// Dé©marrage du worker
 async function startWorker() {
-  console.log('ðŸŽ¯ Configuration des tÉ¢ches pÉ©riodiques:');
+  console.log('¯ Configuration des té¢ches pé©riodiques:');
   console.log(`   - Cycle principal: toutes les ${MAIN_CYCLE_INTERVAL / 60000} minutes`);
   console.log(`   - Modules urgents: toutes les ${URGENT_CHECK_INTERVAL / 60000} minutes`);
-  console.log(`   - Mise É  jour progressions: toutes les ${PROGRESS_UPDATE_INTERVAL / 60000} minutes`);
+  console.log(`   - Mise é  jour progressions: toutes les ${PROGRESS_UPDATE_INTERVAL / 60000} minutes`);
   console.log('');
 
-  // ExÉ©cution immÉ©diate au dÉ©marrage
+  // Exé©cution immé©diate au dé©marrage
   await runWorkerCycle();
 
   // Cycle principal (toutes les heures)
@@ -137,32 +137,32 @@ async function startWorker() {
     await runWorkerCycle();
   }, MAIN_CYCLE_INTERVAL);
 
-  // VÉ©rification des modules urgents (toutes les 10 minutes)
+  // Vé©rification des modules urgents (toutes les 10 minutes)
   setInterval(async () => {
     await checkUrgentModules();
   }, URGENT_CHECK_INTERVAL);
 
-  // Mise É  jour des progressions (toutes les 30 minutes)
+  // Mise é  jour des progressions (toutes les 30 minutes)
   setInterval(async () => {
     await updateAllEnrollmentProgress();
   }, PROGRESS_UPDATE_INTERVAL);
 
-  console.log('œ… Worker dÉ©marrÉ© et en attente des prochaines tÉ¢ches...\n');
+  console.log('… Worker dé©marré© et en attente des prochaines té¢ches...\n');
 }
 
-// Gestion de l'arrÉªt propre
+// Gestion de l'arrêt propre
 process.on('SIGTERM', () => {
-  console.log('\nš ï¸  Signal SIGTERM reÉ§u, arrÉªt du worker...');
+  console.log('\n ï¸  Signal SIGTERM reçu, arrêt du worker...');
   process.exit(0);
 });
 
 process.on('SIGINT', () => {
-  console.log('\nš ï¸  Signal SIGINT reÉ§u, arrÉªt du worker...');
+  console.log('\n ï¸  Signal SIGINT reçu, arrêt du worker...');
   process.exit(0);
 });
 
-// DÉ©marrer le worker
+// Dé©marrer le worker
 startWorker().catch((error) => {
-  console.error('Œ Erreur fatale au dÉ©marrage du worker:', error);
+  console.error(' Erreur fatale au dé©marrage du worker:', error);
   process.exit(1);
 });

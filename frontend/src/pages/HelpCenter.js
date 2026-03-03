@@ -14,15 +14,15 @@ const HelpCenter = () => {
     },
     {
       question: "Les certifications sont-elles reconnues ?",
-      answer: "Nos certificats attestent de la maé®trise des compétences via des examens rigoureux audités par l'IA. Ils sont hautement valorisés par les organisations d'élite."
+      answer: "Nos certificats attestent de la maîtrise des compétences via des examens rigoureux audités par l'IA. Ils sont hautement valorisés par les organisations d'élite."
     },
     {
       question: "Puis-je changer de cours en cours de route ?",
-      answer: "Oui, vous pouvez archiver votre progression actuelle et démarrer une nouvelle architecture de compétences é  tout moment depuis votre tableau de bord."
+      answer: "Oui, vous pouvez archiver votre progression actuelle et démarrer une nouvelle architecture de compétences à tout moment depuis votre tableau de bord."
     },
     {
       question: "Comment fonctionne l'assistance mentorale ?",
-      answer: "L'assistant IA Brainet est disponible 24/7 dans votre interface d'apprentissage pour répondre é  vos questions techniques ou pédagogiques instantanément."
+      answer: "L'assistant IA Brainet est disponible 24/7 dans votre interface d'apprentissage pour répondre à vos questions techniques ou pédagogiques instantanément."
     }
   ];
 
@@ -30,7 +30,7 @@ const HelpCenter = () => {
     <div className="info-page-pro">
       <PublicNav />
 
-      {/* 'º HELP HERO */}
+      {/* HELP HERO */}
       <header className="info-hero-hq">
         <div className="hq-bg-mask">
           <div className="hq-gradient-mask" style={{ background: 'var(--bg-tertiary)' }}></div>
@@ -53,88 +53,50 @@ const HelpCenter = () => {
         </div>
       </header>
 
-      {/* 🏗️ KNOWLEDGE BASE GRID */}
-      <section className="strategy-section-hq">
+      {/* KNOWLEDGE BASE GRID */}
+      <section className="solution-content-hq">
         <div className="container-hq">
-          <div className="bento-matrix-pro" style={{ gridTemplateRows: 'auto' }}>
-            <div className="bm-card">
-              <div className="icon-badge-pro blue"><Book size={24} /></div>
-              <h4>Documentation</h4>
+          <div className="quick-links-grid">
+            <div className="quick-link-card">
+              <div className="icon-wrapper"><Book size={24} /></div>
+              <h3>Documentation</h3>
               <p>Guides officiels sur l'utilisation de la plateforme et l'IA.</p>
-              <button className="btn-text-only">Consulter <ArrowRight size={14} /></button>
             </div>
-            <div className="bm-card">
-              <div className="icon-badge-pro purple"><Target size={24} /></div>
-              <h4>Parcours IA</h4>
+            <div className="quick-link-card">
+              <div className="icon-wrapper"><Target size={24} /></div>
+              <h3>Parcours IA</h3>
               <p>Comprendre comment l'algorithme structure votre apprentissage.</p>
-              <button className="btn-text-only">Consulter <ArrowRight size={14} /></button>
             </div>
-            <div className="bm-card">
-              <div className="icon-badge-pro orange"><ShieldCheck size={24} /></div>
-              <h4>Sécurité</h4>
+            <div className="quick-link-card">
+              <div className="icon-wrapper"><ShieldCheck size={24} /></div>
+              <h3>Sécurité</h3>
               <p>Tout sur la protection de vos données et certificats cryptés.</p>
-              <button className="btn-text-only">Consulter <ArrowRight size={14} /></button>
             </div>
-            <div className="bm-card">
-              <div className="icon-badge-pro green"><MessageSquare size={24} /></div>
-              <h4>Contact Direct</h4>
-              <p>échangez avec nos conseillers académiques pour un support HQ.</p>
-              <button className="btn-text-only">Consulter <ArrowRight size={14} /></button>
+            <div className="quick-link-card">
+              <div className="icon-wrapper"><MessageSquare size={24} /></div>
+              <h3>Contact Direct</h3>
+              <p>Échangez avec nos conseillers académiques pour un support HQ.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 'œÅ“ FAQ ACCORDION */}
-      <section className="content-section-hq" style={{ background: 'var(--bg-tertiary)' }}>
-        <div className="container-hq">
-          <div className="legal-matrix-hq">
-            <div className="tag-pro text-center">QUESTIONS FRéQUENTES</div>
-            <h2 className="text-center" style={{ marginBottom: '4rem' }}>Directives <span>Institutionnelles</span></h2>
+      {/* FAQ SECTION */}
+      <section className="faq-section">
+        <div className="tag-pro" style={{ textAlign: 'center', display: 'block', marginBottom: '1rem' }}>QUESTIONS FRÉQUENTES</div>
+        <h2>Directives <span style={{ background: 'linear-gradient(135deg, #002B67 0%, #1E40AF 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Institutionnelles</span></h2>
 
-            {faqs.map((faq, index) => (
-              <div key={index} className="legal-card-pro" style={{ padding: '2.5rem', marginBottom: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.25rem', marginBottom: '1rem', display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-primary)' }}></div>
-                  {faq.question}
-                </h3>
-                <p style={{ margin: 0, paddingLeft: '2rem' }}>{faq.answer}</p>
-              </div>
-            ))}
+        {faqs.map((faq, index) => (
+          <div key={index} className="faq-item">
+            <h3>{faq.question}</h3>
+            <p>{faq.answer}</p>
           </div>
-        </div>
+        ))}
       </section>
 
       <PublicFooter />
-
-      {/* Internal Custom CSS for search bar */}
-      <style>{`
-        .search-bar-hq {
-           max-width: 700px;
-           margin: 3rem auto 0;
-           position: relative;
-           background: white;
-           border: 1px solid var(--border-light);
-           border-radius: 1.5rem;
-           display: flex;
-           align-items: center;
-           padding: 0 1.5rem;
-           box-shadow: var(--shadow-md);
-        }
-        .search-bar-hq input {
-           width: 100%;
-           height: 70px;
-           border: none;
-           outline: none;
-           font-size: 1.125rem;
-           padding-left: 1rem;
-           font-family: inherit;
-        }
-        .search-icon { color: var(--text-muted); }
-      `}</style>
     </div>
   );
 };
 
 export default HelpCenter;
-

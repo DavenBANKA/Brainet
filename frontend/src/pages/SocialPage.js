@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SocialFeed from '../components/SocialFeed';
+import './Profile.css'; // Utilise les mêmes styles que Profile
 
 const SocialPage = () => {
     const { user, role, organization, updateUser } = useAuth();
@@ -124,11 +125,16 @@ const SocialPage = () => {
 
     const fetchRelationships = async (type) => {
         try {
-            const endpoint = type === 'following' ? 'following' : 'followers';
-            const { data } = await axios.get(`/social/profile/${userIdToFetch}/${endpoint}`);
-            setRelationships(data);
+            const endpoint = type === 'following' 
+                ? `/social/following/${userIdToFetch}/student`
+                : `/social/followers/${userIdToFetch}/student`;
+            console.log('Fetching relationships from:', endpoint);
+            const { data } = await axios.get(endpoint);
+            console.log('Relationships data:', data);
+            setRelationships(data || []);
         } catch (error) {
             console.error("Error fetching relationships", error);
+            setRelationships([]);
         }
     };
 
@@ -327,7 +333,6 @@ const SocialPage = () => {
                                         <Star size={18} fill="#0a66c2" color="white" />
                                     </span>
                                 </div>
-                                <p className="profile-headline">{profileData.headline || "Étudiant passionné @ Brainet"}</p>
                                 <div className="profile-sub-info">
                                     <span className="location"><MapPin size={14} /> {profileData.location || "Togo"}</span>
                                     <span className="separator">•</span>
@@ -408,22 +413,114 @@ const SocialPage = () => {
                                     targetUserId={userIdToFetch}
                                 />
                             ) : (
-                                <div className="relationships-grid-elite">
-                                    {relationships.map((rel, i) => (
-                                        <div key={i} className="relationship-card-elite" onClick={() => navigate(`/dashboard/social?user=${rel.profile?.id}`)}>
-                                            <div className="rel-avatar">
-                                                {rel.profile?.avatar_url ? (
-                                                    <img src={rel.profile.avatar_url.startsWith('http') ? rel.profile.avatar_url : `http://localhost:5000${rel.profile.avatar_url}`} alt="" />
-                                                ) : (
-                                                    <span>{rel.profile?.name?.[0]}</span>
-                                                )}
-                                            </div>
-                                            <div className="rel-info">
-                                                <strong>{rel.profile?.name}</strong>
-                                                <p>{rel.profile?.headline || 'Membre Brainet'}</p>
-                                            </div>
+                                <div className="relationships-container-pro">
+                                    {loading ? (
+                                        <div className="loading-relationships">
+                                            <div className="spinner-pro"></div>
+                                            <p>Chargement...</p>
                                         </div>
-                                    ))}
+                                    ) : relationships.length === 0 ? (
+                                        <div className="empty-relationships">
+                                            <Users size={48} color="#cbd5e1" />
+                                            <h4>Aucun {activeTab === 'followers' ? 'abonné' : 'abonnement'}</h4>
+                                            <p>
+                                                {activeTab === 'followers' 
+                                                    ? 'Personne ne suit ce profil pour le moment.'
+                                                    : 'Ce profil ne suit personne pour le moment.'}
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div className="relationships-grid-pro">
+                                            {relationships.reduce((rows, rel, i) => {
+                                                if (i % 2 === 0) rows.push([]);
+                                                rows[rows.length - 1].push(rel);
+                                                return rows;
+                                            }, []).map((row, rowIndex) => (
+                                                <div key={rowIndex} className="relationship-card-pro">
+                                                    {row.map((rel, i) => {
+                                                        const profile = rel.profile || {};
+                                                        const isFollowingThis = rel.isFollowing || false;
+                                                        const isSelf = String(profile.id) === String(authorId);
+                                                        
+                                                        return (
+                                                            <div 
+                                                                key={i} 
+                                                                className="rel-card-item"
+                                                                onClick={() => navigate(`/dashboard/social?user=${profile.id}`)}
+                                                            >
+                                                                <div className="rel-avatar-pro">
+                                                                    {profile.avatar_url ? (
+                                                                        <img 
+                                                                            src={profile.avatar_url.startsWith('http') 
+                                                                                ? profile.avatar_url 
+                                                                                : `http://localhost:5000${profile.avatar_url}`} 
+                                                                            alt={profile.name || 'Avatar'} 
+                                                                        />
+                                                                    ) : (
+                                                                        <div className="rel-avatar-placeholder">
+                                                                            {(profile.name || profile.first_name || 'U')[0].toUpperCase()}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                                <div className="rel-info-pro">
+                                                                    <h4>{profile.name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Utilisateur'}</h4>
+                                                                    <p className="rel-headline">{profile.headline || 'Membre Brainet'}</p>
+                                                                    {profile.location && (
+                                                                        <p className="rel-location">
+                                                                            <MapPin size={10} />
+                                                                            {profile.location}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                                <div className="rel-actions" onClick={(e) => e.stopPropagation()}>
+                                                                    {!isSelf && (
+                                                                        <button 
+                                                                            className={`btn-follow-pro ${isFollowingThis ? 'following' : ''}`}
+                                                                            onClick={async (e) => {
+                                                                                e.stopPropagation();
+                                                                                try {
+                                                                                    await axios.post('/social/follow', {
+                                                                                        followerId: authorId,
+                                                                                        followerType: authorType,
+                                                                                        followingId: profile.id,
+                                                                                        followingType: profile.type || 'student'
+                                                                                    });
+                                                                                    fetchRelationships(activeTab === 'following' ? 'following' : 'followers');
+                                                                                } catch (error) {
+                                                                                    console.error('Error following:', error);
+                                                                                }
+                                                                            }}
+                                                                        >
+                                                                            {isFollowingThis ? (
+                                                                                <>
+                                                                                    <Check size={14} />
+                                                                                    <span>Abonné</span>
+                                                                                </>
+                                                                            ) : (
+                                                                                <>
+                                                                                    <Plus size={14} />
+                                                                                    <span>Suivre</span>
+                                                                                </>
+                                                                            )}
+                                                                        </button>
+                                                                    )}
+                                                                    <button 
+                                                                        className="btn-message-pro"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            navigate(`/dashboard/messages?userId=${profile.id}&userType=${profile.type || 'student'}`);
+                                                                        }}
+                                                                    >
+                                                                        <MessageSquare size={14} />
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>

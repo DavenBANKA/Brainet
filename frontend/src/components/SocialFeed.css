@@ -120,6 +120,7 @@
     background: #ffffff;
     width: 100%;
     max-width: 600px;
+    max-height: 90vh;
     border-radius: 24px;
     box-shadow: 0 50px 100px -20px rgba(50, 50, 93, 0.25),
         0 30px 60px -30px rgba(0, 0, 0, 0.3),
@@ -151,6 +152,7 @@
     align-items: center;
     border-bottom: 1px solid #f1f5f9;
     background: #ffffff;
+    flex-shrink: 0;
 }
 
 .modal-header-fb h3 {
@@ -191,6 +193,9 @@
     flex-direction: column;
     gap: 24px;
     background: #ffffff;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
 }
 
 .modal-user-row {
@@ -288,6 +293,7 @@
     border-top: 1px solid #f1f5f9;
     background: #fbfcfe;
     border-radius: 0 0 24px 24px;
+    flex-shrink: 0;
 }
 
 .modal-tool-btn {

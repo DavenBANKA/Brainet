@@ -20,6 +20,7 @@ import {
     X as CloseIcon
 } from 'lucide-react';
 import { feedbackService } from '../services/feedbackService';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import './AIBrainetPage.css';
 
 const AIBrainetPage = () => {
@@ -382,7 +383,7 @@ const AIBrainetPage = () => {
                         <div className={`user-avatar-small ${user?.avatar_url ? 'has-img' : ''}`}>
                             {user?.avatar_url ? (
                                 <img
-                                    src={user.avatar_url.startsWith('http') ? user.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${user.avatar_url}`}
+                                    src={resolveMediaUrl(user.avatar_url)}
                                     alt={user.firstName}
                                 />
                             ) : (

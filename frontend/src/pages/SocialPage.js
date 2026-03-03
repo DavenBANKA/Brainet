@@ -31,6 +31,7 @@ import {
     ShieldCheck,
     ExternalLink
 } from 'lucide-react';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import { useAuth } from '../context/AuthContext';
 import SocialFeed from '../components/SocialFeed';
 
@@ -254,7 +255,7 @@ const SocialPage = () => {
 
     const displayName = profileData.displayName || (profileData.first_name ? `${profileData.first_name} ${profileData.last_name || ''}` : profileData.name || 'Étudiant Anonyme');
     const avatarUrl = profileData.avatar_url
-        ? (profileData.avatar_url.startsWith('http') ? profileData.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${profileData.avatar_url}`)
+        ? resolveMediaUrl(profileData.avatar_url)
         : null;
 
     const profileIndex = leaderboard.findIndex(l => String(l.student_id) === String(profileData.id));
@@ -268,7 +269,7 @@ const SocialPage = () => {
                     <section className="profile-card profile-intro-card">
                         <div className="profile-cover" style={
                             profileData.cover_url
-                                ? { backgroundImage: `url(${profileData.cover_url.startsWith('http') ? profileData.cover_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${profileData.cover_url}`})`, backgroundSize: 'cover' }
+                                ? { backgroundImage: `url(${resolveMediaUrl(profileData.cover_url)})`, backgroundSize: 'cover' }
                                 : {}
                         }>
                             <div className="cover-overlay"></div>
@@ -413,7 +414,7 @@ const SocialPage = () => {
                                         <div key={i} className="relationship-card-elite" onClick={() => navigate(`/dashboard/social?user=${rel.profile?.id}`)}>
                                             <div className="rel-avatar">
                                                 {rel.profile?.avatar_url ? (
-                                                    <img src={rel.profile.avatar_url.startsWith('http') ? rel.profile.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${rel.profile.avatar_url}`} alt="" />
+                                                    <img src={resolveMediaUrl(rel.profile.avatar_url)} alt="" />
                                                 ) : (
                                                     <span>{rel.profile?.name?.[0]}</span>
                                                 )}
@@ -473,7 +474,7 @@ const SocialPage = () => {
                                 <div key={i} className="suggestion-item-pro" onClick={() => navigate(`/dashboard/social?user=${l.student_id}`)}>
                                     <div className="s-avatar">
                                         {l.student.avatar_url ? (
-                                            <img src={l.student.avatar_url.startsWith('http') ? l.student.avatar_url : `${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${l.student.avatar_url}`} alt="" />
+                                            <img src={resolveMediaUrl(l.student.avatar_url)} alt="" />
                                         ) : (
                                             <div className="s-placeholder">{l.student.firstName?.[0]}</div>
                                         )}

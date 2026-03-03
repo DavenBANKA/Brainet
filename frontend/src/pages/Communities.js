@@ -18,6 +18,7 @@ import {
     ChevronRight,
     Sparkles
 } from 'lucide-react';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import { useAuth } from '../context/AuthContext';
 import './Communities.css';
 
@@ -221,7 +222,7 @@ const Communities = () => {
 
                                     <div className="comm-icon-ring ripple-elite">
                                         {c.avatar_url ? (
-                                            <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${c.avatar_url}`} alt={c.name} className="comm-avatar-mini" />
+                                            <img src={resolveMediaUrl(c.avatar_url)} alt={c.name} className="comm-avatar-mini" />
                                         ) : (
                                             <Users size={28} />
                                         )}

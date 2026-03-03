@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SocialFeed from '../components/SocialFeed';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import './StudentGroup.css';
 
 const StudentGroup = () => {
@@ -191,14 +192,14 @@ const StudentGroup = () => {
     return (
         <div className="student-group-page">
             <div className={`group-header-student ${group?.cover_url ? 'has-cover' : ''}`} style={
-                group?.cover_url ? { backgroundImage: `url(${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${group.cover_url})` } : {}
+                group?.cover_url ? { backgroundImage: `url(${resolveMediaUrl(group.cover_url)})` } : {}
             }>
                 <div className="header-overlay-fb"></div>
 
                 <div className="community-avatar-container">
                     <div className="community-avatar-box shadow-pro">
                         {group?.avatar_url ? (
-                            <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${group.avatar_url}`} alt="Community Avatar" />
+                            <img src={resolveMediaUrl(group.avatar_url)} alt="Community Avatar" />
                         ) : (
                             <Users size={32} />
                         )}
@@ -265,7 +266,7 @@ const StudentGroup = () => {
                             <div className="composer-user-row">
                                 <div className="user-avatar-fb sm">
                                     {user?.avatar_url ? (
-                                        <img src={`${process.env.REACT_APP_API_ORIGIN || 'https://lebrainet.com'}${user.avatar_url}`} alt="Avatar" />
+                                        <img src={resolveMediaUrl(user.avatar_url)} alt="Avatar" />
                                     ) : (
                                         <User size={18} />
                                     )}

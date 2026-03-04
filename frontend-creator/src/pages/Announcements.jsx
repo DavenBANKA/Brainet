@@ -46,7 +46,6 @@ const Announcements = () => {
 
     const loadAnnouncements = async () => {
         try {
-            setLoading(true);
             const res = await axios.get('/announcements/all');
             setAnnouncements(res.data || []);
         } catch (error) {

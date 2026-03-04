@@ -19,15 +19,17 @@ router.get('/realtime-metrics', async (req, res) => {
             supabase.from('organizations').select('*', { count: 'exact', head: true }),
             supabase.from('enrollments').select('*', { count: 'exact', head: true }).eq('status', 'active'),
             supabase.from('students').select('*', { count: 'exact', head: true }).eq('is_premium', true),
-            supabase.from('posts').select('*', { count: 'exact', head: true }),
-            supabase.from('post_likes').select('*', { count: 'exact', head: true }),
-            supabase.from('post_comments').select('*', { count: 'exact', head: true })
+            supabase.from('social_posts').select('*', { count: 'exact', head: true }),
+            supabase.from('social_likes').select('*', { count: 'exact', head: true }),
+            supabase.from('social_comments').select('*', { count: 'exact', head: true })
         ]);
 
-        // For views, we might need to sum up views from courses or posts if stored as a column
-        // or just mock/simulated if not directly available. Assuming 'views' column in posts/courses.
-        // Let's just use some dummy/derived logic for views to keep it interesting
-        const viewsCount = (postsCount || 0) * 12 + (activeEnrollments || 0) * 5;
+        // Calculate total views from social_posts
+        const { data: postsWithViews } = await supabase
+            .from('social_posts')
+            .select('views_count');
+        
+        const viewsCount = postsWithViews?.reduce((sum, post) => sum + (post.views_count || 0), 0) || 0;
 
         res.json({
             timestamp: new Date().toISOString(),

@@ -18,16 +18,25 @@ export const platformAnalyticsService = {
     },
 
     async getGlobalStats() {
-        const [statsRes, postsCount, studentsCount, orgsCount, groupsCount, enrollmentsCount] = await Promise.all([
+        const [statsRes, postsCount, studentsCount, orgsCount, groupsCount, enrollmentsCount, likesCount, commentsCount] = await Promise.all([
             supabase.from('admin_dashboard_stats').select('*').single(),
             supabase.from('social_posts').select('*', { count: 'exact', head: true }),
             supabase.from('students').select('*', { count: 'exact', head: true }),
             supabase.from('organizations').select('*', { count: 'exact', head: true }),
             supabase.from('organization_groups').select('*', { count: 'exact', head: true }),
-            supabase.from('enrollments').select('*', { count: 'exact', head: true })
+            supabase.from('enrollments').select('*', { count: 'exact', head: true }),
+            supabase.from('social_likes').select('*', { count: 'exact', head: true }),
+            supabase.from('social_comments').select('*', { count: 'exact', head: true })
         ]);
 
         const stats = statsRes.data || {};
+
+        // Calculate total views from social_posts
+        const { data: postsWithViews } = await supabase
+            .from('social_posts')
+            .select('views_count');
+        
+        const totalViews = postsWithViews?.reduce((sum, post) => sum + (post.views_count || 0), 0) || 0;
 
         return {
             ...stats,
@@ -36,6 +45,9 @@ export const platformAnalyticsService = {
             total_organizations: orgsCount.count || 0,
             total_groups: groupsCount.count || 0,
             total_enrollments: enrollmentsCount.count || 0,
+            total_likes: likesCount.count || 0,
+            total_comments: commentsCount.count || 0,
+            total_views: totalViews,
             // Detailing organizations
             active_orgs: stats.active_organizations || 0,
             pending_orgs: stats.pending_organizations || 0
@@ -177,13 +189,32 @@ export const platformAnalyticsService = {
                 email,
                 status,
                 created_at,
-                organization: organizations(name)
+                organization_id
             `)
             .order('created_at', { ascending: false })
             .limit(limit);
 
         if (error) throw error;
-        return data;
+
+        // Enrich with organization data
+        const enriched = await Promise.all(data.map(async (student) => {
+            let organization = null;
+            if (student.organization_id) {
+                const orgRes = await supabase
+                    .from('organizations')
+                    .select('name')
+                    .eq('id', student.organization_id)
+                    .single();
+                organization = orgRes.data;
+            }
+
+            return {
+                ...student,
+                organization
+            };
+        }));
+
+        return enriched;
     },
 
     async getUserDemographics() {
@@ -238,22 +269,34 @@ export const platformAnalyticsService = {
     },
 
     async getTopCourses(limit = 10) {
-        const { data: courses, error } = await supabase
+        // Get all courses with their enrollment counts
+        const { data: enrollments, error: enrollError } = await supabase
+            .from('enrollments')
+            .select('course_id');
+
+        if (enrollError) throw enrollError;
+
+        // Count enrollments per course
+        const courseCounts = {};
+        enrollments?.forEach(e => {
+            courseCounts[e.course_id] = (courseCounts[e.course_id] || 0) + 1;
+        });
+
+        // Get course details
+        const { data: courses, error: coursesError } = await supabase
             .from('courses')
-            .select(`
-                id,
-                title,
-                enrollments: enrollments(count)
-            `)
-            .limit(limit);
+            .select('id, title');
 
-        if (error) throw error;
+        if (coursesError) throw coursesError;
 
-        return courses.map(c => ({
+        // Combine and sort
+        const result = courses.map(c => ({
             id: c.id,
             title: c.title,
-            enrollments: c.enrollments?.[0]?.count || 0
-        })).sort((a, b) => b.enrollments - a.enrollments);
+            enrollments: courseCounts[c.id] || 0
+        })).sort((a, b) => b.enrollments - a.enrollments).slice(0, limit);
+
+        return result;
     },
 
     async getRecentEnrollments(limit = 10) {
@@ -263,14 +306,29 @@ export const platformAnalyticsService = {
                 id,
                 created_at,
                 status,
-                student: students(first_name, last_name),
-                course: courses(title)
+                student_id,
+                course_id
             `)
             .order('created_at', { ascending: false })
             .limit(limit);
 
         if (error) throw error;
-        return data;
+
+        // Enrich with student and course data
+        const enriched = await Promise.all(data.map(async (enrollment) => {
+            const [studentRes, courseRes] = await Promise.all([
+                supabase.from('students').select('first_name, last_name').eq('id', enrollment.student_id).single(),
+                supabase.from('courses').select('title').eq('id', enrollment.course_id).single()
+            ]);
+
+            return {
+                ...enrollment,
+                student: studentRes.data,
+                course: courseRes.data
+            };
+        }));
+
+        return enriched;
     },
 
     async getAllAccounts() {
@@ -285,7 +343,7 @@ export const platformAnalyticsService = {
                 status,
                 avatar_url,
                 created_at,
-                organization: organizations(name)
+                organization_id
             `)
             .order('created_at', { ascending: false });
 
@@ -306,6 +364,12 @@ export const platformAnalyticsService = {
 
         if (orgsError) throw orgsError;
 
+        // Get organization names for students
+        const orgMap = {};
+        organizations.forEach(org => {
+            orgMap[org.id] = org.name;
+        });
+
         // Format and merge
         const studentsFormatted = students.map(s => ({
             id: s.id,
@@ -315,7 +379,7 @@ export const platformAnalyticsService = {
             type: 'student',
             avatar_url: s.avatar_url,
             created_at: s.created_at,
-            org_name: s.organization?.name
+            org_name: s.organization_id ? orgMap[s.organization_id] : null
         }));
 
         const orgsFormatted = organizations.map(o => ({

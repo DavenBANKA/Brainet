@@ -68,8 +68,8 @@ const Accessibility = () => {
                         nous vous encourageons vivement à nous contacter :
                     </p>
                     <div className="contact-box">
-                        <p><strong>Email :</strong> accessibility@brainet.com</p>
-                        <p><strong>Téléphone :</strong> +33 1 XX XX XX XX</p>
+                        <p><strong>Email :</strong> contact@lebrainet.com</p>
+                        <p><strong>Téléphone :</strong> +228 91586788</p>
                         <p>Nous nous engageons à répondre dans un délai de 48 heures.</p>
                     </div>
                 </section>

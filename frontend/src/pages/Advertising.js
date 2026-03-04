@@ -130,7 +130,7 @@ const Advertising = () => {
                     <h2>Contactez notre équipe commerciale</h2>
                     <div className="contact-box">
                         <p>Pour discuter de vos objectifs publicitaires et créer une campagne sur mesure :</p>
-                        <p><strong>Email :</strong> ads@lebrainet.com</p>
+                        <p><strong>Email :</strong> contact@lebrainet.com</p>
                         <p><strong>Téléphone :</strong> +228 91596788</p>
                     </div>
                 </section>

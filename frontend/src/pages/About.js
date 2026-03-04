@@ -25,7 +25,7 @@ const About = () => {
         <section className="legal-section">
           <h2>Notre histoire</h2>
           <p>
-            Fondée en 2024, Brainet est avant tout un réseau social innovant conçu pour connecter les esprits.
+            Fondée en 2026, Brainet est avant tout un réseau social innovant conçu pour connecter les esprits.
             Bien plus qu'une simple plateforme d'apprentissage, c'est un écosystème où l'interaction sociale
             rencontre l'intelligence artificielle pour transformer la manière dont nous partageons et acquérons
             les connaissances. Notre architecture sociale permet une collaboration fluide, tandis que nos

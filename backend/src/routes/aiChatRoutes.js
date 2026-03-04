@@ -6,6 +6,29 @@ import { getNextMistralKey } from '../config/mistral.js';
 
 const router = express.Router();
 
+function extractMistralText(chatResponse) {
+  const content = chatResponse?.choices?.[0]?.message?.content;
+
+  if (typeof content === 'string') {
+    return content.trim();
+  }
+
+  if (Array.isArray(content)) {
+    const text = content
+      .map((item) => {
+        if (typeof item === 'string') return item;
+        if (item?.type === 'text' && typeof item?.text === 'string') return item.text;
+        return '';
+      })
+      .join('\n')
+      .trim();
+
+    return text;
+  }
+
+  return '';
+}
+
 // AI Chat endpoint
 router.post('/chat', authenticateToken, async (req, res) => {
   try {
@@ -67,14 +90,32 @@ HISTORIQUE :`;
     const apiKey = getNextMistralKey();
     const mistralClient = new Mistral({ apiKey });
 
-    const chatResponse = await mistralClient.chat.complete({
-      model: 'mistral-large-latest',
-      messages: [{ role: 'user', content: contextPrompt }],
-      temperature: 0.7,
-      max_tokens: 2048
-    });
+    let chatResponse;
+    const modelsToTry = ['mistral-large-latest', 'open-mixtral-8x7b'];
+    let lastModelError = null;
 
-    const aiResponse = chatResponse.choices[0].message.content.trim();
+    for (const model of modelsToTry) {
+      try {
+        chatResponse = await mistralClient.chat.complete({
+          model,
+          messages: [{ role: 'user', content: contextPrompt }],
+          temperature: 0.7,
+          max_tokens: 2048
+        });
+        break;
+      } catch (modelError) {
+        lastModelError = modelError;
+      }
+    }
+
+    if (!chatResponse) {
+      throw lastModelError || new Error('Impossible de générer une réponse IA');
+    }
+
+    const aiResponse = extractMistralText(chatResponse);
+    if (!aiResponse) {
+      throw new Error('Réponse IA vide ou non lisible');
+    }
 
     res.json({
       response: aiResponse,
@@ -83,6 +124,21 @@ HISTORIQUE :`;
 
   } catch (error) {
     console.error('AI Chat error:', error);
+
+    if (error?.status === 401 || error?.status === 403) {
+      return res.status(502).json({
+        error: 'Erreur de configuration IA (clé API invalide ou accès refusé)',
+        details: error.message
+      });
+    }
+
+    if (error?.status === 429) {
+      return res.status(429).json({
+        error: 'Service IA temporairement saturé, réessaie dans quelques secondes',
+        details: error.message
+      });
+    }
+
     res.status(500).json({
       error: 'Erreur lors de la génération de la réponse',
       details: error.message

@@ -2,9 +2,14 @@ import express from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { supabase } from '../config/supabase.js';
 
 const router = express.Router();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const uploadsDir = path.resolve(__dirname, '../../public/uploads');
 
 // Config Multer pour stockage local temporaire (ou permanent si on sert les static files)
 // Dans une vraie prod, on enverrait directement sur S3/Supabase Storage.
@@ -12,7 +17,7 @@ const router = express.Router();
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        const uploadPath = 'public/uploads';
+        const uploadPath = uploadsDir;
         // Assurer que le dossier existe
         if (!fs.existsSync(uploadPath)) {
             fs.mkdirSync(uploadPath, { recursive: true });

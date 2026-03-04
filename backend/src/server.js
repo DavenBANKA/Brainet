@@ -2,10 +2,15 @@ import dotenv from 'dotenv';
 dotenv.config();
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 // Force restart timestamp: 2026-02-06
 const app = express();
 const PORT = process.env.PORT || 3000;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const uploadsStaticDir = path.resolve(__dirname, '../public/uploads');
 
 // Middleware
 app.use(cors());
@@ -48,7 +53,7 @@ import { evaluationSystemService } from './services/evaluationSystemService.js';
 // ...
 
 // Config Static Files pour les uploads
-app.use('/uploads', express.static('public/uploads'));
+app.use('/uploads', express.static(uploadsStaticDir));
 
 // Routes
 app.use('/api/auth', authRoutes);

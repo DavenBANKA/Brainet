@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import SocialFeed from '../components/SocialFeed';
+import BadgeIcon from '../components/BadgeIcon';
 
 import './Profile.css';
 
@@ -308,9 +309,9 @@ const Profile = () => {
                             <div className="profile-identity-info">
                                 <div className="name-row">
                                     <h1>{profileData.firstName} {profileData.lastName}</h1>
-                                    <span className="verified-badge" title="Compte vérifié">
-                                        <ShieldCheck size={18} fill="#0a66c2" color="white" />
-                                    </span>
+                                    {profileData.badge_type && (
+                                        <BadgeIcon type={profileData.badge_type} size={20} />
+                                    )}
                                 </div>
                                 <p className="profile-headline">{profileData.headline}</p>
                                 <div className="profile-sub-info">

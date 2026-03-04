@@ -15,6 +15,29 @@ const normalizeExternalUrl = (value) => {
   return trimmed;
 };
 
+const isLocalUploadsUrl = (value) => {
+  if (!value || typeof value !== 'string') return false;
+  const normalized = value.trim().toLowerCase();
+  if (!normalized) return false;
+
+  return (
+    normalized.startsWith('/uploads/') ||
+    normalized.includes('/uploads/')
+  );
+};
+
+const shouldSyncAvatarFromFirebase = (incomingAvatar, existingAvatar) => {
+  if (!incomingAvatar) return false;
+
+  // Ne jamais écraser un avatar local Brainet avec une valeur Firebase
+  // (source of truth = upload local en base)
+  if (isLocalUploadsUrl(incomingAvatar)) return false;
+  if (existingAvatar && isLocalUploadsUrl(existingAvatar)) return false;
+
+  if (!existingAvatar) return true;
+  return incomingAvatar !== existingAvatar;
+};
+
 // Valider un code d'accÉ¨s (avant inscription)
 router.post('/validate-code', async (req, res) => {
   try {
@@ -267,7 +290,9 @@ router.post('/firebase-sync', async (req, res) => {
 
       if (safeFirstName) updatePayload.first_name = safeFirstName;
       if (safeLastName) updatePayload.last_name = safeLastName;
-      if (safeAvatar) updatePayload.avatar_url = safeAvatar;
+      if (shouldSyncAvatarFromFirebase(safeAvatar, byId.avatar_url)) {
+        updatePayload.avatar_url = safeAvatar;
+      }
 
       const { data: updatedById, error: updateByIdError } = await supabase
         .from('students')
@@ -294,7 +319,7 @@ router.post('/firebase-sync', async (req, res) => {
         last_name: safeLastName || byEmail.last_name
       };
 
-      if (safeAvatar) {
+      if (shouldSyncAvatarFromFirebase(safeAvatar, byEmail.avatar_url)) {
         updatePayload.avatar_url = safeAvatar;
       }
 

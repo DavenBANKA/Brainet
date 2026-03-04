@@ -52,14 +52,25 @@ router.post('/avatar', upload.single('avatar'), async (req, res) => {
 
         const table = userType === 'organization' ? 'organizations' : 'students';
 
-        const { error } = await supabase
+        const { data: updatedRows, error } = await supabase
             .from(table)
             .update({ avatar_url: avatarUrl })
-            .eq('id', userId);
+            .eq('id', userId)
+            .select('id')
+            .limit(1);
 
         if (error) {
             console.error('Supabase Update Error:', error);
             throw error;
+        }
+
+        if (!updatedRows || updatedRows.length === 0) {
+            try {
+                fs.unlinkSync(file.path);
+            } catch (_) {
+                // ignore cleanup errors
+            }
+            return res.status(404).json({ error: `Utilisateur introuvable pour l'upload avatar (${table}:${userId})` });
         }
 
         res.json({ message: 'Avatar mis à jour', url: avatarUrl });

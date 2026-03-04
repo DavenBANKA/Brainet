@@ -29,6 +29,19 @@ function extractMistralText(chatResponse) {
   return '';
 }
 
+function getErrorStatus(error) {
+  return error?.status || error?.statusCode || error?.rawResponse?.status;
+}
+
+function parseErrorBody(error) {
+  try {
+    if (!error?.body) return null;
+    return JSON.parse(error.body);
+  } catch (_) {
+    return null;
+  }
+}
+
 // AI Chat endpoint
 router.post('/chat', authenticateToken, async (req, res) => {
   try {
@@ -125,16 +138,26 @@ HISTORIQUE :`;
   } catch (error) {
     console.error('AI Chat error:', error);
 
-    if (error?.status === 401 || error?.status === 403) {
+    const status = getErrorStatus(error);
+    const errorBody = parseErrorBody(error);
+
+    if (status === 401 || status === 403) {
       return res.status(502).json({
         error: 'Erreur de configuration IA (clé API invalide ou accès refusé)',
         details: error.message
       });
     }
 
-    if (error?.status === 429) {
+    if (status === 429) {
+      const isQuotaExceeded =
+        errorBody?.code === '1300' ||
+        errorBody?.type === 'rate_limited' ||
+        /rate limit exceeded/i.test(error?.message || '');
+
       return res.status(429).json({
-        error: 'Service IA temporairement saturé, réessaie dans quelques secondes',
+        error: isQuotaExceeded
+          ? 'Quota IA atteint (Mistral). Merci de recharger/créditer les clés API puis réessayer.'
+          : 'Service IA temporairement saturé, réessaie dans quelques secondes',
         details: error.message
       });
     }

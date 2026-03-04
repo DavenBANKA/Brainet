@@ -41,7 +41,6 @@ const Settings = () => {
 
     const loadSettings = async () => {
         try {
-            setLoading(true);
             const res = await axios.get('/admin/settings');
             if (res.data) {
                 setSettings({

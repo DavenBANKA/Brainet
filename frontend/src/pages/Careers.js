@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './InfoPages.css';
 
 const Careers = () => {
@@ -47,6 +48,11 @@ const Careers = () => {
 
   return (
     <div className="info-page">
+      <SEO 
+        title="Carrières"
+        description="Rejoignez l'équipe Brainet. Postes ouverts en remote : ingénieur IA, développeur full stack, designer UX/UI. Construisons ensemble l'avenir de l'éducation en ligne en Afrique."
+        url="https://www.lebrainet.com/careers"
+      />
       <PublicNav />
       
       <div className="info-hero">

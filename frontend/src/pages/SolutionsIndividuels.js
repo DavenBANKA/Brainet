@@ -3,6 +3,7 @@ import { Target, Zap, Award, CheckCircle2, ArrowRight, ShieldCheck, Sparkles, Co
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const SolutionsIndividuels = () => {
@@ -10,6 +11,11 @@ const SolutionsIndividuels = () => {
 
     return (
         <div className="solution-page-pro">
+            <SEO 
+                title="Solutions Individuelles"
+                description="Solutions Brainet pour particuliers : parcours d'apprentissage personnalisés avec IA, certifications d'élite et mentor personnel 24/7. Transformez votre expertise en autorité sur le marché mondial."
+                url="https://www.lebrainet.com/solutions/individuel"
+            />
             <PublicNav />
 
             {/* 'º ELITE HERO INDIVIDUALS */}

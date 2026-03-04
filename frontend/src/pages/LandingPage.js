@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './LandingPage.css';
 
 const LandingPage = () => {
@@ -26,6 +27,11 @@ const LandingPage = () => {
 
   return (
     <div className="landing-page">
+      <SEO 
+        title="Brainet"
+        description="Brainet - Le réseau social professionnel africain dédié à l'apprentissage et à l'excellence. Connectez-vous, apprenez et développez vos compétences avec l'IA. Une alternative innovante aux réseaux sociaux traditionnels."
+        url="https://www.lebrainet.com"
+      />
       <PublicNav />
 
       {/* 'º ELITE HERO SECTION */}

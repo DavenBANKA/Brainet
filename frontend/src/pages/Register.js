@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { AlertCircle, User, Mail, Lock, UserPlus } from 'lucide-react';
 import NeuronBackground from '../components/NeuronBackground';
+import SEO from '../components/SEO';
 import './Auth.css';
 
 const Register = () => {
@@ -68,6 +69,11 @@ const Register = () => {
 
   return (
     <div className="auth-page elite-bg-pure">
+      <SEO 
+        title="Inscription"
+        description="Rejoignez Brainet, le réseau social professionnel africain pour l'apprentissage et l'excellence. Créez votre compte gratuitement et accédez à des formations IA, des certifications et une communauté d'apprenants."
+        url="https://www.lebrainet.com/register"
+      />
       <NeuronBackground opacity={0.15} />
       <div className="auth-container">
         <div className="auth-box-elite">

@@ -3,6 +3,7 @@ import { Users as UsersRound, Brain, BookOpen, Sparkles, ArrowRight, ShieldCheck
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const Team = () => {
@@ -10,6 +11,11 @@ const Team = () => {
 
   return (
     <div className="solution-page-pro">
+      <SEO 
+        title="Notre Équipe"
+        description="L'équipe Brainet : une coalition mondiale de chercheurs, pédagogues et ingénieurs dédiés à votre ascension. Experts en IA, ingénierie pédagogique et design d'expérience."
+        url="https://www.lebrainet.com/team"
+      />
       <PublicNav />
 
       {/* 'º ELITE HERO TEAM */}

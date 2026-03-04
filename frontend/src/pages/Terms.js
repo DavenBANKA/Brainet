@@ -1,10 +1,16 @@
 import React from 'react';
 import { FileText, ShieldCheck, Scale, AlertCircle } from 'lucide-react';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const Terms = () => {
   return (
     <div className="info-page-pro">
+      <SEO 
+        title="Conditions Générales d'Utilisation"
+        description="Conditions générales d'utilisation de Brainet : cadre réglementaire, propriété intellectuelle, intégrité des certifications et protocoles d'usage de la plateforme."
+        url="https://www.lebrainet.com/terms"
+      />
       {/* º LEGAL HERO */}
       <header className="info-hero-hq">
         <div className="hq-bg-mask">

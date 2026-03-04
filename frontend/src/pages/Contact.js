@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './InfoPages.css';
 
 const Contact = () => {
@@ -26,6 +27,11 @@ const Contact = () => {
 
   return (
     <div className="info-page">
+      <SEO 
+        title="Contact"
+        description="Contactez l'équipe Brainet. Nous sommes là pour répondre à toutes vos questions sur notre réseau social professionnel africain, nos formations et nos services."
+        url="https://www.lebrainet.com/contact"
+      />
       <PublicNav />
 
       <div className="info-hero">

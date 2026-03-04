@@ -3,6 +3,7 @@ import { Target, Globe, Award, CheckCircle2, ArrowRight, ShieldCheck, Zap } from
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const Mission = () => {
@@ -10,6 +11,11 @@ const Mission = () => {
 
   return (
     <div className="solution-page-pro">
+      <SEO 
+        title="Notre Mission"
+        description="La mission de Brainet : démocratiser l'excellence numérique en Afrique et dans le monde. Éliminer les barrières de la connaissance avec l'IA et offrir à chacun les outils d'une souveraineté intellectuelle."
+        url="https://www.lebrainet.com/mission"
+      />
       <PublicNav />
 
       {/* 'º ELITE HERO MISSION */}

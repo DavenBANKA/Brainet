@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, AlertCircle } from 'lucide-react';
 import NeuronBackground from '../components/NeuronBackground';
+import SEO from '../components/SEO';
 import './Auth.css';
 
 const Login = () => {
@@ -40,6 +41,11 @@ const Login = () => {
 
   return (
     <div className="auth-page elite-bg-pure">
+      <SEO 
+        title="Connexion"
+        description="Connectez-vous à Brainet, le réseau social professionnel africain dédié à l'apprentissage et à l'excellence. Accédez à vos cours, votre communauté et vos certifications."
+        url="https://www.lebrainet.com/login"
+      />
       <NeuronBackground opacity={0.15} />
       <div className="auth-container">
         <div className="auth-box-elite">

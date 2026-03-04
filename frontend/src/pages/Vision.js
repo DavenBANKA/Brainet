@@ -3,6 +3,7 @@ import { Eye, Sparkles, Target, TrendingUp, ArrowRight, ShieldCheck, Cpu } from 
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const Vision = () => {
@@ -10,6 +11,12 @@ const Vision = () => {
 
   return (
     <div className="solution-page-pro">
+      <SEO 
+        title="Notre Vision"
+        description="Transformer l'éducation mondiale en une architecture de croissance infinie pilotée par Brainet. Découvrez notre vision souveraine de l'apprentissage."
+        keywords="vision brainet, lebrainet, éducation future, apprentissage IA, transformation éducative, innovation pédagogique, réseau social africain, african social network, plateforme éducative afrique"
+        url="https://www.lebrainet.com/vision"
+      />
       <PublicNav />
 
       {/* ELITE HERO VISION */}

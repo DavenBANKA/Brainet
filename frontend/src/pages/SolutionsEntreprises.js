@@ -3,6 +3,7 @@ import { Building2, BarChart3, Users, ShieldCheck, ArrowRight, CheckCircle2, Glo
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const SolutionsEntreprises = () => {
@@ -10,6 +11,11 @@ const SolutionsEntreprises = () => {
 
     return (
         <div className="solution-page-pro">
+            <SEO 
+                title="Solutions Entreprises"
+                description="Solutions Brainet pour entreprises : plateforme de formation professionnelle avec analytics RH, gestion multi-utilisateurs et certifications. Déployez l'excellence académique à l'échelle de votre organisation."
+                url="https://www.lebrainet.com/solutions/entreprise"
+            />
             <PublicNav />
 
             {/* 'º ELITE HERO ENTERPRISE */}

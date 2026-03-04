@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, Headphones, Mail, Phone, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import SEO from '../components/SEO';
 import './LegalPage.css';
 
 const CustomerSupport = () => {
@@ -8,6 +9,11 @@ const CustomerSupport = () => {
 
     return (
         <div className="legal-page">
+            <SEO 
+                title="Support Client"
+                description="Assistance clientèle Brainet : support technique, FAQ, contact par email et téléphone. Notre équipe est là pour vous accompagner."
+                url="https://www.lebrainet.com/customer-support"
+            />
             <button className="back-button" onClick={() => navigate(-1)}>
                 <ArrowLeft size={20} />
                 Retour

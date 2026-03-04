@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { AlertCircle, Loader } from 'lucide-react';
+import SEO from '../components/SEO';
 import './ChooseCourse.css';
 
 const ChooseCourse = () => {
@@ -52,6 +53,11 @@ const ChooseCourse = () => {
 
   return (
     <div className="choose-course-page">
+      <SEO 
+        title="Créer une Formation"
+        description="Créez votre formation personnalisée sur Brainet. Notre IA génère un parcours d'apprentissage sur mesure adapté à votre niveau et vos objectifs."
+        url="https://www.lebrainet.com/choose-course"
+      />
       <div className="choose-course-container">
         <div className="choose-course-box">
           {loading && (

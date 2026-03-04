@@ -2,6 +2,7 @@ import React from 'react';
 import { Activity, Globe, ShieldCheck, Database, Cpu, Server } from 'lucide-react';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const Status = () => {
@@ -15,6 +16,11 @@ const Status = () => {
 
   return (
     <div className="info-page-pro">
+      <SEO 
+        title="Statut des Systèmes"
+        description="Statut en temps réel de la plateforme Brainet. Monitoring de disponibilité de l'API, IA, certificats et infrastructure. Transparence totale sur nos services."
+        url="https://www.lebrainet.com/status"
+      />
       <PublicNav />
 
       {/* 'º STATUS HERO */}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, Target, Megaphone, Cookie } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import SEO from '../components/SEO';
 import './LegalPage.css';
 
 const AdPreferences = () => {
@@ -8,6 +9,11 @@ const AdPreferences = () => {
 
     return (
         <div className="legal-page">
+            <SEO 
+                title="Préférences Publicitaires"
+                description="Gérez vos préférences publicitaires sur Brainet : publicités personnalisées, cookies, ciblage comportemental. Contrôlez votre expérience."
+                url="https://www.lebrainet.com/ad-preferences"
+            />
             <button className="back-button" onClick={() => navigate(-1)}>
                 <ArrowLeft size={20} />
                 Retour

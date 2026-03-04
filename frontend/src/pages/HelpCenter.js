@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Search, HelpCircle, Book, MessageSquare, ArrowRight, Zap, Target, ShieldCheck } from 'lucide-react';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const HelpCenter = () => {
@@ -28,6 +29,12 @@ const HelpCenter = () => {
 
   return (
     <div className="info-page-pro">
+      <SEO 
+        title="Centre d'Aide"
+        description="Trouvez des réponses à vos questions sur Brainet. Documentation, guides, FAQ et support pour vous accompagner dans votre parcours d'apprentissage."
+        keywords="aide brainet, lebrainet, support, faq, documentation, guide utilisateur, assistance, help center, réseau social africain"
+        url="https://www.lebrainet.com/help-center"
+      />
       <PublicNav />
 
       {/* HELP HERO */}

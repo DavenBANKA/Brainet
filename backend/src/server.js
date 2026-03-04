@@ -11,6 +11,8 @@ const PORT = process.env.PORT || 3000;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const uploadsStaticDir = path.resolve(__dirname, '../public/uploads');
+const uploadsLegacyDir = path.resolve(__dirname, '../../public/uploads');
+const uploadsRootLegacyDir = path.resolve(__dirname, '../../../public/uploads');
 
 // Middleware
 app.use(cors());
@@ -54,6 +56,12 @@ import { evaluationSystemService } from './services/evaluationSystemService.js';
 
 // Config Static Files pour les uploads
 app.use('/uploads', express.static(uploadsStaticDir));
+if (uploadsLegacyDir !== uploadsStaticDir) {
+  app.use('/uploads', express.static(uploadsLegacyDir));
+}
+if (uploadsRootLegacyDir !== uploadsStaticDir && uploadsRootLegacyDir !== uploadsLegacyDir) {
+  app.use('/uploads', express.static(uploadsRootLegacyDir));
+}
 
 // Routes
 app.use('/api/auth', authRoutes);

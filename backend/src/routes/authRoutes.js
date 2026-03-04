@@ -261,14 +261,17 @@ router.post('/firebase-sync', async (req, res) => {
     if (byIdError) throw byIdError;
 
     if (byId) {
+      const updatePayload = {
+        email
+      };
+
+      if (safeFirstName) updatePayload.first_name = safeFirstName;
+      if (safeLastName) updatePayload.last_name = safeLastName;
+      if (safeAvatar) updatePayload.avatar_url = safeAvatar;
+
       const { data: updatedById, error: updateByIdError } = await supabase
         .from('students')
-        .update({
-          email,
-          first_name: safeFirstName,
-          last_name: safeLastName,
-          avatar_url: safeAvatar
-        })
+        .update(updatePayload)
         .eq('id', id)
         .select('*')
         .single();
@@ -286,13 +289,18 @@ router.post('/firebase-sync', async (req, res) => {
     if (byEmailError) throw byEmailError;
 
     if (byEmail) {
+      const updatePayload = {
+        first_name: safeFirstName || byEmail.first_name,
+        last_name: safeLastName || byEmail.last_name
+      };
+
+      if (safeAvatar) {
+        updatePayload.avatar_url = safeAvatar;
+      }
+
       const { data: updatedByEmail, error: updateByEmailError } = await supabase
         .from('students')
-        .update({
-          first_name: safeFirstName || byEmail.first_name,
-          last_name: safeLastName || byEmail.last_name,
-          avatar_url: safeAvatar || byEmail.avatar_url
-        })
+        .update(updatePayload)
         .eq('id', byEmail.id)
         .select('*')
         .single();

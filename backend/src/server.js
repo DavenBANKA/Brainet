@@ -105,10 +105,10 @@ app.listen(PORT, () => {
     // Démarrer la génération progressive des modules en arrière-plan
     progressiveModuleGenerator.startPeriodicCheck();
   } else {
-    console.log('⏸️ ENABLE_AI_BACKGROUND_JOBS=false : génération IA en arrière-plan désactivée');
+    console.log('⏸️ ENABLE_AI_BACKGROUND_JOBS=false : génération progressive IA désactivée');
   }
 
-  // Démarrer la génération automatique des cours quotidiens
+  // Garder la génération quotidienne active
   dailyCourseGenerator.startDailyGeneration();
 
   // Démarrer le nettoyage périodique des notifications expirées

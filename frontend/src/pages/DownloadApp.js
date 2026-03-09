@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Smartphone, Download, Apple, Sparkles, CheckCircle, Tablet, Loader2, Monitor, ShieldCheck, Cpu } from 'lucide-react';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const DownloadApp = () => {
@@ -81,6 +82,11 @@ const DownloadApp = () => {
 
     return (
         <div className="solution-page-pro hyper-install-v">
+            <SEO 
+                title="Télécharger l'Application"
+                description="Téléchargez l'application Brainet sur iPhone, Android, iPad et PC/Mac. Accédez à votre réseau social professionnel africain partout, sur tous vos appareils."
+                url="https://www.lebrainet.com/download"
+            />
             <PublicNav />
 
             <header className="solution-hero-hq">

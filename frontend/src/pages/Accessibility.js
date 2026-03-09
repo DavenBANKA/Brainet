@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, Shield, Scale, FileText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import SEO from '../components/SEO';
 import './LegalPage.css';
 
 const Accessibility = () => {
@@ -8,6 +9,11 @@ const Accessibility = () => {
 
     return (
         <div className="legal-page">
+            <SEO 
+                title="Accessibilité"
+                description="Engagement d'accessibilité de Brainet : conformité WCAG 2.1 niveau AA, navigation au clavier, lecteurs d'écran. Une plateforme accessible à tous."
+                url="https://www.lebrainet.com/accessibility"
+            />
             <button className="back-button" onClick={() => navigate(-1)}>
                 <ArrowLeft size={20} />
                 Retour
@@ -68,8 +74,8 @@ const Accessibility = () => {
                         nous vous encourageons vivement à nous contacter :
                     </p>
                     <div className="contact-box">
-                        <p><strong>Email :</strong> accessibility@brainet.com</p>
-                        <p><strong>Téléphone :</strong> +33 1 XX XX XX XX</p>
+                        <p><strong>Email :</strong> contact@lebrainet.com</p>
+                        <p><strong>Téléphone :</strong> +228 91586788</p>
                         <p>Nous nous engageons à répondre dans un délai de 48 heures.</p>
                     </div>
                 </section>

@@ -1,0 +1,57 @@
+import { Helmet } from 'react-helmet-async';
+
+const SEO = ({ 
+  title = 'Brainet', 
+  description = 'Brainet - Le réseau social professionnel africain dédié à l apprentissage et à l excellence. Connectez-vous, apprenez et développez vos compétences avec l IA.',
+  keywords = 'brainet, lebrainet, réseau social, afrique, social network, réseau africain, african social network, formation en ligne, intelligence artificielle, apprentissage, réseau social éducatif, certifications, cours IA, plateforme éducative africaine, e-learning afrique, facebook, linkedin, twitter, instagram, alternative linkedin, alternative facebook, réseau professionnel, plateforme sociale professionnelle, communauté en ligne, réseau social apprentissage, social media afrique, networking professionnel, réseau social formation, tiktok, snapchat, whatsapp',
+  image = 'https://www.lebrainet.com/logo.png',
+  url = 'https://www.lebrainet.com',
+  type = 'website',
+  author = 'Brainet',
+  locale = 'fr_FR'
+}) => {
+  const fullTitle = title === 'Brainet' ? title : `${title} | Brainet`;
+
+  return (
+    <Helmet>
+      <title>{fullTitle}</title>
+      <meta name="description" content={description} />
+      <meta name="keywords" content={keywords} />
+      <meta name="author" content={author} />
+      <meta name="robots" content="index, follow" />
+      <meta name="language" content="French" />
+      
+      <meta property="og:type" content={type} />
+      <meta property="og:url" content={url} />
+      <meta property="og:title" content={fullTitle} />
+      <meta property="og:description" content={description} />
+      <meta property="og:image" content={image} />
+      <meta property="og:image:secure_url" content={image} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={fullTitle} />
+      <meta property="og:site_name" content="Brainet" />
+      <meta property="og:locale" content={locale} />
+      <meta property="og:locale:alternate" content="en_US" />
+      
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:site" content="@lebrainet" />
+      <meta name="twitter:creator" content="@lebrainet" />
+      <meta name="twitter:url" content={url} />
+      <meta name="twitter:title" content={fullTitle} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image:alt" content={fullTitle} />
+      
+      <meta property="og:image:type" content="image/png" />
+      
+      <link rel="canonical" href={url} />
+      
+      <meta name="theme-color" content="#6366f1" />
+      <meta name="apple-mobile-web-app-capable" content="yes" />
+      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    </Helmet>
+  );
+};
+
+export default SEO;

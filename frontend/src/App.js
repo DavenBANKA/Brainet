@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -210,9 +211,11 @@ function App() {
   }, []);
 
   return (
-    <AuthProvider>
-      <MainApp />
-    </AuthProvider>
+    <HelmetProvider>
+      <AuthProvider>
+        <MainApp />
+      </AuthProvider>
+    </HelmetProvider>
   );
 }
 

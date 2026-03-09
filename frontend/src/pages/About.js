@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, Info, Building2, Users, Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import SEO from '../components/SEO';
 import './LegalPage.css';
 
 const About = () => {
@@ -8,6 +9,12 @@ const About = () => {
 
   return (
     <div className="legal-page">
+      <SEO 
+        title="À propos de Brainet"
+        description="Fondée en 2026, Brainet est le premier réseau social dédié à l'excellence. Un écosystème où l'interaction sociale rencontre l'intelligence artificielle."
+        keywords="à propos brainet, lebrainet, réseau social éducatif, plateforme apprentissage, innovation éducative, IA éducation, réseau social afrique, african social network, social network africa"
+        url="https://www.lebrainet.com/about"
+      />
       <button className="back-button" onClick={() => navigate(-1)}>
         <ArrowLeft size={20} />
         Retour
@@ -25,7 +32,7 @@ const About = () => {
         <section className="legal-section">
           <h2>Notre histoire</h2>
           <p>
-            Fondée en 2024, Brainet est avant tout un réseau social innovant conçu pour connecter les esprits.
+            Fondée en 2026, Brainet est avant tout un réseau social innovant conçu pour connecter les esprits.
             Bien plus qu'une simple plateforme d'apprentissage, c'est un écosystème où l'interaction sociale
             rencontre l'intelligence artificielle pour transformer la manière dont nous partageons et acquérons
             les connaissances. Notre architecture sociale permet une collaboration fluide, tandis que nos

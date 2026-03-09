@@ -29,7 +29,6 @@ const Moderation = () => {
 
     const loadAccounts = async () => {
         try {
-            setLoading(true);
             const res = await axios.get('/admin/accounts');
             setAccounts(res.data);
         } catch (error) {

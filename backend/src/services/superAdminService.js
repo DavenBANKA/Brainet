@@ -28,7 +28,7 @@ export const superAdminService = {
   async getAllAdmins() {
     const { data, error } = await supabase
       .from('super_admins')
-      .select('id, name, email, role, created_at')
+      .select('id, name, email, created_at')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -68,11 +68,7 @@ export const superAdminService = {
   async getAllOrganizations(status = null) {
     let query = supabase
       .from('organizations')
-      .select(`
-        *,
-        students: students(count),
-        payments: payments(count, amount, status)
-      `)
+      .select('*')
       .order('created_at', { ascending: false });
 
     if (status && status !== 'all') {
@@ -82,22 +78,33 @@ export const superAdminService = {
     const { data, error } = await query;
     if (error) throw error;
 
-    // Process to sum revenue and counts
-    return data.map(org => {
-      const studentCount = org.students?.[0]?.count || 0;
-      const totalPayments = org.payments?.filter(p => p.status === 'completed').length || 0;
-      const totalRevenue = org.payments?.filter(p => p.status === 'completed')
+    // Enrich with student counts and payment data
+    const enriched = await Promise.all(data.map(async (org) => {
+      // Get student count
+      const { count: studentCount } = await supabase
+        .from('students')
+        .select('*', { count: 'exact', head: true })
+        .eq('organization_id', org.id);
+
+      // Get payments
+      const { data: payments } = await supabase
+        .from('payments')
+        .select('amount, status')
+        .eq('organization_id', org.id);
+
+      const totalPayments = payments?.filter(p => p.status === 'completed').length || 0;
+      const totalRevenue = payments?.filter(p => p.status === 'completed')
         .reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0) || 0;
 
       return {
         ...org,
-        studentCount,
+        studentCount: studentCount || 0,
         totalPayments,
-        totalRevenue,
-        students: undefined, // cleaner object
-        payments: undefined
+        totalRevenue
       };
-    });
+    }));
+
+    return enriched;
   },
 
   // Approuver une organisation
@@ -193,21 +200,31 @@ export const superAdminService = {
   async getUnreadNotifications() {
     const { data, error } = await supabase
       .from('admin_notifications')
-      .select(`
-        *,
-        organizations (
-          id,
-          name,
-          email,
-          phone,
-          created_at
-        )
-      `)
+      .select('*')
       .eq('read', false)
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return data;
+
+    // Enrich with organization data if organization_id exists
+    const enriched = await Promise.all(data.map(async (notification) => {
+      let organizations = null;
+      if (notification.organization_id) {
+        const orgRes = await supabase
+          .from('organizations')
+          .select('id, name, email, phone, created_at')
+          .eq('id', notification.organization_id)
+          .single();
+        organizations = orgRes.data;
+      }
+
+      return {
+        ...notification,
+        organizations
+      };
+    }));
+
+    return enriched;
   },
 
   // Marquer une notification comme lue
@@ -329,15 +346,31 @@ export const superAdminService = {
   async getRecentTransactions(limit = 10) {
     const { data, error } = await supabase
       .from('payments')
-      .select(`
-        *,
-        organization: organizations(name, avatar_url)
-      `)
+      .select('*')
       .order('created_at', { ascending: false })
       .limit(limit);
 
     if (error) throw error;
-    return data;
+
+    // Enrich with organization data
+    const enriched = await Promise.all(data.map(async (payment) => {
+      let organization = null;
+      if (payment.organization_id) {
+        const orgRes = await supabase
+          .from('organizations')
+          .select('name, avatar_url')
+          .eq('id', payment.organization_id)
+          .single();
+        organization = orgRes.data;
+      }
+
+      return {
+        ...payment,
+        organization
+      };
+    }));
+
+    return enriched;
   },
 
   // Métriques financières avancées

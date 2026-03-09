@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
-import { AlertCircle, Loader, Target, Zap, Award } from 'lucide-react';
+import { AlertCircle, Loader } from 'lucide-react';
+import SEO from '../components/SEO';
 import './ChooseCourse.css';
 
 const ChooseCourse = () => {
   const [subject, setSubject] = useState('');
-  const [level, setLevel] = useState('dÉ©butant');
+  const [level, setLevel] = useState('débutant');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
@@ -38,26 +39,31 @@ const ChooseCourse = () => {
 
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.error || 'Erreur lors de la crÉ©ation du cours');
+      setError(err.response?.data?.error || 'Erreur lors de la création du cours');
     } finally {
       setLoading(false);
     }
   };
 
   const levels = [
-    { id: 'dÉ©butant', label: 'DÉ©butant', icon: <Zap size={20} /> },
-    { id: 'intermÉ©diaire', label: 'IntermÉ©di.', icon: <Target size={20} /> },
-    { id: 'avancÉ©', label: 'AvancÉ©', icon: <Award size={20} /> }
+    { id: 'débutant', label: 'Débutant' },
+    { id: 'intermédiaire', label: 'Intermédiaire' },
+    { id: 'avancé', label: 'Avancé' }
   ];
 
   return (
     <div className="choose-course-page">
+      <SEO 
+        title="Créer une Formation"
+        description="Créez votre formation personnalisée sur Brainet. Notre IA génère un parcours d'apprentissage sur mesure adapté à votre niveau et vos objectifs."
+        url="https://www.lebrainet.com/choose-course"
+      />
       <div className="choose-course-container">
         <div className="choose-course-box">
           {loading && (
             <div className="loading-overlay">
               <Loader className="spinner" size={48} />
-              <h2 style={{ marginBottom: '1rem' }}>GÉ©nÉ©ration de votre parcours...</h2>
+              <h2 style={{ marginBottom: '1rem' }}>Génération de votre parcours...</h2>
               <p style={{ color: 'var(--text-secondary)' }}>Notre IA structure votre programme de 30 jours sur mesure.</p>
               <small style={{ marginTop: '1rem', color: 'var(--text-muted)' }}>Cela peut prendre environ 30 secondes.</small>
             </div>
@@ -69,7 +75,7 @@ const ChooseCourse = () => {
 
           <div className="choose-course-content">
             <h1>Nouvelle formation</h1>
-            <p className="welcome-text">Bonjour {user?.firstName}, quel sujet souhaitez-vous maÉ®triser ?</p>
+            <p className="welcome-text">Bonjour {user?.firstName}, quel sujet souhaitez-vous maîtriser ?</p>
 
             {error && (
               <div className="alert-error">
@@ -105,7 +111,6 @@ const ChooseCourse = () => {
                         onChange={(e) => setLevel(e.target.value)}
                         disabled={loading}
                       />
-                      {lvl.icon}
                       <span>{lvl.label}</span>
                     </label>
                   ))}
@@ -113,7 +118,7 @@ const ChooseCourse = () => {
               </div>
 
               <button type="submit" className="premium-button" style={{ width: '100%', justifyContent: 'center', marginTop: '1rem' }} disabled={loading || !subject}>
-                {loading ? 'GÉ©nÉ©ration...' : 'CrÉ©er ma formation personnalisÉ©e'}
+                {loading ? 'Génération...' : 'Créer ma formation personnalisée'}
               </button>
             </form>
           </div>

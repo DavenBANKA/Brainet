@@ -30,7 +30,6 @@ const Team = () => {
 
     const loadAdmins = async () => {
         try {
-            setLoading(true);
             const res = await axios.get('/admin/admins');
             setAdmins(res.data);
         } catch (error) {

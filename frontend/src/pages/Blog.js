@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './InfoPages.css';
 
 const Blog = () => {
@@ -60,6 +61,11 @@ const Blog = () => {
 
   return (
     <div className="info-page">
+      <SEO 
+        title="Blog"
+        description="Blog Brainet : actualités, conseils et insights sur l'apprentissage en ligne, l'IA dans l'éducation, les certifications et les tendances e-learning en Afrique."
+        url="https://www.lebrainet.com/blog"
+      />
       <PublicNav />
 
       <div className="info-hero">

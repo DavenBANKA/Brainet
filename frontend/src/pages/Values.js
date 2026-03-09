@@ -3,6 +3,7 @@ import { Heart, Shield, Users, Lightbulb, Rocket, CheckCircle2, ArrowRight } fro
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
 import PublicFooter from '../components/PublicFooter';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const Values = () => {
@@ -10,6 +11,11 @@ const Values = () => {
 
   return (
     <div className="solution-page-pro">
+      <SEO 
+        title="Nos Valeurs"
+        description="Les valeurs de Brainet : excellence radicale, innovation souveraine, inclusion d'élite et transparence auditée. Une gouvernance éthique et technologique au service de l'expertise."
+        url="https://www.lebrainet.com/values"
+      />
       <PublicNav />
 
       {/* ðŸ›ï¸ ELITE HERO VALUES */}

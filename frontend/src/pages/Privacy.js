@@ -1,6 +1,7 @@
 import React from 'react';
 import { Shield, Lock, Eye, FileText, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import SEO from '../components/SEO';
 import './SolutionPages.css';
 
 const Privacy = () => {
@@ -8,6 +9,11 @@ const Privacy = () => {
 
   return (
     <div className="info-page-pro">
+      <SEO 
+        title="Politique de Confidentialité"
+        description="Politique de confidentialité Brainet : protection des données personnelles, sécurité RGPD, chiffrement AES-256. Vos informations sont protégées."
+        url="https://www.lebrainet.com/privacy"
+      />
       {/* º LEGAL HERO */}
       <header className="info-hero-hq">
         <div className="hq-bg-mask">

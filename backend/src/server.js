@@ -13,6 +13,7 @@ const __dirname = path.dirname(__filename);
 const uploadsStaticDir = path.resolve(__dirname, '../public/uploads');
 const uploadsLegacyDir = path.resolve(__dirname, '../../public/uploads');
 const uploadsRootLegacyDir = path.resolve(__dirname, '../../../public/uploads');
+const enableAiBackgroundJobs = (process.env.ENABLE_AI_BACKGROUND_JOBS || 'true').toLowerCase() === 'true';
 
 // Middleware
 app.use(cors());
@@ -100,8 +101,12 @@ app.get('/api/health', (req, res) => {
 app.listen(PORT, () => {
   console.log(`🚀 Serveur démarré sur le port ${PORT}`);
 
-  // Démarrer la génération progressive des modules en arrière-plan
-  progressiveModuleGenerator.startPeriodicCheck();
+  if (enableAiBackgroundJobs) {
+    // Démarrer la génération progressive des modules en arrière-plan
+    progressiveModuleGenerator.startPeriodicCheck();
+  } else {
+    console.log('⏸️ ENABLE_AI_BACKGROUND_JOBS=false : génération IA en arrière-plan désactivée');
+  }
 
   // Démarrer la génération automatique des cours quotidiens
   dailyCourseGenerator.startDailyGeneration();

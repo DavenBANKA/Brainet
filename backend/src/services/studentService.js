@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const studentService = {
   // CrÉ©er un É©tudiant
@@ -18,6 +19,18 @@ export const studentService = {
 
   // RÉ©cupÉ©rer un É©tudiant
   async getStudent(studentId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const result = await pgPool.query(
+          'SELECT * FROM students WHERE id = $1 LIMIT 1',
+          [studentId]
+        );
+        return result.rows[0] || null;
+      } catch (pgError) {
+        console.warn('PostgreSQL getStudent failed, fallback Supabase:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('students')
       .select('*')

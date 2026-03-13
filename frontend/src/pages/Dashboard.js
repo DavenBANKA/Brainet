@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import SocialFeed from '../components/SocialFeed';
 import NotificationCenter from '../components/NotificationCenter';
+import { getAvatarUrl } from '../utils/imageUtils';
 import './Dashboard.css';
 
 const Dashboard = () => {
@@ -197,7 +198,7 @@ const Dashboard = () => {
               <div className="elite-profile-header">
                 <div className={`elite-avatar-box ${user?.avatar_url ? 'no-bg' : ''}`}>
                   {user?.avatar_url ? (
-                    <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`} alt="Profil" className="elite-avatar-img" />
+                    <img src={getAvatarUrl(user.avatar_url)} alt="Profil" className="elite-avatar-img" />
                   ) : (
                     <>{(user?.firstName || user?.first_name || user?.name || user?.email || '?')[0].toUpperCase()}{(user?.lastName || user?.last_name || '')[0]?.toUpperCase()}</>
                   )}
@@ -456,7 +457,7 @@ const Dashboard = () => {
                     <div className="leader-profile-flow">
                       <div className={`leader-avatar-mini ${entry.student?.avatar_url ? 'has-img' : ''}`}>
                         {entry.student?.avatar_url ? (
-                          <img src={entry.student.avatar_url.startsWith('http') ? entry.student.avatar_url : `http://localhost:5000${entry.student.avatar_url}`} alt="avatar" />
+                          <img src={getAvatarUrl(entry.student.avatar_url)} alt="avatar" />
                         ) : (
                           <>{entry.student.firstName?.[0]}</>
                         )}

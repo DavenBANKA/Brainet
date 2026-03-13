@@ -302,8 +302,15 @@ const MessagingPage = () => {
                     {activeConv ? (
                         <>
                             <header className="chat-header">
-                                <div className="header-left">
-                                    <button className="back-btn" onClick={() => setActiveConv(null)}>
+                                <div 
+                                    className="header-left" 
+                                    onClick={() => navigate(`/dashboard/profile?user=${activeConv.otherParticipant.id}`)}
+                                    style={{ cursor: 'pointer' }}
+                                >
+                                    <button className="back-btn" onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveConv(null);
+                                    }}>
                                         <ChevronLeft size={24} />
                                     </button>
                                     <div className="chat-avatar">
@@ -315,12 +322,10 @@ const MessagingPage = () => {
                                     </div>
                                     <div className="chat-user-info">
                                         <h3>{getDisplayName(activeConv.otherParticipant)}</h3>
-                                        <span>En ligne</span>
+                                        <span>Cliquez ici pour plus d'infos</span>
                                     </div>
                                 </div>
                                 <div className="header-right">
-                                    <Phone size={20} className="action-icon" />
-                                    <Video size={20} className="action-icon" />
                                     <Info size={20} className="action-icon" />
                                 </div>
                             </header>

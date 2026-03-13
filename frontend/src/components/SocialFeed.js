@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { getAvatarUrl } from '../utils/imageUtils';
 import {
     Heart,
     MessageCircle,
@@ -37,6 +38,52 @@ import {
 import './SocialFeed.css';
 import { feedbackService } from '../services/feedbackService';
 import NotificationCenter from './NotificationCenter';
+
+// Composant pour gérer le "Voir plus / Voir moins"
+const ExpandableText = ({ text, maxLines = 5, className = "post-text" }) => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const [shouldTruncate, setShouldTruncate] = useState(false);
+    const textRef = useRef(null);
+
+    useEffect(() => {
+        if (textRef.current) {
+            const lineHeight = parseInt(window.getComputedStyle(textRef.current).lineHeight);
+            const maxHeight = lineHeight * maxLines;
+            const actualHeight = textRef.current.scrollHeight;
+            setShouldTruncate(actualHeight > maxHeight);
+        }
+    }, [text, maxLines]);
+
+    const textStyle = {
+        display: '-webkit-box',
+        WebkitLineClamp: isExpanded ? 'unset' : maxLines,
+        WebkitBoxOrient: 'vertical',
+        overflow: isExpanded ? 'visible' : 'hidden',
+        whiteSpace: 'pre-wrap',
+        wordWrap: 'break-word',
+        overflowWrap: 'break-word'
+    };
+
+    return (
+        <div>
+            <p 
+                ref={textRef} 
+                className={className}
+                style={shouldTruncate && !isExpanded ? textStyle : { whiteSpace: 'pre-wrap', wordWrap: 'break-word', overflowWrap: 'break-word' }}
+            >
+                {text}
+            </p>
+            {shouldTruncate && (
+                <button 
+                    className="see-more-btn" 
+                    onClick={() => setIsExpanded(!isExpanded)}
+                >
+                    {isExpanded ? 'Voir moins' : 'Voir plus'}
+                </button>
+            )}
+        </div>
+    );
+};
 
 const SocialPostCard = ({
     post,
@@ -110,7 +157,7 @@ const SocialPostCard = ({
     if (isPureRepost) {
         return (
 
-            <div className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
+            <div id={`post-${post.id}`} className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
                 <div className="repost-meta-header-row">
                     <Repeat size={14} className="repost-icon-meta" />
                     <span style={{ fontWeight: 500 }}>
@@ -155,12 +202,12 @@ const SocialPostCard = ({
                                 {post.original_post.group ? (
                                     // GROUP AVATAR
                                     post.original_post.group.avatar_url ? (
-                                        <img src={`http://localhost:5000${post.original_post.group.avatar_url}`} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                        <img src={getAvatarUrl(post.original_post.group.avatar_url)} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                                     ) : <Users size={20} />
                                 ) : (
                                     // USER AVATAR
                                     post.original_post.author?.avatar_url ? (
-                                        <img src={`http://localhost:5000${post.original_post.author.avatar_url}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                        <img src={getAvatarUrl(post.original_post.author.avatar_url)} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                                     ) : <>{(post.original_post.author?.first_name || 'U')[0]}</>
                                 )}
                             </div>
@@ -211,10 +258,10 @@ const SocialPostCard = ({
                     </div>
 
                     <div className="post-content-fb">
-                        <p className="post-text">{post.original_post.content}</p>
+                        <ExpandableText text={post.original_post.content} maxLines={5} />
                         {post.original_post.media_url && (
                             <div className="post-media-fb">
-                                <img src={`http://localhost:5000${post.original_post.media_url}`} alt="Media" />
+                                <img src={getAvatarUrl(post.original_post.media_url)} alt="Media" />
                             </div>
                         )}
                     </div>
@@ -257,7 +304,7 @@ const SocialPostCard = ({
     }
 
     return (
-        <div className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
+        <div id={`post-${post.id}`} className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
             {post.is_pinned && (
                 <div className="pinned-indicator-fb">
                     <Pin size={12} fill="currentColor" />
@@ -270,7 +317,7 @@ const SocialPostCard = ({
                     <div className={`author-avatar-fb ${post.author?.avatar_url ? 'no-bg' : ''}`} onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
                         {post.author?.avatar_url ? (
                             <img
-                                src={post.author.avatar_url.startsWith('http') ? post.author.avatar_url : `http://localhost:5000${post.author.avatar_url}`}
+                                src={post.author.avatar_url.startsWith('http') ? post.author.avatar_url : getAvatarUrl(post.author.avatar_url)}
                                 alt="Avatar"
                                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                             />
@@ -348,10 +395,10 @@ const SocialPostCard = ({
                 </div>
             </div>
             <div className="post-content-fb">
-                <p className="post-text">{post.content}</p>
+                <ExpandableText text={post.content} maxLines={5} />
                 {post.media_url && (
                     <div className="post-media-fb">
-                        <img src={`http://localhost:5000${post.media_url}`} alt="Media" />
+                        <img src={getAvatarUrl(post.media_url)} alt="Media" />
                     </div>
                 )}
 
@@ -369,12 +416,12 @@ const SocialPostCard = ({
                                 {post.original_post.group ? (
                                     // GROUP AVATAR
                                     post.original_post.group.avatar_url ? (
-                                        <img src={`http://localhost:5000${post.original_post.group.avatar_url}`} alt="Group" />
+                                        <img src={getAvatarUrl(post.original_post.group.avatar_url)} alt="Group" />
                                     ) : <Users size={16} />
                                 ) : (
                                     // USER AVATAR
                                     post.original_post.author?.avatar_url ? (
-                                        <img src={`http://localhost:5000${post.original_post.author.avatar_url}`} alt="Avatar" />
+                                        <img src={getAvatarUrl(post.original_post.author.avatar_url)} alt="Avatar" />
                                     ) : (
                                         <div className="initial-avatar-mini">{(post.original_post.author?.first_name || 'U')[0]}</div>
                                     )
@@ -415,10 +462,10 @@ const SocialPostCard = ({
                                 </button>
                             )}
                         </div>
-                        <p className="repost-text-body">{post.original_post.content}</p>
+                        <ExpandableText text={post.original_post.content} maxLines={5} className="repost-text-body" />
                         {post.original_post.media_url && (
                             <div className="repost-media-mini">
-                                <img src={`http://localhost:5000${post.original_post.media_url}`} alt="RepostMedia" />
+                                <img src={getAvatarUrl(post.original_post.media_url)} alt="RepostMedia" />
                             </div>
                         )}
                     </div>
@@ -451,10 +498,14 @@ const SocialPostCard = ({
                         {postComments[post.id]?.length > 0 ? (
                             postComments[post.id].map(comment => (
                                 <div key={comment.id} className="comment-item">
-                                    <div className={`comment-avatar ${comment.author?.avatar_url ? 'no-bg' : ''}`}>
+                                    <div 
+                                        className={`comment-avatar ${comment.author?.avatar_url ? 'no-bg' : ''}`}
+                                        onClick={() => navigate(`/dashboard/profile?user=${comment.author_id}`)}
+                                        style={{ cursor: 'pointer' }}
+                                    >
                                         {comment.author?.avatar_url ? (
                                             <img
-                                                src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : `http://localhost:5000${comment.author.avatar_url}`}
+                                                src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : getAvatarUrl(comment.author.avatar_url)}
                                                 alt="Avatar"
                                                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                                             />
@@ -463,7 +514,11 @@ const SocialPostCard = ({
                                         )}
                                     </div>
                                     <div className="comment-bubble">
-                                        <div className="comment-author-name">
+                                        <div 
+                                            className="comment-author-name"
+                                            onClick={() => navigate(`/dashboard/profile?user=${comment.author_id}`)}
+                                            style={{ cursor: 'pointer' }}
+                                        >
                                             {comment.author?.first_name ? `${comment.author.first_name} ${comment.author.last_name}` : comment.author?.name}
                                         </div>
                                         <p>{comment.content}</p>
@@ -534,6 +589,7 @@ const SocialFeed = ({
 
     const [searchParams] = useSearchParams();
     const userIdInQuery = searchParams.get('user') || targetUserId;
+    const postIdInQuery = searchParams.get('post');
 
     useEffect(() => {
         if (userIdInQuery) {
@@ -550,6 +606,24 @@ const SocialFeed = ({
             setTargetUserProfile(null);
         }
     }, [userIdInQuery]);
+
+    // Scroll automatique vers le post ciblé
+    useEffect(() => {
+        if (postIdInQuery && feed.length > 0) {
+            const timer = setTimeout(() => {
+                const postElement = document.getElementById(`post-${postIdInQuery}`);
+                if (postElement) {
+                    postElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    // Ajouter un effet de highlight temporaire
+                    postElement.classList.add('post-highlighted');
+                    setTimeout(() => {
+                        postElement.classList.remove('post-highlighted');
+                    }, 3000);
+                }
+            }, 500); // Délai pour s'assurer que le DOM est prêt
+            return () => clearTimeout(timer);
+        }
+    }, [postIdInQuery, feed]);
 
     // LISTEN FOR EXTERNAL NEW POSTS
     useEffect(() => {
@@ -851,7 +925,7 @@ const SocialFeed = ({
     };
 
     const copyToClipboard = (postId) => {
-        const url = `${window.location.origin}/dashboard/social?post=${postId}`;
+        const url = `${window.location.origin}/post/${postId}`;
         navigator.clipboard.writeText(url);
         alert('Lien du post copié !');
         setActiveMenuId(null);
@@ -1042,7 +1116,7 @@ const SocialFeed = ({
                         <div className="profile-avatar-wrapper">
                             <div className="profile-avatar-large">
                                 {targetUserProfile.avatar_url ? (
-                                    <img src={targetUserProfile.avatar_url.startsWith('http') ? targetUserProfile.avatar_url : `http://localhost:5000${targetUserProfile.avatar_url}`} alt="Avatar" />
+                                    <img src={targetUserProfile.avatar_url.startsWith('http') ? targetUserProfile.avatar_url : getAvatarUrl(targetUserProfile.avatar_url)} alt="Avatar" />
                                 ) : (
                                     <span>{(targetUserProfile.first_name || targetUserProfile.name || '?')[0]}</span>
                                 )}
@@ -1078,7 +1152,7 @@ const SocialFeed = ({
                                 <User size={18} />
                             </div>
                             <div className="trigger-input-placeholder">
-                                Quoi de neuf, {user?.firstName || 'David'} ?
+                                Quoi de neuf, {user?.first_name || user?.firstName || user?.name?.split(' ')[0] || 'vous'} ?
                             </div>
                         </div>
                         <div className="trigger-right">
@@ -1226,7 +1300,7 @@ const SocialFeed = ({
                         <div className="modal-body-fb">
                             <div className="modal-user-row">
                                 <div className="user-avatar-fb">
-                                    {user?.avatar_url ? <img src={`http://localhost:5000${user.avatar_url}`} alt="Avatar" /> : <User size={24} />}
+                                    {user?.avatar_url ? <img src={getAvatarUrl(user.avatar_url)} alt="Avatar" /> : <User size={24} />}
                                 </div>
                                 <div className="modal-user-info">
                                     <strong>{displayName}</strong>
@@ -1235,7 +1309,7 @@ const SocialFeed = ({
                             </div>
                             <textarea
                                 className="modal-input-fb"
-                                placeholder={`Quoi de neuf, ${user?.first_name || user?.firstName || 'David'} ?`}
+                                placeholder={`Quoi de neuf, ${user?.first_name || user?.firstName || user?.name?.split(' ')[0] || 'vous'} ?`}
                                 value={postContent}
                                 onChange={(e) => setPostContent(e.target.value)}
                             />

@@ -317,7 +317,9 @@ const Profile = () => {
                                 <div className="profile-sub-info">
                                     <span className="location"><MapPin size={14} /> {profileData.location}</span>
                                     <span className="separator">•</span>
-                                    <span className="connections-link">Plus de 500 relations</span>
+                                    <span className="connections-link">
+                                        {stats.followingCount > 500 ? 'Plus de 500' : stats.followingCount} relation{stats.followingCount > 1 ? 's' : ''}
+                                    </span>
                                 </div>
 
                                 <div className="profile-quick-stats">

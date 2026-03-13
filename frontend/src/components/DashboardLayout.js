@@ -12,7 +12,7 @@ import {
   Sparkles,
   User,
   BarChart3,
-  MessageCircle,
+  MessageSquare,
   Settings,
   LogOut,
   LayoutDashboard,
@@ -29,6 +29,7 @@ import {
 import axios from 'axios';
 import './DashboardLayout.css';
 import NotificationCenter from './NotificationCenter';
+import { getAvatarUrl } from '../utils/imageUtils';
 
 const DashboardLayout = () => {
   const { user, logout } = useAuth();
@@ -132,7 +133,7 @@ const DashboardLayout = () => {
 
   const bottomMenuItems = [
     { path: '/dashboard', icon: Home, label: 'Tableau' },
-    { path: '/dashboard/courses', icon: BookOpen, label: 'Mes' },
+    { path: '/dashboard/messages', icon: MessageSquare, label: 'Messages' },
     { path: '/dashboard/communities', icon: Globe, label: 'Communautés' },
     { path: '/dashboard/private-groups', icon: Users, label: 'Groupe' },
     { path: '/dashboard/rewards', icon: ShoppingBag, label: 'Boutique' }
@@ -174,7 +175,7 @@ const DashboardLayout = () => {
               <div className="sidebar-id-stack">
                 <div className={`sidebar-avatar ${user?.avatar_url ? 'has-img' : ''}`}>
                   {user?.avatar_url ? (
-                    <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`} alt="Moi" />
+                    <img src={getAvatarUrl(user.avatar_url)} alt="Moi" />
                   ) : (
                     getInitials(userName)
                   )}
@@ -205,7 +206,7 @@ const DashboardLayout = () => {
                 <span>Planning</span>
               </NavLink>
               <NavLink to="/dashboard/messages" className="sidebar-nav-item" onClick={closeSidebar}>
-                <MessageCircle size={20} />
+                <MessageSquare size={20} />
                 <span>Mes Messages</span>
               </NavLink>
               <NavLink to="/dashboard/notifications" className="sidebar-nav-item" onClick={closeSidebar}>
@@ -235,7 +236,7 @@ const DashboardLayout = () => {
 
               <div className="sidebar-section-label">ASSISTANCE</div>
               <NavLink to="/dashboard/feedback" className="sidebar-nav-item" onClick={closeSidebar}>
-                <MessageCircle size={20} />
+                <MessageSquare size={20} />
                 <span>Feedback</span>
               </NavLink>
               <NavLink to="/dashboard/help" className="sidebar-nav-item" onClick={closeSidebar}>
@@ -460,7 +461,7 @@ const DashboardLayout = () => {
                   <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/social')}>
                     <div className={`nav-avatar-mini ${user?.avatar_url ? 'no-bg' : ''}`}>
                       {user?.avatar_url ? (
-                        <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`} alt="Moi" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                        <img src={getAvatarUrl(user.avatar_url)} alt="Moi" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                       ) : (
                         getInitials(userName)
                       )}
@@ -486,7 +487,7 @@ const DashboardLayout = () => {
 
       {/* MOBILE BOTTOM NAVIGATION */}
       {
-        isMobile && !isMessaging && !isAIBrainet && (
+        isMobile && (
           <nav className="mobile-bottom-nav">
             {bottomMenuItems.map(item => (
               <NavLink key={item.path} to={item.path} className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`} end={item.path === '/dashboard'}>

@@ -15,6 +15,46 @@ router.get('/feed', async (req, res) => {
     }
 });
 
+// Get Single Post (for Open Graph meta tags)
+router.get('/posts/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { userId, userType } = req.query;
+        
+        // Récupérer le post avec toutes ses informations
+        const { data: post, error } = await supabase
+            .from('social_posts')
+            .select(`
+                *,
+                author:students!social_posts_author_id_fkey(id, first_name, last_name, avatar_url),
+                group:student_groups(id, name, avatar_url)
+            `)
+            .eq('id', id)
+            .single();
+
+        if (error || !post) {
+            return res.status(404).json({ error: 'Post non trouvé' });
+        }
+
+        // Ajouter les informations de like si userId est fourni
+        if (userId) {
+            const { data: like } = await supabase
+                .from('social_likes')
+                .select('id')
+                .eq('post_id', id)
+                .eq('user_id', userId)
+                .eq('user_type', userType || 'student')
+                .single();
+            
+            post.is_liked = !!like;
+        }
+
+        res.json(post);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
 // Get Smart Matches
 router.get('/matchmaking/:userId', async (req, res) => {
     try {

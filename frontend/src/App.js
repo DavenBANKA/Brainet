@@ -56,6 +56,7 @@ import HelpCenterInternal from './pages/HelpCenterInternal';
 import BadgeShop from './pages/BadgeShop';
 import SplashScreen from './components/SplashScreen';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
+import PostPage from './pages/PostPage';
 
 
 // Route protégée
@@ -125,6 +126,9 @@ const MainApp = () => {
         <Route path="/organization/register" element={<OrganizationRegister />} />
         <Route path="/organization/pending-approval" element={<PendingApproval />} />
 
+        {/* Post Page (Public - for Open Graph meta tags) */}
+        <Route path="/post/:postId" element={<PostPage />} />
+
         {/* Certificate Page (Protected) */}
         <Route
           path="/certificate/:enrollmentId"
@@ -155,6 +159,7 @@ const MainApp = () => {
           <Route path="social" element={<SocialPage />} />
           <Route path="messages" element={<MessagingPage />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="profile/:userId" element={<Profile />} />
           <Route path="communities" element={<Communities />} />
           <Route path="private-groups" element={<PrivateGroups />} />
           <Route path="notifications" element={<NotificationsPage />} />

@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    BRAINET ELITE DASHBOARD - CORE SYSTEM
    ========================================== */
 
@@ -1666,7 +1666,9 @@
 /* Tooltip Elevation */
 .premium-tooltip {
   position: absolute;
-  right: 60px;
+  right: calc(100% + 8px); /* Positionne à gauche de la barre avec 8px d'espace */
+  top: 50%;
+  transform: translateY(-50%) translateX(12px) scale(0.95);
   background: #0f172a;
   color: white;
   padding: 6px 14px;
@@ -1676,7 +1678,6 @@
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(12px) scale(0.95);
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   pointer-events: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
@@ -1697,17 +1698,20 @@
 /* More Options Popup */
 .more-options-elite {
   position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .more-popup-premium {
   position: absolute;
-  right: 60px;
+  right: calc(100% + 8px); /* Positionne à gauche de la barre avec 8px d'espace */
   bottom: 0;
   background: white;
   border: 1px solid var(--border-pro);
   border-radius: 16px;
   padding: 8px;
-  width: 140px;
+  width: 160px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
   opacity: 0;
   visibility: hidden;
@@ -1754,7 +1758,7 @@
 .nav-item-elite-notif:hover .premium-tooltip {
   opacity: 1;
   visibility: visible;
-  transform: translateX(0) scale(1);
+  transform: translateY(-50%) translateX(0) scale(1);
 }
 
 .nav-spacer {
@@ -1801,7 +1805,80 @@
   }
 
   .fb-main-grid-executive {
-    grid-template-columns: 280px 1fr 300px;
+    grid-template-columns: 240px 1fr 280px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .fb-right-nav-sidebar {
+    display: none;
+  }
+
+  .fb-main-grid-executive {
+    grid-template-columns: 210px 1fr 240px;
+    gap: 14px;
+  }
+
+  .fb-dashboard-container {
+    padding: 16px 16px 0 16px;
+  }
+
+  .elite-profile-card,
+  .elite-sidebar-widget {
+    padding: 16px;
+  }
+
+  .elite-profile-header {
+    padding: 16px;
+  }
+
+  .elite-avatar-box {
+    width: 40px;
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .elite-id-stack strong {
+    font-size: 0.85rem;
+  }
+
+  .linkedin-footer {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .fb-right-nav-sidebar {
+    display: none;
+  }
+
+  .fb-main-grid-executive {
+    grid-template-columns: 180px 1fr 200px;
+    gap: 10px;
+  }
+
+  .fb-dashboard-container {
+    padding: 10px 10px 0 10px;
+  }
+
+  .elite-action-item span {
+    display: none;
+  }
+
+  .elite-quick-actions {
+    padding: 8px;
+  }
+
+  .elite-action-item {
+    justify-content: center;
+    padding: 10px;
+    gap: 0;
+  }
+
+  .clinical-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 }
 
@@ -1914,7 +1991,7 @@
 }
 
 /* --- DASHBOARD RESPONSIVITY FOR MOBILE --- */
-@media (max-width: 1024px) {
+@media (max-width: 768px) {
   .fb-dashboard-container {
     padding: 0 !important;
     margin: 0 !important;

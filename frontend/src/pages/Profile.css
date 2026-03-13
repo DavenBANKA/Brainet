@@ -20,23 +20,38 @@
     display: flex;
     justify-content: center;
     padding: 24px 0 24px 0;
+    overflow-x: hidden;
 }
 
 .profile-main-layout {
-    width: 1128px;
+    width: 100%;
+    max-width: 1128px;
     display: grid;
     grid-template-columns: 1fr 300px;
     gap: 24px;
     padding: 0 12px 24px 12px;
     min-height: calc(100vh - 100px);
+    box-sizing: border-box;
 }
 
 /* --- Global Card Style --- */
+.profile-left-col {
+    width: 100%;
+    max-width: 100%;
+}
+
 .profile-card {
     background: var(--li-card-bg);
     border-radius: 8px;
     box-shadow: 0 0 0 1px var(--li-border);
     overflow: hidden;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.profile-card * {
+    box-sizing: border-box;
+    max-width: 100%;
 }
 
 .mt-3 {
@@ -85,6 +100,8 @@
 .profile-intro-content {
     padding: 0 24px 24px;
     position: relative;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .avatar-section {
@@ -143,6 +160,7 @@
     position: absolute;
     top: 16px;
     right: 24px;
+    max-width: calc(100% - 48px);
 }
 
 .btn-primary-pill {
@@ -187,11 +205,22 @@
 .visitor-actions {
     display: flex;
     gap: 8px;
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+
+.visitor-actions .btn-primary-pill,
+.visitor-actions .btn-outline-pill {
+    flex: 0 1 auto;
+    max-width: calc(50% - 4px);
+    min-width: 0;
 }
 
 /* --- Identity --- */
 .profile-identity-info {
     margin-top: 16px;
+    max-width: 100%;
+    overflow: hidden;
 }
 
 .name-row {
@@ -205,12 +234,16 @@
     font-weight: 600;
     color: var(--li-text-main);
     margin: 0;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .profile-headline {
     font-size: 1rem;
     color: var(--li-text-main);
     margin: 4px 0;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .profile-sub-info {
@@ -219,6 +252,7 @@
     font-size: 0.875rem;
     color: var(--li-text-sub);
     margin-bottom: 12px;
+    flex-wrap: wrap;
 }
 
 .connections-link {
@@ -377,6 +411,9 @@
     display: flex;
     padding: 12px 24px;
     gap: 8px;
+    flex-wrap: wrap;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .filter-chip {
@@ -398,6 +435,9 @@
 
 .activity-feed-container {
     padding: 0 12px;
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
 }
 
 /* --- Sidebar --- */
@@ -981,6 +1021,12 @@
         gap: 0;
     }
 
+    .profile-left-col {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+    }
+
     .profile-right-col {
         display: none;
     }
@@ -991,6 +1037,7 @@
         border-top: 1px solid var(--li-border);
         border-bottom: 1px solid var(--li-border);
         margin-bottom: 10px;
+        width: 100%;
     }
 
     .profile-cover {
@@ -1015,11 +1062,13 @@
         position: static;
         margin-top: 15px;
         width: 100%;
+        max-width: 100%;
     }
 
     .visitor-actions {
         width: 100%;
         gap: 10px;
+        flex-wrap: wrap;
     }
 
     .btn-primary-pill,
@@ -1053,6 +1102,14 @@
 
     .card-body {
         padding: 12px 16px 20px;
+    }
+
+    .activity-filters {
+        padding: 12px 16px;
+    }
+
+    .activity-feed-container {
+        padding: 0;
     }
 }
 

@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 const router = express.Router();
 
@@ -51,6 +52,21 @@ router.post('/avatar', upload.single('avatar'), async (req, res) => {
         const avatarUrl = `/uploads/${file.filename}`;
 
         const table = userType === 'organization' ? 'organizations' : 'students';
+
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const pgResult = await pgPool.query(
+                    `UPDATE ${table} SET avatar_url = $1 WHERE id = $2 RETURNING id`,
+                    [avatarUrl, userId]
+                );
+
+                if (pgResult.rows.length > 0) {
+                    return res.json({ message: 'Avatar mis à jour', url: avatarUrl, provider: 'postgres' });
+                }
+            } catch (pgError) {
+                console.warn('PostgreSQL avatar upload failed, fallback Supabase:', pgError.message);
+            }
+        }
 
         const { data: updatedRows, error } = await supabase
             .from(table)

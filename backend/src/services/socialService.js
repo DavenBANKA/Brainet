@@ -1316,5 +1316,4 @@ export const socialService = {
         };
     },
 
-    }
 };

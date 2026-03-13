@@ -63,12 +63,15 @@ const Profile = () => {
 
     useEffect(() => {
         if (user && isOwnProfile) {
+            console.log('User data:', user);
+            console.log('Badge type:', user.badge_type);
             setProfileData({
                 firstName: user.first_name || user.firstName || '',
                 lastName: user.last_name || user.lastName || '',
                 headline: user.headline || 'Apprenant passionné sur Brainet',
                 location: user.location || 'Togo',
-                bio: user.bio || ''
+                bio: user.bio || '',
+                badge_type: user.badge_type || null
             });
         }
     }, [user, isOwnProfile]);
@@ -94,6 +97,8 @@ const Profile = () => {
             ]);
 
             if (socialRes.data) {
+                console.log('Social profile data:', socialRes.data);
+                console.log('Badge type from API:', socialRes.data.badge_type);
                 setTargetUser(socialRes.data);
                 setIsFollowing(socialRes.data.isFollowing);
                 if (!isOwnProfile) {
@@ -102,7 +107,8 @@ const Profile = () => {
                         lastName: socialRes.data.last_name || socialRes.data.lastName || '',
                         headline: socialRes.data.headline || 'Apprenant passionné sur Brainet',
                         location: socialRes.data.location || 'Togo',
-                        bio: socialRes.data.bio || ''
+                        bio: socialRes.data.bio || '',
+                        badge_type: socialRes.data.badge_type || null
                     });
                 }
             }
@@ -308,10 +314,10 @@ const Profile = () => {
 
                             <div className="profile-identity-info">
                                 <div className="name-row">
-                                    <h1>{profileData.firstName} {profileData.lastName}</h1>
-                                    {profileData.badge_type && (
-                                        <BadgeIcon type={profileData.badge_type} size={20} />
-                                    )}
+                                    <h1>
+                                        {profileData.firstName} {profileData.lastName}
+                                        {profileData.badge_type && <BadgeIcon type={profileData.badge_type} size={40} />}
+                                    </h1>
                                 </div>
                                 <p className="profile-headline">{profileData.headline}</p>
                                 <div className="profile-sub-info">

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { getAvatarUrl } from '../utils/imageUtils';
+import BadgeIcon from './BadgeIcon';
 import {
     Heart,
     MessageCircle,
@@ -225,6 +226,9 @@ const SocialPostCard = ({
                                             {post.original_post.author?.first_name
                                                 ? `${post.original_post.author.first_name} ${post.original_post.author.last_name}`
                                                 : post.original_post.author?.name}
+                                            {post.original_post.author?.badge_type && (
+                                                <BadgeIcon type={post.original_post.author.badge_type} size={40} />
+                                            )}
                                         </span>
                                     )}
                                 </div>
@@ -331,6 +335,9 @@ const SocialPostCard = ({
                                 {post.author?.first_name
                                     ? `${post.author.first_name} ${post.author.last_name}`
                                     : (post.author?.name || 'Utilisateur Brainet')}
+                                {post.author?.badge_type && (
+                                    <BadgeIcon type={post.author.badge_type} size={40} />
+                                )}
                             </span>
                             {post.author_type === 'organization' && (
                                 <span className="author-type-badge enterprise">PRO</span>
@@ -1126,6 +1133,7 @@ const SocialFeed = ({
                             <div className="profile-info-header">
                                 <h2 className="profile-display-name">
                                     {targetUserProfile.first_name ? `${targetUserProfile.first_name} ${targetUserProfile.last_name}` : targetUserProfile.name}
+                                    {targetUserProfile.badge_type && <BadgeIcon type={targetUserProfile.badge_type} size={40} />}
                                 </h2>
                                 <div className="profile-badge-elite">ÉLITE PLATINE</div>
                             </div>

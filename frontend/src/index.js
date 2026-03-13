@@ -14,4 +14,6 @@ root.render(
 );
 
 // Register service worker for PWA functionality
-serviceWorkerRegistration.register();
+// Désactivé pendant le développement pour éviter les problèmes de cache
+// serviceWorkerRegistration.register();
+serviceWorkerRegistration.unregister();

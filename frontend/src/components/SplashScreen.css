@@ -74,19 +74,19 @@
     }
 }
 
-/* Responsive adjustments for SplashScreen logo - Ultra Minimalist */
+/* Responsive adjustments for SplashScreen logo */
 @media (max-width: 768px) {
     .splash-logo-fixed {
-        width: 40px;
-        margin-bottom: 20px;
+        width: 48px;
+        margin-bottom: 24px;
     }
 
     .splash-logo-container {
-        padding: 16px;
+        padding: 20px;
     }
 
     .linkedin-progress-container {
-        width: 60px;
-        height: 2px;
+        width: 80px;
+        height: 3px;
     }
 }

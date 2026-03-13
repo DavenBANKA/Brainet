@@ -228,8 +228,8 @@ export const socialService = {
         const tryTable = async (tbl, isOrgField) => {
             try {
                 const fields = isOrgField
-                    ? 'id, name, avatar_url, cover_url, bio, headline, location'
-                    : 'id, name, first_name, last_name, avatar_url, cover_url, bio, headline, location';
+                    ? 'id, name, avatar_url, cover_url, bio, headline, location, badge_type'
+                    : 'id, name, first_name, last_name, avatar_url, cover_url, bio, headline, location, badge_type';
 
                 const { data } = await supabase
                     .from(tbl)

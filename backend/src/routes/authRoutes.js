@@ -105,12 +105,23 @@ router.post('/register', async (req, res) => {
       cleanAccessCode = accessCode.replace(/[\s-]/g, '').toUpperCase();
     }
 
-    // VÉ©rifier si l'email existe dÉ©jÉ 
-    const { data: existingStudent } = await supabase
-      .from('students')
-      .select('id')
-      .eq('email', email)
-      .maybeSingle(); // maybeSingle É©vite l'erreur si non trouvÉ©
+// Vérifier si l'email existe déjà
+    let existingStudent = null;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          'SELECT id FROM students WHERE email = $1 LIMIT 1', [email]
+        );
+        existingStudent = rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG error checking existing student:', pgError.message);
+        const { data } = await supabase.from('students').select('id').eq('email', email).maybeSingle();
+        existingStudent = data;
+      }
+    } else {
+      const { data } = await supabase.from('students').select('id').eq('email', email).maybeSingle();
+      existingStudent = data;
+    }
 
     if (existingStudent) {
       return res.status(409).json({
@@ -121,21 +132,28 @@ router.post('/register', async (req, res) => {
     // Hasher le mot de passe
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // CrÉ©er le compte 
-    const { data: student, error } = await supabase
-      .from('students')
-      .insert({
-        first_name: firstName,
-        last_name: lastName,
-        email: email,
-        password_hash: passwordHash,
-        organization_id: organizationId,
-        registered_with_code: cleanAccessCode
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
+    // Créer le compte
+    let student;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `INSERT INTO students (first_name, last_name, email, password_hash, organization_id, registered_with_code)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           RETURNING *`,
+          [firstName, lastName, email, passwordHash, organizationId, cleanAccessCode]
+        );
+        student = rows[0];
+      } catch (pgError) {
+        console.warn('PG error creating student:', pgError.message);
+        const { data, error } = await supabase.from('students').insert({ first_name: firstName, last_name: lastName, email, password_hash: passwordHash, organization_id: organizationId, registered_with_code: cleanAccessCode }).select().single();
+        if (error) throw error;
+        student = data;
+      }
+    } else {
+      const { data, error } = await supabase.from('students').insert({ first_name: firstName, last_name: lastName, email, password_hash: passwordHash, organization_id: organizationId, registered_with_code: cleanAccessCode }).select().single();
+      if (error) throw error;
+      student = data;
+    }
 
     // GÉ©nÉ©rer un token JWT
     const token = generateToken(student.id, student.email, 'student');
@@ -170,12 +188,26 @@ router.post('/unified-login', async (req, res) => {
       });
     }
 
-    // D'abord, vÉ©rifier si c'est un É©tudiant
-    const { data: student, error: studentError } = await supabase
-      .from('students')
-      .select('*')
-      .eq('email', email)
-      .single();
+    // D'abord, vérifier si c'est un étudiant
+    let student = null;
+    let studentError = null;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT * FROM students WHERE email = $1 LIMIT 1`, [email]
+        );
+        student = rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG error fetching student for login:', pgError.message);
+        const result = await supabase.from('students').select('*').eq('email', email).single();
+        student = result.data;
+        studentError = result.error;
+      }
+    } else {
+      const result = await supabase.from('students').select('*').eq('email', email).single();
+      student = result.data;
+      studentError = result.error;
+    }
 
     if (student && !studentError) {
       // VÉ©rifier le mot de passe de l'É©tudiant
@@ -199,17 +231,39 @@ router.post('/unified-login', async (req, res) => {
       }
     }
 
-    // Ensuite, vÉ©rifier si c'est une organisation
-    const { data: organization, error: orgError } = await supabase
-      .from('organizations')
-      .select('*')
-      .eq('email', email)
-      .single();
+    // Ensuite, vérifier si c'est une organisation
+    let organization = null;
+    let orgError = null;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT * FROM organizations WHERE email = $1 LIMIT 1`, [email]
+        );
+        organization = rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG error fetching org for login:', pgError.message);
+        const result = await supabase.from('organizations').select('*').eq('email', email).single();
+        organization = result.data;
+        orgError = result.error;
+      }
+    } else {
+      const result = await supabase.from('organizations').select('*').eq('email', email).single();
+      organization = result.data;
+      orgError = result.error;
+    }
 
     if (organization && !orgError) {
       // Auto-activate pending accounts
       if (organization.status === 'pending') {
-        await supabase.from('organizations').update({ status: 'active' }).eq('id', organization.id);
+        if (isPostgresConfigured() && pgPool) {
+          try {
+            await pgPool.query(`UPDATE organizations SET status = 'active' WHERE id = $1`, [organization.id]);
+          } catch (pgError) {
+            await supabase.from('organizations').update({ status: 'active' }).eq('id', organization.id);
+          }
+        } else {
+          await supabase.from('organizations').update({ status: 'active' }).eq('id', organization.id);
+        }
         organization.status = 'active';
       }
 

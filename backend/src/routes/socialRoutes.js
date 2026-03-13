@@ -1,6 +1,7 @@
 import express from 'express';
 import { socialService } from '../services/socialService.js';
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 const router = express.Router();
 
@@ -162,12 +163,26 @@ router.get('/profile/:id', async (req, res) => {
 
         let isFollowing = false;
         if (viewerId && viewerId !== req.params.id) {
-            const { data } = await supabase
-                .from('social_follows')
-                .select('id')
-                .match({ follower_id: viewerId, following_id: req.params.id })
-                .maybeSingle();
-            isFollowing = !!data;
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const result = await pgPool.query(
+                        'SELECT id FROM social_follows WHERE follower_id = $1 AND following_id = $2 LIMIT 1',
+                        [viewerId, req.params.id]
+                    );
+                    isFollowing = result.rows.length > 0;
+                } catch (pgError) {
+                    console.warn('PostgreSQL isFollowing check failed, fallback Supabase:', pgError.message);
+                }
+            }
+
+            if (!isFollowing) {
+                const { data } = await supabase
+                    .from('social_follows')
+                    .select('id')
+                    .match({ follower_id: viewerId, following_id: req.params.id })
+                    .maybeSingle();
+                isFollowing = !!data;
+            }
         }
 
         res.json({
@@ -247,6 +262,18 @@ router.post('/profile/update', async (req, res) => {
 // RÉ©cupÉ©rer les badges d'un utilisateur
 router.get('/profile/:userId/achievements', async (req, res) => {
     try {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const result = await pgPool.query(
+                    'SELECT * FROM student_achievements WHERE student_id = $1',
+                    [req.params.userId]
+                );
+                return res.json(result.rows);
+            } catch (pgError) {
+                console.warn('PostgreSQL achievements fetch failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         const { data, error } = await supabase
             .from('student_achievements')
             .select('*')

@@ -1,5 +1,6 @@
 import { supabase } from '../config/supabase.js';
 import { isPostgresConfigured, pgPool } from '../config/postgres.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const studentService = {
   // CrÉ©er un É©tudiant
@@ -684,6 +685,20 @@ export const studentService = {
 
   // Mettre à jour les paramètres (settings)
   async updateSettings(studentId, settings) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const result = await pgPool.query(
+          'UPDATE students SET settings = $1 WHERE id = $2 RETURNING *',
+          [settings, studentId]
+        );
+        if (result.rows[0]) {
+          return result.rows[0];
+        }
+      } catch (pgError) {
+        console.warn('PostgreSQL updateSettings failed, fallback Supabase:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('students')
       .update({ settings })

@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 import { gamificationService } from './gamificationService.js';
 
 export const socialService = {
@@ -225,6 +226,42 @@ export const socialService = {
     async _fetchAuthorProfile(id, type) {
         if (!id) return { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
 
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const primaryTable = type === 'organization' ? 'organizations' : 'students';
+                const fallbackTable = type === 'organization' ? 'students' : 'organizations';
+
+                const mapProfile = (data, isOrgField) => {
+                    if (!data) return null;
+                    const fullName = isOrgField
+                        ? data.name
+                        : (data.first_name ? `${data.first_name} ${data.last_name || ''}`.trim() : data.name);
+
+                    return {
+                        ...data,
+                        name: fullName || 'Utilisateur Brainet',
+                        displayName: fullName || 'Utilisateur Brainet'
+                    };
+                };
+
+                const primaryResult = await pgPool.query(
+                    `SELECT * FROM ${primaryTable} WHERE id = $1 LIMIT 1`,
+                    [id]
+                );
+                const primaryProfile = mapProfile(primaryResult.rows[0] || null, type === 'organization');
+                if (primaryProfile) return primaryProfile;
+
+                const fallbackResult = await pgPool.query(
+                    `SELECT * FROM ${fallbackTable} WHERE id = $1 LIMIT 1`,
+                    [id]
+                );
+                const fallbackProfile = mapProfile(fallbackResult.rows[0] || null, type !== 'organization');
+                if (fallbackProfile) return fallbackProfile;
+            } catch (pgError) {
+                console.warn('PostgreSQL _fetchAuthorProfile failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         const tryTable = async (tbl, isOrgField) => {
             try {
                 const fields = isOrgField
@@ -283,6 +320,24 @@ export const socialService = {
 
     // RÉ©cupÉ©rer la liste des abonnements (Following)
     async getFollowing(userId) {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const result = await pgPool.query(
+                    'SELECT following_id, following_type FROM social_follows WHERE follower_id = $1',
+                    [userId]
+                );
+
+                const enriched = await Promise.all((result.rows || []).map(async (f) => {
+                    const profile = await this._fetchAuthorProfile(f.following_id, f.following_type);
+                    return { ...f, profile };
+                }));
+
+                return enriched;
+            } catch (pgError) {
+                console.warn('PostgreSQL getFollowing failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         try {
             const { data: follows, error } = await supabase
                 .from('social_follows')
@@ -306,6 +361,24 @@ export const socialService = {
 
     // RÉ©cupÉ©rer la liste des abonnÉ©s (Followers)
     async getFollowers(userId) {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const result = await pgPool.query(
+                    'SELECT follower_id, follower_type FROM social_follows WHERE following_id = $1',
+                    [userId]
+                );
+
+                const enriched = await Promise.all((result.rows || []).map(async (f) => {
+                    const profile = await this._fetchAuthorProfile(f.follower_id, f.follower_type);
+                    return { ...f, profile };
+                }));
+
+                return enriched;
+            } catch (pgError) {
+                console.warn('PostgreSQL getFollowers failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         try {
             const { data: follows, error } = await supabase
                 .from('social_follows')
@@ -745,6 +818,24 @@ export const socialService = {
 
     // RÉ©cupÉ©rer les statistiques de profil (posts, followers, following)
     async getProfileStats(userId, userType) {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const [postsResult, followersResult, followingResult] = await Promise.all([
+                    pgPool.query('SELECT COUNT(*)::int AS count FROM social_posts WHERE author_id = $1', [userId]),
+                    pgPool.query('SELECT COUNT(*)::int AS count FROM social_follows WHERE following_id = $1', [userId]),
+                    pgPool.query('SELECT COUNT(*)::int AS count FROM social_follows WHERE follower_id = $1', [userId])
+                ]);
+
+                return {
+                    postsCount: postsResult.rows[0]?.count || 0,
+                    followersCount: followersResult.rows[0]?.count || 0,
+                    followingCount: followingResult.rows[0]?.count || 0
+                };
+            } catch (pgError) {
+                console.warn('PostgreSQL getProfileStats failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         try {
             // Count posts
             const { count: postsCount } = await supabase
@@ -821,6 +912,34 @@ export const socialService = {
 
     // Mettre à jour le profil social
     async updateProfile(userId, userType, updateData) {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const table = userType === 'organization' ? 'organizations' : 'students';
+                const entries = Object.entries(updateData).filter(([, value]) => value !== undefined);
+
+                if (entries.length === 0) {
+                    const existing = await pgPool.query(`SELECT * FROM ${table} WHERE id = $1 LIMIT 1`, [userId]);
+                    return existing.rows[0] || null;
+                }
+
+                const values = [];
+                const setClauses = entries.map(([key, value], index) => {
+                    values.push(value);
+                    return `${key} = $${index + 1}`;
+                });
+                values.push(userId);
+
+                const result = await pgPool.query(
+                    `UPDATE ${table} SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
+                    values
+                );
+
+                if (result.rows[0]) return result.rows[0];
+            } catch (pgError) {
+                console.warn('PostgreSQL updateProfile failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         try {
             const table = userType === 'organization' ? 'organizations' : 'students';
             const { data, error } = await supabase

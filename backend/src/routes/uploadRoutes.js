@@ -109,6 +109,21 @@ router.post('/cover', upload.single('cover'), async (req, res) => {
         const coverUrl = `/uploads/${file.filename}`;
         const table = userType === 'organization' ? 'organizations' : 'students';
 
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const pgResult = await pgPool.query(
+                    `UPDATE ${table} SET cover_url = $1 WHERE id = $2 RETURNING id`,
+                    [coverUrl, userId]
+                );
+
+                if (pgResult.rows.length > 0) {
+                    return res.json({ message: 'Couverture mise à jour', url: coverUrl, provider: 'postgres' });
+                }
+            } catch (pgError) {
+                console.warn('PostgreSQL cover upload failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         const { error } = await supabase
             .from(table)
             .update({ cover_url: coverUrl })
@@ -157,6 +172,21 @@ router.post('/community-cover', upload.single('cover'), async (req, res) => {
 
         const coverUrl = `/uploads/${file.filename}`;
 
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const pgResult = await pgPool.query(
+                    'UPDATE organization_groups SET cover_url = $1 WHERE id = $2 RETURNING id',
+                    [coverUrl, groupId]
+                );
+
+                if (pgResult.rows.length > 0) {
+                    return res.json({ message: 'Couverture de communauté mise à jour', url: coverUrl, provider: 'postgres' });
+                }
+            } catch (pgError) {
+                console.warn('PostgreSQL community cover upload failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         const { error } = await supabase
             .from('organization_groups')
             .update({ cover_url: coverUrl })
@@ -182,6 +212,21 @@ router.post('/community-avatar', upload.single('avatar'), async (req, res) => {
         }
 
         const avatarUrl = `/uploads/${file.filename}`;
+
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const pgResult = await pgPool.query(
+                    'UPDATE organization_groups SET avatar_url = $1 WHERE id = $2 RETURNING id',
+                    [avatarUrl, groupId]
+                );
+
+                if (pgResult.rows.length > 0) {
+                    return res.json({ message: 'Avatar de communauté mis à jour', url: avatarUrl, provider: 'postgres' });
+                }
+            } catch (pgError) {
+                console.warn('PostgreSQL community avatar upload failed, fallback Supabase:', pgError.message);
+            }
+        }
 
         const { error } = await supabase
             .from('organization_groups')

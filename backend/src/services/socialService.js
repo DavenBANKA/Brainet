@@ -12,6 +12,76 @@ export const socialService = {
         if (profileUserId === 'undefined' || profileUserId === 'null') profileUserId = null;
 
         try {
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const whereClauses = [];
+                    const values = [];
+
+                    if (profileUserId) {
+                        values.push(profileUserId);
+                        whereClauses.push(`p.author_id = $${values.length}`);
+                    } else if (groupId) {
+                        values.push(groupId);
+                        whereClauses.push(`p.group_id = $${values.length}`);
+                    } else {
+                        whereClauses.push('p.group_id IS NULL');
+                    }
+
+                    values.push(limit);
+                    const limitParam = `$${values.length}`;
+                    values.push(offset);
+                    const offsetParam = `$${values.length}`;
+
+                    const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(' AND ')}` : '';
+
+                    const pgResult = await pgPool.query(
+                        `
+                        SELECT
+                            p.*,
+                            op.id AS original_join_id,
+                            op.content AS original_join_content,
+                            op.media_type AS original_join_media_type,
+                            op.media_url AS original_join_media_url,
+                            op.author_id AS original_join_author_id,
+                            op.author_type AS original_join_author_type,
+                            op.created_at AS original_join_created_at,
+                            op.group_id AS original_join_group_id,
+                            op.views_count AS original_join_views_count,
+                            op.likes_count AS original_join_likes_count,
+                            op.comments_count AS original_join_comments_count
+                        FROM social_posts p
+                        LEFT JOIN social_posts op ON op.id = p.original_post_id
+                        ${whereSql}
+                        ORDER BY p.created_at DESC
+                        LIMIT ${limitParam}
+                        OFFSET ${offsetParam}
+                        `,
+                        values
+                    );
+
+                    const posts = (pgResult.rows || []).map((row) => ({
+                        ...row,
+                        original_post: row.original_join_id ? {
+                            id: row.original_join_id,
+                            content: row.original_join_content,
+                            media_type: row.original_join_media_type,
+                            media_url: row.original_join_media_url,
+                            author_id: row.original_join_author_id,
+                            author_type: row.original_join_author_type,
+                            created_at: row.original_join_created_at,
+                            group_id: row.original_join_group_id,
+                            views_count: row.original_join_views_count,
+                            likes_count: row.original_join_likes_count,
+                            comments_count: row.original_join_comments_count
+                        } : null
+                    }));
+
+                    return this._enrichPosts(posts, viewerId, viewerType);
+                } catch (pgError) {
+                    console.warn('PostgreSQL getGlobalFeed failed, fallback Supabase:', pgError.message);
+                }
+            }
+
             // Requête de base
             let query = supabase
                 .from('social_posts')
@@ -116,6 +186,33 @@ export const socialService = {
         // 1. Fetch all likes and favorites for this viewer in one batch
         let likedPostIds = new Set();
         let bookmarkedPostIds = new Set();
+        let followingAuthorIds = new Set();
+
+        if (viewerId && isPostgresConfigured() && pgPool) {
+            try {
+                const [likesResult, favoritesResult, followsResult] = await Promise.all([
+                    pgPool.query(
+                        'SELECT post_id FROM social_likes WHERE user_id = $1 AND user_type = $2',
+                        [viewerId, viewerType]
+                    ),
+                    pgPool.query(
+                        "SELECT item_id FROM user_favorites WHERE user_id = $1 AND user_type = $2 AND item_type = 'post'",
+                        [viewerId, viewerType]
+                    ),
+                    pgPool.query(
+                        'SELECT following_id FROM social_follows WHERE follower_id = $1',
+                        [viewerId]
+                    )
+                ]);
+
+                (likesResult.rows || []).forEach((like) => likedPostIds.add(like.post_id));
+                (favoritesResult.rows || []).forEach((fav) => bookmarkedPostIds.add(fav.item_id));
+                (followsResult.rows || []).forEach((follow) => followingAuthorIds.add(follow.following_id));
+            } catch (pgError) {
+                console.warn('[SocialService] PostgreSQL enrichment prefetch failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         if (viewerId) {
             try {
                 const [likesRes, favsRes] = await Promise.all([
@@ -132,6 +229,14 @@ export const socialService = {
                 if (favsRes.data) {
                     favsRes.data.forEach(fav => bookmarkedPostIds.add(fav.item_id));
                 }
+
+                if (followingAuthorIds.size === 0) {
+                    const { data: followsData } = await supabase
+                        .from('social_follows')
+                        .select('following_id')
+                        .eq('follower_id', viewerId);
+                    (followsData || []).forEach((follow) => followingAuthorIds.add(follow.following_id));
+                }
             } catch (e) {
                 console.warn("[SocialService] Enrichment error:", e);
             }
@@ -147,11 +252,29 @@ export const socialService = {
             // FIX: Manual fetch fallback if embed failed or is empty/broken but ID exists
             if ((!post.original_post || !post.original_post.id) && post.original_post_id) {
                 try {
-                    const { data: manualOg } = await supabase
-                        .from('social_posts')
-                        .select('id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count')
-                        .eq('id', post.original_post_id)
-                        .single();
+                    let manualOg = null;
+
+                    if (isPostgresConfigured() && pgPool) {
+                        try {
+                            const pgOriginal = await pgPool.query(
+                                'SELECT id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count FROM social_posts WHERE id = $1 LIMIT 1',
+                                [post.original_post_id]
+                            );
+                            manualOg = pgOriginal.rows[0] || null;
+                        } catch (pgError) {
+                            console.warn('[SocialService] PostgreSQL original post lookup failed, fallback Supabase:', pgError.message);
+                        }
+                    }
+
+                    if (!manualOg) {
+                        const { data } = await supabase
+                            .from('social_posts')
+                            .select('id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count')
+                            .eq('id', post.original_post_id)
+                            .single();
+                        manualOg = data;
+                    }
+
                     if (manualOg) post.original_post = manualOg;
                 } catch (e) { }
             }
@@ -162,11 +285,29 @@ export const socialService = {
                 // Fetch group info for original post
                 if (post.original_post.group_id) {
                     try {
-                        const { data: ogGroup } = await supabase
-                            .from('organization_groups')
-                            .select('id, name, avatar_url')
-                            .eq('id', post.original_post.group_id)
-                            .maybeSingle();
+                        let ogGroup = null;
+
+                        if (isPostgresConfigured() && pgPool) {
+                            try {
+                                const pgOgGroup = await pgPool.query(
+                                    'SELECT id, name, avatar_url FROM organization_groups WHERE id = $1 LIMIT 1',
+                                    [post.original_post.group_id]
+                                );
+                                ogGroup = pgOgGroup.rows[0] || null;
+                            } catch (pgError) {
+                                console.warn('[SocialService] PostgreSQL original group lookup failed, fallback Supabase:', pgError.message);
+                            }
+                        }
+
+                        if (!ogGroup) {
+                            const { data } = await supabase
+                                .from('organization_groups')
+                                .select('id, name, avatar_url')
+                                .eq('id', post.original_post.group_id)
+                                .maybeSingle();
+                            ogGroup = data;
+                        }
+
                         originalGroup = ogGroup;
                     } catch (e) { }
                 }
@@ -178,11 +319,29 @@ export const socialService = {
             let groupInfo = null;
             if (post.group_id) {
                 try {
-                    const { data: group } = await supabase
-                        .from('organization_groups')
-                        .select('id, name, avatar_url')
-                        .eq('id', post.group_id)
-                        .maybeSingle();
+                    let group = null;
+
+                    if (isPostgresConfigured() && pgPool) {
+                        try {
+                            const pgGroup = await pgPool.query(
+                                'SELECT id, name, avatar_url FROM organization_groups WHERE id = $1 LIMIT 1',
+                                [post.group_id]
+                            );
+                            group = pgGroup.rows[0] || null;
+                        } catch (pgError) {
+                            console.warn('[SocialService] PostgreSQL group lookup failed, fallback Supabase:', pgError.message);
+                        }
+                    }
+
+                    if (!group) {
+                        const { data } = await supabase
+                            .from('organization_groups')
+                            .select('id, name, avatar_url')
+                            .eq('id', post.group_id)
+                            .maybeSingle();
+                        group = data;
+                    }
+
                     groupInfo = group;
                 } catch (e) {
                     // Ignore group lookup error
@@ -190,18 +349,9 @@ export const socialService = {
             }
 
             // VÉ©rifier si on suit l'auteur
-            let isFollowing = false;
-            if (viewerId && viewerId !== post.author_id) {
-                const { data: follow } = await supabase
-                    .from('social_follows')
-                    .select('id')
-                    .match({
-                        follower_id: viewerId,
-                        following_id: post.author_id
-                    })
-                    .maybeSingle();
-                isFollowing = !!follow;
-            }
+            const isFollowing = viewerId && viewerId !== post.author_id
+                ? followingAuthorIds.has(post.author_id)
+                : false;
 
             return {
                 ...post,
@@ -301,6 +451,31 @@ export const socialService = {
     // === WRITE ===
 
     async _checkBanStatus(authorId, authorType, action = 'publier') {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                if (authorType === 'organization') {
+                    const orgResult = await pgPool.query('SELECT status FROM organizations WHERE id = $1 LIMIT 1', [authorId]);
+                    const org = orgResult.rows[0] || null;
+                    if (org && (org.status === 'suspended' || org.status === 'rejected')) {
+                        throw new Error(`Votre compte entreprise est suspendu. Vous ne pouvez plus ${action}.`);
+                    }
+                    return;
+                }
+
+                const studentResult = await pgPool.query('SELECT status FROM students WHERE id = $1 LIMIT 1', [authorId]);
+                const user = studentResult.rows[0] || null;
+                if (user && user.status === 'banned') {
+                    throw new Error(`Votre compte a été banni. Vous ne pouvez plus ${action}.`);
+                }
+                return;
+            } catch (pgError) {
+                if (pgError?.message?.includes('Votre compte')) {
+                    throw pgError;
+                }
+                console.warn('PostgreSQL _checkBanStatus failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         if (authorType === 'organization') {
             const { data: org } = await supabase.from('organizations').select('status').eq('id', authorId).single();
             if (org && (org.status === 'suspended' || org.status === 'rejected')) {

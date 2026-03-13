@@ -298,108 +298,6 @@ export const socialService = {
         }
     },
 
-    // RÉ©cupÉ©rer les statistiques d'un profil
-    async getProfileStats(userId, userType) {
-        try {
-            const [followers, following, posts] = await Promise.all([
-                supabase.from('social_follows').select('id', { count: 'exact', head: true }).eq('following_id', userId),
-                supabase.from('social_follows').select('id', { count: 'exact', head: true }).eq('follower_id', userId),
-                supabase.from('social_posts').select('id', { count: 'exact', head: true }).eq('author_id', userId)
-            ]);
-
-            return {
-                followersCount: followers.count || 0,
-                followingCount: following.count || 0,
-                postsCount: posts.count || 0
-            };
-        } catch (e) {
-            console.error("Error fetching profile stats:", e);
-            return { followersCount: 0, followingCount: 0, postsCount: 0 };
-        }
-    },
-
-    // RÉ©cupÉ©rer la liste des abonnements (Following)
-    async getFollowing(userId) {
-        if (isPostgresConfigured() && pgPool) {
-            try {
-                const result = await pgPool.query(
-                    'SELECT following_id, following_type FROM social_follows WHERE follower_id = $1',
-                    [userId]
-                );
-
-                const enriched = await Promise.all((result.rows || []).map(async (f) => {
-                    const profile = await this._fetchAuthorProfile(f.following_id, f.following_type);
-                    return { ...f, profile };
-                }));
-
-                return enriched;
-            } catch (pgError) {
-                console.warn('PostgreSQL getFollowing failed, fallback Supabase:', pgError.message);
-            }
-        }
-
-        try {
-            const { data: follows, error } = await supabase
-                .from('social_follows')
-                .select('*')
-                .eq('follower_id', userId);
-
-            if (error) throw error;
-            if (!follows) return [];
-
-            const enriched = await Promise.all(follows.map(async (f) => {
-                const profile = await this._fetchAuthorProfile(f.following_id, f.following_type);
-                return { ...f, profile };
-            }));
-
-            return enriched;
-        } catch (e) {
-            console.error("Get following failed:", e);
-            return [];
-        }
-    },
-
-    // RÉ©cupÉ©rer la liste des abonnÉ©s (Followers)
-    async getFollowers(userId) {
-        if (isPostgresConfigured() && pgPool) {
-            try {
-                const result = await pgPool.query(
-                    'SELECT follower_id, follower_type FROM social_follows WHERE following_id = $1',
-                    [userId]
-                );
-
-                const enriched = await Promise.all((result.rows || []).map(async (f) => {
-                    const profile = await this._fetchAuthorProfile(f.follower_id, f.follower_type);
-                    return { ...f, profile };
-                }));
-
-                return enriched;
-            } catch (pgError) {
-                console.warn('PostgreSQL getFollowers failed, fallback Supabase:', pgError.message);
-            }
-        }
-
-        try {
-            const { data: follows, error } = await supabase
-                .from('social_follows')
-                .select('*')
-                .eq('following_id', userId);
-
-            if (error) throw error;
-            if (!follows) return [];
-
-            const enriched = await Promise.all(follows.map(async (f) => {
-                const profile = await this._fetchAuthorProfile(f.follower_id, f.follower_type);
-                return { ...f, profile };
-            }));
-
-            return enriched;
-        } catch (e) {
-            console.error("Get followers failed:", e);
-            return [];
-        }
-    },
-
     // === WRITE ===
 
     async _checkBanStatus(authorId, authorType, action = 'publier') {
@@ -428,7 +326,29 @@ export const socialService = {
 
         if (groupId) {
             // PERMISSION CHECK for communities
-            const { data: group } = await supabase.from('organization_groups').select('created_by, who_can_post').eq('id', groupId).single();
+            let group = null;
+
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const groupResult = await pgPool.query(
+                        'SELECT created_by, who_can_post FROM organization_groups WHERE id = $1 LIMIT 1',
+                        [groupId]
+                    );
+                    group = groupResult.rows[0] || null;
+                } catch (pgError) {
+                    console.warn('PostgreSQL createPost permission check failed, fallback Supabase:', pgError.message);
+                }
+            }
+
+            if (!group) {
+                const { data } = await supabase
+                    .from('organization_groups')
+                    .select('created_by, who_can_post')
+                    .eq('id', groupId)
+                    .single();
+                group = data;
+            }
+
             if (group && group.who_can_post === 'admin' && String(group.created_by) !== String(authorId)) {
                 throw new Error("Seul l'administrateur peut publier dans cet espace (Mode Annonce).");
             }
@@ -438,13 +358,34 @@ export const socialService = {
         // BAN/SUSPENSION CHECK
         await this._checkBanStatus(authorId, authorType, 'publier');
 
-        const { data, error } = await supabase
-            .from('social_posts')
-            .insert(insertData)
-            .select()
-            .single();
+        let data = null;
 
-        if (error) throw error;
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const pgInsert = await pgPool.query(
+                    `
+                    INSERT INTO social_posts (author_id, author_type, content, media_type, media_url, group_id)
+                    VALUES ($1, $2, $3, $4, $5, $6)
+                    RETURNING *
+                    `,
+                    [authorId, authorType, content, mediaType, mediaUrl, insertData.group_id || null]
+                );
+                data = pgInsert.rows[0] || null;
+            } catch (pgError) {
+                console.warn('PostgreSQL createPost failed, fallback Supabase:', pgError.message);
+            }
+        }
+
+        if (!data) {
+            const { data: sbData, error } = await supabase
+                .from('social_posts')
+                .insert(insertData)
+                .select()
+                .single();
+
+            if (error) throw error;
+            data = sbData;
+        }
 
         // GAMIFICATION: +50 XP
         try {
@@ -460,23 +401,66 @@ export const socialService = {
     async repost(authorId, authorType, originalPostId, content = '') {
         await this._checkBanStatus(authorId, authorType, 'partager');
 
-        const { data, error } = await supabase
-            .from('social_posts')
-            .insert({
-                author_id: authorId,
-                author_type: authorType,
-                content,
-                media_type: 'repost',
-                original_post_id: originalPostId
-            })
-            .select()
-            .single();
+        let data = null;
 
-        if (error) throw error;
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const pgInsert = await pgPool.query(
+                    `
+                    INSERT INTO social_posts (author_id, author_type, content, media_type, original_post_id)
+                    VALUES ($1, $2, $3, 'repost', $4)
+                    RETURNING *
+                    `,
+                    [authorId, authorType, content, originalPostId]
+                );
+                data = pgInsert.rows[0] || null;
+            } catch (pgError) {
+                console.warn('PostgreSQL repost failed, fallback Supabase:', pgError.message);
+            }
+        }
+
+        if (!data) {
+            const { data: sbData, error } = await supabase
+                .from('social_posts')
+                .insert({
+                    author_id: authorId,
+                    author_type: authorType,
+                    content,
+                    media_type: 'repost',
+                    original_post_id: originalPostId
+                })
+                .select()
+                .single();
+
+            if (error) throw error;
+            data = sbData;
+        }
 
         // Trigger notification for the original author
         try {
-            const { data: originalPost } = await supabase.from('social_posts').select('author_id, author_type').eq('id', originalPostId).single();
+            let originalPost = null;
+
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const pgPost = await pgPool.query(
+                        'SELECT author_id, author_type FROM social_posts WHERE id = $1 LIMIT 1',
+                        [originalPostId]
+                    );
+                    originalPost = pgPost.rows[0] || null;
+                } catch (pgError) {
+                    console.warn('PostgreSQL repost notification fetch failed, fallback Supabase:', pgError.message);
+                }
+            }
+
+            if (!originalPost) {
+                const { data: sbPost } = await supabase
+                    .from('social_posts')
+                    .select('author_id, author_type')
+                    .eq('id', originalPostId)
+                    .single();
+                originalPost = sbPost;
+            }
+
             if (originalPost && originalPost.author_type === 'student' && String(originalPost.author_id) !== String(authorId)) {
                 // Fetch reposter name
                 const reposterProfile = await this._fetchAuthorProfile(authorId, authorType);
@@ -502,6 +486,64 @@ export const socialService = {
     // Liker un post
     async toggleLike(postId, userId, userType) {
         await this._checkBanStatus(userId, userType, 'liker');
+
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const existingResult = await pgPool.query(
+                    'SELECT id FROM social_likes WHERE post_id = $1 AND user_id = $2 AND user_type = $3 LIMIT 1',
+                    [postId, userId, userType]
+                );
+                const existing = existingResult.rows[0] || null;
+
+                if (existing) {
+                    await pgPool.query('DELETE FROM social_likes WHERE id = $1', [existing.id]);
+                    await pgPool.query(
+                        'UPDATE social_posts SET likes_count = GREATEST(COALESCE(likes_count, 0) - 1, 0) WHERE id = $1',
+                        [postId]
+                    );
+                    return { liked: false };
+                }
+
+                await pgPool.query(
+                    'INSERT INTO social_likes (post_id, user_id, user_type) VALUES ($1, $2, $3)',
+                    [postId, userId, userType]
+                );
+                await pgPool.query(
+                    'UPDATE social_posts SET likes_count = COALESCE(likes_count, 0) + 1 WHERE id = $1',
+                    [postId]
+                );
+
+                const postResult = await pgPool.query('SELECT * FROM social_posts WHERE id = $1 LIMIT 1', [postId]);
+                const post = postResult.rows[0] || null;
+
+                if (post) {
+                    try {
+                        if (post.author_type === 'student' && String(post.author_id) !== String(userId)) {
+                            const likerProfile = await this._fetchAuthorProfile(userId, userType);
+                            const likerName = likerProfile?.name || (userType === 'student' ? 'Un membre' : 'Une organisation');
+
+                            await this._createNotification(
+                                post.author_id,
+                                'like',
+                                'Nouveau J\'aime',
+                                `${likerName} a aimé votre publication : "${post.content?.substring(0, 30)}..."`,
+                                userId,
+                                postId,
+                                'post'
+                            );
+                        }
+
+                        await gamificationService.awardPoints(post.author_id, post.author_type, 'LIKE_RECEIVED');
+                    } catch (err) {
+                        console.warn('Notification/Gamification error on like:', err);
+                    }
+                }
+
+                return { liked: true };
+            } catch (pgError) {
+                console.warn('PostgreSQL toggleLike failed, fallback Supabase:', pgError.message);
+            }
+        }
 
         // VÉ©rifier si dÉ©jÉ  likÉ©
         const { data: existing } = await supabase
@@ -565,6 +607,58 @@ export const socialService = {
         // BAN/SUSPENSION CHECK
         await this._checkBanStatus(authorId, authorType, 'commenter');
 
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const pgInsert = await pgPool.query(
+                    `
+                    INSERT INTO social_comments (post_id, author_id, author_type, content)
+                    VALUES ($1, $2, $3, $4)
+                    RETURNING *
+                    `,
+                    [postId, authorId, authorType, content]
+                );
+
+                const comment = pgInsert.rows[0] || null;
+                if (!comment) throw new Error('comment_insert_failed');
+
+                await pgPool.query(
+                    'UPDATE social_posts SET comments_count = COALESCE(comments_count, 0) + 1 WHERE id = $1',
+                    [postId]
+                );
+
+                try {
+                    const postResult = await pgPool.query(
+                        'SELECT author_id, author_type FROM social_posts WHERE id = $1 LIMIT 1',
+                        [postId]
+                    );
+                    const post = postResult.rows[0] || null;
+
+                    if (post && post.author_type === 'student' && String(post.author_id) !== String(authorId)) {
+                        const commenterProfile = await this._fetchAuthorProfile(authorId, authorType);
+                        const commenterName = commenterProfile?.name || 'Quelqu\'un';
+
+                        await this._createNotification(
+                            post.author_id,
+                            'comment',
+                            'Nouveau commentaire',
+                            `${commenterName} a commenté votre publication.`,
+                            authorId,
+                            postId,
+                            'post'
+                        );
+                    }
+
+                    await gamificationService.awardPoints(authorId, authorType, 'COMMENT');
+                } catch (err) {
+                    console.warn('Notification/Gamification error on comment:', err);
+                }
+
+                return comment;
+            } catch (pgError) {
+                console.warn('PostgreSQL addComment failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         const { data, error } = await supabase
             .from('social_comments')
             .insert({
@@ -609,6 +703,24 @@ export const socialService = {
 
     // RÉ©cupÉ©rer les commentaires
     async getComments(postId) {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const pgComments = await pgPool.query(
+                    'SELECT * FROM social_comments WHERE post_id = $1 ORDER BY created_at ASC',
+                    [postId]
+                );
+
+                const enriched = await Promise.all((pgComments.rows || []).map(async (c) => ({
+                    ...c,
+                    author: await this._fetchAuthorProfile(c.author_id, c.author_type)
+                })));
+
+                return enriched;
+            } catch (pgError) {
+                console.warn('PostgreSQL getComments failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         const { data: comments, error } = await supabase
             .from('social_comments')
             .select('*')
@@ -617,7 +729,7 @@ export const socialService = {
 
         if (error) throw error;
 
-        const enriched = await Promise.all(comments.map(async c => ({
+        const enriched = await Promise.all((comments || []).map(async (c) => ({
             ...c,
             author: await this._fetchAuthorProfile(c.author_id, c.author_type)
         })));
@@ -626,6 +738,30 @@ export const socialService = {
     },
 
     async incrementView(postId, viewerId) {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const postResult = await pgPool.query(
+                    'SELECT author_id FROM social_posts WHERE id = $1 LIMIT 1',
+                    [postId]
+                );
+                const post = postResult.rows[0] || null;
+
+                if (!post) return { success: false, error: 'post_not_found' };
+                if (viewerId && String(post.author_id) === String(viewerId)) {
+                    return { success: false, reason: 'author_view' };
+                }
+
+                await pgPool.query(
+                    'UPDATE social_posts SET views_count = COALESCE(views_count, 0) + 1 WHERE id = $1',
+                    [postId]
+                );
+
+                return { success: true };
+            } catch (pgError) {
+                console.warn('PostgreSQL incrementView failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         try {
             // 1. Vérifier l'auteur du post
             const { data: post, error: fetchError } = await supabase
@@ -642,7 +778,19 @@ export const socialService = {
             }
 
             // 3. Incrémenter de manière atomique via RPC
-            await supabase.rpc('increment_views', { post_id: postId });
+            const { error: rpcError } = await supabase.rpc('increment_views', { post_id: postId });
+            if (rpcError) {
+                const { data: currentPost } = await supabase
+                    .from('social_posts')
+                    .select('views_count')
+                    .eq('id', postId)
+                    .maybeSingle();
+
+                await supabase
+                    .from('social_posts')
+                    .update({ views_count: (currentPost?.views_count || 0) + 1 })
+                    .eq('id', postId);
+            }
 
             return { success: true };
         } catch (e) {
@@ -653,7 +801,57 @@ export const socialService = {
 
     // Abonnement / DÉ©sabonnemnt
     async toggleFollow(followerId, followerType, followingId, followingType) {
-        console.log('🔵 toggleFollow called:', { followerId, followerType, followingId, followingType });
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const existingResult = await pgPool.query(
+                    `
+                    SELECT id
+                    FROM social_follows
+                    WHERE follower_id = $1 AND follower_type = $2 AND following_id = $3 AND following_type = $4
+                    LIMIT 1
+                    `,
+                    [followerId, followerType, followingId, followingType]
+                );
+                const existing = existingResult.rows[0] || null;
+
+                if (existing) {
+                    await pgPool.query('DELETE FROM social_follows WHERE id = $1', [existing.id]);
+                    return { followed: false };
+                }
+
+                await pgPool.query(
+                    `
+                    INSERT INTO social_follows (follower_id, follower_type, following_id, following_type)
+                    VALUES ($1, $2, $3, $4)
+                    `,
+                    [followerId, followerType, followingId, followingType]
+                );
+
+                try {
+                    if (followingType === 'student') {
+                        const followerProfile = await this._fetchAuthorProfile(followerId, followerType);
+                        const followerName = followerProfile?.name || 'Un membre';
+
+                        await this._createNotification(
+                            followingId,
+                            'follow',
+                            'Nouveau follower',
+                            `${followerName} a commencé à vous suivre.`,
+                            followerId,
+                            followerId,
+                            'user'
+                        );
+                    }
+                } catch (err) {
+                    console.warn('Notification error on follow:', err);
+                }
+
+                return { followed: true };
+            } catch (pgError) {
+                console.warn('PostgreSQL toggleFollow failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         const { data: existing, error: checkError } = await supabase
             .from('social_follows')
             .select('id')
@@ -661,22 +859,19 @@ export const socialService = {
             .maybeSingle();
 
         if (checkError) {
-            console.error('❌ Error checking existing follow:', checkError);
+            console.error('Error checking existing follow:', checkError);
             throw checkError;
         }
 
         if (existing) {
-            console.log('🔄 Unfollowing (existing record found):', existing.id);
             const { error: deleteError } = await supabase.from('social_follows').delete().eq('id', existing.id);
             if (deleteError) {
-                console.error('❌ Error deleting follow:', deleteError);
+                console.error('Error deleting follow:', deleteError);
                 throw deleteError;
             }
-            console.log('✅ Unfollowed successfully');
             return { followed: false };
         } else {
-            console.log('🔄 Creating new follow relationship');
-            const { data, error } = await supabase.from('social_follows').insert({
+            const { error } = await supabase.from('social_follows').insert({
                 follower_id: followerId,
                 follower_type: followerType,
                 following_id: followingId,
@@ -684,16 +879,13 @@ export const socialService = {
             });
 
             if (error) {
-                console.error('❌ Error inserting follow:', error);
+                console.error('Error inserting follow:', error);
                 throw error;
             }
-            console.log('✅ Follow inserted successfully');
 
             // Trigger notification for the followed user
             try {
                 if (followingType === 'student') {
-                    console.log('🔔 Creating notification for:', followingId);
-
                     // Fetch follower name
                     const followerProfile = await this._fetchAuthorProfile(followerId, followerType);
                     const followerName = followerProfile?.name || 'Un membre';
@@ -709,16 +901,48 @@ export const socialService = {
                     );
                 }
             } catch (err) {
-                console.warn('⚠️ Notification error on follow (non-critical):', err);
+                console.warn('Notification error on follow:', err);
             }
 
-            console.log('✅ Follow completed successfully');
             return { followed: true };
         }
     },
 
     // Supprimer un post
     async deletePost(postId, userId, userType) {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const postResult = await pgPool.query(
+                    'SELECT author_id, author_type, group_id FROM social_posts WHERE id = $1 LIMIT 1',
+                    [postId]
+                );
+                const post = postResult.rows[0] || null;
+                if (!post) throw new Error('post_not_found');
+
+                let canDelete = String(post.author_id) === String(userId);
+
+                if (!canDelete && post.group_id) {
+                    const groupResult = await pgPool.query(
+                        'SELECT created_by FROM organization_groups WHERE id = $1 LIMIT 1',
+                        [post.group_id]
+                    );
+                    const group = groupResult.rows[0] || null;
+                    if (group && String(group.created_by) === String(userId)) {
+                        canDelete = true;
+                    }
+                }
+
+                if (!canDelete) {
+                    throw new Error("Vous n'avez pas l'autorisation de supprimer ce post.");
+                }
+
+                await pgPool.query('DELETE FROM social_posts WHERE id = $1', [postId]);
+                return { success: true };
+            } catch (pgError) {
+                console.warn('PostgreSQL deletePost failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         // VÉ©rifier si l'utilisateur est l'auteur OU si c'est l'admin du groupe
         const { data: post, error: getError } = await supabase
             .from('social_posts')
@@ -757,6 +981,36 @@ export const socialService = {
 
     // É‰pingler / DÉ©sÉ©pingler un post
     async togglePin(postId, userId) {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const postResult = await pgPool.query(
+                    'SELECT group_id, is_pinned FROM social_posts WHERE id = $1 LIMIT 1',
+                    [postId]
+                );
+                const post = postResult.rows[0] || null;
+
+                if (!post || !post.group_id) {
+                    throw new Error("Post introuvable ou n'est pas dans une communautÉ©.");
+                }
+
+                const groupResult = await pgPool.query(
+                    'SELECT created_by FROM organization_groups WHERE id = $1 LIMIT 1',
+                    [post.group_id]
+                );
+                const group = groupResult.rows[0] || null;
+
+                if (!group || String(group.created_by) !== String(userId)) {
+                    throw new Error("Seul l'administrateur peut É©pingler des publications.");
+                }
+
+                const newPinned = !post.is_pinned;
+                await pgPool.query('UPDATE social_posts SET is_pinned = $1 WHERE id = $2', [newPinned, postId]);
+                return { pinned: newPinned };
+            } catch (pgError) {
+                console.warn('PostgreSQL togglePin failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         // 1. RÉ©cupÉ©rer le post pour voir le groupe
         const { data: post } = await supabase.from('social_posts').select('group_id, is_pinned').eq('id', postId).single();
         if (!post || !post.group_id) throw new Error("Post introuvable ou n'est pas dans une communautÉ©.");
@@ -777,24 +1031,24 @@ export const socialService = {
         return { pinned: !post.is_pinned };
     },
 
-    // Mettre à jour les informations du profil
-    async updateProfile(userId, userType, updateData) {
-        const table = userType === 'organization' ? 'organizations' : 'students';
-
-        const { data, error } = await supabase
-            .from(table)
-            .update(updateData)
-            .eq('id', userId)
-            .select()
-            .single();
-
-        if (error) throw error;
-        return data;
-    },
-
     // Helper technique pour crÉ©er une notification
     async _createNotification(recipientId, type, title, message, actorId = null, resourceId = null, resourceType = null) {
         try {
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    await pgPool.query(
+                        `
+                        INSERT INTO student_notifications (student_id, type, title, message, read, actor_id, resource_id, resource_type)
+                        VALUES ($1, $2, $3, $4, false, $5, $6, $7)
+                        `,
+                        [recipientId, type, title, message, actorId, resourceId, resourceType]
+                    );
+                    return true;
+                } catch (pgError) {
+                    console.warn('PostgreSQL _createNotification failed, fallback Supabase:', pgError.message);
+                }
+            }
+
             const { error } = await supabase
                 .from('student_notifications')
                 .insert({
@@ -1062,32 +1316,5 @@ export const socialService = {
         };
     },
 
-    // Incrémenter les vues d'un post
-    async incrementView(postId, viewerId) {
-        try {
-            const { data, error } = await supabase.rpc('increment_post_views', {
-                post_id_val: postId
-            });
-
-            if (error) {
-                // Fallback manual increment if RPC missing
-                const { data: post } = await supabase
-                    .from('social_posts')
-                    .select('views_count')
-                    .eq('id', postId)
-                    .maybeSingle();
-
-                if (post) {
-                    await supabase
-                        .from('social_posts')
-                        .update({ views_count: (post.views_count || 0) + 1 })
-                        .eq('id', postId);
-                }
-            }
-            return { success: true };
-        } catch (error) {
-            console.error('Error incrementing view:', error);
-            return { success: false };
-        }
     }
 };

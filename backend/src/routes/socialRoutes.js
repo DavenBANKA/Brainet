@@ -299,6 +299,17 @@ router.get('/groups/trending', async (req, res) => {
 // Get Course Recommendations
 router.get('/recommendations/courses', async (req, res) => {
     try {
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const result = await pgPool.query(
+                    'SELECT * FROM courses WHERE is_published = true ORDER BY created_at DESC LIMIT 4'
+                );
+                return res.json(result.rows);
+            } catch (pgError) {
+                console.warn('PostgreSQL course recommendations failed, fallback Supabase:', pgError.message);
+            }
+        }
+
         const { data, error } = await supabase
             .from('courses')
             .select('*')

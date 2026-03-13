@@ -51,6 +51,7 @@ import badgeRoutes from './routes/badgeRoutes.js';
 import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
 import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
 import { evaluationSystemService } from './services/evaluationSystemService.js';
+import { getPostgresHealth, isPostgresConfigured } from './config/postgres.js';
 
 
 // ...
@@ -96,6 +97,12 @@ app.use('/api/badges', badgeRoutes);
 // Route de test
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'API de formation en ligne' });
+});
+
+app.get('/api/health/postgres', async (req, res) => {
+  const health = await getPostgresHealth();
+  const statusCode = health.ok ? 200 : (isPostgresConfigured() ? 503 : 400);
+  res.status(statusCode).json(health);
 });
 
 app.listen(PORT, () => {

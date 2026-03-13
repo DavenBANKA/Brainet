@@ -1,6 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcrypt';
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 import { generateToken, authenticateToken } from '../middleware/auth.js';
 import { accessCodeService } from '../services/accessCodeService.js';
 
@@ -274,6 +275,81 @@ router.post('/firebase-sync', async (req, res) => {
     const safeFirstName = firstName || '';
     const safeLastName = lastName || '';
     const safeAvatar = normalizeExternalUrl(avatar_url);
+
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const byIdResult = await pgPool.query(
+          'SELECT * FROM students WHERE id = $1 LIMIT 1',
+          [id]
+        );
+        const byId = byIdResult.rows[0] || null;
+
+        if (byId) {
+          const values = [email];
+          const setClauses = ['email = $1'];
+
+          if (safeFirstName) {
+            values.push(safeFirstName);
+            setClauses.push(`first_name = $${values.length}`);
+          }
+          if (safeLastName) {
+            values.push(safeLastName);
+            setClauses.push(`last_name = $${values.length}`);
+          }
+          if (shouldSyncAvatarFromFirebase(safeAvatar, byId.avatar_url)) {
+            values.push(safeAvatar);
+            setClauses.push(`avatar_url = $${values.length}`);
+          }
+
+          values.push(id);
+          const updateByIdResult = await pgPool.query(
+            `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
+            values
+          );
+
+          return res.json({ success: true, student: updateByIdResult.rows[0] });
+        }
+
+        const byEmailResult = await pgPool.query(
+          'SELECT * FROM students WHERE email = $1 LIMIT 1',
+          [email]
+        );
+        const byEmail = byEmailResult.rows[0] || null;
+
+        if (byEmail) {
+          const resolvedFirstName = safeFirstName || byEmail.first_name;
+          const resolvedLastName = safeLastName || byEmail.last_name;
+
+          const values = [resolvedFirstName, resolvedLastName];
+          const setClauses = ['first_name = $1', 'last_name = $2'];
+
+          if (shouldSyncAvatarFromFirebase(safeAvatar, byEmail.avatar_url)) {
+            values.push(safeAvatar);
+            setClauses.push(`avatar_url = $${values.length}`);
+          }
+
+          values.push(byEmail.id);
+          const updateByEmailResult = await pgPool.query(
+            `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
+            values
+          );
+
+          return res.json({ success: true, student: updateByEmailResult.rows[0], mappedFromEmail: true });
+        }
+
+        const passwordHash = await bcrypt.hash(`firebase:${id}:${Date.now()}`, 10);
+        const createResult = await pgPool.query(
+          `INSERT INTO students (id, email, first_name, last_name, avatar_url, password_hash)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           RETURNING *`,
+          [id, email, safeFirstName, safeLastName, safeAvatar, passwordHash]
+        );
+
+        return res.json({ success: true, student: createResult.rows[0] });
+      } catch (pgError) {
+        console.warn('PostgreSQL firebase-sync failed, fallback Supabase:', pgError.message);
+      }
+    }
 
     const { data: byId, error: byIdError } = await supabase
       .from('students')

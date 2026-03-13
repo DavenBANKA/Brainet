@@ -1,6 +1,5 @@
 import { supabase } from '../config/supabase.js';
 import { isPostgresConfigured, pgPool } from '../config/postgres.js';
-import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const studentService = {
   // CrÉ©er un É©tudiant

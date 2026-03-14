@@ -4,8 +4,8 @@
   --text-primary: #0F172A;
   --text-muted: #64748b;
   --accent-primary: #002B67;
-  --accent-secondary: #1E40AF;
-  --grad-royal: linear-gradient(135deg, #002B67 0%, #1E40AF 100%);
+  --accent-secondary: #2563eb;
+  --grad-royal: linear-gradient(135deg, #002B67 0%, #2563eb 100%);
   --bg-tertiary: #f8fafc;
   --border-light: rgba(226, 232, 240, 0.8);
 }

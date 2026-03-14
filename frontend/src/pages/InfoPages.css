@@ -646,11 +646,7 @@
   color: #6b7280;
 }
 
-.status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
+/* Status dot supprimé */
 
 
 /* Pricing Page Styles */

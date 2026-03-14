@@ -27,6 +27,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import formatDistanceToNow from 'date-fns/formatDistanceToNow';
 import { fr } from 'date-fns/locale/fr';
+import BadgeIcon from '../components/BadgeIcon';
 import './MessagingPage.css';
 
 const MessagingPage = () => {
@@ -270,11 +271,15 @@ const MessagingPage = () => {
                                         ) : (
                                             <div className="avatar-placeholder">{getAvatarLetter(conv.otherParticipant)}</div>
                                         )}
-                                        <div className="online-status"></div>
                                     </div>
                                     <div className="conv-info">
                                         <div className="conv-top">
-                                            <span className="conv-name">{getDisplayName(conv.otherParticipant)}</span>
+                                            <div className="conv-name-with-badge">
+                                                <span className="conv-name">{getDisplayName(conv.otherParticipant)}</span>
+                                                {conv.otherParticipant.badge_type && (
+                                                    <BadgeIcon type={conv.otherParticipant.badge_type} size={28} />
+                                                )}
+                                            </div>
                                             <span className="conv-time">
                                                 {conv.last_message_at ? formatDistanceToNow(new Date(conv.last_message_at), { addSuffix: false, locale: fr }) : ''}
                                             </span>
@@ -321,7 +326,12 @@ const MessagingPage = () => {
                                         )}
                                     </div>
                                     <div className="chat-user-info">
-                                        <h3>{getDisplayName(activeConv.otherParticipant)}</h3>
+                                        <div className="chat-user-name-with-badge">
+                                            <h3>{getDisplayName(activeConv.otherParticipant)}</h3>
+                                            {activeConv.otherParticipant.badge_type && (
+                                                <BadgeIcon type={activeConv.otherParticipant.badge_type} size={35} />
+                                            )}
+                                        </div>
                                         <span>Cliquez ici pour plus d'infos</span>
                                     </div>
                                 </div>
@@ -343,7 +353,12 @@ const MessagingPage = () => {
                                             <div className="message-bubble-wrapper">
                                                 {!isOwn && (
                                                     <div className="message-sender-header">
-                                                        <span className="message-sender-name">{getDisplayName(activeConv.otherParticipant)}</span>
+                                                        <div className="message-sender-name-with-badge">
+                                                            <span className="message-sender-name">{getDisplayName(activeConv.otherParticipant)}</span>
+                                                            {activeConv.otherParticipant.badge_type && (
+                                                                <BadgeIcon type={activeConv.otherParticipant.badge_type} size={25} />
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 )}
                                                 <div className="message-bubble">

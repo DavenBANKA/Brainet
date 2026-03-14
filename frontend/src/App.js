@@ -34,7 +34,7 @@ import Accessibility from './pages/Accessibility';
 import CustomerSupport from './pages/CustomerSupport';
 import AdPreferences from './pages/AdPreferences';
 import Advertising from './pages/Advertising';
-import DownloadApp from './pages/DownloadApp';
+
 
 
 
@@ -50,13 +50,13 @@ import NotificationsPage from './pages/NotificationsPage';
 import MessagingPage from './pages/MessagingPage';
 import CalendarPage from './pages/CalendarPage';
 import FavoritesPage from './pages/FavoritesPage';
-import AIBrainetPage from './pages/AIBrainetPage';
 import FeedbackPage from './pages/FeedbackPage';
 import HelpCenterInternal from './pages/HelpCenterInternal';
 import BadgeShop from './pages/BadgeShop';
 import SplashScreen from './components/SplashScreen';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
 import PostPage from './pages/PostPage';
+import PublicSocialPage from './pages/PublicSocialPage';
 
 
 // Route protégée
@@ -65,15 +65,15 @@ const ProtectedRoute = ({ children }) => {
   return user ? children : <Navigate to="/login" />;
 };
 
-// Route publique (redirige vers dashboard si déjà connecté)
-const PublicRoute = ({ children }) => {
+// Route publique (redirige vers dashboard si déjà connecté pour login/register uniquement)
+const PublicRoute = ({ children, redirectIfLoggedIn = true }) => {
   const { user } = useAuth();
-  return user ? <Navigate to="/dashboard" replace /> : children;
+  return (user && redirectIfLoggedIn) ? <Navigate to="/dashboard" replace /> : children;
 };
 
 const RootRedirect = () => {
   const { user } = useAuth();
-  return user ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />;
+  return user ? <Navigate to="/dashboard" replace /> : <Navigate to="/social" replace />;
 };
 
 const MainApp = () => {
@@ -94,8 +94,8 @@ const MainApp = () => {
         <Route path="/" element={<RootRedirect />} />
 
         {/* Public Routes */}
-        <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
-        <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+        <Route path="/login" element={<PublicRoute redirectIfLoggedIn={true}><Login /></PublicRoute>} />
+        <Route path="/register" element={<PublicRoute redirectIfLoggedIn={true}><Register /></PublicRoute>} />
         <Route path="/pending-approval" element={<PendingApproval />} />
         <Route path="/choose-course" element={<ChooseCourse />} />
 
@@ -120,7 +120,7 @@ const MainApp = () => {
         <Route path="/customer-support" element={<CustomerSupport />} />
         <Route path="/ad-preferences" element={<AdPreferences />} />
         <Route path="/advertising" element={<Advertising />} />
-        <Route path="/download" element={<DownloadApp />} />
+        } />
 
         {/* Organization Routes */}
         <Route path="/organization/register" element={<OrganizationRegister />} />
@@ -128,6 +128,10 @@ const MainApp = () => {
 
         {/* Post Page (Public - for Open Graph meta tags) */}
         <Route path="/post/:postId" element={<PostPage />} />
+
+        {/* Public Social Feed */}
+        <Route path="/social" element={<PublicSocialPage />} />
+        <Route path="/social/:postId" element={<PublicSocialPage />} />
 
         {/* Certificate Page (Protected) */}
         <Route
@@ -165,7 +169,6 @@ const MainApp = () => {
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="rewards" element={<RewardsPage />} />
           <Route path="favorites" element={<FavoritesPage />} />
-          <Route path="ai-brainet" element={<AIBrainetPage />} />
           <Route path="feedback" element={<FeedbackPage />} />
           <Route path="help" element={<HelpCenterInternal />} />
           <Route path="evaluation/:enrollmentId" element={<EvaluationPage />} />

@@ -68,12 +68,10 @@ const AIChatAssistant = ({ isOpen, onClose, courseContext }) => {
           <div className="elite-ai-header-left">
             <div className="ai-core-avatar">
               <Sparkles size={20} />
-              <div className="ai-active-status"></div>
             </div>
             <div className="ai-header-info">
               <h3>Brainet AI Assistant</h3>
               <div className="ai-status-row">
-                <span className="ai-status-dot"></span>
                 <p>Système Brainet Actif</p>
               </div>
             </div>

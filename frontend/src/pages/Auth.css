@@ -111,9 +111,15 @@
   align-items: center;
 }
 
-.form-field input {
+.input-without-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-without-icon input {
   width: 100%;
-  padding: 18px 50px 18px 24px;
+  padding: 18px 24px;
   background: var(--auth-input-bg);
   border: 1px solid transparent;
   border-radius: 14px;
@@ -121,6 +127,28 @@
   font-weight: 500;
   color: var(--auth-text-main);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.input-without-icon input:focus {
+  background: #eef2ff;
+  border-color: rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.08);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.form-field input {
+  width: 100%;
+  padding: 18px 70px 18px 24px;
+  background: var(--auth-input-bg);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--auth-text-main);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  z-index: 1;
 }
 
 .form-field input:focus {
@@ -134,8 +162,12 @@
 .input-icon {
   position: absolute;
   right: 20px;
-  color: #ef4444;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
   opacity: 0.8;
+  pointer-events: none;
+  z-index: 10;
 }
 
 .btn-submit {
@@ -379,7 +411,12 @@
   }
 
   .form-field input {
-    padding: 16px 45px 16px 20px;
+    padding: 16px 65px 16px 20px;
+    font-size: 0.95rem;
+  }
+
+  .input-without-icon input {
+    padding: 16px 20px;
     font-size: 0.95rem;
   }
 

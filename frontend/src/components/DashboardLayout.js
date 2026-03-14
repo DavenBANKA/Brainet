@@ -157,14 +157,13 @@ const DashboardLayout = () => {
 
   const location = useLocation();
   const isMessaging = location.pathname === '/dashboard/messages';
-  const isAIBrainet = location.pathname.startsWith('/dashboard/ai-brainet');
 
   const userName = user?.firstName
     ? `${user.firstName} ${user.lastName || ''}`
     : (user?.first_name ? `${user.first_name} ${user.last_name || ''}` : (user?.name || 'Utilisateur'));
 
   return (
-    <div className={`dashboard-layout top-nav-layout ${isMessaging ? 'messaging-fullscreen' : ''} ${isAIBrainet ? 'ai-fullscreen' : ''}`}>
+    <div className={`dashboard-layout top-nav-layout ${isMessaging ? 'messaging-fullscreen' : ''}`}>
 
       {/* MOBILE SIDEBAR OVERLAY */}
       {isMobile && (
@@ -182,18 +181,14 @@ const DashboardLayout = () => {
                 </div>
                 <div className="sidebar-user-info">
                   <strong>{userName}</strong>
-                  <span onClick={() => { navigate('/dashboard/social'); closeSidebar(); }} style={{ cursor: 'pointer', color: 'var(--accent-primary)', fontSize: '0.75rem', fontWeight: '700' }}>Voir mon profil</span>
+                  <span onClick={() => { navigate('/dashboard/profile'); closeSidebar(); }} style={{ cursor: 'pointer', color: 'var(--accent-primary)', fontSize: '0.75rem', fontWeight: '700' }}>Voir mon profil</span>
                 </div>
               </div>
               <button className="btn-close-sidebar" onClick={closeSidebar}><X size={24} /></button>
             </div>
             <nav className="sidebar-nav">
               <div className="sidebar-section-label">SERVICES ÉLITE</div>
-              <NavLink to="/dashboard/ai-brainet" className="sidebar-nav-item" onClick={closeSidebar}>
-                <Sparkles size={20} color="#8b5cf6" />
-                <span>IA Brainet</span>
-              </NavLink>
-              <NavLink to="/dashboard/social" className="sidebar-nav-item" onClick={closeSidebar}>
+              <NavLink to="/dashboard/profile" className="sidebar-nav-item" onClick={closeSidebar}>
                 <User size={20} />
                 <span>Mon Profil</span>
               </NavLink>
@@ -458,7 +453,7 @@ const DashboardLayout = () => {
                 </>
               ) : (
                 <>
-                  <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/social')}>
+                  <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/profile')}>
                     <div className={`nav-avatar-mini ${user?.avatar_url ? 'no-bg' : ''}`}>
                       {user?.avatar_url ? (
                         <img src={getAvatarUrl(user.avatar_url)} alt="Moi" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
@@ -499,8 +494,8 @@ const DashboardLayout = () => {
         )
       }
 
-      <div className={`dashboard-main ${(isMessaging || isAIBrainet) ? 'no-margin' : ''}`}>
-        <main className={`page-content ${(isMessaging || isAIBrainet) ? 'no-padding' : ''}`}>
+      <div className={`dashboard-main ${isMessaging ? 'no-margin' : ''}`}>
+        <main className={`page-content ${isMessaging ? 'no-padding' : ''}`}>
           <Outlet />
         </main>
       </div>

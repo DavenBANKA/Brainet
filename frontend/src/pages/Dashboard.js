@@ -37,8 +37,30 @@ import {
 } from 'lucide-react';
 import SocialFeed from '../components/SocialFeed';
 import NotificationCenter from '../components/NotificationCenter';
+import BadgeIcon from '../components/BadgeIcon';
+import AppInstallModal from '../components/AppInstallModal';
 import { getAvatarUrl } from '../utils/imageUtils';
 import './Dashboard.css';
+
+// Fonction pour générer l'alias automatiquement
+const generateAlias = (user) => {
+  if (!user) return 'utilisateur';
+  
+  const firstName = user.firstName || user.first_name || '';
+  const lastName = user.lastName || user.last_name || '';
+  const name = user.name || '';
+  
+  let fullName = '';
+  if (firstName && lastName) {
+    fullName = `${firstName}${lastName}`;
+  } else if (name) {
+    fullName = name.replace(/\s+/g, ''); // Supprimer les espaces
+  } else {
+    fullName = 'utilisateur';
+  }
+  
+  return fullName.toLowerCase();
+};
 
 const Dashboard = () => {
   const { user, role, logout } = useAuth();
@@ -59,6 +81,7 @@ const Dashboard = () => {
   const [showDigest, setShowDigest] = useState(true);
   const [smartDigest, setSmartDigest] = useState(null);
   const [unreadCounts, setUnreadCounts] = useState({ notifications: 0, messages: 0 });
+  const [showInstallModal, setShowInstallModal] = useState(false);
 
   const leftSidebarRef = useRef(null);
   const rightSidebarRef = useRef(null);
@@ -187,8 +210,9 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="fb-dashboard-container">
-      <div className="fb-main-grid-executive">
+    <>
+      <div className="fb-dashboard-container">
+        <div className="fb-main-grid-executive">
 
         {/* 1st COLUMN: ELITE PROFILE & STREAK */}
         <aside className="fb-left-column">
@@ -202,11 +226,15 @@ const Dashboard = () => {
                   ) : (
                     <>{(user?.firstName || user?.first_name || user?.name || user?.email || '?')[0].toUpperCase()}{(user?.lastName || user?.last_name || '')[0]?.toUpperCase()}</>
                   )}
-                  <div className="elite-status-pulsar"></div>
                 </div>
                 <div className="elite-id-stack">
-                  <strong>{user?.firstName ? `${user.firstName} ${user.lastName || ''}` : (user?.first_name ? `${user.first_name} ${user.last_name || ''}` : (user?.name || 'Utilisateur'))}</strong>
-                  <span className="elite-rank-tag">{user?.role === 'organization' ? 'COMPTE ENTREPRISE' : 'RANG : ÉLITE PLATINE'}</span>
+                  <strong className="name-with-badge">
+                    {user?.firstName ? `${user.firstName} ${user.lastName || ''}` : (user?.first_name ? `${user.first_name} ${user.last_name || ''}` : (user?.name || 'Utilisateur'))}
+                    {user?.badge_type && (
+                      <BadgeIcon type={user.badge_type} size={43} />
+                    )}
+                  </strong>
+                  <span className="elite-alias-tag">@{generateAlias(user)}</span>
                 </div>
               </div>
 
@@ -237,7 +265,7 @@ const Dashboard = () => {
                   <div className="action-icon-circle grey"><MoreHorizontal size={18} /></div>
                   <span>Paramètres</span>
                 </div>
-                <div className="elite-action-item" onClick={() => navigate('/download')}>
+                <div className="elite-action-item" onClick={() => setShowInstallModal(true)}>
                   <div className="action-icon-circle blue"><Smartphone size={18} /></div>
                   <span>Installer l'App</span>
                 </div>
@@ -297,7 +325,6 @@ const Dashboard = () => {
                 <span onClick={() => navigate('/about')}>Infos</span>
                 <span onClick={() => navigate('/ad-preferences')}>Préférences Pubs</span>
                 <span onClick={() => navigate('/advertising')}>Publicité</span>
-                <span onClick={() => navigate('/download')}>Application</span>
               </div>
               <p className="lnk-copyright">Brainet Corporation © 2026</p>
             </div>
@@ -561,11 +588,6 @@ const Dashboard = () => {
               <span className="premium-tooltip">Succès & Badges</span>
             </NavLink>
 
-            <NavLink to="/dashboard/ai-brainet" className={({ isActive }) => `nav-item-elite ai-trigger ${isActive ? 'active' : ''}`}>
-              <Sparkles size={20} />
-              <span className="premium-tooltip">IA Brainet</span>
-            </NavLink>
-
             <NavLink to="/dashboard/feedback" className={({ isActive }) => `nav-item-elite feedback-item ${isActive ? 'active' : ''}`}>
               <MessageCircle size={20} />
               <span className="premium-tooltip">Feedback</span>
@@ -595,8 +617,14 @@ const Dashboard = () => {
           </div>
         </nav>
 
+        </div>
       </div>
-    </div>
+      
+      <AppInstallModal 
+        isOpen={showInstallModal} 
+        onClose={() => setShowInstallModal(false)} 
+      />
+    </>
   );
 };
 

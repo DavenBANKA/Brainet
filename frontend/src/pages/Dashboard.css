@@ -186,31 +186,32 @@
   /* Subtle shadow on the image itself */
 }
 
-.elite-status-pulsar {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 12px;
-  height: 12px;
-  background: #10b981;
-  border: 2.5px solid white;
-  border-radius: 50%;
-  animation: elitePulsate 2s infinite;
-}
+/* Elite status pulsar supprimé */
 
 .elite-id-stack strong {
-  display: block;
+  display: flex;
+  align-items: center;
   font-size: 1rem;
   color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 
-.elite-rank-tag {
-  font-size: 0.6rem;
-  font-weight: 800;
-  color: var(--accent-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+.name-with-badge {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.name-with-badge .badge-icon {
+  margin-left: -8px;
+  transform: translateY(2px);
+}
+
+.elite-alias-tag {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
 }
 
 .elite-xp-engine {
@@ -357,7 +358,7 @@
   letter-spacing: 0.1em;
   margin-bottom: 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #60a5fa;
+  color: #1d4ed8;
   text-transform: uppercase;
 }
 
@@ -795,7 +796,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #3b82f6;
+  color: #2563eb;
   /* Professional Blue */
   transition: all 0.3s ease;
 }
@@ -1550,7 +1551,7 @@
 }
 
 .sparkle-blue {
-  color: #60a5fa;
+  color: #1d4ed8;
 }
 
 .teaser-text-stack h4 {

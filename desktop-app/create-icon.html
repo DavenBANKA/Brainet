@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Générateur d'icône Brainet</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        canvas { border: 1px solid #ccc; margin: 20px 0; }
+        button { padding: 10px 20px; margin: 5px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .icon-preview { display: flex; gap: 20px; align-items: center; }
+    </style>
+</head>
+<body>
+    <h1>Générateur d'icône Brainet</h1>
+    <p>Cet outil génère une icône temporaire pour votre application. Remplacez-la par votre vrai logo.</p>
+    
+    <div class="icon-preview">
+        <canvas id="iconCanvas" width="512" height="512"></canvas>
+        <div>
+            <h3>Instructions:</h3>
+            <ol>
+                <li>Cliquez sur "Générer icône" pour créer une icône temporaire</li>
+                <li>Clic droit → "Enregistrer l'image sous" → Sauvez comme "icon.png"</li>
+                <li>Placez le fichier dans le dossier "assets/"</li>
+                <li>Convertissez en .ico sur <a href="https://convertio.co/png-ico/" target="_blank">convertio.co</a></li>
+            </ol>
+        </div>
+    </div>
+    
+    <button onclick="generateIcon()">Générer icône</button>
+    <button onclick="downloadIcon()">Télécharger PNG</button>
+    
+    <script>
+        function generateIcon() {
+            const canvas = document.getElementById('iconCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Fond gradient
+            const gradient = ctx.createLinearGradient(0, 0, 512, 512);
+            gradient.addColorStop(0, '#2563eb');
+            gradient.addColorStop(1, '#1d4ed8');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 512, 512);
+            
+            // Bordure arrondie
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, 512, 512, 80);
+            ctx.fill();
+            
+            ctx.globalCompositeOperation = 'source-over';
+            
+            // Lettre B
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 300px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('B', 256, 256);
+            
+            // Ombre
+            ctx.shadowColor = 'rgba(0,0,0,0.3)';
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetX = 5;
+            ctx.shadowOffsetY = 5;
+        }
+        
+        function downloadIcon() {
+            const canvas = document.getElementById('iconCanvas');
+            const link = document.createElement('a');
+            link.download = 'icon.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        // Générer automatiquement au chargement
+        window.onload = generateIcon;
+    </script>
+</body>
+</html>

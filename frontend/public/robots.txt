@@ -71,7 +71,6 @@ Disallow: /shop
 Disallow: /favorites
 Disallow: /calendar
 Disallow: /constellation
-Disallow: /ai-brainet
 Disallow: /feedback
 Disallow: /help
 

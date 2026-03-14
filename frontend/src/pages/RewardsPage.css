@@ -255,8 +255,8 @@
 .gallery-count {
     font-size: 0.7rem;
     font-weight: 800;
-    color: #378fe9;
-    background: rgba(55, 143, 233, 0.1);
+    color: #2563eb;
+    background: rgba(37, 99, 235, 0.1);
     padding: 6px 14px;
     border-radius: 100px;
 }
@@ -673,7 +673,7 @@
 
 .mini-icon.blue {
     background: #eff6ff;
-    color: #3b82f6;
+    color: #2563eb;
 }
 
 .mini-icon.purple {
@@ -1000,7 +1000,7 @@
 }
 
 .blue-btn {
-    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
 }
 
 .gold-btn {

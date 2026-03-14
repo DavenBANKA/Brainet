@@ -11,6 +11,11 @@
     line-height: 0;
 }
 
+/* Badge spécifique pour le profil */
+.profile-identity-info .badge-icon {
+    margin-left: -14px;
+}
+
 .badge-icon img {
     display: block;
     object-fit: contain;

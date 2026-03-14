@@ -210,6 +210,20 @@
     text-overflow: ellipsis;
 }
 
+.conv-name-with-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.conv-name-with-badge .badge-icon {
+    margin-left: -6px;
+    transform: translateY(1px);
+    flex-shrink: 0;
+}
+
 .conv-time {
     font-size: 0.75rem;
     color: var(--wa-text-secondary);
@@ -318,6 +332,17 @@
     margin: 0;
 }
 
+.chat-user-name-with-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.chat-user-name-with-badge .badge-icon {
+    margin-left: -8px;
+    transform: translateY(1px);
+}
+
 .chat-user-info span {
     font-size: 0.8rem;
     color: var(--wa-text-secondary);
@@ -390,6 +415,17 @@
     font-weight: 600;
     color: var(--wa-accent);
     line-height: 16px;
+}
+
+.message-sender-name-with-badge {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.message-sender-name-with-badge .badge-icon {
+    margin-left: -4px;
+    transform: translateY(1px);
 }
 
 .message-bubble {

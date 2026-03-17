@@ -499,18 +499,39 @@ router.post('/login', async (req, res) => {
     }
 
     // RÉ©cupÉ©rer l'É©tudiant avec son organisation
-    const { data: student, error } = await supabase
-      .from('students')
-      .select(`
-        *,
-        organizations (
-          id,
-          name,
-          status
-        )
-      `)
-      .eq('email', email)
-      .single();
+    let student = null;
+    let error = null;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT s.*, json_build_object('id', o.id, 'name', o.name, 'status', o.status) AS organizations
+           FROM students s
+           LEFT JOIN organizations o ON o.id = s.organization_id
+           WHERE s.email = $1
+           LIMIT 1`,
+          [email]
+        );
+        student = rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG login student fetch failed, fallback Supabase:', pgError.message);
+      }
+    }
+    if (!student) {
+      const result = await supabase
+        .from('students')
+        .select(`
+          *,
+          organizations (
+            id,
+            name,
+            status
+          )
+        `)
+        .eq('email', email)
+        .single();
+      student = result.data;
+      error = result.error;
+    }
 
     if (error || !student) {
       return res.status(401).json({
@@ -538,11 +559,29 @@ router.post('/login', async (req, res) => {
     const token = generateToken(student.id, student.email, 'student');
 
     // VÉ©rifier si l'É©tudiant a dÉ©jÉ  une inscription active
-    const { data: enrollments } = await supabase
-      .from('enrollments')
-      .select('*, courses(*)')
-      .eq('student_id', student.id)
-      .eq('status', 'active');
+    let enrollments = [];
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT e.*, row_to_json(c.*) AS courses
+           FROM enrollments e
+           LEFT JOIN courses c ON c.id = e.course_id
+           WHERE e.student_id = $1 AND e.status = 'active'`,
+          [student.id]
+        );
+        enrollments = rows || [];
+      } catch (pgError) {
+        console.warn('PG login enrollments fetch failed, fallback Supabase:', pgError.message);
+      }
+    }
+    if (enrollments.length === 0) {
+      const { data } = await supabase
+        .from('enrollments')
+        .select('*, courses(*)')
+        .eq('student_id', student.id)
+        .eq('status', 'active');
+      enrollments = data || [];
+    }
 
     res.json({
       message: 'Connexion rÉ©ussie',
@@ -574,22 +613,54 @@ router.post('/choose-course', async (req, res) => {
     }
 
     // VÉ©rifier que l'É©tudiant existe
-    const { data: student, error: studentError } = await supabase
-      .from('students')
-      .select('*')
-      .eq('id', studentId)
-      .single();
+    let student = null;
+    let studentError = null;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query('SELECT * FROM students WHERE id = $1 LIMIT 1', [studentId]);
+        student = rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG choose-course student fetch failed, fallback Supabase:', pgError.message);
+      }
+    }
+    if (!student) {
+      const result = await supabase
+        .from('students')
+        .select('*')
+        .eq('id', studentId)
+        .single();
+      student = result.data;
+      studentError = result.error;
+    }
 
     if (studentError || !student) {
       return res.status(404).json({ error: 'É‰tudiant non trouvÉ©' });
     }
 
     // VÉ©rifier si l'É©tudiant est dÉ©jÉ  inscrit É  ce cours spÉ©cifique
-    const { data: existingEnrollment } = await supabase
-      .from('enrollments')
-      .select('*, courses(*)')
-      .eq('student_id', studentId)
-      .eq('status', 'active');
+    let existingEnrollment = [];
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT e.*, row_to_json(c.*) AS courses
+           FROM enrollments e
+           LEFT JOIN courses c ON c.id = e.course_id
+           WHERE e.student_id = $1 AND e.status = 'active'`,
+          [studentId]
+        );
+        existingEnrollment = rows || [];
+      } catch (pgError) {
+        console.warn('PG choose-course enrollments fetch failed, fallback Supabase:', pgError.message);
+      }
+    }
+    if (existingEnrollment.length === 0) {
+      const { data } = await supabase
+        .from('enrollments')
+        .select('*, courses(*)')
+        .eq('student_id', studentId)
+        .eq('status', 'active');
+      existingEnrollment = data || [];
+    }
 
     // VÉ©rifier si l'É©tudiant suit dÉ©jÉ  un cours avec le mÉªme sujet
     const alreadyEnrolled = existingEnrollment?.some(
@@ -610,27 +681,47 @@ router.post('/choose-course', async (req, res) => {
 
     // CrÉ©er le cours avec seulement les mÉ©tadonnÉ©es
     const courseId = crypto.randomUUID();
-    const { data: course, error: courseError } = await supabase
-      .from('courses')
-      .insert({
-        id: courseId,
-        title: `Formation complète en ${subject}`,
-        description: `Cours de 30 jours pour maîtriser ${subject}`,
-        duration_days: 30
-      })
-      .select()
-      .single();
+    let course = null;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `INSERT INTO courses (id, title, description, duration_days)
+           VALUES ($1, $2, $3, 30)
+           RETURNING *`,
+          [courseId, `Formation complète en ${subject}`, `Cours de 30 jours pour maîtriser ${subject}`]
+        );
+        course = rows[0];
+        await pgPool.query(
+          `INSERT INTO course_metadata (course_id, subject, level) VALUES ($1, $2, $3)`,
+          [course.id, subject, level || 'dÉ©butant']
+        );
+      } catch (pgError) {
+        console.warn('PG choose-course insert failed, fallback Supabase:', pgError.message);
+      }
+    }
+    if (!course) {
+      const { data, error: courseError } = await supabase
+        .from('courses')
+        .insert({
+          id: courseId,
+          title: `Formation complète en ${subject}`,
+          description: `Cours de 30 jours pour maîtriser ${subject}`,
+          duration_days: 30
+        })
+        .select()
+        .single();
 
-    if (courseError) throw courseError;
+      if (courseError) throw courseError;
+      course = data;
 
-    // Stocker les mÉ©tadonnÉ©es
-    await supabase
-      .from('course_metadata')
-      .insert({
-        course_id: course.id,
-        subject: subject,
-        level: level || 'dÉ©butant'
-      });
+      await supabase
+        .from('course_metadata')
+        .insert({
+          course_id: course.id,
+          subject: subject,
+          level: level || 'dÉ©butant'
+        });
+    }
 
     // Inscrire l'É©tudiant au cours
     const enrollment = await studentService.enrollStudent(
@@ -643,32 +734,92 @@ router.post('/choose-course', async (req, res) => {
     console.log(`ðŸ“š GÉ©nÉ©ration du module jour 1 pour "${subject}"...`);
     try {
       const module = await aiCourseGenerator.generateDailyModule(subject, 1, level || 'dÉ©butant');
-      await supabase
-        .from('daily_modules')
-        .insert({
-          course_id: course.id,
-          day_number: module.day_number,
-          title: module.title,
-          content: module.content,
-          exercises: module.exercises,
-          daily_quiz: module.daily_quiz,
-          estimated_duration: module.estimated_duration || 120
-        });
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          await pgPool.query(
+            `INSERT INTO daily_modules (course_id, day_number, title, content, exercises, daily_quiz, estimated_duration)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [
+              course.id,
+              module.day_number,
+              module.title,
+              JSON.stringify(module.content),
+              JSON.stringify(module.exercises),
+              JSON.stringify(module.daily_quiz),
+              module.estimated_duration || 120
+            ]
+          );
+        } catch (pgError) {
+          await supabase
+            .from('daily_modules')
+            .insert({
+              course_id: course.id,
+              day_number: module.day_number,
+              title: module.title,
+              content: module.content,
+              exercises: module.exercises,
+              daily_quiz: module.daily_quiz,
+              estimated_duration: module.estimated_duration || 120
+            });
+        }
+      } else {
+        await supabase
+          .from('daily_modules')
+          .insert({
+            course_id: course.id,
+            day_number: module.day_number,
+            title: module.title,
+            content: module.content,
+            exercises: module.exercises,
+            daily_quiz: module.daily_quiz,
+            estimated_duration: module.estimated_duration || 120
+          });
+      }
       console.log(`œ… Module jour 1 gÉ©nÉ©rÉ©`);
     } catch (error) {
       console.error(`Œ Erreur module jour 1, utilisation du fallback`);
       const fallback = aiCourseGenerator.generateModuleFallback(subject, 1);
-      await supabase
-        .from('daily_modules')
-        .insert({
-          course_id: course.id,
-          day_number: fallback.day_number,
-          title: fallback.title,
-          content: fallback.content,
-          exercises: fallback.exercises,
-          daily_quiz: fallback.daily_quiz,
-          estimated_duration: fallback.estimated_duration
-        });
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          await pgPool.query(
+            `INSERT INTO daily_modules (course_id, day_number, title, content, exercises, daily_quiz, estimated_duration)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [
+              course.id,
+              fallback.day_number,
+              fallback.title,
+              JSON.stringify(fallback.content),
+              JSON.stringify(fallback.exercises),
+              JSON.stringify(fallback.daily_quiz),
+              fallback.estimated_duration
+            ]
+          );
+        } catch (pgError) {
+          await supabase
+            .from('daily_modules')
+            .insert({
+              course_id: course.id,
+              day_number: fallback.day_number,
+              title: fallback.title,
+              content: fallback.content,
+              exercises: fallback.exercises,
+              daily_quiz: fallback.daily_quiz,
+              estimated_duration: fallback.estimated_duration
+            });
+        }
+      } else {
+        await supabase
+          .from('daily_modules')
+          .insert({
+            course_id: course.id,
+            day_number: fallback.day_number,
+            title: fallback.title,
+            content: fallback.content,
+            exercises: fallback.exercises,
+            daily_quiz: fallback.daily_quiz,
+            estimated_duration: fallback.estimated_duration
+          });
+      }
     }
 
     // Les autres modules seront gÉ©nÉ©rÉ©s automatiquement jour par jour
@@ -708,11 +859,27 @@ router.get('/me', authenticateToken, async (req, res) => {
     const { userId, role } = req.user;
     const table = role === 'student' ? 'students' : 'organizations';
 
-    const { data, error } = await supabase
-      .from(table)
-      .select('*')
-      .eq('id', userId)
-      .single();
+    let data = null;
+    let error = null;
+
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(`SELECT * FROM ${table} WHERE id = $1 LIMIT 1`, [userId]);
+        data = rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG /me fetch failed, fallback Supabase:', pgError.message);
+      }
+    }
+
+    if (!data) {
+      const result = await supabase
+        .from(table)
+        .select('*')
+        .eq('id', userId)
+        .single();
+      data = result.data;
+      error = result.error;
+    }
 
     if (error || !data) {
       return res.status(404).json({ error: 'Utilisateur non trouvÉ©' });

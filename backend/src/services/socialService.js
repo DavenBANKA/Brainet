@@ -139,6 +139,25 @@ export const socialService = {
     // RÉ©cupÉ©rer les matches intelligents (Mentors / Pairs)
     async getMatches(userId, limit = 3) {
         try {
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const pgMatches = await pgPool.query(
+                        'SELECT * FROM get_smart_matches($1, $2)',
+                        [userId, limit]
+                    );
+
+                    const matches = pgMatches.rows || [];
+                    const enriched = await Promise.all(matches.map(async (m) => {
+                        const profile = await this._fetchAuthorProfile(m.mentor_id, 'student');
+                        return { ...m, profile };
+                    }));
+
+                    return enriched;
+                } catch (pgError) {
+                    console.warn('PostgreSQL getMatches failed, fallback Supabase:', pgError.message);
+                }
+            }
+
             const { data: matches, error } = await supabase.rpc('get_smart_matches', {
                 learner_uuid: userId,
                 limit_val: limit
@@ -168,6 +187,18 @@ export const socialService = {
     // RÉ©cupÉ©rer les posts "Trending" (Virole / TikTok style)
     async getTrendingFeed(limit = 10, offset = 0, viewerId = null, viewerType = 'student') {
         try {
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const pgPosts = await pgPool.query(
+                        'SELECT * FROM get_trending_posts($1, $2)',
+                        [limit, offset]
+                    );
+                    return this._enrichPosts(pgPosts.rows || [], viewerId, viewerType);
+                } catch (pgError) {
+                    console.warn('PostgreSQL getTrendingFeed failed, fallback Supabase:', pgError.message);
+                }
+            }
+
             const { data: posts, error } = await supabase.rpc('get_trending_posts', {
                 limit_val: limit,
                 offset_val: offset
@@ -1298,6 +1329,24 @@ export const socialService = {
     // RÉ©cupÉ©rer la liste des personnes suivies
     async getFollowing(userId) {
         try {
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const pgFollows = await pgPool.query(
+                        'SELECT following_id, following_type FROM social_follows WHERE follower_id = $1',
+                        [userId]
+                    );
+
+                    const enriched = await Promise.all((pgFollows.rows || []).map(async f => {
+                        const profile = await this._fetchAuthorProfile(f.following_id, f.following_type);
+                        return { ...f, profile };
+                    }));
+
+                    return enriched;
+                } catch (pgError) {
+                    console.warn('PostgreSQL getFollowing failed, fallback Supabase:', pgError.message);
+                }
+            }
+
             const { data, error } = await supabase
                 .from('social_follows')
                 .select('following_id, following_type')
@@ -1320,6 +1369,24 @@ export const socialService = {
     // RÉ©cupÉ©rer la liste des abonnÉ©s
     async getFollowers(userId) {
         try {
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const pgFollows = await pgPool.query(
+                        'SELECT follower_id, follower_type FROM social_follows WHERE following_id = $1',
+                        [userId]
+                    );
+
+                    const enriched = await Promise.all((pgFollows.rows || []).map(async f => {
+                        const profile = await this._fetchAuthorProfile(f.follower_id, f.follower_type);
+                        return { ...f, profile };
+                    }));
+
+                    return enriched;
+                } catch (pgError) {
+                    console.warn('PostgreSQL getFollowers failed, fallback Supabase:', pgError.message);
+                }
+            }
+
             const { data, error } = await supabase
                 .from('social_follows')
                 .select('follower_id, follower_type')
@@ -1405,6 +1472,93 @@ export const socialService = {
         }
 
         const isoStart = startDate.toISOString();
+
+        if (isPostgresConfigured() && pgPool) {
+            try {
+                const followsPromise = pgPool.query(
+                    `SELECT created_at, follower_id, follower_type
+                     FROM social_follows
+                     WHERE following_id = $1 AND created_at >= $2`,
+                    [userId, isoStart]
+                );
+
+                const postsPromise = pgPool.query(
+                    `SELECT id, views_count, created_at
+                     FROM social_posts
+                     WHERE author_id = $1`,
+                    [userId]
+                );
+
+                const [followsRes, postsRes] = await Promise.all([followsPromise, postsPromise]);
+                const newFollows = followsRes.rows || [];
+                const myPosts = postsRes.rows || [];
+
+                const myPostIds = myPosts.map(p => p.id);
+                const totalViews = myPosts.reduce((acc, p) => acc + (p.views_count || 0), 0);
+
+                let likes = [];
+                let comments = [];
+
+                if (myPostIds.length > 0) {
+                    const [likesRes, commentsRes] = await Promise.all([
+                        pgPool.query(
+                            `SELECT created_at FROM social_likes
+                             WHERE post_id = ANY($1::uuid[]) AND created_at >= $2`,
+                            [myPostIds, isoStart]
+                        ),
+                        pgPool.query(
+                            `SELECT created_at FROM social_comments
+                             WHERE post_id = ANY($1::uuid[]) AND created_at >= $2`,
+                            [myPostIds, isoStart]
+                        )
+                    ]);
+                    likes = likesRes.rows || [];
+                    comments = commentsRes.rows || [];
+                }
+
+                const bucketsCount = period === 'day' ? 24 : (period === 'week' ? 7 : 30);
+                const engagementHistory = new Array(bucketsCount).fill(0);
+
+                const addToBucket = (dateStr) => {
+                    const date = new Date(dateStr);
+                    let index = 0;
+
+                    if (period === 'day') {
+                        const diffMs = date - startDate;
+                        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+                        if (diffHours >= 0 && diffHours < 24) index = diffHours;
+                    } else {
+                        const diffMs = date - startDate;
+                        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+                        if (diffDays >= 0 && diffDays < bucketsCount) index = diffDays;
+                    }
+                    if (index < engagementHistory.length) engagementHistory[index]++;
+                };
+
+                likes.forEach(l => addToBucket(l.created_at));
+                comments.forEach(c => addToBucket(c.created_at));
+
+                const followersCloud = newFollows.map((f, i) => {
+                    const hash = (f.follower_id || 'x').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+                    return {
+                        x: (hash * (i + 1)) % 90 + 5,
+                        y: (hash * (i + 2)) % 80 + 10,
+                        size: (hash % 10) + 4
+                    };
+                });
+
+                return {
+                    views: totalViews,
+                    likes: likes.length,
+                    comments: comments.length,
+                    newFollowers: newFollows.length,
+                    engagementHistory,
+                    followersCloud
+                };
+            } catch (pgError) {
+                console.warn('PostgreSQL getSocialAnalytics failed, fallback Supabase:', pgError.message);
+            }
+        }
 
         // 1. FOLLOWERS GROWTH (Real Data)
         // Note: filtered by following_id = ME

@@ -4,15 +4,21 @@ import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 export const studentService = {
   // CrÉ©er un É©tudiant
   async createStudent(studentData) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `INSERT INTO students (name, email) VALUES ($1, $2) RETURNING *`,
+          [studentData.name, studentData.email]
+        );
+        return rows[0];
+      } catch (pgError) {
+        console.warn('PG createStudent failed:', pgError.message);
+      }
+    }
     const { data, error } = await supabase
       .from('students')
-      .insert({
-        name: studentData.name,
-        email: studentData.email
-      })
-      .select()
-      .single();
-
+      .insert({ name: studentData.name, email: studentData.email })
+      .select().single();
     if (error) throw error;
     return data;
   },
@@ -43,53 +49,76 @@ export const studentService = {
 
   // RÉ©cupÉ©rer un groupe par son ID
   async getGroupById(groupId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT og.*, COUNT(sg.student_id)::int AS member_count
+           FROM organization_groups og
+           LEFT JOIN student_groups sg ON sg.group_id = og.id
+           WHERE og.id = $1
+           GROUP BY og.id LIMIT 1`,
+          [groupId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG getGroupById failed:', pgError.message);
+      }
+    }
     const { data: group, error } = await supabase
       .from('organization_groups')
-      .select(`
-        *,
-        members: student_groups(count)
-      `)
-      .eq('id', groupId)
-      .single();
-
+      .select(`*, members: student_groups(count)`)
+      .eq('id', groupId).single();
     if (error) throw error;
-
-    return {
-      ...group,
-      member_count: group.members?.[0]?.count || 0
-    };
+    return { ...group, member_count: group.members?.[0]?.count || 0 };
   },
 
   // Inscrire un É©tudiant É  un cours
   async enrollStudent(studentId, courseId, startDate) {
-    const { data, error } = await supabase
-      .from('enrollments')
-      .insert({
-        student_id: studentId,
-        course_id: courseId,
-        start_date: startDate || new Date().toISOString().split('T')[0],
-        current_day: 1,
-        status: 'active'
-      })
-      .select()
-      .single();
-
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `INSERT INTO enrollments (student_id, course_id, start_date, current_day, status)
+           VALUES ($1, $2, $3, 1, 'active') RETURNING *`,
+          [studentId, courseId, startDate || new Date().toISOString().split('T')[0]]
+        );
+        return rows[0];
+      } catch (pgError) {
+        console.warn('PG enrollStudent failed:', pgError.message);
+      }
+    }
+    const { data, error } = await supabase.from('enrollments').insert({
+      student_id: studentId, course_id: courseId,
+      start_date: startDate || new Date().toISOString().split('T')[0],
+      current_day: 1, status: 'active'
+    }).select().single();
     if (error) throw error;
     return data;
   },
 
   // RÉ©cupÉ©rer les inscriptions d'un É©tudiant (avec mise à jour auto du jour actuel)
   async getEnrollments(studentId) {
-    const { data: enrollments, error } = await supabase
-      .from('enrollments')
-      .select(`
-        *,
-        courses (*)
-      `)
-      .eq('student_id', studentId)
-      .neq('status', 'cancelled');
-
-    if (error) throw error;
+    let enrollments;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT e.*, row_to_json(c.*) AS courses
+           FROM enrollments e
+           LEFT JOIN courses c ON c.id = e.course_id
+           WHERE e.student_id = $1 AND e.status != 'cancelled'`,
+          [studentId]
+        );
+        enrollments = rows;
+      } catch (pgError) {
+        console.warn('PG getEnrollments failed:', pgError.message);
+      }
+    }
+    if (!enrollments) {
+      const { data, error } = await supabase.from('enrollments')
+        .select(`*, courses (*)`)
+        .eq('student_id', studentId).neq('status', 'cancelled');
+      if (error) throw error;
+      enrollments = data;
+    }
 
     // Mise à jour automatique du current_day basÉ© sur la date
     const updatedEnrollments = await Promise.all(enrollments.map(async (enrollment) => {
@@ -106,12 +135,19 @@ export const studentService = {
 
 
       if (actualCurrentDay !== enrollment.current_day) {
-        const { data: updated } = await supabase
-          .from('enrollments')
-          .update({ current_day: actualCurrentDay })
-          .eq('id', enrollment.id)
-          .select('*, courses(*)')
-          .single();
+        if (isPostgresConfigured() && pgPool) {
+          try {
+            const { rows } = await pgPool.query(
+              `UPDATE enrollments SET current_day = $1 WHERE id = $2 RETURNING *`,
+              [actualCurrentDay, enrollment.id]
+            );
+            if (rows[0]) return { ...rows[0], courses: enrollment.courses };
+          } catch (pgError) {
+            console.warn('PG update enrollment day failed:', pgError.message);
+          }
+        }
+        const { data: updated } = await supabase.from('enrollments')
+          .update({ current_day: actualCurrentDay }).eq('id', enrollment.id).select('*, courses(*)').single();
         return updated || enrollment;
       }
       return enrollment;
@@ -122,27 +158,46 @@ export const studentService = {
 
   // RÉ©cupÉ©rer une inscription spÉ©cifique par son ID
   async getEnrollmentById(enrollmentId) {
-    const { data, error } = await supabase
-      .from('enrollments')
-      .select('*, courses(*)')
-      .eq('id', enrollmentId)
-      .neq('status', 'cancelled')
-      .single();
-
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT e.*, row_to_json(c.*) AS courses
+           FROM enrollments e
+           LEFT JOIN courses c ON c.id = e.course_id
+           WHERE e.id = $1 AND e.status != 'cancelled' LIMIT 1`,
+          [enrollmentId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG getEnrollmentById failed:', pgError.message);
+      }
+    }
+    const { data, error } = await supabase.from('enrollments')
+      .select('*, courses(*)').eq('id', enrollmentId).neq('status', 'cancelled').single();
     if (error) throw error;
     return data;
   },
 
   // Mettre É  jour automatiquement le current_day basÉ© sur la date d'inscription
   async updateEnrollmentProgress(enrollmentId) {
-    // RÉ©cupÉ©rer l'inscription
-    const { data: enrollment, error: fetchError } = await supabase
-      .from('enrollments')
-      .select('created_at, start_date, current_day')
-      .eq('id', enrollmentId)
-      .single();
-
-    if (fetchError) throw fetchError;
+    let enrollment;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT created_at, start_date, current_day FROM enrollments WHERE id = $1 LIMIT 1`,
+          [enrollmentId]
+        );
+        enrollment = rows[0];
+      } catch (pgError) {
+        console.warn('PG fetch enrollment for progress failed:', pgError.message);
+      }
+    }
+    if (!enrollment) {
+      const { data, error: fetchError } = await supabase.from('enrollments')
+        .select('created_at, start_date, current_day').eq('id', enrollmentId).single();
+      if (fetchError) throw fetchError;
+      enrollment = data;
+    }
 
     // Calculer le jour actuel basé sur la date d'inscription (jours calendaires)
     const enrollmentDate = new Date(enrollment.created_at || enrollment.start_date);
@@ -157,14 +212,24 @@ export const studentService = {
 
     // Mettre É  jour seulement si le jour a changÉ©
     if (actualCurrentDay !== enrollment.current_day) {
-      const { data, error: updateError } = await supabase
-        .from('enrollments')
-        .update({ current_day: actualCurrentDay })
-        .eq('id', enrollmentId)
-        .select()
-        .single();
-
-      if (updateError) throw updateError;
+      let data;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(
+            `UPDATE enrollments SET current_day = $1 WHERE id = $2 RETURNING *`,
+            [actualCurrentDay, enrollmentId]
+          );
+          data = rows[0];
+        } catch (pgError) {
+          console.warn('PG update progress failed:', pgError.message);
+        }
+      }
+      if (!data) {
+        const { data: updated, error: updateError } = await supabase.from('enrollments')
+          .update({ current_day: actualCurrentDay }).eq('id', enrollmentId).select().single();
+        if (updateError) throw updateError;
+        data = updated;
+      }
 
       // Update AI Predictions based on new progress
       try {
@@ -183,12 +248,29 @@ export const studentService = {
 
   // RÉ©cupÉ©rer les notifications d'un É©tudiant
   async getNotifications(studentId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT sn.*,
+              row_to_json(o.*) AS organization,
+              row_to_json(g.*) AS "group"
+           FROM student_notifications sn
+           LEFT JOIN organizations o ON o.id = sn.organization_id
+           LEFT JOIN organization_groups g ON g.id = sn.group_id
+           WHERE sn.student_id = $1
+           ORDER BY sn.created_at DESC`,
+          [studentId]
+        );
+        return rows;
+      } catch (pgError) {
+        console.warn('PG getNotifications failed:', pgError.message);
+      }
+    }
     const { data: notifications, error } = await supabase
       .from('student_notifications')
       .select('*')
       .eq('student_id', studentId)
       .order('created_at', { ascending: false });
-
     if (error) throw error;
 
     // Manual population of organization and group
@@ -219,23 +301,37 @@ export const studentService = {
 
   // Marquer une notification comme lue
   async markNotificationRead(studentId, notificationId) {
-    const { error } = await supabase
-      .from('student_notifications')
-      .update({ read: true })
-      .eq('id', notificationId)
-      .eq('student_id', studentId);
-
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        await pgPool.query(
+          `UPDATE student_notifications SET read = true WHERE id = $1 AND student_id = $2`,
+          [notificationId, studentId]
+        );
+        return true;
+      } catch (pgError) {
+        console.warn('PG markNotificationRead failed:', pgError.message);
+      }
+    }
+    const { error } = await supabase.from('student_notifications').update({ read: true })
+      .eq('id', notificationId).eq('student_id', studentId);
     if (error) throw error;
     return true;
   },
 
   async markAllNotificationsRead(studentId) {
-    const { error } = await supabase
-      .from('student_notifications')
-      .update({ read: true })
-      .eq('student_id', studentId)
-      .eq('read', false);
-
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        await pgPool.query(
+          `UPDATE student_notifications SET read = true WHERE student_id = $1 AND read = false`,
+          [studentId]
+        );
+        return true;
+      } catch (pgError) {
+        console.warn('PG markAllNotificationsRead failed:', pgError.message);
+      }
+    }
+    const { error } = await supabase.from('student_notifications').update({ read: true })
+      .eq('student_id', studentId).eq('read', false);
     if (error) throw error;
     return true;
   },
@@ -331,47 +427,60 @@ export const studentService = {
   // Rejoindre une organisation via code d'accès
   async joinOrganizationByCode(studentId, accessCode) {
     if (!accessCode) throw new Error("Code requis");
-
-    // 1. Trouver l'organisation
-    const { data: org } = await supabase
-      .from('organizations')
-      .select('id, name, default_group_id') // Assuming default_group_id exists or we pick one
-      .eq('access_code', accessCode)
-      .single();
-
-    if (!org) {
-      throw new Error("Code d'accès invalide. Aucune organisation trouvée.");
+    let org;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT id, name, default_group_id FROM organizations WHERE access_code = $1 LIMIT 1`,
+          [accessCode]
+        );
+        org = rows[0];
+      } catch (pgError) {
+        console.warn('PG find org by code failed:', pgError.message);
+      }
     }
-
-    // 2. Mettre à jour l'étudiant
-    const { error: updateError } = await supabase
-      .from('students')
-      .update({ organization_id: org.id })
-      .eq('id', studentId);
-
-    if (updateError) throw updateError;
-
-    // 3. Ajouter au groupe par défaut si existe, ou au premier groupe trouvé
+    if (!org) {
+      const { data } = await supabase.from('organizations')
+        .select('id, name, default_group_id').eq('access_code', accessCode).single();
+      org = data;
+    }
+    if (!org) throw new Error("Code d'acc\u00e8s invalide. Aucune organisation trouv\u00e9e.");
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        await pgPool.query(`UPDATE students SET organization_id = $1 WHERE id = $2`, [org.id, studentId]);
+      } catch (pgError) {
+        console.warn('PG update student org failed:', pgError.message);
+        const { error: ue } = await supabase.from('students').update({ organization_id: org.id }).eq('id', studentId);
+        if (ue) throw ue;
+      }
+    } else {
+      const { error: ue } = await supabase.from('students').update({ organization_id: org.id }).eq('id', studentId);
+      if (ue) throw ue;
+    }
     let groupIdToJoin = org.default_group_id;
     if (!groupIdToJoin) {
-      const { data: groups } = await supabase
-        .from('organization_groups')
-        .select('id')
-        .eq('organization_id', org.id)
-        .limit(1);
-
-      if (groups && groups.length > 0) groupIdToJoin = groups[0].id;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(
+            `SELECT id FROM organization_groups WHERE organization_id = $1 LIMIT 1`, [org.id]
+          );
+          groupIdToJoin = rows[0]?.id;
+        } catch (pgError) {
+          const { data: groups } = await supabase.from('organization_groups').select('id').eq('organization_id', org.id).limit(1);
+          groupIdToJoin = groups?.[0]?.id;
+        }
+      } else {
+        const { data: groups } = await supabase.from('organization_groups').select('id').eq('organization_id', org.id).limit(1);
+        groupIdToJoin = groups?.[0]?.id;
+      }
     }
-
     if (groupIdToJoin) {
       try {
         await this.joinGroup(studentId, groupIdToJoin, accessCode);
       } catch (e) {
-        // Ignorer si déjà membre
         console.log("Auto-join group skipped or failed:", e.message);
       }
     }
-
     return { success: true, organization: org };
   },
 

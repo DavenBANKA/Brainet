@@ -1,5 +1,6 @@
 // Service de gÉ©nÉ©ration progressive des modules en arriÉ¨re-plan
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 import { aiCourseGenerator } from './aiCourseGenerator.js';
 
 export const progressiveModuleGenerator = {
@@ -9,12 +10,29 @@ export const progressiveModuleGenerator = {
 
     try {
       // RÉ©cupÉ©rer toutes les inscriptions actives
-      const { data: enrollments, error } = await supabase
-        .from('enrollments')
-        .select('*, courses(*), course_metadata:courses(course_metadata(*))')
-        .eq('status', 'active');
+      let enrollments = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(
+            `SELECT e.*, row_to_json(c.*) AS courses
+             FROM enrollments e
+             LEFT JOIN courses c ON c.id = e.course_id
+             WHERE e.status = 'active'`
+          );
+          enrollments = rows;
+        } catch (pgError) {
+          console.warn('PG checkAndGenerateModules enrollments failed:', pgError.message);
+        }
+      }
+      if (!enrollments) {
+        const { data, error } = await supabase
+          .from('enrollments')
+          .select('*, courses(*), course_metadata:courses(course_metadata(*))')
+          .eq('status', 'active');
 
-      if (error) throw error;
+        if (error) throw error;
+        enrollments = data;
+      }
 
       for (const enrollment of enrollments) {
         // 1. Mettre à jour la progression d'abord (current_day)
@@ -27,12 +45,27 @@ export const progressiveModuleGenerator = {
 
         if (actualCurrentDay !== enrollment.current_day) {
           console.log(`📈 Mise à jour du jour pour l'inscription ${enrollment.id}: ${enrollment.current_day} -> ${actualCurrentDay}`);
-          const { data: updatedEnrollment } = await supabase
-            .from('enrollments')
-            .update({ current_day: actualCurrentDay })
-            .eq('id', enrollment.id)
-            .select('*, courses(*)')
-            .single();
+          let updatedEnrollment = null;
+          if (isPostgresConfigured() && pgPool) {
+            try {
+              const { rows } = await pgPool.query(
+                `UPDATE enrollments SET current_day = $1 WHERE id = $2 RETURNING *`,
+                [actualCurrentDay, enrollment.id]
+              );
+              updatedEnrollment = rows[0] ? { ...rows[0], courses: enrollment.courses } : null;
+            } catch (pgError) {
+              console.warn('PG checkAndGenerateModules update day failed:', pgError.message);
+            }
+          }
+          if (!updatedEnrollment) {
+            const { data } = await supabase
+              .from('enrollments')
+              .update({ current_day: actualCurrentDay })
+              .eq('id', enrollment.id)
+              .select('*, courses(*)')
+              .single();
+            updatedEnrollment = data;
+          }
 
           if (updatedEnrollment) {
             activeEnrollment = updatedEnrollment;
@@ -70,12 +103,27 @@ export const progressiveModuleGenerator = {
       }
 
       // VÉ©rifier si le module existe dÉ©jÉ 
-      const { data: existingModule } = await supabase
-        .from('daily_modules')
-        .select('id')
-        .eq('course_id', courseId)
-        .eq('day_number', dayNumber)
-        .single();
+      let existingModule = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(
+            `SELECT id FROM daily_modules WHERE course_id = $1 AND day_number = $2 LIMIT 1`,
+            [courseId, dayNumber]
+          );
+          existingModule = rows[0] || null;
+        } catch (pgError) {
+          console.warn('PG generateMissingModulesForEnrollment existing module failed:', pgError.message);
+        }
+      }
+      if (!existingModule) {
+        const { data } = await supabase
+          .from('daily_modules')
+          .select('id')
+          .eq('course_id', courseId)
+          .eq('day_number', dayNumber)
+          .single();
+        existingModule = data;
+      }
 
       if (!existingModule) {
         console.log(`ðŸ“š GÉ©nÉ©ration du module jour ${dayNumber} pour le cours ${courseId}...`);
@@ -91,11 +139,26 @@ export const progressiveModuleGenerator = {
   async generateSingleModule(courseId, dayNumber, enrollment) {
     try {
       // RÉ©cupÉ©rer les mÉ©tadonnÉ©es du cours
-      const { data: metadata } = await supabase
-        .from('course_metadata')
-        .select('subject, level')
-        .eq('course_id', courseId)
-        .single();
+      let metadata = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(
+            `SELECT subject, level FROM course_metadata WHERE course_id = $1 LIMIT 1`,
+            [courseId]
+          );
+          metadata = rows[0] || null;
+        } catch (pgError) {
+          console.warn('PG generateSingleModule metadata failed:', pgError.message);
+        }
+      }
+      if (!metadata) {
+        const { data } = await supabase
+          .from('course_metadata')
+          .select('subject, level')
+          .eq('course_id', courseId)
+          .single();
+        metadata = data;
+      }
 
       const subject = metadata?.subject || 'Formation gÉ©nÉ©rale';
       const level = metadata?.level || 'dÉ©butant';
@@ -108,47 +171,124 @@ export const progressiveModuleGenerator = {
       );
 
       // InsÉ©rer dans la base de donnÉ©es
-      const { error } = await supabase
-        .from('daily_modules')
-        .insert({
-          course_id: courseId,
-          day_number: module.day_number,
-          title: module.title,
-          content: module.content,
-          exercises: module.exercises,
-          daily_quiz: module.daily_quiz,
-          estimated_duration: module.estimated_duration || 120
-        });
-
-      if (error) throw error;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          await pgPool.query(
+            `INSERT INTO daily_modules (course_id, day_number, title, content, exercises, daily_quiz, estimated_duration)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [
+              courseId,
+              module.day_number,
+              module.title,
+              module.content,
+              JSON.stringify(module.exercises),
+              JSON.stringify(module.daily_quiz),
+              module.estimated_duration || 120
+            ]
+          );
+        } catch (pgError) {
+          console.warn('PG generateSingleModule insert failed:', pgError.message);
+          const { error } = await supabase
+            .from('daily_modules')
+            .insert({
+              course_id: courseId,
+              day_number: module.day_number,
+              title: module.title,
+              content: module.content,
+              exercises: module.exercises,
+              daily_quiz: module.daily_quiz,
+              estimated_duration: module.estimated_duration || 120
+            });
+          if (error) throw error;
+        }
+      } else {
+        const { error } = await supabase
+          .from('daily_modules')
+          .insert({
+            course_id: courseId,
+            day_number: module.day_number,
+            title: module.title,
+            content: module.content,
+            exercises: module.exercises,
+            daily_quiz: module.daily_quiz,
+            estimated_duration: module.estimated_duration || 120
+          });
+        if (error) throw error;
+      }
 
       console.log(`œ… Module jour ${dayNumber} gÉ©nÉ©rÉ© avec succÉ¨s`);
     } catch (error) {
       console.error(`Œ Erreur gÉ©nÉ©ration module jour ${dayNumber}:`, error);
 
       // Utiliser le fallback en cas d'erreur
-      const { data: metadata } = await supabase
-        .from('course_metadata')
-        .select('subject')
-        .eq('course_id', courseId)
-        .single();
+      let metadata = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(
+            `SELECT subject FROM course_metadata WHERE course_id = $1 LIMIT 1`,
+            [courseId]
+          );
+          metadata = rows[0] || null;
+        } catch (pgError) {
+          console.warn('PG generateSingleModule fallback metadata failed:', pgError.message);
+        }
+      }
+      if (!metadata) {
+        const { data } = await supabase
+          .from('course_metadata')
+          .select('subject')
+          .eq('course_id', courseId)
+          .single();
+        metadata = data;
+      }
 
       const fallbackModule = aiCourseGenerator.generateModuleFallback(
         metadata?.subject || 'Formation',
         dayNumber
       );
 
-      await supabase
-        .from('daily_modules')
-        .insert({
-          course_id: courseId,
-          day_number: fallbackModule.day_number,
-          title: fallbackModule.title,
-          content: fallbackModule.content,
-          exercises: fallbackModule.exercises,
-          daily_quiz: fallbackModule.daily_quiz,
-          estimated_duration: fallbackModule.estimated_duration
-        });
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          await pgPool.query(
+            `INSERT INTO daily_modules (course_id, day_number, title, content, exercises, daily_quiz, estimated_duration)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [
+              courseId,
+              fallbackModule.day_number,
+              fallbackModule.title,
+              fallbackModule.content,
+              JSON.stringify(fallbackModule.exercises),
+              JSON.stringify(fallbackModule.daily_quiz),
+              fallbackModule.estimated_duration
+            ]
+          );
+        } catch (pgError) {
+          console.warn('PG generateSingleModule fallback insert failed:', pgError.message);
+          await supabase
+            .from('daily_modules')
+            .insert({
+              course_id: courseId,
+              day_number: fallbackModule.day_number,
+              title: fallbackModule.title,
+              content: fallbackModule.content,
+              exercises: fallbackModule.exercises,
+              daily_quiz: fallbackModule.daily_quiz,
+              estimated_duration: fallbackModule.estimated_duration
+            });
+        }
+      } else {
+        await supabase
+          .from('daily_modules')
+          .insert({
+            course_id: courseId,
+            day_number: fallbackModule.day_number,
+            title: fallbackModule.title,
+            content: fallbackModule.content,
+            exercises: fallbackModule.exercises,
+            daily_quiz: fallbackModule.daily_quiz,
+            estimated_duration: fallbackModule.estimated_duration
+          });
+      }
 
       console.log(`š ï¸  Module jour ${dayNumber} crÉ©É© avec fallback`);
     }
@@ -163,12 +303,27 @@ export const progressiveModuleGenerator = {
     for (const evalDay of evaluationDays) {
       // GÉ©nÉ©rer l'É©valuation si on a atteint ou dÉ©passÉ© ce jour
       if (currentDay >= evalDay - 1) {
-        const { data: existingEval } = await supabase
-          .from('evaluations')
-          .select('id')
-          .eq('course_id', courseId)
-          .eq('day_number', evalDay)
-          .single();
+        let existingEval = null;
+        if (isPostgresConfigured() && pgPool) {
+          try {
+            const { rows } = await pgPool.query(
+              `SELECT id FROM evaluations WHERE course_id = $1 AND day_number = $2 LIMIT 1`,
+              [courseId, evalDay]
+            );
+            existingEval = rows[0] || null;
+          } catch (pgError) {
+            console.warn('PG generateMissingEvaluations existing eval failed:', pgError.message);
+          }
+        }
+        if (!existingEval) {
+          const { data } = await supabase
+            .from('evaluations')
+            .select('id')
+            .eq('course_id', courseId)
+            .eq('day_number', evalDay)
+            .single();
+          existingEval = data;
+        }
 
         if (!existingEval) {
           console.log(`ðŸ“ GÉ©nÉ©ration de l'É©valuation jour ${evalDay}...`);
@@ -179,11 +334,26 @@ export const progressiveModuleGenerator = {
 
     // GÉ©nÉ©rer l'examen final si on approche du jour 30
     if (currentDay >= 28) {
-      const { data: existingExam } = await supabase
-        .from('final_exams')
-        .select('id')
-        .eq('course_id', courseId)
-        .single();
+      let existingExam = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(
+            `SELECT id FROM final_exams WHERE course_id = $1 LIMIT 1`,
+            [courseId]
+          );
+          existingExam = rows[0] || null;
+        } catch (pgError) {
+          console.warn('PG generateMissingEvaluations existing exam failed:', pgError.message);
+        }
+      }
+      if (!existingExam) {
+        const { data } = await supabase
+          .from('final_exams')
+          .select('id')
+          .eq('course_id', courseId)
+          .single();
+        existingExam = data;
+      }
 
       if (!existingExam) {
         console.log('ðŸŽ“ GÉ©nÉ©ration de l\'examen final...');
@@ -196,18 +366,40 @@ export const progressiveModuleGenerator = {
   async generateSingleEvaluation(courseId, dayNumber) {
     try {
       // RÉ©cupÉ©rer les modules prÉ©cÉ©dents
-      const { data: previousModules } = await supabase
-        .from('daily_modules')
-        .select('*')
-        .eq('course_id', courseId)
-        .lte('day_number', dayNumber)
-        .order('day_number', { ascending: true });
-
-      const { data: metadata } = await supabase
-        .from('course_metadata')
-        .select('subject, level')
-        .eq('course_id', courseId)
-        .single();
+      let previousModules = null;
+      let metadata = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const [modulesRes, metaRes] = await Promise.all([
+            pgPool.query(
+              `SELECT * FROM daily_modules WHERE course_id = $1 AND day_number <= $2 ORDER BY day_number ASC`,
+              [courseId, dayNumber]
+            ),
+            pgPool.query(`SELECT subject, level FROM course_metadata WHERE course_id = $1 LIMIT 1`, [courseId])
+          ]);
+          previousModules = modulesRes.rows;
+          metadata = metaRes.rows[0] || null;
+        } catch (pgError) {
+          console.warn('PG generateSingleEvaluation context fetch failed:', pgError.message);
+        }
+      }
+      if (!previousModules) {
+        const { data } = await supabase
+          .from('daily_modules')
+          .select('*')
+          .eq('course_id', courseId)
+          .lte('day_number', dayNumber)
+          .order('day_number', { ascending: true });
+        previousModules = data;
+      }
+      if (!metadata) {
+        const { data } = await supabase
+          .from('course_metadata')
+          .select('subject, level')
+          .eq('course_id', courseId)
+          .single();
+        metadata = data;
+      }
 
       const subject = metadata?.subject || 'Formation';
 
@@ -219,56 +411,127 @@ export const progressiveModuleGenerator = {
       );
 
       // InsÉ©rer dans la base de donnÉ©es
-      await supabase
-        .from('evaluations')
-        .insert({
-          course_id: courseId,
-          day_number: evaluation.day_number,
-          questions: evaluation.questions,
-          correct_answers: evaluation.correct_answers
-        });
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          await pgPool.query(
+            `INSERT INTO evaluations (course_id, day_number, questions, correct_answers)
+             VALUES ($1, $2, $3, $4)`,
+            [courseId, evaluation.day_number, JSON.stringify(evaluation.questions), JSON.stringify(evaluation.correct_answers)]
+          );
+        } catch (pgError) {
+          console.warn('PG generateSingleEvaluation insert failed:', pgError.message);
+          await supabase
+            .from('evaluations')
+            .insert({
+              course_id: courseId,
+              day_number: evaluation.day_number,
+              questions: evaluation.questions,
+              correct_answers: evaluation.correct_answers
+            });
+        }
+      } else {
+        await supabase
+          .from('evaluations')
+          .insert({
+            course_id: courseId,
+            day_number: evaluation.day_number,
+            questions: evaluation.questions,
+            correct_answers: evaluation.correct_answers
+          });
+      }
 
       console.log(`œ… É‰valuation jour ${dayNumber} gÉ©nÉ©rÉ©e`);
     } catch (error) {
       console.error(`Œ Erreur gÉ©nÉ©ration É©valuation jour ${dayNumber}:`, error);
 
       // Fallback
-      const { data: metadata } = await supabase
-        .from('course_metadata')
-        .select('subject')
-        .eq('course_id', courseId)
-        .single();
+      let metadata = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(`SELECT subject FROM course_metadata WHERE course_id = $1 LIMIT 1`, [courseId]);
+          metadata = rows[0] || null;
+        } catch (pgError) {
+          console.warn('PG generateSingleEvaluation fallback metadata failed:', pgError.message);
+        }
+      }
+      if (!metadata) {
+        const { data } = await supabase
+          .from('course_metadata')
+          .select('subject')
+          .eq('course_id', courseId)
+          .single();
+        metadata = data;
+      }
 
       const fallbackEval = aiCourseGenerator.generateEvaluationFallback(
         metadata?.subject || 'Formation',
         dayNumber
       );
 
-      await supabase
-        .from('evaluations')
-        .insert({
-          course_id: courseId,
-          day_number: fallbackEval.day_number,
-          questions: fallbackEval.questions,
-          correct_answers: fallbackEval.correct_answers
-        });
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          await pgPool.query(
+            `INSERT INTO evaluations (course_id, day_number, questions, correct_answers)
+             VALUES ($1, $2, $3, $4)`,
+            [courseId, fallbackEval.day_number, JSON.stringify(fallbackEval.questions), JSON.stringify(fallbackEval.correct_answers)]
+          );
+        } catch (pgError) {
+          console.warn('PG generateSingleEvaluation fallback insert failed:', pgError.message);
+          await supabase
+            .from('evaluations')
+            .insert({
+              course_id: courseId,
+              day_number: fallbackEval.day_number,
+              questions: fallbackEval.questions,
+              correct_answers: fallbackEval.correct_answers
+            });
+        }
+      } else {
+        await supabase
+          .from('evaluations')
+          .insert({
+            course_id: courseId,
+            day_number: fallbackEval.day_number,
+            questions: fallbackEval.questions,
+            correct_answers: fallbackEval.correct_answers
+          });
+      }
     }
   },
 
   // GÉ©nÉ©rer l'examen final
   async generateFinalExam(courseId) {
     try {
-      const { data: allModules } = await supabase
-        .from('daily_modules')
-        .select('*')
-        .eq('course_id', courseId)
-        .order('day_number', { ascending: true });
-
-      const { data: metadata } = await supabase
-        .from('course_metadata')
-        .select('subject')
-        .eq('course_id', courseId)
-        .single();
+      let allModules = null;
+      let metadata = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const [modulesRes, metaRes] = await Promise.all([
+            pgPool.query(`SELECT * FROM daily_modules WHERE course_id = $1 ORDER BY day_number ASC`, [courseId]),
+            pgPool.query(`SELECT subject FROM course_metadata WHERE course_id = $1 LIMIT 1`, [courseId])
+          ]);
+          allModules = modulesRes.rows;
+          metadata = metaRes.rows[0] || null;
+        } catch (pgError) {
+          console.warn('PG generateFinalExam context fetch failed:', pgError.message);
+        }
+      }
+      if (!allModules) {
+        const { data } = await supabase
+          .from('daily_modules')
+          .select('*')
+          .eq('course_id', courseId)
+          .order('day_number', { ascending: true });
+        allModules = data;
+      }
+      if (!metadata) {
+        const { data } = await supabase
+          .from('course_metadata')
+          .select('subject')
+          .eq('course_id', courseId)
+          .single();
+        metadata = data;
+      }
 
       const subject = metadata?.subject || 'Formation';
 
@@ -277,35 +540,85 @@ export const progressiveModuleGenerator = {
         allModules || []
       );
 
-      await supabase
-        .from('final_exams')
-        .insert({
-          course_id: courseId,
-          questions: finalExam.questions,
-          correct_answers: finalExam.correct_answers
-        });
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          await pgPool.query(
+            `INSERT INTO final_exams (course_id, questions, correct_answers)
+             VALUES ($1, $2, $3)`,
+            [courseId, JSON.stringify(finalExam.questions), JSON.stringify(finalExam.correct_answers)]
+          );
+        } catch (pgError) {
+          console.warn('PG generateFinalExam insert failed:', pgError.message);
+          await supabase
+            .from('final_exams')
+            .insert({
+              course_id: courseId,
+              questions: finalExam.questions,
+              correct_answers: finalExam.correct_answers
+            });
+        }
+      } else {
+        await supabase
+          .from('final_exams')
+          .insert({
+            course_id: courseId,
+            questions: finalExam.questions,
+            correct_answers: finalExam.correct_answers
+          });
+      }
 
       console.log('œ… Examen final gÉ©nÉ©rÉ©');
     } catch (error) {
       console.error('Œ Erreur gÉ©nÉ©ration examen final:', error);
 
-      const { data: metadata } = await supabase
-        .from('course_metadata')
-        .select('subject')
-        .eq('course_id', courseId)
-        .single();
+      let metadata = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(`SELECT subject FROM course_metadata WHERE course_id = $1 LIMIT 1`, [courseId]);
+          metadata = rows[0] || null;
+        } catch (pgError) {
+          console.warn('PG generateFinalExam fallback metadata failed:', pgError.message);
+        }
+      }
+      if (!metadata) {
+        const { data } = await supabase
+          .from('course_metadata')
+          .select('subject')
+          .eq('course_id', courseId)
+          .single();
+        metadata = data;
+      }
 
       const fallbackExam = aiCourseGenerator.generateFinalExamFallback(
         metadata?.subject || 'Formation'
       );
 
-      await supabase
-        .from('final_exams')
-        .insert({
-          course_id: courseId,
-          questions: fallbackExam.questions,
-          correct_answers: fallbackExam.correct_answers
-        });
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          await pgPool.query(
+            `INSERT INTO final_exams (course_id, questions, correct_answers)
+             VALUES ($1, $2, $3)`,
+            [courseId, JSON.stringify(fallbackExam.questions), JSON.stringify(fallbackExam.correct_answers)]
+          );
+        } catch (pgError) {
+          console.warn('PG generateFinalExam fallback insert failed:', pgError.message);
+          await supabase
+            .from('final_exams')
+            .insert({
+              course_id: courseId,
+              questions: fallbackExam.questions,
+              correct_answers: fallbackExam.correct_answers
+            });
+        }
+      } else {
+        await supabase
+          .from('final_exams')
+          .insert({
+            course_id: courseId,
+            questions: fallbackExam.questions,
+            correct_answers: fallbackExam.correct_answers
+          });
+      }
     }
   },
 
@@ -330,10 +643,27 @@ export const progressiveModuleGenerator = {
   // VÉ©rifier les modules et É©valuations urgentes (jour actuel et suivant)
   async checkUrgentModules() {
     try {
-      const { data: enrollments } = await supabase
-        .from('enrollments')
-        .select('*, courses(*)')
-        .eq('status', 'active');
+      let enrollments = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(
+            `SELECT e.*, row_to_json(c.*) AS courses
+             FROM enrollments e
+             LEFT JOIN courses c ON c.id = e.course_id
+             WHERE e.status = 'active'`
+          );
+          enrollments = rows;
+        } catch (pgError) {
+          console.warn('PG checkUrgentModules enrollments failed:', pgError.message);
+        }
+      }
+      if (!enrollments) {
+        const { data } = await supabase
+          .from('enrollments')
+          .select('*, courses(*)')
+          .eq('status', 'active');
+        enrollments = data;
+      }
 
       const evaluationDays = [7, 14, 21, 28];
 
@@ -353,8 +683,20 @@ export const progressiveModuleGenerator = {
               .eq('course_id', courseId)
               .eq('day_number', day)
               .maybeSingle();
+            let evaluationPg = null;
+            if (isPostgresConfigured() && pgPool) {
+              try {
+                const { rows } = await pgPool.query(
+                  `SELECT id FROM evaluations WHERE course_id = $1 AND day_number = $2 LIMIT 1`,
+                  [courseId, day]
+                );
+                evaluationPg = rows[0] || null;
+              } catch (pgError) {
+                console.warn('PG checkUrgentModules evaluation fetch failed:', pgError.message);
+              }
+            }
 
-            if (!evaluation) {
+            if (!evaluationPg && !evaluation) {
               console.log(`š ï¸   É‰valuation urgente manquante : jour ${day} pour cours ${courseId}`);
               await this.generateSingleEvaluation(courseId, day);
             }
@@ -365,8 +707,20 @@ export const progressiveModuleGenerator = {
               .select('id')
               .eq('course_id', courseId)
               .maybeSingle();
+            let examPg = null;
+            if (isPostgresConfigured() && pgPool) {
+              try {
+                const { rows } = await pgPool.query(
+                  `SELECT id FROM final_exams WHERE course_id = $1 LIMIT 1`,
+                  [courseId]
+                );
+                examPg = rows[0] || null;
+              } catch (pgError) {
+                console.warn('PG checkUrgentModules final exam fetch failed:', pgError.message);
+              }
+            }
 
-            if (!exam) {
+            if (!examPg && !exam) {
               console.log(`š ï¸   Examen final urgent manquant pour cours ${courseId}`);
               await this.generateFinalExam(courseId);
             }
@@ -378,8 +732,20 @@ export const progressiveModuleGenerator = {
               .eq('course_id', courseId)
               .eq('day_number', day)
               .maybeSingle();
+            let modulePg = null;
+            if (isPostgresConfigured() && pgPool) {
+              try {
+                const { rows } = await pgPool.query(
+                  `SELECT id FROM daily_modules WHERE course_id = $1 AND day_number = $2 LIMIT 1`,
+                  [courseId, day]
+                );
+                modulePg = rows[0] || null;
+              } catch (pgError) {
+                console.warn('PG checkUrgentModules module fetch failed:', pgError.message);
+              }
+            }
 
-            if (!module) {
+            if (!modulePg && !module) {
               console.log(`š ï¸   LeÉ§on urgente manquante : jour ${day} pour cours ${courseId}`);
               await this.generateSingleModule(courseId, day, enrollment);
             }

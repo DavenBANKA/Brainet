@@ -1,9 +1,74 @@
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const courseService = {
   // CrÉ©er un cours complet avec modules, É©valuations et examen final
   async createCourse(courseData) {
     const { course_id, modules, evaluations, final_exam, course_info } = courseData;
+
+    if (isPostgresConfigured() && pgPool) {
+      const client = await pgPool.connect();
+      try {
+        await client.query('BEGIN');
+
+        const { rows: courseRows } = await client.query(
+          `INSERT INTO courses (id, title, description, duration_days)
+           VALUES ($1, $2, $3, $4)
+           RETURNING *`,
+          [course_id, course_info.title, course_info.description, 30]
+        );
+        const course = courseRows[0];
+
+        await client.query(
+          `INSERT INTO course_metadata (course_id, subject, level)
+           VALUES ($1, $2, $3)`,
+          [course.id, course_info.subject, course_info.level]
+        );
+
+        for (const module of modules) {
+          await client.query(
+            `INSERT INTO daily_modules (course_id, day_number, title, content, exercises, daily_quiz, estimated_duration)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [
+              course.id,
+              module.day_number,
+              module.title,
+              module.content,
+              JSON.stringify(module.exercises),
+              JSON.stringify(module.daily_quiz),
+              module.estimated_duration
+            ]
+          );
+        }
+
+        for (const evaluation of evaluations) {
+          await client.query(
+            `INSERT INTO evaluations (course_id, day_number, questions, correct_answers)
+             VALUES ($1, $2, $3, $4)`,
+            [
+              course.id,
+              evaluation.day_number,
+              JSON.stringify(evaluation.questions),
+              JSON.stringify(evaluation.correct_answers)
+            ]
+          );
+        }
+
+        await client.query(
+          `INSERT INTO final_exams (course_id, questions, correct_answers)
+           VALUES ($1, $2, $3)`,
+          [course.id, JSON.stringify(final_exam.questions), JSON.stringify(final_exam.correct_answers)]
+        );
+
+        await client.query('COMMIT');
+        return course;
+      } catch (pgError) {
+        await client.query('ROLLBACK');
+        console.warn('PG createCourse failed:', pgError.message);
+      } finally {
+        client.release();
+      }
+    }
 
     // CrÉ©er le cours
     const { data: course, error: courseError } = await supabase
@@ -77,6 +142,15 @@ export const courseService = {
 
   // RÉ©cupÉ©rer un cours complet
   async getCourse(courseId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(`SELECT * FROM courses WHERE id = $1 LIMIT 1`, [courseId]);
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG getCourse failed:', pgError.message);
+      }
+    }
+
     const { data: course, error } = await supabase
       .from('courses')
       .select('*')
@@ -89,6 +163,15 @@ export const courseService = {
 
   // RÉ©cupÉ©rer tous les cours
   async getAllCourses() {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(`SELECT * FROM courses ORDER BY created_at DESC`);
+        return rows;
+      } catch (pgError) {
+        console.warn('PG getAllCourses failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('courses')
       .select('*')
@@ -102,7 +185,17 @@ export const courseService = {
   async logInterest(userId, subject) {
     if (!userId || !subject) return;
     try {
-      await supabase.rpc('log_user_interest', { uid: userId, subj: subject });
+      if (isPostgresConfigured() && pgPool) {
+        await pgPool.query(
+          `INSERT INTO user_interests (user_id, subject, weight, last_updated)
+           VALUES ($1, $2, 1, NOW())
+           ON CONFLICT (user_id, subject)
+           DO UPDATE SET weight = user_interests.weight + 1, last_updated = NOW()`,
+          [userId, subject]
+        );
+      } else {
+        await supabase.rpc('log_user_interest', { uid: userId, subj: subject });
+      }
     } catch (e) {
       console.warn("Log interest failed:", e.message);
     }
@@ -112,10 +205,25 @@ export const courseService = {
   async getPersonalizedRecommendations(userId) {
     try {
       // --- 1. PREPARATION ---
-      const { data: myEnrollments } = await supabase
-        .from('enrollments')
-        .select('course_id')
-        .eq('student_id', userId);
+      let myEnrollments = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(
+            `SELECT course_id FROM enrollments WHERE student_id = $1`,
+            [userId]
+          );
+          myEnrollments = rows;
+        } catch (pgError) {
+          console.warn('PG getPersonalizedRecommendations enrollments failed:', pgError.message);
+        }
+      }
+      if (!myEnrollments) {
+        const { data } = await supabase
+          .from('enrollments')
+          .select('course_id')
+          .eq('student_id', userId);
+        myEnrollments = data;
+      }
 
       const enrolledIds = myEnrollments?.map(e => String(e.course_id)) || [];
 
@@ -124,22 +232,56 @@ export const courseService = {
       let collaborativeRecs = [];
       if (enrolledIds.length > 0) {
         // Find users who have at least one common course
-        const { data: similarUsers } = await supabase
-          .from('enrollments')
-          .select('student_id')
-          .in('course_id', enrolledIds)
-          .neq('student_id', userId)
-          .limit(50);
+        let similarUsers = null;
+        if (isPostgresConfigured() && pgPool) {
+          try {
+            const { rows } = await pgPool.query(
+              `SELECT DISTINCT student_id
+               FROM enrollments
+               WHERE course_id = ANY($1::uuid[])
+                 AND student_id <> $2
+               LIMIT 50`,
+              [enrolledIds, userId]
+            );
+            similarUsers = rows;
+          } catch (pgError) {
+            console.warn('PG similar users failed:', pgError.message);
+          }
+        }
+        if (!similarUsers) {
+          const { data } = await supabase
+            .from('enrollments')
+            .select('student_id')
+            .in('course_id', enrolledIds)
+            .neq('student_id', userId)
+            .limit(50);
+          similarUsers = data;
+        }
 
         const similarUserIds = [...new Set(similarUsers?.map(u => u.student_id) || [])];
 
         if (similarUserIds.length > 0) {
           // Get courses taken by those similar users
-          const { data: socialEnrollments } = await supabase
-            .from('enrollments')
-            .select('course_id')
-            .in('student_id', similarUserIds)
-            .limit(100);
+          let socialEnrollments = null;
+          if (isPostgresConfigured() && pgPool) {
+            try {
+              const { rows } = await pgPool.query(
+                `SELECT course_id FROM enrollments WHERE student_id = ANY($1::uuid[]) LIMIT 100`,
+                [similarUserIds]
+              );
+              socialEnrollments = rows;
+            } catch (pgError) {
+              console.warn('PG social enrollments failed:', pgError.message);
+            }
+          }
+          if (!socialEnrollments) {
+            const { data } = await supabase
+              .from('enrollments')
+              .select('course_id')
+              .in('student_id', similarUserIds)
+              .limit(100);
+            socialEnrollments = data;
+          }
 
           if (socialEnrollments && socialEnrollments.length > 0) {
             const candidateIds = socialEnrollments
@@ -148,10 +290,25 @@ export const courseService = {
 
             if (candidateIds.length > 0) {
               // Manual fetch of course details
-              const { data: courses } = await supabase
-                .from('courses')
-                .select('*')
-                .in('id', candidateIds);
+              let courses = null;
+              if (isPostgresConfigured() && pgPool) {
+                try {
+                  const { rows } = await pgPool.query(
+                    `SELECT * FROM courses WHERE id = ANY($1::uuid[])`,
+                    [candidateIds]
+                  );
+                  courses = rows;
+                } catch (pgError) {
+                  console.warn('PG collaborative courses failed:', pgError.message);
+                }
+              }
+              if (!courses) {
+                const { data } = await supabase
+                  .from('courses')
+                  .select('*')
+                  .in('id', candidateIds);
+                courses = data;
+              }
 
               if (courses) {
                 // Count occurrences to weight them
@@ -174,30 +331,78 @@ export const courseService = {
       }
 
       // --- 3. CONTENT-BASED FILTERING (Interests) ---
-      const { data: interests } = await supabase
-        .from('user_interests')
-        .select('subject, weight')
-        .eq('user_id', userId)
-        .order('weight', { ascending: false });
+      let interests = null;
+      if (isPostgresConfigured() && pgPool) {
+        try {
+          const { rows } = await pgPool.query(
+            `SELECT subject, weight FROM user_interests WHERE user_id = $1 ORDER BY weight DESC`,
+            [userId]
+          );
+          interests = rows;
+        } catch (pgError) {
+          console.warn('PG interests failed:', pgError.message);
+        }
+      }
+      if (!interests) {
+        const { data } = await supabase
+          .from('user_interests')
+          .select('subject, weight')
+          .eq('user_id', userId)
+          .order('weight', { ascending: false });
+        interests = data;
+      }
 
       const topSubjects = interests?.map(i => i.subject) || [];
 
       let contentRecs = [];
       if (topSubjects.length > 0) {
-        const { data: metas } = await supabase
-          .from('course_metadata')
-          .select('course_id')
-          .in('subject', topSubjects.slice(0, 5))
-          .limit(20);
+        let metas = null;
+        if (isPostgresConfigured() && pgPool) {
+          try {
+            const { rows } = await pgPool.query(
+              `SELECT course_id
+               FROM course_metadata
+               WHERE subject = ANY($1::text[])
+               LIMIT 20`,
+              [topSubjects.slice(0, 5)]
+            );
+            metas = rows;
+          } catch (pgError) {
+            console.warn('PG metadata interests failed:', pgError.message);
+          }
+        }
+        if (!metas) {
+          const { data } = await supabase
+            .from('course_metadata')
+            .select('course_id')
+            .in('subject', topSubjects.slice(0, 5))
+            .limit(20);
+          metas = data;
+        }
 
         const metaCourseIds = metas?.map(m => m.course_id).filter(id => !enrolledIds.includes(String(id))) || [];
 
         if (metaCourseIds.length > 0) {
-          const { data: courses } = await supabase
-            .from('courses')
-            .select('*')
-            .in('id', metaCourseIds)
-            .limit(10);
+          let courses = null;
+          if (isPostgresConfigured() && pgPool) {
+            try {
+              const { rows } = await pgPool.query(
+                `SELECT * FROM courses WHERE id = ANY($1::uuid[]) LIMIT 10`,
+                [metaCourseIds]
+              );
+              courses = rows;
+            } catch (pgError) {
+              console.warn('PG content courses failed:', pgError.message);
+            }
+          }
+          if (!courses) {
+            const { data } = await supabase
+              .from('courses')
+              .select('*')
+              .in('id', metaCourseIds)
+              .limit(10);
+            courses = data;
+          }
 
           contentRecs = courses || [];
         }
@@ -216,12 +421,30 @@ export const courseService = {
       // If we still don't have enough, or if user is new, show latest courses
       if (finalRecs.length < 5) {
         // Since NOT IN syntax can be tricky with empty arrays in Supabase sometimes, we check locally
-        const { data: recent } = await supabase
-          .from('courses')
-          .select('*')
-          .eq('is_published', true)
-          .order('created_at', { ascending: false })
-          .limit(10);
+        let recent = null;
+        if (isPostgresConfigured() && pgPool) {
+          try {
+            const { rows } = await pgPool.query(
+              `SELECT *
+               FROM courses
+               WHERE is_published = true
+               ORDER BY created_at DESC
+               LIMIT 10`
+            );
+            recent = rows;
+          } catch (pgError) {
+            console.warn('PG recent courses failed:', pgError.message);
+          }
+        }
+        if (!recent) {
+          const { data } = await supabase
+            .from('courses')
+            .select('*')
+            .eq('is_published', true)
+            .order('created_at', { ascending: false })
+            .limit(10);
+          recent = data;
+        }
 
         recent?.forEach(c => {
           if (!finalRecs.find(f => String(f.id) === String(c.id)) && !enrolledIds.includes(String(c.id))) {

@@ -1,5 +1,6 @@
 // Service de gÉ©nÉ©ration automatique des cours quotidiens pour la page "Types de cours"
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const dailyCourseGenerator = {
   // Pool massif de sujets de cours dans tous les domaines
@@ -98,6 +99,21 @@ export const dailyCourseGenerator = {
     const dateString = today.toISOString().split('T')[0]; // Format: YYYY-MM-DD
 
     // VÉ©rifier si le cours du jour existe dÉ©jÉ 
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT * FROM daily_featured_courses WHERE featured_date = $1 LIMIT 1`,
+          [dateString]
+        );
+        if (rows[0]) {
+          console.log(`Cours du jour déjà existant : ${rows[0].title}`);
+          return rows[0];
+        }
+      } catch (pgError) {
+        console.warn('PG generateDailyCourse existing fetch failed:', pgError.message);
+      }
+    }
+
     const { data: existingCourse } = await supabase
       .from('daily_featured_courses')
       .select('*')
@@ -115,6 +131,27 @@ export const dailyCourseGenerator = {
     const selectedCourse = this.courseTopics[courseIndex];
 
     // CrÉ©er le cours du jour dans la base de donnÉ©es
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `INSERT INTO daily_featured_courses (featured_date, title, description, level, category)
+           VALUES ($1, $2, $3, $4, $5)
+           RETURNING *`,
+          [
+            dateString,
+            selectedCourse.title,
+            selectedCourse.description,
+            selectedCourse.level,
+            selectedCourse.category
+          ]
+        );
+        console.log(`Nouveau cours du jour créé : ${rows[0].title}`);
+        return rows[0];
+      } catch (pgError) {
+        console.warn('PG generateDailyCourse insert failed:', pgError.message);
+      }
+    }
+
     const { data: newCourse, error } = await supabase
       .from('daily_featured_courses')
       .insert({
@@ -141,6 +178,18 @@ export const dailyCourseGenerator = {
     const today = new Date();
     const dateString = today.toISOString().split('T')[0];
 
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT * FROM daily_featured_courses WHERE featured_date = $1 LIMIT 1`,
+          [dateString]
+        );
+        if (rows[0]) return rows[0];
+      } catch (pgError) {
+        console.warn('PG getTodaysCourse failed:', pgError.message);
+      }
+    }
+
     const { data: course } = await supabase
       .from('daily_featured_courses')
       .select('*')
@@ -166,11 +215,27 @@ export const dailyCourseGenerator = {
         const dateString = futureDate.toISOString().split('T')[0];
 
         // VÉ©rifier si le cours existe dÉ©jÉ 
-        const { data: existingCourse } = await supabase
-          .from('daily_featured_courses')
-          .select('id')
-          .eq('featured_date', dateString)
-          .single();
+        let existingCourse = null;
+        if (isPostgresConfigured() && pgPool) {
+          try {
+            const { rows } = await pgPool.query(
+              `SELECT id FROM daily_featured_courses WHERE featured_date = $1 LIMIT 1`,
+              [dateString]
+            );
+            existingCourse = rows[0] || null;
+          } catch (pgError) {
+            console.warn('PG preGenerateUpcomingCourses existing fetch failed:', pgError.message);
+          }
+        }
+
+        if (!existingCourse) {
+          const { data } = await supabase
+            .from('daily_featured_courses')
+            .select('id')
+            .eq('featured_date', dateString)
+            .single();
+          existingCourse = data;
+        }
 
         if (!existingCourse) {
           // Calculer l'index pour cette date
@@ -179,15 +244,36 @@ export const dailyCourseGenerator = {
           const selectedCourse = this.courseTopics[courseIndex];
 
           // CrÉ©er le cours
-          await supabase
-            .from('daily_featured_courses')
-            .insert({
-              featured_date: dateString,
-              title: selectedCourse.title,
-              description: selectedCourse.description,
-              level: selectedCourse.level,
-              category: selectedCourse.category
-            });
+          if (isPostgresConfigured() && pgPool) {
+            try {
+              await pgPool.query(
+                `INSERT INTO daily_featured_courses (featured_date, title, description, level, category)
+                 VALUES ($1, $2, $3, $4, $5)`,
+                [dateString, selectedCourse.title, selectedCourse.description, selectedCourse.level, selectedCourse.category]
+              );
+            } catch (pgError) {
+              console.warn('PG preGenerateUpcomingCourses insert failed:', pgError.message);
+              await supabase
+                .from('daily_featured_courses')
+                .insert({
+                  featured_date: dateString,
+                  title: selectedCourse.title,
+                  description: selectedCourse.description,
+                  level: selectedCourse.level,
+                  category: selectedCourse.category
+                });
+            }
+          } else {
+            await supabase
+              .from('daily_featured_courses')
+              .insert({
+                featured_date: dateString,
+                title: selectedCourse.title,
+                description: selectedCourse.description,
+                level: selectedCourse.level,
+                category: selectedCourse.category
+              });
+          }
 
           console.log(`œ… Cours prÉ©-gÉ©nÉ©rÉ© pour ${dateString}: ${selectedCourse.title}`);
         }

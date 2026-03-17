@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const gamificationService = {
     // Actions et leurs points
@@ -17,27 +18,37 @@ export const gamificationService = {
             const points = this.ACTIONS[actionType] || 0;
             if (points === 0) return;
 
-            // 1. Get or Create user stats
-            let { data: stats, error: fetchError } = await supabase
-                .from('user_gamification')
-                .select('*')
-                .eq('user_id', userId)
-                .eq('user_type', userType)
-                .maybeSingle();
-
-            if (fetchError) throw fetchError;
-
-            if (!stats) {
-                const { data: newStats, error: insertError } = await supabase
-                    .from('user_gamification')
-                    .insert({ user_id: userId, user_type: userType, xp_points: 0, streak: 1, activity_history: [new Date().toISOString().split('T')[0]] })
-                    .select()
-                    .single();
-                if (insertError) throw insertError;
-                stats = newStats;
+            let stats;
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const { rows } = await pgPool.query(
+                        `SELECT * FROM user_gamification WHERE user_id = $1 AND user_type = $2 LIMIT 1`,
+                        [userId, userType]
+                    );
+                    stats = rows[0];
+                    if (!stats) {
+                        const { rows: ins } = await pgPool.query(
+                            `INSERT INTO user_gamification (user_id, user_type, xp_points, streak, activity_history)
+                             VALUES ($1, $2, 0, 1, $3) RETURNING *`,
+                            [userId, userType, JSON.stringify([new Date().toISOString().split('T')[0]])]
+                        );
+                        stats = ins[0];
+                    }
+                } catch (pgError) { console.warn('PG awardPoints fetch failed:', pgError.message); }
             }
-
-            // 2. Update points & Streak logic
+            if (!stats) {
+                let { data, error: fetchError } = await supabase
+                    .from('user_gamification').select('*').eq('user_id', userId).eq('user_type', userType).maybeSingle();
+                if (fetchError) throw fetchError;
+                if (!data) {
+                    const { data: ns, error: ie } = await supabase.from('user_gamification')
+                        .insert({ user_id: userId, user_type: userType, xp_points: 0, streak: 1, activity_history: [new Date().toISOString().split('T')[0]] })
+                        .select().single();
+                    if (ie) throw ie;
+                    data = ns;
+                }
+                stats = data;
+            }
             const newXP = (stats.xp_points || 0) + points;
             const today = new Date().toISOString().split('T')[0];
             let newStreak = stats.streak || 0;
@@ -62,19 +73,20 @@ export const gamificationService = {
                 }
             }
 
-            // Keep only last 30 days in history for performance
             if (history.length > 30) history = history.slice(-30);
 
-            await supabase
-                .from('user_gamification')
-                .update({
-                    xp_points: newXP,
-                    last_activity_date: new Date(),
-                    streak: newStreak,
-                    activity_history: history
-                })
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    await pgPool.query(
+                        `UPDATE user_gamification SET xp_points=$1, last_activity_date=NOW(), streak=$2, activity_history=$3 WHERE id=$4`,
+                        [newXP, newStreak, JSON.stringify(history), stats.id]
+                    );
+                    return { earned: points, newTotal: newXP, streak: newStreak };
+                } catch (pgError) { console.warn('PG awardPoints update failed:', pgError.message); }
+            }
+            await supabase.from('user_gamification')
+                .update({ xp_points: newXP, last_activity_date: new Date(), streak: newStreak, activity_history: history })
                 .eq('id', stats.id);
-
             return { earned: points, newTotal: newXP, streak: newStreak };
         } catch (e) {
             console.warn("Gamification awardPoints failed (safe ignore):", e.message);
@@ -85,14 +97,21 @@ export const gamificationService = {
     // Récupérer les stats
     async getUserStats(userId, userType) {
         try {
-            const { data, error } = await supabase
-                .from('user_gamification')
-                .select('*')
-                .eq('user_id', userId)
-                .eq('user_type', userType)
-                .maybeSingle();
-
-            if (error) throw error;
+            let data;
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const { rows } = await pgPool.query(
+                        `SELECT * FROM user_gamification WHERE user_id = $1 AND user_type = $2 LIMIT 1`,
+                        [userId, userType]
+                    );
+                    data = rows[0] || null;
+                } catch (pgError) { console.warn('PG getUserStats failed:', pgError.message); }
+            }
+            if (data === undefined) {
+                const res = await supabase.from('user_gamification').select('*').eq('user_id', userId).eq('user_type', userType).maybeSingle();
+                if (res.error) throw res.error;
+                data = res.data;
+            }
 
             const stats = data || { xp_points: 0, level: 1, streak: 0, activity_history: [] };
 
@@ -247,29 +266,26 @@ export const gamificationService = {
     // RÉ©cupÉ©rer le classement (Top 5)
     async getLeaderboard() {
         try {
-            const { data, error } = await supabase
-                .from('user_gamification')
-                .select(`
-                    xp_points,
-                    level,
-                    user_id
-                `)
-                .order('xp_points', { ascending: false })
-                .limit(5);
-
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const { rows } = await pgPool.query(
+                        `SELECT g.xp_points, g.level, g.user_id,
+                           json_build_object('first_name', s.first_name, 'last_name', s.last_name, 'avatar_url', s.avatar_url) AS student
+                         FROM user_gamification g
+                         JOIN students s ON s.id::text = g.user_id::text
+                         ORDER BY g.xp_points DESC LIMIT 5`
+                    );
+                    return rows;
+                } catch (pgError) { console.warn('PG getLeaderboard failed:', pgError.message); }
+            }
+            const { data, error } = await supabase.from('user_gamification')
+                .select('xp_points, level, user_id').order('xp_points', { ascending: false }).limit(5);
             if (error) throw error;
             if (!data) return [];
-
             const enriched = await Promise.all(data.map(async (entry) => {
-                const { data: student } = await supabase
-                    .from('students')
-                    .select('first_name, last_name, avatar_url')
-                    .eq('id', entry.user_id)
-                    .maybeSingle();
-
+                const { data: student } = await supabase.from('students').select('first_name, last_name, avatar_url').eq('id', entry.user_id).maybeSingle();
                 return { ...entry, student };
             }));
-
             return enriched.filter(e => e.student);
         } catch (e) {
             console.warn("Gamification getLeaderboard failed:", e.message);
@@ -282,31 +298,37 @@ export const gamificationService = {
     // Lister les rÉ©compenses
     async getRewards() {
         try {
-            const { data, error } = await supabase
-                .from('gamification_rewards')
-                .select('*')
-                .eq('is_active', true)
-                .order('cost', { ascending: true });
-
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const { rows } = await pgPool.query(`SELECT * FROM gamification_rewards WHERE is_active = true ORDER BY cost ASC`);
+                    return rows;
+                } catch (pgError) { console.warn('PG getRewards failed:', pgError.message); }
+            }
+            const { data, error } = await supabase.from('gamification_rewards').select('*').eq('is_active', true).order('cost', { ascending: true });
             if (error) throw error;
             return data || [];
         } catch (e) {
             console.warn("Gamification getRewards failed (table might be missing):", e.message);
-            return []; // Return empty list instead of 500
+            return [];
         }
     },
 
     // Inventaire utilisateur
     async getUserInventory(userId) {
         try {
-            const { data, error } = await supabase
-                .from('user_inventory')
-                .select(`
-                    *,
-                    reward: gamification_rewards(*)
-                `)
-                .eq('user_id', userId);
-
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const { rows } = await pgPool.query(
+                        `SELECT i.*, row_to_json(r.*) AS reward FROM user_inventory i
+                         LEFT JOIN gamification_rewards r ON r.id = i.reward_id
+                         WHERE i.user_id = $1`,
+                        [userId]
+                    );
+                    return rows;
+                } catch (pgError) { console.warn('PG getUserInventory failed:', pgError.message); }
+            }
+            const { data, error } = await supabase.from('user_inventory')
+                .select('*, reward: gamification_rewards(*)').eq('user_id', userId);
             if (error) throw error;
             return data || [];
         } catch (e) {
@@ -318,7 +340,23 @@ export const gamificationService = {
     // Acheter une rÉ©compense
     async purchaseReward(userId, userType, rewardId) {
         try {
-            // 1. RÉ©cupÉ©rer le coÉ»t
+            if (isPostgresConfigured() && pgPool) {
+                try {
+                    const { rows: [reward] } = await pgPool.query(`SELECT cost FROM gamification_rewards WHERE id = $1 LIMIT 1`, [rewardId]);
+                    const { rows: [st] } = await pgPool.query(`SELECT id, xp_points FROM user_gamification WHERE user_id = $1 LIMIT 1`, [userId]);
+                    if (!reward || !st) throw new Error('Donn\u00e9es introuvables');
+                    if (st.xp_points < reward.cost) throw new Error('Points insuffisants !');
+                    await pgPool.query(`UPDATE user_gamification SET xp_points = $1 WHERE id = $2`, [st.xp_points - reward.cost, st.id]);
+                    const { rows } = await pgPool.query(
+                        `INSERT INTO user_inventory (user_id, user_type, reward_id) VALUES ($1, $2, $3) RETURNING *`,
+                        [userId, userType, rewardId]
+                    );
+                    return rows[0];
+                } catch (pgError) {
+                    if (pgError.message === 'Points insuffisants !') throw pgError;
+                    console.warn('PG purchaseReward failed:', pgError.message);
+                }
+            }
             const { data: reward, error: rError } = await supabase.from('gamification_rewards').select('cost').eq('id', rewardId).single();
             const { data: stats, error: sError } = await supabase.from('user_gamification').select('id, xp_points').eq('user_id', userId).single();
 

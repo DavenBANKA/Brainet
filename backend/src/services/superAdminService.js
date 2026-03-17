@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 import bcrypt from 'bcrypt';
 
 export const superAdminService = {
@@ -8,6 +9,20 @@ export const superAdminService = {
 
     // Hasher le mot de passe
     const passwordHash = await bcrypt.hash(password, 10);
+
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `INSERT INTO super_admins (name, email, password_hash, role)
+           VALUES ($1, $2, $3, $4)
+           RETURNING *`,
+          [name, email, passwordHash, role || 'admin']
+        );
+        return rows[0];
+      } catch (pgError) {
+        console.warn('PG createSuperAdmin failed:', pgError.message);
+      }
+    }
 
     const { data, error } = await supabase
       .from('super_admins')
@@ -26,6 +41,17 @@ export const superAdminService = {
 
   // Récupérer tous les admins
   async getAllAdmins() {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT id, name, email, created_at FROM super_admins ORDER BY created_at DESC`
+        );
+        return rows;
+      } catch (pgError) {
+        console.warn('PG getAllAdmins failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('super_admins')
       .select('id, name, email, created_at')
@@ -37,6 +63,18 @@ export const superAdminService = {
 
   // Supprimer un admin
   async deleteAdmin(adminId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `DELETE FROM super_admins WHERE id = $1 RETURNING *`,
+          [adminId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG deleteAdmin failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('super_admins')
       .delete()
@@ -50,6 +88,18 @@ export const superAdminService = {
 
   // RÉ©cupÉ©rer un super admin par email
   async getSuperAdminByEmail(email) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT * FROM super_admins WHERE email = $1 LIMIT 1`,
+          [email]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG getSuperAdminByEmail failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('super_admins')
       .select('*')
@@ -66,6 +116,34 @@ export const superAdminService = {
   },
 
   async getAllOrganizations(status = null) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const params = [];
+        let whereClause = '';
+        if (status && status !== 'all') {
+          params.push(status);
+          whereClause = `WHERE o.status = $1`;
+        }
+
+        const { rows } = await pgPool.query(
+          `SELECT o.*,
+                  COUNT(DISTINCT s.id)::int AS "studentCount",
+                  COUNT(DISTINCT p.id) FILTER (WHERE p.status = 'completed')::int AS "totalPayments",
+                  COALESCE(SUM(CASE WHEN p.status = 'completed' THEN p.amount ELSE 0 END), 0) AS "totalRevenue"
+           FROM organizations o
+           LEFT JOIN students s ON s.organization_id = o.id
+           LEFT JOIN payments p ON p.organization_id = o.id
+           ${whereClause}
+           GROUP BY o.id
+           ORDER BY o.created_at DESC`,
+          params
+        );
+        return rows;
+      } catch (pgError) {
+        console.warn('PG getAllOrganizations failed:', pgError.message);
+      }
+    }
+
     let query = supabase
       .from('organizations')
       .select('*')
@@ -109,6 +187,21 @@ export const superAdminService = {
 
   // Approuver une organisation
   async approveOrganization(orgId, adminId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `UPDATE organizations
+           SET status = 'active', approved_at = NOW(), approved_by = $2, subscription_status = 'active'
+           WHERE id = $1
+           RETURNING *`,
+          [orgId, adminId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG approveOrganization failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('organizations')
       .update({
@@ -130,6 +223,18 @@ export const superAdminService = {
 
   // Rejeter une organisation
   async rejectOrganization(orgId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `UPDATE organizations SET status = 'rejected' WHERE id = $1 RETURNING *`,
+          [orgId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG rejectOrganization failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('organizations')
       .update({ status: 'rejected' })
@@ -146,6 +251,18 @@ export const superAdminService = {
 
   // Suspendre une organisation
   async suspendOrganization(orgId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `UPDATE organizations SET status = 'suspended' WHERE id = $1 RETURNING *`,
+          [orgId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG suspendOrganization failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('organizations')
       .update({ status: 'suspended' })
@@ -159,6 +276,18 @@ export const superAdminService = {
 
   // RÉ©activer une organisation
   async reactivateOrganization(orgId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `UPDATE organizations SET status = 'active' WHERE id = $1 RETURNING *`,
+          [orgId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG reactivateOrganization failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('organizations')
       .update({ status: 'active' })
@@ -172,6 +301,18 @@ export const superAdminService = {
 
   // Bannir un étudiant
   async banStudent(studentId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `UPDATE students SET status = 'banned' WHERE id = $1 RETURNING *`,
+          [studentId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG banStudent failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('students')
       .update({ status: 'banned' })
@@ -185,6 +326,18 @@ export const superAdminService = {
 
   // Réactiver un étudiant
   async reactivateStudent(studentId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `UPDATE students SET status = 'active' WHERE id = $1 RETURNING *`,
+          [studentId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG reactivateStudent failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('students')
       .update({ status: 'active' })
@@ -198,6 +351,21 @@ export const superAdminService = {
 
   // RÉ©cupÉ©rer les notifications non lues
   async getUnreadNotifications() {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT n.*, to_jsonb(o) - 'password' - 'password_hash' AS organizations
+           FROM admin_notifications n
+           LEFT JOIN organizations o ON o.id = n.organization_id
+           WHERE n.read = false
+           ORDER BY n.created_at DESC`
+        );
+        return rows;
+      } catch (pgError) {
+        console.warn('PG getUnreadNotifications failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('admin_notifications')
       .select('*')
@@ -229,6 +397,18 @@ export const superAdminService = {
 
   // Marquer une notification comme lue
   async markNotificationAsRead(notificationId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `UPDATE admin_notifications SET read = true WHERE id = $1 RETURNING *`,
+          [notificationId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG markNotificationAsRead failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('admin_notifications')
       .update({ read: true })
@@ -242,6 +422,15 @@ export const superAdminService = {
 
   // RÉ©cupÉ©rer les statistiques globales
   async getGlobalStats() {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(`SELECT * FROM admin_dashboard_stats LIMIT 1`);
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG getGlobalStats failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('admin_dashboard_stats')
       .select('*')
@@ -254,14 +443,32 @@ export const superAdminService = {
   // RÉ©cupÉ©rer les revenus par mois (basÉ© sur les organisations actives)
   async getMonthlyRevenue() {
     // RÉ©cupÉ©rer toutes les organisations actives avec leur date d'approbation
-    const { data: organizations, error } = await supabase
-      .from('organizations')
-      .select('id, approved_at, status')
-      .eq('status', 'active')
-      .not('approved_at', 'is', null)
-      .order('approved_at', { ascending: true });
+    let organizations = null;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT id, approved_at, status
+           FROM organizations
+           WHERE status = 'active' AND approved_at IS NOT NULL
+           ORDER BY approved_at ASC`
+        );
+        organizations = rows;
+      } catch (pgError) {
+        console.warn('PG getMonthlyRevenue failed:', pgError.message);
+      }
+    }
 
-    if (error) throw error;
+    if (!organizations) {
+      const { data: supaOrganizations, error } = await supabase
+        .from('organizations')
+        .select('id, approved_at, status')
+        .eq('status', 'active')
+        .not('approved_at', 'is', null)
+        .order('approved_at', { ascending: true });
+
+      if (error) throw error;
+      organizations = supaOrganizations;
+    }
 
     // Calculer les revenus pour les 6 derniers mois
     const now = new Date();
@@ -291,6 +498,19 @@ export const superAdminService = {
 
   // Supprimer une organisation
   async deleteOrganization(orgId) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        await pgPool.query(`DELETE FROM students WHERE organization_id = $1`, [orgId]);
+        const { rows } = await pgPool.query(
+          `DELETE FROM organizations WHERE id = $1 RETURNING *`,
+          [orgId]
+        );
+        return rows[0] || null;
+      } catch (pgError) {
+        console.warn('PG deleteOrganization failed:', pgError.message);
+      }
+    }
+
     // Supprimer d'abord tous les É©tudiants associÉ©s
     const { error: studentsError } = await supabase
       .from('students')
@@ -344,6 +564,22 @@ export const superAdminService = {
 
   // Récupérer les transactions récentes
   async getRecentTransactions(limit = 10) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(
+          `SELECT p.*, json_build_object('name', o.name, 'avatar_url', o.avatar_url) AS organization
+           FROM payments p
+           LEFT JOIN organizations o ON o.id = p.organization_id
+           ORDER BY p.created_at DESC
+           LIMIT $1`,
+          [limit]
+        );
+        return rows;
+      } catch (pgError) {
+        console.warn('PG getRecentTransactions failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('payments')
       .select('*')
@@ -375,11 +611,24 @@ export const superAdminService = {
 
   // Métriques financières avancées
   async getFinancialMetrics() {
-    const { data: payments, error } = await supabase
-      .from('payments')
-      .select('amount, status, paid_at');
+    let payments = null;
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(`SELECT amount, status, paid_at FROM payments`);
+        payments = rows;
+      } catch (pgError) {
+        console.warn('PG getFinancialMetrics failed:', pgError.message);
+      }
+    }
 
-    if (error) throw error;
+    if (!payments) {
+      const { data: supaPayments, error } = await supabase
+        .from('payments')
+        .select('amount, status, paid_at');
+
+      if (error) throw error;
+      payments = supaPayments;
+    }
 
     const completed = payments.filter(p => p.status === 'completed');
     const totalRevenue = completed.reduce((sum, p) => sum + parseFloat(p.amount), 0);
@@ -416,6 +665,24 @@ export const superAdminService = {
 
   // Récupérer les paramètres système
   async getSystemSettings() {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows } = await pgPool.query(`SELECT * FROM system_settings LIMIT 1`);
+        if (!rows[0]) {
+          return {
+            maintenance_mode: false,
+            commission_rate: 15,
+            ai_temperature: 0.7,
+            max_students_per_org: 500,
+            announcement_message: ''
+          };
+        }
+        return rows[0];
+      } catch (pgError) {
+        console.warn('PG getSystemSettings failed:', pgError.message);
+      }
+    }
+
     const { data, error } = await supabase
       .from('system_settings')
       .select('*')
@@ -438,6 +705,51 @@ export const superAdminService = {
 
   // Mettre à jour les paramètres système
   async updateSystemSettings(settings) {
+    if (isPostgresConfigured() && pgPool) {
+      try {
+        const { rows: existingRows } = await pgPool.query(`SELECT id FROM system_settings LIMIT 1`);
+
+        if (existingRows[0]) {
+          const { rows } = await pgPool.query(
+            `UPDATE system_settings
+             SET maintenance_mode = $1,
+                 commission_rate = $2,
+                 ai_temperature = $3,
+                 max_students_per_org = $4,
+                 announcement_message = $5,
+                 updated_at = NOW()
+             WHERE id = $6
+             RETURNING *`,
+            [
+              settings.maintenanceMode,
+              settings.commissionRate,
+              settings.aiTemperature,
+              settings.maxStudentsPerOrg,
+              settings.globalAnnouncement,
+              existingRows[0].id
+            ]
+          );
+          return rows[0];
+        }
+
+        const { rows } = await pgPool.query(
+          `INSERT INTO system_settings (maintenance_mode, commission_rate, ai_temperature, max_students_per_org, announcement_message)
+           VALUES ($1, $2, $3, $4, $5)
+           RETURNING *`,
+          [
+            settings.maintenanceMode,
+            settings.commissionRate,
+            settings.aiTemperature,
+            settings.maxStudentsPerOrg,
+            settings.globalAnnouncement
+          ]
+        );
+        return rows[0];
+      } catch (pgError) {
+        console.warn('PG updateSystemSettings failed:', pgError.message);
+      }
+    }
+
     // Check if row exists
     const { data: existing, error: fetchError } = await supabase.from('system_settings').select('id').maybeSingle();
 

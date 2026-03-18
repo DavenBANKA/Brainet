@@ -264,8 +264,9 @@ router.post('/unified-login', async (req, res) => {
 router.post('/firebase-sync', async (req, res) => {
   try {
     const { id, email, firstName, lastName, avatar_url } = req.body;
+    const normalizedEmail = String(email || '').trim().toLowerCase();
 
-    if (!id || !email) {
+    if (!id || !normalizedEmail) {
       return res.status(400).json({ error: 'id et email sont requis' });
     }
 
@@ -284,7 +285,7 @@ router.post('/firebase-sync', async (req, res) => {
     const byId = byIdResult.rows[0] || null;
 
     if (byId) {
-      const values = [email];
+      const values = [normalizedEmail];
       const setClauses = ['email = $1'];
 
       if (safeFirstName) {
@@ -310,8 +311,8 @@ router.post('/firebase-sync', async (req, res) => {
     }
 
     const byEmailResult = await pgPool.query(
-      'SELECT * FROM students WHERE email = $1 LIMIT 1',
-      [email]
+      'SELECT * FROM students WHERE LOWER(email) = LOWER($1) LIMIT 1',
+      [normalizedEmail]
     );
     const byEmail = byEmailResult.rows[0] || null;
 
@@ -337,14 +338,48 @@ router.post('/firebase-sync', async (req, res) => {
     }
 
     const passwordHash = await bcrypt.hash(`firebase:${id}:${Date.now()}`, 10);
-    const createResult = await pgPool.query(
-      `INSERT INTO students (id, email, first_name, last_name, avatar_url, password_hash)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING *`,
-      [id, email, safeFirstName, safeLastName, safeAvatar, passwordHash]
-    );
+    try {
+      const createResult = await pgPool.query(
+        `INSERT INTO students (id, email, first_name, last_name, avatar_url, password_hash)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING *`,
+        [id, normalizedEmail, safeFirstName, safeLastName, safeAvatar, passwordHash]
+      );
 
-    res.json({ success: true, student: createResult.rows[0] });
+      return res.json({ success: true, student: createResult.rows[0] });
+    } catch (insertError) {
+      // Handle race conditions where the same email gets created concurrently.
+      if (insertError?.code === '23505' && insertError?.constraint === 'students_email_key') {
+        const fallbackResult = await pgPool.query(
+          'SELECT * FROM students WHERE LOWER(email) = LOWER($1) LIMIT 1',
+          [normalizedEmail]
+        );
+        const fallbackStudent = fallbackResult.rows[0] || null;
+
+        if (fallbackStudent) {
+          const resolvedFirstName = safeFirstName || fallbackStudent.first_name;
+          const resolvedLastName = safeLastName || fallbackStudent.last_name;
+
+          const values = [resolvedFirstName, resolvedLastName];
+          const setClauses = ['first_name = $1', 'last_name = $2'];
+
+          if (shouldSyncAvatarFromFirebase(safeAvatar, fallbackStudent.avatar_url)) {
+            values.push(safeAvatar);
+            setClauses.push(`avatar_url = $${values.length}`);
+          }
+
+          values.push(fallbackStudent.id);
+          const recoveredResult = await pgPool.query(
+            `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
+            values
+          );
+
+          return res.json({ success: true, student: recoveredResult.rows[0], mappedFromEmail: true, recoveredFromConflict: true });
+        }
+      }
+
+      throw insertError;
+    }
   } catch (error) {
     console.error('Firebase sync error:', error);
     res.status(500).json({ error: error.message });

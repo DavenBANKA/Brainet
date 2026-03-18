@@ -1,42 +1,48 @@
 // Service pour gÉ©rer la gÉ©nÉ©ration et la dÉ©livrance des certificats
-import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const certificationService = {
   // Calculer la note finale et gÉ©nÉ©rer le certificat si rÉ©ussi
   async calculateFinalGradeAndGenerateCertificate(enrollmentId) {
     try {
-      // RÉ©cupÉ©rer l'inscription et les infos de l'É©tudiant
-      const { data: enrollment, error: enrollError } = await supabase
-        .from('enrollments')
-        .select(`
-          *,
-          students(name),
-          courses(title)
-        `)
-        .eq('id', enrollmentId)
-        .single();
+      if (!isPostgresConfigured() || !pgPool) {
+        throw new Error('PostgreSQL not configured');
+      }
 
-      if (enrollError) throw enrollError;
+      // RÉ©cupÉ©rer l'inscription et les infos de l'É©tudiant
+      const { rows: enrollmentRows } = await pgPool.query(
+        `SELECT e.*,
+                json_build_object('name', COALESCE(s.name, CONCAT(s.first_name, ' ', s.last_name))) AS students,
+                json_build_object('title', c.title) AS courses
+         FROM enrollments e
+         LEFT JOIN students s ON s.id = e.student_id
+         LEFT JOIN courses c ON c.id = e.course_id
+         WHERE e.id = $1
+         LIMIT 1`,
+        [enrollmentId]
+      );
+      const enrollment = enrollmentRows[0] || null;
+      if (!enrollment) throw new Error('Inscription introuvable');
 
       // RÉ©cupÉ©rer tous les rÉ©sultats d'É©valuations hebdomadaires
-      const { data: weeklyEvals, error: evalsError } = await supabase
-        .from('evaluation_results')
-        .select('percentage')
-        .eq('enrollment_id', enrollmentId)
-        .eq('evaluation_type', 'weekly')
-        .order('day_number', { ascending: true });
-
-      if (evalsError) throw evalsError;
+      const { rows: weeklyEvals } = await pgPool.query(
+        `SELECT percentage
+         FROM evaluation_results
+         WHERE enrollment_id = $1 AND evaluation_type = 'weekly'
+         ORDER BY day_number ASC`,
+        [enrollmentId]
+      );
 
       // RÉ©cupÉ©rer le rÉ©sultat de l'examen final
-      const { data: finalExam, error: examError } = await supabase
-        .from('evaluation_results')
-        .select('percentage')
-        .eq('enrollment_id', enrollmentId)
-        .eq('evaluation_type', 'final')
-        .single();
-
-      if (examError) throw examError;
+      const { rows: finalExamRows } = await pgPool.query(
+        `SELECT percentage
+         FROM evaluation_results
+         WHERE enrollment_id = $1 AND evaluation_type = 'final'
+         LIMIT 1`,
+        [enrollmentId]
+      );
+      const finalExam = finalExamRows[0] || null;
+      if (!finalExam) throw new Error('Examen final introuvable');
 
       // Calculer la moyenne des É©valuations hebdomadaires
       const evaluationsAverage = weeklyEvals.length > 0
@@ -65,13 +71,10 @@ export const certificationService = {
         );
 
         // Marquer le cours comme complÉ©tÉ© avec certificat
-        await supabase
-          .from('enrollments')
-          .update({
-            status: 'completed',
-            completed_at: new Date().toISOString()
-          })
-          .eq('id', enrollmentId);
+        await pgPool.query(
+          `UPDATE enrollments SET status = 'completed', completed_at = NOW() WHERE id = $1`,
+          [enrollmentId]
+        );
 
         return {
           passed: true,
@@ -98,27 +101,31 @@ export const certificationService = {
   // GÉ©nÉ©rer un certificat
   async generateCertificate(enrollmentId, studentName, courseName, finalGrade, examScore, evaluationsAverage) {
     try {
+      if (!isPostgresConfigured() || !pgPool) {
+        throw new Error('PostgreSQL not configured');
+      }
+
       // GÉ©nÉ©rer un numÉ©ro de certificat unique
       const year = new Date().getFullYear();
       const random = Math.floor(Math.random() * 99999).toString().padStart(5, '0');
       const certificateNumber = `Brainet-${year}-${random}`;
 
-      const { data: certificate, error } = await supabase
-        .from('certificates')
-        .insert({
-          enrollment_id: enrollmentId,
-          student_name: studentName,
-          course_name: courseName,
-          final_grade: finalGrade,
-          exam_score: examScore,
-          evaluations_average: evaluationsAverage,
-          certificate_number: certificateNumber,
-          issued_at: new Date().toISOString()
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
+      const { rows } = await pgPool.query(
+        `INSERT INTO certificates
+         (enrollment_id, student_name, course_name, final_grade, exam_score, evaluations_average, certificate_number, issued_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+         RETURNING *`,
+        [
+          enrollmentId,
+          studentName,
+          courseName,
+          finalGrade,
+          examScore,
+          evaluationsAverage,
+          certificateNumber
+        ]
+      );
+      const certificate = rows[0];
 
       console.log(`ðŸŽ“ Certificat gÉ©nÉ©rÉ©: ${certificateNumber} pour ${studentName}`);
       return certificate;
@@ -130,32 +137,28 @@ export const certificationService = {
 
   // RÉ©cupÉ©rer un certificat par enrollment_id
   async getCertificateByEnrollment(enrollmentId) {
-    const { data, error } = await supabase
-      .from('certificates')
-      .select('*')
-      .eq('enrollment_id', enrollmentId)
-      .single();
-
-    if (error) {
-      if (error.code === 'PGRST116') {
-        return null; // Pas de certificat trouvÉ©
-      }
-      throw error;
+    if (!isPostgresConfigured() || !pgPool) {
+      throw new Error('PostgreSQL not configured');
     }
 
-    return data;
+    const { rows } = await pgPool.query(
+      `SELECT * FROM certificates WHERE enrollment_id = $1 LIMIT 1`,
+      [enrollmentId]
+    );
+    return rows[0] || null;
   },
 
   // RÉ©cupÉ©rer un certificat par son numÉ©ro
   async getCertificateByNumber(certificateNumber) {
-    const { data, error } = await supabase
-      .from('certificates')
-      .select('*')
-      .eq('certificate_number', certificateNumber)
-      .single();
+    if (!isPostgresConfigured() || !pgPool) {
+      throw new Error('PostgreSQL not configured');
+    }
 
-    if (error) throw error;
-    return data;
+    const { rows } = await pgPool.query(
+      `SELECT * FROM certificates WHERE certificate_number = $1 LIMIT 1`,
+      [certificateNumber]
+    );
+    return rows[0] || null;
   },
 
   // VÉ©rifier si un É©tudiant a un certificat

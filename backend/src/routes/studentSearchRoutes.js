@@ -1,5 +1,5 @@
 import express from 'express';
-import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 const router = express.Router();
 
@@ -14,15 +14,24 @@ router.get('/search', async (req, res) => {
 
         const searchTerm = q.trim().toLowerCase();
 
-        const { data, error } = await supabase
-            .from('students')
-            .select('id, first_name, last_name, email, avatar_url')
-            .or(`first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`)
-            .limit(10);
+        if (!isPostgresConfigured() || !pgPool) {
+            return res.status(503).json({ error: 'PostgreSQL non configure' });
+        }
 
-        if (error) throw error;
+        const ilikeValue = `%${searchTerm}%`;
+        const result = await pgPool.query(
+            `
+            SELECT id, first_name, last_name, email, avatar_url
+            FROM students
+            WHERE LOWER(COALESCE(first_name, '')) LIKE LOWER($1)
+               OR LOWER(COALESCE(last_name, '')) LIKE LOWER($1)
+               OR LOWER(COALESCE(email, '')) LIKE LOWER($1)
+            LIMIT 10
+            `,
+            [ilikeValue]
+        );
 
-        res.json(data || []);
+        res.json(result.rows || []);
     } catch (error) {
         console.error('Error searching students:', error);
         res.status(500).json({ error: error.message });

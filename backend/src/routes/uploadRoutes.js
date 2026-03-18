@@ -3,7 +3,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 const router = express.Router();
 
@@ -12,7 +12,7 @@ const __dirname = path.dirname(__filename);
 const uploadsDir = path.resolve(__dirname, '../../public/uploads');
 
 // Config Multer pour stockage local temporaire (ou permanent si on sert les static files)
-// Dans une vraie prod, on enverrait directement sur S3/Supabase Storage.
+// Dans une vraie prod, on enverrait directement sur un objet storage (ex: S3).
 // Ici pour le "local feel", on va stocker dans un dossier 'public/uploads'.
 
 const storage = multer.diskStorage({
@@ -52,17 +52,20 @@ router.post('/avatar', upload.single('avatar'), async (req, res) => {
 
         const table = userType === 'organization' ? 'organizations' : 'students';
 
-        const { data: updatedRows, error } = await supabase
-            .from(table)
-            .update({ avatar_url: avatarUrl })
-            .eq('id', userId)
-            .select('id')
-            .limit(1);
-
-        if (error) {
-            console.error('Supabase Update Error:', error);
-            throw error;
+        if (!isPostgresConfigured() || !pgPool) {
+            try {
+                fs.unlinkSync(file.path);
+            } catch (_) {
+                // ignore cleanup errors
+            }
+            return res.status(503).json({ error: 'PostgreSQL non configure' });
         }
+
+        const pgResult = await pgPool.query(
+            `UPDATE ${table} SET avatar_url = $1 WHERE id = $2 RETURNING id`,
+            [avatarUrl, userId]
+        );
+        const updatedRows = pgResult.rows;
 
         if (!updatedRows || updatedRows.length === 0) {
             try {
@@ -93,12 +96,27 @@ router.post('/cover', upload.single('cover'), async (req, res) => {
         const coverUrl = `/uploads/${file.filename}`;
         const table = userType === 'organization' ? 'organizations' : 'students';
 
-        const { error } = await supabase
-            .from(table)
-            .update({ cover_url: coverUrl })
-            .eq('id', userId);
+        if (!isPostgresConfigured() || !pgPool) {
+            try {
+                fs.unlinkSync(file.path);
+            } catch (_) {
+                // ignore cleanup errors
+            }
+            return res.status(503).json({ error: 'PostgreSQL non configure' });
+        }
 
-        if (error) throw error;
+        const pgResult = await pgPool.query(
+            `UPDATE ${table} SET cover_url = $1 WHERE id = $2 RETURNING id`,
+            [coverUrl, userId]
+        );
+        if (pgResult.rows.length === 0) {
+            try {
+                fs.unlinkSync(file.path);
+            } catch (_) {
+                // ignore cleanup errors
+            }
+            return res.status(404).json({ error: `Utilisateur introuvable pour l'upload couverture (${table}:${userId})` });
+        }
 
         res.json({ message: 'Couverture mise à jour', url: coverUrl });
     } catch (error) {
@@ -141,12 +159,27 @@ router.post('/community-cover', upload.single('cover'), async (req, res) => {
 
         const coverUrl = `/uploads/${file.filename}`;
 
-        const { error } = await supabase
-            .from('organization_groups')
-            .update({ cover_url: coverUrl })
-            .eq('id', groupId);
+        if (!isPostgresConfigured() || !pgPool) {
+            try {
+                fs.unlinkSync(file.path);
+            } catch (_) {
+                // ignore cleanup errors
+            }
+            return res.status(503).json({ error: 'PostgreSQL non configure' });
+        }
 
-        if (error) throw error;
+        const pgResult = await pgPool.query(
+            'UPDATE organization_groups SET cover_url = $1 WHERE id = $2 RETURNING id',
+            [coverUrl, groupId]
+        );
+        if (pgResult.rows.length === 0) {
+            try {
+                fs.unlinkSync(file.path);
+            } catch (_) {
+                // ignore cleanup errors
+            }
+            return res.status(404).json({ error: `Groupe introuvable pour l'upload couverture (${groupId})` });
+        }
 
         res.json({ message: 'Couverture de communauté mise à jour', url: coverUrl });
     } catch (error) {
@@ -167,12 +200,27 @@ router.post('/community-avatar', upload.single('avatar'), async (req, res) => {
 
         const avatarUrl = `/uploads/${file.filename}`;
 
-        const { error } = await supabase
-            .from('organization_groups')
-            .update({ avatar_url: avatarUrl })
-            .eq('id', groupId);
+        if (!isPostgresConfigured() || !pgPool) {
+            try {
+                fs.unlinkSync(file.path);
+            } catch (_) {
+                // ignore cleanup errors
+            }
+            return res.status(503).json({ error: 'PostgreSQL non configure' });
+        }
 
-        if (error) throw error;
+        const pgResult = await pgPool.query(
+            'UPDATE organization_groups SET avatar_url = $1 WHERE id = $2 RETURNING id',
+            [avatarUrl, groupId]
+        );
+        if (pgResult.rows.length === 0) {
+            try {
+                fs.unlinkSync(file.path);
+            } catch (_) {
+                // ignore cleanup errors
+            }
+            return res.status(404).json({ error: `Groupe introuvable pour l'upload avatar (${groupId})` });
+        }
 
         res.json({ message: 'Avatar de communauté mis à jour', url: avatarUrl });
     } catch (error) {

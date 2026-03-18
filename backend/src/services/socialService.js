@@ -1,974 +1,605 @@
-import { supabase } from '../config/supabase.js';
-import { gamificationService } from './gamificationService.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
+
+const ensurePostgres = () => {
+  if (!isPostgresConfigured() || !pgPool) {
+    throw new Error('PostgreSQL non configure');
+  }
+};
+
+const parseMaybeJson = (value, fallback) => {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return fallback;
+    }
+  }
+  return value;
+};
+
+const toInt = (value) => Number.parseInt(value || 0, 10) || 0;
 
 export const socialService = {
-    // === READ ===
-
-    // Récupérer le fil d'actualité (global, groupe, ou profil spécifique)
-    async getGlobalFeed(limit = 20, offset = 0, viewerId = null, viewerType = 'student', groupId = null, profileUserId = null) {
-        // Safeguard for frontend passing literal "undefined" or "null" strings
-        if (viewerId === 'undefined' || viewerId === 'null') viewerId = null;
-        if (profileUserId === 'undefined' || profileUserId === 'null') profileUserId = null;
-
-        try {
-            // Requête de base
-            let query = supabase
-                .from('social_posts')
-                .select(`
-                    *,
-                    original_post: social_posts!original_post_id (
-                        id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count
-                    )
-                `)
-                .order('created_at', { ascending: false })
-                .range(offset, offset + limit - 1);
-
-            // LOGIQUE DE FILTRAGE
-            if (profileUserId) {
-                // Si on demande le profil d'un utilisateur spécifique
-                query = query.eq('author_id', profileUserId);
-            } else if (groupId) {
-                // Si on demande le feed d'un groupe spécifique
-                query = query.eq('group_id', groupId);
-            } else {
-                // FEED GLOBAL : On ne veut QUE les posts publics (group_id est NULL)
-                query = query.is('group_id', null);
-            }
-
-            const { data: posts, error } = await query;
-
-            if (error) {
-                console.error("Erreur Query Social Feed:", error);
-
-                // FALLBACK si la colonne group_id n'existe pas encore
-                if (error.code === '42703') {
-                    const fallbackQuery = supabase
-                        .from('social_posts')
-                        .select(`
-                            *,
-                            original_post: social_posts!original_post_id (
-                                id, content, media_type, media_url, author_id, author_type, created_at, views_count, likes_count, comments_count
-                            )
-                        `)
-                        .order('created_at', { ascending: false })
-                        .range(offset, offset + limit - 1);
-                    const { data: fallbackPosts } = await fallbackQuery;
-                    return this._enrichPosts(fallbackPosts || [], viewerId, viewerType);
-                }
-                throw error;
-            }
-
-            return this._enrichPosts(posts, viewerId, viewerType);
-        } catch (err) {
-            console.error("Internal socialService error:", err);
-            return [];
-        }
-    },
-
-    // RÉ©cupÉ©rer les matches intelligents (Mentors / Pairs)
-    async getMatches(userId, limit = 3) {
-        try {
-            const { data: matches, error } = await supabase.rpc('get_smart_matches', {
-                learner_uuid: userId,
-                limit_val: limit
-            });
-
-            if (error) {
-                if (error.code === 'PGRST202') {
-                    // La fonction SQL n'existe pas encore, on renvoie une liste vide silencieusement
-                    return [];
-                }
-                throw error;
-            }
-            if (!matches) return [];
-
-            const enriched = await Promise.all(matches.map(async (m) => {
-                const profile = await this._fetchAuthorProfile(m.mentor_id, 'student');
-                return { ...m, profile };
-            }));
-
-            return enriched;
-        } catch (err) {
-            console.error("Matchmaking failed:", err);
-            return [];
-        }
-    },
-
-    // RÉ©cupÉ©rer les posts "Trending" (Virole / TikTok style)
-    async getTrendingFeed(limit = 10, offset = 0, viewerId = null, viewerType = 'student') {
-        try {
-            const { data: posts, error } = await supabase.rpc('get_trending_posts', {
-                limit_val: limit,
-                offset_val: offset
-            });
-
-            if (error) throw error;
-            return this._enrichPosts(posts || [], viewerId, viewerType);
-        } catch (err) {
-            console.error("Trending Feed failed:", err);
-            // Fallback to recent if RPC fails
-            return this.getGlobalFeed(limit, offset, viewerId, viewerType);
-        }
-    },
-
-    async _enrichPosts(posts, viewerId, viewerType) {
-        // 1. Fetch all likes and favorites for this viewer in one batch
-        let likedPostIds = new Set();
-        let bookmarkedPostIds = new Set();
-        if (viewerId) {
-            try {
-                const [likesRes, favsRes] = await Promise.all([
-                    supabase.from('social_likes').select('post_id').match({ user_id: viewerId, user_type: viewerType }),
-                    supabase.from('user_favorites').select('item_id').match({ user_id: viewerId, user_type: viewerType, item_type: 'post' })
-                ]);
-
-                if (likesRes.error) console.error("[SocialService] Likes Fetch Error:", likesRes.error);
-                if (likesRes.data) {
-                    likesRes.data.forEach(like => {
-                        likedPostIds.add(like.post_id);
-                    });
-                }
-                if (favsRes.data) {
-                    favsRes.data.forEach(fav => bookmarkedPostIds.add(fav.item_id));
-                }
-            } catch (e) {
-                console.warn("[SocialService] Enrichment error:", e);
-            }
-        }
-
-        // 2. Enrich each post
-        const enrichedPosts = await Promise.all(posts.map(async (post) => {
-            const author = await this._fetchAuthorProfile(post.author_id, post.author_type);
-
-            let originalAuthor = null;
-            let originalGroup = null;
-
-            // FIX: Manual fetch fallback if embed failed or is empty/broken but ID exists
-            if ((!post.original_post || !post.original_post.id) && post.original_post_id) {
-                try {
-                    const { data: manualOg } = await supabase
-                        .from('social_posts')
-                        .select('id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count')
-                        .eq('id', post.original_post_id)
-                        .single();
-                    if (manualOg) post.original_post = manualOg;
-                } catch (e) { }
-            }
-
-            if (post.original_post && post.original_post.id) {
-                originalAuthor = await this._fetchAuthorProfile(post.original_post.author_id, post.original_post.author_type);
-
-                // Fetch group info for original post
-                if (post.original_post.group_id) {
-                    try {
-                        const { data: ogGroup } = await supabase
-                            .from('organization_groups')
-                            .select('id, name, avatar_url')
-                            .eq('id', post.original_post.group_id)
-                            .maybeSingle();
-                        originalGroup = ogGroup;
-                    } catch (e) { }
-                }
-            } else {
-                post.original_post = null;
-            }
-
-            // Tentative de récupérer le nom du groupe pour l'affichage (badge)
-            let groupInfo = null;
-            if (post.group_id) {
-                try {
-                    const { data: group } = await supabase
-                        .from('organization_groups')
-                        .select('id, name, avatar_url')
-                        .eq('id', post.group_id)
-                        .maybeSingle();
-                    groupInfo = group;
-                } catch (e) {
-                    // Ignore group lookup error
-                }
-            }
-
-            // VÉ©rifier si on suit l'auteur
-            let isFollowing = false;
-            if (viewerId && viewerId !== post.author_id) {
-                const { data: follow } = await supabase
-                    .from('social_follows')
-                    .select('id')
-                    .match({
-                        follower_id: viewerId,
-                        following_id: post.author_id
-                    })
-                    .maybeSingle();
-                isFollowing = !!follow;
-            }
-
-            return {
-                ...post,
-                author,
-                group: groupInfo,
-                group_name: groupInfo?.name,
-                original_post: post.original_post ? {
-                    ...post.original_post,
-                    author: originalAuthor,
-                    group: originalGroup
-                } : null,
-                is_liked: likedPostIds.has(post.id),
-                is_bookmarked: bookmarkedPostIds.has(post.id),
-                is_following: isFollowing
-            };
-        }));
-
-        return enrichedPosts;
-    },
-
-    // Helper pour rÉ©cupÉ©rer l'auteur
-    async _fetchAuthorProfile(id, type) {
-        if (!id) return { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
-
-        const tryTable = async (tbl, isOrgField) => {
-            try {
-                const fields = isOrgField
-                    ? 'id, name, avatar_url, cover_url, bio, headline, location'
-                    : 'id, name, first_name, last_name, avatar_url, cover_url, bio, headline, location';
-
-                const { data } = await supabase
-                    .from(tbl)
-                    .select('*')
-                    .eq('id', id)
-                    .maybeSingle();
-
-                if (data) {
-                    const fullName = isOrgField ? data.name : (data.first_name ? `${data.first_name} ${data.last_name || ''}`.trim() : data.name);
-                    return {
-                        ...data,
-                        name: fullName || 'Utilisateur Brainet',
-                        displayName: fullName || 'Utilisateur Brainet'
-                    };
-                }
-            } catch (e) { return null; }
-            return null;
-        };
-
-        try {
-            const isOrg = type === 'organization';
-            let profile = await tryTable(isOrg ? 'organizations' : 'students', isOrg);
-            if (!profile) {
-                profile = await tryTable(isOrg ? 'students' : 'organizations', !isOrg);
-            }
-            return profile || { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
-        } catch (e) {
-            return { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
-        }
-    },
-
-    // RÉ©cupÉ©rer les statistiques d'un profil
-    async getProfileStats(userId, userType) {
-        try {
-            const [followers, following, posts] = await Promise.all([
-                supabase.from('social_follows').select('id', { count: 'exact', head: true }).eq('following_id', userId),
-                supabase.from('social_follows').select('id', { count: 'exact', head: true }).eq('follower_id', userId),
-                supabase.from('social_posts').select('id', { count: 'exact', head: true }).eq('author_id', userId)
-            ]);
-
-            return {
-                followersCount: followers.count || 0,
-                followingCount: following.count || 0,
-                postsCount: posts.count || 0
-            };
-        } catch (e) {
-            console.error("Error fetching profile stats:", e);
-            return { followersCount: 0, followingCount: 0, postsCount: 0 };
-        }
-    },
-
-    // RÉ©cupÉ©rer la liste des abonnements (Following)
-    async getFollowing(userId) {
-        try {
-            const { data: follows, error } = await supabase
-                .from('social_follows')
-                .select('*')
-                .eq('follower_id', userId);
-
-            if (error) throw error;
-            if (!follows) return [];
-
-            const enriched = await Promise.all(follows.map(async (f) => {
-                const profile = await this._fetchAuthorProfile(f.following_id, f.following_type);
-                return { ...f, profile };
-            }));
-
-            return enriched;
-        } catch (e) {
-            console.error("Get following failed:", e);
-            return [];
-        }
-    },
-
-    // RÉ©cupÉ©rer la liste des abonnÉ©s (Followers)
-    async getFollowers(userId) {
-        try {
-            const { data: follows, error } = await supabase
-                .from('social_follows')
-                .select('*')
-                .eq('following_id', userId);
-
-            if (error) throw error;
-            if (!follows) return [];
-
-            const enriched = await Promise.all(follows.map(async (f) => {
-                const profile = await this._fetchAuthorProfile(f.follower_id, f.follower_type);
-                return { ...f, profile };
-            }));
-
-            return enriched;
-        } catch (e) {
-            console.error("Get followers failed:", e);
-            return [];
-        }
-    },
-
-    // === WRITE ===
-
-    async _checkBanStatus(authorId, authorType, action = 'publier') {
-        if (authorType === 'organization') {
-            const { data: org } = await supabase.from('organizations').select('status').eq('id', authorId).single();
-            if (org && (org.status === 'suspended' || org.status === 'rejected')) {
-                throw new Error(`Votre compte entreprise est suspendu. Vous ne pouvez plus ${action}.`);
-            }
-        } else {
-            const { data: user } = await supabase.from('students').select('status').eq('id', authorId).single();
-            if (user && user.status === 'banned') {
-                throw new Error(`Votre compte a été banni. Vous ne pouvez plus ${action}.`);
-            }
-        }
-    },
-
-    // CrÉ©er un post
-    async createPost(authorId, authorType, content, mediaType = 'text', mediaUrl = null, groupId = null) {
-        const insertData = {
-            author_id: authorId,
-            author_type: authorType,
-            content,
-            media_type: mediaType,
-            media_url: mediaUrl
-        };
-
-        if (groupId) {
-            // PERMISSION CHECK for communities
-            const { data: group } = await supabase.from('organization_groups').select('created_by, who_can_post').eq('id', groupId).single();
-            if (group && group.who_can_post === 'admin' && String(group.created_by) !== String(authorId)) {
-                throw new Error("Seul l'administrateur peut publier dans cet espace (Mode Annonce).");
-            }
-            insertData.group_id = groupId;
-        }
-
-        // BAN/SUSPENSION CHECK
-        await this._checkBanStatus(authorId, authorType, 'publier');
-
-        const { data, error } = await supabase
-            .from('social_posts')
-            .insert(insertData)
-            .select()
-            .single();
-
-        if (error) throw error;
-
-        // GAMIFICATION: +50 XP
-        try {
-            await gamificationService.awardPoints(authorId, authorType, 'POST_CREATION');
-        } catch (err) {
-            console.warn('Gamification error:', err);
-        }
-
-        return data;
-    },
-
-    // Reposter (Partager)
-    async repost(authorId, authorType, originalPostId, content = '') {
-        await this._checkBanStatus(authorId, authorType, 'partager');
-
-        const { data, error } = await supabase
-            .from('social_posts')
-            .insert({
-                author_id: authorId,
-                author_type: authorType,
-                content,
-                media_type: 'repost',
-                original_post_id: originalPostId
-            })
-            .select()
-            .single();
-
-        if (error) throw error;
-
-        // Trigger notification for the original author
-        try {
-            const { data: originalPost } = await supabase.from('social_posts').select('author_id, author_type').eq('id', originalPostId).single();
-            if (originalPost && originalPost.author_type === 'student' && String(originalPost.author_id) !== String(authorId)) {
-                // Fetch reposter name
-                const reposterProfile = await this._fetchAuthorProfile(authorId, authorType);
-                const reposterName = reposterProfile?.name || 'Un utilisateur';
-
-                await this._createNotification(
-                    originalPost.author_id,
-                    'repost',
-                    'Nouveau partage',
-                    `${reposterName} a partagé votre publication.`,
-                    authorId,
-                    data.id,
-                    'post'
-                );
-            }
-        } catch (err) {
-            console.warn('Notification error on repost:', err);
-        }
-
-        return data;
-    },
-
-    // Liker un post
-    async toggleLike(postId, userId, userType) {
-        await this._checkBanStatus(userId, userType, 'liker');
-
-        // VÉ©rifier si dÉ©jÉ  likÉ©
-        const { data: existing } = await supabase
-            .from('social_likes')
-            .select('id')
-            .match({ post_id: postId, user_id: userId, user_type: userType })
-            .maybeSingle();
-
-        if (existing) {
-            // Unlike
-            await supabase.from('social_likes').delete().eq('id', existing.id);
-
-            // Update counts - decrement (Automatique via Trigger DB)
-            // L'incrément/décrément est géré par trigger_update_likes_count dans SQL
-            return { liked: false };
-        } else {
-            // Like
-            await supabase.from('social_likes').insert({
-                post_id: postId,
-                user_id: userId,
-                user_type: userType
-            });
-
-            // Update counts - increment (Automatique via Trigger DB)
-            // L'incrément/décrément est géré par trigger_update_likes_count dans SQL
-
-            // Fetch post info for notifications
-            const { data: post } = await supabase.from('social_posts').select('*').eq('id', postId).single();
-
-            if (post) {
-                try {
-                    if (post.author_type === 'student' && String(post.author_id) !== String(userId)) {
-                        // Fetch liker name
-                        const likerProfile = await this._fetchAuthorProfile(userId, userType);
-                        const likerName = likerProfile?.name || (userType === 'student' ? 'Un membre' : 'Une organisation');
-
-                        await this._createNotification(
-                            post.author_id,
-                            'like',
-                            'Nouveau J\'aime',
-                            `${likerName} a aimé votre publication : "${post.content?.substring(0, 30)}..."`,
-                            userId,
-                            postId,
-                            'post'
-                        );
-                    }
-
-                    // GAMIFICATION reward author
-                    await gamificationService.awardPoints(post.author_id, post.author_type, 'LIKE_RECEIVED');
-                } catch (err) {
-                    console.warn('Notification/Gamification error on like:', err);
-                }
-            }
-
-            return { liked: true };
-        }
-    },
-
-    // Commenter
-    async addComment(postId, authorId, authorType, content) {
-        // BAN/SUSPENSION CHECK
-        await this._checkBanStatus(authorId, authorType, 'commenter');
-
-        const { data, error } = await supabase
-            .from('social_comments')
-            .insert({
-                post_id: postId,
-                author_id: authorId,
-                author_type: authorType,
-                content
-            })
-            .select()
-            .single();
-
-        if (error) throw error;
-
-        // Incrémenter le compteur de commentaires (Automatique via Trigger DB)
-        try {
-            const { data: post } = await supabase.from('social_posts').select('author_id, author_type, comments_count').eq('id', postId).single();
-            if (post) {
-                // Notifications
-                if (post.author_type === 'student' && String(post.author_id) !== String(authorId)) {
-                    // Fetch commenter name
-                    const commenterProfile = await this._fetchAuthorProfile(authorId, authorType);
-                    const commenterName = commenterProfile?.name || 'Quelqu\'un';
-
-                    await this._createNotification(
-                        post.author_id,
-                        'comment',
-                        'Nouveau commentaire',
-                        `${commenterName} a commenté votre publication.`,
-                        authorId,
-                        postId,
-                        'post'
-                    );
-                }
-            }
-            await gamificationService.awardPoints(authorId, authorType, 'COMMENT');
-        } catch (err) {
-            console.warn('Notification/Gamification error on comment:', err);
-        }
-
-        return data;
-    },
-
-    // RÉ©cupÉ©rer les commentaires
-    async getComments(postId) {
-        const { data: comments, error } = await supabase
-            .from('social_comments')
-            .select('*')
-            .eq('post_id', postId)
-            .order('created_at', { ascending: true });
-
-        if (error) throw error;
-
-        const enriched = await Promise.all(comments.map(async c => ({
-            ...c,
-            author: await this._fetchAuthorProfile(c.author_id, c.author_type)
-        })));
-
-        return enriched;
-    },
-
-    async incrementView(postId, viewerId) {
-        try {
-            // 1. Vérifier l'auteur du post
-            const { data: post, error: fetchError } = await supabase
-                .from('social_posts')
-                .select('author_id')
-                .eq('id', postId)
-                .single();
-
-            if (fetchError || !post) return { success: false, error: 'post_not_found' };
-
-            // 2. Si le spectateur est l'auteur, ne rien faire
-            if (viewerId && String(post.author_id) === String(viewerId)) {
-                return { success: false, reason: 'author_view' };
-            }
-
-            // 3. Incrémenter de manière atomique via RPC
-            await supabase.rpc('increment_views', { post_id: postId });
-
-            return { success: true };
-        } catch (e) {
-            console.error("Error incrementing view:", e);
-            return { success: false, error: e.message };
-        }
-    },
-
-    // Abonnement / DÉ©sabonnemnt
-    async toggleFollow(followerId, followerType, followingId, followingType) {
-        console.log('🔵 toggleFollow called:', { followerId, followerType, followingId, followingType });
-        const { data: existing, error: checkError } = await supabase
-            .from('social_follows')
-            .select('id')
-            .match({ follower_id: followerId, following_id: followingId })
-            .maybeSingle();
-
-        if (checkError) {
-            console.error('❌ Error checking existing follow:', checkError);
-            throw checkError;
-        }
-
-        if (existing) {
-            console.log('🔄 Unfollowing (existing record found):', existing.id);
-            const { error: deleteError } = await supabase.from('social_follows').delete().eq('id', existing.id);
-            if (deleteError) {
-                console.error('❌ Error deleting follow:', deleteError);
-                throw deleteError;
-            }
-            console.log('✅ Unfollowed successfully');
-            return { followed: false };
-        } else {
-            console.log('🔄 Creating new follow relationship');
-            const { data, error } = await supabase.from('social_follows').insert({
-                follower_id: followerId,
-                follower_type: followerType,
-                following_id: followingId,
-                following_type: followingType
-            });
-
-            if (error) {
-                console.error('❌ Error inserting follow:', error);
-                throw error;
-            }
-            console.log('✅ Follow inserted successfully');
-
-            // Trigger notification for the followed user
-            try {
-                if (followingType === 'student') {
-                    console.log('🔔 Creating notification for:', followingId);
-
-                    // Fetch follower name
-                    const followerProfile = await this._fetchAuthorProfile(followerId, followerType);
-                    const followerName = followerProfile?.name || 'Un membre';
-
-                    await this._createNotification(
-                        followingId,
-                        'follow',
-                        'Nouveau follower',
-                        `${followerName} a commencé à vous suivre.`,
-                        followerId,
-                        followerId,
-                        'user'
-                    );
-                }
-            } catch (err) {
-                console.warn('⚠️ Notification error on follow (non-critical):', err);
-            }
-
-            console.log('✅ Follow completed successfully');
-            return { followed: true };
-        }
-    },
-
-    // Supprimer un post
-    async deletePost(postId, userId, userType) {
-        // VÉ©rifier si l'utilisateur est l'auteur OU si c'est l'admin du groupe
-        const { data: post, error: getError } = await supabase
-            .from('social_posts')
-            .select('author_id, author_type, group_id')
-            .eq('id', postId)
-            .single();
-
-        if (getError) throw getError;
-
-        let canDelete = post.author_id === userId;
-
-        // Si pas l'auteur, vÉ©rifier si c'est l'admin du groupe
-        if (!canDelete && post.group_id) {
-            const { data: group } = await supabase
-                .from('organization_groups')
-                .select('created_by')
-                .eq('id', post.group_id)
-                .single();
-            if (group && String(group.created_by) === String(userId)) {
-                canDelete = true;
-            }
-        }
-
-        if (!canDelete) {
-            throw new Error("Vous n'avez pas l'autorisation de supprimer ce post.");
-        }
-
-        const { error } = await supabase
-            .from('social_posts')
-            .delete()
-            .eq('id', postId);
-
-        if (error) throw error;
-        return { success: true };
-    },
-
-    // É‰pingler / DÉ©sÉ©pingler un post
-    async togglePin(postId, userId) {
-        // 1. RÉ©cupÉ©rer le post pour voir le groupe
-        const { data: post } = await supabase.from('social_posts').select('group_id, is_pinned').eq('id', postId).single();
-        if (!post || !post.group_id) throw new Error("Post introuvable ou n'est pas dans une communautÉ©.");
-
-        // 2. VÉ©rifier si l'utilisateur est l'admin du groupe
-        const { data: group } = await supabase.from('organization_groups').select('created_by').eq('id', post.group_id).single();
-        if (!group || String(group.created_by) !== String(userId)) {
-            throw new Error("Seul l'administrateur peut É©pingler des publications.");
-        }
-
-        // 3. Toogle
-        const { error } = await supabase
-            .from('social_posts')
-            .update({ is_pinned: !post.is_pinned })
-            .eq('id', postId);
-
-        if (error) throw error;
-        return { pinned: !post.is_pinned };
-    },
-
-    // Mettre à jour les informations du profil
-    async updateProfile(userId, userType, updateData) {
-        const table = userType === 'organization' ? 'organizations' : 'students';
-
-        const { data, error } = await supabase
-            .from(table)
-            .update(updateData)
-            .eq('id', userId)
-            .select()
-            .single();
-
-        if (error) throw error;
-        return data;
-    },
-
-    // Helper technique pour crÉ©er une notification
-    async _createNotification(recipientId, type, title, message, actorId = null, resourceId = null, resourceType = null) {
-        try {
-            const { error } = await supabase
-                .from('student_notifications')
-                .insert({
-                    student_id: recipientId,
-                    type,
-                    title,
-                    message,
-                    read: false,
-                    actor_id: actorId,
-                    resource_id: resourceId,
-                    resource_type: resourceType
-                });
-
-            if (error) throw error;
-            return true;
-        } catch (e) {
-            console.error("Failed to create notification:", e);
-            return false;
-        }
-    },
-
-    // RÉ©cupÉ©rer les statistiques de profil (posts, followers, following)
-    async getProfileStats(userId, userType) {
-        try {
-            // Count posts
-            const { count: postsCount } = await supabase
-                .from('social_posts')
-                .select('*', { count: 'exact', head: true })
-                .eq('author_id', userId);
-
-            // Count followers
-            const { count: followersCount } = await supabase
-                .from('social_follows')
-                .select('*', { count: 'exact', head: true })
-                .eq('following_id', userId);
-
-            // Count following
-            const { count: followingCount } = await supabase
-                .from('social_follows')
-                .select('*', { count: 'exact', head: true })
-                .eq('follower_id', userId);
-
-            return {
-                postsCount: postsCount || 0,
-                followersCount: followersCount || 0,
-                followingCount: followingCount || 0
-            };
-        } catch (error) {
-            console.error('Error in getProfileStats:', error);
-            return { postsCount: 0, followersCount: 0, followingCount: 0 };
-        }
-    },
-
-    // RÉ©cupÉ©rer la liste des personnes suivies
-    async getFollowing(userId) {
-        try {
-            const { data, error } = await supabase
-                .from('social_follows')
-                .select('following_id, following_type')
-                .eq('follower_id', userId);
-
-            if (error) throw error;
-
-            const enriched = await Promise.all((data || []).map(async f => {
-                const profile = await this._fetchAuthorProfile(f.following_id, f.following_type);
-                return { ...f, profile };
-            }));
-
-            return enriched;
-        } catch (error) {
-            console.error('Error in getFollowing:', error);
-            return [];
-        }
-    },
-
-    // RÉ©cupÉ©rer la liste des abonnÉ©s
-    async getFollowers(userId) {
-        try {
-            const { data, error } = await supabase
-                .from('social_follows')
-                .select('follower_id, follower_type')
-                .eq('following_id', userId);
-
-            if (error) throw error;
-
-            const enriched = await Promise.all((data || []).map(async f => {
-                const profile = await this._fetchAuthorProfile(f.follower_id, f.follower_type);
-                return { ...f, profile };
-            }));
-
-            return enriched;
-        } catch (error) {
-            console.error('Error in getFollowers:', error);
-            return [];
-        }
-    },
-
-    // Mettre à jour le profil social
-    async updateProfile(userId, userType, updateData) {
-        try {
-            const table = userType === 'organization' ? 'organizations' : 'students';
-            const { data, error } = await supabase
-                .from(table)
-                .update(updateData)
-                .eq('id', userId)
-                .select()
-                .maybeSingle();
-
-            if (error) throw error;
-            return data;
-        } catch (error) {
-            console.error('Error in updateProfile:', error);
-            throw error;
-        }
-    },
-
-    // === ANALYTICS DATA ===
-    async getSocialAnalytics(userId, period = 'week') {
-        const now = new Date();
-        const startDate = new Date();
-
-        // Define period window
-        let days = 7;
-        if (period === 'day') {
-            days = 1;
-            startDate.setDate(now.getDate() - 1);
-        } else if (period === 'month') {
-            days = 30;
-            startDate.setDate(now.getDate() - 30);
-        } else {
-            days = 7;
-            startDate.setDate(now.getDate() - 7);
-        }
-
-        const isoStart = startDate.toISOString();
-
-        // 1. FOLLOWERS GROWTH (Real Data)
-        // Note: filtered by following_id = ME
-        const { data: newFollows } = await supabase
-            .from('social_follows')
-            .select('created_at, follower_id, follower_type')
-            .eq('following_id', userId)
-            .gte('created_at', isoStart);
-
-        // 2. ENGAGEMENT (Requires my posts list first)
-        const { data: myPosts } = await supabase
-            .from('social_posts')
-            .select('id, views_count, created_at')
-            .eq('author_id', userId);
-
-        const myPostIds = myPosts ? myPosts.map(p => p.id) : [];
-        const totalViews = myPosts ? myPosts.reduce((acc, p) => acc + (p.views_count || 0), 0) : 0;
-
-        // Fetch likes and comments on my posts in this period
-        let likes = [];
-        let comments = [];
-
-        if (myPostIds.length > 0) {
-            const { data: recentLikes } = await supabase
-                .from('social_likes')
-                .select('created_at')
-                .in('post_id', myPostIds)
-                .gte('created_at', isoStart);
-            likes = recentLikes || [];
-
-            const { data: recentComments } = await supabase
-                .from('social_comments')
-                .select('created_at')
-                .in('post_id', myPostIds)
-                .gte('created_at', isoStart);
-            comments = recentComments || [];
-        }
-
-        // 3. AGGREGATION into Histogram Bars
-        // Determine granularity based on period
-        const bucketsCount = period === 'day' ? 24 : (period === 'week' ? 7 : 30); // Hours or Days
-
-        const engagementHistory = new Array(bucketsCount).fill(0);
-
-        const addToBucket = (dateStr) => {
-            const date = new Date(dateStr);
-            let index = 0;
-
-            if (period === 'day') {
-                // By Hour
-                const diffMs = date - startDate;
-                const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-                if (diffHours >= 0 && diffHours < 24) index = diffHours;
-            } else {
-                // By Day
-                const diffMs = date - startDate;
-                const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-                if (diffDays >= 0 && diffDays < bucketsCount) index = diffDays;
-            }
-            if (index < engagementHistory.length) engagementHistory[index]++;
-        };
-
-        likes.forEach(l => addToBucket(l.created_at));
-        comments.forEach(c => addToBucket(c.created_at));
-
-        // 4. Followers Cloud Data
-        // Create pseudo-random positions but deterministic based on ID for consistancy
-        const followersCloud = (newFollows || []).map((f, i) => {
-            const hash = (f.follower_id || 'x').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-            return {
-                x: (hash * (i + 1)) % 90 + 5, // 5% to 95%
-                y: (hash * (i + 2)) % 80 + 10,
-                size: (hash % 10) + 4
-            };
-        });
-
-        return {
-            views: totalViews,
-            likes: likes.length,
-            comments: comments.length,
-            newFollowers: newFollows ? newFollows.length : 0,
-            engagementHistory,
-            followersCloud
-        };
-    },
-
-    // Incrémenter les vues d'un post
-    async incrementView(postId, viewerId) {
-        try {
-            const { data, error } = await supabase.rpc('increment_post_views', {
-                post_id_val: postId
-            });
-
-            if (error) {
-                // Fallback manual increment if RPC missing
-                const { data: post } = await supabase
-                    .from('social_posts')
-                    .select('views_count')
-                    .eq('id', postId)
-                    .maybeSingle();
-
-                if (post) {
-                    await supabase
-                        .from('social_posts')
-                        .update({ views_count: (post.views_count || 0) + 1 })
-                        .eq('id', postId);
-                }
-            }
-            return { success: true };
-        } catch (error) {
-            console.error('Error incrementing view:', error);
-            return { success: false };
-        }
+  async getGlobalFeed(limit = 20, offset = 0, viewerId = null, viewerType = 'student', groupId = null, profileUserId = null) {
+    ensurePostgres();
+
+    const params = [];
+    const where = [];
+
+    if (groupId) {
+      params.push(groupId);
+      where.push(`p.group_id = $${params.length}`);
     }
+
+    if (profileUserId) {
+      params.push(profileUserId);
+      where.push(`p.author_id::text = $${params.length}::text`);
+    }
+
+    const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
+    params.push(limit);
+    const limitParam = `$${params.length}`;
+    params.push(offset);
+    const offsetParam = `$${params.length}`;
+
+    const { rows } = await pgPool.query(
+      `SELECT p.*
+       FROM social_posts p
+       ${whereSql}
+       ORDER BY p.is_pinned DESC, p.created_at DESC
+       LIMIT ${limitParam} OFFSET ${offsetParam}`,
+      params
+    );
+
+    return this._enrichPosts(rows, viewerId, viewerType);
+  },
+
+  async getMatches(userId, limit = 3) {
+    ensurePostgres();
+
+    try {
+      const { rows } = await pgPool.query(`SELECT * FROM get_smart_matches($1, $2)`, [userId, limit]);
+      return rows || [];
+    } catch {
+      const { rows } = await pgPool.query(
+        `SELECT s.id,
+                COALESCE(NULLIF(TRIM(CONCAT(s.first_name, ' ', s.last_name)), ''), s.email, 'Etudiant') AS name,
+                s.avatar_url,
+                s.headline
+         FROM students s
+         WHERE s.id::text <> $1::text
+         ORDER BY s.created_at DESC
+         LIMIT $2`,
+        [userId, limit]
+      );
+      return rows;
+    }
+  },
+
+  async getTrendingFeed(limit = 10, offset = 0, viewerId = null, viewerType = 'student') {
+    ensurePostgres();
+
+    let posts;
+    try {
+      const { rows } = await pgPool.query(`SELECT * FROM get_trending_posts($1, $2)`, [limit, offset]);
+      posts = rows || [];
+    } catch {
+      const { rows } = await pgPool.query(
+        `SELECT p.*
+         FROM social_posts p
+         ORDER BY (COALESCE(p.likes_count, 0) + COALESCE(p.comments_count, 0) + COALESCE(p.views_count, 0)) DESC,
+                  p.created_at DESC
+         LIMIT $1 OFFSET $2`,
+        [limit, offset]
+      );
+      posts = rows;
+    }
+
+    return this._enrichPosts(posts, viewerId, viewerType);
+  },
+
+  async _enrichPosts(posts, viewerId, viewerType) {
+    ensurePostgres();
+
+    if (!posts || posts.length === 0) return [];
+
+    const authorKeys = [...new Set(posts.map(p => `${p.author_type}:${p.author_id}`))];
+    const profiles = {};
+
+    for (const key of authorKeys) {
+      const [type, id] = key.split(':');
+      profiles[key] = await this._fetchAuthorProfile(id, type);
+    }
+
+    let likedIds = new Set();
+    let favoriteIds = new Set();
+
+    if (viewerId) {
+      const { rows: likes } = await pgPool.query(
+        `SELECT post_id FROM social_likes WHERE user_id = $1 AND user_type = $2`,
+        [viewerId, viewerType || 'student']
+      );
+      likedIds = new Set((likes || []).map(l => String(l.post_id)));
+
+      const { rows: favorites } = await pgPool.query(
+        `SELECT item_id FROM user_favorites
+         WHERE user_id = $1 AND user_type = $2 AND item_type = 'post'`,
+        [viewerId, viewerType || 'student']
+      );
+      favoriteIds = new Set((favorites || []).map(f => String(f.item_id)));
+    }
+
+    const enriched = [];
+    for (const post of posts) {
+      let originalPost = null;
+      if (post.original_post_id) {
+        const { rows: origRows } = await pgPool.query(
+          `SELECT * FROM social_posts WHERE id = $1 LIMIT 1`,
+          [post.original_post_id]
+        );
+        const orig = origRows[0] || null;
+        if (orig) {
+          originalPost = {
+            ...orig,
+            author: await this._fetchAuthorProfile(orig.author_id, orig.author_type)
+          };
+        }
+      }
+
+      let group = null;
+      if (post.group_id) {
+        const { rows: groupRows } = await pgPool.query(
+          `SELECT id, name, type, organization_id, created_by FROM organization_groups WHERE id = $1 LIMIT 1`,
+          [post.group_id]
+        );
+        group = groupRows[0] || null;
+      }
+
+      enriched.push({
+        ...post,
+        likes_count: toInt(post.likes_count),
+        comments_count: toInt(post.comments_count),
+        views_count: toInt(post.views_count),
+        reposts_count: toInt(post.reposts_count),
+        metadata: parseMaybeJson(post.metadata, {}),
+        author: profiles[`${post.author_type}:${post.author_id}`] || { name: 'Utilisateur Brainet', id: post.author_id },
+        original_post: originalPost,
+        group,
+        is_liked: likedIds.has(String(post.id)),
+        is_favorited: favoriteIds.has(String(post.id))
+      });
+    }
+
+    return enriched;
+  },
+
+  async _fetchAuthorProfile(id, type) {
+    ensurePostgres();
+
+    try {
+      if (type === 'organization') {
+        const { rows } = await pgPool.query(
+          `SELECT id, name, avatar_url, bio, headline, location
+           FROM organizations
+           WHERE id = $1
+           LIMIT 1`,
+          [id]
+        );
+        const org = rows[0];
+        if (!org) return { id, name: 'Utilisateur Brainet' };
+        return { ...org, author_type: 'organization' };
+      }
+
+      const { rows } = await pgPool.query(
+        `SELECT id, first_name, last_name, avatar_url, bio, headline, location, email
+         FROM students
+         WHERE id = $1
+         LIMIT 1`,
+        [id]
+      );
+      const student = rows[0];
+      if (!student) return { id, name: 'Utilisateur Brainet' };
+
+      const fullName = `${student.first_name || ''} ${student.last_name || ''}`.trim() || student.email || 'Etudiant';
+      return {
+        ...student,
+        name: fullName,
+        author_type: 'student'
+      };
+    } catch {
+      return { id, name: 'Utilisateur Brainet' };
+    }
+  },
+
+  async _checkBanStatus(authorId, authorType, action = 'publier') {
+    ensurePostgres();
+
+    const table = authorType === 'organization' ? 'organizations' : 'students';
+    const { rows } = await pgPool.query(`SELECT status FROM ${table} WHERE id = $1 LIMIT 1`, [authorId]);
+    const status = rows[0]?.status;
+
+    if (status === 'banned') {
+      throw new Error(`Compte suspendu: impossible de ${action}.`);
+    }
+  },
+
+  async createPost(authorId, authorType, content, mediaType = 'text', mediaUrl = null, groupId = null) {
+    ensurePostgres();
+    await this._checkBanStatus(authorId, authorType, 'publier');
+
+    if (groupId) {
+      const { rows } = await pgPool.query(
+        `SELECT id, type, organization_id FROM organization_groups WHERE id = $1 LIMIT 1`,
+        [groupId]
+      );
+      const group = rows[0] || null;
+      if (!group) throw new Error('Communaute introuvable');
+
+      if (group.type === 'private' && authorType === 'student') {
+        const { rows: meRows } = await pgPool.query(
+          `SELECT organization_id FROM students WHERE id = $1 LIMIT 1`,
+          [authorId]
+        );
+        if (String(meRows[0]?.organization_id || '') !== String(group.organization_id || '')) {
+          throw new Error('Publication non autorisee dans cette communaute');
+        }
+      }
+    }
+
+    const { rows } = await pgPool.query(
+      `INSERT INTO social_posts (author_id, author_type, content, media_type, media_url, group_id)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *`,
+      [authorId, authorType, content, mediaType, mediaUrl, groupId]
+    );
+
+    return rows[0];
+  },
+
+  async repost(authorId, authorType, originalPostId, content = '') {
+    ensurePostgres();
+    await this._checkBanStatus(authorId, authorType, 'reposter');
+
+    const { rows: originalRows } = await pgPool.query(
+      `SELECT * FROM social_posts WHERE id = $1 LIMIT 1`,
+      [originalPostId]
+    );
+    const original = originalRows[0];
+    if (!original) throw new Error('Publication originale introuvable');
+
+    const { rows } = await pgPool.query(
+      `INSERT INTO social_posts (author_id, author_type, content, media_type, media_url, original_post_id, group_id)
+       VALUES ($1, $2, $3, 'repost', NULL, $4, $5)
+       RETURNING *`,
+      [authorId, authorType, content || '', originalPostId, original.group_id || null]
+    );
+
+    try {
+      await this._createNotification(
+        original.author_id,
+        'repost',
+        'Nouveau repost',
+        'Votre publication a ete repartagee.',
+        authorId,
+        rows[0]?.id,
+        'social_post'
+      );
+    } catch (e) {
+      console.warn('Repost notification error:', e.message);
+    }
+
+    return rows[0];
+  },
+
+  async toggleLike(postId, userId, userType) {
+    ensurePostgres();
+
+    const { rows: existingRows } = await pgPool.query(
+      `SELECT id FROM social_likes WHERE post_id = $1 AND user_id = $2 AND user_type = $3 LIMIT 1`,
+      [postId, userId, userType]
+    );
+
+    if (existingRows[0]) {
+      await pgPool.query(`DELETE FROM social_likes WHERE id = $1`, [existingRows[0].id]);
+      return { liked: false };
+    }
+
+    await pgPool.query(
+      `INSERT INTO social_likes (post_id, user_id, user_type) VALUES ($1, $2, $3)`,
+      [postId, userId, userType]
+    );
+
+    return { liked: true };
+  },
+
+  async addComment(postId, authorId, authorType, content) {
+    ensurePostgres();
+
+    await this._checkBanStatus(authorId, authorType, 'commenter');
+
+    const { rows } = await pgPool.query(
+      `INSERT INTO social_comments (post_id, author_id, author_type, content)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [postId, authorId, authorType, content]
+    );
+
+    const comment = rows[0];
+
+    try {
+      const { rows: postRows } = await pgPool.query(`SELECT author_id FROM social_posts WHERE id = $1 LIMIT 1`, [postId]);
+      const recipientId = postRows[0]?.author_id;
+      if (recipientId && String(recipientId) !== String(authorId)) {
+        await this._createNotification(
+          recipientId,
+          'comment',
+          'Nouveau commentaire',
+          'Quelqu\'un a commente votre publication.',
+          authorId,
+          postId,
+          'social_post'
+        );
+      }
+    } catch (e) {
+      console.warn('Comment notification error:', e.message);
+    }
+
+    return comment;
+  },
+
+  async getComments(postId) {
+    ensurePostgres();
+
+    const { rows } = await pgPool.query(
+      `SELECT * FROM social_comments WHERE post_id = $1 ORDER BY created_at ASC`,
+      [postId]
+    );
+
+    return Promise.all(rows.map(async (c) => ({
+      ...c,
+      author: await this._fetchAuthorProfile(c.author_id, c.author_type)
+    })));
+  },
+
+  async incrementView(postId, viewerId) {
+    ensurePostgres();
+
+    if (viewerId) {
+      await pgPool.query(
+        `INSERT INTO social_post_views (post_id, viewer_id)
+         VALUES ($1, $2)
+         ON CONFLICT (post_id, viewer_id) DO NOTHING`,
+        [postId, viewerId]
+      );
+      return { viewed: true };
+    }
+
+    await pgPool.query(`UPDATE social_posts SET views_count = COALESCE(views_count, 0) + 1 WHERE id = $1`, [postId]);
+    return { viewed: true };
+  },
+
+  async toggleFollow(followerId, followerType, followingId, followingType) {
+    ensurePostgres();
+
+    if (String(followerId) === String(followingId)) {
+      throw new Error('Impossible de se suivre soi-meme');
+    }
+
+    const { rows: existing } = await pgPool.query(
+      `SELECT id
+       FROM social_follows
+       WHERE follower_id = $1 AND follower_type = $2 AND following_id = $3 AND following_type = $4
+       LIMIT 1`,
+      [followerId, followerType, followingId, followingType]
+    );
+
+    if (existing[0]) {
+      await pgPool.query(`DELETE FROM social_follows WHERE id = $1`, [existing[0].id]);
+      return { following: false };
+    }
+
+    await pgPool.query(
+      `INSERT INTO social_follows (follower_id, follower_type, following_id, following_type)
+       VALUES ($1, $2, $3, $4)`,
+      [followerId, followerType, followingId, followingType]
+    );
+
+    return { following: true };
+  },
+
+  async deletePost(postId, userId, userType) {
+    ensurePostgres();
+
+    const { rows } = await pgPool.query(
+      `SELECT id, author_id, author_type, group_id FROM social_posts WHERE id = $1 LIMIT 1`,
+      [postId]
+    );
+
+    const post = rows[0] || null;
+    if (!post) throw new Error('Publication introuvable');
+
+    const isOwner = String(post.author_id) === String(userId) && String(post.author_type) === String(userType);
+
+    let canManageGroup = false;
+    if (!isOwner && post.group_id) {
+      const { rows: groupRows } = await pgPool.query(
+        `SELECT created_by, organization_id FROM organization_groups WHERE id = $1 LIMIT 1`,
+        [post.group_id]
+      );
+      const group = groupRows[0] || null;
+      if (group) {
+        canManageGroup = String(group.created_by || '') === String(userId) || String(group.organization_id || '') === String(userId);
+      }
+    }
+
+    if (!isOwner && !canManageGroup) {
+      throw new Error('Suppression non autorisee');
+    }
+
+    await pgPool.query(`DELETE FROM social_posts WHERE id = $1`, [postId]);
+    return { success: true };
+  },
+
+  async togglePin(postId, userId) {
+    ensurePostgres();
+
+    const { rows: postRows } = await pgPool.query(
+      `SELECT group_id, is_pinned FROM social_posts WHERE id = $1 LIMIT 1`,
+      [postId]
+    );
+
+    const post = postRows[0] || null;
+    if (!post || !post.group_id) {
+      throw new Error('Publication de groupe introuvable');
+    }
+
+    const { rows: groupRows } = await pgPool.query(
+      `SELECT created_by FROM organization_groups WHERE id = $1 LIMIT 1`,
+      [post.group_id]
+    );
+
+    if (String(groupRows[0]?.created_by || '') !== String(userId)) {
+      throw new Error('Action non autorisee');
+    }
+
+    const newValue = !post.is_pinned;
+    const { rows } = await pgPool.query(
+      `UPDATE social_posts SET is_pinned = $1 WHERE id = $2 RETURNING id, is_pinned`,
+      [newValue, postId]
+    );
+
+    return rows[0] || { id: postId, is_pinned: newValue };
+  },
+
+  async _createNotification(recipientId, type, title, message, actorId = null, resourceId = null, resourceType = null) {
+    ensurePostgres();
+
+    await pgPool.query(
+      `INSERT INTO student_notifications (student_id, type, title, message, actor_id, resource_id, resource_type, read)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, false)`,
+      [recipientId, type, title, message, actorId, resourceId, resourceType]
+    );
+
+    return true;
+  },
+
+  async getProfileStats(userId) {
+    ensurePostgres();
+
+    const [{ rows: postsRows }, { rows: followersRows }, { rows: followingRows }] = await Promise.all([
+      pgPool.query(`SELECT COUNT(*)::int AS count FROM social_posts WHERE author_id::text = $1::text`, [userId]),
+      pgPool.query(`SELECT COUNT(*)::int AS count FROM social_follows WHERE following_id::text = $1::text`, [userId]),
+      pgPool.query(`SELECT COUNT(*)::int AS count FROM social_follows WHERE follower_id::text = $1::text`, [userId])
+    ]);
+
+    return {
+      postsCount: postsRows[0]?.count || 0,
+      followersCount: followersRows[0]?.count || 0,
+      followingCount: followingRows[0]?.count || 0
+    };
+  },
+
+  async getFollowing(userId) {
+    ensurePostgres();
+
+    const { rows } = await pgPool.query(
+      `SELECT following_id, following_type
+       FROM social_follows
+       WHERE follower_id::text = $1::text
+       ORDER BY created_at DESC`,
+      [userId]
+    );
+
+    return Promise.all(rows.map(async (f) => ({
+      ...f,
+      profile: await this._fetchAuthorProfile(f.following_id, f.following_type)
+    })));
+  },
+
+  async getFollowers(userId) {
+    ensurePostgres();
+
+    const { rows } = await pgPool.query(
+      `SELECT follower_id, follower_type
+       FROM social_follows
+       WHERE following_id::text = $1::text
+       ORDER BY created_at DESC`,
+      [userId]
+    );
+
+    return Promise.all(rows.map(async (f) => ({
+      ...f,
+      profile: await this._fetchAuthorProfile(f.follower_id, f.follower_type)
+    })));
+  },
+
+  async updateProfile(userId, userType, updateData) {
+    ensurePostgres();
+
+    const table = userType === 'organization' ? 'organizations' : 'students';
+    const entries = Object.entries(updateData || {});
+
+    if (entries.length === 0) {
+      return this._fetchAuthorProfile(userId, userType);
+    }
+
+    const sets = [];
+    const values = [];
+    for (const [key, value] of entries) {
+      values.push(value);
+      sets.push(`${key} = $${values.length}`);
+    }
+
+    values.push(userId);
+
+    const { rows } = await pgPool.query(
+      `UPDATE ${table}
+       SET ${sets.join(', ')}
+       WHERE id = $${values.length}
+       RETURNING *`,
+      values
+    );
+
+    return rows[0] || null;
+  },
+
+  async getSocialAnalytics(userId, period = 'week') {
+    ensurePostgres();
+
+    let intervalSql = `INTERVAL '7 days'`;
+    if (period === 'day') intervalSql = `INTERVAL '1 day'`;
+    if (period === 'month') intervalSql = `INTERVAL '30 days'`;
+
+    const [{ rows: followsRows }, { rows: postsRows }, { rows: engagementRows }] = await Promise.all([
+      pgPool.query(
+        `SELECT COUNT(*)::int AS count
+         FROM social_follows
+         WHERE following_id::text = $1::text
+           AND created_at >= NOW() - ${intervalSql}`,
+        [userId]
+      ),
+      pgPool.query(
+        `SELECT COUNT(*)::int AS count
+         FROM social_posts
+         WHERE author_id::text = $1::text
+           AND created_at >= NOW() - ${intervalSql}`,
+        [userId]
+      ),
+      pgPool.query(
+        `SELECT COALESCE(SUM(COALESCE(likes_count, 0) + COALESCE(comments_count, 0) + COALESCE(views_count, 0)), 0)::int AS score
+         FROM social_posts
+         WHERE author_id::text = $1::text
+           AND created_at >= NOW() - ${intervalSql}`,
+        [userId]
+      )
+    ]);
+
+    return {
+      period,
+      newFollowers: followsRows[0]?.count || 0,
+      postsPublished: postsRows[0]?.count || 0,
+      engagementScore: engagementRows[0]?.score || 0
+    };
+  }
 };

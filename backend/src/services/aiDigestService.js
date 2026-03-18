@@ -1,40 +1,52 @@
 
-import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const aiDigestService = {
     async getSmartDigest(userId) {
         try {
+            if (!isPostgresConfigured() || !pgPool) {
+                throw new Error('PostgreSQL not configured');
+            }
+
             // 1. Get recent progress
-            const { data: recentEvaluations } = await supabase
-                .from('evaluation_submissions')
-                .select('*, enrollments(courses(title))')
-                .eq('enrollments.student_id', userId)
-                .order('created_at', { ascending: false })
-                .limit(1);
+            const { rows: recentEvaluations } = await pgPool.query(
+                `SELECT es.*, json_build_object('courses', json_build_object('title', c.title)) AS enrollments
+                 FROM evaluation_submissions es
+                 JOIN enrollments e ON e.id = es.enrollment_id
+                 JOIN courses c ON c.id = e.course_id
+                 WHERE e.student_id = $1
+                 ORDER BY es.created_at DESC
+                 LIMIT 1`,
+                [userId]
+            );
 
             // 2. Get review items for today
             const today = new Date().toISOString().split('T')[0];
-            const { count: reviewCount } = await supabase
-                .from('student_learning_memory')
-                .select('*', { count: 'exact', head: true })
-                .eq('student_id', userId)
-                .lte('next_review_date', today);
+            const { rows: [reviewRow] } = await pgPool.query(
+                `SELECT COUNT(*)::int AS count
+                 FROM student_learning_memory
+                 WHERE student_id = $1 AND next_review_date <= $2`,
+                [userId, today]
+            );
+            const reviewCount = reviewRow?.count || 0;
 
             // 3. Get social activity in groups
-            const { data: myGroups } = await supabase
-                .from('group_members')
-                .select('group_id')
-                .eq('student_id', userId);
+            const { rows: myGroups } = await pgPool.query(
+                `SELECT group_id FROM group_members WHERE student_id = $1`,
+                [userId]
+            );
 
             const groupIds = myGroups?.map(g => g.group_id) || [];
             let recentSocialCount = 0;
             if (groupIds.length > 0) {
-                const { count } = await supabase
-                    .from('social_posts')
-                    .select('*', { count: 'exact', head: true })
-                    .in('group_id', groupIds)
-                    .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
-                recentSocialCount = count || 0;
+                const { rows: [socialRow] } = await pgPool.query(
+                    `SELECT COUNT(*)::int AS count
+                     FROM social_posts
+                     WHERE group_id = ANY($1::uuid[])
+                       AND created_at >= $2`,
+                    [groupIds, new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()]
+                );
+                recentSocialCount = socialRow?.count || 0;
             }
 
             // 4. Construct the Dynamic Digest Message

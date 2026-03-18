@@ -5,6 +5,15 @@ import { generateToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
+function handleRouteError(res, error) {
+  const message = error?.message || 'Erreur interne du serveur';
+  if (/PostgreSQL non configure|PostgreSQL non configuré|PostgreSQL not configured/i.test(message)) {
+    return res.status(503).json({ error: 'PostgreSQL non configure' });
+  }
+  return res.status(500).json({ error: message });
+}
+
+
 // Connexion du super admin
 router.post('/login', async (req, res) => {
   try {
@@ -47,7 +56,7 @@ router.post('/login', async (req, res) => {
       token
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -62,7 +71,7 @@ router.get('/organizations', async (req, res) => {
       organizations
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -91,7 +100,7 @@ router.put('/organizations/:orgId/approve', async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -110,7 +119,7 @@ router.put('/organizations/:orgId/reject', async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -129,7 +138,7 @@ router.put('/organizations/:orgId/suspend', async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -148,7 +157,7 @@ router.put('/organizations/:orgId/reactivate', async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -167,7 +176,7 @@ router.put('/students/:studentId/ban', async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -186,7 +195,7 @@ router.put('/students/:studentId/reactivate', async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -200,7 +209,7 @@ router.get('/notifications', async (req, res) => {
       notifications
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -215,7 +224,7 @@ router.put('/notifications/:notificationId/read', async (req, res) => {
       notification
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -225,7 +234,7 @@ router.get('/stats', async (req, res) => {
     const stats = await platformAnalyticsService.getGlobalStats();
     res.json(stats);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -235,7 +244,7 @@ router.get('/analytics/users', async (req, res) => {
     const data = await platformAnalyticsService.getUsersEvolution();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -245,7 +254,7 @@ router.get('/analytics/posts', async (req, res) => {
     const data = await platformAnalyticsService.getPostsEvolution();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -255,7 +264,7 @@ router.get('/analytics/groups', async (req, res) => {
     const data = await platformAnalyticsService.getGroupsEvolution();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -265,7 +274,7 @@ router.get('/analytics/enrollments', async (req, res) => {
     const data = await platformAnalyticsService.getEnrollmentsEvolution();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -276,7 +285,7 @@ router.get('/revenue/monthly', async (req, res) => {
 
     res.json(revenue);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -295,7 +304,7 @@ router.delete('/organizations/:orgId', async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -305,7 +314,7 @@ router.get('/revenue/transactions', async (req, res) => {
     const data = await superAdminService.getRecentTransactions();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -315,7 +324,7 @@ router.get('/revenue/metrics', async (req, res) => {
     const data = await superAdminService.getFinancialMetrics();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -326,7 +335,7 @@ router.get('/analytics/rankings', async (req, res) => {
     const data = await platformAnalyticsService.getTopRankings(metric);
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -336,7 +345,7 @@ router.get('/analytics/students/demographics', async (req, res) => {
     const data = await platformAnalyticsService.getUserDemographics();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -346,7 +355,7 @@ router.get('/analytics/students/recent', async (req, res) => {
     const data = await platformAnalyticsService.getRecentStudents();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -356,7 +365,7 @@ router.get('/analytics/social/trending', async (req, res) => {
     const data = await platformAnalyticsService.getTrendingPosts();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -366,7 +375,7 @@ router.get('/analytics/courses/top', async (req, res) => {
     const data = await platformAnalyticsService.getTopCourses();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -376,7 +385,7 @@ router.get('/analytics/enrollments/recent', async (req, res) => {
     const data = await platformAnalyticsService.getRecentEnrollments();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -386,7 +395,7 @@ router.get('/analytics/engagement', async (req, res) => {
     const data = await platformAnalyticsService.getSocialEngagement();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -396,7 +405,7 @@ router.get('/infrastructure/health', async (req, res) => {
     const data = await platformAnalyticsService.getInfrastructureHealth();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -406,7 +415,7 @@ router.get('/infrastructure/api-keys', async (req, res) => {
     const data = await superAdminService.getApiKeyStats();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -416,7 +425,7 @@ router.get('/accounts', async (req, res) => {
     const data = await platformAnalyticsService.getAllAccounts();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -426,7 +435,7 @@ router.get('/admins', async (req, res) => {
     const data = await superAdminService.getAllAdmins();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -437,7 +446,7 @@ router.post('/admins', async (req, res) => {
     const data = await superAdminService.createSuperAdmin(adminData);
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -448,7 +457,7 @@ router.delete('/admins/:id', async (req, res) => {
     const data = await superAdminService.deleteAdmin(id);
     res.json({ message: 'Admin supprimé', data });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -458,7 +467,7 @@ router.get('/settings', async (req, res) => {
     const data = await superAdminService.getSystemSettings();
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -469,7 +478,7 @@ router.put('/settings', async (req, res) => {
     const data = await superAdminService.updateSystemSettings(settings);
     res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 

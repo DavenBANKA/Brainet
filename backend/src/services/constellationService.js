@@ -1,4 +1,4 @@
-import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const constellationService = {
     /**
@@ -7,18 +7,27 @@ export const constellationService = {
      */
     async getGraph(userId, role) {
         try {
+            if (!isPostgresConfigured() || !pgPool) {
+                throw new Error('PostgreSQL non configure');
+            }
+
             const nodes = [];
             const links = [];
 
             // 0. COMMON DATA: POSTS & FOLLOWS
-            const [postsRes, followsRes, followersRes] = await Promise.all([
-                supabase.from('social_posts').select('id, content, created_at, likes_count')
-                    .eq('author_id', userId).eq('author_type', role === 'organization' ? 'organization' : 'student').limit(15),
-
-                supabase.from('social_follows').select('following_id, following_type').eq('follower_id', userId),
-
-                supabase.from('social_follows').select('follower_id').eq('following_id', userId)
+            // 0. COMMON DATA: POSTS & FOLLOWS
+            const [pr, fw, fr] = await Promise.all([
+                pgPool.query(
+                    `SELECT id, content, created_at, likes_count FROM social_posts
+                     WHERE author_id = $1 AND author_type = $2 LIMIT 15`,
+                    [userId, role === 'organization' ? 'organization' : 'student']
+                ),
+                pgPool.query(`SELECT following_id, following_type FROM social_follows WHERE follower_id = $1`, [userId]),
+                pgPool.query(`SELECT follower_id FROM social_follows WHERE following_id = $1`, [userId])
             ]);
+            const postsData = pr.rows || [];
+            const followsData = fw.rows || [];
+            const followersData = fr.rows || [];
 
             // 1. CORE NODE
             nodes.push({
@@ -37,7 +46,7 @@ export const constellationService = {
             }
 
             // 3. SOCIAL HUB (Common)
-            if (postsRes.data?.length > 0) {
+            if (postsData?.length > 0) {
                 const socialHubId = 'hub-social';
                 nodes.push({
                     id: socialHubId,
@@ -47,8 +56,7 @@ export const constellationService = {
                     meta: { description: 'Index de votre communication sur Brainet.' }
                 });
                 links.push({ source: 'core', target: socialHubId, distance: 180 });
-
-                postsRes.data.forEach(post => {
+                postsData.forEach(post => {
                     nodes.push({
                         id: `post-${post.id}`,
                         label: `POST #${post.id.substring(0, 4)}`,
@@ -65,8 +73,8 @@ export const constellationService = {
             }
 
             // 4. INFLUENCE HUB (Followers / Network)
-            const followersCount = followersRes.data?.length || 0;
-            if (followersCount > 0 || (followsRes.data?.length > 0)) {
+            const followersCount = followersData?.length || 0;
+            if (followersCount > 0 || (followsData?.length > 0)) {
                 const networkHubId = 'hub-network';
                 nodes.push({
                     id: networkHubId,
@@ -78,7 +86,7 @@ export const constellationService = {
                 links.push({ source: 'core', target: networkHubId, distance: 200 });
 
                 // Add a few representative network nodes
-                const networkSample = followsRes.data?.slice(0, 5) || [];
+                const networkSample = followsData?.slice(0, 5) || [];
                 for (const f of networkSample) {
                     nodes.push({
                         id: `follow-${f.following_id}`,
@@ -99,10 +107,18 @@ export const constellationService = {
     },
 
     async _buildStudentNodes(userId, nodes, links) {
-        const { data: enrolls } = await supabase.from('student_enrollments').select(`
-      id, status, progress_percent,
-      course: courses (id, title, category)
-    `).eq('student_id', userId);
+        if (!isPostgresConfigured() || !pgPool) {
+            throw new Error('PostgreSQL non configure');
+        }
+
+        const { rows: enrolls } = await pgPool.query(
+            `SELECT e.id, e.status, e.current_day AS progress_percent,
+             json_build_object('id', c.id, 'title', c.title, 'category', c.topic) AS course
+             FROM enrollments e
+             LEFT JOIN courses c ON c.id = e.course_id
+             WHERE e.student_id = $1 AND e.status != 'cancelled'`,
+            [userId]
+        );
 
         if (!enrolls?.length) return;
 
@@ -136,9 +152,17 @@ export const constellationService = {
     },
 
     async _buildOrganizationNodes(orgId, nodes, links) {
-        // 1. Fetch Provided Courses
-        const { data: courses } = await supabase.from('courses').select('id, title, category, student_count')
-            .eq('organization_id', orgId);
+        if (!isPostgresConfigured() || !pgPool) {
+            throw new Error('PostgreSQL non configure');
+        }
+
+        const { rows: courses } = await pgPool.query(
+            `SELECT c.id, c.title, c.topic AS category, COUNT(e.id)::int AS student_count
+             FROM courses c LEFT JOIN enrollments e ON e.course_id = c.id
+             WHERE c.organization_id = $1
+             GROUP BY c.id`,
+            [orgId]
+        );
 
         if (courses?.length > 0) {
             const catalogHubId = 'hub-catalog';

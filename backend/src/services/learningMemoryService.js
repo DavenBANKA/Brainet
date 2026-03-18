@@ -1,5 +1,5 @@
 
-import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const learningMemoryService = {
     // SM-2 Simplified Algorithm Constants
@@ -9,16 +9,21 @@ export const learningMemoryService = {
     // Track a result for a specific question/concept
     async trackResult(studentId, enrollmentId, question, isCorrect) {
         try {
-            // 1. Fetch existing memory node
-            const { data: memory, error: fetchError } = await supabase
-                .from('student_learning_memory')
-                .select('*')
-                .eq('student_id', studentId)
-                .eq('enrollment_id', enrollmentId)
-                .contains('question_data', { id: question.id })
-                .maybeSingle();
+            if (!isPostgresConfigured() || !pgPool) {
+                throw new Error('PostgreSQL not configured');
+            }
 
-            if (fetchError) throw fetchError;
+            // 1. Fetch existing memory node
+            const { rows } = await pgPool.query(
+                `SELECT *
+                 FROM student_learning_memory
+                 WHERE student_id = $1
+                   AND enrollment_id = $2
+                   AND question_data->>'id' = $3
+                 LIMIT 1`,
+                [studentId, enrollmentId, String(question.id)]
+            );
+            const memory = rows[0] || null;
 
             let success_count = memory ? memory.success_count : 0;
             let ease_factor = memory ? memory.ease_factor : this.INITIAL_EASE;
@@ -44,30 +49,34 @@ export const learningMemoryService = {
 
             const nextReviewDate = new Date();
             nextReviewDate.setDate(nextReviewDate.getDate() + interval);
+            const nextReviewDateStr = nextReviewDate.toISOString().split('T')[0];
 
             if (memory) {
-                await supabase
-                    .from('student_learning_memory')
-                    .update({
-                        success_count,
-                        ease_factor,
-                        interval_days: interval,
-                        next_review_date: nextReviewDate.toISOString().split('T')[0],
-                        last_reviewed_at: new Date()
-                    })
-                    .eq('id', memory.id);
+                await pgPool.query(
+                    `UPDATE student_learning_memory
+                     SET success_count = $1,
+                         ease_factor = $2,
+                         interval_days = $3,
+                         next_review_date = $4,
+                         last_reviewed_at = NOW()
+                     WHERE id = $5`,
+                    [success_count, ease_factor, interval, nextReviewDateStr, memory.id]
+                );
             } else {
-                await supabase
-                    .from('student_learning_memory')
-                    .insert({
-                        student_id: studentId,
-                        enrollment_id: enrollmentId,
-                        question_data: question,
+                await pgPool.query(
+                    `INSERT INTO student_learning_memory
+                     (student_id, enrollment_id, question_data, success_count, ease_factor, interval_days, next_review_date)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+                    [
+                        studentId,
+                        enrollmentId,
+                        JSON.stringify(question),
                         success_count,
                         ease_factor,
-                        interval_days: interval,
-                        next_review_date: nextReviewDate.toISOString().split('T')[0]
-                    });
+                        interval,
+                        nextReviewDateStr
+                    ]
+                );
             }
         } catch (e) {
             console.error("Spaced Repetition trackResult error:", e.message);
@@ -77,17 +86,21 @@ export const learningMemoryService = {
     // Get items that need review today
     async getItemsToReview(studentId) {
         try {
-            const today = new Date().toISOString().split('T')[0];
-            const { data, error } = await supabase
-                .from('student_learning_memory')
-                .select('*')
-                .eq('student_id', studentId)
-                .lte('next_review_date', today)
-                .order('interval_days', { ascending: true })
-                .limit(5);
+            if (!isPostgresConfigured() || !pgPool) {
+                throw new Error('PostgreSQL not configured');
+            }
 
-            if (error) throw error;
-            return data || [];
+            const today = new Date().toISOString().split('T')[0];
+            const { rows } = await pgPool.query(
+                `SELECT *
+                 FROM student_learning_memory
+                 WHERE student_id = $1
+                   AND next_review_date <= $2
+                 ORDER BY interval_days ASC
+                 LIMIT 5`,
+                [studentId, today]
+            );
+            return rows;
         } catch (e) {
             console.error("Spaced Repetition getItemsToReview error:", e.message);
             return [];

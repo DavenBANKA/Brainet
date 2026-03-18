@@ -4,31 +4,45 @@ import { organizationService } from '../services/organizationService.js';
 import { aiDigestService } from '../services/aiDigestService.js';
 import { moduleService } from '../services/moduleService.js';
 import { progressiveModuleGenerator } from '../services/progressiveModuleGenerator.js';
-import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 const router = express.Router();
+
+function handleRouteError(res, error) {
+  const message = error?.message || 'Erreur interne du serveur';
+  if (/PostgreSQL non configure|PostgreSQL non configuré|PostgreSQL not configured/i.test(message)) {
+    return res.status(503).json({ error: 'PostgreSQL non configure' });
+  }
+  return res.status(500).json({ error: message });
+}
 
 // --- AUTH & PROFILE ---
 
 // Get popular/recent users (for search suggestions)
 router.get('/popular', async (req, res) => {
   try {
-    const { data: students, error } = await supabase
-      .from('students')
-      .select('id, first_name, last_name, avatar_url, headline, created_at')
-      .order('created_at', { ascending: false })
-      .limit(10);
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
+    }
 
-    if (error) throw error;
+    const result = await pgPool.query(
+      `
+      SELECT id, first_name, last_name, avatar_url, headline, created_at
+      FROM students
+      ORDER BY created_at DESC
+      LIMIT 10
+      `
+    );
 
-    const enrichedStudents = (students || []).map(s => ({
+    const students = result.rows || [];
+    const enrichedStudents = students.map(s => ({
       ...s,
       name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Étudiant'
     }));
 
     res.json(enrichedStudents);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -40,7 +54,7 @@ router.post('/', async (req, res) => {
     const student = await studentService.createStudent(req.body);
     res.status(201).json(student);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -50,7 +64,7 @@ router.get('/:studentId/smart-digest', async (req, res) => {
     const digest = await aiDigestService.getSmartDigest(req.params.studentId);
     res.json(digest);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -59,16 +73,17 @@ router.get('/:studentId/smart-digest', async (req, res) => {
 // RÉ©cupÉ©rer les prÉ©dictions d'un enrollment
 router.get('/enrollments/:enrollmentId/predictions', async (req, res) => {
   try {
-    const { data, error } = await supabase
-      .from('enrollment_predictions')
-      .select('*')
-      .eq('enrollment_id', req.params.enrollmentId)
-      .maybeSingle();
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
+    }
 
-    if (error) throw error;
-    res.json(data);
+    const result = await pgPool.query(
+      'SELECT * FROM enrollment_predictions WHERE enrollment_id = $1 LIMIT 1',
+      [req.params.enrollmentId]
+    );
+    res.json(result.rows[0] || null);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -88,7 +103,7 @@ router.get('/enrollments/:enrollmentId/current-day-module', async (req, res) => 
 
     res.json(dailyModule);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -103,7 +118,7 @@ router.post('/:studentId/enroll', async (req, res) => {
     );
     res.status(201).json(enrollment);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -113,7 +128,7 @@ router.get('/:studentId/enrollments', async (req, res) => {
     const enrollments = await studentService.getEnrollments(req.params.studentId);
     res.json(enrollments);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -123,7 +138,7 @@ router.get('/enrollments/:enrollmentId', async (req, res) => {
     const enrollment = await studentService.getEnrollmentById(req.params.enrollmentId);
     res.json(enrollment);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -133,7 +148,7 @@ router.get('/enrollment/:enrollmentId', async (req, res) => {
     const enrollment = await studentService.getEnrollmentById(req.params.enrollmentId);
     res.json(enrollment);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -146,7 +161,7 @@ router.put('/enrollments/:enrollmentId/update-progress', async (req, res) => {
       ...result
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -154,17 +169,34 @@ router.put('/enrollments/:enrollmentId/update-progress', async (req, res) => {
 router.delete('/enrollments/:enrollmentId', async (req, res) => {
   try {
     const { enrollmentId } = req.params;
-    const { data, error } = await supabase
-      .from('enrollments')
-      .update({ status: 'cancelled' })
-      .eq('id', enrollmentId)
-      .select('*, courses(*)')
-      .single();
 
-    if (error) throw error;
-    res.json({ message: 'Inscription annulÉ©e avec succÉ¨s', enrollment: data });
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
+    }
+
+    const updateResult = await pgPool.query(
+      'UPDATE enrollments SET status = $1 WHERE id = $2 RETURNING *',
+      ['cancelled', enrollmentId]
+    );
+
+    const enrollment = updateResult.rows[0] || null;
+    if (!enrollment) throw new Error('Enrollment introuvable');
+
+    let course = null;
+    if (enrollment.course_id) {
+      const courseResult = await pgPool.query('SELECT * FROM courses WHERE id = $1 LIMIT 1', [enrollment.course_id]);
+      course = courseResult.rows[0] || null;
+    }
+
+    res.json({
+      message: 'Inscription annulÉ©e avec succÉ¨s',
+      enrollment: {
+        ...enrollment,
+        courses: course
+      }
+    });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -176,7 +208,7 @@ router.get('/groups/public', async (req, res) => {
     const publicGroups = await studentService.getPublicGroups();
     res.json(publicGroups);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -186,7 +218,7 @@ router.get('/groups/trending', async (req, res) => {
     const trending = await studentService.getTrendingGroups(3);
     res.json(trending);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -197,7 +229,7 @@ router.post('/:studentId/communities', async (req, res) => {
     const community = await studentService.createCommunity(studentId, req.body);
     res.status(201).json(community);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -209,7 +241,7 @@ router.post('/:studentId/groups/:groupId/join', async (req, res) => {
     const membership = await studentService.joinGroup(studentId, groupId, accessCode);
     res.status(201).json({ message: 'CommunautÉ© rejointe !', membership });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -220,7 +252,7 @@ router.delete('/:studentId/groups/:groupId/leave', async (req, res) => {
     await studentService.leaveGroup(studentId, groupId);
     res.json({ message: 'Vous avez quittÉ© la communautÉ©' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -242,7 +274,7 @@ router.get('/groups/:groupId', async (req, res) => {
     const group = await studentService.getGroupById(req.params.groupId);
     res.json(group);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -253,7 +285,7 @@ router.get('/:studentId/groups', async (req, res) => {
     const groups = await studentService.getStudentGroups(studentId);
     res.json(groups);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -264,7 +296,7 @@ router.get('/organization/:orgId/groups', async (req, res) => {
     const groups = await organizationService.getOrganizationGroups(orgId);
     res.json(groups);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -275,7 +307,7 @@ router.get('/:studentId/groups/:groupId/feed', async (req, res) => {
     const feed = await organizationService.getGroupFeed(groupId);
     res.json(feed);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -287,7 +319,7 @@ router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
     const post = await organizationService.createGroupPost(groupId, studentId, 'student', content);
     res.status(201).json(post);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -298,7 +330,7 @@ router.get('/:studentId/notifications', async (req, res) => {
     const notifications = await studentService.getNotifications(req.params.studentId);
     res.json(notifications);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -307,7 +339,7 @@ router.put('/:studentId/notifications/read-all', async (req, res) => {
     await studentService.markAllNotificationsRead(req.params.studentId);
     res.json({ message: 'Toutes les notifications sont lues' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -316,7 +348,7 @@ router.put('/:studentId/notifications/:notificationId/read', async (req, res) =>
     await studentService.markNotificationRead(req.params.studentId, req.params.notificationId);
     res.json({ message: 'Notification lue' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -333,18 +365,27 @@ router.get('/search', async (req, res) => {
 
     const searchTerm = q.trim().toLowerCase();
 
-    const { data, error } = await supabase
-      .from('students')
-      .select('id, first_name, last_name, email, avatar_url')
-      .or(`first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`)
-      .limit(10);
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
+    }
 
-    if (error) throw error;
+    const ilikeValue = `%${searchTerm}%`;
+    const result = await pgPool.query(
+      `
+      SELECT id, first_name, last_name, email, avatar_url
+      FROM students
+      WHERE LOWER(COALESCE(first_name, '')) LIKE LOWER($1)
+         OR LOWER(COALESCE(last_name, '')) LIKE LOWER($1)
+         OR LOWER(COALESCE(email, '')) LIKE LOWER($1)
+      LIMIT 10
+      `,
+      [ilikeValue]
+    );
 
-    res.json(data || []);
+    res.json(result.rows || []);
   } catch (error) {
     console.error('Error searching students:', error);
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -355,7 +396,7 @@ router.get('/:studentId/search', async (req, res) => {
     const results = await studentService.globalSearch(studentId, q);
     res.json(results);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -368,7 +409,7 @@ router.get('/:studentId', async (req, res) => {
     }
     res.json(student);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -380,7 +421,7 @@ router.put('/:studentId/settings', async (req, res) => {
     const updatedStudent = await studentService.updateSettings(studentId, settings);
     res.json(updatedStudent);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 
@@ -391,7 +432,12 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
     const { userId, whoCanPost, name, description } = req.body;
 
     // Vérification du créateur
-    const { data: group } = await supabase.from('organization_groups').select('created_by').eq('id', groupId).single();
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
+    }
+
+    const groupResult = await pgPool.query('SELECT created_by FROM organization_groups WHERE id = $1 LIMIT 1', [groupId]);
+    const group = groupResult.rows[0] || null;
     if (!group || String(group.created_by) !== String(userId)) {
       return res.status(403).json({ error: "Seul l'administrateur peut modifier ces paramètres." });
     }
@@ -401,15 +447,24 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
     if (name) updateData.name = name;
     if (description !== undefined) updateData.description = description;
 
-    const { error } = await supabase
-      .from('organization_groups')
-      .update(updateData)
-      .eq('id', groupId);
+    const entries = Object.entries(updateData);
+    if (entries.length > 0) {
+      const values = [];
+      const setClauses = entries.map(([key, value], index) => {
+        values.push(value);
+        return `${key} = $${index + 1}`;
+      });
+      values.push(groupId);
 
-    if (error) throw error;
+      await pgPool.query(
+        `UPDATE organization_groups SET ${setClauses.join(', ')} WHERE id = $${values.length}`,
+        values
+      );
+    }
+
     res.json({ success: true, ...updateData });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    handleRouteError(res, error);
   }
 });
 

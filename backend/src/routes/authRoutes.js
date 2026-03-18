@@ -278,6 +278,37 @@ router.post('/firebase-sync', async (req, res) => {
       return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
 
+    const recoverByEmailConflict = async () => {
+      const conflictResult = await pgPool.query(
+        'SELECT * FROM students WHERE LOWER(email) = LOWER($1) LIMIT 1',
+        [normalizedEmail]
+      );
+      const conflictStudent = conflictResult.rows[0] || null;
+
+      if (!conflictStudent) {
+        return null;
+      }
+
+      const resolvedFirstName = safeFirstName || conflictStudent.first_name;
+      const resolvedLastName = safeLastName || conflictStudent.last_name;
+
+      const values = [resolvedFirstName, resolvedLastName];
+      const setClauses = ['first_name = $1', 'last_name = $2'];
+
+      if (shouldSyncAvatarFromFirebase(safeAvatar, conflictStudent.avatar_url)) {
+        values.push(safeAvatar);
+        setClauses.push(`avatar_url = $${values.length}`);
+      }
+
+      values.push(conflictStudent.id);
+      const recoveredResult = await pgPool.query(
+        `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
+        values
+      );
+
+      return recoveredResult.rows[0] || conflictStudent;
+    };
+
     const byIdResult = await pgPool.query(
       'SELECT * FROM students WHERE id = $1 LIMIT 1',
       [id]
@@ -302,12 +333,22 @@ router.post('/firebase-sync', async (req, res) => {
       }
 
       values.push(id);
-      const updateByIdResult = await pgPool.query(
-        `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
-        values
-      );
+      try {
+        const updateByIdResult = await pgPool.query(
+          `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
+          values
+        );
 
-      return res.json({ success: true, student: updateByIdResult.rows[0] });
+        return res.json({ success: true, student: updateByIdResult.rows[0] });
+      } catch (updateByIdError) {
+        if (updateByIdError?.code === '23505' && updateByIdError?.constraint === 'students_email_key') {
+          const recoveredStudent = await recoverByEmailConflict();
+          if (recoveredStudent) {
+            return res.json({ success: true, student: recoveredStudent, mappedFromEmail: true, recoveredFromConflict: true });
+          }
+        }
+        throw updateByIdError;
+      }
     }
 
     const byEmailResult = await pgPool.query(
@@ -350,31 +391,9 @@ router.post('/firebase-sync', async (req, res) => {
     } catch (insertError) {
       // Handle race conditions where the same email gets created concurrently.
       if (insertError?.code === '23505' && insertError?.constraint === 'students_email_key') {
-        const fallbackResult = await pgPool.query(
-          'SELECT * FROM students WHERE LOWER(email) = LOWER($1) LIMIT 1',
-          [normalizedEmail]
-        );
-        const fallbackStudent = fallbackResult.rows[0] || null;
-
-        if (fallbackStudent) {
-          const resolvedFirstName = safeFirstName || fallbackStudent.first_name;
-          const resolvedLastName = safeLastName || fallbackStudent.last_name;
-
-          const values = [resolvedFirstName, resolvedLastName];
-          const setClauses = ['first_name = $1', 'last_name = $2'];
-
-          if (shouldSyncAvatarFromFirebase(safeAvatar, fallbackStudent.avatar_url)) {
-            values.push(safeAvatar);
-            setClauses.push(`avatar_url = $${values.length}`);
-          }
-
-          values.push(fallbackStudent.id);
-          const recoveredResult = await pgPool.query(
-            `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
-            values
-          );
-
-          return res.json({ success: true, student: recoveredResult.rows[0], mappedFromEmail: true, recoveredFromConflict: true });
+        const recoveredStudent = await recoverByEmailConflict();
+        if (recoveredStudent) {
+          return res.json({ success: true, student: recoveredStudent, mappedFromEmail: true, recoveredFromConflict: true });
         }
       }
 

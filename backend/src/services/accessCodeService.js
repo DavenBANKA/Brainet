@@ -1,4 +1,3 @@
-import { supabase } from '../config/supabase.js';
 import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const accessCodeService = {
@@ -7,76 +6,38 @@ export const accessCodeService = {
     // Nettoyer le code (enlever les espaces et tirets)
     const cleanCode = code.replace(/[\s-]/g, '').toUpperCase();
 
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(
-          `SELECT id, name, email, access_code, status FROM organizations WHERE is_active IS NOT FALSE`
-        );
-        const organization = rows.find(org => {
-          const orgClean = (org.access_code || '').replace(/[\s-]/g, '').toUpperCase();
-          return orgClean === cleanCode;
-        });
-        if (!organization) return { valid: false, error: "Code d'acc\u00e8s invalide" };
-        if (organization.status !== 'active') return { valid: false, error: "Ce code d'acc\u00e8s n'est plus actif" };
-        return { valid: true, organization: { id: organization.id, name: organization.name, email: organization.email } };
-      } catch (pgError) { console.warn('PG validateAccessCode failed:', pgError.message); }
+    if (!isPostgresConfigured() || !pgPool) {
+      return { valid: false, error: 'PostgreSQL not configured' };
     }
 
-    // Supabase fallback
-    const { data: organizations, error } = await supabase.from('organizations').select('*');
-
-    if (error) {
+    try {
+      const { rows } = await pgPool.query(
+        `SELECT id, name, email, access_code, status FROM organizations WHERE is_active IS NOT FALSE`
+      );
+      const organization = rows.find(org => {
+        const orgClean = (org.access_code || '').replace(/[\s-]/g, '').toUpperCase();
+        return orgClean === cleanCode;
+      });
+      if (!organization) return { valid: false, error: "Code d'acc\u00e8s invalide" };
+      if (organization.status !== 'active') return { valid: false, error: "Ce code d'acc\u00e8s n'est plus actif" };
+      return { valid: true, organization: { id: organization.id, name: organization.name, email: organization.email } };
+    } catch (error) {
       return {
         valid: false,
         error: 'Erreur lors de la validation du code'
       };
     }
-
-    // Chercher l'organisation en comparant les codes nettoyÉ©s
-    const organization = organizations.find(org => {
-      const orgCleanCode = (org.access_code || '').replace(/[\s-]/g, '').toUpperCase();
-      return orgCleanCode === cleanCode;
-    });
-
-    if (!organization) {
-      return {
-        valid: false,
-        error: 'Code d\'accÉ¨s invalide'
-      };
-    }
-
-    // VÉ©rifier que l'organisation est active
-    if (organization.status !== 'active') {
-      return {
-        valid: false,
-        error: 'Ce code d\'accÉ¨s n\'est plus actif'
-      };
-    }
-
-    return {
-      valid: true,
-      organization: {
-        id: organization.id,
-        name: organization.name,
-        email: organization.email
-      }
-    };
   },
 
   // Compter le nombre d'É©tudiants utilisant un code
   async countStudentsWithCode(code) {
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows: [row] } = await pgPool.query(
-          `SELECT COUNT(*)::int AS count FROM students WHERE registered_with_code = $1`, [code]
-        );
-        return row.count;
-      } catch (pgError) { console.warn('PG countStudentsWithCode failed:', pgError.message); }
+    if (!isPostgresConfigured() || !pgPool) {
+      throw new Error('PostgreSQL not configured');
     }
-    const { count, error } = await supabase.from('students')
-      .select('*', { count: 'exact', head: true }).eq('registered_with_code', code);
-    if (error) throw error;
-    return count;
+    const { rows: [row] } = await pgPool.query(
+      `SELECT COUNT(*)::int AS count FROM students WHERE registered_with_code = $1`, [code]
+    );
+    return row.count;
   },
 
   // GÉ©nÉ©rer un code d'accÉ¨s unique (format: XXXX-XXXX-XXXX)
@@ -97,13 +58,10 @@ export const accessCodeService = {
 
   // VÉ©rifier l'unicitÉ© d'un code
   async isCodeUnique(code) {
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(`SELECT id FROM organizations WHERE access_code = $1 LIMIT 1`, [code]);
-        return rows.length === 0;
-      } catch (pgError) { console.warn('PG isCodeUnique failed:', pgError.message); }
+    if (!isPostgresConfigured() || !pgPool) {
+      throw new Error('PostgreSQL not configured');
     }
-    const { data, error } = await supabase.from('organizations').select('id').eq('access_code', code).single();
-    return !data && !error;
+    const { rows } = await pgPool.query(`SELECT id FROM organizations WHERE access_code = $1 LIMIT 1`, [code]);
+    return rows.length === 0;
   }
 };

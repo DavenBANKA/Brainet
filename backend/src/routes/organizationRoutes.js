@@ -1,7 +1,6 @@
 import express from 'express';
 import { organizationService } from '../services/organizationService.js';
 import { generateToken } from '../middleware/auth.js';
-import { supabase } from '../config/supabase.js';
 import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 const router = express.Router();
@@ -70,29 +69,12 @@ router.post('/login', async (req, res) => {
 
     // Auto-activate pending accounts
     if (organization.status === 'pending') {
-      let updated = false;
-
-      if (isPostgresConfigured() && pgPool) {
-        try {
-          await pgPool.query('UPDATE organizations SET status = $1 WHERE id = $2', ['active', organization.id]);
-          updated = true;
-        } catch (pgError) {
-          console.warn('PostgreSQL org auto-activate failed, fallback Supabase:', pgError.message);
-        }
+      if (!isPostgresConfigured() || !pgPool) {
+        return res.status(503).json({ error: 'PostgreSQL non configure' });
       }
 
-      if (!updated) {
-        const { error: updateError } = await supabase
-          .from('organizations')
-          .update({ status: 'active' })
-          .eq('id', organization.id);
-
-        updated = !updateError;
-      }
-
-      if (updated) {
-        organization.status = 'active';
-      }
+      await pgPool.query('UPDATE organizations SET status = $1 WHERE id = $2', ['active', organization.id]);
+      organization.status = 'active';
     }
 
     if (organization.status === 'rejected') {
@@ -264,57 +246,24 @@ router.delete('/:orgId/students/:studentId', async (req, res) => {
   try {
     const { orgId, studentId } = req.params;
 
-    // VÉ©rifier que l'É©tudiant appartient bien É  cette organisation
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const studentResult = await pgPool.query(
-          'SELECT * FROM students WHERE id = $1 AND organization_id = $2 LIMIT 1',
-          [studentId, orgId]
-        );
-        const student = studentResult.rows[0] || null;
-
-        if (!student) {
-          return res.status(404).json({
-            error: 'É‰tudiant non trouvÉ© ou n\'appartient pas É  cette organisation'
-          });
-        }
-
-        await pgPool.query('DELETE FROM students WHERE id = $1', [studentId]);
-
-        return res.json({
-          message: 'É‰tudiant supprimÉ© avec succÉ¨s',
-          student: {
-            id: student.id,
-            first_name: student.first_name,
-            last_name: student.last_name,
-            email: student.email
-          }
-        });
-      } catch (pgError) {
-        console.warn('PostgreSQL delete organization student failed, fallback Supabase:', pgError.message);
-      }
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
 
-    const { data: student, error: studentError } = await supabase
-      .from('students')
-      .select('*')
-      .eq('id', studentId)
-      .eq('organization_id', orgId)
-      .single();
+    // VÉ©rifier que l'É©tudiant appartient bien É  cette organisation
+    const studentResult = await pgPool.query(
+      'SELECT * FROM students WHERE id = $1 AND organization_id = $2 LIMIT 1',
+      [studentId, orgId]
+    );
+    const student = studentResult.rows[0] || null;
 
-    if (studentError || !student) {
+    if (!student) {
       return res.status(404).json({
         error: 'É‰tudiant non trouvÉ© ou n\'appartient pas É  cette organisation'
       });
     }
 
-    // Supprimer l'É©tudiant (les enrollments seront supprimÉ©s en cascade)
-    const { error: deleteError } = await supabase
-      .from('students')
-      .delete()
-      .eq('id', studentId);
-
-    if (deleteError) throw deleteError;
+    await pgPool.query('DELETE FROM students WHERE id = $1', [studentId]);
 
     res.json({
       message: 'É‰tudiant supprimÉ© avec succÉ¨s',
@@ -335,30 +284,15 @@ router.get('/:orgId/notifications', async (req, res) => {
   try {
     const { orgId } = req.params;
 
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const result = await pgPool.query(
-          'SELECT * FROM organization_notifications WHERE organization_id = $1 ORDER BY created_at DESC',
-          [orgId]
-        );
-        const notifications = result.rows || [];
-        return res.json({
-          total: notifications.length,
-          unread: notifications.filter((n) => !n.read).length,
-          notifications
-        });
-      } catch (pgError) {
-        console.warn('PostgreSQL organization notifications fetch failed, fallback Supabase:', pgError.message);
-      }
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
 
-    const { data: notifications, error } = await supabase
-      .from('organization_notifications')
-      .select('*')
-      .eq('organization_id', orgId)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
+    const result = await pgPool.query(
+      'SELECT * FROM organization_notifications WHERE organization_id = $1 ORDER BY created_at DESC',
+      [orgId]
+    );
+    const notifications = result.rows || [];
 
     res.json({
       total: notifications.length,
@@ -375,40 +309,23 @@ router.put('/:orgId/notifications/:notificationId/read', async (req, res) => {
   try {
     const { orgId, notificationId } = req.params;
 
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const result = await pgPool.query(
-          `
-          UPDATE organization_notifications
-          SET read = true
-          WHERE id = $1 AND organization_id = $2
-          RETURNING *
-          `,
-          [notificationId, orgId]
-        );
-
-        return res.json({
-          message: 'Notification marquÉ©e comme lue',
-          notification: result.rows[0] || null
-        });
-      } catch (pgError) {
-        console.warn('PostgreSQL mark organization notification read failed, fallback Supabase:', pgError.message);
-      }
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
 
-    const { data, error } = await supabase
-      .from('organization_notifications')
-      .update({ read: true })
-      .eq('id', notificationId)
-      .eq('organization_id', orgId)
-      .select()
-      .single();
-
-    if (error) throw error;
+    const result = await pgPool.query(
+      `
+      UPDATE organization_notifications
+      SET read = true
+      WHERE id = $1 AND organization_id = $2
+      RETURNING *
+      `,
+      [notificationId, orgId]
+    );
 
     res.json({
       message: 'Notification marquÉ©e comme lue',
-      notification: data
+      notification: result.rows[0] || null
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -420,27 +337,14 @@ router.put('/:orgId/notifications/read-all', async (req, res) => {
   try {
     const { orgId } = req.params;
 
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        await pgPool.query(
-          'UPDATE organization_notifications SET read = true WHERE organization_id = $1 AND read = false',
-          [orgId]
-        );
-        return res.json({
-          message: 'Toutes les notifications ont É©tÉ© marquÉ©es comme lues'
-        });
-      } catch (pgError) {
-        console.warn('PostgreSQL mark all organization notifications read failed, fallback Supabase:', pgError.message);
-      }
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
 
-    const { error } = await supabase
-      .from('organization_notifications')
-      .update({ read: true })
-      .eq('organization_id', orgId)
-      .eq('read', false);
-
-    if (error) throw error;
+    await pgPool.query(
+      'UPDATE organization_notifications SET read = true WHERE organization_id = $1 AND read = false',
+      [orgId]
+    );
 
     res.json({
       message: 'Toutes les notifications ont É©tÉ© marquÉ©es comme lues'
@@ -484,56 +388,43 @@ router.put('/:orgId/groups/:groupId', async (req, res) => {
     const { orgId, groupId } = req.params;
     const { name, description, image_url } = req.body;
 
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const updateData = {};
-        if (name !== undefined) updateData.name = name;
-        if (description !== undefined) updateData.description = description;
-        if (image_url !== undefined) updateData.image_url = image_url;
-
-        const entries = Object.entries(updateData);
-        if (entries.length === 0) {
-          const existing = await pgPool.query(
-            'SELECT * FROM organization_groups WHERE id = $1 AND organization_id = $2 LIMIT 1',
-            [groupId, orgId]
-          );
-          return res.json({ message: 'Groupe mis à jour', group: existing.rows[0] || null });
-        }
-
-        const values = [];
-        const setClauses = entries.map(([key, value], index) => {
-          values.push(value);
-          return `${key} = $${index + 1}`;
-        });
-        values.push(groupId);
-        values.push(orgId);
-
-        const result = await pgPool.query(
-          `
-          UPDATE organization_groups
-          SET ${setClauses.join(', ')}
-          WHERE id = $${values.length - 1} AND organization_id = $${values.length}
-          RETURNING *
-          `,
-          values
-        );
-
-        return res.json({ message: 'Groupe mis à jour', group: result.rows[0] || null });
-      } catch (pgError) {
-        console.warn('PostgreSQL update organization group failed, fallback Supabase:', pgError.message);
-      }
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
 
-    const { data: updatedGroup, error } = await supabase
-      .from('organization_groups')
-      .update({ name, description, image_url })
-      .eq('id', groupId)
-      .eq('organization_id', orgId)
-      .select()
-      .single();
+    const updateData = {};
+    if (name !== undefined) updateData.name = name;
+    if (description !== undefined) updateData.description = description;
+    if (image_url !== undefined) updateData.image_url = image_url;
 
-    if (error) throw error;
-    res.json({ message: 'Groupe mis à jour', group: updatedGroup });
+    const entries = Object.entries(updateData);
+    if (entries.length === 0) {
+      const existing = await pgPool.query(
+        'SELECT * FROM organization_groups WHERE id = $1 AND organization_id = $2 LIMIT 1',
+        [groupId, orgId]
+      );
+      return res.json({ message: 'Groupe mis à jour', group: existing.rows[0] || null });
+    }
+
+    const values = [];
+    const setClauses = entries.map(([key, value], index) => {
+      values.push(value);
+      return `${key} = $${index + 1}`;
+    });
+    values.push(groupId);
+    values.push(orgId);
+
+    const result = await pgPool.query(
+      `
+      UPDATE organization_groups
+      SET ${setClauses.join(', ')}
+      WHERE id = $${values.length - 1} AND organization_id = $${values.length}
+      RETURNING *
+      `,
+      values
+    );
+
+    res.json({ message: 'Groupe mis à jour', group: result.rows[0] || null });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

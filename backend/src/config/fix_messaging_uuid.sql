@@ -1,7 +1,7 @@
 -- Fix for Messaging System: Convert UUID columns to VARCHAR(255) to support Firebase UIDs
--- Run this in Supabase SQL Editor
+-- Run this SQL using your PostgreSQL client
 
-BEGIN;
+START TRANSACTION;
 
 -- 1. Update columns in conversation_participants
 ALTER TABLE conversation_participants ALTER COLUMN user_id TYPE VARCHAR(255);

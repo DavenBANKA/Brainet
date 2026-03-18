@@ -1,6 +1,5 @@
 import express from 'express';
 import bcrypt from 'bcrypt';
-import { supabase } from '../config/supabase.js';
 import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 import { generateToken, authenticateToken } from '../middleware/auth.js';
 import { accessCodeService } from '../services/accessCodeService.js';
@@ -105,23 +104,15 @@ router.post('/register', async (req, res) => {
       cleanAccessCode = accessCode.replace(/[\s-]/g, '').toUpperCase();
     }
 
-// Vérifier si l'email existe déjà
-    let existingStudent = null;
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(
-          'SELECT id FROM students WHERE email = $1 LIMIT 1', [email]
-        );
-        existingStudent = rows[0] || null;
-      } catch (pgError) {
-        console.warn('PG error checking existing student:', pgError.message);
-        const { data } = await supabase.from('students').select('id').eq('email', email).maybeSingle();
-        existingStudent = data;
-      }
-    } else {
-      const { data } = await supabase.from('students').select('id').eq('email', email).maybeSingle();
-      existingStudent = data;
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
+
+// Vérifier si l'email existe déjà
+    const existingResult = await pgPool.query(
+      'SELECT id FROM students WHERE email = $1 LIMIT 1', [email]
+    );
+    const existingStudent = existingResult.rows[0] || null;
 
     if (existingStudent) {
       return res.status(409).json({
@@ -133,27 +124,13 @@ router.post('/register', async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
 
     // Créer le compte
-    let student;
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(
-          `INSERT INTO students (first_name, last_name, email, password_hash, organization_id, registered_with_code)
-           VALUES ($1, $2, $3, $4, $5, $6)
-           RETURNING *`,
-          [firstName, lastName, email, passwordHash, organizationId, cleanAccessCode]
-        );
-        student = rows[0];
-      } catch (pgError) {
-        console.warn('PG error creating student:', pgError.message);
-        const { data, error } = await supabase.from('students').insert({ first_name: firstName, last_name: lastName, email, password_hash: passwordHash, organization_id: organizationId, registered_with_code: cleanAccessCode }).select().single();
-        if (error) throw error;
-        student = data;
-      }
-    } else {
-      const { data, error } = await supabase.from('students').insert({ first_name: firstName, last_name: lastName, email, password_hash: passwordHash, organization_id: organizationId, registered_with_code: cleanAccessCode }).select().single();
-      if (error) throw error;
-      student = data;
-    }
+    const createResult = await pgPool.query(
+      `INSERT INTO students (first_name, last_name, email, password_hash, organization_id, registered_with_code)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *`,
+      [firstName, lastName, email, passwordHash, organizationId, cleanAccessCode]
+    );
+    const student = createResult.rows[0];
 
     // GÉ©nÉ©rer un token JWT
     const token = generateToken(student.id, student.email, 'student');
@@ -188,28 +165,17 @@ router.post('/unified-login', async (req, res) => {
       });
     }
 
-    // D'abord, vérifier si c'est un étudiant
-    let student = null;
-    let studentError = null;
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(
-          `SELECT * FROM students WHERE email = $1 LIMIT 1`, [email]
-        );
-        student = rows[0] || null;
-      } catch (pgError) {
-        console.warn('PG error fetching student for login:', pgError.message);
-        const result = await supabase.from('students').select('*').eq('email', email).single();
-        student = result.data;
-        studentError = result.error;
-      }
-    } else {
-      const result = await supabase.from('students').select('*').eq('email', email).single();
-      student = result.data;
-      studentError = result.error;
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
 
-    if (student && !studentError) {
+    // D'abord, vérifier si c'est un étudiant
+    const studentResult = await pgPool.query(
+      `SELECT * FROM students WHERE email = $1 LIMIT 1`, [email]
+    );
+    const student = studentResult.rows[0] || null;
+
+    if (student) {
       // VÉ©rifier le mot de passe de l'É©tudiant
       const isPasswordValid = await bcrypt.compare(password, student.password_hash);
 
@@ -232,38 +198,15 @@ router.post('/unified-login', async (req, res) => {
     }
 
     // Ensuite, vérifier si c'est une organisation
-    let organization = null;
-    let orgError = null;
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(
-          `SELECT * FROM organizations WHERE email = $1 LIMIT 1`, [email]
-        );
-        organization = rows[0] || null;
-      } catch (pgError) {
-        console.warn('PG error fetching org for login:', pgError.message);
-        const result = await supabase.from('organizations').select('*').eq('email', email).single();
-        organization = result.data;
-        orgError = result.error;
-      }
-    } else {
-      const result = await supabase.from('organizations').select('*').eq('email', email).single();
-      organization = result.data;
-      orgError = result.error;
-    }
+    const organizationResult = await pgPool.query(
+      `SELECT * FROM organizations WHERE email = $1 LIMIT 1`, [email]
+    );
+    const organization = organizationResult.rows[0] || null;
 
-    if (organization && !orgError) {
+    if (organization) {
       // Auto-activate pending accounts
       if (organization.status === 'pending') {
-        if (isPostgresConfigured() && pgPool) {
-          try {
-            await pgPool.query(`UPDATE organizations SET status = 'active' WHERE id = $1`, [organization.id]);
-          } catch (pgError) {
-            await supabase.from('organizations').update({ status: 'active' }).eq('id', organization.id);
-          }
-        } else {
-          await supabase.from('organizations').update({ status: 'active' }).eq('id', organization.id);
-        }
+        await pgPool.query(`UPDATE organizations SET status = 'active' WHERE id = $1`, [organization.id]);
         organization.status = 'active';
       }
 
@@ -330,157 +273,78 @@ router.post('/firebase-sync', async (req, res) => {
     const safeLastName = lastName || '';
     const safeAvatar = normalizeExternalUrl(avatar_url);
 
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const byIdResult = await pgPool.query(
-          'SELECT * FROM students WHERE id = $1 LIMIT 1',
-          [id]
-        );
-        const byId = byIdResult.rows[0] || null;
-
-        if (byId) {
-          const values = [email];
-          const setClauses = ['email = $1'];
-
-          if (safeFirstName) {
-            values.push(safeFirstName);
-            setClauses.push(`first_name = $${values.length}`);
-          }
-          if (safeLastName) {
-            values.push(safeLastName);
-            setClauses.push(`last_name = $${values.length}`);
-          }
-          if (shouldSyncAvatarFromFirebase(safeAvatar, byId.avatar_url)) {
-            values.push(safeAvatar);
-            setClauses.push(`avatar_url = $${values.length}`);
-          }
-
-          values.push(id);
-          const updateByIdResult = await pgPool.query(
-            `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
-            values
-          );
-
-          return res.json({ success: true, student: updateByIdResult.rows[0] });
-        }
-
-        const byEmailResult = await pgPool.query(
-          'SELECT * FROM students WHERE email = $1 LIMIT 1',
-          [email]
-        );
-        const byEmail = byEmailResult.rows[0] || null;
-
-        if (byEmail) {
-          const resolvedFirstName = safeFirstName || byEmail.first_name;
-          const resolvedLastName = safeLastName || byEmail.last_name;
-
-          const values = [resolvedFirstName, resolvedLastName];
-          const setClauses = ['first_name = $1', 'last_name = $2'];
-
-          if (shouldSyncAvatarFromFirebase(safeAvatar, byEmail.avatar_url)) {
-            values.push(safeAvatar);
-            setClauses.push(`avatar_url = $${values.length}`);
-          }
-
-          values.push(byEmail.id);
-          const updateByEmailResult = await pgPool.query(
-            `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
-            values
-          );
-
-          return res.json({ success: true, student: updateByEmailResult.rows[0], mappedFromEmail: true });
-        }
-
-        const passwordHash = await bcrypt.hash(`firebase:${id}:${Date.now()}`, 10);
-        const createResult = await pgPool.query(
-          `INSERT INTO students (id, email, first_name, last_name, avatar_url, password_hash)
-           VALUES ($1, $2, $3, $4, $5, $6)
-           RETURNING *`,
-          [id, email, safeFirstName, safeLastName, safeAvatar, passwordHash]
-        );
-
-        return res.json({ success: true, student: createResult.rows[0] });
-      } catch (pgError) {
-        console.warn('PostgreSQL firebase-sync failed, fallback Supabase:', pgError.message);
-      }
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
 
-    const { data: byId, error: byIdError } = await supabase
-      .from('students')
-      .select('*')
-      .eq('id', id)
-      .maybeSingle();
-
-    if (byIdError) throw byIdError;
+    const byIdResult = await pgPool.query(
+      'SELECT * FROM students WHERE id = $1 LIMIT 1',
+      [id]
+    );
+    const byId = byIdResult.rows[0] || null;
 
     if (byId) {
-      const updatePayload = {
-        email
-      };
+      const values = [email];
+      const setClauses = ['email = $1'];
 
-      if (safeFirstName) updatePayload.first_name = safeFirstName;
-      if (safeLastName) updatePayload.last_name = safeLastName;
+      if (safeFirstName) {
+        values.push(safeFirstName);
+        setClauses.push(`first_name = $${values.length}`);
+      }
+      if (safeLastName) {
+        values.push(safeLastName);
+        setClauses.push(`last_name = $${values.length}`);
+      }
       if (shouldSyncAvatarFromFirebase(safeAvatar, byId.avatar_url)) {
-        updatePayload.avatar_url = safeAvatar;
+        values.push(safeAvatar);
+        setClauses.push(`avatar_url = $${values.length}`);
       }
 
-      const { data: updatedById, error: updateByIdError } = await supabase
-        .from('students')
-        .update(updatePayload)
-        .eq('id', id)
-        .select('*')
-        .single();
+      values.push(id);
+      const updateByIdResult = await pgPool.query(
+        `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
+        values
+      );
 
-      if (updateByIdError) throw updateByIdError;
-      return res.json({ success: true, student: updatedById });
+      return res.json({ success: true, student: updateByIdResult.rows[0] });
     }
 
-    const { data: byEmail, error: byEmailError } = await supabase
-      .from('students')
-      .select('*')
-      .eq('email', email)
-      .maybeSingle();
-
-    if (byEmailError) throw byEmailError;
+    const byEmailResult = await pgPool.query(
+      'SELECT * FROM students WHERE email = $1 LIMIT 1',
+      [email]
+    );
+    const byEmail = byEmailResult.rows[0] || null;
 
     if (byEmail) {
-      const updatePayload = {
-        first_name: safeFirstName || byEmail.first_name,
-        last_name: safeLastName || byEmail.last_name
-      };
+      const resolvedFirstName = safeFirstName || byEmail.first_name;
+      const resolvedLastName = safeLastName || byEmail.last_name;
+
+      const values = [resolvedFirstName, resolvedLastName];
+      const setClauses = ['first_name = $1', 'last_name = $2'];
 
       if (shouldSyncAvatarFromFirebase(safeAvatar, byEmail.avatar_url)) {
-        updatePayload.avatar_url = safeAvatar;
+        values.push(safeAvatar);
+        setClauses.push(`avatar_url = $${values.length}`);
       }
 
-      const { data: updatedByEmail, error: updateByEmailError } = await supabase
-        .from('students')
-        .update(updatePayload)
-        .eq('id', byEmail.id)
-        .select('*')
-        .single();
+      values.push(byEmail.id);
+      const updateByEmailResult = await pgPool.query(
+        `UPDATE students SET ${setClauses.join(', ')} WHERE id = $${values.length} RETURNING *`,
+        values
+      );
 
-      if (updateByEmailError) throw updateByEmailError;
-      return res.json({ success: true, student: updatedByEmail, mappedFromEmail: true });
+      return res.json({ success: true, student: updateByEmailResult.rows[0], mappedFromEmail: true });
     }
 
     const passwordHash = await bcrypt.hash(`firebase:${id}:${Date.now()}`, 10);
+    const createResult = await pgPool.query(
+      `INSERT INTO students (id, email, first_name, last_name, avatar_url, password_hash)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *`,
+      [id, email, safeFirstName, safeLastName, safeAvatar, passwordHash]
+    );
 
-    const { data: created, error: createError } = await supabase
-      .from('students')
-      .insert({
-        id,
-        email,
-        first_name: safeFirstName,
-        last_name: safeLastName,
-        avatar_url: safeAvatar,
-        password_hash: passwordHash
-      })
-      .select('*')
-      .single();
-
-    if (createError) throw createError;
-    res.json({ success: true, student: created });
+    res.json({ success: true, student: createResult.rows[0] });
   } catch (error) {
     console.error('Firebase sync error:', error);
     res.status(500).json({ error: error.message });
@@ -498,42 +362,22 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // RÉ©cupÉ©rer l'É©tudiant avec son organisation
-    let student = null;
-    let error = null;
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(
-          `SELECT s.*, json_build_object('id', o.id, 'name', o.name, 'status', o.status) AS organizations
-           FROM students s
-           LEFT JOIN organizations o ON o.id = s.organization_id
-           WHERE s.email = $1
-           LIMIT 1`,
-          [email]
-        );
-        student = rows[0] || null;
-      } catch (pgError) {
-        console.warn('PG login student fetch failed, fallback Supabase:', pgError.message);
-      }
-    }
-    if (!student) {
-      const result = await supabase
-        .from('students')
-        .select(`
-          *,
-          organizations (
-            id,
-            name,
-            status
-          )
-        `)
-        .eq('email', email)
-        .single();
-      student = result.data;
-      error = result.error;
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
 
-    if (error || !student) {
+    // RÉ©cupÉ©rer l'É©tudiant avec son organisation
+    const studentResult = await pgPool.query(
+      `SELECT s.*, json_build_object('id', o.id, 'name', o.name, 'status', o.status) AS organizations
+       FROM students s
+       LEFT JOIN organizations o ON o.id = s.organization_id
+       WHERE s.email = $1
+       LIMIT 1`,
+      [email]
+    );
+    const student = studentResult.rows[0] || null;
+
+    if (!student) {
       return res.status(401).json({
         error: 'Email ou mot de passe incorrect'
       });
@@ -559,29 +403,14 @@ router.post('/login', async (req, res) => {
     const token = generateToken(student.id, student.email, 'student');
 
     // VÉ©rifier si l'É©tudiant a dÉ©jÉ  une inscription active
-    let enrollments = [];
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(
-          `SELECT e.*, row_to_json(c.*) AS courses
-           FROM enrollments e
-           LEFT JOIN courses c ON c.id = e.course_id
-           WHERE e.student_id = $1 AND e.status = 'active'`,
-          [student.id]
-        );
-        enrollments = rows || [];
-      } catch (pgError) {
-        console.warn('PG login enrollments fetch failed, fallback Supabase:', pgError.message);
-      }
-    }
-    if (enrollments.length === 0) {
-      const { data } = await supabase
-        .from('enrollments')
-        .select('*, courses(*)')
-        .eq('student_id', student.id)
-        .eq('status', 'active');
-      enrollments = data || [];
-    }
+    const enrollmentResult = await pgPool.query(
+      `SELECT e.*, row_to_json(c.*) AS courses
+       FROM enrollments e
+       LEFT JOIN courses c ON c.id = e.course_id
+       WHERE e.student_id = $1 AND e.status = 'active'`,
+      [student.id]
+    );
+    const enrollments = enrollmentResult.rows || [];
 
     res.json({
       message: 'Connexion rÉ©ussie',
@@ -612,55 +441,27 @@ router.post('/choose-course', async (req, res) => {
       });
     }
 
-    // VÉ©rifier que l'É©tudiant existe
-    let student = null;
-    let studentError = null;
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query('SELECT * FROM students WHERE id = $1 LIMIT 1', [studentId]);
-        student = rows[0] || null;
-      } catch (pgError) {
-        console.warn('PG choose-course student fetch failed, fallback Supabase:', pgError.message);
-      }
-    }
-    if (!student) {
-      const result = await supabase
-        .from('students')
-        .select('*')
-        .eq('id', studentId)
-        .single();
-      student = result.data;
-      studentError = result.error;
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
 
-    if (studentError || !student) {
+    // VÉ©rifier que l'É©tudiant existe
+    const studentResult = await pgPool.query('SELECT * FROM students WHERE id = $1 LIMIT 1', [studentId]);
+    const student = studentResult.rows[0] || null;
+
+    if (!student) {
       return res.status(404).json({ error: 'É‰tudiant non trouvÉ©' });
     }
 
     // VÉ©rifier si l'É©tudiant est dÉ©jÉ  inscrit É  ce cours spÉ©cifique
-    let existingEnrollment = [];
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(
-          `SELECT e.*, row_to_json(c.*) AS courses
-           FROM enrollments e
-           LEFT JOIN courses c ON c.id = e.course_id
-           WHERE e.student_id = $1 AND e.status = 'active'`,
-          [studentId]
-        );
-        existingEnrollment = rows || [];
-      } catch (pgError) {
-        console.warn('PG choose-course enrollments fetch failed, fallback Supabase:', pgError.message);
-      }
-    }
-    if (existingEnrollment.length === 0) {
-      const { data } = await supabase
-        .from('enrollments')
-        .select('*, courses(*)')
-        .eq('student_id', studentId)
-        .eq('status', 'active');
-      existingEnrollment = data || [];
-    }
+    const existingResult = await pgPool.query(
+      `SELECT e.*, row_to_json(c.*) AS courses
+       FROM enrollments e
+       LEFT JOIN courses c ON c.id = e.course_id
+       WHERE e.student_id = $1 AND e.status = 'active'`,
+      [studentId]
+    );
+    const existingEnrollment = existingResult.rows || [];
 
     // VÉ©rifier si l'É©tudiant suit dÉ©jÉ  un cours avec le mÉªme sujet
     const alreadyEnrolled = existingEnrollment?.some(
@@ -681,47 +482,17 @@ router.post('/choose-course', async (req, res) => {
 
     // CrÉ©er le cours avec seulement les mÉ©tadonnÉ©es
     const courseId = crypto.randomUUID();
-    let course = null;
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(
-          `INSERT INTO courses (id, title, description, duration_days)
-           VALUES ($1, $2, $3, 30)
-           RETURNING *`,
-          [courseId, `Formation complète en ${subject}`, `Cours de 30 jours pour maîtriser ${subject}`]
-        );
-        course = rows[0];
-        await pgPool.query(
-          `INSERT INTO course_metadata (course_id, subject, level) VALUES ($1, $2, $3)`,
-          [course.id, subject, level || 'dÉ©butant']
-        );
-      } catch (pgError) {
-        console.warn('PG choose-course insert failed, fallback Supabase:', pgError.message);
-      }
-    }
-    if (!course) {
-      const { data, error: courseError } = await supabase
-        .from('courses')
-        .insert({
-          id: courseId,
-          title: `Formation complète en ${subject}`,
-          description: `Cours de 30 jours pour maîtriser ${subject}`,
-          duration_days: 30
-        })
-        .select()
-        .single();
-
-      if (courseError) throw courseError;
-      course = data;
-
-      await supabase
-        .from('course_metadata')
-        .insert({
-          course_id: course.id,
-          subject: subject,
-          level: level || 'dÉ©butant'
-        });
-    }
+    const courseResult = await pgPool.query(
+      `INSERT INTO courses (id, title, description, duration_days)
+       VALUES ($1, $2, $3, 30)
+       RETURNING *`,
+      [courseId, `Formation complète en ${subject}`, `Cours de 30 jours pour maîtriser ${subject}`]
+    );
+    const course = courseResult.rows[0];
+    await pgPool.query(
+      `INSERT INTO course_metadata (course_id, subject, level) VALUES ($1, $2, $3)`,
+      [course.id, subject, level || 'dÉ©butant']
+    );
 
     // Inscrire l'É©tudiant au cours
     const enrollment = await studentService.enrollStudent(
@@ -734,92 +505,36 @@ router.post('/choose-course', async (req, res) => {
     console.log(`ðŸ“š GÉ©nÉ©ration du module jour 1 pour "${subject}"...`);
     try {
       const module = await aiCourseGenerator.generateDailyModule(subject, 1, level || 'dÉ©butant');
-      if (isPostgresConfigured() && pgPool) {
-        try {
-          await pgPool.query(
-            `INSERT INTO daily_modules (course_id, day_number, title, content, exercises, daily_quiz, estimated_duration)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-            [
-              course.id,
-              module.day_number,
-              module.title,
-              JSON.stringify(module.content),
-              JSON.stringify(module.exercises),
-              JSON.stringify(module.daily_quiz),
-              module.estimated_duration || 120
-            ]
-          );
-        } catch (pgError) {
-          await supabase
-            .from('daily_modules')
-            .insert({
-              course_id: course.id,
-              day_number: module.day_number,
-              title: module.title,
-              content: module.content,
-              exercises: module.exercises,
-              daily_quiz: module.daily_quiz,
-              estimated_duration: module.estimated_duration || 120
-            });
-        }
-      } else {
-        await supabase
-          .from('daily_modules')
-          .insert({
-            course_id: course.id,
-            day_number: module.day_number,
-            title: module.title,
-            content: module.content,
-            exercises: module.exercises,
-            daily_quiz: module.daily_quiz,
-            estimated_duration: module.estimated_duration || 120
-          });
-      }
+      await pgPool.query(
+        `INSERT INTO daily_modules (course_id, day_number, title, content, exercises, daily_quiz, estimated_duration)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          course.id,
+          module.day_number,
+          module.title,
+          JSON.stringify(module.content),
+          JSON.stringify(module.exercises),
+          JSON.stringify(module.daily_quiz),
+          module.estimated_duration || 120
+        ]
+      );
       console.log(`œ… Module jour 1 gÉ©nÉ©rÉ©`);
     } catch (error) {
       console.error(`Œ Erreur module jour 1, utilisation du fallback`);
       const fallback = aiCourseGenerator.generateModuleFallback(subject, 1);
-      if (isPostgresConfigured() && pgPool) {
-        try {
-          await pgPool.query(
-            `INSERT INTO daily_modules (course_id, day_number, title, content, exercises, daily_quiz, estimated_duration)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-            [
-              course.id,
-              fallback.day_number,
-              fallback.title,
-              JSON.stringify(fallback.content),
-              JSON.stringify(fallback.exercises),
-              JSON.stringify(fallback.daily_quiz),
-              fallback.estimated_duration
-            ]
-          );
-        } catch (pgError) {
-          await supabase
-            .from('daily_modules')
-            .insert({
-              course_id: course.id,
-              day_number: fallback.day_number,
-              title: fallback.title,
-              content: fallback.content,
-              exercises: fallback.exercises,
-              daily_quiz: fallback.daily_quiz,
-              estimated_duration: fallback.estimated_duration
-            });
-        }
-      } else {
-        await supabase
-          .from('daily_modules')
-          .insert({
-            course_id: course.id,
-            day_number: fallback.day_number,
-            title: fallback.title,
-            content: fallback.content,
-            exercises: fallback.exercises,
-            daily_quiz: fallback.daily_quiz,
-            estimated_duration: fallback.estimated_duration
-          });
-      }
+      await pgPool.query(
+        `INSERT INTO daily_modules (course_id, day_number, title, content, exercises, daily_quiz, estimated_duration)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          course.id,
+          fallback.day_number,
+          fallback.title,
+          JSON.stringify(fallback.content),
+          JSON.stringify(fallback.exercises),
+          JSON.stringify(fallback.daily_quiz),
+          fallback.estimated_duration
+        ]
+      );
     }
 
     // Les autres modules seront gÉ©nÉ©rÉ©s automatiquement jour par jour
@@ -859,29 +574,14 @@ router.get('/me', authenticateToken, async (req, res) => {
     const { userId, role } = req.user;
     const table = role === 'student' ? 'students' : 'organizations';
 
-    let data = null;
-    let error = null;
-
-    if (isPostgresConfigured() && pgPool) {
-      try {
-        const { rows } = await pgPool.query(`SELECT * FROM ${table} WHERE id = $1 LIMIT 1`, [userId]);
-        data = rows[0] || null;
-      } catch (pgError) {
-        console.warn('PG /me fetch failed, fallback Supabase:', pgError.message);
-      }
+    if (!isPostgresConfigured() || !pgPool) {
+      return res.status(503).json({ error: 'PostgreSQL non configure' });
     }
+
+    const { rows } = await pgPool.query(`SELECT * FROM ${table} WHERE id = $1 LIMIT 1`, [userId]);
+    const data = rows[0] || null;
 
     if (!data) {
-      const result = await supabase
-        .from(table)
-        .select('*')
-        .eq('id', userId)
-        .single();
-      data = result.data;
-      error = result.error;
-    }
-
-    if (error || !data) {
       return res.status(404).json({ error: 'Utilisateur non trouvÉ©' });
     }
 

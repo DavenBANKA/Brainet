@@ -1,9 +1,16 @@
 import express from 'express';
 import { socialService } from '../services/socialService.js';
-import { supabase } from '../config/supabase.js';
 import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 const router = express.Router();
+
+function handleRouteError(res, error) {
+    const message = error?.message || 'Erreur interne du serveur';
+    if (/PostgreSQL non configure|PostgreSQL non configuré|PostgreSQL not configured/i.test(message)) {
+        return res.status(503).json({ error: 'PostgreSQL non configure' });
+    }
+    return res.status(500).json({ error: message });
+}
 
 // Get Global Feed
 router.get('/feed', async (req, res) => {
@@ -12,7 +19,7 @@ router.get('/feed', async (req, res) => {
         const posts = await socialService.getGlobalFeed(20, 0, userId, userType, groupId, profileUserId);
         res.json(posts);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -22,7 +29,7 @@ router.get('/matchmaking/:userId', async (req, res) => {
         const matches = await socialService.getMatches(req.params.userId);
         res.json(matches);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -33,7 +40,7 @@ router.get('/trending', async (req, res) => {
         const posts = await socialService.getTrendingFeed(10, 0, userId, userType);
         res.json(posts);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -44,7 +51,7 @@ router.post('/posts', async (req, res) => {
         const post = await socialService.createPost(authorId, authorType, content, mediaType, mediaUrl, groupId);
         res.status(201).json(post);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -55,7 +62,7 @@ router.post('/posts/:id/repost', async (req, res) => {
         const repost = await socialService.repost(authorId, authorType, req.params.id, content);
         res.status(201).json(repost);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -66,7 +73,7 @@ router.post('/posts/:id/like', async (req, res) => {
         const result = await socialService.toggleLike(req.params.id, userId, userType);
         res.json(result);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -77,7 +84,7 @@ router.post('/posts/:id/comments', async (req, res) => {
         const comment = await socialService.addComment(req.params.id, authorId, authorType, content);
         res.status(201).json(comment);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -87,7 +94,7 @@ router.get('/posts/:id/comments', async (req, res) => {
         const comments = await socialService.getComments(req.params.id);
         res.json(comments);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -98,7 +105,7 @@ router.post('/posts/:id/view', async (req, res) => {
         const result = await socialService.incrementView(req.params.id, viewerId);
         res.json(result);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -109,7 +116,7 @@ router.post('/follow', async (req, res) => {
         const result = await socialService.toggleFollow(followerId, followerType, followingId, followingType);
         res.json(result);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -120,7 +127,7 @@ router.post('/posts/:id/pin', async (req, res) => {
         const result = await socialService.togglePin(req.params.id, userId);
         res.json(result);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -131,7 +138,7 @@ router.delete('/posts/:id', async (req, res) => {
         const result = await socialService.deletePost(req.params.id, userId, userType);
         res.json(result);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -163,26 +170,15 @@ router.get('/profile/:id', async (req, res) => {
 
         let isFollowing = false;
         if (viewerId && viewerId !== req.params.id) {
-            if (isPostgresConfigured() && pgPool) {
-                try {
-                    const result = await pgPool.query(
-                        'SELECT id FROM social_follows WHERE follower_id = $1 AND following_id = $2 LIMIT 1',
-                        [viewerId, req.params.id]
-                    );
-                    isFollowing = result.rows.length > 0;
-                } catch (pgError) {
-                    console.warn('PostgreSQL isFollowing check failed, fallback Supabase:', pgError.message);
-                }
+            if (!isPostgresConfigured() || !pgPool) {
+                return res.status(503).json({ error: 'PostgreSQL non configure' });
             }
 
-            if (!isFollowing) {
-                const { data } = await supabase
-                    .from('social_follows')
-                    .select('id')
-                    .match({ follower_id: viewerId, following_id: req.params.id })
-                    .maybeSingle();
-                isFollowing = !!data;
-            }
+            const result = await pgPool.query(
+                'SELECT id FROM social_follows WHERE follower_id = $1 AND following_id = $2 LIMIT 1',
+                [viewerId, req.params.id]
+            );
+            isFollowing = result.rows.length > 0;
         }
 
         res.json({
@@ -192,7 +188,7 @@ router.get('/profile/:id', async (req, res) => {
             isFollowing
         });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -202,7 +198,7 @@ router.get('/profile/:id/following', async (req, res) => {
         const list = await socialService.getFollowing(req.params.id);
         res.json(list);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -212,7 +208,7 @@ router.get('/profile/:id/followers', async (req, res) => {
         const list = await socialService.getFollowers(req.params.id);
         res.json(list);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -222,7 +218,7 @@ router.get('/followers/:userId/:userType', async (req, res) => {
         const list = await socialService.getFollowers(req.params.userId);
         res.json(list);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -231,7 +227,7 @@ router.get('/following/:userId/:userType', async (req, res) => {
         const list = await socialService.getFollowing(req.params.userId);
         res.json(list);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -255,33 +251,24 @@ router.post('/profile/update', async (req, res) => {
         const data = await socialService.updateProfile(userId, userType, updateData);
         res.json(data);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
 // RÉ©cupÉ©rer les badges d'un utilisateur
 router.get('/profile/:userId/achievements', async (req, res) => {
     try {
-        if (isPostgresConfigured() && pgPool) {
-            try {
-                const result = await pgPool.query(
-                    'SELECT * FROM student_achievements WHERE student_id = $1',
-                    [req.params.userId]
-                );
-                return res.json(result.rows);
-            } catch (pgError) {
-                console.warn('PostgreSQL achievements fetch failed, fallback Supabase:', pgError.message);
-            }
+        if (!isPostgresConfigured() || !pgPool) {
+            return res.status(503).json({ error: 'PostgreSQL non configure' });
         }
 
-        const { data, error } = await supabase
-            .from('student_achievements')
-            .select('*')
-            .eq('student_id', req.params.userId);
-        if (error) throw error;
-        res.json(data);
+        const result = await pgPool.query(
+            'SELECT * FROM student_achievements WHERE student_id = $1',
+            [req.params.userId]
+        );
+        res.json(result.rows);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -292,33 +279,23 @@ router.get('/groups/trending', async (req, res) => {
         const trending = await studentService.getTrendingGroups(3);
         res.json(trending);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
 // Get Course Recommendations
 router.get('/recommendations/courses', async (req, res) => {
     try {
-        if (isPostgresConfigured() && pgPool) {
-            try {
-                const result = await pgPool.query(
-                    'SELECT * FROM courses WHERE is_published = true ORDER BY created_at DESC LIMIT 4'
-                );
-                return res.json(result.rows);
-            } catch (pgError) {
-                console.warn('PostgreSQL course recommendations failed, fallback Supabase:', pgError.message);
-            }
+        if (!isPostgresConfigured() || !pgPool) {
+            return res.status(503).json({ error: 'PostgreSQL non configure' });
         }
 
-        const { data, error } = await supabase
-            .from('courses')
-            .select('*')
-            .eq('is_published', true)
-            .limit(4);
-        if (error) throw error;
-        res.json(data);
+        const result = await pgPool.query(
+            'SELECT * FROM courses WHERE is_published = true ORDER BY created_at DESC LIMIT 4'
+        );
+        res.json(result.rows);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 
@@ -329,7 +306,7 @@ router.get('/analytics/:userId', async (req, res) => {
         const stats = await socialService.getSocialAnalytics(req.params.userId, period);
         res.json(stats);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        handleRouteError(res, error);
     }
 });
 

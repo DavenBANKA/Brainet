@@ -16,8 +16,8 @@ CREATE TABLE IF NOT EXISTS public.feedbacks (
 CREATE INDEX IF NOT EXISTS feedbacks_user_id_idx ON public.feedbacks(user_id);
 CREATE INDEX IF NOT EXISTS feedbacks_created_at_idx ON public.feedbacks(created_at);
 
--- Activer Row Level Security (Si utilisé avec Supabase Auth)
+-- Activer Row Level Security (si utilisé avec l'authentification PostgreSQL)
 -- ALTER TABLE public.feedbacks ENABLE ROW LEVEL SECURITY;
 
--- Note : Les politiques RLS dépendent de votre configuration Supabase.
+-- Note : Les politiques RLS dépendent de votre configuration d'authentification.
 -- Si vous utilisez Students comme table personnalisée, adaptez les politiques.

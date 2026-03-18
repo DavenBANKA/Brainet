@@ -1,4 +1,3 @@
-import { supabase } from '../config/supabase.js';
 import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 
 export const constellationService = {
@@ -8,35 +7,27 @@ export const constellationService = {
      */
     async getGraph(userId, role) {
         try {
+            if (!isPostgresConfigured() || !pgPool) {
+                throw new Error('PostgreSQL non configure');
+            }
+
             const nodes = [];
             const links = [];
 
             // 0. COMMON DATA: POSTS & FOLLOWS
             // 0. COMMON DATA: POSTS & FOLLOWS
-            let postsData, followsData, followersData;
-            if (isPostgresConfigured() && pgPool) {
-                try {
-                    const [pr, fw, fr] = await Promise.all([
-                        pgPool.query(
-                            `SELECT id, content, created_at, likes_count FROM social_posts
-                             WHERE author_id = $1 AND author_type = $2 LIMIT 15`,
-                            [userId, role === 'organization' ? 'organization' : 'student']
-                        ),
-                        pgPool.query(`SELECT following_id, following_type FROM social_follows WHERE follower_id = $1`, [userId]),
-                        pgPool.query(`SELECT follower_id FROM social_follows WHERE following_id = $1`, [userId])
-                    ]);
-                    postsData = pr.rows; followsData = fw.rows; followersData = fr.rows;
-                } catch (pgError) { console.warn('PG constellation queries failed:', pgError.message); }
-            }
-            if (!postsData) {
-                const [postsRes, followsRes, followersRes] = await Promise.all([
-                    supabase.from('social_posts').select('id, content, created_at, likes_count')
-                        .eq('author_id', userId).eq('author_type', role === 'organization' ? 'organization' : 'student').limit(15),
-                    supabase.from('social_follows').select('following_id, following_type').eq('follower_id', userId),
-                    supabase.from('social_follows').select('follower_id').eq('following_id', userId)
-                ]);
-                postsData = postsRes.data || []; followsData = followsRes.data || []; followersData = followersRes.data || [];
-            }
+            const [pr, fw, fr] = await Promise.all([
+                pgPool.query(
+                    `SELECT id, content, created_at, likes_count FROM social_posts
+                     WHERE author_id = $1 AND author_type = $2 LIMIT 15`,
+                    [userId, role === 'organization' ? 'organization' : 'student']
+                ),
+                pgPool.query(`SELECT following_id, following_type FROM social_follows WHERE follower_id = $1`, [userId]),
+                pgPool.query(`SELECT follower_id FROM social_follows WHERE following_id = $1`, [userId])
+            ]);
+            const postsData = pr.rows || [];
+            const followsData = fw.rows || [];
+            const followersData = fr.rows || [];
 
             // 1. CORE NODE
             nodes.push({
@@ -116,27 +107,18 @@ export const constellationService = {
     },
 
     async _buildStudentNodes(userId, nodes, links) {
-                let enrolls;
-                if (isPostgresConfigured() && pgPool) {
-                        try {
-                                const { rows } = await pgPool.query(
-                                        `SELECT e.id, e.status, e.current_day AS progress_percent,
-                                             json_build_object('id', c.id, 'title', c.title, 'category', c.topic) AS course
-                                         FROM enrollments e
-                                         LEFT JOIN courses c ON c.id = e.course_id
-                                         WHERE e.student_id = $1 AND e.status != 'cancelled'`,
-                                        [userId]
-                                );
-                                enrolls = rows;
-                        } catch (pgError) { console.warn('PG _buildStudentNodes failed:', pgError.message); }
-                }
-                if (!enrolls) {
-                        const { data } = await supabase.from('student_enrollments').select(`
-            id, status, progress_percent,
-            course: courses (id, title, category)
-        `).eq('student_id', userId);
-                        enrolls = data;
-                }
+        if (!isPostgresConfigured() || !pgPool) {
+            throw new Error('PostgreSQL non configure');
+        }
+
+        const { rows: enrolls } = await pgPool.query(
+            `SELECT e.id, e.status, e.current_day AS progress_percent,
+             json_build_object('id', c.id, 'title', c.title, 'category', c.topic) AS course
+             FROM enrollments e
+             LEFT JOIN courses c ON c.id = e.course_id
+             WHERE e.student_id = $1 AND e.status != 'cancelled'`,
+            [userId]
+        );
 
         if (!enrolls?.length) return;
 
@@ -170,23 +152,17 @@ export const constellationService = {
     },
 
     async _buildOrganizationNodes(orgId, nodes, links) {
-        let courses;
-        if (isPostgresConfigured() && pgPool) {
-            try {
-                const { rows } = await pgPool.query(
-                    `SELECT c.id, c.title, c.topic AS category, COUNT(e.id)::int AS student_count
-                     FROM courses c LEFT JOIN enrollments e ON e.course_id = c.id
-                     WHERE c.organization_id = $1
-                     GROUP BY c.id`,
-                    [orgId]
-                );
-                courses = rows;
-            } catch (pgError) { console.warn('PG _buildOrganizationNodes failed:', pgError.message); }
+        if (!isPostgresConfigured() || !pgPool) {
+            throw new Error('PostgreSQL non configure');
         }
-        if (!courses) {
-            const { data } = await supabase.from('courses').select('id, title, category, student_count').eq('organization_id', orgId);
-            courses = data;
-        }
+
+        const { rows: courses } = await pgPool.query(
+            `SELECT c.id, c.title, c.topic AS category, COUNT(e.id)::int AS student_count
+             FROM courses c LEFT JOIN enrollments e ON e.course_id = c.id
+             WHERE c.organization_id = $1
+             GROUP BY c.id`,
+            [orgId]
+        );
 
         if (courses?.length > 0) {
             const catalogHubId = 'hub-catalog';

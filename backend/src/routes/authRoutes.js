@@ -316,6 +316,19 @@ router.post('/firebase-sync', async (req, res) => {
     const byId = byIdResult.rows[0] || null;
 
     if (byId) {
+      const emailOwnedByAnotherResult = await pgPool.query(
+        'SELECT id FROM students WHERE LOWER(email) = LOWER($1) AND id <> $2 LIMIT 1',
+        [normalizedEmail, id]
+      );
+      const emailOwnedByAnother = emailOwnedByAnotherResult.rows[0] || null;
+
+      if (emailOwnedByAnother) {
+        const recoveredStudent = await recoverByEmailConflict();
+        if (recoveredStudent) {
+          return res.json({ success: true, student: recoveredStudent, mappedFromEmail: true, recoveredFromConflict: true });
+        }
+      }
+
       const values = [normalizedEmail];
       const setClauses = ['email = $1'];
 

@@ -156,7 +156,6 @@ const ModuleDetail = () => {
       <header className="module-hero">
         <div className="hero-content-elite">
           <div className="module-status-badge">
-            <div className="status-dot-pulsing"></div>
             SESSION D'APPRENTISSAGE ACTIVE
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>

@@ -1,96 +1,47 @@
 /* ==========================================
-   Brainet Badge System - Premium Styling
+   Brainet Badge System - Twitter Style
    ========================================== */
 
 .badge-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-left: 4px;
+    margin-left: -10px;
     vertical-align: middle;
-    cursor: help;
-    transition: transform 0.2s ease, filter 0.2s ease;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+    line-height: 0;
 }
 
-.badge-icon:hover {
-    transform: scale(1.1);
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+/* Badge spécifique pour le profil */
+.profile-identity-info .badge-icon {
+    margin-left: -14px;
 }
 
-/* Verified Badge (Blue) */
-.badge-verified svg {
-    filter: drop-shadow(0 0 3px rgba(37, 99, 235, 0.4));
+.badge-icon img {
+    display: block;
+    object-fit: contain;
 }
 
-.badge-verified:hover svg {
-    filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.6));
+/* Verified Badge (Blue) - Twitter style */
+.badge-verified {
+    position: relative;
+    top: -2px;
 }
 
 /* Enterprise Badge (Gold) */
-.badge-enterprise svg {
-    filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.4));
-}
-
-.badge-enterprise:hover svg {
-    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.6));
+.badge-enterprise {
+    position: relative;
+    top: -2px;
 }
 
 /* Government Badge (Gray) */
-.badge-government svg {
-    filter: drop-shadow(0 0 3px rgba(107, 114, 128, 0.4));
-}
-
-.badge-government:hover svg {
-    filter: drop-shadow(0 0 6px rgba(107, 114, 128, 0.6));
-}
-
-/* Size variations */
-.badge-icon.badge-sm svg {
-    width: 14px;
-    height: 14px;
-}
-
-.badge-icon.badge-md svg {
-    width: 18px;
-    height: 18px;
-}
-
-.badge-icon.badge-lg svg {
-    width: 24px;
-    height: 24px;
-}
-
-/* Animation for newly awarded badges */
-@keyframes badgePulse {
-
-    0%,
-    100% {
-        transform: scale(1);
-        opacity: 1;
-    }
-
-    50% {
-        transform: scale(1.15);
-        opacity: 0.8;
-    }
-}
-
-.badge-icon.badge-new {
-    animation: badgePulse 1.5s ease-in-out 3;
+.badge-government {
+    position: relative;
+    top: -2px;
 }
 
 /* Accessibility */
 @media (prefers-reduced-motion: reduce) {
     .badge-icon {
         transition: none;
-    }
-
-    .badge-icon:hover {
-        transform: none;
-    }
-
-    .badge-icon.badge-new {
-        animation: none;
     }
 }

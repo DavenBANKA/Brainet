@@ -88,14 +88,7 @@
   border: 1px solid var(--border-pro);
 }
 
-.status-dot-pulsing {
-  width: 6px;
-  height: 6px;
-  background: #10b981;
-  border-radius: 50%;
-  box-shadow: 0 0 10px #10b981;
-  animation: pulse-active 2s infinite;
-}
+/* Status dot pulsing supprimé */
 
 @keyframes pulse-active {
   0% {

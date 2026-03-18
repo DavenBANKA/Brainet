@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    BRAINET ELITE DASHBOARD - CORE SYSTEM
    ========================================== */
 
@@ -186,31 +186,32 @@
   /* Subtle shadow on the image itself */
 }
 
-.elite-status-pulsar {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 12px;
-  height: 12px;
-  background: #10b981;
-  border: 2.5px solid white;
-  border-radius: 50%;
-  animation: elitePulsate 2s infinite;
-}
+/* Elite status pulsar supprimé */
 
 .elite-id-stack strong {
-  display: block;
+  display: flex;
+  align-items: center;
   font-size: 1rem;
   color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 
-.elite-rank-tag {
-  font-size: 0.6rem;
-  font-weight: 800;
-  color: var(--accent-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+.name-with-badge {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.name-with-badge .badge-icon {
+  margin-left: -8px;
+  transform: translateY(2px);
+}
+
+.elite-alias-tag {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
 }
 
 .elite-xp-engine {
@@ -357,7 +358,7 @@
   letter-spacing: 0.1em;
   margin-bottom: 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #60a5fa;
+  color: #1d4ed8;
   text-transform: uppercase;
 }
 
@@ -795,7 +796,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #3b82f6;
+  color: #2563eb;
   /* Professional Blue */
   transition: all 0.3s ease;
 }
@@ -1550,7 +1551,7 @@
 }
 
 .sparkle-blue {
-  color: #60a5fa;
+  color: #1d4ed8;
 }
 
 .teaser-text-stack h4 {
@@ -1666,7 +1667,9 @@
 /* Tooltip Elevation */
 .premium-tooltip {
   position: absolute;
-  right: 60px;
+  right: calc(100% + 8px); /* Positionne à gauche de la barre avec 8px d'espace */
+  top: 50%;
+  transform: translateY(-50%) translateX(12px) scale(0.95);
   background: #0f172a;
   color: white;
   padding: 6px 14px;
@@ -1676,7 +1679,6 @@
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(12px) scale(0.95);
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   pointer-events: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
@@ -1697,17 +1699,20 @@
 /* More Options Popup */
 .more-options-elite {
   position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .more-popup-premium {
   position: absolute;
-  right: 60px;
+  right: calc(100% + 8px); /* Positionne à gauche de la barre avec 8px d'espace */
   bottom: 0;
   background: white;
   border: 1px solid var(--border-pro);
   border-radius: 16px;
   padding: 8px;
-  width: 140px;
+  width: 160px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
   opacity: 0;
   visibility: hidden;
@@ -1754,7 +1759,7 @@
 .nav-item-elite-notif:hover .premium-tooltip {
   opacity: 1;
   visibility: visible;
-  transform: translateX(0) scale(1);
+  transform: translateY(-50%) translateX(0) scale(1);
 }
 
 .nav-spacer {
@@ -1801,7 +1806,80 @@
   }
 
   .fb-main-grid-executive {
-    grid-template-columns: 280px 1fr 300px;
+    grid-template-columns: 240px 1fr 280px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .fb-right-nav-sidebar {
+    display: none;
+  }
+
+  .fb-main-grid-executive {
+    grid-template-columns: 210px 1fr 240px;
+    gap: 14px;
+  }
+
+  .fb-dashboard-container {
+    padding: 16px 16px 0 16px;
+  }
+
+  .elite-profile-card,
+  .elite-sidebar-widget {
+    padding: 16px;
+  }
+
+  .elite-profile-header {
+    padding: 16px;
+  }
+
+  .elite-avatar-box {
+    width: 40px;
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .elite-id-stack strong {
+    font-size: 0.85rem;
+  }
+
+  .linkedin-footer {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .fb-right-nav-sidebar {
+    display: none;
+  }
+
+  .fb-main-grid-executive {
+    grid-template-columns: 180px 1fr 200px;
+    gap: 10px;
+  }
+
+  .fb-dashboard-container {
+    padding: 10px 10px 0 10px;
+  }
+
+  .elite-action-item span {
+    display: none;
+  }
+
+  .elite-quick-actions {
+    padding: 8px;
+  }
+
+  .elite-action-item {
+    justify-content: center;
+    padding: 10px;
+    gap: 0;
+  }
+
+  .clinical-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 }
 
@@ -1914,7 +1992,7 @@
 }
 
 /* --- DASHBOARD RESPONSIVITY FOR MOBILE --- */
-@media (max-width: 1024px) {
+@media (max-width: 768px) {
   .fb-dashboard-container {
     padding: 0 !important;
     margin: 0 !important;

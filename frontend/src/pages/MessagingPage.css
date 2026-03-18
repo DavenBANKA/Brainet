@@ -48,12 +48,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    min-height: 60px;
+    min-height: 59px;
+    display: none;
 }
 
 .sidebar-header h2 {
-    font-size: 1.1rem;
-    font-weight: 700;
+    font-size: 1.5rem;
+    font-weight: 600;
     color: var(--wa-text-primary);
     margin: 0;
 }
@@ -145,10 +146,10 @@
 .conversation-item {
     display: flex;
     align-items: center;
-    padding: 12px 16px;
+    padding: 8px 16px;
     cursor: pointer;
     transition: background 0.2s;
-    border-bottom: 1px solid #f5f6f6;
+    border-bottom: none;
     height: 72px;
 }
 
@@ -209,6 +210,20 @@
     text-overflow: ellipsis;
 }
 
+.conv-name-with-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.conv-name-with-badge .badge-icon {
+    margin-left: -6px;
+    transform: translateY(1px);
+    flex-shrink: 0;
+}
+
 .conv-time {
     font-size: 0.75rem;
     color: var(--wa-text-secondary);
@@ -251,6 +266,9 @@
     background: var(--wa-bg-chat);
     position: relative;
     box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.02);
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
 }
 
 /* WhatsApp Pattern Overlay */
@@ -269,6 +287,8 @@
 
 .chat-header {
     height: 60px;
+    min-height: 60px;
+    max-height: 60px;
     padding: 0 16px;
     background: var(--wa-bg-header);
     display: flex;
@@ -276,6 +296,7 @@
     align-items: center;
     border-bottom: 1px solid var(--wa-border);
     z-index: 10;
+    flex-shrink: 0;
 }
 
 .header-left {
@@ -311,6 +332,17 @@
     margin: 0;
 }
 
+.chat-user-name-with-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.chat-user-name-with-badge .badge-icon {
+    margin-left: -8px;
+    transform: translateY(1px);
+}
+
 .chat-user-info span {
     font-size: 0.8rem;
     color: var(--wa-text-secondary);
@@ -326,16 +358,18 @@
 .messages-container {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 20px 7%;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 0;
     z-index: 5;
+    min-height: 0;
 }
 
 .message-row {
     display: flex;
-    margin-bottom: 20px;
+    margin-bottom: 2px;
     width: 100%;
     align-items: flex-start;
 }
@@ -381,6 +415,17 @@
     font-weight: 600;
     color: var(--wa-accent);
     line-height: 16px;
+}
+
+.message-sender-name-with-badge {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.message-sender-name-with-badge .badge-icon {
+    margin-left: -4px;
+    transform: translateY(1px);
 }
 
 .message-bubble {
@@ -506,6 +551,9 @@
     gap: 16px;
     z-index: 100;
     border-top: 1px solid rgba(0, 0, 0, 0.05);
+    flex-shrink: 0;
+    min-height: 72px;
+    max-height: 72px;
 }
 
 .input-actions-left {
@@ -719,33 +767,41 @@
     }
 
     .chat-footer {
-        padding: 10px 12px;
+        padding: 8px 8px;
         height: auto;
         min-height: 60px;
+        max-height: 60px;
         background: white;
         position: fixed;
         bottom: 0;
         left: 0;
         right: 0;
         width: 100%;
-        gap: 10px;
-        align-items: flex-end;
+        max-width: 100vw;
+        gap: 8px;
+        align-items: center;
         z-index: 2005;
         box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.03);
+        box-sizing: border-box;
     }
 
     .input-actions-left {
-        gap: 12px;
-        padding-bottom: 6px;
+        gap: 8px;
+        align-items: center;
+        flex-shrink: 0;
     }
 
     .input-actions-left .action-icon {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
     }
 
     .chat-input-form {
         gap: 8px;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
     }
 
     .chat-input-form input {
@@ -753,12 +809,16 @@
         font-size: 0.9rem;
         border-radius: 20px;
         padding: 0 15px;
+        flex: 1;
+        min-width: 0;
     }
 
     .chat-input-form button {
-        width: 40px;
-        height: 40px;
-        min-width: 40px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        max-width: 44px;
+        flex-shrink: 0;
     }
 
     .emoji-picker-overlay {

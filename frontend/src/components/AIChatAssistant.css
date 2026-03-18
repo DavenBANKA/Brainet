@@ -54,16 +54,7 @@
   box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2);
 }
 
-.ai-active-status {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 12px;
-  height: 12px;
-  background: #10b981;
-  border: 2.5px solid white;
-  border-radius: 50%;
-}
+/* AI active status supprimé */
 
 .ai-header-info h3 {
   font-size: 1rem;
@@ -79,13 +70,7 @@
   margin-top: 2px;
 }
 
-.ai-status-dot {
-  width: 5px;
-  height: 5px;
-  background: #10b981;
-  border-radius: 50%;
-  animation: pulse-green 2s infinite;
-}
+/* AI status dot supprimé */
 
 .ai-status-row p {
   font-size: 11px;

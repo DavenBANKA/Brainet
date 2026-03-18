@@ -195,61 +195,6 @@ const RewardsPage = () => {
                                 ))}
                             </div>
                         </div>
-
-                        {/* ACHIEVEMENT TIMELINE */}
-                        <div className="content-card shadow-pro">
-                            <div className="card-header-elite">
-                                <h3><Award size={18} /> Derniers Succès</h3>
-                                <button className="text-link-btn" onClick={() => setActiveTab('shop')}>Voir tout</button>
-                            </div>
-                            <div className="timeline-list">
-                                {/* Dynamic Inventory Items */}
-                                {inventory.slice(0, 3).map((item, idx) => (
-                                    <div key={idx} className="timeline-item unlocked">
-                                        <div className="timeline-icon">
-                                            {item.reward?.type === 'badge' ? <Trophy size={16} /> : <Zap size={16} />}
-                                        </div>
-                                        <div className="timeline-text">
-                                            <strong>{item.reward?.name}</strong>
-                                            <span>Acquis via la boutique</span>
-                                        </div>
-                                        <div className="unlock-date">Débloqué</div>
-                                    </div>
-                                ))}
-
-                                {/* Always show basic achievement */}
-                                <div className="timeline-item unlocked">
-                                    <div className="timeline-icon"><TrendingUp size={16} /></div>
-                                    <div className="timeline-text">
-                                        <strong>Pionnier Brainet</strong>
-                                        <span>Compte créé avec succès</span>
-                                    </div>
-                                    <div className="unlock-date">Débloqué</div>
-                                </div>
-
-                                {userStats.level > 1 && (
-                                    <div className="timeline-item unlocked">
-                                        <div className="timeline-icon"><Trophy size={16} /></div>
-                                        <div className="timeline-text">
-                                            <strong>Premier Pas</strong>
-                                            <span>Atteindre le Niveau 2</span>
-                                        </div>
-                                        <div className="unlock-date">Débloqué</div>
-                                    </div>
-                                )}
-
-                                {inventory.length === 0 && userStats.level === 1 && (
-                                    <div className="timeline-item locked">
-                                        <div className="timeline-icon"><Lock size={16} /></div>
-                                        <div className="timeline-text">
-                                            <strong>Maître de Série</strong>
-                                            <span>7 jours d'activité consécutifs</span>
-                                        </div>
-                                        <div className="unlock-date">En cours</div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
                     </div>
                 </div>
             ) : activeTab === 'shop' ? (
@@ -340,15 +285,6 @@ const RewardsPage = () => {
                 </div>
             ) : activeTab === 'badges' ? (
                 <div className="badges-premium-container">
-                    {/* PREMIUM BADGES HEADER */}
-                    <div className="premium-header-hero">
-                        <div className="hero-content">
-                            <Shield size={48} className="hero-icon" />
-                            <h2>Badges de Certification Brainet</h2>
-                            <p>Démarquez-vous avec un badge certifié et accédez à des fonctionnalités exclusives</p>
-                        </div>
-                    </div>
-
                     {/* BADGES GRID */}
                     <div className="premium-badges-grid">
                         {/* BADGE BLEU VÉRIFIÉ */}
@@ -356,7 +292,7 @@ const RewardsPage = () => {
                             <div className="badge-card-glow"></div>
                             <div className="badge-header">
                                 <div className="badge-icon-premium blue">
-                                    <VerifiedBadge size={60} />
+                                    <VerifiedBadge size={50} />
                                 </div>
                                 <div className="badge-label-new">Premium</div>
                             </div>
@@ -385,7 +321,7 @@ const RewardsPage = () => {
                             <div className="badge-card-glow"></div>
                             <div className="badge-header">
                                 <div className="badge-icon-premium gold">
-                                    <GoldBadge size={60} />
+                                    <GoldBadge size={50} />
                                 </div>
                                 <div className="badge-label-new">Business</div>
                             </div>
@@ -414,7 +350,7 @@ const RewardsPage = () => {
                             <div className="badge-card-glow"></div>
                             <div className="badge-header">
                                 <div className="badge-icon-premium gold">
-                                    <GoldBadge size={60} />
+                                    <GoldBadge size={50} />
                                 </div>
                                 <div className="badge-label-new">Business Pro</div>
                             </div>
@@ -445,7 +381,7 @@ const RewardsPage = () => {
                             <div className="badge-card-glow"></div>
                             <div className="badge-header">
                                 <div className="badge-icon-premium gray">
-                                    <GovernmentBadge size={60} />
+                                    <GovernmentBadge size={50} />
                                 </div>
                                 <div className="badge-label-new">Gouvernement</div>
                             </div>
@@ -469,24 +405,6 @@ const RewardsPage = () => {
                             <button className="badge-cta-btn gray-btn">
                                 Nous Contacter
                             </button>
-                        </div>
-                    </div>
-
-                    {/* FOOTER NOTE */}
-                    <div className="premium-footer-note">
-                        <div className="footer-note-card">
-                            <div className="note-icon">
-                                <Zap size={24} />
-                            </div>
-                            <div className="note-content">
-                                <h4>💡 À savoir sur les Badges Premium</h4>
-                                <ul>
-                                    <li>✓ Tous les badges sont renouvelables automatiquement</li>
-                                    <li>✓ Annulation possible à tout moment sans frais</li>
-                                    <li>✓ Aucun remboursement après activation</li>
-                                    <li>✓ Paiement sécurisé par PayDunya</li>
-                                </ul>
-                            </div>
                         </div>
                     </div>
                 </div>

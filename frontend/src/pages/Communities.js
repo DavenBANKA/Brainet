@@ -103,9 +103,18 @@ const Communities = () => {
         const matchesSearch = c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
             (c.description?.toLowerCase() || '').includes(searchTerm.toLowerCase());
 
-        if (filter === 'joined') return matchesSearch && isMember(c.id);
-        if (filter === 'trending') return matchesSearch && c.member_count > 5;
-        return matchesSearch;
+        // Si recherche active, montrer tous les résultats correspondants
+        if (searchTerm) {
+            if (filter === 'joined') return matchesSearch && isMember(c.id);
+            return matchesSearch;
+        }
+
+        // Sans recherche, montrer uniquement les populaires (sauf pour "Mes Cercles")
+        if (filter === 'joined') return isMember(c.id);
+        if (filter === 'trending') return c.member_count > 5;
+        
+        // Par défaut (filter === 'all'), montrer uniquement les populaires
+        return c.member_count > 5;
     });
 
     if (loading) return (
@@ -142,7 +151,7 @@ const Communities = () => {
                     )}
                     <input
                         type="text"
-                        placeholder="Rechercher une technologie..."
+                        placeholder="Rechercher parmi toutes les communautés..."
                         value={searchTerm}
                         onChange={handleSearchChange}
                     />
@@ -152,6 +161,12 @@ const Communities = () => {
                         </button>
                     )}
                 </div>
+                {!searchTerm && filter === 'all' && (
+                    <div className="search-hint-text">
+                        <Search size={14} />
+                        <span>Utilisez la recherche pour découvrir toutes les communautés</span>
+                    </div>
+                )}
             </div>
 
             {/* MOBILE FILTER NAV - Only visible on small screens */}
@@ -208,15 +223,18 @@ const Communities = () => {
                 <section className="communities-grid-section">
                     <div className="section-header-elite">
                         <h2 className="section-title-elite">
-                            {filter === 'all' ? 'Toutes les Communautés' :
-                                filter === 'trending' ? 'À la une cette semaine' : 'Mes abonnements'}
+                            {searchTerm ? 'Résultats de recherche' :
+                                filter === 'trending' ? 'À la une cette semaine' : 
+                                filter === 'joined' ? 'Mes abonnements' : 
+                                'Communautés populaires'}
                         </h2>
-                        <span className="count-badge-elite">{filteredCommunities.length} résultats</span>
+                        <span className="count-badge-elite">{filteredCommunities.length} {searchTerm ? 'résultat(s)' : 'communauté(s)'}</span>
                     </div>
 
-                    <div className="communities-pro-grid">
+                    <div className="communities-list-container">
                         {filteredCommunities.length > 0 ? (
                             filteredCommunities.map(c => (
+<<<<<<< HEAD
                                 <div key={c.id} className="comm-card-elite shadow-pro">
                                     <span className="comm-type-badge">{c.member_count > 10 ? 'Populaire' : 'Nouveau'}</span>
 
@@ -233,22 +251,38 @@ const Communities = () => {
                                         <div className="comm-member-count">
                                             <Sparkles size={14} className="sparkle-gold" />
                                             <span>{c.member_count || 0} membres actifs</span>
+=======
+                                <div key={c.id} className="comm-list-item">
+                                    <div className="comm-list-left">
+                                        <div className="comm-avatar-circle">
+                                            {c.avatar_url ? (
+                                                <img src={`http://localhost:5000${c.avatar_url}`} alt={c.name} />
+                                            ) : (
+                                                <Users size={24} />
+                                            )}
                                         </div>
-                                        <p className="comm-desc-pro">{c.description || "Un espace dédié à la recherche et au partage de connaissances sur Brainet."}</p>
+                                        
+                                        <div className="comm-list-info">
+                                            <h3 className="comm-list-title">{c.name}</h3>
+                                            <p className="comm-list-desc">{c.description || "Un espace dédié à la recherche et au partage de connaissances."}</p>
+                                            <div className="comm-list-meta">
+                                                <span className="meta-item">
+                                                    <Users size={14} />
+                                                    {c.member_count || 0} membres
+                                                </span>
+                                                <span className="meta-divider">•</span>
+                                                <span className="meta-item">Public</span>
+                                            </div>
+>>>>>>> origin/main
+                                        </div>
                                     </div>
-
-                                    <div className="comm-card-footer">
+                                    
+                                    <div className="comm-list-actions">
                                         <button
-                                            className={`comm-primary-btn ${isMember(c.id) ? 'joined' : ''}`}
+                                            className={`btn-list-action ${isMember(c.id) ? 'joined' : ''}`}
                                             onClick={() => isMember(c.id) ? navigate(`/dashboard/group/${c.id}`) : handleJoin(c.id)}
                                         >
                                             {isMember(c.id) ? 'Voir' : 'Rejoindre'}
-                                            {isMember(c.id) ? <ChevronRight size={18} /> : <Plus size={18} />}
-                                        </button>
-
-                                        <button className="comm-view-btn" title="Détails"
-                                            onClick={() => navigate(`/dashboard/group/${c.id}`)}>
-                                            <Eye size={20} />
                                         </button>
                                     </div>
                                 </div>

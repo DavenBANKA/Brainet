@@ -1,8 +1,8 @@
 /* CSS Variables for Legal Pages */
 :root {
     --accent-primary: #002B67;
-    --accent-secondary: #1E40AF;
-    --grad-royal: linear-gradient(135deg, #002B67 0%, #1E40AF 100%);
+    --accent-secondary: #2563eb;
+    --grad-royal: linear-gradient(135deg, #002B67 0%, #2563eb 100%);
     --bg-tertiary: #f8fafc;
     --text-muted: #64748b;
     --text-primary: #0F172A;

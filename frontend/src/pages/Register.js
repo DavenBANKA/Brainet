@@ -83,10 +83,10 @@ const Register = () => {
 
           <div className="auth-content">
             <h1>Créer un compte</h1>
-            <p className="auth-subtitle">Rejoignez l'écosystème d'apprentissage de l'élite</p>
+            <p className="auth-subtitle">Rejoignez le réseau social professionnel de référence</p>
 
             <div className="account-type-choice-lite">
-              <button className="type-btn active">Étudiant</button>
+              <button className="type-btn active">Personnel</button>
               <button className="type-btn" onClick={() => navigate('/organization/register')}>Entreprise</button>
             </div>
 
@@ -101,33 +101,31 @@ const Register = () => {
               <div className="form-row">
                 <div className="form-field">
                   <label htmlFor="firstName">Prénom</label>
-                  <div className="input-with-icon">
+                  <div className="input-without-icon">
                     <input
                       id="firstName"
                       type="text"
                       name="firstName"
                       value={formData.firstName}
                       onChange={handleChange}
-                      placeholder="Jean"
+                      placeholder="Prénom"
                       required
                     />
-                    <Lock size={16} className="input-icon" />
                   </div>
                 </div>
 
                 <div className="form-field">
                   <label htmlFor="lastName">Nom</label>
-                  <div className="input-with-icon">
+                  <div className="input-without-icon">
                     <input
                       id="lastName"
                       type="text"
                       name="lastName"
                       value={formData.lastName}
                       onChange={handleChange}
-                      placeholder="Dupont"
+                      placeholder="Nom"
                       required
                     />
-                    <Lock size={16} className="input-icon" />
                   </div>
                 </div>
               </div>
@@ -144,7 +142,7 @@ const Register = () => {
                     placeholder="nom@exemple.com"
                     required
                   />
-                  <Lock size={16} className="input-icon" />
+                  <Mail size={16} className="input-icon" />
                 </div>
               </div>
 

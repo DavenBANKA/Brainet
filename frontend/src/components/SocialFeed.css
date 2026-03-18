@@ -1,37 +1,61 @@
-﻿.social-feed-container {
+/* Twitter-style variables */
+:root {
+    --border-pro: rgb(207, 217, 222);
+    --bg-tertiary: #ffffff;
+    --text-muted: #536471;
+    --text-secondary: #536471;
+    --text-primary: #0f1419;
+    --accent-primary: #2563eb;
+    --accent-vibrant: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+    --shadow-pro: none;
+    --shadow-sm: none;
+}
+
+.social-feed-container {
     width: 100%;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.social-feed-container * {
+    box-sizing: border-box;
 }
 
 /* --- Social Feed Interaction Bar --- */
 .fb-feed-top-bar {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     width: 100%;
+    padding: 16px;
+    border-bottom: 1px solid var(--border-pro);
+    background: white;
 }
 
 .fb-composer-trigger {
     flex: 1;
     background: white;
     border: 1px solid var(--border-pro);
-    border-radius: 40px;
-    height: 48px;
-    padding: 0 16px;
+    border-radius: 24px;
+    height: 44px;
+    padding: 8px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .fb-composer-trigger:hover {
-    background: #fcfdfe;
-    border-color: rgba(30, 64, 175, 0.15);
-    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.05);
+    background: rgba(0, 0, 0, 0.02);
+    border-color: var(--accent-primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 .trigger-left {
@@ -62,14 +86,14 @@
 }
 
 .user-avatar-fb.sm {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
 }
 
 .trigger-input-placeholder {
     color: var(--text-muted);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.95rem;
+    font-weight: 400;
     display: flex;
     align-items: center;
     height: 100%;
@@ -84,17 +108,18 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 12px;
-    border-radius: 8px;
+    padding: 8px 14px;
+    border-radius: 10px;
     color: var(--text-secondary);
-    font-weight: 700;
-    font-size: 0.8rem;
+    font-weight: 600;
+    font-size: 0.85rem;
     transition: 0.2s;
+    cursor: pointer;
 }
 
 .trigger-tool:hover {
-    background: rgba(55, 143, 233, 0.1);
-    color: #378fe9;
+    background: rgba(37, 99, 235, 0.1);
+    color: #2563eb;
 }
 
 /* --- Elite Composer Modal --- */
@@ -240,6 +265,9 @@
     font-family: 'Plus Jakarta Sans', sans-serif;
     line-height: 1.6;
     background: transparent;
+    white-space: pre-wrap; /* Préserve les sauts de ligne et espaces */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .modal-input-fb::placeholder {
@@ -344,23 +372,118 @@
     transform: none;
 }
 
-/* Premium Brainet Post */
+/* Twitter-style Repost Header */
+.twitter-repost-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px 8px;
+    color: var(--li-text-sub);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.twitter-repost-icon {
+    color: var(--li-text-sub);
+    flex-shrink: 0;
+}
+
+.twitter-repost-text {
+    color: var(--li-text-sub);
+}
+
+.twitter-repost-author {
+    color: var(--li-text-sub);
+    cursor: pointer;
+    font-weight: 400;
+}
+
+.twitter-repost-author:hover {
+    text-decoration: underline;
+}
+
+.twitter-repost-author .author-alias-twitter {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 2px;
+    vertical-align: baseline;
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+}
+
+/* Twitter-style Quoted Post */
+.twitter-quoted-post {
+    border: 1px solid var(--li-border);
+    border-radius: 12px;
+    margin: 8px 16px 12px;
+    overflow: hidden;
+}
+
+.twitter-quoted-post .post-header-fb {
+    padding: 12px 16px 0;
+}
+
+.twitter-quoted-post .post-content-fb {
+    padding: 8px 16px 12px;
+}
+
+/* Repost Comment Section */
+.repost-comment-section {
+    padding: 0 16px 8px;
+    border-bottom: 1px solid var(--li-border-light);
+    margin-bottom: 8px;
+}
+
+.repost-comment-section .post-header-fb {
+    padding: 0;
+    margin-bottom: 8px;
+}
+
+.repost-comment-section .post-content-fb {
+    padding: 0;
+}
 .fb-post-card {
     background: white;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-    border: 1px solid #eef2f6;
+    border-radius: 0;
+    box-shadow: none;
+    border: 1px solid var(--border-pro);
+    border-left: none;
+    border-right: none;
+    border-top: none;
     overflow: visible;
-    /* Important for dropdown */
-    margin-bottom: 24px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 0;
+    transition: none;
     position: relative;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 8px !important;
 }
 
 .fb-post-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 40px rgba(30, 64, 175, 0.08);
-    border-color: rgba(30, 64, 175, 0.1);
+    transform: none;
+    box-shadow: none;
+    border-color: var(--border-pro);
+    background: rgba(0, 0, 0, 0.01);
+}
+
+/* Effet de highlight pour le post ciblé */
+.fb-post-card.post-highlighted {
+    animation: highlightPulse 2s ease-in-out;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 4px rgba(30, 64, 175, 0.15), 0 20px 40px rgba(30, 64, 175, 0.15);
+}
+
+@keyframes highlightPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 4px rgba(30, 64, 175, 0.15), 0 20px 40px rgba(30, 64, 175, 0.15);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(30, 64, 175, 0.25), 0 25px 50px rgba(30, 64, 175, 0.25);
+    }
 }
 
 .post-header-fb {
@@ -415,8 +538,8 @@
 }
 
 .author-avatar-fb {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
     border: 2px solid white;
@@ -426,7 +549,7 @@
     justify-content: center;
     font-weight: 800;
     color: #1e40af;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     cursor: pointer;
     transition: 0.2s;
     overflow: hidden;
@@ -448,7 +571,7 @@
 .author-info-fb {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 0px;
 }
 
 .author-name-elite {
@@ -456,11 +579,70 @@
     font-weight: 800;
     color: #1e293b;
     cursor: pointer;
+    line-height: 1.2;
 }
 
 .author-name-elite:hover {
     color: #1e40af;
     text-decoration: underline;
+}
+
+.author-alias-twitter {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 6px;
+    vertical-align: baseline;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+}
+
+/* Espacement réduit quand l'alias suit directement un badge */
+.author-name-elite .badge-icon + .author-alias-twitter {
+    margin-left: 2px;
+}
+
+.post-date-below {
+    display: block;
+    margin-top: 0px;
+    line-height: 1.2;
+}
+
+.post-date-below .date-text {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.post-date-inline {
+    display: inline-block;
+    vertical-align: baseline;
+    margin-left: 4px;
+}
+
+.post-date-inline .date-separator,
+.post-date-inline .date-text {
+    display: inline;
+    vertical-align: baseline;
+}
+
+.date-separator {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 400;
+    margin: 0 4px;
+    vertical-align: baseline;
+}
+
+.date-text {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 400;
+    vertical-align: baseline;
 }
 
 .post-date-row {
@@ -553,6 +735,9 @@
     line-height: 1.6;
     color: #334155;
     margin-bottom: 0;
+    white-space: pre-wrap; /* Préserve les sauts de ligne et espaces */
+    word-wrap: break-word; /* Évite le débordement */
+    overflow-wrap: break-word;
 }
 
 .post-media-fb {
@@ -1053,7 +1238,17 @@
     font-weight: 800;
     color: var(--text-primary);
     margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
 }
+
+.comment-author-name .badge-icon {
+    margin-left: -6px;
+    transform: translateY(1px);
+}
+
+/* Author alias supprimé des commentaires */
 
 .comment-bubble p {
     font-size: 0.85rem;
@@ -1164,38 +1359,40 @@
     position: relative;
     margin-top: 12px;
     display: inline-block;
+    margin-right: 8px;
 }
 
 .preview-container img {
-    height: 120px;
-    width: auto;
-    border-radius: 12px;
+    height: 80px;
+    width: 80px;
+    border-radius: 8px;
     border: 1px solid var(--border-pro);
     object-fit: cover;
 }
 
 .remove-btn {
     position: absolute;
-    top: -8px;
-    right: -8px;
+    top: -6px;
+    right: -6px;
     width: 24px;
     height: 24px;
-    background: white;
-    border: 1px solid var(--border-pro);
+    background: #ef4444;
+    border: 2px solid white;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    color: var(--text-muted);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    color: white;
     transition: 0.2s;
+    font-size: 14px;
+    font-weight: 700;
 }
 
 .remove-btn:hover {
-    background: #ef4444;
-    color: white;
-    border-color: #ef4444;
+    background: #dc2626;
+    transform: scale(1.1);
 }
 
 /* --- Premium Profile Header --- */
@@ -1286,15 +1483,11 @@
     letter-spacing: -0.02em;
 }
 
-.profile-badge-elite {
-    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
-    color: white;
-    font-size: 0.65rem;
-    font-weight: 800;
-    padding: 4px 12px;
-    border-radius: 20px;
-    letter-spacing: 0.1em;
-    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2);
+.profile-alias-tag {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-bottom: 8px;
 }
 
 .profile-bio-lite {
@@ -1463,6 +1656,19 @@
     color: var(--text-primary);
 }
 
+.repost-author-name .author-alias-twitter {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 2px;
+    vertical-align: baseline;
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+}
+
 .repost-group-tag {
     color: var(--text-muted);
     font-size: 0.8rem;
@@ -1508,6 +1714,9 @@
     color: var(--text-secondary);
     line-height: 1.5;
     margin-bottom: 8px;
+    white-space: pre-wrap; /* Préserve les sauts de ligne */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .repost-media-mini {
@@ -1573,26 +1782,35 @@
 @media (max-width: 1024px) {
     .social-feed-container {
         gap: 0;
+        padding: 0;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+
+    .social-feed-container * {
+        max-width: 100%;
     }
 
     .fb-feed-top-bar {
-        padding: 12px;
+        padding: 14px;
         background: white;
         border-bottom: 1px solid var(--border-pro);
     }
 
     .fb-composer-trigger {
-        height: 40px;
-        border-radius: 20px;
+        height: 42px;
+        border-radius: 21px;
+        padding: 6px 10px;
     }
 
     .user-avatar-fb {
-        width: 30px;
-        height: 30px;
+        width: 32px;
+        height: 32px;
     }
 
     .trigger-input-placeholder {
-        font-size: 0.8rem;
+        font-size: 0.85rem;
     }
 
     .trigger-tool {
@@ -1603,11 +1821,13 @@
         border-radius: 16px !important;
         margin: 0 0 8px 0 !important;
         width: 100% !important;
+        max-width: 100% !important;
         border-left: none !important;
         border-right: none !important;
         border-top: 1px solid var(--border-pro) !important;
         border-bottom: 1px solid var(--border-pro) !important;
         box-shadow: none !important;
+        box-sizing: border-box !important;
     }
 
     .post-header-fb {
@@ -1795,4 +2015,110 @@
         padding: 10px;
         background: white;
     }
+}
+
+
+/* Bouton "Voir plus / Voir moins" */
+.see-more-btn {
+    background: none;
+    border: none;
+    color: var(--accent-primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 8px 0;
+    margin-top: 8px;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.see-more-btn:hover {
+    color: var(--accent-vibrant);
+    text-decoration: underline;
+}
+
+.see-more-btn:active {
+    transform: scale(0.98);
+}
+
+/* Force no horizontal overflow on mobile */
+@media (max-width: 1024px) {
+    body {
+        overflow-x: hidden;
+    }
+    
+    .fb-post-card,
+    .fb-post-card *,
+    .post-content-fb,
+    .post-text-fb,
+    .post-media-fb {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+}
+/* New Posts Notification Bar */
+.new-posts-bar {
+  position: sticky;
+  top: 60px;
+  z-index: 100;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: 12px;
+  margin: 12px 16px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: slideDown 0.4s ease-out;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+}
+
+.new-posts-bar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+}
+
+.new-posts-content {
+  padding: 12px 20px;
+  text-align: center;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.new-posts-content::before {
+  content: '↑';
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .new-posts-bar {
+    margin: 8px 12px;
+    top: 48px;
+  }
+  
+  .new-posts-content {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
 }

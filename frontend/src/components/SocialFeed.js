@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { getAvatarUrl } from '../utils/imageUtils';
+import BadgeIcon from './BadgeIcon';
 import {
     Heart,
     MessageCircle,
@@ -32,12 +34,94 @@ import {
     Trash2,
     Pin,
     PinOff,
-    Bookmark
+    Bookmark,
+    LogIn
 } from 'lucide-react';
 import './SocialFeed.css';
 import { feedbackService } from '../services/feedbackService';
 import NotificationCenter from './NotificationCenter';
 import { resolveMediaUrl } from '../utils/mediaUrl';
+
+// Système de suivi global des vues pour éviter les doublons
+const viewedPosts = new Set();
+
+// Fonction pour générer l'alias automatiquement
+const generateAlias = (user) => {
+  if (!user) return 'utilisateur';
+  
+  const firstName = user.firstName || user.first_name || '';
+  const lastName = user.lastName || user.last_name || '';
+  const name = user.name || '';
+  
+  let fullName = '';
+  if (firstName && lastName) {
+    fullName = `${firstName}${lastName}`;
+  } else if (name) {
+    fullName = name.replace(/\s+/g, ''); // Supprimer les espaces
+  } else {
+    fullName = 'utilisateur';
+  }
+  
+  return fullName.toLowerCase();
+};
+
+// Fonction pour formater la date au style Twitter
+const formatTwitterDate = (dateString) => {
+  const date = new Date(dateString);
+  const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 
+                  'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+  
+  const month = months[date.getMonth()];
+  const day = date.getDate();
+  
+  return `${month} ${day}`;
+};
+
+// Composant pour gérer le "Voir plus / Voir moins"
+const ExpandableText = ({ text, maxLines = 5, className = "post-text" }) => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const [shouldTruncate, setShouldTruncate] = useState(false);
+    const textRef = useRef(null);
+
+    useEffect(() => {
+        if (textRef.current) {
+            const lineHeight = parseInt(window.getComputedStyle(textRef.current).lineHeight);
+            const maxHeight = lineHeight * maxLines;
+            const actualHeight = textRef.current.scrollHeight;
+            setShouldTruncate(actualHeight > maxHeight);
+        }
+    }, [text, maxLines]);
+
+    const textStyle = {
+        display: '-webkit-box',
+        WebkitLineClamp: isExpanded ? 'unset' : maxLines,
+        WebkitBoxOrient: 'vertical',
+        overflow: isExpanded ? 'visible' : 'hidden',
+        whiteSpace: 'pre-wrap',
+        wordWrap: 'break-word',
+        overflowWrap: 'break-word'
+    };
+
+    return (
+        <div>
+            <p 
+                ref={textRef} 
+                className={className}
+                style={shouldTruncate && !isExpanded ? textStyle : { whiteSpace: 'pre-wrap', wordWrap: 'break-word', overflowWrap: 'break-word' }}
+            >
+                {text}
+            </p>
+            {shouldTruncate && (
+                <button 
+                    className="see-more-btn" 
+                    onClick={() => setIsExpanded(!isExpanded)}
+                >
+                    {isExpanded ? 'Voir moins' : 'Voir plus'}
+                </button>
+            )}
+        </div>
+    );
+};
 
 const SocialPostCard = ({
     post,
@@ -63,7 +147,9 @@ const SocialPostCard = ({
     handleToggleBookmark,
     userJoinedGroups = [], // New Prop
     handleJoinPublic, // New Prop
-    role // Add this
+    role, // Add this
+    isPublicView = false, // NEW PROP: Public viewing mode
+    onActionClick = null // NEW PROP: Action callback for public mode
 }) => {
     // Validation stricte de la propriété
     const isAuthor = authorId && post.author_id && String(authorId) === String(post.author_id);
@@ -77,17 +163,32 @@ const SocialPostCard = ({
         setViews(post.views_count || 0);
     }, [post.id, post.views_count]);
 
-    const hasIncremented = React.useRef(false);
+    const postRef = React.useRef(null);
 
     useEffect(() => {
-        // Ne pas incrémenter si déjà fait dans cette instance ou si l'utilisateur est l'auteur
-        if (hasIncremented.current || !authorId || (post.author_id && String(post.author_id) === String(authorId))) {
+        // Ne pas incrémenter si l'utilisateur est l'auteur
+        if (!authorId || (post.author_id && String(post.author_id) === String(authorId))) {
+            return;
+        }
+
+        // Créer une clé unique pour ce post et cet utilisateur
+        const viewKey = `${post.id}-${authorId}`;
+        
+        // Si déjà vu, ne pas réincrémenter
+        if (viewedPosts.has(viewKey)) {
             return;
         }
 
         const incrementPostView = async () => {
+            // Double vérification pour éviter les courses
+            if (viewedPosts.has(viewKey)) {
+                return;
+            }
+            
+            // Marquer immédiatement comme vu
+            viewedPosts.add(viewKey);
+            
             try {
-                // We send the increment request. Backend handles authorship check too.
                 const res = await axios.post(`/social/posts/${post.id}/view`, {
                     viewerId: authorId || 'anonymous'
                 });
@@ -95,15 +196,39 @@ const SocialPostCard = ({
                 if (res.data.success) {
                     setViews(prev => prev + 1);
                 }
-                hasIncremented.current = true;
             } catch (e) {
-                // Silent fail for views
+                // En cas d'erreur, retirer de la liste pour permettre un nouvel essai
+                viewedPosts.delete(viewKey);
+                console.error('Erreur lors de l\'incrémentation des vues:', e);
             }
         };
 
-        const timer = setTimeout(incrementPostView, 2000);
-        return () => clearTimeout(timer);
-    }, [post.id, authorId, post.author_id]);
+        // Utiliser Intersection Observer pour détecter quand le post devient visible
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
+                        // Le post est visible à plus de 50%
+                        setTimeout(incrementPostView, 5000); // Attendre 5 secondes
+                    }
+                });
+            },
+            {
+                threshold: 0.5, // Déclencher quand 50% du post est visible
+                rootMargin: '0px'
+            }
+        );
+
+        if (postRef.current) {
+            observer.observe(postRef.current);
+        }
+
+        return () => {
+            if (observer) {
+                observer.disconnect();
+            }
+        };
+    }, [post.id, authorId, post.author_id]); // Dépendances spécifiques au post
 
     // DETECT PURE REPOST (No content + has original post)
     const isPureRepost = !post.content && post.original_post;
@@ -111,38 +236,21 @@ const SocialPostCard = ({
     if (isPureRepost) {
         return (
 
-            <div className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
-                <div className="repost-meta-header-row">
-                    <Repeat size={14} className="repost-icon-meta" />
-                    <span style={{ fontWeight: 500 }}>
-                        <strong onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)} style={{ cursor: 'pointer', color: 'var(--accent-primary)' }}>
-                            {post.author?.first_name || 'Utilisateur'}
-                        </strong> <span className="repost-meta-label">A REPUBLIÉ</span>
+            <div ref={postRef} id={`post-${post.id}`} className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
+                <div className="twitter-repost-header">
+                    <Repeat size={16} className="twitter-repost-icon" />
+                    <span className="twitter-repost-text">
+                        <strong 
+                            onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)} 
+                            className="twitter-repost-author"
+                        >
+                            {post.author?.first_name || post.author?.name || 'Utilisateur'}
+                        </strong> a reposté
                     </span>
-
-                    {/* MENU FOR REPOST (Delete, etc) */}
-                    <div className="post-menu-container repost-menu-abs">
-                        <button className="post-menu-trigger" onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveMenuId(activeMenuId === post.id ? null : post.id);
-                        }}>
-                            <MoreHorizontal size={18} />
-                        </button>
-                        {activeMenuId === post.id && (
-                            <div className="post-dropdown shadow-pro bounceIn">
-                                {canDelete && (
-                                    <button className="dropdown-item danger" onClick={() => handleDeletePost(post.id)}>
-                                        <Trash2 size={16} />
-                                        <span>Supprimer</span>
-                                    </button>
-                                )}
-                            </div>
-                        )}
-                    </div>
                 </div>
 
-                {/* RENDER ORIGINAL POST AS MAIN CONTENT */}
-                <div className="repost-main-body">
+                {/* RENDER ORIGINAL POST IN TWITTER-STYLE QUOTED FORMAT */}
+                <div className="twitter-quoted-post">
                     <div className="post-header-fb">
                         <div className="post-author-fb">
                             {/* ORIGINAL AUTHOR AVATAR (Community Priority) */}
@@ -156,12 +264,20 @@ const SocialPostCard = ({
                                 {post.original_post.group ? (
                                     // GROUP AVATAR
                                     post.original_post.group.avatar_url ? (
+<<<<<<< HEAD
                                         <img src={resolveMediaUrl(post.original_post.group.avatar_url)} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+=======
+                                        <img src={getAvatarUrl(post.original_post.group.avatar_url)} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+>>>>>>> origin/main
                                     ) : <Users size={20} />
                                 ) : (
                                     // USER AVATAR
                                     post.original_post.author?.avatar_url ? (
+<<<<<<< HEAD
                                         <img src={resolveMediaUrl(post.original_post.author.avatar_url)} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+=======
+                                        <img src={getAvatarUrl(post.original_post.author.avatar_url)} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+>>>>>>> origin/main
                                     ) : <>{(post.original_post.author?.first_name || 'U')[0]}</>
                                 )}
                             </div>
@@ -175,18 +291,17 @@ const SocialPostCard = ({
                                         </span>
                                     ) : (
                                         // USER NAME as MAIN
-                                        <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)}>
-                                            {post.original_post.author?.first_name
-                                                ? `${post.original_post.author.first_name} ${post.original_post.author.last_name}`
-                                                : post.original_post.author?.name}
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="post-date-row">
-                                    {post.original_post.group ? (
-                                        <span>Posté par {post.original_post.author?.first_name || 'Membre'} • {new Date(post.original_post.created_at).toLocaleDateString()}</span>
-                                    ) : (
-                                        <span>{new Date(post.original_post.created_at).toLocaleDateString()}</span>
+                                        <>
+                                            <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)}>
+                                                {post.original_post.author?.first_name
+                                                    ? `${post.original_post.author.first_name} ${post.original_post.author.last_name}`
+                                                    : post.original_post.author?.name}
+                                                {post.original_post.author?.badge_type && (
+                                                    <BadgeIcon type={post.original_post.author.badge_type} size={40} />
+                                                )}
+                                                <span className="author-alias-twitter">@{generateAlias(post.original_post.author)}</span>
+                                            </span>
+                                        </>
                                     )}
                                 </div>
                             </div>
@@ -212,10 +327,14 @@ const SocialPostCard = ({
                     </div>
 
                     <div className="post-content-fb">
-                        <p className="post-text">{post.original_post.content}</p>
+                        <ExpandableText text={post.original_post.content} maxLines={5} />
                         {post.original_post.media_url && (
                             <div className="post-media-fb">
+<<<<<<< HEAD
                                 <img src={resolveMediaUrl(post.original_post.media_url)} alt="Media" />
+=======
+                                <img src={getAvatarUrl(post.original_post.media_url)} alt="Media" />
+>>>>>>> origin/main
                             </div>
                         )}
                     </div>
@@ -223,10 +342,16 @@ const SocialPostCard = ({
 
                 {/* INTERACTIONS FOR THE REPOST ITSELF */}
                 <div className="post-actions-fb">
-                    <button className={`action-btn-fb ${post.is_liked ? 'liked' : ''}`} onClick={() => handleLike(post.id)}>
+                    <button 
+                        className={`action-btn-fb ${post.is_liked ? 'liked' : ''}`} 
+                        onClick={() => isPublicView && onActionClick ? onActionClick('like') : handleLike(post.id)}
+                    >
                         <Heart size={18} fill={post.is_liked ? "#ef4444" : "none"} /> <span>{post.likes_count}</span>
                     </button>
-                    <button className="action-btn-fb" onClick={() => toggleComments(post.id)}>
+                    <button 
+                        className="action-btn-fb" 
+                        onClick={() => isPublicView && onActionClick ? onActionClick('comment') : toggleComments(post.id)}
+                    >
                         <MessageCircle size={18} /> <span>{post.comments_count}</span>
                     </button>
                     <div className="post-views-lite">
@@ -236,7 +361,7 @@ const SocialPostCard = ({
                 </div>
 
                 {/* COMMENTS SECTION (Same as standard) */}
-                {activeCommentPostId === post.id && (
+                {activeCommentPostId === post.id && !isPublicView && (
                     <div className="post-comments-section fadeInFast">
                         {/* Simplified Comment Composer for brevity in this view */}
                         <div className="comment-composer">
@@ -258,7 +383,7 @@ const SocialPostCard = ({
     }
 
     return (
-        <div className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
+        <div ref={postRef} id={`post-${post.id}`} className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
             {post.is_pinned && (
                 <div className="pinned-indicator-fb">
                     <Pin size={12} fill="currentColor" />
@@ -271,7 +396,11 @@ const SocialPostCard = ({
                     <div className={`author-avatar-fb ${post.author?.avatar_url ? 'no-bg' : ''}`} onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
                         {post.author?.avatar_url ? (
                             <img
+<<<<<<< HEAD
                                 src={resolveMediaUrl(post.author.avatar_url)}
+=======
+                                src={post.author.avatar_url.startsWith('http') ? post.author.avatar_url : getAvatarUrl(post.author.avatar_url)}
+>>>>>>> origin/main
                                 alt="Avatar"
                                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                             />
@@ -285,6 +414,10 @@ const SocialPostCard = ({
                                 {post.author?.first_name
                                     ? `${post.author.first_name} ${post.author.last_name}`
                                     : (post.author?.name || 'Utilisateur Brainet')}
+                                {post.author?.badge_type && (
+                                    <BadgeIcon type={post.author.badge_type} size={40} />
+                                )}
+                                <span className="author-alias-twitter">@{generateAlias(post.author)}</span>
                             </span>
                             {post.author_type === 'organization' && (
                                 <span className="author-type-badge enterprise">PRO</span>
@@ -293,13 +426,6 @@ const SocialPostCard = ({
                                 <span className="author-type-badge admin-badge">ADMIN</span>
                             )}
                             {post.group_id && <span className="group-tag-lite"> • {post.group_name || 'Cercle'}</span>}
-                        </div>
-                        <div className="post-date-row">
-                            <Clock size={10} />
-                            <span>{new Date(post.created_at).toLocaleDateString()}</span>
-                            <span className="dot-sep">•</span>
-                            <Globe size={10} />
-                            <span>Public</span>
                         </div>
                     </div>
                 </div>
@@ -349,10 +475,14 @@ const SocialPostCard = ({
                 </div>
             </div>
             <div className="post-content-fb">
-                <p className="post-text">{post.content}</p>
+                <ExpandableText text={post.content} maxLines={5} />
                 {post.media_url && (
                     <div className="post-media-fb">
+<<<<<<< HEAD
                         <img src={resolveMediaUrl(post.media_url)} alt="Media" />
+=======
+                        <img src={getAvatarUrl(post.media_url)} alt="Media" />
+>>>>>>> origin/main
                     </div>
                 )}
 
@@ -370,12 +500,20 @@ const SocialPostCard = ({
                                 {post.original_post.group ? (
                                     // GROUP AVATAR
                                     post.original_post.group.avatar_url ? (
+<<<<<<< HEAD
                                         <img src={resolveMediaUrl(post.original_post.group.avatar_url)} alt="Group" />
+=======
+                                        <img src={getAvatarUrl(post.original_post.group.avatar_url)} alt="Group" />
+>>>>>>> origin/main
                                     ) : <Users size={16} />
                                 ) : (
                                     // USER AVATAR
                                     post.original_post.author?.avatar_url ? (
+<<<<<<< HEAD
                                         <img src={resolveMediaUrl(post.original_post.author.avatar_url)} alt="Avatar" />
+=======
+                                        <img src={getAvatarUrl(post.original_post.author.avatar_url)} alt="Avatar" />
+>>>>>>> origin/main
                                     ) : (
                                         <div className="initial-avatar-mini">{(post.original_post.author?.first_name || 'U')[0]}</div>
                                     )
@@ -416,29 +554,43 @@ const SocialPostCard = ({
                                 </button>
                             )}
                         </div>
-                        <p className="repost-text-body">{post.original_post.content}</p>
+                        <ExpandableText text={post.original_post.content} maxLines={5} className="repost-text-body" />
                         {post.original_post.media_url && (
                             <div className="repost-media-mini">
+<<<<<<< HEAD
                                 <img src={resolveMediaUrl(post.original_post.media_url)} alt="RepostMedia" />
+=======
+                                <img src={getAvatarUrl(post.original_post.media_url)} alt="RepostMedia" />
+>>>>>>> origin/main
                             </div>
                         )}
                     </div>
                 )}
             </div>
             <div className="post-actions-fb">
-                <button className={`action-btn-fb ${post.is_liked ? 'liked' : ''}`} onClick={() => handleLike(post.id)}>
+                <button 
+                    className={`action-btn-fb ${post.is_liked ? 'liked' : ''}`} 
+                    onClick={() => isPublicView && onActionClick ? onActionClick('like') : handleLike(post.id)}
+                >
                     <Heart size={18} fill={post.is_liked ? "#ef4444" : "none"} /> <span>{post.likes_count}</span>
                 </button>
-                <button className="action-btn-fb" onClick={() => toggleComments(post.id)}>
+                <button 
+                    className="action-btn-fb" 
+                    onClick={() => isPublicView && onActionClick ? onActionClick('comment') : toggleComments(post.id)}
+                >
                     <MessageCircle size={18} /> <span>{post.comments_count}</span>
                 </button>
-                <button className="action-btn-fb" onClick={() => initRepost(post)}>
-                    <Repeat size={18} /> <span className="action-label">Republier</span>
-                </button>
-                <button className={`action-btn-fb ${post.is_bookmarked ? 'liked' : ''}`} onClick={() => handleToggleBookmark(post)}>
-                    <Bookmark size={18} fill={post.is_bookmarked ? "var(--accent-primary)" : "none"} />
-                    <span className="action-label">{post.is_bookmarked ? 'Enregistré' : 'Favori'}</span>
-                </button>
+                {!isPublicView && (
+                    <>
+                        <button className="action-btn-fb" onClick={() => initRepost(post)}>
+                            <Repeat size={18} /> <span className="action-label">Republier</span>
+                        </button>
+                        <button className={`action-btn-fb ${post.is_bookmarked ? 'liked' : ''}`} onClick={() => handleToggleBookmark(post)}>
+                            <Bookmark size={18} fill={post.is_bookmarked ? "var(--accent-primary)" : "none"} />
+                            <span className="action-label">{post.is_bookmarked ? 'Enregistré' : 'Favori'}</span>
+                        </button>
+                    </>
+                )}
                 <div className="post-views-lite">
                     <BarChart2 size={16} />
                     <span>{views}</span>
@@ -446,16 +598,24 @@ const SocialPostCard = ({
             </div>
 
             {/* COMMENTS SECTION */}
-            {activeCommentPostId === post.id && (
+            {activeCommentPostId === post.id && !isPublicView && (
                 <div className="post-comments-section fadeInFast">
                     <div className="comments-list">
                         {postComments[post.id]?.length > 0 ? (
                             postComments[post.id].map(comment => (
                                 <div key={comment.id} className="comment-item">
-                                    <div className={`comment-avatar ${comment.author?.avatar_url ? 'no-bg' : ''}`}>
+                                    <div 
+                                        className={`comment-avatar ${comment.author?.avatar_url ? 'no-bg' : ''}`}
+                                        onClick={() => navigate(`/dashboard/profile?user=${comment.author_id}`)}
+                                        style={{ cursor: 'pointer' }}
+                                    >
                                         {comment.author?.avatar_url ? (
                                             <img
+<<<<<<< HEAD
                                                 src={resolveMediaUrl(comment.author.avatar_url)}
+=======
+                                                src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : getAvatarUrl(comment.author.avatar_url)}
+>>>>>>> origin/main
                                                 alt="Avatar"
                                                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                                             />
@@ -464,8 +624,15 @@ const SocialPostCard = ({
                                         )}
                                     </div>
                                     <div className="comment-bubble">
-                                        <div className="comment-author-name">
+                                        <div 
+                                            className="comment-author-name"
+                                            onClick={() => navigate(`/dashboard/profile?user=${comment.author_id}`)}
+                                            style={{ cursor: 'pointer' }}
+                                        >
                                             {comment.author?.first_name ? `${comment.author.first_name} ${comment.author.last_name}` : comment.author?.name}
+                                            {comment.author?.badge_type && (
+                                                <BadgeIcon type={comment.author.badge_type} size={30} />
+                                            )}
                                         </div>
                                         <p>{comment.content}</p>
                                     </div>
@@ -504,11 +671,15 @@ const SocialFeed = ({
     hideInternalProfileHeader = false,
     targetUserId = null,
     groupAdminId = null,
-    externalNewPost = null // NEW PROP: Allows parents to inject a new post
+    externalNewPost = null, // NEW PROP: Allows parents to inject a new post
+    isPublicView = false, // NEW PROP: Indicates public viewing mode
+    onActionClick = null, // NEW PROP: Callback for actions in public mode
+    targetPostId = null // NEW PROP: Specific post to highlight
 }) => {
     const navigate = useNavigate();
     const [originalFeed, setOriginalFeed] = useState([]);
     const [feed, setFeed] = useState([]);
+    const [pendingPosts, setPendingPosts] = useState([]); // NEW: Posts waiting to be shown
     const [publicCommunities, setPublicCommunities] = useState([]);
     const [postContent, setPostContent] = useState('');
     const [reposting, setReposting] = useState(null);
@@ -535,6 +706,7 @@ const SocialFeed = ({
 
     const [searchParams] = useSearchParams();
     const userIdInQuery = searchParams.get('user') || targetUserId;
+    const postIdInQuery = searchParams.get('post');
 
     useEffect(() => {
         if (userIdInQuery) {
@@ -552,6 +724,24 @@ const SocialFeed = ({
         }
     }, [userIdInQuery]);
 
+    // Scroll automatique vers le post ciblé
+    useEffect(() => {
+        if (postIdInQuery && feed.length > 0) {
+            const timer = setTimeout(() => {
+                const postElement = document.getElementById(`post-${postIdInQuery}`);
+                if (postElement) {
+                    postElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    // Ajouter un effet de highlight temporaire
+                    postElement.classList.add('post-highlighted');
+                    setTimeout(() => {
+                        postElement.classList.remove('post-highlighted');
+                    }, 3000);
+                }
+            }, 500); // Délai pour s'assurer que le DOM est prêt
+            return () => clearTimeout(timer);
+        }
+    }, [postIdInQuery, feed]);
+
     // LISTEN FOR EXTERNAL NEW POSTS
     useEffect(() => {
         if (externalNewPost) {
@@ -559,48 +749,59 @@ const SocialFeed = ({
         }
     }, [externalNewPost]);
 
-    // REAL-TIME POLLING (Auto-refresh every 8s)
+    // REAL-TIME POLLING (Auto-refresh every 8s) - Modified to use pending posts
     useEffect(() => {
         const interval = setInterval(() => {
-            // Only poll if window is focused AND user is identified
-            if (!document.hidden && authorId) {
+            // Only poll if window is focused AND (user is identified OR in public mode)
+            if (!document.hidden && (authorId || isPublicView)) {
                 // We call a silent version of loadFeed logic
                 // To avoid flickering, we don't toggle loading state
                 axios.get('/social/feed', {
                     params: {
-                        userId: authorId,
-                        userType: authorType,
+                        userId: authorId || 'anonymous',
+                        userType: authorType || 'anonymous',
                         groupId: groupId,
                         profileUserId: userIdInQuery
                     }
                 }).then(res => {
                     const newFeedData = res.data;
-                    // Comparison logic could be added here to avoid unnecessary state updates
-                    // But for now, direct update is safer for consistency
-                    const reconciledFeed = newFeedData.map(post => {
-                        // Si un post est en cours de "like", préserver son état optimiste
-                        if (likingPosts.has(post.id)) {
-                            const currentPost = feedRef.current.find(p => p.id === post.id);
-                            if (currentPost) {
+                    
+                    // Compare with current feed to find new posts
+                    const currentPostIds = new Set(feedRef.current.map(p => p.id));
+                    const newPosts = newFeedData.filter(post => !currentPostIds.has(post.id));
+                    
+                    if (newPosts.length > 0) {
+                        // Add new posts to pending instead of directly to feed
+                        setPendingPosts(prev => {
+                            const existingPendingIds = new Set(prev.map(p => p.id));
+                            const uniqueNewPosts = newPosts.filter(post => !existingPendingIds.has(post.id));
+                            return [...uniqueNewPosts, ...prev];
+                        });
+                    }
+                    
+                    // Update existing posts (for likes, comments, etc.)
+                    const reconciledFeed = feedRef.current.map(currentPost => {
+                        const updatedPost = newFeedData.find(p => p.id === currentPost.id);
+                        if (updatedPost) {
+                            // Si un post est en cours de "like", préserver son état optimiste
+                            if (likingPosts.has(currentPost.id)) {
                                 return {
-                                    ...post,
+                                    ...updatedPost,
                                     is_liked: currentPost.is_liked,
-                                    likes_count: currentPost.likes_count // Keep optimistic count
+                                    likes_count: currentPost.likes_count
                                 };
                             }
-                        }
-                        // Si un post est en cours de "favori", préserver son état optimiste
-                        if (bookmarkingPosts.has(post.id)) {
-                            const currentPost = feedRef.current.find(p => p.id === post.id);
-                            if (currentPost) {
-                                return { ...post, is_bookmarked: currentPost.is_bookmarked };
+                            // Si un post est en cours de "favori", préserver son état optimiste
+                            if (bookmarkingPosts.has(currentPost.id)) {
+                                return { ...updatedPost, is_bookmarked: currentPost.is_bookmarked };
                             }
+                            return updatedPost;
                         }
-                        return post;
+                        return currentPost;
                     });
 
+                    setFeed(reconciledFeed);
                     setOriginalFeed(reconciledFeed);
-                    applyFilter(reconciledFeed, filterMode);
                 }).catch(err => {
                     console.error("Polling error", err);
                 });
@@ -608,14 +809,14 @@ const SocialFeed = ({
         }, 8000); // 8 seconds
 
         return () => clearInterval(interval);
-    }, [authorId, authorType, groupId, filterMode, user, organization]); // Dependencies for stable closure
+    }, [authorId, authorType, groupId, filterMode, user, organization, isPublicView]); // Dependencies for stable closure
 
     const loadFeed = async () => {
         try {
             const feedRes = await axios.get('/social/feed', {
                 params: {
-                    userId: authorId,
-                    userType: authorType,
+                    userId: authorId || 'anonymous',
+                    userType: authorType || 'anonymous',
                     groupId: groupId, // Pass groupId if present
                     profileUserId: userIdInQuery
                 }
@@ -623,7 +824,7 @@ const SocialFeed = ({
             setOriginalFeed(feedRes.data);
             applyFilter(feedRes.data, filterMode);
 
-            if (filterMode === 'groups' && !groupId) {
+            if (filterMode === 'groups' && !groupId && !isPublicView) {
                 const publicRes = await axios.get('/students/groups/public');
                 setPublicCommunities(publicRes.data);
             }
@@ -647,10 +848,10 @@ const SocialFeed = ({
     };
 
     useEffect(() => {
-        if (user || organization) {
+        if (user || organization || isPublicView) {
             loadFeed();
         }
-    }, [filterMode, user, organization, userIdInQuery, groupId]);
+    }, [filterMode, user, organization, userIdInQuery, groupId, isPublicView]);
 
     const handleJoinPublic = async (commId) => {
         try {
@@ -726,20 +927,10 @@ const SocialFeed = ({
             setShowModal(false);
             feedbackService.play('SUCCESS');
 
-            // OPTIMISTIC UPDATE: Add new post to feed immediately
-            // We need to fetch the real post or construct a mock. Fetching just one is fast.
-            // But simpler: just reload silently? No, user wants "without refreshing page".
-            // Let's try to construct it or fetch just the single new post.
-            // Since we don't get the full object back from standard insert usually (unless modified), 
-            // let's assume we can fetch the latest post or rely on the return.
-            // The previous axios call didn't assign result. Let's fix that.
-
-            // To be safe and minimal: Re-fetch silently (no loading spinner)
-            // But 'loadFeed' sets loading(false) at end. It doesn't set loading(true) at start if we don't tell it to?
-            // Actually loadFeed does verify authorId.
-            // BETTER: Insert the result directly. I will modify the axios call above to return data.
+            // OPTIMISTIC UPDATE: Add new post to feed immediately (user's own post)
             if (newPost) {
                 setFeed(prev => [newPost, ...prev]);
+                setOriginalFeed(prev => [newPost, ...prev]);
             } else {
                 loadFeed();
             }
@@ -749,7 +940,22 @@ const SocialFeed = ({
         }
     };
 
+    // Function to show pending posts
+    const showPendingPosts = () => {
+        if (pendingPosts.length > 0) {
+            setFeed(prev => [...pendingPosts, ...prev]);
+            setOriginalFeed(prev => [...pendingPosts, ...prev]);
+            setPendingPosts([]);
+        }
+    };
+
     const handleLike = async (postId) => {
+        // Si en mode public, déclencher le callback d'action
+        if (isPublicView && onActionClick) {
+            onActionClick('like');
+            return;
+        }
+
         // Prevent double-clicks during active request
         if (likingPosts.has(postId)) return;
 
@@ -817,6 +1023,12 @@ const SocialFeed = ({
     };
 
     const handleToggleFollow = async (followingId, followingType) => {
+        // Si en mode public, déclencher le callback d'action
+        if (isPublicView && onActionClick) {
+            onActionClick('follow');
+            return;
+        }
+
         console.log('🔵 handleToggleFollow called with:', { followingId, followingType, authorId, authorType });
 
         try {
@@ -852,7 +1064,7 @@ const SocialFeed = ({
     };
 
     const copyToClipboard = (postId) => {
-        const url = `${window.location.origin}/dashboard/social?post=${postId}`;
+        const url = `${window.location.origin}/social?post=${postId}`;
         navigator.clipboard.writeText(url);
         alert('Lien du post copié !');
         setActiveMenuId(null);
@@ -957,6 +1169,12 @@ const SocialFeed = ({
     });
 
     const initRepost = async (post) => {
+        // Si en mode public, déclencher le callback d'action
+        if (isPublicView && onActionClick) {
+            onActionClick('repost');
+            return;
+        }
+
         if (!window.confirm("Voulez-vous republier ce post sur votre mur ?")) return;
 
         try {
@@ -980,6 +1198,12 @@ const SocialFeed = ({
     const [commentText, setCommentText] = useState('');
 
     const toggleComments = async (postId) => {
+        // Si en mode public, déclencher le callback d'action
+        if (isPublicView && onActionClick) {
+            onActionClick('comment');
+            return;
+        }
+
         if (activeCommentPostId === postId) {
             setActiveCommentPostId(null);
             return;
@@ -1043,7 +1267,11 @@ const SocialFeed = ({
                         <div className="profile-avatar-wrapper">
                             <div className="profile-avatar-large">
                                 {targetUserProfile.avatar_url ? (
+<<<<<<< HEAD
                                     <img src={resolveMediaUrl(targetUserProfile.avatar_url)} alt="Avatar" />
+=======
+                                    <img src={targetUserProfile.avatar_url.startsWith('http') ? targetUserProfile.avatar_url : getAvatarUrl(targetUserProfile.avatar_url)} alt="Avatar" />
+>>>>>>> origin/main
                                 ) : (
                                     <span>{(targetUserProfile.first_name || targetUserProfile.name || '?')[0]}</span>
                                 )}
@@ -1053,8 +1281,9 @@ const SocialFeed = ({
                             <div className="profile-info-header">
                                 <h2 className="profile-display-name">
                                     {targetUserProfile.first_name ? `${targetUserProfile.first_name} ${targetUserProfile.last_name}` : targetUserProfile.name}
+                                    {targetUserProfile.badge_type && <BadgeIcon type={targetUserProfile.badge_type} size={40} />}
                                 </h2>
-                                <div className="profile-badge-elite">ÉLITE PLATINE</div>
+                                <div className="profile-alias-tag">@{generateAlias(targetUserProfile)}</div>
                             </div>
                             <p className="profile-bio-lite">Passionné par l'apprentissage continu et l'innovation éducative sur Brainet.</p>
                             <div className="profile-stats-row">
@@ -1070,8 +1299,8 @@ const SocialFeed = ({
                 </div>
             )}
 
-            {/* CONDITIONAL TOP BAR: Only in Global view AND when no profile is selected */}
-            {(filterMode === 'global' && !targetUserProfile) ? (
+            {/* CONDITIONAL TOP BAR: Only in Global view AND when no profile is selected AND not in public mode */}
+            {(filterMode === 'global' && !targetUserProfile && !isPublicView) ? (
                 <div className="fb-feed-top-bar">
                     <div className="fb-composer-trigger" onClick={() => setShowModal(true)}>
                         <div className="trigger-left">
@@ -1079,7 +1308,7 @@ const SocialFeed = ({
                                 <User size={18} />
                             </div>
                             <div className="trigger-input-placeholder">
-                                Quoi de neuf, {user?.firstName || 'David'} ?
+                                Quoi de neuf, {user?.first_name || user?.firstName || user?.name?.split(' ')[0] || 'vous'} ?
                             </div>
                         </div>
                         <div className="trigger-right">
@@ -1090,7 +1319,7 @@ const SocialFeed = ({
                         </div>
                     </div>
                 </div>
-            ) : !groupId ? (
+            ) : (!groupId && !isPublicView) ? (
                 /* EXPERTISE HUB HEADER: Specialized navigation for groups - Hidden if inside a specific group */
                 <div className="expertise-hub-header fadeInFast">
                     <div className="hub-top-row">
@@ -1227,7 +1456,11 @@ const SocialFeed = ({
                         <div className="modal-body-fb">
                             <div className="modal-user-row">
                                 <div className="user-avatar-fb">
+<<<<<<< HEAD
                                     {user?.avatar_url ? <img src={resolveMediaUrl(user.avatar_url)} alt="Avatar" /> : <User size={24} />}
+=======
+                                    {user?.avatar_url ? <img src={getAvatarUrl(user.avatar_url)} alt="Avatar" /> : <User size={24} />}
+>>>>>>> origin/main
                                 </div>
                                 <div className="modal-user-info">
                                     <strong>{displayName}</strong>
@@ -1236,7 +1469,7 @@ const SocialFeed = ({
                             </div>
                             <textarea
                                 className="modal-input-fb"
-                                placeholder={`Quoi de neuf, ${user?.first_name || user?.firstName || 'David'} ?`}
+                                placeholder={`Quoi de neuf, ${user?.first_name || user?.firstName || user?.name?.split(' ')[0] || 'vous'} ?`}
                                 value={postContent}
                                 onChange={(e) => setPostContent(e.target.value)}
                             />
@@ -1261,6 +1494,15 @@ const SocialFeed = ({
 
             {/* FEED STREAM */}
             <div className="feed-stream-v2">
+                {/* NEW POSTS NOTIFICATION BAR */}
+                {pendingPosts.length > 0 && (
+                    <div className="new-posts-bar" onClick={showPendingPosts}>
+                        <div className="new-posts-content">
+                            <span>Show {pendingPosts.length} new post{pendingPosts.length > 1 ? 's' : ''}</span>
+                        </div>
+                    </div>
+                )}
+
                 {loading ? (
                     <div className="feed-loading-state">
                         <Loader2 className="spinner-large" size={48} />
@@ -1305,6 +1547,8 @@ const SocialFeed = ({
                             handleToggleBookmark={handleToggleBookmark}
                             userJoinedGroups={groups}
                             handleJoinPublic={handleJoinPublic}
+                            isPublicView={isPublicView}
+                            onActionClick={onActionClick}
                         />
                     ))
                 )}

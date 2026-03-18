@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 // Force CSS refresh
@@ -32,94 +33,26 @@ import {
     ExternalLink
 } from 'lucide-react';
 import { resolveMediaUrl } from '../utils/mediaUrl';
+=======
+import React, { useState, useEffect } from 'react';
+>>>>>>> origin/main
 import { useAuth } from '../context/AuthContext';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import SocialFeed from '../components/SocialFeed';
+<<<<<<< HEAD
+=======
+import './Profile.css';
+>>>>>>> origin/main
 
 const SocialPage = () => {
-    const { user, role, organization, updateUser } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const targetUserId = searchParams.get('user');
 
-    const [profileData, setProfileData] = useState(null);
-    const [leaderboard, setLeaderboard] = useState([]);
-    const [userStats, setUserStats] = useState({ xp_points: 0, level: 1 });
-    const [groups, setGroups] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [isFollowing, setIsFollowing] = useState(false);
-    const [viewerGroups, setViewerGroups] = useState([]);
-    const [achievements, setAchievements] = useState([]);
-
-    // Edit Modal State
-    const [showEditModal, setShowEditModal] = useState(false);
-    const [showAddSectionModal, setShowAddSectionModal] = useState(false);
-    const [editForm, setEditForm] = useState({
-        first_name: '',
-        last_name: '',
-        headline: '',
-        bio: '',
-        location: ''
-    });
-    const [updating, setUpdating] = useState(false);
-    const [activeTab, setActiveTab] = useState('posts');
-    const [relationships, setRelationships] = useState([]);
-
-    const authorId = user?.id || organization?.id;
-    const authorType = user ? 'student' : 'organization';
-    const isOwnProfile = !targetUserId || String(targetUserId) === String(user?.id);
-    const userIdToFetch = targetUserId || user?.id;
-
-    const fetchData = async () => {
-        if (!userIdToFetch) return;
-        setLoading(true);
-        try {
-            const currentType = targetUserId ? 'student' : authorType;
-            const [profileRes, leaderboardRes, statsRes, groupsRes, achieveRes] = await Promise.all([
-                axios.get(`/social/profile/${userIdToFetch}?userType=${currentType}&viewerId=${authorId || ''}`),
-                axios.get('/gamification/leaderboard'),
-                axios.get(`/gamification/stats/${userIdToFetch}/${currentType}`).catch(() => ({ data: { xp_points: 0, level: 1 } })),
-                axios.get(`/students/${userIdToFetch}/groups`).catch(() => ({ data: [] })),
-                axios.get(`/social/profile/${userIdToFetch}/achievements`).catch(() => ({ data: [] }))
-            ]);
-
-            const pData = profileRes.data;
-            setProfileData(pData);
-            setLeaderboard(leaderboardRes.data);
-            setUserStats(statsRes.data || { xp_points: 0, level: 1 });
-            setGroups(groupsRes.data || []);
-            setAchievements(achieveRes.data || []);
-            setIsFollowing(pData.isFollowing || false);
-
-            if (!isOwnProfile && authorId) {
-                try {
-                    const vGroupsRes = await axios.get(`/students/${authorId}/groups`);
-                    setViewerGroups(vGroupsRes.data || []);
-                } catch (e) {
-                    console.error("Viewer groups fetch failed", e);
-                }
-            } else if (isOwnProfile) {
-                setViewerGroups(groupsRes.data || []);
-            }
-
-            setEditForm({
-                first_name: pData.first_name || '',
-                last_name: pData.last_name || '',
-                headline: pData.headline || '',
-                bio: pData.bio || '',
-                location: pData.location || ''
-            });
-
-        } catch (error) {
-            console.error('Erreur SocialPage data:', error);
-            if (!profileData && !targetUserId && user) {
-                setProfileData({ ...user, first_name: user.firstName, last_name: user.lastName, displayName: `${user.firstName} ${user.lastName}` });
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
+    // Si il y a un paramètre user, rediriger vers la page Profile
     useEffect(() => {
+<<<<<<< HEAD
         if (userIdToFetch) fetchData();
     }, [targetUserId, user?.id]);
 
@@ -130,127 +63,19 @@ const SocialPage = () => {
             setRelationships(data);
         } catch (error) {
             console.error("Error fetching relationships", error);
+=======
+        if (targetUserId) {
+            navigate(`/dashboard/profile?user=${targetUserId}`, { replace: true });
+>>>>>>> origin/main
         }
-    };
+    }, [targetUserId, navigate]);
 
-    const handleTabChange = (tab) => {
-        setActiveTab(tab);
-        if (tab === 'following' || tab === 'followers') {
-            fetchRelationships(tab === 'following' ? 'following' : 'followers');
-        }
-    };
-
-    const handleToggleFollow = async () => {
-        if (!authorId) return navigate('/login');
-        try {
-            const { data } = await axios.post('/social/follow', {
-                followerId: authorId,
-                followerType: authorType,
-                followingId: userIdToFetch,
-                followingType: 'student'
-            });
-            setIsFollowing(data.followed);
-        } catch (error) {
-            console.error("Follow error", error);
-        }
-    };
-
-    const handleStartChat = async () => {
-        if (!authorId) return navigate('/login');
-        const targetType = profileData?.author_type || 'student';
-        try {
-            const { data } = await axios.post('/messages/conversations/init', {
-                userId1: authorId,
-                type1: authorType,
-                userId2: userIdToFetch,
-                type2: targetType
-            });
-            navigate(`/dashboard/messages?userId=${userIdToFetch}&userType=${targetType}`);
-        } catch (error) {
-            console.error("Chat init error", error);
-        }
-    };
-
-    const handleUpdateProfile = async (e) => {
-        e.preventDefault();
-        setUpdating(true);
-        try {
-            await axios.post('/social/profile/update', {
-                userId: authorId,
-                userType: authorType,
-                ...editForm
-            });
-
-            if (isOwnProfile) {
-                updateUser({
-                    ...user,
-                    firstName: editForm.first_name,
-                    lastName: editForm.last_name,
-                    headline: editForm.headline
-                });
-            }
-
-            setShowEditModal(false);
-            fetchData();
-        } catch (error) {
-            alert("Erreur lors de la mise à jour");
-        } finally {
-            setUpdating(false);
-        }
-    };
-
-    const handleAvatarChange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const formData = new FormData();
-        formData.append('userId', authorId);
-        formData.append('userType', authorType);
-        formData.append('avatar', file);
-
-        try {
-            setLoading(true);
-            const res = await axios.post('/upload/avatar', formData);
-            setProfileData(prev => ({ ...prev, avatar_url: res.data.url }));
-            if (isOwnProfile) {
-                updateUser({ ...user, avatar_url: res.data.url });
-            }
-        } catch (error) {
-            alert('Erreur lors de la mise à jour de la photo');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleCoverChange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const formData = new FormData();
-        formData.append('userId', authorId);
-        formData.append('userType', authorType);
-        formData.append('cover', file);
-
-        try {
-            setLoading(true);
-            const res = await axios.post('/upload/cover', formData);
-            setProfileData(prev => ({ ...prev, cover_url: res.data.url }));
-        } catch (error) {
-            alert('Erreur lors de la mise à jour de la bannière');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    if (!profileData && loading) {
-        return (
-            <div className="profile-loading-screen" style={{ padding: '80px', textAlign: 'center' }}>
-                <div className="pulse-loader"></div>
-                <p style={{ marginTop: '20px', color: 'var(--text-muted)', fontWeight: '600' }}>Chargement...</p>
-            </div>
-        );
+    // Si pas de paramètre user, afficher le fil social normal
+    if (targetUserId) {
+        return null; // Redirection en cours
     }
 
+<<<<<<< HEAD
     if (!profileData) return <div style={{ padding: '40px', textAlign: 'center' }}>Profil introuvable.</div>;
 
     const displayName = profileData.displayName || (profileData.first_name ? `${profileData.first_name} ${profileData.last_name || ''}` : profileData.name || 'Étudiant Anonyme');
@@ -529,6 +354,14 @@ const SocialPage = () => {
                     </div>
                 </div>
             )}
+=======
+    return (
+        <div className="social-page-container">
+            <SocialFeed 
+                user={user}
+                filterMode="global"
+            />
+>>>>>>> origin/main
         </div>
     );
 };

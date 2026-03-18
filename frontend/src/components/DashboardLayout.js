@@ -12,7 +12,7 @@ import {
   Sparkles,
   User,
   BarChart3,
-  MessageCircle,
+  MessageSquare,
   Settings,
   LogOut,
   LayoutDashboard,
@@ -30,6 +30,7 @@ import axios from 'axios';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import './DashboardLayout.css';
 import NotificationCenter from './NotificationCenter';
+import { getAvatarUrl } from '../utils/imageUtils';
 
 const DashboardLayout = () => {
   const { user, logout } = useAuth();
@@ -133,7 +134,7 @@ const DashboardLayout = () => {
 
   const bottomMenuItems = [
     { path: '/dashboard', icon: Home, label: 'Tableau' },
-    { path: '/dashboard/courses', icon: BookOpen, label: 'Mes' },
+    { path: '/dashboard/messages', icon: MessageSquare, label: 'Messages' },
     { path: '/dashboard/communities', icon: Globe, label: 'Communautés' },
     { path: '/dashboard/private-groups', icon: Users, label: 'Groupe' },
     { path: '/dashboard/rewards', icon: ShoppingBag, label: 'Boutique' }
@@ -157,14 +158,13 @@ const DashboardLayout = () => {
 
   const location = useLocation();
   const isMessaging = location.pathname === '/dashboard/messages';
-  const isAIBrainet = location.pathname.startsWith('/dashboard/ai-brainet');
 
   const userName = user?.firstName
     ? `${user.firstName} ${user.lastName || ''}`
     : (user?.first_name ? `${user.first_name} ${user.last_name || ''}` : (user?.name || 'Utilisateur'));
 
   return (
-    <div className={`dashboard-layout top-nav-layout ${isMessaging ? 'messaging-fullscreen' : ''} ${isAIBrainet ? 'ai-fullscreen' : ''}`}>
+    <div className={`dashboard-layout top-nav-layout ${isMessaging ? 'messaging-fullscreen' : ''}`}>
 
       {/* MOBILE SIDEBAR OVERLAY */}
       {isMobile && (
@@ -175,25 +175,25 @@ const DashboardLayout = () => {
               <div className="sidebar-id-stack">
                 <div className={`sidebar-avatar ${user?.avatar_url ? 'has-img' : ''}`}>
                   {user?.avatar_url ? (
+<<<<<<< HEAD
                     <img src={resolveMediaUrl(user.avatar_url)} alt="Moi" />
+=======
+                    <img src={getAvatarUrl(user.avatar_url)} alt="Moi" />
+>>>>>>> origin/main
                   ) : (
                     getInitials(userName)
                   )}
                 </div>
                 <div className="sidebar-user-info">
                   <strong>{userName}</strong>
-                  <span onClick={() => { navigate('/dashboard/social'); closeSidebar(); }} style={{ cursor: 'pointer', color: 'var(--accent-primary)', fontSize: '0.75rem', fontWeight: '700' }}>Voir mon profil</span>
+                  <span onClick={() => { navigate('/dashboard/profile'); closeSidebar(); }} style={{ cursor: 'pointer', color: 'var(--accent-primary)', fontSize: '0.75rem', fontWeight: '700' }}>Voir mon profil</span>
                 </div>
               </div>
               <button className="btn-close-sidebar" onClick={closeSidebar}><X size={24} /></button>
             </div>
             <nav className="sidebar-nav">
               <div className="sidebar-section-label">SERVICES ÉLITE</div>
-              <NavLink to="/dashboard/ai-brainet" className="sidebar-nav-item" onClick={closeSidebar}>
-                <Sparkles size={20} color="#8b5cf6" />
-                <span>IA Brainet</span>
-              </NavLink>
-              <NavLink to="/dashboard/social" className="sidebar-nav-item" onClick={closeSidebar}>
+              <NavLink to="/dashboard/profile" className="sidebar-nav-item" onClick={closeSidebar}>
                 <User size={20} />
                 <span>Mon Profil</span>
               </NavLink>
@@ -206,7 +206,7 @@ const DashboardLayout = () => {
                 <span>Planning</span>
               </NavLink>
               <NavLink to="/dashboard/messages" className="sidebar-nav-item" onClick={closeSidebar}>
-                <MessageCircle size={20} />
+                <MessageSquare size={20} />
                 <span>Mes Messages</span>
               </NavLink>
               <NavLink to="/dashboard/notifications" className="sidebar-nav-item" onClick={closeSidebar}>
@@ -236,7 +236,7 @@ const DashboardLayout = () => {
 
               <div className="sidebar-section-label">ASSISTANCE</div>
               <NavLink to="/dashboard/feedback" className="sidebar-nav-item" onClick={closeSidebar}>
-                <MessageCircle size={20} />
+                <MessageSquare size={20} />
                 <span>Feedback</span>
               </NavLink>
               <NavLink to="/dashboard/help" className="sidebar-nav-item" onClick={closeSidebar}>
@@ -458,10 +458,14 @@ const DashboardLayout = () => {
                 </>
               ) : (
                 <>
-                  <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/social')}>
+                  <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/profile')}>
                     <div className={`nav-avatar-mini ${user?.avatar_url ? 'no-bg' : ''}`}>
                       {user?.avatar_url ? (
+<<<<<<< HEAD
                         <img src={resolveMediaUrl(user.avatar_url)} alt="Moi" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+=======
+                        <img src={getAvatarUrl(user.avatar_url)} alt="Moi" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+>>>>>>> origin/main
                       ) : (
                         getInitials(userName)
                       )}
@@ -487,7 +491,7 @@ const DashboardLayout = () => {
 
       {/* MOBILE BOTTOM NAVIGATION */}
       {
-        isMobile && !isMessaging && !isAIBrainet && (
+        isMobile && (
           <nav className="mobile-bottom-nav">
             {bottomMenuItems.map(item => (
               <NavLink key={item.path} to={item.path} className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`} end={item.path === '/dashboard'}>
@@ -499,8 +503,8 @@ const DashboardLayout = () => {
         )
       }
 
-      <div className={`dashboard-main ${(isMessaging || isAIBrainet) ? 'no-margin' : ''}`}>
-        <main className={`page-content ${(isMessaging || isAIBrainet) ? 'no-padding' : ''}`}>
+      <div className={`dashboard-main ${isMessaging ? 'no-margin' : ''}`}>
+        <main className={`page-content ${isMessaging ? 'no-padding' : ''}`}>
           <Outlet />
         </main>
       </div>

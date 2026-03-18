@@ -48,13 +48,23 @@ const Profile = () => {
         streak: 0
     });
     const [leaderboard, setLeaderboard] = useState([]);
+<<<<<<< HEAD
+=======
+    const [activeTab, setActiveTab] = useState('posts');
+    const [relationships, setRelationships] = useState([]);
+    const [loadingRelationships, setLoadingRelationships] = useState(false);
+    const [showSuggestionsModal, setShowSuggestionsModal] = useState(false);
+    const [allSuggestions, setAllSuggestions] = useState([]);
+>>>>>>> origin/main
 
     const [profileData, setProfileData] = useState({
         firstName: '',
         lastName: '',
-        headline: 'Apprenant passionné sur Brainet',
+        headline: '',
         location: 'Togo',
-        bio: ''
+        bio: '',
+        badge_type: null,
+        cover_url: null
     });
 
     useEffect(() => {
@@ -62,9 +72,11 @@ const Profile = () => {
             setProfileData({
                 firstName: user.first_name || user.firstName || '',
                 lastName: user.last_name || user.lastName || '',
-                headline: user.headline || 'Apprenant passionné sur Brainet',
+                headline: user.headline || '',
                 location: user.location || 'Togo',
-                bio: user.bio || ''
+                bio: user.bio || '',
+                badge_type: user.badge_type || null,
+                cover_url: user.cover_url || null
             });
         }
     }, [user, isOwnProfile]);
@@ -90,9 +102,11 @@ const Profile = () => {
                     setProfileData({
                         firstName: socialRes.data.first_name || socialRes.data.firstName || '',
                         lastName: socialRes.data.last_name || socialRes.data.lastName || '',
-                        headline: socialRes.data.headline || 'Apprenant passionné sur Brainet',
+                        headline: socialRes.data.headline || '',
                         location: socialRes.data.location || 'Togo',
-                        bio: socialRes.data.bio || ''
+                        bio: socialRes.data.bio || '',
+                        badge_type: socialRes.data.badge_type || null,
+                        cover_url: socialRes.data.cover_url || null
                     });
                 }
             }
@@ -114,6 +128,65 @@ const Profile = () => {
         }
     };
 
+<<<<<<< HEAD
+=======
+    const fetchRelationships = async () => {
+        if (!profileUserId) return;
+        setLoadingRelationships(true);
+        try {
+            const endpoint = activeTab === 'followers' 
+                ? `/social/followers/${profileUserId}/student`
+                : `/social/following/${profileUserId}/student`;
+            
+            console.log('Fetching relationships from:', endpoint);
+            const { data } = await axios.get(endpoint);
+            console.log('Relationships data:', data);
+            setRelationships(data || []);
+        } catch (error) {
+            console.error('Error fetching relationships:', error);
+            setRelationships([]);
+        } finally {
+            setLoadingRelationships(false);
+        }
+    };
+
+    const fetchAllSuggestions = async () => {
+        try {
+            const { data } = await axios.get('/gamification/leaderboard?limit=50');
+            const filtered = data.filter(l => String(l.student_id) !== String(profileUserId));
+            setAllSuggestions(filtered);
+        } catch (error) {
+            console.error('Error fetching all suggestions:', error);
+            setAllSuggestions([]);
+        }
+    };
+
+    const handleShowAllSuggestions = () => {
+        setShowSuggestionsModal(true);
+        fetchAllSuggestions();
+    };
+
+    const handleTabChange = (tab) => {
+        setActiveTab(tab);
+    };
+
+    const handleFollowFromList = async (targetId, targetType) => {
+        try {
+            const { data } = await axios.post('/social/follow', {
+                followerId: user.id,
+                followerType: 'student',
+                followingId: targetId,
+                followingType: targetType || 'student'
+            });
+            
+            // Refresh relationships
+            fetchRelationships();
+        } catch (error) {
+            console.error('Error following:', error);
+        }
+    };
+
+>>>>>>> origin/main
     const handleToggleFollow = async () => {
         try {
             const { data } = await axios.post('/social/follow', {
@@ -155,6 +228,29 @@ const Profile = () => {
         }
     };
 
+    const handleCoverChange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('userId', user.id);
+        formData.append('userType', 'student');
+        formData.append('cover', file);
+
+        try {
+            setLoading(true);
+            const res = await axios.post('/upload/cover', formData);
+            const updatedUser = { ...user, cover_url: res.data.url };
+            updateUser(updatedUser);
+            alert("Image de couverture mise à jour !");
+        } catch (error) {
+            console.error('Cover upload failed', error);
+            alert('Erreur lors de la mise à jour de l\'image de couverture');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const handleSaveProfile = async () => {
         try {
             setLoading(true);
@@ -191,6 +287,12 @@ const Profile = () => {
         return `${profileData.firstName?.[0] || 'U'}${profileData.lastName?.[0] || ''}`.toUpperCase();
     };
 
+    const generateAlias = () => {
+        const firstName = profileData.firstName?.toLowerCase() || '';
+        const lastName = profileData.lastName?.toLowerCase() || '';
+        return `@${firstName}${lastName}`;
+    };
+
     return (
         <div className="linkedin-profile-container">
             <div className="profile-main-layout">
@@ -198,12 +300,29 @@ const Profile = () => {
                 <div className="profile-left-col">
                     {/* TOP CARD: HEADER, AVATAR, IDENTITY */}
                     <section className="profile-card profile-intro-card">
-                        <div className="profile-cover">
+                        <div className="profile-cover" style={{
+                            backgroundImage: (isOwnProfile ? user : targetUser)?.cover_url 
+                                ? `url(${(isOwnProfile ? user : targetUser).cover_url.startsWith('http') 
+                                    ? (isOwnProfile ? user : targetUser).cover_url 
+                                    : `http://localhost:5000${(isOwnProfile ? user : targetUser).cover_url}`})` 
+                                : 'linear-gradient(135deg, #a0b4b7 0%, #b3cdd1 100%)',
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center'
+                        }}>
                             <div className="cover-overlay"></div>
                             {isOwnProfile && (
-                                <button className="cover-edit-btn" title="Modifier la couverture">
-                                    <Camera size={16} />
-                                </button>
+                                <>
+                                    <label htmlFor="cover-upload" className="cover-edit-btn" title="Modifier la couverture">
+                                        <Camera size={16} />
+                                    </label>
+                                    <input 
+                                        type="file" 
+                                        id="cover-upload" 
+                                        hidden 
+                                        accept="image/*" 
+                                        onChange={handleCoverChange} 
+                                    />
+                                </>
                             )}
                         </div>
 
@@ -257,15 +376,26 @@ const Profile = () => {
                             <div className="profile-identity-info">
                                 <div className="name-row">
                                     <h1>{profileData.firstName} {profileData.lastName}</h1>
+<<<<<<< HEAD
                                     <span className="verified-badge" title="Compte vérifié">
                                         <ShieldCheck size={18} fill="#0a66c2" color="white" />
                                     </span>
+=======
+                                    {profileData.badge_type && (
+                                        <BadgeIcon type={profileData.badge_type} size={50} />
+                                    )}
+>>>>>>> origin/main
+                                </div>
+                                <div className="profile-alias">
+                                    {generateAlias()}
                                 </div>
                                 <p className="profile-headline">{profileData.headline}</p>
                                 <div className="profile-sub-info">
                                     <span className="location"><MapPin size={14} /> {profileData.location}</span>
                                     <span className="separator">•</span>
-                                    <span className="connections-link">Plus de 500 relations</span>
+                                    <span className="connections-link">
+                                        {stats.followingCount > 500 ? 'Plus de 500' : stats.followingCount} relation{stats.followingCount > 1 ? 's' : ''}
+                                    </span>
                                 </div>
 
                                 <div className="profile-quick-stats">
@@ -418,9 +548,17 @@ const Profile = () => {
                         </div>
                     </section>
 
+<<<<<<< HEAD
                     <section className="profile-card mt-3 suggestions-card">
                         <div className="card-header">
                             <h3>Membres suggérés</h3>
+=======
+                    {/* Suggestions */}
+                    <section className="profile-card mt-3">
+                        <div className="card-header-simple">
+                            <h3>Suggestions</h3>
+                            <button className="btn-text-link" onClick={handleShowAllSuggestions}>Voir tout</button>
+>>>>>>> origin/main
                         </div>
                         <div className="suggestions-list-pro">
                             {leaderboard.filter(l => String(l.student_id) !== String(profileUserId)).slice(0, 3).map((l, i) => (
@@ -465,55 +603,136 @@ const Profile = () => {
                     <div className="linkedin-modal-content" onClick={e => e.stopPropagation()}>
                         <div className="modal-header">
                             <h3>Modifier l'introduction</h3>
-                            <button className="close-btn" onClick={() => setIsEditing(false)}><X size={20} /></button>
+                            <button className="close-btn" onClick={() => setIsEditing(false)}>
+                                <X size={20} />
+                            </button>
                         </div>
                         <div className="modal-body">
-                            <p className="mandatory-fields">* Indique les champs obligatoires</p>
+                            <p className="mandatory-fields">
+                                Les champs marqués d'un astérisque (*) sont obligatoires
+                            </p>
                             <div className="form-grid">
                                 <div className="form-group">
-                                    <label>Prénom*</label>
+                                    <label>Prénom</label>
                                     <input
                                         type="text"
+                                        placeholder="Votre prénom"
                                         value={profileData.firstName}
                                         onChange={e => setProfileData({ ...profileData, firstName: e.target.value })}
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label>Nom*</label>
+                                    <label>Nom</label>
                                     <input
                                         type="text"
+                                        placeholder="Votre nom de famille"
                                         value={profileData.lastName}
                                         onChange={e => setProfileData({ ...profileData, lastName: e.target.value })}
                                     />
                                 </div>
                             </div>
                             <div className="form-group">
-                                <label>Titre*</label>
+                                <label>Titre professionnel</label>
                                 <input
                                     type="text"
+                                    placeholder="Ex: Développeur Full Stack, Designer UX/UI..."
                                     value={profileData.headline}
                                     onChange={e => setProfileData({ ...profileData, headline: e.target.value })}
                                 />
                             </div>
                             <div className="form-group">
-                                <label>Région*</label>
+                                <label>Localisation</label>
                                 <input
                                     type="text"
+                                    placeholder="Ex: Paris, France"
                                     value={profileData.location}
                                     onChange={e => setProfileData({ ...profileData, location: e.target.value })}
                                 />
                             </div>
                             <div className="form-group">
-                                <label>Résumé (Infos)</label>
+                                <label>Résumé professionnel</label>
                                 <textarea
                                     rows="5"
+                                    placeholder="Décrivez votre parcours, vos compétences et vos objectifs professionnels..."
                                     value={profileData.bio}
                                     onChange={e => setProfileData({ ...profileData, bio: e.target.value })}
                                 />
                             </div>
                         </div>
                         <div className="modal-footer">
-                            <button className="btn-save-linkedin" onClick={handleSaveProfile}>Enregistrer</button>
+                            <button className="btn-cancel-modern" onClick={() => setIsEditing(false)}>
+                                Annuler
+                            </button>
+                            <button className="btn-save-linkedin" onClick={handleSaveProfile} disabled={loading}>
+                                {loading ? 'Enregistrement...' : 'Enregistrer'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* MODAL SUGGESTIONS */}
+            {showSuggestionsModal && (
+                <div className="suggestions-modal-overlay" onClick={() => setShowSuggestionsModal(false)}>
+                    <div className="suggestions-modal-content" onClick={e => e.stopPropagation()}>
+                        <div className="suggestions-modal-header">
+                            <h3>Comptes suggérés</h3>
+                            <button className="close-btn" onClick={() => setShowSuggestionsModal(false)}>
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="suggestions-modal-body">
+                            {allSuggestions.length === 0 ? (
+                                <div className="suggestions-loading">
+                                    <div className="spinner-pro"></div>
+                                    <p>Chargement des suggestions...</p>
+                                </div>
+                            ) : (
+                                <div className="suggestions-grid-modal">
+                                    {allSuggestions.map((suggestion, index) => (
+                                        <div 
+                                            key={index} 
+                                            className="suggestion-card-modal"
+                                            onClick={() => {
+                                                navigate(`/dashboard/profile?user=${suggestion.student_id}`);
+                                                setShowSuggestionsModal(false);
+                                            }}
+                                        >
+                                            <div className="suggestion-avatar-modal">
+                                                {suggestion.student?.avatar_url ? (
+                                                    <img 
+                                                        src={suggestion.student.avatar_url.startsWith('http') 
+                                                            ? suggestion.student.avatar_url 
+                                                            : `http://localhost:5000${suggestion.student.avatar_url}`} 
+                                                        alt="avatar" 
+                                                    />
+                                                ) : (
+                                                    <div className="avatar-placeholder-modal">
+                                                        {suggestion.student?.firstName?.[0] || suggestion.student?.first_name?.[0] || 'U'}
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="suggestion-info-modal">
+                                                <h4>{suggestion.student?.firstName || suggestion.student?.first_name} {suggestion.student?.lastName || suggestion.student?.last_name}</h4>
+                                                <p className="suggestion-stats">Niveau {suggestion.level} • {suggestion.xp_points} XP</p>
+                                                <p className="suggestion-headline">{suggestion.student?.headline || 'Membre Brainet'}</p>
+                                            </div>
+                                            <div className="suggestion-actions-modal">
+                                                <button 
+                                                    className="btn-follow-modal"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        // Handle follow logic here
+                                                    }}
+                                                >
+                                                    <Plus size={16} />
+                                                    Suivre
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

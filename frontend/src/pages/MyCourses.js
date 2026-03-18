@@ -248,22 +248,22 @@ const MyCourses = () => {
           )}
         </div>
       ) : (
-        <div className="elite-empty-state-academy">
-          <div className="empty-academy-visual">
-            <div className="empty-icon-ring">
-              <BookOpen size={44} className="icon-main" />
-              <div className="sparkle-dot s1"></div>
-              <div className="sparkle-dot s2"></div>
+        <div className="minimal-empty-state">
+          <div className="empty-container">
+            <div className="empty-icon-minimal">
+              <BookOpen size={48} strokeWidth={1.5} />
             </div>
+            
+            <h2 className="empty-title-minimal">Aucune formation en cours</h2>
+            
+            <p className="empty-text-minimal">
+              Commencez votre parcours d'apprentissage en sélectionnant une formation adaptée à vos objectifs professionnels.
+            </p>
+            
+            <button className="btn-minimal-primary" onClick={() => navigate('/choose-course')}>
+              Parcourir les formations
+            </button>
           </div>
-          <div className="empty-academy-text">
-            <h2>Votre Académie est prête</h2>
-            <p>Il est temps de tracer votre propre voie vers l'excellence. Initiez dès maintenant votre premier parcours d'apprentissage par Brainet Artificielle.</p>
-          </div>
-          <button className="initiate-academy-btn" onClick={() => navigate('/choose-course')}>
-            CRÉER MA PREMIÈRE FORMATION
-            <ArrowRight size={18} />
-          </button>
         </div>
       )}
 

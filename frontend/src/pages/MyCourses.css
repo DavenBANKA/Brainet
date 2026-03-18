@@ -44,37 +44,33 @@
 .ai-consultant-btn {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     background: white;
-    padding: 10px 20px;
-    border-radius: 100px;
-    border: 1px solid var(--border-pro);
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
     cursor: pointer;
-    transition: var(--transition-pro);
-    box-shadow: var(--shadow-pro);
+    transition: all 0.2s ease;
 }
 
 .ai-consultant-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-elevated);
-    border-color: var(--accent-vibrant);
+    background: #f8fafc;
+    border-color: #cbd5e1;
 }
 
 .ai-consultant-btn .spark-box {
-    width: 32px;
-    height: 32px;
-    background: var(--grad-intel);
-    border-radius: 50%;
+    width: 20px;
+    height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: #64748b;
 }
 
 .ai-consultant-btn span {
-    font-size: 0.9rem;
-    font-weight: 800;
-    color: var(--accent-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #475569;
 }
 
 /* --- Course Scroller Architecture --- */
@@ -439,7 +435,106 @@
     color: white;
 }
 
-/* --- Empty State Academy --- */
+/* ============================================
+   MINIMAL EMPTY STATE - CORPORATE STYLE
+   ============================================ */
+
+.minimal-empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    padding: 60px 20px;
+}
+
+.empty-container {
+    max-width: 480px;
+    text-align: center;
+}
+
+.empty-icon-minimal {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border-radius: 16px;
+    color: #64748b;
+}
+
+.empty-title-minimal {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+}
+
+.empty-text-minimal {
+    font-size: 1rem;
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 32px;
+}
+
+.btn-minimal-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    background: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-minimal-primary:hover {
+    background: #1e293b;
+    transform: translateY(-1px);
+}
+
+.btn-minimal-primary:active {
+    transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .minimal-empty-state {
+        min-height: 50vh;
+        padding: 40px 20px;
+    }
+
+    .empty-title-minimal {
+        font-size: 1.5rem;
+    }
+
+    .empty-text-minimal {
+        font-size: 0.95rem;
+    }
+
+    .btn-minimal-primary {
+        width: 100%;
+    }
+}
+
+/* ============================================
+   LINKEDIN-STYLE EMPTY STATE (OLD - KEEP FOR REFERENCE)
+   ============================================ */
+
+.linkedin-empty-state {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0;
+    display: none; /* Hidden by default */
+}
+
+/* --- OLD Empty State Academy (Keep for backward compatibility) --- */
 .elite-empty-state-academy {
     padding: 8rem 2rem;
     text-align: center;

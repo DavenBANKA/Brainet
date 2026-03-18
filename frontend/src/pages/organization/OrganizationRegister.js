@@ -83,10 +83,10 @@ const OrganizationRegister = () => {
 
           <div className="auth-content">
             <h1>Inscription Entreprise</h1>
-            <p className="auth-subtitle">Offrez l'excellence académique à vos équipes</p>
+            <p className="auth-subtitle">Connectez votre équipe au réseau professionnel</p>
 
             <div className="account-type-choice-lite">
-              <button className="type-btn" onClick={() => navigate('/register')}>Étudiant</button>
+              <button className="type-btn" onClick={() => navigate('/register')}>Personnel</button>
               <button className="type-btn active">Entreprise</button>
             </div>
 
@@ -100,17 +100,16 @@ const OrganizationRegister = () => {
             <form onSubmit={handleSubmit} className="form">
               <div className="form-field">
                 <label htmlFor="name">Nom de l'entreprise</label>
-                <div className="input-with-icon">
+                <div className="input-without-icon">
                   <input
                     id="name"
                     type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="Ex: École de l'IA"
+                    placeholder="Nom de l'entreprise"
                     required
                   />
-                  <Lock size={16} className="input-icon" />
                 </div>
               </div>
 
@@ -126,7 +125,7 @@ const OrganizationRegister = () => {
                     placeholder="contact@entreprise.com"
                     required
                   />
-                  <Lock size={16} className="input-icon" />
+                  <Mail size={16} className="input-icon" />
                 </div>
               </div>
 
@@ -166,7 +165,7 @@ const OrganizationRegister = () => {
 
               <div className="form-field">
                 <label htmlFor="siret">SIRET / Numéro d'entreprise</label>
-                <div className="input-with-icon">
+                <div className="input-without-icon">
                   <input
                     id="siret"
                     type="text"
@@ -175,12 +174,7 @@ const OrganizationRegister = () => {
                     onChange={handleChange}
                     placeholder="14 chiffres"
                   />
-                  <Lock size={16} className="input-icon" />
                 </div>
-              </div>
-
-              <div className="pricing-info-elite">
-                <span>🚀 Pack Entreprise : <strong>100€/mois</strong></span>
               </div>
 
               <button type="submit" className="btn-submit" disabled={loading}>

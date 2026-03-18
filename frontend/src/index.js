@@ -13,6 +13,7 @@ root.render(
   </React.StrictMode>
 );
 
+<<<<<<< HEAD
 serviceWorkerRegistration.register({
   onUpdate: (registration) => {
     if (registration && registration.waiting) {
@@ -27,3 +28,9 @@ serviceWorkerRegistration.register({
     });
   }
 });
+=======
+// Register service worker for PWA functionality
+// Désactivé pendant le développement pour éviter les problèmes de cache
+// serviceWorkerRegistration.register();
+serviceWorkerRegistration.unregister();
+>>>>>>> origin/main

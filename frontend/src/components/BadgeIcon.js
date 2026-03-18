@@ -1,5 +1,4 @@
 import React from 'react';
-import { CheckCircle, Building2, ShieldCheck } from 'lucide-react';
 import './BadgeIcon.css';
 
 /**
@@ -16,20 +15,17 @@ const BadgeIcon = ({ type, size = 16, showTooltip = true }) => {
 
     const badges = {
         verified: {
-            icon: CheckCircle,
-            color: '#2563eb', // Blue
+            image: `${process.env.PUBLIC_URL}/images/badge-blue.png`,
             label: 'Abonné Vérifié',
             className: 'badge-verified'
         },
         enterprise: {
-            icon: Building2,
-            color: '#f59e0b', // Gold/Amber
+            image: `${process.env.PUBLIC_URL}/images/badge-gold.png`,
             label: 'Entreprise Certifiée',
             className: 'badge-enterprise'
         },
         government: {
-            icon: ShieldCheck,
-            color: '#6b7280', // Gray
+            image: `${process.env.PUBLIC_URL}/images/badge-gray.png`,
             label: 'Entité Gouvernementale',
             className: 'badge-government'
         }
@@ -38,19 +34,16 @@ const BadgeIcon = ({ type, size = 16, showTooltip = true }) => {
     const badge = badges[type];
     if (!badge) return null;
 
-    const Icon = badge.icon;
-
     return (
         <span
             className={`badge-icon ${badge.className}`}
             title={showTooltip ? badge.label : ''}
             aria-label={badge.label}
         >
-            <Icon
-                size={size}
-                fill={badge.color}
-                stroke="white"
-                strokeWidth={1.5}
+            <img
+                src={badge.image}
+                alt={badge.label}
+                style={{ width: size, height: size, display: 'inline-block', verticalAlign: 'middle' }}
             />
         </span>
     );

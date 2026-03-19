@@ -40,6 +40,12 @@ export const socialService = {
             if (error) {
                 console.error("Erreur Query Social Feed:", error);
 
+                // Handle UUID type mismatch
+                if (error.code === '22P02' || error.code === '42804') {
+                    console.warn("UUID/Text mismatch in Feed query. Fallback to empty feed.");
+                    return [];
+                }
+
                 // FALLBACK si la colonne group_id n'existe pas encore
                 if (error.code === '42703') {
                     const fallbackQuery = supabase
@@ -580,41 +586,50 @@ export const socialService = {
 
     // Abonnement / DÉ©sabonnemnt
     async toggleFollow(followerId, followerType, followingId, followingType) {
-        console.log('🔵 toggleFollow called:', { followerId, followerType, followingId, followingType });
-        const { data: existing, error: checkError } = await supabase
-            .from('social_follows')
-            .select('id')
-            .match({ follower_id: followerId, following_id: followingId })
-            .maybeSingle();
+        try {
+            console.log('🔵 toggleFollow called:', { followerId, followerType, followingId, followingType });
+            const { data: existing, error: checkError } = await supabase
+                .from('social_follows')
+                .select('id')
+                .match({ follower_id: followerId, following_id: followingId })
+                .maybeSingle();
 
-        if (checkError) {
-            console.error('❌ Error checking existing follow:', checkError);
-            throw checkError;
-        }
-
-        if (existing) {
-            console.log('🔄 Unfollowing (existing record found):', existing.id);
-            const { error: deleteError } = await supabase.from('social_follows').delete().eq('id', existing.id);
-            if (deleteError) {
-                console.error('❌ Error deleting follow:', deleteError);
-                throw deleteError;
+            if (checkError) {
+                console.error('❌ Error checking existing follow:', checkError);
+                // Handle UUID type mismatch
+                if (checkError.code === '22P02' || checkError.code === '42804') {
+                    throw new Error("Cette fonctionnalité est momentanément indisponible pour ce type de compte (Legacy vs Firebase).");
+                }
+                throw checkError;
             }
-            console.log('✅ Unfollowed successfully');
-            return { followed: false };
-        } else {
-            console.log('🔄 Creating new follow relationship');
-            const { data, error } = await supabase.from('social_follows').insert({
-                follower_id: followerId,
-                follower_type: followerType,
-                following_id: followingId,
-                following_type: followingType
-            });
 
-            if (error) {
-                console.error('❌ Error inserting follow:', error);
-                throw error;
+            if (existing) {
+                console.log('🔄 Unfollowing (existing record found):', existing.id);
+                const { error: deleteError } = await supabase.from('social_follows').delete().eq('id', existing.id);
+                if (deleteError) {
+                    console.error('❌ Error deleting follow:', deleteError);
+                    throw deleteError;
+                }
+                console.log('✅ Unfollowed successfully');
+                return { followed: false };
+            } else {
+                console.log('🔄 Creating new follow relationship');
+                const { data, error } = await supabase.from('social_follows').insert({
+                    follower_id: followerId,
+                    follower_type: followerType,
+                    following_id: followingId,
+                    following_type: followingType
+                });
+
+                if (error) {
+                    console.error('❌ Error inserting follow:', error);
+                    if (error.code === '22P02' || error.code === '42804') {
+                        throw new Error("Format d'ID incompatible pour le suivi.");
+                    }
+                    throw error;
+                }
+                console.log('✅ Follow inserted successfully');
             }
-            console.log('✅ Follow inserted successfully');
 
             // Trigger notification for the followed user
             try {
@@ -641,6 +656,9 @@ export const socialService = {
 
             console.log('✅ Follow completed successfully');
             return { followed: true };
+        } catch (error) {
+            console.error('❌ toggleFollow error:', error);
+            throw error;
         }
     },
 

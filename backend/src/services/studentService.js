@@ -170,38 +170,47 @@ export const studentService = {
 
   // RÉ©cupÉ©rer les notifications d'un É©tudiant
   async getNotifications(studentId) {
-    const { data: notifications, error } = await supabase
-      .from('student_notifications')
-      .select('*')
-      .eq('student_id', studentId)
-      .order('created_at', { ascending: false });
+    try {
+      const { data: notifications, error } = await supabase
+        .from('student_notifications')
+        .select('*')
+        .eq('student_id', studentId)
+        .order('created_at', { ascending: false });
 
-    if (error) throw error;
+      if (error) {
+        // Suppress "table not found" error to avoid 500 on all pages
+        if (error.code === 'PGRST204') return [];
+        throw error;
+      }
 
-    // Manual population of organization and group
-    if (!notifications || notifications.length === 0) return [];
+      // Manual population of organization and group
+      if (!notifications || notifications.length === 0) return [];
 
-    const orgIds = [...new Set(notifications.map(n => n.organization_id).filter(Boolean))];
-    const groupIds = [...new Set(notifications.map(n => n.group_id).filter(Boolean))];
+      const orgIds = [...new Set(notifications.map(n => n.organization_id).filter(Boolean))];
+      const groupIds = [...new Set(notifications.map(n => n.group_id).filter(Boolean))];
 
-    let orgs = [], groups = [];
+      let orgs = [], groups = [];
 
-    if (orgIds.length > 0) {
-      const { data } = await supabase.from('organizations').select('id, name').in('id', orgIds);
-      if (data) orgs = data;
+      if (orgIds.length > 0) {
+        const { data } = await supabase.from('organizations').select('id, name').in('id', orgIds);
+        if (data) orgs = data;
+      }
+
+      if (groupIds.length > 0) {
+        const { data } = await supabase.from('organization_groups').select('id, name').in('id', groupIds);
+        if (data) groups = data;
+      }
+
+      // Attach data
+      return notifications.map(n => ({
+        ...n,
+        organization: orgs.find(o => String(o.id) === String(n.organization_id)) || null,
+        group: groups.find(g => String(g.id) === String(n.group_id)) || null
+      }));
+    } catch (e) {
+      console.warn("Notifications table could not be fetched (maybe missing):", e.message);
+      return [];
     }
-
-    if (groupIds.length > 0) {
-      const { data } = await supabase.from('organization_groups').select('id, name').in('id', groupIds);
-      if (data) groups = data;
-    }
-
-    // Attach data
-    return notifications.map(n => ({
-      ...n,
-      organization: orgs.find(o => String(o.id) === String(n.organization_id)) || null,
-      group: groups.find(g => String(g.id) === String(n.group_id)) || null
-    }));
   },
 
   // Marquer une notification comme lue
@@ -227,93 +236,6 @@ export const studentService = {
     return true;
   },
 
-  // Rejoindre un groupe (public ou privÉ© avec code)
-  async joinGroup(studentId, groupId, accessCode) {
-    // 1. Essayer de rÉ©cupÉ©rer les informations comme É©tudiant
-    const { data: student } = await supabase
-      .from('students')
-      .select('organization_id')
-      .eq('id', studentId)
-      .maybeSingle();
-
-    let userType = 'student';
-    let userOrgId = student?.organization_id;
-
-    if (!student) {
-      // 1b. Essayer comme organisation
-      const { data: org } = await supabase
-        .from('organizations')
-        .select('id')
-        .eq('id', studentId)
-        .maybeSingle();
-
-      if (org) {
-        userType = 'organization';
-        userOrgId = org.id;
-      } else {
-        throw new Error("Votre compte est introuvable. Veuillez vous reconnecter.");
-      }
-    }
-
-    // 2. RÉ©cupÉ©rer le groupe et son organisation
-    const { data: group } = await supabase
-      .from('organization_groups')
-      .select('*, organization:organizations(*)')
-      .eq('id', groupId)
-      .maybeSingle();
-
-    if (!group) {
-      throw new Error("Cette communauté est introuvable ou a été supprimée.");
-    }
-
-    // 3. Logique de sÉ©curitÉ© selon le type de groupe
-    if (group.type === 'private') {
-      // VÉ©rifier si le groupe appartient É  l'organisation de l'utilisateur
-      if (userOrgId !== group.organization_id) {
-        throw new Error("Ce cercle de recherche est rÉ©servÉ© É  une autre organisation.");
-      }
-
-      // MODIFICATION: Si l'utilisateur est déjà membre de l'organisation (userOrgId correspond),
-      // on ne redemande pas le code, SAUF si un code est fourni explicitement (cas du premier join).
-      // Si on ne fournissait pas ce check, un étudiant pourrait rejoindre n'importe quel groupe privé de SON organisation
-      // sans code, ce qui est le comportement attendu d'un intranet.
-
-      // Si l'utilisateur n'était PAS dans l'organisation avant, userOrgId serait null ou différent, donc le premier check échouerait.
-      // Donc on peut retirer le check du code ici, OU le garder optionnel.
-
-      /* 
-      // ANCIEN CODE RESTRICTIF :
-      if (!accessCode || accessCode !== group.organization?.access_code) {
-        throw new Error("Code d'accÉ¨s entreprise invalide.");
-      }
-      */
-    }
-
-    // 4. InsÉ©rer dans student_groups (Polymorphique)
-    const insertData = {
-      group_id: groupId,
-      status: 'active'
-    };
-
-    if (userType === 'student') {
-      insertData.student_id = studentId;
-    } else {
-      insertData.organization_id = studentId;
-    }
-
-    const { data, error } = await supabase
-      .from('student_groups')
-      .insert(insertData)
-      .select()
-      .single();
-
-    if (error && error.code === '23505') {
-      throw new Error('Vous faites dÉ©jÉ  partie de cette communautÉ©.');
-    }
-
-    if (error) throw error;
-    return data;
-  },
 
   // Rejoindre une organisation via code d'accès
   async joinOrganizationByCode(studentId, accessCode) {
@@ -465,23 +387,47 @@ export const studentService = {
 
   // CrÉ©er une communautÉ© publique
   async createCommunity(studentId, groupData) {
-    const { data, error } = await supabase
-      .from('organization_groups')
-      .insert({
-        name: groupData.name,
-        description: groupData.description,
-        type: 'public',
-        created_by: studentId
-      })
-      .select()
-      .single();
+    try {
+      // 1. Fetch student for organization_id
+      const { data: student } = await supabase
+        .from('students')
+        .select('organization_id')
+        .eq('id', studentId)
+        .maybeSingle();
 
-    if (error) throw error;
+      // Brainet Academy default ID if student has no org
+      const DEFAULT_ORG_ID = 'a86c13d9-2afd-4eb4-a8de-df7642878234';
+      const orgId = student?.organization_id || DEFAULT_ORG_ID;
 
-    // Auto-rejoindre le crÉ©ateur
-    await this.joinGroup(studentId, data.id);
+      const { data, error } = await supabase
+        .from('organization_groups')
+        .insert({
+          name: groupData.name,
+          description: groupData.description,
+          type: 'public',
+          organization_id: orgId,
+          created_by: studentId
+        })
+        .select()
+        .single();
 
-    return data;
+      if (error) {
+        console.error("Create Community error:", error);
+        // Handle UUID type mismatch for created_by
+        if (error.code === '42804' || error.code === '22P02') {
+          throw new Error("Impossible de créer la communauté : La base de données n'accepte pas votre ID Firebase (UUID attendu). Contactez le support.");
+        }
+        throw error;
+      }
+
+      // Auto-rejoindre le crÉ©ateur
+      await this.joinGroup(studentId, data.id);
+
+      return data;
+    } catch (e) {
+      console.error("Critical createCommunity error:", e);
+      throw e;
+    }
   },
 
   // Lister les communautÉ©s publiques disponibles sur Brainet avec stats

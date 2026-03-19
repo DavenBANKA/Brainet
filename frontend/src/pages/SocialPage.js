@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-// Force CSS refresh
 import axios from 'axios';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -33,7 +32,6 @@ import {
 } from 'lucide-react';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate, useSearchParams } from 'react-router-dom';
 import SocialFeed from '../components/SocialFeed';
 
 const SocialPage = () => {

@@ -13,17 +13,7 @@ root.render(
   </React.StrictMode>
 );
 
-serviceWorkerRegistration.register({
-  onUpdate: (registration) => {
-    if (registration && registration.waiting) {
-      registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-    }
-
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    });
-  }
-});
+// Register service worker for PWA functionality
+// Désactivé pendant le développement pour éviter les problèmes de cache
+// serviceWorkerRegistration.register();
+serviceWorkerRegistration.unregister();

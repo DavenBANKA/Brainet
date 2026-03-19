@@ -18,7 +18,6 @@ import {
     ChevronRight,
     Sparkles
 } from 'lucide-react';
-import { resolveMediaUrl } from '../utils/mediaUrl';
 import { useAuth } from '../context/AuthContext';
 import './Communities.css';
 
@@ -234,22 +233,27 @@ const Communities = () => {
                     <div className="communities-list-container">
                         {filteredCommunities.length > 0 ? (
                             filteredCommunities.map(c => (
-                                <div key={c.id} className="comm-card-elite shadow-pro">
-                                    <span className="comm-type-badge">{c.member_count > 10 ? 'Populaire' : 'Nouveau'}</span>
-
-                                    <div className="comm-icon-ring ripple-elite">
-                                        {c.avatar_url ? (
-                                            <img src={resolveMediaUrl(c.avatar_url)} alt={c.name} className="comm-avatar-mini" />
-                                        ) : (
-                                            <Users size={28} />
-                                        )}
-                                    </div>
-
-                                    <div className="comm-info-stack">
-                                        <h3>{c.name}</h3>
-                                        <div className="comm-member-count">
-                                            <Sparkles size={14} className="sparkle-gold" />
-                                            <span>{c.member_count || 0} membres actifs</span>
+                                <div key={c.id} className="comm-list-item">
+                                    <div className="comm-list-left">
+                                        <div className="comm-avatar-circle">
+                                            {c.avatar_url ? (
+                                                <img src={`http://localhost:5000${c.avatar_url}`} alt={c.name} />
+                                            ) : (
+                                                <Users size={24} />
+                                            )}
+                                        </div>
+                                        
+                                        <div className="comm-list-info">
+                                            <h3 className="comm-list-title">{c.name}</h3>
+                                            <p className="comm-list-desc">{c.description || "Un espace dédié à la recherche et au partage de connaissances."}</p>
+                                            <div className="comm-list-meta">
+                                                <span className="meta-item">
+                                                    <Users size={14} />
+                                                    {c.member_count || 0} membres
+                                                </span>
+                                                <span className="meta-divider">•</span>
+                                                <span className="meta-item">Public</span>
+                                            </div>
                                         </div>
                                     </div>
                                     

@@ -3,7 +3,6 @@ import axios from 'axios';
 import { feedbackService } from '../services/feedbackService';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useSearchParams, NavLink } from 'react-router-dom';
-import { resolveMediaUrl } from '../utils/mediaUrl';
 import {
   BookOpen,
   Calendar,
@@ -223,7 +222,7 @@ const Dashboard = () => {
               <div className="elite-profile-header">
                 <div className={`elite-avatar-box ${user?.avatar_url ? 'no-bg' : ''}`}>
                   {user?.avatar_url ? (
-                    <img src={resolveMediaUrl(user.avatar_url)} alt="Profil" className="elite-avatar-img" />
+                    <img src={getAvatarUrl(user.avatar_url)} alt="Profil" className="elite-avatar-img" />
                   ) : (
                     <>{(user?.firstName || user?.first_name || user?.name || user?.email || '?')[0].toUpperCase()}{(user?.lastName || user?.last_name || '')[0]?.toUpperCase()}</>
                   )}
@@ -485,7 +484,7 @@ const Dashboard = () => {
                     <div className="leader-profile-flow">
                       <div className={`leader-avatar-mini ${entry.student?.avatar_url ? 'has-img' : ''}`}>
                         {entry.student?.avatar_url ? (
-                          <img src={resolveMediaUrl(entry.student.avatar_url)} alt="avatar" />
+                          <img src={getAvatarUrl(entry.student.avatar_url)} alt="avatar" />
                         ) : (
                           <>{entry.student.firstName?.[0]}</>
                         )}

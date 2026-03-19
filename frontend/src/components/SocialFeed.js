@@ -264,20 +264,12 @@ const SocialPostCard = ({
                                 {post.original_post.group ? (
                                     // GROUP AVATAR
                                     post.original_post.group.avatar_url ? (
-<<<<<<< HEAD
                                         <img src={resolveMediaUrl(post.original_post.group.avatar_url)} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
-=======
-                                        <img src={getAvatarUrl(post.original_post.group.avatar_url)} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
->>>>>>> origin/main
                                     ) : <Users size={20} />
                                 ) : (
                                     // USER AVATAR
                                     post.original_post.author?.avatar_url ? (
-<<<<<<< HEAD
                                         <img src={resolveMediaUrl(post.original_post.author.avatar_url)} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
-=======
-                                        <img src={getAvatarUrl(post.original_post.author.avatar_url)} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
->>>>>>> origin/main
                                     ) : <>{(post.original_post.author?.first_name || 'U')[0]}</>
                                 )}
                             </div>
@@ -330,11 +322,7 @@ const SocialPostCard = ({
                         <ExpandableText text={post.original_post.content} maxLines={5} />
                         {post.original_post.media_url && (
                             <div className="post-media-fb">
-<<<<<<< HEAD
                                 <img src={resolveMediaUrl(post.original_post.media_url)} alt="Media" />
-=======
-                                <img src={getAvatarUrl(post.original_post.media_url)} alt="Media" />
->>>>>>> origin/main
                             </div>
                         )}
                     </div>
@@ -396,11 +384,7 @@ const SocialPostCard = ({
                     <div className={`author-avatar-fb ${post.author?.avatar_url ? 'no-bg' : ''}`} onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
                         {post.author?.avatar_url ? (
                             <img
-<<<<<<< HEAD
                                 src={resolveMediaUrl(post.author.avatar_url)}
-=======
-                                src={post.author.avatar_url.startsWith('http') ? post.author.avatar_url : getAvatarUrl(post.author.avatar_url)}
->>>>>>> origin/main
                                 alt="Avatar"
                                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                             />
@@ -478,11 +462,7 @@ const SocialPostCard = ({
                 <ExpandableText text={post.content} maxLines={5} />
                 {post.media_url && (
                     <div className="post-media-fb">
-<<<<<<< HEAD
                         <img src={resolveMediaUrl(post.media_url)} alt="Media" />
-=======
-                        <img src={getAvatarUrl(post.media_url)} alt="Media" />
->>>>>>> origin/main
                     </div>
                 )}
 
@@ -500,20 +480,12 @@ const SocialPostCard = ({
                                 {post.original_post.group ? (
                                     // GROUP AVATAR
                                     post.original_post.group.avatar_url ? (
-<<<<<<< HEAD
                                         <img src={resolveMediaUrl(post.original_post.group.avatar_url)} alt="Group" />
-=======
-                                        <img src={getAvatarUrl(post.original_post.group.avatar_url)} alt="Group" />
->>>>>>> origin/main
                                     ) : <Users size={16} />
                                 ) : (
                                     // USER AVATAR
                                     post.original_post.author?.avatar_url ? (
-<<<<<<< HEAD
                                         <img src={resolveMediaUrl(post.original_post.author.avatar_url)} alt="Avatar" />
-=======
-                                        <img src={getAvatarUrl(post.original_post.author.avatar_url)} alt="Avatar" />
->>>>>>> origin/main
                                     ) : (
                                         <div className="initial-avatar-mini">{(post.original_post.author?.first_name || 'U')[0]}</div>
                                     )
@@ -557,11 +529,7 @@ const SocialPostCard = ({
                         <ExpandableText text={post.original_post.content} maxLines={5} className="repost-text-body" />
                         {post.original_post.media_url && (
                             <div className="repost-media-mini">
-<<<<<<< HEAD
                                 <img src={resolveMediaUrl(post.original_post.media_url)} alt="RepostMedia" />
-=======
-                                <img src={getAvatarUrl(post.original_post.media_url)} alt="RepostMedia" />
->>>>>>> origin/main
                             </div>
                         )}
                     </div>
@@ -611,11 +579,7 @@ const SocialPostCard = ({
                                     >
                                         {comment.author?.avatar_url ? (
                                             <img
-<<<<<<< HEAD
                                                 src={resolveMediaUrl(comment.author.avatar_url)}
-=======
-                                                src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : getAvatarUrl(comment.author.avatar_url)}
->>>>>>> origin/main
                                                 alt="Avatar"
                                                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                                             />
@@ -1267,11 +1231,7 @@ const SocialFeed = ({
                         <div className="profile-avatar-wrapper">
                             <div className="profile-avatar-large">
                                 {targetUserProfile.avatar_url ? (
-<<<<<<< HEAD
                                     <img src={resolveMediaUrl(targetUserProfile.avatar_url)} alt="Avatar" />
-=======
-                                    <img src={targetUserProfile.avatar_url.startsWith('http') ? targetUserProfile.avatar_url : getAvatarUrl(targetUserProfile.avatar_url)} alt="Avatar" />
->>>>>>> origin/main
                                 ) : (
                                     <span>{(targetUserProfile.first_name || targetUserProfile.name || '?')[0]}</span>
                                 )}
@@ -1456,11 +1416,7 @@ const SocialFeed = ({
                         <div className="modal-body-fb">
                             <div className="modal-user-row">
                                 <div className="user-avatar-fb">
-<<<<<<< HEAD
                                     {user?.avatar_url ? <img src={resolveMediaUrl(user.avatar_url)} alt="Avatar" /> : <User size={24} />}
-=======
-                                    {user?.avatar_url ? <img src={getAvatarUrl(user.avatar_url)} alt="Avatar" /> : <User size={24} />}
->>>>>>> origin/main
                                 </div>
                                 <div className="modal-user-info">
                                     <strong>{displayName}</strong>

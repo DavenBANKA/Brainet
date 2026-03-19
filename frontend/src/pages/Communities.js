@@ -234,7 +234,6 @@ const Communities = () => {
                     <div className="communities-list-container">
                         {filteredCommunities.length > 0 ? (
                             filteredCommunities.map(c => (
-<<<<<<< HEAD
                                 <div key={c.id} className="comm-card-elite shadow-pro">
                                     <span className="comm-type-badge">{c.member_count > 10 ? 'Populaire' : 'Nouveau'}</span>
 
@@ -251,29 +250,6 @@ const Communities = () => {
                                         <div className="comm-member-count">
                                             <Sparkles size={14} className="sparkle-gold" />
                                             <span>{c.member_count || 0} membres actifs</span>
-=======
-                                <div key={c.id} className="comm-list-item">
-                                    <div className="comm-list-left">
-                                        <div className="comm-avatar-circle">
-                                            {c.avatar_url ? (
-                                                <img src={`http://localhost:5000${c.avatar_url}`} alt={c.name} />
-                                            ) : (
-                                                <Users size={24} />
-                                            )}
-                                        </div>
-                                        
-                                        <div className="comm-list-info">
-                                            <h3 className="comm-list-title">{c.name}</h3>
-                                            <p className="comm-list-desc">{c.description || "Un espace dédié à la recherche et au partage de connaissances."}</p>
-                                            <div className="comm-list-meta">
-                                                <span className="meta-item">
-                                                    <Users size={14} />
-                                                    {c.member_count || 0} membres
-                                                </span>
-                                                <span className="meta-divider">•</span>
-                                                <span className="meta-item">Public</span>
-                                            </div>
->>>>>>> origin/main
                                         </div>
                                     </div>
                                     

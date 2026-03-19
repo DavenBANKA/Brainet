@@ -48,14 +48,6 @@ const Profile = () => {
         streak: 0
     });
     const [leaderboard, setLeaderboard] = useState([]);
-<<<<<<< HEAD
-=======
-    const [activeTab, setActiveTab] = useState('posts');
-    const [relationships, setRelationships] = useState([]);
-    const [loadingRelationships, setLoadingRelationships] = useState(false);
-    const [showSuggestionsModal, setShowSuggestionsModal] = useState(false);
-    const [allSuggestions, setAllSuggestions] = useState([]);
->>>>>>> origin/main
 
     const [profileData, setProfileData] = useState({
         firstName: '',
@@ -128,65 +120,6 @@ const Profile = () => {
         }
     };
 
-<<<<<<< HEAD
-=======
-    const fetchRelationships = async () => {
-        if (!profileUserId) return;
-        setLoadingRelationships(true);
-        try {
-            const endpoint = activeTab === 'followers' 
-                ? `/social/followers/${profileUserId}/student`
-                : `/social/following/${profileUserId}/student`;
-            
-            console.log('Fetching relationships from:', endpoint);
-            const { data } = await axios.get(endpoint);
-            console.log('Relationships data:', data);
-            setRelationships(data || []);
-        } catch (error) {
-            console.error('Error fetching relationships:', error);
-            setRelationships([]);
-        } finally {
-            setLoadingRelationships(false);
-        }
-    };
-
-    const fetchAllSuggestions = async () => {
-        try {
-            const { data } = await axios.get('/gamification/leaderboard?limit=50');
-            const filtered = data.filter(l => String(l.student_id) !== String(profileUserId));
-            setAllSuggestions(filtered);
-        } catch (error) {
-            console.error('Error fetching all suggestions:', error);
-            setAllSuggestions([]);
-        }
-    };
-
-    const handleShowAllSuggestions = () => {
-        setShowSuggestionsModal(true);
-        fetchAllSuggestions();
-    };
-
-    const handleTabChange = (tab) => {
-        setActiveTab(tab);
-    };
-
-    const handleFollowFromList = async (targetId, targetType) => {
-        try {
-            const { data } = await axios.post('/social/follow', {
-                followerId: user.id,
-                followerType: 'student',
-                followingId: targetId,
-                followingType: targetType || 'student'
-            });
-            
-            // Refresh relationships
-            fetchRelationships();
-        } catch (error) {
-            console.error('Error following:', error);
-        }
-    };
-
->>>>>>> origin/main
     const handleToggleFollow = async () => {
         try {
             const { data } = await axios.post('/social/follow', {
@@ -376,15 +309,9 @@ const Profile = () => {
                             <div className="profile-identity-info">
                                 <div className="name-row">
                                     <h1>{profileData.firstName} {profileData.lastName}</h1>
-<<<<<<< HEAD
                                     <span className="verified-badge" title="Compte vérifié">
                                         <ShieldCheck size={18} fill="#0a66c2" color="white" />
                                     </span>
-=======
-                                    {profileData.badge_type && (
-                                        <BadgeIcon type={profileData.badge_type} size={50} />
-                                    )}
->>>>>>> origin/main
                                 </div>
                                 <div className="profile-alias">
                                     {generateAlias()}
@@ -548,17 +475,9 @@ const Profile = () => {
                         </div>
                     </section>
 
-<<<<<<< HEAD
                     <section className="profile-card mt-3 suggestions-card">
                         <div className="card-header">
                             <h3>Membres suggérés</h3>
-=======
-                    {/* Suggestions */}
-                    <section className="profile-card mt-3">
-                        <div className="card-header-simple">
-                            <h3>Suggestions</h3>
-                            <button className="btn-text-link" onClick={handleShowAllSuggestions}>Voir tout</button>
->>>>>>> origin/main
                         </div>
                         <div className="suggestions-list-pro">
                             {leaderboard.filter(l => String(l.student_id) !== String(profileUserId)).slice(0, 3).map((l, i) => (

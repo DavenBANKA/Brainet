@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 // Force CSS refresh
@@ -33,16 +32,9 @@ import {
     ExternalLink
 } from 'lucide-react';
 import { resolveMediaUrl } from '../utils/mediaUrl';
-=======
-import React, { useState, useEffect } from 'react';
->>>>>>> origin/main
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import SocialFeed from '../components/SocialFeed';
-<<<<<<< HEAD
-=======
-import './Profile.css';
->>>>>>> origin/main
 
 const SocialPage = () => {
     const { user } = useAuth();
@@ -52,7 +44,6 @@ const SocialPage = () => {
 
     // Si il y a un paramètre user, rediriger vers la page Profile
     useEffect(() => {
-<<<<<<< HEAD
         if (userIdToFetch) fetchData();
     }, [targetUserId, user?.id]);
 
@@ -63,10 +54,6 @@ const SocialPage = () => {
             setRelationships(data);
         } catch (error) {
             console.error("Error fetching relationships", error);
-=======
-        if (targetUserId) {
-            navigate(`/dashboard/profile?user=${targetUserId}`, { replace: true });
->>>>>>> origin/main
         }
     }, [targetUserId, navigate]);
 
@@ -75,7 +62,6 @@ const SocialPage = () => {
         return null; // Redirection en cours
     }
 
-<<<<<<< HEAD
     if (!profileData) return <div style={{ padding: '40px', textAlign: 'center' }}>Profil introuvable.</div>;
 
     const displayName = profileData.displayName || (profileData.first_name ? `${profileData.first_name} ${profileData.last_name || ''}` : profileData.name || 'Étudiant Anonyme');
@@ -354,14 +340,6 @@ const SocialPage = () => {
                     </div>
                 </div>
             )}
-=======
-    return (
-        <div className="social-page-container">
-            <SocialFeed 
-                user={user}
-                filterMode="global"
-            />
->>>>>>> origin/main
         </div>
     );
 };

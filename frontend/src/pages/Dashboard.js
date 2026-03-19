@@ -223,11 +223,7 @@ const Dashboard = () => {
               <div className="elite-profile-header">
                 <div className={`elite-avatar-box ${user?.avatar_url ? 'no-bg' : ''}`}>
                   {user?.avatar_url ? (
-<<<<<<< HEAD
                     <img src={resolveMediaUrl(user.avatar_url)} alt="Profil" className="elite-avatar-img" />
-=======
-                    <img src={getAvatarUrl(user.avatar_url)} alt="Profil" className="elite-avatar-img" />
->>>>>>> origin/main
                   ) : (
                     <>{(user?.firstName || user?.first_name || user?.name || user?.email || '?')[0].toUpperCase()}{(user?.lastName || user?.last_name || '')[0]?.toUpperCase()}</>
                   )}
@@ -489,11 +485,7 @@ const Dashboard = () => {
                     <div className="leader-profile-flow">
                       <div className={`leader-avatar-mini ${entry.student?.avatar_url ? 'has-img' : ''}`}>
                         {entry.student?.avatar_url ? (
-<<<<<<< HEAD
                           <img src={resolveMediaUrl(entry.student.avatar_url)} alt="avatar" />
-=======
-                          <img src={getAvatarUrl(entry.student.avatar_url)} alt="avatar" />
->>>>>>> origin/main
                         ) : (
                           <>{entry.student.firstName?.[0]}</>
                         )}

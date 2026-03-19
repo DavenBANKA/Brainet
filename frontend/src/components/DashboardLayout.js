@@ -175,11 +175,7 @@ const DashboardLayout = () => {
               <div className="sidebar-id-stack">
                 <div className={`sidebar-avatar ${user?.avatar_url ? 'has-img' : ''}`}>
                   {user?.avatar_url ? (
-<<<<<<< HEAD
                     <img src={resolveMediaUrl(user.avatar_url)} alt="Moi" />
-=======
-                    <img src={getAvatarUrl(user.avatar_url)} alt="Moi" />
->>>>>>> origin/main
                   ) : (
                     getInitials(userName)
                   )}
@@ -461,11 +457,7 @@ const DashboardLayout = () => {
                   <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/profile')}>
                     <div className={`nav-avatar-mini ${user?.avatar_url ? 'no-bg' : ''}`}>
                       {user?.avatar_url ? (
-<<<<<<< HEAD
                         <img src={resolveMediaUrl(user.avatar_url)} alt="Moi" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
-=======
-                        <img src={getAvatarUrl(user.avatar_url)} alt="Moi" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
->>>>>>> origin/main
                       ) : (
                         getInitials(userName)
                       )}

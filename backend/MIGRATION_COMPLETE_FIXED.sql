@@ -233,3 +233,33 @@ AND table_schema = 'public'
 ORDER BY table_name, column_name;
 
 SELECT '✅ MIGRATION COMPLÈTE TERMINÉE - Tous les IDs Firebase sont supportés !' as status;
+
+-- ============================================
+-- CORRECTIONS FINALES VPS (2026-03-19)
+-- ============================================
+-- Application des correctifs pour colonnes UUID manquées dans la migration initiale
+-- Validées en prod via test curl - sans erreur de type
+
+-- 1. organization_groups.creator_id: UUID → VARCHAR(255)
+-- Correspond à student Firebase ID (created_by en VARCHAR fonctionne, creator_id restait UUID)
+ALTER TABLE IF EXISTS public.organization_groups 
+  ALTER COLUMN creator_id TYPE VARCHAR(255) USING CASE 
+    WHEN creator_id IS NULL THEN NULL 
+    ELSE creator_id::text 
+  END;
+
+-- 2. student_notifications.organization_id: UUID → VARCHAR(255)
+-- FK vers organizations(id) qui est en VARCHAR - correction pour alignement complet
+ALTER TABLE IF EXISTS public.student_notifications 
+  ALTER COLUMN organization_id TYPE VARCHAR(255) USING CASE 
+    WHEN organization_id IS NULL THEN NULL 
+    ELSE organization_id::text 
+  END;
+
+-- Vérification post-correction (run check)
+-- SELECT 
+--   table_name, column_name, data_type 
+-- FROM information_schema.columns 
+-- WHERE (column_name IN ('creator_id', 'organization_id')) 
+--   AND table_name IN ('organization_groups', 'student_notifications')
+--   AND table_schema = 'public';

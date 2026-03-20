@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SocialFeed from '../components/SocialFeed';
+import EliteLoading from '../components/EliteLoading';
 import './StudentGroup.css';
 
 const StudentGroup = () => {
@@ -181,12 +182,7 @@ const StudentGroup = () => {
         }
     };
 
-    if (loading) return (
-        <div className="module-detail-loading">
-            <div className="spinner"></div>
-            <p>Chargement du flux d'équipe...</p>
-        </div>
-    );
+    if (loading) return <EliteLoading />;
 
     return (
         <div className="student-group-page">

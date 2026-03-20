@@ -577,7 +577,7 @@ body {
 /* --- Layout Adjusment for Top Nav --- */
 .top-nav-layout .dashboard-main {
   margin-left: 0;
-  margin-top: 52px;
+  margin-top: 60px;
   overflow: visible !important;
 }
 
@@ -639,7 +639,7 @@ body {
 }
 
 .page-content {
-  padding: 1rem 44px 1rem 1rem;
+  padding: 0;
   width: 100%;
   max-width: 100%;
   margin: 0;

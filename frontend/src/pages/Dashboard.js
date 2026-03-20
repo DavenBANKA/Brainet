@@ -33,11 +33,13 @@ import {
   LogOut,
   Target,
   ShieldCheck,
-  Smartphone
+  Smartphone,
+  Loader2
 } from 'lucide-react';
 import SocialFeed from '../components/SocialFeed';
 import NotificationCenter from '../components/NotificationCenter';
 import BadgeIcon from '../components/BadgeIcon';
+import EliteLoading from '../components/EliteLoading';
 import AppInstallModal from '../components/AppInstallModal';
 import { getAvatarUrl } from '../utils/imageUtils';
 import './Dashboard.css';
@@ -69,6 +71,8 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [userStats, setUserStats] = useState({ xp_points: 0, level: 1, streak: 0, activity_history: [] });
   const [leaderboard, setLeaderboard] = useState([]);
+  const [followedIds, setFollowedIds] = useState(new Set());
+  const [loadingFollow, setLoadingFollow] = useState(new Set());
   const [groups, setGroups] = useState([]);
   const [trendingGroups, setTrendingGroups] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
@@ -82,6 +86,7 @@ const Dashboard = () => {
   const [smartDigest, setSmartDigest] = useState(null);
   const [unreadCounts, setUnreadCounts] = useState({ notifications: 0, messages: 0 });
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [showLeftMore, setShowLeftMore] = useState(false);
 
   const leftSidebarRef = useRef(null);
   const rightSidebarRef = useRef(null);
@@ -93,7 +98,7 @@ const Dashboard = () => {
       const statsUrl = role === 'organization' ? `/organization/${user.id}/stats` : `/gamification/stats/${user.id}/student`;
       const rankIdField = role === 'organization' ? 'organization_id' : 'student_id';
 
-      const [enrollRes, statsRes, leaderRes, groupsRes, trendingRes, recoRes, matchRes, reviewRes, notificationsRes] = await Promise.all([
+      const [enrollRes, statsRes, leaderRes, groupsRes, trendingRes, recoRes, matchRes, reviewRes, notificationsRes, followRes] = await Promise.all([
         axios.get(`/students/${user.id}/enrollments`).catch(err => { console.error("Enrollments fail", err); return { data: [] }; }),
         axios.get(statsUrl).catch(err => ({ data: { xp_points: 0, level: 1, streak: 0, activity_history: [] } })),
         axios.get('/gamification/leaderboard').catch(err => ({ data: [] })),
@@ -102,8 +107,13 @@ const Dashboard = () => {
         axios.get('/social/recommendations/courses').catch(err => ({ data: [] })),
         axios.get(`/social/matchmaking/${user.id}`).catch(err => ({ data: [] })),
         axios.get(`/evaluations/review/${user.id}`).catch(err => ({ data: [] })),
-        axios.get(`/students/${user.id}/notifications`).catch(err => ({ data: [] }))
+        axios.get(`/students/${user.id}/notifications`).catch(err => ({ data: [] })),
+        axios.get(`/social/profile/${user.id}/following`).catch(err => ({ data: [] }))
       ]);
+
+      const followData = followRes?.data || [];
+      const followedSet = new Set(followData.map(f => String(f.following_id)));
+      setFollowedIds(followedSet);
 
       const allNotifications = notificationsRes.data || [];
       const unreadNotifications = allNotifications.filter(n => !n.read && n.type !== 'direct_message').length;
@@ -175,6 +185,47 @@ const Dashboard = () => {
       setLoading(false);
     }
   }, [user]);
+  const handleToggleFollow = useCallback(async (targetId) => {
+    if (!user?.id || loadingFollow.has(String(targetId))) {
+      console.log('Skipping follow: no user ID or already loading', { userId: user?.id, targetId, loading: loadingFollow.has(String(targetId)) });
+      return;
+    }
+    
+    console.log(`Attempting to toggle follow for user: ${targetId}`);
+    setLoadingFollow(prev => new Set(prev).add(String(targetId)));
+    
+    try {
+      const { data } = await axios.post('/social/follow', {
+        followerId: user.id,
+        followerType: role || 'student',
+        followingId: targetId,
+        followingType: 'student'
+      });
+      
+      console.log('Follow response:', data);
+      
+      setFollowedIds(prev => {
+        const next = new Set(prev);
+        if (data.followed) {
+          next.add(String(targetId));
+          console.log(`Successfully followed: ${targetId}`);
+        } else {
+          next.delete(String(targetId));
+          console.log(`Successfully unfollowed: ${targetId}`);
+        }
+        return next;
+      });
+    } catch (err) {
+      console.error('Follow error:', err);
+      alert("Erreur lors de l'action de suivi.");
+    } finally {
+      setLoadingFollow(prev => {
+        const next = new Set(prev);
+        next.delete(String(targetId));
+        return next;
+      });
+    }
+  }, [user, role, loadingFollow]);
 
   useEffect(() => {
     fetchData();
@@ -190,12 +241,7 @@ const Dashboard = () => {
   }, [fetchData]);
 
   if (loading) {
-    return (
-      <div className="elite-loading-container">
-        <div className="elite-loading-spinner"></div>
-        <p>Synchronisation avec l'Espace Élite...</p>
-      </div>
-    );
+    return <EliteLoading />;
   }
 
   const activeEnrollments = enrollments.filter(e => e?.status === 'active');
@@ -249,21 +295,25 @@ const Dashboard = () => {
               </div>
 
               <nav className="elite-quick-actions">
-                <div className="elite-action-item" onClick={() => navigate('/dashboard/rewards')}>
-                  <div className="action-icon-circle purple"><Award size={18} /></div>
-                  <span>Boutique Élite</span>
+                {/* Actions rapides récentes : messages, groupes privés, éléments critiques */}
+                <div className="elite-action-item" onClick={() => navigate('/dashboard/messages')}>
+                  <div className="action-icon-circle blue"><MessageSquare size={18} /></div>
+                  <span>Messages</span>
                 </div>
-                <div className="elite-action-item" onClick={() => navigate('/dashboard/courses')}>
-                  <div className="action-icon-circle blue"><BookOpen size={18} /></div>
-                  <span>Mes Formations</span>
+                <div className="elite-action-item" onClick={() => navigate('/dashboard/private-groups')}>
+                  <div className="action-icon-circle purple"><Users size={18} /></div>
+                  <span>Groupes privés</span>
                 </div>
-                <div className="elite-action-item" onClick={() => navigate('/dashboard/favorites')}>
-                  <div className="action-icon-circle orange"><Bookmark size={18} /></div>
-                  <span>Mes Favoris</span>
+                <div className="elite-action-item" onClick={() => navigate('/dashboard/notifications')}>
+                  <div className="action-icon-circle orange"><Bell size={18} /></div>
+                  <span>Alertes</span>
                 </div>
-                <div className="elite-action-item" onClick={() => navigate('/dashboard/settings')}>
-                  <div className="action-icon-circle grey"><MoreHorizontal size={18} /></div>
-                  <span>Paramètres</span>
+                {/* Menu “Autre” avec les trois points qui ouvre un popup centré */}
+                <div className="elite-action-item more-options-elite-left" onClick={() => setShowLeftMore(true)}>
+                  <div className="action-icon-circle grey">
+                    <MoreHorizontal size={18} />
+                  </div>
+                  <span>Autre</span>
                 </div>
                 <div className="elite-action-item" onClick={() => setShowInstallModal(true)}>
                   <div className="action-icon-circle blue"><Smartphone size={18} /></div>
@@ -421,201 +471,116 @@ const Dashboard = () => {
             </section>
           )}
 
-          <div className="feed-header-elite">
-            <h3>{feedTab === 0 ? "FIL D'ACTUALITÉ ACADÉMIQUE" : "MES CERCLES D'EXPERTISE"}</h3>
-            <div className="feed-nav-bundle">
-              <button className={`feed-nav-arrow ${feedTab === 0 ? 'disabled' : ''}`} onClick={() => setFeedTab(0)}><ChevronLeft size={16} /></button>
-              <div className="feed-filter-dots">
-                <div className={`dot ${feedTab === 0 ? 'active' : ''}`} onClick={() => setFeedTab(0)}></div>
-                <div className={`dot ${feedTab === 1 ? 'active' : ''}`} onClick={() => setFeedTab(1)}></div>
+          <div className="elite-center-feed-frame">
+            <div className="feed-header-elite">
+              <div className="feed-tabs-container">
+                <button
+                  className={`feed-tab-item ${feedTab === 0 ? 'active' : ''}`}
+                  onClick={() => setFeedTab(0)}
+                >
+                  POUR VOUS
+                  {feedTab === 0 && <div className="tab-indicator" />}
+                </button>
+                <button
+                  className={`feed-tab-item ${feedTab === 1 ? 'active' : ''}`}
+                  onClick={() => setFeedTab(1)}
+                >
+                  COMMUNAUTÉS
+                  {feedTab === 1 && <div className="tab-indicator" />}
+                </button>
               </div>
-              <button className={`feed-nav-arrow ${feedTab === 1 ? 'disabled' : ''}`} onClick={() => setFeedTab(1)}><ChevronRight size={16} /></button>
             </div>
-          </div>
 
-          <SocialFeed
-            user={user}
-            role={role}
-            filterMode={feedTab === 0 ? 'global' : 'groups'}
-            groups={groups}
-            onRefreshGroups={fetchData}
-            hideInternalProfileHeader={true}
-          />
+            <SocialFeed
+              user={user}
+              role={role}
+              filterMode={feedTab === 0 ? 'global' : 'groups'}
+              groups={groups}
+              onRefreshGroups={fetchData}
+              hideInternalProfileHeader={true}
+            />
+          </div>
         </main>
 
-        {/* 3rd COLUMN: ANALYTICS & RANKING */}
+        {/* 3rd COLUMN: X-STYLE WIDGETS */}
         <aside className="fb-right-column">
           <div className="sticky-wrapper" ref={rightSidebarRef}>
 
-            <div className="elite-sidebar-widget analytics-clinical">
-              <h4 className="elite-widget-title">METRICS DE PERFORMANCE</h4>
-              <div className="clinical-stats-grid">
-                <div className="clinical-item">
-                  <span className="c-label">RANG</span>
-                  <span className="c-value blue">#{leaderboard.findIndex(l => l[role === 'organization' ? 'organization_id' : 'student_id'] === user.id) + 1 || '--'}</span>
-                </div>
-                <div className="clinical-item">
-                  <span className="c-label">COURS</span>
-                  <span className="c-value">{enrollments.length}</span>
-                </div>
-                <div className="clinical-item">
-                  <span className="c-label">SCORE IA</span>
-                  <span className="c-value orange">{overallProgress}%</span>
-                </div>
-              </div>
-              <div className="activity-graph-elite">
-                <div className="graph-header">Activité Hebdomadaire</div>
-                <div className="graph-bars-track">
-                  {[40, 60, 35, 90, 75, 45, 20].map((h, i) => (
-                    <div key={i} className="elite-bar-container">
-                      <div className="elite-bar-fill" style={{ height: `${h}%` }}></div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+            {/* Subscribe to Premium (X Style) */}
+            <div className="x-widget-card subscribe-premium">
+              <h3>S'abonner à Premium</h3>
+              <p>Abonnez-vous pour débloquer de nouvelles fonctionnalités et profiter de l'expérience IA complète.</p>
+              <button className="x-premium-btn">S'abonner</button>
             </div>
 
-            <div className="elite-sidebar-widget ranking-system-elite">
-              <h4 className="elite-widget-title">PIONNIERS DE LA CONNAISSANCE</h4>
-              <div className="elite-leader-list">
-                {leaderboard.slice(0, 4).map((entry, index) => (
-                  <div key={index} className={`elite-leader-entry ${index === 0 ? 'top-one' : ''}`} onClick={() => navigate(`/dashboard/profile?user=${entry.student_id}`)} style={{ cursor: 'pointer' }}>
-                    <div className="leader-rank-box">{index + 1}</div>
-                    <div className="leader-profile-flow">
-                      <div className={`leader-avatar-mini ${entry.student?.avatar_url ? 'has-img' : ''}`}>
-                        {entry.student?.avatar_url ? (
-                          <img src={getAvatarUrl(entry.student.avatar_url)} alt="avatar" />
-                        ) : (
-                          <>{entry.student.firstName?.[0]}</>
-                        )}
+            {/* Who to follow (Qui suivre) */}
+            <div className="x-widget-card who-to-follow">
+              <h3>Qui suivre</h3>
+              <div className="follow-list">
+                {leaderboard
+                  .filter(entry => String(entry.user_id) !== String(user?.id))
+                  .slice(0, 3)
+                  .map((entry, idx) => {
+                    const isFollowed = followedIds.has(String(entry.user_id));
+                    const isLoading = loadingFollow.has(String(entry.user_id));
+
+                    return (
+                      <div key={entry.user_id || idx} className="follow-item" onClick={() => navigate(`/dashboard/profile?user=${entry.user_id}`)}>
+                        <div className="follow-avatar">
+                          {entry.student?.avatar_url ? (
+                            <img src={getAvatarUrl(entry.student.avatar_url)} alt={entry.student.first_name} />
+                          ) : (
+                            <div className="avatar-placeholder">{entry.student.first_name?.[0] || 'U'}</div>
+                          )}
+                        </div>
+                        <div className="follow-info">
+                          <strong>{entry.student.first_name} {entry.student.last_name || ''}</strong>
+                          <span>@{entry.student.first_name?.toLowerCase()}{entry.student.last_name?.substring(0, 1).toLowerCase()}</span>
+                        </div>
+                        <button
+                          className={`x-follow-btn ${isFollowed ? 'following' : ''}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleToggleFollow(entry.user_id);
+                          }}
+                          disabled={isLoading}
+                        >
+                          {isLoading ? '...' : isFollowed ? 'Désabonner' : 'Suivre'}
+                        </button>
                       </div>
-                      <div className="leader-info-stack">
-                        <span className="leader-name">{entry.student.firstName} {entry.student.lastName}</span>
-                        <span className="leader-xp">{entry.xp_points} XP</span>
-                      </div>
-                    </div>
-                    {index === 0 && <Trophy size={14} className="elite-trophy-icon" />}
+                    );
+                  })}
+              </div>
+              <button className="show-more-link" onClick={() => navigate('/dashboard/communities')}>Afficher plus</button>
+            </div>
+
+            {/* Today's News (Tendances) */}
+            <div className="x-widget-card trending-topics">
+              <h3>Tendances pour vous</h3>
+              <div className="trending-list">
+                {trendingGroups.slice(0, 5).map((group, idx) => (
+                  <div key={idx} className="trending-item" onClick={() => navigate(`/dashboard/group/${group.id}`)}>
+                    <span className="trending-meta">Tendance dans {group.category || 'Formation'}</span>
+                    <strong>#{group.name.replace(/\s+/g, '')}</strong>
+                    <span className="trending-stats">{group.member_count} membres participent</span>
                   </div>
                 ))}
               </div>
+              <button className="show-more-link" onClick={() => navigate('/dashboard/communities')}>Afficher plus</button>
             </div>
 
-            {reviewItems.length > 0 && (
-              <div className="elite-sidebar-widget memory-boost-engine">
-                <div className="boost-header">
-                  <h4 className="elite-widget-title">MEMORY FLOW</h4>
-                  <span className="boost-badge">Review</span>
-                </div>
-                <p className="boost-desc">Optimisez votre mémorisation avec la répétition espacée.</p>
-                <div className="review-stack">
-                  {reviewItems.slice(0, 3).map((item, idx) => (
-                    <div key={idx} className="review-card-pro">
-                      <div className="review-progress-mini">
-                        <div className="progress-circle-inner" style={{ borderTopColor: '#f59e0b' }}></div>
-                      </div>
-                      <div className="review-body">
-                        <strong>Concept à réviser</strong>
-                        <p>{item.question_data?.question?.substring(0, 45) || "Question d'examen"}...</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <button className="start-review-btn">Démarrer la session</button>
-              </div>
-            )}
-
-            {recommendations.length > 0 && (
-              <div className="elite-sidebar-widget suggestions-engine">
-                <h4 className="elite-widget-title">SUGGÉRÉ POUR VOUS</h4>
-                <div className="suggestions-stack">
-                  {recommendations.slice(0, 2).map((reco, idx) => (
-                    <div key={idx} className="suggestion-item-pro" onClick={() => navigate(`/choose-course?pref=${reco.title}`)}>
-                      <div className="s-visual">
-                        <div className="s-icon"><Zap size={14} /></div>
-                      </div>
-                      <div className="s-info">
-                        <strong>{reco.title}</strong>
-                        <span>Parcours recommandé</span>
-                      </div>
-                      <ArrowRight size={14} className="s-link-arrow" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            {/* Footer Links (X style) */}
+            <div className="x-footer-links">
+              <nav>
+                <a href="#">Conditions d'utilisation</a>
+                <a href="#">Politique de Confidentialité</a>
+                <a href="#">Accessibilité</a>
+                <p>© 2026 Brainet Corp.</p>
+              </nav>
+            </div>
 
           </div>
         </aside>
-
-        {/* 4th COLUMN: PERSISTENT RIGHT NAV SIDEBAR */}
-        <nav className="fb-right-nav-sidebar">
-          <div className="sidebar-nav-inner">
-            <NavLink to="/dashboard/private-groups" className={({ isActive }) => `nav-item-elite ${isActive ? 'active' : ''}`}>
-              <Users size={20} />
-              <span className="premium-tooltip">Groupes Privés</span>
-            </NavLink>
-
-
-            <NavLink to="/dashboard/messages" className={({ isActive }) => `nav-item-elite ${isActive ? 'active' : ''}`}>
-              <MessageSquare size={20} />
-              {unreadCounts.messages > 0 && <span className="nav-badge-elite">{unreadCounts.messages}</span>}
-              <span className="premium-tooltip">Messages</span>
-            </NavLink>
-
-            <NavLink to="/dashboard/notifications" className={({ isActive }) => `nav-item-elite ${isActive ? 'active' : ''}`}>
-              <Bell size={20} />
-              {unreadCounts.notifications > 0 && <span className="nav-badge-elite">{unreadCounts.notifications}</span>}
-              <span className="premium-tooltip">Alertes</span>
-            </NavLink>
-
-            <NavLink to="/dashboard/favorites" className={({ isActive }) => `nav-item-elite ${isActive ? 'active' : ''}`}>
-              <Bookmark size={20} />
-              <span className="premium-tooltip">Mes Favoris</span>
-            </NavLink>
-
-            <NavLink to="/dashboard/constellation" className={({ isActive }) => `nav-item-elite ${isActive ? 'active' : ''}`}>
-              <BarChart3 size={20} />
-              <span className="premium-tooltip">Analytics</span>
-            </NavLink>
-
-            <NavLink to="/dashboard/calendar" className={({ isActive }) => `nav-item-elite ${isActive ? 'active' : ''}`}>
-              <Calendar size={20} />
-              <span className="premium-tooltip">Mon Planning</span>
-            </NavLink>
-
-            <NavLink to="/dashboard/rewards" className={({ isActive }) => `nav-item-elite ${isActive ? 'active' : ''}`}>
-              <Trophy size={20} />
-              <span className="premium-tooltip">Succès & Badges</span>
-            </NavLink>
-
-            <NavLink to="/dashboard/feedback" className={({ isActive }) => `nav-item-elite feedback-item ${isActive ? 'active' : ''}`}>
-              <MessageCircle size={20} />
-              <span className="premium-tooltip">Feedback</span>
-            </NavLink>
-
-            <NavLink to="/dashboard/help" className={({ isActive }) => `nav-item-elite help-item ${isActive ? 'active' : ''}`}>
-              <LifeBuoy size={20} />
-              <span className="premium-tooltip">Aide Ceritox</span>
-            </NavLink>
-
-            <div className="more-options-elite">
-              <div className="nav-item-elite">
-                <MoreHorizontal size={20} />
-                <span className="premium-tooltip">Plus</span>
-              </div>
-              <div className="more-popup-premium">
-                <NavLink to="/dashboard/settings" className="more-popup-item">
-                  <Settings size={16} />
-                  <span>Paramètres</span>
-                </NavLink>
-                <div className="more-popup-item" onClick={() => logout()}>
-                  <LogOut size={16} />
-                  <span>Déconnexion</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </nav>
 
         </div>
       </div>
@@ -624,6 +589,43 @@ const Dashboard = () => {
         isOpen={showInstallModal} 
         onClose={() => setShowInstallModal(false)} 
       />
+
+      {showLeftMore && (
+        <div className="elite-overlay" onClick={() => setShowLeftMore(false)}>
+          <div className="elite-modal" onClick={(e) => e.stopPropagation()}>
+            <h3 className="elite-modal-title">Navigation rapide</h3>
+            <div className="elite-modal-actions">
+              <NavLink to="/dashboard/courses" className="more-popup-item" onClick={() => setShowLeftMore(false)}>
+                <BookOpen size={18} />
+                <span>Mes formations</span>
+              </NavLink>
+              <NavLink to="/dashboard/rewards" className="more-popup-item" onClick={() => setShowLeftMore(false)}>
+                <Award size={18} />
+                <span>Boutique Élite</span>
+              </NavLink>
+              <NavLink to="/dashboard/favorites" className="more-popup-item" onClick={() => setShowLeftMore(false)}>
+                <Bookmark size={18} />
+                <span>Mes favoris</span>
+              </NavLink>
+              <NavLink to="/dashboard/settings" className="more-popup-item" onClick={() => setShowLeftMore(false)}>
+                <Settings size={18} />
+                <span>Paramètres</span>
+              </NavLink>
+              <button
+                type="button"
+                className="more-popup-item more-popup-logout"
+                onClick={() => {
+                  setShowLeftMore(false);
+                  logout();
+                }}
+              >
+                <LogOut size={18} />
+                <span>Déconnexion</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

@@ -14,6 +14,7 @@ import {
     Download,
     Users
 } from 'lucide-react';
+import EliteLoading from '../components/EliteLoading';
 import './ConstellationPage.css';
 
 const AnalyticsPage = () => {
@@ -64,12 +65,7 @@ const AnalyticsPage = () => {
         }
     };
 
-    if (loading) return (
-        <div className="analytics-loading">
-            <div className="elite-spinner"></div>
-            <p>ANALYSE DES DONNÉES EN COURS...</p>
-        </div>
-    );
+    if (loading) return <EliteLoading />;
 
     // Safe Fallbacks for Charts
     const rawActivity = stats?.activityChart || { week: [], month: [] };

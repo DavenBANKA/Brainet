@@ -3,7 +3,7 @@
    ============================================ */
 
 :root {
-    --li-bg: #f3f2ef;
+    --li-bg: var(--bg-primary);
     --li-card-bg: #ffffff;
     --li-primary: #0a66c2;
     --li-primary-hover: #004182;

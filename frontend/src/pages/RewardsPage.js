@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { VerifiedBadge, GoldBadge, GovernmentBadge } from '../components/RealBadges';
+import EliteLoading from '../components/EliteLoading';
 import './RewardsPage.css';
 
 const RewardsPage = () => {
@@ -83,14 +84,7 @@ const RewardsPage = () => {
     const progressXP = userStats.xp_points - xpBase;
     const progressPercent = Math.min(100, (progressXP / 500) * 100);
 
-    if (loading) return (
-        <div className="fb-dashboard-container">
-            <div className="elite-loader-container fadeIn">
-                <div className="elite-spinner"></div>
-                <p className="loading-text-elite">SYNCHRONISATION DES SUCCÈS...</p>
-            </div>
-        </div>
-    );
+    if (loading) return <EliteLoading />;
 
     return (
         <div className="rewards-elite-container fadeIn">

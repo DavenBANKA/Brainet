@@ -18,6 +18,7 @@ import {
   PlayCircle
 } from 'lucide-react';
 import AIChatAssistant from '../components/AIChatAssistant';
+import EliteLoading from '../components/EliteLoading';
 import './MyCourses.css';
 
 const MyCourses = () => {
@@ -86,12 +87,7 @@ const MyCourses = () => {
   };
 
   if (loading) {
-    return (
-      <div className="module-detail-loading">
-        <div className="spinner"></div>
-        <p>Chargement...</p>
-      </div>
-    );
+    return <EliteLoading />;
   }
 
   const progress = selectedEnrollment

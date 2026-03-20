@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import AIChatAssistant from '../components/AIChatAssistant';
 import { feedbackService } from '../services/feedbackService';
+import EliteLoading from '../components/EliteLoading';
 import { useAuth } from '../context/AuthContext';
 import './ModuleDetail.css';
 
@@ -123,12 +124,7 @@ const ModuleDetail = () => {
   };
 
   if (loading) {
-    return (
-      <div className="module-detail-loading">
-        <div className="spinner"></div>
-        <p>Initialisation de la session élite...</p>
-      </div>
-    );
+    return <EliteLoading />;
   }
 
   if (!module) {

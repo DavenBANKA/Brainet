@@ -14,6 +14,7 @@ import {
   Bookmark
 } from 'lucide-react';
 import AIChatAssistant from '../components/AIChatAssistant';
+import EliteLoading from '../components/EliteLoading';
 import './CourseOverview.css';
 
 const CourseOverview = () => {
@@ -89,11 +90,7 @@ const CourseOverview = () => {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '60px' }}>
-        <div className="spinner"></div>
-      </div>
-    );
+    return <EliteLoading />;
   }
 
   if (!enrollment) {

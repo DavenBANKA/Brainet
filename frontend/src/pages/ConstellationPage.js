@@ -58,7 +58,15 @@ const AnalyticsPage = () => {
     const fetchSocialStats = async () => {
         try {
             const res = await axios.get(`/social/analytics/${user.id}?period=${socialTimeFrame}`);
-            setSocialStats(res.data);
+            const data = res.data || {};
+            setSocialStats({
+                views: Number(data.views ?? data.engagementScore ?? 0),
+                likes: Number(data.likes ?? 0),
+                comments: Number(data.comments ?? 0),
+                newFollowers: Number(data.newFollowers ?? 0),
+                engagementHistory: Array.isArray(data.engagementHistory) ? data.engagementHistory : [],
+                followersCloud: Array.isArray(data.followersCloud) ? data.followersCloud : []
+            });
         } catch (error) {
             console.error("Social stats fetch failed", error);
         }
@@ -245,17 +253,17 @@ const AnalyticsPage = () => {
                             <div className="metric-cards-row">
                                 <div className="metric-box box-blue">
                                     <span className="m-label">Vues Totales</span>
-                                    <strong className="m-val">{socialStats.views.toLocaleString()}</strong>
+                                    <strong className="m-val">{Number(socialStats.views || 0).toLocaleString()}</strong>
                                     <div className="m-trend up"><TrendingUp size={12} /> +24%</div>
                                 </div>
                                 <div className="metric-box box-red">
                                     <span className="m-label">J'aime</span>
-                                    <strong className="m-val">{socialStats.likes.toLocaleString()}</strong>
+                                    <strong className="m-val">{Number(socialStats.likes || 0).toLocaleString()}</strong>
                                     <div className="m-trend up"><TrendingUp size={12} /> +12%</div>
                                 </div>
                                 <div className="metric-box box-green">
                                     <span className="m-label">Commentaires</span>
-                                    <strong className="m-val">{socialStats.comments.toLocaleString()}</strong>
+                                    <strong className="m-val">{Number(socialStats.comments || 0).toLocaleString()}</strong>
                                     <div className="m-trend neutral">-2%</div>
                                 </div>
                             </div>

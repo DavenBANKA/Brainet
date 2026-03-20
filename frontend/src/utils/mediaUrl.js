@@ -14,6 +14,12 @@ export const resolveMediaUrl = (value) => {
     return `http://${trimmed.slice('http//'.length)}`;
   }
 
+  // Prevent mixed-content in production when old records store localhost media URLs.
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(trimmed)) {
+    const path = trimmed.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i, '');
+    return `${API_ORIGIN}${path.startsWith('/') ? path : `/${path}`}`;
+  }
+
   if (/^https?:\/\//i.test(trimmed)) {
     return trimmed;
   }

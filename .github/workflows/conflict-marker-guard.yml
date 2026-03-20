@@ -1,0 +1,31 @@
+name: Conflict Marker Guard
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - vps-deploy
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fail on unresolved merge markers
+        run: |
+          if grep -RInE "^(<<<<<<<|=======|>>>>>>>)" -- . \
+            --exclude-dir=.git \
+            --exclude-dir=node_modules \
+            --exclude-dir=build; then
+            echo "Unresolved merge markers found."
+            exit 1
+          fi
+
+      - name: Frontend production build
+        run: |
+          cd frontend
+          npm ci || npm install
+          npm run build

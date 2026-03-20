@@ -365,14 +365,30 @@ export const socialService = {
   async incrementView(postId, viewerId) {
     ensurePostgres();
 
+    // Prefer unique viewer tracking when available; gracefully fallback if the table does not exist.
     if (viewerId) {
-      await pgPool.query(
-        `INSERT INTO social_post_views (post_id, viewer_id)
-         VALUES ($1, $2)
-         ON CONFLICT (post_id, viewer_id) DO NOTHING`,
-        [postId, viewerId]
-      );
-      return { viewed: true };
+      try {
+        await pgPool.query(
+          `INSERT INTO social_post_views (post_id, viewer_id)
+           VALUES ($1, $2)
+           ON CONFLICT (post_id, viewer_id) DO NOTHING`,
+          [postId, viewerId]
+        );
+
+        await pgPool.query(
+          `UPDATE social_posts
+           SET views_count = COALESCE(views_count, 0) + 1
+           WHERE id = $1`,
+          [postId]
+        );
+
+        return { viewed: true };
+      } catch (error) {
+        // Undefined table / relation errors in PostgreSQL.
+        if (error?.code !== '42P01') {
+          throw error;
+        }
+      }
     }
 
     await pgPool.query(`UPDATE social_posts SET views_count = COALESCE(views_count, 0) + 1 WHERE id = $1`, [postId]);

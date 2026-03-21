@@ -1278,91 +1278,9 @@ const SocialFeed = ({
                         </div>
                     </div>
                 </div>
-            ) : (!groupId && !isPublicView) ? (
-                /* EXPERTISE HUB HEADER: Specialized navigation for groups - Hidden if inside a specific group */
-                <div className="expertise-hub-header fadeInFast">
-                    <div className="hub-top-row">
-                        <div className="hub-info-row">
-                            <div className="hub-label">VOS ESPACES DE COLLABORATION</div>
-                            <p className="hub-desc">Accédez à vos cercles privés d'entreprise et à vos communautés publiques.</p>
-                        </div>
-                        <button className="create-community-btn" onClick={() => setShowCreateModal(true)}>
-                            <Plus size={16} /> CRÉER UNE COMMUNAUTÉ
-                        </button>
-                    </div>
-
-                    <div className="hub-management-grid">
-                        {/* 1. CORPORATE GROUPS SECTION */}
-                        {groups.some(g => g.group.type === 'private') && (
-                            <div className="hub-category-block">
-                                <div className="hub-mini-divider">GROUPES D'ENTREPRISE</div>
-                                <div className="hub-circles-grid">
-                                    {groups.filter(g => g.group.type === 'private').map(g => (
-                                        <div key={g.group.id} className="hub-circle-card shadow-pro" onClick={() => navigate(`/dashboard/group/${g.group.id}`)}>
-                                            <div className="circle-avatar-box private">
-                                                <Shield size={16} />
-                                            </div>
-                                            <div className="circle-mini-info">
-                                                <h4>{g.group.name}</h4>
-                                                <span className="badge-status private">Salon Privé</span>
-                                            </div>
-                                            <button className="circle-join-mini">ENTRER</button>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* 2. PUBLIC COMMUNITIES SECTION */}
-                        {groups.some(g => g.group.type === 'public') && (
-                            <div className="hub-category-block">
-                                <div className="hub-mini-divider">VOS COMMUNAUTÉS</div>
-                                <div className="hub-circles-grid">
-                                    {groups.filter(g => g.group.type === 'public').map(g => (
-                                        <div key={g.group.id} className="hub-circle-card shadow-pro" onClick={() => navigate(`/dashboard/group/${g.group.id}`)}>
-                                            <div className="circle-avatar-box public">
-                                                <Globe size={16} />
-                                            </div>
-                                            <div className="circle-mini-info">
-                                                <h4>{g.group.name}</h4>
-                                                <span className="badge-status public">Communauté Libre</span>
-                                            </div>
-                                            <button className="circle-join-mini">VOIR</button>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {groups.length === 0 && (
-                            <div className="hub-empty-circles">
-                                Vous n'avez pas encore rejoint d'espaces de collaboration.
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="hub-divider-text">DÉCOUVRIR LES COMMUNAUTÉS PUBLIQUES</div>
-                    <div className="hub-public-discovery">
-                        {publicCommunities.slice(0, 3).map(pc => {
-                            const isJoined = groups.some(g => String(g.group.id) === String(pc.id));
-                            return (
-                                <div key={pc.id} className="discovery-card">
-                                    <div className="discovery-header">
-                                        <Globe size={14} color="var(--accent-primary)" />
-                                        <strong>{pc.name}</strong>
-                                    </div>
-                                    <p>{pc.description || "Aucune description disponible."}</p>
-                                    <button
-                                        className={`discovery-join-btn ${isJoined ? 'viewed' : ''}`}
-                                        onClick={() => isJoined ? navigate(`/dashboard/group/${pc.id}`) : handleJoinPublic(pc.id)}
-                                    >
-                                        {isJoined ? 'VOIR' : 'REJOINDRE LIBREMENT'}
-                                    </button>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
+            ) : (!groupId && !isPublicView && filterMode === 'global') ? (
+                /* No expertise hub anymore, just the feed */
+                null
             ) : null}
 
             {/* MODAL: CREATE COMMUNITY */}

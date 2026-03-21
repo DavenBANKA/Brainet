@@ -21,7 +21,6 @@ import {
   X,
   Sparkles
 } from 'lucide-react';
-import { resolveMediaUrl } from '../utils/mediaUrl';
 import './Settings.css';
 
 const Settings = () => {
@@ -280,7 +279,7 @@ const Settings = () => {
               <div className="avatar-engine-row">
                 <div className="avatar-nexus-box">
                   {user.avatar_url ? (
-                    <img src={resolveMediaUrl(user.avatar_url)} alt="Avatar" className="pro-avatar-img" />
+                    <img src={`http://localhost:5000${user.avatar_url}`} alt="Avatar" className="pro-avatar-img" />
                   ) : (
                     <div className="pro-avatar-placeholder">
                       {getInitials(user.firstName + ' ' + (user.lastName || ''))}

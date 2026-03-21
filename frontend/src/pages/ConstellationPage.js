@@ -14,6 +14,7 @@ import {
     Download,
     Users
 } from 'lucide-react';
+import EliteLoading from '../components/EliteLoading';
 import './ConstellationPage.css';
 
 const AnalyticsPage = () => {
@@ -58,26 +59,13 @@ const AnalyticsPage = () => {
     const fetchSocialStats = async () => {
         try {
             const res = await axios.get(`/social/analytics/${user.id}?period=${socialTimeFrame}`);
-            const data = res.data || {};
-            setSocialStats({
-                views: Number(data.views ?? data.engagementScore ?? 0),
-                likes: Number(data.likes ?? 0),
-                comments: Number(data.comments ?? 0),
-                newFollowers: Number(data.newFollowers ?? 0),
-                engagementHistory: Array.isArray(data.engagementHistory) ? data.engagementHistory : [],
-                followersCloud: Array.isArray(data.followersCloud) ? data.followersCloud : []
-            });
+            setSocialStats(res.data);
         } catch (error) {
             console.error("Social stats fetch failed", error);
         }
     };
 
-    if (loading) return (
-        <div className="analytics-loading">
-            <div className="elite-spinner"></div>
-            <p>ANALYSE DES DONNÉES EN COURS...</p>
-        </div>
-    );
+    if (loading) return <EliteLoading />;
 
     // Safe Fallbacks for Charts
     const rawActivity = stats?.activityChart || { week: [], month: [] };
@@ -253,17 +241,17 @@ const AnalyticsPage = () => {
                             <div className="metric-cards-row">
                                 <div className="metric-box box-blue">
                                     <span className="m-label">Vues Totales</span>
-                                    <strong className="m-val">{Number(socialStats.views || 0).toLocaleString()}</strong>
+                                    <strong className="m-val">{socialStats.views.toLocaleString()}</strong>
                                     <div className="m-trend up"><TrendingUp size={12} /> +24%</div>
                                 </div>
                                 <div className="metric-box box-red">
                                     <span className="m-label">J'aime</span>
-                                    <strong className="m-val">{Number(socialStats.likes || 0).toLocaleString()}</strong>
+                                    <strong className="m-val">{socialStats.likes.toLocaleString()}</strong>
                                     <div className="m-trend up"><TrendingUp size={12} /> +12%</div>
                                 </div>
                                 <div className="metric-box box-green">
                                     <span className="m-label">Commentaires</span>
-                                    <strong className="m-val">{Number(socialStats.comments || 0).toLocaleString()}</strong>
+                                    <strong className="m-val">{socialStats.comments.toLocaleString()}</strong>
                                     <div className="m-trend neutral">-2%</div>
                                 </div>
                             </div>

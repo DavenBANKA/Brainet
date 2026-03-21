@@ -19,6 +19,7 @@ import {
     Sparkles
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import EliteLoading from '../components/EliteLoading';
 import './Communities.css';
 
 const Communities = () => {
@@ -116,14 +117,7 @@ const Communities = () => {
         return c.member_count > 5;
     });
 
-    if (loading) return (
-        <div className="my-courses">
-            <div className="elite-loader-container fadeIn" style={{ padding: '8rem 0' }}>
-                <div className="elite-spinner"></div>
-                <p className="loading-text-elite">SYNCHRONISATION DES RÉSEAUX...</p>
-            </div>
-        </div>
-    );
+    if (loading) return <EliteLoading />;
 
     return (
         <div className="communities-page-container">

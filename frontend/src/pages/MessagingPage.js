@@ -25,7 +25,6 @@ import {
     Download
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { resolveMediaUrl } from '../utils/mediaUrl';
 import formatDistanceToNow from 'date-fns/formatDistanceToNow';
 import { fr } from 'date-fns/locale/fr';
 import BadgeIcon from '../components/BadgeIcon';
@@ -236,7 +235,7 @@ const MessagingPage = () => {
                     <div className="sidebar-header">
                         <div className="user-avatar-small">
                             {user?.avatar_url ? (
-                                <img src={resolveMediaUrl(user.avatar_url)} alt="Moi" />
+                                <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`} alt="Moi" />
                             ) : (
                                 <div className="avatar-placeholder-small">{user?.name?.[0]?.toUpperCase() || 'M'}</div>
                             )}
@@ -268,7 +267,7 @@ const MessagingPage = () => {
                                 >
                                     <div className="conv-avatar">
                                         {conv.otherParticipant.avatar_url ? (
-                                            <img src={resolveMediaUrl(conv.otherParticipant.avatar_url)} alt="" />
+                                            <img src={conv.otherParticipant.avatar_url.startsWith('http') ? conv.otherParticipant.avatar_url : `http://localhost:5000${conv.otherParticipant.avatar_url}`} alt="" />
                                         ) : (
                                             <div className="avatar-placeholder">{getAvatarLetter(conv.otherParticipant)}</div>
                                         )}
@@ -321,7 +320,7 @@ const MessagingPage = () => {
                                     </button>
                                     <div className="chat-avatar">
                                         {activeConv.otherParticipant.avatar_url ? (
-                                            <img src={resolveMediaUrl(activeConv.otherParticipant.avatar_url)} alt="" />
+                                            <img src={activeConv.otherParticipant.avatar_url.startsWith('http') ? activeConv.otherParticipant.avatar_url : `http://localhost:5000${activeConv.otherParticipant.avatar_url}`} alt="" />
                                         ) : (
                                             <div className="avatar-placeholder">{getAvatarLetter(activeConv.otherParticipant)}</div>
                                         )}
@@ -365,14 +364,14 @@ const MessagingPage = () => {
                                                 <div className="message-bubble">
                                                     {msg.media_type === 'image' ? (
                                                         <div className="message-image">
-                                                            <img src={resolveMediaUrl(msg.content)} alt="Envoi" />
+                                                            <img src={msg.content.startsWith('http') ? msg.content : `http://localhost:5000${msg.content}`} alt="Envoi" />
                                                         </div>
                                                     ) : msg.media_type === 'video' ? (
                                                         <div className="message-video">
-                                                            <video controls src={resolveMediaUrl(msg.content)} />
+                                                            <video controls src={msg.content.startsWith('http') ? msg.content : `http://localhost:5000${msg.content}`} />
                                                         </div>
                                                     ) : msg.media_type === 'document' ? (
-                                                        <a href={resolveMediaUrl(msg.content)} target="_blank" rel="noopener noreferrer" className="message-file">
+                                                        <a href={msg.content.startsWith('http') ? msg.content : `http://localhost:5000${msg.content}`} target="_blank" rel="noopener noreferrer" className="message-file">
                                                             <FileIcon size={24} />
                                                             <span>Document</span>
                                                             <Download size={18} />

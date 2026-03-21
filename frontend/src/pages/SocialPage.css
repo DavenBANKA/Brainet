@@ -1,5 +1,5 @@
 :root {
-    --profile-bg: #f3f2ef;
+    --profile-bg: var(--bg-primary);
     --card-bg: #ffffff;
     --text-main: #191919;
     --text-secondary: #666666;

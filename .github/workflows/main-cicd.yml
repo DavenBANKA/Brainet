@@ -1,0 +1,92 @@
+name: Main CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  quality_gate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Fail on unresolved merge markers
+        run: |
+          if grep -RInE "^(<<<<<<<|=======|>>>>>>>)" -- . \
+            --exclude-dir=.git \
+            --exclude-dir=node_modules \
+            --exclude-dir=build; then
+            echo "Unresolved merge markers found."
+            exit 1
+          fi
+
+      - name: Fail on hardcoded localhost API in frontend source
+        run: |
+          if grep -RInE "http://localhost:5000|http://127.0.0.1:5000" frontend/src \
+            --exclude=imageUtils.js \
+            --exclude=mediaUrl.js; then
+            echo "Hardcoded localhost API URL detected in frontend/src."
+            exit 1
+          fi
+
+      - name: Install backend dependencies
+        run: |
+          cd backend
+          npm ci || npm install
+
+      - name: Install frontend dependencies
+        run: |
+          cd frontend
+          npm ci || npm install
+
+      - name: Frontend production build
+        run: |
+          cd frontend
+          npm run build
+
+  deploy_vps:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: quality_gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to VPS via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          script_stop: true
+          script: |
+            set -e
+            cd /root/Brainet
+            git fetch origin --prune
+            git checkout main
+            git pull --ff-only origin main
+
+            cd backend
+            npm ci || npm install
+
+            cd ../frontend
+            npm ci || npm install
+            npm run build
+
+            cd ..
+            pm2 restart backend frontend --update-env
+            pm2 save
+            pm2 status

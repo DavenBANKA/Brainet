@@ -33,6 +33,31 @@ const AnalyticsPage = () => {
         followersCloud: []
     });
 
+    const normalizeSocialStats = (payload) => {
+        const source = payload && typeof payload === 'object' ? payload : {};
+        const asNumber = (value) => {
+            const n = Number(value);
+            return Number.isFinite(n) ? n : 0;
+        };
+
+        return {
+            views: asNumber(source.views),
+            likes: asNumber(source.likes),
+            comments: asNumber(source.comments),
+            newFollowers: asNumber(source.newFollowers),
+            engagementHistory: Array.isArray(source.engagementHistory)
+                ? source.engagementHistory.map((h) => asNumber(h))
+                : [],
+            followersCloud: Array.isArray(source.followersCloud)
+                ? source.followersCloud.map((pt) => ({
+                    x: asNumber(pt?.x),
+                    y: asNumber(pt?.y),
+                    size: Math.max(2, asNumber(pt?.size) || 8)
+                }))
+                : []
+        };
+    };
+
     useEffect(() => {
         if (user?.id) fetchAnalytics();
     }, [user?.id]);
@@ -59,9 +84,10 @@ const AnalyticsPage = () => {
     const fetchSocialStats = async () => {
         try {
             const res = await axios.get(`/social/analytics/${user.id}?period=${socialTimeFrame}`);
-            setSocialStats(res.data);
+            setSocialStats(normalizeSocialStats(res.data));
         } catch (error) {
             console.error("Social stats fetch failed", error);
+            setSocialStats(normalizeSocialStats(null));
         }
     };
 

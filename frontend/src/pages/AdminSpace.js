@@ -174,8 +174,8 @@ const AdminSpace = () => {
                 <div className="admin-header-content">
                     <div className="admin-brand-badge">
                         <div className="brand-logo-placeholder">
-                            {organization?.logo_url ? (
-                                <img src={organization.logo_url.startsWith('http') ? organization.logo_url : getAvatarUrl(organization.logo_url)} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '12px' }} />
+                            {organization?.logo_url?.startsWith('http') ? (
+                                <img src={organization.logo_url} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '12px' }} />
                             ) : (
                                 organization?.name ? organization.name.charAt(0).toUpperCase() : <Building2 size={24} />
                             )}
@@ -325,8 +325,8 @@ const AdminSpace = () => {
                                 <Edit2 size={16} />
                             </button>
                             <div className="group-card-header-img">
-                                {group.image_url ? (
-                                    <img src={group.image_url.startsWith('http') ? group.image_url : getAvatarUrl(group.image_url)} alt={group.name} />
+                                {group.image_url?.startsWith('http') ? (
+                                    <img src={group.image_url} alt={group.name} />
                                 ) : (
                                     <div style={{ width: '100%', height: '100%', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                         <ImageIcon size={32} color="#cbd5e1" />

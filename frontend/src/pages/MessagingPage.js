@@ -28,6 +28,7 @@ import { useAuth } from '../context/AuthContext';
 import formatDistanceToNow from 'date-fns/formatDistanceToNow';
 import { fr } from 'date-fns/locale/fr';
 import BadgeIcon from '../components/BadgeIcon';
+import { getImageUrl } from '../utils/imageUtils';
 import './MessagingPage.css';
 
 const MessagingPage = () => {
@@ -235,7 +236,7 @@ const MessagingPage = () => {
                     <div className="sidebar-header">
                         <div className="user-avatar-small">
                             {user?.avatar_url ? (
-                                <img src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`} alt="Moi" />
+                                <img src={getImageUrl(user.avatar_url)} alt="Moi" />
                             ) : (
                                 <div className="avatar-placeholder-small">{user?.name?.[0]?.toUpperCase() || 'M'}</div>
                             )}
@@ -267,7 +268,7 @@ const MessagingPage = () => {
                                 >
                                     <div className="conv-avatar">
                                         {conv.otherParticipant.avatar_url ? (
-                                            <img src={conv.otherParticipant.avatar_url.startsWith('http') ? conv.otherParticipant.avatar_url : `http://localhost:5000${conv.otherParticipant.avatar_url}`} alt="" />
+                                            <img src={getImageUrl(conv.otherParticipant.avatar_url)} alt="" />
                                         ) : (
                                             <div className="avatar-placeholder">{getAvatarLetter(conv.otherParticipant)}</div>
                                         )}
@@ -320,7 +321,7 @@ const MessagingPage = () => {
                                     </button>
                                     <div className="chat-avatar">
                                         {activeConv.otherParticipant.avatar_url ? (
-                                            <img src={activeConv.otherParticipant.avatar_url.startsWith('http') ? activeConv.otherParticipant.avatar_url : `http://localhost:5000${activeConv.otherParticipant.avatar_url}`} alt="" />
+                                            <img src={getImageUrl(activeConv.otherParticipant.avatar_url)} alt="" />
                                         ) : (
                                             <div className="avatar-placeholder">{getAvatarLetter(activeConv.otherParticipant)}</div>
                                         )}
@@ -364,14 +365,14 @@ const MessagingPage = () => {
                                                 <div className="message-bubble">
                                                     {msg.media_type === 'image' ? (
                                                         <div className="message-image">
-                                                            <img src={msg.content.startsWith('http') ? msg.content : `http://localhost:5000${msg.content}`} alt="Envoi" />
+                                                            <img src={getImageUrl(msg.content)} alt="Envoi" />
                                                         </div>
                                                     ) : msg.media_type === 'video' ? (
                                                         <div className="message-video">
-                                                            <video controls src={msg.content.startsWith('http') ? msg.content : `http://localhost:5000${msg.content}`} />
+                                                            <video controls src={getImageUrl(msg.content)} />
                                                         </div>
                                                     ) : msg.media_type === 'document' ? (
-                                                        <a href={msg.content.startsWith('http') ? msg.content : `http://localhost:5000${msg.content}`} target="_blank" rel="noopener noreferrer" className="message-file">
+                                                        <a href={getImageUrl(msg.content)} target="_blank" rel="noopener noreferrer" className="message-file">
                                                             <FileIcon size={24} />
                                                             <span>Document</span>
                                                             <Download size={18} />

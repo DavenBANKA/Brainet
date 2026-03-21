@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { getImageUrl } from '../utils/imageUtils';
 import './FavoritesPage.css';
 
 const FavoritesPage = () => {
@@ -58,7 +59,7 @@ const FavoritesPage = () => {
                     } else if (item_type === 'post') {
                         const avatarPath = details.author?.avatar_url || details.author?.logo_url;
                         const avatarUrl = avatarPath
-                            ? (avatarPath.startsWith('http') ? avatarPath : `http://localhost:5000${avatarPath}`)
+                            ? getImageUrl(avatarPath)
                             : null;
 
                         return {

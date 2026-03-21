@@ -25,6 +25,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import SocialFeed from '../components/SocialFeed';
 import BadgeIcon from '../components/BadgeIcon';
+import { getImageUrl } from '../utils/imageUtils';
 
 import './Profile.css';
 
@@ -305,7 +306,7 @@ const Profile = () => {
                             backgroundImage: (isOwnProfile ? user : targetUser)?.cover_url 
                                 ? `url(${(isOwnProfile ? user : targetUser).cover_url.startsWith('http') 
                                     ? (isOwnProfile ? user : targetUser).cover_url 
-                                    : `http://localhost:5000${(isOwnProfile ? user : targetUser).cover_url}`})` 
+                                    : getImageUrl((isOwnProfile ? user : targetUser).cover_url)})` 
                                 : 'linear-gradient(135deg, #a0b4b7 0%, #b3cdd1 100%)',
                             backgroundSize: 'cover',
                             backgroundPosition: 'center'
@@ -334,7 +335,7 @@ const Profile = () => {
                                         <img
                                             src={(isOwnProfile ? user : targetUser).avatar_url.startsWith('http')
                                                 ? (isOwnProfile ? user : targetUser).avatar_url
-                                                : `http://localhost:5000${(isOwnProfile ? user : targetUser).avatar_url}`}
+                                                : getImageUrl((isOwnProfile ? user : targetUser).avatar_url)}
                                             alt="Avatar"
                                         />
                                     ) : (
@@ -556,7 +557,7 @@ const Profile = () => {
                                                                         <img 
                                                                             src={profile.avatar_url.startsWith('http') 
                                                                                 ? profile.avatar_url 
-                                                                                : `http://localhost:5000${profile.avatar_url}`} 
+                                                                                : getImageUrl(profile.avatar_url)} 
                                                                             alt={profile.name || 'Avatar'} 
                                                                         />
                                                                     ) : (
@@ -691,7 +692,7 @@ const Profile = () => {
                                 <div key={i} className="suggestion-item-modern" onClick={() => navigate(`/dashboard/profile?user=${l.student_id}`)}>
                                     <div className="suggestion-avatar">
                                         {l.student?.avatar_url ? (
-                                            <img src={l.student.avatar_url.startsWith('http') ? l.student.avatar_url : `http://localhost:5000${l.student.avatar_url}`} alt="avatar" />
+                                            <img src={getImageUrl(l.student.avatar_url)} alt="avatar" />
                                         ) : (
                                             <div className="avatar-placeholder-small">{l.student?.firstName?.[0]}</div>
                                         )}
@@ -833,7 +834,7 @@ const Profile = () => {
                                                     <img 
                                                         src={suggestion.student.avatar_url.startsWith('http') 
                                                             ? suggestion.student.avatar_url 
-                                                            : `http://localhost:5000${suggestion.student.avatar_url}`} 
+                                                            : getImageUrl(suggestion.student.avatar_url)} 
                                                         alt="avatar" 
                                                     />
                                                 ) : (

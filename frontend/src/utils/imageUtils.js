@@ -2,7 +2,21 @@
  * Utility functions for handling image URLs
  */
 
-const API_BASE_URL = process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5000';
+const resolveApiBaseUrl = () => {
+  if (process.env.REACT_APP_API_URL) return process.env.REACT_APP_API_URL;
+
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+    return isLocalHost ? 'http://localhost:5000/api' : `${window.location.origin}/api`;
+  }
+
+  return 'http://localhost:5000/api';
+};
+
+export const getApiBaseUrl = () => resolveApiBaseUrl();
+
+export const getAssetBaseUrl = () => getApiBaseUrl().replace(/\/api\/?$/, '');
 
 /**
  * Get the full URL for an avatar image
@@ -18,7 +32,8 @@ export const getAvatarUrl = (avatarUrl) => {
   }
   
   // If it's a relative path, prepend the API base URL
-  return `${API_BASE_URL}${avatarUrl.startsWith('/') ? '' : '/'}${avatarUrl}`;
+  const assetBaseUrl = getAssetBaseUrl();
+  return `${assetBaseUrl}${avatarUrl.startsWith('/') ? '' : '/'}${avatarUrl}`;
 };
 
 /**
@@ -30,7 +45,11 @@ export const getImageUrl = (imagePath) => {
   return getAvatarUrl(imagePath);
 };
 
-export default {
+const imageUtils = {
+  getApiBaseUrl,
+  getAssetBaseUrl,
   getAvatarUrl,
   getImageUrl
 };
+
+export default imageUtils;

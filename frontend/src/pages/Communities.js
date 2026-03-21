@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import EliteLoading from '../components/EliteLoading';
+import { getImageUrl } from '../utils/imageUtils';
 import './Communities.css';
 
 const Communities = () => {
@@ -231,7 +232,7 @@ const Communities = () => {
                                     <div className="comm-list-left">
                                         <div className="comm-avatar-circle">
                                             {c.avatar_url ? (
-                                                <img src={`http://localhost:5000${c.avatar_url}`} alt={c.name} />
+                                                <img src={getImageUrl(c.avatar_url)} alt={c.name} />
                                             ) : (
                                                 <Users size={24} />
                                             )}

@@ -20,6 +20,7 @@ export const socialService = {
                         id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count
                     )
                 `)
+                .is('deleted_at', null) // Exclure les posts supprimés
                 .order('created_at', { ascending: false })
                 .range(offset, offset + limit - 1);
 
@@ -702,16 +703,21 @@ export const socialService = {
         }
     },
 
-    // Supprimer un post
+    // Supprimer un post (soft delete)
     async deletePost(postId, userId, userType) {
         // VÉ©rifier si l'utilisateur est l'auteur OU si c'est l'admin du groupe
         const { data: post, error: getError } = await supabase
             .from('social_posts')
-            .select('author_id, author_type, group_id')
+            .select('author_id, author_type, group_id, deleted_at')
             .eq('id', postId)
             .single();
 
         if (getError) throw getError;
+
+        // Vérifier si le post est déjà supprimé
+        if (post.deleted_at) {
+            throw new Error("Ce post a déjà été supprimé.");
+        }
 
         let canDelete = post.author_id === userId;
 
@@ -731,13 +737,14 @@ export const socialService = {
             throw new Error("Vous n'avez pas l'autorisation de supprimer ce post.");
         }
 
+        // Soft delete: marquer comme supprimé au lieu de supprimer
         const { error } = await supabase
             .from('social_posts')
-            .delete()
+            .update({ deleted_at: new Date().toISOString() })
             .eq('id', postId);
 
         if (error) throw error;
-        return { success: true };
+        return { success: true, message: 'Post supprimé avec succès' };
     },
 
     // É‰pingler / DÉ©sÉ©pingler un post

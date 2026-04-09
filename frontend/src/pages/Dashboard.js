@@ -67,7 +67,6 @@ const generateAlias = (user) => {
 const Dashboard = () => {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
-  const [enrollments, setEnrollments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [userStats, setUserStats] = useState({ xp_points: 0, level: 1, streak: 0, activity_history: [] });
   const [leaderboard, setLeaderboard] = useState([]);
@@ -75,16 +74,8 @@ const Dashboard = () => {
   const [loadingFollow, setLoadingFollow] = useState(new Set());
   const [groups, setGroups] = useState([]);
   const [trendingGroups, setTrendingGroups] = useState([]);
-  const [recommendations, setRecommendations] = useState([]);
-  const [matches, setMatches] = useState([]);
-  const [reviewItems, setReviewItems] = useState([]);
   const [feedTab, setFeedTab] = useState(0); // 0: Feed, 1: Groups
   const [isChangingTab, setIsChangingTab] = useState(false); // Pour masquer le contenu pendant le changement
-  const [heroIndex, setHeroIndex] = useState(0);
-  const [dailyModules, setDailyModules] = useState({});
-  const [predictions, setPredictions] = useState({});
-  const [showDigest, setShowDigest] = useState(true);
-  const [smartDigest, setSmartDigest] = useState(null);
   const [unreadCounts, setUnreadCounts] = useState({ notifications: 0, messages: 0 });
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showLeftMore, setShowLeftMore] = useState(false);
@@ -99,15 +90,11 @@ const Dashboard = () => {
       const statsUrl = role === 'organization' ? `/organization/${user.id}/stats` : `/gamification/stats/${user.id}/student`;
       const rankIdField = role === 'organization' ? 'organization_id' : 'student_id';
 
-      const [enrollRes, statsRes, leaderRes, groupsRes, trendingRes, recoRes, matchRes, reviewRes, notificationsRes, followRes] = await Promise.all([
-        axios.get(`/students/${user.id}/enrollments`).catch(err => { console.error("Enrollments fail", err); return { data: [] }; }),
+      const [statsRes, leaderRes, groupsRes, trendingRes, notificationsRes, followRes] = await Promise.all([
         axios.get(statsUrl).catch(err => ({ data: { xp_points: 0, level: 1, streak: 0, activity_history: [] } })),
         axios.get('/gamification/leaderboard').catch(err => ({ data: [] })),
         axios.get(groupsUrl).catch(err => ({ data: [] })),
         axios.get('/students/groups/trending').catch(err => ({ data: [] })),
-        axios.get('/social/recommendations/courses').catch(err => ({ data: [] })),
-        axios.get(`/social/matchmaking/${user.id}`).catch(err => ({ data: [] })),
-        axios.get(`/evaluations/review/${user.id}`).catch(err => ({ data: [] })),
         axios.get(`/students/${user.id}/notifications`).catch(err => ({ data: [] })),
         axios.get(`/social/profile/${user.id}/following`).catch(err => ({ data: [] }))
       ]);
@@ -122,63 +109,10 @@ const Dashboard = () => {
 
       setUnreadCounts({ notifications: unreadNotifications, messages: unreadMessages });
 
-      setEnrollments(enrollRes.data || []);
       setUserStats(statsRes.data || { xp_points: 0, level: 1, streak: 0, activity_history: [] });
       setLeaderboard(leaderRes.data || []);
       setGroups(groupsRes.data || []);
       setTrendingGroups(trendingRes.data || []);
-      setRecommendations(recoRes.data || []);
-      setMatches(matchRes.data || []);
-      setReviewItems(reviewRes.data || []);
-
-      // Fetch daily modules and predictions for enrollments
-      const dailyData = {};
-      const predictData = {};
-
-      const activeEnrolled = enrollRes.data.filter(e => e.status === 'active');
-
-      await Promise.all(activeEnrolled.map(async (e) => {
-        try {
-          const [dRes, pRes] = await Promise.all([
-            axios.get(`/modules/enrollment/${e.id}/daily`),
-            axios.get(`/analytics/enrollment/${e.id}/prediction`)
-          ]);
-          dailyData[e.id] = dRes.data;
-          predictData[e.id] = pRes.data;
-        } catch (err) {
-          console.error(`Error for enrollment ${e.id}:`, err);
-        }
-      }));
-
-      setDailyModules(dailyData);
-      setPredictions(predictData);
-
-      // Dynamic Smart Digest Logic
-      if (activeEnrolled.length > 0) {
-        const userName = user.firstName || user.name || 'Ami';
-        const greetings = [
-          `Prêt pour votre ascension, ${userName} ?`,
-          `Le futur appartient à ceux qui apprennent, ${userName}.`,
-          `Une nouvelle journée, un nouveau sommet à franchir.`,
-          `Votre potentiel est illimité. Exploitez-le aujourd'hui.`,
-          `L'excellence n'est pas un acte, c'est une habitude captivante.`,
-          `Focus maximal activé pour votre session, ${userName}.`,
-          `Chaque minute d'étude est un investissement pro, ${userName}.`,
-          `Bienvenue dans votre cockpit de performance.`,
-          `Prêt à repousser vos limites intellectuelles ?`,
-          `Votre ascension vers l'élite continue ici.`
-        ];
-        const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
-
-        setSmartDigest({
-          message: randomGreeting,
-          highlights: [
-            `Jour ${activeEnrolled[0].current_day} de votre formation`,
-            `Vous êtes dans le Top ${leaderRes.data?.findIndex(l => l.student_id === user.id) + 1 || 10} du classement`,
-            `${reviewRes.data?.length || 0} concepts à réviser aujourd'hui`
-          ]
-        });
-      }
 
     } catch (error) {
       console.error('Dashboard Data Error:', error);
@@ -244,17 +178,6 @@ const Dashboard = () => {
   if (loading) {
     return <EliteLoading />;
   }
-
-  const activeEnrollments = enrollments.filter(e => e?.status === 'active');
-  const currentHero = activeEnrollments[heroIndex] || null;
-  const overallProgress = activeEnrollments.length > 0
-    ? (activeEnrollments.reduce((acc, curr) => acc + (curr.current_day / (curr.courses?.duration_days || 1)), 0) / activeEnrollments.length * 100).toFixed(0)
-    : 0;
-
-  const calculateHeroProgress = (enrollment) => {
-    if (!enrollment || !enrollment.courses) return 0;
-    return Math.round((enrollment.current_day / enrollment.courses.duration_days) * 100);
-  };
 
   return (
     <>
@@ -372,96 +295,8 @@ const Dashboard = () => {
           </div>
         </aside>
 
-        {/* 2nd COLUMN: CENTER FEED & HERO */}
+        {/* 2nd COLUMN: CENTER FEED */}
         <main className="fb-center-column">
-          {activeEnrollments.length > 0 && currentHero && (
-            <section className="training-hero-elite shadow-pro">
-              {showDigest && smartDigest && (
-                <div className="smart-digest-comic-overlay" onClick={() => setShowDigest(false)}>
-                  <div className="comic-cloud-bubble">
-                    <div className="bubble-arrow-comic"></div>
-                    <h3 className="digest-main-text">{smartDigest.message}</h3>
-                    <div className="digest-highlights">
-                      {smartDigest.highlights.map((h, i) => (
-                        <div key={i} className="h-item">
-                          <div className="h-dot"></div>
-                          <span>{h}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="hero-visual-layer"></div>
-              <div className="hero-content-elite-inner fadeInFast" key={currentHero.id}>
-                <div className="hero-badge-elite">MODULES EN COURS • {heroIndex + 1}/{activeEnrollments.length}</div>
-                <h2 className="hero-course-title">{dailyModules[currentHero.id]?.module?.title || currentHero.courses?.title}</h2>
-                <p className="hero-course-desc">{dailyModules[currentHero.id]?.module?.description || currentHero.courses?.description}</p>
-
-                <div className="hero-progress-engine">
-                  <div className="engine-labels">
-                    <span>Progression du parcours</span>
-                    <strong>{calculateHeroProgress(currentHero)}% complet</strong>
-                  </div>
-                  <div className="engine-bar-outer">
-                    <div className="engine-bar-fill" style={{ width: `${calculateHeroProgress(currentHero)}%` }}></div>
-                  </div>
-                </div>
-
-                <div className="hero-controls-row">
-                  <button className="hero-resume-btn" onClick={() => {
-                    const dailyMod = dailyModules[currentHero.id];
-                    if (dailyMod) {
-                      if (dailyMod.is_evaluation_day) {
-                        navigate(`/dashboard/evaluation/${currentHero.id}`, { state: { type: 'evaluation', dayNumber: dailyMod.current_day } });
-                      } else if (dailyMod.is_exam_day) {
-                        navigate(`/dashboard/evaluation/${currentHero.id}`, { state: { type: 'exam' } });
-                      } else if (dailyMod.module?.id) {
-                        navigate(`/dashboard/module/${dailyMod.module.id}`);
-                      } else {
-                        navigate('/dashboard/courses');
-                      }
-                    } else {
-                      navigate('/dashboard/courses');
-                    }
-                  }}>
-                    {dailyModules[currentHero.id]?.is_evaluation_day ? "COMMENCER L'ÉVALUATION" : dailyModules[currentHero.id]?.is_exam_day ? "PASSER L'EXAMEN FINAL" : "CONTINUER L'APPRENTISSAGE"}
-                    <ArrowRight size={18} />
-                  </button>
-
-                  {activeEnrollments.length > 1 && (
-                    <div className="hero-carousel-dots">
-                      {activeEnrollments.map((_, idx) => (
-                        <div key={idx} className={`hero-dot ${heroIndex === idx ? 'active' : ''}`} onClick={() => setHeroIndex(idx)}></div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {predictions[currentHero.id] && (
-                  <div className="elite-prediction-widget">
-                    <div className="p-header"><Zap size={10} /><span>IA FORECAST</span></div>
-                    <div className="p-grid">
-                      <div className="p-item">
-                        <label>FIN ESTIMÉE</label>
-                        <strong>{new Date(predictions[currentHero.id].projected_finish_date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</strong>
-                      </div>
-                      <div className="p-item">
-                        <label>NOTE PROJETÉE</label>
-                        <strong className="p-grade">{Math.round(predictions[currentHero.id].projected_final_grade)}%</strong>
-                      </div>
-                      <div className="p-item">
-                        <label>VÉLOCITÉ</label>
-                        <strong>{predictions[currentHero.id].completion_velocity.toFixed(1)}j/m</strong>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
-
           <div className="elite-center-feed-frame">
             <div className="feed-header-elite">
               <div className="feed-tabs-container">
@@ -507,7 +342,7 @@ const Dashboard = () => {
                     }
                   }}
                 >
-                  Tendances
+                  Following
                   {feedTab === 2 && <div className="tab-indicator" />}
                 </button>
               </div>
@@ -517,7 +352,7 @@ const Dashboard = () => {
               <SocialFeed
                 user={user}
                 role={role}
-                filterMode={feedTab === 0 ? 'global' : feedTab === 1 ? 'groups' : 'trending'}
+                filterMode={feedTab === 0 ? 'global' : feedTab === 1 ? 'groups' : 'following'}
                 groups={groups}
                 onRefreshGroups={fetchData}
                 hideInternalProfileHeader={true}

@@ -5,18 +5,12 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PendingApproval from './pages/PendingApproval';
-import ChooseCourse from './pages/ChooseCourse';
 import Dashboard from './pages/Dashboard';
-import MyCourses from './pages/MyCourses';
-import CourseOverview from './pages/CourseOverview';
-import ModuleDetail from './pages/ModuleDetail';
-import StepDetail from './pages/StepDetail';
 import Settings from './pages/Settings';
 import Vision from './pages/Vision';
 import Mission from './pages/Mission';
 import Values from './pages/Values';
 import Team from './pages/Team';
-import Certificate from './pages/Certificate';
 import About from './pages/About';
 import Blog from './pages/Blog';
 import Careers from './pages/Careers';
@@ -42,7 +36,6 @@ import StudentGroup from './pages/StudentGroup';
 import SocialPage from './pages/SocialPage';
 import RewardsPage from './pages/RewardsPage';
 import Communities from './pages/Communities';
-import EvaluationPage from './pages/EvaluationPage';
 import Profile from './pages/Profile';
 import ConstellationPage from './pages/ConstellationPage';
 import PrivateGroups from './pages/PrivateGroups';
@@ -97,7 +90,6 @@ const MainApp = () => {
         <Route path="/login" element={<PublicRoute redirectIfLoggedIn={true}><Login /></PublicRoute>} />
         <Route path="/register" element={<PublicRoute redirectIfLoggedIn={true}><Register /></PublicRoute>} />
         <Route path="/pending-approval" element={<PendingApproval />} />
-        <Route path="/choose-course" element={<ChooseCourse />} />
 
         {/* Solution Presentation Pages */}
         <Route path="/vision" element={<Vision />} />
@@ -133,16 +125,6 @@ const MainApp = () => {
         <Route path="/social" element={<PublicSocialPage />} />
         <Route path="/social/:postId" element={<PublicSocialPage />} />
 
-        {/* Certificate Page (Protected) */}
-        <Route
-          path="/certificate/:enrollmentId"
-          element={
-            <ProtectedRoute>
-              <Certificate />
-            </ProtectedRoute>
-          }
-        />
-
         {/* Protected Student Routes with Layout */}
         <Route
           path="/dashboard"
@@ -153,10 +135,6 @@ const MainApp = () => {
           }
         >
           <Route index element={<Dashboard />} />
-          <Route path="courses" element={<MyCourses />} />
-          <Route path="course-overview" element={<CourseOverview />} />
-          <Route path="module/:moduleId" element={<ModuleDetail />} />
-          <Route path="module/:moduleId/step/:stepIndex" element={<StepDetail />} />
           <Route path="settings" element={<Settings />} />
           <Route path="admin" element={<AdminSpace />} />
           <Route path="group/:groupId" element={<StudentGroup />} />
@@ -171,7 +149,6 @@ const MainApp = () => {
           <Route path="favorites" element={<FavoritesPage />} />
           <Route path="feedback" element={<FeedbackPage />} />
           <Route path="help" element={<HelpCenterInternal />} />
-          <Route path="evaluation/:enrollmentId" element={<EvaluationPage />} />
           <Route path="constellation" element={<ConstellationPage />} />
           <Route path="calendar" element={<CalendarPage />} />
           <Route path="shop" element={<BadgeShop />} />

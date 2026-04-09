@@ -124,7 +124,6 @@ const DashboardLayout = () => {
 
   const menuItems = [
     { path: '/dashboard', icon: LayoutDashboard, label: 'Tableau' },
-    { path: '/dashboard/courses', icon: BookOpen, label: 'Mes Cours' },
     { path: '/dashboard/constellation', icon: Sparkles, label: 'Constellation' },
     { path: '/dashboard/communities', icon: Globe, label: 'Communautés' },
     { path: '/dashboard/rewards', icon: ShoppingBag, label: 'Boutique Élite' },
@@ -146,9 +145,7 @@ const DashboardLayout = () => {
 
   const handleSearchResultClick = (type, id) => {
     setShowSearchPopup(false);
-    if (type === 'course') {
-      navigate(`/dashboard/courses?q=${searchValue}`);
-    } else if (type === 'group') {
+    if (type === 'group') {
       navigate(`/dashboard/communities`);
     } else if (type === 'student') {
       navigate(`/dashboard/social?user=${id}`);
@@ -281,7 +278,7 @@ const DashboardLayout = () => {
                   <Search size={18} className="search-icon-nav" />
                   <input
                     type="text"
-                    placeholder={isMobile ? "Rechercher..." : "Rechercher des cours, communautés, membres..."}
+                    placeholder={isMobile ? "Rechercher..." : "Rechercher des communautés, membres..."}
                     className="nav-search-input"
                     value={searchValue}
                     onFocus={() => setShowSearchPopup(true)}
@@ -323,7 +320,7 @@ const DashboardLayout = () => {
                           ) : (
                             <div className="suggestions-list">
                               {['AI', 'Web Dev', 'Marketing', 'Strategy'].map(sug => (
-                                <div key={sug} className="suggestion-pill" onClick={() => { setSearchValue(sug); navigate(`/dashboard/courses?q=${sug}`); setShowSearchPopup(false); }}>
+                                <div key={sug} className="suggestion-pill" onClick={() => { setSearchValue(sug); navigate(`/dashboard/communities?q=${sug}`); setShowSearchPopup(false); }}>
                                   <Zap size={12} /><span>{sug}</span>
                                 </div>
                               ))}
@@ -338,28 +335,6 @@ const DashboardLayout = () => {
                       </div>
                     ) : (
                       <div className="search-results-content">
-                        {/* COURSES SECTION */}
-                        {searchResults.courses?.length > 0 && (
-                          <div className="search-section">
-                            <div className="section-label">
-                              <BookOpen size={14} /> 
-                              <span>Cours</span>
-                              <span className="result-count-badge">{searchResults.courses.length}</span>
-                            </div>
-                            {searchResults.courses.map(course => (
-                              <div
-                                key={course.id}
-                                className="search-item"
-                                onClick={() => handleSearchResultClick('course', course.id)}
-                              >
-                                <div className="item-icon-box blue"><BookOpen size={16} /></div>
-                                <div className="item-title">{course.title}</div>
-                                <ChevronRight size={14} className="item-arrow" />
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
                         {/* GROUPS SECTION */}
                         {searchResults.groups?.length > 0 && (
                           <div className="search-section">
@@ -413,7 +388,7 @@ const DashboardLayout = () => {
                           </div>
                         )}
 
-                        {(!searchResults.courses?.length && !searchResults.groups?.length && !searchResults.students?.length) && !isSearching && (
+                        {(!searchResults.groups?.length && !searchResults.students?.length) && !isSearching && (
                           <div className="search-no-results">
                             <Search size={32} className="no-results-icon" />
                             <p>Aucun résultat.</p>

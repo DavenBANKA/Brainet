@@ -8,6 +8,7 @@ import LocationPicker from './LocationPicker';
 import RichTextEditor from './RichTextEditor';
 import RichTextDisplay from './RichTextDisplay';
 import CommunityCard from './CommunityCard';
+import FollowSuggestions from './FollowSuggestions';
 import {
     Heart,
     MessageCircle,
@@ -974,9 +975,9 @@ const SocialFeed = ({
         feedRef.current = feed;
     }, [feed]);
 
-    // Effacer les pending posts quand on change vers l'onglet Communautés
+    // Effacer les pending posts quand on change vers l'onglet Communautés ou Following
     useEffect(() => {
-        if (filterMode === 'groups' && !groupId) {
+        if ((filterMode === 'groups' && !groupId) || filterMode === 'following') {
             setPendingPosts([]);
         }
     }, [filterMode, groupId]);
@@ -1044,9 +1045,9 @@ const SocialFeed = ({
         const interval = setInterval(() => {
             // Only poll if window is focused AND (user is identified OR in public mode)
             if (!document.hidden && (authorId || isPublicView)) {
-                // Ne pas faire de polling si on est dans l'onglet Communautés (vue cartes)
-                if (filterMode === 'groups' && !groupId) {
-                    return; // Skip polling for community cards view
+                // Ne pas faire de polling si on est dans l'onglet Communautés (vue cartes) ou Following
+                if ((filterMode === 'groups' && !groupId) || filterMode === 'following') {
+                    return; // Skip polling for community cards view and following view
                 }
                 
                 // We call a silent version of loadFeed logic
@@ -2170,8 +2171,8 @@ const SocialFeed = ({
 
             {/* FEED STREAM */}
             <div className="feed-stream-v2">
-                {/* NEW POSTS NOTIFICATION BAR - Ne pas afficher dans la vue Communautés */}
-                {pendingPosts.length > 0 && !(filterMode === 'groups' && !groupId) && (
+                {/* NEW POSTS NOTIFICATION BAR - Ne pas afficher dans la vue Communautés ou Following */}
+                {pendingPosts.length > 0 && !(filterMode === 'groups' && !groupId) && filterMode !== 'following' && (
                     <div className="new-posts-bar" onClick={showPendingPosts}>
                         <div className="new-posts-content">
                             <span>Show {pendingPosts.length} new post{pendingPosts.length > 1 ? 's' : ''}</span>
@@ -2184,6 +2185,12 @@ const SocialFeed = ({
                         <Loader2 className="spinner-large" size={48} />
                         <p>Chargement du fil d'actualité...</p>
                     </div>
+                ) : filterMode === 'following' ? (
+                    // Afficher les suggestions de comptes à suivre
+                    <FollowSuggestions 
+                        userId={authorId} 
+                        userType={authorType}
+                    />
                 ) : filterMode === 'groups' && !groupId ? (
                     // Afficher les cartes de communautés triées par activité
                     (() => {

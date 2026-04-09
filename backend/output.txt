@@ -1,6 +1,0 @@
-﻿[OK] Table "students" reachable.
-[OK] Table "courses" reachable.
-[OK] Table "enrollments" reachable.
-[OK] Table "student_notifications" reachable.
-[OK] Table "organizations" reachable.
-[OK] Table "organization_groups" reachable.

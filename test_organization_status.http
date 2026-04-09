@@ -1,7 +1,0 @@
-### Test de la route de vÉ©rification du statut d'organisation
-
-### 1. VÉ©rifier le statut de l'organisation WABEK
-GET http://localhost:3000/api/organization/status/davenbankachor22@gmail.com
-
-### 2. VÉ©rifier le statut d'une organisation inexistante
-GET http://localhost:3000/api/organization/status/nonexistent@example.com

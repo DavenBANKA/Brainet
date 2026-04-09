@@ -79,6 +79,7 @@ const Dashboard = () => {
   const [matches, setMatches] = useState([]);
   const [reviewItems, setReviewItems] = useState([]);
   const [feedTab, setFeedTab] = useState(0); // 0: Feed, 1: Groups
+  const [isChangingTab, setIsChangingTab] = useState(false); // Pour masquer le contenu pendant le changement
   const [heroIndex, setHeroIndex] = useState(0);
   const [dailyModules, setDailyModules] = useState({});
   const [predictions, setPredictions] = useState({});
@@ -466,21 +467,45 @@ const Dashboard = () => {
               <div className="feed-tabs-container">
                 <button
                   className={`feed-tab-item ${feedTab === 0 ? 'active' : ''}`}
-                  onClick={() => setFeedTab(0)}
+                  onClick={() => {
+                    if (feedTab !== 0) {
+                      setIsChangingTab(true);
+                      setTimeout(() => {
+                        setFeedTab(0);
+                        setIsChangingTab(false);
+                      }, 50);
+                    }
+                  }}
                 >
                   Pour vous
                   {feedTab === 0 && <div className="tab-indicator" />}
                 </button>
                 <button
                   className={`feed-tab-item ${feedTab === 1 ? 'active' : ''}`}
-                  onClick={() => setFeedTab(1)}
+                  onClick={() => {
+                    if (feedTab !== 1) {
+                      setIsChangingTab(true);
+                      setTimeout(() => {
+                        setFeedTab(1);
+                        setIsChangingTab(false);
+                      }, 50);
+                    }
+                  }}
                 >
                   Communautés
                   {feedTab === 1 && <div className="tab-indicator" />}
                 </button>
                 <button
                   className={`feed-tab-item ${feedTab === 2 ? 'active' : ''}`}
-                  onClick={() => setFeedTab(2)}
+                  onClick={() => {
+                    if (feedTab !== 2) {
+                      setIsChangingTab(true);
+                      setTimeout(() => {
+                        setFeedTab(2);
+                        setIsChangingTab(false);
+                      }, 50);
+                    }
+                  }}
                 >
                   Tendances
                   {feedTab === 2 && <div className="tab-indicator" />}
@@ -488,14 +513,16 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <SocialFeed
-              user={user}
-              role={role}
-              filterMode={feedTab === 0 ? 'global' : feedTab === 1 ? 'groups' : 'trending'}
-              groups={groups}
-              onRefreshGroups={fetchData}
-              hideInternalProfileHeader={true}
-            />
+            {!isChangingTab && (
+              <SocialFeed
+                user={user}
+                role={role}
+                filterMode={feedTab === 0 ? 'global' : feedTab === 1 ? 'groups' : 'trending'}
+                groups={groups}
+                onRefreshGroups={fetchData}
+                hideInternalProfileHeader={true}
+              />
+            )}
           </div>
         </main>
 

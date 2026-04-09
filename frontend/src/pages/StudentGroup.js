@@ -258,24 +258,23 @@ const StudentGroup = () => {
                         </div>
                     ) : (group?.who_can_post === 'all' || String(group?.created_by) === String(user.id)) ? (
                         <div className="composer-card shadow-pro">
-                            <div className="composer-user-row">
-                                <div className="user-avatar-fb sm">
-                                    {user?.avatar_url ? (
-                                        <img src={`http://localhost:5000${user.avatar_url}`} alt="Avatar" />
-                                    ) : (
-                                        <User size={18} />
-                                    )}
+                            <div className="fb-composer-trigger" onClick={() => {
+                                // Trigger le modal de SocialFeed en passant le groupId
+                                const event = new CustomEvent('openSocialComposer', { detail: { groupId } });
+                                window.dispatchEvent(event);
+                            }}>
+                                <div className="trigger-left">
+                                    <div className="user-avatar-fb sm">
+                                        {user?.avatar_url ? (
+                                            <img src={`http://localhost:5000${user.avatar_url}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                        ) : (
+                                            <User size={18} />
+                                        )}
+                                    </div>
+                                    <div className="trigger-input-placeholder">
+                                        Dites quelque chose à la communauté {group?.name}...
+                                    </div>
                                 </div>
-                                <textarea
-                                    placeholder={`Dites quelque chose à la communauté ${group?.name}...`}
-                                    value={content}
-                                    onChange={(e) => setContent(e.target.value)}
-                                />
-                            </div>
-                            <div className="composer-footer">
-                                <button className="btn-post-action" onClick={handlePost} disabled={!content.trim()}>
-                                    <Send size={16} /> Publier
-                                </button>
                             </div>
                         </div>
                     ) : (

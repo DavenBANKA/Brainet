@@ -29,6 +29,20 @@ export const socialService = {
                 query = query.eq('author_id', profileUserId);
             } else if (groupId) {
                 // Si on demande le feed d'un groupe spécifique
+                // Vérifier d'abord si l'utilisateur est membre du groupe
+                if (viewerId) {
+                    const { data: membership } = await supabase
+                        .from('student_group_members')
+                        .select('id')
+                        .eq('student_id', viewerId)
+                        .eq('group_id', groupId)
+                        .single();
+                    
+                    if (!membership) {
+                        // L'utilisateur n'est pas membre, retourner un feed vide
+                        return [];
+                    }
+                }
                 query = query.eq('group_id', groupId);
             } else {
                 // FEED GLOBAL : On ne veut QUE les posts publics (group_id est NULL)
@@ -121,11 +135,14 @@ export const socialService = {
         // 1. Fetch all likes and favorites for this viewer in one batch
         let likedPostIds = new Set();
         let bookmarkedPostIds = new Set();
+        let userGroupIds = new Set();
+        
         if (viewerId) {
             try {
-                const [likesRes, favsRes] = await Promise.all([
+                const [likesRes, favsRes, groupsRes] = await Promise.all([
                     supabase.from('social_likes').select('post_id').match({ user_id: viewerId, user_type: viewerType }),
-                    supabase.from('user_favorites').select('item_id').match({ user_id: viewerId, user_type: viewerType, item_type: 'post' })
+                    supabase.from('user_favorites').select('item_id').match({ user_id: viewerId, user_type: viewerType, item_type: 'post' }),
+                    supabase.from('student_group_members').select('group_id').eq('student_id', viewerId)
                 ]);
 
                 if (likesRes.error) console.error("[SocialService] Likes Fetch Error:", likesRes.error);
@@ -137,13 +154,27 @@ export const socialService = {
                 if (favsRes.data) {
                     favsRes.data.forEach(fav => bookmarkedPostIds.add(fav.item_id));
                 }
+                if (groupsRes.data) {
+                    groupsRes.data.forEach(membership => userGroupIds.add(membership.group_id));
+                }
             } catch (e) {
                 console.warn("[SocialService] Enrichment error:", e);
             }
         }
 
-        // 2. Enrich each post
-        const enrichedPosts = await Promise.all(posts.map(async (post) => {
+        // 2. Filter posts: exclude community posts if user is not a member
+        const filteredPosts = posts.filter(post => {
+            // Si le post appartient à un groupe
+            if (post.group_id) {
+                // Vérifier si l'utilisateur est membre
+                return userGroupIds.has(post.group_id);
+            }
+            // Les posts publics (sans group_id) sont toujours visibles
+            return true;
+        });
+
+        // 3. Enrich each post
+        const enrichedPosts = await Promise.all(filteredPosts.map(async (post) => {
             const author = await this._fetchAuthorProfile(post.author_id, post.author_type);
 
             let originalAuthor = null;

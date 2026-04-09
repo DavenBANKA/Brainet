@@ -7,6 +7,7 @@ import BadgeIcon from './BadgeIcon';
 import LocationPicker from './LocationPicker';
 import RichTextEditor from './RichTextEditor';
 import RichTextDisplay from './RichTextDisplay';
+import CommunityCard from './CommunityCard';
 import {
     Heart,
     MessageCircle,
@@ -973,6 +974,26 @@ const SocialFeed = ({
         feedRef.current = feed;
     }, [feed]);
 
+    // Effacer les pending posts quand on change vers l'onglet Communautés
+    useEffect(() => {
+        if (filterMode === 'groups' && !groupId) {
+            setPendingPosts([]);
+        }
+    }, [filterMode, groupId]);
+
+    // Écouter l'événement pour ouvrir le composer depuis StudentGroup
+    useEffect(() => {
+        const handleOpenComposer = (event) => {
+            setShowModal(true);
+        };
+        
+        window.addEventListener('openSocialComposer', handleOpenComposer);
+        
+        return () => {
+            window.removeEventListener('openSocialComposer', handleOpenComposer);
+        };
+    }, []);
+
     const [searchParams] = useSearchParams();
     const userIdInQuery = searchParams.get('user') || targetUserId;
     const postIdInQuery = searchParams.get('post');
@@ -1023,6 +1044,11 @@ const SocialFeed = ({
         const interval = setInterval(() => {
             // Only poll if window is focused AND (user is identified OR in public mode)
             if (!document.hidden && (authorId || isPublicView)) {
+                // Ne pas faire de polling si on est dans l'onglet Communautés (vue cartes)
+                if (filterMode === 'groups' && !groupId) {
+                    return; // Skip polling for community cards view
+                }
+                
                 // We call a silent version of loadFeed logic
                 // To avoid flickering, we don't toggle loading state
                 axios.get('/social/feed', {
@@ -1082,20 +1108,33 @@ const SocialFeed = ({
 
     const loadFeed = async () => {
         try {
-            const feedRes = await axios.get('/social/feed', {
-                params: {
-                    userId: authorId || 'anonymous',
-                    userType: authorType || 'anonymous',
-                    groupId: groupId, // Pass groupId if present
-                    profileUserId: userIdInQuery
-                }
-            });
+            // Charger le feed et les communautés publiques en parallèle
+            const promises = [
+                axios.get('/social/feed', {
+                    params: {
+                        userId: authorId || 'anonymous',
+                        userType: authorType || 'anonymous',
+                        groupId: groupId,
+                        profileUserId: userIdInQuery
+                    }
+                })
+            ];
+
+            // Ajouter le chargement des communautés publiques en parallèle
+            if (!isPublicView) {
+                promises.push(axios.get('/students/groups/public'));
+            }
+
+            const results = await Promise.all(promises);
+            
+            // Traiter les résultats
+            const feedRes = results[0];
             setOriginalFeed(feedRes.data);
             applyFilter(feedRes.data, filterMode);
 
-            if (filterMode === 'groups' && !groupId && !isPublicView) {
-                const publicRes = await axios.get('/students/groups/public');
-                setPublicCommunities(publicRes.data);
+            // Si on a chargé les communautés publiques
+            if (results.length > 1) {
+                setPublicCommunities(results[1].data);
             }
         } catch (error) {
             console.error('Erreur chargement:', error);
@@ -1379,6 +1418,7 @@ const SocialFeed = ({
                     content: postContent,
                     mediaType: mediaUrls.length > 0 ? 'images' : (videoData ? 'video' : (documentData ? documentData.type : (selectedLocation ? 'location' : 'text'))),
                     mediaUrl: mediaUrls.length > 0 ? JSON.stringify(mediaUrls) : (videoData ? videoData.url : (documentData ? documentData.url : null)),
+                    groupId: groupId || null, // Ajouter le groupId si on est dans une communauté
                     location: selectedLocation ? {
                         latitude: selectedLocation.latitude,
                         longitude: selectedLocation.longitude,
@@ -2130,8 +2170,8 @@ const SocialFeed = ({
 
             {/* FEED STREAM */}
             <div className="feed-stream-v2">
-                {/* NEW POSTS NOTIFICATION BAR */}
-                {pendingPosts.length > 0 && (
+                {/* NEW POSTS NOTIFICATION BAR - Ne pas afficher dans la vue Communautés */}
+                {pendingPosts.length > 0 && !(filterMode === 'groups' && !groupId) && (
                     <div className="new-posts-bar" onClick={showPendingPosts}>
                         <div className="new-posts-content">
                             <span>Show {pendingPosts.length} new post{pendingPosts.length > 1 ? 's' : ''}</span>
@@ -2144,6 +2184,85 @@ const SocialFeed = ({
                         <Loader2 className="spinner-large" size={48} />
                         <p>Chargement du fil d'actualité...</p>
                     </div>
+                ) : filterMode === 'groups' && !groupId ? (
+                    // Afficher les cartes de communautés triées par activité
+                    (() => {
+                        // Regrouper les posts par communauté
+                        const communitiesMap = new Map();
+                        
+                        filteredFeed.forEach(post => {
+                            if (post.group_id && post.group) {
+                                if (!communitiesMap.has(post.group_id)) {
+                                    communitiesMap.set(post.group_id, {
+                                        community: post.group,
+                                        latestPost: post,
+                                        latestPostDate: new Date(post.created_at),
+                                        postsCount: 1
+                                    });
+                                } else {
+                                    const existing = communitiesMap.get(post.group_id);
+                                    existing.postsCount++;
+                                    const postDate = new Date(post.created_at);
+                                    // Garder le post le plus récent
+                                    if (postDate > existing.latestPostDate) {
+                                        existing.latestPost = post;
+                                        existing.latestPostDate = postDate;
+                                    }
+                                }
+                            }
+                        });
+                        
+                        // Ajouter TOUTES les communautés publiques (avec ou sans posts)
+                        publicCommunities.forEach(comm => {
+                            if (!communitiesMap.has(comm.id)) {
+                                communitiesMap.set(comm.id, {
+                                    community: comm,
+                                    latestPost: null,
+                                    latestPostDate: comm.created_at ? new Date(comm.created_at) : new Date(0),
+                                    postsCount: 0
+                                });
+                            } else {
+                                // Mettre à jour les infos de la communauté si elle existe déjà
+                                const existing = communitiesMap.get(comm.id);
+                                existing.community = { ...existing.community, ...comm };
+                            }
+                        });
+                        
+                        // Convertir en array et trier par date du dernier post (plus récent en premier)
+                        const sortedCommunities = Array.from(communitiesMap.values())
+                            .sort((a, b) => b.latestPostDate - a.latestPostDate);
+                        
+                        // Si aucune communauté n'est disponible
+                        if (sortedCommunities.length === 0) {
+                            return (
+                                <div className="empty-feed-pro fadeIn">
+                                    <div className="empty-icon-wrapper">
+                                        <Wind size={48} strokeWidth={1.5} />
+                                    </div>
+                                    <h3>SILENCE ACADÉMIQUE</h3>
+                                    <p>Aucune communauté disponible pour le moment. Créez-en une ou rejoignez-en une existante!</p>
+                                </div>
+                            );
+                        }
+                        
+                        return sortedCommunities.map(({ community, latestPost, postsCount }) => {
+                            const isJoined = groups.some(g => String(g.group?.id) === String(community.id));
+                            
+                            return (
+                                <CommunityCard
+                                    key={community.id}
+                                    community={{
+                                        ...community,
+                                        posts_count: postsCount
+                                    }}
+                                    latestPost={latestPost}
+                                    onJoin={handleJoinPublic}
+                                    onView={(id) => navigate(`/dashboard/group/${id}`)}
+                                    isJoined={isJoined}
+                                />
+                            );
+                        });
+                    })()
                 ) : filteredFeed.length === 0 ? (
                     <div className="empty-feed-pro fadeIn">
                         <div className="empty-icon-wrapper">

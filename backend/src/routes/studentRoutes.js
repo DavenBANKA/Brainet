@@ -34,7 +34,110 @@ router.get('/popular', async (req, res) => {
 
 // --- AUTH & PROFILE ---
 
-// CrÉ©er un É©tudiant
+// Créer un étudiant depuis Firebase (Google Auth)
+router.post('/create-from-firebase', async (req, res) => {
+  try {
+    const { uid, email, firstName, lastName, displayName, photoURL, provider } = req.body;
+
+    if (!uid || !email) {
+      return res.status(400).json({
+        error: 'UID et email requis'
+      });
+    }
+
+    // Vérifier si l'étudiant existe déjà
+    const { data: existingStudent } = await supabase
+      .from('students')
+      .select('*')
+      .eq('uid', uid)
+      .maybeSingle();
+
+    if (existingStudent) {
+      // Mettre à jour les informations si nécessaire
+      const updateData = {};
+      if (photoURL && !existingStudent.avatar_url) {
+        updateData.avatar_url = photoURL;
+      }
+      if (displayName && (!existingStudent.first_name || !existingStudent.last_name)) {
+        const names = displayName.split(' ');
+        updateData.first_name = names[0] || firstName || 'Utilisateur';
+        updateData.last_name = names.slice(1).join(' ') || lastName || 'Brainet';
+      }
+
+      if (Object.keys(updateData).length > 0) {
+        const { data: updatedStudent, error: updateError } = await supabase
+          .from('students')
+          .update(updateData)
+          .eq('uid', uid)
+          .select()
+          .single();
+
+        if (updateError) throw updateError;
+        
+        return res.json({
+          id: updatedStudent.uid,
+          uid: updatedStudent.uid,
+          firstName: updatedStudent.first_name,
+          lastName: updatedStudent.last_name,
+          email: updatedStudent.email,
+          avatar_url: updatedStudent.avatar_url,
+          displayName: `${updatedStudent.first_name} ${updatedStudent.last_name}`,
+          organizationId: updatedStudent.organization_id
+        });
+      }
+
+      return res.json({
+        id: existingStudent.uid,
+        uid: existingStudent.uid,
+        firstName: existingStudent.first_name,
+        lastName: existingStudent.last_name,
+        email: existingStudent.email,
+        avatar_url: existingStudent.avatar_url,
+        displayName: `${existingStudent.first_name} ${existingStudent.last_name}`,
+        organizationId: existingStudent.organization_id
+      });
+    }
+
+    // Créer un nouveau profil étudiant
+    const cleanFirstName = firstName || 'Utilisateur';
+    const cleanLastName = lastName || 'Brainet';
+
+    const { data: newStudent, error: createError } = await supabase
+      .from('students')
+      .insert({
+        uid: uid,
+        first_name: cleanFirstName,
+        last_name: cleanLastName,
+        email: email,
+        avatar_url: photoURL || null,
+        auth_provider: provider || 'google',
+        organization_id: null, // Pas d'organisation par défaut
+        created_at: new Date().toISOString()
+      })
+      .select()
+      .single();
+
+    if (createError) throw createError;
+
+    console.log(`✅ Nouveau profil étudiant créé: ${cleanFirstName} ${cleanLastName} (${email})`);
+
+    res.status(201).json({
+      id: newStudent.uid,
+      uid: newStudent.uid,
+      firstName: newStudent.first_name,
+      lastName: newStudent.last_name,
+      email: newStudent.email,
+      avatar_url: newStudent.avatar_url,
+      displayName: `${newStudent.first_name} ${newStudent.last_name}`,
+      organizationId: newStudent.organization_id
+    });
+  } catch (error) {
+    console.error('Erreur création profil Firebase:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Créer un étudiant
 router.post('/', async (req, res) => {
   try {
     const student = await studentService.createStudent(req.body);
@@ -44,7 +147,122 @@ router.post('/', async (req, res) => {
   }
 });
 
-// RÉ©cupÉ©rer le Smart Digest IA
+// Récupérer un étudiant par UID (Firebase)
+router.get('/:uid', async (req, res) => {
+  try {
+    const { uid } = req.params;
+
+    const { data: student, error } = await supabase
+      .from('students')
+      .select(`
+        *,
+        organizations (
+          id,
+          name,
+          status
+        )
+      `)
+      .eq('uid', uid)
+      .maybeSingle();
+
+    if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
+      throw error;
+    }
+
+    if (!student) {
+      return res.status(404).json({ 
+        error: 'Profil étudiant non trouvé',
+        suggestion: 'Le profil sera créé automatiquement lors de la prochaine connexion'
+      });
+    }
+
+    // Formater la réponse
+    const formattedStudent = {
+      id: student.uid,
+      uid: student.uid,
+      firstName: student.first_name,
+      lastName: student.last_name,
+      email: student.email,
+      avatar_url: student.avatar_url,
+      displayName: `${student.first_name} ${student.last_name}`,
+      headline: student.headline,
+      bio: student.bio,
+      organizationId: student.organization_id,
+      organization: student.organizations ? {
+        id: student.organizations.id,
+        name: student.organizations.name,
+        status: student.organizations.status
+      } : null,
+      created_at: student.created_at,
+      auth_provider: student.auth_provider
+    };
+
+    res.json(formattedStudent);
+  } catch (error) {
+    console.error('Erreur récupération étudiant:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Mettre à jour le profil d'un étudiant
+router.put('/:uid/profile', async (req, res) => {
+  try {
+    const { uid } = req.params;
+    const { firstName, lastName, headline, bio, avatar_url } = req.body;
+
+    // Vérifier que l'étudiant existe
+    const { data: existingStudent } = await supabase
+      .from('students')
+      .select('uid')
+      .eq('uid', uid)
+      .maybeSingle();
+
+    if (!existingStudent) {
+      return res.status(404).json({ error: 'Étudiant non trouvé' });
+    }
+
+    // Préparer les données à mettre à jour
+    const updateData = {};
+    if (firstName !== undefined) updateData.first_name = firstName;
+    if (lastName !== undefined) updateData.last_name = lastName;
+    if (headline !== undefined) updateData.headline = headline;
+    if (bio !== undefined) updateData.bio = bio;
+    if (avatar_url !== undefined) updateData.avatar_url = avatar_url;
+
+    // Mettre à jour la date de modification
+    updateData.updated_at = new Date().toISOString();
+
+    const { data: updatedStudent, error } = await supabase
+      .from('students')
+      .update(updateData)
+      .eq('uid', uid)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    console.log(`✅ Profil mis à jour: ${updatedStudent.first_name} ${updatedStudent.last_name}`);
+
+    // Retourner le profil formaté
+    res.json({
+      id: updatedStudent.uid,
+      uid: updatedStudent.uid,
+      firstName: updatedStudent.first_name,
+      lastName: updatedStudent.last_name,
+      email: updatedStudent.email,
+      avatar_url: updatedStudent.avatar_url,
+      displayName: `${updatedStudent.first_name} ${updatedStudent.last_name}`,
+      headline: updatedStudent.headline,
+      bio: updatedStudent.bio,
+      organizationId: updatedStudent.organization_id
+    });
+  } catch (error) {
+    console.error('Erreur mise à jour profil:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Récupérer le Smart Digest IA
 router.get('/:studentId/smart-digest', async (req, res) => {
   try {
     const digest = await aiDigestService.getSmartDigest(req.params.studentId);

@@ -4,6 +4,9 @@ import axios from 'axios';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { getAvatarUrl } from '../utils/imageUtils';
 import BadgeIcon from './BadgeIcon';
+import LocationPicker from './LocationPicker';
+import RichTextEditor from './RichTextEditor';
+import RichTextDisplay from './RichTextDisplay';
 import {
     Heart,
     MessageCircle,
@@ -35,14 +38,200 @@ import {
     Pin,
     PinOff,
     Bookmark,
-    LogIn
+    LogIn,
+    MapPin,
+    Hash,
+    Video
 } from 'lucide-react';
 import './SocialFeed.css';
+import './DocumentPreview.css';
 import { feedbackService } from '../services/feedbackService';
 import NotificationCenter from './NotificationCenter';
 
 // Système de suivi global des vues pour éviter les doublons
 const viewedPosts = new Set();
+
+// Fonction helper pour afficher les médias (images, vidéos, documents et localisations)
+const MediaDisplay = ({ mediaUrl, mediaType, alt = "Media", filename = null, location = null }) => {
+    const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
+    const [isPlaying, setIsPlaying] = React.useState(false);
+    const videoRef = React.useRef(null);
+    
+    if (!mediaUrl && !location) return null;
+    
+    // Si c'est une localisation
+    if (mediaType === 'location' && location) {
+        const googleMapsUrl = `https://www.google.com/maps?q=${location.latitude},${location.longitude}`;
+        
+        return (
+            <div className="post-media-fb">
+                <div className="location-display-gps">
+                    <div className="location-content-gps">
+                        <div className="location-coords-main">
+                            📍 {location.latitude}, {location.longitude}
+                        </div>
+                        <a 
+                            href={googleMapsUrl} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="location-link-gps"
+                        >
+                            <MapPin size={16} />
+                            Voir sur la carte
+                        </a>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+    
+    if (!mediaUrl) return null;
+    
+    // Si c'est un tableau d'images (type 'images')
+    if (mediaType === 'images') {
+        let imageUrls = [];
+        try {
+            imageUrls = typeof mediaUrl === 'string' ? JSON.parse(mediaUrl) : mediaUrl;
+        } catch (e) {
+            console.error('Erreur parsing images:', e);
+            imageUrls = [mediaUrl];
+        }
+        
+        if (!Array.isArray(imageUrls) || imageUrls.length === 0) return null;
+        
+        const nextImage = () => {
+            setCurrentImageIndex((prev) => (prev + 1) % imageUrls.length);
+        };
+        
+        const prevImage = () => {
+            setCurrentImageIndex((prev) => (prev - 1 + imageUrls.length) % imageUrls.length);
+        };
+        
+        const goToImage = (index) => {
+            setCurrentImageIndex(index);
+        };
+        
+        return (
+            <div className="post-media-fb">
+                <div className="image-carousel-container">
+                    <div className="carousel-main">
+                        <img 
+                            src={getAvatarUrl(imageUrls[currentImageIndex])} 
+                            alt={`${alt} ${currentImageIndex + 1}`} 
+                            className="carousel-image"
+                        />
+                        
+                        {imageUrls.length > 1 && (
+                            <>
+                                <button className="carousel-btn carousel-prev" onClick={prevImage}>
+                                    ‹
+                                </button>
+                                <button className="carousel-btn carousel-next" onClick={nextImage}>
+                                    ›
+                                </button>
+                                <div className="carousel-counter">
+                                    {currentImageIndex + 1} / {imageUrls.length}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                    
+                    {imageUrls.length > 1 && (
+                        <div className="carousel-dots">
+                            {imageUrls.map((_, index) => (
+                                <button
+                                    key={index}
+                                    className={`carousel-dot ${index === currentImageIndex ? 'active' : ''}`}
+                                    onClick={() => goToImage(index)}
+                                    aria-label={`Aller à l'image ${index + 1}`}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
+    }
+    
+    const fullUrl = getAvatarUrl(mediaUrl);
+    
+    // Déterminer le type si pas fourni
+    if (!mediaType) {
+        const extension = mediaUrl.split('.').pop()?.toLowerCase();
+        if (['mp4', 'webm', 'avi', 'mov'].includes(extension)) {
+            mediaType = 'video';
+        } else if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf'].includes(extension)) {
+            mediaType = 'document';
+        } else {
+            mediaType = 'image';
+        }
+    }
+    
+    return (
+        <div className="post-media-fb">
+            {mediaType === 'video' ? (
+                <div className={`video-player-pro ${isPlaying ? 'playing' : ''}`}>
+                    <video 
+                        ref={videoRef}
+                        src={fullUrl} 
+                        controls 
+                        preload="metadata"
+                        className="video-element-pro"
+                        controlsList="nodownload"
+                        onPlay={() => setIsPlaying(true)}
+                        onPause={() => setIsPlaying(false)}
+                        onEnded={() => setIsPlaying(false)}
+                    >
+                        Votre navigateur ne supporte pas les vidéos.
+                    </video>
+                    <div 
+                        className="video-control-overlay"
+                        onClick={() => {
+                            if (videoRef.current) {
+                                if (isPlaying) {
+                                    videoRef.current.pause();
+                                } else {
+                                    videoRef.current.play();
+                                }
+                            }
+                        }}
+                    >
+                        <div className="play-icon"></div>
+                        <div className="pause-icon"></div>
+                    </div>
+                    <div className="video-overlay-gradient"></div>
+                </div>
+            ) : mediaType === 'document' ? (
+                <div className="document-card-pro">
+                    <div className="document-card-header">
+                        <div className="document-icon-pro">
+                            <FileText size={24} strokeWidth={2} />
+                        </div>
+                        <div className="document-details">
+                            <div className="document-title">{filename || 'Document'}</div>
+                            <div className="document-meta">
+                                <span className="document-type">
+                                    {filename?.split('.').pop()?.toUpperCase() || 'FILE'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <a 
+                        href={fullUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="document-action-btn"
+                    >
+                        <ArrowUpRight size={18} strokeWidth={2.5} />
+                        <span>Ouvrir le document</span>
+                    </a>
+                </div>
+            ) : (
+                <img src={fullUrl} alt={alt} />
+            )}
+        </div>
+    );
+};
 
 // Fonction pour générer l'alias automatiquement
 const generateAlias = (user) => {
@@ -103,13 +292,13 @@ const ExpandableText = ({ text, maxLines = 5, className = "post-text" }) => {
 
     return (
         <div>
-            <p 
+            <div 
                 ref={textRef} 
                 className={className}
                 style={shouldTruncate && !isExpanded ? textStyle : { whiteSpace: 'pre-wrap', wordWrap: 'break-word', overflowWrap: 'break-word' }}
             >
-                {text}
-            </p>
+                <RichTextDisplay text={text} />
+            </div>
             {shouldTruncate && (
                 <button 
                     className="see-more-btn" 
@@ -129,9 +318,12 @@ const SocialPostCard = ({
     authorType,
     activeMenuId,
     setActiveMenuId,
+    activeShareMenuId,
+    setActiveShareMenuId,
     handleLike,
     handleToggleFollow,
     copyToClipboard,
+    handleShare,
     toggleComments,
     initRepost,
     activeCommentPostId,
@@ -318,12 +510,14 @@ const SocialPostCard = ({
                     </div>
 
                     <div className="post-content-fb">
-                        <ExpandableText text={post.original_post.content} maxLines={5} />
-                        {post.original_post.media_url && (
-                            <div className="post-media-fb">
-                                <img src={getAvatarUrl(post.original_post.media_url)} alt="Media" />
-                            </div>
-                        )}
+                        <ExpandableText text={post.original_post.content} maxLines={5} className="post-text" />
+                        <MediaDisplay 
+                            mediaUrl={post.original_post.media_url} 
+                            mediaType={post.original_post.media_type}
+                            alt="Media du post original"
+                            filename={post.original_post.filename}
+                            location={post.original_post.location}
+                        />
                     </div>
                 </div>
 
@@ -350,7 +544,7 @@ const SocialPostCard = ({
                 {/* COMMENTS SECTION (Same as standard) */}
                 {activeCommentPostId === post.id && !isPublicView && (
                     <div className="post-comments-section fadeInFast">
-                        {/* Simplified Comment Composer for brevity in this view */}
+                        {/* Comment Composer */}
                         <div className="comment-composer">
                             <input
                                 type="text"
@@ -362,6 +556,44 @@ const SocialPostCard = ({
                             <button onClick={() => handleAddComment(post.id)} disabled={!commentText.trim()}>
                                 <Send size={16} />
                             </button>
+                        </div>
+
+                        {/* Comments List */}
+                        <div className="comments-list">
+                            {postComments[post.id]?.length > 0 ? (
+                                postComments[post.id].map((comment) => (
+                                    <div key={comment.id} className="comment-item">
+                                        <div className="comment-avatar">
+                                            {comment.author?.avatar_url ? (
+                                                <img 
+                                                    src={getAvatarUrl(comment.author.avatar_url)} 
+                                                    alt="Avatar" 
+                                                />
+                                            ) : (
+                                                <>{(comment.author?.first_name || comment.author?.name || '?')[0]}</>
+                                            )}
+                                        </div>
+                                        <div className="comment-content">
+                                            <div className="comment-header">
+                                                <span className="comment-author">
+                                                    {comment.author?.first_name 
+                                                        ? `${comment.author.first_name} ${comment.author.last_name || ''}`.trim()
+                                                        : (comment.author?.name || 'Utilisateur')}
+                                                </span>
+                                                <span className="comment-date">
+                                                    {formatTwitterDate(comment.created_at)}
+                                                </span>
+                                            </div>
+                                            <div className="comment-text">{comment.content}</div>
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="no-comments">
+                                    <MessageCircle size={24} />
+                                    <span>Aucun commentaire pour le moment</span>
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}
@@ -419,7 +651,7 @@ const SocialPostCard = ({
                             onClick={() => handleToggleFollow(post.author_id, post.author_type || 'student')}
                         >
                             {post.is_following ? <UserMinus size={14} /> : <UserPlus size={14} />}
-                            <span>{post.is_following ? 'Désabonné' : 'Suivre'}</span>
+                            <span>{post.is_following ? 'Suivi(e)' : 'Suivre'}</span>
                         </button>
                     )}
                     <div className="post-menu-container">
@@ -448,6 +680,64 @@ const SocialPostCard = ({
                                     <Link size={16} />
                                     <span>Copier le lien</span>
                                 </button>
+                                <div className="dropdown-item-with-submenu">
+                                    <button 
+                                        className="dropdown-item" 
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setActiveShareMenuId(activeShareMenuId === post.id ? null : post.id);
+                                        }}
+                                    >
+                                        <Share2 size={16} />
+                                        <span>Partager</span>
+                                    </button>
+                                    {activeShareMenuId === post.id && (
+                                        <div className="share-submenu bounceIn">
+                                            <button className="share-option whatsapp" onClick={() => handleShare(post.id, 'whatsapp')}>
+                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                                                </svg>
+                                                <span>WhatsApp</span>
+                                            </button>
+                                            <button className="share-option whatsapp-status" onClick={() => handleShare(post.id, 'whatsapp-status')}>
+                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                                                </svg>
+                                                <span>Statut WhatsApp</span>
+                                            </button>
+                                            <button className="share-option instagram" onClick={() => handleShare(post.id, 'instagram')}>
+                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                                                </svg>
+                                                <span>Story Instagram</span>
+                                            </button>
+                                            <button className="share-option facebook" onClick={() => handleShare(post.id, 'facebook')}>
+                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                                                </svg>
+                                                <span>Facebook</span>
+                                            </button>
+                                            <button className="share-option twitter" onClick={() => handleShare(post.id, 'twitter')}>
+                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                                    <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                                                </svg>
+                                                <span>Twitter</span>
+                                            </button>
+                                            <button className="share-option telegram" onClick={() => handleShare(post.id, 'telegram')}>
+                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                                                </svg>
+                                                <span>Telegram</span>
+                                            </button>
+                                            <button className="share-option linkedin" onClick={() => handleShare(post.id, 'linkedin')}>
+                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                                                </svg>
+                                                <span>LinkedIn</span>
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
                                 <button className="dropdown-item" onClick={() => alert('Post signalé')}>
                                     <Flag size={16} />
                                     <span>Signaler le post</span>
@@ -458,12 +748,14 @@ const SocialPostCard = ({
                 </div>
             </div>
             <div className="post-content-fb">
-                <ExpandableText text={post.content} maxLines={5} />
-                {post.media_url && (
-                    <div className="post-media-fb">
-                        <img src={getAvatarUrl(post.media_url)} alt="Media" />
-                    </div>
-                )}
+                <ExpandableText text={post.content} maxLines={5} className="post-text" />
+                <MediaDisplay 
+                    mediaUrl={post.media_url} 
+                    mediaType={post.media_type}
+                    alt="Media du post"
+                    filename={post.filename}
+                    location={post.location}
+                />
 
                 {/* REPOST CONTENT */}
                 {post.original_post && (
@@ -528,7 +820,13 @@ const SocialPostCard = ({
                         <ExpandableText text={post.original_post.content} maxLines={5} className="repost-text-body" />
                         {post.original_post.media_url && (
                             <div className="repost-media-mini">
-                                <img src={getAvatarUrl(post.original_post.media_url)} alt="RepostMedia" />
+                                <MediaDisplay 
+                                    mediaUrl={post.original_post.media_url} 
+                                    mediaType={post.original_post.media_type}
+                                    alt="Media du repost"
+                                    filename={post.original_post.filename}
+                                    location={post.original_post.location}
+                                />
                             </div>
                         )}
                     </div>
@@ -637,7 +935,8 @@ const SocialFeed = ({
     externalNewPost = null, // NEW PROP: Allows parents to inject a new post
     isPublicView = false, // NEW PROP: Indicates public viewing mode
     onActionClick = null, // NEW PROP: Callback for actions in public mode
-    targetPostId = null // NEW PROP: Specific post to highlight
+    targetPostId = null, // NEW PROP: Specific post to highlight
+    hashtagFilter = null // NEW PROP: Filter posts by hashtag
 }) => {
     const navigate = useNavigate();
     const [originalFeed, setOriginalFeed] = useState([]);
@@ -646,8 +945,14 @@ const SocialFeed = ({
     const [publicCommunities, setPublicCommunities] = useState([]);
     const [postContent, setPostContent] = useState('');
     const [reposting, setReposting] = useState(null);
-    const [selectedFile, setSelectedFile] = useState(null);
-    const [uploadPreview, setUploadPreview] = useState(null);
+    const [selectedFiles, setSelectedFiles] = useState([]); // Changé de selectedFile à selectedFiles (array)
+    const [uploadPreviews, setUploadPreviews] = useState([]); // Changé de uploadPreview à uploadPreviews (array)
+    const [currentImageIndex, setCurrentImageIndex] = useState(0); // Pour le carrousel
+    const [selectedVideo, setSelectedVideo] = useState(null); // Pour les vidéos
+    const [videoPreview, setVideoPreview] = useState(null); // Prévisualisation vidéo
+    const [selectedDocument, setSelectedDocument] = useState(null);
+    const [selectedLocation, setSelectedLocation] = useState(null);
+    const [showLocationPicker, setShowLocationPicker] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [newCommunity, setNewCommunity] = useState({ name: '', description: '' });
@@ -659,6 +964,7 @@ const SocialFeed = ({
     const [likingPosts, setLikingPosts] = useState(new Set());
     const [bookmarkingPosts, setBookmarkingPosts] = useState(new Set());
     const [activeMenuId, setActiveMenuId] = useState(null);
+    const [activeShareMenuId, setActiveShareMenuId] = useState(null);
     const [targetUserProfile, setTargetUserProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const feedRef = useRef(feed);
@@ -801,6 +1107,22 @@ const SocialFeed = ({
     const applyFilter = (data, mode) => {
         let filtered = data;
 
+        // Filtrage par hashtag si spécifié
+        if (hashtagFilter) {
+            const hashtagRegex = new RegExp(`#${hashtagFilter}\\b`, 'i');
+            filtered = filtered.filter(post => {
+                // Vérifier dans le contenu du post
+                if (post.content && hashtagRegex.test(post.content)) {
+                    return true;
+                }
+                // Vérifier dans le contenu du post original (pour les reposts)
+                if (post.original_post?.content && hashtagRegex.test(post.original_post.content)) {
+                    return true;
+                }
+                return false;
+            });
+        }
+
         // Le filtrage est désormais géré côté serveur via profileUserId
 
         if (mode === 'groups' && !groupId) {
@@ -814,7 +1136,7 @@ const SocialFeed = ({
         if (user || organization || isPublicView) {
             loadFeed();
         }
-    }, [filterMode, user, organization, userIdInQuery, groupId, isPublicView]);
+    }, [filterMode, user, organization, userIdInQuery, groupId, isPublicView, hashtagFilter]);
 
     const handleJoinPublic = async (commId) => {
         try {
@@ -841,26 +1163,203 @@ const SocialFeed = ({
         }
     };
 
-    const handleFileSelect = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            setSelectedFile(file);
-            setUploadPreview(URL.createObjectURL(file));
+    const handleFileSelect = async (e) => {
+        const files = Array.from(e.target.files);
+        if (files.length === 0) return;
+
+        // Limiter à 10 images maximum
+        const maxImages = 10;
+        if (selectedFiles.length + files.length > maxImages) {
+            alert(`Vous ne pouvez uploader que ${maxImages} images maximum`);
+            return;
+        }
+
+        // Validation des fichiers
+        const validFiles = [];
+        const validPreviews = [];
+
+        for (const file of files) {
+            // Validation du type de fichier (images seulement pour le multi-upload)
+            const isImage = file.type.startsWith('image/');
+            
+            if (!isImage) {
+                alert('Seules les images sont acceptées pour le multi-upload');
+                continue;
+            }
+
+            // Validation de la taille (10MB max par image)
+            const maxSize = 10 * 1024 * 1024; // 10MB
+            if (file.size > maxSize) {
+                alert(`${file.name} est trop volumineux. Taille maximum: 10MB par image`);
+                continue;
+            }
+
+            try {
+                // Compression côté client
+                const { clientMediaCompression } = await import('../utils/mediaCompression');
+                const compressedFile = await clientMediaCompression.processFile(file, 'post');
+                validFiles.push(compressedFile);
+                validPreviews.push(URL.createObjectURL(compressedFile));
+                console.log(`✅ Image compressée: ${file.name}`);
+            } catch (error) {
+                console.error('Erreur traitement fichier:', error);
+                // Fallback: utiliser le fichier original
+                validFiles.push(file);
+                validPreviews.push(URL.createObjectURL(file));
+            }
+        }
+
+        // Ajouter les nouveaux fichiers aux existants
+        setSelectedFiles([...selectedFiles, ...validFiles]);
+        setUploadPreviews([...uploadPreviews, ...validPreviews]);
+        setCurrentImageIndex(selectedFiles.length); // Aller à la première nouvelle image
+        
+        // Réinitialiser la vidéo si des images sont sélectionnées
+        if (validFiles.length > 0) {
+            setSelectedVideo(null);
+            setVideoPreview(null);
         }
     };
 
+    const handleVideoSelect = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Validation du type de fichier (vidéos seulement)
+        const isVideo = file.type.startsWith('video/');
+        
+        if (!isVideo) {
+            alert('Seules les vidéos sont acceptées (MP4, MOV, AVI, etc.)');
+            return;
+        }
+
+        // Validation de la taille (100MB max pour les vidéos)
+        const maxSize = 100 * 1024 * 1024; // 100MB
+        if (file.size > maxSize) {
+            alert(`La vidéo est trop volumineuse. Taille maximum: 100MB`);
+            return;
+        }
+
+        // Créer une prévisualisation
+        const preview = URL.createObjectURL(file);
+        setSelectedVideo(file);
+        setVideoPreview(preview);
+        
+        // Réinitialiser les autres médias
+        setSelectedFiles([]);
+        setUploadPreviews([]);
+        setSelectedDocument(null);
+    };
+
+    const removeImage = (index) => {
+        const newFiles = selectedFiles.filter((_, i) => i !== index);
+        const newPreviews = uploadPreviews.filter((_, i) => i !== index);
+        
+        // Libérer la mémoire de l'URL
+        URL.revokeObjectURL(uploadPreviews[index]);
+        
+        setSelectedFiles(newFiles);
+        setUploadPreviews(newPreviews);
+        
+        // Ajuster l'index si nécessaire
+        if (currentImageIndex >= newFiles.length && newFiles.length > 0) {
+            setCurrentImageIndex(newFiles.length - 1);
+        } else if (newFiles.length === 0) {
+            setCurrentImageIndex(0);
+        }
+    };
+
+    const nextImage = () => {
+        setCurrentImageIndex((prev) => (prev + 1) % uploadPreviews.length);
+    };
+
+    const prevImage = () => {
+        setCurrentImageIndex((prev) => (prev - 1 + uploadPreviews.length) % uploadPreviews.length);
+    };
+
+    const goToImage = (index) => {
+        setCurrentImageIndex(index);
+    };
+
+    const handleDocumentSelect = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Validation du type de fichier (documents seulement)
+        const isDocument = file.type === 'application/pdf' || 
+                          file.type.includes('document') || 
+                          file.type.includes('spreadsheet') || 
+                          file.type.includes('presentation') ||
+                          file.type === 'text/plain' ||
+                          ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.rtf'].includes(
+                              file.name.toLowerCase().substring(file.name.lastIndexOf('.'))
+                          );
+        
+        if (!isDocument) {
+            alert('Veuillez sélectionner un document (PDF, Word, Excel, PowerPoint, etc.)');
+            return;
+        }
+
+        // Validation de la taille (50MB max)
+        const maxSize = 50 * 1024 * 1024; // 50MB
+        if (file.size > maxSize) {
+            alert('Fichier trop volumineux. Taille maximum: 50MB');
+            return;
+        }
+
+        console.log(`📄 Document sélectionné: ${file.name} (${Math.round(file.size / 1024 / 1024)}MB)`);
+
+        // Pour les documents, pas de compression côté client
+        setSelectedDocument(file);
+    };
+
+    const handleLocationSelect = () => {
+        setShowLocationPicker(true);
+    };
+
+    const handleLocationPicked = (location) => {
+        setSelectedLocation(location);
+        setShowLocationPicker(false);
+    };
+
     const handleCreatePost = async () => {
-        if (!postContent.trim() && !selectedFile) return;
+        if (!postContent.trim() && selectedFiles.length === 0 && !selectedDocument && !selectedVideo && !selectedLocation) return;
 
         try {
-            let mediaData = null;
-            if (selectedFile) {
+            let mediaUrls = [];
+            let videoData = null;
+            
+            // Upload multiple images
+            if (selectedFiles.length > 0) {
+                for (const file of selectedFiles) {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    const uploadRes = await axios.post('/upload/media', formData, {
+                        headers: { 'Content-Type': 'multipart/form-data' }
+                    });
+                    mediaUrls.push(uploadRes.data.url);
+                }
+            }
+            
+            // Upload video
+            if (selectedVideo) {
                 const formData = new FormData();
-                formData.append('file', selectedFile);
+                formData.append('file', selectedVideo);
                 const uploadRes = await axios.post('/upload/media', formData, {
                     headers: { 'Content-Type': 'multipart/form-data' }
                 });
-                mediaData = uploadRes.data;
+                videoData = uploadRes.data;
+            }
+            
+            // Upload document
+            let documentData = null;
+            if (selectedDocument) {
+                const formData = new FormData();
+                formData.append('file', selectedDocument);
+                const uploadRes = await axios.post('/upload/media', formData, {
+                    headers: { 'Content-Type': 'multipart/form-data' }
+                });
+                documentData = uploadRes.data;
             }
 
             let newPost = null;
@@ -878,15 +1377,25 @@ const SocialFeed = ({
                     authorId,
                     authorType,
                     content: postContent,
-                    mediaType: mediaData ? mediaData.type : 'text',
-                    mediaUrl: mediaData ? mediaData.url : null
+                    mediaType: mediaUrls.length > 0 ? 'images' : (videoData ? 'video' : (documentData ? documentData.type : (selectedLocation ? 'location' : 'text'))),
+                    mediaUrl: mediaUrls.length > 0 ? JSON.stringify(mediaUrls) : (videoData ? videoData.url : (documentData ? documentData.url : null)),
+                    location: selectedLocation ? {
+                        latitude: selectedLocation.latitude,
+                        longitude: selectedLocation.longitude,
+                        address: selectedLocation.address || `${selectedLocation.latitude}, ${selectedLocation.longitude}`
+                    } : null
                 });
                 newPost = res.data;
             }
 
             setPostContent('');
-            setSelectedFile(null);
-            setUploadPreview(null);
+            setSelectedFiles([]);
+            setUploadPreviews([]);
+            setCurrentImageIndex(0);
+            setSelectedVideo(null);
+            setVideoPreview(null);
+            setSelectedDocument(null);
+            setSelectedLocation(null);
             setShowModal(false);
             feedbackService.play('SUCCESS');
 
@@ -994,6 +1503,25 @@ const SocialFeed = ({
 
         console.log('🔵 handleToggleFollow called with:', { followingId, followingType, authorId, authorType });
 
+        // Mise à jour optimiste immédiate (avant l'appel API)
+        const updateFollowState = current => current.map(p => {
+            if (String(p.author_id) === String(followingId)) {
+                const newFollowState = !p.is_following;
+                return { 
+                    ...p, 
+                    is_following: newFollowState,
+                    // Mettre à jour le compteur d'abonnés si disponible
+                    followers_count: p.followers_count ? 
+                        (newFollowState ? p.followers_count + 1 : p.followers_count - 1) : 
+                        p.followers_count
+                };
+            }
+            return p;
+        });
+        
+        setFeed(updateFollowState);
+        setOriginalFeed(updateFollowState);
+
         try {
             const { data } = await axios.post('/social/follow', {
                 followerId: authorId,
@@ -1004,15 +1532,17 @@ const SocialFeed = ({
 
             console.log('✅ Follow response:', data);
 
-            // UI Update
-            const updateFollowState = current => current.map(p => {
-                if (String(p.author_id) === String(followingId)) {
-                    return { ...p, is_following: data.followed };
-                }
-                return p;
-            });
-            setFeed(updateFollowState);
-            setOriginalFeed(updateFollowState);
+            // Vérifier si le serveur retourne un état différent et corriger si nécessaire
+            if (data.followed !== undefined) {
+                const correctFollowState = current => current.map(p => {
+                    if (String(p.author_id) === String(followingId)) {
+                        return { ...p, is_following: data.followed };
+                    }
+                    return p;
+                });
+                setFeed(correctFollowState);
+                setOriginalFeed(correctFollowState);
+            }
 
             // Feedback sonore
             if (data.followed) {
@@ -1022,6 +1552,24 @@ const SocialFeed = ({
             setActiveMenuId(null);
         } catch (error) {
             console.error('❌ Error following:', error);
+            
+            // Rollback en cas d'erreur
+            const rollbackFollowState = current => current.map(p => {
+                if (String(p.author_id) === String(followingId)) {
+                    const rollbackState = !p.is_following;
+                    return { 
+                        ...p, 
+                        is_following: rollbackState,
+                        followers_count: p.followers_count ? 
+                            (rollbackState ? p.followers_count + 1 : p.followers_count - 1) : 
+                            p.followers_count
+                    };
+                }
+                return p;
+            });
+            setFeed(rollbackFollowState);
+            setOriginalFeed(rollbackFollowState);
+            
             alert('Erreur lors du suivi de l\'utilisateur: ' + (error.response?.data?.error || error.message));
         }
     };
@@ -1031,6 +1579,50 @@ const SocialFeed = ({
         navigator.clipboard.writeText(url);
         alert('Lien du post copié !');
         setActiveMenuId(null);
+    };
+
+    const handleShare = (postId, platform) => {
+        const url = `${window.location.origin}/social?post=${postId}`;
+        const text = "Découvrez ce post sur Brainet !";
+        
+        let shareUrl = '';
+        
+        switch(platform) {
+            case 'whatsapp':
+                shareUrl = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+                break;
+            case 'whatsapp-status':
+                shareUrl = `whatsapp://send?text=${encodeURIComponent(text + ' ' + url)}`;
+                break;
+            case 'instagram':
+                // Instagram ne permet pas de partage direct via URL, on copie le lien
+                navigator.clipboard.writeText(url);
+                alert('Lien copié ! Collez-le dans votre story Instagram.');
+                setActiveMenuId(null);
+                setActiveShareMenuId(null);
+                return;
+            case 'facebook':
+                shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+                break;
+            case 'twitter':
+                shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+                break;
+            case 'telegram':
+                shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+                break;
+            case 'linkedin':
+                shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+                break;
+            default:
+                return;
+        }
+        
+        if (shareUrl) {
+            window.open(shareUrl, '_blank', 'width=600,height=400');
+        }
+        
+        setActiveMenuId(null);
+        setActiveShareMenuId(null);
     };
 
     const handleDeletePost = async (postId) => {
@@ -1258,6 +1850,23 @@ const SocialFeed = ({
                 </div>
             )}
 
+            {/* HASHTAG FILTER INDICATOR */}
+            {hashtagFilter && (
+                <div className="hashtag-filter-banner">
+                    <div className="hashtag-filter-content">
+                        <Hash size={20} />
+                        <span>Posts avec #{hashtagFilter}</span>
+                        <button 
+                            className="clear-filter-btn" 
+                            onClick={() => navigate('/dashboard/social')}
+                            title="Effacer le filtre"
+                        >
+                            <X size={16} />
+                        </button>
+                    </div>
+                </div>
+            )}
+
             {/* CONDITIONAL TOP BAR: Only in Global view AND when no profile is selected AND not in public mode */}
             {(filterMode === 'global' && !targetUserProfile && !isPublicView) ? (
                 <div className="fb-feed-top-bar">
@@ -1273,7 +1882,7 @@ const SocialFeed = ({
                         <div className="trigger-right">
                             <div className="trigger-tool">
                                 <ImageIcon size={20} color="#378fe9" />
-                                <span>Photo</span>
+                                <span>Média</span>
                             </div>
                         </div>
                     </div>
@@ -1340,25 +1949,179 @@ const SocialFeed = ({
                                     <span className="post-visibility">Tout le monde</span>
                                 </div>
                             </div>
-                            <textarea
-                                className="modal-input-fb"
-                                placeholder={`Quoi de neuf, ${user?.first_name || user?.firstName || user?.name?.split(' ')[0] || 'vous'} ?`}
+                            <RichTextEditor
                                 value={postContent}
-                                onChange={(e) => setPostContent(e.target.value)}
+                                onChange={setPostContent}
+                                placeholder={`Quoi de neuf, ${user?.first_name || user?.firstName || user?.name?.split(' ')[0] || 'vous'} ?`}
+                                maxLength={500}
+                                authorId={authorId}
                             />
-                            {uploadPreview && (
+                            
+                            {/* CARROUSEL D'IMAGES */}
+                            {uploadPreviews.length > 0 && (
+                                <div className="image-carousel-container">
+                                    <div className="carousel-main">
+                                        <img 
+                                            src={uploadPreviews[currentImageIndex]} 
+                                            alt={`Preview ${currentImageIndex + 1}`} 
+                                            className="carousel-image"
+                                        />
+                                        
+                                        {/* Boutons de navigation */}
+                                        {uploadPreviews.length > 1 && (
+                                            <>
+                                                <button className="carousel-btn carousel-prev" onClick={prevImage}>
+                                                    ‹
+                                                </button>
+                                                <button className="carousel-btn carousel-next" onClick={nextImage}>
+                                                    ›
+                                                </button>
+                                            </>
+                                        )}
+                                        
+                                        {/* Bouton supprimer l'image actuelle */}
+                                        <button 
+                                            className="carousel-remove-btn" 
+                                            onClick={() => removeImage(currentImageIndex)}
+                                            title="Supprimer cette image"
+                                        >
+                                            <X size={16} />
+                                        </button>
+                                        
+                                        {/* Compteur d'images */}
+                                        <div className="carousel-counter">
+                                            {currentImageIndex + 1} / {uploadPreviews.length}
+                                        </div>
+                                    </div>
+                                    
+                                    {/* Points de navigation */}
+                                    {uploadPreviews.length > 1 && (
+                                        <div className="carousel-dots">
+                                            {uploadPreviews.map((_, index) => (
+                                                <button
+                                                    key={index}
+                                                    className={`carousel-dot ${index === currentImageIndex ? 'active' : ''}`}
+                                                    onClick={() => goToImage(index)}
+                                                    aria-label={`Aller à l'image ${index + 1}`}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                            
+                            {/* VIDEO PREVIEW */}
+                            {selectedVideo && videoPreview && (
                                 <div className="preview-container">
-                                    <img src={uploadPreview} alt="Preview" />
-                                    <button className="remove-btn" onClick={() => { setSelectedFile(null); setUploadPreview(null); }}><X size={14} /></button>
+                                    <div className="video-preview-modal">
+                                        <video 
+                                            src={videoPreview} 
+                                            controls 
+                                            style={{ 
+                                                width: '100%', 
+                                                maxHeight: '400px', 
+                                                borderRadius: '12px',
+                                                backgroundColor: '#000'
+                                            }}
+                                        />
+                                        <div className="video-info">
+                                            <Video size={20} />
+                                            <span>{selectedVideo.name}</span>
+                                        </div>
+                                    </div>
+                                    <button className="remove-btn" onClick={() => {
+                                        setSelectedVideo(null);
+                                        setVideoPreview(null);
+                                    }}>
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            )}
+                            
+                            {/* DOCUMENT PREVIEW */}
+                            {selectedDocument && (
+                                <div className="preview-container">
+                                    <div className="document-preview-modal">
+                                        <FileText size={32} />
+                                        <span>{selectedDocument?.name}</span>
+                                    </div>
+                                    <button className="remove-btn" onClick={() => setSelectedDocument(null)}>
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            )}
+                            
+                            {/* LOCATION PREVIEW */}
+                            {selectedLocation && (
+                                <div className="preview-container">
+                                    <div className="location-preview-modal-gps">
+                                        <MapPin size={32} />
+                                        <div className="location-info-gps">
+                                            <div className="location-coords-preview">
+                                                📍 {selectedLocation.latitude}, {selectedLocation.longitude}
+                                            </div>
+                                            {selectedLocation.address && selectedLocation.address !== `${selectedLocation.latitude}, ${selectedLocation.longitude}` && (
+                                                <div className="location-address-preview">{selectedLocation.address}</div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <button className="remove-btn" onClick={() => setSelectedLocation(null)}>
+                                        <X size={14} />
+                                    </button>
                                 </div>
                             )}
                         </div>
                         <div className="modal-footer-fb">
-                            <div className="modal-tool-btn">
-                                <input type="file" id="modal-media" hidden accept="image/*" onChange={handleFileSelect} />
-                                <label htmlFor="modal-media"><ImageIcon size={20} color="#378fe9" /></label>
+                            <div className="modal-tools-icons">
+                                <div className="modal-tool-icon">
+                                    <input 
+                                        type="file" 
+                                        id="modal-media" 
+                                        hidden 
+                                        accept="image/*" 
+                                        multiple 
+                                        onChange={handleFileSelect} 
+                                    />
+                                    <label htmlFor="modal-media" title={`Ajouter des images (${selectedFiles.length}/10)`}>
+                                        <ImageIcon size={20} />
+                                        {selectedFiles.length > 0 && <span className="file-count-badge">{selectedFiles.length}</span>}
+                                    </label>
+                                </div>
+                                <div className="modal-tool-icon">
+                                    <input 
+                                        type="file" 
+                                        id="modal-video" 
+                                        hidden 
+                                        accept="video/*" 
+                                        onChange={handleVideoSelect} 
+                                    />
+                                    <label htmlFor="modal-video" title="Ajouter une vidéo">
+                                        <Video size={20} />
+                                        {selectedVideo && <span className="file-count-badge">1</span>}
+                                    </label>
+                                </div>
+                                <div className="modal-tool-icon">
+                                    <input type="file" id="modal-document" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf" onChange={handleDocumentSelect} />
+                                    <label htmlFor="modal-document">
+                                        <FileText size={20} />
+                                    </label>
+                                </div>
+                                <div className="modal-tool-icon">
+                                    <button 
+                                        type="button" 
+                                        onClick={handleLocationSelect}
+                                    >
+                                        <Globe size={20} />
+                                    </button>
+                                </div>
                             </div>
-                            <button className="fb-post-btn-modal" disabled={!postContent.trim() && !selectedFile} onClick={handleCreatePost}>PUBLIER</button>
+                            <button 
+                                className="fb-post-btn-modal" 
+                                disabled={!postContent.trim() && selectedFiles.length === 0 && !selectedVideo && !selectedDocument && !selectedLocation} 
+                                onClick={handleCreatePost}
+                            >
+                                PUBLIER
+                            </button>
                         </div>
                     </div>
                 </div>,
@@ -1403,9 +2166,12 @@ const SocialFeed = ({
                             authorType={authorType}
                             activeMenuId={activeMenuId}
                             setActiveMenuId={setActiveMenuId}
+                            activeShareMenuId={activeShareMenuId}
+                            setActiveShareMenuId={setActiveShareMenuId}
                             handleLike={handleLike}
                             handleToggleFollow={handleToggleFollow}
                             copyToClipboard={copyToClipboard}
+                            handleShare={handleShare}
                             toggleComments={toggleComments}
                             initRepost={initRepost}
                             activeCommentPostId={activeCommentPostId}
@@ -1426,6 +2192,13 @@ const SocialFeed = ({
                     ))
                 )}
             </div>
+
+            {/* Location Picker Modal */}
+            <LocationPicker
+                isOpen={showLocationPicker}
+                onClose={() => setShowLocationPicker(false)}
+                onLocationSelect={handleLocationPicked}
+            />
         </div>
     );
 };

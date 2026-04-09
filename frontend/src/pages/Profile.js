@@ -29,7 +29,7 @@ import BadgeIcon from '../components/BadgeIcon';
 import './Profile.css';
 
 const Profile = () => {
-    const { user, updateUser } = useAuth();
+    const { user, updateUser, refreshUserProfile } = useAuth();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const targetUserIdFromQuery = searchParams.get('user');
@@ -265,15 +265,20 @@ const Profile = () => {
                 location: profileData.location
             });
 
-            const updatedUser = {
-                ...user,
-                first_name: profileData.firstName,
-                last_name: profileData.lastName,
-                bio: profileData.bio,
-                headline: profileData.headline,
-                location: profileData.location
-            };
-            updateUser(updatedUser);
+            // Rafraîchir le profil depuis le serveur pour s'assurer que les données sont à jour
+            const refreshedProfile = await refreshUserProfile();
+            
+            // Mettre à jour les données locales avec les données fraîches du serveur
+            if (refreshedProfile) {
+                setProfileData({
+                    firstName: refreshedProfile.first_name || refreshedProfile.firstName || '',
+                    lastName: refreshedProfile.last_name || refreshedProfile.lastName || '',
+                    bio: refreshedProfile.bio || '',
+                    headline: refreshedProfile.headline || '',
+                    location: refreshedProfile.location || ''
+                });
+            }
+            
             setIsEditing(false);
             alert("Profil mis à jour avec succès !");
         } catch (error) {

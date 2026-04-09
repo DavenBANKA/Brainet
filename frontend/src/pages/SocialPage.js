@@ -9,6 +9,7 @@ const SocialPage = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const targetUserId = searchParams.get('user');
+    const hashtag = searchParams.get('hashtag');
 
     // Si il y a un paramètre user, rediriger vers la page Profile
     useEffect(() => {
@@ -27,6 +28,7 @@ const SocialPage = () => {
             <SocialFeed 
                 user={user}
                 filterMode="global"
+                hashtagFilter={hashtag}
             />
         </div>
     );

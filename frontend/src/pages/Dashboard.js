@@ -284,16 +284,6 @@ const Dashboard = () => {
                 </div>
               </div>
 
-              <div className="elite-xp-engine">
-                <div className="xp-meta-row">
-                  <span>NIVEAU {userStats.level}</span>
-                  <strong>{userStats.xp_points} XP</strong>
-                </div>
-                <div className="elite-xp-bar">
-                  <div className="elite-xp-fill" style={{ width: `${(userStats.xp_points % 1000) / 10}%` }}></div>
-                </div>
-              </div>
-
               <nav className="elite-quick-actions">
                 {/* Actions rapides récentes : messages, groupes privés, éléments critiques */}
                 <div className="elite-action-item" onClick={() => navigate('/dashboard/messages')}>
@@ -478,15 +468,22 @@ const Dashboard = () => {
                   className={`feed-tab-item ${feedTab === 0 ? 'active' : ''}`}
                   onClick={() => setFeedTab(0)}
                 >
-                  POUR VOUS
+                  Pour vous
                   {feedTab === 0 && <div className="tab-indicator" />}
                 </button>
                 <button
                   className={`feed-tab-item ${feedTab === 1 ? 'active' : ''}`}
                   onClick={() => setFeedTab(1)}
                 >
-                  COMMUNAUTÉS
+                  Communautés
                   {feedTab === 1 && <div className="tab-indicator" />}
+                </button>
+                <button
+                  className={`feed-tab-item ${feedTab === 2 ? 'active' : ''}`}
+                  onClick={() => setFeedTab(2)}
+                >
+                  Tendances
+                  {feedTab === 2 && <div className="tab-indicator" />}
                 </button>
               </div>
             </div>
@@ -494,7 +491,7 @@ const Dashboard = () => {
             <SocialFeed
               user={user}
               role={role}
-              filterMode={feedTab === 0 ? 'global' : 'groups'}
+              filterMode={feedTab === 0 ? 'global' : feedTab === 1 ? 'groups' : 'trending'}
               groups={groups}
               onRefreshGroups={fetchData}
               hideInternalProfileHeader={true}
@@ -545,7 +542,7 @@ const Dashboard = () => {
                           }}
                           disabled={isLoading}
                         >
-                          {isLoading ? '...' : isFollowed ? 'Désabonner' : 'Suivre'}
+                          {isLoading ? '...' : isFollowed ? 'Suivi(e)' : 'Suivre'}
                         </button>
                       </div>
                     );

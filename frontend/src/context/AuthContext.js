@@ -42,19 +42,45 @@ export const AuthProvider = ({ children }) => {
           role: 'student'
         };
 
-        // FETCH FULL PROFILE FROM BACKEND
+        // TOUJOURS FETCH LE PROFIL DEPUIS LE BACKEND (ne pas utiliser le cache)
         try {
           const { data: profile } = await axios.get(`/students/${firebaseUser.uid}`);
           if (profile) {
             userData = { ...userData, ...profile };
+            console.log('✅ Profil chargé depuis le serveur:', userData);
           }
         } catch (err) {
-          console.warn("Impossible de récupérer le profil complet, utilisation des données Firebase", err);
-          // Fallback to Firebase data
-          const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['', ''];
-          userData.firstName = names[0] || '';
-          userData.lastName = names.slice(1).join(' ') || '';
-          userData.displayName = firebaseUser.displayName;
+          console.warn("Profil non trouvé, création automatique...", err);
+          
+          // Créer automatiquement le profil étudiant si inexistant
+          try {
+            const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['Utilisateur', 'Brainet'];
+            const firstName = names[0] || 'Utilisateur';
+            const lastName = names.slice(1).join(' ') || 'Brainet';
+            
+            const createResponse = await axios.post('/students/create-from-firebase', {
+              uid: firebaseUser.uid,
+              email: firebaseUser.email,
+              firstName: firstName,
+              lastName: lastName,
+              displayName: firebaseUser.displayName || `${firstName} ${lastName}`,
+              photoURL: firebaseUser.photoURL,
+              provider: 'google'
+            });
+            
+            if (createResponse.data) {
+              userData = { ...userData, ...createResponse.data };
+              console.log('✅ Profil étudiant créé automatiquement');
+            }
+          } catch (createError) {
+            console.error('Erreur création profil:', createError);
+            // Fallback aux données Firebase
+            const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['Utilisateur', 'Brainet'];
+            userData.firstName = names[0] || 'Utilisateur';
+            userData.lastName = names.slice(1).join(' ') || 'Brainet';
+            userData.displayName = firebaseUser.displayName || `${userData.firstName} ${userData.lastName}`;
+            userData.avatar_url = firebaseUser.photoURL;
+          }
         }
 
         setUser(userData);
@@ -68,8 +94,25 @@ export const AuthProvider = ({ children }) => {
         if (storedOrgToken && orgData) {
           const parsedOrg = JSON.parse(orgData);
           if (!parsedOrg.role) parsedOrg.role = 'organization';
-          setUser(parsedOrg);
-          axios.defaults.headers.common['Authorization'] = `Bearer ${storedOrgToken}`;
+          
+          // Rafraîchir aussi le profil de l'organisation depuis le backend
+          try {
+            const { data: orgProfile } = await axios.get(`/organizations/${parsedOrg.id}`);
+            if (orgProfile) {
+              const refreshedOrg = { ...parsedOrg, ...orgProfile, role: 'organization' };
+              setUser(refreshedOrg);
+              localStorage.setItem('organization', JSON.stringify(refreshedOrg));
+              axios.defaults.headers.common['Authorization'] = `Bearer ${storedOrgToken}`;
+              console.log('✅ Profil organisation rafraîchi:', refreshedOrg);
+            } else {
+              setUser(parsedOrg);
+              axios.defaults.headers.common['Authorization'] = `Bearer ${storedOrgToken}`;
+            }
+          } catch (error) {
+            console.warn('Erreur rafraîchissement organisation:', error);
+            setUser(parsedOrg);
+            axios.defaults.headers.common['Authorization'] = `Bearer ${storedOrgToken}`;
+          }
         } else {
           setUser(null);
           localStorage.removeItem('user');
@@ -168,8 +211,30 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateUser = (userData) => {
-    setUser(prev => ({ ...prev, ...userData }));
-    localStorage.setItem('user', JSON.stringify({ ...user, ...userData }));
+    const updatedUser = { ...user, ...userData };
+    setUser(updatedUser);
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+    
+    // Forcer la mise à jour de l'affichage
+    console.log('👤 Profil utilisateur mis à jour:', updatedUser);
+  };
+
+  const refreshUserProfile = async () => {
+    if (!user?.uid && !user?.id) return;
+    
+    try {
+      const { data: profile } = await axios.get(`/students/${user.uid || user.id}`);
+      if (profile) {
+        const refreshedUser = { ...user, ...profile };
+        setUser(refreshedUser);
+        localStorage.setItem('user', JSON.stringify(refreshedUser));
+        console.log('🔄 Profil rafraîchi depuis le serveur:', refreshedUser);
+        return refreshedUser;
+      }
+    } catch (error) {
+      console.warn('Erreur rafraîchissement profil:', error);
+    }
+    return user;
   };
 
   const value = {
@@ -181,6 +246,7 @@ export const AuthProvider = ({ children }) => {
     loginWithGoogle,
     logout,
     updateUser,
+    refreshUserProfile,
     loading
   };
 

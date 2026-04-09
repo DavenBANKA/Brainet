@@ -3,16 +3,15 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { supabase } from '../config/supabase.js';
+import { mediaCompression } from '../services/mediaCompression.js';
+import { cloudflareR2 } from '../services/cloudflareR2Service.js';
 
 const router = express.Router();
 
-// Config Multer pour stockage local temporaire (ou permanent si on sert les static files)
-// Dans une vraie prod, on enverrait directement sur S3/Supabase Storage.
-// Ici pour le "local feel", on va stocker dans un dossier 'public/uploads'.
-
+// Config Multer pour stockage temporaire avant compression
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        const uploadPath = 'public/uploads';
+        const uploadPath = 'public/uploads/temp';
         // Assurer que le dossier existe
         if (!fs.existsSync(uploadPath)) {
             fs.mkdirSync(uploadPath, { recursive: true });
@@ -28,8 +27,150 @@ const storage = multer.diskStorage({
 
 const upload = multer({
     storage: storage,
-    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
+    limits: { 
+        fileSize: 50 * 1024 * 1024 // 50MB limit (avant compression)
+    },
+    fileFilter: (req, file, cb) => {
+        // Accepter images, vidéos et documents
+        const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|avi|mov|mkv|webm|pdf|doc|docx|xls|xlsx|ppt|pptx|txt|rtf/;
+        const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+        const mimetype = allowedTypes.test(file.mimetype) || 
+                        file.mimetype.includes('document') || 
+                        file.mimetype.includes('spreadsheet') || 
+                        file.mimetype.includes('presentation') ||
+                        file.mimetype === 'text/plain' ||
+                        file.mimetype === 'application/pdf';
+        
+        if (mimetype && extname) {
+            return cb(null, true);
+        } else {
+            cb(new Error('Type de fichier non supporté'));
+        }
+    }
 });
+
+// Fonction helper pour traiter et compresser les fichiers
+async function processAndCompress(file, type = 'post') {
+    try {
+        const ext = path.extname(file.originalname).toLowerCase();
+        const isDocument = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.rtf'].includes(ext);
+        const isVideo = ['.mp4', '.avi', '.mov', '.mkv', '.webm', '.flv', '.wmv'].includes(ext);
+        
+        // Pour les vidéos, pas de compression - upload direct
+        if (isVideo) {
+            console.log(`Upload vidéo sans compression: ${file.originalname}`);
+            
+            const finalDir = 'public/uploads';
+            if (!fs.existsSync(finalDir)) {
+                fs.mkdirSync(finalDir, { recursive: true });
+            }
+            
+            const timestamp = Date.now();
+            const sanitizedName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+            const finalFileName = `${timestamp}_${sanitizedName}`;
+            const finalPath = path.join(finalDir, finalFileName);
+            
+            // Déplacer le fichier
+            fs.renameSync(file.path, finalPath);
+            
+            const stats = fs.statSync(finalPath);
+            
+            return {
+                url: `/uploads/${finalFileName}`,
+                compressionStats: {
+                    success: true,
+                    originalSize: stats.size,
+                    compressedSize: stats.size,
+                    compressionRatio: 0,
+                    message: 'Vidéo uploadée sans compression'
+                },
+                storage: 'local'
+            };
+        }
+        
+        // Compresser le fichier (images et documents)
+        const compressionResult = await mediaCompression.processMedia(file.path, type);
+        
+        if (!compressionResult.success) {
+            throw new Error(compressionResult.message || 'Échec de la compression');
+        }
+
+        // Déterminer le chemin final
+        const tempDir = path.dirname(file.path);
+        const compressedFiles = fs.readdirSync(tempDir).filter(f => f.includes('_compressed'));
+        
+        if (compressedFiles.length === 0) {
+            throw new Error('Fichier compressé non trouvé');
+        }
+
+        const compressedFile = compressedFiles[0];
+        const tempCompressedPath = path.join(tempDir, compressedFile);
+        
+        // Pour les documents, uploader vers Cloudflare R2
+        if (isDocument) {
+            try {
+                const fileKey = cloudflareR2.generateFileKey(file.originalname, 'documents');
+                const contentType = file.mimetype || 'application/octet-stream';
+                
+                const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType);
+                
+                // Nettoyer le fichier temporaire
+                if (fs.existsSync(tempCompressedPath)) {
+                    fs.unlinkSync(tempCompressedPath);
+                }
+                
+                return {
+                    url: uploadResult.url,
+                    compressionStats: compressionResult,
+                    storage: 'cloudflare-r2',
+                    key: uploadResult.key
+                };
+            } catch (r2Error) {
+                console.error('Erreur upload R2:', r2Error);
+                // Fallback: stockage local
+                const finalDir = 'public/uploads';
+                if (!fs.existsSync(finalDir)) {
+                    fs.mkdirSync(finalDir, { recursive: true });
+                }
+                
+                const finalPath = path.join(finalDir, compressedFile);
+                fs.renameSync(tempCompressedPath, finalPath);
+                
+                return {
+                    url: `/uploads/${compressedFile}`,
+                    compressionStats: compressionResult,
+                    storage: 'local',
+                    warning: 'Document stocké localement (R2 indisponible)'
+                };
+            }
+        } else {
+            // Pour les images, stockage local comme avant
+            const finalDir = 'public/uploads';
+            if (!fs.existsSync(finalDir)) {
+                fs.mkdirSync(finalDir, { recursive: true });
+            }
+            
+            const finalPath = path.join(finalDir, compressedFile);
+            fs.renameSync(tempCompressedPath, finalPath);
+            
+            return {
+                url: `/uploads/${compressedFile}`,
+                compressionStats: compressionResult,
+                storage: 'local'
+            };
+        }
+    } catch (error) {
+        // Nettoyer les fichiers temporaires en cas d'erreur
+        try {
+            if (fs.existsSync(file.path)) {
+                fs.unlinkSync(file.path);
+            }
+        } catch (cleanupError) {
+            console.error('Erreur nettoyage:', cleanupError);
+        }
+        throw error;
+    }
+}
 
 // Route Upload Avatar (Student or Organization)
 router.post('/avatar', upload.single('avatar'), async (req, res) => {
@@ -38,18 +179,19 @@ router.post('/avatar', upload.single('avatar'), async (req, res) => {
         const file = req.file;
 
         if (!file) {
-            return res.status(400).json({ error: 'Aucun fichier uploadÉ©' });
+            return res.status(400).json({ error: 'Aucun fichier uploadé' });
         }
 
-        // URL accessible (supposons que le serveur sert 'public/uploads' sur /uploads)
-        // Note: Il faudra configurer express.static pour que É§a marche.
-        const avatarUrl = `/uploads/${file.filename}`;
-
+        console.log(`Traitement avatar pour ${userType} ${userId}`);
+        
+        // Compresser le fichier
+        const result = await processAndCompress(file, 'avatar');
+        
         const table = userType === 'organization' ? 'organizations' : 'students';
 
         const { error } = await supabase
             .from(table)
-            .update({ avatar_url: avatarUrl })
+            .update({ avatar_url: result.url })
             .eq('id', userId);
 
         if (error) {
@@ -57,10 +199,14 @@ router.post('/avatar', upload.single('avatar'), async (req, res) => {
             throw error;
         }
 
-        res.json({ message: 'Avatar mis à jour', url: avatarUrl });
+        res.json({ 
+            message: 'Avatar mis à jour et compressé', 
+            url: result.url,
+            compression: result.compressionStats
+        });
     } catch (error) {
-        console.error('Avatar Upload Main Error:', error);
-        res.status(500).json({ error: error.message || 'Error uploading' });
+        console.error('Avatar Upload Error:', error);
+        res.status(500).json({ error: error.message || 'Erreur upload avatar' });
     }
 });
 
@@ -74,42 +220,79 @@ router.post('/cover', upload.single('cover'), async (req, res) => {
             return res.status(400).json({ error: 'Aucun fichier uploadé' });
         }
 
-        const coverUrl = `/uploads/${file.filename}`;
+        console.log(`Traitement cover pour ${userType} ${userId}`);
+        
+        // Compresser le fichier
+        const result = await processAndCompress(file, 'cover');
+        
         const table = userType === 'organization' ? 'organizations' : 'students';
 
         const { error } = await supabase
             .from(table)
-            .update({ cover_url: coverUrl })
+            .update({ cover_url: result.url })
             .eq('id', userId);
 
         if (error) throw error;
 
-        res.json({ message: 'Couverture mise à jour', url: coverUrl });
+        res.json({ 
+            message: 'Couverture mise à jour et compressée', 
+            url: result.url,
+            compression: result.compressionStats
+        });
     } catch (error) {
         console.error('Cover Upload Error:', error);
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ error: error.message || 'Erreur upload cover' });
     }
 });
 
-// Route Upload Media (pour les posts)
+// Route Upload Media (pour les posts - images, vidéos et documents)
 router.post('/media', upload.single('file'), async (req, res) => {
     try {
         const file = req.file;
-        if (!file) return res.status(400).json({ error: 'No file' });
+        if (!file) return res.status(400).json({ error: 'Aucun fichier' });
 
-        const mediaUrl = `/uploads/${file.filename}`;
-        // DÉ©terminer le type (image/video/pdf)
-        let mediaType = 'image';
-        if (file.mimetype.includes('pdf')) mediaType = 'document';
-        if (file.mimetype.includes('video')) mediaType = 'video';
+        console.log(`Traitement média: ${file.originalname}`);
+        
+        // Compresser le fichier
+        const result = await processAndCompress(file, 'post');
+        
+        // Déterminer le type (image/video/document)
+        const ext = path.extname(file.originalname).toLowerCase();
+        let mediaType = 'document';
+        
+        if (file.mimetype.startsWith('image/')) {
+            mediaType = 'image';
+        } else if (file.mimetype.startsWith('video/')) {
+            mediaType = 'video';
+            
+            // Générer une miniature pour les vidéos (seulement si stockage local)
+            if (result.storage === 'local') {
+                try {
+                    const thumbnailName = result.url.replace(/\.[^/.]+$/, '_thumb.jpg');
+                    const thumbnailPath = path.join('public', thumbnailName);
+                    await mediaCompression.generateVideoThumbnail(
+                        path.join('public', result.url), 
+                        thumbnailPath
+                    );
+                    result.thumbnail = thumbnailName;
+                } catch (thumbError) {
+                    console.warn('Erreur génération miniature:', thumbError);
+                }
+            }
+        }
 
         res.json({
-            url: mediaUrl,
+            url: result.url,
             type: mediaType,
-            filename: file.originalname
+            filename: file.originalname,
+            compression: result.compressionStats,
+            thumbnail: result.thumbnail || null,
+            storage: result.storage,
+            warning: result.warning || null
         });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.error('Media Upload Error:', error);
+        res.status(500).json({ error: error.message || 'Erreur upload média' });
     }
 });
 
@@ -123,19 +306,26 @@ router.post('/community-cover', upload.single('cover'), async (req, res) => {
             return res.status(400).json({ error: 'Aucun fichier uploadé' });
         }
 
-        const coverUrl = `/uploads/${file.filename}`;
+        console.log(`Traitement cover communauté ${groupId}`);
+        
+        // Compresser le fichier
+        const result = await processAndCompress(file, 'community');
 
         const { error } = await supabase
             .from('organization_groups')
-            .update({ cover_url: coverUrl })
+            .update({ cover_url: result.url })
             .eq('id', groupId);
 
         if (error) throw error;
 
-        res.json({ message: 'Couverture de communauté mise à jour', url: coverUrl });
+        res.json({ 
+            message: 'Couverture de communauté mise à jour et compressée', 
+            url: result.url,
+            compression: result.compressionStats
+        });
     } catch (error) {
         console.error('Community Cover Upload Error:', error);
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ error: error.message || 'Erreur upload cover communauté' });
     }
 });
 
@@ -149,19 +339,26 @@ router.post('/community-avatar', upload.single('avatar'), async (req, res) => {
             return res.status(400).json({ error: 'Aucun fichier uploadé' });
         }
 
-        const avatarUrl = `/uploads/${file.filename}`;
+        console.log(`Traitement avatar communauté ${groupId}`);
+        
+        // Compresser le fichier
+        const result = await processAndCompress(file, 'avatar');
 
         const { error } = await supabase
             .from('organization_groups')
-            .update({ avatar_url: avatarUrl })
+            .update({ avatar_url: result.url })
             .eq('id', groupId);
 
         if (error) throw error;
 
-        res.json({ message: 'Avatar de communauté mis à jour', url: avatarUrl });
+        res.json({ 
+            message: 'Avatar de communauté mis à jour et compressé', 
+            url: result.url,
+            compression: result.compressionStats
+        });
     } catch (error) {
         console.error('Community Avatar Upload Error:', error);
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ error: error.message || 'Erreur upload avatar communauté' });
     }
 });
 

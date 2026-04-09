@@ -350,7 +350,7 @@ export const socialService = {
     },
 
     // CrÉ©er un post
-    async createPost(authorId, authorType, content, mediaType = 'text', mediaUrl = null, groupId = null) {
+    async createPost(authorId, authorType, content, mediaType = 'text', mediaUrl = null, groupId = null, location = null) {
         const insertData = {
             author_id: authorId,
             author_type: authorType,
@@ -366,6 +366,11 @@ export const socialService = {
                 throw new Error("Seul l'administrateur peut publier dans cet espace (Mode Annonce).");
             }
             insertData.group_id = groupId;
+        }
+
+        // Ajouter la localisation si présente
+        if (location) {
+            insertData.location = location;
         }
 
         // BAN/SUSPENSION CHECK
@@ -386,7 +391,9 @@ export const socialService = {
             console.warn('Gamification error:', err);
         }
 
-        return data;
+        // Enrichir le post avec les données de l'auteur avant de le retourner
+        const enrichedPosts = await this._enrichPosts([data], authorId, authorType);
+        return enrichedPosts[0] || data;
     },
 
     // Reposter (Partager)
@@ -429,7 +436,9 @@ export const socialService = {
             console.warn('Notification error on repost:', err);
         }
 
-        return data;
+        // Enrichir le repost avec les données de l'auteur avant de le retourner
+        const enrichedPosts = await this._enrichPosts([data], authorId, authorType);
+        return enrichedPosts[0] || data;
     },
 
     // Liker un post

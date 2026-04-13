@@ -5,9 +5,9 @@
     --text-muted: #536471;
     --text-secondary: #536471;
     --text-primary: #0f1419;
-    --accent-primary: #2563eb;
-    --accent-vibrant: #1d4ed8;
-    --accent-soft: rgba(37, 99, 235, 0.1);
+    --accent-primary: #0c3366;
+    --accent-vibrant: #082a52;
+    --accent-soft: rgba(12, 51, 102, 0.1);
     --shadow-pro: none;
     --shadow-sm: none;
 }
@@ -31,15 +31,16 @@
     box-sizing: border-box;
 }
 
-/* --- Social Feed Interaction Bar --- */
+/* --- Social Feed Interaction Bar (compositeur) --- */
+.fb-feed-top-bar.post-composer-shell,
 .fb-feed-top-bar {
     display: flex;
     align-items: center;
     gap: 14px;
     width: 100%;
-    padding: 16px;
-    border-bottom: 1px solid var(--border-pro);
-    background: #f7f9f9; /* Unified Grey */
+    padding: 14px 16px 16px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    background: linear-gradient(180deg, #fafbfc 0%, #f4f6f8 100%);
 }
 
 /* --- Hashtag Filter Banner --- */
@@ -98,25 +99,126 @@
     }
 }
 
+.fb-composer-trigger.post-composer-trigger,
 .fb-composer-trigger {
     flex: 1;
-    background: #f7f9f9; /* Unified Grey */
-    border: 1px solid var(--border-pro);
-    border-radius: 24px;
-    height: 44px;
-    padding: 8px 12px;
+    min-height: 52px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 16px;
+    padding: 10px 12px 10px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition:
+        border-color 0.22s ease,
+        box-shadow 0.25s ease,
+        transform 0.2s ease;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 4px 18px rgba(15, 23, 42, 0.06);
 }
 
 .fb-composer-trigger:hover {
-    background: rgba(15, 20, 25, 0.04);
-    border-color: var(--accent-primary);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    border-color: rgba(12, 51, 102, 0.35);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 1) inset,
+        0 8px 28px rgba(12, 51, 102, 0.12);
+    transform: translateY(-1px);
+}
+
+.fb-composer-trigger:focus-visible {
+    outline: none;
+    border-color: #0c3366;
+    box-shadow: 0 0 0 3px rgba(12, 51, 102, 0.2);
+}
+
+.post-composer-trigger__main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.post-composer-trigger__avatar {
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+
+.post-composer-trigger__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.post-composer-trigger__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+
+.post-composer-trigger__eyebrow {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.post-composer-trigger__placeholder {
+    color: #475569;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.post-composer-trigger__chips {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+@media (min-width: 520px) {
+    .post-composer-trigger__chips {
+        display: flex;
+    }
+}
+
+.post-composer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+    background: #f1f5f9;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.post-composer-chip svg {
+    color: #0c3366;
+    flex-shrink: 0;
+}
+
+.post-composer-chip--more {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .post-composer-chip--more {
+        display: inline-flex;
+    }
 }
 
 .trigger-left {
@@ -151,6 +253,12 @@
     height: 36px;
 }
 
+.user-avatar-fb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .trigger-input-placeholder {
     color: var(--text-muted);
     font-size: 0.95rem;
@@ -179,43 +287,45 @@
 }
 
 .trigger-tool:hover {
-    background: rgba(37, 99, 235, 0.1);
-    color: #2563eb;
+    background: rgba(12, 51, 102, 0.1);
+    color: #0c3366;
 }
 
 /* --- Elite Composer Modal --- */
+.social-feed-modal-overlay.post-composer-overlay,
 .social-feed-modal-overlay {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
     width: 100vw !important;
     height: 100vh !important;
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     z-index: 2147483647 !important;
-    /* Max Z-Index */
-    padding: 20px;
+    padding: 16px;
 }
 
+.social-feed-modal-content.post-composer-modal,
 .social-feed-modal-content {
-    background: #ffffff;
+    background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
     width: 100%;
-    max-width: 600px;
-    max-height: 90vh;
-    border-radius: 24px;
-    box-shadow: 0 50px 100px -20px rgba(50, 50, 93, 0.25),
-        0 30px 60px -30px rgba(0, 0, 0, 0.3),
-        0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+    max-width: 560px;
+    max-height: 92vh;
+    border-radius: 22px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow:
+        0 50px 100px -24px rgba(15, 23, 42, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.65) inset;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     position: relative;
-    animation: modalPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: modalPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     margin: auto !important;
 }
 
@@ -231,26 +341,41 @@
     }
 }
 
+.modal-header-fb.post-composer-modal__header,
 .modal-header-fb {
-    padding: 24px 32px;
+    padding: 20px 22px 18px;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #f1f5f9;
-    background: #ffffff;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
     flex-shrink: 0;
 }
 
-.modal-header-fb h3 {
-    font-size: 1.25rem;
+.post-composer-modal__headline {
+    min-width: 0;
+}
+
+.post-composer-modal__eyebrow {
+    margin: 0 0 4px;
+    font-size: 0.65rem;
     font-weight: 800;
-    color: var(--text-primary);
-    letter-spacing: -0.02em;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.modal-header-fb h3,
+.post-composer-modal__header h3 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.03em;
     margin: 0;
-    background: linear-gradient(135deg, var(--text-primary) 0%, #475569 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+    -webkit-text-fill-color: #0f172a;
+    background: none;
 }
 
 .modal-close-btn {
@@ -267,52 +392,78 @@
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.modal-close-btn.post-composer-modal__close:hover,
 .modal-close-btn:hover {
-    background: #fee2e2;
-    color: #ef4444;
+    background: #fef2f2;
+    color: #dc2626;
     transform: rotate(90deg);
 }
 
+.modal-body-fb.post-composer-modal__body,
 .modal-body-fb {
-    padding: 32px;
+    padding: 20px 22px 22px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    background: #ffffff;
+    gap: 18px;
+    background: #fff;
     overflow-y: auto;
     flex: 1;
     min-height: 0;
 }
 
+.post-composer-editor-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.modal-user-row.post-composer-identity,
 .modal-user-row {
     display: flex;
-    gap: 16px;
+    gap: 14px;
     align-items: center;
+}
+
+.post-composer-identity__avatar {
+    width: 44px;
+    height: 44px;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.1);
+}
+
+.post-composer-identity__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .modal-user-info {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 6px;
 }
 
+.post-composer-identity__name,
 .modal-user-info strong {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
 }
 
+.post-visibility.post-composer-visibility,
 .post-visibility {
-    font-size: 0.75rem;
-    color: #64748b;
+    font-size: 0.72rem;
+    color: #475569;
     font-weight: 600;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 6px;
     background: #f1f5f9;
-    padding: 2px 8px;
-    border-radius: 6px;
+    padding: 4px 10px;
+    border-radius: 9999px;
     width: fit-content;
+    border: 1px solid rgba(15, 23, 42, 0.06);
 }
 
 .modal-input-fb {
@@ -374,15 +525,87 @@
     background: rgba(239, 68, 68, 0.9);
 }
 
+.modal-footer-fb.post-composer-modal__footer,
 .modal-footer-fb {
-    padding: 20px 32px;
+    padding: 14px 18px 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-top: 1px solid #f1f5f9;
-    background: #fbfcfe;
-    border-radius: 0 0 24px 24px;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 0 0 22px 22px;
     flex-shrink: 0;
+}
+
+.post-composer-toolbar.modal-tools-icons,
+.modal-tools-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.post-composer-tool__btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 56px;
+    min-height: 52px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: #fff;
+    color: #334155;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease;
+    font-family: inherit;
+    position: relative;
+}
+
+.post-composer-tool__btn:hover {
+    border-color: rgba(12, 51, 102, 0.35);
+    background: #e5eaf3;
+    color: #082a52;
+    transform: translateY(-1px);
+}
+
+.post-composer-tool__btn--location {
+    border-color: rgba(12, 51, 102, 0.15);
+}
+
+.post-composer-tool__label {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.post-composer-tool__btn:hover .post-composer-tool__label {
+    color: #082a52;
+}
+
+.modal-tool-icon.post-composer-tool label.post-composer-tool__btn {
+    margin: 0;
+}
+
+@media (max-width: 480px) {
+    .post-composer-tool__label {
+        display: none;
+    }
+
+    .post-composer-tool__btn {
+        min-width: 48px;
+        min-height: 48px;
+    }
 }
 
 .modal-tool-btn {
@@ -396,33 +619,38 @@
     transition: all 0.2s ease;
     border: 1px solid transparent;
     color: var(--accent-primary);
-    background: rgba(59, 130, 246, 0.05);
+    background: rgba(18, 89, 163, 0.05);
 }
 
 .modal-tool-btn:hover {
-    background: rgba(59, 130, 246, 0.1);
+    background: rgba(18, 89, 163, 0.1);
     transform: translateY(-2px);
-    border-color: rgba(59, 130, 246, 0.2);
+    border-color: rgba(18, 89, 163, 0.2);
 }
 
+.fb-post-btn-modal.post-composer-publish,
 .fb-post-btn-modal {
-    background: var(--accent-primary);
+    background: linear-gradient(180deg, #0a2540 0%, #082a52 100%);
     color: white;
     border: none;
-    padding: 12px 32px;
+    padding: 12px 26px;
     border-radius: 12px;
-    font-weight: 700;
-    font-size: 0.95rem;
+    font-weight: 800;
+    font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.4);
+    transition:
+        filter 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+    box-shadow: 0 8px 22px rgba(12, 51, 102, 0.38);
     letter-spacing: 0.02em;
+    font-family: inherit;
 }
 
 .fb-post-btn-modal:hover:not(:disabled) {
-    background: var(--accent-vibrant);
-    transform: translateY(-2px);
-    box-shadow: 0 15px 30px -5px rgba(37, 99, 235, 0.5);
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(12, 51, 102, 0.45);
 }
 
 .fb-post-btn-modal:disabled {
@@ -431,6 +659,55 @@
     cursor: not-allowed;
     box-shadow: none;
     transform: none;
+    filter: none;
+}
+
+/* RichTextEditor dans la modale compositeur */
+.post-composer-modal .rich-text-editor .textarea-container {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    background: #f8fafc;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.post-composer-modal .rich-text-editor:focus-within .textarea-container {
+    border-color: rgba(12, 51, 102, 0.45);
+    box-shadow: 0 0 0 3px rgba(12, 51, 102, 0.12);
+    background: #fff;
+}
+
+.post-composer-modal .rich-textarea {
+    min-height: 120px;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+.post-composer-modal .text-overlay {
+    padding: 14px 16px !important;
+    border-radius: 14px !important;
+    font-size: 0.95rem !important;
+    line-height: 1.55 !important;
+}
+
+.post-composer-modal .text-info {
+    margin-top: 10px;
+    padding: 0 4px;
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.post-composer-modal .mention-highlight {
+    color: #082a52 !important;
+    font-weight: 700 !important;
+}
+
+.post-composer-modal .hashtag-highlight {
+    color: #0d9488 !important;
+    font-weight: 700 !important;
 }
 
 /* Twitter-style Repost Header */
@@ -717,187 +994,268 @@
     font-size: 10px;
 }
 
-/* Post Menu Dropdown */
+/* Menu « … » sur un post — proche d’Instagram (feuille, séparateurs, typo) */
 .post-menu-container {
     position: relative;
 }
 
 .post-menu-trigger {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     border: none;
     background: transparent;
-    color: #94a3b8;
+    color: #262626;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .post-menu-trigger:hover {
-    background: #f1f5f9;
-    color: #1e293b;
+    background: rgba(0, 0, 0, 0.05);
+    color: #262626;
 }
 
-.post-dropdown {
+.post-menu-trigger:active {
+    background: rgba(0, 0, 0, 0.09);
+}
+
+.post-menu-trigger:focus-visible {
+    outline: 2px solid #0095f6;
+    outline-offset: 2px;
+}
+
+.post-dropdown.post-dropdown--ig {
     position: absolute;
     top: 100%;
     right: 0;
-    width: 220px;
-    background: white;
-    border-radius: 16px;
-    border: 1px solid #f1f5f9;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-    padding: 8px;
-    z-index: 100;
-    margin-top: 8px;
+    width: 266px;
+    max-width: min(266px, calc(100vw - 32px));
+    margin-top: 6px;
+    padding: 0;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.0975);
+    box-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.15),
+        0 0 1px rgba(0, 0, 0, 0.06);
+    z-index: 200;
+    overflow: hidden;
     transform-origin: top right;
+    animation: igPostMenuIn 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
-.dropdown-item {
+@keyframes igPostMenuIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.post-dropdown--ig > *:not(:last-child) {
+    border-bottom: 1px solid #efefef;
+}
+
+.post-dropdown--ig .dropdown-item {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     padding: 12px 16px;
+    min-height: 48px;
+    box-sizing: border-box;
     border: none;
+    border-radius: 0;
     background: transparent;
-    border-radius: 10px;
-    color: #475569;
-    font-size: 0.85rem;
-    font-weight: 600;
+    color: #262626;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.25;
+    text-align: left;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background 0.12s ease;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.dropdown-item:hover {
-    background: #f8fafc;
-    color: #1e40af;
+.post-dropdown--ig .dropdown-item:hover {
+    background: #fafafa;
+    color: #262626;
 }
 
-.dropdown-item.danger {
-    color: #ef4444;
+.post-dropdown--ig .dropdown-item.danger {
+    color: #ed4956;
+    font-weight: 400;
 }
 
-.dropdown-item.danger:hover {
-    background: #fef2f2;
+.post-dropdown--ig .dropdown-item.danger:hover {
+    background: #fff5f5;
+    color: #ed4956;
 }
 
-/* Dropdown avec sous-menu */
+.post-dropdown--ig .dropdown-item:focus-visible {
+    outline: 2px solid #0095f6;
+    outline-offset: -2px;
+    z-index: 1;
+    position: relative;
+}
+
+.post-dropdown--ig .dropdown-item > svg:first-of-type {
+    flex-shrink: 0;
+    color: currentColor;
+}
+
+.post-dropdown--ig .dropdown-item.dropdown-item--with-trailing {
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.dropdown-item__start {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+}
+
+.dropdown-item__trailing {
+    flex-shrink: 0;
+    color: #8e8e8e;
+    opacity: 0.95;
+}
+
+/* Sous-menu Partager */
 .dropdown-item-with-submenu {
     position: relative;
 }
 
-/* Sous-menu de partage */
-.share-submenu {
+.share-submenu.share-submenu--ig {
     position: absolute;
-    right: 100%;
+    right: calc(100% + 8px);
     top: 0;
-    width: 200px;
-    background: white;
+    width: 240px;
+    max-width: min(240px, calc(100vw - 40px));
+    padding: 0;
+    margin: 0;
+    background: #fff;
     border-radius: 12px;
-    border: 1px solid #f1f5f9;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-    padding: 8px;
-    margin-right: 8px;
-    z-index: 101;
-    animation: slideInLeft 0.2s ease-out;
+    border: 1px solid rgba(0, 0, 0, 0.0975);
+    box-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.15),
+        0 0 1px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    z-index: 201;
+    animation: igPostMenuIn 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
-@keyframes slideInLeft {
-    from {
-        opacity: 0;
-        transform: translateX(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-/* Options de partage */
-.share-option {
+.share-submenu--ig .share-option {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: 12px;
+    padding: 12px 14px;
+    min-height: 44px;
+    box-sizing: border-box;
     border: none;
-    background: transparent;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    font-weight: 600;
+    border-radius: 0;
+    border-bottom: 1px solid #efefef;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.25;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background 0.12s ease;
     text-align: left;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.share-option svg {
+.share-submenu--ig .share-option:last-child {
+    border-bottom: none;
+}
+
+.share-submenu--ig .share-option:hover {
+    background: #fafafa;
+    transform: none;
+}
+
+.share-submenu--ig .share-option svg {
     flex-shrink: 0;
 }
 
-.share-option:hover {
-    background: #f8fafc;
-    transform: translateX(-2px);
+/* Couleurs d’icônes (léger, style app) */
+.share-submenu--ig .share-option.whatsapp {
+    color: #25d366;
 }
-
-/* Couleurs spécifiques par plateforme */
-.share-option.whatsapp {
-    color: #25D366;
+.share-submenu--ig .share-option.whatsapp:hover {
+    background: #f0fdf4;
 }
-
-.share-option.whatsapp:hover {
-    background: #e8f5e9;
+.share-submenu--ig .share-option.whatsapp-status {
+    color: #128c7e;
 }
-
-.share-option.whatsapp-status {
-    color: #128C7E;
+.share-submenu--ig .share-option.whatsapp-status:hover {
+    background: #ecfdf5;
 }
-
-.share-option.whatsapp-status:hover {
-    background: #e0f2f1;
+.share-submenu--ig .share-option.instagram {
+    color: #e4405f;
 }
-
-.share-option.instagram {
-    color: #E4405F;
+.share-submenu--ig .share-option.instagram:hover {
+    background: #fdf2f8;
 }
-
-.share-option.instagram:hover {
-    background: #fce4ec;
+.share-submenu--ig .share-option.facebook {
+    color: #1877f2;
 }
-
-.share-option.facebook {
-    color: #1877F2;
+.share-submenu--ig .share-option.facebook:hover {
+    background: #eff6ff;
 }
-
-.share-option.facebook:hover {
-    background: #e3f2fd;
+.share-submenu--ig .share-option.twitter {
+    color: #000;
 }
-
-.share-option.twitter {
-    color: #1DA1F2;
+.share-submenu--ig .share-option.twitter:hover {
+    background: #f4f4f5;
 }
-
-.share-option.twitter:hover {
-    background: #e1f5fe;
-}
-
-.share-option.telegram {
+.share-submenu--ig .share-option.telegram {
     color: #0088cc;
 }
-
-.share-option.telegram:hover {
-    background: #e1f5fe;
+.share-submenu--ig .share-option.telegram:hover {
+    background: #f0f9ff;
+}
+.share-submenu--ig .share-option.linkedin {
+    color: #0a66c2;
+}
+.share-submenu--ig .share-option.linkedin:hover {
+    background: #eff6ff;
 }
 
-.share-option.linkedin {
-    color: #0A66C2;
+.share-submenu--ig .share-option:focus-visible {
+    outline: 2px solid #0095f6;
+    outline-offset: -2px;
+    z-index: 1;
+    position: relative;
 }
 
-.share-option.linkedin:hover {
-    background: #e3f2fd;
+@media (max-width: 640px) {
+    .share-submenu.share-submenu--ig {
+        position: static;
+        right: auto;
+        top: auto;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        border-top: 1px solid #efefef;
+        box-shadow: none;
+        animation: none;
+    }
+
+    .post-dropdown.post-dropdown--ig {
+        width: min(280px, calc(100vw - 24px));
+    }
 }
 
 .post-content-fb {
@@ -916,17 +1274,82 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+/* --- Médias dans le fil (images, carrousel) — rendu premium --- */
 .post-media-fb {
-    margin-top: 12px;
-    border-radius: 12px;
+    margin-top: 14px;
+    border-radius: 14px;
     overflow: hidden;
-    border: 1px solid #e1e8ed;
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    background: #fff;
+    box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 10px 36px rgba(15, 23, 42, 0.07);
+    transition: box-shadow 0.28s ease, border-color 0.28s ease;
 }
 
-.post-media-fb img {
+.fb-post-card:hover .post-media-fb {
+    border-color: rgba(203, 213, 225, 0.98);
+    box-shadow:
+        0 1px 3px rgba(15, 23, 42, 0.06),
+        0 14px 44px rgba(30, 64, 175, 0.09);
+}
+
+/* Photo seule : image seule, hauteur naturelle — pas de bandes (pas de fond noir ni cadre fixe) */
+.post-media-single {
+    position: relative;
     width: 100%;
-    max-height: 500px;
-    object-fit: cover;
+    background: transparent;
+    line-height: 0;
+}
+
+.post-media-single img {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: min(92vh, 1400px);
+    vertical-align: top;
+    object-fit: unset;
+    max-width: 100%;
+}
+
+/* Carrousel : même principe — le bloc prend la hauteur de l’image, pas de letterboxing */
+.post-media-fb--carousel .image-carousel-container {
+    border-radius: inherit;
+}
+
+.post-media-fb--carousel .carousel-main {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    background: transparent;
+    display: block;
+    overflow: hidden;
+}
+
+.post-media-fb--carousel .carousel-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: min(92vh, 1400px);
+    vertical-align: top;
+    object-fit: unset;
+    max-width: 100%;
+}
+
+.post-media-fb--carousel .carousel-btn svg {
+    display: block;
+}
+
+.post-media-fb .video-player-pro {
+    border-radius: 0;
+    box-shadow: none;
+}
+
+@media (max-width: 768px) {
+    .post-media-single img,
+    .post-media-fb--carousel .carousel-image {
+        max-height: min(88vh, 1200px);
+    }
 }
 
 .post-actions-fb {
@@ -954,7 +1377,7 @@
 
 .action-btn-fb:hover {
     background: rgba(30, 58, 138, 0.1);
-    color: #1e3a8a;
+    color: #0f2854;
 }
 
 .action-btn-fb.liked {
@@ -979,7 +1402,7 @@
 }
 
 .post-views-lite svg {
-    color: #1e3a8a;
+    color: #0f2854;
 }
 
 /* --- Expertise Hub Stylings --- */
@@ -1584,7 +2007,7 @@
 
 .profile-cover-mini {
     height: 120px;
-    background: linear-gradient(135deg, var(--accent-primary) 0%, #1e40af 50%, #3b82f6 100%);
+    background: linear-gradient(135deg, var(--accent-primary) 0%, #0a2540 50%, #1259a3 100%);
     position: relative;
     overflow: hidden;
 }
@@ -1895,15 +2318,18 @@
 }
 
 .repost-media-mini {
-    margin-top: 8px;
-    border-radius: 8px;
+    margin-top: 10px;
+    border-radius: 12px;
     overflow: hidden;
-    border: 1px solid var(--border-light);
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    background: transparent;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 
 .repost-media-mini img {
     width: 100%;
-    max-height: 240px;
+    height: auto;
+    max-height: 280px;
     display: block;
 }
 
@@ -1967,16 +2393,18 @@
         max-width: 100%;
     }
 
+    .fb-feed-top-bar.post-composer-shell,
     .fb-feed-top-bar {
-        padding: 14px;
-        background: white;
-        border-bottom: 1px solid var(--border-pro);
+        padding: 12px 14px 14px;
+        background: #f8fafc;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06);
     }
 
+    .fb-composer-trigger.post-composer-trigger,
     .fb-composer-trigger {
-        height: 42px;
-        border-radius: 21px;
-        padding: 6px 10px;
+        min-height: 48px;
+        border-radius: 14px;
+        padding: 8px 10px;
     }
 
     .user-avatar-fb {
@@ -1984,12 +2412,12 @@
         height: 32px;
     }
 
-    .trigger-input-placeholder {
-        font-size: 0.85rem;
+    .post-composer-trigger__placeholder {
+        font-size: 0.82rem;
     }
 
-    .trigger-tool {
-        display: none;
+    .post-composer-trigger__eyebrow {
+        font-size: 0.58rem;
     }
 
     .fb-post-card {
@@ -2240,7 +2668,7 @@
   position: sticky;
   top: 60px;
   z-index: 100;
-  background: linear-gradient(135deg, #1e3a8a, #1e40af);
+  background: linear-gradient(135deg, #0f2854, #0a2540);
   border: 1px solid rgba(30, 58, 138, 0.2);
   border-radius: 12px;
   margin: 12px 16px;
@@ -2253,7 +2681,7 @@
 .new-posts-bar:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(30, 58, 138, 0.25);
-  background: linear-gradient(135deg, #1e40af, #2563eb);
+  background: linear-gradient(135deg, #0a2540, #0c3366);
 }
 
 .new-posts-content {
@@ -2333,6 +2761,13 @@
 .modal-body-fb .carousel-main {
     height: 250px;
     border-radius: 12px;
+}
+
+/* Fil / posts : pas de hauteur fixe imposée par le modal */
+.modal-body-fb .post-media-fb--carousel .carousel-main {
+    height: auto;
+    min-height: 0;
+    background: transparent;
 }
 
 .carousel-image {
@@ -2464,6 +2899,139 @@
     border-radius: 16px;
 }
 
+.modal-body-fb .carousel-counter.carousel-counter--overlay {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+    left: auto;
+}
+
+/* Points sur l’image + flèches type Instagram (survol zone image en desktop) */
+.carousel-dots--overlay {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 0 16px;
+    z-index: 13;
+    pointer-events: auto;
+    background: transparent;
+}
+
+.post-media-fb--carousel .carousel-counter.carousel-counter--overlay {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    left: auto;
+    margin: 0;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.post-media-fb--carousel .carousel-dots--overlay .carousel-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.42);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    transform: none;
+}
+
+.post-media-fb--carousel .carousel-dots--overlay .carousel-dot:hover {
+    background: rgba(255, 255, 255, 0.9);
+    transform: scale(1.2);
+}
+
+.post-media-fb--carousel .carousel-dots--overlay .carousel-dot.active {
+    background: #fff;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
+}
+
+/* Pastilles lisibles sur photos claires (pilule semi-fondue, sans bande noire sur l’image) */
+.post-media-fb--carousel .carousel-dots--overlay {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 12px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.post-media-fb--carousel .image-carousel-container .carousel-btn {
+    background: rgba(255, 255, 255, 0.94);
+    border: none;
+    color: #262626;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.18s ease, background 0.15s ease, box-shadow 0.18s ease;
+}
+
+.post-media-fb--carousel .image-carousel-container .carousel-btn svg {
+    color: #262626;
+    stroke: #262626;
+}
+
+.post-media-fb--carousel .carousel-main:hover .carousel-btn,
+.post-media-fb--carousel .carousel-main:focus-within .carousel-btn {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.post-media-fb--carousel .carousel-main:hover .carousel-btn:hover {
+    background: #fff;
+    transform: translateY(-50%) scale(1.06);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.post-media-fb--carousel .carousel-main .carousel-btn:active {
+    transform: translateY(-50%) scale(0.96);
+}
+
+@media (hover: none) {
+    .post-media-fb--carousel .image-carousel-container .carousel-btn {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+.post-media-fb--carousel .carousel-prev {
+    left: 12px;
+}
+
+.post-media-fb--carousel .carousel-next {
+    right: 12px;
+}
+
+@media (min-width: 769px) {
+    .post-media-fb--carousel .carousel-prev {
+        left: 16px;
+    }
+
+    .post-media-fb--carousel .carousel-next {
+        right: 16px;
+    }
+}
+
 /* Points de navigation - Très petits et noirs discrets */
 .carousel-dots {
     display: flex;
@@ -2535,7 +3103,7 @@
     position: absolute;
     top: -4px;
     right: -4px;
-    background: #2563eb;
+    background: #0c3366;
     color: white;
     font-size: 10px;
     font-weight: 700;
@@ -2553,14 +3121,22 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-    .carousel-main {
-        height: 350px;
+    /* Composer : hauteur fixe ; le fil utilise .post-media-fb--carousel (clamp plus haut) */
+    .post-composer-modal .carousel-main {
+        height: min(320px, 48vh);
     }
-    
+
     .carousel-btn {
         width: 40px;
         height: 40px;
         font-size: 18px;
+    }
+
+    .post-media-fb--carousel .carousel-btn {
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+        min-height: 30px;
     }
     
     .carousel-prev {
@@ -2848,7 +3424,7 @@
 
 /* Amélioration du focus pour l'accessibilité */
 .video-element-pro:focus {
-    outline: 3px solid #1e3a8a;
+    outline: 3px solid #0f2854;
     outline-offset: 2px;
 }
 
@@ -2883,7 +3459,7 @@
 }
 
 .video-info svg {
-    color: #1e3a8a;
+    color: #0f2854;
     flex-shrink: 0;
 }
 
@@ -2938,4 +3514,108 @@
     .video-control-overlay .pause-icon {
         gap: 6px;
     }
+}
+
+/* --- Vues « Communautés » & « Following » (dashboard) --- */
+.feed-view-shell {
+    width: 100%;
+    min-width: 0;
+}
+
+.feed-view-hero {
+    padding: 18px 18px 16px;
+    background: linear-gradient(120deg, rgba(12, 51, 102, 0.06) 0%, rgba(255, 255, 255, 0.4) 55%, rgba(248, 250, 252, 0.9) 100%);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.feed-view-hero-inner {
+    max-width: 40rem;
+}
+
+.feed-view-kicker {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+.feed-view-title {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.feed-view-sub {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: #475569;
+    font-weight: 450;
+}
+
+.communities-discovery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
+    padding: 16px 14px 20px;
+    align-items: start;
+}
+
+.communities-discovery-grid .community-card-pro {
+    margin-bottom: 0;
+    height: 100%;
+}
+
+.feed-view-communities--empty .feed-view-hero {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.communities-empty-panel {
+    margin: 24px 18px 32px;
+    padding: 32px 20px;
+    text-align: center;
+    background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+    border: 1px dashed rgba(15, 23, 42, 0.1);
+    border-radius: 18px;
+}
+
+.empty-icon-wrap-pro {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(100, 116, 139, 0.1);
+    color: #64748b;
+}
+
+.communities-empty-title {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+}
+
+.communities-empty-text {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #64748b;
+    line-height: 1.45;
+    max-width: 22rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.feed-view-shell.feed-view-following {
+    padding: 0;
+    background: transparent;
 }

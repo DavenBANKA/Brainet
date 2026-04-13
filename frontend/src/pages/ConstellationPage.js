@@ -5,14 +5,13 @@ import {
     Activity,
     Award,
     TrendingUp,
-    Zap,
     Clock,
     Target,
     BarChart2,
-    Calendar,
     ArrowUp,
     Download,
-    Users
+    Users,
+    LineChart
 } from 'lucide-react';
 import EliteLoading from '../components/EliteLoading';
 import './ConstellationPage.css';
@@ -74,12 +73,14 @@ const AnalyticsPage = () => {
         : (rawActivity.month || Array(30).fill({ label: '-', val: 0 }));
 
     const skills = stats?.skillsRadar || [
-        { name: 'Mémoire', val: 50 },
-        { name: 'Vitesse', val: 50 },
-        { name: 'Logique', val: 50 },
-        { name: 'Focus', val: 50 },
-        { name: 'Créativité', val: 50 }
+        { name: 'Temps de formation', val: 50 },
+        { name: 'Régularité', val: 50 },
+        { name: 'Progression des parcours', val: 50 },
+        { name: 'Participation', val: 50 },
+        { name: 'Engagement', val: 50 }
     ];
+
+    const engagementMax = Math.max(1, ...(socialStats.engagementHistory?.length ? socialStats.engagementHistory : [0]));
 
     const handleExport = () => {
         // Simple print trigger which relies on @media print CSS for styling
@@ -90,23 +91,25 @@ const AnalyticsPage = () => {
         <div className="analytics-page">
             {/* Print Only Header */}
             <div className="print-header" style={{ display: 'none' }}>
-                <h1>Rapport de Performance Brainet</h1>
-                <p>Généré le {new Date().toLocaleDateString()} pour {user?.first_name} {user?.last_name}</p>
+                <h1>Rapport d&apos;activité Brainet</h1>
+                <p>
+                    Généré le {new Date().toLocaleDateString('fr-FR')} — {user?.first_name} {user?.last_name}
+                </p>
                 <hr />
             </div>
 
             <header className="analytics-header">
                 <div className="ana-title">
-                    <div className="ana-icon-box">
-                        <BarChart2 size={24} />
+                    <div className="ana-icon-box" aria-hidden>
+                        <LineChart size={28} strokeWidth={2.25} />
                     </div>
                     <div>
-                        <h1>Analytics & Performance</h1>
-                        <p>Vue d'ensemble de votre progression académique</p>
+                        <h1>Constellation</h1>
+                        <p>Suivi de votre formation et de votre activité sur le réseau</p>
                     </div>
                 </div>
-                <button className="ana-export-btn" onClick={handleExport}>
-                    <Download size={16} /> Exporter le rapport
+                <button type="button" className="ana-export-btn" onClick={handleExport}>
+                    <Download size={16} strokeWidth={2} /> Exporter (PDF)
                 </button>
             </header>
 
@@ -114,24 +117,24 @@ const AnalyticsPage = () => {
                 {/* KPI ROW */}
                 <div className="ana-kpi-card shadow-pro">
                     <div className="kpi-top">
-                        <span className="kpi-label">TOTAL XP</span>
-                        <Zap size={18} className="kpi-icon yellow" />
+                        <span className="kpi-label">POINTS D&apos;EXPÉRIENCE</span>
+                        <TrendingUp size={18} className="kpi-icon blue" />
                     </div>
                     <div className="kpi-val">{stats?.xp_points?.toLocaleString() || 0}</div>
                     <div className={`kpi-trend ${stats?.trends?.xp?.direction || 'neutral'}`}>
                         {stats?.trends?.xp?.direction === 'positive' ? <ArrowUp size={14} /> : null}
-                        {stats?.trends?.xp?.label || "Données insuffisantes"}
+                        {stats?.trends?.xp?.label || 'Évolution non disponible sur cette période'}
                     </div>
                 </div>
 
                 <div className="ana-kpi-card shadow-pro">
                     <div className="kpi-top">
-                        <span className="kpi-label">SÉRIE ACTUELLE</span>
+                        <span className="kpi-label">JOURS ACTIFS CONSÉCUTIFS</span>
                         <Activity size={18} className="kpi-icon red" />
                     </div>
-                    <div className="kpi-val">{stats?.streak || 0} Jours</div>
+                    <div className="kpi-val">{stats?.streak || 0} jours</div>
                     <div className="kpi-trend neutral">
-                        {stats?.trends?.streakMsg || "Continuez ainsi !"}
+                        {stats?.trends?.streakMsg || 'Basé sur vos jours de connexion récents'}
                     </div>
                 </div>
 
@@ -142,26 +145,30 @@ const AnalyticsPage = () => {
                     </div>
                     <div className="kpi-val">Niv. {stats?.level || 1}</div>
                     <div className="kpi-trend">
-                        Prochain niveau dans {stats?.nextLevelXp || 500} XP
+                        {stats?.nextLevelXp != null
+                            ? `${stats.nextLevelXp} XP avant le niveau suivant`
+                            : 'Prochain palier en cours de calcul'}
                     </div>
                 </div>
 
                 <div className="ana-kpi-card shadow-pro">
                     <div className="kpi-top">
-                        <span className="kpi-label">TEMPS D'ÉTUDE</span>
+                        <span className="kpi-label">TEMPS D&apos;APPRENTISSAGE</span>
                         <Clock size={18} className="kpi-icon blue" />
                     </div>
                     <div className="kpi-val">{stats?.studyTime || "0h 0m"}</div>
                     <div className={`kpi-trend ${stats?.trends?.study?.direction || 'neutral'}`}>
                         {stats?.trends?.study?.direction === 'positive' ? <ArrowUp size={14} /> : null}
-                        {stats?.trends?.study?.label || "Calcul en cours..."}
+                        {stats?.trends?.study?.label || 'Estimation en cours'}
                     </div>
                 </div>
 
                 {/* CHARTS ROW */}
                 <div className="ana-chart-card large shadow-pro">
                     <div className="chart-header">
-                        <h3><Activity size={18} /> Activité d'Apprentissage</h3>
+                        <h3>
+                            <Activity size={18} strokeWidth={2} /> Volume d&apos;activité
+                        </h3>
                         <div className="chart-actions">
                             <span
                                 className={activityPeriod === 'week' ? 'active' : ''}
@@ -194,8 +201,11 @@ const AnalyticsPage = () => {
                 </div>
 
                 <div className="ana-chart-card shadow-pro">
-                    <div className="chart-header">
-                        <h3><Target size={18} /> Radar de Compétences</h3>
+                    <div className="chart-header chart-header--stacked">
+                        <h3>
+                            <Target size={18} strokeWidth={2} /> Indicateurs d&apos;apprentissage
+                        </h3>
+                        <p className="chart-subtle">Synthèse relative à votre usage (données agrégées).</p>
                     </div>
                     <div className="chart-body-radar">
                         <div className="skill-stack">
@@ -206,7 +216,13 @@ const AnalyticsPage = () => {
                                         <strong>{s.val}%</strong>
                                     </div>
                                     <div className="skill-bar-track">
-                                        <div className="skill-bar-fill" style={{ width: `${s.val}%`, backgroundColor: `hsl(${210 + (i * 20)}, 90%, 60%)` }}></div>
+                                        <div
+                                            className="skill-bar-fill"
+                                            style={{
+                                                width: `${s.val}%`,
+                                                backgroundColor: `hsl(${215 + i * 8}, 45%, 48%)`
+                                            }}
+                                        />
                                     </div>
                                 </div>
                             ))}
@@ -218,81 +234,80 @@ const AnalyticsPage = () => {
                 <div className="ana-full-card social-analytics-section" style={{ marginTop: '0', gridColumn: 'span 4' }}>
                     <div className="section-header-row">
                         <div className="title-block">
-                            <div className="icon-badge-social"><Users size={18} /></div>
-                            <h3>Impact Social & Communautaire</h3>
+                            <div className="icon-badge-social">
+                                <Users size={18} strokeWidth={2} />
+                            </div>
+                            <div>
+                                <h3>Publications et réseau</h3>
+                                <p className="section-sub">Métriques issues de votre activité sur le fil</p>
+                            </div>
                         </div>
                         <div className="time-filters">
-                            {['day', 'week', 'month'].map(t => (
+                            {['day', 'week', 'month'].map((t) => (
                                 <button
                                     key={t}
+                                    type="button"
                                     className={`filter-pill ${socialTimeFrame === t ? 'active' : ''}`}
                                     onClick={() => setSocialTimeFrame(t)}
                                 >
-                                    {t === 'day' ? '24H' : t === 'week' ? '7 Jours' : '30 Jours'}
+                                    {t === 'day' ? '24 h' : t === 'week' ? '7 jours' : '30 jours'}
                                 </button>
                             ))}
                         </div>
                     </div>
 
                     <div className="social-stats-grid">
-                        {/* Engagement Metrics */}
                         <div className="social-metric-group">
-                            <h4>Engagement de l'audience</h4>
+                            <h4>Indicateurs sur la période</h4>
                             <div className="metric-cards-row">
                                 <div className="metric-box box-blue">
-                                    <span className="m-label">Vues Totales</span>
+                                    <span className="m-label">Vues (cumul posts)</span>
                                     <strong className="m-val">{socialStats.views.toLocaleString()}</strong>
-                                    <div className="m-trend up"><TrendingUp size={12} /> +24%</div>
+                                    <div className="m-footnote">Compteur global des publications</div>
                                 </div>
                                 <div className="metric-box box-red">
-                                    <span className="m-label">J'aime</span>
+                                    <span className="m-label">Réactions</span>
                                     <strong className="m-val">{socialStats.likes.toLocaleString()}</strong>
-                                    <div className="m-trend up"><TrendingUp size={12} /> +12%</div>
+                                    <div className="m-footnote">Sur la période sélectionnée</div>
                                 </div>
                                 <div className="metric-box box-green">
                                     <span className="m-label">Commentaires</span>
                                     <strong className="m-val">{socialStats.comments.toLocaleString()}</strong>
-                                    <div className="m-trend neutral">-2%</div>
+                                    <div className="m-footnote">Sur la période sélectionnée</div>
                                 </div>
                             </div>
 
-                            {/* Simple Bar Chart for Engagement Breakdown */}
                             <div className="engagement-mini-chart">
                                 <div className="chart-bars-simple">
-                                    {socialStats.engagementHistory.map((h, i) => (
-                                        <div key={i} className="s-bar-col" title={`Jour ${i + 1}: ${h} actions`}>
-                                            <div className="s-bar-fill" style={{ height: `${(h / 150) * 100}%` }}></div>
+                                    {(socialStats.engagementHistory || []).map((h, i) => (
+                                        <div
+                                            key={i}
+                                            className="s-bar-col"
+                                            title={`Créneau ${i + 1} : ${h} interaction(s)`}
+                                        >
+                                            <div
+                                                className="s-bar-fill"
+                                                style={{ height: `${(h / engagementMax) * 100}%` }}
+                                            />
                                         </div>
                                     ))}
                                 </div>
-                                <span className="chart-legend-text">Activité sur la période (Actions)</span>
+                                <span className="chart-legend-text">
+                                    Répartition des interactions (likes + commentaires) sur la période
+                                </span>
                             </div>
                         </div>
 
-                        {/* Followers Cloud Visualization */}
-                        <div className="followers-cloud-container">
-                            <h4>Croissance de la Communauté</h4>
-                            <div className="cloud-visual-box">
-                                {socialStats.followersCloud.map((pt, i) => (
-                                    <div
-                                        key={i}
-                                        className="follower-dot"
-                                        style={{
-                                            left: `${pt.x}%`,
-                                            top: `${pt.y}%`,
-                                            width: `${pt.size}px`,
-                                            height: `${pt.size}px`,
-                                            animationDelay: `${i * 0.1}s`
-                                        }}
-                                        title="Nouvel abonné"
-                                    ></div>
-                                ))}
-                                <div className="cloud-center-stat">
-                                    <strong>+{socialStats.newFollowers}</strong>
-                                    <span>Abonnés</span>
-                                </div>
+                        <div className="followers-summary-panel">
+                            <h4>Nouveaux abonnés</h4>
+                            <p className="followers-summary-note">
+                                Personnes ayant commencé à suivre votre compte pendant la fenêtre affichée
+                                (hors messages directs).
+                            </p>
+                            <div className="followers-summary-stat">
+                                <strong>{socialStats.newFollowers}</strong>
+                                <span>nouveau{socialStats.newFollowers !== 1 ? 'x' : ''} abonné{socialStats.newFollowers !== 1 ? 's' : ''}</span>
                             </div>
-                            <p className="cloud-caption">Nuage des nouveaux abonnés sur la période</p>
                         </div>
                     </div>
                 </div>
@@ -300,7 +315,9 @@ const AnalyticsPage = () => {
                 {/* COURSE PROGRESS */}
                 <div className="ana-full-card shadow-pro">
                     <div className="chart-header">
-                        <h3><TrendingUp size={18} /> Progression par Cours</h3>
+                        <h3>
+                            <BarChart2 size={18} strokeWidth={2} /> Parcours suivis
+                        </h3>
                     </div>
                     <div className="ana-course-table">
                         <div className="ana-table-header">

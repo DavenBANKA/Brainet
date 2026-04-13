@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, UserPlus, ArrowRight, Eye, Clock } from 'lucide-react';
+import { Users, UserPlus, ArrowRight, Eye, Clock, Image as ImageLucide } from 'lucide-react';
 import { getAvatarUrl } from '../utils/imageUtils';
 import './CommunityCard.css';
 
@@ -32,11 +32,11 @@ const CommunityCard = ({
     
     return (
         <div className={`community-card-pro ${isRecentPost ? 'has-recent-activity' : ''}`}>
-            {/* Badge activité récente */}
             {isRecentPost && (
                 <div className="recent-activity-badge">
+                    <span className="recent-activity-dot" aria-hidden />
                     <Clock size={12} />
-                    <span>Actif</span>
+                    <span>Activité récente</span>
                 </div>
             )}
             
@@ -96,7 +96,8 @@ const CommunityCard = ({
                         </p>
                         {latestPost.media_url && (
                             <div className="post-has-media">
-                                📷 Contient des médias
+                                <ImageLucide size={14} strokeWidth={2} aria-hidden />
+                                <span>Médias joints</span>
                             </div>
                         )}
                     </div>

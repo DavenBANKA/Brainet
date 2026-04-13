@@ -128,6 +128,57 @@ class MediaCompressionService {
     }
 
     /**
+     * Compresse un fichier audio
+     */
+    async compressAudio(inputPath, outputPath) {
+        return new Promise((resolve, reject) => {
+            const originalStats = fs.statSync(inputPath);
+            console.log(`Audio original: ${Math.round(originalStats.size / 1024)}KB`);
+
+            ffmpeg(inputPath)
+                .audioCodec('libmp3lame')
+                .audioBitrate('64k')
+                .audioChannels(1)
+                .audioFrequency(22050)
+                .format('mp3')
+                .outputOptions([
+                    '-compression_level 9'
+                ])
+                .on('start', (commandLine) => {
+                    console.log('Compression audio démarrée:', commandLine);
+                })
+                .on('progress', (progress) => {
+                    console.log(`Progression audio: ${Math.round(progress.percent || 0)}%`);
+                })
+                .on('end', () => {
+                    try {
+                        const compressedStats = fs.statSync(outputPath);
+                        const compressionRatio = ((originalStats.size - compressedStats.size) / originalStats.size * 100).toFixed(1);
+                        
+                        console.log(`Compression audio: ${Math.round(originalStats.size / 1024)}KB → ${Math.round(compressedStats.size / 1024)}KB (${compressionRatio}% réduit)`);
+                        
+                        // Supprimer le fichier original
+                        fs.unlinkSync(inputPath);
+                        
+                        resolve({
+                            success: true,
+                            originalSize: originalStats.size,
+                            compressedSize: compressedStats.size,
+                            compressionRatio: parseFloat(compressionRatio)
+                        });
+                    } catch (error) {
+                        reject(error);
+                    }
+                })
+                .on('error', (error) => {
+                    console.error('Erreur compression audio:', error);
+                    reject(new Error(`Échec compression audio: ${error.message}`));
+                })
+                .save(outputPath);
+        });
+    }
+
+    /**
      * Détermine le type de média et applique la compression appropriée
      */
     async processMedia(inputPath, type = 'post') {
@@ -147,6 +198,11 @@ class MediaCompressionService {
             // Vidéo
             const outputPath = path.join(dir, `${compressedName}.mp4`);
             return await this.compressVideo(inputPath, outputPath);
+        }
+        else if (['.mp3', '.wav', '.ogg', '.webm', '.m4a', '.aac'].includes(ext)) {
+            // Audio
+            const outputPath = path.join(dir, `${compressedName}.mp3`);
+            return await this.compressAudio(inputPath, outputPath);
         }
         else if (this.documentConfig.supportedTypes.includes(ext)) {
             // Document

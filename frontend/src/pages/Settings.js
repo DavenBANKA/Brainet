@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
@@ -14,14 +14,36 @@ import {
   Shield,
   Palette,
   Camera,
-  ChevronRight,
-  Zap,
   Info,
   Check,
   X,
-  Sparkles
+  Settings as SettingsIcon
 } from 'lucide-react';
+import { getAvatarUrl } from '../utils/imageUtils';
 import './Settings.css';
+
+const ICON = 18;
+const STROKE = 2;
+
+/** Valeurs par défaut alignées sur `add_settings_column.sql` (backend) */
+const DEFAULT_NOTIFICATION_PREFS = {
+  emailNotifications: true,
+  courseReminders: true,
+  weeklyProgress: false,
+  newCourses: true
+};
+
+const DEFAULT_DISPLAY_PREFS = {
+  language: 'fr',
+  theme: 'light',
+  timezone: 'Africa/Lome'
+};
+
+const applyThemeClass = (theme) => {
+  const root = document.documentElement;
+  if (theme === 'dark') root.classList.add('dark-theme');
+  else root.classList.remove('dark-theme');
+};
 
 const Settings = () => {
   const { user, logout, updateUser } = useAuth();
@@ -29,6 +51,7 @@ const Settings = () => {
   const [activeTab, setActiveTab] = useState('profile');
   const [isSaving, setIsSaving] = useState(false);
   const [savingKey, setSavingKey] = useState(null);
+  const [savingDisplay, setSavingDisplay] = useState(false);
   const [feedback, setFeedback] = useState({ show: false, message: '', type: 'success' });
 
   const [formData, setFormData] = useState({
@@ -43,41 +66,86 @@ const Settings = () => {
     confirmPassword: ''
   });
 
-  const [notifications, setNotifications] = useState({
-    emailNotifications: true,
-    courseReminders: true,
-    weeklyProgress: false,
-    newCourses: true
+  const [notifications, setNotifications] = useState({ ...DEFAULT_NOTIFICATION_PREFS });
+
+  const [preferences, setPreferences] = useState(() => {
+    const lsLang = typeof localStorage !== 'undefined' ? localStorage.getItem('language') : null;
+    const lsTheme = typeof localStorage !== 'undefined' ? localStorage.getItem('theme') : null;
+    const lsTz = typeof localStorage !== 'undefined' ? localStorage.getItem('timezone') : null;
+    return {
+      language: lsLang || DEFAULT_DISPLAY_PREFS.language,
+      theme: lsTheme === 'dark' ? 'dark' : lsTheme === 'light' ? 'light' : DEFAULT_DISPLAY_PREFS.theme,
+      timezone: lsTz || DEFAULT_DISPLAY_PREFS.timezone
+    };
   });
 
-  const [preferences, setPreferences] = useState({
-    language: localStorage.getItem('language') || 'fr',
-    theme: localStorage.getItem('theme') || 'light',
-    timezone: localStorage.getItem('timezone') || 'Africa/Lome'
-  });
+  /** Applique un objet `settings` serveur / profil (notifications + langue + thème). */
+  const applySettingsPayload = useCallback((raw) => {
+    if (!raw || typeof raw !== 'object') return;
 
+    if (raw.notifications && typeof raw.notifications === 'object') {
+      setNotifications({
+        ...DEFAULT_NOTIFICATION_PREFS,
+        ...raw.notifications
+      });
+    }
+
+    const lang =
+      typeof raw.language === 'string' && raw.language ? raw.language : null;
+    const theme = raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : null;
+
+    if (lang || theme) {
+      setPreferences((prev) => ({
+        ...prev,
+        ...(lang ? { language: lang } : {}),
+        ...(theme ? { theme: theme } : {})
+      }));
+      if (lang) localStorage.setItem('language', lang);
+      if (theme) {
+        localStorage.setItem('theme', theme);
+        applyThemeClass(theme);
+      }
+    }
+  }, []);
+
+  const userSettingsKey = useMemo(() => {
+    if (!user?.settings || typeof user.settings !== 'object') return null;
+    try {
+      return JSON.stringify(user.settings);
+    } catch {
+      return null;
+    }
+  }, [user?.settings]);
+
+  /* Profil Auth : dès que `user.settings` est disponible (réponse GET étudiant), aligner l’UI */
   useEffect(() => {
-    const fetchSettings = async () => {
-      if (!user?.id) return;
+    if (!user?.id || user.role === 'organization') return;
+    if (!userSettingsKey) return;
+    try {
+      applySettingsPayload(JSON.parse(userSettingsKey));
+    } catch {
+      /* ignore */
+    }
+  }, [user?.id, user?.role, userSettingsKey, applySettingsPayload]);
+
+  /* Source de vérité : rechargement depuis l’API */
+  useEffect(() => {
+    if (!user?.id || user.role === 'organization') return;
+    let cancelled = false;
+    (async () => {
       try {
         const res = await axios.get(`/students/${user.id}`);
-        const serverSettings = res.data.settings;
-        if (serverSettings) {
-          if (serverSettings.notifications) setNotifications(serverSettings.notifications);
-          if (serverSettings.theme) {
-            setPreferences(prev => ({ ...prev, theme: serverSettings.theme, language: serverSettings.language || 'fr' }));
-            // Apply theme
-            const root = document.documentElement;
-            if (serverSettings.theme === 'dark') root.classList.add('dark-theme');
-            else root.classList.remove('dark-theme');
-          }
-        }
+        if (cancelled) return;
+        const ss = res.data?.settings;
+        if (ss && typeof ss === 'object') applySettingsPayload(ss);
       } catch (error) {
-        console.error("Failed to fetch user settings", error);
+        console.error('Failed to fetch user settings', error);
       }
+    })();
+    return () => {
+      cancelled = true;
     };
-    fetchSettings();
-  }, [user?.id]);
+  }, [user?.id, user?.role, applySettingsPayload]);
 
   const handleInputChange = (e) => {
     setFormData({
@@ -87,16 +155,13 @@ const Settings = () => {
   };
 
   const handleNotificationChange = async (key) => {
+    const previous = { ...notifications };
     setSavingKey(key);
     const newNotifications = {
       ...notifications,
       [key]: !notifications[key]
     };
-
-    // Optimistic update
     setNotifications(newNotifications);
-
-    // Save to server
     try {
       await axios.put(`/students/${user.id}/settings`, {
         settings: {
@@ -105,13 +170,11 @@ const Settings = () => {
           language: preferences.language
         }
       });
-
-      showFeedback("Préférence mise à jour avec succès");
+      showFeedback('Préférence enregistrée');
     } catch (error) {
-      console.error("Failed to save notifications", error);
-      // Rollback on error
-      setNotifications(notifications);
-      showFeedback("Erreur lors de la mise à jour", 'error');
+      console.error('Failed to save notifications', error);
+      setNotifications(previous);
+      showFeedback('Erreur lors de la mise à jour', 'error');
     } finally {
       setSavingKey(null);
     }
@@ -119,33 +182,48 @@ const Settings = () => {
 
   const showFeedback = (message, type = 'success') => {
     setFeedback({ show: true, message, type });
-    setTimeout(() => setFeedback({ show: false, message: '', type: 'success' }), 3000);
+    setTimeout(() => setFeedback({ show: false, message: '', type: 'success' }), 3200);
   };
 
   const handlePreferenceChange = async (key, value) => {
-    const newPreferences = {
-      ...preferences,
-      [key]: value
-    };
+    if (!user?.id || user.role === 'organization') return;
+    const snapshot = { ...preferences };
+    const newPreferences = { ...preferences, [key]: value };
     setPreferences(newPreferences);
-    // localStorage.setItem(key, value); // Optional: keep as fallback or cache
-
     if (key === 'theme') {
-      const root = document.documentElement;
-      if (value === 'dark') root.classList.add('dark-theme');
-      else root.classList.remove('dark-theme');
+      applyThemeClass(value);
+      localStorage.setItem('theme', value);
     }
-
+    if (key === 'language') {
+      localStorage.setItem('language', value);
+    }
+    setSavingDisplay(true);
     try {
-      await axios.put(`/students/${user.id}/settings`, {
+      const payload = {
+        notifications,
+        theme: newPreferences.theme,
+        language: newPreferences.language
+      };
+      await axios.put(`/students/${user.id}/settings`, { settings: payload });
+      updateUser({
+        ...user,
         settings: {
-          notifications: notifications,
-          theme: newPreferences.theme,
-          language: newPreferences.language
+          ...(user.settings && typeof user.settings === 'object' ? user.settings : {}),
+          ...payload
         }
       });
+      showFeedback('Affichage enregistré');
     } catch (error) {
-      console.error("Failed to save preferences", error);
+      console.error('Failed to save preferences', error);
+      setPreferences(snapshot);
+      if (key === 'theme') {
+        applyThemeClass(snapshot.theme);
+        localStorage.setItem('theme', snapshot.theme);
+      }
+      if (key === 'language') localStorage.setItem('language', snapshot.language);
+      showFeedback("Impossible d'enregistrer les préférences d'affichage.", 'error');
+    } finally {
+      setSavingDisplay(false);
     }
   };
 
@@ -162,21 +240,21 @@ const Settings = () => {
         bio: formData.bio,
         location: formData.location
       });
-
-      // Update global context
       updateUser({
         ...user,
         firstName: formData.firstName,
         lastName: formData.lastName,
+        first_name: formData.firstName,
+        last_name: formData.lastName,
+        displayName: `${formData.firstName} ${formData.lastName || ''}`.trim(),
         headline: formData.headline,
         bio: formData.bio,
         location: formData.location
       });
-
-      showFeedback("Profil mis à jour avec succès !");
+      showFeedback('Profil enregistré');
     } catch (error) {
-      console.error("Profile update failed", error);
-      showFeedback("Erreur lors de la mise à jour", "error");
+      console.error('Profile update failed', error);
+      showFeedback('Erreur lors de la mise à jour', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -185,289 +263,365 @@ const Settings = () => {
   const handleAvatarChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
     const bodyFormData = new FormData();
     bodyFormData.append('userId', user.id);
     bodyFormData.append('userType', 'student');
     bodyFormData.append('avatar', file);
-
     try {
       const res = await axios.post('/upload/avatar', bodyFormData);
-
       const updatedUser = { ...user, avatar_url: res.data.url };
       updateUser(updatedUser);
-      // Removed manual reload to keep state
-      alert("Photo de profil mise à jour !");
+      showFeedback('Photo de profil mise à jour');
     } catch (error) {
       console.error('Avatar upload failed', error);
-      alert('Erreur lors de la mise é  jour de la photo');
+      showFeedback('Impossible de mettre à jour la photo', 'error');
     }
   };
 
   const menuItems = [
-    { id: 'profile', label: 'Profil Public', icon: <User size={18} />, desc: 'Identité et visibilité' },
-    { id: 'security', label: 'Sécurité', icon: <Lock size={18} />, desc: 'Accès et authentification' },
-    { id: 'notifications', label: 'Abonnements', icon: <Bell size={18} />, desc: 'Alertes et communications' },
-    { id: 'preferences', label: 'Interface', icon: <Palette size={18} />, desc: 'Design et localisation' }
+    { id: 'profile', label: 'Profil', sub: 'Identité et coordonnées', Icon: User },
+    { id: 'security', label: 'Sécurité', sub: 'Mot de passe et session', Icon: Lock },
+    { id: 'notifications', label: 'Notifications', sub: 'E-mails et rappels', Icon: Bell },
+    { id: 'preferences', label: 'Affichage', sub: 'Langue et thème', Icon: Palette }
   ];
 
   const getInitials = (name) => {
     if (!name) return 'U';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .substring(0, 2);
   };
 
   return (
-    <div className="settings-elite-container fadeIn">
-      {/* 1. CINEMATIC HERO HEADER */}
-      <header className="settings-hero">
-        <div className="settings-hero-bg"></div>
-        <div className="settings-hero-stack">
-          <div className="elite-badge-row">
-            <Sparkles size={14} fill="currentColor" />
-            <span>CENTRE DE CONFIGURATION EXÉCUTIF</span>
+    <div className="settings-page">
+      <header className="settings-page-header">
+        <div className="settings-page-lead">
+          <div className="settings-page-icon" aria-hidden>
+            <SettingsIcon size={28} strokeWidth={2.25} />
           </div>
-          <h1>Paramètres du Compte</h1>
-          <p>Gérez votre identité numérique et optimisez votre environnement d'apprentissage Brainet.</p>
+          <div>
+            <h1 className="settings-page-title">Configuration</h1>
+            <p className="settings-page-subtitle">
+              Compte, confidentialité et préférences d&apos;affichage — alignés sur votre usage Brainet.
+            </p>
+          </div>
         </div>
       </header>
 
-      <div className="settings-main-grid">
-        {/* 2. NAVIGATION SIDEBAR */}
-        <aside className="settings-nav-pane">
-          <div className="nav-card-elite shadow-pro">
-            {menuItems.map(item => (
+      <div className="settings-layout">
+        <aside className="settings-aside" aria-label="Sections">
+          <nav className="settings-nav-card">
+            <p className="settings-nav-kicker">Menu</p>
+            {menuItems.map((item) => (
               <button
                 key={item.id}
-                className={`nav-button-elite ${activeTab === item.id ? 'active' : ''}`}
+                type="button"
+                className={`settings-nav-item ${activeTab === item.id ? 'is-active' : ''}`}
                 onClick={() => setActiveTab(item.id)}
               >
-                <div className="nav-icon-box">{item.icon}</div>
-                <div className="nav-meta-box">
-                  <strong>{item.label}</strong>
-                  <span>{item.desc}</span>
-                </div>
-                <ChevronRight size={14} className="nav-arrow" />
+                <item.Icon size={ICON} strokeWidth={STROKE} />
+                <span className="settings-nav-text">
+                  <span className="settings-nav-label">{item.label}</span>
+                  <span className="settings-nav-sub">{item.sub}</span>
+                </span>
               </button>
             ))}
+          </nav>
 
-            <div className="nav-divider-elite"></div>
-
-            <button className="nav-logout-btn" onClick={() => { logout(); navigate('/login'); }}>
-              <LogOut size={18} />
-              <span>Déconnexion complète</span>
-            </button>
+          <div className="settings-aside-note">
+            <Shield size={16} strokeWidth={2} aria-hidden />
+            <p>
+              Vos réglages sont enregistrés sur votre compte. Le mot de passe ne peut être modifié ici que si votre
+              organisation l&apos;autorise.
+            </p>
           </div>
 
-          <div className="support-card-elite">
-            <div className="support-header">
-              <Shield size={18} color="var(--accent-primary)" />
-              <h4>Confidentialité</h4>
-            </div>
-            <p>Vos données sont protégées par le protocole de chiffrement Brainet-Core.</p>
-          </div>
+          <button
+            type="button"
+            className="settings-logout"
+            onClick={() => {
+              logout();
+              navigate('/login');
+            }}
+          >
+            <LogOut size={18} strokeWidth={2} />
+            Se déconnecter
+          </button>
         </aside>
 
-        {/* 3. CONTENT PANE */}
-        <main className="settings-content-pane">
-          {activeTab === 'profile' && (
-            <div className="settings-form-block fadeIn">
-              <div className="block-header-elite">
-                <h2>IDENTITé APPRENANT</h2>
-                <p>Informations partagées avec vos cercles d'expertise et votre organisation.</p>
-              </div>
+        <main className="settings-main">
+          <div className="settings-panel">
+            {activeTab === 'profile' && (
+              <section className="settings-section">
+                <header className="settings-section-head">
+                  <h2 className="settings-section-title">Profil</h2>
+                  <p className="settings-section-desc">Informations visibles sur votre profil et dans le réseau.</p>
+                </header>
 
-              <div className="avatar-engine-row">
-                <div className="avatar-nexus-box">
-                  {user.avatar_url ? (
-                    <img src={`http://localhost:5000${user.avatar_url}`} alt="Avatar" className="pro-avatar-img" />
-                  ) : (
-                    <div className="pro-avatar-placeholder">
-                      {getInitials(user.firstName + ' ' + (user.lastName || ''))}
+                <div className="settings-avatar-row">
+                  <div className="settings-avatar-wrap">
+                    {user.avatar_url ? (
+                      <img src={getAvatarUrl(user.avatar_url)} alt="" className="settings-avatar-img" />
+                    ) : (
+                      <div className="settings-avatar-placeholder">{getInitials(`${user.firstName} ${user.lastName || ''}`)}</div>
+                    )}
+                    <label htmlFor="settings-avatar-input" className="settings-avatar-edit">
+                      <Camera size={14} strokeWidth={2} />
+                    </label>
+                    <input type="file" id="settings-avatar-input" hidden accept="image/*" onChange={handleAvatarChange} />
+                  </div>
+                  <div>
+                    <p className="settings-avatar-title">Photo</p>
+                    <p className="settings-avatar-hint">JPG ou PNG, idéalement carré, moins de 5 Mo.</p>
+                  </div>
+                </div>
+
+                <form onSubmit={handleSaveProfile} className="settings-form">
+                  <div className="settings-field-row">
+                    <div className="settings-field">
+                      <label htmlFor="fn">Prénom</label>
+                      <input
+                        id="fn"
+                        type="text"
+                        name="firstName"
+                        value={formData.firstName}
+                        onChange={handleInputChange}
+                        className="settings-input"
+                        autoComplete="given-name"
+                      />
                     </div>
-                  )}
-                  <label htmlFor="nexus-avatar-input" className="avatar-edit-trigger">
-                    <Camera size={16} />
-                  </label>
-                  <input type="file" id="nexus-avatar-input" hidden accept="image/*" onChange={handleAvatarChange} />
-                </div>
-                <div className="avatar-context-box">
-                  <h3>Photo de profil elite</h3>
-                  <p>Utilisez une photo professionnelle pour renforcer votre crédibilité dans le réseau Global Network.</p>
-                </div>
-              </div>
-
-              <form onSubmit={handleSaveProfile} className="form-pro-stack">
-                <div className="form-row-pro">
-                  <div className="form-group-pro">
-                    <label>Prénom</label>
-                    <input type="text" name="firstName" value={formData.firstName} onChange={handleInputChange} className="pro-input" />
+                    <div className="settings-field">
+                      <label htmlFor="ln">Nom</label>
+                      <input
+                        id="ln"
+                        type="text"
+                        name="lastName"
+                        value={formData.lastName}
+                        onChange={handleInputChange}
+                        className="settings-input"
+                        autoComplete="family-name"
+                      />
+                    </div>
                   </div>
-                  <div className="form-group-pro">
-                    <label>Nom</label>
-                    <input type="text" name="lastName" value={formData.lastName} onChange={handleInputChange} className="pro-input" />
+
+                  <div className="settings-field">
+                    <label htmlFor="em">E-mail</label>
+                    <div className="settings-input-icon">
+                      <Mail size={16} strokeWidth={2} aria-hidden />
+                      <input
+                        id="em"
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        className="settings-input"
+                        disabled
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div className="form-group-pro">
-                  <label>Adresse e-mail (Professionnel)</label>
-                  <div className="input-with-icon-pro">
-                    <Mail size={18} className="icon-input-pro" />
-                    <input type="email" name="email" value={formData.email} onChange={handleInputChange} className="pro-input has-icon" disabled />
+                  <div className="settings-field">
+                    <label htmlFor="hl">Titre professionnel</label>
+                    <input
+                      id="hl"
+                      type="text"
+                      name="headline"
+                      value={formData.headline}
+                      onChange={handleInputChange}
+                      placeholder="Ex. Formateur · Data & IA"
+                      className="settings-input"
+                    />
                   </div>
-                </div>
 
-                <div className="form-group-pro">
-                  <label>Titre (Headline)</label>
-                  <input type="text" name="headline" value={formData.headline} onChange={handleInputChange} placeholder="Ex: PassionnÉ© par l'IA..." className="pro-input" />
-                </div>
+                  <div className="settings-field">
+                    <label htmlFor="loc">Localisation</label>
+                    <input
+                      id="loc"
+                      type="text"
+                      name="location"
+                      value={formData.location}
+                      onChange={handleInputChange}
+                      placeholder="Ville, pays"
+                      className="settings-input"
+                    />
+                  </div>
 
-                <div className="form-group-pro">
-                  <label>Localisation</label>
-                  <input type="text" name="location" value={formData.location} onChange={handleInputChange} placeholder="Ville, Pays" className="pro-input" />
-                </div>
+                  <div className="settings-field">
+                    <label htmlFor="bio">Bio</label>
+                    <textarea
+                      id="bio"
+                      name="bio"
+                      value={formData.bio}
+                      onChange={handleInputChange}
+                      placeholder="Quelques lignes sur votre parcours ou vos centres d’intérêt."
+                      className="settings-textarea"
+                      rows={4}
+                    />
+                  </div>
 
-                <div className="form-group-pro">
-                  <label>Ma Bio</label>
-                  <textarea name="bio" value={formData.bio} onChange={handleInputChange} placeholder="DÉ©crivez votre parcours..." className="pro-input elite-textarea-settings" style={{ height: '120px', paddingTop: '15px' }} />
-                </div>
-
-                <div className="form-footer-pro">
                   {feedback.show && activeTab === 'profile' && (
-                    <div className={`settings-feedback-toast ${feedback.type}`} style={{ marginBottom: '15px' }}>
+                    <div className={`settings-toast settings-toast--${feedback.type}`} role="status">
                       {feedback.type === 'success' ? <Check size={14} /> : <X size={14} />}
                       {feedback.message}
                     </div>
                   )}
-                  <button type="submit" className="pro-save-btn" disabled={isSaving}>
-                    {isSaving ? 'Synchronisation...' : <><Save size={18} /> Enregistrer les modifications</>}
+
+                  <div className="settings-form-actions">
+                    <button type="submit" className="settings-btn-primary" disabled={isSaving}>
+                      <Save size={16} strokeWidth={2} />
+                      {isSaving ? 'Enregistrement…' : 'Enregistrer'}
+                    </button>
+                  </div>
+                </form>
+              </section>
+            )}
+
+            {activeTab === 'security' && (
+              <section className="settings-section">
+                <header className="settings-section-head">
+                  <h2 className="settings-section-title">Sécurité</h2>
+                  <p className="settings-section-desc">Mot de passe et session sur cet appareil.</p>
+                </header>
+
+                <form
+                  className="settings-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    showFeedback('La modification du mot de passe sera disponible prochainement.', 'error');
+                  }}
+                >
+                  <div className="settings-field">
+                    <label htmlFor="pw-cur">Mot de passe actuel</label>
+                    <input id="pw-cur" type="password" className="settings-input" autoComplete="current-password" placeholder="••••••••" />
+                  </div>
+                  <div className="settings-field">
+                    <label htmlFor="pw-new">Nouveau mot de passe</label>
+                    <input id="pw-new" type="password" className="settings-input" autoComplete="new-password" placeholder="••••••••" />
+                  </div>
+                  <div className="settings-tip">
+                    <Info size={14} strokeWidth={2} />
+                    <span>Utilisez au moins 12 caractères, avec lettres, chiffres et symboles.</span>
+                  </div>
+                  <div className="settings-form-actions">
+                    <button type="submit" className="settings-btn-secondary">
+                      Mettre à jour le mot de passe
+                    </button>
+                  </div>
+                </form>
+
+                <div className="settings-danger">
+                  <h3 className="settings-danger-title">Session</h3>
+                  <p className="settings-danger-text">Se déconnecter met fin à la session sur cet appareil.</p>
+                  <button type="button" className="settings-btn-danger-outline" onClick={() => { logout(); navigate('/login'); }}>
+                    Déconnexion
                   </button>
                 </div>
-              </form>
-            </div>
-          )}
+              </section>
+            )}
 
-          {activeTab === 'security' && (
-            <div className="settings-form-block fadeIn">
-              <div className="block-header-elite">
-                <h2>SéCURITé & ACCêS</h2>
-                <p>Maintenez l'intégrité de vos accès académiques.</p>
-              </div>
+            {activeTab === 'notifications' && (
+              <section className="settings-section">
+                <header className="settings-section-head">
+                  <h2 className="settings-section-title">Notifications</h2>
+                  <p className="settings-section-desc">Choisissez les messages que nous vous envoyons.</p>
+                </header>
 
-              <form onSubmit={(e) => e.preventDefault()} className="form-pro-stack">
-                <div className="form-group-pro">
-                  <label>Mot de passe actuel</label>
-                  <input type="password" placeholder="••••••••••••" className="pro-input" />
-                </div>
-
-                <div className="form-group-pro">
-                  <label>Nouveau mot de passe</label>
-                  <input type="password" placeholder="••••••••••••" className="pro-input" />
-                </div>
-
-                <div className="security-tip">
-                  <Info size={14} />
-                  <p>Un mot de passe fort contient au moins 12 caractères mixant symboles et chiffres.</p>
-                </div>
-
-                <div className="form-footer-pro">
-                  <button type="submit" className="pro-save-btn">Mettre é  jour la clé d'accès</button>
-                </div>
-              </form>
-
-              <div className="danger-zone-elite">
-                <div className="danger-header">
-                  <Shield size={20} />
-                  <h3>Contré´le de Session</h3>
-                </div>
-                <p>Déconnectez-vous de tous les terminaux actifs pour sécuriser vos données.</p>
-                <button className="pro-btn-danger" onClick={logout}>REINITIALISER TOUTES LES SESSIONS</button>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'notifications' && (
-            <div className="settings-form-block fadeIn">
-              <div className="block-header-elite">
-                <h2>PRéFéRENCES DE COMMUNICATION</h2>
-                <p>Ajustez la fréquence et le canal de vos alertes de formation.</p>
-              </div>
-
-              <div className="toggles-grid-pro">
                 {feedback.show && (
-                  <div className={`settings-feedback-toast ${feedback.type}`}>
+                  <div className={`settings-toast settings-toast--${feedback.type}`} role="status">
                     {feedback.type === 'success' ? <Check size={14} /> : <X size={14} />}
                     {feedback.message}
                   </div>
                 )}
-                {[
-                  { id: 'emailNotifications', label: 'Rapports Hebdomadaires', sub: "Résumé d'activité par e-mail" },
-                  { id: 'courseReminders', label: 'Rappels de Session', sub: "Alertes d'étude quotidiennes" },
-                  { id: 'weeklyProgress', label: 'Analyse d\'Expertise', sub: "Calcul hebdomadaire de votre rang" },
-                  { id: 'newCourses', label: 'Tendances IA', sub: "Suggestions de parcours générés" }
-                ].map(opt => (
-                  <div className={`toggle-row-pro ${savingKey === opt.id ? 'is-syncing' : ''}`} key={opt.id}>
-                    <div className="toggle-info">
-                      <strong>{opt.label}</strong>
-                      <span>{opt.sub}</span>
-                    </div>
-                    <div className="toggle-interactive">
-                      {savingKey === opt.id && <div className="spinner-mini-pro"></div>}
-                      <label className="elite-switch">
+
+                <ul className="settings-toggle-list">
+                  {[
+                    { id: 'emailNotifications', label: 'Résumé par e-mail', sub: 'Activité et rappels hebdomadaires' },
+                    { id: 'courseReminders', label: 'Rappels de cours', sub: 'Sessions et échéances' },
+                    { id: 'weeklyProgress', label: 'Synthèse de progression', sub: 'Vue consolidée de votre activité' },
+                    { id: 'newCourses', label: 'Nouveautés pédagogiques', sub: 'Parcours et contenus suggérés' }
+                  ].map((opt) => (
+                    <li key={opt.id} className="settings-toggle-item">
+                      <div>
+                        <p className="settings-toggle-label">{opt.label}</p>
+                        <p className="settings-toggle-sub">{opt.sub}</p>
+                      </div>
+                      <label className="settings-switch">
                         <input
                           type="checkbox"
                           checked={notifications[opt.id]}
                           disabled={savingKey === opt.id}
                           onChange={() => handleNotificationChange(opt.id)}
                         />
-                        <span className="elite-slider"></span>
+                        <span className="settings-switch-slider" />
                       </label>
+                      {savingKey === opt.id && <span className="settings-sync" />}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {activeTab === 'preferences' && (
+              <section className="settings-section">
+                <header className="settings-section-head">
+                  <h2 className="settings-section-title">Affichage</h2>
+                  <p className="settings-section-desc">Langue et thème de l&apos;interface.</p>
+                </header>
+
+                {feedback.show && (
+                  <div className={`settings-toast settings-toast--${feedback.type}`} role="status">
+                    {feedback.type === 'success' ? <Check size={14} /> : <X size={14} />}
+                    {feedback.message}
+                  </div>
+                )}
+
+                <div className="settings-prefs" aria-busy={savingDisplay}>
+                  <div className="settings-field">
+                    <label htmlFor="lang" className="settings-inline-label">
+                      <Globe size={16} strokeWidth={2} /> Langue
+                    </label>
+                    <select
+                      id="lang"
+                      value={preferences.language}
+                      onChange={(e) => handlePreferenceChange('language', e.target.value)}
+                      className="settings-select"
+                      disabled={savingDisplay}
+                    >
+                      <option value="fr">Français</option>
+                      <option value="en">English (bientôt)</option>
+                    </select>
+                  </div>
+
+                  <div className="settings-field">
+                    <p className="settings-inline-label">
+                      <Moon size={16} strokeWidth={2} /> Thème
+                    </p>
+                    <div className="settings-theme-chips">
+                      <button
+                        type="button"
+                        className={`settings-chip ${preferences.theme === 'light' ? 'is-active' : ''}`}
+                        onClick={() => handlePreferenceChange('theme', 'light')}
+                        disabled={savingDisplay}
+                      >
+                        Clair
+                      </button>
+                      <button
+                        type="button"
+                        className={`settings-chip ${preferences.theme === 'dark' ? 'is-active' : ''}`}
+                        onClick={() => handlePreferenceChange('theme', 'dark')}
+                        disabled={savingDisplay}
+                      >
+                        Sombre
+                      </button>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'preferences' && (
-            <div className="settings-form-block fadeIn">
-              <div className="block-header-elite">
-                <h2>ENVIRONNEMENT VISUEL</h2>
-                <p>Personnalisez le moteur de rendu de votre interface Brainet.</p>
-              </div>
-
-              <div className="selection-stack-pro">
-                <div className="select-group-pro">
-                  <label><Globe size={18} /> Langue du Terminal</label>
-                  <select
-                    value={preferences.language}
-                    onChange={(e) => handlePreferenceChange('language', e.target.value)}
-                    className="pro-select"
-                  >
-                    <option value="fr">Français</option>
-                    <option value="en">English (Coming soon)</option>
-                  </select>
                 </div>
-
-                <div className="select-group-pro">
-                  <label><Moon size={18} /> Architecture Visuelle</label>
-                  <div className="theme-options-pro">
-                    <button
-                      className={`theme-chip-btn ${preferences.theme === 'light' ? 'active' : ''}`}
-                      onClick={() => handlePreferenceChange('theme', 'light')}
-                    >
-                      SYSTEME CLAIR
-                    </button>
-                    <button
-                      className={`theme-chip-btn ${preferences.theme === 'dark' ? 'active' : ''}`}
-                      onClick={() => handlePreferenceChange('theme', 'dark')}
-                    >
-                      OBSIDIAN (DARK)
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+              </section>
+            )}
+          </div>
         </main>
       </div>
     </div>
@@ -475,4 +629,3 @@ const Settings = () => {
 };
 
 export default Settings;
-

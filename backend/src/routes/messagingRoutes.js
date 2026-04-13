@@ -34,6 +34,22 @@ router.post('/messages', async (req, res) => {
     }
 });
 
+// Supprimer un message (auteur uniquement)
+router.delete('/message/:messageId', async (req, res) => {
+    try {
+        const { messageId } = req.params;
+        const userId = req.query.userId || req.body?.userId;
+        if (!userId) {
+            return res.status(400).json({ error: 'userId requis' });
+        }
+        await messagingService.deleteMessage(messageId, userId);
+        res.json({ success: true });
+    } catch (error) {
+        const code = error.statusCode || 500;
+        res.status(code).json({ error: error.message || 'Erreur suppression message' });
+    }
+});
+
 // Créer ou obtenir une conversation
 router.post('/conversations/init', async (req, res) => {
     try {

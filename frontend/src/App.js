@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import PendingApproval from './pages/PendingApproval';
 import Dashboard from './pages/Dashboard';
+import SearchPage from './pages/SearchPage';
 import Settings from './pages/Settings';
 import Vision from './pages/Vision';
 import Mission from './pages/Mission';
@@ -33,8 +34,6 @@ import Advertising from './pages/Advertising';
 
 
 import StudentGroup from './pages/StudentGroup';
-import SocialPage from './pages/SocialPage';
-import RewardsPage from './pages/RewardsPage';
 import Communities from './pages/Communities';
 import Profile from './pages/Profile';
 import ConstellationPage from './pages/ConstellationPage';
@@ -45,11 +44,12 @@ import CalendarPage from './pages/CalendarPage';
 import FavoritesPage from './pages/FavoritesPage';
 import FeedbackPage from './pages/FeedbackPage';
 import HelpCenterInternal from './pages/HelpCenterInternal';
-import BadgeShop from './pages/BadgeShop';
 import SplashScreen from './components/SplashScreen';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
 import PostPage from './pages/PostPage';
 import PublicSocialPage from './pages/PublicSocialPage';
+import BadgesPage from './pages/BadgesPage';
+import BadgesEnterprisePage from './pages/BadgesEnterprisePage';
 
 
 // Route protégée
@@ -112,7 +112,6 @@ const MainApp = () => {
         <Route path="/customer-support" element={<CustomerSupport />} />
         <Route path="/ad-preferences" element={<AdPreferences />} />
         <Route path="/advertising" element={<Advertising />} />
-        } />
 
         {/* Organization Routes */}
         <Route path="/organization/register" element={<OrganizationRegister />} />
@@ -135,23 +134,25 @@ const MainApp = () => {
           }
         >
           <Route index element={<Dashboard />} />
+          <Route path="search" element={<SearchPage />} />
           <Route path="settings" element={<Settings />} />
           <Route path="admin" element={<AdminSpace />} />
           <Route path="group/:groupId" element={<StudentGroup />} />
-          <Route path="social" element={<SocialPage />} />
+          <Route path="social" element={<Dashboard />} />
           <Route path="messages" element={<MessagingPage />} />
           <Route path="profile" element={<Profile />} />
           <Route path="profile/:userId" element={<Profile />} />
           <Route path="communities" element={<Communities />} />
           <Route path="private-groups" element={<PrivateGroups />} />
           <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="rewards" element={<RewardsPage />} />
           <Route path="favorites" element={<FavoritesPage />} />
           <Route path="feedback" element={<FeedbackPage />} />
           <Route path="help" element={<HelpCenterInternal />} />
           <Route path="constellation" element={<ConstellationPage />} />
           <Route path="calendar" element={<CalendarPage />} />
-          <Route path="shop" element={<BadgeShop />} />
+          <Route path="badges/entreprise" element={<BadgesEnterprisePage />} />
+          <Route path="badges" element={<BadgesPage />} />
+          <Route path="rewards" element={<Navigate to="../badges" replace relative="path" />} />
         </Route>
       </Routes>
     </Router>

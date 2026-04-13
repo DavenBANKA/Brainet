@@ -13,19 +13,18 @@ import {
     CheckCircle
 } from 'lucide-react';
 import './NotificationCenter.css';
+import { useNavUnread } from '../context/NavUnreadContext';
+import { formatNavBadgeText } from '../utils/notificationBuckets';
 
 const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
     const navigate = useNavigate();
+    const { buckets, refresh } = useNavUnread();
     const [notifications, setNotifications] = useState([]);
-    const [notificationCount, setNotificationCount] = useState(0);
     const [showNotifications, setShowNotifications] = useState(false);
 
     useEffect(() => {
         if (user?.id) {
             loadNotifications();
-            // Dynamisme : rafraîchissement toutes les 30 secondes
-            const interval = setInterval(loadNotifications, 30000);
-            return () => clearInterval(interval);
         }
     }, [user?.id]);
 
@@ -33,7 +32,7 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
         try {
             const response = await axios.get(`/students/${user.id}/notifications`);
             setNotifications(response.data);
-            setNotificationCount(response.data.filter(n => !n.read).length);
+            await refresh();
         } catch (error) {
             console.error('Erreur notifications center:', error);
         }
@@ -47,7 +46,7 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
         try {
             await axios.post(`/students/${user.id}/groups/${groupId}/join`, { accessCode });
             await axios.put(`/students/${user.id}/notifications/${notificationId}/read`);
-            loadNotifications();
+            await loadNotifications();
             alert("Félicitations ! Vous avez rejoint le cercle d'expertise.");
         } catch (error) {
             alert(error.response?.data?.error || "Code d'accès invalide ou erreur système.");
@@ -57,7 +56,7 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
     const markAsRead = async (notificationId) => {
         try {
             await axios.put(`/students/${user.id}/notifications/${notificationId}/read`);
-            loadNotifications();
+            await loadNotifications();
         } catch (error) {
             console.error('Error marking as read:', error);
         }
@@ -66,7 +65,7 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
     const handleMarkAllAsRead = async () => {
         try {
             await axios.put(`/students/${user.id}/notifications/read-all`);
-            loadNotifications();
+            await loadNotifications();
         } catch (error) {
             console.error('Error marking all as read:', error);
         }
@@ -87,9 +86,13 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
         if (mode === 'page') {
             navigate('/dashboard/notifications');
         } else {
-            setShowNotifications(!showNotifications);
+            const next = !showNotifications;
+            setShowNotifications(next);
+            if (next) loadNotifications();
         }
     };
+
+    const alertBadgeText = formatNavBadgeText(buckets.alerts);
 
     return (
         <div className={`notification-center-v2 ${variant}`}>
@@ -98,7 +101,9 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
                 onClick={handleClick}
             >
                 <Bell size={variant === 'feed' ? 18 : 22} />
-                {notificationCount > 0 && <span className="notif-badge-elite">{notificationCount}</span>}
+                {alertBadgeText ? (
+                    <span className="notif-badge-elite">{alertBadgeText}</span>
+                ) : null}
             </button>
 
             {showNotifications && mode === 'dropdown' && (
@@ -106,10 +111,10 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
                     <div className="notif-header-elite">
                         <div className="header-title-stack">
                             <h4>Alertes Brainet</h4>
-                            <span>{notificationCount} non lues</span>
+                            <span>{notifications.filter((n) => !n.read).length} non lues</span>
                         </div>
                         <div className="header-actions">
-                            {notificationCount > 0 && (
+                            {notifications.filter((n) => !n.read).length > 0 && (
                                 <button className="mark-all-btn" title="Tout marquer comme lu" onClick={handleMarkAllAsRead}>
                                     <CheckCircle size={16} />
                                 </button>

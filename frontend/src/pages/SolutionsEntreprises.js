@@ -2,7 +2,7 @@ import React from 'react';
 import { Building2, BarChart3, Users, ShieldCheck, ArrowRight, CheckCircle2, Globe, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
-import PublicFooter from '../components/PublicFooter';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
 import './SolutionPages.css';
 
@@ -101,7 +101,7 @@ const SolutionsEntreprises = () => {
                 </div>
             </section>
 
-            <PublicFooter />
+            <PublicLegalStrip />
         </div>
     );
 };

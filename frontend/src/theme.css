@@ -10,11 +10,11 @@
     /* The Brainet Palette */
     --accent-primary: #002B67;
     /* Deep Navy */
-    --accent-secondary: #2563eb;
-    /* Royal Blue */
-    --accent-vibrant: #1d4ed8;
-    /* Cobalt */
-    --accent-soft: rgba(37, 99, 235, 0.05);
+    --accent-secondary: #0c3366;
+    /* Bleu marine */
+    --accent-vibrant: #082a52;
+    /* Bleu sombre */
+    --accent-soft: rgba(12, 51, 102, 0.05);
 
     /* Text System */
     --text-primary: #0F172A;
@@ -29,8 +29,8 @@
     --border-pro: rgba(203, 213, 225, 0.5);
 
     /* Gradients */
-    --grad-intel: linear-gradient(135deg, #002B67 0%, #2563eb 100%);
-    --grad-royal: linear-gradient(135deg, #2563eb 0%, #4F46E5 100%);
+    --grad-intel: linear-gradient(135deg, #002B67 0%, #0c3366 100%);
+    --grad-royal: linear-gradient(135deg, #0c3366 0%, #4F46E5 100%);
     --grad-surface: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
 
     /* Premium Shadows */

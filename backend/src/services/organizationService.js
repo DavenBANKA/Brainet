@@ -264,40 +264,69 @@ export const organizationService = {
     return data;
   },
 
-  // Lister les groupes d'une organisation
+  // Lister les groupes d'une organisation (intranet + salons privés à code créés par l’org)
   async getOrganizationGroups(orgId) {
-    const { data, error } = await supabase
+    const { data: linked, error: errLinked } = await supabase
       .from('organization_groups')
       .select('*')
       .eq('organization_id', orgId)
       .order('created_at', { ascending: false });
 
-    if (error) throw error;
+    const { data: inviteSalons, error: errInvite } = await supabase
+      .from('organization_groups')
+      .select('*')
+      .is('organization_id', null)
+      .eq('creator_id', orgId)
+      .order('created_at', { ascending: false });
 
-    // Manual fetch member counts
-    const groupIds = data.map(g => g.id);
-    let countsMap = {};
-    if (groupIds.length > 0) {
-      // This requires RPC or filtering. We'll do a simple loop or separate query if needed.
-      // For efficiency, maybe just skip or do Promise.all
-      // Using Promise.all for now as it's cleaner than complex queries without FKs
-      await Promise.all(data.map(async (g) => {
-        const { count } = await supabase.from('student_groups').select('*', { count: 'exact', head: true }).eq('group_id', g.id);
-        g.member_count = count || 0;
-      }));
+    if (errLinked) throw errLinked;
+    if (errInvite) throw errInvite;
+
+    const merged = new Map();
+    [...(linked || []), ...(inviteSalons || [])].forEach((g) => merged.set(g.id, g));
+    const data = Array.from(merged.values()).sort(
+      (a, b) => new Date(b.created_at) - new Date(a.created_at)
+    );
+
+    if (data.length > 0) {
+      await Promise.all(
+        data.map(async (g) => {
+          const { count } = await supabase
+            .from('student_groups')
+            .select('*', { count: 'exact', head: true })
+            .eq('group_id', g.id);
+          g.member_count = count || 0;
+        })
+      );
     }
 
     return data;
   },
 
-  // Supprimer un groupe
+  // Supprimer un groupe (intranet ou salon privé à code dont l’org est créatrice)
   async deleteGroup(orgId, groupId) {
-    const { error } = await supabase
+    const { data: row, error: fetchErr } = await supabase
       .from('organization_groups')
-      .delete()
+      .select('id, organization_id, creator_id')
       .eq('id', groupId)
-      .eq('organization_id', orgId);
+      .maybeSingle();
 
+    if (fetchErr) throw fetchErr;
+    if (!row) {
+      throw new Error('Groupe introuvable');
+    }
+
+    const ownsIntranet =
+      row.organization_id != null && String(row.organization_id) === String(orgId);
+    const ownsInviteSalon =
+      (row.organization_id == null || row.organization_id === '') &&
+      String(row.creator_id || '') === String(orgId);
+
+    if (!ownsIntranet && !ownsInviteSalon) {
+      throw new Error('Accès refusé');
+    }
+
+    const { error } = await supabase.from('organization_groups').delete().eq('id', groupId);
     if (error) throw error;
     return true;
   },

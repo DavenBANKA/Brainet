@@ -1,0 +1,79 @@
+===========================================
+  DÉMARRER LE BACKEND - BRAINET
+===========================================
+
+✅ Le port 5000 a été libéré!
+
+-------------------------------------------
+COMMANDE DE DÉMARRAGE
+-------------------------------------------
+
+Dans le terminal PowerShell:
+
+cd backend
+npm start
+
+-------------------------------------------
+CE QUE VOUS DEVRIEZ VOIR
+-------------------------------------------
+
+✅ "🔑 2 clé(s) Mistral API configurée(s)"
+✅ "Server running on port 5000"
+✅ Pas d'erreur EADDRINUSE
+
+-------------------------------------------
+SI ERREUR "EADDRINUSE" RÉAPPARAÎT
+-------------------------------------------
+
+1. Trouver le processus:
+   netstat -ano | findstr :5000
+
+2. Noter le PID (dernier nombre)
+
+3. Tuer le processus:
+   taskkill /PID <PID> /F
+
+4. Redémarrer:
+   npm start
+
+-------------------------------------------
+TESTER LA MESSAGERIE
+-------------------------------------------
+
+Une fois le backend démarré:
+
+1. Ouvrir la messagerie Brainet
+2. Ouvrir une conversation
+3. Tester le vocal:
+   - Maintenir 🎤 appuyé
+   - Parler
+   - Relâcher
+   - ✅ Devrait s'uploader sans erreur 404
+
+4. Tester la localisation:
+   - Cliquer [+]
+   - Sélectionner "Localisation"
+   - Choisir un lieu
+   - ✅ Devrait envoyer le message
+
+-------------------------------------------
+VÉRIFICATION RAPIDE
+-------------------------------------------
+
+Test de la route audio:
+curl -X POST http://localhost:5000/api/upload/audio
+
+Résultat attendu:
+{"error":"Aucun fichier audio"}
+
+(C'est normal! Ça prouve que la route existe)
+
+===========================================
+
+🚀 PRÊT À DÉMARRER!
+
+Tapez simplement:
+cd backend
+npm start
+
+===========================================

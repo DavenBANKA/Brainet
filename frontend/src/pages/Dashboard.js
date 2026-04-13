@@ -4,10 +4,8 @@ import { feedbackService } from '../services/feedbackService';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useSearchParams, NavLink } from 'react-router-dom';
 import {
-  BookOpen,
   Calendar,
   TrendingUp,
-  Award,
   Zap,
   Users,
   Trophy,
@@ -34,39 +32,28 @@ import {
   Target,
   ShieldCheck,
   Smartphone,
-  Loader2
+  Loader2,
+  ChevronDown,
+  Crown,
+  Hash,
+  Globe
 } from 'lucide-react';
 import SocialFeed from '../components/SocialFeed';
-import NotificationCenter from '../components/NotificationCenter';
 import BadgeIcon from '../components/BadgeIcon';
+import NavBadge from '../components/NavBadge';
+import { useNavUnread } from '../context/NavUnreadContext';
 import EliteLoading from '../components/EliteLoading';
 import AppInstallModal from '../components/AppInstallModal';
 import { getAvatarUrl } from '../utils/imageUtils';
+import { getUserDisplayName, getUserAliasSlug, getUserInitials } from '../utils/userDisplay';
 import './Dashboard.css';
-
-// Fonction pour générer l'alias automatiquement
-const generateAlias = (user) => {
-  if (!user) return 'utilisateur';
-  
-  const firstName = user.firstName || user.first_name || '';
-  const lastName = user.lastName || user.last_name || '';
-  const name = user.name || '';
-  
-  let fullName = '';
-  if (firstName && lastName) {
-    fullName = `${firstName}${lastName}`;
-  } else if (name) {
-    fullName = name.replace(/\s+/g, ''); // Supprimer les espaces
-  } else {
-    fullName = 'utilisateur';
-  }
-  
-  return fullName.toLowerCase();
-};
 
 const Dashboard = () => {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const targetUserId = searchParams.get('user');
+  const hashtagFromQuery = searchParams.get('hashtag');
   const [loading, setLoading] = useState(true);
   const [userStats, setUserStats] = useState({ xp_points: 0, level: 1, streak: 0, activity_history: [] });
   const [leaderboard, setLeaderboard] = useState([]);
@@ -76,12 +63,31 @@ const Dashboard = () => {
   const [trendingGroups, setTrendingGroups] = useState([]);
   const [feedTab, setFeedTab] = useState(0); // 0: Feed, 1: Groups
   const [isChangingTab, setIsChangingTab] = useState(false); // Pour masquer le contenu pendant le changement
-  const [unreadCounts, setUnreadCounts] = useState({ notifications: 0, messages: 0 });
+  const { buckets } = useNavUnread();
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showLeftMore, setShowLeftMore] = useState(false);
 
   const leftSidebarRef = useRef(null);
   const rightSidebarRef = useRef(null);
+  const leftMoreMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!showLeftMore) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setShowLeftMore(false);
+    };
+    const onPointer = (e) => {
+      if (leftMoreMenuRef.current && !leftMoreMenuRef.current.contains(e.target)) {
+        setShowLeftMore(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onPointer);
+    };
+  }, [showLeftMore]);
 
   const fetchData = useCallback(async () => {
     if (!user) return;
@@ -90,24 +96,17 @@ const Dashboard = () => {
       const statsUrl = role === 'organization' ? `/organization/${user.id}/stats` : `/gamification/stats/${user.id}/student`;
       const rankIdField = role === 'organization' ? 'organization_id' : 'student_id';
 
-      const [statsRes, leaderRes, groupsRes, trendingRes, notificationsRes, followRes] = await Promise.all([
+      const [statsRes, leaderRes, groupsRes, trendingRes, followRes] = await Promise.all([
         axios.get(statsUrl).catch(err => ({ data: { xp_points: 0, level: 1, streak: 0, activity_history: [] } })),
         axios.get('/gamification/leaderboard').catch(err => ({ data: [] })),
         axios.get(groupsUrl).catch(err => ({ data: [] })),
         axios.get('/students/groups/trending').catch(err => ({ data: [] })),
-        axios.get(`/students/${user.id}/notifications`).catch(err => ({ data: [] })),
         axios.get(`/social/profile/${user.id}/following`).catch(err => ({ data: [] }))
       ]);
 
       const followData = followRes?.data || [];
       const followedSet = new Set(followData.map(f => String(f.following_id)));
       setFollowedIds(followedSet);
-
-      const allNotifications = notificationsRes.data || [];
-      const unreadNotifications = allNotifications.filter(n => !n.read && n.type !== 'direct_message').length;
-      const unreadMessages = allNotifications.filter(n => !n.read && n.type === 'direct_message').length;
-
-      setUnreadCounts({ notifications: unreadNotifications, messages: unreadMessages });
 
       setUserStats(statsRes.data || { xp_points: 0, level: 1, streak: 0, activity_history: [] });
       setLeaderboard(leaderRes.data || []);
@@ -175,6 +174,16 @@ const Dashboard = () => {
     return () => clearInterval(interval);
   }, [fetchData]);
 
+  useEffect(() => {
+    if (targetUserId) {
+      navigate(`/dashboard/profile?user=${targetUserId}`, { replace: true });
+    }
+  }, [targetUserId, navigate]);
+
+  if (targetUserId) {
+    return null;
+  }
+
   if (loading) {
     return <EliteLoading />;
   }
@@ -194,40 +203,98 @@ const Dashboard = () => {
                   {user?.avatar_url ? (
                     <img src={getAvatarUrl(user.avatar_url)} alt="Profil" className="elite-avatar-img" />
                   ) : (
-                    <>{(user?.firstName || user?.first_name || user?.name || user?.email || '?')[0].toUpperCase()}{(user?.lastName || user?.last_name || '')[0]?.toUpperCase()}</>
+                    <>{getUserInitials(user)}</>
                   )}
                 </div>
                 <div className="elite-id-stack">
                   <strong className="name-with-badge">
-                    {user?.firstName ? `${user.firstName} ${user.lastName || ''}` : (user?.first_name ? `${user.first_name} ${user.last_name || ''}` : (user?.name || 'Utilisateur'))}
+                    {getUserDisplayName(user)}
                     {user?.badge_type && (
                       <BadgeIcon type={user.badge_type} size={43} />
                     )}
                   </strong>
-                  <span className="elite-alias-tag">@{generateAlias(user)}</span>
+                  <span className="elite-alias-tag">@{getUserAliasSlug(user)}</span>
                 </div>
               </div>
 
               <nav className="elite-quick-actions">
                 {/* Actions rapides récentes : messages, groupes privés, éléments critiques */}
                 <div className="elite-action-item" onClick={() => navigate('/dashboard/messages')}>
-                  <div className="action-icon-circle blue"><MessageSquare size={18} /></div>
+                  <div className="action-icon-circle blue">
+                    <MessageSquare size={18} />
+                    <NavBadge count={buckets.messages} className="nav-unread-badge--quick" />
+                  </div>
                   <span>Messages</span>
                 </div>
                 <div className="elite-action-item" onClick={() => navigate('/dashboard/private-groups')}>
-                  <div className="action-icon-circle purple"><Users size={18} /></div>
+                  <div className="action-icon-circle purple">
+                    <Users size={18} />
+                    <NavBadge count={buckets.privateGroups} className="nav-unread-badge--quick" />
+                  </div>
                   <span>Groupes privés</span>
                 </div>
+                <div className="elite-action-item" onClick={() => navigate('/dashboard/communities')}>
+                  <div className="action-icon-circle teal">
+                    <Globe size={18} />
+                    <NavBadge count={buckets.communities} className="nav-unread-badge--quick" />
+                  </div>
+                  <span>Communautés</span>
+                </div>
                 <div className="elite-action-item" onClick={() => navigate('/dashboard/notifications')}>
-                  <div className="action-icon-circle orange"><Bell size={18} /></div>
+                  <div className="action-icon-circle orange">
+                    <Bell size={18} />
+                    <NavBadge count={buckets.alerts} className="nav-unread-badge--quick" />
+                  </div>
                   <span>Alertes</span>
                 </div>
-                {/* Menu “Autre” avec les trois points qui ouvre un popup centré */}
-                <div className="elite-action-item more-options-elite-left" onClick={() => setShowLeftMore(true)}>
-                  <div className="action-icon-circle grey">
-                    <MoreHorizontal size={18} />
+                <div className="elite-more-stack" ref={leftMoreMenuRef}>
+                  <button
+                    type="button"
+                    className={`elite-action-item elite-more-trigger ${showLeftMore ? 'is-expanded' : ''}`}
+                    onClick={() => setShowLeftMore((v) => !v)}
+                    aria-expanded={showLeftMore}
+                    aria-controls="dashboard-left-more-panel"
+                    id="dashboard-left-more-btn"
+                    aria-label={showLeftMore ? 'Fermer le menu Autre' : 'Autre — raccourcis et déconnexion'}
+                    title="Autre"
+                  >
+                    <div className="action-icon-circle grey">
+                      <MoreHorizontal size={18} />
+                    </div>
+                    <span>Autre</span>
+                    <ChevronDown size={16} className="elite-more-chevron" aria-hidden />
+                  </button>
+                  <div
+                    id="dashboard-left-more-panel"
+                    className={`elite-more-panel ${showLeftMore ? 'is-open' : ''}`}
+                    role="region"
+                    aria-labelledby="dashboard-left-more-btn"
+                    aria-hidden={!showLeftMore}
+                  >
+                    <div className="elite-more-panel-inner">
+                      <p className="elite-more-panel-kicker">Raccourcis</p>
+                      <NavLink to="/dashboard/favorites" className="elite-more-link" onClick={() => setShowLeftMore(false)}>
+                        <Bookmark size={18} strokeWidth={2} />
+                        <span>Mes favoris</span>
+                      </NavLink>
+                      <NavLink to="/dashboard/settings" className="elite-more-link" onClick={() => setShowLeftMore(false)}>
+                        <Settings size={18} strokeWidth={2} />
+                        <span>Paramètres</span>
+                      </NavLink>
+                      <div className="elite-more-divider" role="presentation" />
+                      <button
+                        type="button"
+                        className="elite-more-link elite-more-link--danger"
+                        onClick={() => {
+                          setShowLeftMore(false);
+                          logout();
+                        }}
+                      >
+                        <LogOut size={18} strokeWidth={2} />
+                        <span>Déconnexion</span>
+                      </button>
+                    </div>
                   </div>
-                  <span>Autre</span>
                 </div>
                 <div className="elite-action-item" onClick={() => setShowInstallModal(true)}>
                   <div className="action-icon-circle blue"><Smartphone size={18} /></div>
@@ -297,7 +364,7 @@ const Dashboard = () => {
 
         {/* 2nd COLUMN: CENTER FEED */}
         <main className="fb-center-column">
-          <div className="elite-center-feed-frame">
+          <div className={`elite-center-feed-frame${feedTab > 0 ? ' feed-frame-focused-view' : ''}`}>
             <div className="feed-header-elite">
               <div className="feed-tabs-container">
                 <button
@@ -313,7 +380,6 @@ const Dashboard = () => {
                   }}
                 >
                   Pour vous
-                  {feedTab === 0 && <div className="tab-indicator" />}
                 </button>
                 <button
                   className={`feed-tab-item ${feedTab === 1 ? 'active' : ''}`}
@@ -328,7 +394,6 @@ const Dashboard = () => {
                   }}
                 >
                   Communautés
-                  {feedTab === 1 && <div className="tab-indicator" />}
                 </button>
                 <button
                   className={`feed-tab-item ${feedTab === 2 ? 'active' : ''}`}
@@ -343,7 +408,6 @@ const Dashboard = () => {
                   }}
                 >
                   Following
-                  {feedTab === 2 && <div className="tab-indicator" />}
                 </button>
               </div>
             </div>
@@ -356,88 +420,130 @@ const Dashboard = () => {
                 groups={groups}
                 onRefreshGroups={fetchData}
                 hideInternalProfileHeader={true}
+                hashtagFilter={hashtagFromQuery || undefined}
               />
             )}
           </div>
         </main>
 
-        {/* 3rd COLUMN: X-STYLE WIDGETS */}
+        {/* 3rd COLUMN: WIDGETS */}
         <aside className="fb-right-column">
-          <div className="sticky-wrapper" ref={rightSidebarRef}>
+          <div className="sticky-wrapper fb-right-widgets" ref={rightSidebarRef}>
+            <section className="right-widget-card right-widget-premium" aria-labelledby="right-premium-title">
+              <div className="right-widget-premium-glow" aria-hidden />
+              <div className="right-widget-premium-head">
+                <span className="right-widget-premium-icon" aria-hidden>
+                  <Crown size={18} strokeWidth={2} />
+                </span>
+                <h3 id="right-premium-title">Premium Brainet</h3>
+              </div>
+              <p className="right-widget-premium-text">
+                Débloquez l’expérience IA complète, les badges vérifiés et une visibilité renforcée sur le réseau.
+              </p>
+              <button
+                type="button"
+                className="right-widget-cta-premium"
+                onClick={() => navigate('/dashboard/badges')}
+              >
+                <Sparkles size={16} strokeWidth={2} />
+                S’abonner
+              </button>
+            </section>
 
-            {/* Subscribe to Premium (X Style) */}
-            <div className="x-widget-card subscribe-premium">
-              <h3>S'abonner à Premium</h3>
-              <p>Abonnez-vous pour débloquer de nouvelles fonctionnalités et profiter de l'expérience IA complète.</p>
-              <button className="x-premium-btn">S'abonner</button>
-            </div>
-
-            {/* Who to follow (Qui suivre) */}
-            <div className="x-widget-card who-to-follow">
-              <h3>Qui suivre</h3>
-              <div className="follow-list">
+            <section className="right-widget-card right-widget-follow" aria-labelledby="right-follow-title">
+              <div className="right-widget-card-heading">
+                <Users size={16} strokeWidth={2} aria-hidden />
+                <h3 id="right-follow-title">Qui suivre</h3>
+              </div>
+              <div className="follow-list-pro">
                 {leaderboard
                   .filter(entry => String(entry.user_id) !== String(user?.id))
                   .slice(0, 3)
                   .map((entry, idx) => {
                     const isFollowed = followedIds.has(String(entry.user_id));
                     const isLoading = loadingFollow.has(String(entry.user_id));
+                    const st = entry.student;
+                    const handle = st ? getUserAliasSlug(st) : '';
 
                     return (
-                      <div key={entry.user_id || idx} className="follow-item" onClick={() => navigate(`/dashboard/profile?user=${entry.user_id}`)}>
-                        <div className="follow-avatar">
-                          {entry.student?.avatar_url ? (
-                            <img src={getAvatarUrl(entry.student.avatar_url)} alt={entry.student.first_name} />
+                      <div
+                        key={entry.user_id || idx}
+                        className="follow-row-pro"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => navigate(`/dashboard/profile?user=${entry.user_id}`)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            navigate(`/dashboard/profile?user=${entry.user_id}`);
+                          }
+                        }}
+                      >
+                        <div className="follow-avatar-pro">
+                          {st?.avatar_url ? (
+                            <img src={getAvatarUrl(st.avatar_url)} alt="" />
                           ) : (
-                            <div className="avatar-placeholder">{entry.student.first_name?.[0] || 'U'}</div>
+                            <div className="avatar-placeholder-pro">{st?.first_name?.[0] || 'U'}</div>
                           )}
                         </div>
-                        <div className="follow-info">
-                          <strong>{entry.student.first_name} {entry.student.last_name || ''}</strong>
-                          <span>@{entry.student.first_name?.toLowerCase()}{entry.student.last_name?.substring(0, 1).toLowerCase()}</span>
+                        <div className="follow-info-pro">
+                          <strong>{st?.first_name} {st?.last_name || ''}</strong>
+                          <span>@{handle}</span>
                         </div>
                         <button
-                          className={`x-follow-btn ${isFollowed ? 'following' : ''}`}
+                          type="button"
+                          className={`follow-pill-btn ${isFollowed ? 'is-following' : ''}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleToggleFollow(entry.user_id);
                           }}
                           disabled={isLoading}
                         >
-                          {isLoading ? '...' : isFollowed ? 'Suivi(e)' : 'Suivre'}
+                          {isLoading ? '…' : isFollowed ? 'Suivi(e)' : 'Suivre'}
                         </button>
                       </div>
                     );
                   })}
               </div>
-              <button className="show-more-link" onClick={() => navigate('/dashboard/communities')}>Afficher plus</button>
-            </div>
+              <button type="button" className="right-widget-more" onClick={() => navigate('/dashboard/social')}>
+                Afficher plus
+              </button>
+            </section>
 
-            {/* Today's News (Tendances) */}
-            <div className="x-widget-card trending-topics">
-              <h3>Tendances pour vous</h3>
-              <div className="trending-list">
+            <section className="right-widget-card right-widget-trends" aria-labelledby="right-trends-title">
+              <div className="right-widget-card-heading">
+                <Hash size={16} strokeWidth={2} aria-hidden />
+                <h3 id="right-trends-title">Tendances pour vous</h3>
+              </div>
+              <div className="trending-list-pro">
                 {trendingGroups.slice(0, 5).map((group, idx) => (
-                  <div key={idx} className="trending-item" onClick={() => navigate(`/dashboard/group/${group.id}`)}>
-                    <span className="trending-meta">Tendance dans {group.category || 'Formation'}</span>
-                    <strong>#{group.name.replace(/\s+/g, '')}</strong>
-                    <span className="trending-stats">{group.member_count} membres participent</span>
-                  </div>
+                  <button
+                    key={group.id || idx}
+                    type="button"
+                    className="trending-row-pro"
+                    onClick={() => navigate(`/dashboard/group/${group.id}`)}
+                  >
+                    <span className="trending-row-meta">Tendance · {group.category || 'Formation'}</span>
+                    <span className="trending-row-tag">#{group.name.replace(/\s+/g, '')}</span>
+                    <span className="trending-row-stat">{group.member_count} membres</span>
+                  </button>
                 ))}
               </div>
-              <button className="show-more-link" onClick={() => navigate('/dashboard/communities')}>Afficher plus</button>
-            </div>
+              <button type="button" className="right-widget-more" onClick={() => navigate('/dashboard/communities')}>
+                Afficher plus
+              </button>
+            </section>
 
-            {/* Footer Links (X style) */}
-            <div className="x-footer-links">
-              <nav>
-                <a href="#">Conditions d'utilisation</a>
-                <a href="#">Politique de Confidentialité</a>
-                <a href="#">Accessibilité</a>
-                <p>© 2026 Brainet Corp.</p>
+            <footer className="right-widget-footer">
+              <nav className="right-widget-footer-nav" aria-label="Liens légaux">
+                <button type="button" onClick={() => navigate('/terms')}>Conditions</button>
+                <span className="right-widget-footer-dot" aria-hidden>·</span>
+                <button type="button" onClick={() => navigate('/privacy')}>Confidentialité</button>
+                <span className="right-widget-footer-dot" aria-hidden>·</span>
+                <button type="button" onClick={() => navigate('/accessibility')}>Accessibilité</button>
               </nav>
-            </div>
-
+              <p className="right-widget-copyright">© 2026 Brainet</p>
+            </footer>
           </div>
         </aside>
 
@@ -449,42 +555,6 @@ const Dashboard = () => {
         onClose={() => setShowInstallModal(false)} 
       />
 
-      {showLeftMore && (
-        <div className="elite-overlay" onClick={() => setShowLeftMore(false)}>
-          <div className="elite-modal" onClick={(e) => e.stopPropagation()}>
-            <h3 className="elite-modal-title">Navigation rapide</h3>
-            <div className="elite-modal-actions">
-              <NavLink to="/dashboard/courses" className="more-popup-item" onClick={() => setShowLeftMore(false)}>
-                <BookOpen size={18} />
-                <span>Mes formations</span>
-              </NavLink>
-              <NavLink to="/dashboard/rewards" className="more-popup-item" onClick={() => setShowLeftMore(false)}>
-                <Award size={18} />
-                <span>Boutique Élite</span>
-              </NavLink>
-              <NavLink to="/dashboard/favorites" className="more-popup-item" onClick={() => setShowLeftMore(false)}>
-                <Bookmark size={18} />
-                <span>Mes favoris</span>
-              </NavLink>
-              <NavLink to="/dashboard/settings" className="more-popup-item" onClick={() => setShowLeftMore(false)}>
-                <Settings size={18} />
-                <span>Paramètres</span>
-              </NavLink>
-              <button
-                type="button"
-                className="more-popup-item more-popup-logout"
-                onClick={() => {
-                  setShowLeftMore(false);
-                  logout();
-                }}
-              >
-                <LogOut size={18} />
-                <span>Déconnexion</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 };

@@ -19,17 +19,35 @@ class CloudflareR2Service {
     /**
      * Upload un fichier vers Cloudflare R2
      */
+    /**
+     * Un MIME incorrect (ex. video/webm pour un vocal) ou générique fait échouer la lecture <audio>/<video> (MediaError 4).
+     */
+    normalizeContentType(key, contentType) {
+        const k = (key || '').toLowerCase();
+        const ct = (contentType || '').toLowerCase().trim();
+        if (k.includes('/audio/') && k.endsWith('.webm')) {
+            if (!ct.startsWith('audio/')) return 'audio/webm';
+            return contentType;
+        }
+        if (k.includes('/videos/') && k.endsWith('.webm')) {
+            if (!ct.startsWith('video/')) return 'video/webm';
+            return contentType;
+        }
+        return contentType || 'application/octet-stream';
+    }
+
     async uploadFile(filePath, key, contentType) {
         try {
             const fileContent = fs.readFileSync(filePath);
-            
+            const resolvedType = this.normalizeContentType(key, contentType);
+
             const command = new PutObjectCommand({
                 Bucket: this.bucketName,
                 Key: key,
                 Body: fileContent,
-                ContentType: contentType,
-                // Rendre le fichier accessible publiquement
-                ACL: 'public-read'
+                ContentType: resolvedType,
+                CacheControl: 'public, max-age=31536000'
+                // Note: R2 ne supporte pas ACL, l'accès public se configure au niveau du bucket
             });
 
             const result = await this.client.send(command);

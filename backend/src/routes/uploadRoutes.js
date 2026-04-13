@@ -31,13 +31,14 @@ const upload = multer({
         fileSize: 50 * 1024 * 1024 // 50MB limit (avant compression)
     },
     fileFilter: (req, file, cb) => {
-        // Accepter images, vidéos et documents
-        const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|avi|mov|mkv|webm|pdf|doc|docx|xls|xlsx|ppt|pptx|txt|rtf/;
+        // Accepter images, vidéos, documents et audio
+        const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|avi|mov|mkv|webm|pdf|doc|docx|xls|xlsx|ppt|pptx|txt|rtf|mp3|wav|ogg|m4a|aac/;
         const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
         const mimetype = allowedTypes.test(file.mimetype) || 
                         file.mimetype.includes('document') || 
                         file.mimetype.includes('spreadsheet') || 
                         file.mimetype.includes('presentation') ||
+                        file.mimetype.includes('audio') ||
                         file.mimetype === 'text/plain' ||
                         file.mimetype === 'application/pdf';
         
@@ -54,38 +55,133 @@ async function processAndCompress(file, type = 'post') {
     try {
         const ext = path.extname(file.originalname).toLowerCase();
         const isDocument = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.rtf'].includes(ext);
-        const isVideo = ['.mp4', '.avi', '.mov', '.mkv', '.webm', '.flv', '.wmv'].includes(ext);
         
-        // Pour les vidéos, pas de compression - upload direct
+        // Déterminer si c'est audio ou vidéo (priorité au mimetype pour .webm)
+        const isAudio = (file.mimetype && file.mimetype.startsWith('audio/')) ||
+                        ['.mp3', '.wav', '.ogg', '.m4a', '.aac'].includes(ext);
+        const isVideo = !isAudio && ['.mp4', '.avi', '.mov', '.mkv', '.webm', '.flv', '.wmv'].includes(ext);
+        
+        // Pour les vidéos, uploader directement vers Cloudflare R2 (sans compression)
         if (isVideo) {
-            console.log(`Upload vidéo sans compression: ${file.originalname}`);
+            console.log(`Upload vidéo vers R2 (sans compression): ${file.originalname}`);
             
-            const finalDir = 'public/uploads';
-            if (!fs.existsSync(finalDir)) {
-                fs.mkdirSync(finalDir, { recursive: true });
+            const originalStats = fs.statSync(file.path);
+            
+            try {
+                // Upload direct vers Cloudflare R2
+                const fileKey = cloudflareR2.generateFileKey(file.originalname, 'videos');
+                const contentType = file.mimetype || 'video/mp4';
+                
+                const uploadResult = await cloudflareR2.uploadFile(file.path, fileKey, contentType);
+                
+                // Nettoyer le fichier temporaire
+                if (fs.existsSync(file.path)) {
+                    fs.unlinkSync(file.path);
+                }
+                
+                return {
+                    url: uploadResult.url,
+                    compressionStats: {
+                        success: true,
+                        originalSize: originalStats.size,
+                        compressedSize: originalStats.size,
+                        compressionRatio: 0,
+                        message: 'Vidéo uploadée sans compression (FFmpeg non disponible)'
+                    },
+                    storage: 'cloudflare-r2',
+                    key: uploadResult.key
+                };
+            } catch (r2Error) {
+                console.error('Erreur upload R2 vidéo:', r2Error);
+                // Fallback: stockage local
+                const finalDir = 'public/uploads';
+                if (!fs.existsSync(finalDir)) {
+                    fs.mkdirSync(finalDir, { recursive: true });
+                }
+                
+                const timestamp = Date.now();
+                const sanitizedName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+                const finalFileName = `${timestamp}_${sanitizedName}`;
+                const finalPath = path.join(finalDir, finalFileName);
+                
+                fs.renameSync(file.path, finalPath);
+                
+                return {
+                    url: `/uploads/${finalFileName}`,
+                    compressionStats: {
+                        success: true,
+                        originalSize: originalStats.size,
+                        compressedSize: originalStats.size,
+                        compressionRatio: 0,
+                        message: 'Vidéo uploadée sans compression'
+                    },
+                    storage: 'local',
+                    warning: 'Vidéo stockée localement (R2 indisponible)'
+                };
             }
+        }
+        
+        // Pour les audios, uploader directement vers Cloudflare R2 (sans compression)
+        if (isAudio) {
+            console.log(`Upload audio vers R2 (sans compression): ${file.originalname}`);
             
-            const timestamp = Date.now();
-            const sanitizedName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
-            const finalFileName = `${timestamp}_${sanitizedName}`;
-            const finalPath = path.join(finalDir, finalFileName);
+            const originalStats = fs.statSync(file.path);
             
-            // Déplacer le fichier
-            fs.renameSync(file.path, finalPath);
-            
-            const stats = fs.statSync(finalPath);
-            
-            return {
-                url: `/uploads/${finalFileName}`,
-                compressionStats: {
-                    success: true,
-                    originalSize: stats.size,
-                    compressedSize: stats.size,
-                    compressionRatio: 0,
-                    message: 'Vidéo uploadée sans compression'
-                },
-                storage: 'local'
-            };
+            try {
+                // Upload direct vers Cloudflare R2
+                const fileKey = cloudflareR2.generateFileKey(file.originalname, 'audio');
+                let contentType = file.mimetype || 'audio/webm';
+                if (path.extname(file.originalname).toLowerCase() === '.webm' && !contentType.startsWith('audio/')) {
+                    contentType = 'audio/webm';
+                }
+
+                const uploadResult = await cloudflareR2.uploadFile(file.path, fileKey, contentType);
+                
+                // Nettoyer le fichier temporaire
+                if (fs.existsSync(file.path)) {
+                    fs.unlinkSync(file.path);
+                }
+                
+                return {
+                    url: uploadResult.url,
+                    compressionStats: {
+                        success: true,
+                        originalSize: originalStats.size,
+                        compressedSize: originalStats.size,
+                        compressionRatio: 0,
+                        message: 'Audio uploadé sans compression (FFmpeg non disponible)'
+                    },
+                    storage: 'cloudflare-r2',
+                    key: uploadResult.key
+                };
+            } catch (r2Error) {
+                console.error('Erreur upload R2 audio:', r2Error);
+                // Fallback: stockage local
+                const finalDir = 'public/uploads';
+                if (!fs.existsSync(finalDir)) {
+                    fs.mkdirSync(finalDir, { recursive: true });
+                }
+                
+                const timestamp = Date.now();
+                const sanitizedName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+                const finalFileName = `${timestamp}_${sanitizedName}`;
+                const finalPath = path.join(finalDir, finalFileName);
+                
+                fs.renameSync(file.path, finalPath);
+                
+                return {
+                    url: `/uploads/${finalFileName}`,
+                    compressionStats: {
+                        success: true,
+                        originalSize: originalStats.size,
+                        compressedSize: originalStats.size,
+                        compressionRatio: 0,
+                        message: 'Audio uploadé sans compression'
+                    },
+                    storage: 'local',
+                    warning: 'Audio stocké localement (R2 indisponible)'
+                };
+            }
         }
         
         // Compresser le fichier (images et documents)
@@ -144,20 +240,42 @@ async function processAndCompress(file, type = 'post') {
                 };
             }
         } else {
-            // Pour les images, stockage local comme avant
-            const finalDir = 'public/uploads';
-            if (!fs.existsSync(finalDir)) {
-                fs.mkdirSync(finalDir, { recursive: true });
+            // Pour les images, uploader vers Cloudflare R2
+            try {
+                const fileKey = cloudflareR2.generateFileKey(file.originalname, 'images');
+                const contentType = 'image/jpeg';
+                
+                const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType);
+                
+                // Nettoyer le fichier temporaire
+                if (fs.existsSync(tempCompressedPath)) {
+                    fs.unlinkSync(tempCompressedPath);
+                }
+                
+                return {
+                    url: uploadResult.url,
+                    compressionStats: compressionResult,
+                    storage: 'cloudflare-r2',
+                    key: uploadResult.key
+                };
+            } catch (r2Error) {
+                console.error('Erreur upload R2 image:', r2Error);
+                // Fallback: stockage local
+                const finalDir = 'public/uploads';
+                if (!fs.existsSync(finalDir)) {
+                    fs.mkdirSync(finalDir, { recursive: true });
+                }
+                
+                const finalPath = path.join(finalDir, compressedFile);
+                fs.renameSync(tempCompressedPath, finalPath);
+                
+                return {
+                    url: `/uploads/${compressedFile}`,
+                    compressionStats: compressionResult,
+                    storage: 'local',
+                    warning: 'Image stockée localement (R2 indisponible)'
+                };
             }
-            
-            const finalPath = path.join(finalDir, compressedFile);
-            fs.renameSync(tempCompressedPath, finalPath);
-            
-            return {
-                url: `/uploads/${compressedFile}`,
-                compressionStats: compressionResult,
-                storage: 'local'
-            };
         }
     } catch (error) {
         // Nettoyer les fichiers temporaires en cas d'erreur
@@ -293,6 +411,42 @@ router.post('/media', upload.single('file'), async (req, res) => {
     } catch (error) {
         console.error('Media Upload Error:', error);
         res.status(500).json({ error: error.message || 'Erreur upload média' });
+    }
+});
+
+// Route Upload Audio (vocaux pour messagerie)
+router.post('/audio', upload.single('file'), async (req, res) => {
+    try {
+        const file = req.file;
+        if (!file) return res.status(400).json({ error: 'Aucun fichier audio' });
+
+        console.log(`Traitement audio: ${file.originalname} (mimetype: ${file.mimetype})`);
+
+        // MediaRecorder (Chrome/Edge) envoie souvent video/webm pour un vocal — processAndCompress
+        // classerait alors comme vidéo et le CDN servirait video/webm, ce que <audio> refuse (no supported sources).
+        if (file.mimetype === 'video/webm' || file.mimetype === 'video/webm; codecs=opus') {
+            file.mimetype = 'audio/webm';
+        } else if (
+            (!file.mimetype || file.mimetype === 'application/octet-stream') &&
+            file.originalname?.toLowerCase().endsWith('.webm')
+        ) {
+            file.mimetype = 'audio/webm';
+        }
+
+        // Compresser et uploader vers Cloudflare R2
+        const result = await processAndCompress(file, 'audio');
+        
+        res.json({
+            url: result.url,
+            type: 'audio',
+            filename: file.originalname,
+            compression: result.compressionStats,
+            storage: result.storage,
+            warning: result.warning || null
+        });
+    } catch (error) {
+        console.error('Audio Upload Error:', error);
+        res.status(500).json({ error: error.message || 'Erreur upload audio' });
     }
 });
 

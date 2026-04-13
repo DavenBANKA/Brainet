@@ -1,23 +1,19 @@
 import React from 'react';
-import { ArrowLeft, Headphones, Mail, Phone, Clock } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Headphones, Mail, Phone } from 'lucide-react';
 import SEO from '../components/SEO';
+import PublicNav from '../components/PublicNav';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import './LegalPage.css';
 
 const CustomerSupport = () => {
-    const navigate = useNavigate();
-
     return (
-        <div className="legal-page">
+        <div className="legal-page legal-page--with-nav">
             <SEO 
                 title="Support Client"
                 description="Assistance clientèle Brainet : support technique, FAQ, contact par email et téléphone. Notre équipe est là pour vous accompagner."
                 url="https://www.lebrainet.com/customer-support"
             />
-            <button className="back-button" onClick={() => navigate(-1)}>
-                <ArrowLeft size={20} />
-                Retour
-            </button>
+            <PublicNav />
 
             <div className="legal-hero">
                 <div className="legal-icon-wrapper">
@@ -82,10 +78,7 @@ const CustomerSupport = () => {
                 </section>
             </div>
 
-            <div className="legal-footer">
-                <p>Dernière mise à jour : Janvier 2026</p>
-                <p>© 2026 Brainet Corporation</p>
-            </div>
+            <PublicLegalStrip />
         </div>
     );
 };

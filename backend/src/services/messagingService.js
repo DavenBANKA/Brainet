@@ -166,6 +166,52 @@ export const messagingService = {
         return message;
     },
 
+    /**
+     * Supprime un message (uniquement par son auteur).
+     */
+    async deleteMessage(messageId, userId) {
+        const { data: msg, error: fetchErr } = await supabase
+            .from('direct_messages')
+            .select('id, sender_id, conversation_id')
+            .eq('id', messageId)
+            .maybeSingle();
+
+        if (fetchErr) throw fetchErr;
+        if (!msg) {
+            const err = new Error('Message introuvable');
+            err.statusCode = 404;
+            throw err;
+        }
+        if (String(msg.sender_id) !== String(userId)) {
+            const err = new Error('Vous ne pouvez supprimer que vos propres messages');
+            err.statusCode = 403;
+            throw err;
+        }
+
+        const { error: delErr } = await supabase
+            .from('direct_messages')
+            .delete()
+            .eq('id', messageId);
+
+        if (delErr) throw delErr;
+
+        const { data: lastRemaining } = await supabase
+            .from('direct_messages')
+            .select('created_at')
+            .eq('conversation_id', msg.conversation_id)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        const nextLast = lastRemaining?.created_at || new Date().toISOString();
+        await supabase
+            .from('conversations')
+            .update({ last_message_at: nextLast })
+            .eq('id', msg.conversation_id);
+
+        return { success: true, id: messageId };
+    },
+
     // Créer ou récupérer une conversation avec un autre utilisateur
     async getOrCreateConversation(userId1, type1, userId2, type2) {
         try {

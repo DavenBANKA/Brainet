@@ -115,7 +115,7 @@
 
 .document-preview-modal:hover {
     border-color: #1d9bf0;
-    background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+    background: linear-gradient(135deg, #e7eef6 0%, #ffffff 100%);
 }
 
 .document-preview-modal span {
@@ -203,7 +203,7 @@
 
 .modal-tool-icon label:hover {
     background: #e9ecef;
-    border-color: #378fe9;
+    border-color: #1d5899;
 }
 
 .modal-tool-icon svg {
@@ -212,7 +212,7 @@
 }
 
 .modal-tool-icon label:hover svg {
-    color: #378fe9;
+    color: #1d5899;
 }
 
 /* Mise à jour du footer modal pour l'espacement */
@@ -355,7 +355,7 @@
 
 .modal-tool-icon button:hover {
     background: #e9ecef;
-    border-color: #378fe9;
+    border-color: #1d5899;
 }
 
 .modal-tool-icon button svg {
@@ -364,7 +364,7 @@
 }
 
 .modal-tool-icon button:hover svg {
-    color: #378fe9;
+    color: #1d5899;
 }
 
 .modal-tool-icon button:disabled {

@@ -1,0 +1,94 @@
+===========================================
+  REDÉMARRAGE BACKEND - ÉTAPES SIMPLES
+===========================================
+
+⚠️  Le backend s'est arrêté (ERR_CONNECTION_REFUSED)
+
+-------------------------------------------
+ÉTAPE 1: Trouver le Terminal Backend
+-------------------------------------------
+
+Cherche le terminal où tu as lancé le backend.
+Il devrait afficher des logs comme:
+- "Server running on port 5000"
+- Ou des erreurs
+
+-------------------------------------------
+ÉTAPE 2: Arrêter le Backend
+-------------------------------------------
+
+Dans ce terminal, appuie sur:
+Ctrl + C
+
+-------------------------------------------
+ÉTAPE 3: Vérifier qu'il est bien arrêté
+-------------------------------------------
+
+Tape cette commande:
+netstat -ano | findstr :5000
+
+Si tu vois des résultats, note le PID (dernier nombre)
+et tape:
+taskkill /PID <PID> /F
+
+-------------------------------------------
+ÉTAPE 4: Redémarrer le Backend
+-------------------------------------------
+
+Dans le terminal backend:
+cd C:\Projet\Brainet\backend
+npm start
+
+-------------------------------------------
+ÉTAPE 5: Vérifier le Démarrage
+-------------------------------------------
+
+Tu devrais voir:
+✅ "🔑 2 clé(s) Mistral API configurée(s)"
+✅ "Server running on port 5000"
+
+Si tu vois des ERREURS, copie-les et envoie-les moi!
+
+-------------------------------------------
+ERREURS POSSIBLES
+-------------------------------------------
+
+1. "EADDRINUSE: address already in use"
+   → Le port 5000 est occupé
+   → Solution: Tuer le processus (voir ÉTAPE 3)
+
+2. "Cannot find module..."
+   → Dépendances manquantes
+   → Solution: npm install
+
+3. "Error: listen EACCES"
+   → Permissions insuffisantes
+   → Solution: Lancer en administrateur
+
+4. Erreur de syntaxe dans uploadRoutes.js
+   → Code incorrect
+   → Solution: Vérifier le fichier
+
+-------------------------------------------
+TEST RAPIDE
+-------------------------------------------
+
+Une fois le backend démarré, teste:
+
+1. Ouvrir: http://localhost:5000
+   → Devrait afficher quelque chose
+
+2. Dans la console navigateur (F12):
+   fetch('http://localhost:5000/api/upload/audio', {method: 'POST'})
+   → Devrait retourner erreur 400 (pas 404 ou 500)
+
+-------------------------------------------
+SI ÇA NE MARCHE TOUJOURS PAS
+-------------------------------------------
+
+Envoie-moi:
+1. Les logs du terminal backend (tout ce qui s'affiche)
+2. Le message d'erreur exact
+3. La sortie de: node --version
+
+===========================================

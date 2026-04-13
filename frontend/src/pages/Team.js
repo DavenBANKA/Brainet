@@ -2,7 +2,7 @@ import React from 'react';
 import { Users as UsersRound, Brain, BookOpen, Sparkles, ArrowRight, ShieldCheck, Cpu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
-import PublicFooter from '../components/PublicFooter';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
 import './SolutionPages.css';
 
@@ -88,7 +88,7 @@ const Team = () => {
         </div>
       </section>
 
-      <PublicFooter />
+      <PublicLegalStrip />
     </div>
   );
 };

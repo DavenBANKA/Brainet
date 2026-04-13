@@ -362,7 +362,7 @@
 
 .btn-reset-help:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 4px 12px rgba(12, 51, 102, 0.2);
 }
 
 @keyframes pulse {

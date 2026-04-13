@@ -229,15 +229,13 @@ export const socialService = {
             // VÉ©rifier si on suit l'auteur
             let isFollowing = false;
             if (viewerId && viewerId !== post.author_id) {
-                const { data: follow } = await supabase
+                const { data: followRows } = await supabase
                     .from('social_follows')
                     .select('id')
-                    .match({
-                        follower_id: viewerId,
-                        following_id: post.author_id
-                    })
-                    .maybeSingle();
-                isFollowing = !!follow;
+                    .eq('follower_id', viewerId)
+                    .eq('following_id', post.author_id)
+                    .limit(1);
+                isFollowing = (followRows?.length || 0) > 0;
             }
 
             return {
@@ -296,26 +294,6 @@ export const socialService = {
             return profile || { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
         } catch (e) {
             return { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
-        }
-    },
-
-    // RÉ©cupÉ©rer les statistiques d'un profil
-    async getProfileStats(userId, userType) {
-        try {
-            const [followers, following, posts] = await Promise.all([
-                supabase.from('social_follows').select('id', { count: 'exact', head: true }).eq('following_id', userId),
-                supabase.from('social_follows').select('id', { count: 'exact', head: true }).eq('follower_id', userId),
-                supabase.from('social_posts').select('id', { count: 'exact', head: true }).eq('author_id', userId)
-            ]);
-
-            return {
-                followersCount: followers.count || 0,
-                followingCount: following.count || 0,
-                postsCount: posts.count || 0
-            };
-        } catch (e) {
-            console.error("Error fetching profile stats:", e);
-            return { followersCount: 0, followingCount: 0, postsCount: 0 };
         }
     },
 
@@ -488,50 +466,53 @@ export const socialService = {
             // Unlike
             await supabase.from('social_likes').delete().eq('id', existing.id);
 
-            // Update counts - decrement (Automatique via Trigger DB)
-            // L'incrément/décrément est géré par trigger_update_likes_count dans SQL
-            return { liked: false };
-        } else {
-            // Like
-            await supabase.from('social_likes').insert({
-                post_id: postId,
-                user_id: userId,
-                user_type: userType
-            });
-
-            // Update counts - increment (Automatique via Trigger DB)
-            // L'incrément/décrément est géré par trigger_update_likes_count dans SQL
-
-            // Fetch post info for notifications
-            const { data: post } = await supabase.from('social_posts').select('*').eq('id', postId).single();
-
-            if (post) {
-                try {
-                    if (post.author_type === 'student' && String(post.author_id) !== String(userId)) {
-                        // Fetch liker name
-                        const likerProfile = await this._fetchAuthorProfile(userId, userType);
-                        const likerName = likerProfile?.name || (userType === 'student' ? 'Un membre' : 'Une organisation');
-
-                        await this._createNotification(
-                            post.author_id,
-                            'like',
-                            'Nouveau J\'aime',
-                            `${likerName} a aimé votre publication : "${post.content?.substring(0, 30)}..."`,
-                            userId,
-                            postId,
-                            'post'
-                        );
-                    }
-
-                    // GAMIFICATION reward author
-                    await gamificationService.awardPoints(post.author_id, post.author_type, 'LIKE_RECEIVED');
-                } catch (err) {
-                    console.warn('Notification/Gamification error on like:', err);
-                }
-            }
-
-            return { liked: true };
+            const { data: row } = await supabase
+                .from('social_posts')
+                .select('likes_count')
+                .eq('id', postId)
+                .maybeSingle();
+            return { liked: false, likes_count: row?.likes_count ?? null };
         }
+
+        // Like
+        await supabase.from('social_likes').insert({
+            post_id: postId,
+            user_id: userId,
+            user_type: userType
+        });
+
+        const { data: post } = await supabase.from('social_posts').select('*').eq('id', postId).single();
+
+        if (post) {
+            try {
+                if (post.author_type === 'student' && String(post.author_id) !== String(userId)) {
+                    const likerProfile = await this._fetchAuthorProfile(userId, userType);
+                    const likerName = likerProfile?.name || (userType === 'student' ? 'Un membre' : 'Une organisation');
+
+                    await this._createNotification(
+                        post.author_id,
+                        'like',
+                        'Nouveau J\'aime',
+                        `${likerName} a aimé votre publication : "${post.content?.substring(0, 30)}..."`,
+                        userId,
+                        postId,
+                        'post'
+                    );
+                }
+
+                await gamificationService.awardPoints(post.author_id, post.author_type, 'LIKE_RECEIVED');
+            } catch (err) {
+                console.warn('Notification/Gamification error on like:', err);
+            }
+        }
+
+        const { data: countRow } = await supabase
+            .from('social_posts')
+            .select('likes_count')
+            .eq('id', postId)
+            .maybeSingle();
+
+        return { liked: true, likes_count: countRow?.likes_count ?? post?.likes_count ?? null };
     },
 
     // Commenter
@@ -625,82 +606,90 @@ export const socialService = {
         }
     },
 
-    // Abonnement / DÉ©sabonnemnt
+    // Abonnement / désabonnement — une seule ligne par paire (follower → following), compteurs via stats réelles
     async toggleFollow(followerId, followerType, followingId, followingType) {
-        try {
-            console.log('🔵 toggleFollow called:', { followerId, followerType, followingId, followingType });
-            const { data: existing, error: checkError } = await supabase
-                .from('social_follows')
-                .select('id')
-                .match({ follower_id: followerId, following_id: followingId })
-                .maybeSingle();
+        const fid = String(followerId ?? '').trim();
+        const tid = String(followingId ?? '').trim();
+        const ftype = followerType || 'student';
+        const ttype = followingType || 'student';
 
-            if (checkError) {
-                console.error('❌ Error checking existing follow:', checkError);
-                // Handle UUID type mismatch
-                if (checkError.code === '22P02' || checkError.code === '42804') {
-                    throw new Error("Cette fonctionnalité est momentanément indisponible pour ce type de compte (Legacy vs Firebase).");
-                }
-                throw checkError;
-            }
-
-            if (existing) {
-                console.log('🔄 Unfollowing (existing record found):', existing.id);
-                const { error: deleteError } = await supabase.from('social_follows').delete().eq('id', existing.id);
-                if (deleteError) {
-                    console.error('❌ Error deleting follow:', deleteError);
-                    throw deleteError;
-                }
-                console.log('✅ Unfollowed successfully');
-                return { followed: false };
-            } else {
-                console.log('🔄 Creating new follow relationship');
-                const { data, error } = await supabase.from('social_follows').insert({
-                    follower_id: followerId,
-                    follower_type: followerType,
-                    following_id: followingId,
-                    following_type: followingType
-                });
-
-                if (error) {
-                    console.error('❌ Error inserting follow:', error);
-                    if (error.code === '22P02' || error.code === '42804') {
-                        throw new Error("Format d'ID incompatible pour le suivi.");
-                    }
-                    throw error;
-                }
-                console.log('✅ Follow inserted successfully');
-            }
-
-            // Trigger notification for the followed user
-            try {
-                if (followingType === 'student') {
-                    console.log('🔔 Creating notification for:', followingId);
-
-                    // Fetch follower name
-                    const followerProfile = await this._fetchAuthorProfile(followerId, followerType);
-                    const followerName = followerProfile?.name || 'Un membre';
-
-                    await this._createNotification(
-                        followingId,
-                        'follow',
-                        'Nouveau follower',
-                        `${followerName} a commencé à vous suivre.`,
-                        followerId,
-                        followerId,
-                        'user'
-                    );
-                }
-            } catch (err) {
-                console.warn('⚠️ Notification error on follow (non-critical):', err);
-            }
-
-            console.log('✅ Follow completed successfully');
-            return { followed: true };
-        } catch (error) {
-            console.error('❌ toggleFollow error:', error);
-            throw error;
+        if (!fid || !tid) {
+            throw new Error('Identifiants de suivi invalides.');
         }
+        if (fid === tid) {
+            throw new Error('Vous ne pouvez pas vous suivre vous-même.');
+        }
+
+        const statsPayload = async () => {
+            const s = await this.getProfileStats(tid, ttype);
+            return {
+                stats: {
+                    followersCount: s.followersCount,
+                    followingCount: s.followingCount,
+                    postsCount: s.postsCount
+                }
+            };
+        };
+
+        const { data: existingRows, error: selErr } = await supabase
+            .from('social_follows')
+            .select('id')
+            .eq('follower_id', fid)
+            .eq('following_id', tid);
+
+        if (selErr) {
+            if (selErr.code === '22P02' || selErr.code === '42804') {
+                throw new Error("Cette fonctionnalité est momentanément indisponible pour ce type de compte.");
+            }
+            throw selErr;
+        }
+
+        const rows = existingRows || [];
+
+        // Déjà abonné (y compris doublons) → tout supprimer = désabonnement unique
+        if (rows.length > 0) {
+            const ids = rows.map((r) => r.id);
+            const { error: delErr } = await supabase.from('social_follows').delete().in('id', ids);
+            if (delErr) throw delErr;
+            return { followed: false, ...(await statsPayload()) };
+        }
+
+        const { error: insErr } = await supabase.from('social_follows').insert({
+            follower_id: fid,
+            follower_type: ftype,
+            following_id: tid,
+            following_type: ttype
+        });
+
+        if (insErr) {
+            if (insErr.code === '23505') {
+                return { followed: true, ...(await statsPayload()) };
+            }
+            if (insErr.code === '22P02' || insErr.code === '42804') {
+                throw new Error("Format d'ID incompatible pour le suivi.");
+            }
+            throw insErr;
+        }
+
+        try {
+            if (ttype === 'student') {
+                const followerProfile = await this._fetchAuthorProfile(fid, ftype);
+                const followerName = followerProfile?.name || 'Un membre';
+                await this._createNotification(
+                    tid,
+                    'follow',
+                    'Nouveau follower',
+                    `${followerName} a commencé à vous suivre.`,
+                    fid,
+                    fid,
+                    'user'
+                );
+            }
+        } catch (err) {
+            console.warn('Notification follow (non bloquant):', err);
+        }
+
+        return { followed: true, ...(await statsPayload()) };
     },
 
     // Supprimer un post (soft delete)
@@ -767,21 +756,6 @@ export const socialService = {
 
         if (error) throw error;
         return { pinned: !post.is_pinned };
-    },
-
-    // Mettre à jour les informations du profil
-    async updateProfile(userId, userType, updateData) {
-        const table = userType === 'organization' ? 'organizations' : 'students';
-
-        const { data, error } = await supabase
-            .from(table)
-            .update(updateData)
-            .eq('id', userId)
-            .select()
-            .single();
-
-        if (error) throw error;
-        return data;
     },
 
     // Helper technique pour crÉ©er une notification
@@ -884,16 +858,17 @@ export const socialService = {
         }
     },
 
-    // Mettre à jour le profil social
+    // Mettre à jour le profil (étudiants = clé Firebase `uid`, souvent distinct de `id` en base)
     async updateProfile(userId, userType, updateData) {
         try {
             const table = userType === 'organization' ? 'organizations' : 'students';
-            const { data, error } = await supabase
-                .from(table)
-                .update(updateData)
-                .eq('id', userId)
-                .select()
-                .maybeSingle();
+            let query = supabase.from(table).update(updateData);
+            if (userType === 'student') {
+                query = query.or(`uid.eq.${userId},id.eq.${userId}`);
+            } else {
+                query = query.eq('id', userId);
+            }
+            const { data, error } = await query.select().maybeSingle();
 
             if (error) throw error;
             return data;

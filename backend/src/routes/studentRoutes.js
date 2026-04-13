@@ -15,7 +15,7 @@ router.get('/popular', async (req, res) => {
   try {
     const { data: students, error } = await supabase
       .from('students')
-      .select('id, first_name, last_name, avatar_url, headline, created_at')
+      .select('id, uid, first_name, last_name, avatar_url, headline, created_at')
       .order('created_at', { ascending: false })
       .limit(10);
 
@@ -143,63 +143,6 @@ router.post('/', async (req, res) => {
     const student = await studentService.createStudent(req.body);
     res.status(201).json(student);
   } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// Récupérer un étudiant par UID (Firebase)
-router.get('/:uid', async (req, res) => {
-  try {
-    const { uid } = req.params;
-
-    const { data: student, error } = await supabase
-      .from('students')
-      .select(`
-        *,
-        organizations (
-          id,
-          name,
-          status
-        )
-      `)
-      .eq('uid', uid)
-      .maybeSingle();
-
-    if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
-      throw error;
-    }
-
-    if (!student) {
-      return res.status(404).json({ 
-        error: 'Profil étudiant non trouvé',
-        suggestion: 'Le profil sera créé automatiquement lors de la prochaine connexion'
-      });
-    }
-
-    // Formater la réponse
-    const formattedStudent = {
-      id: student.uid,
-      uid: student.uid,
-      firstName: student.first_name,
-      lastName: student.last_name,
-      email: student.email,
-      avatar_url: student.avatar_url,
-      displayName: `${student.first_name} ${student.last_name}`,
-      headline: student.headline,
-      bio: student.bio,
-      organizationId: student.organization_id,
-      organization: student.organizations ? {
-        id: student.organizations.id,
-        name: student.organizations.name,
-        status: student.organizations.status
-      } : null,
-      created_at: student.created_at,
-      auth_provider: student.auth_provider
-    };
-
-    res.json(formattedStudent);
-  } catch (error) {
-    console.error('Erreur récupération étudiant:', error);
     res.status(500).json({ error: error.message });
   }
 });
@@ -454,6 +397,29 @@ router.post('/:studentId/join-organization', async (req, res) => {
   }
 });
 
+// Créer un groupe privé (tout utilisateur, code d'invitation généré)
+router.post('/:studentId/private-groups', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const group = await studentService.createPrivateStudentGroup(studentId, req.body);
+    res.status(201).json(group);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// Rejoindre un groupe privé via le code d'invitation du groupe (pas le code entreprise)
+router.post('/:studentId/join-group-by-code', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const { accessCode } = req.body;
+    const membership = await studentService.joinGroupByInviteCode(studentId, accessCode);
+    res.status(201).json({ message: 'Groupe rejoint !', membership });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // RÉ©cupÉ©rer un groupe spÉ©cifique par ID
 router.get('/groups/:groupId', async (req, res) => {
   try {
@@ -538,6 +504,24 @@ router.put('/:studentId/notifications/:notificationId/read', async (req, res) =>
   }
 });
 
+router.delete('/:studentId/notifications/all', async (req, res) => {
+  try {
+    await studentService.deleteAllNotifications(req.params.studentId);
+    res.json({ message: 'Toutes les alertes ont été supprimées' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete('/:studentId/notifications/:notificationId', async (req, res) => {
+  try {
+    await studentService.deleteNotification(req.params.studentId, req.params.notificationId);
+    res.json({ message: 'Alerte supprimée' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // --- SEARCH ---
 
 // Simple user search (for @mentions)
@@ -577,12 +561,69 @@ router.get('/:studentId/search', async (req, res) => {
   }
 });
 
-// RÉ©cupÉ©rer un É©tudiant (PLAGED AT THE END TO AVOID CONFLICTS)
+// Profil étudiant (Firebase UID ou id PK). Placé après /search pour ne pas intercepter GET /search.
+// .limit(1) évite l'erreur PostgREST « plusieurs lignes » sur doublons éventuels.
 router.get('/:studentId', async (req, res) => {
   try {
-    const student = await studentService.getStudent(req.params.studentId);
-    res.json(student);
+    const param = req.params.studentId;
+
+    const fetchStudentRow = async (column, value) => {
+      const { data, error } = await supabase
+        .from('students')
+        .select('*')
+        .eq(column, value)
+        .limit(1);
+      if (error) throw error;
+      return data?.[0] ?? null;
+    };
+
+    let student = await fetchStudentRow('uid', param);
+    if (!student) {
+      student = await fetchStudentRow('id', param);
+    }
+
+    if (!student) {
+      return res.status(404).json({
+        error: 'Profil étudiant non trouvé',
+        suggestion: 'Le profil sera créé automatiquement lors de la prochaine connexion'
+      });
+    }
+
+    let organization = null;
+    if (student.organization_id) {
+      const { data: orgRows, error: orgErr } = await supabase
+        .from('organizations')
+        .select('id, name, status')
+        .eq('id', student.organization_id)
+        .limit(1);
+      if (orgErr) {
+        console.warn('Lecture organisation (étudiant):', orgErr.message);
+      } else if (orgRows?.[0]) {
+        const o = orgRows[0];
+        organization = { id: o.id, name: o.name, status: o.status };
+      }
+    }
+
+    const formattedStudent = {
+      id: student.uid,
+      uid: student.uid,
+      firstName: student.first_name,
+      lastName: student.last_name,
+      email: student.email,
+      avatar_url: student.avatar_url,
+      displayName: `${student.first_name} ${student.last_name}`,
+      headline: student.headline,
+      bio: student.bio,
+      organizationId: student.organization_id,
+      organization,
+      created_at: student.created_at,
+      auth_provider: student.auth_provider,
+      settings: student.settings ?? null
+    };
+
+    res.json(formattedStudent);
   } catch (error) {
+    console.error('Erreur récupération étudiant:', error);
     res.status(500).json({ error: error.message });
   }
 });

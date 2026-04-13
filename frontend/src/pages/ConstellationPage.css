@@ -49,15 +49,18 @@
 }
 
 .ana-icon-box {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    flex-shrink: 0;
+    width: auto;
+    min-width: 28px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--accent-primary, #002b67);
+    line-height: 0;
 }
 
 .ana-title h1 {
@@ -71,7 +74,33 @@
 .ana-title p {
     margin: 0;
     color: #64748b;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    max-width: 36rem;
+    line-height: 1.45;
+}
+
+.chart-header--stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.chart-subtle {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #94a3b8;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.section-sub {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #64748b;
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 .ana-export-btn {
@@ -171,8 +200,8 @@
 }
 
 .kpi-icon.blue {
-    color: #3b82f6;
-    background: #eff6ff;
+    color: #1259a3;
+    background: #e5eaf3;
 }
 
 .kpi-val {
@@ -294,7 +323,7 @@
 
 .bar-fill {
     width: 100%;
-    background: linear-gradient(to top, #3b82f6, #60a5fa);
+    background: linear-gradient(to top, #1259a3, #4a6d99);
     border-radius: 20px;
     transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
@@ -466,8 +495,8 @@
 }
 
 .status-badge.active {
-    background: #eff6ff;
-    color: #3b82f6;
+    background: #e5eaf3;
+    color: #1259a3;
 }
 
 .status-badge.completed {
@@ -485,7 +514,7 @@
 
 .mini-progress-fill {
     height: 100%;
-    background: #3b82f6;
+    background: #1259a3;
     border-radius: 3px;
 }
 
@@ -515,19 +544,21 @@
 
 .title-block {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 12px;
+    min-width: 0;
 }
 
 .icon-badge-social {
     width: 36px;
     height: 36px;
-    background: #ecfeff;
-    color: #06b6d4;
+    background: rgba(12, 51, 102, 0.08);
+    color: var(--accent-secondary, #0c3366);
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .title-block h3 {
@@ -618,8 +649,8 @@
 }
 
 .metric-box.box-blue {
-    background: #eff6ff;
-    color: #1e3a8a;
+    background: #e5eaf3;
+    color: #0f2854;
 }
 
 .metric-box.box-red {
@@ -658,6 +689,15 @@
 
 .m-trend.neutral {
     opacity: 0.6;
+}
+
+.m-footnote {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: #64748b;
+    line-height: 1.35;
+    margin-top: 4px;
+    opacity: 0.85;
 }
 
 /* Engagement Chart */
@@ -699,8 +739,7 @@
 }
 
 .s-bar-col:hover .s-bar-fill {
-    background: #3b82f6;
-    transform: scaleY(1.05);
+    background: #64748b;
 }
 
 .chart-legend-text {
@@ -709,93 +748,56 @@
     font-weight: 500;
 }
 
-/* Point Cloud / Bubble Followers */
-.followers-cloud-container {
+/* Abonnés — panneau factuel (sans visualisation décorative) */
+.followers-summary-panel {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    background: #f8fafc;
-    /* Optional container background for contrast if needed, currently transparent fits grid */
-}
-
-.cloud-visual-box {
-    width: 100%;
-    height: 220px;
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    border-radius: 20px;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
-}
-
-.cloud-center-stat {
-    position: relative;
-    z-index: 10;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(8px);
-    padding: 1rem 2rem;
+    gap: 12px;
+    padding: 1.25rem 1.35rem;
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    animation: float 4s ease-in-out infinite;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    background: #f8fafc;
 }
 
-.cloud-center-stat strong {
-    display: block;
-    font-size: 2rem;
-    color: white;
-    font-weight: 800;
-    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+.followers-summary-panel h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #334155;
 }
 
-.cloud-center-stat span {
-    font-size: 0.85rem;
-    color: #94a3b8;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-}
-
-@keyframes float {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-6px);
-    }
-}
-
-.follower-dot {
-    position: absolute;
-    background: rgba(59, 130, 246, 0.8);
-    border-radius: 50%;
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
-    animation: pulseGlow 3s infinite alternate;
-}
-
-@keyframes pulseGlow {
-    from {
-        opacity: 0.4;
-        transform: scale(1);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1.2);
-    }
-}
-
-.cloud-caption {
+.followers-summary-note {
+    margin: 0;
     font-size: 0.8rem;
+    line-height: 1.5;
+    font-weight: 500;
     color: #64748b;
-    text-align: center;
-    font-style: italic;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.followers-summary-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-top: 4px;
+}
+
+.followers-summary-stat strong {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0f172a;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.followers-summary-stat span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: none;
+    letter-spacing: 0;
 }
 
 /* Responsive */
@@ -821,9 +823,7 @@
     }
 
     .ana-icon-box {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
+        min-width: 26px;
     }
 
     .ana-export-btn {
@@ -1028,7 +1028,4 @@
         display: none !important;
     }
 
-    .follower-dot {
-        animation: none !important;
-    }
 }

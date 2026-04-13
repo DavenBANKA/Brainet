@@ -1,16 +1,59 @@
 /* ============================================
-   BRAINET PROFILE PAGE - LINKEDIN REBORN
+   BRAINET — PAGE COMPTE / PROFIL (alignée dashboard)
    ============================================ */
 
 :root {
-    --li-bg: var(--bg-primary);
+    --li-bg: var(--bg-primary, #ffffff);
     --li-card-bg: #ffffff;
-    --li-primary: #0a66c2;
-    --li-primary-hover: #004182;
-    --li-text-main: rgba(0, 0, 0, 0.9);
-    --li-text-sub: rgba(0, 0, 0, 0.6);
-    --li-border: rgba(0, 0, 0, 0.08);
-    --li-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+    --li-primary: var(--accent-primary, #002b67);
+    --li-primary-hover: #001a44;
+    --li-text-main: var(--text-primary, #0f172a);
+    --li-text-sub: var(--text-muted, #64748b);
+    --li-border: rgba(0, 0, 0, 0.06);
+    --li-shadow: 0 8px 30px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.01);
+}
+
+.profile-page-brainet {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--li-text-main);
+    background: var(--li-bg);
+}
+
+.profile-page-lead {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.95);
+}
+
+.profile-page-lead-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.profile-page-icon {
+    flex-shrink: 0;
+    color: var(--li-primary);
+    line-height: 0;
+}
+
+.profile-page-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    margin: 0 0 8px;
+    color: var(--li-text-main) !important;
+}
+
+.profile-page-subtitle {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--li-text-sub);
+    max-width: 40rem;
 }
 
 .linkedin-profile-container {
@@ -19,19 +62,28 @@
     width: 100%;
     display: flex;
     justify-content: center;
-    padding: 24px 0 24px 0;
+    padding: 24px 24px 96px;
     overflow-x: hidden;
+    box-sizing: border-box;
 }
 
 .profile-main-layout {
     width: 100%;
-    max-width: 1128px;
+    max-width: 1200px;
     display: grid;
     grid-template-columns: 1fr 300px;
     gap: 24px;
-    padding: 0 12px 24px 12px;
+    padding: 0;
     min-height: calc(100vh - 100px);
     box-sizing: border-box;
+}
+
+.card-header-inline-icon {
+    display: inline-block;
+    vertical-align: -0.2em;
+    margin-right: 6px;
+    color: var(--li-primary);
+    opacity: 0.9;
 }
 
 /* --- Global Card Style --- */
@@ -41,12 +93,17 @@
 }
 
 .profile-card {
-    background: var(--li-card-bg);
-    border-radius: 8px;
-    box-shadow: 0 0 0 1px var(--li-border);
+    background: #f7f9f9;
+    border-radius: var(--radius-pro-md, 20px);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    box-shadow: var(--li-shadow);
     overflow: hidden;
     max-width: 100%;
     box-sizing: border-box;
+}
+
+.profile-card.profile-intro-card {
+    background: #ffffff;
 }
 
 .profile-card * {
@@ -69,7 +126,7 @@
 
 .profile-cover {
     height: 200px;
-    background: linear-gradient(135deg, #a0b4b7 0%, #b3cdd1 100%);
+    background: linear-gradient(135deg, #e8eef5 0%, #c9d6e8 50%, #bac8db 100%);
     position: relative;
 }
 
@@ -174,32 +231,48 @@
 }
 
 .btn-primary-pill {
-    background: var(--li-primary);
+    background: var(--grad-intel, linear-gradient(135deg, #002b67 0%, #0c3366 100%));
     color: white;
     border: none;
-    padding: 6px 18px;
-    border-radius: 24px;
-    font-weight: 600;
-    font-size: 1rem;
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 8px;
-    transition: 0.2s;
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 4px 14px rgba(0, 43, 103, 0.22);
 }
 
 .btn-primary-pill:hover {
-    background: var(--li-primary-hover);
+    opacity: 0.95;
+    transform: translateY(-1px);
+}
+
+.btn-primary-pill.btn-outline {
+    background: #ffffff;
+    color: var(--li-primary);
+    border: 1px solid rgba(0, 43, 103, 0.3);
+    box-shadow: none;
+}
+
+.btn-primary-pill.btn-outline:hover {
+    background: #f8fafc;
+    opacity: 1;
 }
 
 .btn-outline-pill {
-    background: white;
+    background: #ffffff;
     color: var(--li-primary);
-    border: 1px solid var(--li-primary);
-    padding: 6px 18px;
-    border-radius: 24px;
-    font-weight: 600;
-    font-size: 1rem;
+    border: 1px solid rgba(0, 43, 103, 0.25);
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -207,9 +280,8 @@
 }
 
 .btn-outline-pill:hover {
-    background: rgba(10, 102, 194, 0.05);
-    border-width: 2px;
-    padding: 5px 17px;
+    background: #f8fafc;
+    border-color: var(--li-primary);
 }
 
 .visitor-actions {
@@ -239,9 +311,11 @@
     gap: 8px;
 }
 
-.name-row h1 {
-    font-size: 1.5rem;
-    font-weight: 600;
+.name-row .profile-person-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
     color: var(--li-text-main);
     margin: 0;
     word-wrap: break-word;
@@ -255,17 +329,9 @@
     margin-left: -16px;
 }
 
-.name-row h1 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--li-text-main);
-    margin: 0;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-}
-
 .profile-headline {
-    font-size: 1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
     color: var(--li-text-main);
     margin: 4px 0;
     word-wrap: break-word;
@@ -311,7 +377,7 @@
 }
 
 .q-stat strong {
-    color: var(--li-primary);
+    color: var(--accent-secondary, #0c3366);
     margin-right: 4px;
 }
 
@@ -331,10 +397,16 @@
     align-items: flex-start;
 }
 
+.card-header > h3,
 .header-title h3 {
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .private-info,
@@ -462,9 +534,9 @@
 }
 
 .filter-chip.active {
-    background: #057642;
-    color: white;
-    border-color: #057642;
+    background: var(--li-primary);
+    color: #fff;
+    border-color: var(--li-primary);
 }
 
 .activity-feed-container {
@@ -828,10 +900,10 @@
 .form-group input:focus,
 .form-group textarea:focus {
     outline: none;
-    border-color: #2563eb;
+    border-color: #0c3366;
     background: white;
     box-shadow: 
-        0 0 0 4px rgba(37, 99, 235, 0.1),
+        0 0 0 4px rgba(12, 51, 102, 0.1),
         0 1px 3px 0 rgba(0, 0, 0, 0.1);
     transform: translateY(-1px);
 }
@@ -878,7 +950,7 @@
 }
 
 .btn-save-linkedin {
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #0c3366 0%, #082a52 100%);
     color: white;
     border: none;
     padding: 12px 32px;
@@ -888,13 +960,13 @@
     cursor: pointer;
     transition: all 0.2s ease;
     min-width: 140px;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 4px 12px rgba(12, 51, 102, 0.3);
 }
 
 .btn-save-linkedin:hover {
-    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    background: linear-gradient(135deg, #082a52 0%, #0a2540 100%);
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+    box-shadow: 0 8px 20px rgba(12, 51, 102, 0.4);
 }
 
 .btn-save-linkedin:active {
@@ -955,7 +1027,8 @@
 
 .relationships-container-pro {
     padding: 0;
-    min-height: 300px;
+    min-height: 360px;
+    background: transparent;
 }
 
 .loading-relationships {
@@ -1072,7 +1145,7 @@
     font-size: 1.2rem;
     font-weight: 700;
     color: var(--li-primary);
-    background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+    background: linear-gradient(135deg, #d3dee8 0%, #c9d6e8 100%);
 }
 
 .rel-info-pro {
@@ -1277,8 +1350,8 @@
         font-size: 0.9rem;
     }
 
-    .name-row h1 {
-        font-size: 1.35rem;
+    .name-row .profile-person-name {
+        font-size: 1.25rem;
     }
 
     .profile-headline {
@@ -1383,13 +1456,76 @@
     margin: 0;
 }
 
-/* Premium Card Modern */
+/* CTA fil social (sans XP) */
+.profile-network-cta {
+    padding: 0;
+    overflow: hidden;
+}
+
+.profile-network-cta-inner {
+    display: flex;
+    gap: 16px;
+    padding: 20px;
+    align-items: flex-start;
+}
+
+.profile-network-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(0, 43, 103, 0.08);
+    color: var(--li-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-network-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+    color: var(--li-text-main);
+}
+
+.profile-network-desc {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--li-text-sub);
+    margin: 0 0 14px;
+    line-height: 1.45;
+}
+
+.profile-network-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--grad-intel, linear-gradient(135deg, #002b67 0%, #0c3366 100%));
+    box-shadow: 0 4px 14px rgba(0, 43, 103, 0.2);
+}
+
+.profile-network-btn:hover {
+    opacity: 0.95;
+}
+
+/* Carte progression (alignée grad dashboard) — conservée si réutilisée ailleurs */
 .premium-card-modern {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--grad-intel, linear-gradient(135deg, #002b67 0%, #0c3366 100%));
     color: white;
-    padding: 24px;
+    padding: 22px;
     position: relative;
     overflow: hidden;
+    border: none;
 }
 
 .premium-card-modern::before {
@@ -1433,16 +1569,19 @@
 }
 
 .premium-card-modern h3 {
-    font-size: 1.125rem;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.05rem;
     font-weight: 700;
+    letter-spacing: -0.02em;
     margin: 0 0 8px;
     position: relative;
     z-index: 1;
 }
 
 .premium-card-modern p {
-    font-size: 0.875rem;
-    opacity: 0.9;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    opacity: 0.92;
     margin: 0 0 20px;
     line-height: 1.5;
     position: relative;
@@ -1488,7 +1627,7 @@
 .btn-premium-modern {
     width: 100%;
     background: white;
-    color: #667eea;
+    color: #0c3366;
     border: none;
     padding: 12px;
     border-radius: 8px;
@@ -1575,7 +1714,7 @@
     font-size: 1.2rem;
     font-weight: 700;
     color: var(--li-primary);
-    background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+    background: linear-gradient(135deg, #d3dee8 0%, #c9d6e8 100%);
 }
 
 .suggestion-info {
@@ -1748,8 +1887,8 @@
 
 .suggestion-card-modal:hover {
     background: white;
-    border-color: #2563eb;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    border-color: #0c3366;
+    box-shadow: 0 4px 12px rgba(12, 51, 102, 0.1);
     transform: translateY(-2px);
 }
 
@@ -1779,8 +1918,8 @@
     justify-content: center;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #2563eb;
-    background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+    color: #0c3366;
+    background: linear-gradient(135deg, #d3dee8 0%, #c9d6e8 100%);
 }
 
 .suggestion-info-modal {
@@ -1800,7 +1939,7 @@
 
 .suggestion-stats {
     font-size: 0.875rem;
-    color: #2563eb;
+    color: #0c3366;
     font-weight: 600;
     margin: 0 0 4px;
 }
@@ -1821,7 +1960,7 @@
 }
 
 .btn-follow-modal {
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #0c3366 0%, #082a52 100%);
     color: white;
     border: none;
     padding: 10px 20px;
@@ -1837,9 +1976,9 @@
 }
 
 .btn-follow-modal:hover {
-    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    background: linear-gradient(135deg, #082a52 0%, #0a2540 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 4px 12px rgba(12, 51, 102, 0.3);
 }
 
 /* Responsive */

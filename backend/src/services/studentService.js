@@ -1,5 +1,20 @@
 import { supabase } from '../config/supabase.js';
 
+/** Ne pas exposer invite_code aux non-créateurs (liste / détail). */
+function applyInviteCodeVisibility(group, viewerId) {
+  if (!group || typeof group !== 'object') return group;
+  const g = { ...group };
+  const isCreator =
+    viewerId != null &&
+    (String(g.created_by || '') === String(viewerId) ||
+      String(g.creator_id || '') === String(viewerId));
+  if (isCreator) {
+    return g;
+  }
+  delete g.invite_code;
+  return g;
+}
+
 export const studentService = {
   // CrÉ©er un É©tudiant
   async createStudent(studentData) {
@@ -41,8 +56,9 @@ export const studentService = {
 
     if (error) throw error;
 
+    const { invite_code: _drop, ...safe } = group;
     return {
-      ...group,
+      ...safe,
       member_count: group.members?.[0]?.count || 0
     };
   },
@@ -236,6 +252,26 @@ export const studentService = {
     return true;
   },
 
+  async deleteNotification(studentId, notificationId) {
+    const { error } = await supabase
+      .from('student_notifications')
+      .delete()
+      .eq('id', notificationId)
+      .eq('student_id', studentId);
+
+    if (error) throw error;
+    return true;
+  },
+
+  async deleteAllNotifications(studentId) {
+    const { error } = await supabase
+      .from('student_notifications')
+      .delete()
+      .eq('student_id', studentId);
+
+    if (error) throw error;
+    return true;
+  },
 
   // Rejoindre une organisation via code d'accès
   async joinOrganizationByCode(studentId, accessCode) {
@@ -339,15 +375,28 @@ export const studentService = {
         throw new Error("Cette communauté est introuvable ou a été supprimée.");
       }
 
-      // 3. Logique de sÉ©curitÉ© selon le type de groupe
+      // 3. Logique de sécurité selon le type de groupe
       if (group.type === 'private') {
-        // VÉ©rifier si le groupe appartient É  l'organisation de l'utilisateur
-        if (userOrgId !== group.organization_id) {
-          throw new Error("Ce cercle de recherche est rÉ©servÉ© É  une autre organisation.");
-        }
+        const groupOrgId = group.organization_id;
+        const hasOrg = groupOrgId != null && groupOrgId !== '';
 
-        // Note: On ne vérifie plus le code ici car l'utilisateur est déjà membre de l'organisation
-        // via joinOrganizationByCode
+        if (!hasOrg) {
+          // Groupe privé créé par un utilisateur (sans entreprise) : code d'invitation obligatoire
+          const normalizedInput = accessCode
+            ? String(accessCode).replace(/[\s-]/g, '').toUpperCase()
+            : '';
+          const normalizedStored = group.invite_code
+            ? String(group.invite_code).replace(/[\s-]/g, '').toUpperCase()
+            : '';
+          if (!normalizedInput || normalizedInput !== normalizedStored) {
+            throw new Error("Code d'invitation invalide.");
+          }
+        } else {
+          // Intranet entreprise : même organisation
+          if (String(userOrgId || '') !== String(groupOrgId)) {
+            throw new Error("Ce cercle de recherche est réservé à une autre organisation.");
+          }
+        }
       }
 
       // 4. InsÉ©rer dans student_groups (Polymorphique)
@@ -383,6 +432,131 @@ export const studentService = {
       console.error('joinGroup error:', error);
       throw error;
     }
+  },
+
+  _inviteCodeAlphabet: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
+
+  async _generateUniqueInviteCode(length = 8, maxAttempts = 12) {
+    const chars = this._inviteCodeAlphabet;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      let code = '';
+      for (let i = 0; i < length; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      const { data: existing } = await supabase
+        .from('organization_groups')
+        .select('id')
+        .eq('invite_code', code)
+        .maybeSingle();
+      if (!existing) return code;
+    }
+    throw new Error('Impossible de générer un code unique.');
+  },
+
+  async createPrivateStudentGroup(studentId, { name, description }) {
+    const trimmed = name != null ? String(name).trim() : '';
+    if (trimmed.length < 2) {
+      throw new Error('Nom du groupe requis (2 caractères minimum).');
+    }
+
+    const inviteCode = await this._generateUniqueInviteCode();
+
+    const { data, error } = await supabase
+      .from('organization_groups')
+      .insert({
+        name: trimmed,
+        description: description != null ? String(description).trim() || null : null,
+        type: 'private',
+        organization_id: null,
+        created_by: studentId,
+        invite_code: inviteCode
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error('createPrivateStudentGroup insert:', error);
+      throw new Error(error.message || 'Impossible de créer le groupe.');
+    }
+
+    const { error: memErr } = await supabase.from('student_groups').insert({
+      student_id: studentId,
+      group_id: data.id,
+      status: 'active'
+    });
+
+    if (memErr) {
+      console.error('createPrivateStudentGroup membership:', memErr);
+      await supabase.from('organization_groups').delete().eq('id', data.id);
+      throw new Error("Groupe créé mais erreur d'adhésion. Réessayez.");
+    }
+
+    return data;
+  },
+
+  /**
+   * Groupe privé « salon » avec code (sans rattachement entreprise en base) — créé par une organisation.
+   * Utilise creator_id (created_by référence les étudiants).
+   */
+  async createPrivateInviteGroupByOrganization(orgId, { name, description }) {
+    const trimmed = name != null ? String(name).trim() : '';
+    if (trimmed.length < 2) {
+      throw new Error('Nom du groupe requis (2 caractères minimum).');
+    }
+
+    const inviteCode = await this._generateUniqueInviteCode();
+
+    const { data, error } = await supabase
+      .from('organization_groups')
+      .insert({
+        name: trimmed,
+        description: description != null ? String(description).trim() || null : null,
+        type: 'private',
+        organization_id: null,
+        created_by: null,
+        creator_id: orgId,
+        invite_code: inviteCode
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error('createPrivateInviteGroupByOrganization insert:', error);
+      throw new Error(error.message || 'Impossible de créer le groupe.');
+    }
+
+    const { error: memErr } = await supabase.from('student_groups').insert({
+      organization_id: orgId,
+      group_id: data.id,
+      status: 'active'
+    });
+
+    if (memErr) {
+      console.error('createPrivateInviteGroupByOrganization membership:', memErr);
+      await supabase.from('organization_groups').delete().eq('id', data.id);
+      throw new Error("Groupe créé mais erreur d'adhésion. Réessayez.");
+    }
+
+    return data;
+  },
+
+  async joinGroupByInviteCode(studentId, rawCode) {
+    if (!rawCode || !String(rawCode).trim()) {
+      throw new Error('Code requis.');
+    }
+    const normalized = String(rawCode).replace(/[\s-]/g, '').toUpperCase();
+    const { data: group, error } = await supabase
+      .from('organization_groups')
+      .select('*')
+      .eq('invite_code', normalized)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!group) {
+      throw new Error('Aucun groupe ne correspond à ce code.');
+    }
+
+    return this.joinGroup(studentId, group.id, normalized);
   },
 
   // CrÉ©er une communautÉ© publique
@@ -485,12 +659,18 @@ export const studentService = {
 
   // Quitter un groupe
   async leaveGroup(studentId, groupId) {
-    const { error } = await supabase
-      .from('student_groups')
-      .delete()
-      .eq('student_id', studentId)
-      .eq('group_id', groupId);
+    const { data: asStudent } = await supabase
+      .from('students')
+      .select('id')
+      .eq('id', studentId)
+      .maybeSingle();
 
+    let query = supabase.from('student_groups').delete().eq('group_id', groupId);
+    query = asStudent
+      ? query.eq('student_id', studentId)
+      : query.eq('organization_id', studentId);
+
+    const { error } = await query;
     if (error) throw error;
     return true;
   },
@@ -523,7 +703,7 @@ export const studentService = {
     const { data: created } = await supabase
       .from('organization_groups')
       .select('*')
-      .or(`organization_id.eq.${userId},created_by.eq.${userId}`);
+      .or(`organization_id.eq.${userId},created_by.eq.${userId},creator_id.eq.${userId}`);
 
     // 3. Fusionner les résultats sans doublons
     const safeJoined = joined || [];
@@ -542,49 +722,64 @@ export const studentService = {
       });
     }
 
-    return allGroups;
+    return allGroups.map((entry) => ({
+      ...entry,
+      group: applyInviteCodeVisibility(entry.group, userId)
+    }));
   },
 
-  // Recherche globale (Cours + Communautés + Étudiants)
+  // Recherche globale (Cours + Communautés + Étudiants + Posts)
   async globalSearch(studentId, query) {
-    if (!query || query.length < 2) return { courses: [], groups: [], students: [] };
+    if (!query || query.length < 2) {
+      return { courses: [], groups: [], students: [], posts: [] };
+    }
+
+    const safePattern = `%${String(query).replace(/%/g, '')}%`;
 
     // 1. Recherche dans les cours
     const { data: courses } = await supabase
       .from('courses')
       .select('*')
-      .or(`title.ilike.%${query}%,description.ilike.%${query}%`)
+      .or(`title.ilike.${safePattern},description.ilike.${safePattern}`)
       .limit(5);
 
-    // 2. Recherche dans les groupes (Publics OU Privés de l'organisation de l'étudiant)
-    const { data: student } = await supabase
+    // 2. Étudiant connecté : uid Firebase ou id PK
+    let orgStudent = null;
+    const uidRes = await supabase
       .from('students')
-      .select('organization_id')
-      .eq('id', studentId)
-      .single();
+      .select('organization_id, id, uid')
+      .eq('uid', studentId)
+      .maybeSingle();
+    if (uidRes.data) orgStudent = uidRes.data;
+    else {
+      const idRes = await supabase
+        .from('students')
+        .select('organization_id, id, uid')
+        .eq('id', studentId)
+        .maybeSingle();
+      if (idRes.data) orgStudent = idRes.data;
+    }
 
+    // 3. Recherche dans les groupes (Publics OU Privés de l'organisation de l'étudiant)
     let groupsQuery = supabase
       .from('organization_groups')
       .select('*')
-      .or(`name.ilike.%${query}%,description.ilike.%${query}%`);
+      .or(`name.ilike.${safePattern},description.ilike.${safePattern}`);
 
-    if (student?.organization_id) {
-      groupsQuery = groupsQuery.or(`type.eq.public,organization_id.eq.${student.organization_id}`);
+    if (orgStudent?.organization_id) {
+      groupsQuery = groupsQuery.or(`type.eq.public,organization_id.eq.${orgStudent.organization_id}`);
     } else {
       groupsQuery = groupsQuery.eq('type', 'public');
     }
 
-    const { data: groups } = await groupsQuery.limit(5);
+    const { data: groups } = await groupsQuery.limit(8);
 
-    // 3. Recherche dans les étudiants (Membres de la plateforme)
-    // Recherche améliorée qui gère les noms complets
-    const searchPattern = `%${query}%`;
-    
+    // 4. Recherche dans les étudiants (Membres de la plateforme)
     const { data: students, error: studentsError } = await supabase
       .from('students')
-      .select('id, first_name, last_name, email, avatar_url, headline')
-      .or(`first_name.ilike.${searchPattern},last_name.ilike.${searchPattern},email.ilike.${searchPattern}`)
-      .limit(10);
+      .select('id, uid, first_name, last_name, email, avatar_url, headline')
+      .or(`first_name.ilike.${safePattern},last_name.ilike.${safePattern},email.ilike.${safePattern}`)
+      .limit(12);
 
     console.log('Search query:', query);
     console.log('Students found:', students?.length || 0);
@@ -605,26 +800,115 @@ export const studentService = {
       );
     }
 
-    // Limiter à 5 résultats
-    enrichedStudents = enrichedStudents.slice(0, 5);
+    enrichedStudents = enrichedStudents.slice(0, 8);
+
+    // 5. Posts (contenu)
+    let posts = [];
+    try {
+      const { data: postRows, error: postErr } = await supabase
+        .from('social_posts')
+        .select('id, content, author_id, author_type, created_at, media_type, group_id')
+        .is('deleted_at', null)
+        .ilike('content', safePattern)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (!postErr && postRows?.length) {
+        const uids = [...new Set(postRows.map((p) => p.author_id).filter(Boolean))];
+        let authorMap = {};
+        if (uids.length) {
+          const { data: studs } = await supabase
+            .from('students')
+            .select('uid, first_name, last_name, avatar_url')
+            .in('uid', uids);
+          (studs || []).forEach((s) => {
+            authorMap[s.uid] = {
+              name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Membre',
+              avatar_url: s.avatar_url
+            };
+          });
+        }
+        posts = postRows.map((p) => {
+          const raw = p.content || '';
+          const snippet = raw.length > 200 ? `${raw.slice(0, 200)}…` : raw;
+          return {
+            id: p.id,
+            content: raw,
+            snippet,
+            author_id: p.author_id,
+            author_type: p.author_type,
+            created_at: p.created_at,
+            media_type: p.media_type,
+            group_id: p.group_id,
+            author: authorMap[p.author_id] || { name: 'Membre', avatar_url: null }
+          };
+        });
+      }
+    } catch (e) {
+      console.warn('globalSearch posts:', e.message);
+    }
 
     return {
       courses: courses || [],
       groups: groups || [],
-      students: enrichedStudents
+      students: enrichedStudents,
+      posts
     };
   },
 
-  // Mettre à jour les paramètres (settings)
-  async updateSettings(studentId, settings) {
-    const { data, error } = await supabase
-      .from('students')
-      .update({ settings })
-      .eq('id', studentId)
-      .select()
-      .single();
+  // Mettre à jour les paramètres (settings) — fusion ; résolution par uid Firebase puis par id PK
+  async updateSettings(studentId, incoming) {
+    if (!incoming || typeof incoming !== 'object') {
+      throw new Error('Paramètres invalides');
+    }
 
+    const fetchSettingsRow = async () => {
+      const byUid = await supabase
+        .from('students')
+        .select('settings')
+        .eq('uid', studentId)
+        .limit(1);
+      if (byUid.error) return { error: byUid.error };
+      if (byUid.data?.[0]) return { row: byUid.data[0] };
+      const byId = await supabase
+        .from('students')
+        .select('settings')
+        .eq('id', studentId)
+        .limit(1);
+      if (byId.error) return { error: byId.error };
+      if (byId.data?.[0]) return { row: byId.data[0] };
+      return { row: null };
+    };
+
+    const { row, error: fetchError } = await fetchSettingsRow();
+    if (fetchError) throw fetchError;
+    if (!row) throw new Error('Étudiant introuvable');
+
+    const prev = row.settings && typeof row.settings === 'object' ? row.settings : {};
+    const merged = {
+      ...prev,
+      ...incoming,
+      notifications: {
+        ...(prev.notifications || {}),
+        ...(incoming.notifications || {})
+      }
+    };
+
+    const tryUpdate = async (column) => {
+      return supabase
+        .from('students')
+        .update({ settings: merged })
+        .eq(column, studentId)
+        .select()
+        .maybeSingle();
+    };
+
+    let { data, error } = await tryUpdate('uid');
+    if (!error && data) return data;
+
+    ({ data, error } = await tryUpdate('id'));
     if (error) throw error;
+    if (!data) throw new Error('Mise à jour des paramètres impossible');
     return data;
   }
 };

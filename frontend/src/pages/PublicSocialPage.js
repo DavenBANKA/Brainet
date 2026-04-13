@@ -113,7 +113,7 @@ const PublicSocialPage = () => {
                     <div className="mobile-dropdown-content join-menu" onClick={e => e.stopPropagation()}>
                         <div className="mobile-welcome-card">
                             <div className="welcome-header">
-                                <Sparkles size={24} color="#2563eb" />
+                                <Sparkles size={24} color="#0c3366" />
                                 <h2>Rejoignez Brainet</h2>
                             </div>
                             <p className="welcome-description">
@@ -203,7 +203,7 @@ const PublicSocialPage = () => {
                     {/* Carte de connexion */}
                     <div className="public-welcome-card">
                         <div className="welcome-header">
-                            <Sparkles size={24} color="#2563eb" />
+                            <Sparkles size={24} color="#0c3366" />
                             <h2>Rejoignez Brainet</h2>
                         </div>
                         <p className="welcome-description">

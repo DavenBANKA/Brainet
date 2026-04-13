@@ -43,7 +43,7 @@
 .logo-text {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #2563eb;
+    color: #0c3366;
     letter-spacing: -0.025em;
 }
 
@@ -224,7 +224,7 @@
 }
 
 .welcome-features .feature-item svg {
-    color: #2563eb;
+    color: #0c3366;
     flex-shrink: 0;
 }
 
@@ -250,25 +250,25 @@
 }
 
 .btn-primary-sidebar {
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #0c3366 0%, #082a52 100%);
     color: white;
 }
 
 .btn-primary-sidebar:hover {
-    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    background: linear-gradient(135deg, #082a52 0%, #0a2540 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 4px 12px rgba(12, 51, 102, 0.3);
 }
 
 .btn-secondary-sidebar {
     background: white;
-    color: #2563eb;
+    color: #0c3366;
     border: 2px solid #e2e8f0;
 }
 
 .btn-secondary-sidebar:hover {
     background: #f8fafc;
-    border-color: #2563eb;
+    border-color: #0c3366;
 }
 
 /* Carte des suggestions */
@@ -297,7 +297,7 @@
 }
 
 .suggestions-header svg {
-    color: #2563eb;
+    color: #0c3366;
 }
 
 .suggestions-list {
@@ -324,7 +324,7 @@
 .suggestion-rank {
     width: 24px;
     height: 24px;
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #0c3366 0%, #082a52 100%);
     color: white;
     border-radius: 50%;
     display: flex;
@@ -358,8 +358,8 @@
     justify-content: center;
     font-size: 1rem;
     font-weight: 700;
-    color: #2563eb;
-    background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+    color: #0c3366;
+    background: linear-gradient(135deg, #d3dee8 0%, #c9d6e8 100%);
 }
 
 .suggestion-info {
@@ -378,7 +378,7 @@
 
 .suggestion-stats {
     font-size: 0.75rem;
-    color: #2563eb;
+    color: #0c3366;
     font-weight: 500;
     margin-top: 2px;
 }
@@ -386,7 +386,7 @@
 .btn-view-all {
     width: 100%;
     background: #f8fafc;
-    color: #2563eb;
+    color: #0c3366;
     border: 1px solid #e2e8f0;
     padding: 10px;
     border-radius: 8px;
@@ -398,7 +398,7 @@
 
 .btn-view-all:hover {
     background: #f1f5f9;
-    border-color: #2563eb;
+    border-color: #0c3366;
 }
 
 /* ============================================
@@ -428,7 +428,7 @@
 }
 
 .footer-link:hover {
-    color: #2563eb;
+    color: #0c3366;
 }
 
 .footer-separator {
@@ -498,7 +498,7 @@
 }
 
 .login-prompt-features .feature-item svg {
-    color: #2563eb;
+    color: #0c3366;
     flex-shrink: 0;
 }
 
@@ -521,24 +521,24 @@
 }
 
 .btn-primary-full {
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #0c3366 0%, #082a52 100%);
     color: white;
 }
 
 .btn-primary-full:hover {
-    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    background: linear-gradient(135deg, #082a52 0%, #0a2540 100%);
     transform: translateY(-1px);
 }
 
 .btn-secondary-full {
     background: white;
-    color: #2563eb;
+    color: #0c3366;
     border: 2px solid #e2e8f0;
 }
 
 .btn-secondary-full:hover {
     background: #f8fafc;
-    border-color: #2563eb;
+    border-color: #0c3366;
 }
 
 .close-prompt {

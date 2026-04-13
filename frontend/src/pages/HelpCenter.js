@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Search, HelpCircle, Book, MessageSquare, ArrowRight, Zap, Target, ShieldCheck } from 'lucide-react';
 import PublicNav from '../components/PublicNav';
-import PublicFooter from '../components/PublicFooter';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
 import './SolutionPages.css';
 
@@ -101,7 +101,7 @@ const HelpCenter = () => {
         ))}
       </section>
 
-      <PublicFooter />
+      <PublicLegalStrip />
     </div>
   );
 };

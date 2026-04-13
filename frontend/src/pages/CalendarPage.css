@@ -65,7 +65,7 @@
 
 .pill-btn.active {
     background: white;
-    color: #3b82f6;
+    color: #1259a3;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     transform: scale(1.02);
 }
@@ -107,21 +107,21 @@
 }
 
 .cal-btn.today {
-    color: #3b82f6;
-    border-color: rgba(59, 130, 246, 0.2);
-    background: #eff6ff;
+    color: #1259a3;
+    border-color: rgba(18, 89, 163, 0.2);
+    background: #e5eaf3;
 }
 
 .cal-btn.add {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    background: linear-gradient(135deg, #1259a3 0%, #0c3366 100%);
     color: white;
     border: none;
-    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 4px 15px rgba(12, 51, 102, 0.25);
 }
 
 .cal-btn.add:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 8px 20px rgba(12, 51, 102, 0.35);
 }
 
 .cal-btn.add.social {
@@ -227,19 +227,19 @@
 
 .cal-day:hover {
     background: white;
-    border-color: #3b82f6;
+    border-color: #1259a3;
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+    box-shadow: 0 4px 12px rgba(18, 89, 163, 0.1);
 }
 
 .cal-day.selected {
-    background: #eff6ff;
-    border-color: #3b82f6;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    background: #e5eaf3;
+    border-color: #1259a3;
+    box-shadow: 0 4px 12px rgba(18, 89, 163, 0.15);
 }
 
 .cal-day.today {
-    background: #3b82f610;
+    background: #1259a310;
 }
 
 .cal-day-num {
@@ -250,7 +250,7 @@
 }
 
 .cal-day.today .cal-day-num {
-    color: #3b82f6;
+    color: #1259a3;
 }
 
 .cal-dots {
@@ -267,7 +267,7 @@
 }
 
 .cal-dot.lesson {
-    background: #3b82f6;
+    background: #1259a3;
 }
 
 .cal-dot.exam {
@@ -309,8 +309,8 @@
 .task-count-badge {
     font-size: 0.7rem;
     font-weight: 800;
-    color: #3b82f6;
-    background: #eff6ff;
+    color: #1259a3;
+    background: #e5eaf3;
     padding: 6px 12px;
     border-radius: 12px;
 }
@@ -370,7 +370,7 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 4px;
-    color: #3b82f6;
+    color: #1259a3;
 }
 
 .agenda-card.exam .a-type-badge {
@@ -467,8 +467,8 @@
 .modal-form textarea:focus {
     outline: none;
     background: white;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    border-color: #1259a3;
+    box-shadow: 0 0 0 4px rgba(18, 89, 163, 0.1);
 }
 
 .form-row {
@@ -499,16 +499,16 @@
     padding: 16px;
     border-radius: 16px;
     font-weight: 700;
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    background: linear-gradient(135deg, #1259a3 0%, #0c3366 100%);
     color: white;
     border: none;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 4px 15px rgba(12, 51, 102, 0.2);
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 8px 20px rgba(12, 51, 102, 0.3);
 }
 
 .btn-primary.social-btn {
@@ -662,7 +662,7 @@
 
 .add-task-btn {
     padding: 12px 24px;
-    background: #3b82f6;
+    background: #1259a3;
     color: white;
     border: none;
     border-radius: 12px;
@@ -670,12 +670,12 @@
     font-size: 0.85rem;
     cursor: pointer;
     transition: all 0.2s;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+    box-shadow: 0 4px 12px rgba(18, 89, 163, 0.2);
 }
 
 .add-task-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 6px 15px rgba(18, 89, 163, 0.3);
 }
 
 .add-task-btn.social {
@@ -710,7 +710,7 @@
     font-weight: 700;
     font-size: 0.9rem;
     color: #475569;
-    border-left: 4px solid #3b82f6;
+    border-left: 4px solid #1259a3;
     animation: slideIn 0.3s ease-out;
 }
 
@@ -725,8 +725,8 @@
 .toast-icon {
     width: 24px;
     height: 24px;
-    background: #eff6ff;
-    color: #3b82f6;
+    background: #e5eaf3;
+    color: #1259a3;
     border-radius: 50%;
     display: flex;
     align-items: center;

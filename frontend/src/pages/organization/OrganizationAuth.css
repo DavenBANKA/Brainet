@@ -1,6 +1,6 @@
 .org-auth-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -22,7 +22,7 @@
 .org-auth-logo {
   padding: 40px;
   text-align: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   cursor: pointer;
 }
 
@@ -41,7 +41,7 @@
 }
 
 .org-icon {
-  color: #667eea;
+  color: #0c3366;
   margin-bottom: 16px;
 }
 
@@ -79,7 +79,7 @@
 }
 
 .form-field label svg {
-  color: #667eea;
+  color: #0c3366;
 }
 
 .form-field input {
@@ -93,7 +93,7 @@
 
 .form-field input:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: #0c3366;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
@@ -104,7 +104,7 @@
 }
 
 .pricing-info {
-  background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+  background: linear-gradient(135deg, #0c336615 0%, #764ba215 100%);
   padding: 20px;
   border-radius: 12px;
   text-align: center;
@@ -117,13 +117,13 @@
 }
 
 .pricing-info strong {
-  color: #667eea;
+  color: #0c3366;
   font-size: 18px;
 }
 
 .btn-submit {
   padding: 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   color: white;
   border: none;
   border-radius: 50px;
@@ -146,8 +146,8 @@
 .btn-secondary {
   padding: 14px;
   background: white;
-  color: #667eea;
-  border: 2px solid #667eea;
+  color: #0c3366;
+  border: 2px solid #0c3366;
   border-radius: 50px;
   font-size: 15px;
   font-weight: 600;
@@ -159,7 +159,7 @@
 }
 
 .btn-secondary:hover {
-  background: #667eea;
+  background: #0c3366;
   color: white;
 }
 
@@ -209,7 +209,7 @@
 }
 
 .auth-footer a {
-  color: #667eea;
+  color: #0c3366;
   font-weight: 600;
   text-decoration: none;
   margin-left: 8px;
@@ -269,7 +269,7 @@
 .success-icon {
   width: 80px;
   height: 80px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   color: white;
   border-radius: 50%;
   display: flex;

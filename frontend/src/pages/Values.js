@@ -2,7 +2,7 @@ import React from 'react';
 import { Heart, Shield, Users, Lightbulb, Rocket, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
-import PublicFooter from '../components/PublicFooter';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
 import './SolutionPages.css';
 
@@ -74,7 +74,7 @@ const Values = () => {
         </div>
       </section>
 
-      <PublicFooter />
+      <PublicLegalStrip />
     </div>
   );
 };

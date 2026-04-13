@@ -242,17 +242,9 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // RÉ©cupÉ©rer l'É©tudiant avec son organisation
     const { data: student, error } = await supabase
       .from('students')
-      .select(`
-        *,
-        organizations (
-          id,
-          name,
-          status
-        )
-      `)
+      .select('*')
       .eq('email', email)
       .single();
 
@@ -262,8 +254,18 @@ router.post('/login', async (req, res) => {
       });
     }
 
+    let orgStatus = null;
+    if (student.organization_id) {
+      const { data: org } = await supabase
+        .from('organizations')
+        .select('id, name, status')
+        .eq('id', student.organization_id)
+        .maybeSingle();
+      orgStatus = org?.status ?? null;
+    }
+
     // VÉ©rifier si l'organisation est suspendue
-    if (student.organizations && student.organizations.status === 'suspended') {
+    if (orgStatus === 'suspended') {
       return res.status(403).json({
         error: 'Votre organisation a É©tÉ© suspendue. Contactez votre administrateur pour plus d\'informations.'
       });

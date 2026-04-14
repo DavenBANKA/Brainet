@@ -57,7 +57,7 @@ class FeedbackService {
                 particleCount: 100,
                 spread: 70,
                 origin: { y: 0.6 },
-                colors: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#ffffff']
+                colors: ['#1259a3', '#10b981', '#f59e0b', '#ef4444', '#ffffff']
             });
         } else if (variant === 'fireworks') {
             const duration = 5 * 1000;

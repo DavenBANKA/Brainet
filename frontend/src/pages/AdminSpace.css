@@ -42,7 +42,7 @@
     right: -50px;
     width: 200px;
     height: 200px;
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+    background: radial-gradient(circle, rgba(12, 51, 102, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
     border-radius: 50%;
     z-index: 0;
     pointer-events: none;
@@ -66,7 +66,7 @@
 .brand-logo-placeholder {
     width: 64px;
     height: 64px;
-    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    background: linear-gradient(135deg, #0f2854 0%, #0c3366 100%);
     color: white;
     font-size: 1.75rem;
     font-weight: 700;
@@ -74,9 +74,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 16px -4px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 8px 16px -4px rgba(12, 51, 102, 0.3);
     border: 2px solid white;
-    outline: 2px solid #e0e7ff;
+    outline: 2px solid #d4d9e8;
 }
 
 .brand-badge-info {
@@ -132,7 +132,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #2563eb;
+    color: #0c3366;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
@@ -247,7 +247,7 @@
 }
 
 .stat-card:hover::after {
-    background: #2563eb;
+    background: #0c3366;
 }
 
 .stat-icon-wrapper {
@@ -261,8 +261,8 @@
 }
 
 .stat-icon-wrapper.blue {
-    background: #eff6ff;
-    color: #3b82f6;
+    background: #e5eaf3;
+    color: #1259a3;
 }
 
 .stat-icon-wrapper.purple {
@@ -317,7 +317,7 @@
     right: -20%;
     width: 600px;
     height: 600px;
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.03) 0%, transparent 60%);
+    background: radial-gradient(circle, rgba(12, 51, 102, 0.03) 0%, transparent 60%);
     z-index: 1;
     pointer-events: none;
 }
@@ -361,8 +361,8 @@
 }
 
 .access-info h2 svg {
-    color: #2563eb;
-    filter: drop-shadow(0 2px 4px rgba(37, 99, 235, 0.1));
+    color: #0c3366;
+    filter: drop-shadow(0 2px 4px rgba(12, 51, 102, 0.1));
 }
 
 .access-info p {
@@ -389,7 +389,7 @@
     font-family: 'JetBrains Mono', 'Fira Code', monospace;
     font-size: 2.25rem;
     font-weight: 700;
-    color: #1e40af;
+    color: #0a2540;
     /* Deep blue for pro look */
     background: white;
     padding: 1.25rem 2.25rem;
@@ -408,7 +408,7 @@
     content: 'CLIQUEZ POUR COPIER';
     position: absolute;
     inset: 0;
-    background: #2563eb;
+    background: #0c3366;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -427,11 +427,11 @@
 }
 
 .code-visual:hover {
-    border-color: #2563eb;
+    border-color: #0c3366;
     border-style: solid;
     background: #f0f7ff;
     transform: translateY(-2px);
-    box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1);
+    box-shadow: 0 10px 15px -3px rgba(12, 51, 102, 0.1);
 }
 
 .code-actions {
@@ -457,15 +457,15 @@
 }
 
 .btn-copy {
-    background: #2563eb;
+    background: #0c3366;
     color: white;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    box-shadow: 0 4px 12px rgba(12, 51, 102, 0.15);
 }
 
 .btn-copy:hover {
-    background: #1d4ed8;
+    background: #082a52;
     transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 8px 16px rgba(12, 51, 102, 0.2);
 }
 
 .btn-regenerate {
@@ -683,8 +683,8 @@
 }
 
 .btn-view-group {
-    background: #eff6ff;
-    color: #2563eb;
+    background: #e5eaf3;
+    color: #0c3366;
     border: none;
     padding: 8px 16px;
     border-radius: 20px;
@@ -698,7 +698,7 @@
 }
 
 .btn-view-group:hover {
-    background: #dbeafe;
+    background: #c9d6e8;
     padding-right: 12px;
 }
 
@@ -769,13 +769,13 @@
 .modal-icon-bg {
     width: 56px;
     height: 56px;
-    background: #eff6ff;
+    background: #e5eaf3;
     border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    border: 1px solid #dbeafe;
+    border: 1px solid #c9d6e8;
 }
 
 .modal-header-info h2 {
@@ -868,14 +868,14 @@
 .input-with-icon input:focus,
 .input-with-icon textarea:focus {
     outline: none;
-    border-color: #2563eb;
+    border-color: #0c3366;
     background: white;
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    box-shadow: 0 0 0 4px rgba(12, 51, 102, 0.1);
 }
 
 .input-with-icon input:focus+.input-icon,
 .input-with-icon textarea:focus+.input-icon {
-    color: #2563eb;
+    color: #0c3366;
 }
 
 .modal-footer-pro {
@@ -1003,7 +1003,7 @@
 }
 
 .dot-l.blue {
-    background: #2563eb;
+    background: #0c3366;
 }
 
 .dot-l.purple {
@@ -1038,9 +1038,9 @@
 }
 
 .image-option.selected {
-    border-color: #2563eb;
-    background: #eff6ff;
-    color: #2563eb;
+    border-color: #0c3366;
+    background: #e5eaf3;
+    color: #0c3366;
 }
 
 .group-image-preview {

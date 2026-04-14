@@ -19,7 +19,6 @@ import {
 import { useAuth } from '../context/AuthContext';
 import SocialFeed from '../components/SocialFeed';
 import EliteLoading from '../components/EliteLoading';
-import { getImageUrl } from '../utils/imageUtils';
 import './StudentGroup.css';
 
 const StudentGroup = () => {
@@ -188,14 +187,14 @@ const StudentGroup = () => {
     return (
         <div className="student-group-page">
             <div className={`group-header-student ${group?.cover_url ? 'has-cover' : ''}`} style={
-                group?.cover_url ? { backgroundImage: `url(${getImageUrl(group.cover_url)})` } : {}
+                group?.cover_url ? { backgroundImage: `url(http://localhost:5000${group.cover_url})` } : {}
             }>
                 <div className="header-overlay-fb"></div>
 
                 <div className="community-avatar-container">
                     <div className="community-avatar-box shadow-pro">
                         {group?.avatar_url ? (
-                            <img src={getImageUrl(group.avatar_url)} alt="Community Avatar" />
+                            <img src={`http://localhost:5000${group.avatar_url}`} alt="Community Avatar" />
                         ) : (
                             <Users size={32} />
                         )}
@@ -259,24 +258,23 @@ const StudentGroup = () => {
                         </div>
                     ) : (group?.who_can_post === 'all' || String(group?.created_by) === String(user.id)) ? (
                         <div className="composer-card shadow-pro">
-                            <div className="composer-user-row">
-                                <div className="user-avatar-fb sm">
-                                    {user?.avatar_url ? (
-                                        <img src={getImageUrl(user.avatar_url)} alt="Avatar" />
-                                    ) : (
-                                        <User size={18} />
-                                    )}
+                            <div className="fb-composer-trigger" onClick={() => {
+                                // Trigger le modal de SocialFeed en passant le groupId
+                                const event = new CustomEvent('openSocialComposer', { detail: { groupId } });
+                                window.dispatchEvent(event);
+                            }}>
+                                <div className="trigger-left">
+                                    <div className="user-avatar-fb sm">
+                                        {user?.avatar_url ? (
+                                            <img src={`http://localhost:5000${user.avatar_url}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                        ) : (
+                                            <User size={18} />
+                                        )}
+                                    </div>
+                                    <div className="trigger-input-placeholder">
+                                        Dites quelque chose à la communauté {group?.name}...
+                                    </div>
                                 </div>
-                                <textarea
-                                    placeholder={`Dites quelque chose à la communauté ${group?.name}...`}
-                                    value={content}
-                                    onChange={(e) => setContent(e.target.value)}
-                                />
-                            </div>
-                            <div className="composer-footer">
-                                <button className="btn-post-action" onClick={handlePost} disabled={!content.trim()}>
-                                    <Send size={16} /> Publier
-                                </button>
                             </div>
                         </div>
                     ) : (

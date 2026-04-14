@@ -1,17 +1,19 @@
 import React from 'react';
-import { ArrowLeft, TrendingUp, Users, Building2, Target } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { TrendingUp, Users, Building2, Target } from 'lucide-react';
+import SEO from '../components/SEO';
+import PublicNav from '../components/PublicNav';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import './LegalPage.css';
 
 const Advertising = () => {
-    const navigate = useNavigate();
-
     return (
-        <div className="legal-page">
-            <button className="back-button" onClick={() => navigate(-1)}>
-                <ArrowLeft size={20} />
-                Retour
-            </button>
+        <div className="legal-page legal-page--with-nav">
+            <SEO
+                title="Publicité sur Brainet"
+                description="Solutions publicitaires Brainet Ads : formats, ciblage et mesure pour toucher une audience engagée."
+                url="https://www.lebrainet.com/advertising"
+            />
+            <PublicNav />
 
             <div className="legal-hero">
                 <div className="legal-icon-wrapper">
@@ -136,10 +138,7 @@ const Advertising = () => {
                 </section>
             </div>
 
-            <div className="legal-footer">
-                <p>Dernière mise à jour : Janvier 2026</p>
-                <p>© 2026 Brainet Corporation</p>
-            </div>
+            <PublicLegalStrip />
         </div>
     );
 };

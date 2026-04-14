@@ -4,67 +4,216 @@ import { organizationService } from '../services/organizationService.js';
 import { aiDigestService } from '../services/aiDigestService.js';
 import { moduleService } from '../services/moduleService.js';
 import { progressiveModuleGenerator } from '../services/progressiveModuleGenerator.js';
-import { isPostgresConfigured, pgPool } from '../config/postgres.js';
+import { supabase } from '../config/supabase.js';
 
 const router = express.Router();
-
-function handleRouteError(res, error) {
-  const message = error?.message || 'Erreur interne du serveur';
-  if (/PostgreSQL non configure|PostgreSQL non configuré|PostgreSQL not configured/i.test(message)) {
-    return res.status(503).json({ error: 'PostgreSQL non configure' });
-  }
-  return res.status(500).json({ error: message });
-}
 
 // --- AUTH & PROFILE ---
 
 // Get popular/recent users (for search suggestions)
 router.get('/popular', async (req, res) => {
   try {
-    if (!isPostgresConfigured() || !pgPool) {
-      return res.status(503).json({ error: 'PostgreSQL non configure' });
-    }
+    /* select('*') évite une 500 si une colonne optionnelle (ex. headline) n’existe pas encore en base */
+    const { data: students, error } = await supabase
+      .from('students')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(10);
 
-    const result = await pgPool.query(
-      `
-      SELECT id, first_name, last_name, avatar_url, headline, created_at
-      FROM students
-      ORDER BY created_at DESC
-      LIMIT 10
-      `
-    );
+    if (error) throw error;
 
-    const students = result.rows || [];
-    const enrichedStudents = students.map(s => ({
+    const enrichedStudents = (students || []).map((s) => ({
       ...s,
       name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Étudiant'
     }));
 
     res.json(enrichedStudents);
   } catch (error) {
-    handleRouteError(res, error);
+    console.error('[GET /students/popular]', error);
+    res.status(500).json({ error: error.message });
   }
 });
 
 // --- AUTH & PROFILE ---
 
-// CrÉ©er un É©tudiant
+// Créer un étudiant depuis Firebase (Google Auth)
+router.post('/create-from-firebase', async (req, res) => {
+  try {
+    const { uid, email, firstName, lastName, displayName, photoURL, provider } = req.body;
+
+    if (!uid || !email) {
+      return res.status(400).json({
+        error: 'UID et email requis'
+      });
+    }
+
+    // Vérifier si l'étudiant existe déjà
+    const { data: existingStudent } = await supabase
+      .from('students')
+      .select('*')
+      .eq('uid', uid)
+      .maybeSingle();
+
+    if (existingStudent) {
+      // Mettre à jour les informations si nécessaire
+      const updateData = {};
+      if (photoURL && !existingStudent.avatar_url) {
+        updateData.avatar_url = photoURL;
+      }
+      if (displayName && (!existingStudent.first_name || !existingStudent.last_name)) {
+        const names = displayName.split(' ');
+        updateData.first_name = names[0] || firstName || 'Utilisateur';
+        updateData.last_name = names.slice(1).join(' ') || lastName || 'Brainet';
+      }
+
+      if (Object.keys(updateData).length > 0) {
+        const { data: updatedStudent, error: updateError } = await supabase
+          .from('students')
+          .update(updateData)
+          .eq('uid', uid)
+          .select()
+          .single();
+
+        if (updateError) throw updateError;
+        
+        return res.json({
+          id: updatedStudent.uid,
+          uid: updatedStudent.uid,
+          firstName: updatedStudent.first_name,
+          lastName: updatedStudent.last_name,
+          email: updatedStudent.email,
+          avatar_url: updatedStudent.avatar_url,
+          displayName: `${updatedStudent.first_name} ${updatedStudent.last_name}`,
+          organizationId: updatedStudent.organization_id
+        });
+      }
+
+      return res.json({
+        id: existingStudent.uid,
+        uid: existingStudent.uid,
+        firstName: existingStudent.first_name,
+        lastName: existingStudent.last_name,
+        email: existingStudent.email,
+        avatar_url: existingStudent.avatar_url,
+        displayName: `${existingStudent.first_name} ${existingStudent.last_name}`,
+        organizationId: existingStudent.organization_id
+      });
+    }
+
+    // Créer un nouveau profil étudiant
+    const cleanFirstName = firstName || 'Utilisateur';
+    const cleanLastName = lastName || 'Brainet';
+
+    const { data: newStudent, error: createError } = await supabase
+      .from('students')
+      .insert({
+        uid: uid,
+        first_name: cleanFirstName,
+        last_name: cleanLastName,
+        email: email,
+        avatar_url: photoURL || null,
+        auth_provider: provider || 'google',
+        organization_id: null, // Pas d'organisation par défaut
+        created_at: new Date().toISOString()
+      })
+      .select()
+      .single();
+
+    if (createError) throw createError;
+
+    console.log(`✅ Nouveau profil étudiant créé: ${cleanFirstName} ${cleanLastName} (${email})`);
+
+    res.status(201).json({
+      id: newStudent.uid,
+      uid: newStudent.uid,
+      firstName: newStudent.first_name,
+      lastName: newStudent.last_name,
+      email: newStudent.email,
+      avatar_url: newStudent.avatar_url,
+      displayName: `${newStudent.first_name} ${newStudent.last_name}`,
+      organizationId: newStudent.organization_id
+    });
+  } catch (error) {
+    console.error('Erreur création profil Firebase:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Créer un étudiant
 router.post('/', async (req, res) => {
   try {
     const student = await studentService.createStudent(req.body);
     res.status(201).json(student);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
-// RÉ©cupÉ©rer le Smart Digest IA
+// Mettre à jour le profil d'un étudiant
+router.put('/:uid/profile', async (req, res) => {
+  try {
+    const { uid } = req.params;
+    const { firstName, lastName, headline, bio, avatar_url } = req.body;
+
+    // Vérifier que l'étudiant existe
+    const { data: existingStudent } = await supabase
+      .from('students')
+      .select('uid')
+      .eq('uid', uid)
+      .maybeSingle();
+
+    if (!existingStudent) {
+      return res.status(404).json({ error: 'Étudiant non trouvé' });
+    }
+
+    // Préparer les données à mettre à jour
+    const updateData = {};
+    if (firstName !== undefined) updateData.first_name = firstName;
+    if (lastName !== undefined) updateData.last_name = lastName;
+    if (headline !== undefined) updateData.headline = headline;
+    if (bio !== undefined) updateData.bio = bio;
+    if (avatar_url !== undefined) updateData.avatar_url = avatar_url;
+
+    // Mettre à jour la date de modification
+    updateData.updated_at = new Date().toISOString();
+
+    const { data: updatedStudent, error } = await supabase
+      .from('students')
+      .update(updateData)
+      .eq('uid', uid)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    console.log(`✅ Profil mis à jour: ${updatedStudent.first_name} ${updatedStudent.last_name}`);
+
+    // Retourner le profil formaté
+    res.json({
+      id: updatedStudent.uid,
+      uid: updatedStudent.uid,
+      firstName: updatedStudent.first_name,
+      lastName: updatedStudent.last_name,
+      email: updatedStudent.email,
+      avatar_url: updatedStudent.avatar_url,
+      displayName: `${updatedStudent.first_name} ${updatedStudent.last_name}`,
+      headline: updatedStudent.headline,
+      bio: updatedStudent.bio,
+      organizationId: updatedStudent.organization_id
+    });
+  } catch (error) {
+    console.error('Erreur mise à jour profil:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Récupérer le Smart Digest IA
 router.get('/:studentId/smart-digest', async (req, res) => {
   try {
     const digest = await aiDigestService.getSmartDigest(req.params.studentId);
     res.json(digest);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -73,17 +222,16 @@ router.get('/:studentId/smart-digest', async (req, res) => {
 // RÉ©cupÉ©rer les prÉ©dictions d'un enrollment
 router.get('/enrollments/:enrollmentId/predictions', async (req, res) => {
   try {
-    if (!isPostgresConfigured() || !pgPool) {
-      return res.status(503).json({ error: 'PostgreSQL non configure' });
-    }
+    const { data, error } = await supabase
+      .from('enrollment_predictions')
+      .select('*')
+      .eq('enrollment_id', req.params.enrollmentId)
+      .maybeSingle();
 
-    const result = await pgPool.query(
-      'SELECT * FROM enrollment_predictions WHERE enrollment_id = $1 LIMIT 1',
-      [req.params.enrollmentId]
-    );
-    res.json(result.rows[0] || null);
+    if (error) throw error;
+    res.json(data);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -103,7 +251,7 @@ router.get('/enrollments/:enrollmentId/current-day-module', async (req, res) => 
 
     res.json(dailyModule);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -118,7 +266,7 @@ router.post('/:studentId/enroll', async (req, res) => {
     );
     res.status(201).json(enrollment);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -128,7 +276,7 @@ router.get('/:studentId/enrollments', async (req, res) => {
     const enrollments = await studentService.getEnrollments(req.params.studentId);
     res.json(enrollments);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -138,7 +286,7 @@ router.get('/enrollments/:enrollmentId', async (req, res) => {
     const enrollment = await studentService.getEnrollmentById(req.params.enrollmentId);
     res.json(enrollment);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -148,7 +296,7 @@ router.get('/enrollment/:enrollmentId', async (req, res) => {
     const enrollment = await studentService.getEnrollmentById(req.params.enrollmentId);
     res.json(enrollment);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -161,7 +309,7 @@ router.put('/enrollments/:enrollmentId/update-progress', async (req, res) => {
       ...result
     });
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -169,34 +317,17 @@ router.put('/enrollments/:enrollmentId/update-progress', async (req, res) => {
 router.delete('/enrollments/:enrollmentId', async (req, res) => {
   try {
     const { enrollmentId } = req.params;
+    const { data, error } = await supabase
+      .from('enrollments')
+      .update({ status: 'cancelled' })
+      .eq('id', enrollmentId)
+      .select('*, courses(*)')
+      .single();
 
-    if (!isPostgresConfigured() || !pgPool) {
-      return res.status(503).json({ error: 'PostgreSQL non configure' });
-    }
-
-    const updateResult = await pgPool.query(
-      'UPDATE enrollments SET status = $1 WHERE id = $2 RETURNING *',
-      ['cancelled', enrollmentId]
-    );
-
-    const enrollment = updateResult.rows[0] || null;
-    if (!enrollment) throw new Error('Enrollment introuvable');
-
-    let course = null;
-    if (enrollment.course_id) {
-      const courseResult = await pgPool.query('SELECT * FROM courses WHERE id = $1 LIMIT 1', [enrollment.course_id]);
-      course = courseResult.rows[0] || null;
-    }
-
-    res.json({
-      message: 'Inscription annulÉ©e avec succÉ¨s',
-      enrollment: {
-        ...enrollment,
-        courses: course
-      }
-    });
+    if (error) throw error;
+    res.json({ message: 'Inscription annulÉ©e avec succÉ¨s', enrollment: data });
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -208,7 +339,7 @@ router.get('/groups/public', async (req, res) => {
     const publicGroups = await studentService.getPublicGroups();
     res.json(publicGroups);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -218,7 +349,7 @@ router.get('/groups/trending', async (req, res) => {
     const trending = await studentService.getTrendingGroups(3);
     res.json(trending);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -229,7 +360,7 @@ router.post('/:studentId/communities', async (req, res) => {
     const community = await studentService.createCommunity(studentId, req.body);
     res.status(201).json(community);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -241,7 +372,7 @@ router.post('/:studentId/groups/:groupId/join', async (req, res) => {
     const membership = await studentService.joinGroup(studentId, groupId, accessCode);
     res.status(201).json({ message: 'CommunautÉ© rejointe !', membership });
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -252,7 +383,7 @@ router.delete('/:studentId/groups/:groupId/leave', async (req, res) => {
     await studentService.leaveGroup(studentId, groupId);
     res.json({ message: 'Vous avez quittÉ© la communautÉ©' });
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -268,13 +399,36 @@ router.post('/:studentId/join-organization', async (req, res) => {
   }
 });
 
+// Créer un groupe privé (tout utilisateur, code d'invitation généré)
+router.post('/:studentId/private-groups', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const group = await studentService.createPrivateStudentGroup(studentId, req.body);
+    res.status(201).json(group);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// Rejoindre un groupe privé via le code d'invitation du groupe (pas le code entreprise)
+router.post('/:studentId/join-group-by-code', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const { accessCode } = req.body;
+    const membership = await studentService.joinGroupByInviteCode(studentId, accessCode);
+    res.status(201).json({ message: 'Groupe rejoint !', membership });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // RÉ©cupÉ©rer un groupe spÉ©cifique par ID
 router.get('/groups/:groupId', async (req, res) => {
   try {
     const group = await studentService.getGroupById(req.params.groupId);
     res.json(group);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -285,7 +439,7 @@ router.get('/:studentId/groups', async (req, res) => {
     const groups = await studentService.getStudentGroups(studentId);
     res.json(groups);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -296,7 +450,7 @@ router.get('/organization/:orgId/groups', async (req, res) => {
     const groups = await organizationService.getOrganizationGroups(orgId);
     res.json(groups);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -307,7 +461,7 @@ router.get('/:studentId/groups/:groupId/feed', async (req, res) => {
     const feed = await organizationService.getGroupFeed(groupId);
     res.json(feed);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -319,7 +473,7 @@ router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
     const post = await organizationService.createGroupPost(groupId, studentId, 'student', content);
     res.status(201).json(post);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -330,7 +484,7 @@ router.get('/:studentId/notifications', async (req, res) => {
     const notifications = await studentService.getNotifications(req.params.studentId);
     res.json(notifications);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -339,7 +493,7 @@ router.put('/:studentId/notifications/read-all', async (req, res) => {
     await studentService.markAllNotificationsRead(req.params.studentId);
     res.json({ message: 'Toutes les notifications sont lues' });
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -348,7 +502,25 @@ router.put('/:studentId/notifications/:notificationId/read', async (req, res) =>
     await studentService.markNotificationRead(req.params.studentId, req.params.notificationId);
     res.json({ message: 'Notification lue' });
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete('/:studentId/notifications/all', async (req, res) => {
+  try {
+    await studentService.deleteAllNotifications(req.params.studentId);
+    res.json({ message: 'Toutes les alertes ont été supprimées' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete('/:studentId/notifications/:notificationId', async (req, res) => {
+  try {
+    await studentService.deleteNotification(req.params.studentId, req.params.notificationId);
+    res.json({ message: 'Alerte supprimée' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -365,27 +537,18 @@ router.get('/search', async (req, res) => {
 
     const searchTerm = q.trim().toLowerCase();
 
-    if (!isPostgresConfigured() || !pgPool) {
-      return res.status(503).json({ error: 'PostgreSQL non configure' });
-    }
+    const { data, error } = await supabase
+      .from('students')
+      .select('id, first_name, last_name, email, avatar_url')
+      .or(`first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`)
+      .limit(10);
 
-    const ilikeValue = `%${searchTerm}%`;
-    const result = await pgPool.query(
-      `
-      SELECT id, first_name, last_name, email, avatar_url
-      FROM students
-      WHERE LOWER(COALESCE(first_name, '')) LIKE LOWER($1)
-         OR LOWER(COALESCE(last_name, '')) LIKE LOWER($1)
-         OR LOWER(COALESCE(email, '')) LIKE LOWER($1)
-      LIMIT 10
-      `,
-      [ilikeValue]
-    );
+    if (error) throw error;
 
-    res.json(result.rows || []);
+    res.json(data || []);
   } catch (error) {
     console.error('Error searching students:', error);
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -396,20 +559,74 @@ router.get('/:studentId/search', async (req, res) => {
     const results = await studentService.globalSearch(studentId, q);
     res.json(results);
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 
-// RÉ©cupÉ©rer un É©tudiant (PLAGED AT THE END TO AVOID CONFLICTS)
+// Profil étudiant (Firebase UID ou id PK). Placé après /search pour ne pas intercepter GET /search.
+// .limit(1) évite l'erreur PostgREST « plusieurs lignes » sur doublons éventuels.
 router.get('/:studentId', async (req, res) => {
   try {
-    const student = await studentService.getStudent(req.params.studentId);
+    const param = req.params.studentId;
+
+    const fetchStudentRow = async (column, value) => {
+      const { data, error } = await supabase
+        .from('students')
+        .select('*')
+        .eq(column, value)
+        .limit(1);
+      if (error) throw error;
+      return data?.[0] ?? null;
+    };
+
+    let student = await fetchStudentRow('uid', param);
     if (!student) {
-      return res.status(404).json({ error: 'Étudiant non trouvé' });
+      student = await fetchStudentRow('id', param);
     }
-    res.json(student);
+
+    if (!student) {
+      return res.status(404).json({
+        error: 'Profil étudiant non trouvé',
+        suggestion: 'Le profil sera créé automatiquement lors de la prochaine connexion'
+      });
+    }
+
+    let organization = null;
+    if (student.organization_id) {
+      const { data: orgRows, error: orgErr } = await supabase
+        .from('organizations')
+        .select('id, name, status')
+        .eq('id', student.organization_id)
+        .limit(1);
+      if (orgErr) {
+        console.warn('Lecture organisation (étudiant):', orgErr.message);
+      } else if (orgRows?.[0]) {
+        const o = orgRows[0];
+        organization = { id: o.id, name: o.name, status: o.status };
+      }
+    }
+
+    const formattedStudent = {
+      id: student.uid,
+      uid: student.uid,
+      firstName: student.first_name,
+      lastName: student.last_name,
+      email: student.email,
+      avatar_url: student.avatar_url,
+      displayName: `${student.first_name} ${student.last_name}`,
+      headline: student.headline,
+      bio: student.bio,
+      organizationId: student.organization_id,
+      organization,
+      created_at: student.created_at,
+      auth_provider: student.auth_provider,
+      settings: student.settings ?? null
+    };
+
+    res.json(formattedStudent);
   } catch (error) {
-    handleRouteError(res, error);
+    console.error('Erreur récupération étudiant:', error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -421,7 +638,8 @@ router.put('/:studentId/settings', async (req, res) => {
     const updatedStudent = await studentService.updateSettings(studentId, settings);
     res.json(updatedStudent);
   } catch (error) {
-    handleRouteError(res, error);
+    console.error('[PUT /students/:id/settings]', error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -432,12 +650,7 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
     const { userId, whoCanPost, name, description } = req.body;
 
     // Vérification du créateur
-    if (!isPostgresConfigured() || !pgPool) {
-      return res.status(503).json({ error: 'PostgreSQL non configure' });
-    }
-
-    const groupResult = await pgPool.query('SELECT created_by FROM organization_groups WHERE id = $1 LIMIT 1', [groupId]);
-    const group = groupResult.rows[0] || null;
+    const { data: group } = await supabase.from('organization_groups').select('created_by').eq('id', groupId).single();
     if (!group || String(group.created_by) !== String(userId)) {
       return res.status(403).json({ error: "Seul l'administrateur peut modifier ces paramètres." });
     }
@@ -447,24 +660,15 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
     if (name) updateData.name = name;
     if (description !== undefined) updateData.description = description;
 
-    const entries = Object.entries(updateData);
-    if (entries.length > 0) {
-      const values = [];
-      const setClauses = entries.map(([key, value], index) => {
-        values.push(value);
-        return `${key} = $${index + 1}`;
-      });
-      values.push(groupId);
+    const { error } = await supabase
+      .from('organization_groups')
+      .update(updateData)
+      .eq('id', groupId);
 
-      await pgPool.query(
-        `UPDATE organization_groups SET ${setClauses.join(', ')} WHERE id = $${values.length}`,
-        values
-      );
-    }
-
+    if (error) throw error;
     res.json({ success: true, ...updateData });
   } catch (error) {
-    handleRouteError(res, error);
+    res.status(500).json({ error: error.message });
   }
 });
 

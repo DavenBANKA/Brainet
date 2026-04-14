@@ -46,6 +46,8 @@ import systemRoutes from './routes/systemRoutes.js';
 import announcementRoutes from './routes/announcementRoutes.js';
 import fluxRoutes from './routes/fluxRoutes.js';
 import badgeRoutes from './routes/badgeRoutes.js';
+import searchRoutes from './routes/searchRoutes.js';
+import postOpenGraphRoutes from './routes/postOpenGraphRoutes.js';
 
 import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
 import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
@@ -63,6 +65,9 @@ if (uploadsLegacyDir !== uploadsStaticDir) {
 if (uploadsRootLegacyDir !== uploadsStaticDir && uploadsRootLegacyDir !== uploadsLegacyDir) {
   app.use('/uploads', express.static(uploadsRootLegacyDir));
 }
+
+// Open Graph (prévisualisations WhatsApp / réseaux) — HTML statique pour /post/:id et /social?post=
+app.use(postOpenGraphRoutes);
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -92,6 +97,7 @@ app.use('/api/system', systemRoutes);
 app.use('/api/announcements', announcementRoutes);
 app.use('/api/flux', fluxRoutes);
 app.use('/api/badges', badgeRoutes);
+app.use('/api/social/search', searchRoutes);
 
 // Route de test
 app.get('/api/health', (req, res) => {

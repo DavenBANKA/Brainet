@@ -40,7 +40,7 @@ const NeuronBackground = ({ opacity = 0.2 }) => {
             draw() {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(59, 130, 246, ${opacity})`;
+                ctx.fillStyle = `rgba(18, 89, 163, ${opacity})`;
                 ctx.fill();
             }
         }
@@ -67,7 +67,7 @@ const NeuronBackground = ({ opacity = 0.2 }) => {
                         ctx.moveTo(p.x, p.y);
                         ctx.lineTo(p2.x, p2.y);
                         const connectionOpacity = (1 - (dist / connectionDistance)) * 0.15;
-                        ctx.strokeStyle = `rgba(59, 130, 246, ${connectionOpacity})`;
+                        ctx.strokeStyle = `rgba(18, 89, 163, ${connectionOpacity})`;
                         ctx.lineWidth = 0.8;
                         ctx.stroke();
                     }

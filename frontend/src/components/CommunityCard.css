@@ -1,0 +1,319 @@
+/* Community Card — vue dashboard « Communautés » */
+.community-card-pro {
+  background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 20px;
+  padding: 0;
+  margin-bottom: 0;
+  transition:
+    box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.25s ease,
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 1px 0 rgba(15, 23, 42, 0.04),
+    0 12px 40px rgba(15, 23, 42, 0.06);
+}
+
+.community-card-pro:hover {
+  border-color: rgba(12, 51, 102, 0.22);
+  box-shadow:
+    0 1px 0 rgba(12, 51, 102, 0.06),
+    0 20px 50px rgba(30, 64, 175, 0.1);
+  transform: translateY(-3px);
+}
+
+.community-card-pro.has-recent-activity {
+  border-color: rgba(12, 51, 102, 0.18);
+}
+
+/* Badge activité — sobre */
+.recent-activity-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(12, 51, 102, 0.09);
+  color: #0a2540;
+  padding: 5px 10px 5px 8px;
+  border-radius: 9999px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid rgba(12, 51, 102, 0.12);
+}
+
+.recent-activity-badge svg {
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.recent-activity-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+  flex-shrink: 0;
+}
+
+.community-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 20px 0;
+  margin-bottom: 12px;
+}
+
+.community-avatar-large {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #0f2854 0%, #0c3366 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow:
+    0 4px 14px rgba(30, 64, 175, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.community-avatar-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.community-info-main {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.community-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.community-meta {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin: 0;
+  font-weight: 500;
+}
+
+.community-description {
+  font-size: 0.875rem;
+  color: #334155;
+  line-height: 1.45;
+  margin: 0 20px 14px;
+  font-weight: 450;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.community-latest-post {
+  margin: 0 14px 16px;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.community-no-activity {
+  margin: 0 14px 16px;
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px dashed rgba(15, 23, 42, 0.08);
+}
+
+.no-activity-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(100, 116, 139, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+}
+
+.no-activity-text {
+  font-size: 0.85rem;
+  color: #64748b;
+  font-weight: 500;
+  margin: 0;
+}
+
+.latest-post-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.latest-post-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.post-author-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.post-author-mini img,
+.author-placeholder {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.author-placeholder {
+  background: #e2e8f0;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+
+.author-name-mini {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.post-content-preview {
+  font-size: 0.875rem;
+  color: #1e293b;
+  line-height: 1.35;
+  margin: 0;
+  font-weight: 450;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.post-has-media {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #0c3366;
+  font-weight: 700;
+}
+
+.post-has-media svg {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.community-card-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0 14px 16px;
+}
+
+.community-btn-primary,
+.community-btn-secondary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+  border: none;
+  font-family: inherit;
+}
+
+.community-btn-primary {
+  background: linear-gradient(180deg, #0a2540 0%, #082a52 100%);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(30, 64, 175, 0.25);
+}
+
+.community-btn-primary:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.community-btn-primary.joined {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+}
+
+.community-btn-secondary {
+  background: #fff;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.community-btn-secondary:hover {
+  background: #f8fafc;
+  border-color: rgba(12, 51, 102, 0.35);
+  color: #0a2540;
+}
+
+@media (max-width: 768px) {
+  .community-card-header {
+    padding: 16px 16px 0;
+  }
+
+  .community-description {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .community-latest-post,
+  .community-no-activity {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+
+  .community-card-actions {
+    flex-direction: column;
+    padding: 0 12px 14px;
+  }
+
+  .community-btn-primary,
+  .community-btn-secondary {
+    width: 100%;
+  }
+}

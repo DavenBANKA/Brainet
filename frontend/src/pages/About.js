@@ -1,24 +1,20 @@
 import React from 'react';
-import { ArrowLeft, Info, Building2, Users, Target } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Info, Building2, Users, Target } from 'lucide-react';
 import SEO from '../components/SEO';
+import PublicNav from '../components/PublicNav';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import './LegalPage.css';
 
 const About = () => {
-  const navigate = useNavigate();
-
   return (
-    <div className="legal-page">
+    <div className="legal-page legal-page--with-nav">
       <SEO 
         title="À propos de Brainet"
         description="Fondée en 2026, Brainet est le premier réseau social dédié à l'excellence. Un écosystème où l'interaction sociale rencontre l'intelligence artificielle."
         keywords="à propos brainet, lebrainet, réseau social éducatif, plateforme apprentissage, innovation éducative, IA éducation, réseau social afrique, african social network, social network africa"
         url="https://www.lebrainet.com/about"
       />
-      <button className="back-button" onClick={() => navigate(-1)}>
-        <ArrowLeft size={20} />
-        Retour
-      </button>
+      <PublicNav />
 
       <div className="legal-hero">
         <div className="legal-icon-wrapper">
@@ -105,10 +101,7 @@ const About = () => {
         </section>
       </div>
 
-      <div className="legal-footer">
-        <p>Dernière mise à jour : Janvier 2026</p>
-        <p>© 2026 Brainet Corporation</p>
-      </div>
+      <PublicLegalStrip />
     </div>
   );
 };

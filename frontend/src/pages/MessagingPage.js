@@ -9,26 +9,34 @@ import {
     Image as ImageIcon,
     Paperclip,
     Smile,
-    Phone,
     Video,
     Info,
     ChevronLeft,
-    User,
     Check,
     CheckCheck,
-    Clock,
     Shield,
     Mic,
-    MoreHorizontal,
     X,
     File as FileIcon,
-    Download
+    Download,
+    MapPin,
+    Trash2
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import formatDistanceToNow from 'date-fns/formatDistanceToNow';
+import AudioPlayer from '../components/AudioPlayer';
 import { fr } from 'date-fns/locale/fr';
 import BadgeIcon from '../components/BadgeIcon';
-import { getImageUrl } from '../utils/imageUtils';
+import LocationPicker from '../components/LocationPicker';
+import { getAvatarUrl, getMediaUrl } from '../utils/imageUtils';
+import { BrainetLoadCard } from '../components/RouteTransitionLoader';
+import {
+    MAX_VIDEO_DURATION_SEC,
+    MAX_VIDEO_SIZE_BYTES,
+    formatMaxVideoDurationLabel,
+    formatMaxVideoSizeLabel,
+    getVideoDurationFromFile
+} from '../constants/uploadLimits';
 import './MessagingPage.css';
 
 const MessagingPage = () => {
@@ -43,14 +51,30 @@ const MessagingPage = () => {
     const [sending, setSending] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+    const [showAttachMenu, setShowAttachMenu] = useState(false);
+    const [showLocationPicker, setShowLocationPicker] = useState(false);
+    const [selectedLocation, setSelectedLocation] = useState(null);
+    const [isRecording, setIsRecording] = useState(false);
+    const [recordingTime, setRecordingTime] = useState(0);
+    const [deletingId, setDeletingId] = useState(null);
     const messagesEndRef = useRef(null);
     const emojiPickerRef = useRef(null);
     const fileInputRef = useRef(null);
+    const imageInputRef = useRef(null);
+    const videoInputRef = useRef(null);
+    const documentInputRef = useRef(null);
+    const attachMenuRef = useRef(null);
+    const recordingIntervalRef = useRef(null);
+    const mediaRecorderRef = useRef(null);
+    const audioChunksRef = useRef([]);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target)) {
                 setShowEmojiPicker(false);
+            }
+            if (attachMenuRef.current && !attachMenuRef.current.contains(event.target)) {
+                setShowAttachMenu(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
@@ -149,7 +173,11 @@ const MessagingPage = () => {
     const handleSendMessage = async (e, type = 'text', content = null) => {
         if (e) e.preventDefault();
         const finalContent = content || newMessage;
-        if (!finalContent.trim() && type === 'text' && !content) return;
+        if (type === 'text') {
+            if (!finalContent.trim() && !content) return;
+        } else if (!String(finalContent || '').trim()) {
+            return;
+        }
         if (!activeConv) return;
 
         setSending(true);
@@ -172,16 +200,44 @@ const MessagingPage = () => {
         }
     };
 
-    const handleFileUpload = async (e) => {
+    const handleFileUpload = async (e, mediaType = 'document') => {
         const file = e.target.files[0];
         if (!file || !activeConv) return;
+
+        const resetInput = () => {
+            e.target.value = '';
+        };
+
+        if (file.type.startsWith('video/')) {
+            if (file.size > MAX_VIDEO_SIZE_BYTES) {
+                alert(`La vidéo est trop volumineuse (maximum ${formatMaxVideoSizeLabel()}).`);
+                resetInput();
+                return;
+            }
+            try {
+                const d = await getVideoDurationFromFile(file);
+                if (d > MAX_VIDEO_DURATION_SEC) {
+                    alert(`Vidéo trop longue (maximum ${formatMaxVideoDurationLabel()}).`);
+                    resetInput();
+                    return;
+                }
+            } catch {
+                alert('Impossible de lire la durée de cette vidéo. Essayez le format MP4.');
+                resetInput();
+                return;
+            }
+        }
 
         const formData = new FormData();
         formData.append('file', file);
 
         try {
             setSending(true);
-            const uploadRes = await axios.post('/upload/media', formData);
+            setShowAttachMenu(false);
+            const uploadRes = await axios.post('/upload/media', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+                timeout: 3 * 60 * 60 * 1000
+            });
             const { url, type, filename } = uploadRes.data;
 
             await handleSendMessage(null, type, url);
@@ -192,8 +248,153 @@ const MessagingPage = () => {
         }
     };
 
+    const handleLocationSelect = async (location) => {
+        if (!activeConv) return;
+        
+        try {
+            setSending(true);
+            setShowAttachMenu(false);
+            
+            // Envoyer la localisation comme message spécial
+            const locationText = `📍 ${location.address}\n${location.latitude}, ${location.longitude}`;
+            await handleSendMessage(null, 'location', locationText);
+            
+            setSelectedLocation(null);
+        } catch (error) {
+            console.error('Location send error:', error);
+        } finally {
+            setSending(false);
+        }
+    };
+
+    const startRecording = async () => {
+        if (isRecording) return;
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            
+            // Essayer d'utiliser un codec compatible
+            let options = { mimeType: 'audio/webm;codecs=opus' };
+            if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                console.log('⚠️ audio/webm;codecs=opus non supporté, essai audio/webm');
+                options = { mimeType: 'audio/webm' };
+                if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                    console.log('⚠️ audio/webm non supporté, utilisation du format par défaut');
+                    options = {};
+                }
+            }
+            
+            const mediaRecorder = new MediaRecorder(stream, options);
+            console.log('🎤 MediaRecorder créé avec:', mediaRecorder.mimeType);
+            mediaRecorderRef.current = mediaRecorder;
+            audioChunksRef.current = [];
+            
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    audioChunksRef.current.push(event.data);
+                }
+            };
+
+            mediaRecorder.onstop = async () => {
+                console.log('🎤 Enregistrement arrêté, chunks:', audioChunksRef.current.length);
+                console.log('🎤 Type MIME utilisé:', mediaRecorder.mimeType);
+                
+                // Arrêter le stream
+                stream.getTracks().forEach(track => track.stop());
+                
+                // Réinitialiser le compteur
+                setRecordingTime(0);
+                if (recordingIntervalRef.current) {
+                    clearInterval(recordingIntervalRef.current);
+                    recordingIntervalRef.current = null;
+                }
+                
+                // Upload seulement si on a des données
+                if (audioChunksRef.current.length > 0) {
+                    // Utiliser le type MIME du MediaRecorder
+                    const audioBlob = new Blob(audioChunksRef.current, { type: mediaRecorder.mimeType });
+                    console.log('🎤 Blob créé, taille:', audioBlob.size, 'type:', audioBlob.type);
+                    await uploadAudio(audioBlob);
+                } else {
+                    console.log('⚠️ Pas de données audio à uploader');
+                }
+                
+                // Nettoyer
+                audioChunksRef.current = [];
+            };
+
+            // Démarrer avec un timeslice de 100ms pour collecter les données régulièrement
+            mediaRecorder.start(100);
+            setIsRecording(true);
+            setRecordingTime(0);
+            
+            console.log('🎤 Enregistrement démarré');
+            
+            // Démarrer le compteur
+            recordingIntervalRef.current = setInterval(() => {
+                setRecordingTime(prev => prev + 1);
+            }, 1000);
+        } catch (error) {
+            console.error('Erreur enregistrement audio:', error);
+            alert('Impossible d\'accéder au microphone. Vérifiez les permissions.');
+        }
+    };
+
+    const stopRecording = () => {
+        if (mediaRecorderRef.current && isRecording && mediaRecorderRef.current.state === 'recording') {
+            mediaRecorderRef.current.stop();
+            setIsRecording(false);
+            if (recordingIntervalRef.current) {
+                clearInterval(recordingIntervalRef.current);
+                recordingIntervalRef.current = null;
+            }
+        }
+    };
+
+    const cancelRecording = () => {
+        console.log('❌ Annulation de l\'enregistrement');
+        if (mediaRecorderRef.current && isRecording) {
+            // Vider les chunks avant de stopper pour ne pas uploader
+            audioChunksRef.current = [];
+            
+            // Arrêter l'enregistrement
+            if (mediaRecorderRef.current.state === 'recording') {
+                mediaRecorderRef.current.stop();
+            }
+            setIsRecording(false);
+            setRecordingTime(0);
+            if (recordingIntervalRef.current) {
+                clearInterval(recordingIntervalRef.current);
+                recordingIntervalRef.current = null;
+            }
+        }
+    };
+
+    const uploadAudio = async (blob) => {
+        if (!activeConv) return;
+
+        const formData = new FormData();
+        formData.append('file', blob, `audio_${Date.now()}.webm`);
+
+        try {
+            setSending(true);
+            console.log('📤 Upload audio, taille:', blob.size);
+            const uploadRes = await axios.post('/upload/audio', formData);
+            console.log('✅ Upload réussi:', uploadRes.data);
+            const { url } = uploadRes.data;
+            console.log('🔗 URL audio:', url);
+
+            await handleSendMessage(null, 'audio', url);
+        } catch (error) {
+            console.error('Audio upload error:', error);
+            alert('Erreur lors de l\'envoi du vocal');
+        } finally {
+            setSending(false);
+        }
+    };
+
     const onEmojiClick = (emojiData) => {
         setNewMessage(prev => prev + emojiData.emoji);
+        setShowEmojiPicker(false);
     };
 
     // Helper for User ID display
@@ -221,12 +422,53 @@ const MessagingPage = () => {
 
     const clearSearch = () => setSearchTerm('');
 
-    if (loading) return (
-        <div className="messaging-loading">
-            <div className="elite-spinner"></div>
-            <p className="loading-text">SÉCURISATION DU RÉSEAU BRAINET...</p>
-        </div>
-    );
+    const getConversationPreview = (conv) => {
+        const lm = conv?.lastMessage;
+        if (!lm) return 'Nouvelle conversation';
+        const mt = lm.media_type || lm.mediaType;
+        const c = lm.content || '';
+        if (mt === 'audio' || (!mt && /\.webm($|\?)/i.test(c))) return 'Message vocal';
+        if (mt === 'image') return 'Photo';
+        if (mt === 'video') return 'Vidéo';
+        if (mt === 'document') return 'Document';
+        if (mt === 'location') return 'Position';
+        if (c.length > 80) return `${c.slice(0, 77)}…`;
+        return c || 'Message';
+    };
+
+    const handleMicOrSendClick = (e) => {
+        e.preventDefault();
+        if (isRecording) {
+            stopRecording();
+        } else {
+            startRecording();
+        }
+    };
+
+    const handleDeleteMessage = async (messageId) => {
+        if (!window.confirm('Supprimer ce message ?')) return;
+        try {
+            setDeletingId(messageId);
+            await axios.delete(`/messages/message/${messageId}`, {
+                params: { userId: user.id }
+            });
+            setMessages((prev) => prev.filter((m) => m.id !== messageId));
+            fetchConversations();
+        } catch (error) {
+            const msg = error.response?.data?.error || error.message || 'Suppression impossible';
+            alert(msg);
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="brainet-page-loading-shell messaging-loading-pro">
+                <BrainetLoadCard message="Chargement de vos conversations…" title="Messenger" />
+            </div>
+        );
+    }
 
     return (
         <div className="messaging-page">
@@ -234,17 +476,30 @@ const MessagingPage = () => {
                 {/* SIDEBAR */}
                 <aside className={`messaging-sidebar ${activeConv ? 'hidden-mobile' : ''}`}>
                     <div className="sidebar-header">
+                        <button
+                            type="button"
+                            className="messenger-back-dashboard"
+                            onClick={() => navigate('/dashboard')}
+                            aria-label="Retour au tableau de bord"
+                            title="Retour"
+                        >
+                            <ChevronLeft size={22} strokeWidth={2.25} />
+                        </button>
+                        <div className="sidebar-header-title">
+                            <h1>Discussions</h1>
+                            <span className="sidebar-header-sub">Brainet Messenger</span>
+                        </div>
                         <div className="user-avatar-small">
                             {user?.avatar_url ? (
-                                <img src={getImageUrl(user.avatar_url)} alt="Moi" />
+                                <img src={getAvatarUrl(user.avatar_url) || undefined} alt="Moi" />
                             ) : (
                                 <div className="avatar-placeholder-small">{user?.name?.[0]?.toUpperCase() || 'M'}</div>
                             )}
                         </div>
                         <div className="header-actions">
-                            <Clock size={20} title="Statut" className="action-icon" />
-                            <Smile size={20} title="Nouveaux message" className="action-icon" />
-                            <MoreVertical size={20} title="Menu" className="action-icon" />
+                            <button type="button" className="header-icon-btn" aria-label="Menu" title="Menu">
+                                <MoreVertical size={20} />
+                            </button>
                         </div>
                     </div>
 
@@ -268,7 +523,7 @@ const MessagingPage = () => {
                                 >
                                     <div className="conv-avatar">
                                         {conv.otherParticipant.avatar_url ? (
-                                            <img src={getImageUrl(conv.otherParticipant.avatar_url)} alt="" />
+                                            <img src={getAvatarUrl(conv.otherParticipant.avatar_url) || undefined} alt="" />
                                         ) : (
                                             <div className="avatar-placeholder">{getAvatarLetter(conv.otherParticipant)}</div>
                                         )}
@@ -287,7 +542,7 @@ const MessagingPage = () => {
                                         </div>
                                         <div className="conv-bottom">
                                             <p className="last-message">
-                                                {conv.lastMessage ? conv.lastMessage.content : 'Nouvelle conversation'}
+                                                {getConversationPreview(conv)}
                                             </p>
                                             {conv.unread_count > 0 && <span className="unread-badge">{conv.unread_count}</span>}
                                         </div>
@@ -321,7 +576,7 @@ const MessagingPage = () => {
                                     </button>
                                     <div className="chat-avatar">
                                         {activeConv.otherParticipant.avatar_url ? (
-                                            <img src={getImageUrl(activeConv.otherParticipant.avatar_url)} alt="" />
+                                            <img src={getAvatarUrl(activeConv.otherParticipant.avatar_url) || undefined} alt="" />
                                         ) : (
                                             <div className="avatar-placeholder">{getAvatarLetter(activeConv.otherParticipant)}</div>
                                         )}
@@ -333,11 +588,13 @@ const MessagingPage = () => {
                                                 <BadgeIcon type={activeConv.otherParticipant.badge_type} size={35} />
                                             )}
                                         </div>
-                                        <span>Cliquez ici pour plus d'infos</span>
+                                        <span className="chat-user-subtitle">En ligne sur Brainet</span>
                                     </div>
                                 </div>
                                 <div className="header-right">
-                                    <Info size={20} className="action-icon" />
+                                    <button type="button" className="header-icon-btn" aria-label="Infos" title="Infos">
+                                        <Info size={20} />
+                                    </button>
                                 </div>
                             </header>
 
@@ -362,21 +619,50 @@ const MessagingPage = () => {
                                                         </div>
                                                     </div>
                                                 )}
-                                                <div className="message-bubble">
+                                                <div className={`message-bubble ${isOwn ? 'message-bubble-own' : ''}`}>
+                                                    {isOwn && (
+                                                        <button
+                                                            type="button"
+                                                            className="message-delete-btn"
+                                                            title="Supprimer le message"
+                                                            aria-label="Supprimer le message"
+                                                            disabled={deletingId === msg.id}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleDeleteMessage(msg.id);
+                                                            }}
+                                                        >
+                                                            <Trash2 size={15} strokeWidth={2} />
+                                                        </button>
+                                                    )}
                                                     {msg.media_type === 'image' ? (
                                                         <div className="message-image">
-                                                            <img src={getImageUrl(msg.content)} alt="Envoi" />
+                                                            <img src={getMediaUrl(msg.content)} alt="Envoi" />
                                                         </div>
                                                     ) : msg.media_type === 'video' ? (
                                                         <div className="message-video">
-                                                            <video controls src={getImageUrl(msg.content)} />
+                                                            <video controls src={getMediaUrl(msg.content)} />
                                                         </div>
                                                     ) : msg.media_type === 'document' ? (
-                                                        <a href={getImageUrl(msg.content)} target="_blank" rel="noopener noreferrer" className="message-file">
+                                                        <a href={getMediaUrl(msg.content)} target="_blank" rel="noopener noreferrer" className="message-file">
                                                             <FileIcon size={24} />
                                                             <span>Document</span>
                                                             <Download size={18} />
                                                         </a>
+                                                    ) : msg.media_type === 'audio' ? (
+                                                        <AudioPlayer 
+                                                            src={msg.content}
+                                                            isSent={String(msg.sender_id) === String(user?.id) || String(msg.sender_id) === String(user?.uid)}
+                                                        />
+                                                    ) : msg.media_type === 'location' ? (
+                                                        <div className="message-location">
+                                                            <MapPin size={20} />
+                                                            <div className="location-text">
+                                                                {msg.content.split('\n').map((line, i) => (
+                                                                    <div key={i}>{line}</div>
+                                                                ))}
+                                                            </div>
+                                                        </div>
                                                     ) : (
                                                         <p>{msg.content}</p>
                                                     )}
@@ -395,44 +681,173 @@ const MessagingPage = () => {
                             </div>
 
                             <footer className="chat-footer">
-                                <div className="input-actions-left">
+                                <div className="modern-input-wrapper">
+                                    {/* Hidden file inputs */}
                                     <input
                                         type="file"
+                                        accept="image/*"
                                         style={{ display: 'none' }}
-                                        ref={fileInputRef}
-                                        onChange={handleFileUpload}
+                                        ref={imageInputRef}
+                                        onChange={(e) => handleFileUpload(e, 'image')}
                                     />
-                                    <ImageIcon size={22} className="action-icon" onClick={() => fileInputRef.current.click()} />
-                                    <Paperclip size={22} className="action-icon" onClick={() => fileInputRef.current.click()} />
+                                    <input
+                                        type="file"
+                                        accept="video/*"
+                                        style={{ display: 'none' }}
+                                        ref={videoInputRef}
+                                        onChange={(e) => handleFileUpload(e, 'video')}
+                                    />
+                                    <input
+                                        type="file"
+                                        accept=".pdf,.doc,.docx,.txt,.xlsx,.xls,.ppt,.pptx"
+                                        style={{ display: 'none' }}
+                                        ref={documentInputRef}
+                                        onChange={(e) => handleFileUpload(e, 'document')}
+                                    />
+
+                                    {/* Attach Menu */}
                                     <div className="emoji-picker-container" ref={emojiPickerRef}>
-                                        <Smile
-                                            size={22}
-                                            className={`action-icon ${showEmojiPicker ? 'active' : ''}`}
+                                        <button
+                                            type="button"
+                                            className="emoji-trigger-btn"
                                             onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                                        />
+                                            aria-label="Emoji"
+                                        >
+                                            <Smile size={24} />
+                                        </button>
                                         {showEmojiPicker && (
                                             <div className="emoji-picker-overlay animate-slide-up">
-                                                <EmojiPicker
-                                                    onEmojiClick={onEmojiClick}
-                                                    width={320}
-                                                    height={400}
-                                                    searchPlaceholder="Rechercher..."
-                                                />
+                                                <EmojiPicker onEmojiClick={onEmojiClick} theme="light" lazyLoadEmojis />
                                             </div>
                                         )}
                                     </div>
-                                </div>
-                                <form className="chat-input-form" onSubmit={handleSendMessage}>
-                                    <input
-                                        type="text"
-                                        placeholder="Écrivez votre message..."
-                                        value={newMessage}
-                                        onChange={(e) => setNewMessage(e.target.value)}
+
+                                    <div className="attach-menu-container" ref={attachMenuRef}>
+                                        <button 
+                                            className="attach-btn"
+                                            onClick={() => setShowAttachMenu(!showAttachMenu)}
+                                            type="button"
+                                            aria-label="Pièces jointes"
+                                        >
+                                            <Paperclip size={22} strokeWidth={2} />
+                                        </button>
+                                        
+                                        {showAttachMenu && (
+                                            <div className="attach-menu-popup">
+                                                <button 
+                                                    className="attach-menu-item"
+                                                    onClick={() => {
+                                                        documentInputRef.current.click();
+                                                        setShowAttachMenu(false);
+                                                    }}
+                                                >
+                                                    <div className="attach-icon document">
+                                                        <FileIcon size={20} />
+                                                    </div>
+                                                    <span>Document</span>
+                                                </button>
+                                                <button 
+                                                    className="attach-menu-item"
+                                                    onClick={() => {
+                                                        videoInputRef.current.click();
+                                                        setShowAttachMenu(false);
+                                                    }}
+                                                >
+                                                    <div className="attach-icon video">
+                                                        <Video size={20} />
+                                                    </div>
+                                                    <span>Vidéo</span>
+                                                </button>
+                                                <button 
+                                                    className="attach-menu-item"
+                                                    onClick={() => {
+                                                        imageInputRef.current.click();
+                                                        setShowAttachMenu(false);
+                                                    }}
+                                                >
+                                                    <div className="attach-icon image">
+                                                        <ImageIcon size={20} />
+                                                    </div>
+                                                    <span>Image</span>
+                                                </button>
+                                                <button 
+                                                    className="attach-menu-item"
+                                                    onClick={() => {
+                                                        setShowLocationPicker(true);
+                                                        setShowAttachMenu(false);
+                                                    }}
+                                                >
+                                                    <div className="attach-icon location">
+                                                        <MapPin size={20} />
+                                                    </div>
+                                                    <span>Localisation</span>
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Location Picker Modal */}
+                                    <LocationPicker
+                                        isOpen={showLocationPicker}
+                                        onClose={() => setShowLocationPicker(false)}
+                                        onLocationSelect={handleLocationSelect}
                                     />
-                                    <button type="submit" disabled={!newMessage.trim() || sending}>
-                                        <Send size={20} />
-                                    </button>
-                                </form>
+
+                                    {/* Input Form */}
+                                    <form className="modern-input-form" onSubmit={handleSendMessage}>
+                                        {isRecording ? (
+                                            <div className="recording-interface">
+                                                <button 
+                                                    type="button"
+                                                    className="cancel-recording-btn"
+                                                    onClick={cancelRecording}
+                                                    aria-label="Annuler le vocal"
+                                                    title="Supprimer"
+                                                >
+                                                    <X size={20} />
+                                                </button>
+                                                <div className="recording-indicator">
+                                                    <div className="recording-dot" aria-hidden />
+                                                    <span className="recording-time">
+                                                        {Math.floor(recordingTime / 60)}:{(recordingTime % 60).toString().padStart(2, '0')}
+                                                    </span>
+                                                </div>
+                                                <span className="recording-text">Enregistrement… appuyez sur <strong>Envoyer</strong> pour terminer</span>
+                                            </div>
+                                        ) : (
+                                            <input
+                                                type="text"
+                                                placeholder="Écrivez votre message..."
+                                                value={newMessage}
+                                                onChange={(e) => setNewMessage(e.target.value)}
+                                            />
+                                        )}
+                                    </form>
+
+                                    {/* Right Actions */}
+                                    <div className="input-right-actions">
+                                        {!newMessage.trim() && !sending ? (
+                                            <button 
+                                                className={`audio-btn ${isRecording ? 'recording send-mode' : ''}`}
+                                                type="button"
+                                                onClick={handleMicOrSendClick}
+                                                title={isRecording ? 'Envoyer le message vocal' : 'Enregistrer un message vocal'}
+                                                aria-label={isRecording ? 'Envoyer le vocal' : 'Démarrer l\'enregistrement vocal'}
+                                            >
+                                                {isRecording ? <Send size={22} /> : <Mic size={22} />}
+                                            </button>
+                                        ) : (
+                                            <button 
+                                                className="send-btn-modern"
+                                                onClick={handleSendMessage}
+                                                disabled={!newMessage.trim() || sending}
+                                                type="button"
+                                            >
+                                                <Send size={20} />
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
                             </footer>
                         </>
                     ) : (

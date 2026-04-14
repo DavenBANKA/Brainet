@@ -41,7 +41,7 @@
     right: -2px;
     background: #ef4444;
     color: white;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 900;
     min-width: 16px;
     height: 16px;
@@ -51,6 +51,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    max-width: 32px;
 }
 
 .notif-dropdown-elite {

@@ -1,0 +1,5 @@
+/* Fond unifié — pages publiques, infos, légales */
+:root {
+  --public-surface-gradient: linear-gradient(165deg, #f4f7fc 0%, #e9edf5 42%, #e4eaf0 100%);
+  --public-surface-fallback: #e8edf5;
+}

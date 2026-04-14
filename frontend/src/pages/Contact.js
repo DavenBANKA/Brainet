@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import PublicNav from '../components/PublicNav';
-import PublicFooter from '../components/PublicFooter';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
 import './InfoPages.css';
 
@@ -144,7 +144,7 @@ const Contact = () => {
         </div>
       </div>
 
-      <PublicFooter />
+      <PublicLegalStrip />
     </div>
   );
 };

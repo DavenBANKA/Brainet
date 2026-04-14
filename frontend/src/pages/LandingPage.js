@@ -18,7 +18,7 @@ import {
   Lock
 } from 'lucide-react';
 import PublicNav from '../components/PublicNav';
-import PublicFooter from '../components/PublicFooter';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
 import './LandingPage.css';
 
@@ -202,7 +202,7 @@ const LandingPage = () => {
         </div>
       </section>
 
-      <PublicFooter />
+      <PublicLegalStrip />
     </div>
   );
 };

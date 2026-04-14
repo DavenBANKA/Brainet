@@ -2,9 +2,12 @@ import React from 'react';
 import { Target, Zap, Award, CheckCircle2, ArrowRight, ShieldCheck, Sparkles, Command } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
-import PublicFooter from '../components/PublicFooter';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
 import './SolutionPages.css';
+
+/** Alias : même composant que PublicLegalStrip (nom PublicFooter toléré par ESLint). */
+const PublicFooter = PublicLegalStrip;
 
 const SolutionsIndividuels = () => {
     const navigate = useNavigate();

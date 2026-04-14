@@ -2,21 +2,7 @@
  * Utility functions for handling image URLs
  */
 
-const resolveApiBaseUrl = () => {
-  if (process.env.REACT_APP_API_URL) return process.env.REACT_APP_API_URL;
-
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname;
-    const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
-    return isLocalHost ? 'http://localhost:5000/api' : `${window.location.origin}/api`;
-  }
-
-  return 'http://localhost:5000/api';
-};
-
-export const getApiBaseUrl = () => resolveApiBaseUrl();
-
-export const getAssetBaseUrl = () => getApiBaseUrl().replace(/\/api\/?$/, '');
+const API_BASE_URL = process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
 /**
  * Get the full URL for an avatar image
@@ -32,8 +18,7 @@ export const getAvatarUrl = (avatarUrl) => {
   }
   
   // If it's a relative path, prepend the API base URL
-  const assetBaseUrl = getAssetBaseUrl();
-  return `${assetBaseUrl}${avatarUrl.startsWith('/') ? '' : '/'}${avatarUrl}`;
+  return `${API_BASE_URL}${avatarUrl.startsWith('/') ? '' : '/'}${avatarUrl}`;
 };
 
 /**
@@ -45,11 +30,19 @@ export const getImageUrl = (imagePath) => {
   return getAvatarUrl(imagePath);
 };
 
-const imageUtils = {
-  getApiBaseUrl,
-  getAssetBaseUrl,
-  getAvatarUrl,
-  getImageUrl
+/** URL absolue pour médias (messages, pièces jointes) — gère chemins relatifs, R2, blob/data. */
+export const getMediaUrl = (path) => {
+  if (path == null || typeof path !== 'string') return '';
+  const p = path.trim();
+  if (!p) return '';
+  if (p.startsWith('http://') || p.startsWith('https://') || p.startsWith('blob:') || p.startsWith('data:')) {
+    return p;
+  }
+  return `${API_BASE_URL}${p.startsWith('/') ? '' : '/'}${p}`;
 };
 
-export default imageUtils;
+export default {
+  getAvatarUrl,
+  getImageUrl,
+  getMediaUrl
+};

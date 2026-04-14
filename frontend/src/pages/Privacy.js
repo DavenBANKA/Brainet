@@ -1,12 +1,11 @@
 import React from 'react';
-import { Shield, Lock, Eye, FileText, ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Shield } from 'lucide-react';
 import SEO from '../components/SEO';
+import PublicNav from '../components/PublicNav';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import './SolutionPages.css';
 
 const Privacy = () => {
-  const navigate = useNavigate();
-
   return (
     <div className="info-page-pro">
       <SEO 
@@ -14,6 +13,7 @@ const Privacy = () => {
         description="Politique de confidentialité Brainet : protection des données personnelles, sécurité RGPD, chiffrement AES-256. Vos informations sont protégées."
         url="https://www.lebrainet.com/privacy"
       />
+      <PublicNav />
       {/* º LEGAL HERO */}
       <header className="info-hero-hq">
         <div className="hq-bg-mask">
@@ -67,6 +67,8 @@ const Privacy = () => {
           </div>
         </div>
       </section>
+
+      <PublicLegalStrip />
     </div>
   );
 };

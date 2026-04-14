@@ -1,0 +1,337 @@
+/* Vue « Following » — suggestions premium */
+
+.follow-suggestions-root {
+  width: 100%;
+  padding: 0 0 8px;
+}
+
+.follow-suggestions-root--loading .follow-suggestions-loading {
+  min-height: 200px;
+}
+
+.following-view-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 20px 18px;
+  background: linear-gradient(135deg, rgba(12, 51, 102, 0.07) 0%, rgba(15, 23, 42, 0.03) 50%, rgba(255, 255, 255, 0.5) 100%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.following-view-hero--muted {
+  opacity: 0.95;
+}
+
+.following-view-hero-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #fff 0%, #f1f5f9 100%);
+  color: #0c3366;
+  border: 1px solid rgba(12, 51, 102, 0.15);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 8px 24px rgba(30, 64, 175, 0.08);
+}
+
+.following-view-hero-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.following-view-kicker {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.following-view-title {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.following-view-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #475569;
+  font-weight: 450;
+  max-width: 42rem;
+}
+
+.following-stats-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.02em;
+  background: rgba(248, 250, 252, 0.9);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+}
+
+.following-stats-strip svg {
+  color: #0c3366;
+  flex-shrink: 0;
+}
+
+.following-suggestions-grid {
+  list-style: none;
+  margin: 0;
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.suggestion-card-pro {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 14px 14px;
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 16px;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.3s ease,
+    transform 0.25s ease;
+}
+
+.suggestion-card-pro:hover {
+  border-color: rgba(12, 51, 102, 0.2);
+  box-shadow:
+    0 1px 0 rgba(12, 51, 102, 0.06),
+    0 12px 32px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
+}
+
+.suggestion-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.suggestion-avatar-pro {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #e2e8f0, #f1f5f9);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.suggestion-avatar-pro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.suggestion-avatar-initial {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #475569;
+}
+
+.suggestion-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.suggestion-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+
+.suggestion-display-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.suggestion-card-main:hover .suggestion-display-name {
+  color: #082a52;
+}
+
+.suggestion-handle {
+  display: block;
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.suggestion-bio-pro {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: #475569;
+  font-weight: 450;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.follow-btn-pro {
+  align-self: center;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #0f172a;
+  color: #fff;
+  font-family: inherit;
+}
+
+.follow-btn-pro:hover:not(:disabled) {
+  background: #1e293b;
+  transform: translateY(-1px);
+}
+
+.follow-btn-pro:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.follow-btn-pro.is-following {
+  background: #fff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.follow-btn-pro.is-following:hover:not(:disabled) {
+  border-color: rgba(220, 38, 38, 0.45);
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.follow-suggestions-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px 56px;
+  text-align: center;
+}
+
+.follow-suggestions-loading p {
+  margin-top: 14px;
+  font-size: 0.88rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.follow-suggestions-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 24px 48px;
+}
+
+.following-empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(100, 116, 139, 0.1);
+  color: #64748b;
+  margin-bottom: 16px;
+}
+
+.follow-suggestions-empty h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+}
+
+.follow-suggestions-empty p {
+  font-size: 0.88rem;
+  color: #64748b;
+  margin: 0;
+  max-width: 22rem;
+  line-height: 1.45;
+}
+
+.spinner-large {
+  animation: fs-spin 0.9s linear infinite;
+  color: #0c3366;
+}
+
+.spinner-mini {
+  animation: fs-spin 0.9s linear infinite;
+}
+
+@keyframes fs-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .suggestion-card-pro {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .follow-btn-pro {
+    width: 100%;
+    align-self: stretch;
+  }
+}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import PublicNav from '../components/PublicNav';
-import PublicFooter from '../components/PublicFooter';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
 import './InfoPages.css';
 
@@ -103,7 +103,7 @@ const Blog = () => {
         </section>
       </div>
 
-      <PublicFooter />
+      <PublicLegalStrip />
     </div>
   );
 };

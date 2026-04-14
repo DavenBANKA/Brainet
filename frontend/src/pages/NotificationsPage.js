@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import {
-    Bell,
+    BellRing,
     MessageSquare,
     Users,
     UserPlus,
@@ -15,14 +15,26 @@ import {
     Clock,
     ShieldCheck,
     Zap,
-    Briefcase
+    Briefcase,
+    X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { BrainetLoadCard } from '../components/RouteTransitionLoader';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { useNavigate } from 'react-router-dom';
 import './NotificationsPage.css';
 
-import { useNavigate } from 'react-router-dom';
+const ICON_STROKE = 2.25;
+const ICON_SIZE = 22;
+
+const FILTER_LABELS = {
+    all: { title: "Fil d'alertes", desc: 'Toute votre activité récente' },
+    messages: { title: 'Messages directs', desc: 'Conversations et mentions' },
+    communities: { title: 'Communautés', desc: 'Groupes et invitations' },
+    interactions: { title: 'Interactions', desc: 'J’aime, commentaires, partages' },
+    network: { title: 'Mon réseau', desc: 'Abonnements et connexions' }
+};
 
 const NotificationsPage = () => {
     const { user } = useAuth();
@@ -32,29 +44,42 @@ const NotificationsPage = () => {
     const [filter, setFilter] = useState('all');
     const [showOptions, setShowOptions] = useState(false);
     const [isMarkingAll, setIsMarkingAll] = useState(false);
+    const [deletingId, setDeletingId] = useState(null);
+    const [isPurgingAll, setIsPurgingAll] = useState(false);
+    const [confirmPurgeOpen, setConfirmPurgeOpen] = useState(false);
+    const menuRef = useRef(null);
 
-    useEffect(() => {
-        if (user?.id) {
-            loadNotifications();
-        }
-    }, [user?.id]);
-
-    const loadNotifications = async () => {
+    const loadNotifications = useCallback(async () => {
+        if (!user?.id) return;
         try {
             setLoading(true);
             const response = await axios.get(`/students/${user.id}/notifications`);
             setNotifications(response.data);
-            setLoading(false);
         } catch (error) {
             console.error('Erreur notifications:', error);
+        } finally {
             setLoading(false);
         }
-    };
+    }, [user?.id]);
+
+    useEffect(() => {
+        loadNotifications();
+    }, [loadNotifications]);
+
+    useEffect(() => {
+        const onDoc = (e) => {
+            if (menuRef.current && !menuRef.current.contains(e.target)) {
+                setShowOptions(false);
+            }
+        };
+        document.addEventListener('mousedown', onDoc);
+        return () => document.removeEventListener('mousedown', onDoc);
+    }, []);
 
     const markAsRead = async (id) => {
         try {
             await axios.put(`/students/${user.id}/notifications/${id}/read`);
-            setNotifications(notifications.map(n => n.id === id ? { ...n, read: true } : n));
+            setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
         } catch (error) {
             console.error('Error marking as read:', error);
         }
@@ -64,174 +89,310 @@ const NotificationsPage = () => {
         try {
             setIsMarkingAll(true);
             await axios.put(`/students/${user.id}/notifications/read-all`);
-            // Dynamic update with a slight delay for visual feedback
             setTimeout(() => {
-                setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+                setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
                 setIsMarkingAll(false);
-            }, 600);
+            }, 400);
         } catch (error) {
             console.error('Error marking all read:', error);
             setIsMarkingAll(false);
         }
     };
 
+    const deleteOne = async (id, e) => {
+        e?.stopPropagation();
+        try {
+            setDeletingId(id);
+            await axios.delete(`/students/${user.id}/notifications/${id}`);
+            setNotifications((prev) => prev.filter((n) => n.id !== id));
+        } catch (error) {
+            console.error('Erreur suppression alerte:', error);
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
+    const deleteAll = async () => {
+        try {
+            setIsPurgingAll(true);
+            await axios.delete(`/students/${user.id}/notifications/all`);
+            setNotifications([]);
+            setConfirmPurgeOpen(false);
+            setShowOptions(false);
+        } catch (error) {
+            console.error('Erreur suppression totale:', error);
+        } finally {
+            setIsPurgingAll(false);
+        }
+    };
+
     const getIcon = (type) => {
         switch (type) {
-            case 'like': return <Heart size={20} className="notif-style-icon like" fill="#ef4444" />;
-            case 'comment': return <MessageCircle size={20} className="notif-style-icon comment" />;
-            case 'repost': return <Share2 size={20} className="notif-style-icon repost" />;
-            case 'follow': return <UserPlus size={20} className="notif-style-icon follow" />;
-            case 'group_invitation': return <Users size={20} className="notif-style-icon community" />;
-            case 'direct_message': return <MessageSquare size={20} className="notif-style-icon dm" />;
+            case 'like':
+                return <Heart size={ICON_SIZE} strokeWidth={ICON_STROKE} className="alerts-icon alerts-icon--like" fill="none" />;
+            case 'comment':
+                return <MessageCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="alerts-icon alerts-icon--comment" />;
+            case 'repost':
+                return <Share2 size={ICON_SIZE} strokeWidth={ICON_STROKE} className="alerts-icon alerts-icon--repost" />;
+            case 'follow':
+                return <UserPlus size={ICON_SIZE} strokeWidth={ICON_STROKE} className="alerts-icon alerts-icon--follow" />;
+            case 'group_invitation':
+                return <Users size={ICON_SIZE} strokeWidth={ICON_STROKE} className="alerts-icon alerts-icon--community" />;
+            case 'direct_message':
+                return <MessageSquare size={ICON_SIZE} strokeWidth={ICON_STROKE} className="alerts-icon alerts-icon--dm" />;
             case 'group_message':
-            case 'community_message': return <Briefcase size={20} className="notif-style-icon group" />;
-            default: return <Bell size={20} className="notif-style-icon default" />;
+            case 'community_message':
+                return <Briefcase size={ICON_SIZE} strokeWidth={ICON_STROKE} className="alerts-icon alerts-icon--group" />;
+            default:
+                return <BellRing size={ICON_SIZE} strokeWidth={ICON_STROKE} className="alerts-icon alerts-icon--default" />;
         }
     };
 
     const categoriseNotif = (n) => {
         if (filter === 'all') return true;
         if (filter === 'messages' && n.type === 'direct_message') return true;
-        if (filter === 'communities' && (n.type === 'group_invitation' || n.type === 'group_message' || n.type === 'community_message')) return true;
+        if (
+            filter === 'communities' &&
+            (n.type === 'group_invitation' || n.type === 'group_message' || n.type === 'community_message')
+        )
+            return true;
         if (filter === 'interactions' && (n.type === 'like' || n.type === 'comment' || n.type === 'repost')) return true;
         if (filter === 'network' && n.type === 'follow') return true;
         return false;
     };
 
     const filteredNotifs = notifications.filter(categoriseNotif);
+    const unreadInFilter = filteredNotifs.filter((n) => !n.read).length;
+    const hasAny = notifications.length > 0;
 
-    if (loading) return (
-        <div className="notifications-loading">
-            <div className="elite-spinner"></div>
-            <p>SYNCHRONISATION DE VOTRE RÉSEAU...</p>
-        </div>
-    );
+    if (loading) {
+        return (
+            <div className="brainet-page-loading-shell alerts-loading-shell">
+                <BrainetLoadCard message="Chargement de vos alertes…" title="Alertes" />
+            </div>
+        );
+    }
 
     return (
-        <div className="notifications-page">
-            <div className="notif-container">
-                <aside className="notif-sidebar">
-                    <div className="sidebar-header-elite">
-                        <Bell size={24} className="header-icon" />
-                        <h2>Notifications</h2>
+        <div className="alerts-hub-page">
+            <div className="alerts-hub-inner">
+                <aside className="alerts-hub-aside">
+                    <div className="alerts-hub-brand">
+                        <div className="alerts-hub-logo" aria-hidden>
+                            <BellRing size={28} strokeWidth={ICON_STROKE} />
+                        </div>
+                        <div>
+                            <h1 className="alerts-hub-title">Alertes</h1>
+                            <p className="alerts-hub-tagline">Centre de signaux Brainet</p>
+                        </div>
                     </div>
 
-                    <nav className="notif-nav-pro">
-                        <button className={`nav-item-pro ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
+                    <nav className="alerts-hub-nav" aria-label="Filtrer les alertes">
+                        <button
+                            type="button"
+                            className={`alerts-nav-btn ${filter === 'all' ? 'is-active' : ''}`}
+                            onClick={() => setFilter('all')}
+                        >
                             <Zap size={18} />
-                            <span>Toutes les notifications</span>
+                            <span>Toutes</span>
                         </button>
-                        <button className={`nav-item-pro ${filter === 'messages' ? 'active' : ''}`} onClick={() => setFilter('messages')}>
+                        <button
+                            type="button"
+                            className={`alerts-nav-btn ${filter === 'messages' ? 'is-active' : ''}`}
+                            onClick={() => setFilter('messages')}
+                        >
                             <MessageSquare size={18} />
-                            <span>Messages Directs</span>
+                            <span>Messages</span>
                         </button>
-                        <button className={`nav-item-pro ${filter === 'communities' ? 'active' : ''}`} onClick={() => setFilter('communities')}>
+                        <button
+                            type="button"
+                            className={`alerts-nav-btn ${filter === 'communities' ? 'is-active' : ''}`}
+                            onClick={() => setFilter('communities')}
+                        >
                             <Users size={18} />
                             <span>Communautés</span>
                         </button>
-                        <button className={`nav-item-pro ${filter === 'interactions' ? 'active' : ''}`} onClick={() => setFilter('interactions')}>
+                        <button
+                            type="button"
+                            className={`alerts-nav-btn ${filter === 'interactions' ? 'is-active' : ''}`}
+                            onClick={() => setFilter('interactions')}
+                        >
                             <Heart size={18} />
                             <span>Interactions</span>
                         </button>
-                        <button className={`nav-item-pro ${filter === 'network' ? 'active' : ''}`} onClick={() => setFilter('network')}>
+                        <button
+                            type="button"
+                            className={`alerts-nav-btn ${filter === 'network' ? 'is-active' : ''}`}
+                            onClick={() => setFilter('network')}
+                        >
                             <UserPlus size={18} />
-                            <span>Mon Réseau</span>
+                            <span>Réseau</span>
                         </button>
                     </nav>
 
-                    <div className="notif-settings-card shadow-pro">
-                        <div className="settings-header">
+                    <div className="alerts-hub-privacy">
+                        <div className="alerts-privacy-head">
                             <ShieldCheck size={18} />
-                            <strong>Confidentialité</strong>
+                            <span>Confidentialité</span>
                         </div>
-                        <p>Vos alertes sont chiffrées et sécurisées par Brainet.</p>
-                        <button className="settings-btn-lite" onClick={() => navigate('/dashboard/settings')}>
+                        <p className="alerts-privacy-text">Vos alertes sont associées à votre compte et peuvent être effacées à tout moment.</p>
+                        <button type="button" className="alerts-privacy-link" onClick={() => navigate('/dashboard/settings')}>
                             <Settings size={14} />
-                            Paramètres d'alerte
+                            Paramètres
                         </button>
                     </div>
                 </aside>
 
-                <main className="notif-content-area">
-                    <header className="content-header-pro shadow-pro">
-                        <div className="header-text">
-                            <h3>{filter === 'all' ? 'Fil d\'actualité récent' : filter.charAt(0).toUpperCase() + filter.slice(1)}</h3>
-                            <p>{filteredNotifs.length} notification{filteredNotifs.length > 1 ? 's' : ''}</p>
+                <main className="alerts-hub-main">
+                    <header className="alerts-hub-toolbar">
+                        <div className="alerts-toolbar-text">
+                            <h2 className="alerts-section-heading">{FILTER_LABELS[filter].title}</h2>
+                            <p className="alerts-section-desc">{FILTER_LABELS[filter].desc}</p>
+                            <p className="alerts-section-meta">
+                                {filteredNotifs.length} alerte{filteredNotifs.length !== 1 ? 's' : ''}
+                                {unreadInFilter > 0 ? ` · ${unreadInFilter} non lue${unreadInFilter > 1 ? 's' : ''}` : ''}
+                            </p>
                         </div>
-                        <div className="header-actions-pro">
+                        <div className="alerts-toolbar-actions" ref={menuRef}>
                             <button
-                                className={`mark-all-read-pro ${isMarkingAll ? 'loading' : ''}`}
+                                type="button"
+                                className={`alerts-btn alerts-btn--ghost ${isMarkingAll ? 'is-loading' : ''}`}
                                 onClick={markAllRead}
-                                disabled={isMarkingAll || filteredNotifs.every(n => n.read)}
+                                disabled={isMarkingAll || filteredNotifs.length === 0 || filteredNotifs.every((n) => n.read)}
                             >
-                                {isMarkingAll ? <div className="spinner-mini"></div> : <CheckCircle size={16} />}
-                                {isMarkingAll ? 'Traitement...' : 'Tout marquer comme lu'}
+                                {isMarkingAll ? <span className="alerts-mini-spin" aria-hidden /> : <CheckCircle size={16} />}
+                                Tout marquer lu
                             </button>
-
-                            <div className="relative-menu-container">
-                                <button className="more-options-btn" onClick={() => setShowOptions(!showOptions)}>
+                            <button
+                                type="button"
+                                className={`alerts-btn alerts-btn--danger-outline ${isPurgingAll ? 'is-loading' : ''}`}
+                                onClick={() => hasAny && setConfirmPurgeOpen(true)}
+                                disabled={!hasAny || isPurgingAll}
+                                title="Supprimer toutes les alertes"
+                            >
+                                {isPurgingAll ? <span className="alerts-mini-spin" aria-hidden /> : <Trash2 size={16} />}
+                                Tout supprimer
+                            </button>
+                            <div className="alerts-menu-wrap">
+                                <button
+                                    type="button"
+                                    className="alerts-icon-btn"
+                                    aria-expanded={showOptions}
+                                    aria-haspopup="true"
+                                    onClick={() => setShowOptions((v) => !v)}
+                                >
                                     <MoreHorizontal size={20} />
                                 </button>
                                 {showOptions && (
-                                    <div className="options-dropdown-elite shadow-pro">
-                                        <div className="dropdown-item" onClick={loadNotifications}>
+                                    <div className="alerts-dropdown" role="menu">
+                                        <button type="button" className="alerts-dropdown-item" onClick={() => { loadNotifications(); setShowOptions(false); }}>
                                             Actualiser
-                                        </div>
-                                        <div className="dropdown-item" onClick={() => setNotifications(notifications.filter(n => !n.read))}>
-                                            Supprimer les lues
-                                        </div>
-                                        <div className="dropdown-item" onClick={() => navigate('/dashboard/settings')}>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="alerts-dropdown-item alerts-dropdown-item--danger"
+                                            disabled={!hasAny}
+                                            onClick={() => {
+                                                setShowOptions(false);
+                                                setConfirmPurgeOpen(true);
+                                            }}
+                                        >
+                                            Tout supprimer…
+                                        </button>
+                                        <button type="button" className="alerts-dropdown-item" onClick={() => { navigate('/dashboard/settings'); setShowOptions(false); }}>
                                             Préférences
-                                        </div>
+                                        </button>
                                     </div>
                                 )}
                             </div>
                         </div>
                     </header>
 
-                    <div className="notif-list-pro">
-                        {filteredNotifs.length > 0 ? (
-                            filteredNotifs.map(n => (
-                                <div key={n.id} className={`notif-card-pro ${!n.read ? 'unread' : ''}`} onClick={() => !n.read && markAsRead(n.id)}>
-                                    <div className="notif-visual">
-                                        <div className="icon-wrapper-elite">
-                                            {getIcon(n.type)}
-                                        </div>
-                                        {!n.read && <div className="unread-dot"></div>}
+                    <div className="alerts-timeline-wrap">
+                        <div className="alerts-timeline-rail" aria-hidden />
+                        <ul className="alerts-stream">
+                            {filteredNotifs.length > 0 ? (
+                                filteredNotifs.map((n) => (
+                                    <li key={n.id}>
+                                        <article
+                                            className={`alerts-card ${!n.read ? 'is-unread' : ''}`}
+                                            onClick={() => !n.read && markAsRead(n.id)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    if (!n.read) markAsRead(n.id);
+                                                }
+                                            }}
+                                            role="button"
+                                            tabIndex={0}
+                                        >
+                                            <div className="alerts-card-node" aria-hidden>
+                                                <span className="alerts-card-pulse" />
+                                            </div>
+                                            <div className="alerts-card-icon">{getIcon(n.type)}</div>
+                                            <div className="alerts-card-body">
+                                                <div className="alerts-card-top">
+                                                    <h3 className="alerts-card-title">{n.title}</h3>
+                                                    <time className="alerts-card-time" dateTime={n.created_at}>
+                                                        <Clock size={12} aria-hidden />
+                                                        {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: fr })}
+                                                    </time>
+                                                </div>
+                                                <p className="alerts-card-msg">{n.message}</p>
+                                                <div className="alerts-card-foot">
+                                                    <button
+                                                        type="button"
+                                                        className="alerts-card-delete"
+                                                        onClick={(e) => deleteOne(n.id, e)}
+                                                        disabled={deletingId === n.id}
+                                                        aria-label="Supprimer cette alerte"
+                                                    >
+                                                        {deletingId === n.id ? <span className="alerts-mini-spin" /> : <Trash2 size={15} />}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    </li>
+                                ))
+                            ) : (
+                                <li className="alerts-empty">
+                                    <div className="alerts-empty-visual" aria-hidden>
+                                        <BellRing size={44} strokeWidth={1.75} />
                                     </div>
-                                    <div className="notif-body-pro">
-                                        <div className="notif-header-pro">
-                                            <span className="notif-title-pro">{n.title}</span>
-                                            <span className="notif-time-pro">
-                                                <Clock size={12} />
-                                                {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: fr })}
-                                            </span>
-                                        </div>
-                                        <p className="notif-message-pro">{n.message}</p>
-                                        <div className="notif-footer-pro">
-                                            <button className="action-btn-lite">Voir les détails</button>
-                                            <button className="delete-btn-lite" onClick={(e) => {
-                                                e.stopPropagation();
-                                                // Functionality for deleting could be added here
-                                            }}>
-                                                <Trash2 size={14} />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))
-                        ) : (
-                            <div className="empty-notif-state shadow-pro">
-                                <div className="empty-icon-box-elite">
-                                    <Bell size={48} />
-                                </div>
-                                <h4>Aucune notification</h4>
-                                <p>Tout est à jour ! Vous serez alerté dès qu'il se passera quelque chose de nouveau.</p>
-                            </div>
-                        )}
+                                    <h3 className="alerts-empty-title">Aucune alerte</h3>
+                                    <p className="alerts-empty-desc">
+                                        {filter === 'all'
+                                            ? 'Votre flux est calme. On vous prévient dès qu’il y a du nouveau.'
+                                            : 'Rien dans cette catégorie pour le moment.'}
+                                    </p>
+                                </li>
+                            )}
+                        </ul>
                     </div>
                 </main>
             </div>
+
+            {confirmPurgeOpen && (
+                <div className="alerts-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="alerts-purge-title">
+                    <div className="alerts-modal">
+                        <button type="button" className="alerts-modal-close" onClick={() => setConfirmPurgeOpen(false)} aria-label="Fermer">
+                            <X size={20} />
+                        </button>
+                        <h2 id="alerts-purge-title" className="alerts-modal-title">
+                            Supprimer toutes les alertes ?
+                        </h2>
+                        <p className="alerts-modal-text">Cette action est définitive. Toutes vos notifications seront effacées, y compris celles des autres filtres.</p>
+                        <div className="alerts-modal-actions">
+                            <button type="button" className="alerts-btn alerts-btn--ghost" onClick={() => setConfirmPurgeOpen(false)} disabled={isPurgingAll}>
+                                Annuler
+                            </button>
+                            <button type="button" className="alerts-btn alerts-btn--danger" onClick={deleteAll} disabled={isPurgingAll}>
+                                {isPurgingAll ? 'Suppression…' : 'Tout supprimer'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

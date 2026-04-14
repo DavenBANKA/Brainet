@@ -1,19 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
-import {
-    Bookmark,
-    BookOpen,
-    Layers,
-    Newspaper,
-    Search,
-    Trash2,
-    ArrowRight,
-    ChevronRight,
-    Filter
-} from 'lucide-react';
+import { Bookmark, Newspaper, Search, Trash2, ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { getImageUrl } from '../utils/imageUtils';
+import { getAvatarUrl } from '../utils/imageUtils';
 import './FavoritesPage.css';
 
 const FavoritesPage = () => {
@@ -21,7 +11,6 @@ const FavoritesPage = () => {
     const navigate = useNavigate();
     const [favorites, setFavorites] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
 
     useEffect(() => {
@@ -31,51 +20,31 @@ const FavoritesPage = () => {
                 const userType = user.role === 'organization' ? 'organization' : 'student';
                 const response = await axios.get(`/favorites/${user.id}/${userType}`);
 
-                const transformedFavorites = response.data.map(fav => {
-                    const { item_id, item_type, details } = fav;
+                const transformedFavorites = response.data
+                    .map((fav) => {
+                        const { item_id, item_type, details } = fav;
+                        if (item_type !== 'post' || !details) return null;
 
-                    if (item_type === 'course') {
-                        return {
-                            id: item_id,
-                            db_id: fav.id,
-                            type: 'course',
-                            title: details.title,
-                            description: details.description,
-                            image: details.course_metadata?.[0]?.image_url || 'https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&q=80&w=400',
-                            category: details.course_metadata?.[0]?.subject || 'Science',
-                            date: fav.created_at.split('T')[0]
-                        };
-                    } else if (item_type === 'module') {
-                        return {
-                            id: item_id,
-                            db_id: fav.id,
-                            type: 'module',
-                            title: details.title,
-                            courseTitle: details.courses?.title,
-                            description: 'Module quotidien de formation.',
-                            category: 'Bio-Hacking',
-                            date: fav.created_at.split('T')[0]
-                        };
-                    } else if (item_type === 'post') {
                         const avatarPath = details.author?.avatar_url || details.author?.logo_url;
-                        const avatarUrl = avatarPath
-                            ? getImageUrl(avatarPath)
-                            : null;
+                        const avatarUrl = avatarPath ? getAvatarUrl(avatarPath) : null;
 
                         return {
                             id: item_id,
                             db_id: fav.id,
                             type: 'post',
-                            author: details.author?.first_name ? `${details.author.first_name} ${details.author.last_name}` : (details.author?.name || 'Utilisateur'),
-                            title: details.content?.substring(0, 40) + '...',
-                            description: details.content,
+                            author: details.author?.first_name
+                                ? `${details.author.first_name} ${details.author.last_name || ''}`.trim()
+                                : details.author?.name || 'Utilisateur',
+                            title:
+                                details.content?.length > 48
+                                    ? `${details.content.substring(0, 48)}…`
+                                    : details.content || 'Publication',
+                            description: details.content || '',
                             avatar: avatarUrl,
-                            category: 'Recherche',
                             date: fav.created_at.split('T')[0]
                         };
-                    }
-                    return null;
-                }).filter(f => f !== null);
+                    })
+                    .filter(Boolean);
 
                 setFavorites(transformedFavorites);
             } catch (error) {
@@ -93,153 +62,123 @@ const FavoritesPage = () => {
             const userType = user.role === 'organization' ? 'organization' : 'student';
             await axios.post('/favorites/toggle', {
                 userId: user.id,
-                userType: userType,
+                userType,
                 itemId: fav.id,
                 itemType: fav.type
             });
-            setFavorites(favorites.filter(f => f.db_id !== fav.db_id));
+            setFavorites((prev) => prev.filter((f) => f.db_id !== fav.db_id));
         } catch (error) {
             console.error('Error removing favorite:', error);
         }
     };
 
-    const handleOpen = (fav) => {
-        if (fav.type === 'course') navigate(`/dashboard/course-overview`);
-        else if (fav.type === 'module') navigate(`/dashboard/module/${fav.id}`);
-        else if (fav.type === 'post') navigate(`/dashboard/social`);
-    };
-
-    const filteredFavorites = favorites.filter(fav => {
-        const query = searchQuery.toLowerCase();
-        const matchesTab = activeTab === 'all' || fav.type === activeTab;
-
-        const matchesSearch =
-            (fav.title?.toLowerCase().includes(query)) ||
-            (fav.description?.toLowerCase().includes(query)) ||
-            (fav.author?.toLowerCase().includes(query)) ||
-            (fav.courseTitle?.toLowerCase().includes(query)) ||
-            (fav.category?.toLowerCase().includes(query));
-
-        return matchesTab && matchesSearch;
-    });
-
-    const getIcon = (type) => {
-        switch (type) {
-            case 'course': return <BookOpen size={18} />;
-            case 'module': return <Layers size={18} />;
-            case 'post': return <Newspaper size={18} />;
-            default: return <Bookmark size={18} />;
-        }
-    };
+    const filteredFavorites = useMemo(() => {
+        const q = searchQuery.toLowerCase().trim();
+        if (!q) return favorites;
+        return favorites.filter(
+            (fav) =>
+                fav.title?.toLowerCase().includes(q) ||
+                fav.description?.toLowerCase().includes(q) ||
+                fav.author?.toLowerCase().includes(q)
+        );
+    }, [favorites, searchQuery]);
 
     if (loading) {
         return (
-            <div className="elite-loader-container fadeIn">
-                <div className="elite-spinner"></div>
-                <p className="loading-text-elite">SYNCHRONISATION DE VOS FAVORIS...</p>
+            <div className="favorites-pro favorites-pro--loading">
+                <Loader2 className="favorites-pro-spinner" size={36} aria-hidden />
+                <p className="favorites-pro-loading-text">Chargement de vos favoris…</p>
             </div>
         );
     }
 
     return (
-        <div className="favorites-elite-container fadeIn">
-            <header className="fav-header-elite">
-                <div className="header-left">
-                    <div className="fav-icon-circle">
-                        <Bookmark size={24} fill="currentColor" />
-                    </div>
-                    <div>
-                        <h1>Mes Favoris</h1>
-                        <p className="subtitle">Retrouvez tous vos contenus enregistrés en un seul endroit.</p>
-                    </div>
+        <div className="favorites-pro fadeIn">
+            <header className="favorites-pro-header">
+                <div className="favorites-pro-header-main">
+                    <span className="favorites-pro-kicker">Enregistrés</span>
+                    <h1 className="favorites-pro-title">Favoris</h1>
+                    <p className="favorites-pro-lead">
+                        Publications du fil social que vous avez mises de côté. Retrouvez-les et ouvrez le fil en un clic.
+                    </p>
+                    <p className="favorites-pro-meta">
+                        {favorites.length} publication{favorites.length !== 1 ? 's' : ''}
+                    </p>
                 </div>
-
-                <div className="fav-search-bar">
-                    <Search size={18} />
+                <div className="favorites-pro-search">
+                    <Search size={18} strokeWidth={2} aria-hidden />
                     <input
-                        type="text"
-                        placeholder="Rechercher dans mes favoris..."
+                        type="search"
+                        placeholder="Rechercher par auteur ou contenu…"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
+                        aria-label="Rechercher dans les favoris"
                     />
                 </div>
             </header>
 
-            <nav className="fav-tabs-elite">
-                {[
-                    { id: 'all', label: 'Tous', count: favorites.length },
-                    { id: 'course', label: 'Cours', count: favorites.filter(f => f.type === 'course').length },
-                    { id: 'module', label: 'Modules', count: favorites.filter(f => f.type === 'module').length },
-                    { id: 'post', label: 'Actualités', count: favorites.filter(f => f.type === 'post').length }
-                ].map(tab => (
-                    <button
-                        key={tab.id}
-                        className={`fav-tab-item ${activeTab === tab.id ? 'active' : ''}`}
-                        onClick={() => setActiveTab(tab.id)}
-                    >
-                        <span>{tab.label}</span>
-                        <span className="tab-count">{tab.count}</span>
-                    </button>
-                ))}
-            </nav>
-
-            <main className="fav-grid-elite">
+            <main className="favorites-pro-grid">
                 {filteredFavorites.length > 0 ? (
-                    filteredFavorites.map(fav => (
-                        <div key={fav.id} className={`fav-card-elite shadow-pro ${fav.type}-type`}>
-                            <div className="card-tag">
-                                {getIcon(fav.type)}
-                                <span>{fav.type.toUpperCase()}</span>
+                    filteredFavorites.map((fav) => (
+                        <article key={fav.db_id} className="favorites-pro-card">
+                            <div className="favorites-pro-card-tag">
+                                <Newspaper size={14} strokeWidth={2} aria-hidden />
+                                <span>Publication</span>
                             </div>
-
-                            <div className="card-top">
-                                {fav.image ? (
-                                    <div className="card-image" style={{ backgroundImage: `url(${fav.image})` }}></div>
-                                ) : (
-                                    <div className="author-row">
-                                        <div className="avatar-preview-wrapper">
-                                            {fav.avatar ? (
-                                                <img
-                                                    src={fav.avatar}
-                                                    alt={fav.author}
-                                                    onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
-                                                />
-                                            ) : null}
-                                            <div className="avatar-fallback" style={{ display: fav.avatar ? 'none' : 'flex' }}>
-                                                {fav.author?.substring(0, 1).toUpperCase()}
-                                            </div>
-                                        </div>
-                                        <span className="author-name-tag">{fav.author}</span>
-                                    </div>
-                                )}
+                            <div className="favorites-pro-card-visual">
+                                <div className="favorites-pro-avatar-wrap">
+                                    {fav.avatar ? (
+                                        <img src={fav.avatar} alt="" className="favorites-pro-avatar-img" />
+                                    ) : (
+                                        <span className="favorites-pro-avatar-fallback" aria-hidden>
+                                            {fav.author?.charAt(0)?.toUpperCase() || '?'}
+                                        </span>
+                                    )}
+                                </div>
+                                <span className="favorites-pro-author">{fav.author}</span>
                             </div>
-
-                            <div className="card-body">
-                                <div className="category-label">{fav.category}</div>
-                                <h3>{fav.title}</h3>
-                                {fav.courseTitle && <div className="course-ref">Cours: {fav.courseTitle}</div>}
-                                <p>{fav.description}</p>
+                            <div className="favorites-pro-card-body">
+                                <p className="favorites-pro-excerpt">{fav.description}</p>
+                                <time className="favorites-pro-date" dateTime={fav.date}>
+                                    {fav.date}
+                                </time>
                             </div>
-
-                            <div className="card-footer">
-                                <button className="btn-open" onClick={() => handleOpen(fav)}>
-                                    Ouvrir <ArrowRight size={14} />
+                            <div className="favorites-pro-card-actions">
+                                <button
+                                    type="button"
+                                    className="favorites-pro-btn-open"
+                                    onClick={() => navigate('/dashboard/social')}
+                                >
+                                    Ouvrir le fil
+                                    <ArrowRight size={16} strokeWidth={2} aria-hidden />
                                 </button>
-                                <button className="btn-remove" onClick={() => handleRemove(fav)} title="Retirer des favoris">
-                                    <Trash2 size={16} />
+                                <button
+                                    type="button"
+                                    className="favorites-pro-btn-remove"
+                                    onClick={() => handleRemove(fav)}
+                                    title="Retirer des favoris"
+                                    aria-label="Retirer des favoris"
+                                >
+                                    <Trash2 size={17} strokeWidth={2} />
                                 </button>
                             </div>
-                        </div>
+                        </article>
                     ))
                 ) : (
-                    <div className="empty-favorites-state">
-                        <div className="empty-icon-box">
-                            <Bookmark size={48} />
+                    <div className="favorites-pro-empty">
+                        <div className="favorites-pro-empty-icon">
+                            <Bookmark size={32} strokeWidth={1.5} aria-hidden />
                         </div>
-                        <h2>Aucun favori trouvé</h2>
-                        <p>Commencez à explorer la plateforme et enregistrez les contenus qui vous intéressent.</p>
-                        <button className="btn-explore" onClick={() => navigate('/dashboard')}>
-                            Explorer le catalogue
+                        <h2 className="favorites-pro-empty-title">
+                            {favorites.length === 0 ? 'Aucun favori pour le moment' : 'Aucun résultat'}
+                        </h2>
+                        <p className="favorites-pro-empty-text">
+                            {favorites.length === 0
+                                ? 'Ajoutez des publications depuis le fil social pour les retrouver ici.'
+                                : 'Essayez d’autres mots-clés dans la recherche.'}
+                        </p>
+                        <button type="button" className="favorites-pro-btn-primary" onClick={() => navigate('/dashboard/social')}>
+                            Aller au fil social
                         </button>
                     </div>
                 )}

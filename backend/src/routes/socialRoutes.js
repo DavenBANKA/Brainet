@@ -47,8 +47,8 @@ router.get('/trending', async (req, res) => {
 // Create Post
 router.post('/posts', async (req, res) => {
     try {
-        const { authorId, authorType, content, mediaType, mediaUrl, groupId } = req.body;
-        const post = await socialService.createPost(authorId, authorType, content, mediaType, mediaUrl, groupId);
+        const { authorId, authorType, content, mediaType, mediaUrl, groupId, location } = req.body;
+        const post = await socialService.createPost(authorId, authorType, content, mediaType, mediaUrl, groupId, location);
         res.status(201).json(post);
     } catch (error) {
         handleRouteError(res, error);

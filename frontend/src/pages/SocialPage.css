@@ -91,7 +91,7 @@
 
 /* TIER COLORS */
 .mini-achievement-badge.scholar {
-    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    background: linear-gradient(135deg, #1259a3, #4a6d99);
     color: white;
 }
 
@@ -153,7 +153,7 @@
 
 .profile-cover-banner {
     height: 200px;
-    background: linear-gradient(135deg, #a0b4c8 0%, #1e40af 100%);
+    background: linear-gradient(135deg, #a0b4c8 0%, #0a2540 100%);
     position: relative;
 }
 

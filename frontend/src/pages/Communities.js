@@ -1,26 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import {
-    Globe,
-    Users,
-    Plus,
-    Search,
-    ArrowRight,
-    Award,
-    TrendingUp,
-    Shield,
-    MessageSquare,
-    Zap,
-    X,
-    Eye,
-    PlusCircle,
-    ChevronRight,
-    Sparkles
-} from 'lucide-react';
+import { Globe, Users, Plus, Search, TrendingUp, X, PlusCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import EliteLoading from '../components/EliteLoading';
-import { getImageUrl } from '../utils/imageUtils';
+import { getAvatarUrl } from '../utils/imageUtils';
 import './Communities.css';
 
 const Communities = () => {
@@ -38,6 +22,15 @@ const Communities = () => {
     useEffect(() => {
         fetchData();
     }, []);
+
+    useEffect(() => {
+        if (!showCreateModal) return;
+        const onKey = (e) => {
+            if (e.key === 'Escape') setShowCreateModal(false);
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [showCreateModal]);
 
     const fetchData = async () => {
         try {
@@ -110,175 +103,221 @@ const Communities = () => {
             return matchesSearch;
         }
 
-        // Sans recherche, montrer uniquement les populaires (sauf pour "Mes Cercles")
+        // Sans recherche
         if (filter === 'joined') return isMember(c.id);
         if (filter === 'trending') return c.member_count > 5;
-        
-        // Par défaut (filter === 'all'), montrer uniquement les populaires
-        return c.member_count > 5;
+        // « Tout voir » : liste complète des communautés
+        return true;
     });
 
     if (loading) return <EliteLoading />;
 
     return (
         <div className="communities-page-container">
-            {/* ELITE PAGE HEADER */}
-            <header className="page-header-elite">
-                <div className="header-text-block">
-                    <h1 className="academy-title">Cercles de Recherche</h1>
-                    <p className="academy-subtitle">Écosystème Social & Intelligence Collective</p>
+            <header className="communities-page-header">
+                <div className="communities-header-lead">
+                    <div className="communities-header-icon" aria-hidden>
+                        <Globe size={28} strokeWidth={2.25} />
+                    </div>
+                    <div className="communities-header-copy">
+                        <h1 className="communities-page-title">Communautés</h1>
+                        <p className="communities-page-subtitle">
+                            Groupes thématiques ouverts : explorez, rejoignez ou créez un espace aligné sur votre
+                            activité.
+                        </p>
+                    </div>
                 </div>
 
-                <button className="create-comm-btn-hq" onClick={() => setShowCreateModal(true)}>
-                    <PlusCircle size={20} />
-                    <span>Lancer un cercle</span>
+                <button
+                    type="button"
+                    className="communities-btn-primary communities-create-fab"
+                    onClick={() => setShowCreateModal(true)}
+                >
+                    <PlusCircle size={18} strokeWidth={2} />
+                    <span>Créer une communauté</span>
                 </button>
             </header>
 
             {/* ACTION BAR: SEARCH & FILTERS */}
-            <div className="communities-action-bar">
-                <div className={`elite-search-wrapper ${isSearching ? 'is-searching' : ''}`}>
+            <div className="communities-toolbar">
+                <div className={`communities-search ${isSearching ? 'is-searching' : ''}`}>
                     {isSearching ? (
-                        <div className="search-spinner-mini"></div>
+                        <div className="communities-search-spin" />
                     ) : (
-                        <Search size={22} className="search-icon-hero" />
+                        <Search size={18} strokeWidth={2} className="communities-search-icon" />
                     )}
                     <input
-                        type="text"
-                        placeholder="Rechercher parmi toutes les communautés..."
+                        type="search"
+                        placeholder="Rechercher par nom ou description…"
                         value={searchTerm}
                         onChange={handleSearchChange}
+                        aria-label="Rechercher une communauté"
                     />
                     {searchTerm && (
-                        <button className="clear-search-btn" onClick={() => setSearchTerm('')} title="Effacer">
-                            <X size={18} />
+                        <button
+                            type="button"
+                            className="communities-search-clear"
+                            onClick={() => setSearchTerm('')}
+                            title="Effacer"
+                        >
+                            <X size={16} strokeWidth={2} />
                         </button>
                     )}
                 </div>
                 {!searchTerm && filter === 'all' && (
-                    <div className="search-hint-text">
-                        <Search size={14} />
-                        <span>Utilisez la recherche pour découvrir toutes les communautés</span>
-                    </div>
+                    <p className="communities-search-hint">
+                        Astuce : la recherche filtre la liste affichée selon vos mots-clés.
+                    </p>
                 )}
             </div>
 
             {/* MOBILE FILTER NAV - Only visible on small screens */}
             <div className="mobile-filter-nav">
-                <button className={`mobile-filter-item ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
-                    EXPLORER
+                <button
+                    type="button"
+                    className={`mobile-filter-item ${filter === 'all' ? 'active' : ''}`}
+                    onClick={() => setFilter('all')}
+                >
+                    Explorer
                 </button>
-                <button className={`mobile-filter-item ${filter === 'trending' ? 'active' : ''}`} onClick={() => setFilter('trending')}>
-                    TRENDING
+                <button
+                    type="button"
+                    className={`mobile-filter-item ${filter === 'trending' ? 'active' : ''}`}
+                    onClick={() => setFilter('trending')}
+                >
+                    À la une
                 </button>
-                <button className={`mobile-filter-item ${filter === 'joined' ? 'active' : ''}`} onClick={() => setFilter('joined')}>
-                    MES CERCLES
+                <button
+                    type="button"
+                    className={`mobile-filter-item ${filter === 'joined' ? 'active' : ''}`}
+                    onClick={() => setFilter('joined')}
+                >
+                    Mes groupes
                 </button>
             </div>
 
             <div className="communities-main-layout">
                 {/* EXPLORER SIDEBAR */}
                 <aside className="communities-filter-sidebar">
-                    <div className="filter-group-pro">
-                        <h4>Navigation</h4>
-                        <nav className="filter-nav-pro">
-                            <div className={`filter-item-pro ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
-                                <Globe size={20} />
-                                <span>Explorer tout</span>
-                            </div>
-                            <div className={`filter-item-pro ${filter === 'trending' ? 'active' : ''}`} onClick={() => setFilter('trending')}>
-                                <TrendingUp size={20} />
-                                <span>Trending</span>
-                            </div>
-                            <div className={`filter-item-pro ${filter === 'joined' ? 'active' : ''}`} onClick={() => setFilter('joined')}>
-                                <Users size={20} />
-                                <span>Mes Cercles</span>
-                            </div>
+                    <div className="communities-nav-card">
+                        <p className="communities-nav-label">Affichage</p>
+                        <nav className="communities-nav-list">
+                            <button
+                                type="button"
+                                className={`communities-nav-item ${filter === 'all' ? 'is-active' : ''}`}
+                                onClick={() => setFilter('all')}
+                            >
+                                <Globe size={18} strokeWidth={2} />
+                                <span>Tout voir</span>
+                            </button>
+                            <button
+                                type="button"
+                                className={`communities-nav-item ${filter === 'trending' ? 'is-active' : ''}`}
+                                onClick={() => setFilter('trending')}
+                            >
+                                <TrendingUp size={18} strokeWidth={2} />
+                                <span>À la une</span>
+                            </button>
+                            <button
+                                type="button"
+                                className={`communities-nav-item ${filter === 'joined' ? 'is-active' : ''}`}
+                                onClick={() => setFilter('joined')}
+                            >
+                                <Users size={18} strokeWidth={2} />
+                                <span>Mes groupes</span>
+                            </button>
                         </nav>
                     </div>
 
-                    <div className="sidebar-insight-card">
-                        <div className="insight-item">
-                            <span>Membres actifs</span>
-                            <strong>{communities.reduce((acc, curr) => acc + (curr.member_count || 0), 0)}+</strong>
+                    <div className="communities-stats-card">
+                        <p className="communities-nav-label">Aperçu</p>
+                        <div className="communities-stat-row">
+                            <span>Membres (toutes communautés)</span>
+                            <strong>{communities.reduce((acc, curr) => acc + (curr.member_count || 0), 0)}</strong>
                         </div>
-                        <div className="insight-item">
-                            <span>Sujets de recherche</span>
+                        <div className="communities-stat-row">
+                            <span>Communautés listées</span>
                             <strong>{communities.length}</strong>
-                        </div>
-                        <div className="insight-item" style={{ marginBottom: 0 }}>
-                            <span>Partage de savoir</span>
-                            <strong>Actif</strong>
                         </div>
                     </div>
                 </aside>
 
                 {/* MAIN CONTENT GRID */}
-                <section className="communities-grid-section">
-                    <div className="section-header-elite">
-                        <h2 className="section-title-elite">
-                            {searchTerm ? 'Résultats de recherche' :
-                                filter === 'trending' ? 'À la une cette semaine' : 
-                                filter === 'joined' ? 'Mes abonnements' : 
-                                'Communautés populaires'}
+                <section className="communities-main-panel">
+                    <div className="communities-section-head">
+                        <h2 className="communities-section-title">
+                            {searchTerm
+                                ? 'Résultats'
+                                : filter === 'trending'
+                                  ? 'À la une'
+                                  : filter === 'joined'
+                                    ? 'Mes groupes'
+                                    : 'Toutes les communautés'}
                         </h2>
-                        <span className="count-badge-elite">{filteredCommunities.length} {searchTerm ? 'résultat(s)' : 'communauté(s)'}</span>
+                        <span className="communities-count-pill">
+                            {filteredCommunities.length}{' '}
+                            {filteredCommunities.length > 1 ? 'éléments' : 'élément'}
+                        </span>
                     </div>
 
-                    <div className="communities-list-container">
+                    <div className="communities-list-shell">
                         {filteredCommunities.length > 0 ? (
-                            filteredCommunities.map(c => (
-                                <div key={c.id} className="comm-list-item">
+                            filteredCommunities.map((c) => (
+                                <article key={c.id} className="comm-list-item">
                                     <div className="comm-list-left">
                                         <div className="comm-avatar-circle">
                                             {c.avatar_url ? (
-                                                <img src={getImageUrl(c.avatar_url)} alt={c.name} />
+                                                <img src={getAvatarUrl(c.avatar_url)} alt={c.name} />
                                             ) : (
-                                                <Users size={24} />
+                                                <Users size={22} strokeWidth={2} />
                                             )}
                                         </div>
-                                        
+
                                         <div className="comm-list-info">
                                             <h3 className="comm-list-title">{c.name}</h3>
-                                            <p className="comm-list-desc">{c.description || "Un espace dédié à la recherche et au partage de connaissances."}</p>
+                                            <p className="comm-list-desc">
+                                                {c.description ||
+                                                    'Communauté ouverte — échanges et ressources autour de ce thème.'}
+                                            </p>
                                             <div className="comm-list-meta">
                                                 <span className="meta-item">
-                                                    <Users size={14} />
-                                                    {c.member_count || 0} membres
+                                                    <Users size={14} strokeWidth={2} />
+                                                    {c.member_count || 0} membre{(c.member_count || 0) !== 1 ? 's' : ''}
                                                 </span>
-                                                <span className="meta-divider">•</span>
-                                                <span className="meta-item">Public</span>
+                                                <span className="meta-divider" aria-hidden>
+                                                    ·
+                                                </span>
+                                                <span className="meta-item">Visible par tous</span>
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                     <div className="comm-list-actions">
                                         <button
-                                            className={`btn-list-action ${isMember(c.id) ? 'joined' : ''}`}
-                                            onClick={() => isMember(c.id) ? navigate(`/dashboard/group/${c.id}`) : handleJoin(c.id)}
+                                            type="button"
+                                            className={`comm-list-cta ${isMember(c.id) ? 'is-member' : ''}`}
+                                            onClick={() =>
+                                                isMember(c.id) ? navigate(`/dashboard/group/${c.id}`) : handleJoin(c.id)
+                                            }
                                         >
-                                            {isMember(c.id) ? 'Voir' : 'Rejoindre'}
+                                            {isMember(c.id) ? 'Ouvrir' : 'Rejoindre'}
                                         </button>
                                     </div>
-                                </div>
+                                </article>
                             ))
                         ) : (
-                            <div className="empty-comm-state shadow-pro">
-                                <div className="empty-comm-visual">
-                                    <div className="empty-icon-ring-pro">
-                                        <Search size={44} className="icon-main" />
-                                        <div className="sparkle-dot-elite s1"></div>
-                                        <div className="sparkle-dot-elite s2"></div>
-                                    </div>
+                            <div className="communities-empty">
+                                <div className="communities-empty-icon" aria-hidden>
+                                    <Search size={36} strokeWidth={1.75} />
                                 </div>
-                                <div className="empty-comm-content">
-                                    <h3>Aucun cercle trouvé</h3>
-                                    <p>Ajustez vos filtres ou créez votre propre communauté de recherche pour commencer à collaborer.</p>
-                                    <button className="create-comm-btn-hq empty-create-btn" onClick={() => setShowCreateModal(true)}>
-                                        <Plus size={18} />
-                                        Lancer un cercle maintenant
-                                    </button>
-                                </div>
+                                <h3 className="communities-empty-title">Aucun résultat</h3>
+                                <p className="communities-empty-text">
+                                    Élargissez la recherche, changez de filtre ou créez une nouvelle communauté.
+                                </p>
+                                <button type="button" className="communities-btn-primary communities-empty-btn" onClick={() => setShowCreateModal(true)}>
+                                    <Plus size={18} strokeWidth={2} />
+                                    Créer une communauté
+                                </button>
                             </div>
                         )}
                     </div>
@@ -287,40 +326,60 @@ const Communities = () => {
 
             {/* CREATE COMMUNITY MODAL */}
             {showCreateModal && (
-                <div className="elite-modal-overlay" onClick={() => setShowCreateModal(false)}>
-                    <div className="elite-modal-card fadeIn" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header-pro">
-                            <h3>Lancer un nouveau cercle</h3>
-                            <button className="modal-close-btn-pro" onClick={() => setShowCreateModal(false)}><X size={20} /></button>
+                <div className="communities-modal-overlay" onClick={() => setShowCreateModal(false)} role="presentation">
+                    <div
+                        className="communities-modal"
+                        onClick={(e) => e.stopPropagation()}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="communities-modal-title"
+                    >
+                        <div className="communities-modal-accent" aria-hidden />
+                        <div className="communities-modal-head">
+                            <h3 id="communities-modal-title">Nouvelle communauté</h3>
+                            <button
+                                type="button"
+                                className="communities-modal-close"
+                                onClick={() => setShowCreateModal(false)}
+                                aria-label="Fermer"
+                            >
+                                <X size={20} strokeWidth={2} />
+                            </button>
                         </div>
-                        <div className="modal-body-pro">
-                            <div className="form-group-elite">
-                                <label>Nom du cercle</label>
+                        <div className="communities-modal-body">
+                            <div className="communities-field">
+                                <label htmlFor="comm-name">Nom</label>
                                 <input
-                                    className="elite-input"
-                                    placeholder="Ex: Intelligence Artificielle & Santé"
+                                    id="comm-name"
+                                    className="communities-input"
+                                    placeholder="Ex. Marketing digital — bonnes pratiques"
                                     value={newCommunity.name}
                                     onChange={(e) => setNewCommunity({ ...newCommunity, name: e.target.value })}
                                 />
                             </div>
-                            <div className="form-group-elite">
-                                <label>Description & Vision</label>
+                            <div className="communities-field">
+                                <label htmlFor="comm-desc">Description</label>
                                 <textarea
-                                    className="elite-textarea"
-                                    placeholder="Quels sont les objectifs de ce cercle ?"
+                                    id="comm-desc"
+                                    className="communities-textarea"
+                                    placeholder="Objectifs, public visé, règles de participation…"
                                     value={newCommunity.description}
                                     onChange={(e) => setNewCommunity({ ...newCommunity, description: e.target.value })}
-                                    style={{ height: '140px' }}
+                                    rows={5}
                                 />
                             </div>
                         </div>
-                        <div className="modal-footer-pro">
+                        <div className="communities-modal-foot">
+                            <button type="button" className="communities-btn-ghost" onClick={() => setShowCreateModal(false)}>
+                                Annuler
+                            </button>
                             <button
-                                className="create-comm-btn-hq modal-submit-btn"
+                                type="button"
+                                className="communities-btn-primary"
                                 disabled={!newCommunity.name.trim()}
                                 onClick={handleCreateCommunity}
                             >
-                                CRÉER LA COMMUNAUTÉ
+                                Créer
                             </button>
                         </div>
                     </div>

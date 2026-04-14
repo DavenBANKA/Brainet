@@ -4,8 +4,8 @@
   --text-primary: #0F172A;
   --text-muted: #64748b;
   --accent-primary: #002B67;
-  --accent-secondary: #2563eb;
-  --grad-royal: linear-gradient(135deg, #002B67 0%, #2563eb 100%);
+  --accent-secondary: #0c3366;
+  --grad-royal: linear-gradient(135deg, #002B67 0%, #0c3366 100%);
   --bg-tertiary: #f8fafc;
   --border-light: rgba(226, 232, 240, 0.8);
 }
@@ -14,10 +14,12 @@
 .solution-page-pro,
 .info-page-pro {
   min-height: 100vh;
-  background-color: var(--bg-primary);
+  background: var(--public-surface-gradient);
+  background-color: var(--public-surface-fallback);
   color: var(--text-primary);
   font-family: 'Plus Jakarta Sans', sans-serif;
   overflow-x: hidden;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom, 12px));
 }
 
 /* --- PRESTIGE HERO SYSTEM --- */
@@ -323,7 +325,7 @@
 .solution-content-hq,
 .info-content-hq {
   padding: 100px 5%;
-  background: var(--bg-primary);
+  background: transparent;
 }
 
 .content-block-hq {
@@ -411,7 +413,7 @@
 /* Vision CTA Section */
 .vision-cta-hq {
   padding: 120px 5%;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  background: transparent;
   text-align: center;
 }
 
@@ -472,7 +474,7 @@
   justify-content: center;
   text-align: center;
   padding: 150px 5% 80px;
-  background: var(--bg-tertiary);
+  background: transparent;
 }
 
 .info-hero-hq h1 {
@@ -663,7 +665,7 @@
 /* === STRATEGY SECTION === */
 .strategy-section-hq {
   padding: 100px 5%;
-  background: var(--bg-primary);
+  background: transparent;
 }
 
 .strategy-grid {
@@ -792,7 +794,7 @@
 /* === LEGAL/INFO CONTENT SECTIONS === */
 .content-section-hq {
   padding: 100px 5%;
-  background: var(--bg-primary);
+  background: transparent;
 }
 
 .legal-matrix-hq {

@@ -1,44 +1,45 @@
-import React, { useState, useEffect } from 'react';
-import { Outlet, NavLink, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   Home,
   Bell,
-  Trophy,
   Calendar,
   LifeBuoy,
   ShieldCheck,
   Bookmark,
-  Sparkles,
   User,
-  BarChart3,
+  Network,
   MessageSquare,
   Settings,
   LogOut,
   LayoutDashboard,
   BookOpen,
   Globe,
-  ShoppingBag,
   Users,
   X,
   Menu,
   Search,
   Zap,
-  ChevronRight
+  ChevronRight,
+  FileText
 } from 'lucide-react';
 import axios from 'axios';
 import './DashboardLayout.css';
 import NotificationCenter from './NotificationCenter';
+import RouteTransitionLoader from './RouteTransitionLoader';
 import { getAvatarUrl } from '../utils/imageUtils';
+import { NavUnreadProvider, useNavUnread } from '../context/NavUnreadContext';
+import NavBadge from './NavBadge';
 
-const DashboardLayout = () => {
+const DashboardLayoutInner = () => {
   const { user, logout } = useAuth();
+  const { buckets } = useNavUnread();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [searchValue, setSearchValue] = useState(searchParams.get('q') || '');
-  const [searchResults, setSearchResults] = useState({ courses: [], groups: [], students: [] });
+  const [searchValue, setSearchValue] = useState('');
+  const [searchResults, setSearchResults] = useState({ courses: [], groups: [], students: [], posts: [] });
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchPopup, setShowSearchPopup] = useState(false);
   const [popularUsers, setPopularUsers] = useState([]);
@@ -59,7 +60,7 @@ const DashboardLayout = () => {
           setIsSearching(false);
         }
       } else {
-        setSearchResults({ courses: [], groups: [], students: [] });
+        setSearchResults({ courses: [], groups: [], students: [], posts: [] });
         setShowSearchPopup(false);
       }
     }, 400);
@@ -79,10 +80,6 @@ const DashboardLayout = () => {
     };
     loadPopularUsers();
   }, []);
-
-  useEffect(() => {
-    setSearchValue(searchParams.get('q') || '');
-  }, [searchParams]);
 
   // Close popup when clicking outside
   useEffect(() => {
@@ -123,20 +120,19 @@ const DashboardLayout = () => {
   };
 
   const menuItems = [
-    { path: '/dashboard', icon: LayoutDashboard, label: 'Tableau' },
-    { path: '/dashboard/courses', icon: BookOpen, label: 'Mes Cours' },
-    { path: '/dashboard/constellation', icon: Sparkles, label: 'Constellation' },
-    { path: '/dashboard/communities', icon: Globe, label: 'Communautés' },
-    { path: '/dashboard/rewards', icon: ShoppingBag, label: 'Boutique Élite' },
-    { path: '/dashboard/settings', icon: Settings, label: 'Configuration' }
+    { path: '/dashboard', icon: LayoutDashboard, label: 'Tableau', badgeKey: null },
+    { path: '/dashboard/search', icon: Search, label: 'Recherche', badgeKey: null },
+    { path: '/dashboard/constellation', icon: Network, label: 'Constellation', badgeKey: null },
+    { path: '/dashboard/communities', icon: Globe, label: 'Communautés', badgeKey: 'communities' },
+    { path: '/dashboard/settings', icon: Settings, label: 'Configuration', badgeKey: null }
   ];
 
   const bottomMenuItems = [
-    { path: '/dashboard', icon: Home, label: 'Tableau' },
-    { path: '/dashboard/messages', icon: MessageSquare, label: 'Messages' },
-    { path: '/dashboard/communities', icon: Globe, label: 'Communautés' },
-    { path: '/dashboard/private-groups', icon: Users, label: 'Groupe' },
-    { path: '/dashboard/rewards', icon: ShoppingBag, label: 'Boutique' }
+    { path: '/dashboard', icon: Home, label: 'Tableau', badgeKey: null },
+    { path: '/dashboard/messages', icon: MessageSquare, label: 'Messages', badgeKey: 'messages' },
+    { path: '/dashboard/communities', icon: Globe, label: 'Communautés', badgeKey: 'communities' },
+    { path: '/dashboard/private-groups', icon: Users, label: 'Groupe', badgeKey: 'privateGroups' },
+    { path: '/dashboard/favorites', icon: Bookmark, label: 'Favoris', badgeKey: null }
   ];
 
   const getInitials = (name) => {
@@ -146,17 +142,29 @@ const DashboardLayout = () => {
 
   const handleSearchResultClick = (type, id) => {
     setShowSearchPopup(false);
-    if (type === 'course') {
-      navigate(`/dashboard/courses?q=${searchValue}`);
-    } else if (type === 'group') {
-      navigate(`/dashboard/communities`);
+    if (type === 'group') {
+      navigate(`/dashboard/group/${id}`);
     } else if (type === 'student') {
-      navigate(`/dashboard/social?user=${id}`);
+      navigate(`/dashboard/profile?user=${encodeURIComponent(id)}`);
+    } else if (type === 'post') {
+      navigate(`/dashboard/social?post=${encodeURIComponent(id)}`);
     }
   };
 
   const location = useLocation();
   const isMessaging = location.pathname === '/dashboard/messages';
+  const [showRouteTransition, setShowRouteTransition] = useState(false);
+  const isFirstLocationEffect = useRef(true);
+
+  useEffect(() => {
+    if (isFirstLocationEffect.current) {
+      isFirstLocationEffect.current = false;
+      return;
+    }
+    setShowRouteTransition(true);
+    const t = window.setTimeout(() => setShowRouteTransition(false), 560);
+    return () => window.clearTimeout(t);
+  }, [location.pathname]);
 
   const userName = user?.firstName
     ? `${user.firstName} ${user.lastName || ''}`
@@ -201,32 +209,40 @@ const DashboardLayout = () => {
                 <span>Planning</span>
               </NavLink>
               <NavLink to="/dashboard/messages" className="sidebar-nav-item" onClick={closeSidebar}>
-                <MessageSquare size={20} />
+                <span className="sidebar-nav-icon-wrap">
+                  <MessageSquare size={20} />
+                  <NavBadge count={buckets.messages} className="nav-unread-badge--sidebar" />
+                </span>
                 <span>Mes Messages</span>
               </NavLink>
               <NavLink to="/dashboard/notifications" className="sidebar-nav-item" onClick={closeSidebar}>
-                <Bell size={20} />
+                <span className="sidebar-nav-icon-wrap">
+                  <Bell size={20} />
+                  <NavBadge count={buckets.alerts} className="nav-unread-badge--sidebar" />
+                </span>
                 <span>Mes Alertes</span>
               </NavLink>
 
               <div className="sidebar-section-label">COMMUNAUTÉS</div>
               <NavLink to="/dashboard/communities" className="sidebar-nav-item" onClick={closeSidebar}>
-                <Globe size={20} />
+                <span className="sidebar-nav-icon-wrap">
+                  <Globe size={20} />
+                  <NavBadge count={buckets.communities} className="nav-unread-badge--sidebar" />
+                </span>
                 <span>Réseau Global</span>
               </NavLink>
               <NavLink to="/dashboard/private-groups" className="sidebar-nav-item" onClick={closeSidebar}>
-                <Users size={20} />
+                <span className="sidebar-nav-icon-wrap">
+                  <Users size={20} />
+                  <NavBadge count={buckets.privateGroups} className="nav-unread-badge--sidebar" />
+                </span>
                 <span>Groupes Privés</span>
               </NavLink>
 
               <div className="sidebar-section-label">ANALYTIQUE</div>
               <NavLink to="/dashboard/constellation" className="sidebar-nav-item" onClick={closeSidebar}>
-                <BarChart3 size={20} />
+                <Network size={20} strokeWidth={2} />
                 <span>Performances</span>
-              </NavLink>
-              <NavLink to="/dashboard/rewards" className="sidebar-nav-item" onClick={closeSidebar}>
-                <Trophy size={20} />
-                <span>Succès & Badges</span>
               </NavLink>
 
               <div className="sidebar-section-label">ASSISTANCE</div>
@@ -281,11 +297,17 @@ const DashboardLayout = () => {
                   <Search size={18} className="search-icon-nav" />
                   <input
                     type="text"
-                    placeholder={isMobile ? "Rechercher..." : "Rechercher des cours, communautés, membres..."}
+                    placeholder={isMobile ? "Rechercher..." : "Rechercher des communautés, membres..."}
                     className="nav-search-input"
                     value={searchValue}
                     onFocus={() => setShowSearchPopup(true)}
                     onChange={(e) => setSearchValue(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && searchValue.trim().length > 0) {
+                        navigate(`/dashboard/search?q=${encodeURIComponent(searchValue.trim())}`);
+                        setShowSearchPopup(false);
+                      }
+                    }}
                   />
                 </div>
                 {showSearchPopup && (
@@ -303,7 +325,7 @@ const DashboardLayout = () => {
                                 key={user.id} 
                                 className="suggestion-user-item" 
                                 onClick={() => { 
-                                  handleSearchResultClick('student', user.id); 
+                                  handleSearchResultClick('student', user.uid || user.id); 
                                 }}
                               >
                                 <div className="suggestion-user-avatar">
@@ -323,7 +345,7 @@ const DashboardLayout = () => {
                           ) : (
                             <div className="suggestions-list">
                               {['AI', 'Web Dev', 'Marketing', 'Strategy'].map(sug => (
-                                <div key={sug} className="suggestion-pill" onClick={() => { setSearchValue(sug); navigate(`/dashboard/courses?q=${sug}`); setShowSearchPopup(false); }}>
+                                <div key={sug} className="suggestion-pill" onClick={() => { setSearchValue(sug); navigate(`/dashboard/communities?q=${sug}`); setShowSearchPopup(false); }}>
                                   <Zap size={12} /><span>{sug}</span>
                                 </div>
                               ))}
@@ -338,22 +360,21 @@ const DashboardLayout = () => {
                       </div>
                     ) : (
                       <div className="search-results-content">
-                        {/* COURSES SECTION */}
-                        {searchResults.courses?.length > 0 && (
+                        {searchResults.posts?.length > 0 && (
                           <div className="search-section">
                             <div className="section-label">
-                              <BookOpen size={14} /> 
-                              <span>Cours</span>
-                              <span className="result-count-badge">{searchResults.courses.length}</span>
+                              <FileText size={14} />
+                              <span>Publications</span>
+                              <span className="result-count-badge">{searchResults.posts.length}</span>
                             </div>
-                            {searchResults.courses.map(course => (
+                            {searchResults.posts.map((post) => (
                               <div
-                                key={course.id}
+                                key={post.id}
                                 className="search-item"
-                                onClick={() => handleSearchResultClick('course', course.id)}
+                                onClick={() => handleSearchResultClick('post', post.id)}
                               >
-                                <div className="item-icon-box blue"><BookOpen size={16} /></div>
-                                <div className="item-title">{course.title}</div>
+                                <div className="item-icon-box purple"><FileText size={16} /></div>
+                                <div className="item-title nav-search-post-snippet">{post.snippet || (post.content || '').slice(0, 90)}</div>
                                 <ChevronRight size={14} className="item-arrow" />
                               </div>
                             ))}
@@ -394,7 +415,7 @@ const DashboardLayout = () => {
                               <div
                                 key={student.id}
                                 className="search-item search-item-user"
-                                onClick={() => handleSearchResultClick('student', student.id)}
+                                onClick={() => handleSearchResultClick('student', student.uid || student.id)}
                               >
                                 <div className="search-user-avatar">
                                   {student.avatar_url ? (
@@ -413,7 +434,7 @@ const DashboardLayout = () => {
                           </div>
                         )}
 
-                        {(!searchResults.courses?.length && !searchResults.groups?.length && !searchResults.students?.length) && !isSearching && (
+                        {(!searchResults.groups?.length && !searchResults.students?.length && !searchResults.posts?.length) && !isSearching && (
                           <div className="search-no-results">
                             <Search size={32} className="no-results-icon" />
                             <p>Aucun résultat.</p>
@@ -435,7 +456,15 @@ const DashboardLayout = () => {
                     className={({ isActive }) => `nav-link-elite ${isActive ? 'active' : ''}`}
                     end={item.path === '/dashboard'}
                   >
-                    <div className="nav-icon-wrapper"><item.icon size={22} /></div>
+                    <div className="nav-icon-wrapper nav-icon-wrapper--badged">
+                      <item.icon size={22} strokeWidth={2} />
+                      {item.badgeKey ? (
+                        <NavBadge
+                          count={buckets[item.badgeKey]}
+                          className="nav-unread-badge--desktop"
+                        />
+                      ) : null}
+                    </div>
                     <span className="nav-label">{item.label}</span>
                     <div className="active-indicator"></div>
                   </NavLink>
@@ -483,11 +512,28 @@ const DashboardLayout = () => {
       {/* MOBILE BOTTOM NAVIGATION */}
       {
         isMobile && (
-          <nav className="mobile-bottom-nav">
-            {bottomMenuItems.map(item => (
-              <NavLink key={item.path} to={item.path} className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`} end={item.path === '/dashboard'}>
-                <item.icon size={20} />
-                <span className="mobile-nav-label">{item.label}</span>
+          <nav className="mobile-bottom-nav" role="navigation" aria-label="Navigation principale">
+            {bottomMenuItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
+                end={item.path === '/dashboard'}
+                aria-label={item.label}
+                title={item.label}
+              >
+                {({ isActive }) => (
+                  <span className="mobile-nav-icon-wrap">
+                    <item.icon
+                      size={isActive ? 26 : 24}
+                      strokeWidth={isActive ? 2.65 : 2}
+                      aria-hidden
+                    />
+                    {item.badgeKey ? (
+                      <NavBadge count={buckets[item.badgeKey]} className="nav-unread-badge--bottom" />
+                    ) : null}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -495,11 +541,24 @@ const DashboardLayout = () => {
       }
 
       <div className={`dashboard-main ${isMessaging ? 'no-margin' : ''}`}>
-        <main className={`page-content ${isMessaging ? 'no-padding' : ''}`}>
+        <main
+          className={`page-content ${isMessaging ? 'no-padding' : ''}`}
+          aria-busy={showRouteTransition}
+        >
+          {showRouteTransition && <RouteTransitionLoader />}
           <Outlet />
         </main>
       </div>
     </div >
+  );
+};
+
+const DashboardLayout = () => {
+  const { user } = useAuth();
+  return (
+    <NavUnreadProvider userId={user?.id}>
+      <DashboardLayoutInner />
+    </NavUnreadProvider>
   );
 };
 

@@ -23,6 +23,7 @@ import {
     Award,
     Settings
 } from 'lucide-react';
+import { getAvatarUrl } from '../utils/imageUtils';
 import './AdminSpace.css';
 
 const AdminSpace = () => {
@@ -234,14 +235,14 @@ const AdminSpace = () => {
             {/* ANALYTICS SECTION */}
             <section className="analytics-dashboard-section">
                 <div className="analytics-card">
-                    <h2><TrendingUp color="#2563eb" /> Engagement Hebdomadaire</h2>
+                    <h2><TrendingUp color="#0c3366" /> Engagement Hebdomadaire</h2>
                     <div className="chart-container-pro">
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={activityData}>
                                 <defs>
                                     <linearGradient id="colorActivity" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#2563eb" stopOpacity={0.15} />
-                                        <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="#0c3366" stopOpacity={0.15} />
+                                        <stop offset="95%" stopColor="#0c3366" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -251,7 +252,7 @@ const AdminSpace = () => {
                                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
                                     itemStyle={{ fontWeight: 'bold' }}
                                 />
-                                <Area type="monotone" dataKey="activity" stroke="#2563eb" strokeWidth={3} fillOpacity={1} fill="url(#colorActivity)" />
+                                <Area type="monotone" dataKey="activity" stroke="#0c3366" strokeWidth={3} fillOpacity={1} fill="url(#colorActivity)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
@@ -376,7 +377,7 @@ const AdminSpace = () => {
                         <div className="modal-header-pro">
                             <div className="modal-header-info">
                                 <div className="modal-icon-bg">
-                                    {showEditModal ? <Edit2 size={24} color="#2563eb" /> : <Plus size={24} color="#2563eb" />}
+                                    {showEditModal ? <Edit2 size={24} color="#0c3366" /> : <Plus size={24} color="#0c3366" />}
                                 </div>
                                 <div>
                                     <h2>{showEditModal ? "Modifier le Groupe" : "Nouveau Groupe"}</h2>
@@ -461,7 +462,7 @@ const AdminSpace = () => {
                         <div className="modal-header-pro">
                             <div className="modal-header-info">
                                 <div className="modal-icon-bg">
-                                    <Settings size={24} color="#2563eb" />
+                                    <Settings size={24} color="#0c3366" />
                                 </div>
                                 <div>
                                     <h2>Paramètres Entreprise</h2>

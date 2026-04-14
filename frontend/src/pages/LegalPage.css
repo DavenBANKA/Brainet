@@ -1,8 +1,8 @@
 /* CSS Variables for Legal Pages */
 :root {
     --accent-primary: #002B67;
-    --accent-secondary: #2563eb;
-    --grad-royal: linear-gradient(135deg, #002B67 0%, #2563eb 100%);
+    --accent-secondary: #0c3366;
+    --grad-royal: linear-gradient(135deg, #002B67 0%, #0c3366 100%);
     --bg-tertiary: #f8fafc;
     --text-muted: #64748b;
     --text-primary: #0F172A;
@@ -11,8 +11,14 @@
 /* Legal Pages Styling */
 .legal-page {
     min-height: 100vh;
-    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    background: var(--public-surface-gradient);
+    background-color: var(--public-surface-fallback);
     padding: 60px 20px;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 12px));
+}
+
+.legal-page--with-nav {
+    padding-top: 120px;
 }
 
 .back-button {

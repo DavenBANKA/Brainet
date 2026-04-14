@@ -1,13 +1,44 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { useAuth } from '../context/AuthContext';
 import SEO from '../components/SEO';
 import { Loader2 } from 'lucide-react';
-import { getAvatarUrl } from '../utils/imageUtils';
+import { getAvatarUrl, getMediaUrl } from '../utils/imageUtils';
+
+function getSharePreviewImage(post) {
+    if (!post?.media_url) {
+        return post?.author?.avatar_url
+            ? getAvatarUrl(post.author.avatar_url)
+            : 'https://www.lebrainet.com/logo.png';
+    }
+    const mt = (post.media_type || '').toLowerCase();
+    if (mt === 'images' || mt === 'image') {
+        let raw = post.media_url;
+        if (typeof raw === 'string' && raw.trim().startsWith('[')) {
+            try {
+                const arr = JSON.parse(raw);
+                if (Array.isArray(arr) && arr[0]) raw = arr[0];
+            } catch {
+                /* ignore */
+            }
+        }
+        return getMediaUrl(raw) || 'https://www.lebrainet.com/logo.png';
+    }
+    if (mt === 'video') {
+        return post?.author?.avatar_url
+            ? getAvatarUrl(post.author.avatar_url)
+            : 'https://www.lebrainet.com/logo.png';
+    }
+    return post?.author?.avatar_url
+        ? getAvatarUrl(post.author.avatar_url)
+        : 'https://www.lebrainet.com/logo.png';
+}
 
 const PostPage = () => {
     const { postId } = useParams();
     const navigate = useNavigate();
+    const { user } = useAuth();
     const [post, setPost] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -33,10 +64,12 @@ const PostPage = () => {
     // Redirection automatique vers le feed avec le paramètre post
     useEffect(() => {
         if (post) {
-            // Rediriger vers le feed social avec le paramètre post pour le scroll automatique
-            navigate(`/dashboard/social?post=${postId}`, { replace: true });
+            const target = user
+                ? `/dashboard/social?post=${postId}`
+                : `/social?post=${postId}`;
+            navigate(target, { replace: true });
         }
-    }, [post, postId, navigate]);
+    }, [post, postId, navigate, user]);
 
     if (loading) {
         return (
@@ -104,14 +137,11 @@ const PostPage = () => {
         ? post.content.substring(0, 200) + (post.content.length > 200 ? '...' : '')
         : 'Découvrez ce post sur Brainet';
     
-    // Image du post ou avatar de l'auteur ou logo par défaut
-    const postImage = post.media_url 
-        ? getAvatarUrl(post.media_url)
-        : post.author?.avatar_url 
-            ? getAvatarUrl(post.author.avatar_url)
-            : 'https://www.lebrainet.com/logo.png';
-    
-    const postUrl = `${window.location.origin}/post/${postId}`;
+    const postImage = getSharePreviewImage(post);
+
+    const utm = 'utm_source=share&utm_medium=social&utm_campaign=brainet_post';
+    const postUrl = `${window.location.origin}/post/${postId}?${utm}`;
+    const ogType = post.media_type === 'video' ? 'video.other' : 'article';
 
     return (
         <>
@@ -120,7 +150,7 @@ const PostPage = () => {
                 description={postDescription}
                 image={postImage}
                 url={postUrl}
-                type="article"
+                type={ogType}
                 author={authorName}
             />
             {/* Le contenu sera remplacé par la redirection */}

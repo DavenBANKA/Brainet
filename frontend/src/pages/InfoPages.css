@@ -2,14 +2,16 @@
 
 .info-page {
   min-height: 100vh;
-  background: #ffffff;
-  padding-top: 70px;
+  background: var(--public-surface-gradient);
+  background-color: var(--public-surface-fallback);
+  padding-top: 100px;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom, 12px));
 }
 
 /* Hero Section */
 .info-hero {
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  background: transparent;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
   padding: 60px 20px 40px;
   text-align: center;
 }
@@ -24,7 +26,7 @@
   font-weight: 700;
   margin-bottom: 16px;
   letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -41,7 +43,7 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 40px 20px;
-  background: #fafbfc;
+  background: transparent;
 }
 
 .info-section {
@@ -87,7 +89,7 @@
 .stat-number {
   font-size: 48px;
   font-weight: 700;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -153,7 +155,7 @@
 
 .cta-button {
   padding: 16px 40px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   color: white;
   border: none;
   border-radius: 50px;
@@ -201,7 +203,7 @@
   border-radius: 50px;
   font-size: 12px;
   font-weight: 600;
-  color: #667eea;
+  color: #0c3366;
 }
 
 .blog-read-time {
@@ -239,7 +241,7 @@
 .blog-read-more {
   background: none;
   border: none;
-  color: #667eea;
+  color: #0c3366;
   font-weight: 600;
   cursor: pointer;
   font-size: 14px;
@@ -299,12 +301,12 @@
 }
 
 .category-btn:hover {
-  border-color: #667eea;
-  color: #667eea;
+  border-color: #0c3366;
+  color: #0c3366;
 }
 
 .category-btn.active {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   color: white;
   border-color: transparent;
 }
@@ -403,7 +405,7 @@
 }
 
 .position-card:hover {
-  border-color: #667eea;
+  border-color: #0c3366;
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
 }
 
@@ -430,7 +432,7 @@
 
 .position-apply {
   padding: 12px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   color: white;
   border: none;
   border-radius: 50px;
@@ -487,7 +489,7 @@
 }
 
 .contact-method a:hover {
-  color: #667eea;
+  color: #0c3366;
 }
 
 .contact-form-container {
@@ -529,14 +531,14 @@
 .contact-form input:focus,
 .contact-form textarea:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: #0c3366;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
 .submit-button {
   width: 100%;
   padding: 14px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   color: white;
   border: none;
   border-radius: 50px;
@@ -565,7 +567,7 @@
 }
 
 .legal-content a {
-  color: #667eea;
+  color: #0c3366;
   text-decoration: none;
   font-weight: 600;
 }
@@ -668,7 +670,7 @@
 }
 
 .pricing-card.featured {
-  border-color: #667eea;
+  border-color: #0c3366;
   box-shadow: 0 20px 60px rgba(102, 126, 234, 0.2);
 }
 
@@ -677,7 +679,7 @@
   top: -16px;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   color: white;
   padding: 8px 24px;
   border-radius: 50px;
@@ -693,7 +695,7 @@
 }
 
 .pricing-icon {
-  color: #667eea;
+  color: #0c3366;
   margin-bottom: 24px;
 }
 
@@ -713,14 +715,14 @@
   text-align: center;
   margin-bottom: 48px;
   padding: 32px;
-  background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+  background: linear-gradient(135deg, #0c336615 0%, #764ba215 100%);
   border-radius: 16px;
 }
 
 .price-amount {
   font-size: 64px;
   font-weight: 900;
-  color: #667eea;
+  color: #0c3366;
   line-height: 1;
 }
 
@@ -760,7 +762,7 @@
 .btn-pricing-cta {
   width: 100%;
   padding: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0c3366 0%, #764ba2 100%);
   color: white;
   border: none;
   border-radius: 50px;
@@ -813,7 +815,7 @@
 }
 
 .benefit-card:hover {
-  border-color: #667eea;
+  border-color: #0c3366;
   transform: translateY(-5px);
   box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
 }
@@ -822,12 +824,12 @@
   width: 80px;
   height: 80px;
   margin: 0 auto 24px;
-  background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+  background: linear-gradient(135deg, #0c336615 0%, #764ba215 100%);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #667eea;
+  color: #0c3366;
 }
 
 .benefit-card h3 {
@@ -872,7 +874,7 @@
 }
 
 .faq-item:hover {
-  border-color: #667eea;
+  border-color: #0c3366;
   box-shadow: 0 5px 20px rgba(102, 126, 234, 0.1);
 }
 
@@ -892,7 +894,7 @@
 .pricing-cta-section {
   text-align: center;
   padding: 80px 40px;
-  background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+  background: linear-gradient(135deg, #0c336615 0%, #764ba215 100%);
   border-radius: 24px;
 }
 

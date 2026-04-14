@@ -1,7 +1,9 @@
 .landing-page {
-  background-color: var(--bg-primary);
+  background: var(--public-surface-gradient);
+  background-color: var(--public-surface-fallback);
   color: var(--text-primary);
   overflow-x: hidden;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom, 12px));
 }
 
 /* === ELITE HERO SECTION === */

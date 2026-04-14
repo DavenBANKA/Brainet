@@ -1,6 +1,8 @@
 import React from 'react';
-import { FileText, ShieldCheck, Scale, AlertCircle } from 'lucide-react';
+import { Scale } from 'lucide-react';
 import SEO from '../components/SEO';
+import PublicNav from '../components/PublicNav';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 import './SolutionPages.css';
 
 const Terms = () => {
@@ -11,6 +13,7 @@ const Terms = () => {
         description="Conditions générales d'utilisation de Brainet : cadre réglementaire, propriété intellectuelle, intégrité des certifications et protocoles d'usage de la plateforme."
         url="https://www.lebrainet.com/terms"
       />
+      <PublicNav />
       {/* º LEGAL HERO */}
       <header className="info-hero-hq">
         <div className="hq-bg-mask">
@@ -61,6 +64,8 @@ const Terms = () => {
           </div>
         </div>
       </section>
+
+      <PublicLegalStrip />
     </div>
   );
 };

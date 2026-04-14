@@ -30,6 +30,13 @@ import BadgeIcon from '../components/BadgeIcon';
 import LocationPicker from '../components/LocationPicker';
 import { getAvatarUrl, getMediaUrl } from '../utils/imageUtils';
 import { BrainetLoadCard } from '../components/RouteTransitionLoader';
+import {
+    MAX_VIDEO_DURATION_SEC,
+    MAX_VIDEO_SIZE_BYTES,
+    formatMaxVideoDurationLabel,
+    formatMaxVideoSizeLabel,
+    getVideoDurationFromFile
+} from '../constants/uploadLimits';
 import './MessagingPage.css';
 
 const MessagingPage = () => {
@@ -197,13 +204,40 @@ const MessagingPage = () => {
         const file = e.target.files[0];
         if (!file || !activeConv) return;
 
+        const resetInput = () => {
+            e.target.value = '';
+        };
+
+        if (file.type.startsWith('video/')) {
+            if (file.size > MAX_VIDEO_SIZE_BYTES) {
+                alert(`La vidéo est trop volumineuse (maximum ${formatMaxVideoSizeLabel()}).`);
+                resetInput();
+                return;
+            }
+            try {
+                const d = await getVideoDurationFromFile(file);
+                if (d > MAX_VIDEO_DURATION_SEC) {
+                    alert(`Vidéo trop longue (maximum ${formatMaxVideoDurationLabel()}).`);
+                    resetInput();
+                    return;
+                }
+            } catch {
+                alert('Impossible de lire la durée de cette vidéo. Essayez le format MP4.');
+                resetInput();
+                return;
+            }
+        }
+
         const formData = new FormData();
         formData.append('file', file);
 
         try {
             setSending(true);
             setShowAttachMenu(false);
-            const uploadRes = await axios.post('/upload/media', formData);
+            const uploadRes = await axios.post('/upload/media', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+                timeout: 3 * 60 * 60 * 1000
+            });
             const { url, type, filename } = uploadRes.data;
 
             await handleSendMessage(null, type, url);

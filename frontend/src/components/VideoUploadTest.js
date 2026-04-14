@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
+import {
+    MAX_VIDEO_SIZE_BYTES,
+    formatMaxVideoSizeLabel,
+    getVideoDurationFromFile,
+    MAX_VIDEO_DURATION_SEC,
+    formatMaxVideoDurationLabel
+} from '../constants/uploadLimits';
 
 const VideoUploadTest = () => {
     const { user } = useAuth();
@@ -22,10 +29,31 @@ const VideoUploadTest = () => {
             return;
         }
 
-        const maxSize = 50 * 1024 * 1024; // 50MB
-        if (file.size > maxSize) {
-            alert('Fichier trop volumineux. Taille maximum: 50MB');
-            return;
+        if (isImage) {
+            const maxSize = 50 * 1024 * 1024;
+            if (file.size > maxSize) {
+                alert('Image trop volumineuse. Taille maximum : 50 Mo');
+                e.target.value = '';
+                return;
+            }
+        } else {
+            if (file.size > MAX_VIDEO_SIZE_BYTES) {
+                alert(`Vidéo trop volumineuse. Taille maximum : ${formatMaxVideoSizeLabel()}`);
+                e.target.value = '';
+                return;
+            }
+            try {
+                const d = await getVideoDurationFromFile(file);
+                if (d > MAX_VIDEO_DURATION_SEC) {
+                    alert(`Vidéo trop longue. Durée maximum : ${formatMaxVideoDurationLabel()}`);
+                    e.target.value = '';
+                    return;
+                }
+            } catch {
+                alert('Impossible de lire la durée de la vidéo.');
+                e.target.value = '';
+                return;
+            }
         }
 
         setSelectedFile(file);
@@ -45,7 +73,8 @@ const VideoUploadTest = () => {
             formData.append('file', selectedFile);
             
             const uploadRes = await axios.post('/upload/media', formData, {
-                headers: { 'Content-Type': 'multipart/form-data' }
+                headers: { 'Content-Type': 'multipart/form-data' },
+                timeout: 3 * 60 * 60 * 1000
             });
 
             const mediaData = uploadRes.data;

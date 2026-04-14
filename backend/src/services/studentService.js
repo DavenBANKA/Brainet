@@ -894,22 +894,27 @@ export const studentService = {
       }
     };
 
+    /* Pas de .maybeSingle() ici : sur 0 ligne mise à jour PostgREST peut renvoyer une erreur
+     * et empêcher le second essai (uid vs id). On utilise .select() et la première ligne. */
     const tryUpdate = async (column) => {
-      return supabase
+      const { data, error } = await supabase
         .from('students')
         .update({ settings: merged })
         .eq(column, studentId)
-        .select()
-        .maybeSingle();
+        .select();
+      if (error) return { row: null, error };
+      return { row: data?.[0] ?? null, error: null };
     };
 
-    let { data, error } = await tryUpdate('uid');
-    if (!error && data) return data;
+    let updated = await tryUpdate('uid');
+    if (updated.error) throw updated.error;
+    if (updated.row) return updated.row;
 
-    ({ data, error } = await tryUpdate('id'));
-    if (error) throw error;
-    if (!data) throw new Error('Mise à jour des paramètres impossible');
-    return data;
+    updated = await tryUpdate('id');
+    if (updated.error) throw updated.error;
+    if (updated.row) return updated.row;
+
+    throw new Error('Mise à jour des paramètres impossible (aucune ligne correspondante)');
   }
 };
 

@@ -40,6 +40,7 @@ import announcementRoutes from './routes/announcementRoutes.js';
 import fluxRoutes from './routes/fluxRoutes.js';
 import badgeRoutes from './routes/badgeRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
+import postOpenGraphRoutes from './routes/postOpenGraphRoutes.js';
 
 import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
 import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
@@ -50,6 +51,9 @@ import { evaluationSystemService } from './services/evaluationSystemService.js';
 
 // Config Static Files pour les uploads
 app.use('/uploads', express.static('public/uploads'));
+
+// Open Graph (prévisualisations WhatsApp / réseaux) — HTML statique pour /post/:id et /social?post=
+app.use(postOpenGraphRoutes);
 
 // Routes
 app.use('/api/auth', authRoutes);

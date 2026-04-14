@@ -1,11 +1,25 @@
 // Utilitaires pour le partage de contenu
 
+/**
+ * Lien public d’un post (Open Graph servi par le backend sur GET /post/:id).
+ * En local, définir REACT_APP_SHARE_OG_BASE=http://localhost:5000 pour que WhatsApp lise les métas.
+ */
+export const generatePostShareUrl = (postId) => {
+    const utm = 'utm_source=share&utm_medium=social&utm_campaign=brainet_post';
+    const base =
+        (typeof process !== 'undefined' &&
+            (process.env.REACT_APP_SHARE_OG_BASE || process.env.REACT_APP_PUBLIC_SITE_URL)) ||
+        (typeof window !== 'undefined' ? window.location.origin : '');
+    const clean = String(base).replace(/\/$/, '');
+    return `${clean}/post/${postId}?${utm}`;
+};
+
 export const generateShareUrl = (postId, type = 'post') => {
     const baseUrl = window.location.origin;
-    
+
     switch (type) {
         case 'post':
-            return `${baseUrl}/social?post=${postId}`;
+            return generatePostShareUrl(postId);
         case 'profile':
             return `${baseUrl}/social?user=${postId}`;
         default:

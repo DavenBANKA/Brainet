@@ -8,6 +8,79 @@ import { cloudflareR2 } from '../services/cloudflareR2Service.js';
 
 const router = express.Router();
 
+/** Vidéos (posts / messagerie) : max 2 Go, max 2 h 30 */
+const MAX_VIDEO_BYTES = 2 * 1024 * 1024 * 1024;
+const MAX_VIDEO_DURATION_SEC = 2.5 * 3600;
+const MAX_POST_IMAGE_BYTES = 20 * 1024 * 1024;
+const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
+const MAX_SMALL_UPLOAD_BYTES = 50 * 1024 * 1024;
+
+function safeUnlink(filePath) {
+    try {
+        if (filePath && fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+        }
+    } catch {
+        /* ignore */
+    }
+}
+
+/**
+ * Vérifie taille (et durée vidéo via ffprobe) avant traitement.
+ */
+async function enforceUploadLimits(file, type = 'post') {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const isDocument = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.rtf'].includes(ext);
+    const isAudio =
+        (file.mimetype && file.mimetype.startsWith('audio/')) ||
+        ['.mp3', '.wav', '.ogg', '.m4a', '.aac'].includes(ext);
+    const isVideo =
+        !isAudio && ['.mp4', '.avi', '.mov', '.mkv', '.webm', '.flv', '.wmv'].includes(ext);
+    const isImage = file.mimetype && file.mimetype.startsWith('image/');
+
+    const size = typeof file.size === 'number' ? file.size : fs.statSync(file.path).size;
+
+    if (isVideo) {
+        if (size > MAX_VIDEO_BYTES) {
+            safeUnlink(file.path);
+            throw new Error('Vidéo trop volumineuse (maximum 2 Go).');
+        }
+        try {
+            const seconds = await mediaCompression.getVideoDurationSeconds(file.path);
+            if (seconds > MAX_VIDEO_DURATION_SEC) {
+                safeUnlink(file.path);
+                throw new Error('Vidéo trop longue (maximum 2 h 30).');
+            }
+        } catch (e) {
+            if (e.message && (e.message.includes('maximum') || e.message.includes('trop longue'))) {
+                throw e;
+            }
+            console.error('ffprobe durée vidéo:', e);
+            safeUnlink(file.path);
+            throw new Error(
+                'Impossible de vérifier la durée de la vidéo. Vérifiez le fichier ou que FFmpeg est installé sur le serveur.'
+            );
+        }
+    }
+
+    if (isAudio && size > MAX_AUDIO_BYTES) {
+        safeUnlink(file.path);
+        throw new Error('Audio trop volumineux (maximum 50 Mo).');
+    }
+
+    if (type === 'post') {
+        if (isImage && !isVideo && size > MAX_POST_IMAGE_BYTES) {
+            safeUnlink(file.path);
+            throw new Error('Image trop volumineuse (maximum 20 Mo).');
+        }
+        if (isDocument && size > MAX_DOCUMENT_BYTES) {
+            safeUnlink(file.path);
+            throw new Error('Document trop volumineux (maximum 50 Mo).');
+        }
+    }
+}
+
 // Config Multer pour stockage temporaire avant compression
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -25,12 +98,7 @@ const storage = multer.diskStorage({
     }
 });
 
-const upload = multer({
-    storage: storage,
-    limits: { 
-        fileSize: 50 * 1024 * 1024 // 50MB limit (avant compression)
-    },
-    fileFilter: (req, file, cb) => {
+const fileFilter = (req, file, cb) => {
         // Accepter images, vidéos, documents et audio
         const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|avi|mov|mkv|webm|pdf|doc|docx|xls|xlsx|ppt|pptx|txt|rtf|mp3|wav|ogg|m4a|aac/;
         const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
@@ -47,12 +115,27 @@ const upload = multer({
         } else {
             cb(new Error('Type de fichier non supporté'));
         }
-    }
+};
+
+/** Avatar, couvertures, audio : max 50 Mo */
+const uploadSmall = multer({
+    storage,
+    limits: { fileSize: MAX_SMALL_UPLOAD_BYTES },
+    fileFilter
+});
+
+/** Posts / médias : vidéos jusqu’à 2 Go (contrôles supplémentaires dans enforceUploadLimits) */
+const uploadMedia = multer({
+    storage,
+    limits: { fileSize: MAX_VIDEO_BYTES },
+    fileFilter
 });
 
 // Fonction helper pour traiter et compresser les fichiers
 async function processAndCompress(file, type = 'post') {
     try {
+        await enforceUploadLimits(file, type);
+
         const ext = path.extname(file.originalname).toLowerCase();
         const isDocument = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.rtf'].includes(ext);
         
@@ -291,7 +374,7 @@ async function processAndCompress(file, type = 'post') {
 }
 
 // Route Upload Avatar (Student or Organization)
-router.post('/avatar', upload.single('avatar'), async (req, res) => {
+router.post('/avatar', uploadSmall.single('avatar'), async (req, res) => {
     try {
         const { userId, userType } = req.body;
         const file = req.file;
@@ -329,7 +412,7 @@ router.post('/avatar', upload.single('avatar'), async (req, res) => {
 });
 
 // Route Upload Cover (Bannière)
-router.post('/cover', upload.single('cover'), async (req, res) => {
+router.post('/cover', uploadSmall.single('cover'), async (req, res) => {
     try {
         const { userId, userType } = req.body;
         const file = req.file;
@@ -364,7 +447,7 @@ router.post('/cover', upload.single('cover'), async (req, res) => {
 });
 
 // Route Upload Media (pour les posts - images, vidéos et documents)
-router.post('/media', upload.single('file'), async (req, res) => {
+router.post('/media', uploadMedia.single('file'), async (req, res) => {
     try {
         const file = req.file;
         if (!file) return res.status(400).json({ error: 'Aucun fichier' });
@@ -415,7 +498,7 @@ router.post('/media', upload.single('file'), async (req, res) => {
 });
 
 // Route Upload Audio (vocaux pour messagerie)
-router.post('/audio', upload.single('file'), async (req, res) => {
+router.post('/audio', uploadSmall.single('file'), async (req, res) => {
     try {
         const file = req.file;
         if (!file) return res.status(400).json({ error: 'Aucun fichier audio' });
@@ -451,7 +534,7 @@ router.post('/audio', upload.single('file'), async (req, res) => {
 });
 
 // Route Upload Community Cover (Groupe)
-router.post('/community-cover', upload.single('cover'), async (req, res) => {
+router.post('/community-cover', uploadSmall.single('cover'), async (req, res) => {
     try {
         const { groupId } = req.body;
         const file = req.file;
@@ -484,7 +567,7 @@ router.post('/community-cover', upload.single('cover'), async (req, res) => {
 });
 
 // Route Upload Community Avatar (Groupe)
-router.post('/community-avatar', upload.single('avatar'), async (req, res) => {
+router.post('/community-avatar', uploadSmall.single('avatar'), async (req, res) => {
     try {
         const { groupId } = req.body;
         const file = req.file;

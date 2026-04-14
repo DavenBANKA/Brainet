@@ -1,8 +1,9 @@
-/* Configuration — aligné dashboard (Outfit / Plus Jakarta, 24px, cartes #f7f9f9) */
+﻿/* Configuration — aligné dashboard (Outfit / Plus Jakarta, 24px, cartes #f7f9f9) */
 
 .settings-page {
   width: 100%;
   max-width: 1200px;
+  min-width: 0;
   margin: 0 auto;
   padding: 24px 24px 96px;
   box-sizing: border-box;
@@ -10,6 +11,7 @@
   background: var(--bg-primary, #ffffff);
   font-family: 'Plus Jakarta Sans', sans-serif;
   color: var(--text-primary, #0f172a);
+  overflow-x: hidden;
 }
 
 .settings-page-header {
@@ -22,6 +24,12 @@
   display: flex;
   align-items: flex-start;
   gap: 16px;
+  min-width: 0;
+}
+
+.settings-page-lead > div:last-child {
+  flex: 1;
+  min-width: 0;
 }
 
 .settings-page-icon {
@@ -54,6 +62,7 @@
   grid-template-columns: 260px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
+  min-width: 0;
 }
 
 .settings-aside {
@@ -62,6 +71,7 @@
   gap: 16px;
   position: sticky;
   top: 88px;
+  min-width: 0;
 }
 
 .settings-nav-card {
@@ -86,6 +96,7 @@
   align-items: flex-start;
   gap: 10px;
   width: 100%;
+  min-width: 0;
   padding: 10px 10px;
   margin-bottom: 4px;
   border: none;
@@ -227,6 +238,8 @@
   margin-bottom: 24px;
   padding-bottom: 20px;
   border-bottom: 1px solid #f1f5f9;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .settings-avatar-wrap {
@@ -636,6 +649,120 @@
   pointer-events: none;
 }
 
+/* Mode sombre (variables globales dans theme.css) */
+html.dark-theme .settings-page {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+html.dark-theme .settings-page-header {
+  border-bottom-color: var(--border-light);
+}
+
+html.dark-theme .settings-page-subtitle {
+  color: var(--text-muted);
+}
+
+html.dark-theme .settings-nav-card {
+  background: var(--bg-secondary);
+  border-color: var(--border-light);
+}
+
+html.dark-theme .settings-nav-kicker {
+  color: var(--text-muted);
+}
+
+html.dark-theme .settings-nav-item {
+  color: var(--text-muted);
+}
+
+html.dark-theme .settings-nav-item:hover {
+  background: rgba(239, 243, 244, 0.06);
+  color: var(--text-primary);
+}
+
+html.dark-theme .settings-nav-item.is-active {
+  background: var(--bg-tertiary);
+  color: var(--accent-primary);
+  box-shadow: var(--shadow-flat);
+}
+
+html.dark-theme .settings-nav-sub {
+  color: var(--text-muted);
+}
+
+html.dark-theme .settings-nav-item.is-active .settings-nav-sub {
+  color: var(--text-secondary);
+}
+
+html.dark-theme .settings-aside-note {
+  background: rgba(29, 155, 240, 0.08);
+  border-color: rgba(29, 155, 240, 0.2);
+  color: var(--text-secondary);
+}
+
+html.dark-theme .settings-logout {
+  background: var(--bg-secondary);
+  border-color: var(--border-pro);
+  color: var(--text-muted);
+}
+
+html.dark-theme .settings-logout:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #f87171;
+}
+
+html.dark-theme .settings-panel {
+  background: var(--bg-secondary);
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-pro);
+}
+
+html.dark-theme .settings-avatar-row {
+  border-bottom-color: var(--border-light);
+}
+
+html.dark-theme .settings-input,
+html.dark-theme .settings-textarea,
+html.dark-theme .settings-select {
+  background: var(--bg-tertiary);
+  border-color: var(--border-pro);
+}
+
+html.dark-theme .settings-input:disabled {
+  background: rgba(30, 39, 50, 0.65);
+  color: var(--text-muted);
+}
+
+html.dark-theme .settings-input-icon {
+  background: var(--bg-tertiary);
+  border-color: var(--border-pro);
+}
+
+html.dark-theme .settings-avatar-edit {
+  background: var(--bg-secondary);
+  border-color: var(--border-pro);
+  color: var(--text-muted);
+}
+
+html.dark-theme .settings-chip {
+  background: var(--bg-tertiary);
+  border-color: var(--border-pro);
+  color: var(--text-muted);
+}
+
+html.dark-theme .settings-chip:hover {
+  border-color: var(--border-pro);
+  color: var(--text-secondary);
+}
+
+html.dark-theme .settings-chip.is-active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #fff;
+}
+
 @media (max-width: 1024px) {
   .settings-page {
     padding: 16px 16px 100px;
@@ -656,8 +783,9 @@
 
   .settings-nav-card {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    min-width: 0;
   }
 
   .settings-nav-kicker {
@@ -685,6 +813,22 @@
 
   .settings-field-row {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .settings-page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .settings-nav-card {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-panel {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 

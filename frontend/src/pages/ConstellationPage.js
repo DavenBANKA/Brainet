@@ -5,13 +5,10 @@ import {
     Activity,
     Award,
     TrendingUp,
-    Clock,
-    Target,
-    BarChart2,
     ArrowUp,
     Download,
     Users,
-    LineChart
+    Network
 } from 'lucide-react';
 import EliteLoading from '../components/EliteLoading';
 import './ConstellationPage.css';
@@ -19,7 +16,6 @@ import './ConstellationPage.css';
 const AnalyticsPage = () => {
     const { user } = useAuth();
     const [stats, setStats] = useState(null);
-    const [enrollments, setEnrollments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [socialTimeFrame, setSocialTimeFrame] = useState('week');
     const [activityPeriod, setActivityPeriod] = useState('week');
@@ -42,12 +38,8 @@ const AnalyticsPage = () => {
 
     const fetchAnalytics = async () => {
         try {
-            const [statsRes, enrollRes] = await Promise.all([
-                axios.get(`/gamification/stats/${user.id}/student`),
-                axios.get(`/students/${user.id}/enrollments`)
-            ]);
+            const statsRes = await axios.get(`/gamification/stats/${user.id}/student`);
             setStats(statsRes.data);
-            setEnrollments(enrollRes.data);
             setLoading(false);
         } catch (error) {
             console.error("Analytics fetch failed", error);
@@ -72,14 +64,6 @@ const AnalyticsPage = () => {
         ? (rawActivity.week || Array(7).fill({ label: '-', val: 0 }))
         : (rawActivity.month || Array(30).fill({ label: '-', val: 0 }));
 
-    const skills = stats?.skillsRadar || [
-        { name: 'Temps de formation', val: 50 },
-        { name: 'Régularité', val: 50 },
-        { name: 'Progression des parcours', val: 50 },
-        { name: 'Participation', val: 50 },
-        { name: 'Engagement', val: 50 }
-    ];
-
     const engagementMax = Math.max(1, ...(socialStats.engagementHistory?.length ? socialStats.engagementHistory : [0]));
 
     const handleExport = () => {
@@ -101,11 +85,11 @@ const AnalyticsPage = () => {
             <header className="analytics-header">
                 <div className="ana-title">
                     <div className="ana-icon-box" aria-hidden>
-                        <LineChart size={28} strokeWidth={2.25} />
+                        <Network size={28} strokeWidth={2.25} />
                     </div>
                     <div>
                         <h1>Constellation</h1>
-                        <p>Suivi de votre formation et de votre activité sur le réseau</p>
+                        <p>Vue d&apos;ensemble de votre activité et de votre présence sur le réseau</p>
                     </div>
                 </div>
                 <button type="button" className="ana-export-btn" onClick={handleExport}>
@@ -114,52 +98,41 @@ const AnalyticsPage = () => {
             </header>
 
             <div className="ana-grid">
-                {/* KPI ROW */}
-                <div className="ana-kpi-card shadow-pro">
-                    <div className="kpi-top">
-                        <span className="kpi-label">POINTS D&apos;EXPÉRIENCE</span>
-                        <TrendingUp size={18} className="kpi-icon blue" />
+                <div className="ana-kpi-strip">
+                    <div className="ana-kpi-card shadow-pro">
+                        <div className="kpi-top">
+                            <span className="kpi-label">POINTS D&apos;EXPÉRIENCE</span>
+                            <TrendingUp size={18} className="kpi-icon blue" />
+                        </div>
+                        <div className="kpi-val">{stats?.xp_points?.toLocaleString() || 0}</div>
+                        <div className={`kpi-trend ${stats?.trends?.xp?.direction || 'neutral'}`}>
+                            {stats?.trends?.xp?.direction === 'positive' ? <ArrowUp size={14} /> : null}
+                            {stats?.trends?.xp?.label || 'Évolution non disponible sur cette période'}
+                        </div>
                     </div>
-                    <div className="kpi-val">{stats?.xp_points?.toLocaleString() || 0}</div>
-                    <div className={`kpi-trend ${stats?.trends?.xp?.direction || 'neutral'}`}>
-                        {stats?.trends?.xp?.direction === 'positive' ? <ArrowUp size={14} /> : null}
-                        {stats?.trends?.xp?.label || 'Évolution non disponible sur cette période'}
-                    </div>
-                </div>
 
-                <div className="ana-kpi-card shadow-pro">
-                    <div className="kpi-top">
-                        <span className="kpi-label">JOURS ACTIFS CONSÉCUTIFS</span>
-                        <Activity size={18} className="kpi-icon red" />
+                    <div className="ana-kpi-card shadow-pro">
+                        <div className="kpi-top">
+                            <span className="kpi-label">JOURS ACTIFS CONSÉCUTIFS</span>
+                            <Activity size={18} className="kpi-icon red" />
+                        </div>
+                        <div className="kpi-val">{stats?.streak || 0} jours</div>
+                        <div className="kpi-trend neutral">
+                            {stats?.trends?.streakMsg || 'Basé sur vos jours de connexion récents'}
+                        </div>
                     </div>
-                    <div className="kpi-val">{stats?.streak || 0} jours</div>
-                    <div className="kpi-trend neutral">
-                        {stats?.trends?.streakMsg || 'Basé sur vos jours de connexion récents'}
-                    </div>
-                </div>
 
-                <div className="ana-kpi-card shadow-pro">
-                    <div className="kpi-top">
-                        <span className="kpi-label">NIVEAU ACTUEL</span>
-                        <Award size={18} className="kpi-icon purple" />
-                    </div>
-                    <div className="kpi-val">Niv. {stats?.level || 1}</div>
-                    <div className="kpi-trend">
-                        {stats?.nextLevelXp != null
-                            ? `${stats.nextLevelXp} XP avant le niveau suivant`
-                            : 'Prochain palier en cours de calcul'}
-                    </div>
-                </div>
-
-                <div className="ana-kpi-card shadow-pro">
-                    <div className="kpi-top">
-                        <span className="kpi-label">TEMPS D&apos;APPRENTISSAGE</span>
-                        <Clock size={18} className="kpi-icon blue" />
-                    </div>
-                    <div className="kpi-val">{stats?.studyTime || "0h 0m"}</div>
-                    <div className={`kpi-trend ${stats?.trends?.study?.direction || 'neutral'}`}>
-                        {stats?.trends?.study?.direction === 'positive' ? <ArrowUp size={14} /> : null}
-                        {stats?.trends?.study?.label || 'Estimation en cours'}
+                    <div className="ana-kpi-card shadow-pro">
+                        <div className="kpi-top">
+                            <span className="kpi-label">NIVEAU ACTUEL</span>
+                            <Award size={18} className="kpi-icon purple" />
+                        </div>
+                        <div className="kpi-val">Niv. {stats?.level || 1}</div>
+                        <div className="kpi-trend">
+                            {stats?.nextLevelXp != null
+                                ? `${stats.nextLevelXp} XP avant le niveau suivant`
+                                : 'Prochain palier en cours de calcul'}
+                        </div>
                     </div>
                 </div>
 
@@ -194,36 +167,6 @@ const AnalyticsPage = () => {
                                         </div>
                                     </div>
                                     <span className="bar-label" style={{ fontSize: activityPeriod === 'month' ? '0.6rem' : '0.75rem' }}>{item.label}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="ana-chart-card shadow-pro">
-                    <div className="chart-header chart-header--stacked">
-                        <h3>
-                            <Target size={18} strokeWidth={2} /> Indicateurs d&apos;apprentissage
-                        </h3>
-                        <p className="chart-subtle">Synthèse relative à votre usage (données agrégées).</p>
-                    </div>
-                    <div className="chart-body-radar">
-                        <div className="skill-stack">
-                            {skills.map((s, i) => (
-                                <div key={i} className="skill-row">
-                                    <div className="skill-info">
-                                        <span>{s.name}</span>
-                                        <strong>{s.val}%</strong>
-                                    </div>
-                                    <div className="skill-bar-track">
-                                        <div
-                                            className="skill-bar-fill"
-                                            style={{
-                                                width: `${s.val}%`,
-                                                backgroundColor: `hsl(${215 + i * 8}, 45%, 48%)`
-                                            }}
-                                        />
-                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -312,56 +255,6 @@ const AnalyticsPage = () => {
                     </div>
                 </div>
 
-                {/* COURSE PROGRESS */}
-                <div className="ana-full-card shadow-pro">
-                    <div className="chart-header">
-                        <h3>
-                            <BarChart2 size={18} strokeWidth={2} /> Parcours suivis
-                        </h3>
-                    </div>
-                    <div className="ana-course-table">
-                        <div className="ana-table-header">
-                            <div className="th-col name">Cours</div>
-                            <div className="th-col status">Statut</div>
-                            <div className="th-col progress">Progression</div>
-                            <div className="th-col score">Score Moyen</div>
-                        </div>
-                        {enrollments.length > 0 ? (
-                            enrollments.map((enr) => {
-                                const progress = Math.min(100, Math.round(((enr.current_day || 1) / 30) * 100));
-                                const statusLabel = enr.status === 'active' ? 'En cours' :
-                                    enr.status === 'completed' ? 'Terminé' : enr.status;
-                                const statusClass = enr.status === 'active' ? 'active' :
-                                    enr.status === 'completed' ? 'completed' : '';
-
-                                return (
-                                    <div key={enr.id} className="ana-table-row">
-                                        <div className="td-col name">
-                                            <strong>{enr.courses?.title || "Cours sans titre"}</strong>
-                                            <span>{enr.courses?.description ? enr.courses.description.substring(0, 60) + '...' : "Pas de description"}</span>
-                                        </div>
-                                        <div className="td-col status">
-                                            <span className={`status-badge ${statusClass}`}>{statusLabel}</span>
-                                        </div>
-                                        <div className="td-col progress">
-                                            <div className="mini-progress-track">
-                                                <div className="mini-progress-fill" style={{ width: `${progress}%` }}></div>
-                                            </div>
-                                            <span style={{ fontSize: '0.75rem', marginLeft: '8px', color: '#64748b' }}>{progress}%</span>
-                                        </div>
-                                        <div className="td-col score">
-                                            <strong className="score-val">--%</strong>
-                                        </div>
-                                    </div>
-                                );
-                            })
-                        ) : (
-                            <div style={{ padding: '20px', textAlign: 'center', color: '#94a3b8' }}>
-                                Vous n'êtes inscrit à aucun cours pour le moment.
-                            </div>
-                        )}
-                    </div>
-                </div>
             </div>
         </div>
     );

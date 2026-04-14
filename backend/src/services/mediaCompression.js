@@ -296,6 +296,26 @@ class MediaCompressionService {
             throw new Error(`Échec traitement document: ${error.message}`);
         }
     }
+    /**
+     * Durée de la piste vidéo en secondes (ffprobe / FFmpeg requis).
+     */
+    getVideoDurationSeconds(inputPath) {
+        return new Promise((resolve, reject) => {
+            ffmpeg.ffprobe(inputPath, (err, metadata) => {
+                if (err) {
+                    reject(err);
+                    return;
+                }
+                const d = metadata?.format?.duration;
+                if (typeof d === 'number' && Number.isFinite(d) && d >= 0) {
+                    resolve(d);
+                } else {
+                    reject(new Error('Durée vidéo introuvable'));
+                }
+            });
+        });
+    }
+
     async generateVideoThumbnail(videoPath, thumbnailPath) {
         return new Promise((resolve, reject) => {
             ffmpeg(videoPath)

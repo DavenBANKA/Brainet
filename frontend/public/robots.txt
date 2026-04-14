@@ -50,8 +50,7 @@ Disallow: /pending-approval
 Disallow: /profile
 Disallow: /settings
 
-# Fonctionnalités sociales
-Disallow: /social
+# Fonctionnalités sociales (le fil public /social est indexable ; le fil connecté est sous /dashboard/)
 Disallow: /messages
 Disallow: /notifications
 Disallow: /communities

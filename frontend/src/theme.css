@@ -98,3 +98,50 @@ h6 {
     cursor: pointer;
     transition: var(--transition-base);
 }
+
+/* ——— Thème sombre type X (Twitter) : gris très sombre, pas du noir pur ——— */
+html.dark-theme {
+    color-scheme: dark;
+    --bg-primary: #15202b;
+    --bg-secondary: #1e2732;
+    --bg-tertiary: #15202b;
+    --accent-primary: #1d9bf0;
+    --accent-secondary: #1a8cd8;
+    --accent-vibrant: #47a5f5;
+    --accent-soft: rgba(29, 155, 240, 0.12);
+    --text-primary: #e7e9ea;
+    --text-secondary: #c4ccda;
+    --text-muted: #8b98a5;
+    --border-light: rgba(239, 243, 244, 0.12);
+    --border-pro: rgba(239, 243, 244, 0.16);
+    --grad-intel: linear-gradient(135deg, #1d4f8f 0%, #1d9bf0 100%);
+    --grad-royal: linear-gradient(135deg, #1a5fb4 0%, #1d9bf0 100%);
+    --grad-surface: linear-gradient(180deg, #1e2732 0%, #15202b 100%);
+    --shadow-flat: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-pro: 0 4px 12px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(239, 243, 244, 0.06);
+    --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+html.dark-theme body {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+html.dark-theme h1,
+html.dark-theme h2,
+html.dark-theme h3,
+html.dark-theme h4,
+html.dark-theme h5,
+html.dark-theme h6 {
+    color: var(--text-primary) !important;
+}
+
+html.dark-theme .btn-secondary {
+    background: #1e2732;
+    color: var(--text-primary);
+    border-color: var(--border-pro);
+}
+
+html.dark-theme .premium-button {
+    box-shadow: 0 8px 24px rgba(29, 155, 240, 0.25);
+}

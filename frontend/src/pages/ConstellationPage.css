@@ -135,9 +135,27 @@
     box-sizing: border-box;
 }
 
+/* Rangée KPI (3 cartes) sur toute la largeur */
+.ana-kpi-strip {
+    grid-column: span 4;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+    .ana-kpi-strip {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 1300px) {
     .ana-grid {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ana-kpi-strip {
+        grid-column: span 2;
     }
 
     .ana-chart-card.large {
@@ -242,7 +260,7 @@
 }
 
 .ana-chart-card.large {
-    grid-column: span 3;
+    grid-column: span 4;
 }
 
 .chart-header {

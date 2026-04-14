@@ -10,7 +10,8 @@ const SEO = ({
   author = 'Brainet',
   locale = 'fr_FR'
 }) => {
-  const fullTitle = 'Brainet';
+  const pageTitle = title && String(title).trim() ? String(title).trim() : 'Brainet';
+  const fullTitle = pageTitle === 'Brainet' ? 'Brainet' : `${pageTitle} | Brainet`;
   
   // S'assurer que l'image est une URL complète
   const fullImageUrl = image.startsWith('http') ? image : `https://www.lebrainet.com${image}`;
@@ -22,7 +23,7 @@ const SEO = ({
 
   return (
     <Helmet>
-      <title>{fullTitle}</title>
+      <title>{pageTitle === 'Brainet' ? 'Brainet' : fullTitle}</title>
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
       <meta name="author" content={author} />
@@ -32,14 +33,14 @@ const SEO = ({
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={type} />
       <meta property="og:url" content={url} />
-      <meta property="og:title" content={fullTitle} />
+      <meta property="og:title" content={pageTitle === 'Brainet' ? 'Brainet' : fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={fullImageUrl} />
       <meta property="og:image:secure_url" content={fullImageUrl} />
       <meta property="og:image:type" content={imageType} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={fullTitle} />
+      <meta property="og:image:alt" content={pageTitle} />
       <meta property="og:site_name" content="Brainet" />
       <meta property="og:locale" content={locale} />
       <meta property="og:locale:alternate" content="en_US" />
@@ -49,10 +50,10 @@ const SEO = ({
       <meta name="twitter:site" content="@lebrainet" />
       <meta name="twitter:creator" content="@lebrainet" />
       <meta name="twitter:url" content={url} />
-      <meta name="twitter:title" content={fullTitle} />
+      <meta name="twitter:title" content={pageTitle === 'Brainet' ? 'Brainet' : fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={fullImageUrl} />
-      <meta name="twitter:image:alt" content={fullTitle} />
+      <meta name="twitter:image:alt" content={pageTitle} />
       
       {/* WhatsApp / Telegram */}
       <meta property="og:image:width" content="1200" />

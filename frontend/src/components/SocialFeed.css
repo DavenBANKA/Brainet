@@ -43,6 +43,47 @@
     background: linear-gradient(180deg, #fafbfc 0%, #f4f6f8 100%);
 }
 
+/* Bandeau fin de progression d’envoi (type Instagram) — sous « Quoi de neuf » / en tête de fil */
+.post-upload-progress-instagram {
+    width: 100%;
+    height: 3px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.07);
+    position: relative;
+    z-index: 2;
+}
+
+.post-upload-progress-instagram__fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(0.04);
+    will-change: transform;
+    background: linear-gradient(
+        90deg,
+        #833ab4 0%,
+        #fd1d1d 35%,
+        #fcb045 70%,
+        #fccc0a 100%
+    );
+    transition: transform 0.2s ease-out;
+    box-shadow: 0 0 10px rgba(253, 29, 29, 0.35);
+}
+
+.post-upload-progress-instagram--done .post-upload-progress-instagram__fill {
+    transition: transform 0.35s ease-out, opacity 0.4s ease;
+    opacity: 0.92;
+}
+
+html.dark-theme .post-upload-progress-instagram {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+html.dark-theme .post-upload-progress-instagram__fill {
+    box-shadow: 0 0 12px rgba(252, 176, 69, 0.25);
+}
+
 /* --- Hashtag Filter Banner --- */
 .hashtag-filter-banner {
     width: 100%;
@@ -1025,6 +1066,25 @@
 .post-menu-trigger:focus-visible {
     outline: 2px solid #0095f6;
     outline-offset: 2px;
+}
+
+/* Portail (mobile / au-dessus de la barre fixe) : position via style inline */
+.post-dropdown.post-dropdown--ig.post-dropdown--portal {
+    position: fixed !important;
+    top: auto;
+    right: auto;
+    margin-top: 0;
+    max-height: min(70vh, calc(100dvh - 120px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.post-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10040;
+    background: rgba(15, 23, 42, 0.25);
+    touch-action: none;
 }
 
 .post-dropdown.post-dropdown--ig {
@@ -2938,10 +2998,17 @@
 .post-media-fb--carousel .carousel-dots--overlay .carousel-dot {
     width: 6px;
     height: 6px;
+    min-width: 6px;
+    min-height: 6px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.42);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     transform: none;
+    -webkit-appearance: none;
+    appearance: none;
+    aspect-ratio: 1;
+    box-sizing: border-box;
 }
 
 .post-media-fb--carousel .carousel-dots--overlay .carousel-dot:hover {
@@ -2951,8 +3018,10 @@
 
 .post-media-fb--carousel .carousel-dots--overlay .carousel-dot.active {
     background: #fff;
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+    min-height: 8px;
     border-radius: 50%;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
 }
@@ -3050,6 +3119,9 @@
 .carousel-dot {
     width: 6px;
     height: 6px;
+    min-width: 6px;
+    min-height: 6px;
+    flex-shrink: 0;
     border-radius: 50%;
     border: none;
     background: rgba(0, 0, 0, 0.3);
@@ -3057,6 +3129,10 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     padding: 0;
     position: relative;
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    aspect-ratio: 1;
 }
 
 .modal-body-fb .carousel-dot {
@@ -3086,17 +3162,23 @@
     height: 20px;
 }
 
+/* Actif = point légèrement plus grand (pas une barre / trait) */
 .carousel-dot.active {
-    background: rgba(0, 0, 0, 0.8);
-    width: 18px;
-    height: 6px;
-    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.85);
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 50%;
     box-shadow: none;
 }
 
 .modal-body-fb .carousel-dot.active {
-    width: 16px;
-    height: 5px;
+    width: 7px;
+    height: 7px;
+    min-width: 7px;
+    min-height: 7px;
+    border-radius: 50%;
 }
 
 .file-count-badge {
@@ -3163,17 +3245,41 @@
     
     .carousel-dots {
         padding: 10px 0;
-        gap: 5px;
+        gap: 6px;
+        align-items: center;
     }
     
     .carousel-dot {
-        width: 5px;
-        height: 5px;
+        width: 6px;
+        height: 6px;
+        min-width: 6px;
+        min-height: 6px;
+        border-radius: 50%;
     }
     
     .carousel-dot.active {
-        width: 14px;
-        height: 5px;
+        width: 8px;
+        height: 8px;
+        min-width: 8px;
+        min-height: 8px;
+        border-radius: 50%;
+    }
+
+    /* Fil social : points ronds au lieu de traits (priorité sur le bloc générique ci-dessus) */
+    .post-media-fb--carousel .carousel-dots--overlay .carousel-dot {
+        width: 6px;
+        height: 6px;
+        min-width: 6px;
+        min-height: 6px;
+        border-radius: 50%;
+    }
+
+    .post-media-fb--carousel .carousel-dots--overlay .carousel-dot.active {
+        width: 8px;
+        height: 8px;
+        min-width: 8px;
+        min-height: 8px;
+        border-radius: 50%;
     }
 }
 

@@ -13,21 +13,23 @@ const router = express.Router();
 // Get popular/recent users (for search suggestions)
 router.get('/popular', async (req, res) => {
   try {
+    /* select('*') évite une 500 si une colonne optionnelle (ex. headline) n’existe pas encore en base */
     const { data: students, error } = await supabase
       .from('students')
-      .select('id, uid, first_name, last_name, avatar_url, headline, created_at')
+      .select('*')
       .order('created_at', { ascending: false })
       .limit(10);
 
     if (error) throw error;
 
-    const enrichedStudents = (students || []).map(s => ({
+    const enrichedStudents = (students || []).map((s) => ({
       ...s,
       name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Étudiant'
     }));
 
     res.json(enrichedStudents);
   } catch (error) {
+    console.error('[GET /students/popular]', error);
     res.status(500).json({ error: error.message });
   }
 });
@@ -636,6 +638,7 @@ router.put('/:studentId/settings', async (req, res) => {
     const updatedStudent = await studentService.updateSettings(studentId, settings);
     res.json(updatedStudent);
   } catch (error) {
+    console.error('[PUT /students/:id/settings]', error);
     res.status(500).json({ error: error.message });
   }
 });

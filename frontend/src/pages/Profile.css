@@ -29,6 +29,12 @@
     display: flex;
     align-items: flex-start;
     gap: 16px;
+    min-width: 0;
+}
+
+.profile-page-lead-inner > div:last-child {
+    flex: 1;
+    min-width: 0;
 }
 
 .profile-page-icon {
@@ -60,6 +66,8 @@
     background-color: var(--li-bg);
     min-height: 100vh;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     display: flex;
     justify-content: center;
     padding: 24px 24px 96px;
@@ -70,6 +78,7 @@
 .profile-main-layout {
     width: 100%;
     max-width: 1200px;
+    min-width: 0;
     display: grid;
     grid-template-columns: 1fr 300px;
     gap: 24px;
@@ -90,6 +99,7 @@
 .profile-left-col {
     width: 100%;
     max-width: 100%;
+    min-width: 0;
 }
 
 .profile-card {
@@ -308,7 +318,9 @@
 .name-row {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
+    min-width: 0;
 }
 
 .name-row .profile-person-name {
@@ -321,6 +333,8 @@
     word-wrap: break-word;
     overflow-wrap: break-word;
     line-height: 1.2;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .name-row .badge-icon {
@@ -367,8 +381,10 @@
 
 .profile-quick-stats {
     display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     margin-top: 16px;
+    min-width: 0;
 }
 
 .q-stat {
@@ -395,6 +411,14 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    min-width: 0;
+}
+
+.card-header .header-title {
+    min-width: 0;
+    flex: 1 1 auto;
 }
 
 .card-header > h3,
@@ -1285,6 +1309,12 @@
         background: white;
     }
 
+    .profile-page-lead {
+        padding-left: 16px;
+        padding-right: 16px;
+        box-sizing: border-box;
+    }
+
     .profile-main-layout {
         width: 100%;
         grid-template-columns: 1fr;
@@ -1352,6 +1382,10 @@
 
     .name-row .profile-person-name {
         font-size: 1.25rem;
+    }
+
+    .name-row .badge-icon {
+        margin-left: 0;
     }
 
     .profile-headline {

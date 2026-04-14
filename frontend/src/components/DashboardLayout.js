@@ -512,21 +512,28 @@ const DashboardLayoutInner = () => {
       {/* MOBILE BOTTOM NAVIGATION */}
       {
         isMobile && (
-          <nav className="mobile-bottom-nav">
+          <nav className="mobile-bottom-nav" role="navigation" aria-label="Navigation principale">
             {bottomMenuItems.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
                 className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
                 end={item.path === '/dashboard'}
+                aria-label={item.label}
+                title={item.label}
               >
-                <span className="mobile-nav-icon-wrap">
-                  <item.icon size={20} />
-                  {item.badgeKey ? (
-                    <NavBadge count={buckets[item.badgeKey]} className="nav-unread-badge--bottom" />
-                  ) : null}
-                </span>
-                <span className="mobile-nav-label">{item.label}</span>
+                {({ isActive }) => (
+                  <span className="mobile-nav-icon-wrap">
+                    <item.icon
+                      size={isActive ? 26 : 24}
+                      strokeWidth={isActive ? 2.65 : 2}
+                      aria-hidden
+                    />
+                    {item.badgeKey ? (
+                      <NavBadge count={buckets[item.badgeKey]} className="nav-unread-badge--bottom" />
+                    ) : null}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>

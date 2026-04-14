@@ -273,6 +273,19 @@ const Dashboard = () => {
                   >
                     <div className="elite-more-panel-inner">
                       <p className="elite-more-panel-kicker">Raccourcis</p>
+                      <NavLink to="/dashboard/feedback" className="elite-more-link" onClick={() => setShowLeftMore(false)}>
+                        <MessageSquare size={18} strokeWidth={2} />
+                        <span>Feedback</span>
+                      </NavLink>
+                      <NavLink to="/dashboard/help" className="elite-more-link" onClick={() => setShowLeftMore(false)}>
+                        <LifeBuoy size={18} strokeWidth={2} />
+                        <span>Aide Ceritox</span>
+                      </NavLink>
+                      <NavLink to="/dashboard/calendar" className="elite-more-link" onClick={() => setShowLeftMore(false)}>
+                        <Calendar size={18} strokeWidth={2} />
+                        <span>Planning</span>
+                      </NavLink>
+                      <div className="elite-more-divider" role="presentation" />
                       <NavLink to="/dashboard/favorites" className="elite-more-link" onClick={() => setShowLeftMore(false)}>
                         <Bookmark size={18} strokeWidth={2} />
                         <span>Mes favoris</span>

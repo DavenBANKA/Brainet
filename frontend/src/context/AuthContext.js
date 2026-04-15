@@ -10,7 +10,6 @@ import {
   GoogleAuthProvider,
   signInWithPopup
 } from 'firebase/auth';
-import { getApiBaseUrl } from '../utils/imageUtils';
 
 const AuthContext = createContext();
 
@@ -27,7 +26,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   // Configuration axios
-  axios.defaults.baseURL = getApiBaseUrl();
+  axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {

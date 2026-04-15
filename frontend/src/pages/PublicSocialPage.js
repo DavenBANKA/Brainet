@@ -3,7 +3,6 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import SocialFeed from '../components/SocialFeed';
 import axios from 'axios';
-import { getImageUrl } from '../utils/imageUtils';
 import { 
     LogIn, 
     UserPlus, 
@@ -170,7 +169,7 @@ const PublicSocialPage = () => {
                                                 <img 
                                                     src={user.student.avatar_url.startsWith('http') 
                                                         ? user.student.avatar_url 
-                                                        : getImageUrl(user.student.avatar_url)} 
+                                                        : `http://localhost:5000${user.student.avatar_url}`} 
                                                     alt="avatar" 
                                                 />
                                             ) : (
@@ -255,7 +254,7 @@ const PublicSocialPage = () => {
                                             <img 
                                                 src={user.student.avatar_url.startsWith('http') 
                                                     ? user.student.avatar_url 
-                                                    : getImageUrl(user.student.avatar_url)} 
+                                                    : `http://localhost:5000${user.student.avatar_url}`} 
                                                 alt="avatar" 
                                             />
                                         ) : (

@@ -1,5 +1,6 @@
 import express from 'express';
 import bcrypt from 'bcrypt';
+import crypto from 'crypto';
 import { supabase } from '../config/supabase.js';
 import { generateToken, authenticateToken } from '../middleware/auth.js';
 import { accessCodeService } from '../services/accessCodeService.js';
@@ -88,10 +89,15 @@ router.post('/register', async (req, res) => {
     // Hasher le mot de passe
     const passwordHash = await bcrypt.hash(password, 10);
 
+    // UID applicatif requis (contrainte NOT NULL) pour les comptes email/password
+    const generatedUid = `email_${crypto.randomUUID()}`;
+
     // CrÉ©er le compte 
     const { data: student, error } = await supabase
       .from('students')
       .insert({
+        uid: generatedUid,
+        auth_provider: 'email',
         first_name: firstName,
         last_name: lastName,
         email: email,

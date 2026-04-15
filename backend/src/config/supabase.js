@@ -68,6 +68,39 @@ function buildWhereClause(filters, values) {
     } else if (filter.type === 'ilike') {
       values.push(filter.value);
       parts.push(`${filter.column} ILIKE $${values.length}`);
+    } else if (filter.type === 'or') {
+      const chunks = String(filter.expression || '')
+        .split(',')
+        .map((chunk) => chunk.trim())
+        .filter(Boolean);
+
+      const orParts = [];
+
+      for (const chunk of chunks) {
+        // Supported syntax: column.eq.value, column.neq.value, column.ilike.value
+        const firstDot = chunk.indexOf('.');
+        const secondDot = chunk.indexOf('.', firstDot + 1);
+        if (firstDot <= 0 || secondDot <= firstDot + 1) continue;
+
+        const column = chunk.slice(0, firstDot);
+        const operator = chunk.slice(firstDot + 1, secondDot);
+        const rawValue = chunk.slice(secondDot + 1);
+
+        if (operator === 'eq') {
+          values.push(rawValue);
+          orParts.push(`${column} = $${values.length}`);
+        } else if (operator === 'neq') {
+          values.push(rawValue);
+          orParts.push(`${column} <> $${values.length}`);
+        } else if (operator === 'ilike') {
+          values.push(rawValue);
+          orParts.push(`${column} ILIKE $${values.length}`);
+        }
+      }
+
+      if (orParts.length > 0) {
+        parts.push(`(${orParts.join(' OR ')})`);
+      }
     }
   }
 
@@ -111,6 +144,7 @@ class LocalQueryBuilder {
   in(column, values) { this.filters.push({ type: 'in', column, values }); return this; }
   match(criteria) { Object.entries(criteria || {}).forEach(([column, value]) => this.eq(column, value)); return this; }
   ilike(column, value) { this.filters.push({ type: 'ilike', column, value }); return this; }
+  or(expression) { this.filters.push({ type: 'or', expression }); return this; }
   order(column, options = {}) { this.sortClause = `ORDER BY ${column} ${options.ascending === false ? 'DESC' : 'ASC'}`; return this; }
   range(start, end) { const offset = Math.max(0, Number(start) || 0); const limit = Math.max(0, Number(end) - offset + 1); this.offsetClause = `OFFSET ${offset}`; this.limitClause = `LIMIT ${limit}`; return this; }
   limit(limitCount) { this.limitClause = `LIMIT ${Math.max(0, Number(limitCount) || 0)}`; return this; }

@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 import { gamificationService } from './gamificationService.js';
 
 export const socialService = {
@@ -727,12 +728,16 @@ export const socialService = {
         }
 
         // Soft delete: marquer comme supprimé au lieu de supprimer
-        const { error } = await supabase
-            .from('social_posts')
-            .update({ deleted_at: new Date().toISOString() })
-            .eq('id', postId);
+        if (isPostgresConfigured() && pgPool) {
+            await pgPool.query('UPDATE social_posts SET deleted_at = NOW() WHERE id = $1', [postId]);
+        } else {
+            const { error } = await supabase
+                .from('social_posts')
+                .update({ deleted_at: new Date().toISOString() })
+                .eq('id', postId);
 
-        if (error) throw error;
+            if (error) throw error;
+        }
         return { success: true, message: 'Post supprimé avec succès' };
     },
 

@@ -69,6 +69,9 @@ if (uploadsRootLegacyDir !== uploadsStaticDir && uploadsRootLegacyDir !== upload
 // Open Graph (prévisualisations WhatsApp / réseaux) — HTML statique pour /post/:id et /social?post=
 app.use(postOpenGraphRoutes);
 
+// Open Graph (prévisualisations WhatsApp / réseaux) — HTML statique pour /post/:id et /social?post=
+app.use(postOpenGraphRoutes);
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/upload', uploadRoutes); // Register upload route

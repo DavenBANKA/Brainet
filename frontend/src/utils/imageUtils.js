@@ -5,6 +5,12 @@
 const API_BASE_URL = process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
 /**
+ * Get the base API URL used by frontend axios and media helpers.
+ * @returns {string}
+ */
+export const getApiBaseUrl = () => API_BASE_URL;
+
+/**
  * Get the full URL for an avatar image
  * @param {string} avatarUrl - The avatar URL from the database
  * @returns {string} - The full URL to the avatar image
@@ -42,6 +48,7 @@ export const getMediaUrl = (path) => {
 };
 
 export default {
+  getApiBaseUrl,
   getAvatarUrl,
   getImageUrl,
   getMediaUrl

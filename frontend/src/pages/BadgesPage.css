@@ -416,17 +416,240 @@
   }
 }
 
+.badges-pricing-hint {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .badges-page {
-    padding: 14px 12px 40px;
+    padding-top: max(12px, calc(env(safe-area-inset-top, 0px) + 4px));
+    padding-bottom: max(48px, calc(env(safe-area-inset-bottom, 0px) + 28px));
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+
+  .badges-page--blue {
+    background:
+      radial-gradient(ellipse 130% 90% at 50% -15%, rgba(12, 51, 102, 0.09) 0%, transparent 52%),
+      linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  }
+
+  .badges-page--gold {
+    background:
+      radial-gradient(ellipse 120% 80% at 50% -10%, rgba(180, 83, 9, 0.08) 0%, transparent 50%),
+      linear-gradient(180deg, #fffbeb 0%, #fafaf9 100%);
+  }
+
+  .badges-back {
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 0.88rem;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+
+  .badges-back:active {
+    transform: scale(0.98);
+  }
+
+  .badges-top-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .badges-top-nav .badges-back {
+    justify-content: center;
+  }
+
+  .badges-hero {
+    margin-bottom: 22px;
+    padding: 4px 2px 0;
+  }
+
+  .badges-kicker {
+    margin-bottom: 8px;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+  }
+
+  .badges-title {
+    font-size: clamp(1.35rem, 5.5vw, 1.65rem);
+    margin-bottom: 10px;
+  }
+
+  .badges-lead {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #64748b;
+  }
+
+  /* Carrousel horizontal — comparer les offres sans scroll vertical infini */
+  .badges-pricing-hint {
+    display: block;
+    margin: 0 0 12px;
+    text-align: center;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+
+  .badges-pricing {
+    margin-bottom: 4px;
+  }
+
+  .badges-pricing-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 14px;
+    padding: 6px 14px 18px;
+    margin: 0 -14px;
+    width: calc(100% + 28px);
+    max-width: none;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .badges-pricing-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .badges-tier-card {
+    flex: 0 0 min(86vw, 300px);
+    max-width: 300px;
+    scroll-snap-align: center;
+    padding: 22px 18px 18px;
+    border-radius: 18px;
+  }
+
+  .badges-tier-card:hover {
+    transform: none;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 14px 40px rgba(15, 23, 42, 0.06);
+  }
+
+  .badges-tier-card--featured:hover {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 1) inset,
+      0 20px 56px rgba(12, 51, 102, 0.14);
+  }
+
+  .badges-tier-card--gold:hover {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 1) inset,
+      0 14px 40px rgba(15, 23, 42, 0.06);
+  }
+
+  .badges-tier-card:active {
+    transform: scale(0.995);
   }
 
   .badges-tier-amount {
     font-size: 2rem;
   }
 
+  .badges-tier-cta {
+    padding: 14px 16px;
+    font-size: 0.85rem;
+    border-radius: 12px;
+    min-height: 48px;
+  }
+
+  .badges-tier-cta:active {
+    transform: scale(0.98);
+    filter: brightness(1.05);
+  }
+
+  .badges-enterprise-cta {
+    margin-top: 28px;
+    border-radius: 18px;
+  }
+
+  .badges-enterprise-cta-inner {
+    padding: 22px 18px;
+    border-radius: 17px;
+    gap: 18px;
+  }
+
+  .badges-enterprise-cta-inner h2 {
+    font-size: 1.2rem;
+  }
+
+  .badges-enterprise-cta-copy p {
+    font-size: 0.84rem;
+  }
+
   .badges-enterprise-cta-btn {
     width: 100%;
     white-space: normal;
+    min-height: 52px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 0.85rem;
+    line-height: 1.35;
   }
+
+  .badges-enterprise-cta-btn:active {
+    transform: scale(0.99);
+  }
+
+  .badges-legal-note {
+    margin-top: 24px;
+    padding: 0 4px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .badges-tier-card:active,
+  .badges-back:active,
+  .badges-tier-cta:active,
+  .badges-enterprise-cta-btn:active {
+    transform: none;
+  }
+}
+
+html.dark-theme .badges-page--blue {
+  background:
+    radial-gradient(ellipse 130% 90% at 50% -15%, rgba(59, 130, 246, 0.14) 0%, transparent 52%),
+    linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+}
+
+html.dark-theme .badges-page--gold {
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -10%, rgba(245, 158, 11, 0.12) 0%, transparent 50%),
+    linear-gradient(180deg, #1c1917 0%, #292524 100%);
+}
+
+html.dark-theme .badges-title,
+html.dark-theme .badges-tier-name,
+html.dark-theme .badges-tier-amount,
+html.dark-theme .badges-tier-currency {
+  color: #f1f5f9;
+}
+
+html.dark-theme .badges-lead,
+html.dark-theme .badges-tier-blurb,
+html.dark-theme .badges-tier-perks li {
+  color: #cbd5e1;
+}
+
+html.dark-theme .badges-tier-card {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+html.dark-theme .badges-pricing-hint {
+  color: #64748b;
 }

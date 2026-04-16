@@ -3,9 +3,9 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import {
     Shield,
-    Lock,
     Users,
     Key,
+    Gem,
     Building,
     ArrowRight,
     ChevronRight,
@@ -280,7 +280,7 @@ const PrivateGroups = () => {
                             )}
                         </div>
                         <div className={`pg-nav-item ${filter === 'personal' ? 'active' : ''}`} onClick={() => setFilter('personal')}>
-                            <Lock size={20} />
+                            <Gem size={20} strokeWidth={2} />
                             <span>Salons Privés</span>
                         </div>
                     </nav>
@@ -415,7 +415,7 @@ const PrivateGroups = () => {
                                                                 className="pg-btn-secondary-outline"
                                                                 onClick={() => navigate(`/dashboard/group/${group.id}`)}
                                                             >
-                                                                <Lock size={16} />
+                                                                <Key size={16} strokeWidth={2} />
                                                                 <span>Vérifier l’accès</span>
                                                             </button>
                                                         </div>
@@ -435,7 +435,7 @@ const PrivateGroups = () => {
                         <section className="pg-section">
                             <div className="section-title-elite pg-section-head-pro">
                                 <div className="pg-section-icon-wrap">
-                                    <Lock size={22} aria-hidden />
+                                    <Gem size={22} strokeWidth={2} aria-hidden />
                                 </div>
                                 <div className="pg-section-titles">
                                     <h2>Salons de confiance</h2>

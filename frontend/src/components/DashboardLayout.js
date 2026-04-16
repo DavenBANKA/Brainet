@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
-  Home,
   Bell,
   Calendar,
   LifeBuoy,
@@ -14,7 +13,6 @@ import {
   Settings,
   LogOut,
   LayoutDashboard,
-  BookOpen,
   Globe,
   Users,
   X,
@@ -22,15 +20,55 @@ import {
   Search,
   Zap,
   ChevronRight,
-  FileText
+  ChevronDown,
+  FileText,
+  Plus,
+  Award,
+  Download,
+  MessageCircle,
+  Gem
 } from 'lucide-react';
 import axios from 'axios';
 import './DashboardLayout.css';
 import NotificationCenter from './NotificationCenter';
 import RouteTransitionLoader from './RouteTransitionLoader';
+import AppInstallModal from './AppInstallModal';
 import { getAvatarUrl } from '../utils/imageUtils';
 import { NavUnreadProvider, useNavUnread } from '../context/NavUnreadContext';
 import NavBadge from './NavBadge';
+
+/** Panneau « + » : liste complète, regroupée par sections. */
+const MOBILE_SHEET_SECTIONS = [
+  {
+    title: 'Fil & recherche',
+    items: [
+      { path: '/dashboard', icon: LayoutDashboard, label: 'Fil & tableau', end: true, badgeKey: null },
+      { path: '/dashboard/search', icon: Search, label: 'Recherche', badgeKey: null }
+    ]
+  },
+  {
+    title: 'Réseau & contenu',
+    items: [
+      { path: '/dashboard/messages', icon: MessageSquare, label: 'Messages', badgeKey: 'messages' },
+      { path: '/dashboard/notifications', icon: Bell, label: 'Notifications', badgeKey: 'alerts' },
+      { path: '/dashboard/constellation', icon: Network, label: 'Constellation', badgeKey: null },
+      { path: '/dashboard/communities', icon: Globe, label: 'Communautés', badgeKey: 'communities' },
+      { path: '/dashboard/private-groups', icon: Gem, label: 'Groupes privés', badgeKey: 'privateGroups' },
+      { path: '/dashboard/favorites', icon: Bookmark, label: 'Favoris', badgeKey: null }
+    ]
+  },
+  {
+    title: 'Organisation',
+    items: [{ path: '/dashboard/calendar', icon: Calendar, label: 'Planning', badgeKey: null }]
+  },
+  {
+    title: 'Compte',
+    items: [
+      { path: '/dashboard/profile', icon: User, label: 'Mon profil', badgeKey: null },
+      { path: '/dashboard/settings', icon: Settings, label: 'Paramètres', badgeKey: null }
+    ]
+  }
+];
 
 const DashboardLayoutInner = () => {
   const { user, logout } = useAuth();
@@ -38,11 +76,15 @@ const DashboardLayoutInner = () => {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
+  const [compactNav, setCompactNav] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768);
+  const [showMobilePagesSheet, setShowMobilePagesSheet] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [searchResults, setSearchResults] = useState({ courses: [], groups: [], students: [], posts: [] });
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchPopup, setShowSearchPopup] = useState(false);
   const [popularUsers, setPopularUsers] = useState([]);
+  const [brandMenuOpen, setBrandMenuOpen] = useState(false);
+  const [showAppInstallModal, setShowAppInstallModal] = useState(false);
 
   // Debounced search logic
   useEffect(() => {
@@ -96,6 +138,7 @@ const DashboardLayoutInner = () => {
     const handleResize = () => {
       const mobile = window.innerWidth <= 1024;
       setIsMobile(mobile);
+      setCompactNav(window.innerWidth <= 768);
       if (!mobile) {
         setSidebarOpen(false);
       }
@@ -105,6 +148,15 @@ const DashboardLayoutInner = () => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  useEffect(() => {
+    if (!showMobilePagesSheet) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setShowMobilePagesSheet(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showMobilePagesSheet]);
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
@@ -127,12 +179,13 @@ const DashboardLayoutInner = () => {
     { path: '/dashboard/settings', icon: Settings, label: 'Configuration', badgeKey: null }
   ];
 
+  /** Accueil, Recherche, Groupes privés, Messages, Profil (avatar). Icônes sobres type produit. */
   const bottomMenuItems = [
-    { path: '/dashboard', icon: Home, label: 'Tableau', badgeKey: null },
-    { path: '/dashboard/messages', icon: MessageSquare, label: 'Messages', badgeKey: 'messages' },
-    { path: '/dashboard/communities', icon: Globe, label: 'Communautés', badgeKey: 'communities' },
-    { path: '/dashboard/private-groups', icon: Users, label: 'Groupe', badgeKey: 'privateGroups' },
-    { path: '/dashboard/favorites', icon: Bookmark, label: 'Favoris', badgeKey: null }
+    { path: '/dashboard', icon: LayoutDashboard, label: 'Accueil', badgeKey: null, end: true },
+    { path: '/dashboard/search', icon: Search, label: 'Recherche', badgeKey: null },
+    { path: '/dashboard/private-groups', icon: Gem, label: 'Groupe privé', badgeKey: 'privateGroups' },
+    { path: '/dashboard/messages', icon: MessageCircle, label: 'Messages', badgeKey: 'messages' },
+    { path: '/dashboard/profile', label: 'Profil', badgeKey: 'alerts', kind: 'profile', end: true }
   ];
 
   const getInitials = (name) => {
@@ -165,6 +218,33 @@ const DashboardLayoutInner = () => {
     const t = window.setTimeout(() => setShowRouteTransition(false), 560);
     return () => window.clearTimeout(t);
   }, [location.pathname]);
+
+  useEffect(() => {
+    setShowMobilePagesSheet(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    setBrandMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!brandMenuOpen) return undefined;
+    const onDoc = (e) => {
+      if (e.target.closest('.nav-brand-wrap')) return;
+      setBrandMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, [brandMenuOpen]);
+
+  useEffect(() => {
+    if (!brandMenuOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setBrandMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [brandMenuOpen]);
 
   const userName = user?.firstName
     ? `${user.firstName} ${user.lastName || ''}`
@@ -233,7 +313,7 @@ const DashboardLayoutInner = () => {
               </NavLink>
               <NavLink to="/dashboard/private-groups" className="sidebar-nav-item" onClick={closeSidebar}>
                 <span className="sidebar-nav-icon-wrap">
-                  <Users size={20} />
+                  <Gem size={20} strokeWidth={2} />
                   <NavBadge count={buckets.privateGroups} className="nav-unread-badge--sidebar" />
                 </span>
                 <span>Groupes Privés</span>
@@ -281,16 +361,184 @@ const DashboardLayoutInner = () => {
 
       {/* ELITE TOP NAVIGATION */}
       {!isMessaging && (
-        <header className="fb-top-nav">
+        <header className={`fb-top-nav ${isMobile && compactNav ? 'fb-top-nav--ig' : ''}`}>
+          {isMobile && compactNav ? (
+            <>
+              <div className="nav-container-elite nav-container-ig">
+                <div className="nav-ig-slice nav-ig-slice--left">
+                  <button
+                    type="button"
+                    className="nav-ig-plus-btn"
+                    aria-expanded={showMobilePagesSheet}
+                    aria-haspopup="dialog"
+                    aria-label="Menu et raccourcis"
+                    onClick={() => setShowMobilePagesSheet(true)}
+                  >
+                    <Plus size={24} strokeWidth={2} aria-hidden />
+                  </button>
+                </div>
+                <div className="nav-ig-slice nav-ig-slice--center">
+                  <div className={`nav-brand-wrap nav-brand-wrap--ig ${brandMenuOpen ? 'nav-brand-wrap--open' : ''}`}>
+                    <button
+                      type="button"
+                      className="nav-ig-wordmark nav-ig-wordmark--logo-only"
+                      aria-expanded={brandMenuOpen}
+                      aria-haspopup="menu"
+                      aria-label="Menu principal"
+                      id="nav-brand-menu-button-ig"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setBrandMenuOpen((o) => !o);
+                      }}
+                    >
+                      <img
+                        src={`${process.env.PUBLIC_URL || ''}/logo.png`}
+                        alt=""
+                        className="nav-logo-img nav-logo-img--ig"
+                        decoding="async"
+                      />
+                      <ChevronDown size={14} strokeWidth={2.25} className="nav-brand-chevron" aria-hidden />
+                    </button>
+                    {brandMenuOpen && (
+                      <div
+                        className="nav-brand-dropdown nav-brand-dropdown--ig"
+                        role="menu"
+                        aria-labelledby="nav-brand-menu-button-ig"
+                      >
+                        <button
+                          type="button"
+                          className="nav-brand-dropdown-item"
+                          role="menuitem"
+                          onClick={() => {
+                            navigate('/dashboard/badges');
+                            setBrandMenuOpen(false);
+                          }}
+                        >
+                          <Award size={18} strokeWidth={2} aria-hidden />
+                          <span>S&apos;abonner à Premium</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="nav-brand-dropdown-item"
+                          role="menuitem"
+                          onClick={() => {
+                            setShowAppInstallModal(true);
+                            setBrandMenuOpen(false);
+                          }}
+                        >
+                          <Download size={18} strokeWidth={2} aria-hidden />
+                          <span>Installer l&apos;application</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="nav-ig-slice nav-ig-slice--right">
+                  <NotificationCenter user={user} variant="ig" />
+                </div>
+              </div>
+              {showMobilePagesSheet && (
+                <>
+                  <div
+                    className="mobile-ig-sheet-backdrop"
+                    role="presentation"
+                    aria-hidden
+                    onClick={() => setShowMobilePagesSheet(false)}
+                  />
+                  <div className="mobile-ig-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-ig-sheet-title">
+                    <div className="mobile-ig-sheet-handle" aria-hidden />
+                    <div className="mobile-ig-sheet-head">
+                      <div className="mobile-ig-sheet-head-text">
+                        <h2 id="mobile-ig-sheet-title">Navigation</h2>
+                        <p className="mobile-ig-sheet-sub">Parcourir l’application</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="mobile-ig-sheet-close"
+                        aria-label="Fermer"
+                        onClick={() => setShowMobilePagesSheet(false)}
+                      >
+                        <X size={18} strokeWidth={2.25} />
+                      </button>
+                    </div>
+                    <nav className="mobile-ig-sheet-nav" aria-label="Navigation application">
+                      {MOBILE_SHEET_SECTIONS.map((section) => (
+                        <div key={section.title} className="mobile-ig-sheet-section">
+                          <p className="mobile-ig-sheet-section-label">{section.title}</p>
+                          <div className="mobile-ig-sheet-section-list">
+                            {section.items.map((item) => (
+                              <NavLink
+                                key={`${section.title}-${item.path}`}
+                                to={item.path}
+                                end={item.end === true}
+                                className={({ isActive }) =>
+                                  `mobile-ig-sheet-link ${isActive ? 'active' : ''}`
+                                }
+                                onClick={() => setShowMobilePagesSheet(false)}
+                              >
+                                <span className="mobile-ig-sheet-link-icon">
+                                  <item.icon size={18} strokeWidth={2} />
+                                </span>
+                                <span className="mobile-ig-sheet-link-label">{item.label}</span>
+                                {item.badgeKey ? (
+                                  <NavBadge
+                                    count={buckets[item.badgeKey]}
+                                    className="nav-unread-badge--ig-sheet"
+                                  />
+                                ) : null}
+                                <ChevronRight
+                                  size={16}
+                                  strokeWidth={2}
+                                  className="mobile-ig-sheet-chevron"
+                                  aria-hidden
+                                />
+                              </NavLink>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </nav>
+                    <div className="mobile-ig-sheet-footer">
+                      <button
+                        type="button"
+                        className="mobile-ig-sheet-logout"
+                        onClick={() => {
+                          setShowMobilePagesSheet(false);
+                          handleLogout();
+                        }}
+                      >
+                        <LogOut size={18} strokeWidth={2} aria-hidden />
+                        <span>Déconnexion</span>
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
+          ) : (
           <div className="nav-container-elite">
             <div className="nav-left">
-              {isMobile && (
+              {isMobile && !compactNav && (
                 <button className="mobile-menu-trigger" onClick={toggleSidebar}>
                   <Menu size={24} />
                 </button>
               )}
-              <div className="nav-logo" onClick={() => navigate('/')}>
-                <img src="/logo.png" alt="Brainet" />
+              <div className="nav-brand-wrap nav-brand-wrap--static">
+                <NavLink
+                  to="/dashboard"
+                  end
+                  className={({ isActive }) =>
+                    `nav-logo nav-logo--static${isActive ? ' nav-logo--active' : ''}`
+                  }
+                  aria-label="Accueil"
+                >
+                  <img
+                    src={`${process.env.PUBLIC_URL || ''}/logo.png`}
+                    alt=""
+                    className="nav-logo-img"
+                    decoding="async"
+                  />
+                </NavLink>
               </div>
               <div className="nav-search-container">
                 <div className="nav-search-elite">
@@ -505,9 +753,9 @@ const DashboardLayoutInner = () => {
               )}
             </div>
           </div>
+          )}
         </header>
-      )
-      }
+      )}
 
       {/* MOBILE BOTTOM NAVIGATION */}
       {
@@ -517,21 +765,47 @@ const DashboardLayoutInner = () => {
               <NavLink
                 key={item.path}
                 to={item.path}
-                className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
-                end={item.path === '/dashboard'}
+                className={({ isActive }) =>
+                  `mobile-nav-item ${isActive ? 'active' : ''} ${item.kind === 'profile' ? 'mobile-nav-item--profile' : ''}`
+                }
+                end={item.end === true}
                 aria-label={item.label}
                 title={item.label}
               >
                 {({ isActive }) => (
                   <span className="mobile-nav-icon-wrap">
-                    <item.icon
-                      size={isActive ? 26 : 24}
-                      strokeWidth={isActive ? 2.65 : 2}
-                      aria-hidden
-                    />
-                    {item.badgeKey ? (
-                      <NavBadge count={buckets[item.badgeKey]} className="nav-unread-badge--bottom" />
-                    ) : null}
+                    {item.kind === 'profile' ? (
+                      <>
+                        <span
+                          className={`mobile-nav-profile-avatar ${isActive ? 'mobile-nav-profile-avatar--active' : ''}`}
+                        >
+                          {user?.avatar_url ? (
+                            <img src={getAvatarUrl(user.avatar_url)} alt="" />
+                          ) : (
+                            getInitials(userName)
+                          )}
+                        </span>
+                        {item.badgeKey ? (
+                          <NavBadge
+                            count={buckets[item.badgeKey]}
+                            className="nav-unread-badge--bottom nav-unread-badge--profile-tab"
+                          />
+                        ) : null}
+                      </>
+                    ) : (
+                      <>
+                        <item.icon
+                          size={23}
+                          strokeWidth={isActive ? 2.35 : 1.9}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden
+                        />
+                        {item.badgeKey ? (
+                          <NavBadge count={buckets[item.badgeKey]} className="nav-unread-badge--bottom" />
+                        ) : null}
+                      </>
+                    )}
                   </span>
                 )}
               </NavLink>
@@ -549,6 +823,8 @@ const DashboardLayoutInner = () => {
           <Outlet />
         </main>
       </div>
+
+      <AppInstallModal isOpen={showAppInstallModal} onClose={() => setShowAppInstallModal(false)} />
     </div >
   );
 };

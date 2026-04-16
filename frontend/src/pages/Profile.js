@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import {
@@ -49,6 +49,14 @@ const Profile = () => {
     const [loadingRelationships, setLoadingRelationships] = useState(false);
     const [showSuggestionsModal, setShowSuggestionsModal] = useState(false);
     const [allSuggestions, setAllSuggestions] = useState([]);
+    const [pageNotice, setPageNotice] = useState(null);
+    const pageNoticeTimerRef = useRef(null);
+
+    const showPageNotice = (message, tone = 'success') => {
+        if (pageNoticeTimerRef.current) clearTimeout(pageNoticeTimerRef.current);
+        setPageNotice({ message, tone });
+        pageNoticeTimerRef.current = setTimeout(() => setPageNotice(null), 3500);
+    };
 
     const [profileData, setProfileData] = useState({
         firstName: '',
@@ -216,10 +224,10 @@ const Profile = () => {
             const res = await axios.post('/upload/avatar', formData);
             const updatedUser = { ...user, avatar_url: res.data.url };
             updateUser(updatedUser);
-            alert("Photo de profil mise à jour !");
+            showPageNotice('Photo de profil mise à jour.', 'success');
         } catch (error) {
             console.error('Avatar upload failed', error);
-            alert('Erreur lors de la mise à jour de la photo');
+            showPageNotice('Erreur lors de la mise à jour de la photo.', 'error');
         } finally {
             setLoading(false);
         }
@@ -239,10 +247,10 @@ const Profile = () => {
             const res = await axios.post('/upload/cover', formData);
             const updatedUser = { ...user, cover_url: res.data.url };
             updateUser(updatedUser);
-            alert("Image de couverture mise à jour !");
+            showPageNotice('Image de couverture mise à jour.', 'success');
         } catch (error) {
             console.error('Cover upload failed', error);
-            alert('Erreur lors de la mise à jour de l\'image de couverture');
+            showPageNotice("Erreur lors de la mise à jour de l'image de couverture.", 'error');
         } finally {
             setLoading(false);
         }
@@ -276,10 +284,10 @@ const Profile = () => {
             }
             
             setIsEditing(false);
-            alert("Profil mis à jour avec succès !");
+            showPageNotice('Profil mis à jour.', 'success');
         } catch (error) {
             console.error('Profile update failed', error);
-            alert('Erreur lors de la mise à jour du profil');
+            showPageNotice('Erreur lors de la mise à jour du profil.', 'error');
         } finally {
             setLoading(false);
         }
@@ -302,6 +310,11 @@ const Profile = () => {
 
     return (
         <div className="linkedin-profile-container profile-page-brainet">
+            {pageNotice && (
+                <div className={`profile-page-notice profile-page-notice--${pageNotice.tone}`} role="status">
+                    {pageNotice.message}
+                </div>
+            )}
             <div className="profile-main-layout">
                 <div className="profile-left-col">
                     <header className="profile-page-lead">

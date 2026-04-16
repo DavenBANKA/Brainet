@@ -387,3 +387,46 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Favoris — mobile plein écran (aligné Search / compte) */
+@media (max-width: 768px) {
+    .favorites-pro {
+        max-width: none;
+        margin: 0;
+        min-height: calc(100dvh - 48px - 46px - env(safe-area-inset-bottom, 0px));
+        padding: 0 0 16px;
+        padding-left: max(0px, env(safe-area-inset-left, 0px));
+        padding-right: max(0px, env(safe-area-inset-right, 0px));
+        background: var(--bg-tertiary);
+    }
+
+    .favorites-pro-header {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        margin-bottom: 16px;
+        padding: 12px max(16px, env(safe-area-inset-left)) 14px max(16px, env(safe-area-inset-right));
+        background: var(--bg-tertiary);
+        border-bottom: 1px solid var(--border-pro);
+        -webkit-backdrop-filter: blur(12px) saturate(160%);
+        backdrop-filter: blur(12px) saturate(160%);
+    }
+
+    .favorites-pro-title {
+        color: var(--text-primary);
+    }
+
+    .favorites-pro-lead {
+        color: var(--text-muted);
+    }
+
+    .favorites-pro-search {
+        background: var(--bg-primary);
+        border-color: var(--border-pro);
+    }
+
+    .favorites-pro-card {
+        background: var(--bg-primary);
+        border-color: var(--border-pro);
+    }
+}

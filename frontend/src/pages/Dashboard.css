@@ -2565,6 +2565,24 @@
   opacity: 0.8;
 }
 
+/* Pages dashboard : pleine largeur sur mobile (fil, recherche, compte, etc.) */
+@media (max-width: 1024px) {
+  .top-nav-layout .dashboard-main:has(> .page-content > .fb-dashboard-container),
+  .top-nav-layout .dashboard-main:has(> .page-content > .search-page),
+  .top-nav-layout .dashboard-main:has(> .page-content > .private-groups-page),
+  .top-nav-layout .dashboard-main:has(> .page-content > .messaging-page),
+  .top-nav-layout .dashboard-main:has(> .page-content > .profile-page-brainet),
+  .top-nav-layout .dashboard-main:has(> .page-content > .communities-page-container),
+  .top-nav-layout .dashboard-main:has(> .page-content > .analytics-page),
+  .top-nav-layout .dashboard-main:has(> .page-content > .alerts-hub-page),
+  .top-nav-layout .dashboard-main:has(> .page-content > .favorites-pro),
+  .top-nav-layout .dashboard-main:has(> .page-content > .calendar-page),
+  .top-nav-layout .dashboard-main:has(> .page-content > .settings-page) {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
 /* --- DASHBOARD RESPONSIVITY FOR MOBILE --- */
 @media (max-width: 768px) {
   .fb-dashboard-container {
@@ -2609,7 +2627,7 @@
   }
 
   .feed-header-elite {
-    padding: 8px 10px 10px;
+    padding: 8px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
     background: #fff;
     margin: 0;
     margin-bottom: 0;

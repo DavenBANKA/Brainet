@@ -48,6 +48,7 @@ const BadgesPage = () => {
       </header>
 
       <section className="badges-pricing" aria-label="Offres badge bleu">
+        <p className="badges-pricing-hint">Faites défiler pour comparer les offres</p>
         <div className="badges-pricing-grid">
           {BLUE_TIERS.map((tier, index) => (
             <article key={tier.id} className={`badges-tier-card ${index === 2 ? 'badges-tier-card--featured' : ''}`}>

@@ -86,7 +86,6 @@ const AdminSpace = () => {
     };
 
     const handleRegenerateCode = async () => {
-        if (!window.confirm("Attention : Générer un nouveau code rendra l'ancien invalide. Continuer ?")) return;
         try {
             const res = await axios.post(`/organization/${user.id}/regenerate-code`);
             setOrganization(prev => ({ ...prev, access_code: res.data.access_code }));

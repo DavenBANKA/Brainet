@@ -731,6 +731,29 @@
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
     }
+
+    /* Plein écran mobile (aligné Search / compte) */
+    .communities-page-container {
+        max-width: none;
+        margin: 0;
+        padding: 0 0 16px;
+        padding-left: max(0px, env(safe-area-inset-left, 0px));
+        padding-right: max(0px, env(safe-area-inset-right, 0px));
+        min-height: calc(100dvh - 48px - 46px - env(safe-area-inset-bottom, 0px));
+        background: var(--bg-tertiary);
+    }
+
+    .communities-page-header {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        margin-bottom: 16px;
+        padding: 12px max(16px, env(safe-area-inset-left)) 14px max(16px, env(safe-area-inset-right));
+        background: var(--bg-tertiary);
+        border-bottom: 1px solid var(--border-pro);
+        -webkit-backdrop-filter: blur(12px) saturate(160%);
+        backdrop-filter: blur(12px) saturate(160%);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

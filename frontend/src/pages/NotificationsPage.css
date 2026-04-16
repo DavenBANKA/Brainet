@@ -783,3 +783,42 @@
         width: 26px;
     }
 }
+
+/* Notifications — renfort mobile plein écran (aligné Search / compte) */
+@media (max-width: 768px) {
+    .alerts-hub-page {
+        min-height: calc(100dvh - 48px - 46px - env(safe-area-inset-bottom, 0px));
+        padding: 0 0 16px;
+        padding-left: max(0px, env(safe-area-inset-left, 0px));
+        padding-right: max(0px, env(safe-area-inset-right, 0px));
+        background: var(--bg-tertiary);
+    }
+
+    .alerts-hub-inner {
+        max-width: none;
+        padding: 0 max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+    }
+
+    .alerts-hub-brand {
+        padding: 12px max(4px, env(safe-area-inset-left)) 8px max(4px, env(safe-area-inset-right));
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--bg-tertiary);
+        border-bottom: 1px solid var(--border-pro);
+    }
+
+    .alerts-hub-nav {
+        background: var(--bg-primary);
+        border-color: var(--border-pro);
+    }
+
+    .alerts-hub-main {
+        background: var(--bg-primary);
+        border-color: var(--border-pro);
+    }
+
+    .alerts-timeline-wrap {
+        padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    }
+}

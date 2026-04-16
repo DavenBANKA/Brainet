@@ -14,7 +14,10 @@ root.render(
   </React.StrictMode>
 );
 
-// Register service worker for PWA functionality
-// Désactivé pendant le développement pour éviter les problèmes de cache
-// serviceWorkerRegistration.register();
-serviceWorkerRegistration.unregister();
+// PWA : en production, le service worker est requis pour l’installation (Chrome Android, critères installables).
+// En développement, on le désactive pour limiter les soucis de cache avec hot reload.
+if (process.env.NODE_ENV === 'production') {
+  serviceWorkerRegistration.register();
+} else {
+  serviceWorkerRegistration.unregister();
+}

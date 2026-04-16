@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -25,10 +25,9 @@ import {
     Image as ImageIcon,
     FileText,
     Send,
-    Loader2,
     X,
     Trophy,
-    MoreHorizontal,
+    MoreVertical,
     User,
     Users,
     ArrowUpRight,
@@ -355,7 +354,8 @@ const SocialPostCard = ({
     handleJoinPublic, // New Prop
     role, // Add this
     isPublicView = false, // NEW PROP: Public viewing mode
-    onActionClick = null // NEW PROP: Action callback for public mode
+    onActionClick = null, // NEW PROP: Action callback for public mode
+    showFeedNotice = () => {}
 }) => {
     // Validation stricte de la propriété
     const isAuthor = authorId && post.author_id && String(authorId) === String(post.author_id);
@@ -436,31 +436,23 @@ const SocialPostCard = ({
         };
     }, [post.id, authorId, post.author_id]); // Dépendances spécifiques au post
 
-    /* Menu « … » en position fixed + portail : au-dessus de la barre mobile (z-index ~2000) et hors des overflow:hidden */
-    const menuBtnRef = useRef(null);
-    const [menuPlacement, setMenuPlacement] = useState(null);
-
-    useLayoutEffect(() => {
-        if (activeMenuId !== post.id) {
-            setMenuPlacement(null);
-            return undefined;
-        }
-        const place = () => {
-            const el = menuBtnRef.current;
-            if (!el) return;
-            const r = el.getBoundingClientRect();
-            const w = Math.min(266, window.innerWidth - 24);
-            const left = Math.max(12, Math.min(r.right - w, window.innerWidth - w - 12));
-            setMenuPlacement({ top: r.bottom + 6, left, width: w });
+    /* Menu actions post : bottom sheet (portail) façon Instagram */
+    useEffect(() => {
+        if (activeMenuId !== post.id) return undefined;
+        const onKey = (e) => {
+            if (e.key === 'Escape') {
+                setActiveMenuId(null);
+                setActiveShareMenuId(null);
+            }
         };
-        place();
-        window.addEventListener('scroll', place, true);
-        window.addEventListener('resize', place);
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        window.addEventListener('keydown', onKey);
         return () => {
-            window.removeEventListener('scroll', place, true);
-            window.removeEventListener('resize', place);
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', onKey);
         };
-    }, [activeMenuId, post.id]);
+    }, [activeMenuId, post.id, setActiveMenuId, setActiveShareMenuId]);
 
     // DETECT PURE REPOST (No content + has original post)
     const isPureRepost = !post.content && post.original_post;
@@ -648,23 +640,19 @@ const SocialPostCard = ({
     };
 
     const postOverflowMenu =
-        activeMenuId === post.id && menuPlacement
+        activeMenuId === post.id
             ? createPortal(
                   <>
-                      <div className="post-menu-backdrop" role="presentation" aria-hidden onClick={closePostOverflowMenu} />
+                      <div className="post-menu-backdrop post-menu-backdrop--sheet" role="presentation" aria-hidden onClick={closePostOverflowMenu} />
                       <div
-                          className="post-dropdown post-dropdown--ig post-dropdown--portal"
-                          style={{
-                              position: 'fixed',
-                              top: menuPlacement.top,
-                              left: menuPlacement.left,
-                              width: menuPlacement.width,
-                              zIndex: 10050
-                          }}
-                          role="menu"
+                          className="post-sheet post-sheet--ig"
+                          role="dialog"
+                          aria-modal="true"
                           aria-label="Actions du post"
                           onClick={(e) => e.stopPropagation()}
                       >
+                          <div className="post-sheet__handle" aria-hidden />
+                          <div className="post-dropdown post-dropdown--ig post-dropdown--sheet" role="menu">
                           {canDelete && (
                               <button type="button" className="dropdown-item danger" role="menuitem" onClick={() => handleDeletePost(post.id)}>
                                   <Trash2 size={18} strokeWidth={2} aria-hidden />
@@ -746,10 +734,20 @@ const SocialPostCard = ({
                                   </div>
                               )}
                           </div>
-                          <button type="button" className="dropdown-item" role="menuitem" onClick={() => alert('Post signalé')}>
+                          <button
+                              type="button"
+                              className="dropdown-item danger"
+                              role="menuitem"
+                              onClick={() => {
+                                  showFeedNotice('Signalement enregistré.', 'success');
+                                  setActiveMenuId(null);
+                                  setActiveShareMenuId(null);
+                              }}
+                          >
                               <Flag size={18} strokeWidth={2} aria-hidden />
                               <span>Signaler le post</span>
                           </button>
+                          </div>
                       </div>
                   </>,
                   document.body
@@ -813,18 +811,17 @@ const SocialPostCard = ({
                     )}
                     <div className="post-menu-container">
                         <button
-                            ref={menuBtnRef}
                             type="button"
                             className="post-menu-trigger"
                             aria-label="Plus d’options"
                             aria-expanded={activeMenuId === post.id}
-                            aria-haspopup="menu"
+                            aria-haspopup="dialog"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 setActiveMenuId(activeMenuId === post.id ? null : post.id);
                             }}
                         >
-                            <MoreHorizontal size={22} strokeWidth={2} />
+                            <MoreVertical size={17} strokeWidth={2} />
                         </button>
                     </div>
                 </div>
@@ -1062,6 +1059,16 @@ const SocialFeed = ({
 
     const [activeMenuId, setActiveMenuId] = useState(null);
     const [activeShareMenuId, setActiveShareMenuId] = useState(null);
+    const feedNoticeTimerRef = useRef(null);
+    const [feedNotice, setFeedNotice] = useState(null);
+    const showFeedNotice = (message, tone = 'info') => {
+        if (feedNoticeTimerRef.current) clearTimeout(feedNoticeTimerRef.current);
+        setFeedNotice({ message, tone });
+        feedNoticeTimerRef.current = setTimeout(() => {
+            setFeedNotice(null);
+            feedNoticeTimerRef.current = null;
+        }, 4200);
+    };
     const [targetUserProfile, setTargetUserProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const feedRef = useRef(feed);
@@ -1275,11 +1282,11 @@ const SocialFeed = ({
     const handleJoinPublic = async (commId) => {
         try {
             await axios.post(`/students/${authorId}/groups/${commId}/join`, { accessCode: null });
-            alert("Communauté rejointe !");
+            showFeedNotice('Communauté rejointe.', 'success');
             loadFeed();
             if (onRefreshGroups) onRefreshGroups();
         } catch (error) {
-            alert(error.response?.data?.error || "Erreur lors de l'adhésion.");
+            showFeedNotice(error.response?.data?.error || "Erreur lors de l'adhésion.", 'error');
         }
     };
 
@@ -1291,9 +1298,10 @@ const SocialFeed = ({
             setShowCreateModal(false);
             loadFeed();
             if (onRefreshGroups) onRefreshGroups();
-            alert("Votre communauté a été créée avec succès !");
+            showFeedNotice('Votre communauté a été créée.', 'success');
         } catch (error) {
             console.error('Erreur creation:', error);
+            showFeedNotice(error.response?.data?.error || 'Impossible de créer la communauté.', 'error');
         }
     };
 
@@ -1304,7 +1312,7 @@ const SocialFeed = ({
         // Limiter à 10 images maximum
         const maxImages = 10;
         if (selectedFiles.length + files.length > maxImages) {
-            alert(`Vous ne pouvez uploader que ${maxImages} images maximum`);
+            showFeedNotice(`Vous ne pouvez uploader que ${maxImages} images maximum.`, 'error');
             return;
         }
 
@@ -1317,14 +1325,14 @@ const SocialFeed = ({
             const isImage = file.type.startsWith('image/');
             
             if (!isImage) {
-                alert('Seules les images sont acceptées pour le multi-upload');
+                showFeedNotice('Seules les images sont acceptées pour le multi-upload.', 'error');
                 continue;
             }
 
             // Validation de la taille (10MB max par image)
             const maxSize = 10 * 1024 * 1024; // 10MB
             if (file.size > maxSize) {
-                alert(`${file.name} est trop volumineux. Taille maximum: 10MB par image`);
+                showFeedNotice(`${file.name} est trop volumineux (max. 10 Mo par image).`, 'error');
                 continue;
             }
 
@@ -1367,13 +1375,13 @@ const SocialFeed = ({
         const isVideo = file.type.startsWith('video/');
         
         if (!isVideo) {
-            alert('Seules les vidéos sont acceptées (MP4, MOV, AVI, etc.)');
+            showFeedNotice('Seules les vidéos sont acceptées (MP4, MOV, AVI, etc.).', 'error');
             resetInput();
             return;
         }
 
         if (file.size > MAX_VIDEO_SIZE_BYTES) {
-            alert(`La vidéo est trop volumineuse. Taille maximum : ${formatMaxVideoSizeLabel()}.`);
+            showFeedNotice(`Vidéo trop volumineuse (max. ${formatMaxVideoSizeLabel()}).`, 'error');
             resetInput();
             return;
         }
@@ -1381,12 +1389,12 @@ const SocialFeed = ({
         try {
             const durationSec = await getVideoDurationFromFile(file);
             if (durationSec > MAX_VIDEO_DURATION_SEC) {
-                alert(`Vidéo trop longue. Durée maximum : ${formatMaxVideoDurationLabel()}.`);
+                showFeedNotice(`Vidéo trop longue (max. ${formatMaxVideoDurationLabel()}).`, 'error');
                 resetInput();
                 return;
             }
         } catch {
-            alert('Impossible de lire la durée de cette vidéo. Essayez le format MP4 ou un autre fichier.');
+            showFeedNotice('Impossible de lire la durée de cette vidéo. Essayez le format MP4.', 'error');
             resetInput();
             return;
         }
@@ -1447,14 +1455,14 @@ const SocialFeed = ({
                           );
         
         if (!isDocument) {
-            alert('Veuillez sélectionner un document (PDF, Word, Excel, PowerPoint, etc.)');
+            showFeedNotice('Veuillez sélectionner un document (PDF, Word, Excel, PowerPoint, etc.).', 'error');
             return;
         }
 
         // Validation de la taille (50MB max)
         const maxSize = 50 * 1024 * 1024; // 50MB
         if (file.size > maxSize) {
-            alert('Fichier trop volumineux. Taille maximum: 50MB');
+            showFeedNotice('Fichier trop volumineux (max. 50 Mo).', 'error');
             return;
         }
 
@@ -1661,7 +1669,7 @@ const SocialFeed = ({
         } catch (error) {
             console.error('Erreur publication:', error);
             setPostUploadProgress(null);
-            alert('Impossible de publier: ' + (error.response?.data?.error || error.message));
+            showFeedNotice('Impossible de publier : ' + (error.response?.data?.error || error.message), 'error');
         } finally {
             publishInFlightRef.current = false;
         }
@@ -1737,9 +1745,12 @@ const SocialFeed = ({
             setOriginalFeed(originalFeedStateBefore);
 
             if (error.response?.status === 403 || error.response?.status === 401) {
-                alert("⚠️ ERREUR DE PERMISSIONS\n\nLes 'likes' ne sont pas enregistrés en base de données.\n\n👉 Solution : Exécutez le fichier 'backend/RLS_POLICIES.sql' dans votre Dashboard Supabase (SQL Editor).");
+                showFeedNotice(
+                    "J'aime non enregistrés : exécutez backend/RLS_POLICIES.sql dans l'éditeur SQL Supabase.",
+                    'error'
+                );
             } else {
-                alert("Erreur lors de l'action J'aime : " + (error.response?.data?.error || error.message));
+                showFeedNotice("Erreur lors du j'aime : " + (error.response?.data?.error || error.message), 'error');
             }
         } finally {
             // 5. Remove from processing set
@@ -1811,14 +1822,14 @@ const SocialFeed = ({
             setFeed(snapshotFeed);
             setOriginalFeed(snapshotOrig);
 
-            alert('Erreur lors du suivi de l\'utilisateur: ' + (error.response?.data?.error || error.message));
+            showFeedNotice('Erreur lors du suivi : ' + (error.response?.data?.error || error.message), 'error');
         }
     };
 
     const copyToClipboard = (postId) => {
         const url = generatePostShareUrl(postId);
         navigator.clipboard.writeText(url);
-        alert('Lien du post copié !');
+        showFeedNotice('Lien du post copié.', 'success');
         setActiveMenuId(null);
     };
 
@@ -1838,7 +1849,7 @@ const SocialFeed = ({
             case 'instagram':
                 // Instagram ne permet pas de partage direct via URL, on copie le lien
                 navigator.clipboard.writeText(url);
-                alert('Lien copié ! Collez-le dans votre story Instagram.');
+                showFeedNotice('Lien copié. Collez-le dans votre story Instagram.', 'success');
                 setActiveMenuId(null);
                 setActiveShareMenuId(null);
                 return;
@@ -1867,8 +1878,6 @@ const SocialFeed = ({
     };
 
     const handleDeletePost = async (postId) => {
-        if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce post ?")) return;
-
         try {
             await axios.delete(`/social/posts/${postId}`, {
                 params: { userId: authorId, userType: authorType }
@@ -1877,10 +1886,12 @@ const SocialFeed = ({
             // UI Update
             setFeed(current => current.filter(p => p.id !== postId));
             setActiveMenuId(null);
-            alert("Post supprimé avec succès.");
+            feedbackService.play('SUCCESS');
+            showFeedNotice('Post supprimé.', 'success');
         } catch (error) {
             console.error('Error deleting post:', error);
-            alert("Erreur lors de la suppression.");
+            feedbackService.play('ERROR');
+            showFeedNotice('La suppression a échoué. Réessayez.', 'error');
         }
     };
 
@@ -1922,7 +1933,7 @@ const SocialFeed = ({
             });
             setFeed(revertBookmarkState);
             setOriginalFeed(revertBookmarkState);
-            alert("Erreur lors de l'enregistrement en favoris.");
+            showFeedNotice("Erreur lors de l'enregistrement en favoris.", 'error');
         } finally {
             setBookmarkingPosts(prev => {
                 const newSet = new Set(prev);
@@ -1940,7 +1951,7 @@ const SocialFeed = ({
             setFeed(updatePinState);
             setOriginalFeed(updatePinState);
         } catch (error) {
-            alert(error.response?.data?.error || "Erreur lors de l'épinglage.");
+            showFeedNotice(error.response?.data?.error || "Erreur lors de l'épinglage.", 'error');
         }
     };
 
@@ -1971,8 +1982,6 @@ const SocialFeed = ({
             return;
         }
 
-        if (!window.confirm("Voulez-vous republier ce post sur votre mur ?")) return;
-
         try {
             await axios.post(`/social/posts/${post.id}/repost`, {
                 authorId,
@@ -1983,7 +1992,8 @@ const SocialFeed = ({
             navigate('/dashboard'); // Redirect to dashboard
         } catch (error) {
             console.error('Erreur repost instantané:', error);
-            alert("Erreur lors de la republication.");
+            feedbackService.play('ERROR');
+            showFeedNotice('Erreur lors de la republication.', 'error');
         }
     };
 
@@ -2046,7 +2056,8 @@ const SocialFeed = ({
             feedbackService.play('CLICK');
             loadComments(postId); // Reload real comments to get correct ID/dates from server
         } catch (error) {
-            alert('Impossible de commenter.');
+            feedbackService.play('ERROR');
+            showFeedNotice('Impossible d’envoyer le commentaire.', 'error');
             setFeed(previousFeed); // Revert count
             setOriginalFeed(previousFeed);
             loadComments(postId); // Revert list
@@ -2055,6 +2066,11 @@ const SocialFeed = ({
 
     return (
         <div className="social-feed-container">
+            {feedNotice && (
+                <div className={`social-feed-notice social-feed-notice--${feedNotice.tone}`} role="status">
+                    {feedNotice.message}
+                </div>
+            )}
             {/* PROFILE HEADER VIEW */}
             {(targetUserProfile && !hideInternalProfileHeader) && (
                 <div className="profile-header-premium fadeInFast">
@@ -2460,9 +2476,23 @@ const SocialFeed = ({
                 )}
 
                 {loading ? (
-                    <div className="feed-loading-state">
-                        <Loader2 className="spinner-large" size={48} />
-                        <p>Chargement du fil d'actualité...</p>
+                    <div className="feed-skeleton-stack" role="status" aria-live="polite" aria-busy="true" aria-label="Chargement du fil">
+                        {[0, 1, 2].map((k) => (
+                            <div key={k} className="feed-skeleton-card">
+                                <div className="feed-skeleton-head">
+                                    <div className="feed-skeleton-avatar" />
+                                    <div className="feed-skeleton-meta">
+                                        <div className="feed-skeleton-line feed-skeleton-line--title" />
+                                        <div className="feed-skeleton-line feed-skeleton-line--sub" />
+                                    </div>
+                                </div>
+                                <div className="feed-skeleton-body">
+                                    <div className="feed-skeleton-line" />
+                                    <div className="feed-skeleton-line feed-skeleton-line--mid" />
+                                    <div className="feed-skeleton-line feed-skeleton-line--short" />
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 ) : filterMode === 'following' ? (
                     <div className="feed-view-shell feed-view-following">
@@ -2616,6 +2646,7 @@ const SocialFeed = ({
                             handleJoinPublic={handleJoinPublic}
                             isPublicView={isPublicView}
                             onActionClick={onActionClick}
+                            showFeedNotice={showFeedNotice}
                         />
                     ))
                 )}

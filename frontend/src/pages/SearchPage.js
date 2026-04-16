@@ -152,6 +152,7 @@ const SearchPage = () => {
           </p>
         </header>
 
+        <div className="search-page__body">
         {input.trim().length > 0 && input.trim().length < 2 && (
           <p className="search-page__muted search-page__pad">Saisissez encore un caractère.</p>
         )}
@@ -281,6 +282,7 @@ const SearchPage = () => {
             )}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

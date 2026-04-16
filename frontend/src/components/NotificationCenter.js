@@ -17,6 +17,7 @@ import { useNavUnread } from '../context/NavUnreadContext';
 import { formatNavBadgeText } from '../utils/notificationBuckets';
 
 const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
+    const isIgNav = variant === 'ig';
     const navigate = useNavigate();
     const { buckets, refresh } = useNavUnread();
     const [notifications, setNotifications] = useState([]);
@@ -97,10 +98,16 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
     return (
         <div className={`notification-center-v2 ${variant}`}>
             <button
-                className={`notif-trigger-pro ${showNotifications ? 'active' : ''}`}
+                type="button"
+                className={`notif-trigger-pro ${isIgNav ? 'notif-trigger-ig' : ''} ${showNotifications ? 'active' : ''}`}
                 onClick={handleClick}
+                aria-label="Notifications"
             >
-                <Bell size={variant === 'feed' ? 18 : 22} />
+                {isIgNav ? (
+                    <Bell size={22} strokeWidth={1.85} className="notif-bell-nav-ig" aria-hidden />
+                ) : (
+                    <Bell size={variant === 'feed' ? 18 : 22} />
+                )}
                 {alertBadgeText ? (
                     <span className="notif-badge-elite">{alertBadgeText}</span>
                 ) : null}

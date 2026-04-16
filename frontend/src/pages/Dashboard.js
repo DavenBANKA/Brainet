@@ -32,17 +32,16 @@ import {
   Target,
   ShieldCheck,
   Smartphone,
-  Loader2,
   ChevronDown,
   Crown,
   Hash,
-  Globe
+  Globe,
+  Gem
 } from 'lucide-react';
 import SocialFeed from '../components/SocialFeed';
 import BadgeIcon from '../components/BadgeIcon';
 import NavBadge from '../components/NavBadge';
 import { useNavUnread } from '../context/NavUnreadContext';
-import EliteLoading from '../components/EliteLoading';
 import AppInstallModal from '../components/AppInstallModal';
 import { getAvatarUrl } from '../utils/imageUtils';
 import { getUserDisplayName, getUserAliasSlug, getUserInitials } from '../utils/userDisplay';
@@ -54,7 +53,6 @@ const Dashboard = () => {
   const [searchParams] = useSearchParams();
   const targetUserId = searchParams.get('user');
   const hashtagFromQuery = searchParams.get('hashtag');
-  const [loading, setLoading] = useState(true);
   const [userStats, setUserStats] = useState({ xp_points: 0, level: 1, streak: 0, activity_history: [] });
   const [leaderboard, setLeaderboard] = useState([]);
   const [followedIds, setFollowedIds] = useState(new Set());
@@ -115,10 +113,8 @@ const Dashboard = () => {
 
     } catch (error) {
       console.error('Dashboard Data Error:', error);
-    } finally {
-      setLoading(false);
     }
-  }, [user]);
+  }, [user, role]);
   const handleToggleFollow = useCallback(async (targetId) => {
     if (!user?.id || loadingFollow.has(String(targetId))) {
       console.log('Skipping follow: no user ID or already loading', { userId: user?.id, targetId, loading: loadingFollow.has(String(targetId)) });
@@ -184,10 +180,6 @@ const Dashboard = () => {
     return null;
   }
 
-  if (loading) {
-    return <EliteLoading />;
-  }
-
   return (
     <>
       <div className="fb-dashboard-container">
@@ -228,7 +220,7 @@ const Dashboard = () => {
                 </div>
                 <div className="elite-action-item" onClick={() => navigate('/dashboard/private-groups')}>
                   <div className="action-icon-circle purple">
-                    <Users size={18} />
+                    <Gem size={18} strokeWidth={2} />
                     <NavBadge count={buckets.privateGroups} className="nav-unread-badge--quick" />
                   </div>
                   <span>Groupes privés</span>

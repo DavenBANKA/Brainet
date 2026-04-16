@@ -57,6 +57,8 @@ const MessagingPage = () => {
     const [isRecording, setIsRecording] = useState(false);
     const [recordingTime, setRecordingTime] = useState(0);
     const [deletingId, setDeletingId] = useState(null);
+    const [pageNotice, setPageNotice] = useState(null);
+    const pageNoticeTimerRef = useRef(null);
     const messagesEndRef = useRef(null);
     const emojiPickerRef = useRef(null);
     const fileInputRef = useRef(null);
@@ -67,6 +69,12 @@ const MessagingPage = () => {
     const recordingIntervalRef = useRef(null);
     const mediaRecorderRef = useRef(null);
     const audioChunksRef = useRef([]);
+
+    const showPageNotice = (message, tone = 'error') => {
+        if (pageNoticeTimerRef.current) clearTimeout(pageNoticeTimerRef.current);
+        setPageNotice({ message, tone });
+        pageNoticeTimerRef.current = setTimeout(() => setPageNotice(null), 4000);
+    };
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -210,19 +218,19 @@ const MessagingPage = () => {
 
         if (file.type.startsWith('video/')) {
             if (file.size > MAX_VIDEO_SIZE_BYTES) {
-                alert(`La vidéo est trop volumineuse (maximum ${formatMaxVideoSizeLabel()}).`);
+                showPageNotice(`Vidéo trop volumineuse (max. ${formatMaxVideoSizeLabel()}).`, 'error');
                 resetInput();
                 return;
             }
             try {
                 const d = await getVideoDurationFromFile(file);
                 if (d > MAX_VIDEO_DURATION_SEC) {
-                    alert(`Vidéo trop longue (maximum ${formatMaxVideoDurationLabel()}).`);
+                    showPageNotice(`Vidéo trop longue (max. ${formatMaxVideoDurationLabel()}).`, 'error');
                     resetInput();
                     return;
                 }
             } catch {
-                alert('Impossible de lire la durée de cette vidéo. Essayez le format MP4.');
+                showPageNotice('Impossible de lire la durée de cette vidéo. Essayez le format MP4.', 'error');
                 resetInput();
                 return;
             }
@@ -335,7 +343,7 @@ const MessagingPage = () => {
             }, 1000);
         } catch (error) {
             console.error('Erreur enregistrement audio:', error);
-            alert('Impossible d\'accéder au microphone. Vérifiez les permissions.');
+            showPageNotice('Impossible d’accéder au microphone. Vérifiez les permissions.', 'error');
         }
     };
 
@@ -386,7 +394,7 @@ const MessagingPage = () => {
             await handleSendMessage(null, 'audio', url);
         } catch (error) {
             console.error('Audio upload error:', error);
-            alert('Erreur lors de l\'envoi du vocal');
+            showPageNotice('Erreur lors de l’envoi du vocal.', 'error');
         } finally {
             setSending(false);
         }
@@ -446,7 +454,6 @@ const MessagingPage = () => {
     };
 
     const handleDeleteMessage = async (messageId) => {
-        if (!window.confirm('Supprimer ce message ?')) return;
         try {
             setDeletingId(messageId);
             await axios.delete(`/messages/message/${messageId}`, {
@@ -456,7 +463,7 @@ const MessagingPage = () => {
             fetchConversations();
         } catch (error) {
             const msg = error.response?.data?.error || error.message || 'Suppression impossible';
-            alert(msg);
+            showPageNotice(msg, 'error');
         } finally {
             setDeletingId(null);
         }
@@ -472,6 +479,11 @@ const MessagingPage = () => {
 
     return (
         <div className="messaging-page">
+            {pageNotice && (
+                <div className={`messaging-page-notice messaging-page-notice--${pageNotice.tone}`} role="status">
+                    {pageNotice.message}
+                </div>
+            )}
             <div className="messaging-container shadow-pro">
                 {/* SIDEBAR */}
                 <aside className={`messaging-sidebar ${activeConv ? 'hidden-mobile' : ''}`}>

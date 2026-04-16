@@ -62,6 +62,244 @@
   border-radius: 24px 24px 0 0;
 }
 
+/* Variante compacte — carte étroite, hiérarchie nette */
+.install-modal.install-modal--compact {
+  max-width: 420px;
+  max-height: min(86vh, 640px);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 20px 48px -16px rgba(15, 23, 42, 0.28),
+    0 6px 20px rgba(0, 43, 103, 0.05);
+}
+
+.install-modal.install-modal--compact .install-modal-accent {
+  height: 2px;
+  border-radius: 14px 14px 0 0;
+}
+
+.install-modal.install-modal--compact .header-content {
+  padding: 10px 12px 10px 14px;
+  gap: 10px;
+}
+
+.install-modal.install-modal--compact .brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.install-modal.install-modal--compact .logo-image {
+  width: 26px;
+  height: 26px;
+}
+
+.install-modal.install-modal--compact .install-brand-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin: 0 0 6px;
+  letter-spacing: -0.025em;
+}
+
+.install-modal.install-modal--compact .close-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.install-modal.install-modal--compact .modal-navigation {
+  padding: 4px 8px 0;
+  margin: 0 8px;
+  gap: 4px;
+  border-bottom-color: rgba(226, 232, 240, 0.75);
+  background: linear-gradient(180deg, #fafbfc 0%, #fff 100%);
+}
+
+.install-modal.install-modal--compact .nav-tab {
+  padding: 8px 6px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom-width: 2px;
+  border-radius: 8px 8px 0 0;
+}
+
+.install-modal.install-modal--compact .nav-tab.active {
+  background: rgba(0, 43, 103, 0.06);
+}
+
+.install-modal.install-modal--compact .modal-content {
+  padding: 12px 14px 10px;
+}
+
+.install-modal.install-modal--compact .modal-footer {
+  padding: 8px 12px 10px;
+}
+
+.install-modal.install-modal--compact .page-hero--compact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+.install-modal.install-modal--compact .page-hero--compact .hero-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+
+.install-modal.install-modal--compact .page-hero--compact .hero-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.install-modal.install-modal--compact .page-hero-text {
+  min-width: 0;
+}
+
+.install-modal.install-modal--compact .page-hero-title {
+  font-size: 0.88rem;
+  margin: 0 0 2px;
+  line-height: 1.25;
+}
+
+.install-modal.install-modal--compact .page-hero-desc {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.install-modal.install-modal--compact .desktop-platforms {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.install-modal.install-modal--compact .platform-option {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.install-modal.install-modal--compact .platform-header {
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+}
+
+.install-modal.install-modal--compact .platform-details {
+  justify-content: flex-start;
+}
+
+.install-modal.install-modal--compact .platform-name h4 {
+  font-size: 0.82rem;
+}
+
+.install-modal.install-modal--compact .platform-name span {
+  font-size: 0.65rem;
+}
+
+.install-modal.install-modal--compact .badge {
+  padding: 2px 7px;
+  font-size: 0.58rem;
+}
+
+.install-modal.install-modal--compact .platform-option .download-button {
+  width: auto;
+  min-width: 104px;
+  margin-top: 0;
+  padding: 8px 12px;
+  font-size: 0.72rem;
+  border-radius: 9px;
+}
+
+.install-modal.install-modal--compact .download-card {
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+}
+
+.install-modal.install-modal--compact .download-info h3 {
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+
+.install-modal.install-modal--compact .version-badges {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.install-modal.install-modal--compact .install-apk-hint {
+  font-size: 0.68rem;
+  margin-top: 4px;
+}
+
+.install-modal.install-modal--compact .download-button.android,
+.install-modal.install-modal--compact .download-button.ios,
+.install-modal.install-modal--compact .download-button.primary {
+  padding: 9px 14px;
+  font-size: 0.72rem;
+  border-radius: 9px;
+}
+
+.install-modal.install-modal--compact .installation-guide {
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.install-modal.install-modal--compact .installation-guide h4 {
+  font-size: 0.62rem;
+  margin-bottom: 8px;
+}
+
+.install-modal.install-modal--compact .install-steps-list {
+  font-size: 0.68rem;
+  padding-left: 1rem;
+}
+
+.install-modal.install-modal--compact .install-native-notice,
+.install-modal.install-modal--compact .install-pwa-card,
+.install-modal.install-modal--compact .install-capacitor-fallback {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.install-modal.install-modal--compact .install-pwa-card-title,
+.install-modal.install-modal--compact .install-capacitor-fallback-title {
+  font-size: 0.78rem;
+}
+
+.install-modal.install-modal--compact .install-pwa-card-desc {
+  font-size: 0.68rem;
+}
+
+.install-modal.install-modal--compact .install-capacitor-steps {
+  font-size: 0.68rem;
+  margin-bottom: 8px;
+}
+
+.install-modal.install-modal--compact .install-capacitor-note {
+  font-size: 0.65rem;
+}
+
+.install-modal.install-modal--compact .install-pwa-unavailable,
+.install-modal.install-modal--compact .install-pwa-dismissed {
+  font-size: 0.68rem;
+  padding: 8px 10px;
+}
+
 /* Header */
 .modal-header {
   flex-shrink: 0;
@@ -118,13 +356,39 @@
   line-height: 1.2;
 }
 
-.install-brand-sub {
-  margin: 0;
+.install-brand-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.install-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-muted, #64748b);
-  letter-spacing: 0.01em;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #475569;
+  background: linear-gradient(180deg, #f1f5f9 0%, #e8edf3 100%);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+}
+
+.page-hero--compact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.page-hero--compact .page-hero-text {
+  flex: 1;
+  min-width: 0;
 }
 
 .close-button {
@@ -593,23 +857,272 @@
     border-radius: 20px 20px 0 0;
   }
 
+  .install-modal.install-modal--compact {
+    max-width: 100%;
+    border-radius: 16px 16px 0 0;
+  }
+
   .install-modal-accent {
     border-radius: 20px 20px 0 0;
   }
 
-  .modal-navigation {
-    padding: 0 8px;
+  .install-modal.install-modal--compact .install-modal-accent {
+    border-radius: 16px 16px 0 0;
   }
 
-  .nav-tab span {
-    display: none;
+  .modal-navigation {
+    padding: 0 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 4px;
+    scrollbar-width: thin;
   }
 
   .nav-tab {
-    padding: 12px;
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 10px 10px;
+    font-size: 0.72rem;
+    gap: 6px;
+  }
+
+  .nav-tab span {
+    white-space: nowrap;
   }
 
   .modal-content {
     padding: 18px 16px;
   }
+}
+
+/* —— PWA / Capacitor : prompt Chrome + plan B écran d’accueil —— */
+.install-native-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.install-native-notice svg {
+  flex-shrink: 0;
+  color: #2563eb;
+  margin-top: 2px;
+}
+
+.install-native-notice p {
+  margin: 0;
+}
+
+.install-native-notice--success {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.install-native-notice--success svg {
+  color: #059669;
+}
+
+.install-pwa-card {
+  margin-bottom: 18px;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(5, 150, 105, 0.2);
+  background: linear-gradient(180deg, rgba(236, 253, 245, 0.9) 0%, #ffffff 100%);
+}
+
+.install-pwa-card-head {
+  margin-bottom: 12px;
+}
+
+.install-pwa-card-title {
+  margin: 0 0 6px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary, #0f172a);
+}
+
+.install-pwa-card-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-muted, #64748b);
+}
+
+.install-pwa-primary {
+  width: 100%;
+  justify-content: center;
+}
+
+.install-pwa-unavailable {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #92400e;
+  line-height: 1.45;
+}
+
+.install-pwa-unavailable svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.install-pwa-dismissed {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.06);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: var(--text-primary, #0f172a);
+}
+
+.install-pwa-dismissed svg {
+  flex-shrink: 0;
+  color: #dc2626;
+  margin-top: 2px;
+}
+
+.install-pwa-dismissed strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.88rem;
+}
+
+.install-pwa-dismissed p {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.install-capacitor-fallback {
+  margin-bottom: 20px;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #f8fafc;
+}
+
+.install-capacitor-fallback--ios {
+  background: linear-gradient(180deg, #fafafa 0%, #ffffff 100%);
+  border-color: rgba(24, 24, 27, 0.1);
+}
+
+.install-capacitor-fallback-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary, #0f172a);
+}
+
+.install-capacitor-fallback-title svg {
+  flex-shrink: 0;
+  color: var(--accent-primary, #002b67);
+}
+
+.install-capacitor-steps {
+  margin: 0 0 12px;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.install-capacitor-steps li {
+  margin-bottom: 8px;
+}
+
+.install-capacitor-note {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.install-ios-icon-inline {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 2px;
+  opacity: 0.85;
+}
+
+.install-apk-card,
+.install-ipa-card {
+  margin-top: 8px;
+}
+
+.install-apk-hint {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+html.dark-theme .install-capacitor-fallback {
+  background: rgba(15, 23, 42, 0.6);
+  border-color: rgba(248, 250, 252, 0.08);
+}
+
+html.dark-theme .install-pwa-card {
+  background: linear-gradient(180deg, rgba(6, 78, 59, 0.35) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border-color: rgba(52, 211, 153, 0.2);
+}
+
+html.dark-theme .install-pwa-dismissed {
+  background: rgba(127, 29, 29, 0.2);
+  border-color: rgba(248, 113, 113, 0.25);
+}
+
+html.dark-theme .install-pwa-unavailable {
+  background: rgba(120, 53, 15, 0.35);
+  border-color: rgba(251, 191, 36, 0.2);
+  color: #fcd34d;
+}
+
+html.dark-theme .install-modal.install-modal--compact {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  border-color: rgba(248, 250, 252, 0.08);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 24px 48px -12px rgba(0, 0, 0, 0.55);
+}
+
+html.dark-theme .install-chip {
+  color: #cbd5e1;
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(148, 163, 184, 0.25);
+  box-shadow: none;
+}
+
+html.dark-theme .install-modal.install-modal--compact .modal-navigation {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.6) 100%);
+  border-bottom-color: rgba(51, 65, 85, 0.6);
 }

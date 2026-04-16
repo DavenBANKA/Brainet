@@ -1,11 +1,25 @@
 import sharp from 'sharp';
 import ffmpeg from 'fluent-ffmpeg';
+import ffmpegStatic from 'ffmpeg-static';
+import ffprobeInstaller from '@ffprobe-installer/ffprobe';
 import path from 'path';
 import fs from 'fs';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 
 const execAsync = promisify(exec);
+
+/** Binaires embarqués (Windows/macOS/Linux) si FFmpeg n’est pas dans le PATH. Surcharge : FFMPEG_PATH / FFPROBE_PATH */
+if (process.env.FFMPEG_PATH) {
+    ffmpeg.setFfmpegPath(process.env.FFMPEG_PATH);
+} else if (ffmpegStatic) {
+    ffmpeg.setFfmpegPath(ffmpegStatic);
+}
+if (process.env.FFPROBE_PATH) {
+    ffmpeg.setFfprobePath(process.env.FFPROBE_PATH);
+} else if (ffprobeInstaller?.path) {
+    ffmpeg.setFfprobePath(ffprobeInstaller.path);
+}
 
 class MediaCompressionService {
     constructor() {

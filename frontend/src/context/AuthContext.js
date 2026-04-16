@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }) => {
   // Configuration axios: use env when provided, otherwise bind to current host on port 5000.
   const resolvedApiBaseUrl = process.env.REACT_APP_API_URL && process.env.REACT_APP_API_URL.trim()
     ? process.env.REACT_APP_API_URL
-    : `${window.location.protocol}//${window.location.hostname}:5000/api`;
+    : `${window.location.origin}/api`;
   axios.defaults.baseURL = resolvedApiBaseUrl;
 
   useEffect(() => {
@@ -127,7 +127,7 @@ export const AuthProvider = ({ children }) => {
         }
       }
 
-      setTimeout(() => setLoading(false), 1500);
+      setLoading(false);
     });
 
     return () => unsubscribe();

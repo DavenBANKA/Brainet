@@ -9,8 +9,7 @@ export const getApiBaseUrl = () => {
   }
 
   if (typeof window !== 'undefined' && window.location) {
-    const { protocol, hostname } = window.location;
-    return `${protocol}//${hostname}:5000`;
+    return window.location.origin;
   }
 
   return '';

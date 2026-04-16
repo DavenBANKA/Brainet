@@ -168,9 +168,7 @@ const PublicSocialPage = () => {
                                         <div className="suggestion-avatar">
                                             {user.student?.avatar_url ? (
                                                 <img 
-                                                    src={user.student.avatar_url.startsWith('http') 
-                                                        ? user.student.avatar_url 
-                                                        : `http://localhost:5000${user.student.avatar_url}`} 
+                                                        src={getAvatarUrl(user.student.avatar_url)} 
                                                     alt="avatar" 
                                                 />
                                             ) : (

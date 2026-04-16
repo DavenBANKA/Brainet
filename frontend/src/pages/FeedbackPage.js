@@ -15,6 +15,7 @@ import {
     ShieldCheck
 } from 'lucide-react';
 import { feedbackService } from '../services/feedbackService';
+import { getAvatarUrl } from '../utils/imageUtils';
 import './FeedbackPage.css';
 
 const FeedbackPage = () => {
@@ -214,7 +215,7 @@ const FeedbackPage = () => {
                                     <div className="fb-user-row">
                                         <div className="fb-avatar">
                                             {fb.student?.avatar_url ? (
-                                                <img src={fb.student.avatar_url.startsWith('http') ? fb.student.avatar_url : `http://localhost:5000${fb.student.avatar_url}`} alt="" />
+                                                <img src={getAvatarUrl(fb.student.avatar_url)} alt="" />
                                             ) : (
                                                 <User size={18} />
                                             )}

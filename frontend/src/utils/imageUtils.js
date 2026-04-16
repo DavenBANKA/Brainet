@@ -13,7 +13,7 @@ export const getApiBaseUrl = () => {
     return `${protocol}//${hostname}:5000`;
   }
 
-  return 'http://localhost:5000';
+  return '';
 };
 
 const API_BASE_URL = getApiBaseUrl();

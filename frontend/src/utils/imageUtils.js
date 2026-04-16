@@ -9,7 +9,10 @@ export const getApiBaseUrl = () => {
   }
 
   if (typeof window !== 'undefined' && window.location) {
-    return window.location.origin;
+      if (window.location.port === '3000') {
+        return `https://${window.location.hostname}`;
+      }
+      return window.location.origin;
   }
 
   return '';

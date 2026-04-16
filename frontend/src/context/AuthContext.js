@@ -25,10 +25,13 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Configuration axios: use env when provided, otherwise bind to current host on port 5000.
+  // Configuration axios: use env when provided, otherwise target same-origin API,
+  // and force HTTPS host proxy when frontend is accessed directly on :3000.
   const resolvedApiBaseUrl = process.env.REACT_APP_API_URL && process.env.REACT_APP_API_URL.trim()
     ? process.env.REACT_APP_API_URL
-    : `${window.location.origin}/api`;
+    : (window.location.port === '3000'
+      ? `https://${window.location.hostname}/api`
+      : `${window.location.origin}/api`);
   axios.defaults.baseURL = resolvedApiBaseUrl;
 
   useEffect(() => {

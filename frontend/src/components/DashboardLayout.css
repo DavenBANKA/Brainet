@@ -252,25 +252,56 @@ html.dark-theme .nav-brand-dropdown-item:active {
   max-width: min(56vw, 280px);
 }
 
-.nav-brand-wrap--ig .nav-ig-wordmark--logo-only {
-  max-width: min(70vw, 220px);
+.nav-brand-wrap--ig .nav-ig-wordmark--brand-text {
+  max-width: min(88vw, 300px);
   overflow: visible !important;
   text-overflow: clip;
   white-space: nowrap;
 }
 
-.nav-logo-img--ig {
-  height: 28px;
-  width: auto;
-  max-height: 32px;
-  object-fit: contain;
-  display: block;
-  flex-shrink: 0;
+/*
+ * Mot « Brainet » mobile : rendu type Instagram (script fluide, noir).
+ * Le logo Instagram repose sur une police dérivée de Billabong (propriétaire) ;
+ * Grand Hotel (OFL / Google Fonts) est le substitut ouvert le plus proche visuellement.
+ */
+.nav-ig-wordmark-brand {
+  font-family: 'Grand Hotel', 'Brush Script MT', 'Segoe Script', cursive;
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(1.56rem, 5.1vw, 1.84rem);
+  letter-spacing: 0;
+  line-height: 1;
+  display: inline-block;
+  color: #000000;
+  -webkit-text-fill-color: #000000;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.nav-ig-wordmark--brand-text:active .nav-ig-wordmark-brand {
+  transform: scale(0.98);
 }
 
 .fb-top-nav--ig .nav-brand-chevron {
   color: var(--ig-ink, #262626);
-  opacity: 0.55;
+  opacity: 0.45;
+  transition: transform 0.2s ease, opacity 0.15s ease;
+}
+
+.nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
+  opacity: 0.72;
+}
+
+html.dark-theme .fb-top-nav--ig .nav-brand-chevron {
+  color: rgba(226, 232, 240, 0.42);
+}
+
+html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
+  color: rgba(248, 250, 252, 0.65);
 }
 
 .nav-search-elite {
@@ -2047,9 +2078,8 @@ html.dark-theme .nav-ig-plus-btn:active {
   transform: translateY(-0.5px);
 }
 
-.nav-ig-wordmark--logo-only:hover .nav-logo-img,
-.nav-ig-wordmark--logo-only:active .nav-logo-img {
-  filter: brightness(1.05);
+.nav-ig-wordmark--brand-text:hover .nav-ig-wordmark-brand {
+  opacity: 0.82;
 }
 
 html.dark-theme .nav-wordmark-elite {
@@ -2069,8 +2099,14 @@ html.dark-theme .nav-ig-wordmark:hover .nav-wordmark-elite {
   filter: brightness(1.12);
 }
 
-html.dark-theme .nav-ig-wordmark--logo-only:hover .nav-logo-img {
-  filter: brightness(1.1);
+html.dark-theme .nav-ig-wordmark-brand {
+  color: #f5f5f5;
+  -webkit-text-fill-color: #f5f5f5;
+  text-shadow: none;
+}
+
+html.dark-theme .nav-ig-wordmark--brand-text:hover .nav-ig-wordmark-brand {
+  opacity: 0.88;
 }
 
 .nav-ig-wordmark {
@@ -2091,9 +2127,10 @@ html.dark-theme .nav-ig-wordmark--logo-only:hover .nav-logo-img {
   outline: none;
 }
 
-/* Avec image logo : ne pas rogner le visuel */
-.nav-ig-wordmark.nav-ig-wordmark--logo-only {
+.nav-ig-wordmark.nav-ig-wordmark--brand-text {
   overflow: visible !important;
+  gap: 5px;
+  padding: 6px 10px;
 }
 
 .nav-ig-wordmark:focus-visible {

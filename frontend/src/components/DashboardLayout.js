@@ -381,7 +381,7 @@ const DashboardLayoutInner = () => {
                   <div className={`nav-brand-wrap nav-brand-wrap--ig ${brandMenuOpen ? 'nav-brand-wrap--open' : ''}`}>
                     <button
                       type="button"
-                      className="nav-ig-wordmark nav-ig-wordmark--logo-only"
+                      className="nav-ig-wordmark nav-ig-wordmark--brand-text"
                       aria-expanded={brandMenuOpen}
                       aria-haspopup="menu"
                       aria-label="Menu principal"
@@ -391,13 +391,10 @@ const DashboardLayoutInner = () => {
                         setBrandMenuOpen((o) => !o);
                       }}
                     >
-                      <img
-                        src={`${process.env.PUBLIC_URL || ''}/logo.png`}
-                        alt=""
-                        className="nav-logo-img nav-logo-img--ig"
-                        decoding="async"
-                      />
-                      <ChevronDown size={14} strokeWidth={2.25} className="nav-brand-chevron" aria-hidden />
+                      <span className="nav-ig-wordmark-brand" translate="no">
+                        Brainet
+                      </span>
+                      <ChevronDown size={13} strokeWidth={2.25} className="nav-brand-chevron" aria-hidden />
                     </button>
                     {brandMenuOpen && (
                       <div

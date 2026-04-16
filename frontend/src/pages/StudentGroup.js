@@ -19,6 +19,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import SocialFeed from '../components/SocialFeed';
 import EliteLoading from '../components/EliteLoading';
+import { getAvatarUrl } from '../utils/imageUtils';
 import './StudentGroup.css';
 
 const StudentGroup = () => {
@@ -187,14 +188,14 @@ const StudentGroup = () => {
     return (
         <div className="student-group-page">
             <div className={`group-header-student ${group?.cover_url ? 'has-cover' : ''}`} style={
-                group?.cover_url ? { backgroundImage: `url(http://localhost:5000${group.cover_url})` } : {}
+                group?.cover_url ? { backgroundImage: `url(${getAvatarUrl(group.cover_url)})` } : {}
             }>
                 <div className="header-overlay-fb"></div>
 
                 <div className="community-avatar-container">
                     <div className="community-avatar-box shadow-pro">
                         {group?.avatar_url ? (
-                            <img src={`http://localhost:5000${group.avatar_url}`} alt="Community Avatar" />
+                            <img src={getAvatarUrl(group.avatar_url)} alt="Community Avatar" />
                         ) : (
                             <Users size={32} />
                         )}
@@ -266,7 +267,7 @@ const StudentGroup = () => {
                                 <div className="trigger-left">
                                     <div className="user-avatar-fb sm">
                                         {user?.avatar_url ? (
-                                            <img src={`http://localhost:5000${user.avatar_url}`} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                            <img src={getAvatarUrl(user.avatar_url)} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                                         ) : (
                                             <User size={18} />
                                         )}

@@ -25,8 +25,11 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Configuration axios
-  axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+  // Configuration axios: use env when provided, otherwise bind to current host on port 5000.
+  const resolvedApiBaseUrl = process.env.REACT_APP_API_URL && process.env.REACT_APP_API_URL.trim()
+    ? process.env.REACT_APP_API_URL
+    : `${window.location.protocol}//${window.location.hostname}:5000/api`;
+  axios.defaults.baseURL = resolvedApiBaseUrl;
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {

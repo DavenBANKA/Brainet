@@ -2,7 +2,21 @@
  * Utility functions for handling image URLs
  */
 
-const API_BASE_URL = process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5000';
+export const getApiBaseUrl = () => {
+  const envApiUrl = process.env.REACT_APP_API_URL;
+  if (envApiUrl && envApiUrl.trim()) {
+    return envApiUrl.replace(/\/api\/?$/, '');
+  }
+
+  if (typeof window !== 'undefined' && window.location) {
+    const { protocol, hostname } = window.location;
+    return `${protocol}//${hostname}:5000`;
+  }
+
+  return 'http://localhost:5000';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 /**
  * Get the full URL for an avatar image

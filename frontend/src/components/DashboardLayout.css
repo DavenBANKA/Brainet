@@ -123,21 +123,25 @@ button.nav-brand-trigger {
 
 .nav-brand-dropdown {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 10px);
   left: 0;
   min-width: 260px;
-  padding: 8px;
+  padding: 14px 12px 12px;
   margin: 0;
   list-style: none;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.07);
-  border-radius: 22px;
+  background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
   box-shadow:
-    0 4px 6px rgba(15, 23, 42, 0.04),
-    0 18px 48px rgba(15, 23, 42, 0.1),
-    0 0 0 1px rgba(255, 255, 255, 0.65) inset;
+    0 2px 4px rgba(15, 23, 42, 0.03),
+    0 12px 40px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.8) inset;
   z-index: 12050;
-  animation: navBrandDropdownIn 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: navBrandDropdownIn 0.22s ease;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 @keyframes navBrandDropdownIn {
@@ -149,46 +153,68 @@ button.nav-brand-trigger {
   }
 }
 
+.nav-brand-dropdown-eyebrow {
+  margin: 0 4px 4px;
+  padding: 0 6px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
 .nav-brand-dropdown-item {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 12px 12px;
   margin: 0;
   border: none;
-  border-radius: 16px;
-  background: transparent;
+  border-radius: 12px;
+  background: rgba(248, 250, 252, 0.9);
   color: #0f172a;
-  font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
   text-align: left;
   cursor: pointer;
   font-family: inherit;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition:
+    background 0.18s ease,
+    box-shadow 0.18s ease;
   -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
 }
 
-.nav-brand-dropdown-item svg {
-  flex-shrink: 0;
-  color: #0c3366;
-  opacity: 0.9;
+.nav-brand-dropdown-item__title {
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #0f172a;
 }
 
-.nav-brand-dropdown-item:last-of-type svg {
-  color: #1d4ed8;
+.nav-brand-dropdown-item__hint {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  color: #64748b;
 }
 
 .nav-brand-dropdown-item:hover,
 .nav-brand-dropdown-item:focus-visible {
-  background: rgba(30, 64, 175, 0.07);
-  color: #0c3366;
+  background: #f1f5f9;
+  box-shadow: 0 1px 0 rgba(12, 51, 102, 0.06);
   outline: none;
 }
 
+.nav-brand-dropdown-item:focus-visible {
+  box-shadow: 0 0 0 2px rgba(12, 51, 102, 0.18);
+}
+
 .nav-brand-dropdown-item:active {
-  background: rgba(30, 64, 175, 0.1);
+  background: #e2e8f0;
 }
 
 /* Centré sous le wordmark (header IG) */
@@ -196,48 +222,56 @@ button.nav-brand-trigger {
   left: 50%;
   right: auto;
   transform: translateX(-50%);
-  min-width: min(calc(100vw - 32px), 288px);
+  min-width: min(calc(100vw - 32px), 300px);
 }
 
 @media (max-width: 640px) {
   .nav-brand-dropdown--ig {
-    min-width: min(calc(100vw - 24px), 300px);
+    min-width: min(calc(100vw - 24px), 320px);
   }
 
   .nav-brand-dropdown-item {
-    min-height: 48px;
-    padding: 12px 16px;
+    min-height: 52px;
+    padding: 12px 14px;
   }
 }
 
 html.dark-theme .nav-brand-dropdown {
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-  border-color: rgba(248, 250, 252, 0.1);
+  background: linear-gradient(180deg, #1e293b 0%, #172033 100%);
+  border-color: rgba(248, 250, 252, 0.08);
   box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    0 16px 48px rgba(0, 0, 0, 0.38),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+html.dark-theme .nav-brand-dropdown-eyebrow {
+  color: #64748b;
 }
 
 html.dark-theme .nav-brand-dropdown-item {
+  background: rgba(15, 23, 42, 0.45);
+  box-shadow: none;
+}
+
+html.dark-theme .nav-brand-dropdown-item__title {
   color: #f1f5f9;
 }
 
-html.dark-theme .nav-brand-dropdown-item svg {
-  color: #93c5fd;
-}
-
-html.dark-theme .nav-brand-dropdown-item:last-of-type svg {
-  color: #7dd3fc;
+html.dark-theme .nav-brand-dropdown-item__hint {
+  color: #94a3b8;
 }
 
 html.dark-theme .nav-brand-dropdown-item:hover,
 html.dark-theme .nav-brand-dropdown-item:focus-visible {
-  background: rgba(59, 130, 246, 0.12);
-  color: #f8fafc;
+  background: rgba(51, 65, 85, 0.65);
+}
+
+html.dark-theme .nav-brand-dropdown-item:focus-visible {
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.35);
 }
 
 html.dark-theme .nav-brand-dropdown-item:active {
-  background: rgba(59, 130, 246, 0.16);
+  background: rgba(51, 65, 85, 0.85);
 }
 
 /* Variante en-tête mobile compact (centrée sous le wordmark) */
@@ -268,12 +302,12 @@ html.dark-theme .nav-brand-dropdown-item:active {
   font-family: 'Grand Hotel', 'Brush Script MT', 'Segoe Script', cursive;
   font-style: normal;
   font-weight: 400;
-  font-size: clamp(1.56rem, 5.1vw, 1.84rem);
+  font-size: clamp(1.75rem, 5.8vw, 2.08rem);
   letter-spacing: 0;
   line-height: 1;
   display: inline-block;
-  color: #000000;
-  -webkit-text-fill-color: #000000;
+  color: #334155;
+  -webkit-text-fill-color: #334155;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -1270,11 +1304,19 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
     /* Espace barre du bas (~46px) + safe area */
     padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
     margin-left: 0 !important;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
   }
 
   .page-content {
     padding: 0 !important;
     /* Full edge to edge on mobile */
+    overflow-x: hidden;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
   }
 
   /* Barre du bas : même fond que la page, trait fin type Instagram, icônes plates */

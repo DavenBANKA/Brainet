@@ -4,17 +4,25 @@ import { fetchPostForOg, buildOpenGraphHtml } from '../utils/postOpenGraphHtml.j
 const router = express.Router();
 
 function getSiteUrl(req) {
-    return (
-        process.env.PUBLIC_SITE_URL ||
-        `${req.protocol}://${req.get('host')}`.replace(':5000', ':3000')
-    ).replace(/\/$/, '');
+    if (process.env.PUBLIC_SITE_URL) {
+        return String(process.env.PUBLIC_SITE_URL).replace(/\/$/, '');
+    }
+    const host = req.get('host') || '';
+    if (host.includes('localhost') || host.includes('127.0.0.1')) {
+        return `${req.protocol}://${host}`.replace(/\/$/, '');
+    }
+    return 'https://www.lebrainet.com';
 }
 
 function getApiPublicBase(req) {
-    return (
-        process.env.PUBLIC_API_BASE ||
-        `${req.protocol}://${req.get('host')}`.replace(/\/$/, '')
-    );
+    if (process.env.PUBLIC_API_BASE) {
+        return String(process.env.PUBLIC_API_BASE).replace(/\/$/, '');
+    }
+    const host = req.get('host') || '';
+    if (host.includes('localhost') || host.includes('127.0.0.1')) {
+        return `${req.protocol}://${host}`.replace(/\/$/, '');
+    }
+    return 'https://www.lebrainet.com';
 }
 
 /**

@@ -23,8 +23,6 @@ import {
   ChevronDown,
   FileText,
   Plus,
-  Award,
-  Download,
   MessageCircle,
   Gem
 } from 'lucide-react';
@@ -402,6 +400,7 @@ const DashboardLayoutInner = () => {
                         role="menu"
                         aria-labelledby="nav-brand-menu-button-ig"
                       >
+                        <p className="nav-brand-dropdown-eyebrow">Raccourcis</p>
                         <button
                           type="button"
                           className="nav-brand-dropdown-item"
@@ -411,8 +410,8 @@ const DashboardLayoutInner = () => {
                             setBrandMenuOpen(false);
                           }}
                         >
-                          <Award size={18} strokeWidth={2} aria-hidden />
-                          <span>S&apos;abonner à Premium</span>
+                          <span className="nav-brand-dropdown-item__title">S&apos;abonner à Premium</span>
+                          <span className="nav-brand-dropdown-item__hint">Badges et avantages du compte</span>
                         </button>
                         <button
                           type="button"
@@ -423,8 +422,8 @@ const DashboardLayoutInner = () => {
                             setBrandMenuOpen(false);
                           }}
                         >
-                          <Download size={18} strokeWidth={2} aria-hidden />
-                          <span>Installer l&apos;application</span>
+                          <span className="nav-brand-dropdown-item__title">Installer l&apos;application</span>
+                          <span className="nav-brand-dropdown-item__hint">Accès rapide depuis l&apos;écran d&apos;accueil</span>
                         </button>
                       </div>
                     )}

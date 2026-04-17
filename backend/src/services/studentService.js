@@ -15,6 +15,21 @@ function applyInviteCodeVisibility(group, viewerId) {
   return g;
 }
 
+/**
+ * L'API expose souvent id = uid Firebase, alors que student_groups.student_id
+ * référence students.id (PK). Résout uid ou id vers la ligne étudiant.
+ */
+async function resolveStudentRowForGroupMembership(supabase, studentIdParam) {
+  if (studentIdParam == null || studentIdParam === '') return null;
+  const sel = 'id, organization_id';
+  let { data, error } = await supabase.from('students').select(sel).eq('uid', studentIdParam).limit(1);
+  if (error) throw error;
+  if (data?.[0]) return data[0];
+  ({ data, error } = await supabase.from('students').select(sel).eq('id', studentIdParam).limit(1));
+  if (error) throw error;
+  return data?.[0] ?? null;
+}
+
 export const studentService = {
   // CrÉ©er un É©tudiant
   async createStudent(studentData) {
@@ -323,20 +338,19 @@ export const studentService = {
   // Rejoindre un groupe (public ou privÉ© avec code)
   async joinGroup(studentId, groupId, accessCode) {
     try {
-      // 1. Essayer de rÉ©cupÉ©rer les informations comme É©tudiant
-      const { data: student, error: studentError } = await supabase
-        .from('students')
-        .select('organization_id')
-        .eq('id', studentId)
-        .maybeSingle();
-
-      if (studentError) {
+      // 1. Étudiant : uid Firebase (route API) ou id PK — insérer student_groups.student_id = PK
+      let student;
+      try {
+        student = await resolveStudentRowForGroupMembership(supabase, studentId);
+      } catch (studentError) {
         console.error('Error fetching student:', studentError);
         throw new Error('Erreur lors de la récupération du profil utilisateur.');
       }
 
       let userType = 'student';
       let userOrgId = student?.organization_id;
+      /** Clé à écrire dans student_groups.student_id (toujours students.id) */
+      let membershipStudentPk = student?.id;
 
       if (!student) {
         // 1b. Essayer comme organisation
@@ -354,6 +368,7 @@ export const studentService = {
         if (org) {
           userType = 'organization';
           userOrgId = org.id;
+          membershipStudentPk = null;
         } else {
           throw new Error("Votre compte est introuvable. Veuillez vous reconnecter.");
         }
@@ -406,7 +421,7 @@ export const studentService = {
       };
 
       if (userType === 'student') {
-        insertData.student_id = studentId;
+        insertData.student_id = membershipStudentPk;
       } else {
         insertData.organization_id = studentId;
       }
@@ -562,16 +577,15 @@ export const studentService = {
   // CrÉ©er une communautÉ© publique
   async createCommunity(studentId, groupData) {
     try {
-      // 1. Fetch student for organization_id
-      const { data: student } = await supabase
-        .from('students')
-        .select('organization_id')
-        .eq('id', studentId)
-        .maybeSingle();
+      // 1. Étudiant par uid Firebase ou id PK (created_by → students.id)
+      const student = await resolveStudentRowForGroupMembership(supabase, studentId);
+      if (!student) {
+        throw new Error('Étudiant introuvable.');
+      }
 
       // Brainet Academy default ID if student has no org
       const DEFAULT_ORG_ID = 'a86c13d9-2afd-4eb4-a8de-df7642878234';
-      const orgId = student?.organization_id || DEFAULT_ORG_ID;
+      const orgId = student.organization_id || DEFAULT_ORG_ID;
 
       const { data, error } = await supabase
         .from('organization_groups')
@@ -580,7 +594,7 @@ export const studentService = {
           description: groupData.description,
           type: 'public',
           organization_id: orgId,
-          created_by: studentId
+          created_by: student.id
         })
         .select()
         .single();
@@ -659,15 +673,16 @@ export const studentService = {
 
   // Quitter un groupe
   async leaveGroup(studentId, groupId) {
-    const { data: asStudent } = await supabase
-      .from('students')
-      .select('id')
-      .eq('id', studentId)
-      .maybeSingle();
+    let asStudent;
+    try {
+      asStudent = await resolveStudentRowForGroupMembership(supabase, studentId);
+    } catch {
+      asStudent = null;
+    }
 
     let query = supabase.from('student_groups').delete().eq('group_id', groupId);
     query = asStudent
-      ? query.eq('student_id', studentId)
+      ? query.eq('student_id', asStudent.id)
       : query.eq('organization_id', studentId);
 
     const { error } = await query;
@@ -681,6 +696,18 @@ export const studentService = {
     // 1. Groupes rejoints via la table de liaison (avec fallback en cas d'erreur)
     let joined = [];
     try {
+      let studentPk = null;
+      try {
+        const row = await resolveStudentRowForGroupMembership(supabase, userId);
+        studentPk = row?.id ?? null;
+      } catch {
+        studentPk = null;
+      }
+      const studentKeys = new Set([String(userId)]);
+      if (studentPk) studentKeys.add(String(studentPk));
+      const orStudent = [...studentKeys].map((sid) => `student_id.eq.${sid}`).join(',');
+      const orClause = `${orStudent},organization_id.eq.${userId}`;
+
       const { data, error } = await supabase
         .from('student_groups')
         .select(`
@@ -688,7 +715,7 @@ export const studentService = {
           status,
           group: organization_groups(*)
         `)
-        .or(`student_id.eq.${userId},organization_id.eq.${userId}`);
+        .or(orClause);
 
       if (error) {
         console.error("Error fetching joined groups (column missing?):", error);

@@ -258,11 +258,12 @@ const StudentGroup = () => {
                         </div>
                     ) : (group?.who_can_post === 'all' || String(group?.created_by) === String(user.id)) ? (
                         <div className="composer-card shadow-pro">
-                            <div className="fb-composer-trigger" onClick={() => {
-                                // Trigger le modal de SocialFeed en passant le groupId
-                                const event = new CustomEvent('openSocialComposer', { detail: { groupId } });
-                                window.dispatchEvent(event);
-                            }}>
+                            <div
+                                className="fb-composer-trigger"
+                                onClick={() =>
+                                    navigate(`/dashboard/create-post?group=${encodeURIComponent(groupId)}`)
+                                }
+                            >
                                 <div className="trigger-left">
                                     <div className="user-avatar-fb sm">
                                         {user?.avatar_url ? (

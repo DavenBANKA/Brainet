@@ -113,7 +113,8 @@ const CommunityCard = ({
 
             {/* Actions */}
             <div className="community-card-actions">
-                <button 
+                <button
+                    type="button"
                     className={`community-btn-primary ${isJoined ? 'joined' : ''}`}
                     onClick={() => isJoined ? onView(community.id) : onJoin(community.id)}
                 >
@@ -130,7 +131,8 @@ const CommunityCard = ({
                     )}
                 </button>
                 {!isJoined && (
-                    <button 
+                    <button
+                        type="button"
                         className="community-btn-secondary"
                         onClick={() => onView(community.id)}
                     >

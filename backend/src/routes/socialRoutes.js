@@ -244,7 +244,8 @@ router.get('/profile/:id/followers', async (req, res) => {
 // Alternative routes with userType parameter
 router.get('/followers/:userId/:userType', async (req, res) => {
     try {
-        const list = await socialService.getFollowers(req.params.userId);
+        const viewerId = req.query.viewerId || null;
+        const list = await socialService.getFollowers(req.params.userId, viewerId);
         res.json(list);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -253,7 +254,8 @@ router.get('/followers/:userId/:userType', async (req, res) => {
 
 router.get('/following/:userId/:userType', async (req, res) => {
     try {
-        const list = await socialService.getFollowing(req.params.userId);
+        const viewerId = req.query.viewerId || null;
+        const list = await socialService.getFollowing(req.params.userId, viewerId);
         res.json(list);
     } catch (error) {
         res.status(500).json({ error: error.message });

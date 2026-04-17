@@ -2577,9 +2577,44 @@
   .top-nav-layout .dashboard-main:has(> .page-content > .alerts-hub-page),
   .top-nav-layout .dashboard-main:has(> .page-content > .favorites-pro),
   .top-nav-layout .dashboard-main:has(> .page-content > .calendar-page),
-  .top-nav-layout .dashboard-main:has(> .page-content > .settings-page) {
+  .top-nav-layout .dashboard-main:has(> .page-content > .settings-page),
+  .top-nav-layout .dashboard-main:has(> .page-content > .search-page.create-post-page--full),
+  .top-nav-layout .dashboard-main:has(> .page-content > .create-post-mentions-page) {
     padding-left: 0 !important;
     padding-right: 0 !important;
+  }
+}
+
+/*
+ * Tablette / mobile : ne pas piéger le scroll dans .fb-dashboard-container
+ * (overflow-y: hidden + hauteur fixe = contenu non défilable au doigt).
+ */
+@media (max-width: 1024px) {
+  .fb-dashboard-container {
+    height: auto !important;
+    min-height: 0;
+    overflow-y: visible !important;
+    overflow-x: hidden !important;
+  }
+
+  .fb-main-grid-executive {
+    height: auto !important;
+    min-height: 0;
+  }
+
+  .fb-center-column {
+    height: auto !important;
+    min-height: 0;
+    overflow-y: visible !important;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .fb-left-column,
+  .fb-right-column {
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: visible !important;
   }
 }
 
@@ -2591,12 +2626,14 @@
     width: 100% !important;
     height: auto !important;
     overflow-x: hidden !important;
+    overflow-y: visible !important;
   }
 
   .fb-main-grid-executive {
     grid-template-columns: 1fr;
     gap: 0;
     padding-bottom: 80px;
+    height: auto !important;
   }
 
   .fb-left-column,
@@ -2610,6 +2647,8 @@
     margin: 0 !important;
     width: 100% !important;
     overflow-x: hidden !important;
+    overflow-y: visible !important;
+    height: auto !important;
   }
 
   .training-hero-elite {

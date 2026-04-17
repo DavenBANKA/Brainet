@@ -1,92 +1,32 @@
-.splash-screen {
+/* Aligné sur brainet-page-loading-shell / thème dashboard */
+.splash-app-boot {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: #ffffff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    inset: 0;
     z-index: 10000;
-}
-
-.splash-content {
-    position: relative;
-    z-index: 10;
+    min-height: 100dvh;
+    min-height: 100vh;
+    width: 100%;
+    background: var(--bg-tertiary, #f5f8ff);
     display: flex;
     flex-direction: column;
-    align-items: center;
+    box-sizing: border-box;
 }
 
-.splash-logo-container {
-    position: relative;
+.splash-app-boot__center {
+    flex: 1;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    padding: 20px;
+    justify-content: center;
+    padding: 2rem 1rem 3rem;
+    min-height: 0;
 }
 
-.splash-logo-container::before {
-    display: none;
+html.dark-theme .splash-app-boot {
+    background: var(--bg-tertiary, #15202b);
 }
 
-.splash-logo-fixed {
-    width: 48px;
-    height: auto;
-    object-fit: contain;
-    margin-bottom: 24px;
-    opacity: 0.9;
-}
-
-.linkedin-progress-container {
-    width: 80px;
-    height: 3px;
-    background-color: #f1f5f9;
-    border-radius: 10px;
-    overflow: hidden;
-    position: relative;
-}
-
-.linkedin-progress-bar {
-    width: 40%;
-    height: 100%;
-    background: #0a2540;
-    border-radius: 10px;
-    position: absolute;
-    animation: linkedinSlide 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes linkedinSlide {
-    0% {
-        left: -40%;
-        width: 40%;
-    }
-
-    50% {
-        left: 50%;
-        width: 40%;
-    }
-
-    100% {
-        left: 100%;
-        width: 40%;
-    }
-}
-
-/* Responsive adjustments for SplashScreen logo */
-@media (max-width: 768px) {
-    .splash-logo-fixed {
-        width: 48px;
-        margin-bottom: 24px;
-    }
-
-    .splash-logo-container {
-        padding: 20px;
-    }
-
-    .linkedin-progress-container {
-        width: 80px;
-        height: 3px;
+@media (prefers-reduced-motion: reduce) {
+    .splash-app-boot__center {
+        padding-bottom: 2rem;
     }
 }

@@ -1,14 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { User, Hash, X } from 'lucide-react';
 import axios from 'axios';
+import { generateMentionUsername } from '../utils/socialMentions';
 import './RichTextEditor.css';
 
-const RichTextEditor = ({ 
-    value, 
-    onChange, 
-    placeholder = "Quoi de neuf ?", 
+const RichTextEditor = ({
+    value,
+    onChange,
+    placeholder = "Quoi de neuf ?",
     maxLength = 500,
-    authorId 
+    authorId,
+    className = ''
 }) => {
     const [suggestions, setSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -34,7 +36,7 @@ const RichTextEditor = ({
                 id: user.id,
                 type: 'mention',
                 display: user.first_name ? `${user.first_name} ${user.last_name}` : user.name,
-                username: generateUsername(user),
+                username: generateMentionUsername(user),
                 avatar: user.avatar_url,
                 firstName: user.first_name,
                 lastName: user.last_name,
@@ -171,14 +173,6 @@ const RichTextEditor = ({
         }
     };
 
-    // Générer un nom d'utilisateur
-    const generateUsername = (user) => {
-        if (user.first_name && user.last_name) {
-            return `${user.first_name.toLowerCase()}${user.last_name.toLowerCase()}`;
-        }
-        return user.name ? user.name.toLowerCase().replace(/\s+/g, '') : `user${user.id}`;
-    };
-
     // Gérer les changements de texte
     const handleTextChange = (e) => {
         const newValue = e.target.value;
@@ -307,7 +301,7 @@ const RichTextEditor = ({
     };
 
     return (
-        <div className="rich-text-editor">
+        <div className={`rich-text-editor${className ? ` ${className}` : ''}`}>
             <div className="textarea-container">
                 {/* Overlay pour afficher le texte formaté */}
                 <div 

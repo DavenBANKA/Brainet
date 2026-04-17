@@ -26,8 +26,12 @@ export const socialService = {
 
             // LOGIQUE DE FILTRAGE
             if (profileUserId) {
-                // Si on demande le profil d'un utilisateur spécifique
-                query = query.eq('author_id', profileUserId);
+                const keys = await this._resolveIdentityKeys(profileUserId, null);
+                if (keys.length > 1) {
+                    query = query.in('author_id', keys);
+                } else {
+                    query = query.eq('author_id', keys[0] ?? profileUserId);
+                }
             } else if (groupId) {
                 // Si on demande le feed d'un groupe spécifique
                 // Vérifier d'abord si l'utilisateur est membre du groupe
@@ -782,26 +786,71 @@ export const socialService = {
         }
     },
 
+    /**
+     * Résout toutes les clés possibles (id interne, uid Firebase, etc.) pour un même étudiant ou org,
+     * afin que posts / follows trouvés en base correspondent même après migrations id ↔ uid.
+     */
+    async _resolveIdentityKeys(rawId, userTypeHint = null) {
+        if (rawId === undefined || rawId === null || rawId === '') return [];
+        const s = String(rawId).trim();
+        const keys = new Set([s]);
+
+        const tryStudent = async () => {
+            const { data: row } = await supabase
+                .from('students')
+                .select('id, uid')
+                .or(`id.eq.${s},uid.eq.${s}`)
+                .maybeSingle();
+            if (row) {
+                if (row.id != null) keys.add(String(row.id));
+                if (row.uid != null) keys.add(String(row.uid));
+            }
+        };
+
+        const tryOrg = async () => {
+            const { data: row } = await supabase.from('organizations').select('id').eq('id', s).maybeSingle();
+            if (row?.id != null) keys.add(String(row.id));
+        };
+
+        try {
+            if (userTypeHint === 'organization') {
+                await tryOrg();
+            } else if (userTypeHint === 'student') {
+                await tryStudent();
+            } else {
+                await tryStudent();
+                if (keys.size <= 1) await tryOrg();
+            }
+        } catch (e) {
+            console.warn('[socialService._resolveIdentityKeys]', e);
+        }
+
+        return [...keys];
+    },
+
     // RÉ©cupÉ©rer les statistiques de profil (posts, followers, following)
     async getProfileStats(userId, userType) {
         try {
-            // Count posts
+            const keys = await this._resolveIdentityKeys(userId, userType);
+            if (keys.length === 0) {
+                return { postsCount: 0, followersCount: 0, followingCount: 0 };
+            }
+
             const { count: postsCount } = await supabase
                 .from('social_posts')
                 .select('*', { count: 'exact', head: true })
-                .eq('author_id', userId);
+                .in('author_id', keys)
+                .is('deleted_at', null);
 
-            // Count followers
             const { count: followersCount } = await supabase
                 .from('social_follows')
                 .select('*', { count: 'exact', head: true })
-                .eq('following_id', userId);
+                .in('following_id', keys);
 
-            // Count following
             const { count: followingCount } = await supabase
                 .from('social_follows')
                 .select('*', { count: 'exact', head: true })
-                .eq('follower_id', userId);
+                .in('follower_id', keys);
 
             return {
                 postsCount: postsCount || 0,
@@ -814,19 +863,45 @@ export const socialService = {
         }
     },
 
-    // RÉ©cupÉ©rer la liste des personnes suivies
-    async getFollowing(userId) {
+    /** Liste des comptes suivis par userId ; viewerId = visiteur connecté (pour isFollowing). */
+    async getFollowing(userId, viewerId = null) {
         try {
+            const keys = await this._resolveIdentityKeys(userId, null);
+            if (keys.length === 0) return [];
+
             const { data, error } = await supabase
                 .from('social_follows')
                 .select('following_id, following_type')
-                .eq('follower_id', userId);
+                .in('follower_id', keys);
 
             if (error) throw error;
 
-            const enriched = await Promise.all((data || []).map(async f => {
+            const seen = new Set();
+            const rows = (data || []).filter((f) => {
+                const k = `${f.following_id}::${f.following_type}`;
+                if (seen.has(k)) return false;
+                seen.add(k);
+                return true;
+            });
+
+            let viewerFollowingSet = new Set();
+            if (viewerId) {
+                const vKeys = await this._resolveIdentityKeys(viewerId, null);
+                if (vKeys.length) {
+                    const { data: mf } = await supabase
+                        .from('social_follows')
+                        .select('following_id, following_type')
+                        .in('follower_id', vKeys);
+                    (mf || []).forEach((x) =>
+                        viewerFollowingSet.add(`${x.following_id}::${x.following_type}`)
+                    );
+                }
+            }
+
+            const enriched = await Promise.all(rows.map(async (f) => {
                 const profile = await this._fetchAuthorProfile(f.following_id, f.following_type);
-                return { ...f, profile };
+                const isFollowing = viewerFollowingSet.has(`${f.following_id}::${f.following_type}`);
+                return { ...f, profile, isFollowing };
             }));
 
             return enriched;
@@ -836,19 +911,45 @@ export const socialService = {
         }
     },
 
-    // RÉ©cupÉ©rer la liste des abonnÉ©s
-    async getFollowers(userId) {
+    /** Abonnés de userId ; viewerId = visiteur connecté (pour savoir s’il suit chaque abonné). */
+    async getFollowers(userId, viewerId = null) {
         try {
+            const keys = await this._resolveIdentityKeys(userId, null);
+            if (keys.length === 0) return [];
+
             const { data, error } = await supabase
                 .from('social_follows')
                 .select('follower_id, follower_type')
-                .eq('following_id', userId);
+                .in('following_id', keys);
 
             if (error) throw error;
 
-            const enriched = await Promise.all((data || []).map(async f => {
+            const seen = new Set();
+            const rows = (data || []).filter((f) => {
+                const k = `${f.follower_id}::${f.follower_type}`;
+                if (seen.has(k)) return false;
+                seen.add(k);
+                return true;
+            });
+
+            let viewerFollowingSet = new Set();
+            if (viewerId) {
+                const vKeys = await this._resolveIdentityKeys(viewerId, null);
+                if (vKeys.length) {
+                    const { data: mf } = await supabase
+                        .from('social_follows')
+                        .select('following_id, following_type')
+                        .in('follower_id', vKeys);
+                    (mf || []).forEach((x) =>
+                        viewerFollowingSet.add(`${x.following_id}::${x.following_type}`)
+                    );
+                }
+            }
+
+            const enriched = await Promise.all(rows.map(async (f) => {
                 const profile = await this._fetchAuthorProfile(f.follower_id, f.follower_type);
-                return { ...f, profile };
+                const isFollowing = viewerFollowingSet.has(`${f.follower_id}::${f.follower_type}`);
+                return { ...f, profile, isFollowing };
             }));
 
             return enriched;

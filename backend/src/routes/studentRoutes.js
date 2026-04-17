@@ -5,8 +5,34 @@ import { aiDigestService } from '../services/aiDigestService.js';
 import { moduleService } from '../services/moduleService.js';
 import { progressiveModuleGenerator } from '../services/progressiveModuleGenerator.js';
 import { supabase } from '../config/supabase.js';
+import { localPartFromEmail } from '../utils/nameFromEmail.js';
 
 const router = express.Router();
+
+function resolveStudentNames({ email, firstName, lastName, displayName }) {
+  const fromMail = localPartFromEmail(email);
+  let fn = typeof firstName === 'string' ? firstName.trim() : '';
+  let ln = typeof lastName === 'string' ? lastName.trim() : '';
+
+  if (displayName && String(displayName).trim()) {
+    const parts = String(displayName).trim().split(/\s+/);
+    if (!fn || fn === 'Utilisateur') {
+      fn = parts[0] || '';
+    }
+    if ((!ln || ln === 'Brainet') && parts.length > 1) {
+      ln = parts.slice(1).join(' ');
+    } else if (ln === 'Brainet') {
+      ln = '';
+    }
+  }
+
+  const badFirst = !fn || fn === 'Utilisateur';
+  if (badFirst) fn = fromMail;
+  if (ln === 'Brainet') ln = '';
+  if (!fn) fn = 'membre';
+
+  return { first_name: fn, last_name: ln };
+}
 
 // --- AUTH & PROFILE ---
 
@@ -60,10 +86,24 @@ router.post('/create-from-firebase', async (req, res) => {
       if (photoURL && !existingStudent.avatar_url) {
         updateData.avatar_url = photoURL;
       }
+      const isPlaceholderName =
+        existingStudent.first_name === 'Utilisateur' &&
+        (existingStudent.last_name === 'Brainet' || !existingStudent.last_name);
+
       if (displayName && (!existingStudent.first_name || !existingStudent.last_name)) {
-        const names = displayName.split(' ');
-        updateData.first_name = names[0] || firstName || 'Utilisateur';
-        updateData.last_name = names.slice(1).join(' ') || lastName || 'Brainet';
+        const names = displayName.split(/\s+/);
+        const resolved = resolveStudentNames({
+          email,
+          firstName: names[0] || firstName,
+          lastName: names.slice(1).join(' ') || lastName,
+          displayName
+        });
+        updateData.first_name = resolved.first_name;
+        updateData.last_name = resolved.last_name;
+      } else if (isPlaceholderName) {
+        const resolved = resolveStudentNames({ email, firstName, lastName, displayName });
+        updateData.first_name = resolved.first_name;
+        updateData.last_name = resolved.last_name;
       }
 
       if (Object.keys(updateData).length > 0) {
@@ -100,16 +140,15 @@ router.post('/create-from-firebase', async (req, res) => {
       });
     }
 
-    // Créer un nouveau profil étudiant
-    const cleanFirstName = firstName || 'Utilisateur';
-    const cleanLastName = lastName || 'Brainet';
+    // Créer un nouveau profil étudiant (nom par défaut = partie locale de l’e-mail)
+    const resolved = resolveStudentNames({ email, firstName, lastName, displayName });
 
     const { data: newStudent, error: createError } = await supabase
       .from('students')
       .insert({
         uid: uid,
-        first_name: cleanFirstName,
-        last_name: cleanLastName,
+        first_name: resolved.first_name,
+        last_name: resolved.last_name,
         email: email,
         avatar_url: photoURL || null,
         auth_provider: provider || 'google',
@@ -121,7 +160,7 @@ router.post('/create-from-firebase', async (req, res) => {
 
     if (createError) throw createError;
 
-    console.log(`✅ Nouveau profil étudiant créé: ${cleanFirstName} ${cleanLastName} (${email})`);
+    console.log(`✅ Nouveau profil étudiant créé: ${resolved.first_name} ${resolved.last_name} (${email})`);
 
     res.status(201).json({
       id: newStudent.uid,
@@ -613,6 +652,7 @@ router.get('/:studentId', async (req, res) => {
       lastName: student.last_name,
       email: student.email,
       avatar_url: student.avatar_url,
+      cover_url: student.cover_url ?? null,
       displayName: `${student.first_name} ${student.last_name}`,
       headline: student.headline,
       bio: student.bio,

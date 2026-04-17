@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { getAvatarUrl } from '../utils/imageUtils';
 import BadgeIcon from './BadgeIcon';
 import LocationPicker from './LocationPicker';
-import RichTextEditor from './RichTextEditor';
 import RichTextDisplay from './RichTextDisplay';
 import CommunityCard from './CommunityCard';
+import SocialFeedComposerBody from './SocialFeedComposerBody';
 import FollowSuggestions from './FollowSuggestions';
 import { generatePostShareUrl } from '../utils/shareUtils';
 import {
@@ -51,7 +51,7 @@ import {
     Hash,
     Video,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
 } from 'lucide-react';
 import './SocialFeed.css';
 import './DocumentPreview.css';
@@ -247,7 +247,33 @@ const MediaDisplay = ({ mediaUrl, mediaType, alt = "Media", filename = null, loc
     );
 };
 
-// Fonction pour générer l'alias automatiquement
+/** Aperçu carré type grille profil (Instagram) */
+const getProfilePostThumb = (post) => {
+    const effective = !post.content && post.original_post ? post.original_post : post;
+    const url = effective?.media_url;
+    const mediaType = effective?.media_type;
+    if (!url) {
+        const t = (effective?.content || '').trim();
+        return { type: 'text', preview: t.slice(0, 120) };
+    }
+    if (mediaType === 'images') {
+        try {
+            const arr = typeof url === 'string' ? JSON.parse(url) : url;
+            const first = Array.isArray(arr) && arr.length ? arr[0] : null;
+            return first ? { type: 'image', src: getAvatarUrl(first) } : { type: 'text', preview: '' };
+        } catch {
+            return { type: 'image', src: getAvatarUrl(url) };
+        }
+    }
+    if (mediaType === 'video' || (typeof url === 'string' && /\.(mp4|webm|mov|avi)$/i.test(url))) {
+        return { type: 'video', src: getAvatarUrl(url) };
+    }
+    if (mediaType === 'document') {
+        return { type: 'doc' };
+    }
+    return { type: 'image', src: getAvatarUrl(url) };
+};
+
 const generateAlias = (user) => {
   if (!user) return 'utilisateur';
   
@@ -1016,9 +1042,12 @@ const SocialFeed = ({
     isPublicView = false, // NEW PROP: Indicates public viewing mode
     onActionClick = null, // NEW PROP: Callback for actions in public mode
     targetPostId = null, // NEW PROP: Specific post to highlight
-    hashtagFilter = null // NEW PROP: Filter posts by hashtag
+    hashtagFilter = null, // NEW PROP: Filter posts by hashtag
+    fullPageComposer = false, // Page plein écran /dashboard/create-post (même UI que l’ancien modal)
+    profilePostsLayout = null // 'grid' = grille carrée type Instagram (page profil)
 }) => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [originalFeed, setOriginalFeed] = useState([]);
     const [feed, setFeed] = useState([]);
     const [pendingPosts, setPendingPosts] = useState([]); // NEW: Posts waiting to be shown
@@ -1033,7 +1062,6 @@ const SocialFeed = ({
     const [selectedDocument, setSelectedDocument] = useState(null);
     const [selectedLocation, setSelectedLocation] = useState(null);
     const [showLocationPicker, setShowLocationPicker] = useState(false);
-    const [showModal, setShowModal] = useState(false);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [newCommunity, setNewCommunity] = useState({ name: '', description: '' });
     /** Barre type Instagram sous « Quoi de neuf » pendant l’envoi */
@@ -1084,22 +1112,44 @@ const SocialFeed = ({
         }
     }, [filterMode, groupId]);
 
-    // Écouter l'événement pour ouvrir le composer depuis StudentGroup
+    // Raccourci legacy : ouvrir la page de publication (ex. intégrations tierces)
     useEffect(() => {
         const handleOpenComposer = (event) => {
-            setShowModal(true);
+            const gid = event.detail?.groupId;
+            if (gid) {
+                navigate(`/dashboard/create-post?group=${encodeURIComponent(gid)}`);
+            } else {
+                navigate('/dashboard/create-post');
+            }
         };
-        
+
         window.addEventListener('openSocialComposer', handleOpenComposer);
-        
+
         return () => {
             window.removeEventListener('openSocialComposer', handleOpenComposer);
         };
-    }, []);
+    }, [navigate]);
 
-    const [searchParams] = useSearchParams();
+    /** Retour depuis /dashboard/create-post/mentions : réinjecter le texte (brouillon transmis par l’état de route). */
+    useEffect(() => {
+        if (!fullPageComposer) return;
+        const patch = location.state?.fromMentionPicker;
+        if (patch && typeof patch.postContent === 'string') {
+            setPostContent(patch.postContent);
+            const search = groupId ? `?group=${encodeURIComponent(groupId)}` : '';
+            navigate(`/dashboard/create-post${search}`, { replace: true, state: {} });
+        }
+    }, [fullPageComposer, location.state, navigate, groupId]);
+
+    const [searchParams, setSearchParams] = useSearchParams();
     const userIdInQuery = searchParams.get('user') || targetUserId;
     const postIdInQuery = searchParams.get('post');
+
+    const clearPostQueryParam = () => {
+        const next = new URLSearchParams(searchParams);
+        next.delete('post');
+        setSearchParams(next, { replace: true });
+    };
 
     useEffect(() => {
         if (userIdInQuery) {
@@ -1481,6 +1531,13 @@ const SocialFeed = ({
         setShowLocationPicker(false);
     };
 
+    const handleOpenMentionPicker = () => {
+        const qs = groupId ? `?group=${encodeURIComponent(groupId)}` : '';
+        navigate(`/dashboard/create-post/mentions${qs}`, {
+            state: { draftPostContent: postContent }
+        });
+    };
+
     const handleCreatePost = async () => {
         if (!postContent.trim() && selectedFiles.length === 0 && !selectedDocument && !selectedVideo && !selectedLocation) return;
         if (publishInFlightRef.current) return;
@@ -1497,8 +1554,6 @@ const SocialFeed = ({
 
         const previewsToRevoke = [...uploadPreviews];
         const videoPrev = videoPreview;
-
-        setShowModal(false);
 
         setPostContent('');
         setSelectedFiles([]);
@@ -1665,6 +1720,14 @@ const SocialFeed = ({
 
             if (showProgressRail) {
                 window.setTimeout(() => setPostUploadProgress(null), 550);
+            }
+
+            if (fullPageComposer) {
+                if (groupId) {
+                    navigate(`/dashboard/group/${groupId}`, { replace: true });
+                } else {
+                    navigate('/dashboard', { replace: true, state: { feedTab: 0 } });
+                }
             }
         } catch (error) {
             console.error('Erreur publication:', error);
@@ -1975,6 +2038,31 @@ const SocialFeed = ({
         return content.includes(searchQuery) || authorStr.toLowerCase().includes(searchQuery);
     });
 
+    const profileGridActive =
+        profilePostsLayout === 'grid' &&
+        userIdInQuery &&
+        filterMode === 'global' &&
+        !groupId &&
+        !isPublicView;
+
+    const highlightPost =
+        profileGridActive && postIdInQuery
+            ? filteredFeed.find((p) => String(p.id) === String(postIdInQuery))
+            : null;
+
+    const gridFeedPosts =
+        profileGridActive && highlightPost
+            ? filteredFeed.filter((p) => String(p.id) !== String(highlightPost.id))
+            : filteredFeed;
+
+    const openPostInProfile = (postId) => {
+        const next = new URLSearchParams(searchParams);
+        next.set('post', String(postId));
+        const uid = searchParams.get('user') || targetUserId;
+        if (uid) next.set('user', String(uid));
+        setSearchParams(next, { replace: false });
+    };
+
     const initRepost = async (post) => {
         // Si en mode public, déclencher le callback d'action
         if (isPublicView && onActionClick) {
@@ -2064,6 +2152,87 @@ const SocialFeed = ({
         }
     };
 
+    if (fullPageComposer) {
+        if (isPublicView || !user) {
+            return null;
+        }
+        const backTarget = groupId ? `/dashboard/group/${groupId}` : '/dashboard';
+        return (
+            <div className="search-page create-post-page--full">
+                {postUploadProgress && (
+                    <div
+                        className={`post-upload-progress-instagram${postUploadProgress.percent >= 100 ? ' post-upload-progress-instagram--done' : ''}`}
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.min(100, Math.round(postUploadProgress.percent || 0))}
+                        aria-label="Envoi de la publication"
+                    >
+                        <div
+                            className="post-upload-progress-instagram__fill"
+                            style={{
+                                transform: `scaleX(${Math.min(1, Math.max(0.04, (postUploadProgress.percent || 0) / 100))})`
+                            }}
+                        />
+                    </div>
+                )}
+                {feedNotice && (
+                    <div className={`social-feed-notice social-feed-notice--${feedNotice.tone}`} role="status">
+                        {feedNotice.message}
+                    </div>
+                )}
+                <div className="search-page__inner create-post-page__inner--full">
+                    <header className="search-page__header create-post-page__header--minimal">
+                        <div className="search-page__title-row create-post-page__title-row--solo">
+                            <h1 className="search-page__title">Créer un post</h1>
+                        </div>
+                    </header>
+
+                    <div className="search-page__body create-post-page__body">
+                        <SocialFeedComposerBody
+                            variant="searchPage"
+                            idPrefix="page"
+                            user={user}
+                            displayName={displayName}
+                            authorId={authorId}
+                            postContent={postContent}
+                            setPostContent={setPostContent}
+                            uploadPreviews={uploadPreviews}
+                            currentImageIndex={currentImageIndex}
+                            prevImage={prevImage}
+                            nextImage={nextImage}
+                            goToImage={goToImage}
+                            removeImage={removeImage}
+                            selectedFiles={selectedFiles}
+                            selectedVideo={selectedVideo}
+                            videoPreview={videoPreview}
+                            clearVideo={() => {
+                                setSelectedVideo(null);
+                                setVideoPreview(null);
+                            }}
+                            selectedDocument={selectedDocument}
+                            clearDocument={() => setSelectedDocument(null)}
+                            selectedLocation={selectedLocation}
+                            clearLocation={() => setSelectedLocation(null)}
+                            handleFileSelect={handleFileSelect}
+                            handleVideoSelect={handleVideoSelect}
+                            handleDocumentSelect={handleDocumentSelect}
+                            handleLocationSelect={handleLocationSelect}
+                            handleCreatePost={handleCreatePost}
+                            onOpenMentionPicker={handleOpenMentionPicker}
+                            onCancel={() => navigate(backTarget)}
+                        />
+                    </div>
+                </div>
+                <LocationPicker
+                    isOpen={showLocationPicker}
+                    onClose={() => setShowLocationPicker(false)}
+                    onLocationSelect={handleLocationPicked}
+                />
+            </div>
+        );
+    }
+
     return (
         <div className="social-feed-container">
             {feedNotice && (
@@ -2129,11 +2298,11 @@ const SocialFeed = ({
                 <div className="fb-feed-top-bar post-composer-shell">
                     <div
                         className="fb-composer-trigger post-composer-trigger"
-                        onClick={() => setShowModal(true)}
+                        onClick={() => navigate('/dashboard/create-post')}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault();
-                                setShowModal(true);
+                                navigate('/dashboard/create-post');
                             }
                         }}
                         role="button"
@@ -2227,237 +2396,6 @@ const SocialFeed = ({
                         </div>
                         <div className="modal-footer-fb">
                             <button className="fb-post-btn-modal" onClick={handleCreateCommunity}>CRÉER LA COMMUNAUTÉ</button>
-                        </div>
-                    </div>
-                </div>,
-                document.body
-            )}
-
-            {/* MODAL: POST COMPOSER */}
-            {showModal && createPortal(
-                <div className="social-feed-modal-overlay post-composer-overlay" onClick={() => setShowModal(false)}>
-                    <div
-                        className="social-feed-modal-content post-composer-modal"
-                        onClick={(e) => e.stopPropagation()}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="post-composer-title"
-                    >
-                        <div className="modal-header-fb post-composer-modal__header">
-                            <div className="post-composer-modal__headline">
-                                <p className="post-composer-modal__eyebrow" id="post-composer-eyebrow">
-                                    Nouvelle publication
-                                </p>
-                                <h3 id="post-composer-title">Créer un post</h3>
-                            </div>
-                            <button
-                                type="button"
-                                className="modal-close-btn post-composer-modal__close"
-                                onClick={() => setShowModal(false)}
-                                aria-label="Fermer"
-                            >
-                                <X size={20} strokeWidth={2} />
-                            </button>
-                        </div>
-                        <div className="modal-body-fb post-composer-modal__body">
-                            <div className="modal-user-row post-composer-identity">
-                                <div className="user-avatar-fb post-composer-identity__avatar">
-                                    {user?.avatar_url ? (
-                                        <img src={getAvatarUrl(user.avatar_url)} alt="" />
-                                    ) : (
-                                        <User size={22} strokeWidth={2} aria-hidden />
-                                    )}
-                                </div>
-                                <div className="modal-user-info">
-                                    <strong className="post-composer-identity__name">{displayName}</strong>
-                                    <span className="post-visibility post-composer-visibility">
-                                        <Globe size={12} strokeWidth={2} aria-hidden />
-                                        Visible par tout le réseau Brainet
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="post-composer-editor-wrap">
-                            <RichTextEditor
-                                value={postContent}
-                                onChange={setPostContent}
-                                placeholder={`Quoi de neuf, ${user?.first_name || user?.firstName || user?.name?.split(' ')[0] || 'vous'} ?`}
-                                maxLength={500}
-                                authorId={authorId}
-                            />
-                            
-                            {/* CARROUSEL D'IMAGES */}
-                            {uploadPreviews.length > 0 && (
-                                <div className="image-carousel-container">
-                                    <div className="carousel-main">
-                                        <img 
-                                            src={uploadPreviews[currentImageIndex]} 
-                                            alt={`Preview ${currentImageIndex + 1}`} 
-                                            className="carousel-image"
-                                        />
-                                        
-                                        {/* Boutons de navigation */}
-                                        {uploadPreviews.length > 1 && (
-                                            <>
-                                                <button className="carousel-btn carousel-prev" onClick={prevImage}>
-                                                    ‹
-                                                </button>
-                                                <button className="carousel-btn carousel-next" onClick={nextImage}>
-                                                    ›
-                                                </button>
-                                            </>
-                                        )}
-                                        
-                                        {/* Bouton supprimer l'image actuelle */}
-                                        <button 
-                                            className="carousel-remove-btn" 
-                                            onClick={() => removeImage(currentImageIndex)}
-                                            title="Supprimer cette image"
-                                        >
-                                            <X size={16} />
-                                        </button>
-                                        
-                                        {/* Compteur d'images */}
-                                        <div className="carousel-counter">
-                                            {currentImageIndex + 1} / {uploadPreviews.length}
-                                        </div>
-                                    </div>
-                                    
-                                    {/* Points de navigation */}
-                                    {uploadPreviews.length > 1 && (
-                                        <div className="carousel-dots">
-                                            {uploadPreviews.map((_, index) => (
-                                                <button
-                                                    key={index}
-                                                    className={`carousel-dot ${index === currentImageIndex ? 'active' : ''}`}
-                                                    onClick={() => goToImage(index)}
-                                                    aria-label={`Aller à l'image ${index + 1}`}
-                                                />
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                            
-                            {/* VIDEO PREVIEW */}
-                            {selectedVideo && videoPreview && (
-                                <div className="preview-container">
-                                    <div className="video-preview-modal">
-                                        <video 
-                                            src={videoPreview} 
-                                            controls 
-                                            style={{ 
-                                                width: '100%', 
-                                                maxHeight: '400px', 
-                                                borderRadius: '12px',
-                                                backgroundColor: '#000'
-                                            }}
-                                        />
-                                        <div className="video-info">
-                                            <Video size={20} />
-                                            <span>{selectedVideo.name}</span>
-                                        </div>
-                                    </div>
-                                    <button className="remove-btn" onClick={() => {
-                                        setSelectedVideo(null);
-                                        setVideoPreview(null);
-                                    }}>
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            )}
-                            
-                            {/* DOCUMENT PREVIEW */}
-                            {selectedDocument && (
-                                <div className="preview-container">
-                                    <div className="document-preview-modal">
-                                        <FileText size={32} />
-                                        <span>{selectedDocument?.name}</span>
-                                    </div>
-                                    <button className="remove-btn" onClick={() => setSelectedDocument(null)}>
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            )}
-                            
-                            {/* LOCATION PREVIEW */}
-                            {selectedLocation && (
-                                <div className="preview-container">
-                                    <div className="location-preview-modal-gps">
-                                        <MapPin size={32} />
-                                        <div className="location-info-gps">
-                                            <div className="location-coords-preview">
-                                                📍 {selectedLocation.latitude}, {selectedLocation.longitude}
-                                            </div>
-                                            {selectedLocation.address && selectedLocation.address !== `${selectedLocation.latitude}, ${selectedLocation.longitude}` && (
-                                                <div className="location-address-preview">{selectedLocation.address}</div>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <button className="remove-btn" onClick={() => setSelectedLocation(null)}>
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            )}
-                            </div>
-                        </div>
-                        <div className="modal-footer-fb post-composer-modal__footer">
-                            <div className="modal-tools-icons post-composer-toolbar" role="toolbar" aria-label="Pièces jointes et localisation">
-                                <div className="modal-tool-icon post-composer-tool">
-                                    <input
-                                        type="file"
-                                        id="modal-media"
-                                        hidden
-                                        accept="image/*"
-                                        multiple
-                                        onChange={handleFileSelect}
-                                    />
-                                    <label htmlFor="modal-media" className="post-composer-tool__btn" title={`Photos (${selectedFiles.length}/10)`}>
-                                        <ImageIcon size={20} strokeWidth={2} />
-                                        <span className="post-composer-tool__label">Photos</span>
-                                        {selectedFiles.length > 0 && <span className="file-count-badge">{selectedFiles.length}</span>}
-                                    </label>
-                                </div>
-                                <div className="modal-tool-icon post-composer-tool">
-                                    <input
-                                        type="file"
-                                        id="modal-video"
-                                        hidden
-                                        accept="video/*"
-                                        onChange={handleVideoSelect}
-                                    />
-                                    <label htmlFor="modal-video" className="post-composer-tool__btn" title={`Vidéo (max ${formatMaxVideoSizeLabel()}, ${formatMaxVideoDurationLabel()})`}>
-                                        <Video size={20} strokeWidth={2} />
-                                        <span className="post-composer-tool__label">Vidéo</span>
-                                        {selectedVideo && <span className="file-count-badge">1</span>}
-                                    </label>
-                                </div>
-                                <div className="modal-tool-icon post-composer-tool">
-                                    <input type="file" id="modal-document" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf" onChange={handleDocumentSelect} />
-                                    <label htmlFor="modal-document" className="post-composer-tool__btn" title="Document">
-                                        <FileText size={20} strokeWidth={2} />
-                                        <span className="post-composer-tool__label">Fichier</span>
-                                    </label>
-                                </div>
-                                <div className="modal-tool-icon post-composer-tool">
-                                    <button
-                                        type="button"
-                                        className="post-composer-tool__btn post-composer-tool__btn--location"
-                                        onClick={handleLocationSelect}
-                                        title="Localisation"
-                                    >
-                                        <MapPin size={20} strokeWidth={2} />
-                                        <span className="post-composer-tool__label">Lieu</span>
-                                    </button>
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                className="fb-post-btn-modal post-composer-publish"
-                                disabled={!postContent.trim() && selectedFiles.length === 0 && !selectedVideo && !selectedDocument && !selectedLocation}
-                                onClick={handleCreatePost}
-                            >
-                                Publier
-                            </button>
                         </div>
                     </div>
                 </div>,
@@ -2607,12 +2545,101 @@ const SocialFeed = ({
                         <div className="empty-icon-wrapper">
                             <Wind size={48} strokeWidth={1.5} />
                         </div>
-                        <h3>SILENCE ACADÉMIQUE</h3>
+                        <h3>{profileGridActive ? 'Aucune publication' : 'SILENCE ACADÉMIQUE'}</h3>
                         <p>
-                            {filterMode === 'global'
-                                ? "Aucun partage n'a encore été publié sur le réseau. Soyez le premier à inspirer la communauté."
-                                : "Vos cercles de recherche sont calmes pour le moment. Lancez une discussion stratégique !"}
+                            {profileGridActive
+                                ? 'Les publications de ce profil apparaîtront ici sous forme de grille.'
+                                : filterMode === 'global'
+                                  ? "Aucun partage n'a encore été publié sur le réseau. Soyez le premier à inspirer la communauté."
+                                  : 'Vos cercles de recherche sont calmes pour le moment. Lancez une discussion stratégique !'}
                         </p>
+                    </div>
+                ) : profileGridActive ? (
+                    <div className="profile-feed-grid-mode">
+                        {highlightPost && (
+                            <div className="profile-feed-highlight" id={`post-${highlightPost.id}`}>
+                                <div className="profile-feed-highlight-bar">
+                                    <button type="button" className="profile-feed-highlight-close" onClick={clearPostQueryParam}>
+                                        Fermer
+                                    </button>
+                                </div>
+                                <SocialPostCard
+                                    post={highlightPost}
+                                    user={user}
+                                    authorId={authorId}
+                                    authorType={authorType}
+                                    activeMenuId={activeMenuId}
+                                    setActiveMenuId={setActiveMenuId}
+                                    activeShareMenuId={activeShareMenuId}
+                                    setActiveShareMenuId={setActiveShareMenuId}
+                                    handleLike={handleLike}
+                                    handleToggleFollow={handleToggleFollow}
+                                    copyToClipboard={copyToClipboard}
+                                    handleShare={handleShare}
+                                    toggleComments={toggleComments}
+                                    initRepost={initRepost}
+                                    activeCommentPostId={activeCommentPostId}
+                                    postComments={postComments}
+                                    commentText={commentText}
+                                    setCommentText={setCommentText}
+                                    handleAddComment={handleAddComment}
+                                    handleDeletePost={handleDeletePost}
+                                    navigate={navigate}
+                                    groupAdminId={groupAdminId}
+                                    handleTogglePin={handleTogglePin}
+                                    handleToggleBookmark={handleToggleBookmark}
+                                    userJoinedGroups={groups}
+                                    handleJoinPublic={handleJoinPublic}
+                                    isPublicView={isPublicView}
+                                    onActionClick={onActionClick}
+                                    showFeedNotice={showFeedNotice}
+                                />
+                            </div>
+                        )}
+                        <div className="profile-posts-grid" role="list">
+                            {gridFeedPosts.map((post) => {
+                                const thumb = getProfilePostThumb(post);
+                                return (
+                                    <button
+                                        key={post.id}
+                                        type="button"
+                                        className="profile-posts-grid-cell"
+                                        role="listitem"
+                                        onClick={() => openPostInProfile(post.id)}
+                                        aria-label="Ouvrir la publication"
+                                    >
+                                        {thumb.type === 'image' && (
+                                            <img src={thumb.src} alt="" className="profile-posts-grid-img" loading="lazy" decoding="async" />
+                                        )}
+                                        {thumb.type === 'video' && (
+                                            <>
+                                                <video
+                                                    src={thumb.src}
+                                                    className="profile-posts-grid-video"
+                                                    muted
+                                                    playsInline
+                                                    preload="metadata"
+                                                    aria-hidden
+                                                />
+                                                <span className="profile-posts-grid-badge" aria-hidden>
+                                                    <Video size={18} strokeWidth={2.25} />
+                                                </span>
+                                            </>
+                                        )}
+                                        {thumb.type === 'doc' && (
+                                            <span className="profile-posts-grid-fallback profile-posts-grid-fallback--doc">
+                                                <FileText size={28} strokeWidth={1.75} aria-hidden />
+                                            </span>
+                                        )}
+                                        {thumb.type === 'text' && (
+                                            <span className="profile-posts-grid-fallback profile-posts-grid-fallback--text">
+                                                {thumb.preview || 'Publication'}
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 ) : (
                     filteredFeed.map(post => (

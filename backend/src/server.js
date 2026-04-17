@@ -2,6 +2,11 @@ import dotenv from 'dotenv';
 dotenv.config();
 import express from 'express';
 import cors from 'cors';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Force restart timestamp: 2026-02-06
 const app = express();
@@ -89,6 +94,26 @@ app.use('/api/social/search', searchRoutes);
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'API de formation en ligne' });
 });
+
+/**
+ * Un seul processus (API + build CRA) : WhatsApp / LinkedIn reçoivent le HTML OG sur /post/:id.
+ * Activer : SERVE_SPA=1 et build le frontend ; option FRONTEND_BUILD_PATH ( défaut ../../frontend/build ).
+ */
+const serveSpa = process.env.SERVE_SPA === '1' || process.env.SERVE_SPA === 'true';
+const frontendBuildPath = process.env.FRONTEND_BUILD_PATH
+  ? path.resolve(process.cwd(), process.env.FRONTEND_BUILD_PATH)
+  : path.resolve(__dirname, '../../frontend/build');
+
+if (serveSpa && fs.existsSync(path.join(frontendBuildPath, 'index.html'))) {
+  app.use(express.static(frontendBuildPath, { index: false }));
+  app.get(/^\/(?!api\/).*/, (req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    res.sendFile(path.join(frontendBuildPath, 'index.html'), (err) => {
+      if (err) next(err);
+    });
+  });
+  console.log(`📦 SPA servie depuis ${frontendBuildPath} (SERVE_SPA=1) — /post/:id → Open Graph puis routes React`);
+}
 
 app.listen(PORT, () => {
   console.log(`🚀 Serveur démarré sur le port ${PORT}`);

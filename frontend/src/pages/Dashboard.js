@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { feedbackService } from '../services/feedbackService';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate, useSearchParams, NavLink } from 'react-router-dom';
+import { useNavigate, useSearchParams, NavLink, useLocation } from 'react-router-dom';
 import {
   Calendar,
   TrendingUp,
@@ -50,6 +50,7 @@ import './Dashboard.css';
 const Dashboard = () => {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const targetUserId = searchParams.get('user');
   const hashtagFromQuery = searchParams.get('hashtag');
@@ -175,6 +176,19 @@ const Dashboard = () => {
       navigate(`/dashboard/profile?user=${targetUserId}`, { replace: true });
     }
   }, [targetUserId, navigate]);
+
+  /* Retour depuis /dashboard/create-post : ouvrir l’onglet « Pour vous » (ou autre) */
+  useEffect(() => {
+    const tab = location.state?.feedTab;
+    if (typeof tab !== 'number' || tab < 0 || tab > 2) return;
+    setIsChangingTab(true);
+    const t = window.setTimeout(() => {
+      setFeedTab(tab);
+      setIsChangingTab(false);
+      navigate(`${location.pathname}${location.search || ''}`, { replace: true, state: {} });
+    }, 50);
+    return () => window.clearTimeout(t);
+  }, [location.key, location.pathname, location.search, location.state, navigate]);
 
   if (targetUserId) {
     return null;

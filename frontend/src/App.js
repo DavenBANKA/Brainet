@@ -8,6 +8,8 @@ import Register from './pages/Register';
 import PendingApproval from './pages/PendingApproval';
 import Dashboard from './pages/Dashboard';
 import SearchPage from './pages/SearchPage';
+import CreatePostPage from './pages/CreatePostPage';
+import CreatePostMentionsPage from './pages/CreatePostMentionsPage';
 import Settings from './pages/Settings';
 import Vision from './pages/Vision';
 import Mission from './pages/Mission';
@@ -136,6 +138,8 @@ const MainApp = () => {
         >
           <Route index element={<Dashboard />} />
           <Route path="search" element={<SearchPage />} />
+          <Route path="create-post" element={<CreatePostPage />} />
+          <Route path="create-post/mentions" element={<CreatePostMentionsPage />} />
           <Route path="settings" element={<Settings />} />
           <Route path="admin" element={<AdminSpace />} />
           <Route path="group/:groupId" element={<StudentGroup />} />

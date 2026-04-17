@@ -30,6 +30,13 @@
 - Enrichissement fait avec variables Cloudflare R2.
 - Variables Supabase non necessaires au runtime VPS a ignorer.
 
+## Architecture VPS
+- Nginx est present sur le VPS et sert de frontal HTTPS pour `lebrainet.com`.
+- `location /` proxy vers `localhost:3000` (frontend React via `serve`).
+- `location /api/` proxy vers `localhost:5000` (backend Node/Express).
+- `location /uploads/` proxy vers `localhost:5000` (fichiers media).
+- Le bon point d'entree prod est donc le domaine Nginx, pas les ports exposes directement.
+
 ## CI/CD
 - Workflow main-cicd desactive pour eviter execution involontaire sur main.
 
@@ -116,6 +123,75 @@ Reference: /memories/brainet_deployment.md for quick reference
 - `ffmpeg` est installe et disponible.
 - Les colonnes `location`, `deleted_at`, `thumbnail_url`, `views_count` existent en production.
 - La base garde les donnees persistantes apres redemarrage.
+
+### Cause Racine Identifiee
+- Des fallbacks frontend pointaient encore vers `http://localhost:5000` pour certaines URLs d'avatar/media.
+- Le site passe par Nginx en HTTPS, donc le frontend devait resoudre les URLs via le host courant ou via le proxy Nginx.
+- Le service worker / cache navigateur pouvait aussi conserver un ancien bundle.
+- Le probleme n'etait pas une perte de donnees: les posts, commentaires et media existaient bien en base, mais le front ne les resolvait pas correctement.
+
+### Incident Localhost 2026-04 (Detail Exhaustif)
+
+#### Symptomes observes
+- Console navigateur: `ERR_CONNECTION_REFUSED` sur plusieurs endpoints `http://localhost:5000/api/...`.
+- Feed vide, suggestions vides, notifications vides, recherche en erreur reseau.
+- Auth Google percue comme lente (page login qui reste visible avant redirection).
+- Impression de perte de donnees alors que la base etait alimentee.
+
+#### Diagnostic realise
+- Verification backend VPS: API `5000` repondait localement (`/api/health` OK).
+- Verification base PostgreSQL VPS: posts/commentaires/media presents.
+- Verification architecture reverse proxy: Nginx en frontal avec `/api` et `/uploads` vers backend.
+- Verification bundle frontend servi en prod: presence historique de references `localhost`.
+- Verification finale bundle corrige: plus de literal runtime `http://localhost:5000`.
+
+#### Correctifs appliques (code)
+- `frontend/src/context/AuthContext.js`
+  - suppression du fallback API force en localhost.
+  - resolution dynamique de l'API avec host courant / proxy Nginx.
+- `frontend/src/utils/imageUtils.js`
+  - ajout/usage d'une resolution d'URL media basee sur host courant.
+  - suppression du fallback final localhost pour eviter les appels locaux en prod.
+- `frontend/src/pages/PublicSocialPage.js`
+  - remplacement des concatenations localhost pour avatars populaires.
+- `frontend/src/pages/StudentGroup.js`
+  - remplacement des URLs localhost pour cover/avatar communautes.
+- `frontend/src/pages/FeedbackPage.js`
+  - remplacement des URLs localhost pour avatar feedback.
+
+#### Correctifs appliques (ops/deploiement)
+- Push des correctifs sur `vps-deploy` puis pull VPS.
+- Rebuild frontend sur VPS apres chaque patch URL.
+- Redemarrage PM2 `backend` + `frontend` avec `--update-env`.
+- Verification de parite Git local/GitHub/VPS au meme commit.
+
+#### Commits de reference (incident localhost)
+- `922b71d` - derive API base from current host in production.
+- `09f6676` - remove remaining localhost media URL hardcodes.
+- `ac0174a` - remove residual localhost URL usage.
+- `d4a426e` - force https api/media host when running on `:3000`.
+
+#### Verification post-correctif (a refaire a chaque deploy)
+1. Verifier Nginx: `/` -> `3000`, `/api` -> `5000`, `/uploads` -> `5000`.
+2. Verifier backend: `curl http://127.0.0.1:5000/api/health`.
+3. Verifier frontend: page chargee sur domaine HTTPS.
+4. Verifier bundle actif: absence de literal runtime `http://localhost:5000`.
+5. Verifier feed/suggestions/notifications/recherche en session utilisateur.
+6. Verifier publication + commentaire + like + follow sur donnees reelles.
+
+#### Cache navigateur / PWA (point critique)
+- Meme apres fix serveur, un ancien bundle peut rester actif cote client.
+- Procedure obligatoire si comportement incoherent:
+  1. DevTools > Application > Service Workers > Unregister.
+  2. DevTools > Application > Clear Storage > Clear site data.
+  3. Hard refresh (`Ctrl+F5`).
+  4. Reconnexion.
+
+#### Regles anti-regression
+- Interdire tout fallback runtime force vers `localhost` dans le frontend.
+- Toujours preferer host courant ou routes proxifiees Nginx.
+- Grep de controle avant push: rechercher `localhost:5000` dans `frontend/src`.
+- Si occurrence restante: accepter uniquement commentaires/docs non-runtime.
 
 ### Tests e2e Restants
 - Login utilisateur.

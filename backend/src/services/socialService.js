@@ -262,17 +262,48 @@ export const socialService = {
     async _fetchAuthorProfile(id, type) {
         if (!id) return { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
 
+        const isUuid = (value) =>
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || '').trim());
+
         const tryTable = async (tbl, isOrgField) => {
             try {
-                const fields = isOrgField
-                    ? 'id, name, avatar_url, cover_url, bio, headline, location, badge_type'
-                    : 'id, name, first_name, last_name, avatar_url, cover_url, bio, headline, location, badge_type';
+                let data = null;
 
-                const { data } = await supabase
-                    .from(tbl)
-                    .select('*')
-                    .eq('id', id)
-                    .maybeSingle();
+                if (tbl === 'students') {
+                    // Some flows persist Firebase UID in social_posts.author_id.
+                    // Resolve students by uid when author_id is not a DB UUID.
+                    if (isUuid(id)) {
+                        const { data: byId } = await supabase
+                            .from('students')
+                            .select('*')
+                            .eq('id', id)
+                            .maybeSingle();
+                        data = byId;
+
+                        if (!data) {
+                            const { data: byUid } = await supabase
+                                .from('students')
+                                .select('*')
+                                .eq('uid', String(id))
+                                .maybeSingle();
+                            data = byUid;
+                        }
+                    } else {
+                        const { data: byUid } = await supabase
+                            .from('students')
+                            .select('*')
+                            .eq('uid', String(id))
+                            .maybeSingle();
+                        data = byUid;
+                    }
+                } else {
+                    const { data: byId } = await supabase
+                        .from(tbl)
+                        .select('*')
+                        .eq('id', id)
+                        .maybeSingle();
+                    data = byId;
+                }
 
                 if (data) {
                     const fullName = isOrgField ? data.name : (data.first_name ? `${data.first_name} ${data.last_name || ''}`.trim() : data.name);

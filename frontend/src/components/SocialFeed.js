@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
@@ -52,6 +52,7 @@ import {
     Video,
     ChevronLeft,
     ChevronRight,
+    Download,
 } from 'lucide-react';
 import './SocialFeed.css';
 import './DocumentPreview.css';
@@ -61,11 +62,171 @@ import NotificationCenter from './NotificationCenter';
 // Système de suivi global des vues pour éviter les doublons
 const viewedPosts = new Set();
 
+/** Menu « … » du post : feuille du bas (mobile) vs popup ancrée (desktop) */
+const POST_OVERFLOW_SHEET_MEDIA = '(max-width: 768px)';
+
+/** Média téléchargeable (image / vidéo / carrousel : 1ère image) pour le menu « … » */
+function getPostMediaDownloadInfo(post) {
+    const rawUrl = post?.media_url;
+    const mt = post?.media_type;
+    if (!rawUrl || mt === 'document' || mt === 'location') return null;
+
+    const urlStr = String(rawUrl);
+
+    if (mt === 'video' || /\.(mp4|webm|mov|avi|m4v)(\?|#|$)/i.test(urlStr)) {
+        const url = getAvatarUrl(rawUrl);
+        const ext = (urlStr.split('.').pop() || 'mp4').split(/[?#]/)[0];
+        return { url, filename: `brainet-post-${post.id}.${ext}` };
+    }
+
+    if (mt === 'images') {
+        try {
+            const arr = typeof rawUrl === 'string' ? JSON.parse(rawUrl) : rawUrl;
+            const first = Array.isArray(arr) && arr.length ? arr[0] : null;
+            if (!first) return null;
+            const url = getAvatarUrl(first);
+            const ext = (String(first).split('.').pop() || 'jpg').split(/[?#]/)[0];
+            return { url, filename: `brainet-post-${post.id}-1.${ext}` };
+        } catch {
+            return null;
+        }
+    }
+
+    if (mt === 'image' || /\.(jpe?g|png|gif|webp|bmp|svg)(\?|#|$)/i.test(urlStr)) {
+        const url = getAvatarUrl(rawUrl);
+        const ext = (urlStr.split('.').pop() || 'jpg').split(/[?#]/)[0];
+        return { url, filename: `brainet-post-${post.id}.${ext}` };
+    }
+
+    return null;
+}
+
+async function triggerPostMediaDownload(url, filename) {
+    try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) throw new Error('fetch failed');
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = objectUrl;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(objectUrl);
+    } catch {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+}
+
+/** Vidéo dans le fil : lecture auto après 1 s de visibilité, overlay unique (sans doublon avec le bouton natif) */
+const PostFeedVideo = ({ src }) => {
+    const [isPlaying, setIsPlaying] = useState(false);
+    const videoRef = useRef(null);
+    const wrapRef = useRef(null);
+    const autoplayTimerRef = useRef(null);
+
+    useEffect(() => {
+        const el = wrapRef.current;
+        if (!el) return undefined;
+
+        const clearAutoplayTimer = () => {
+            if (autoplayTimerRef.current != null) {
+                clearTimeout(autoplayTimerRef.current);
+                autoplayTimerRef.current = null;
+            }
+        };
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const entry = entries[0];
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+                    if (autoplayTimerRef.current != null) return;
+                    autoplayTimerRef.current = window.setTimeout(() => {
+                        const v = videoRef.current;
+                        if (!v) return;
+                        v.muted = true;
+                        v.playsInline = true;
+                        v.play().catch(() => {});
+                        autoplayTimerRef.current = null;
+                    }, 1000);
+                } else {
+                    clearAutoplayTimer();
+                    if (videoRef.current) {
+                        videoRef.current.pause();
+                    }
+                }
+            },
+            { threshold: [0, 0.25, 0.45, 0.5, 0.75, 1], rootMargin: '0px' }
+        );
+
+        observer.observe(el);
+        return () => {
+            clearAutoplayTimer();
+            observer.disconnect();
+        };
+    }, [src]);
+
+    const togglePlay = () => {
+        const v = videoRef.current;
+        if (!v) return;
+        if (isPlaying) {
+            v.pause();
+        } else {
+            v.play().catch(() => {});
+        }
+    };
+
+    return (
+        <div ref={wrapRef} className={`video-player-pro ${isPlaying ? 'playing' : ''}`}>
+            <video
+                ref={videoRef}
+                src={src}
+                controls
+                preload="metadata"
+                className="video-element-pro"
+                controlsList="nodownload"
+                playsInline
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)}
+            >
+                Votre navigateur ne supporte pas les vidéos.
+            </video>
+            <div
+                className="video-control-overlay"
+                role="button"
+                tabIndex={0}
+                aria-label={isPlaying ? 'Mettre en pause' : 'Lire la vidéo'}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    togglePlay();
+                }}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        togglePlay();
+                    }
+                }}
+            >
+                <div className="play-icon" />
+                <div className="pause-icon" />
+            </div>
+            <div className="video-overlay-gradient" aria-hidden />
+        </div>
+    );
+};
+
 // Fonction helper pour afficher les médias (images, vidéos, documents et localisations)
 const MediaDisplay = ({ mediaUrl, mediaType, alt = "Media", filename = null, location = null }) => {
     const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
-    const [isPlaying, setIsPlaying] = React.useState(false);
-    const videoRef = React.useRef(null);
     
     if (!mediaUrl && !location) return null;
     
@@ -182,37 +343,7 @@ const MediaDisplay = ({ mediaUrl, mediaType, alt = "Media", filename = null, loc
     return (
         <div className="post-media-fb">
             {mediaType === 'video' ? (
-                <div className={`video-player-pro ${isPlaying ? 'playing' : ''}`}>
-                    <video 
-                        ref={videoRef}
-                        src={fullUrl} 
-                        controls 
-                        preload="metadata"
-                        className="video-element-pro"
-                        controlsList="nodownload"
-                        onPlay={() => setIsPlaying(true)}
-                        onPause={() => setIsPlaying(false)}
-                        onEnded={() => setIsPlaying(false)}
-                    >
-                        Votre navigateur ne supporte pas les vidéos.
-                    </video>
-                    <div 
-                        className="video-control-overlay"
-                        onClick={() => {
-                            if (videoRef.current) {
-                                if (isPlaying) {
-                                    videoRef.current.pause();
-                                } else {
-                                    videoRef.current.play();
-                                }
-                            }
-                        }}
-                    >
-                        <div className="play-icon"></div>
-                        <div className="pause-icon"></div>
-                    </div>
-                    <div className="video-overlay-gradient"></div>
-                </div>
+                <PostFeedVideo src={fullUrl} />
             ) : mediaType === 'document' ? (
                 <div className="document-card-pro">
                     <div className="document-card-header">
@@ -396,6 +527,45 @@ const SocialPostCard = ({
     }, [post.id, post.views_count]);
 
     const postRef = React.useRef(null);
+    const postMenuTriggerRef = useRef(null);
+
+    const [isPostSheetMenu, setIsPostSheetMenu] = useState(
+        () => typeof window !== 'undefined' && window.matchMedia(POST_OVERFLOW_SHEET_MEDIA).matches
+    );
+    const [postMenuPopupPos, setPostMenuPopupPos] = useState({ top: 0, right: 0 });
+
+    useEffect(() => {
+        const mq = window.matchMedia(POST_OVERFLOW_SHEET_MEDIA);
+        const apply = () => setIsPostSheetMenu(mq.matches);
+        apply();
+        mq.addEventListener('change', apply);
+        return () => mq.removeEventListener('change', apply);
+    }, []);
+
+    const updatePostMenuPopupPosition = useCallback(() => {
+        const el = postMenuTriggerRef.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        setPostMenuPopupPos({
+            top: r.bottom + 6,
+            right: Math.max(8, window.innerWidth - r.right)
+        });
+    }, []);
+
+    useLayoutEffect(() => {
+        if (activeMenuId !== post.id || isPostSheetMenu) return;
+        updatePostMenuPopupPosition();
+    }, [activeMenuId, post.id, isPostSheetMenu, updatePostMenuPopupPosition]);
+
+    useEffect(() => {
+        if (activeMenuId !== post.id || isPostSheetMenu) return;
+        window.addEventListener('resize', updatePostMenuPopupPosition);
+        window.addEventListener('scroll', updatePostMenuPopupPosition, true);
+        return () => {
+            window.removeEventListener('resize', updatePostMenuPopupPosition);
+            window.removeEventListener('scroll', updatePostMenuPopupPosition, true);
+        };
+    }, [activeMenuId, post.id, isPostSheetMenu, updatePostMenuPopupPosition]);
 
     useEffect(() => {
         // Ne pas incrémenter si l'utilisateur est l'auteur
@@ -462,7 +632,7 @@ const SocialPostCard = ({
         };
     }, [post.id, authorId, post.author_id]); // Dépendances spécifiques au post
 
-    /* Menu actions post : bottom sheet (portail) façon Instagram */
+    /* Menu actions post : bottom sheet (mobile) ou popup (desktop) */
     useEffect(() => {
         if (activeMenuId !== post.id) return undefined;
         const onKey = (e) => {
@@ -472,13 +642,15 @@ const SocialPostCard = ({
             }
         };
         const prevOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
+        if (isPostSheetMenu) {
+            document.body.style.overflow = 'hidden';
+        }
         window.addEventListener('keydown', onKey);
         return () => {
             document.body.style.overflow = prevOverflow;
             window.removeEventListener('keydown', onKey);
         };
-    }, [activeMenuId, post.id, setActiveMenuId, setActiveShareMenuId]);
+    }, [activeMenuId, post.id, setActiveMenuId, setActiveShareMenuId, isPostSheetMenu]);
 
     // DETECT PURE REPOST (No content + has original post)
     const isPureRepost = !post.content && post.original_post;
@@ -534,15 +706,17 @@ const SocialPostCard = ({
                                     ) : (
                                         // USER NAME as MAIN
                                         <>
-                                            <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)}>
-                                                {post.original_post.author?.first_name
-                                                    ? `${post.original_post.author.first_name} ${post.original_post.author.last_name}`
-                                                    : post.original_post.author?.name}
-                                                {post.original_post.author?.badge_type && (
-                                                    <BadgeIcon type={post.original_post.author.badge_type} size={40} />
-                                                )}
+                                            <div className="author-name-elite-stack">
+                                                <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)}>
+                                                    {post.original_post.author?.first_name
+                                                        ? `${post.original_post.author.first_name} ${post.original_post.author.last_name}`
+                                                        : post.original_post.author?.name}
+                                                    {post.original_post.author?.badge_type && (
+                                                        <BadgeIcon type={post.original_post.author.badge_type} size={40} />
+                                                    )}
+                                                </span>
                                                 <span className="author-alias-twitter">@{generateAlias(post.original_post.author)}</span>
-                                            </span>
+                                            </div>
                                         </>
                                     )}
                                 </div>
@@ -665,20 +839,10 @@ const SocialPostCard = ({
         setActiveShareMenuId(null);
     };
 
-    const postOverflowMenu =
-        activeMenuId === post.id
-            ? createPortal(
-                  <>
-                      <div className="post-menu-backdrop post-menu-backdrop--sheet" role="presentation" aria-hidden onClick={closePostOverflowMenu} />
-                      <div
-                          className="post-sheet post-sheet--ig"
-                          role="dialog"
-                          aria-modal="true"
-                          aria-label="Actions du post"
-                          onClick={(e) => e.stopPropagation()}
-                      >
-                          <div className="post-sheet__handle" aria-hidden />
-                          <div className="post-dropdown post-dropdown--ig post-dropdown--sheet" role="menu">
+    const postMediaDownload = getPostMediaDownloadInfo(post);
+
+    const postOverflowMenuItems = (
+                          <>
                           {canDelete && (
                               <button type="button" className="dropdown-item danger" role="menuitem" onClick={() => handleDeletePost(post.id)}>
                                   <Trash2 size={18} strokeWidth={2} aria-hidden />
@@ -695,6 +859,20 @@ const SocialPostCard = ({
                               <Link size={18} strokeWidth={2} aria-hidden />
                               <span>Copier le lien</span>
                           </button>
+                          {postMediaDownload && (
+                              <button
+                                  type="button"
+                                  className="dropdown-item"
+                                  role="menuitem"
+                                  onClick={() => {
+                                      triggerPostMediaDownload(postMediaDownload.url, postMediaDownload.filename);
+                                      closePostOverflowMenu();
+                                  }}
+                              >
+                                  <Download size={18} strokeWidth={2} aria-hidden />
+                                  <span>Télécharger</span>
+                              </button>
+                          )}
                           <div className="dropdown-item-with-submenu">
                               <button
                                   type="button"
@@ -773,11 +951,45 @@ const SocialPostCard = ({
                               <Flag size={18} strokeWidth={2} aria-hidden />
                               <span>Signaler le post</span>
                           </button>
+                          </>
+    );
+
+    const postOverflowMenu =
+        activeMenuId === post.id
+            ? isPostSheetMenu
+                ? createPortal(
+                      <>
+                          <div className="post-menu-backdrop post-menu-backdrop--sheet" role="presentation" aria-hidden onClick={closePostOverflowMenu} />
+                          <div
+                              className="post-sheet post-sheet--ig"
+                              role="dialog"
+                              aria-modal="true"
+                              aria-label="Actions du post"
+                              onClick={(e) => e.stopPropagation()}
+                          >
+                              <div className="post-sheet__handle" aria-hidden />
+                              <div className="post-dropdown post-dropdown--ig post-dropdown--sheet" role="menu">
+                                  {postOverflowMenuItems}
+                              </div>
                           </div>
-                      </div>
-                  </>,
-                  document.body
-              )
+                      </>,
+                      document.body
+                  )
+                : createPortal(
+                      <>
+                          <div className="post-menu-backdrop" role="presentation" aria-hidden onClick={closePostOverflowMenu} />
+                          <div
+                              className="post-dropdown post-dropdown--ig post-dropdown--portal-popup"
+                              role="menu"
+                              aria-label="Actions du post"
+                              style={{ top: postMenuPopupPos.top, right: postMenuPopupPos.right }}
+                              onClick={(e) => e.stopPropagation()}
+                          >
+                              {postOverflowMenuItems}
+                          </div>
+                      </>,
+                      document.body
+                  )
             : null;
 
     return (
@@ -806,15 +1018,17 @@ const SocialPostCard = ({
                     </div>
                     <div className="author-info-fb">
                         <div className="author-name-row">
-                            <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
-                                {post.author?.first_name
-                                    ? `${post.author.first_name} ${post.author.last_name}`
-                                    : (post.author?.name || 'Utilisateur Brainet')}
-                                {post.author?.badge_type && (
-                                    <BadgeIcon type={post.author.badge_type} size={40} />
-                                )}
+                            <div className="author-name-elite-stack">
+                                <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
+                                    {post.author?.first_name
+                                        ? `${post.author.first_name} ${post.author.last_name}`
+                                        : (post.author?.name || 'Utilisateur Brainet')}
+                                    {post.author?.badge_type && (
+                                        <BadgeIcon type={post.author.badge_type} size={40} />
+                                    )}
+                                </span>
                                 <span className="author-alias-twitter">@{generateAlias(post.author)}</span>
-                            </span>
+                            </div>
                             {post.author_type === 'organization' && (
                                 <span className="author-type-badge enterprise">PRO</span>
                             )}
@@ -837,11 +1051,12 @@ const SocialPostCard = ({
                     )}
                     <div className="post-menu-container">
                         <button
+                            ref={postMenuTriggerRef}
                             type="button"
                             className="post-menu-trigger"
                             aria-label="Plus d’options"
                             aria-expanded={activeMenuId === post.id}
-                            aria-haspopup="dialog"
+                            aria-haspopup={isPostSheetMenu ? 'dialog' : 'menu'}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 setActiveMenuId(activeMenuId === post.id ? null : post.id);

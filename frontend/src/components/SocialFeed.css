@@ -995,6 +995,40 @@ html.dark-theme .post-upload-progress-instagram__fill {
     gap: 0px;
 }
 
+.author-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px 8px;
+    min-width: 0;
+}
+
+/* Nom sur une ligne, @alias juste en dessous, sans espace entre les deux */
+.author-name-elite-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.author-name-elite-stack > .author-name-elite {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    line-height: 1.15;
+}
+
+.author-name-elite-stack > .author-alias-twitter {
+    margin-left: 0;
+    margin-top: 0;
+    padding-top: 0;
+    line-height: 1.1;
+    display: block;
+}
+
 .author-name-elite {
     font-size: 0.9rem;
     font-weight: 700;
@@ -1012,18 +1046,13 @@ html.dark-theme .post-upload-progress-instagram__fill {
     font-size: 0.85rem;
     font-weight: 400;
     color: #536471;
-    margin-left: 4px;
+    margin-left: 0;
     vertical-align: baseline;
     max-width: 120px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     display: inline-block;
-}
-
-/* Espacement réduit quand l'alias suit directement un badge */
-.author-name-elite .badge-icon + .author-alias-twitter {
-    margin-left: 2px;
 }
 
 .post-date-below {
@@ -1087,6 +1116,8 @@ html.dark-theme .post-upload-progress-instagram__fill {
 .post-menu-trigger {
     width: 28px;
     height: 28px;
+    aspect-ratio: 1;
+    flex-shrink: 0;
     border-radius: 50%;
     border: none;
     background: transparent;
@@ -1095,7 +1126,8 @@ html.dark-theme .post-upload-progress-instagram__fill {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .post-menu-trigger:hover {
@@ -1108,8 +1140,9 @@ html.dark-theme .post-upload-progress-instagram__fill {
 }
 
 .post-menu-trigger:focus-visible {
-    outline: 2px solid #0095f6;
-    outline-offset: 2px;
+    outline: none;
+    /* Anneau circulaire (outline dessine souvent un cadre ovale sur mobile) */
+    box-shadow: 0 0 0 2px #0095f6;
 }
 
 .post-menu-backdrop {
@@ -1154,11 +1187,11 @@ html.dark-theme .post-upload-progress-instagram__fill {
 }
 
 .post-sheet__handle {
-    width: 34px;
-    height: 3px;
-    border-radius: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
     background: #dbdbdb;
-    margin: 7px auto 3px;
+    margin: 8px auto 4px;
     flex-shrink: 0;
 }
 
@@ -1235,6 +1268,17 @@ html.dark-theme .post-upload-progress-instagram__fill {
     overflow: hidden;
     transform-origin: top right;
     animation: igPostMenuIn 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* Popup fixe (desktop) : ancrée au bouton « … » via le portail */
+.post-dropdown.post-dropdown--ig.post-dropdown--portal-popup {
+    position: fixed !important;
+    left: auto !important;
+    margin-top: 0 !important;
+    z-index: 10050 !important;
+    /* overflow visible pour ne pas couper le sous-menu Partager (volant à gauche) */
+    overflow: visible;
+    max-height: none;
 }
 
 @keyframes igPostMenuIn {
@@ -2768,6 +2812,7 @@ html.dark-theme .feed-skeleton-line {
     .post-menu-trigger {
         width: 26px;
         height: 26px;
+        aspect-ratio: 1;
     }
 
     .follow-btn-elite {
@@ -3693,6 +3738,15 @@ html.dark-theme .feed-skeleton-line {
     border-radius: 50%;
 }
 
+/* Évite le doublon : gros bouton lecture natif au centre + notre overlay */
+.video-element-pro::-webkit-media-controls-overlay-play-button {
+    display: none !important;
+}
+
+.video-element-pro::-webkit-media-controls-start-playback-button {
+    display: none !important;
+}
+
 .video-element-pro::-webkit-media-controls-current-time-display,
 .video-element-pro::-webkit-media-controls-time-remaining-display {
     color: #ffffff;
@@ -3783,14 +3837,16 @@ html.dark-theme .feed-skeleton-line {
     border-radius: 50%;
     border: 3px solid rgba(255, 255, 255, 0.9);
     cursor: pointer;
-    opacity: 0;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 1;
+    transition:
+        opacity 0.2s ease,
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s ease;
     z-index: 10;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
 .video-player-pro:hover .video-control-overlay {
-    opacity: 1;
     transform: translate(-50%, -50%) scale(1.05);
 }
 
@@ -3847,13 +3903,15 @@ html.dark-theme .feed-skeleton-line {
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
 }
 
-/* Masquer pendant la lecture (sauf hover) */
+/* Masquer vite pendant la lecture (< 1 s grâce à transition 0.2s) ; réafficher au survol pour pause */
 .video-player-pro.playing .video-control-overlay {
     opacity: 0;
+    pointer-events: none;
 }
 
 .video-player-pro.playing:hover .video-control-overlay {
     opacity: 1;
+    pointer-events: auto;
 }
 
 /* Amélioration du focus pour l'accessibilité */

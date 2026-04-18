@@ -38,9 +38,9 @@ import Advertising from './pages/Advertising';
 
 import StudentGroup from './pages/StudentGroup';
 import Communities from './pages/Communities';
+import PrivateGroupsPage from './pages/PrivateGroupsPage';
 import Profile from './pages/Profile';
 import ConstellationPage from './pages/ConstellationPage';
-import PrivateGroups from './pages/PrivateGroups';
 import NotificationsPage from './pages/NotificationsPage';
 import MessagingPage from './pages/MessagingPage';
 import CalendarPage from './pages/CalendarPage';
@@ -148,7 +148,7 @@ const MainApp = () => {
           <Route path="profile" element={<Profile />} />
           <Route path="profile/:userId" element={<Profile />} />
           <Route path="communities" element={<Communities />} />
-          <Route path="private-groups" element={<PrivateGroups />} />
+          <Route path="private-groups" element={<PrivateGroupsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="favorites" element={<FavoritesPage />} />
           <Route path="feedback" element={<FeedbackPage />} />

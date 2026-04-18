@@ -1,5 +1,6 @@
 // Service de gÉ©nÉ©ration progressive des modules en arriÉ¨re-plan
 import { supabase } from '../config/supabase.js';
+import { withBrainetOrganization } from '../config/brainetOrg.js';
 import { aiCourseGenerator } from './aiCourseGenerator.js';
 
 export const progressiveModuleGenerator = {
@@ -279,11 +280,13 @@ export const progressiveModuleGenerator = {
 
       await supabase
         .from('final_exams')
-        .insert({
-          course_id: courseId,
-          questions: finalExam.questions,
-          correct_answers: finalExam.correct_answers
-        });
+        .insert(
+          withBrainetOrganization({
+            course_id: courseId,
+            questions: finalExam.questions,
+            correct_answers: finalExam.correct_answers
+          })
+        );
 
       console.log('œ… Examen final gÉ©nÉ©rÉ©');
     } catch (error) {
@@ -301,11 +304,13 @@ export const progressiveModuleGenerator = {
 
       await supabase
         .from('final_exams')
-        .insert({
-          course_id: courseId,
-          questions: fallbackExam.questions,
-          correct_answers: fallbackExam.correct_answers
-        });
+        .insert(
+          withBrainetOrganization({
+            course_id: courseId,
+            questions: fallbackExam.questions,
+            correct_answers: fallbackExam.correct_answers
+          })
+        );
     }
   },
 

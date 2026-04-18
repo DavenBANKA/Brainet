@@ -120,6 +120,20 @@
   border-color: rgba(15, 23, 42, 0.06) !important;
 }
 
+/* Onglet « Communautés » : colonne centrale pleine largeur, sans carte / ombre (comme page hub dédiée) */
+.elite-center-feed-frame.feed-frame-communities-hub {
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: var(--bg-tertiary, #f5f8ff) !important;
+  overflow: visible !important;
+}
+
+.elite-center-feed-frame.feed-frame-communities-hub .feed-header-elite {
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.07);
+}
+
 .elite-sidebar-widget,
 .elite-profile-card {
   padding: 24px;
@@ -2569,7 +2583,6 @@
 @media (max-width: 1024px) {
   .top-nav-layout .dashboard-main:has(> .page-content > .fb-dashboard-container),
   .top-nav-layout .dashboard-main:has(> .page-content > .search-page),
-  .top-nav-layout .dashboard-main:has(> .page-content > .private-groups-page),
   .top-nav-layout .dashboard-main:has(> .page-content > .messaging-page),
   .top-nav-layout .dashboard-main:has(> .page-content > .profile-page-brainet),
   .top-nav-layout .dashboard-main:has(> .page-content > .communities-page-container),

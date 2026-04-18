@@ -1,23 +1,21 @@
 /**
  * Répartition des notifications non lues pour les pastilles de navigation.
- * Types « communautés » et « groupe privé » alignés sur NotificationsPage (filtre Communautés).
+ * Les messages de groupe sont comptés avec les communautés (plus de pastille « groupes privés »).
  */
 
 export function computeNotificationBuckets(notifications = []) {
   const unread = notifications.filter((n) => !n.read);
 
   const isDm = (n) => n.type === 'direct_message';
-  const isCommunity = (n) => n.type === 'community_message';
-  const isPrivateGroup = (n) =>
-    n.type === 'group_message' || n.type === 'group_invitation';
+  const isCommunity = (n) =>
+    n.type === 'community_message' ||
+    n.type === 'group_message' ||
+    n.type === 'group_invitation';
 
   return {
     messages: unread.filter(isDm).length,
     communities: unread.filter(isCommunity).length,
-    privateGroups: unread.filter(isPrivateGroup).length,
-    alerts: unread.filter(
-      (n) => !isDm(n) && !isCommunity(n) && !isPrivateGroup(n)
-    ).length
+    alerts: unread.filter((n) => !isDm(n) && !isCommunity(n)).length
   };
 }
 

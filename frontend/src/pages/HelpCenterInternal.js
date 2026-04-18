@@ -60,8 +60,8 @@ const HelpCenterInternal = () => {
         },
         {
             category: 'social',
-            question: "Puis-je créer mon propre groupe privé ?",
-            answer: "Absolument. En tant que membre Premium, vous pouvez initier votre propre cercle et inviter d'autres experts à collaborer."
+            question: "Puis-je créer ma propre communauté ?",
+            answer: "Oui. Dans l’onglet Communautés, vous pouvez créer un cercle public et y inviter d’autres membres."
         },
         {
             category: 'social',
@@ -73,7 +73,7 @@ const HelpCenterInternal = () => {
         {
             category: 'billing',
             question: "Que contient le Plan Premium ?",
-            answer: "Le plan Premium débloque l'IA Brainet illimitée, l'accès aux Groupes Privés, et les certifications certifiées Ceritox é  la fin de chaque parcours."
+            answer: "Le plan Premium débloque l'IA Brainet illimitée, des fonctionnalités communautaires avancées, et les certifications certifiées Ceritox à la fin de chaque parcours."
         },
         {
             category: 'billing',

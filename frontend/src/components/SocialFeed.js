@@ -2701,39 +2701,70 @@ const SocialFeed = ({
                         // Convertir en array et trier par date du dernier post (plus récent en premier)
                         const sortedCommunities = Array.from(communitiesMap.values())
                             .sort((a, b) => b.latestPostDate - a.latestPostDate);
-                        
-                        // Si aucune communauté n'est disponible
+
+                        const hubHero = (
+                            <header className="feed-communities-hero">
+                                <div className="feed-communities-hero__accent" aria-hidden />
+                                <div className="feed-communities-hero__inner">
+                                    <div className="feed-communities-hero__row">
+                                        <div className="feed-communities-hero__brand">
+                                            <Globe size={20} strokeWidth={2} className="feed-communities-hero__glyph" aria-hidden />
+                                            <span className="feed-communities-hero__eyebrow">Brainet · cercles ouverts</span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            className="feed-communities-hero__link"
+                                            onClick={() => navigate('/dashboard/communities')}
+                                        >
+                                            Explorateur complet
+                                            <ArrowUpRight size={16} strokeWidth={2} aria-hidden />
+                                        </button>
+                                    </div>
+                                    <h2 className="feed-communities-hero__title">Communautés publiques</h2>
+                                    <p className="feed-communities-hero__lede">
+                                        Même esprit que la page Communautés : explorez les thèmes, rejoignez un groupe ou
+                                        ouvrez l’explorateur pour recherche et filtres avancés.
+                                    </p>
+                                    {sortedCommunities.length > 0 ? (
+                                        <p className="feed-communities-hero__meta">
+                                            {sortedCommunities.length} espace{sortedCommunities.length > 1 ? 's' : ''}{' '}
+                                            {sortedCommunities.length > 1 ? 'listés' : 'listé'}
+                                        </p>
+                                    ) : null}
+                                </div>
+                            </header>
+                        );
+
                         if (sortedCommunities.length === 0) {
                             return (
-                                <div className="feed-view-shell feed-view-communities feed-view-communities--empty">
-                                    <div className="feed-view-hero">
-                                        <div className="feed-view-hero-inner">
-                                            <span className="feed-view-kicker">Communautés</span>
-                                            <h2 className="feed-view-title">Espaces thématiques</h2>
-                                            <p className="feed-view-sub">Découvrez des groupes publics et rejoignez les conversations qui vous intéressent.</p>
+                                <div className="feed-view-shell feed-view-communities feed-view-communities--empty feed-communities-hub-root">
+                                    {hubHero}
+                                    <div className="feed-communities-empty">
+                                        <div className="feed-communities-empty__visual" aria-hidden>
+                                            <Users size={40} strokeWidth={1.35} />
                                         </div>
-                                    </div>
-                                    <div className="communities-empty-panel fadeIn">
-                                        <div className="empty-icon-wrap-pro">
-                                            <Users size={36} strokeWidth={1.25} />
-                                        </div>
-                                        <h3 className="communities-empty-title">Aucune communauté pour l’instant</h3>
-                                        <p className="communities-empty-text">Les espaces publics apparaîtront ici lorsqu’ils seront disponibles.</p>
+                                        <h3 className="feed-communities-empty__title">Aucun cercle pour l’instant</h3>
+                                        <p className="feed-communities-empty__text">
+                                            Les communautés publiques apparaîtront ici. En attendant, ouvrez l’explorateur
+                                            pour parcourir le réseau Brainet.
+                                        </p>
+                                        <button
+                                            type="button"
+                                            className="feed-communities-empty__cta"
+                                            onClick={() => navigate('/dashboard/communities')}
+                                        >
+                                            Ouvrir l’explorateur
+                                            <ArrowUpRight size={18} strokeWidth={2} aria-hidden />
+                                        </button>
                                     </div>
                                 </div>
                             );
                         }
 
                         return (
-                            <div className="feed-view-shell feed-view-communities">
-                                <div className="feed-view-hero">
-                                    <div className="feed-view-hero-inner">
-                                        <span className="feed-view-kicker">Explorer</span>
-                                        <h2 className="feed-view-title">Communautés publiques</h2>
-                                        <p className="feed-view-sub">Rejoignez un cercle thématique et suivez les échanges les plus récents.</p>
-                                    </div>
-                                </div>
-                                <div className="communities-discovery-grid">
+                            <div className="feed-view-shell feed-view-communities feed-communities-hub-root">
+                                {hubHero}
+                                <div className="communities-discovery-grid feed-communities-grid">
                                     {sortedCommunities.map(({ community, latestPost, postsCount }) => {
                                         const isJoined = groups.some(g => String(g.group?.id) === String(community.id));
 

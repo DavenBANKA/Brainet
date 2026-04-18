@@ -24,7 +24,8 @@ import {
   FileText,
   Plus,
   MessageCircle,
-  Gem
+  Gem,
+  Lock
 } from 'lucide-react';
 import axios from 'axios';
 import './DashboardLayout.css';
@@ -51,7 +52,7 @@ const MOBILE_SHEET_SECTIONS = [
       { path: '/dashboard/notifications', icon: Bell, label: 'Notifications', badgeKey: 'alerts' },
       { path: '/dashboard/constellation', icon: Network, label: 'Constellation', badgeKey: null },
       { path: '/dashboard/communities', icon: Globe, label: 'Communautés', badgeKey: 'communities' },
-      { path: '/dashboard/private-groups', icon: Gem, label: 'Groupes privés', badgeKey: 'privateGroups' },
+      { path: '/dashboard/private-groups', icon: Lock, label: 'Groupes privés', badgeKey: null },
       { path: '/dashboard/favorites', icon: Bookmark, label: 'Favoris', badgeKey: null }
     ]
   },
@@ -177,11 +178,12 @@ const DashboardLayoutInner = () => {
     { path: '/dashboard/settings', icon: Settings, label: 'Configuration', badgeKey: null }
   ];
 
-  /** Accueil, Recherche, Groupes privés, Messages, Profil (avatar). Icônes sobres type produit. */
+  /** Accueil, Recherche, Communautés (icône Gem), Messages, Profil (avatar). */
   const bottomMenuItems = [
     { path: '/dashboard', icon: LayoutDashboard, label: 'Accueil', badgeKey: null, end: true },
     { path: '/dashboard/search', icon: Search, label: 'Recherche', badgeKey: null },
-    { path: '/dashboard/private-groups', icon: Gem, label: 'Groupe privé', badgeKey: 'privateGroups' },
+    /** Gem → page dédiée groupes privés (distincte de Communautés) */
+    { path: '/dashboard/private-groups', icon: Gem, label: 'Groupes privés', badgeKey: 'communities' },
     { path: '/dashboard/messages', icon: MessageCircle, label: 'Messages', badgeKey: 'messages' },
     { path: '/dashboard/profile', label: 'Profil', badgeKey: 'alerts', kind: 'profile', end: true }
   ];
@@ -203,7 +205,27 @@ const DashboardLayoutInner = () => {
   };
 
   const location = useLocation();
-  const isMessaging = location.pathname === '/dashboard/messages';
+  const [hubViewportCompact, setHubViewportCompact] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1024px)').matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1024px)');
+    const onChange = () => setHubViewportCompact(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const isHubHubRoute =
+    location.pathname === '/dashboard/communities' || location.pathname === '/dashboard/private-groups';
+
+  /** Messagerie et fiche groupe : toujours plein écran. Hub, alertes : plein écran sur viewport étroit (≤1024px). */
+  const isDashboardFullscreen =
+    location.pathname === '/dashboard/messages' ||
+    /^\/dashboard\/group\/[^/]+$/.test(location.pathname) ||
+    (isHubHubRoute && hubViewportCompact) ||
+    (location.pathname === '/dashboard/notifications' && hubViewportCompact);
   const [showRouteTransition, setShowRouteTransition] = useState(false);
   const isFirstLocationEffect = useRef(true);
 
@@ -249,7 +271,7 @@ const DashboardLayoutInner = () => {
     : (user?.first_name ? `${user.first_name} ${user.last_name || ''}` : (user?.name || 'Utilisateur'));
 
   return (
-    <div className={`dashboard-layout top-nav-layout ${isMessaging ? 'messaging-fullscreen' : ''}`}>
+    <div className={`dashboard-layout top-nav-layout ${isDashboardFullscreen ? 'messaging-fullscreen' : ''}`}>
 
       {/* MOBILE SIDEBAR OVERLAY */}
       {isMobile && (
@@ -309,13 +331,6 @@ const DashboardLayoutInner = () => {
                 </span>
                 <span>Réseau Global</span>
               </NavLink>
-              <NavLink to="/dashboard/private-groups" className="sidebar-nav-item" onClick={closeSidebar}>
-                <span className="sidebar-nav-icon-wrap">
-                  <Gem size={20} strokeWidth={2} />
-                  <NavBadge count={buckets.privateGroups} className="nav-unread-badge--sidebar" />
-                </span>
-                <span>Groupes Privés</span>
-              </NavLink>
 
               <div className="sidebar-section-label">ANALYTIQUE</div>
               <NavLink to="/dashboard/constellation" className="sidebar-nav-item" onClick={closeSidebar}>
@@ -358,7 +373,7 @@ const DashboardLayoutInner = () => {
       )}
 
       {/* ELITE TOP NAVIGATION */}
-      {!isMessaging && (
+      {!isDashboardFullscreen && (
         <header className={`fb-top-nav ${isMobile && compactNav ? 'fb-top-nav--ig' : ''}`}>
           {isMobile && compactNav ? (
             <>
@@ -761,10 +776,10 @@ const DashboardLayoutInner = () => {
               <NavLink
                 key={item.path}
                 to={item.path}
+                end={item.end === true}
                 className={({ isActive }) =>
                   `mobile-nav-item ${isActive ? 'active' : ''} ${item.kind === 'profile' ? 'mobile-nav-item--profile' : ''}`
                 }
-                end={item.end === true}
                 aria-label={item.label}
                 title={item.label}
               >
@@ -810,9 +825,9 @@ const DashboardLayoutInner = () => {
         )
       }
 
-      <div className={`dashboard-main ${isMessaging ? 'no-margin' : ''}`}>
+      <div className={`dashboard-main ${isDashboardFullscreen ? 'no-margin' : ''}`}>
         <main
-          className={`page-content ${isMessaging ? 'no-padding' : ''}`}
+          className={`page-content ${isDashboardFullscreen ? 'no-padding' : ''}`}
           aria-busy={showRouteTransition}
         >
           {showRouteTransition && <RouteTransitionLoader />}

@@ -264,7 +264,7 @@ export const organizationService = {
     return data;
   },
 
-  // Lister les groupes d'une organisation (intranet + salons privés à code créés par l’org)
+  // Lister les groupes d'une organisation (intranet)
   async getOrganizationGroups(orgId) {
     const { data: linked, error: errLinked } = await supabase
       .from('organization_groups')
@@ -272,19 +272,9 @@ export const organizationService = {
       .eq('organization_id', orgId)
       .order('created_at', { ascending: false });
 
-    const { data: inviteSalons, error: errInvite } = await supabase
-      .from('organization_groups')
-      .select('*')
-      .is('organization_id', null)
-      .eq('creator_id', orgId)
-      .order('created_at', { ascending: false });
-
     if (errLinked) throw errLinked;
-    if (errInvite) throw errInvite;
 
-    const merged = new Map();
-    [...(linked || []), ...(inviteSalons || [])].forEach((g) => merged.set(g.id, g));
-    const data = Array.from(merged.values()).sort(
+    const data = (linked || []).slice().sort(
       (a, b) => new Date(b.created_at) - new Date(a.created_at)
     );
 
@@ -303,7 +293,7 @@ export const organizationService = {
     return data;
   },
 
-  // Supprimer un groupe (intranet ou salon privé à code dont l’org est créatrice)
+  // Supprimer un groupe intranet
   async deleteGroup(orgId, groupId) {
     const { data: row, error: fetchErr } = await supabase
       .from('organization_groups')
@@ -318,11 +308,8 @@ export const organizationService = {
 
     const ownsIntranet =
       row.organization_id != null && String(row.organization_id) === String(orgId);
-    const ownsInviteSalon =
-      (row.organization_id == null || row.organization_id === '') &&
-      String(row.creator_id || '') === String(orgId);
 
-    if (!ownsIntranet && !ownsInviteSalon) {
+    if (!ownsIntranet) {
       throw new Error('Accès refusé');
     }
 

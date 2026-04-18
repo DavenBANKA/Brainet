@@ -46,7 +46,6 @@ import fluxRoutes from './routes/fluxRoutes.js';
 import badgeRoutes from './routes/badgeRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import postOpenGraphRoutes from './routes/postOpenGraphRoutes.js';
-
 import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
 import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
 import { evaluationSystemService } from './services/evaluationSystemService.js';

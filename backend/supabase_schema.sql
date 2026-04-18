@@ -79,11 +79,13 @@ CREATE TABLE IF NOT EXISTS evaluation_submissions (
 );
 
 -- 8. Table de l'examen final
+-- organization_id : optionnel en local ; en prod (multi-tenant) aligné sur les communautés (Brainet Academy).
 CREATE TABLE IF NOT EXISTS final_exams (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id UUID REFERENCES courses(id) ON DELETE CASCADE,
   questions JSONB NOT NULL,
   correct_answers JSONB NOT NULL,
+  organization_id UUID,
   created_at TIMESTAMP DEFAULT NOW()
 );
 

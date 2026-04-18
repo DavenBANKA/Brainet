@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { AlertCircle, User, Mail, Lock, UserPlus } from 'lucide-react';
 import NeuronBackground from '../components/NeuronBackground';
@@ -18,6 +18,12 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const afterRegisterPath = (() => {
+    const r = searchParams.get('redirect');
+    if (r && r.startsWith('/') && !r.startsWith('//')) return r;
+    return '/dashboard';
+  })();
 
   const handleChange = (e) => {
     setFormData({
@@ -49,7 +55,7 @@ const Register = () => {
         formData.email,
         formData.password
       );
-      navigate('/dashboard');
+      navigate(afterRegisterPath);
     } catch (err) {
       let message = "Erreur lors de l'inscription";
       if (err.code === 'auth/email-already-in-use') {
@@ -198,7 +204,7 @@ const Register = () => {
                 try {
                   setLoading(true);
                   await loginWithGoogle();
-                  navigate('/dashboard');
+                  navigate(afterRegisterPath);
                 } catch (err) {
                   setError("Erreur lors de la connexion Google");
                 } finally {
@@ -213,7 +219,16 @@ const Register = () => {
 
             <div className="auth-footer-elite">
               <span>Vous avez déjà un compte ?</span>
-              <Link to="/login" className="elite-link">Se connecter</Link>
+              <Link
+                to={
+                  afterRegisterPath !== '/dashboard'
+                    ? `/login?redirect=${encodeURIComponent(afterRegisterPath)}`
+                    : '/login'
+                }
+                className="elite-link"
+              >
+                Se connecter
+              </Link>
             </div>
           </div>
         </div>

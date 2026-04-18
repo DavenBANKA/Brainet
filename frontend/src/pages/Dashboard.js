@@ -36,7 +36,7 @@ import {
   Crown,
   Hash,
   Globe,
-  Gem
+  Network
 } from 'lucide-react';
 import SocialFeed from '../components/SocialFeed';
 import BadgeIcon from '../components/BadgeIcon';
@@ -224,7 +224,7 @@ const Dashboard = () => {
               </div>
 
               <nav className="elite-quick-actions">
-                {/* Actions rapides récentes : messages, groupes privés, éléments critiques */}
+                {/* Actions rapides : messages, constellation, communautés */}
                 <div className="elite-action-item" onClick={() => navigate('/dashboard/messages')}>
                   <div className="action-icon-circle blue">
                     <MessageSquare size={18} />
@@ -232,12 +232,11 @@ const Dashboard = () => {
                   </div>
                   <span>Messages</span>
                 </div>
-                <div className="elite-action-item" onClick={() => navigate('/dashboard/private-groups')}>
+                <div className="elite-action-item" onClick={() => navigate('/dashboard/constellation')}>
                   <div className="action-icon-circle purple">
-                    <Gem size={18} strokeWidth={2} />
-                    <NavBadge count={buckets.privateGroups} className="nav-unread-badge--quick" />
+                    <Network size={18} strokeWidth={2} />
                   </div>
-                  <span>Groupes privés</span>
+                  <span>Constellation</span>
                 </div>
                 <div className="elite-action-item" onClick={() => navigate('/dashboard/communities')}>
                   <div className="action-icon-circle teal">
@@ -383,7 +382,11 @@ const Dashboard = () => {
 
         {/* 2nd COLUMN: CENTER FEED */}
         <main className="fb-center-column">
-          <div className={`elite-center-feed-frame${feedTab > 0 ? ' feed-frame-focused-view' : ''}`}>
+          <div
+            className={`elite-center-feed-frame${feedTab > 0 ? ' feed-frame-focused-view' : ''}${
+              feedTab === 1 ? ' feed-frame-communities-hub' : ''
+            }`}
+          >
             <div className="feed-header-elite">
               <div className="feed-tabs-container">
                 <button

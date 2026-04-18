@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { withBrainetOrganization } from '../config/brainetOrg.js';
 
 export const courseService = {
   // CrÉ©er un cours complet avec modules, É©valuations et examen final
@@ -64,11 +65,13 @@ export const courseService = {
     // InsÉ©rer l'examen final
     const { error: examError } = await supabase
       .from('final_exams')
-      .insert({
-        course_id: course.id,
-        questions: final_exam.questions,
-        correct_answers: final_exam.correct_answers
-      });
+      .insert(
+        withBrainetOrganization({
+          course_id: course.id,
+          questions: final_exam.questions,
+          correct_answers: final_exam.correct_answers
+        })
+      );
 
     if (examError) throw examError;
 

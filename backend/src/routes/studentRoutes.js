@@ -403,7 +403,63 @@ router.post('/:studentId/communities', async (req, res) => {
   }
 });
 
-// Rejoindre un groupe (GÉ¨re public ou privÉ© avec code)
+// Groupe privé (visible uniquement par les membres ; invitations par l’admin uniquement)
+router.post('/:studentId/private-groups', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const group = await studentService.createPrivateClosedGroup(studentId, req.body);
+    res.status(201).json(group);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/:studentId/groups/:groupId/members', async (req, res) => {
+  try {
+    const { studentId, groupId } = req.params;
+    const { email, studentUid } = req.body || {};
+    const result = await studentService.addClosedGroupMember(studentId, groupId, { email, studentUid });
+    res.status(201).json(result);
+  } catch (error) {
+    const status = /Seul l’administrateur|uniquement les groupes privés/.test(error.message) ? 403 : 400;
+    res.status(status).json({ error: error.message });
+  }
+});
+
+router.post('/:studentId/groups/:groupId/members/batch', async (req, res) => {
+  try {
+    const { studentId, groupId } = req.params;
+    const { studentUids } = req.body || {};
+    const result = await studentService.addClosedGroupMembersBatch(studentId, groupId, studentUids);
+    res.status(201).json(result);
+  } catch (error) {
+    const status = /Seul l’administrateur|uniquement les groupes privés/.test(error.message) ? 403 : 400;
+    res.status(status).json({ error: error.message });
+  }
+});
+
+router.get('/:studentId/groups/:groupId/members', async (req, res) => {
+  try {
+    const { studentId, groupId } = req.params;
+    const members = await studentService.listGroupMembers(studentId, groupId);
+    res.json(members);
+  } catch (error) {
+    res.status(error.message.includes('Seuls les membres') ? 403 : 500).json({ error: error.message });
+  }
+});
+
+router.delete('/:adminId/groups/:groupId/members/:targetId', async (req, res) => {
+  try {
+    const { adminId, groupId, targetId } = req.params;
+    await studentService.removeClosedGroupMember(adminId, groupId, targetId);
+    res.json({ success: true });
+  } catch (error) {
+    const code = /Seul l’administrateur|uniquement les groupes privés/.test(error.message) ? 403 : 400;
+    res.status(code).json({ error: error.message });
+  }
+});
+
+// Rejoindre un groupe (public ou groupe interne d’organisation)
 router.post('/:studentId/groups/:groupId/join', async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
@@ -438,35 +494,21 @@ router.post('/:studentId/join-organization', async (req, res) => {
   }
 });
 
-// Créer un groupe privé (tout utilisateur, code d'invitation généré)
-router.post('/:studentId/private-groups', async (req, res) => {
-  try {
-    const { studentId } = req.params;
-    const group = await studentService.createPrivateStudentGroup(studentId, req.body);
-    res.status(201).json(group);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-});
-
-// Rejoindre un groupe privé via le code d'invitation du groupe (pas le code entreprise)
-router.post('/:studentId/join-group-by-code', async (req, res) => {
-  try {
-    const { studentId } = req.params;
-    const { accessCode } = req.body;
-    const membership = await studentService.joinGroupByInviteCode(studentId, accessCode);
-    res.status(201).json({ message: 'Groupe rejoint !', membership });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-});
-
-// RÉ©cupÉ©rer un groupe spÉ©cifique par ID
+// RÉ©cupÉ©rer un groupe spÉ©cifique par ID (?viewer=uid pour groupes privés et métadonnées admin)
 router.get('/groups/:groupId', async (req, res) => {
   try {
-    const group = await studentService.getGroupById(req.params.groupId);
+    const viewer = req.query.viewer || null;
+    const group = await studentService.getGroupById(req.params.groupId, { viewerUserId: viewer });
     res.json(group);
   } catch (error) {
+    if (error.code === 'PRIVATE_GROUP_AUTH_REQUIRED') {
+      return res.status(401).json({ error: 'Authentification requise pour consulter ce groupe privé.' });
+    }
+    if (error.code === 'PRIVATE_GROUP_FORBIDDEN') {
+      return res.status(403).json({
+        error: 'Ce groupe est privé. Seuls les membres invités par l’administrateur peuvent le consulter.'
+      });
+    }
     res.status(500).json({ error: error.message });
   }
 });
@@ -689,9 +731,8 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
     const { groupId } = req.params;
     const { userId, whoCanPost, name, description } = req.body;
 
-    // Vérification du créateur
-    const { data: group } = await supabase.from('organization_groups').select('created_by').eq('id', groupId).single();
-    if (!group || String(group.created_by) !== String(userId)) {
+    const owns = await studentService.assertUserOwnsGroup(userId, groupId);
+    if (!owns) {
       return res.status(403).json({ error: "Seul l'administrateur peut modifier ces paramètres." });
     }
 

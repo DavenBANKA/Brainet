@@ -64,6 +64,93 @@
     max-width: 42rem;
 }
 
+.communities-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* Bascule Communautés ouvertes ↔ Groupes privés */
+.communities-hub-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.communities-hub-nav-label {
+    width: 100%;
+    margin: 0 0 4px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.communities-hub-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary, #334155);
+    text-decoration: none;
+    border: 1px solid var(--border-light, rgba(226, 232, 240, 0.9));
+    background: #fff;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.communities-hub-link:hover {
+    background: #f8fafc;
+    border-color: rgba(12, 51, 102, 0.18);
+    color: var(--accent-primary, #002b67);
+}
+
+.communities-hub-link.is-active {
+    background: rgba(12, 51, 102, 0.08);
+    border-color: rgba(12, 51, 102, 0.28);
+    color: var(--accent-primary, #002b67);
+    box-shadow: 0 1px 3px rgba(0, 43, 103, 0.08);
+}
+
+.communities-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--radius-pro-sm, 12px);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-primary, #002b67);
+    text-decoration: none;
+    border: 1px solid rgba(12, 51, 102, 0.15);
+    background: rgba(12, 51, 102, 0.04);
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.communities-sidebar-link:hover {
+    background: rgba(12, 51, 102, 0.08);
+    border-color: rgba(12, 51, 102, 0.25);
+}
+
+.communities-sidebar-hint {
+    margin: 8px 0 0;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #94a3b8;
+}
+
 .communities-btn-primary {
     display: inline-flex;
     align-items: center;
@@ -247,6 +334,11 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+}
+
+.communities-nav-list a.communities-nav-item {
+    text-decoration: none;
+    box-sizing: border-box;
 }
 
 .communities-nav-item {

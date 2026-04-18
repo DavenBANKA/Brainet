@@ -1,5 +1,6 @@
 import { supabase } from '../config/supabase.js';
 import { gamificationService } from './gamificationService.js';
+import { studentService } from './studentService.js';
 
 export const socialService = {
     // === READ ===
@@ -33,20 +34,15 @@ export const socialService = {
                     query = query.eq('author_id', keys[0] ?? profileUserId);
                 }
             } else if (groupId) {
-                // Si on demande le feed d'un groupe spécifique
-                // Vérifier d'abord si l'utilisateur est membre du groupe
-                if (viewerId) {
-                    const { data: membership } = await supabase
-                        .from('student_group_members')
-                        .select('id')
-                        .eq('student_id', viewerId)
-                        .eq('group_id', groupId)
-                        .single();
-                    
-                    if (!membership) {
-                        // L'utilisateur n'est pas membre, retourner un feed vide
-                        return [];
-                    }
+                const { data: grp } = await supabase
+                    .from('organization_groups')
+                    .select('type')
+                    .eq('id', groupId)
+                    .maybeSingle();
+                if (grp?.type === 'closed') {
+                    if (!viewerId) return [];
+                    const ok = await studentService.isUserMemberOfGroup(viewerId, groupId);
+                    if (!ok) return [];
                 }
                 query = query.eq('group_id', groupId);
             } else {
@@ -78,12 +74,12 @@ export const socialService = {
                         .order('created_at', { ascending: false })
                         .range(offset, offset + limit - 1);
                     const { data: fallbackPosts } = await fallbackQuery;
-                    return this._enrichPosts(fallbackPosts || [], viewerId, viewerType);
+                    return this._enrichPosts(fallbackPosts || [], viewerId, viewerType, { feedGroupId: groupId || null });
                 }
                 throw error;
             }
 
-            return this._enrichPosts(posts, viewerId, viewerType);
+            return this._enrichPosts(posts, viewerId, viewerType, { feedGroupId: groupId || null });
         } catch (err) {
             console.error("Internal socialService error:", err);
             return [];
@@ -136,7 +132,9 @@ export const socialService = {
         }
     },
 
-    async _enrichPosts(posts, viewerId, viewerType) {
+    async _enrichPosts(posts, viewerId, viewerType, enrichOptions = {}) {
+        const { feedGroupId = null } = enrichOptions;
+
         // 1. Fetch all likes and favorites for this viewer in one batch
         let likedPostIds = new Set();
         let bookmarkedPostIds = new Set();
@@ -144,10 +142,10 @@ export const socialService = {
         
         if (viewerId) {
             try {
-                const [likesRes, favsRes, groupsRes] = await Promise.all([
+                const [likesRes, favsRes, pkRes] = await Promise.all([
                     supabase.from('social_likes').select('post_id').match({ user_id: viewerId, user_type: viewerType }),
                     supabase.from('user_favorites').select('item_id').match({ user_id: viewerId, user_type: viewerType, item_type: 'post' }),
-                    supabase.from('student_group_members').select('group_id').eq('student_id', viewerId)
+                    supabase.from('students').select('id').eq('uid', viewerId).maybeSingle()
                 ]);
 
                 if (likesRes.error) console.error("[SocialService] Likes Fetch Error:", likesRes.error);
@@ -159,22 +157,27 @@ export const socialService = {
                 if (favsRes.data) {
                     favsRes.data.forEach(fav => bookmarkedPostIds.add(fav.item_id));
                 }
-                if (groupsRes.data) {
-                    groupsRes.data.forEach(membership => userGroupIds.add(membership.group_id));
+                const studentPk = pkRes?.data?.id;
+                if (studentPk) {
+                    const { data: memberships } = await supabase
+                        .from('student_groups')
+                        .select('group_id')
+                        .eq('student_id', studentPk);
+                    (memberships || []).forEach((m) => userGroupIds.add(m.group_id));
                 }
             } catch (e) {
                 console.warn("[SocialService] Enrichment error:", e);
             }
         }
 
-        // 2. Filter posts: exclude community posts if user is not a member
+        // 2. Filtrer les posts de groupe : le fil d’un groupe précis (feedGroupId) est déjà restreint côté requête pour les groupes « closed »
         const filteredPosts = posts.filter(post => {
-            // Si le post appartient à un groupe
             if (post.group_id) {
-                // Vérifier si l'utilisateur est membre
+                if (feedGroupId && String(post.group_id) === String(feedGroupId)) {
+                    return true;
+                }
                 return userGroupIds.has(post.group_id);
             }
-            // Les posts publics (sans group_id) sont toujours visibles
             return true;
         });
 
@@ -374,10 +377,28 @@ export const socialService = {
         };
 
         if (groupId) {
-            // PERMISSION CHECK for communities
-            const { data: group } = await supabase.from('organization_groups').select('created_by, who_can_post').eq('id', groupId).single();
-            if (group && group.who_can_post === 'admin' && String(group.created_by) !== String(authorId)) {
-                throw new Error("Seul l'administrateur peut publier dans cet espace (Mode Annonce).");
+            const { data: group } = await supabase
+                .from('organization_groups')
+                .select('created_by, who_can_post, type')
+                .eq('id', groupId)
+                .single();
+
+            if (group?.type === 'closed') {
+                const member = await studentService.isUserMemberOfGroup(authorId, groupId);
+                if (!member) {
+                    throw new Error('Vous devez être membre de ce groupe privé pour publier.');
+                }
+            }
+
+            if (group?.who_can_post === 'admin' && group.created_by) {
+                const { data: cr } = await supabase
+                    .from('students')
+                    .select('uid')
+                    .eq('id', group.created_by)
+                    .maybeSingle();
+                if (cr?.uid && String(cr.uid) !== String(authorId)) {
+                    throw new Error("Seul l'administrateur peut publier dans cet espace (Mode Annonce).");
+                }
             }
             insertData.group_id = groupId;
         }

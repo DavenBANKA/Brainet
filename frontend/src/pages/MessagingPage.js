@@ -542,7 +542,7 @@ const MessagingPage = () => {
                     {pageNotice.message}
                 </div>
             )}
-            <div className="messaging-container shadow-pro">
+            <div className="messaging-container">
                 {/* SIDEBAR */}
                 <aside className={`messaging-sidebar ${activeConv ? 'hidden-mobile' : ''}`}>
                     <div className="sidebar-header">

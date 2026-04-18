@@ -1675,20 +1675,33 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
 
 /* Messaging Fullscreen Overrides */
 .dashboard-layout.messaging-fullscreen {
-  background-color: #f0f2f5;
+  background-color: var(--bg-tertiary);
   display: block;
-  /* Remove flex to avoid constraints */
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .dashboard-main.no-margin {
   margin-top: 0 !important;
   margin-left: 0 !important;
   height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
 }
 
 .page-content.no-padding {
   padding: 0 !important;
-  height: 100vh;
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-tertiary);
+  max-width: none;
 }
 
 .messaging-fullscreen .messaging-page {

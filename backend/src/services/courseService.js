@@ -1,4 +1,6 @@
 import { isPostgresConfigured, pgPool } from '../config/postgres.js';
+import { supabase } from '../config/supabase.js';
+import { withBrainetOrganization } from '../config/brainetOrg.js';
 
 const ensurePostgres = () => {
   if (!isPostgresConfigured() || !pgPool) {
@@ -47,18 +49,6 @@ export const courseService = {
         );
       }
 
-      for (const evaluation of evaluations) {
-        await client.query(
-          `INSERT INTO evaluations (course_id, day_number, questions, correct_answers)
-           VALUES ($1, $2, $3, $4)`,
-          [
-            course.id,
-            evaluation.day_number,
-            JSON.stringify(evaluation.questions),
-            JSON.stringify(evaluation.correct_answers)
-          ]
-        );
-      }
 
       await client.query(
         `INSERT INTO final_exams (course_id, questions, correct_answers)

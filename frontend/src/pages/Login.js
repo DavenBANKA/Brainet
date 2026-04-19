@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, AlertCircle } from 'lucide-react';
 import NeuronBackground from '../components/NeuronBackground';
@@ -12,6 +12,12 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const afterLoginPath = (() => {
+    const r = searchParams.get('redirect');
+    if (r && r.startsWith('/') && !r.startsWith('//')) return r;
+    return '/dashboard';
+  })();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,8 +26,7 @@ const Login = () => {
 
     try {
       await login(email, password);
-      // La redirection est gérée par l'état d'auth qui change ou manuellement ici
-      navigate('/dashboard');
+      navigate(afterLoginPath);
     } catch (err) {
       // Traduction simple des erreurs Firebase communes
       let message = "Erreur de connexion";
@@ -105,7 +110,7 @@ const Login = () => {
                 try {
                   setLoading(true);
                   await loginWithGoogle();
-                  navigate('/dashboard');
+                  navigate(afterLoginPath);
                 } catch (err) {
                   setError("Erreur lors de la connexion Google");
                 } finally {
@@ -120,7 +125,16 @@ const Login = () => {
 
             <div className="auth-footer-elite">
               <span>Pas encore de compte ?</span>
-              <Link to="/register" className="elite-link">Rejoindre l'élite</Link>
+              <Link
+                to={
+                  afterLoginPath !== '/dashboard'
+                    ? `/register?redirect=${encodeURIComponent(afterLoginPath)}`
+                    : '/register'
+                }
+                className="elite-link"
+              >
+                Rejoindre l'élite
+              </Link>
             </div>
           </div>
         </div>

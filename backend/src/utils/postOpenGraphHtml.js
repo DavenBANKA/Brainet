@@ -28,9 +28,12 @@ function resolveMediaUrl(path, apiPublicBase) {
     if (!path || typeof path !== 'string') return null;
     const p = path.trim();
     if (!p) return null;
-    if (p.startsWith('http://') || p.startsWith('https://')) return p;
+    if (p.startsWith('http://') || p.startsWith('https://')) {
+        return p.replace(/^http:\/\//i, 'https://');
+    }
     const base = (apiPublicBase || '').replace(/\/$/, '');
-    return `${base}${p.startsWith('/') ? '' : '/'}${p}`;
+    const joined = `${base}${p.startsWith('/') ? '' : '/'}${p}`;
+    return joined.replace(/^http:\/\//i, 'https://');
 }
 
 /** Première image pour posts multi-images (JSON ou URL seule) */
@@ -52,13 +55,14 @@ function pickOgImage(mediaUrl, mediaType, apiPublicBase) {
 }
 
 async function fetchAuthor(authorId, authorType) {
+    if (authorId == null || authorId === '') return null;
     const isOrg = authorType === 'organization';
     if (isOrg) {
         const { data } = await supabase
             .from('organizations')
             .select('id, name, avatar_url')
             .eq('id', authorId)
-            .single();
+            .maybeSingle();
         if (!data) return null;
         return {
             first_name: data.name || 'Organisation',
@@ -66,12 +70,11 @@ async function fetchAuthor(authorId, authorType) {
             avatar_url: data.avatar_url
         };
     }
-    const { data } = await supabase
-        .from('students')
-        .select('id, first_name, last_name, avatar_url')
-        .eq('id', authorId)
-        .single();
-    return data || null;
+    const sel = 'id, first_name, last_name, avatar_url, uid';
+    const { data: byUid } = await supabase.from('students').select(sel).eq('uid', authorId).maybeSingle();
+    if (byUid) return byUid;
+    const { data: byId } = await supabase.from('students').select(sel).eq('id', authorId).maybeSingle();
+    return byId || null;
 }
 
 export async function fetchPostForOg(postId) {
@@ -82,12 +85,20 @@ export async function fetchPostForOg(postId) {
     const author = await fetchAuthor(post.author_id, post.author_type);
     let group = null;
     if (post.group_id) {
-        const { data: g } = await supabase
+        const { data: gStudent } = await supabase
             .from('student_groups')
             .select('id, name, avatar_url')
             .eq('id', post.group_id)
-            .single();
-        group = g;
+            .maybeSingle();
+        if (gStudent) group = gStudent;
+        else {
+            const { data: gOrg } = await supabase
+                .from('organization_groups')
+                .select('id, name, avatar_url')
+                .eq('id', post.group_id)
+                .maybeSingle();
+            group = gOrg || null;
+        }
     }
 
     return { ...post, author, group };
@@ -178,12 +189,13 @@ export function buildOpenGraphHtml(post, opts) {
     <meta name="twitter:title" content="${safeTitle}" />
     <meta name="twitter:description" content="${safeDesc}" />
     <meta name="twitter:image" content="${safeImage}" />
-    <meta http-equiv="refresh" content="0;url=${escapeHtml(redirectTarget)}" />
-    <script>window.location.replace(${JSON.stringify(redirectTarget)});</script>
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
 </head>
-<body style="font-family:system-ui,sans-serif;padding:24px;color:#334155;background:#f8fafc;">
-    <p><a href="${escapeHtml(redirectTarget)}">Ouvrir la publication sur Brainet</a></p>
-    <p style="font-size:12px;color:#94a3b8;">Si vous n'êtes pas redirigé, touchez le lien ci-dessus.</p>
+<body style="font-family:system-ui,-apple-system,sans-serif;padding:28px 20px;max-width:520px;margin:0 auto;color:#0f172a;background:#f8fafc;">
+    <p style="margin:0 0 12px;font-size:15px;line-height:1.5;">${safeDesc}</p>
+    <p style="margin:0;"><a href="${escapeHtml(redirectTarget)}" style="display:inline-block;padding:12px 20px;background:#0f172a;color:#fff;text-decoration:none;border-radius:10px;font-weight:600;">Voir sur Brainet</a></p>
+    <p style="margin:20px 0 0;font-size:12px;color:#64748b;">lebrainet.com</p>
 </body>
 </html>`;
 }

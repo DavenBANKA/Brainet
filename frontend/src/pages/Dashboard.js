@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { feedbackService } from '../services/feedbackService';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate, useSearchParams, NavLink } from 'react-router-dom';
+import { useNavigate, useSearchParams, NavLink, useLocation } from 'react-router-dom';
 import {
   Calendar,
   TrendingUp,
@@ -36,7 +36,7 @@ import {
   Crown,
   Hash,
   Globe,
-  Gem
+  Network
 } from 'lucide-react';
 import SocialFeed from '../components/SocialFeed';
 import BadgeIcon from '../components/BadgeIcon';
@@ -50,6 +50,7 @@ import './Dashboard.css';
 const Dashboard = () => {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const targetUserId = searchParams.get('user');
   const hashtagFromQuery = searchParams.get('hashtag');
@@ -176,6 +177,19 @@ const Dashboard = () => {
     }
   }, [targetUserId, navigate]);
 
+  /* Retour depuis /dashboard/create-post : ouvrir l’onglet « Pour vous » (ou autre) */
+  useEffect(() => {
+    const tab = location.state?.feedTab;
+    if (typeof tab !== 'number' || tab < 0 || tab > 2) return;
+    setIsChangingTab(true);
+    const t = window.setTimeout(() => {
+      setFeedTab(tab);
+      setIsChangingTab(false);
+      navigate(`${location.pathname}${location.search || ''}`, { replace: true, state: {} });
+    }, 50);
+    return () => window.clearTimeout(t);
+  }, [location.key, location.pathname, location.search, location.state, navigate]);
+
   if (targetUserId) {
     return null;
   }
@@ -210,7 +224,7 @@ const Dashboard = () => {
               </div>
 
               <nav className="elite-quick-actions">
-                {/* Actions rapides récentes : messages, groupes privés, éléments critiques */}
+                {/* Actions rapides : messages, constellation, communautés */}
                 <div className="elite-action-item" onClick={() => navigate('/dashboard/messages')}>
                   <div className="action-icon-circle blue">
                     <MessageSquare size={18} />
@@ -218,12 +232,11 @@ const Dashboard = () => {
                   </div>
                   <span>Messages</span>
                 </div>
-                <div className="elite-action-item" onClick={() => navigate('/dashboard/private-groups')}>
+                <div className="elite-action-item" onClick={() => navigate('/dashboard/constellation')}>
                   <div className="action-icon-circle purple">
-                    <Gem size={18} strokeWidth={2} />
-                    <NavBadge count={buckets.privateGroups} className="nav-unread-badge--quick" />
+                    <Network size={18} strokeWidth={2} />
                   </div>
-                  <span>Groupes privés</span>
+                  <span>Constellation</span>
                 </div>
                 <div className="elite-action-item" onClick={() => navigate('/dashboard/communities')}>
                   <div className="action-icon-circle teal">
@@ -369,7 +382,11 @@ const Dashboard = () => {
 
         {/* 2nd COLUMN: CENTER FEED */}
         <main className="fb-center-column">
-          <div className={`elite-center-feed-frame${feedTab > 0 ? ' feed-frame-focused-view' : ''}`}>
+          <div
+            className={`elite-center-feed-frame${feedTab > 0 ? ' feed-frame-focused-view' : ''}${
+              feedTab === 1 ? ' feed-frame-communities-hub' : ''
+            }`}
+          >
             <div className="feed-header-elite">
               <div className="feed-tabs-container">
                 <button

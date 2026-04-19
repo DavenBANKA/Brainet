@@ -16,13 +16,15 @@ import {
     ShieldCheck,
     Zap,
     Briefcase,
-    X
+    X,
+    ChevronLeft
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BrainetLoadCard } from '../components/RouteTransitionLoader';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useNavigate } from 'react-router-dom';
+import { useHubCompactLayout } from '../hooks/useHubCompactLayout';
 import './NotificationsPage.css';
 
 const ICON_STROKE = 2.25;
@@ -39,6 +41,7 @@ const FILTER_LABELS = {
 const NotificationsPage = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
+    const compact = useHubCompactLayout();
     const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('all');
@@ -167,14 +170,33 @@ const NotificationsPage = () => {
 
     if (loading) {
         return (
-            <div className="brainet-page-loading-shell alerts-loading-shell">
+            <div
+                className={`brainet-page-loading-shell alerts-loading-shell${compact ? ' alerts-loading-shell--compact' : ''}`}
+            >
                 <BrainetLoadCard message="Chargement de vos alertes…" title="Alertes" />
             </div>
         );
     }
 
     return (
-        <div className="alerts-hub-page">
+        <div className={`alerts-hub-page${compact ? ' alerts-hub-page--compact' : ''}`}>
+            {compact && (
+                <header className="alerts-wa-top">
+                    <button
+                        type="button"
+                        className="alerts-wa-back"
+                        onClick={() => navigate('/dashboard')}
+                        aria-label="Retour au tableau de bord"
+                        title="Retour"
+                    >
+                        <ChevronLeft size={22} strokeWidth={2.25} />
+                    </button>
+                    <div className="alerts-wa-head-copy">
+                        <h1 className="alerts-wa-title">Alertes</h1>
+                        <p className="alerts-wa-sub">Signaux et activité sur votre compte Brainet</p>
+                    </div>
+                </header>
+            )}
             <div className="alerts-hub-inner">
                 <aside className="alerts-hub-aside">
                     <div className="alerts-hub-brand">

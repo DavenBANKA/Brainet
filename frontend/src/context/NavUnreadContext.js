@@ -11,7 +11,6 @@ import { computeNotificationBuckets } from '../utils/notificationBuckets';
 const defaultBuckets = {
   messages: 0,
   communities: 0,
-  privateGroups: 0,
   alerts: 0
 };
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -44,6 +45,7 @@ const Settings = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [activeTab, setActiveTab] = useState('profile');
+  const [avatarLightboxOpen, setAvatarLightboxOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [savingDisplay, setSavingDisplay] = useState(false);
   const [feedback, setFeedback] = useState({ show: false, message: '', type: 'success' });
@@ -127,6 +129,20 @@ const Settings = () => {
   useEffect(() => {
     if (activeTab === 'notifications') setActiveTab('preferences');
   }, [activeTab]);
+
+  useEffect(() => {
+    if (!avatarLightboxOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setAvatarLightboxOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [avatarLightboxOpen]);
 
   /* Profil Auth : dès que `user.settings` est disponible (réponse GET étudiant), aligner l’UI */
   useEffect(() => {
@@ -339,11 +355,18 @@ const Settings = () => {
 
                 <div className="settings-avatar-row">
                   <div className="settings-avatar-wrap">
-                    {user.avatar_url ? (
-                      <img src={getAvatarUrl(user.avatar_url)} alt="" className="settings-avatar-img" />
-                    ) : (
-                      <div className="settings-avatar-placeholder">{getInitials(`${user.firstName} ${user.lastName || ''}`)}</div>
-                    )}
+                    <button
+                      type="button"
+                      className="settings-avatar-lightbox-trigger"
+                      onClick={() => setAvatarLightboxOpen(true)}
+                      aria-label="Voir la photo en plein écran"
+                    >
+                      {user.avatar_url ? (
+                        <img src={getAvatarUrl(user.avatar_url)} alt="" className="settings-avatar-img" />
+                      ) : (
+                        <div className="settings-avatar-placeholder">{getInitials(`${user.firstName} ${user.lastName || ''}`)}</div>
+                      )}
+                    </button>
                     <label htmlFor="settings-avatar-input" className="settings-avatar-edit">
                       <Camera size={14} strokeWidth={2} />
                     </label>
@@ -558,6 +581,32 @@ const Settings = () => {
           </div>
         </main>
       </div>
+
+      {avatarLightboxOpen &&
+        user &&
+        createPortal(
+          <div
+            className="settings-avatar-lightbox-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Photo de profil"
+            onClick={() => setAvatarLightboxOpen(false)}
+          >
+            {user.avatar_url ? (
+              <img
+                src={getAvatarUrl(user.avatar_url)}
+                alt=""
+                className="settings-avatar-lightbox-img"
+                draggable={false}
+              />
+            ) : (
+              <div className="settings-avatar-lightbox-placeholder" aria-hidden>
+                {getInitials(`${user.firstName} ${user.lastName || ''}`)}
+              </div>
+            )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

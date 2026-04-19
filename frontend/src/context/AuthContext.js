@@ -10,6 +10,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup
 } from 'firebase/auth';
+import { localPartFromEmail } from '../utils/nameFromEmail';
 
 const AuthContext = createContext();
 
@@ -60,18 +61,31 @@ export const AuthProvider = ({ children }) => {
           
           // Créer automatiquement le profil étudiant si inexistant
           try {
-            const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['Utilisateur', 'Brainet'];
-            const firstName = names[0] || 'Utilisateur';
-            const lastName = names.slice(1).join(' ') || 'Brainet';
-            
+            const mailLocal = localPartFromEmail(firebaseUser.email || '');
+            let firstName;
+            let lastName = '';
+            if (firebaseUser.displayName && firebaseUser.displayName.trim()) {
+              const parts = firebaseUser.displayName.trim().split(/\s+/);
+              firstName = parts[0];
+              lastName = parts.length > 1 ? parts.slice(1).join(' ') : '';
+            } else {
+              firstName = mailLocal;
+            }
+            const displayName =
+              firebaseUser.displayName && firebaseUser.displayName.trim()
+                ? firebaseUser.displayName.trim()
+                : `${firstName} ${lastName}`.trim();
+
             const createResponse = await axios.post('/students/create-from-firebase', {
               uid: firebaseUser.uid,
               email: firebaseUser.email,
-              firstName: firstName,
-              lastName: lastName,
-              displayName: firebaseUser.displayName || `${firstName} ${lastName}`,
+              firstName,
+              lastName,
+              displayName,
               photoURL: firebaseUser.photoURL,
-              provider: 'google'
+              provider: firebaseUser.providerData?.[0]?.providerId?.includes('google')
+                ? 'google'
+                : 'password'
             });
             
             if (createResponse.data) {
@@ -80,11 +94,19 @@ export const AuthProvider = ({ children }) => {
             }
           } catch (createError) {
             console.error('Erreur création profil:', createError);
-            // Fallback aux données Firebase
-            const names = firebaseUser.displayName ? firebaseUser.displayName.split(' ') : ['Utilisateur', 'Brainet'];
-            userData.firstName = names[0] || 'Utilisateur';
-            userData.lastName = names.slice(1).join(' ') || 'Brainet';
-            userData.displayName = firebaseUser.displayName || `${userData.firstName} ${userData.lastName}`;
+            const mailLocal = localPartFromEmail(firebaseUser.email || '');
+            if (firebaseUser.displayName && firebaseUser.displayName.trim()) {
+              const parts = firebaseUser.displayName.trim().split(/\s+/);
+              userData.firstName = parts[0];
+              userData.lastName = parts.length > 1 ? parts.slice(1).join(' ') : '';
+            } else {
+              userData.firstName = mailLocal;
+              userData.lastName = '';
+            }
+            userData.displayName =
+              firebaseUser.displayName && firebaseUser.displayName.trim()
+                ? firebaseUser.displayName.trim()
+                : `${userData.firstName} ${userData.lastName}`.trim();
             userData.avatar_url = firebaseUser.photoURL;
           }
         }

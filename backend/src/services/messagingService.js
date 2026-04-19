@@ -1,5 +1,68 @@
 import { supabase } from '../config/supabase.js';
 
+/** Colonnes réelles de `students` (pas de colonne `name` en base). */
+const STUDENT_SEL = 'id, uid, first_name, last_name, avatar_url, email, headline';
+
+/**
+ * Aligné sur GET /api/students/:id — uid Firebase en premier, puis clé primaire id.
+ */
+async function fetchStudentRowByAnyId(rawId) {
+    if (rawId == null || rawId === '') return null;
+    const key = String(rawId).trim();
+    if (!key) return null;
+
+    const { data: byUid, error: e1 } = await supabase
+        .from('students')
+        .select(STUDENT_SEL)
+        .eq('uid', key)
+        .limit(1);
+    if (e1) console.warn('[messaging] students uid:', e1.message);
+    if (byUid?.[0]) return byUid[0];
+
+    const { data: byPk, error: e2 } = await supabase
+        .from('students')
+        .select(STUDENT_SEL)
+        .eq('id', key)
+        .limit(1);
+    if (e2) console.warn('[messaging] students id:', e2.message);
+    return byPk?.[0] ?? null;
+}
+
+function displayNameFromStudentRow(profile) {
+    if (!profile) return null;
+    const fromParts = [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim();
+    const fromEmail = profile.email ? String(profile.email).split('@')[0] : '';
+    return (
+        (fromParts.length > 0 ? fromParts : null) ||
+        (fromEmail && fromEmail.length > 0 ? fromEmail : null) ||
+        null
+    );
+}
+
+async function resolveStudentProfile(userId) {
+    const profile = await fetchStudentRowByAnyId(userId);
+    if (!profile) return null;
+    const fullName = displayNameFromStudentRow(profile) || 'Membre';
+    return { ...profile, name: fullName };
+}
+
+async function resolveOrganizationProfile(userId) {
+    if (userId == null || userId === '') return null;
+    const key = String(userId).trim();
+    const { data: rows, error } = await supabase
+        .from('organizations')
+        .select('id, name, avatar_url')
+        .eq('id', key)
+        .limit(1);
+    if (error) console.warn('[messaging] organizations:', error.message);
+    const profile = rows?.[0];
+    if (!profile) return null;
+    return {
+        ...profile,
+        name: (profile.name && String(profile.name).trim()) || 'Organisation'
+    };
+}
+
 export const messagingService = {
     // Récupérer toutes les conversations d'un utilisateur
     async getConversations(userId) {
@@ -42,31 +105,32 @@ export const messagingService = {
                     .find(p => String(p.user_id) !== String(userId));
 
                 // Récupérer le profil de l'autre participant
-                let otherProfile = { name: 'Utilisateur Brainet', id: otherParticipant?.user_id };
+                let otherProfile = {
+                    name: 'Membre',
+                    id: otherParticipant?.user_id,
+                    user_type: otherParticipant?.user_type || 'student'
+                };
 
                 if (otherParticipant) {
-                    const findInTable = async (table) => {
-                        const { data } = await supabase
-                            .from(table)
-                            .select('*')
-                            .eq('id', otherParticipant.user_id)
-                            .maybeSingle();
-                        return data;
-                    };
+                    const isOrg = otherParticipant.user_type === 'organization';
+                    let profile = isOrg
+                        ? await resolveOrganizationProfile(otherParticipant.user_id)
+                        : await resolveStudentProfile(otherParticipant.user_id);
 
-                    let profile = await findInTable(otherParticipant.user_type === 'organization' ? 'organizations' : 'students');
-
-                    // Fallback si pas trouvé dans la table attendue
-                    if (!profile) {
-                        profile = await findInTable(otherParticipant.user_type === 'organization' ? 'students' : 'organizations');
+                    if (!profile && !isOrg) {
+                        profile = await resolveOrganizationProfile(otherParticipant.user_id);
+                    }
+                    if (!profile && isOrg) {
+                        profile = await resolveStudentProfile(otherParticipant.user_id);
                     }
 
                     if (profile) {
-                        const fullName = profile.name ||
-                            (profile.first_name ? `${profile.first_name} ${profile.last_name || ''}`.trim() : null) ||
-                            (profile.firstName ? `${profile.firstName} ${profile.lastName || ''}`.trim() : null) ||
-                            'Utilisateur Brainet';
-                        otherProfile = { ...profile, name: fullName, id: profile.id };
+                        otherProfile = {
+                            ...profile,
+                            id: profile.uid ?? profile.id ?? otherParticipant.user_id,
+                            name: profile.name || 'Membre',
+                            user_type: isOrg ? 'organization' : 'student'
+                        };
                     }
                 }
 
@@ -138,15 +202,11 @@ export const messagingService = {
             const recipient = participants?.find(p => String(p.user_id) !== String(senderId));
 
             if (recipient && recipient.user_type === 'student') {
-                // On récupère le nom de l'expéditeur
-                const table = senderType === 'organization' ? 'organizations' : 'students';
-                const { data: sender } = await supabase
-                    .from(table)
-                    .select('name, first_name, last_name')
-                    .eq('id', senderId)
-                    .maybeSingle();
-
-                const senderName = sender?.name || (sender?.first_name ? `${sender.first_name} ${sender.last_name || ''}`.trim() : 'Un membre');
+                const senderProf =
+                    senderType === 'organization'
+                        ? await resolveOrganizationProfile(senderId)
+                        : await resolveStudentProfile(senderId);
+                const senderName = senderProf?.name || 'Un membre';
 
                 await supabase.from('student_notifications').insert({
                     student_id: recipient.user_id,

@@ -27,6 +27,43 @@ function safeUnlink(filePath) {
 }
 
 /**
+ * Met à jour avatar / couverture. Le client envoie `user.id` = Firebase uid pour les étudiants,
+ * alors que la PK Supabase est souvent `id` (UUID) — il faut filtrer sur `uid`.
+ */
+async function updateProfileMediaUrl(table, userType, userId, field, url) {
+    if (!userId) {
+        throw new Error('Identifiant utilisateur manquant');
+    }
+    if (userType === 'organization') {
+        const { data, error } = await supabase
+            .from(table)
+            .update({ [field]: url })
+            .eq('id', userId)
+            .select('id');
+        if (error) throw error;
+        if (!data?.length) throw new Error('Organisation introuvable pour cette mise à jour');
+        return;
+    }
+    let { data, error } = await supabase
+        .from(table)
+        .update({ [field]: url })
+        .eq('uid', userId)
+        .select('id');
+    if (error) throw error;
+    if (data?.length) return;
+
+    const second = await supabase
+        .from(table)
+        .update({ [field]: url })
+        .eq('id', userId)
+        .select('id');
+    if (second.error) throw second.error;
+    if (!second.data?.length) {
+        throw new Error('Profil étudiant introuvable (uid ou id)');
+    }
+}
+
+/**
  * Vérifie taille (et durée vidéo via ffprobe) avant traitement.
  */
 async function enforceUploadLimits(file, type = 'post') {
@@ -390,15 +427,7 @@ router.post('/avatar', uploadSmall.single('avatar'), async (req, res) => {
         
         const table = userType === 'organization' ? 'organizations' : 'students';
 
-        const { error } = await supabase
-            .from(table)
-            .update({ avatar_url: result.url })
-            .eq('id', userId);
-
-        if (error) {
-            console.error('Supabase Update Error:', error);
-            throw error;
-        }
+        await updateProfileMediaUrl(table, userType, userId, 'avatar_url', result.url);
 
         res.json({ 
             message: 'Avatar mis à jour et compressé', 
@@ -428,12 +457,7 @@ router.post('/cover', uploadSmall.single('cover'), async (req, res) => {
         
         const table = userType === 'organization' ? 'organizations' : 'students';
 
-        const { error } = await supabase
-            .from(table)
-            .update({ cover_url: result.url })
-            .eq('id', userId);
-
-        if (error) throw error;
+        await updateProfileMediaUrl(table, userType, userId, 'cover_url', result.url);
 
         res.json({ 
             message: 'Couverture mise à jour et compressée', 

@@ -4,7 +4,8 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: #ffffff;
+    background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+    /* Elite white palette */
     display: flex;
     justify-content: center;
     align-items: center;
@@ -24,69 +25,58 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 20px;
+    padding: 28px 32px;
 }
 
 .splash-logo-container::before {
-    display: none;
+    content: '';
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    background: radial-gradient(circle, rgba(30, 58, 138, 0.06) 0%, transparent 72%);
+    z-index: -1;
 }
 
 .splash-logo-fixed {
-    width: 48px;
+    width: 56px;
     height: auto;
+    max-height: 56px;
     object-fit: contain;
-    margin-bottom: 24px;
-    opacity: 0.9;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 4px 12px rgba(15, 23, 42, 0.06));
 }
 
 .linkedin-progress-container {
-    width: 80px;
-    height: 3px;
-    background-color: #f1f5f9;
-    border-radius: 10px;
+    width: 88px;
+    height: 2px;
+    background-color: rgba(15, 23, 42, 0.07);
+    border-radius: 2px;
     overflow: hidden;
     position: relative;
 }
 
 .linkedin-progress-bar {
-    width: 40%;
+    width: 28%;
     height: 100%;
-    background: #0a2540;
-    border-radius: 10px;
+    background: linear-gradient(to right, #1e3a8a, #1e40af);
+    border-radius: 2px;
     position: absolute;
-    animation: linkedinSlide 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation: linkedinSlide 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 @keyframes linkedinSlide {
     0% {
         left: -40%;
-        width: 40%;
+        width: 30%;
     }
 
     50% {
-        left: 50%;
-        width: 40%;
+        left: 40%;
+        width: 50%;
     }
 
     100% {
         left: 100%;
-        width: 40%;
-    }
-}
-
-/* Responsive adjustments for SplashScreen logo */
-@media (max-width: 768px) {
-    .splash-logo-fixed {
-        width: 48px;
-        margin-bottom: 24px;
-    }
-
-    .splash-logo-container {
-        padding: 20px;
-    }
-
-    .linkedin-progress-container {
-        width: 80px;
-        height: 3px;
+        width: 30%;
     }
 }

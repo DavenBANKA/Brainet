@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -48,7 +49,6 @@ import fluxRoutes from './routes/fluxRoutes.js';
 import badgeRoutes from './routes/badgeRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import postOpenGraphRoutes from './routes/postOpenGraphRoutes.js';
-
 import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
 import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
 import { evaluationSystemService } from './services/evaluationSystemService.js';
@@ -65,9 +65,6 @@ if (uploadsLegacyDir !== uploadsStaticDir) {
 if (uploadsRootLegacyDir !== uploadsStaticDir && uploadsRootLegacyDir !== uploadsLegacyDir) {
   app.use('/uploads', express.static(uploadsRootLegacyDir));
 }
-
-// Open Graph (prévisualisations WhatsApp / réseaux) — HTML statique pour /post/:id et /social?post=
-app.use(postOpenGraphRoutes);
 
 // Open Graph (prévisualisations WhatsApp / réseaux) — HTML statique pour /post/:id et /social?post=
 app.use(postOpenGraphRoutes);
@@ -112,6 +109,26 @@ app.get('/api/health/postgres', async (req, res) => {
   const statusCode = health.ok ? 200 : (isPostgresConfigured() ? 503 : 400);
   res.status(statusCode).json(health);
 });
+
+/**
+ * Un seul processus (API + build CRA) : WhatsApp / LinkedIn reçoivent le HTML OG sur /post/:id.
+ * Activer : SERVE_SPA=1 et build le frontend ; option FRONTEND_BUILD_PATH ( défaut ../../frontend/build ).
+ */
+const serveSpa = process.env.SERVE_SPA === '1' || process.env.SERVE_SPA === 'true';
+const frontendBuildPath = process.env.FRONTEND_BUILD_PATH
+  ? path.resolve(process.cwd(), process.env.FRONTEND_BUILD_PATH)
+  : path.resolve(__dirname, '../../frontend/build');
+
+if (serveSpa && fs.existsSync(path.join(frontendBuildPath, 'index.html'))) {
+  app.use(express.static(frontendBuildPath, { index: false }));
+  app.get(/^\/(?!api\/).*/, (req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    res.sendFile(path.join(frontendBuildPath, 'index.html'), (err) => {
+      if (err) next(err);
+    });
+  });
+  console.log(`📦 SPA servie depuis ${frontendBuildPath} (SERVE_SPA=1) — /post/:id → Open Graph puis routes React`);
+}
 
 app.listen(PORT, () => {
   console.log(`🚀 Serveur démarré sur le port ${PORT}`);

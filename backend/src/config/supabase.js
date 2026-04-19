@@ -1,6 +1,11 @@
 import { isPostgresConfigured, pgPool } from './postgres.js';
 
-const hasSupabaseConfig = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_KEY);
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_SERVICE_KEY ||
+  process.env.SUPABASE_KEY;
+const hasSupabaseConfig = Boolean(supabaseUrl && supabaseKey);
 
 function normalizeSelectClause(selectClause) {
   if (!selectClause || selectClause === '*') return '*';
@@ -267,7 +272,7 @@ let supabase = createLocalSupabase();
 
 if (hasSupabaseConfig) {
   const { createClient } = await import('@supabase/supabase-js');
-  supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+  supabase = createClient(supabaseUrl, supabaseKey);
 }
 
 export { supabase };

@@ -357,28 +357,6 @@ router.put('/:orgId/notifications/read-all', async (req, res) => {
 
 // --- ROUTES GESTION DES GROUPES ---
 
-// Groupe privé à code (salon) — même modèle que les particuliers, créé par l’entreprise
-router.post('/:orgId/private-groups', async (req, res) => {
-  try {
-    const { orgId } = req.params;
-    const group = await studentService.createPrivateInviteGroupByOrganization(orgId, req.body);
-    res.status(201).json(group);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-});
-
-router.post('/:orgId/join-group-by-code', async (req, res) => {
-  try {
-    const { orgId } = req.params;
-    const { accessCode } = req.body;
-    const membership = await studentService.joinGroupByInviteCode(orgId, accessCode);
-    res.status(201).json({ message: 'Groupe rejoint !', membership });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-});
-
 // CrÉ©er un groupe
 router.post('/:orgId/groups', async (req, res) => {
   try {

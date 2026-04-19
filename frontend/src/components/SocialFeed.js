@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { getAvatarUrl } from '../utils/imageUtils';
 import BadgeIcon from './BadgeIcon';
 import LocationPicker from './LocationPicker';
-import RichTextEditor from './RichTextEditor';
 import RichTextDisplay from './RichTextDisplay';
 import CommunityCard from './CommunityCard';
+import SocialFeedComposerBody from './SocialFeedComposerBody';
 import FollowSuggestions from './FollowSuggestions';
 import { generatePostShareUrl } from '../utils/shareUtils';
 import {
@@ -51,7 +51,8 @@ import {
     Hash,
     Video,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
+    Download,
 } from 'lucide-react';
 import './SocialFeed.css';
 import './DocumentPreview.css';
@@ -61,11 +62,171 @@ import NotificationCenter from './NotificationCenter';
 // Système de suivi global des vues pour éviter les doublons
 const viewedPosts = new Set();
 
+/** Menu « … » du post : feuille du bas (mobile) vs popup ancrée (desktop) */
+const POST_OVERFLOW_SHEET_MEDIA = '(max-width: 768px)';
+
+/** Média téléchargeable (image / vidéo / carrousel : 1ère image) pour le menu « … » */
+function getPostMediaDownloadInfo(post) {
+    const rawUrl = post?.media_url;
+    const mt = post?.media_type;
+    if (!rawUrl || mt === 'document' || mt === 'location') return null;
+
+    const urlStr = String(rawUrl);
+
+    if (mt === 'video' || /\.(mp4|webm|mov|avi|m4v)(\?|#|$)/i.test(urlStr)) {
+        const url = getAvatarUrl(rawUrl);
+        const ext = (urlStr.split('.').pop() || 'mp4').split(/[?#]/)[0];
+        return { url, filename: `brainet-post-${post.id}.${ext}` };
+    }
+
+    if (mt === 'images') {
+        try {
+            const arr = typeof rawUrl === 'string' ? JSON.parse(rawUrl) : rawUrl;
+            const first = Array.isArray(arr) && arr.length ? arr[0] : null;
+            if (!first) return null;
+            const url = getAvatarUrl(first);
+            const ext = (String(first).split('.').pop() || 'jpg').split(/[?#]/)[0];
+            return { url, filename: `brainet-post-${post.id}-1.${ext}` };
+        } catch {
+            return null;
+        }
+    }
+
+    if (mt === 'image' || /\.(jpe?g|png|gif|webp|bmp|svg)(\?|#|$)/i.test(urlStr)) {
+        const url = getAvatarUrl(rawUrl);
+        const ext = (urlStr.split('.').pop() || 'jpg').split(/[?#]/)[0];
+        return { url, filename: `brainet-post-${post.id}.${ext}` };
+    }
+
+    return null;
+}
+
+async function triggerPostMediaDownload(url, filename) {
+    try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) throw new Error('fetch failed');
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = objectUrl;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(objectUrl);
+    } catch {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+}
+
+/** Vidéo dans le fil : lecture auto après 1 s de visibilité, overlay unique (sans doublon avec le bouton natif) */
+const PostFeedVideo = ({ src }) => {
+    const [isPlaying, setIsPlaying] = useState(false);
+    const videoRef = useRef(null);
+    const wrapRef = useRef(null);
+    const autoplayTimerRef = useRef(null);
+
+    useEffect(() => {
+        const el = wrapRef.current;
+        if (!el) return undefined;
+
+        const clearAutoplayTimer = () => {
+            if (autoplayTimerRef.current != null) {
+                clearTimeout(autoplayTimerRef.current);
+                autoplayTimerRef.current = null;
+            }
+        };
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const entry = entries[0];
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+                    if (autoplayTimerRef.current != null) return;
+                    autoplayTimerRef.current = window.setTimeout(() => {
+                        const v = videoRef.current;
+                        if (!v) return;
+                        v.muted = true;
+                        v.playsInline = true;
+                        v.play().catch(() => {});
+                        autoplayTimerRef.current = null;
+                    }, 1000);
+                } else {
+                    clearAutoplayTimer();
+                    if (videoRef.current) {
+                        videoRef.current.pause();
+                    }
+                }
+            },
+            { threshold: [0, 0.25, 0.45, 0.5, 0.75, 1], rootMargin: '0px' }
+        );
+
+        observer.observe(el);
+        return () => {
+            clearAutoplayTimer();
+            observer.disconnect();
+        };
+    }, [src]);
+
+    const togglePlay = () => {
+        const v = videoRef.current;
+        if (!v) return;
+        if (isPlaying) {
+            v.pause();
+        } else {
+            v.play().catch(() => {});
+        }
+    };
+
+    return (
+        <div ref={wrapRef} className={`video-player-pro ${isPlaying ? 'playing' : ''}`}>
+            <video
+                ref={videoRef}
+                src={src}
+                controls
+                preload="metadata"
+                className="video-element-pro"
+                controlsList="nodownload"
+                playsInline
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)}
+            >
+                Votre navigateur ne supporte pas les vidéos.
+            </video>
+            <div
+                className="video-control-overlay"
+                role="button"
+                tabIndex={0}
+                aria-label={isPlaying ? 'Mettre en pause' : 'Lire la vidéo'}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    togglePlay();
+                }}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        togglePlay();
+                    }
+                }}
+            >
+                <div className="play-icon" />
+                <div className="pause-icon" />
+            </div>
+            <div className="video-overlay-gradient" aria-hidden />
+        </div>
+    );
+};
+
 // Fonction helper pour afficher les médias (images, vidéos, documents et localisations)
 const MediaDisplay = ({ mediaUrl, mediaType, alt = "Media", filename = null, location = null }) => {
     const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
-    const [isPlaying, setIsPlaying] = React.useState(false);
-    const videoRef = React.useRef(null);
     
     if (!mediaUrl && !location) return null;
     
@@ -182,37 +343,7 @@ const MediaDisplay = ({ mediaUrl, mediaType, alt = "Media", filename = null, loc
     return (
         <div className="post-media-fb">
             {mediaType === 'video' ? (
-                <div className={`video-player-pro ${isPlaying ? 'playing' : ''}`}>
-                    <video 
-                        ref={videoRef}
-                        src={fullUrl} 
-                        controls 
-                        preload="metadata"
-                        className="video-element-pro"
-                        controlsList="nodownload"
-                        onPlay={() => setIsPlaying(true)}
-                        onPause={() => setIsPlaying(false)}
-                        onEnded={() => setIsPlaying(false)}
-                    >
-                        Votre navigateur ne supporte pas les vidéos.
-                    </video>
-                    <div 
-                        className="video-control-overlay"
-                        onClick={() => {
-                            if (videoRef.current) {
-                                if (isPlaying) {
-                                    videoRef.current.pause();
-                                } else {
-                                    videoRef.current.play();
-                                }
-                            }
-                        }}
-                    >
-                        <div className="play-icon"></div>
-                        <div className="pause-icon"></div>
-                    </div>
-                    <div className="video-overlay-gradient"></div>
-                </div>
+                <PostFeedVideo src={fullUrl} />
             ) : mediaType === 'document' ? (
                 <div className="document-card-pro">
                     <div className="document-card-header">
@@ -247,7 +378,33 @@ const MediaDisplay = ({ mediaUrl, mediaType, alt = "Media", filename = null, loc
     );
 };
 
-// Fonction pour générer l'alias automatiquement
+/** Aperçu carré type grille profil (Instagram) */
+const getProfilePostThumb = (post) => {
+    const effective = !post.content && post.original_post ? post.original_post : post;
+    const url = effective?.media_url;
+    const mediaType = effective?.media_type;
+    if (!url) {
+        const t = (effective?.content || '').trim();
+        return { type: 'text', preview: t.slice(0, 120) };
+    }
+    if (mediaType === 'images') {
+        try {
+            const arr = typeof url === 'string' ? JSON.parse(url) : url;
+            const first = Array.isArray(arr) && arr.length ? arr[0] : null;
+            return first ? { type: 'image', src: getAvatarUrl(first) } : { type: 'text', preview: '' };
+        } catch {
+            return { type: 'image', src: getAvatarUrl(url) };
+        }
+    }
+    if (mediaType === 'video' || (typeof url === 'string' && /\.(mp4|webm|mov|avi)$/i.test(url))) {
+        return { type: 'video', src: getAvatarUrl(url) };
+    }
+    if (mediaType === 'document') {
+        return { type: 'doc' };
+    }
+    return { type: 'image', src: getAvatarUrl(url) };
+};
+
 const generateAlias = (user) => {
   if (!user) return 'utilisateur';
   
@@ -370,6 +527,45 @@ const SocialPostCard = ({
     }, [post.id, post.views_count]);
 
     const postRef = React.useRef(null);
+    const postMenuTriggerRef = useRef(null);
+
+    const [isPostSheetMenu, setIsPostSheetMenu] = useState(
+        () => typeof window !== 'undefined' && window.matchMedia(POST_OVERFLOW_SHEET_MEDIA).matches
+    );
+    const [postMenuPopupPos, setPostMenuPopupPos] = useState({ top: 0, right: 0 });
+
+    useEffect(() => {
+        const mq = window.matchMedia(POST_OVERFLOW_SHEET_MEDIA);
+        const apply = () => setIsPostSheetMenu(mq.matches);
+        apply();
+        mq.addEventListener('change', apply);
+        return () => mq.removeEventListener('change', apply);
+    }, []);
+
+    const updatePostMenuPopupPosition = useCallback(() => {
+        const el = postMenuTriggerRef.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        setPostMenuPopupPos({
+            top: r.bottom + 6,
+            right: Math.max(8, window.innerWidth - r.right)
+        });
+    }, []);
+
+    useLayoutEffect(() => {
+        if (activeMenuId !== post.id || isPostSheetMenu) return;
+        updatePostMenuPopupPosition();
+    }, [activeMenuId, post.id, isPostSheetMenu, updatePostMenuPopupPosition]);
+
+    useEffect(() => {
+        if (activeMenuId !== post.id || isPostSheetMenu) return;
+        window.addEventListener('resize', updatePostMenuPopupPosition);
+        window.addEventListener('scroll', updatePostMenuPopupPosition, true);
+        return () => {
+            window.removeEventListener('resize', updatePostMenuPopupPosition);
+            window.removeEventListener('scroll', updatePostMenuPopupPosition, true);
+        };
+    }, [activeMenuId, post.id, isPostSheetMenu, updatePostMenuPopupPosition]);
 
     useEffect(() => {
         // Ne pas incrémenter si l'utilisateur est l'auteur
@@ -436,7 +632,7 @@ const SocialPostCard = ({
         };
     }, [post.id, authorId, post.author_id]); // Dépendances spécifiques au post
 
-    /* Menu actions post : bottom sheet (portail) façon Instagram */
+    /* Menu actions post : bottom sheet (mobile) ou popup (desktop) */
     useEffect(() => {
         if (activeMenuId !== post.id) return undefined;
         const onKey = (e) => {
@@ -446,13 +642,15 @@ const SocialPostCard = ({
             }
         };
         const prevOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
+        if (isPostSheetMenu) {
+            document.body.style.overflow = 'hidden';
+        }
         window.addEventListener('keydown', onKey);
         return () => {
             document.body.style.overflow = prevOverflow;
             window.removeEventListener('keydown', onKey);
         };
-    }, [activeMenuId, post.id, setActiveMenuId, setActiveShareMenuId]);
+    }, [activeMenuId, post.id, setActiveMenuId, setActiveShareMenuId, isPostSheetMenu]);
 
     // DETECT PURE REPOST (No content + has original post)
     const isPureRepost = !post.content && post.original_post;
@@ -508,15 +706,17 @@ const SocialPostCard = ({
                                     ) : (
                                         // USER NAME as MAIN
                                         <>
-                                            <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)}>
-                                                {post.original_post.author?.first_name
-                                                    ? `${post.original_post.author.first_name} ${post.original_post.author.last_name}`
-                                                    : post.original_post.author?.name}
-                                                {post.original_post.author?.badge_type && (
-                                                    <BadgeIcon type={post.original_post.author.badge_type} size={40} />
-                                                )}
+                                            <div className="author-name-elite-stack">
+                                                <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)}>
+                                                    {post.original_post.author?.first_name
+                                                        ? `${post.original_post.author.first_name} ${post.original_post.author.last_name}`
+                                                        : post.original_post.author?.name}
+                                                    {post.original_post.author?.badge_type && (
+                                                        <BadgeIcon type={post.original_post.author.badge_type} size={40} />
+                                                    )}
+                                                </span>
                                                 <span className="author-alias-twitter">@{generateAlias(post.original_post.author)}</span>
-                                            </span>
+                                            </div>
                                         </>
                                     )}
                                 </div>
@@ -639,20 +839,10 @@ const SocialPostCard = ({
         setActiveShareMenuId(null);
     };
 
-    const postOverflowMenu =
-        activeMenuId === post.id
-            ? createPortal(
-                  <>
-                      <div className="post-menu-backdrop post-menu-backdrop--sheet" role="presentation" aria-hidden onClick={closePostOverflowMenu} />
-                      <div
-                          className="post-sheet post-sheet--ig"
-                          role="dialog"
-                          aria-modal="true"
-                          aria-label="Actions du post"
-                          onClick={(e) => e.stopPropagation()}
-                      >
-                          <div className="post-sheet__handle" aria-hidden />
-                          <div className="post-dropdown post-dropdown--ig post-dropdown--sheet" role="menu">
+    const postMediaDownload = getPostMediaDownloadInfo(post);
+
+    const postOverflowMenuItems = (
+                          <>
                           {canDelete && (
                               <button type="button" className="dropdown-item danger" role="menuitem" onClick={() => handleDeletePost(post.id)}>
                                   <Trash2 size={18} strokeWidth={2} aria-hidden />
@@ -669,6 +859,20 @@ const SocialPostCard = ({
                               <Link size={18} strokeWidth={2} aria-hidden />
                               <span>Copier le lien</span>
                           </button>
+                          {postMediaDownload && (
+                              <button
+                                  type="button"
+                                  className="dropdown-item"
+                                  role="menuitem"
+                                  onClick={() => {
+                                      triggerPostMediaDownload(postMediaDownload.url, postMediaDownload.filename);
+                                      closePostOverflowMenu();
+                                  }}
+                              >
+                                  <Download size={18} strokeWidth={2} aria-hidden />
+                                  <span>Télécharger</span>
+                              </button>
+                          )}
                           <div className="dropdown-item-with-submenu">
                               <button
                                   type="button"
@@ -747,11 +951,45 @@ const SocialPostCard = ({
                               <Flag size={18} strokeWidth={2} aria-hidden />
                               <span>Signaler le post</span>
                           </button>
+                          </>
+    );
+
+    const postOverflowMenu =
+        activeMenuId === post.id
+            ? isPostSheetMenu
+                ? createPortal(
+                      <>
+                          <div className="post-menu-backdrop post-menu-backdrop--sheet" role="presentation" aria-hidden onClick={closePostOverflowMenu} />
+                          <div
+                              className="post-sheet post-sheet--ig"
+                              role="dialog"
+                              aria-modal="true"
+                              aria-label="Actions du post"
+                              onClick={(e) => e.stopPropagation()}
+                          >
+                              <div className="post-sheet__handle" aria-hidden />
+                              <div className="post-dropdown post-dropdown--ig post-dropdown--sheet" role="menu">
+                                  {postOverflowMenuItems}
+                              </div>
                           </div>
-                      </div>
-                  </>,
-                  document.body
-              )
+                      </>,
+                      document.body
+                  )
+                : createPortal(
+                      <>
+                          <div className="post-menu-backdrop" role="presentation" aria-hidden onClick={closePostOverflowMenu} />
+                          <div
+                              className="post-dropdown post-dropdown--ig post-dropdown--portal-popup"
+                              role="menu"
+                              aria-label="Actions du post"
+                              style={{ top: postMenuPopupPos.top, right: postMenuPopupPos.right }}
+                              onClick={(e) => e.stopPropagation()}
+                          >
+                              {postOverflowMenuItems}
+                          </div>
+                      </>,
+                      document.body
+                  )
             : null;
 
     return (
@@ -780,15 +1018,17 @@ const SocialPostCard = ({
                     </div>
                     <div className="author-info-fb">
                         <div className="author-name-row">
-                            <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
-                                {post.author?.first_name
-                                    ? `${post.author.first_name} ${post.author.last_name}`
-                                    : (post.author?.name || 'Utilisateur Brainet')}
-                                {post.author?.badge_type && (
-                                    <BadgeIcon type={post.author.badge_type} size={40} />
-                                )}
+                            <div className="author-name-elite-stack">
+                                <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
+                                    {post.author?.first_name
+                                        ? `${post.author.first_name} ${post.author.last_name}`
+                                        : (post.author?.name || 'Utilisateur Brainet')}
+                                    {post.author?.badge_type && (
+                                        <BadgeIcon type={post.author.badge_type} size={40} />
+                                    )}
+                                </span>
                                 <span className="author-alias-twitter">@{generateAlias(post.author)}</span>
-                            </span>
+                            </div>
                             {post.author_type === 'organization' && (
                                 <span className="author-type-badge enterprise">PRO</span>
                             )}
@@ -811,11 +1051,12 @@ const SocialPostCard = ({
                     )}
                     <div className="post-menu-container">
                         <button
+                            ref={postMenuTriggerRef}
                             type="button"
                             className="post-menu-trigger"
                             aria-label="Plus d’options"
                             aria-expanded={activeMenuId === post.id}
-                            aria-haspopup="dialog"
+                            aria-haspopup={isPostSheetMenu ? 'dialog' : 'menu'}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 setActiveMenuId(activeMenuId === post.id ? null : post.id);
@@ -1016,9 +1257,12 @@ const SocialFeed = ({
     isPublicView = false, // NEW PROP: Indicates public viewing mode
     onActionClick = null, // NEW PROP: Callback for actions in public mode
     targetPostId = null, // NEW PROP: Specific post to highlight
-    hashtagFilter = null // NEW PROP: Filter posts by hashtag
+    hashtagFilter = null, // NEW PROP: Filter posts by hashtag
+    fullPageComposer = false, // Page plein écran /dashboard/create-post (même UI que l’ancien modal)
+    profilePostsLayout = null // 'grid' = grille carrée type Instagram (page profil)
 }) => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [originalFeed, setOriginalFeed] = useState([]);
     const [feed, setFeed] = useState([]);
     const [pendingPosts, setPendingPosts] = useState([]); // NEW: Posts waiting to be shown
@@ -1033,7 +1277,6 @@ const SocialFeed = ({
     const [selectedDocument, setSelectedDocument] = useState(null);
     const [selectedLocation, setSelectedLocation] = useState(null);
     const [showLocationPicker, setShowLocationPicker] = useState(false);
-    const [showModal, setShowModal] = useState(false);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [newCommunity, setNewCommunity] = useState({ name: '', description: '' });
     /** Barre type Instagram sous « Quoi de neuf » pendant l’envoi */
@@ -1084,22 +1327,44 @@ const SocialFeed = ({
         }
     }, [filterMode, groupId]);
 
-    // Écouter l'événement pour ouvrir le composer depuis StudentGroup
+    // Raccourci legacy : ouvrir la page de publication (ex. intégrations tierces)
     useEffect(() => {
         const handleOpenComposer = (event) => {
-            setShowModal(true);
+            const gid = event.detail?.groupId;
+            if (gid) {
+                navigate(`/dashboard/create-post?group=${encodeURIComponent(gid)}`);
+            } else {
+                navigate('/dashboard/create-post');
+            }
         };
-        
+
         window.addEventListener('openSocialComposer', handleOpenComposer);
-        
+
         return () => {
             window.removeEventListener('openSocialComposer', handleOpenComposer);
         };
-    }, []);
+    }, [navigate]);
 
-    const [searchParams] = useSearchParams();
+    /** Retour depuis /dashboard/create-post/mentions : réinjecter le texte (brouillon transmis par l’état de route). */
+    useEffect(() => {
+        if (!fullPageComposer) return;
+        const patch = location.state?.fromMentionPicker;
+        if (patch && typeof patch.postContent === 'string') {
+            setPostContent(patch.postContent);
+            const search = groupId ? `?group=${encodeURIComponent(groupId)}` : '';
+            navigate(`/dashboard/create-post${search}`, { replace: true, state: {} });
+        }
+    }, [fullPageComposer, location.state, navigate, groupId]);
+
+    const [searchParams, setSearchParams] = useSearchParams();
     const userIdInQuery = searchParams.get('user') || targetUserId;
     const postIdInQuery = searchParams.get('post');
+
+    const clearPostQueryParam = () => {
+        const next = new URLSearchParams(searchParams);
+        next.delete('post');
+        setSearchParams(next, { replace: true });
+    };
 
     useEffect(() => {
         if (userIdInQuery) {
@@ -1481,6 +1746,13 @@ const SocialFeed = ({
         setShowLocationPicker(false);
     };
 
+    const handleOpenMentionPicker = () => {
+        const qs = groupId ? `?group=${encodeURIComponent(groupId)}` : '';
+        navigate(`/dashboard/create-post/mentions${qs}`, {
+            state: { draftPostContent: postContent }
+        });
+    };
+
     const handleCreatePost = async () => {
         if (!postContent.trim() && selectedFiles.length === 0 && !selectedDocument && !selectedVideo && !selectedLocation) return;
         if (publishInFlightRef.current) return;
@@ -1497,8 +1769,6 @@ const SocialFeed = ({
 
         const previewsToRevoke = [...uploadPreviews];
         const videoPrev = videoPreview;
-
-        setShowModal(false);
 
         setPostContent('');
         setSelectedFiles([]);
@@ -1665,6 +1935,14 @@ const SocialFeed = ({
 
             if (showProgressRail) {
                 window.setTimeout(() => setPostUploadProgress(null), 550);
+            }
+
+            if (fullPageComposer) {
+                if (groupId) {
+                    navigate(`/dashboard/group/${groupId}`, { replace: true });
+                } else {
+                    navigate('/dashboard', { replace: true, state: { feedTab: 0 } });
+                }
             }
         } catch (error) {
             console.error('Erreur publication:', error);
@@ -1975,6 +2253,31 @@ const SocialFeed = ({
         return content.includes(searchQuery) || authorStr.toLowerCase().includes(searchQuery);
     });
 
+    const profileGridActive =
+        profilePostsLayout === 'grid' &&
+        userIdInQuery &&
+        filterMode === 'global' &&
+        !groupId &&
+        !isPublicView;
+
+    const highlightPost =
+        profileGridActive && postIdInQuery
+            ? filteredFeed.find((p) => String(p.id) === String(postIdInQuery))
+            : null;
+
+    const gridFeedPosts =
+        profileGridActive && highlightPost
+            ? filteredFeed.filter((p) => String(p.id) !== String(highlightPost.id))
+            : filteredFeed;
+
+    const openPostInProfile = (postId) => {
+        const next = new URLSearchParams(searchParams);
+        next.set('post', String(postId));
+        const uid = searchParams.get('user') || targetUserId;
+        if (uid) next.set('user', String(uid));
+        setSearchParams(next, { replace: false });
+    };
+
     const initRepost = async (post) => {
         // Si en mode public, déclencher le callback d'action
         if (isPublicView && onActionClick) {
@@ -2064,6 +2367,87 @@ const SocialFeed = ({
         }
     };
 
+    if (fullPageComposer) {
+        if (isPublicView || !user) {
+            return null;
+        }
+        const backTarget = groupId ? `/dashboard/group/${groupId}` : '/dashboard';
+        return (
+            <div className="search-page create-post-page--full">
+                {postUploadProgress && (
+                    <div
+                        className={`post-upload-progress-instagram${postUploadProgress.percent >= 100 ? ' post-upload-progress-instagram--done' : ''}`}
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.min(100, Math.round(postUploadProgress.percent || 0))}
+                        aria-label="Envoi de la publication"
+                    >
+                        <div
+                            className="post-upload-progress-instagram__fill"
+                            style={{
+                                transform: `scaleX(${Math.min(1, Math.max(0.04, (postUploadProgress.percent || 0) / 100))})`
+                            }}
+                        />
+                    </div>
+                )}
+                {feedNotice && (
+                    <div className={`social-feed-notice social-feed-notice--${feedNotice.tone}`} role="status">
+                        {feedNotice.message}
+                    </div>
+                )}
+                <div className="search-page__inner create-post-page__inner--full">
+                    <header className="search-page__header create-post-page__header--minimal">
+                        <div className="search-page__title-row create-post-page__title-row--solo">
+                            <h1 className="search-page__title">Créer un post</h1>
+                        </div>
+                    </header>
+
+                    <div className="search-page__body create-post-page__body">
+                        <SocialFeedComposerBody
+                            variant="searchPage"
+                            idPrefix="page"
+                            user={user}
+                            displayName={displayName}
+                            authorId={authorId}
+                            postContent={postContent}
+                            setPostContent={setPostContent}
+                            uploadPreviews={uploadPreviews}
+                            currentImageIndex={currentImageIndex}
+                            prevImage={prevImage}
+                            nextImage={nextImage}
+                            goToImage={goToImage}
+                            removeImage={removeImage}
+                            selectedFiles={selectedFiles}
+                            selectedVideo={selectedVideo}
+                            videoPreview={videoPreview}
+                            clearVideo={() => {
+                                setSelectedVideo(null);
+                                setVideoPreview(null);
+                            }}
+                            selectedDocument={selectedDocument}
+                            clearDocument={() => setSelectedDocument(null)}
+                            selectedLocation={selectedLocation}
+                            clearLocation={() => setSelectedLocation(null)}
+                            handleFileSelect={handleFileSelect}
+                            handleVideoSelect={handleVideoSelect}
+                            handleDocumentSelect={handleDocumentSelect}
+                            handleLocationSelect={handleLocationSelect}
+                            handleCreatePost={handleCreatePost}
+                            onOpenMentionPicker={handleOpenMentionPicker}
+                            onCancel={() => navigate(backTarget)}
+                        />
+                    </div>
+                </div>
+                <LocationPicker
+                    isOpen={showLocationPicker}
+                    onClose={() => setShowLocationPicker(false)}
+                    onLocationSelect={handleLocationPicked}
+                />
+            </div>
+        );
+    }
+
     return (
         <div className="social-feed-container">
             {feedNotice && (
@@ -2129,11 +2513,11 @@ const SocialFeed = ({
                 <div className="fb-feed-top-bar post-composer-shell">
                     <div
                         className="fb-composer-trigger post-composer-trigger"
-                        onClick={() => setShowModal(true)}
+                        onClick={() => navigate('/dashboard/create-post')}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault();
-                                setShowModal(true);
+                                navigate('/dashboard/create-post');
                             }
                         }}
                         role="button"
@@ -2233,237 +2617,6 @@ const SocialFeed = ({
                 document.body
             )}
 
-            {/* MODAL: POST COMPOSER */}
-            {showModal && createPortal(
-                <div className="social-feed-modal-overlay post-composer-overlay" onClick={() => setShowModal(false)}>
-                    <div
-                        className="social-feed-modal-content post-composer-modal"
-                        onClick={(e) => e.stopPropagation()}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="post-composer-title"
-                    >
-                        <div className="modal-header-fb post-composer-modal__header">
-                            <div className="post-composer-modal__headline">
-                                <p className="post-composer-modal__eyebrow" id="post-composer-eyebrow">
-                                    Nouvelle publication
-                                </p>
-                                <h3 id="post-composer-title">Créer un post</h3>
-                            </div>
-                            <button
-                                type="button"
-                                className="modal-close-btn post-composer-modal__close"
-                                onClick={() => setShowModal(false)}
-                                aria-label="Fermer"
-                            >
-                                <X size={20} strokeWidth={2} />
-                            </button>
-                        </div>
-                        <div className="modal-body-fb post-composer-modal__body">
-                            <div className="modal-user-row post-composer-identity">
-                                <div className="user-avatar-fb post-composer-identity__avatar">
-                                    {user?.avatar_url ? (
-                                        <img src={getAvatarUrl(user.avatar_url)} alt="" />
-                                    ) : (
-                                        <User size={22} strokeWidth={2} aria-hidden />
-                                    )}
-                                </div>
-                                <div className="modal-user-info">
-                                    <strong className="post-composer-identity__name">{displayName}</strong>
-                                    <span className="post-visibility post-composer-visibility">
-                                        <Globe size={12} strokeWidth={2} aria-hidden />
-                                        Visible par tout le réseau Brainet
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="post-composer-editor-wrap">
-                            <RichTextEditor
-                                value={postContent}
-                                onChange={setPostContent}
-                                placeholder={`Quoi de neuf, ${user?.first_name || user?.firstName || user?.name?.split(' ')[0] || 'vous'} ?`}
-                                maxLength={500}
-                                authorId={authorId}
-                            />
-                            
-                            {/* CARROUSEL D'IMAGES */}
-                            {uploadPreviews.length > 0 && (
-                                <div className="image-carousel-container">
-                                    <div className="carousel-main">
-                                        <img 
-                                            src={uploadPreviews[currentImageIndex]} 
-                                            alt={`Preview ${currentImageIndex + 1}`} 
-                                            className="carousel-image"
-                                        />
-                                        
-                                        {/* Boutons de navigation */}
-                                        {uploadPreviews.length > 1 && (
-                                            <>
-                                                <button className="carousel-btn carousel-prev" onClick={prevImage}>
-                                                    ‹
-                                                </button>
-                                                <button className="carousel-btn carousel-next" onClick={nextImage}>
-                                                    ›
-                                                </button>
-                                            </>
-                                        )}
-                                        
-                                        {/* Bouton supprimer l'image actuelle */}
-                                        <button 
-                                            className="carousel-remove-btn" 
-                                            onClick={() => removeImage(currentImageIndex)}
-                                            title="Supprimer cette image"
-                                        >
-                                            <X size={16} />
-                                        </button>
-                                        
-                                        {/* Compteur d'images */}
-                                        <div className="carousel-counter">
-                                            {currentImageIndex + 1} / {uploadPreviews.length}
-                                        </div>
-                                    </div>
-                                    
-                                    {/* Points de navigation */}
-                                    {uploadPreviews.length > 1 && (
-                                        <div className="carousel-dots">
-                                            {uploadPreviews.map((_, index) => (
-                                                <button
-                                                    key={index}
-                                                    className={`carousel-dot ${index === currentImageIndex ? 'active' : ''}`}
-                                                    onClick={() => goToImage(index)}
-                                                    aria-label={`Aller à l'image ${index + 1}`}
-                                                />
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                            
-                            {/* VIDEO PREVIEW */}
-                            {selectedVideo && videoPreview && (
-                                <div className="preview-container">
-                                    <div className="video-preview-modal">
-                                        <video 
-                                            src={videoPreview} 
-                                            controls 
-                                            style={{ 
-                                                width: '100%', 
-                                                maxHeight: '400px', 
-                                                borderRadius: '12px',
-                                                backgroundColor: '#000'
-                                            }}
-                                        />
-                                        <div className="video-info">
-                                            <Video size={20} />
-                                            <span>{selectedVideo.name}</span>
-                                        </div>
-                                    </div>
-                                    <button className="remove-btn" onClick={() => {
-                                        setSelectedVideo(null);
-                                        setVideoPreview(null);
-                                    }}>
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            )}
-                            
-                            {/* DOCUMENT PREVIEW */}
-                            {selectedDocument && (
-                                <div className="preview-container">
-                                    <div className="document-preview-modal">
-                                        <FileText size={32} />
-                                        <span>{selectedDocument?.name}</span>
-                                    </div>
-                                    <button className="remove-btn" onClick={() => setSelectedDocument(null)}>
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            )}
-                            
-                            {/* LOCATION PREVIEW */}
-                            {selectedLocation && (
-                                <div className="preview-container">
-                                    <div className="location-preview-modal-gps">
-                                        <MapPin size={32} />
-                                        <div className="location-info-gps">
-                                            <div className="location-coords-preview">
-                                                📍 {selectedLocation.latitude}, {selectedLocation.longitude}
-                                            </div>
-                                            {selectedLocation.address && selectedLocation.address !== `${selectedLocation.latitude}, ${selectedLocation.longitude}` && (
-                                                <div className="location-address-preview">{selectedLocation.address}</div>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <button className="remove-btn" onClick={() => setSelectedLocation(null)}>
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            )}
-                            </div>
-                        </div>
-                        <div className="modal-footer-fb post-composer-modal__footer">
-                            <div className="modal-tools-icons post-composer-toolbar" role="toolbar" aria-label="Pièces jointes et localisation">
-                                <div className="modal-tool-icon post-composer-tool">
-                                    <input
-                                        type="file"
-                                        id="modal-media"
-                                        hidden
-                                        accept="image/*"
-                                        multiple
-                                        onChange={handleFileSelect}
-                                    />
-                                    <label htmlFor="modal-media" className="post-composer-tool__btn" title={`Photos (${selectedFiles.length}/10)`}>
-                                        <ImageIcon size={20} strokeWidth={2} />
-                                        <span className="post-composer-tool__label">Photos</span>
-                                        {selectedFiles.length > 0 && <span className="file-count-badge">{selectedFiles.length}</span>}
-                                    </label>
-                                </div>
-                                <div className="modal-tool-icon post-composer-tool">
-                                    <input
-                                        type="file"
-                                        id="modal-video"
-                                        hidden
-                                        accept="video/*"
-                                        onChange={handleVideoSelect}
-                                    />
-                                    <label htmlFor="modal-video" className="post-composer-tool__btn" title={`Vidéo (max ${formatMaxVideoSizeLabel()}, ${formatMaxVideoDurationLabel()})`}>
-                                        <Video size={20} strokeWidth={2} />
-                                        <span className="post-composer-tool__label">Vidéo</span>
-                                        {selectedVideo && <span className="file-count-badge">1</span>}
-                                    </label>
-                                </div>
-                                <div className="modal-tool-icon post-composer-tool">
-                                    <input type="file" id="modal-document" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf" onChange={handleDocumentSelect} />
-                                    <label htmlFor="modal-document" className="post-composer-tool__btn" title="Document">
-                                        <FileText size={20} strokeWidth={2} />
-                                        <span className="post-composer-tool__label">Fichier</span>
-                                    </label>
-                                </div>
-                                <div className="modal-tool-icon post-composer-tool">
-                                    <button
-                                        type="button"
-                                        className="post-composer-tool__btn post-composer-tool__btn--location"
-                                        onClick={handleLocationSelect}
-                                        title="Localisation"
-                                    >
-                                        <MapPin size={20} strokeWidth={2} />
-                                        <span className="post-composer-tool__label">Lieu</span>
-                                    </button>
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                className="fb-post-btn-modal post-composer-publish"
-                                disabled={!postContent.trim() && selectedFiles.length === 0 && !selectedVideo && !selectedDocument && !selectedLocation}
-                                onClick={handleCreatePost}
-                            >
-                                Publier
-                            </button>
-                        </div>
-                    </div>
-                </div>,
-                document.body
-            )}
-
             {/* FEED STREAM */}
             <div className="feed-stream-v2">
                 {/* NEW POSTS NOTIFICATION BAR - Ne pas afficher dans la vue Communautés ou Following */}
@@ -2548,39 +2701,70 @@ const SocialFeed = ({
                         // Convertir en array et trier par date du dernier post (plus récent en premier)
                         const sortedCommunities = Array.from(communitiesMap.values())
                             .sort((a, b) => b.latestPostDate - a.latestPostDate);
-                        
-                        // Si aucune communauté n'est disponible
+
+                        const hubHero = (
+                            <header className="feed-communities-hero">
+                                <div className="feed-communities-hero__accent" aria-hidden />
+                                <div className="feed-communities-hero__inner">
+                                    <div className="feed-communities-hero__row">
+                                        <div className="feed-communities-hero__brand">
+                                            <Globe size={20} strokeWidth={2} className="feed-communities-hero__glyph" aria-hidden />
+                                            <span className="feed-communities-hero__eyebrow">Brainet · cercles ouverts</span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            className="feed-communities-hero__link"
+                                            onClick={() => navigate('/dashboard/communities')}
+                                        >
+                                            Explorateur complet
+                                            <ArrowUpRight size={16} strokeWidth={2} aria-hidden />
+                                        </button>
+                                    </div>
+                                    <h2 className="feed-communities-hero__title">Communautés publiques</h2>
+                                    <p className="feed-communities-hero__lede">
+                                        Même esprit que la page Communautés : explorez les thèmes, rejoignez un groupe ou
+                                        ouvrez l’explorateur pour recherche et filtres avancés.
+                                    </p>
+                                    {sortedCommunities.length > 0 ? (
+                                        <p className="feed-communities-hero__meta">
+                                            {sortedCommunities.length} espace{sortedCommunities.length > 1 ? 's' : ''}{' '}
+                                            {sortedCommunities.length > 1 ? 'listés' : 'listé'}
+                                        </p>
+                                    ) : null}
+                                </div>
+                            </header>
+                        );
+
                         if (sortedCommunities.length === 0) {
                             return (
-                                <div className="feed-view-shell feed-view-communities feed-view-communities--empty">
-                                    <div className="feed-view-hero">
-                                        <div className="feed-view-hero-inner">
-                                            <span className="feed-view-kicker">Communautés</span>
-                                            <h2 className="feed-view-title">Espaces thématiques</h2>
-                                            <p className="feed-view-sub">Découvrez des groupes publics et rejoignez les conversations qui vous intéressent.</p>
+                                <div className="feed-view-shell feed-view-communities feed-view-communities--empty feed-communities-hub-root">
+                                    {hubHero}
+                                    <div className="feed-communities-empty">
+                                        <div className="feed-communities-empty__visual" aria-hidden>
+                                            <Users size={40} strokeWidth={1.35} />
                                         </div>
-                                    </div>
-                                    <div className="communities-empty-panel fadeIn">
-                                        <div className="empty-icon-wrap-pro">
-                                            <Users size={36} strokeWidth={1.25} />
-                                        </div>
-                                        <h3 className="communities-empty-title">Aucune communauté pour l’instant</h3>
-                                        <p className="communities-empty-text">Les espaces publics apparaîtront ici lorsqu’ils seront disponibles.</p>
+                                        <h3 className="feed-communities-empty__title">Aucun cercle pour l’instant</h3>
+                                        <p className="feed-communities-empty__text">
+                                            Les communautés publiques apparaîtront ici. En attendant, ouvrez l’explorateur
+                                            pour parcourir le réseau Brainet.
+                                        </p>
+                                        <button
+                                            type="button"
+                                            className="feed-communities-empty__cta"
+                                            onClick={() => navigate('/dashboard/communities')}
+                                        >
+                                            Ouvrir l’explorateur
+                                            <ArrowUpRight size={18} strokeWidth={2} aria-hidden />
+                                        </button>
                                     </div>
                                 </div>
                             );
                         }
 
                         return (
-                            <div className="feed-view-shell feed-view-communities">
-                                <div className="feed-view-hero">
-                                    <div className="feed-view-hero-inner">
-                                        <span className="feed-view-kicker">Explorer</span>
-                                        <h2 className="feed-view-title">Communautés publiques</h2>
-                                        <p className="feed-view-sub">Rejoignez un cercle thématique et suivez les échanges les plus récents.</p>
-                                    </div>
-                                </div>
-                                <div className="communities-discovery-grid">
+                            <div className="feed-view-shell feed-view-communities feed-communities-hub-root">
+                                {hubHero}
+                                <div className="communities-discovery-grid feed-communities-grid">
                                     {sortedCommunities.map(({ community, latestPost, postsCount }) => {
                                         const isJoined = groups.some(g => String(g.group?.id) === String(community.id));
 
@@ -2607,12 +2791,101 @@ const SocialFeed = ({
                         <div className="empty-icon-wrapper">
                             <Wind size={48} strokeWidth={1.5} />
                         </div>
-                        <h3>SILENCE ACADÉMIQUE</h3>
+                        <h3>{profileGridActive ? 'Aucune publication' : 'SILENCE ACADÉMIQUE'}</h3>
                         <p>
-                            {filterMode === 'global'
-                                ? "Aucun partage n'a encore été publié sur le réseau. Soyez le premier à inspirer la communauté."
-                                : "Vos cercles de recherche sont calmes pour le moment. Lancez une discussion stratégique !"}
+                            {profileGridActive
+                                ? 'Les publications de ce profil apparaîtront ici sous forme de grille.'
+                                : filterMode === 'global'
+                                  ? "Aucun partage n'a encore été publié sur le réseau. Soyez le premier à inspirer la communauté."
+                                  : 'Vos cercles de recherche sont calmes pour le moment. Lancez une discussion stratégique !'}
                         </p>
+                    </div>
+                ) : profileGridActive ? (
+                    <div className="profile-feed-grid-mode">
+                        {highlightPost && (
+                            <div className="profile-feed-highlight" id={`post-${highlightPost.id}`}>
+                                <div className="profile-feed-highlight-bar">
+                                    <button type="button" className="profile-feed-highlight-close" onClick={clearPostQueryParam}>
+                                        Fermer
+                                    </button>
+                                </div>
+                                <SocialPostCard
+                                    post={highlightPost}
+                                    user={user}
+                                    authorId={authorId}
+                                    authorType={authorType}
+                                    activeMenuId={activeMenuId}
+                                    setActiveMenuId={setActiveMenuId}
+                                    activeShareMenuId={activeShareMenuId}
+                                    setActiveShareMenuId={setActiveShareMenuId}
+                                    handleLike={handleLike}
+                                    handleToggleFollow={handleToggleFollow}
+                                    copyToClipboard={copyToClipboard}
+                                    handleShare={handleShare}
+                                    toggleComments={toggleComments}
+                                    initRepost={initRepost}
+                                    activeCommentPostId={activeCommentPostId}
+                                    postComments={postComments}
+                                    commentText={commentText}
+                                    setCommentText={setCommentText}
+                                    handleAddComment={handleAddComment}
+                                    handleDeletePost={handleDeletePost}
+                                    navigate={navigate}
+                                    groupAdminId={groupAdminId}
+                                    handleTogglePin={handleTogglePin}
+                                    handleToggleBookmark={handleToggleBookmark}
+                                    userJoinedGroups={groups}
+                                    handleJoinPublic={handleJoinPublic}
+                                    isPublicView={isPublicView}
+                                    onActionClick={onActionClick}
+                                    showFeedNotice={showFeedNotice}
+                                />
+                            </div>
+                        )}
+                        <div className="profile-posts-grid" role="list">
+                            {gridFeedPosts.map((post) => {
+                                const thumb = getProfilePostThumb(post);
+                                return (
+                                    <button
+                                        key={post.id}
+                                        type="button"
+                                        className="profile-posts-grid-cell"
+                                        role="listitem"
+                                        onClick={() => openPostInProfile(post.id)}
+                                        aria-label="Ouvrir la publication"
+                                    >
+                                        {thumb.type === 'image' && (
+                                            <img src={thumb.src} alt="" className="profile-posts-grid-img" loading="lazy" decoding="async" />
+                                        )}
+                                        {thumb.type === 'video' && (
+                                            <>
+                                                <video
+                                                    src={thumb.src}
+                                                    className="profile-posts-grid-video"
+                                                    muted
+                                                    playsInline
+                                                    preload="metadata"
+                                                    aria-hidden
+                                                />
+                                                <span className="profile-posts-grid-badge" aria-hidden>
+                                                    <Video size={18} strokeWidth={2.25} />
+                                                </span>
+                                            </>
+                                        )}
+                                        {thumb.type === 'doc' && (
+                                            <span className="profile-posts-grid-fallback profile-posts-grid-fallback--doc">
+                                                <FileText size={28} strokeWidth={1.75} aria-hidden />
+                                            </span>
+                                        )}
+                                        {thumb.type === 'text' && (
+                                            <span className="profile-posts-grid-fallback profile-posts-grid-fallback--text">
+                                                {thumb.preview || 'Publication'}
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 ) : (
                     filteredFeed.map(post => (

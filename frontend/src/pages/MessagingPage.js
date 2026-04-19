@@ -39,6 +39,59 @@ import {
 } from '../constants/uploadLimits';
 import './MessagingPage.css';
 
+/**
+ * Complète les noms depuis les mêmes routes que le profil (uid ou id PK).
+ * Utile si l’API messagerie renvoie encore « Membre » (mismatch id / RLS, etc.).
+ */
+async function enrichConversationsWithPeerNames(conversations) {
+    const list = Array.isArray(conversations) ? conversations : [];
+    return Promise.all(
+        list.map(async (conv) => {
+            const p = conv?.otherParticipant;
+            if (!p?.id) return conv;
+            const rawName = p.name && String(p.name).trim();
+            const isPlaceholder =
+                !rawName ||
+                rawName === 'Membre' ||
+                rawName === 'Utilisateur Brainet' ||
+                /^Brainet ID:/i.test(rawName);
+            if (!isPlaceholder) return conv;
+            try {
+                if (p.user_type === 'organization') {
+                    const { data } = await axios.get(`/organization/${p.id}`);
+                    if (data?.name) {
+                        return {
+                            ...conv,
+                            otherParticipant: { ...p, name: data.name }
+                        };
+                    }
+                } else {
+                    const { data } = await axios.get(`/students/${p.id}`);
+                    const name =
+                        (data?.displayName && String(data.displayName).trim()) ||
+                        [data?.firstName, data?.lastName].filter(Boolean).join(' ').trim() ||
+                        (data?.email && data.email.split('@')[0]);
+                    if (name) {
+                        return {
+                            ...conv,
+                            otherParticipant: {
+                                ...p,
+                                name,
+                                first_name: data.firstName,
+                                last_name: data.lastName,
+                                avatar_url: data.avatar_url || p.avatar_url
+                            }
+                        };
+                    }
+                }
+            } catch {
+                /* ignore */
+            }
+            return conv;
+        })
+    );
+}
+
 const MessagingPage = () => {
     const { user, role } = useAuth();
     const [searchParams] = useSearchParams();
@@ -101,7 +154,7 @@ const MessagingPage = () => {
             try {
                 // 1. Récupération de la liste
                 const res = await axios.get(`/messages/conversations/${user.id}`);
-                const currentConvs = res.data;
+                const currentConvs = await enrichConversationsWithPeerNames(res.data);
                 setConversations(currentConvs);
 
                 // 2. Vérification s'il y a une demande d'ouverture automatique
@@ -120,7 +173,7 @@ const MessagingPage = () => {
 
                     const conversationId = initRes.data.conversationId;
                     const refreshRes = await axios.get(`/messages/conversations/${user.id}`);
-                    const updatedConvs = refreshRes.data;
+                    const updatedConvs = await enrichConversationsWithPeerNames(refreshRes.data);
                     setConversations(updatedConvs);
 
                     const targetConv = updatedConvs.find(c => String(c.id) === String(conversationId));
@@ -161,7 +214,13 @@ const MessagingPage = () => {
     const fetchConversations = async () => {
         try {
             const res = await axios.get(`/messages/conversations/${user.id}`);
-            setConversations(res.data);
+            const enriched = await enrichConversationsWithPeerNames(res.data);
+            setConversations(enriched);
+            setActiveConv((prev) => {
+                if (!prev) return null;
+                const next = enriched.find((c) => String(c.id) === String(prev.id));
+                return next || prev;
+            });
             setLoading(false);
         } catch (error) {
             console.error('Error fetching conversations:', error);
@@ -405,20 +464,19 @@ const MessagingPage = () => {
         setShowEmojiPicker(false);
     };
 
-    // Helper for User ID display
     const getDisplayName = (participant) => {
-        if (participant?.name && participant.name.trim() !== '' && participant.name !== 'Utilisateur Brainet') {
-            return participant.name;
-        }
-        return `Brainet ID: ${participant?.id?.substring(0, 8).toUpperCase() || '#'}`;
+        if (!participant) return 'Membre';
+        const n = participant.name?.trim();
+        if (n && n !== 'Utilisateur Brainet') return n;
+        const fromParts = [participant.first_name, participant.last_name].filter(Boolean).join(' ').trim();
+        if (fromParts) return fromParts;
+        if (participant.email) return String(participant.email).split('@')[0];
+        return 'Membre';
     };
 
     const getAvatarLetter = (participant) => {
         const displayName = getDisplayName(participant);
-        if (displayName.startsWith('Brainet ID:')) {
-            return '#';
-        }
-        return displayName[0]?.toUpperCase() || '#';
+        return displayName[0]?.toUpperCase() || 'M';
     };
 
     const filteredConversations = (conversations || []).filter(conv => {
@@ -484,7 +542,7 @@ const MessagingPage = () => {
                     {pageNotice.message}
                 </div>
             )}
-            <div className="messaging-container shadow-pro">
+            <div className="messaging-container">
                 {/* SIDEBAR */}
                 <aside className={`messaging-sidebar ${activeConv ? 'hidden-mobile' : ''}`}>
                     <div className="sidebar-header">

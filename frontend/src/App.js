@@ -8,6 +8,8 @@ import Register from './pages/Register';
 import PendingApproval from './pages/PendingApproval';
 import Dashboard from './pages/Dashboard';
 import SearchPage from './pages/SearchPage';
+import CreatePostPage from './pages/CreatePostPage';
+import CreatePostMentionsPage from './pages/CreatePostMentionsPage';
 import Settings from './pages/Settings';
 import Vision from './pages/Vision';
 import Mission from './pages/Mission';
@@ -36,9 +38,9 @@ import Advertising from './pages/Advertising';
 
 import StudentGroup from './pages/StudentGroup';
 import Communities from './pages/Communities';
+import PrivateGroupsPage from './pages/PrivateGroupsPage';
 import Profile from './pages/Profile';
 import ConstellationPage from './pages/ConstellationPage';
-import PrivateGroups from './pages/PrivateGroups';
 import NotificationsPage from './pages/NotificationsPage';
 import MessagingPage from './pages/MessagingPage';
 import CalendarPage from './pages/CalendarPage';
@@ -136,6 +138,8 @@ const MainApp = () => {
         >
           <Route index element={<Dashboard />} />
           <Route path="search" element={<SearchPage />} />
+          <Route path="create-post" element={<CreatePostPage />} />
+          <Route path="create-post/mentions" element={<CreatePostMentionsPage />} />
           <Route path="settings" element={<Settings />} />
           <Route path="admin" element={<AdminSpace />} />
           <Route path="group/:groupId" element={<StudentGroup />} />
@@ -144,7 +148,7 @@ const MainApp = () => {
           <Route path="profile" element={<Profile />} />
           <Route path="profile/:userId" element={<Profile />} />
           <Route path="communities" element={<Communities />} />
-          <Route path="private-groups" element={<PrivateGroups />} />
+          <Route path="private-groups" element={<PrivateGroupsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="favorites" element={<FavoritesPage />} />
           <Route path="feedback" element={<FeedbackPage />} />

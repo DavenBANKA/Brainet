@@ -1,4 +1,5 @@
--- Code d'invitation pour les groupes privés créés par des étudiants (sans entreprise)
+-- Obsolète : colonne retirée via backend/src/config/drop_private_groups_feature.sql
+-- Code d'invitation (ancienne fonctionnalité groupes privés à code)
 ALTER TABLE organization_groups
 ADD COLUMN IF NOT EXISTS invite_code VARCHAR(32);
 

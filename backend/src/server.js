@@ -47,6 +47,7 @@ import badgeRoutes from './routes/badgeRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import postOpenGraphRoutes from './routes/postOpenGraphRoutes.js';
 import pushRoutes from './routes/pushRoutes.js';
+import publicRoutes from './routes/publicRoutes.js';
 import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
 import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
 import { evaluationSystemService } from './services/evaluationSystemService.js';
@@ -69,6 +70,7 @@ app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/push', pushRoutes);
+app.use('/api/public', publicRoutes);
 app.use('/api/modules', moduleRoutes);
 app.use('/api/evaluations', evaluationRoutes);
 app.use('/api/exams', examRoutes);
@@ -95,6 +97,12 @@ app.use('/api/social/search', searchRoutes);
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'API de formation en ligne' });
 });
+
+/** Mini-app « Following » (build : cd following && npm run build) */
+const followingBuildPath = path.resolve(__dirname, '../../following/dist');
+if (fs.existsSync(path.join(followingBuildPath, 'index.html'))) {
+  app.use('/following', express.static(followingBuildPath, { index: 'index.html' }));
+}
 
 /**
  * Un seul processus (API + build CRA) : WhatsApp / LinkedIn reçoivent le HTML OG sur /post/:id.

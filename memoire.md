@@ -43,7 +43,7 @@
 - Build Vite configure avec `base: '/admin/'`.
 - React Router admin utilise `basename="/admin"`.
 - Logo admin charge via `import.meta.env.BASE_URL` pour rester compatible avec le sous-chemin.
-- Deploiement VPS attendu: service PM2 distinct pour le build admin, proxy Nginx `location /admin/` vers un serveur statique interne (port dedie).
+- Deploiement VPS retenu: Nginx sert directement `frontend-creator/dist` sur `location /admin/` (pas de sous-domaine, pas de service public dedie).
 
 ## CI/CD
 - Workflow main-cicd desactive pour eviter execution involontaire sur main.

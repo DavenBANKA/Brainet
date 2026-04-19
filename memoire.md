@@ -130,6 +130,19 @@ Reference: /memories/brainet_deployment.md for quick reference
 - Le service worker / cache navigateur pouvait aussi conserver un ancien bundle.
 - Le probleme n'etait pas une perte de donnees: les posts, commentaires et media existaient bien en base, mais le front ne les resolvait pas correctement.
 
+### Recuperation des Auteurs de Posts
+- Un second probleme a ete detecte sur certains posts: l'auteur affichait `Utilisateur Brainet` alors que le post existait bien.
+- Cause: des anciens posts stockaient parfois `author_id` sous une forme differente du `students.id` (souvent Firebase UID), et la resolution serveur cherchait surtout la colonne `id`.
+- Correctif applique dans `backend/src/services/socialService.js`: `_fetchAuthorProfile()` teste maintenant l'auteur en `students.id` puis en `students.uid`, et fait un fallback inverse uniquement si necessaire.
+- Le code garde le fallback `Utilisateur Brainet` seulement pour les cas reellement orphelins ou sans correspondance fiable.
+- Les nouveaux posts sont valides si le profil auteur existe encore en base: ils remontent avec le vrai nom et ne devraient plus afficher le fallback.
+- Les anciens posts deja orphelins ne doivent pas etre remappes sans source de verite certaine, sinon on risque d'assigner le mauvais auteur.
+
+### Regle Deployment Posts
+- A chaque deploiement futur, verifier que le backend contient bien la logique de resolution `students.id` + `students.uid`.
+- Verifier aussi qu'aucun nouveau fallback runtime ne reintroduit une lecture author vers `Utilisateur Brainet` par defaut dans le frontend.
+- Si un post affiche encore le fallback, c'est en general un ancien enregistrement orphelin, pas un bug des nouveaux posts.
+
 ### Incident Localhost 2026-04 (Detail Exhaustif)
 
 #### Symptomes observes

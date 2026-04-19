@@ -130,7 +130,16 @@ const Login = () => {
                   await loginWithGoogle();
                   navigate(afterLoginPath);
                 } catch (err) {
-                  setError("Erreur lors de la connexion Google");
+                  const code = err?.code || '';
+                  let msg = 'Erreur lors de la connexion Google';
+                  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+                    msg = 'Connexion annulée';
+                  } else if (code === 'auth/unauthorized-domain') {
+                    msg = 'Ce domaine n’est pas autorisé pour la connexion Google (Firebase Console → Authentication → Paramètres → Domaines autorisés).';
+                  } else if (err?.message) {
+                    msg = err.message;
+                  }
+                  setError(msg);
                 } finally {
                   setLoading(false);
                 }

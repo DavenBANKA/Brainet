@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { initializeAuth, getAuth, browserLocalPersistence } from "firebase/auth";
+import { getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDOanVIxAkyccTSfVkb0Y9LrC4QwXLiLrg",
@@ -12,19 +12,14 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-/** Persistance locale : la session survit aux fermetures d’onglet / du navigateur (même machine, même navigateur). */
-let auth;
-try {
-  auth = initializeAuth(app, {
-    persistence: browserLocalPersistence,
-  });
-} catch (e) {
-  if (e?.code === "auth/already-initialized") {
-    auth = getAuth(app);
-  } else {
-    throw e;
-  }
-}
+/**
+ * getAuth + setPersistence : modèle web standard, compatible signInWithPopup (Google).
+ * initializeAuth({ persistence }) seul peut provoquer auth/argument-error avec signInWithPopup (SDK récents).
+ */
+const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence).catch((err) => {
+  console.warn("[Firebase] persistance locale:", err);
+});
 
 export { auth };
 export default app;

@@ -225,15 +225,18 @@ export const AuthProvider = ({ children }) => {
   };
 
   const loginWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    provider.addScope('profile');
+    provider.addScope('email');
     try {
-      const provider = new GoogleAuthProvider();
       const userCredential = await signInWithPopup(auth, provider);
       return {
         user: userCredential.user,
         userType: 'student'
       };
     } catch (error) {
-      console.error("Firebase Google Login Error:", error);
+      console.error("Firebase Google Login Error:", error?.code, error?.message);
       throw error;
     }
   };

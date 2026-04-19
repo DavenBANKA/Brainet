@@ -37,6 +37,14 @@
 - `location /uploads/` proxy vers `localhost:5000` (fichiers media).
 - Le bon point d'entree prod est donc le domaine Nginx, pas les ports exposes directement.
 
+## Frontend admin
+- Frontend distinct: `frontend-creator/`.
+- Chemin public retenu: `https://lebrainet.com/admin/`.
+- Build Vite configure avec `base: '/admin/'`.
+- React Router admin utilise `basename="/admin"`.
+- Logo admin charge via `import.meta.env.BASE_URL` pour rester compatible avec le sous-chemin.
+- Deploiement VPS attendu: service PM2 distinct pour le build admin, proxy Nginx `location /admin/` vers un serveur statique interne (port dedie).
+
 ## CI/CD
 - Workflow main-cicd desactive pour eviter execution involontaire sur main.
 

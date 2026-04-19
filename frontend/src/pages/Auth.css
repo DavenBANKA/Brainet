@@ -41,7 +41,7 @@
 .auth-logo-center img {
   height: 80px;
   width: auto;
-  border-radius: 18px;
+  background: transparent;
 }
 
 .auth-content h1 {
@@ -344,26 +344,12 @@
   height: 70px;
   width: auto;
   z-index: 2;
-  filter: drop-shadow(0 15px 30px rgba(30, 58, 138, 0.25));
+  background: transparent;
   transition: transform 0.5s ease;
 }
 
 .auth-logo-center:hover img {
   transform: scale(1.05);
-}
-
-.auth-logo-center::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 160px;
-  height: 160px;
-  background: radial-gradient(circle, rgba(18, 89, 163, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
-  border-radius: 50%;
-  z-index: 1;
-  pointer-events: none;
 }
 
 /* --- Responsive & Form Layout --- */

@@ -51,7 +51,12 @@ const Layout = () => {
                 <div className="nav-container-elite">
                     <div className="nav-left">
                         <div className="nav-logo" onClick={() => navigate('/')}>
-                            <img src="/logo.png" alt="Brainet" />
+                            <img
+                                src={`${import.meta.env.BASE_URL}logo.png`}
+                                alt=""
+                                className="nav-logo-img"
+                                decoding="async"
+                            />
                         </div>
                     </div>
 

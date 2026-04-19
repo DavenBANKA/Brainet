@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { initializeAuth, getAuth, browserLocalPersistence } from "firebase/auth";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDOanVIxAkyccTSfVkb0Y9LrC4QwXLiLrg",
@@ -11,5 +11,20 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+
+/** Persistance locale : la session survit aux fermetures d’onglet / du navigateur (même machine, même navigateur). */
+let auth;
+try {
+  auth = initializeAuth(app, {
+    persistence: browserLocalPersistence,
+  });
+} catch (e) {
+  if (e?.code === "auth/already-initialized") {
+    auth = getAuth(app);
+  } else {
+    throw e;
+  }
+}
+
+export { auth };
 export default app;

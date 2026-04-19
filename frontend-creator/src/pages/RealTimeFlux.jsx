@@ -107,7 +107,7 @@ const RealTimeFlux = () => {
     return (
         <div style={{
             position: 'absolute',
-            top: '52px',
+            top: '60px',
             left: 0,
             right: 0,
             bottom: 0,

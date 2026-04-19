@@ -1,6 +1,7 @@
 import { supabase } from '../config/supabase.js';
 import { gamificationService } from './gamificationService.js';
 import { studentService } from './studentService.js';
+import { notifyStudentPush } from './pushNotificationService.js';
 
 export const socialService = {
     // === READ ===
@@ -800,6 +801,20 @@ export const socialService = {
                 });
 
             if (error) throw error;
+            try {
+                await notifyStudentPush({
+                    recipientId,
+                    title,
+                    body: message,
+                    data: {
+                        type: type || 'social',
+                        resource_id: resourceId != null ? String(resourceId) : '',
+                        resource_type: resourceType || '',
+                    },
+                });
+            } catch (pushErr) {
+                console.warn('[push] notify (social):', pushErr.message);
+            }
             return true;
         } catch (e) {
             console.error("Failed to create notification:", e);

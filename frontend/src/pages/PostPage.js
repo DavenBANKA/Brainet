@@ -64,10 +64,7 @@ const PostPage = () => {
     // Redirection automatique vers le feed avec le paramètre post
     useEffect(() => {
         if (post) {
-            const target = user
-                ? `/dashboard/social?post=${postId}`
-                : `/social?post=${postId}`;
-            navigate(target, { replace: true });
+            navigate(`/dashboard/social?post=${postId}`, { replace: true });
         }
     }, [post, postId, navigate, user]);
 

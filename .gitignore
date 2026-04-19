@@ -62,3 +62,6 @@ backend/public/uploads/
 # Misc
 .cache/
 .parcel-cache/
+
+# Sauvegardes locales Capacitor Android (ne pas versionner)
+mobile-app/android_incomplete_backup_*/

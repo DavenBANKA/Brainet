@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, AlertCircle } from 'lucide-react';
@@ -18,6 +18,15 @@ const Login = () => {
     if (r && r.startsWith('/') && !r.startsWith('//')) return r;
     return '/dashboard';
   })();
+
+  const accountExistsHint = searchParams.get('message') === 'account_exists';
+
+  useEffect(() => {
+    const e = searchParams.get('email');
+    if (e && e.includes('@')) {
+      setEmail(decodeURIComponent(e.trim()));
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -54,6 +63,15 @@ const Login = () => {
 
           <div className="auth-content">
             <h1>Se connecter</h1>
+
+            {accountExistsHint && (
+              <div className="alert-error" style={{ background: 'rgba(37, 99, 235, 0.12)', borderColor: 'rgba(37, 99, 235, 0.35)' }}>
+                <span>
+                  Un compte existe déjà avec cet e-mail. Entrez votre mot de passe pour retrouver votre espace sur cet
+                  appareil ou navigateur.
+                </span>
+              </div>
+            )}
 
             {error && (
               <div className="alert-error">

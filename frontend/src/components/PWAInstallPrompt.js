@@ -53,7 +53,7 @@ const PWAInstallPrompt = () => {
                 </button>
 
                 <div className="pwa-icon">
-                    <img src="/logo.png" alt="Brainet" />
+                    <img src={`${process.env.PUBLIC_URL || ''}/icon-192.png`} alt="" />
                 </div>
 
                 <div className="pwa-text">

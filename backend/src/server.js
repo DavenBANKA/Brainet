@@ -46,6 +46,7 @@ import fluxRoutes from './routes/fluxRoutes.js';
 import badgeRoutes from './routes/badgeRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import postOpenGraphRoutes from './routes/postOpenGraphRoutes.js';
+import pushRoutes from './routes/pushRoutes.js';
 import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
 import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
 import { evaluationSystemService } from './services/evaluationSystemService.js';
@@ -67,6 +68,7 @@ app.use('/api/analytics', analyticsRoutes); // <--- Added Analytics Routes
 app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/students', studentRoutes);
+app.use('/api/push', pushRoutes);
 app.use('/api/modules', moduleRoutes);
 app.use('/api/evaluations', evaluationRoutes);
 app.use('/api/exams', examRoutes);

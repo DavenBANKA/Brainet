@@ -171,6 +171,11 @@ const Dashboard = () => {
     return () => clearInterval(interval);
   }, [fetchData]);
 
+  const redirectToLogin = useCallback(() => {
+    const r = `${location.pathname}${location.search || ''}`;
+    navigate(`/login?redirect=${encodeURIComponent(r)}`);
+  }, [location.pathname, location.search, navigate]);
+
   useEffect(() => {
     if (targetUserId) {
       navigate(`/dashboard/profile?user=${targetUserId}`, { replace: true });
@@ -203,6 +208,23 @@ const Dashboard = () => {
         <aside className="fb-left-column">
           <div className="sticky-wrapper" ref={leftSidebarRef}>
 
+            {!user ? (
+            <div className="elite-profile-card shadow-pro dashboard-guest-card">
+              <p className="dashboard-guest-card__lead">Même fil que les membres. Connectez-vous pour publier, message et personnaliser votre espace.</p>
+              <div className="dashboard-guest-card__actions">
+                <button type="button" className="dashboard-guest-btn dashboard-guest-btn--primary" onClick={redirectToLogin}>
+                  Se connecter
+                </button>
+                <button
+                  type="button"
+                  className="dashboard-guest-btn dashboard-guest-btn--ghost"
+                  onClick={() => navigate(`/register?redirect=${encodeURIComponent(`${location.pathname}${location.search || ''}`)}`)}
+                >
+                  Créer un compte
+                </button>
+              </div>
+            </div>
+            ) : (
             <div className="elite-profile-card shadow-pro">
               <div className="elite-profile-header">
                 <div className={`elite-avatar-box ${user?.avatar_url ? 'no-bg' : ''}`}>
@@ -332,7 +354,9 @@ const Dashboard = () => {
                 )}
               </nav>
             </div>
+            )}
 
+            {user && (
             <div className="elite-sidebar-widget">
               <h4 className="elite-widget-title">ACTIVITÉ RÉCENTE</h4>
               <div className="elite-streak-plate">
@@ -360,8 +384,7 @@ const Dashboard = () => {
                 </div>
               </div>
             </div>
-
-
+            )}
 
             <div className="linkedin-footer">
               <div className="lnk-links">
@@ -406,6 +429,10 @@ const Dashboard = () => {
                 <button
                   className={`feed-tab-item ${feedTab === 1 ? 'active' : ''}`}
                   onClick={() => {
+                    if (!user) {
+                      redirectToLogin();
+                      return;
+                    }
                     if (feedTab !== 1) {
                       setIsChangingTab(true);
                       setTimeout(() => {
@@ -420,6 +447,10 @@ const Dashboard = () => {
                 <button
                   className={`feed-tab-item ${feedTab === 2 ? 'active' : ''}`}
                   onClick={() => {
+                    if (!user) {
+                      redirectToLogin();
+                      return;
+                    }
                     if (feedTab !== 2) {
                       setIsChangingTab(true);
                       setTimeout(() => {
@@ -443,6 +474,8 @@ const Dashboard = () => {
                 onRefreshGroups={fetchData}
                 hideInternalProfileHeader={true}
                 hashtagFilter={hashtagFromQuery || undefined}
+                isPublicView={!user}
+                onActionClick={!user ? redirectToLogin : undefined}
               />
             )}
           </div>

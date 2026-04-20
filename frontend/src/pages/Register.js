@@ -57,10 +57,16 @@ const Register = () => {
       );
       navigate(afterRegisterPath);
     } catch (err) {
-      let message = "Erreur lors de l'inscription";
       if (err.code === 'auth/email-already-in-use') {
-        message = "Cet email est déjà utilisé";
-      } else if (err.code === 'auth/weak-password') {
+        const q =
+          afterRegisterPath !== '/dashboard'
+            ? `?email=${encodeURIComponent(formData.email)}&message=account_exists&redirect=${encodeURIComponent(afterRegisterPath)}`
+            : `?email=${encodeURIComponent(formData.email)}&message=account_exists`;
+        navigate(`/login${q}`, { replace: true });
+        return;
+      }
+      let message = "Erreur lors de l'inscription";
+      if (err.code === 'auth/weak-password') {
         message = "Le mot de passe est trop faible";
       } else if (err.code === 'auth/invalid-email') {
         message = "Email invalide";

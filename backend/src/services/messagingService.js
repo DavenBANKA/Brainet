@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { notifyStudentPush } from './pushNotificationService.js';
 
 /** Colonnes réelles de `students` (pas de colonne `name` en base). */
 const STUDENT_SEL = 'id, uid, first_name, last_name, avatar_url, email, headline';
@@ -208,16 +209,31 @@ export const messagingService = {
                         : await resolveStudentProfile(senderId);
                 const senderName = senderProf?.name || 'Un membre';
 
+                const notifBody = `${senderName} vous a envoyé un message : "${content.substring(0, 40)}${content.length > 40 ? '...' : ''}"`;
                 await supabase.from('student_notifications').insert({
                     student_id: recipient.user_id,
                     type: 'direct_message',
                     title: 'Nouveau message privé',
-                    message: `${senderName} vous a envoyé un message : "${content.substring(0, 40)}${content.length > 40 ? '...' : ''}"`,
+                    message: notifBody,
                     actor_id: senderId,
                     resource_id: conversationId,
                     resource_type: 'conversation',
                     read: false
                 });
+                try {
+                    await notifyStudentPush({
+                        recipientId: recipient.user_id,
+                        title: 'Nouveau message privé',
+                        body: notifBody,
+                        data: {
+                            type: 'direct_message',
+                            resource_id: String(conversationId),
+                            resource_type: 'conversation',
+                        },
+                    });
+                } catch (pushErr) {
+                    console.warn('[push] notify (DM):', pushErr.message);
+                }
             }
         } catch (err) {
             console.warn('Notification error on direct message:', err);

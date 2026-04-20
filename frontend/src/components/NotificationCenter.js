@@ -95,6 +95,10 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
 
     const alertBadgeText = formatNavBadgeText(buckets.alerts);
 
+    if (!user?.id) {
+        return null;
+    }
+
     return (
         <div className={`notification-center-v2 ${variant}`}>
             <button

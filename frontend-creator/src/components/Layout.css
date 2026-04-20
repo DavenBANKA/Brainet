@@ -4,7 +4,8 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 52px;
+    height: 60px;
+    --nav-logo-height: 40px;
     background: white;
     border-bottom: 1px solid var(--border-pro);
     z-index: 1000;
@@ -29,10 +30,18 @@
     gap: 12px;
 }
 
-.nav-logo img {
-    height: 24px;
+.nav-logo {
     cursor: pointer;
-    filter: brightness(0.9);
+    display: flex;
+    align-items: center;
+}
+
+.nav-logo-img {
+    height: var(--nav-logo-height, 40px);
+    width: auto;
+    display: block;
+    object-fit: contain;
+    background: transparent;
 }
 
 .nav-search-elite {
@@ -160,7 +169,7 @@
 
 /* --- Layout Adjusment --- */
 .admin-main {
-    margin-top: 52px;
+    margin-top: 60px;
     padding: 2rem;
-    min-height: calc(100vh - 52px);
+    min-height: calc(100vh - 60px);
 }

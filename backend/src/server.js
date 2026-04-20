@@ -49,6 +49,8 @@ import fluxRoutes from './routes/fluxRoutes.js';
 import badgeRoutes from './routes/badgeRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import postOpenGraphRoutes from './routes/postOpenGraphRoutes.js';
+import pushRoutes from './routes/pushRoutes.js';
+import publicRoutes from './routes/publicRoutes.js';
 import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
 import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
 import { evaluationSystemService } from './services/evaluationSystemService.js';
@@ -77,6 +79,8 @@ app.use('/api/analytics', analyticsRoutes); // <--- Added Analytics Routes
 app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/students', studentRoutes);
+app.use('/api/push', pushRoutes);
+app.use('/api/public', publicRoutes);
 app.use('/api/modules', moduleRoutes);
 app.use('/api/evaluations', evaluationRoutes);
 app.use('/api/exams', examRoutes);
@@ -109,6 +113,12 @@ app.get('/api/health/postgres', async (req, res) => {
   const statusCode = health.ok ? 200 : (isPostgresConfigured() ? 503 : 400);
   res.status(statusCode).json(health);
 });
+
+/** Mini-app « Following » (build : cd following && npm run build) */
+const followingBuildPath = path.resolve(__dirname, '../../following/dist');
+if (fs.existsSync(path.join(followingBuildPath, 'index.html'))) {
+  app.use('/following', express.static(followingBuildPath, { index: 'index.html' }));
+}
 
 /**
  * Un seul processus (API + build CRA) : WhatsApp / LinkedIn reçoivent le HTML OG sur /post/:id.

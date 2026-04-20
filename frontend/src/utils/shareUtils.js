@@ -21,9 +21,9 @@ export const generateShareUrl = (postId, type = 'post') => {
         case 'post':
             return generatePostShareUrl(postId);
         case 'profile':
-            return `${baseUrl}/social?user=${postId}`;
+            return `${baseUrl}/dashboard?user=${postId}`;
         default:
-            return `${baseUrl}/social`;
+            return `${baseUrl}/dashboard`;
     }
 };
 

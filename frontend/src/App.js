@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -39,7 +39,6 @@ import Advertising from './pages/Advertising';
 import StudentGroup from './pages/StudentGroup';
 import Communities from './pages/Communities';
 import PrivateGroupsPage from './pages/PrivateGroupsPage';
-import Profile from './pages/Profile';
 import ConstellationPage from './pages/ConstellationPage';
 import NotificationsPage from './pages/NotificationsPage';
 import MessagingPage from './pages/MessagingPage';
@@ -50,16 +49,12 @@ import HelpCenterInternal from './pages/HelpCenterInternal';
 import SplashScreen from './components/SplashScreen';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
 import PostPage from './pages/PostPage';
-import PublicSocialPage from './pages/PublicSocialPage';
+import LegacySocialRedirect from './components/LegacySocialRedirect';
+import RequireAuth from './components/RequireAuth';
+import ProfileGate from './components/ProfileGate';
 import BadgesPage from './pages/BadgesPage';
 import BadgesEnterprisePage from './pages/BadgesEnterprisePage';
 
-
-// Route protégée
-const ProtectedRoute = ({ children }) => {
-  const { user } = useAuth();
-  return user ? children : <Navigate to="/login" />;
-};
 
 // Route publique (redirige vers dashboard si déjà connecté pour login/register uniquement)
 const PublicRoute = ({ children, redirectIfLoggedIn = true }) => {
@@ -67,18 +62,39 @@ const PublicRoute = ({ children, redirectIfLoggedIn = true }) => {
   return (user && redirectIfLoggedIn) ? <Navigate to="/dashboard" replace /> : children;
 };
 
-const RootRedirect = () => {
-  const { user } = useAuth();
-  return user ? <Navigate to="/dashboard" replace /> : <Navigate to="/social" replace />;
-};
+/** Même fil pour tous : invités et connectés arrivent sur /dashboard */
+const RootRedirect = () => <Navigate to="/dashboard" replace />;
+
+/** Durée minimale d’affichage du splash (ressenti proche de l’app Instagram au lancement, ~1,8–2 s). */
+const INSTAGRAM_SPLASH_MIN_MS = 1850;
+
+const LEGAL_PAGE_REGEX =
+  /\/(privacy|terms|accessibility|customer-support|ad-preferences|advertising|download|about|help-center|status|vision|mission|team|values|contact|blog|careers)/;
 
 const MainApp = () => {
   const { loading } = useAuth();
+  const appStartedAt = useRef(Date.now());
+  const [minSplashDone, setMinSplashDone] = useState(false);
 
-  // Don't show splash screen for legal pages
-  const isLegalPage = window.location.pathname.match(/\/(privacy|terms|accessibility|customer-support|ad-preferences|advertising|download|about|help-center|status|vision|mission|team|values|contact|blog|careers)/);
+  const isLegalPage = window.location.pathname.match(LEGAL_PAGE_REGEX);
 
-  if (loading && !isLegalPage) {
+  useEffect(() => {
+    if (window.location.pathname.match(LEGAL_PAGE_REGEX)) {
+      setMinSplashDone(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (loading) return;
+    const elapsed = Date.now() - appStartedAt.current;
+    const wait = Math.max(0, INSTAGRAM_SPLASH_MIN_MS - elapsed);
+    const id = setTimeout(() => setMinSplashDone(true), wait);
+    return () => clearTimeout(id);
+  }, [loading]);
+
+  const showSplash = !isLegalPage && (loading || !minSplashDone);
+
+  if (showSplash) {
     return <SplashScreen />;
   }
 
@@ -123,40 +139,33 @@ const MainApp = () => {
         {/* Post Page (Public - for Open Graph meta tags) */}
         <Route path="/post/:postId" element={<PostPage />} />
 
-        {/* Public Social Feed */}
-        <Route path="/social" element={<PublicSocialPage />} />
-        <Route path="/social/:postId" element={<PublicSocialPage />} />
+        {/* Anciennes URL publiques → fil unifié */}
+        <Route path="/social/:postId" element={<LegacySocialRedirect />} />
+        <Route path="/social" element={<LegacySocialRedirect />} />
 
-        {/* Protected Student Routes with Layout */}
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardLayout />
-            </ProtectedRoute>
-          }
-        >
+        {/* Fil + navigation : accessible aux invités ; pages sensibles derrière RequireAuth */}
+        <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<Dashboard />} />
-          <Route path="search" element={<SearchPage />} />
-          <Route path="create-post" element={<CreatePostPage />} />
-          <Route path="create-post/mentions" element={<CreatePostMentionsPage />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="admin" element={<AdminSpace />} />
-          <Route path="group/:groupId" element={<StudentGroup />} />
+          <Route path="search" element={<RequireAuth><SearchPage /></RequireAuth>} />
+          <Route path="create-post" element={<RequireAuth><CreatePostPage /></RequireAuth>} />
+          <Route path="create-post/mentions" element={<RequireAuth><CreatePostMentionsPage /></RequireAuth>} />
+          <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
+          <Route path="admin" element={<RequireAuth><AdminSpace /></RequireAuth>} />
+          <Route path="group/:groupId" element={<RequireAuth><StudentGroup /></RequireAuth>} />
           <Route path="social" element={<Dashboard />} />
-          <Route path="messages" element={<MessagingPage />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="profile/:userId" element={<Profile />} />
-          <Route path="communities" element={<Communities />} />
-          <Route path="private-groups" element={<PrivateGroupsPage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="favorites" element={<FavoritesPage />} />
-          <Route path="feedback" element={<FeedbackPage />} />
-          <Route path="help" element={<HelpCenterInternal />} />
-          <Route path="constellation" element={<ConstellationPage />} />
-          <Route path="calendar" element={<CalendarPage />} />
-          <Route path="badges/entreprise" element={<BadgesEnterprisePage />} />
-          <Route path="badges" element={<BadgesPage />} />
+          <Route path="messages" element={<RequireAuth><MessagingPage /></RequireAuth>} />
+          <Route path="profile" element={<ProfileGate />} />
+          <Route path="profile/:userId" element={<ProfileGate />} />
+          <Route path="communities" element={<RequireAuth><Communities /></RequireAuth>} />
+          <Route path="private-groups" element={<RequireAuth><PrivateGroupsPage /></RequireAuth>} />
+          <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
+          <Route path="favorites" element={<RequireAuth><FavoritesPage /></RequireAuth>} />
+          <Route path="feedback" element={<RequireAuth><FeedbackPage /></RequireAuth>} />
+          <Route path="help" element={<RequireAuth><HelpCenterInternal /></RequireAuth>} />
+          <Route path="constellation" element={<RequireAuth><ConstellationPage /></RequireAuth>} />
+          <Route path="calendar" element={<RequireAuth><CalendarPage /></RequireAuth>} />
+          <Route path="badges/entreprise" element={<RequireAuth><BadgesEnterprisePage /></RequireAuth>} />
+          <Route path="badges" element={<RequireAuth><BadgesPage /></RequireAuth>} />
           <Route path="rewards" element={<Navigate to="../badges" replace relative="path" />} />
         </Route>
       </Routes>

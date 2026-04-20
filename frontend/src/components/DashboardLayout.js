@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Settings,
   LogOut,
+  LogIn,
   LayoutDashboard,
   Globe,
   Users,
@@ -85,24 +86,28 @@ const DashboardLayoutInner = () => {
   const [brandMenuOpen, setBrandMenuOpen] = useState(false);
   const [showAppInstallModal, setShowAppInstallModal] = useState(false);
 
-  // Debounced search logic
+  // Debounced search logic (réservé aux comptes connectés)
   useEffect(() => {
     const delayDebounceFn = setTimeout(async () => {
-      if (searchValue.length >= 2) {
-        setIsSearching(true);
-        try {
-          const response = await axios.get(`/students/${user.id}/search?q=${searchValue}`);
-          console.log('Search results:', response.data); // Debug
-          setSearchResults(response.data);
-          setShowSearchPopup(true);
-        } catch (error) {
-          console.error('Search error:', error);
-        } finally {
-          setIsSearching(false);
-        }
-      } else {
+      if (searchValue.length < 2) {
         setSearchResults({ courses: [], groups: [], students: [], posts: [] });
         setShowSearchPopup(false);
+        return;
+      }
+      if (!user?.id) {
+        setIsSearching(false);
+        setShowSearchPopup(false);
+        return;
+      }
+      setIsSearching(true);
+      try {
+        const response = await axios.get(`/students/${user.id}/search?q=${searchValue}`);
+        setSearchResults(response.data);
+        setShowSearchPopup(true);
+      } catch (error) {
+        console.error('Search error:', error);
+      } finally {
+        setIsSearching(false);
       }
     }, 400);
 
@@ -279,19 +284,34 @@ const DashboardLayoutInner = () => {
           <div className={`sidebar-overlay ${sidebarOpen ? 'open' : ''}`} onClick={closeSidebar}></div>
           <aside className={`dashboard-sidebar ${sidebarOpen ? 'open' : ''}`}>
             <div className="sidebar-header">
-              <div className="sidebar-id-stack">
-                <div className={`sidebar-avatar ${user?.avatar_url ? 'has-img' : ''}`}>
-                  {user?.avatar_url ? (
-                    <img src={getAvatarUrl(user.avatar_url)} alt="Moi" />
-                  ) : (
-                    getInitials(userName)
-                  )}
+              {!user ? (
+                <div className="sidebar-guest-stack">
+                  <strong className="sidebar-guest-title">Brainet</strong>
+                  <p className="sidebar-guest-hint">Connectez-vous pour accéder à tout le réseau.</p>
+                  <div className="sidebar-guest-btns">
+                    <button type="button" className="sidebar-guest-btn sidebar-guest-btn--primary" onClick={() => { navigate('/login?redirect=/dashboard'); closeSidebar(); }}>
+                      Connexion
+                    </button>
+                    <button type="button" className="sidebar-guest-btn" onClick={() => { navigate('/register?redirect=/dashboard'); closeSidebar(); }}>
+                      Inscription
+                    </button>
+                  </div>
                 </div>
-                <div className="sidebar-user-info">
-                  <strong>{userName}</strong>
-                  <span onClick={() => { navigate('/dashboard/profile'); closeSidebar(); }} style={{ cursor: 'pointer', color: 'var(--accent-primary)', fontSize: '0.75rem', fontWeight: '700' }}>Voir mon profil</span>
+              ) : (
+                <div className="sidebar-id-stack">
+                  <div className={`sidebar-avatar ${user?.avatar_url ? 'has-img' : ''}`}>
+                    {user?.avatar_url ? (
+                      <img src={getAvatarUrl(user.avatar_url)} alt="Moi" />
+                    ) : (
+                      getInitials(userName)
+                    )}
+                  </div>
+                  <div className="sidebar-user-info">
+                    <strong>{userName}</strong>
+                    <span onClick={() => { navigate('/dashboard/profile'); closeSidebar(); }} style={{ cursor: 'pointer', color: 'var(--accent-primary)', fontSize: '0.75rem', fontWeight: '700' }}>Voir mon profil</span>
+                  </div>
                 </div>
-              </div>
+              )}
               <button className="btn-close-sidebar" onClick={closeSidebar}><X size={24} /></button>
             </div>
             <nav className="sidebar-nav">
@@ -362,11 +382,15 @@ const DashboardLayoutInner = () => {
                 </>
               )}
 
-              <div className="sidebar-divider"></div>
-              <button className="sidebar-nav-item logout" onClick={handleLogout}>
-                <LogOut size={20} />
-                <span>Déconnexion</span>
-              </button>
+              {user && (
+                <>
+                  <div className="sidebar-divider"></div>
+                  <button className="sidebar-nav-item logout" onClick={handleLogout}>
+                    <LogOut size={20} />
+                    <span>Déconnexion</span>
+                  </button>
+                </>
+              )}
             </nav>
           </aside>
         </>
@@ -510,17 +534,31 @@ const DashboardLayoutInner = () => {
                       ))}
                     </nav>
                     <div className="mobile-ig-sheet-footer">
-                      <button
-                        type="button"
-                        className="mobile-ig-sheet-logout"
-                        onClick={() => {
-                          setShowMobilePagesSheet(false);
-                          handleLogout();
-                        }}
-                      >
-                        <LogOut size={18} strokeWidth={2} aria-hidden />
-                        <span>Déconnexion</span>
-                      </button>
+                      {user ? (
+                        <button
+                          type="button"
+                          className="mobile-ig-sheet-logout"
+                          onClick={() => {
+                            setShowMobilePagesSheet(false);
+                            handleLogout();
+                          }}
+                        >
+                          <LogOut size={18} strokeWidth={2} aria-hidden />
+                          <span>Déconnexion</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="mobile-ig-sheet-logout"
+                          onClick={() => {
+                            setShowMobilePagesSheet(false);
+                            navigate('/login?redirect=/dashboard');
+                          }}
+                        >
+                          <LogIn size={18} strokeWidth={2} aria-hidden />
+                          <span>Connexion</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </>
@@ -735,11 +773,22 @@ const DashboardLayoutInner = () => {
               {isMobile ? (
                 <>
                   <NotificationCenter user={user} variant="nav" />
-                  <button className="nav-icon-btn-elite" onClick={handleLogout}>
-                    <LogOut size={20} />
-                  </button>
+                  {user ? (
+                    <button type="button" className="nav-icon-btn-elite" onClick={handleLogout}>
+                      <LogOut size={20} />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="nav-icon-btn-elite"
+                      onClick={() => navigate('/login?redirect=/dashboard')}
+                      title="Connexion"
+                    >
+                      <LogIn size={20} />
+                    </button>
+                  )}
                 </>
-              ) : (
+              ) : user ? (
                 <>
                   <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/profile')}>
                     <div className={`nav-avatar-mini ${user?.avatar_url ? 'no-bg' : ''}`}>
@@ -757,10 +806,23 @@ const DashboardLayoutInner = () => {
                   <div className="v-divider"></div>
                   <NotificationCenter user={user} variant="nav" />
                   <div className="v-divider"></div>
-                  <button className="nav-logout-minimal" onClick={handleLogout} title="Déconnexion">
+                  <button type="button" className="nav-logout-minimal" onClick={handleLogout} title="Déconnexion">
                     <LogOut size={20} />
                   </button>
                 </>
+              ) : (
+                <div className="nav-right-guest">
+                  <button type="button" className="nav-guest-link" onClick={() => navigate('/login?redirect=/dashboard')}>
+                    Connexion
+                  </button>
+                  <button
+                    type="button"
+                    className="nav-guest-link nav-guest-link--primary"
+                    onClick={() => navigate('/register?redirect=/dashboard')}
+                  >
+                    Inscription
+                  </button>
+                </div>
               )}
             </div>
           </div>

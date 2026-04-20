@@ -16,6 +16,7 @@
 .legal-nav-logo {
     height: 32px;
     object-fit: contain;
+    background: transparent;
     transition: opacity 0.2s;
 }
 

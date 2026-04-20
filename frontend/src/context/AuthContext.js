@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { auth } from '../firebase/firebaseConfig';
 import {
@@ -25,6 +25,7 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const pushRegStartedRef = useRef(false);
 
   // Configuration axios: use env when provided, otherwise target same-origin API,
   // and force HTTPS host proxy when frontend is accessed directly on :3000.
@@ -158,6 +159,30 @@ export const AuthProvider = ({ children }) => {
     return () => unsubscribe();
   }, []);
 
+  /* Notifications push (navigateur / PWA) — étudiants Firebase uniquement */
+  useEffect(() => {
+    if (loading) return;
+    if (!user?.uid) {
+      pushRegStartedRef.current = false;
+      return;
+    }
+    if (user.role === 'organization') return;
+    if (pushRegStartedRef.current) return;
+    pushRegStartedRef.current = true;
+    const t = setTimeout(() => {
+      import('@capacitor/core').then(async ({ Capacitor }) => {
+        if (Capacitor.isNativePlatform()) {
+          const { registerNativePushForStudent } = await import('../push/registerNativePush');
+          await registerNativePushForStudent();
+        } else {
+          const { registerWebPushForStudent } = await import('../push/registerWebPush');
+          await registerWebPushForStudent();
+        }
+      });
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [loading, user?.uid, user?.role]);
+
   const login = async (email, password) => {
     try {
       // Tentative de connexion étudiant (Firebase)
@@ -206,21 +231,41 @@ export const AuthProvider = ({ children }) => {
   };
 
   const loginWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    provider.addScope('profile');
+    provider.addScope('email');
     try {
-      const provider = new GoogleAuthProvider();
       const userCredential = await signInWithPopup(auth, provider);
       return {
         user: userCredential.user,
         userType: 'student'
       };
     } catch (error) {
-      console.error("Firebase Google Login Error:", error);
+      console.error("Firebase Google Login Error:", error?.code, error?.message);
       throw error;
     }
   };
 
   const logout = async () => {
     try {
+      try {
+        const { Capacitor } = await import('@capacitor/core');
+        if (Capacitor.isNativePlatform()) {
+          const { unregisterNativePush, resetNativePushRegistrationState } = await import(
+            '../push/registerNativePush'
+          );
+          await unregisterNativePush();
+          resetNativePushRegistrationState();
+        } else {
+          const { unregisterWebPush, resetWebPushRegistrationState } = await import('../push/registerWebPush');
+          await unregisterWebPush();
+          resetWebPushRegistrationState();
+        }
+      } catch (_) {
+        /* ignore */
+      }
+      pushRegStartedRef.current = false;
       await signOut(auth);
       // Clean all storage items
       localStorage.removeItem('user');

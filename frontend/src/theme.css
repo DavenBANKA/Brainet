@@ -11,7 +11,8 @@
     --accent-primary: #002B67;
     /* Deep Navy */
     --accent-secondary: #0c3366;
-    /* Bleu marine */
+    /* Bleu marine — proche du bleu du logo PNG */
+    --brand-logo-ink: #0c3366;
     --accent-vibrant: #082a52;
     /* Bleu sombre */
     --accent-soft: rgba(12, 51, 102, 0.05);
@@ -102,6 +103,8 @@ h6 {
 /* ——— Thème sombre type X (Twitter) : gris très sombre, pas du noir pur ——— */
 html.dark-theme {
     color-scheme: dark;
+    /* Texte « même famille » que le logo sur fond sombre */
+    --brand-logo-ink: #93c5fd;
     --bg-primary: #15202b;
     --bg-secondary: #1e2732;
     --bg-tertiary: #15202b;

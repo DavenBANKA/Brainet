@@ -65,3 +65,17 @@ backend/public/uploads/
 
 # Sauvegardes locales Capacitor Android (ne pas versionner)
 mobile-app/android_incomplete_backup_*/
+
+# Android Keystore - CRITIQUE: Ne JAMAIS commiter ces fichiers!
+*.keystore
+*.jks
+keystore.properties
+key.properties
+mobile-app/android/app/keystore/*.keystore
+mobile-app/android/app/keystore/*.jks
+mobile-app/android/app/keystore/keystore.properties
+mobile-app/android/key.properties
+
+# Google Services (contient des clés API)
+google-services.json
+mobile-app/android/app/google-services.json

@@ -8,7 +8,7 @@ const SimpleLegalNav = () => {
     return (
         <nav className="simple-legal-nav">
             <img
-                src="/logo.png"
+                src="/blo.png"
                 alt="Brainet"
                 className="legal-nav-logo"
                 onClick={() => navigate('/')}

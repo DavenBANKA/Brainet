@@ -4,7 +4,7 @@
  */
 import { supabase } from '../config/supabase.js';
 
-const DEFAULT_OG_IMAGE = process.env.OG_DEFAULT_IMAGE || 'https://www.lebrainet.com/logo.png';
+const DEFAULT_OG_IMAGE = process.env.OG_DEFAULT_IMAGE || 'https://www.lebrainet.com/blo.png';
 
 function escapeHtml(s) {
     if (s == null) return '';

@@ -41,7 +41,7 @@ const CACHE_NAME = 'brainet-v3';
 const urlsToCache = [
   '/',
   '/index.html',
-  '/logo.png',
+  '/blo.png',
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',

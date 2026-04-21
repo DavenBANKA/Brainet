@@ -54,7 +54,7 @@ const PendingApproval = () => {
     <div className="pending-approval-page">
       <div className="pending-approval-card">
         <div className="pending-logo">
-          <img src="/logo.png" alt="Brainet" />
+          <img src="/blo.png" alt="Brainet" />
         </div>
 
         <div className="pending-icon">

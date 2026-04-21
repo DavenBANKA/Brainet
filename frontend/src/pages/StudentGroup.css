@@ -1450,6 +1450,23 @@
     list-style: none;
     padding: 0;
     margin: 12px 0 0;
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.sg-private-member-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sg-private-member-list::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.12);
+    border-radius: 4px;
+}
+
+.sg-private-member-list::-webkit-scrollbar-track {
+    background: transparent;
 }
 
 .sg-private-member-row {

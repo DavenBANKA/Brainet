@@ -33,7 +33,7 @@ const ProtectedRoute = ({ children }) => {
 
 function App() {
   return (
-    <Router basename="/admin">
+    <Router>
       <Routes>
         <Route path="/login" element={<Login />} />
 

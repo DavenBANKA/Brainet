@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/admin/',
+  base: '/',
   plugins: [react()],
   server: {
     port: 5174, // Using a different port than main frontend (3000 usually, but dev is often 5173/5174)

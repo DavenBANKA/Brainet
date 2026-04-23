@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { Lock, PlusCircle, X, Globe, ChevronLeft, Users } from 'lucide-react';
@@ -41,6 +42,19 @@ const PrivateGroupsPage = () => {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [form, setForm] = useState({ name: '', description: '' });
     const [saving, setSaving] = useState(false);
+    const [notice, setNotice] = useState(null);
+    const noticeTimerRef = useRef(null);
+
+    const showNotice = (message, tone = 'info') => {
+        if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+        setNotice({ message, tone });
+        noticeTimerRef.current = setTimeout(() => {
+            setNotice(null);
+            noticeTimerRef.current = null;
+        }, 4500);
+    };
+
+    useEffect(() => () => { if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current); }, []);
 
     const privateGroups = (myGroups || []).filter((g) => g.group?.type === 'closed');
 
@@ -79,6 +93,7 @@ const PrivateGroupsPage = () => {
             });
             setForm({ name: '', description: '' });
             setShowCreateModal(false);
+            showNotice('Groupe privé créé avec succès !', 'success');
             await fetchMine();
         } catch (e) {
             const msg =
@@ -86,7 +101,7 @@ const PrivateGroupsPage = () => {
                 e.response?.data?.message ||
                 (e.message && String(e.message)) ||
                 'Impossible de créer le groupe privé.';
-            alert(msg);
+            showNotice(msg, 'error');
         } finally {
             setSaving(false);
         }
@@ -167,6 +182,11 @@ const PrivateGroupsPage = () => {
         return (
             <>
                 <div className="pg-wa-root">
+                    {notice && (
+                        <div className={`communities-join-notice communities-join-notice--${notice.tone}`} role="status" aria-live="polite">
+                            {notice.message}
+                        </div>
+                    )}
                     <div className="pg-wa-top">
                         <div className="pg-wa-top-row">
                             <button
@@ -304,6 +324,11 @@ const PrivateGroupsPage = () => {
     return (
         <>
             <div className="communities-page-container">
+                {notice && (
+                    <div className={`communities-join-notice communities-join-notice--${notice.tone}`} role="status" aria-live="polite" style={{ marginBottom: 12 }}>
+                        {notice.message}
+                    </div>
+                )}
                 <header className="communities-page-header">
                     <div className="communities-header-lead">
                         <div className="communities-header-icon" aria-hidden>

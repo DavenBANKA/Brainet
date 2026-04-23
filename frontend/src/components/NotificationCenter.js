@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -22,12 +22,38 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
     const { buckets, refresh } = useNavUnread();
     const [notifications, setNotifications] = useState([]);
     const [showNotifications, setShowNotifications] = useState(false);
+    const [joinNotice, setJoinNotice] = useState(null);
+    const joinNoticeTimerRef = useRef(null);
+
+    const showJoinNotice = (message, tone = 'info') => {
+        if (joinNoticeTimerRef.current) clearTimeout(joinNoticeTimerRef.current);
+        setJoinNotice({ message, tone });
+        joinNoticeTimerRef.current = setTimeout(() => {
+            setJoinNotice(null);
+            joinNoticeTimerRef.current = null;
+        }, 4300);
+    };
+
+    const getJoinErrorMessage = (error) => {
+        const status = error?.response?.status;
+        const apiMsg = error?.response?.data?.error;
+        if (status === 403) {
+            return apiMsg || 'Accès refusé : seule une invitation de l\'administrateur du groupe permet de rejoindre ce groupe privé.';
+        }
+        return apiMsg || "Code d'accès invalide ou erreur système.";
+    };
 
     useEffect(() => {
         if (user?.id) {
             loadNotifications();
         }
     }, [user?.id]);
+
+    useEffect(() => {
+        return () => {
+            if (joinNoticeTimerRef.current) clearTimeout(joinNoticeTimerRef.current);
+        };
+    }, []);
 
     const loadNotifications = async () => {
         try {
@@ -48,9 +74,9 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
             await axios.post(`/students/${user.id}/groups/${groupId}/join`, { accessCode });
             await axios.put(`/students/${user.id}/notifications/${notificationId}/read`);
             await loadNotifications();
-            alert("Félicitations ! Vous avez rejoint le cercle d'expertise.");
+            showJoinNotice("Félicitations ! Vous avez rejoint le cercle d'expertise.", 'success');
         } catch (error) {
-            alert(error.response?.data?.error || "Code d'accès invalide ou erreur système.");
+            showJoinNotice(getJoinErrorMessage(error), 'error');
         }
     };
 
@@ -137,6 +163,11 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
                     </div>
 
                     <div className="notif-body-elite">
+                        {joinNotice && (
+                            <div className={`notif-join-notice notif-join-notice--${joinNotice.tone}`} role="status" aria-live="polite">
+                                {joinNotice.message}
+                            </div>
+                        )}
                         {notifications.length === 0 ? (
                             <div className="notif-empty-elite">
                                 <ShieldCheck size={28} className="shield-icon" />

@@ -1551,7 +1551,16 @@ const SocialFeed = ({
             loadFeed();
             if (onRefreshGroups) onRefreshGroups();
         } catch (error) {
-            showFeedNotice(error.response?.data?.error || "Erreur lors de l'adhésion.", 'error');
+            const status = error?.response?.status;
+            const apiMsg = error?.response?.data?.error;
+            if (status === 403) {
+                showFeedNotice(
+                    apiMsg || 'Accès refusé : ce groupe privé nécessite une invitation de son administrateur.',
+                    'error'
+                );
+                return;
+            }
+            showFeedNotice(apiMsg || "Erreur lors de l'adhésion.", 'error');
         }
     };
 

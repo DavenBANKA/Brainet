@@ -22,6 +22,8 @@ const Communities = () => {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [newCommunity, setNewCommunity] = useState({ name: '', description: '' });
     const [joinLoadingMap, setJoinLoadingMap] = useState({});
+    const [joinNotice, setJoinNotice] = useState(null);
+    const joinNoticeTimerRef = useRef(null);
     const searchDebounceRef = useRef(null);
     const myPrivateGroups = (myGroups || []).filter((g) => g.group?.type === 'closed');
     const isMember = (id) => myGroups.some((g) => String(g.group?.id) === String(id));
@@ -38,6 +40,34 @@ const Communities = () => {
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
     }, [showCreateModal]);
+
+    useEffect(() => {
+        return () => {
+            if (joinNoticeTimerRef.current) {
+                clearTimeout(joinNoticeTimerRef.current);
+            }
+        };
+    }, []);
+
+    const showJoinNotice = (message, tone = 'info') => {
+        if (joinNoticeTimerRef.current) {
+            clearTimeout(joinNoticeTimerRef.current);
+        }
+        setJoinNotice({ message, tone });
+        joinNoticeTimerRef.current = setTimeout(() => {
+            setJoinNotice(null);
+            joinNoticeTimerRef.current = null;
+        }, 4300);
+    };
+
+    const getJoinErrorMessage = (error) => {
+        const status = error?.response?.status;
+        const apiMsg = error?.response?.data?.error;
+        if (status === 403) {
+            return apiMsg || 'Accès refusé : seule une invitation de l\'administrateur du groupe permet de rejoindre ce groupe privé.';
+        }
+        return apiMsg || "Erreur lors de l'adhésion.";
+    };
 
     const fetchData = async () => {
         try {
@@ -66,8 +96,9 @@ const Communities = () => {
                 return [{ group: target, joined_at: new Date().toISOString(), status: 'active' }, ...prev];
             });
             await fetchData();
+            showJoinNotice('Communauté rejointe avec succès.', 'success');
         } catch (error) {
-            alert(error.response?.data?.error || "Erreur lors de l'adhésion.");
+            showJoinNotice(getJoinErrorMessage(error), 'error');
         } finally {
             setJoinLoadingMap((prev) => ({ ...prev, [id]: false }));
         }
@@ -265,6 +296,12 @@ const Communities = () => {
                         </span>
                     </div>
 
+                    {joinNotice && (
+                        <div className={`communities-join-notice communities-join-notice--${joinNotice.tone}`} role="status" aria-live="polite">
+                            {joinNotice.message}
+                        </div>
+                    )}
+
                     <div className="pg-wa-search-block">
                         <div className={`pg-wa-search-inner ${isSearching ? 'is-searching' : ''}`}>
                             {isSearching ? (
@@ -437,6 +474,11 @@ const Communities = () => {
                 </nav>
 
                 <div className="communities-toolbar">
+                    {joinNotice && (
+                        <div className={`communities-join-notice communities-join-notice--${joinNotice.tone}`} role="status" aria-live="polite">
+                            {joinNotice.message}
+                        </div>
+                    )}
                     <div className={`communities-search ${isSearching ? 'is-searching' : ''}`}>
                         {isSearching ? (
                             <div className="communities-search-spin" />

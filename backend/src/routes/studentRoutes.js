@@ -413,7 +413,12 @@ router.post('/:studentId/private-groups', async (req, res) => {
     const group = await studentService.createPrivateClosedGroup(studentId, req.body);
     res.status(201).json(group);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    const msg = String(error?.message || '');
+    const status =
+      /introuvable|reconnectez-vous|reconnexion|minimum/i.test(msg) ? 400 :
+      /invitation|seul l[’']administrateur|réservé/i.test(msg) ? 403 :
+      500;
+    res.status(status).json({ error: error.message });
   }
 });
 
@@ -470,7 +475,13 @@ router.post('/:studentId/groups/:groupId/join', async (req, res) => {
     const membership = await studentService.joinGroup(studentId, groupId, accessCode);
     res.status(201).json({ message: 'CommunautÉ© rejointe !', membership });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    const msg = String(error?.message || '');
+    const status =
+      /introuvable|supprimée/i.test(msg) ? 404 :
+      /invitation|seul l[’']administrateur|réservé|pas joignable/i.test(msg) ? 403 :
+      /reconnectez-vous|compte est introuvable|code d'accès/i.test(msg) ? 400 :
+      500;
+    res.status(status).json({ error: error.message });
   }
 });
 

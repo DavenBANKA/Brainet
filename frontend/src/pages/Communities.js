@@ -21,6 +21,7 @@ const Communities = () => {
     const [filter, setFilter] = useState('all');
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [newCommunity, setNewCommunity] = useState({ name: '', description: '' });
+    const [joinLoadingMap, setJoinLoadingMap] = useState({});
     const searchDebounceRef = useRef(null);
     const myPrivateGroups = (myGroups || []).filter((g) => g.group?.type === 'closed');
     const isMember = (id) => myGroups.some((g) => String(g.group?.id) === String(id));
@@ -54,11 +55,21 @@ const Communities = () => {
     };
 
     const handleJoin = async (id) => {
+        if (!id || joinLoadingMap[id]) return;
+        setJoinLoadingMap((prev) => ({ ...prev, [id]: true }));
         try {
             await axios.post(`/students/${user.id}/groups/${id}/join`, { accessCode: null });
-            fetchData();
+            setMyGroups((prev) => {
+                if (prev.some((g) => String(g.group?.id) === String(id))) return prev;
+                const target = communities.find((c) => String(c.id) === String(id));
+                if (!target) return prev;
+                return [{ group: target, joined_at: new Date().toISOString(), status: 'active' }, ...prev];
+            });
+            await fetchData();
         } catch (error) {
             alert(error.response?.data?.error || "Erreur lors de l'adhésion.");
+        } finally {
+            setJoinLoadingMap((prev) => ({ ...prev, [id]: false }));
         }
     };
 
@@ -119,6 +130,7 @@ const Communities = () => {
             : 'Toutes les communautés';
 
     const onRowActivate = (c) => {
+        if (joinLoadingMap[c.id]) return;
         if (isMember(c.id)) {
             navigate(`/dashboard/group/${c.id}`);
         } else {
@@ -329,6 +341,7 @@ const Communities = () => {
                                             type="button"
                                             className="pg-wa-row"
                                             onClick={() => onRowActivate(c)}
+                                            disabled={!!joinLoadingMap[c.id]}
                                             role="listitem"
                                             title={c.name}
                                         >
@@ -341,7 +354,7 @@ const Communities = () => {
                                                     <span
                                                         className={`pg-wa-time${member ? ' pg-wa-time--muted' : ' pg-wa-time--cta'}`}
                                                     >
-                                                        {member ? 'Ouvrir' : 'Rejoindre'}
+                                                        {member ? 'Ouvrir' : joinLoadingMap[c.id] ? 'Connexion…' : 'Rejoindre'}
                                                     </span>
                                                 </div>
                                                 <div className="pg-wa-row-bottom">
@@ -606,11 +619,12 @@ const Communities = () => {
                                             <button
                                                 type="button"
                                                 className={`comm-list-cta ${isMember(c.id) ? 'is-member' : ''}`}
+                                                disabled={!isMember(c.id) && !!joinLoadingMap[c.id]}
                                                 onClick={() =>
                                                     isMember(c.id) ? navigate(`/dashboard/group/${c.id}`) : handleJoin(c.id)
                                                 }
                                             >
-                                                {isMember(c.id) ? 'Ouvrir' : 'Rejoindre'}
+                                                {isMember(c.id) ? 'Ouvrir' : joinLoadingMap[c.id] ? 'Connexion…' : 'Rejoindre'}
                                             </button>
                                         </div>
                                     </article>

@@ -259,7 +259,18 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
       student_id: student.id,
       status: 'active'
     });
-    if (memErr && memErr.code !== '23505') {
+    if (memErr?.code === '23505') {
+      // Idempotence: if membership already exists, force it to active.
+      const { error: updateMemErr } = await supabase
+        .from('student_groups')
+        .update({ status: 'active' })
+        .eq('group_id', data.id)
+        .eq('student_id', student.id);
+      if (updateMemErr) {
+        console.error('createClosedGroup membership update:', updateMemErr);
+        throw new Error("Impossible d'initialiser votre appartenance au groupe privé.");
+      }
+    } else if (memErr) {
       console.error('createClosedGroup membership:', memErr);
       throw new Error("Impossible d'initialiser votre appartenance au groupe privé.");
     }

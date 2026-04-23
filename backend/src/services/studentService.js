@@ -88,6 +88,41 @@ async function insertOrganizationGroupViaRest({ name, description, type, created
 }
 
 /**
+ * Certaines installations renvoient un payload RPC atypique (string UUID, array, objet imbriqué).
+ * Cette fonction normalise le résultat vers une ligne `organization_groups` avec `id`.
+ */
+async function coerceCreatedGroupRow(rawGroup) {
+  let candidate = rawGroup;
+  if (Array.isArray(candidate)) candidate = candidate[0];
+
+  if (candidate && typeof candidate === 'object' && candidate.id) {
+    return candidate;
+  }
+
+  let groupId = null;
+  if (typeof candidate === 'string') {
+    groupId = candidate;
+  } else if (candidate && typeof candidate === 'object') {
+    groupId =
+      candidate.group_id ||
+      candidate.organization_group_id ||
+      candidate.create_organization_group_student?.id ||
+      null;
+  }
+
+  if (!groupId) return null;
+
+  const { data, error } = await supabase
+    .from('organization_groups')
+    .select('*')
+    .eq('id', groupId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data || null;
+}
+
+/**
  * Cœur commun : communautés publiques et groupes privés (sans organization_id pour éviter 42804 PostgREST).
  */
 async function createStudentGroupLikeCommunity(svc, studentId, { name, description }, groupType = 'public') {
@@ -137,6 +172,10 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
     console.warn('create_organization_group_student RPC:', rpcRes.error);
   }
 
+  if (data && !data.id) {
+    data = await coerceCreatedGroupRow(data);
+  }
+
   if (!data) {
     const ins = await supabase.from('organization_groups').insert(row).select().single();
     data = ins.data;
@@ -160,6 +199,9 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
         createdBy: createdBy || undefined
       });
       error = null;
+      if (data && !data.id) {
+        data = await coerceCreatedGroupRow(data);
+      }
     } catch (restErr) {
       console.warn('insertOrganizationGroupViaRest:', restErr.message || restErr);
     }
@@ -204,6 +246,10 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
   if (error) {
     console.error('createStudentGroupLikeCommunity insert:', error);
     throw new Error(formatGroupInsertError(error));
+  }
+
+  if (!data?.id) {
+    throw new Error('Création du groupe incomplète : identifiant de groupe manquant.');
   }
 
   // Groupe privé « closed » : pas de self-join via joinGroup (bloqué) ; le créateur est ajouté explicitement

@@ -46,6 +46,7 @@ import fluxRoutes from './routes/fluxRoutes.js';
 import badgeRoutes from './routes/badgeRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import postOpenGraphRoutes from './routes/postOpenGraphRoutes.js';
+import ogImageRoutes from './routes/ogImageRoutes.js';
 import pushRoutes from './routes/pushRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
@@ -60,6 +61,9 @@ app.use('/uploads', express.static('public/uploads'));
 
 // Open Graph (prévisualisations WhatsApp / réseaux) — HTML statique pour /post/:id et /social?post=
 app.use(postOpenGraphRoutes);
+
+// Open Graph Image Generator
+app.use('/api', ogImageRoutes);
 
 // Routes
 app.use('/api/auth', authRoutes);

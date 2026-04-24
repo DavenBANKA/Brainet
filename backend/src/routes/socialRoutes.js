@@ -30,6 +30,7 @@ router.get('/posts/:id', async (req, res) => {
                 group:student_groups(id, name, avatar_url)
             `)
             .eq('id', id)
+            .is('deleted_at', null) // Exclure les posts supprimés
             .single();
 
         if (error || !post) {

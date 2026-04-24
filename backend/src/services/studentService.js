@@ -206,19 +206,40 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
     throw new Error(formatGroupInsertError(error));
   }
 
-  // Groupe privé « closed » : pas de self-join via joinGroup (bloqué) ; le créateur est ajouté explicitement
-  if (type === 'closed') {
-    const { error: memErr } = await supabase.from('student_groups').insert({
+  if (!data || !data.id) {
+    throw new Error('Échec de la création du groupe (aucune donnée retournée)');
+  }
+
+  console.log(`[CreateGroup] Groupe créé: ${data.id}, type: ${type}, créateur: ${student.id}`);
+
+  // IMPORTANT: Ajouter le créateur comme membre dans TOUS les cas
+  // Pour les groupes publics ET privés, le créateur doit être membre automatiquement
+  try {
+    const membershipData = {
       group_id: data.id,
       student_id: student.id,
       status: 'active'
-    });
-    if (memErr && memErr.code !== '23505') {
-      console.error('createClosedGroup membership:', memErr);
-      throw new Error("Impossible d'initialiser votre appartenance au groupe privé.");
+    };
+
+    const { error: memErr } = await supabase
+      .from('student_groups')
+      .insert(membershipData);
+
+    if (memErr) {
+      if (memErr.code === '23505') {
+        // Déjà membre (doublon) - OK
+        console.log(`[CreateGroup] Créateur déjà membre du groupe ${data.id}`);
+      } else {
+        console.error('[CreateGroup] Erreur ajout créateur comme membre:', memErr);
+        // Ne pas bloquer la création, mais logger l'erreur
+        console.warn(`[CreateGroup] Le créateur n'a pas pu être ajouté automatiquement au groupe ${data.id}`);
+      }
+    } else {
+      console.log(`[CreateGroup] ✅ Créateur ajouté comme membre du groupe ${data.id}`);
     }
-  } else {
-    await svc.joinGroup(studentId, data.id);
+  } catch (membershipError) {
+    console.error('[CreateGroup] Exception lors de l\'ajout du créateur:', membershipError);
+    // Ne pas bloquer la création du groupe
   }
 
   return data;

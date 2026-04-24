@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunklearning_platform_frontend=self.webpackChunklearning_platform_frontend||[]).push([[914],{914(n,t,s){s.d(t,{PushNotifications:()=>e});const e=(0,s(9344).F3)("PushNotifications",{})}}]);

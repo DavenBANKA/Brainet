@@ -436,6 +436,21 @@ export const socialService = {
     async repost(authorId, authorType, originalPostId, content = '') {
         await this._checkBanStatus(authorId, authorType, 'partager');
 
+        // Vérifier que le post original existe et n'est pas supprimé
+        const { data: originalPost, error: checkError } = await supabase
+            .from('social_posts')
+            .select('author_id, author_type, deleted_at')
+            .eq('id', originalPostId)
+            .single();
+
+        if (checkError || !originalPost) {
+            throw new Error('Post original introuvable');
+        }
+
+        if (originalPost.deleted_at) {
+            throw new Error('Ce post a été supprimé et ne peut plus être partagé');
+        }
+
         const { data, error } = await supabase
             .from('social_posts')
             .insert({
@@ -452,8 +467,7 @@ export const socialService = {
 
         // Trigger notification for the original author
         try {
-            const { data: originalPost } = await supabase.from('social_posts').select('author_id, author_type').eq('id', originalPostId).single();
-            if (originalPost && originalPost.author_type === 'student' && String(originalPost.author_id) !== String(authorId)) {
+            if (originalPost.author_type === 'student' && String(originalPost.author_id) !== String(authorId)) {
                 // Fetch reposter name
                 const reposterProfile = await this._fetchAuthorProfile(authorId, authorType);
                 const reposterName = reposterProfile?.name || 'Un utilisateur';
@@ -481,7 +495,22 @@ export const socialService = {
     async toggleLike(postId, userId, userType) {
         await this._checkBanStatus(userId, userType, 'liker');
 
-        // VÉ©rifier si dÉ©jÉ  likÉ©
+        // Vérifier que le post existe et n'est pas supprimé
+        const { data: postCheck, error: checkError } = await supabase
+            .from('social_posts')
+            .select('deleted_at')
+            .eq('id', postId)
+            .single();
+
+        if (checkError || !postCheck) {
+            throw new Error('Post introuvable');
+        }
+
+        if (postCheck.deleted_at) {
+            throw new Error('Ce post a été supprimé');
+        }
+
+        // Vérifier si déjà liké
         const { data: existing } = await supabase
             .from('social_likes')
             .select('id')
@@ -546,6 +575,21 @@ export const socialService = {
         // BAN/SUSPENSION CHECK
         await this._checkBanStatus(authorId, authorType, 'commenter');
 
+        // Vérifier que le post existe et n'est pas supprimé
+        const { data: postCheck, error: checkError } = await supabase
+            .from('social_posts')
+            .select('author_id, author_type, comments_count, deleted_at')
+            .eq('id', postId)
+            .single();
+
+        if (checkError || !postCheck) {
+            throw new Error('Post introuvable');
+        }
+
+        if (postCheck.deleted_at) {
+            throw new Error('Ce post a été supprimé');
+        }
+
         const { data, error } = await supabase
             .from('social_comments')
             .insert({
@@ -561,24 +605,21 @@ export const socialService = {
 
         // Incrémenter le compteur de commentaires (Automatique via Trigger DB)
         try {
-            const { data: post } = await supabase.from('social_posts').select('author_id, author_type, comments_count').eq('id', postId).single();
-            if (post) {
-                // Notifications
-                if (post.author_type === 'student' && String(post.author_id) !== String(authorId)) {
-                    // Fetch commenter name
-                    const commenterProfile = await this._fetchAuthorProfile(authorId, authorType);
-                    const commenterName = commenterProfile?.name || 'Quelqu\'un';
+            // Notifications
+            if (postCheck.author_type === 'student' && String(postCheck.author_id) !== String(authorId)) {
+                // Fetch commenter name
+                const commenterProfile = await this._fetchAuthorProfile(authorId, authorType);
+                const commenterName = commenterProfile?.name || 'Quelqu\'un';
 
-                    await this._createNotification(
-                        post.author_id,
-                        'comment',
-                        'Nouveau commentaire',
-                        `${commenterName} a commenté votre publication.`,
-                        authorId,
-                        postId,
-                        'post'
-                    );
-                }
+                await this._createNotification(
+                    postCheck.author_id,
+                    'comment',
+                    'Nouveau commentaire',
+                    `${commenterName} a commenté votre publication.`,
+                    authorId,
+                    postId,
+                    'post'
+                );
             }
             await gamificationService.awardPoints(authorId, authorType, 'COMMENT');
         } catch (err) {

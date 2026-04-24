@@ -3,6 +3,7 @@ apply plugin: 'com.android.application'
 android {
     namespace "com.brainet.app"
     compileSdkVersion rootProject.ext.compileSdkVersion
+    buildToolsVersion "30.0.1"
     
     // Chargement des propriétés du keystore
     def keystorePropertiesFile = rootProject.file("key.properties")

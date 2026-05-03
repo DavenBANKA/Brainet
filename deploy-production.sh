@@ -66,11 +66,38 @@ fi
 echo "✓ Frontend buildé"
 echo ""
 
-# 7. Retour au dossier racine
+# 7. Vérifier que SERVE_SPA est activé
+echo "6. Vérification de la configuration SERVE_SPA..."
+cd ..
+if ! grep -q "SERVE_SPA=1" backend/.env; then
+    echo "⚠ SERVE_SPA n'est pas activé dans backend/.env"
+    echo "  Ajout de SERVE_SPA=1..."
+    echo "" >> backend/.env
+    echo "SERVE_SPA=1" >> backend/.env
+    echo "FRONTEND_BUILD_PATH=../frontend/build" >> backend/.env
+    echo "✓ SERVE_SPA activé"
+else
+    echo "✓ SERVE_SPA déjà activé"
+fi
+echo ""
+
+# 8. Redémarrage du backend avec PM2
+echo "7. Redémarrage du backend (PM2)..."
+cd backend
+pm2 restart Brainet-api
+if [ $? -ne 0 ]; then
+    echo "❌ Erreur lors du redémarrage PM2"
+    cd ..
+    exit 1
+fi
+echo "✓ Backend redémarré"
+echo ""
+
+# 9. Retour au dossier racine
 cd ..
 
 # 8. Afficher le statut PM2
-echo "6. Statut des services..."
+echo "8. Statut des services..."
 pm2 status
 echo ""
 

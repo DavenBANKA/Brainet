@@ -65,11 +65,37 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host "✓ Frontend buildé" -ForegroundColor Green
 Write-Host ""
 
-# 7. Retour au dossier racine
+# 7. Vérifier que SERVE_SPA est activé
+Write-Host "6. Vérification de la configuration SERVE_SPA..." -ForegroundColor Yellow
+Set-Location ..
+$envContent = Get-Content backend/.env -Raw
+if ($envContent -notmatch "SERVE_SPA=1") {
+    Write-Host "⚠ SERVE_SPA n'est pas activé dans backend/.env" -ForegroundColor Yellow
+    Write-Host "  Ajout de SERVE_SPA=1..." -ForegroundColor Yellow
+    Add-Content -Path backend/.env -Value "`nSERVE_SPA=1`nFRONTEND_BUILD_PATH=../frontend/build"
+    Write-Host "✓ SERVE_SPA activé" -ForegroundColor Green
+} else {
+    Write-Host "✓ SERVE_SPA déjà activé" -ForegroundColor Green
+}
+Write-Host ""
+
+# 8. Redémarrage du backend avec PM2
+Write-Host "7. Redémarrage du backend (PM2)..." -ForegroundColor Yellow
+Set-Location backend
+pm2 restart Brainet-api
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Erreur lors du redémarrage PM2" -ForegroundColor Red
+    Set-Location ..
+    exit 1
+}
+Write-Host "✓ Backend redémarré" -ForegroundColor Green
+Write-Host ""
+
+# 9. Retour au dossier racine
 Set-Location ..
 
 # 8. Afficher le statut PM2
-Write-Host "6. Statut des services..." -ForegroundColor Yellow
+Write-Host "8. Statut des services..." -ForegroundColor Yellow
 pm2 status
 Write-Host ""
 

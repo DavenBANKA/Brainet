@@ -37,7 +37,7 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-const CACHE_NAME = 'brainet-v3';
+const CACHE_NAME = 'brainet-v4';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -54,6 +54,7 @@ self.addEventListener('install', (event) => {
       return cache.addAll(urlsToCache);
     })
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -81,4 +82,5 @@ self.addEventListener('activate', (event) => {
       );
     })
   );
+  self.clients.claim();
 });

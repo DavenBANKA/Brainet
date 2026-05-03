@@ -55,6 +55,9 @@ export const AuthProvider = ({ children }) => {
           const { data: profile } = await axios.get(`/students/${firebaseUser.uid}`);
           if (profile) {
             userData = { ...userData, ...profile };
+            // Some legacy profiles can have null/empty id; keep a usable key for student routes.
+            if (!userData.id) userData.id = profile.uid || firebaseUser.uid;
+            if (!userData.uid) userData.uid = firebaseUser.uid;
             console.log('✅ Profil chargé depuis le serveur:', userData);
           }
         } catch (err) {

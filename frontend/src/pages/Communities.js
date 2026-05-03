@@ -26,11 +26,13 @@ const Communities = () => {
     const joinNoticeTimerRef = useRef(null);
     const searchDebounceRef = useRef(null);
     const myPrivateGroups = (myGroups || []).filter((g) => g.group?.type === 'closed');
+    const studentId = user?.uid || user?.id;
     const isMember = (id) => myGroups.some((g) => String(g.group?.id) === String(id));
 
     useEffect(() => {
+        if (!studentId) return;
         fetchData();
-    }, []);
+    }, [studentId]);
 
     useEffect(() => {
         if (!showCreateModal) return;
@@ -70,10 +72,11 @@ const Communities = () => {
     };
 
     const fetchData = async () => {
+        if (!studentId) return;
         try {
             const [allRes, myRes] = await Promise.all([
                 axios.get('/students/groups/public'),
-                axios.get(`/students/${user.id}/groups`)
+                axios.get(`/students/${studentId}/groups`)
             ]);
             setCommunities(allRes.data);
             setMyGroups(myRes.data);
@@ -85,10 +88,14 @@ const Communities = () => {
     };
 
     const handleJoin = async (id) => {
+        if (!studentId) {
+            showJoinNotice("Session invalide. Veuillez vous reconnecter.", 'error');
+            return;
+        }
         if (!id || joinLoadingMap[id]) return;
         setJoinLoadingMap((prev) => ({ ...prev, [id]: true }));
         try {
-            await axios.post(`/students/${user.id}/groups/${id}/join`, { accessCode: null });
+            await axios.post(`/students/${studentId}/groups/${id}/join`, { accessCode: null });
             setMyGroups((prev) => {
                 if (prev.some((g) => String(g.group?.id) === String(id))) return prev;
                 const target = communities.find((c) => String(c.id) === String(id));
@@ -105,15 +112,19 @@ const Communities = () => {
     };
 
     const handleCreateCommunity = async () => {
+        if (!studentId) {
+            showJoinNotice("Session invalide. Veuillez vous reconnecter.", 'error');
+            return;
+        }
         if (!newCommunity.name.trim()) return;
         try {
-            await axios.post(`/students/${user.id}/communities`, newCommunity);
+            await axios.post(`/students/${studentId}/communities`, newCommunity);
             setNewCommunity({ name: '', description: '' });
             setShowCreateModal(false);
             fetchData();
+            showJoinNotice('Communauté créée avec succès.', 'success');
         } catch (error) {
-            console.error('Erreur creation:', error);
-            alert(error.response?.data?.error || "Erreur lors de la création.");
+            showJoinNotice(error.response?.data?.error || "Erreur lors de la création.", 'error');
         }
     };
 
@@ -129,7 +140,7 @@ const Communities = () => {
             searchDebounceRef.current = setTimeout(() => {
                 setIsSearching(false);
                 if (val.length > 3) {
-                    axios.post('/courses/log-interest', { userId: user.id, subject: val }).catch(() => {});
+                    axios.post('/courses/log-interest', { userId: studentId || user?.id || user?.uid, subject: val }).catch(() => {});
                 }
                 searchDebounceRef.current = null;
             }, 500);

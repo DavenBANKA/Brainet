@@ -43,6 +43,7 @@ const PrivateGroupsPage = () => {
     const [saving, setSaving] = useState(false);
     const [notice, setNotice] = useState(null);
     const noticeTimerRef = useRef(null);
+    const studentId = user?.uid || user?.id;
 
     const showNotice = (message, tone = 'info') => {
         if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
@@ -58,8 +59,9 @@ const PrivateGroupsPage = () => {
     const privateGroups = (myGroups || []).filter((g) => g.group?.type === 'closed');
 
     const fetchMine = async () => {
+        if (!studentId) return;
         try {
-            const { data } = await axios.get(`/students/${user.id}/groups`);
+            const { data } = await axios.get(`/students/${studentId}/groups`);
             setMyGroups(data || []);
         } catch (e) {
             console.error('PrivateGroupsPage fetch:', e);
@@ -70,7 +72,7 @@ const PrivateGroupsPage = () => {
 
     useEffect(() => {
         fetchMine();
-    }, [user?.id]);
+    }, [studentId]);
 
     useEffect(() => {
         if (!showCreateModal) return;
@@ -82,11 +84,15 @@ const PrivateGroupsPage = () => {
     }, [showCreateModal]);
 
     const handleCreate = async () => {
+        if (!studentId) {
+            showNotice('Session invalide. Veuillez vous reconnecter.', 'error');
+            return;
+        }
         const name = form.name.trim();
         if (!name || saving) return;
         setSaving(true);
         try {
-            await axios.post(`/students/${user.id}/private-groups`, {
+            await axios.post(`/students/${studentId}/private-groups`, {
                 name,
                 description: form.description.trim() || undefined
             });

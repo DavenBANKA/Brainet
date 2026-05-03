@@ -222,3 +222,25 @@ Reference: /memories/brainet_deployment.md for quick reference
 - Commentaire.
 - Follow utilisateur.
 - Verification du feed avec posts recents.
+
+## Ajout Procedure (03 Mai 2026)
+
+### Incident Merge Main -> vps-deploy
+- Cause: conflit resolu avec un bloc `catch` orphelin dans `backend/src/services/studentService.js`.
+- Effet: backend PM2 apparaissait `online` mais API indisponible (502 cote Nginx).
+- Correctif: restaurer le `try/catch` autour de l'initialisation de membership groupe prive.
+
+### Controle Obligatoire apres resolution de conflits backend
+1. Lancer `node --check` sur chaque fichier backend touche par conflit.
+2. Lancer un demarrage direct de verification: `cd backend && timeout 20s node src/server.js`.
+3. Redemarrer PM2 seulement apres validation syntaxe/demarrage.
+4. Verifier ensuite les 4 checks minimum:
+  - `curl http://127.0.0.1:5000/api/health` -> 200
+  - `curl http://127.0.0.1:3000/` -> 200
+  - `curl https://lebrainet.com/api/health` -> 200
+  - `curl https://lebrainet.com/` -> 200
+
+### Controle de parite commits (obligatoire)
+- Local: `git fetch origin && git rev-list --left-right --count origin/main...vps-deploy`.
+- La valeur gauche doit etre `0` (aucun commit main manquant dans vps-deploy).
+- VPS: `git fetch <url-token> main vps-deploy` puis verifier `HEAD` = dernier commit `vps-deploy`.

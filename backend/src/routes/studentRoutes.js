@@ -1,4 +1,5 @@
 import express from 'express';
+import bcrypt from 'bcrypt';
 import { studentService } from '../services/studentService.js';
 import { organizationService } from '../services/organizationService.js';
 import { aiDigestService } from '../services/aiDigestService.js';
@@ -143,6 +144,7 @@ router.post('/create-from-firebase', async (req, res) => {
 
     // Créer un nouveau profil étudiant (nom par défaut = partie locale de l’e-mail)
     const resolved = resolveStudentNames({ email, firstName, lastName, displayName });
+    const firebasePlaceholderHash = await bcrypt.hash(`firebase-oauth:${uid}`, 10);
 
     const { data: newStudent, error: createError } = await supabase
       .from('students')
@@ -152,6 +154,7 @@ router.post('/create-from-firebase', async (req, res) => {
         last_name: resolved.last_name,
         email: email,
         avatar_url: photoURL || null,
+        password_hash: firebasePlaceholderHash,
         auth_provider: provider || 'google',
         organization_id: null, // Pas d'organisation par défaut
         created_at: new Date().toISOString()

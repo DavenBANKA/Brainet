@@ -254,29 +254,31 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
 
   // Groupe privé « closed » : pas de self-join via joinGroup (bloqué) ; le créateur est ajouté explicitement
   if (type === 'closed') {
-    const { error: memErr } = await supabase.from('student_groups').insert({
-      group_id: data.id,
-      student_id: student.id,
-      status: 'active'
-    });
-    if (memErr?.code === '23505') {
-      // Idempotence: if membership already exists, force it to active.
-      const { error: updateMemErr } = await supabase
-        .from('student_groups')
-        .update({ status: 'active' })
-        .eq('group_id', data.id)
-        .eq('student_id', student.id);
-      if (updateMemErr) {
-        console.error('createClosedGroup membership update:', updateMemErr);
+    try {
+      const { error: memErr } = await supabase.from('student_groups').insert({
+        group_id: data.id,
+        student_id: student.id,
+        status: 'active'
+      });
+      if (memErr?.code === '23505') {
+        // Idempotence: if membership already exists, force it to active.
+        const { error: updateMemErr } = await supabase
+          .from('student_groups')
+          .update({ status: 'active' })
+          .eq('group_id', data.id)
+          .eq('student_id', student.id);
+        if (updateMemErr) {
+          console.error('createClosedGroup membership update:', updateMemErr);
+          throw new Error("Impossible d'initialiser votre appartenance au groupe privé.");
+        }
+      } else if (memErr) {
+        console.error('createClosedGroup membership:', memErr);
         throw new Error("Impossible d'initialiser votre appartenance au groupe privé.");
       }
-    } else if (memErr) {
-      console.error('createClosedGroup membership:', memErr);
-      throw new Error("Impossible d'initialiser votre appartenance au groupe privé.");
+    } catch (membershipError) {
+      console.error('[CreateGroup] Exception lors de l\'ajout du créateur:', membershipError);
+      // Ne pas bloquer la création du groupe
     }
-  } catch (membershipError) {
-    console.error('[CreateGroup] Exception lors de l\'ajout du créateur:', membershipError);
-    // Ne pas bloquer la création du groupe
   }
 
   return data;

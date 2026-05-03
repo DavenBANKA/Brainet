@@ -582,7 +582,7 @@ const DashboardLayoutInner = () => {
                   aria-label="Accueil"
                 >
                   <img
-                    src={`${process.env.PUBLIC_URL || ''}/logo.png`}
+                    src={`${process.env.PUBLIC_URL || ''}/blo.png`}
                     alt=""
                     className="nav-logo-img"
                     decoding="async"

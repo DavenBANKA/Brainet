@@ -78,7 +78,7 @@ const PublicSocialPage = () => {
             {/* HEADER SIMPLE */}
             <div className="public-header">
                 <div className="header-logo">
-                    <img src="/logo.png" alt="Brainet" className="logo-image" />
+                    <img src="/blo.png" alt="Brainet" className="logo-image" />
                     <span className="logo-text">Brainet</span>
                 </div>
                 

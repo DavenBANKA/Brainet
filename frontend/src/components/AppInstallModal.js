@@ -142,7 +142,7 @@ const AppInstallModal = ({ isOpen, onClose }) => {
           <div className="header-content">
             <div className="brand-section">
               <div className="brand-logo">
-                <img src="/logo.png" alt="" className="logo-image" />
+                <img src="/blo.png" alt="" className="logo-image" />
               </div>
               <div className="brand-text">
                 <h2 id="install-dialog-title" className="install-brand-title">

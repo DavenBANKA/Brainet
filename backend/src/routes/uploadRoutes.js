@@ -5,6 +5,7 @@ import fs from 'fs';
 import { supabase } from '../config/supabase.js';
 import { mediaCompression } from '../services/mediaCompression.js';
 import { cloudflareR2 } from '../services/cloudflareR2Service.js';
+import { videoWatermarkService } from '../services/videoWatermarkService.js';
 
 const router = express.Router();
 
@@ -183,20 +184,45 @@ async function processAndCompress(file, type = 'post') {
         
         // Pour les vidéos, uploader directement vers Cloudflare R2 (sans compression)
         if (isVideo) {
-            console.log(`Upload vidéo vers R2 (sans compression): ${file.originalname}`);
+            console.log(`Upload vidéo vers R2 (avec watermark): ${file.originalname}`);
             
             const originalStats = fs.statSync(file.path);
             
+            // ÉTAPE 1: Ajouter le watermark Brainet
+            let videoToUpload = file.path;
+            let watermarkAdded = false;
+            
+            try {
+                console.log('[Watermark] Ajout du watermark Brainet...');
+                watermarkAdded = await videoWatermarkService.watermarkVideo(file.path, {
+                    position: 'bottom-right',
+                    opacity: 0.85,
+                    margin: 20,
+                    scale: 1.0
+                });
+                
+                if (watermarkAdded) {
+                    console.log('[Watermark] ✅ Watermark ajouté avec succès');
+                    videoToUpload = file.path; // Le fichier a été remplacé par la version watermarkée
+                } else {
+                    console.warn('[Watermark] ⚠️ Watermark non ajouté, upload de la vidéo originale');
+                }
+            } catch (watermarkError) {
+                console.error('[Watermark] Erreur watermarking:', watermarkError);
+                console.warn('[Watermark] Upload de la vidéo sans watermark');
+            }
+            
+            // ÉTAPE 2: Upload vers Cloudflare R2
             try {
                 // Upload direct vers Cloudflare R2
                 const fileKey = cloudflareR2.generateFileKey(file.originalname, 'videos');
                 const contentType = file.mimetype || 'video/mp4';
                 
-                const uploadResult = await cloudflareR2.uploadFile(file.path, fileKey, contentType);
+                const uploadResult = await cloudflareR2.uploadFile(videoToUpload, fileKey, contentType);
                 
                 // Nettoyer le fichier temporaire
-                if (fs.existsSync(file.path)) {
-                    fs.unlinkSync(file.path);
+                if (fs.existsSync(videoToUpload)) {
+                    fs.unlinkSync(videoToUpload);
                 }
                 
                 return {
@@ -204,12 +230,16 @@ async function processAndCompress(file, type = 'post') {
                     compressionStats: {
                         success: true,
                         originalSize: originalStats.size,
-                        compressedSize: originalStats.size,
+                        compressedSize: fs.existsSync(videoToUpload) ? fs.statSync(videoToUpload).size : originalStats.size,
                         compressionRatio: 0,
-                        message: 'Vidéo uploadée sans compression (FFmpeg non disponible)'
+                        message: watermarkAdded 
+                            ? 'Vidéo uploadée avec watermark Brainet' 
+                            : 'Vidéo uploadée sans watermark (FFmpeg non disponible)',
+                        watermarked: watermarkAdded
                     },
                     storage: 'cloudflare-r2',
-                    key: uploadResult.key
+                    key: uploadResult.key,
+                    watermarked: watermarkAdded
                 };
             } catch (r2Error) {
                 console.error('Erreur upload R2 vidéo:', r2Error);
@@ -224,7 +254,7 @@ async function processAndCompress(file, type = 'post') {
                 const finalFileName = `${timestamp}_${sanitizedName}`;
                 const finalPath = path.join(finalDir, finalFileName);
                 
-                fs.renameSync(file.path, finalPath);
+                fs.renameSync(videoToUpload, finalPath);
                 
                 return {
                     url: `/uploads/${finalFileName}`,
@@ -233,10 +263,14 @@ async function processAndCompress(file, type = 'post') {
                         originalSize: originalStats.size,
                         compressedSize: originalStats.size,
                         compressionRatio: 0,
-                        message: 'Vidéo uploadée sans compression'
+                        message: watermarkAdded 
+                            ? 'Vidéo stockée localement avec watermark' 
+                            : 'Vidéo stockée localement sans watermark',
+                        watermarked: watermarkAdded
                     },
                     storage: 'local',
-                    warning: 'Vidéo stockée localement (R2 indisponible)'
+                    warning: 'Vidéo stockée localement (R2 indisponible)',
+                    watermarked: watermarkAdded
                 };
             }
         }

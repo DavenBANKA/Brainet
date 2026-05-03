@@ -4014,6 +4014,17 @@ html.dark-theme .feed-skeleton-line {
     min-width: 0;
 }
 
+.communities-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px 12px 36px;
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+    max-width: 800px;
+    margin: 0 auto;
+}
+
 .communities-discovery-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));

@@ -49,7 +49,7 @@ const PublicNav = () => {
       <div className="nav-container-hq">
         {/* BRAND IDENTITY */}
         <div className="nav-brand-hq" onClick={() => navigate('/')}>
-          <img src="/logo.png" alt="Brainet" className="logo-main" />
+          <img src="/blo.png" alt="Brainet" className="logo-main" />
           <div className="brand-divider"></div>
           <span className="brand-tagline">PLATFORME D'ÉLITE</span>
         </div>

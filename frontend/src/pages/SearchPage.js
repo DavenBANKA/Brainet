@@ -119,24 +119,12 @@ const SearchPage = () => {
     <div className="search-page">
       <div className="search-page__inner">
         <header className="search-page__header">
-          <div className="search-page__title-row">
-            <div className="search-page__icon-wrap" aria-hidden>
-              <Search size={22} strokeWidth={2} />
-            </div>
-            <div>
-              <h1 className="search-page__title">Recherche</h1>
-              <p className="search-page__subtitle">
-                Membres, publications et communautés Brainet
-              </p>
-            </div>
-          </div>
-
           <div className="search-page__field-wrap">
             <Search size={20} className="search-page__field-icon" strokeWidth={2} />
             <input
               type="search"
               className="search-page__input"
-              placeholder="Nom, mot-clé, contenu de post…"
+              placeholder="Rechercher..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               autoComplete="off"
@@ -147,23 +135,13 @@ const SearchPage = () => {
               <Loader2 size={20} className="search-page__input-spinner" aria-hidden />
             )}
           </div>
-          <p className="search-page__hint">
-            Au moins 2 caractères. Résultats mis à jour pendant la saisie.
-          </p>
         </header>
 
         <div className="search-page__body">
-        {input.trim().length > 0 && input.trim().length < 2 && (
-          <p className="search-page__muted search-page__pad">Saisissez encore un caractère.</p>
-        )}
-
         {searched && !loading && !hasAny && input.trim().length >= 2 && (
           <div className="search-page__empty">
             <Sparkles size={36} strokeWidth={1.5} className="search-page__empty-icon" />
-            <p className="search-page__empty-title">Aucun résultat précis</p>
-            <p className="search-page__empty-text">
-              Essayez d’autres termes ou vérifiez l’orthographe.
-            </p>
+            <p className="search-page__empty-title">Aucun résultat</p>
           </div>
         )}
 

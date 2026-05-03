@@ -58,7 +58,7 @@ const Login = () => {
       <div className="auth-container">
         <div className="auth-box-elite">
           <div className="auth-logo-center">
-            <img src="/logo.png" alt="Brainet" />
+            <img src="/blo.png" alt="Brainet" />
           </div>
 
           <div className="auth-content">

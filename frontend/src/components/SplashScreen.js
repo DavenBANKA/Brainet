@@ -9,7 +9,7 @@ const SplashScreen = () => {
     <div className="splash-screen splash-screen--instagram">
       <div className="splash-content splash-content--instagram">
         <img
-          src={`${process.env.PUBLIC_URL || ''}/logo.png`}
+          src={`${process.env.PUBLIC_URL || ''}/blo.png`}
           alt=""
           className="splash-logo-instagram"
           decoding="async"

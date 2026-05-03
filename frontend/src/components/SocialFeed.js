@@ -1936,8 +1936,13 @@ const SocialFeed = ({
             feedbackService.play('SUCCESS');
 
             if (newPost) {
-                setFeed((prev) => [newPost, ...prev]);
-                setOriginalFeed((prev) => [newPost, ...prev]);
+                // Si on publie dans un groupe, recharger le feed pour avoir les données complètes
+                if (groupId) {
+                    loadFeed();
+                } else {
+                    setFeed((prev) => [newPost, ...prev]);
+                    setOriginalFeed((prev) => [newPost, ...prev]);
+                }
             } else {
                 loadFeed();
             }
@@ -2773,21 +2778,16 @@ const SocialFeed = ({
                         return (
                             <div className="feed-view-shell feed-view-communities feed-communities-hub-root">
                                 {hubHero}
-                                <div className="communities-discovery-grid feed-communities-grid">
-                                    {sortedCommunities.map(({ community, latestPost, postsCount }) => {
-                                        const isJoined = groups.some(g => String(g.group?.id) === String(community.id));
-
+                                <div className="communities-list-container">
+                                    {sortedCommunities.map(({ community }) => {
                                         return (
                                             <CommunityCard
                                                 key={community.id}
                                                 community={{
                                                     ...community,
-                                                    posts_count: postsCount
+                                                    members_count: community.member_count || 0
                                                 }}
-                                                latestPost={latestPost}
-                                                onJoin={handleJoinPublic}
                                                 onView={(id) => navigate(`/dashboard/group/${id}`)}
-                                                isJoined={isJoined}
                                             />
                                         );
                                     })}

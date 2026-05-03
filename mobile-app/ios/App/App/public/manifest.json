@@ -1,4 +1,5 @@
 {
+    "id": "/",
     "short_name": "Brainet",
     "name": "Brainet",
     "icons": [
@@ -22,6 +23,7 @@
         }
     ],
     "start_url": ".",
+    "scope": ".",
     "display": "standalone",
     "theme_color": "#f5f8ff",
     "background_color": "#f5f8ff"

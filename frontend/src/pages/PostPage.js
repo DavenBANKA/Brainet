@@ -10,7 +10,7 @@ function getSharePreviewImage(post) {
     if (!post?.media_url) {
         return post?.author?.avatar_url
             ? getAvatarUrl(post.author.avatar_url)
-            : 'https://www.lebrainet.com/logo.png';
+            : 'https://www.lebrainet.com/blo.png';
     }
     const mt = (post.media_type || '').toLowerCase();
     if (mt === 'images' || mt === 'image') {
@@ -23,16 +23,16 @@ function getSharePreviewImage(post) {
                 /* ignore */
             }
         }
-        return getMediaUrl(raw) || 'https://www.lebrainet.com/logo.png';
+        return getMediaUrl(raw) || 'https://www.lebrainet.com/blo.png';
     }
     if (mt === 'video') {
         return post?.author?.avatar_url
             ? getAvatarUrl(post.author.avatar_url)
-            : 'https://www.lebrainet.com/logo.png';
+            : 'https://www.lebrainet.com/blo.png';
     }
     return post?.author?.avatar_url
         ? getAvatarUrl(post.author.avatar_url)
-        : 'https://www.lebrainet.com/logo.png';
+        : 'https://www.lebrainet.com/blo.png';
 }
 
 const PostPage = () => {

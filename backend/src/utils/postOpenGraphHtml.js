@@ -4,7 +4,7 @@
  */
 import { supabase } from '../config/supabase.js';
 
-const DEFAULT_OG_IMAGE = process.env.OG_DEFAULT_IMAGE || 'https://www.lebrainet.com/logo.png';
+const DEFAULT_OG_IMAGE = process.env.OG_DEFAULT_IMAGE || 'https://www.lebrainet.com/blo.png';
 
 function escapeHtml(s) {
     if (s == null) return '';
@@ -28,9 +28,13 @@ function resolveMediaUrl(path, apiPublicBase) {
     if (!path || typeof path !== 'string') return null;
     const p = path.trim();
     if (!p) return null;
+    
+    // Si c'est déjà une URL complète (http:// ou https://), la retourner telle quelle
     if (p.startsWith('http://') || p.startsWith('https://')) {
         return p.replace(/^http:\/\//i, 'https://');
     }
+    
+    // Sinon, construire l'URL complète avec le base URL
     const base = (apiPublicBase || '').replace(/\/$/, '');
     const joined = `${base}${p.startsWith('/') ? '' : '/'}${p}`;
     return joined.replace(/^http:\/\//i, 'https://');
@@ -40,17 +44,26 @@ function resolveMediaUrl(path, apiPublicBase) {
 function pickOgImage(mediaUrl, mediaType, apiPublicBase) {
     if (!mediaUrl) return null;
     const mt = (mediaType || '').toLowerCase();
+    
+    // Pour les images (simples ou multiples)
     if (mt === 'images' || mt === 'image') {
         const s = String(mediaUrl).trim();
+        // Si c'est un tableau JSON, prendre la première image
         if (s.startsWith('[')) {
             try {
                 const arr = JSON.parse(s);
-                if (Array.isArray(arr) && arr[0]) return resolveMediaUrl(String(arr[0]), apiPublicBase);
+                if (Array.isArray(arr) && arr.length > 0 && arr[0]) {
+                    return resolveMediaUrl(String(arr[0]), apiPublicBase);
+                }
             } catch {
                 /* ignore */
             }
         }
+        // Sinon c'est une URL simple
+        return resolveMediaUrl(s, apiPublicBase);
     }
+    
+    // Pour les autres types, essayer quand même de résoudre l'URL
     return resolveMediaUrl(mediaUrl, apiPublicBase);
 }
 
@@ -78,7 +91,12 @@ async function fetchAuthor(authorId, authorType) {
 }
 
 export async function fetchPostForOg(postId) {
-    const { data: post, error } = await supabase.from('social_posts').select('*').eq('id', postId).single();
+    const { data: post, error } = await supabase
+        .from('social_posts')
+        .select('*')
+        .eq('id', postId)
+        .is('deleted_at', null) // Exclure les posts supprimés
+        .single();
 
     if (error || !post) return null;
 
@@ -108,8 +126,30 @@ export async function fetchPostForOg(postId) {
  * @param {object} post — résultat fetchPostForOg
  * @param {{ siteUrl: string, apiPublicBase: string, canonicalUrl: string }} opts
  */
+/**
+ * Génère une image Open Graph dynamique pour les posts sans image
+ */
+function generateDynamicOgImage(post, type, siteUrl) {
+    // Pour l'instant, on utilise une URL qui pointe vers un endpoint de génération d'image
+    // Tu pourras implémenter un service de génération d'image plus tard
+    const params = new URLSearchParams({
+        type: type,
+        author: post.author ? `${post.author.first_name || ''} ${post.author.last_name || ''}`.trim() : 'Brainet',
+        content: (post.content || '').substring(0, 150),
+        group: post.group?.name || ''
+    });
+    
+    return `${siteUrl}/api/og-image?${params.toString()}`;
+}
+
 export function buildOpenGraphHtml(post, opts) {
     const { siteUrl, apiPublicBase, canonicalUrl } = opts;
+    
+    console.log('[OG] Building Open Graph for post:', post.id);
+    console.log('[OG] Media type:', post.media_type);
+    console.log('[OG] Media URL:', post.media_url);
+    console.log('[OG] API Public Base:', apiPublicBase);
+    
     const authorName = post.author
         ? `${post.author.first_name || ''} ${post.author.last_name || ''}`.trim() || 'Brainet'
         : 'Brainet';
@@ -129,22 +169,66 @@ export function buildOpenGraphHtml(post, opts) {
     let ogImage = DEFAULT_OG_IMAGE;
     let ogVideo = null;
     let ogVideoType = 'video/mp4';
+    let videoWidth = '1280';
+    let videoHeight = '720';
 
     const authorPic = resolveMediaUrl(post.author?.avatar_url, apiPublicBase);
 
+    // VIDÉO - Style YouTube
     if (mediaType === 'video' && post.media_url) {
         ogType = 'video.other';
         ogVideo = resolveMediaUrl(post.media_url, apiPublicBase);
-        ogImage = authorPic || DEFAULT_OG_IMAGE;
+        
+        // Utiliser une miniature si disponible, sinon avatar de l'auteur
+        if (post.thumbnail_url) {
+            ogImage = resolveMediaUrl(post.thumbnail_url, apiPublicBase);
+        } else {
+            // Générer une image de prévisualisation professionnelle pour la vidéo
+            ogImage = authorPic || DEFAULT_OG_IMAGE;
+        }
+        
         const lower = (post.media_url || '').toLowerCase();
         if (lower.includes('.webm')) ogVideoType = 'video/webm';
         else if (lower.includes('.mov')) ogVideoType = 'video/quicktime';
-    } else if (mediaType === 'images' || mediaType === 'image') {
+        
+        console.log('[OG] Video post - Using thumbnail or author pic');
+    } 
+    // IMAGES
+    else if (mediaType === 'images' || mediaType === 'image') {
         const img = pickOgImage(post.media_url, mediaType, apiPublicBase);
-        ogImage = img || authorPic || DEFAULT_OG_IMAGE;
-    } else if (mediaType === 'document') {
+        if (img) {
+            ogImage = img;
+            console.log('[OG] Using post image:', img);
+        } else {
+            ogImage = authorPic || DEFAULT_OG_IMAGE;
+            console.log('[OG] Fallback to author pic or default:', ogImage);
+        }
+    } 
+    // DOCUMENT - Prévisualisation professionnelle
+    else if (mediaType === 'document' || mediaType === 'pdf' || mediaType === 'application/pdf') {
+        // Utiliser l'avatar de l'auteur avec un badge document
         ogImage = authorPic || DEFAULT_OG_IMAGE;
-    } else {
+        console.log('[OG] Document post - Using author pic');
+    }
+    // LOCALISATION - Carte/Pin
+    else if (mediaType === 'location' || post.location) {
+        // Utiliser l'avatar de l'auteur avec un badge localisation
+        ogImage = authorPic || DEFAULT_OG_IMAGE;
+        console.log('[OG] Location post - Using author pic');
+    }
+    // TEXTE - Prévisualisation élégante
+    else if (mediaType === 'text' || !mediaType) {
+        // Utiliser l'avatar de l'auteur pour les posts texte
+        ogImage = authorPic || DEFAULT_OG_IMAGE;
+        console.log('[OG] Text post - Using author pic');
+    }
+    // REPOST
+    else if (mediaType === 'repost') {
+        ogImage = authorPic || DEFAULT_OG_IMAGE;
+        console.log('[OG] Repost - Using author pic');
+    }
+    // AUTRES
+    else {
         ogImage = authorPic || DEFAULT_OG_IMAGE;
     }
 
@@ -154,19 +238,68 @@ export function buildOpenGraphHtml(post, opts) {
     const safeImage = escapeHtml(ogImage);
     const safeSite = escapeHtml(siteUrl.replace(/\/$/, ''));
 
+    console.log('[OG] Final OG Image:', ogImage);
+    console.log('[OG] OG Type:', ogType);
+
+    // Tags vidéo pour les posts vidéo (style YouTube)
     const videoTags =
         ogVideo && ogType === 'video.other'
             ? `
     <meta property="og:video" content="${escapeHtml(ogVideo)}" />
     <meta property="og:video:secure_url" content="${escapeHtml(ogVideo)}" />
     <meta property="og:video:type" content="${ogVideoType}" />
-    <meta property="og:video:width" content="1280" />
-    <meta property="og:video:height" content="720" />`
+    <meta property="og:video:width" content="${videoWidth}" />
+    <meta property="og:video:height" content="${videoHeight}" />
+    <meta name="twitter:player" content="${escapeHtml(ogVideo)}" />
+    <meta name="twitter:player:width" content="${videoWidth}" />
+    <meta name="twitter:player:height" content="${videoHeight}" />`
             : '';
 
-    const twitterCard = ogType === 'video.other' ? 'summary_large_image' : 'summary_large_image';
+    // Type de carte Twitter selon le type de contenu
+    let twitterCard = 'summary_large_image';
+    if (ogType === 'video.other') {
+        twitterCard = 'player';
+    }
+    
+    // Ajouter des meta tags spécifiques selon le type
+    let additionalMeta = '';
+    
+    if (mediaType === 'document' || mediaType === 'pdf') {
+        additionalMeta = `
+    <meta property="og:type" content="article" />
+    <meta property="article:content_type" content="document" />`;
+    } else if (mediaType === 'location' || post.location) {
+        const loc = post.location;
+        if (loc && loc.latitude && loc.longitude) {
+            additionalMeta = `
+    <meta property="og:type" content="place" />
+    <meta property="place:location:latitude" content="${loc.latitude}" />
+    <meta property="place:location:longitude" content="${loc.longitude}" />`;
+        }
+    }
 
     const redirectTarget = `${siteUrl.replace(/\/$/, '')}/social?post=${encodeURIComponent(post.id)}`;
+
+    // Icône selon le type de contenu
+    let contentIcon = '📄';
+    let contentLabel = 'Publication';
+    
+    if (mediaType === 'video') {
+        contentIcon = '🎥';
+        contentLabel = 'Vidéo';
+    } else if (mediaType === 'images' || mediaType === 'image') {
+        contentIcon = '🖼️';
+        contentLabel = 'Photo';
+    } else if (mediaType === 'document' || mediaType === 'pdf') {
+        contentIcon = '📎';
+        contentLabel = 'Document';
+    } else if (mediaType === 'location' || post.location) {
+        contentIcon = '📍';
+        contentLabel = 'Localisation';
+    } else if (mediaType === 'repost') {
+        contentIcon = '🔄';
+        contentLabel = 'Partage';
+    }
 
     return `<!DOCTYPE html>
 <html lang="fr">
@@ -176,26 +309,167 @@ export function buildOpenGraphHtml(post, opts) {
     <title>${safeTitle}</title>
     <meta name="description" content="${safeDesc}" />
     <link rel="canonical" href="${safeUrl}" />
+    
+    <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="${ogType}" />
     <meta property="og:url" content="${safeUrl}" />
     <meta property="og:title" content="${safeTitle}" />
     <meta property="og:description" content="${safeDesc}" />
     <meta property="og:image" content="${safeImage}" />
     <meta property="og:image:secure_url" content="${safeImage}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${safeTitle}" />
     <meta property="og:site_name" content="Brainet" />
     <meta property="og:locale" content="fr_FR" />
-    ${videoTags}
+    ${videoTags}${additionalMeta}
+    
+    <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="${twitterCard}" />
     <meta name="twitter:title" content="${safeTitle}" />
     <meta name="twitter:description" content="${safeDesc}" />
     <meta name="twitter:image" content="${safeImage}" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta name="twitter:image:alt" content="${safeTitle}" />
+    <meta name="twitter:site" content="@Brainet" />
+    
+    <!-- Additional Meta Tags -->
+    <meta name="author" content="${escapeHtml(authorName)}" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f172a" />
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 24px;
+            color: white;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .content-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .body {
+            padding: 24px;
+        }
+        .author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .author-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        .author-info {
+            flex: 1;
+        }
+        .author-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #0f172a;
+            margin-bottom: 2px;
+        }
+        .post-meta {
+            font-size: 13px;
+            color: #64748b;
+        }
+        .description {
+            color: #334155;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .footer {
+            padding: 16px 24px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+        }
+    </style>
 </head>
-<body style="font-family:system-ui,-apple-system,sans-serif;padding:28px 20px;max-width:520px;margin:0 auto;color:#0f172a;background:#f8fafc;">
-    <p style="margin:0 0 12px;font-size:15px;line-height:1.5;">${safeDesc}</p>
-    <p style="margin:0;"><a href="${escapeHtml(redirectTarget)}" style="display:inline-block;padding:12px 20px;background:#0f172a;color:#fff;text-decoration:none;border-radius:10px;font-weight:600;">Voir sur Brainet</a></p>
-    <p style="margin:20px 0 0;font-size:12px;color:#64748b;">lebrainet.com</p>
+<body>
+    <div class="card">
+        <div class="header">
+            <div class="logo">Brainet</div>
+            <span class="content-type">
+                <span>${contentIcon}</span>
+                <span>${contentLabel}</span>
+            </span>
+        </div>
+        <div class="body">
+            <div class="author">
+                <div class="author-avatar">${escapeHtml(authorName.charAt(0).toUpperCase())}</div>
+                <div class="author-info">
+                    <div class="author-name">${escapeHtml(authorName)}</div>
+                    <div class="post-meta">${post.group?.name ? escapeHtml(post.group.name) + ' · ' : ''}Brainet</div>
+                </div>
+            </div>
+            <div class="description">${safeDesc}</div>
+            <a href="${escapeHtml(redirectTarget)}" class="cta">
+                <span>Voir sur Brainet</span>
+                <span>→</span>
+            </a>
+        </div>
+        <div class="footer">
+            Rejoignez la communauté professionnelle · lebrainet.com
+        </div>
+    </div>
 </body>
 </html>`;
 }

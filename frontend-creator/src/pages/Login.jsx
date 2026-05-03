@@ -36,7 +36,7 @@ const Login = () => {
                 <div className="auth-box-elite">
                     <div className="auth-logo-center">
                         <img
-                            src={`${import.meta.env.BASE_URL}logo.png`}
+                            src={`${import.meta.env.BASE_URL}blo.png`}
                             alt=""
                             decoding="async"
                         />

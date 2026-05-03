@@ -52,7 +52,7 @@ const Layout = () => {
                     <div className="nav-left">
                         <div className="nav-logo" onClick={() => navigate('/')}>
                             <img
-                                src={`${import.meta.env.BASE_URL}logo.png`}
+                                src={`${import.meta.env.BASE_URL}blo.png`}
                                 alt="Brainet"
                                 className="nav-logo-img"
                                 decoding="async"

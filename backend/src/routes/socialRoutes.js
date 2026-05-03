@@ -1,6 +1,7 @@
 import express from 'express';
 import { socialService } from '../services/socialService.js';
 import { isPostgresConfigured, pgPool } from '../config/postgres.js';
+import { supabase } from '../config/supabase.js';
 
 const router = express.Router();
 
@@ -18,6 +19,44 @@ router.get('/feed', async (req, res) => {
         const { userId, userType, groupId, profileUserId } = req.query;
         const posts = await socialService.getGlobalFeed(20, 0, userId, userType, groupId, profileUserId);
         res.json(posts);
+    } catch (error) {
+        handleRouteError(res, error);
+    }
+});
+
+// Get Single Post (for Open Graph meta tags)
+router.get('/posts/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { userId, userType } = req.query;
+
+        const { data: post, error } = await supabase
+            .from('social_posts')
+            .select(`
+                *,
+                author:students!social_posts_author_id_fkey(id, first_name, last_name, avatar_url),
+                group:organization_groups(id, name, avatar_url)
+            `)
+            .eq('id', id)
+            .is('deleted_at', null)
+            .single();
+
+        if (error || !post) {
+            return res.status(404).json({ error: 'Post non trouvé' });
+        }
+
+        if (userId) {
+            const { data: like } = await supabase
+                .from('social_likes')
+                .select('id')
+                .eq('post_id', id)
+                .eq('user_id', userId)
+                .eq('user_type', userType || 'student')
+                .maybeSingle();
+            post.is_liked = !!like;
+        }
+
+        res.json(post);
     } catch (error) {
         handleRouteError(res, error);
     }

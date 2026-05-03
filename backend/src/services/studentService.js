@@ -274,8 +274,9 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
       console.error('createClosedGroup membership:', memErr);
       throw new Error("Impossible d'initialiser votre appartenance au groupe privé.");
     }
-  } else {
-    await svc.joinGroup(studentId, data.id);
+  } catch (membershipError) {
+    console.error('[CreateGroup] Exception lors de l\'ajout du créateur:', membershipError);
+    // Ne pas bloquer la création du groupe
   }
 
   return data;

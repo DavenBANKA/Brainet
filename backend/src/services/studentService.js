@@ -1117,22 +1117,18 @@ export const studentService = {
     ].filter(Boolean).map((v) => String(v)))];
 
     // 1) Groupes rejoints via student_id (uid legacy + pk actuel)
-    let joined = [];
+    let joinedLinks = [];
     try {
       if (studentPkKeys.length > 0) {
         const { data, error } = await supabase
           .from('student_groups')
-          .select(`
-            joined_at,
-            status,
-            group: organization_groups(*)
-          `)
+          .select('joined_at, status, group_id')
           .in('student_id', studentPkKeys);
 
         if (error) {
           console.error('Error fetching joined groups by student_id:', error);
         } else {
-          joined = data || [];
+          joinedLinks = data || [];
         }
       }
 
@@ -1141,11 +1137,7 @@ export const studentService = {
       if (uidOrId && !normalizeUuid(uidOrId)) {
         const { data, error } = await supabase
           .from('student_groups')
-          .select(`
-            joined_at,
-            status,
-            group: organization_groups(*)
-          `)
+          .select('joined_at, status, group_id')
           .eq('student_id', uidOrId);
 
         if (error) {
@@ -1155,11 +1147,11 @@ export const studentService = {
             console.error('Error fetching joined groups by legacy uid student_id:', error);
           }
         } else if (data?.length) {
-          const seen = new Set(joined.map((j) => `${j.group?.id || ''}:${j.joined_at || ''}:${j.status || ''}`));
+          const seen = new Set(joinedLinks.map((j) => `${j.group_id || ''}:${j.joined_at || ''}:${j.status || ''}`));
           data.forEach((row) => {
-            const key = `${row.group?.id || ''}:${row.joined_at || ''}:${row.status || ''}`;
+            const key = `${row.group_id || ''}:${row.joined_at || ''}:${row.status || ''}`;
             if (!seen.has(key)) {
-              joined.push(row);
+              joinedLinks.push(row);
               seen.add(key);
             }
           });
@@ -1170,21 +1162,17 @@ export const studentService = {
       if (userIdUuid) {
         const { data, error } = await supabase
           .from('student_groups')
-          .select(`
-            joined_at,
-            status,
-            group: organization_groups(*)
-          `)
+          .select('joined_at, status, group_id')
           .eq('organization_id', userIdUuid);
 
         if (error) {
           console.error('Error fetching joined groups by organization_id:', error);
         } else if (data?.length) {
-          const seen = new Set(joined.map((j) => `${j.group?.id || ''}:${j.joined_at || ''}:${j.status || ''}`));
+          const seen = new Set(joinedLinks.map((j) => `${j.group_id || ''}:${j.joined_at || ''}:${j.status || ''}`));
           data.forEach((row) => {
-            const key = `${row.group?.id || ''}:${row.joined_at || ''}:${row.status || ''}`;
+            const key = `${row.group_id || ''}:${row.joined_at || ''}:${row.status || ''}`;
             if (!seen.has(key)) {
-              joined.push(row);
+              joinedLinks.push(row);
               seen.add(key);
             }
           });
@@ -1194,7 +1182,37 @@ export const studentService = {
       console.error('Critical error fetching joined groups:', e);
     }
 
-    // 2) Groupes créés/possédés: requêtes séparées pour éviter les erreurs de cast UUID
+    // 2) Hydrater les groupes rejoints depuis organization_groups (sans dépendre d'un embed FK PostgREST)
+    let joined = [];
+    try {
+      const groupIds = [...new Set((joinedLinks || []).map((r) => r.group_id).filter(Boolean).map((v) => String(v)))];
+      let groupsById = new Map();
+
+      if (groupIds.length > 0) {
+        const { data: grpRows, error: grpErr } = await supabase
+          .from('organization_groups')
+          .select('*')
+          .in('id', groupIds);
+        if (grpErr) {
+          console.error('Error hydrating organization_groups for joined links:', grpErr);
+        } else {
+          groupsById = new Map((grpRows || []).map((g) => [String(g.id), g]));
+        }
+      }
+
+      joined = (joinedLinks || [])
+        .map((link) => ({
+          joined_at: link.joined_at,
+          status: link.status,
+          group: groupsById.get(String(link.group_id)) || null
+        }))
+        .filter((row) => row.group && row.group.id);
+    } catch (e) {
+      console.error('Critical error hydrating joined groups:', e);
+      joined = [];
+    }
+
+    // 3) Groupes créés/possédés: requêtes séparées pour éviter les erreurs de cast UUID
     const createdMap = new Map();
     const collectCreated = async (column, value) => {
       if (!value) return;
@@ -1216,7 +1234,7 @@ export const studentService = {
     await collectCreated('creator_id', uidOrId);
     if (userIdUuid) await collectCreated('organization_id', userIdUuid);
 
-    // 3) Fusionner les résultats sans doublons
+    // 4) Fusionner les résultats sans doublons
     const safeJoined = joined || [];
     const joinedIds = new Set(safeJoined.map((j) => String(j.group?.id)).filter(Boolean));
     const allGroups = [...safeJoined];

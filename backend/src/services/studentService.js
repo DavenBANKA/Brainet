@@ -1109,12 +1109,17 @@ export const studentService = {
       viewerPk = null;
     }
 
-    const studentKeys = [...new Set([uidOrId, viewerPk].filter(Boolean).map((v) => String(v)))];
+    // `student_groups.student_id` est souvent en UUID en prod.
+    // On évite d'injecter un Firebase UID non-UUID dans `IN (...)` pour ne pas casser la requête.
+    const studentPkKeys = [...new Set([
+      normalizeUuid(uidOrId),
+      normalizeUuid(viewerPk)
+    ].filter(Boolean).map((v) => String(v)))];
 
     // 1) Groupes rejoints via student_id (uid legacy + pk actuel)
     let joined = [];
     try {
-      if (studentKeys.length > 0) {
+      if (studentPkKeys.length > 0) {
         const { data, error } = await supabase
           .from('student_groups')
           .select(`
@@ -1122,12 +1127,42 @@ export const studentService = {
             status,
             group: organization_groups(*)
           `)
-          .in('student_id', studentKeys);
+          .in('student_id', studentPkKeys);
 
         if (error) {
           console.error('Error fetching joined groups by student_id:', error);
         } else {
           joined = data || [];
+        }
+      }
+
+      // Fallback legacy: certaines anciennes lignes peuvent stocker `student_id` = uid Firebase (texte).
+      // Si la colonne est UUID, PostgREST peut renvoyer 22P02 : on ignore proprement ce fallback.
+      if (uidOrId && !normalizeUuid(uidOrId)) {
+        const { data, error } = await supabase
+          .from('student_groups')
+          .select(`
+            joined_at,
+            status,
+            group: organization_groups(*)
+          `)
+          .eq('student_id', uidOrId);
+
+        if (error) {
+          const msg = String(error.message || '');
+          const invalidUuid = error.code === '22P02' || /invalid input syntax for type uuid/i.test(msg);
+          if (!invalidUuid) {
+            console.error('Error fetching joined groups by legacy uid student_id:', error);
+          }
+        } else if (data?.length) {
+          const seen = new Set(joined.map((j) => `${j.group?.id || ''}:${j.joined_at || ''}:${j.status || ''}`));
+          data.forEach((row) => {
+            const key = `${row.group?.id || ''}:${row.joined_at || ''}:${row.status || ''}`;
+            if (!seen.has(key)) {
+              joined.push(row);
+              seen.add(key);
+            }
+          });
         }
       }
 

@@ -148,6 +148,63 @@ Reference: /memories/brainet_deployment.md for quick reference
 
 ### Regle Deployment Posts
 - A chaque deploiement futur, verifier que le backend contient bien la logique de resolution `students.id` + `students.uid`.
+
+---
+
+## Connexion PostgreSQL sur le VPS
+
+- DB prod: `brainet_db`, user applicatif: `brainet_app`
+- Depuis `root`, la peer-auth est refusee. Toujours utiliser TCP:
+  ```bash
+  PGPASSWORD='...' psql -h 127.0.0.1 -U brainet_app -d brainet_db
+  ```
+- Alternative: `sudo -u postgres psql -d brainet_db`
+- Le mot de passe est dans `/root/Brainet/backend/.env` (variable `POSTGRES_PASSWORD`)
+- Ne JAMAIS faire `psql -U brainet_app -d brainet_db` sans `-h 127.0.0.1` depuis root → FATAL peer auth
+
+## Procedure de Validation E2E UI (a faire apres chaque deploiement)
+
+Les tests API smoke-test ne suffisent pas: valider les flux visuels sur `lebrainet.com`.
+
+| Flux | Resultat attendu |
+|------|-----------------|
+| Inscription + login etudiant | Dashboard OK, profil en DB |
+| Creation communaute publique | "Communaute creee avec succes." + apparait dans la liste |
+| Rejoindre une communaute | Bouton "Rejoindre" → "Ouvrir" |
+| Creation groupe prive | "Groupe prive cree avec succes !" + apparait dans la liste |
+| Acces non-invite groupe prive | "Groupe prive / Cet espace n'est pas liste..." (403) |
+| Invitation par email | 201 → le lien donne acces au groupe |
+
+Flux confirmes en prod le 03 Mai 2026 apres fix `password_hash` + fallback `uid` frontend.
+
+## Procedure de Nettoyage QA (apres validation E2E)
+
+Executer apres s'etre assure que tout fonctionne en prod. Ordre obligatoire (FK):
+
+```sql
+-- 1. Memberships des groupes QA
+DELETE FROM student_groups WHERE group_id IN ('<id1>', '<id2>');
+-- 2. Posts dans les groupes QA
+DELETE FROM group_posts WHERE group_id IN ('<id1>', '<id2>');
+-- 3. Supprimer les groupes/communautes QA
+DELETE FROM organization_groups WHERE id IN ('<id1>', '<id2>');
+-- 4. Posts sociaux des comptes QA
+DELETE FROM social_posts WHERE author_id IN ('<student_id>', '<uid>');
+-- 5. Memberships restants des comptes QA
+DELETE FROM student_groups WHERE student_id IN ('<student_id>');
+-- 6. Follows des comptes QA
+DELETE FROM social_follows WHERE follower_id IN ('<student_id>') OR following_id IN ('<student_id>');
+-- 7. Notifications des comptes QA
+DELETE FROM student_notifications WHERE student_id IN ('<student_id>');
+-- 8. Comptes etudiants QA (id ET uid Firebase)
+DELETE FROM students WHERE id IN ('<student_id>') OR uid IN ('<firebase_uid>');
+```
+
+Executer via: `PGPASSWORD='...' psql -h 127.0.0.1 -U brainet_app -d brainet_db -f /tmp/qa_cleanup.sql`
+
+Patterns QA a identifier: email `%brainetqa.com`, `%qa%@gmail.com`; nom groupe `UI %Test%`.
+
+Voir README.md pour le script complet avec verification post-cleanup.
 - Verifier aussi qu'aucun nouveau fallback runtime ne reintroduit une lecture author vers `Utilisateur Brainet` par defaut dans le frontend.
 - Si un post affiche encore le fallback, c'est en general un ancien enregistrement orphelin, pas un bug des nouveaux posts.
 

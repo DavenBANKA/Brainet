@@ -1095,66 +1095,105 @@ export const studentService = {
   },
 
   // Lister les groupes d'un utilisateur (Étudiant ou Organisation)
-  // Inclut les groupes rejoints ET les groupes créés/possédés
+  // Inclut les groupes rejoints ET les groupes créés/possédés.
+  // Important: on évite les clauses OR mélangeant UUID/non-UUID qui cassent silencieusement la persistance.
   async getStudentGroups(userId) {
+    const uidOrId = String(userId ?? '').trim();
+    const userIdUuid = normalizeUuid(uidOrId);
+
     let viewerPk = null;
     try {
-      const row = await resolveStudentRowForGroupMembership(supabase, userId);
+      const row = await resolveStudentRowForGroupMembership(supabase, uidOrId);
       viewerPk = row?.id ?? null;
     } catch {
       viewerPk = null;
     }
 
-    // 1. Groupes rejoints via la table de liaison (avec fallback en cas d'erreur)
+    const studentKeys = [...new Set([uidOrId, viewerPk].filter(Boolean).map((v) => String(v)))];
+
+    // 1) Groupes rejoints via student_id (uid legacy + pk actuel)
     let joined = [];
     try {
-      const studentKeys = new Set([String(userId)]);
-      if (viewerPk) studentKeys.add(String(viewerPk));
-      const orStudent = [...studentKeys].map((sid) => `student_id.eq.${sid}`).join(',');
-      const orClause = `${orStudent},organization_id.eq.${userId}`;
+      if (studentKeys.length > 0) {
+        const { data, error } = await supabase
+          .from('student_groups')
+          .select(`
+            joined_at,
+            status,
+            group: organization_groups(*)
+          `)
+          .in('student_id', studentKeys);
 
-      const { data, error } = await supabase
-        .from('student_groups')
-        .select(`
-          joined_at,
-          status,
-          group: organization_groups(*)
-        `)
-        .or(orClause);
-
-      if (error) {
-        console.error("Error fetching joined groups (column missing?):", error);
-      } else {
-        joined = data;
+        if (error) {
+          console.error('Error fetching joined groups by student_id:', error);
+        } else {
+          joined = data || [];
+        }
       }
-    } catch (e) {
-      console.error("Critical error fetching joined groups:", e);
-    }
 
-    // 2. Groupes créés ou possédés (pour la rétro-compatibilité et les admins)
-    const createdOrParts = [`organization_id.eq.${userId}`, `creator_id.eq.${userId}`, `created_by.eq.${userId}`];
-    if (viewerPk) createdOrParts.push(`created_by.eq.${viewerPk}`);
+      // 1b) Groupes rejoints via organization_id uniquement si userId est un UUID valide
+      if (userIdUuid) {
+        const { data, error } = await supabase
+          .from('student_groups')
+          .select(`
+            joined_at,
+            status,
+            group: organization_groups(*)
+          `)
+          .eq('organization_id', userIdUuid);
 
-    const { data: created } = await supabase
-      .from('organization_groups')
-      .select('*')
-      .or(createdOrParts.join(','));
-
-    // 3. Fusionner les résultats sans doublons
-    const safeJoined = joined || [];
-    const joinedIds = new Set(safeJoined.map(j => String(j.group?.id)));
-    const allGroups = [...safeJoined];
-
-    if (created) {
-      created.forEach(g => {
-        if (!joinedIds.has(String(g.id))) {
-          allGroups.push({
-            joined_at: g.created_at,
-            status: 'active',
-            group: g
+        if (error) {
+          console.error('Error fetching joined groups by organization_id:', error);
+        } else if (data?.length) {
+          const seen = new Set(joined.map((j) => `${j.group?.id || ''}:${j.joined_at || ''}:${j.status || ''}`));
+          data.forEach((row) => {
+            const key = `${row.group?.id || ''}:${row.joined_at || ''}:${row.status || ''}`;
+            if (!seen.has(key)) {
+              joined.push(row);
+              seen.add(key);
+            }
           });
         }
+      }
+    } catch (e) {
+      console.error('Critical error fetching joined groups:', e);
+    }
+
+    // 2) Groupes créés/possédés: requêtes séparées pour éviter les erreurs de cast UUID
+    const createdMap = new Map();
+    const collectCreated = async (column, value) => {
+      if (!value) return;
+      const { data, error } = await supabase
+        .from('organization_groups')
+        .select('*')
+        .eq(column, value);
+      if (error) {
+        console.error(`Error fetching created groups by ${column}:`, error);
+        return;
+      }
+      (data || []).forEach((g) => {
+        if (g?.id) createdMap.set(String(g.id), g);
       });
+    };
+
+    await collectCreated('created_by', uidOrId);
+    if (viewerPk) await collectCreated('created_by', String(viewerPk));
+    await collectCreated('creator_id', uidOrId);
+    if (userIdUuid) await collectCreated('organization_id', userIdUuid);
+
+    // 3) Fusionner les résultats sans doublons
+    const safeJoined = joined || [];
+    const joinedIds = new Set(safeJoined.map((j) => String(j.group?.id)).filter(Boolean));
+    const allGroups = [...safeJoined];
+
+    for (const g of createdMap.values()) {
+      if (!joinedIds.has(String(g.id))) {
+        allGroups.push({
+          joined_at: g.created_at,
+          status: 'active',
+          group: g
+        });
+      }
     }
 
     return allGroups.map((entry) => ({

@@ -209,11 +209,19 @@ const Register = () => {
               onClick={async () => {
                 try {
                   setLoading(true);
-                  await loginWithGoogle();
+                  const result = await loginWithGoogle();
+                  
+                  // Si c'est une redirection (mobile), ne pas naviguer tout de suite
+                  if (result?.redirecting) {
+                    console.log('🔄 Redirection vers Google en cours...');
+                    // La page va se recharger après la redirection
+                    return;
+                  }
+                  
+                  // Sinon (popup desktop), naviguer normalement
                   navigate(afterRegisterPath);
                 } catch (err) {
                   setError("Erreur lors de la connexion Google");
-                } finally {
                   setLoading(false);
                 }
               }}

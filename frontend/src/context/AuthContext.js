@@ -8,7 +8,9 @@ import {
   signOut,
   updateProfile,
   GoogleAuthProvider,
-  signInWithPopup
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult
 } from 'firebase/auth';
 import { localPartFromEmail } from '../utils/nameFromEmail';
 
@@ -29,6 +31,25 @@ export const AuthProvider = ({ children }) => {
 
   // Configuration axios
   axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+
+  // Gérer le résultat de la redirection Google (pour mobile)
+  useEffect(() => {
+    const handleRedirectResult = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result?.user) {
+          console.log('✅ Connexion Google via redirect réussie:', result.user.email);
+          // L'utilisateur sera géré par onAuthStateChanged
+        }
+      } catch (error) {
+        if (error.code !== 'auth/popup-closed-by-user') {
+          console.error('Erreur redirect Google:', error);
+        }
+      }
+    };
+
+    handleRedirectResult();
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -229,12 +250,26 @@ export const AuthProvider = ({ children }) => {
     provider.setCustomParameters({ prompt: 'select_account' });
     provider.addScope('profile');
     provider.addScope('email');
+    
+    // Détecter si on est dans l'app native Brainet
+    const isNativeApp = !!window.__BRAINET_NATIVE__;
+    
     try {
-      const userCredential = await signInWithPopup(auth, provider);
-      return {
-        user: userCredential.user,
-        userType: 'student'
-      };
+      if (isNativeApp) {
+        // Sur mobile: utiliser redirect pour rester dans la WebView
+        console.log('🔄 Connexion Google via redirect (app native)');
+        await signInWithRedirect(auth, provider);
+        // La fonction retourne immédiatement, le résultat sera géré par getRedirectResult
+        return { redirecting: true };
+      } else {
+        // Sur desktop/web: utiliser popup comme avant
+        console.log('🔄 Connexion Google via popup (navigateur)');
+        const userCredential = await signInWithPopup(auth, provider);
+        return {
+          user: userCredential.user,
+          userType: 'student'
+        };
+      }
     } catch (error) {
       console.error("Firebase Google Login Error:", error?.code, error?.message);
       throw error;

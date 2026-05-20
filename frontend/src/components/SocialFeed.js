@@ -2757,8 +2757,28 @@ const SocialFeed = ({
                 </div>
             )}
 
-            {/* CONDITIONAL TOP BAR: REMOVED as per user request */}
-            {null}
+            {/* DESKTOP COMPOSER BAR (Restored for Desktop Only) */}
+            {(!isPublicView && user) && (
+                <div className="fb-feed-top-bar post-composer-shell desktop-only-composer">
+                    <div className="user-avatar-fb" onClick={() => navigate('/dashboard/profile')}>
+                        {user?.avatar_url ? (
+                            <img src={getAvatarUrl(user.avatar_url)} alt="Avatar" />
+                        ) : (
+                            <User size={22} strokeWidth={2} />
+                        )}
+                    </div>
+                    <div className="fb-composer-trigger" onClick={() => navigate('/dashboard/create-post')}>
+                        <span className="composer-placeholder-text">
+                            Quoi de neuf, {user?.first_name || user?.firstName || 'vous'} ?
+                        </span>
+                        <div className="composer-actions-hint">
+                            <ImageIcon size={20} strokeWidth={1.75} />
+                            <Video size={20} strokeWidth={1.75} />
+                            <FileText size={20} strokeWidth={1.75} />
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {postUploadProgress && (
                 <div

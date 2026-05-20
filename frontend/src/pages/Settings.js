@@ -44,11 +44,25 @@ const Settings = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
+  // Détection Desktop
+  const isDesktop = typeof window !== 'undefined' && window.innerWidth > 1024;
+
   // Navigation interne : 'menu' (liste principale) ou un ID de section
-  const [currentView, setCurrentView] = useState('menu');
+  const [currentView, setCurrentView] = useState(isDesktop ? 'account' : 'menu');
   const [avatarLightboxOpen, setAvatarLightboxOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState({ show: false, message: '', type: 'success' });
+
+  // Mise à jour de la vue par défaut si on change de taille d'écran
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 1024 && currentView === 'menu') {
+        setCurrentView('account');
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [currentView]);
 
   const [formData, setFormData] = useState({
     firstName: user?.firstName || '',
@@ -228,7 +242,7 @@ const Settings = () => {
   );
 
   const renderMenuView = () => (
-    <div className="settings-menu-view">
+    <div className={`settings-menu-view ${isDesktop ? 'desktop-sidebar' : ''}`}>
       {menuSections.map((section, sIdx) => (
         <div key={sIdx} className="settings-menu-section">
           <h3 className="settings-menu-section-title">{section.title}</h3>
@@ -236,7 +250,7 @@ const Settings = () => {
             {section.items.map((item) => (
               <button
                 key={item.id}
-                className="settings-menu-item"
+                className={`settings-menu-item ${currentView === item.id ? 'active' : ''}`}
                 onClick={() => item.action ? item.action() : setCurrentView(item.id)}
               >
                 <div className="settings-menu-item-icon" style={{ backgroundColor: `${item.color}15`, color: item.color }}>
@@ -244,210 +258,425 @@ const Settings = () => {
                 </div>
                 <div className="settings-menu-item-text">
                   <span className="settings-menu-item-label">{item.label}</span>
-                  <span className="settings-menu-item-sub">{item.sub}</span>
+                  {!isDesktop && <span className="settings-menu-item-sub">{item.sub}</span>}
                 </div>
-                <ChevronRight size={18} className="settings-menu-item-arrow" />
+                {!isDesktop && <ChevronRight size={18} className="settings-menu-item-arrow" />}
               </button>
             ))}
           </div>
         </div>
       ))}
-      {renderLogoutBtn()}
+      <div className="settings-sidebar-footer">
+        {renderLogoutBtn()}
+      </div>
     </div>
   );
 
   return (
-    <div className="settings-page-v2">
-      <header className="settings-header-v2">
-        {currentView !== 'menu' && (
-          <button className="settings-back-btn" onClick={() => setCurrentView('menu')}>
-            <ChevronLeft size={24} />
-          </button>
-        )}
-        <h1 className="settings-title-v2">
-          {currentView === 'menu' ? 'Paramètres' : 
-           currentView === 'account' ? 'Compte' : 'Sécurité'}
-        </h1>
-      </header>
+    <div className={`settings-page-v2 ${isDesktop ? 'settings-desktop-layout' : ''}`}>
+      {!isDesktop && (
+        <header className="settings-header-v2">
+          {currentView !== 'menu' && (
+            <button className="settings-back-btn" onClick={() => setCurrentView('menu')}>
+              <ChevronLeft size={24} />
+            </button>
+          )}
+          <h1 className="settings-title-v2">
+            {currentView === 'menu' ? 'Paramètres' : 
+             currentView === 'account' ? 'Compte' : 'Sécurité'}
+          </h1>
+        </header>
+      )}
 
       <div className="settings-content-v2">
-        {currentView === 'menu' && renderMenuView()}
-
-        {currentView === 'account' && (
-          <div className="settings-panel-v2">
-            <div className="settings-avatar-section">
-              <div className="settings-avatar-container">
-                {user.avatar_url ? (
-                  <img src={getAvatarUrl(user.avatar_url)} alt="Profil" className="settings-avatar-img-v2" />
-                ) : (
-                  <div className="settings-avatar-placeholder-v2">{getInitials(`${user.firstName} ${user.lastName || ''}`)}</div>
-                )}
-                <label htmlFor="avatar-upload" className="settings-avatar-badge">
-                  <Camera size={18} />
-                </label>
-                <input type="file" id="avatar-upload" hidden accept="image/*" onChange={handleAvatarChange} />
+        {isDesktop ? (
+          <>
+            <div className="settings-sidebar-container">
+              <div className="settings-sidebar-header">
+                <SettingsIcon size={24} />
+                <h2>Paramètres</h2>
               </div>
-              <h2 className="settings-user-name">{user.firstName} {user.lastName}</h2>
-              <p className="settings-avatar-hint-v2">Appuyez sur l'icône pour modifier</p>
+              {renderMenuView()}
             </div>
-
-            <form onSubmit={handleSaveProfile} className="settings-form-v2">
-              <div className="settings-form-card">
-                <div className="settings-input-group">
-                  <label>Prénom</label>
-                  <div className="input-container-pro">
-                    <div className="input-icon-pro"><User size={18} /></div>
-                    <input type="text" name="firstName" value={formData.firstName} onChange={handleInputChange} placeholder="Votre prénom" />
+            <div className="settings-main-panel">
+              {currentView === 'account' && (
+                <div className="settings-panel-v2">
+                  <div className="settings-section-header-desktop">
+                    <h2>Informations personnelles</h2>
+                    <p>Gérez votre profil et vos informations de contact</p>
                   </div>
-                </div>
-                <div className="settings-input-group">
-                  <label>Nom</label>
-                  <div className="input-container-pro">
-                    <div className="input-icon-pro"><User size={18} /></div>
-                    <input type="text" name="lastName" value={formData.lastName} onChange={handleInputChange} placeholder="Votre nom" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="settings-form-card">
-                <div className="settings-input-group">
-                  <label>Titre professionnel</label>
-                  <div className="input-container-pro">
-                    <div className="input-icon-pro"><Briefcase size={18} /></div>
-                    <input type="text" name="headline" value={formData.headline} onChange={handleInputChange} placeholder="Ex: Designer UI/UX @Brainet" />
-                  </div>
-                </div>
-                <div className="settings-input-group">
-                  <label>Bio</label>
-                  <div className="input-container-pro">
-                    <textarea name="bio" value={formData.bio} onChange={handleInputChange} rows={3} placeholder="Dites-en un peu plus sur vous..." />
-                  </div>
-                </div>
-                <div className="settings-input-group">
-                  <label>Localisation</label>
-                  <div className="input-container-pro">
-                    <div className="input-icon-pro"><MapPin size={18} /></div>
-                    <input type="text" name="location" value={formData.location} onChange={handleInputChange} placeholder="Ville, Pays" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="settings-form-card">
-                <div className="settings-input-group">
-                  <label>Email de contact</label>
-                  <div className="input-container-pro" style={{ opacity: 0.7 }}>
-                    <div className="input-icon-pro"><Mail size={18} /></div>
-                    <input type="email" value={formData.email} disabled />
-                  </div>
-                </div>
-              </div>
-
-              <button type="submit" className="settings-submit-btn" disabled={isSaving}>
-                <Save size={20} />
-                <span>{isSaving ? 'Enregistrement...' : 'Enregistrer les modifications'}</span>
-              </button>
-            </form>
-            {renderLogoutBtn()}
-          </div>
-        )}
-
-        {currentView === 'security' && (
-          <div className="settings-panel-v2">
-            <div className="settings-avatar-section">
-              <div className="settings-avatar-container" style={{ width: '64px', height: '64px', backgroundColor: '#ecfdf5', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%' }}>
-                <ShieldCheck size={32} strokeWidth={2.5} />
-              </div>
-              <h2 className="settings-user-name">Sécurité du compte</h2>
-              <p className="settings-avatar-hint-v2" style={{ color: '#10b981' }}>Votre compte est protégé</p>
-            </div>
-
-            <div className="settings-form-v2">
-              <div className="settings-info-card">
-                <p>Nous vous recommandons de changer votre mot de passe régulièrement pour maintenir un niveau de sécurité optimal.</p>
-              </div>
-
-            <form className="settings-form-card" onSubmit={handlePasswordUpdate}>
-                <div className="settings-input-group">
-                  <label>Mot de passe actuel</label>
-                  <div className="input-container-pro">
-                    <div className="input-icon-pro"><Lock size={18} /></div>
-                    <input 
-                      type={showPasswords.current ? "text" : "password"} 
-                      name="currentPassword"
-                      value={formData.currentPassword}
-                      onChange={handleInputChange}
-                      placeholder="••••••••" 
-                    />
-                    <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('current')}>
-                      {showPasswords.current ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="settings-input-group">
-                  <label>Nouveau mot de passe</label>
-                  <div className="input-container-pro">
-                    <div className="input-icon-pro"><Lock size={18} /></div>
-                    <input 
-                      type={showPasswords.new ? "text" : "password"} 
-                      name="newPassword"
-                      value={formData.newPassword}
-                      onChange={handleInputChange}
-                      placeholder="••••••••" 
-                    />
-                    <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('new')}>
-                      {showPasswords.new ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="settings-input-group">
-                  <label>Confirmer le mot de passe</label>
-                  <div className="input-container-pro">
-                    <div className="input-icon-pro"><Lock size={18} /></div>
-                    <input 
-                      type={showPasswords.confirm ? "text" : "password"} 
-                      name="confirmPassword"
-                      value={formData.confirmPassword}
-                      onChange={handleInputChange}
-                      placeholder="••••••••" 
-                    />
-                    <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('confirm')}>
-                      {showPasswords.confirm ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
-                </div>
-
-                <button type="submit" className="settings-submit-btn" disabled={isSaving}>
-                  {isSaving ? (
-                    <div className="btn-loader"></div>
-                  ) : (
-                    <>
-                      <Shield size={20} />
-                      <span>Mettre à jour le mot de passe</span>
-                    </>
-                  )}
-                </button>
-              </form>
-
-              <div className="settings-form-card" style={{ marginTop: '20px' }}>
-                <h3 className="settings-menu-section-title" style={{ margin: '0 0 16px 0' }}>Sessions actives</h3>
-                <div className="settings-info-card" style={{ background: 'rgba(0,0,0,0.02)', borderLeft: 'none', padding: '12px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%' }}>
-                    <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
-                      <Smartphone size={20} />
+                  <div className="settings-avatar-section">
+                    <div className="settings-avatar-container">
+                      {user.avatar_url ? (
+                        <img src={getAvatarUrl(user.avatar_url)} alt="Profil" className="settings-avatar-img-v2" />
+                      ) : (
+                        <div className="settings-avatar-placeholder-v2">{getInitials(`${user.firstName} ${user.lastName || ''}`)}</div>
+                      )}
+                      <label htmlFor="avatar-upload" className="settings-avatar-badge">
+                        <Camera size={18} />
+                      </label>
+                      <input type="file" id="avatar-upload" hidden accept="image/*" onChange={handleAvatarChange} />
                     </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.9rem', fontWeight: '700', color: 'var(--text-primary)' }}>Cet appareil</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Connecté · Actif maintenant</div>
+                    <div className="settings-user-info-text">
+                      <h2 className="settings-user-name">{user.firstName} {user.lastName}</h2>
+                      <p className="settings-avatar-hint-v2">Appuyez sur l'icône pour modifier votre photo</p>
                     </div>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }}></div>
+                  </div>
+
+                  <form onSubmit={handleSaveProfile} className="settings-form-v2">
+                    <div className="settings-form-card">
+                      <div className="settings-form-row">
+                        <div className="settings-input-group">
+                          <label>Prénom</label>
+                          <div className="input-container-pro">
+                            <div className="input-icon-pro"><User size={18} /></div>
+                            <input type="text" name="firstName" value={formData.firstName} onChange={handleInputChange} placeholder="Votre prénom" />
+                          </div>
+                        </div>
+                        <div className="settings-input-group">
+                          <label>Nom</label>
+                          <div className="input-container-pro">
+                            <div className="input-icon-pro"><User size={18} /></div>
+                            <input type="text" name="lastName" value={formData.lastName} onChange={handleInputChange} placeholder="Votre nom" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="settings-form-card">
+                      <div className="settings-input-group">
+                        <label>Titre professionnel</label>
+                        <div className="input-container-pro">
+                          <div className="input-icon-pro"><Briefcase size={18} /></div>
+                          <input type="text" name="headline" value={formData.headline} onChange={handleInputChange} placeholder="Ex: Designer UI/UX @Brainet" />
+                        </div>
+                      </div>
+                      <div className="settings-input-group">
+                        <label>Bio</label>
+                        <div className="input-container-pro">
+                          <textarea name="bio" value={formData.bio} onChange={handleInputChange} rows={3} placeholder="Dites-en un peu plus sur vous..." />
+                        </div>
+                      </div>
+                      <div className="settings-input-group">
+                        <label>Localisation</label>
+                        <div className="input-container-pro">
+                          <div className="input-icon-pro"><MapPin size={18} /></div>
+                          <input type="text" name="location" value={formData.location} onChange={handleInputChange} placeholder="Ville, Pays" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="settings-form-card">
+                      <div className="settings-input-group">
+                        <label>Email de contact</label>
+                        <div className="input-container-pro" style={{ opacity: 0.7 }}>
+                          <div className="input-icon-pro"><Mail size={18} /></div>
+                          <input type="email" value={formData.email} disabled />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="settings-actions-desktop">
+                      <button type="submit" className="settings-submit-btn" disabled={isSaving}>
+                        <Save size={20} />
+                        <span>{isSaving ? 'Enregistrement...' : 'Enregistrer les modifications'}</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              {currentView === 'security' && (
+                <div className="settings-panel-v2">
+                  <div className="settings-section-header-desktop">
+                    <h2>Sécurité et accès</h2>
+                    <p>Protégez votre compte et gérez vos accès</p>
+                  </div>
+                  
+                  <div className="settings-security-status-desktop">
+                    <div className="settings-avatar-container" style={{ width: '48px', height: '48px', backgroundColor: '#ecfdf5', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%' }}>
+                      <ShieldCheck size={24} strokeWidth={2.5} />
+                    </div>
+                    <div className="settings-security-text">
+                      <h3 style={{ margin: 0, fontSize: '1rem' }}>Votre compte est sécurisé</h3>
+                      <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748b' }}>Dernière vérification aujourd'hui</p>
+                    </div>
+                  </div>
+
+                  <div className="settings-form-v2">
+                    <div className="settings-info-card">
+                      <p>Nous vous recommandons de changer votre mot de passe régulièrement pour maintenir un niveau de sécurité optimal.</p>
+                    </div>
+
+                    <form className="settings-form-card" onSubmit={handlePasswordUpdate}>
+                      <div className="settings-input-group">
+                        <label>Mot de passe actuel</label>
+                        <div className="input-container-pro">
+                          <div className="input-icon-pro"><Lock size={18} /></div>
+                          <input 
+                            type={showPasswords.current ? "text" : "password"} 
+                            name="currentPassword"
+                            value={formData.currentPassword}
+                            onChange={handleInputChange}
+                            placeholder="••••••••" 
+                          />
+                          <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('current')}>
+                            {showPasswords.current ? <EyeOff size={18} /> : <Eye size={18} />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="settings-form-row">
+                        <div className="settings-input-group">
+                          <label>Nouveau mot de passe</label>
+                          <div className="input-container-pro">
+                            <div className="input-icon-pro"><Lock size={18} /></div>
+                            <input 
+                              type={showPasswords.new ? "text" : "password"} 
+                              name="newPassword"
+                              value={formData.newPassword}
+                              onChange={handleInputChange}
+                              placeholder="••••••••" 
+                            />
+                            <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('new')}>
+                              {showPasswords.new ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="settings-input-group">
+                          <label>Confirmer le mot de passe</label>
+                          <div className="input-container-pro">
+                            <div className="input-icon-pro"><Lock size={18} /></div>
+                            <input 
+                              type={showPasswords.confirm ? "text" : "password"} 
+                              name="confirmPassword"
+                              value={formData.confirmPassword}
+                              onChange={handleInputChange}
+                              placeholder="••••••••" 
+                            />
+                            <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('confirm')}>
+                              {showPasswords.confirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="settings-actions-desktop">
+                        <button type="submit" className="settings-submit-btn" disabled={isSaving}>
+                          {isSaving ? (
+                            <div className="btn-loader"></div>
+                          ) : (
+                            <>
+                              <Shield size={20} />
+                              <span>Mettre à jour le mot de passe</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </form>
+
+                    <div className="settings-form-card" style={{ marginTop: '24px' }}>
+                      <h3 className="settings-menu-section-title" style={{ margin: '0 0 16px 0' }}>Sessions actives</h3>
+                      <div className="settings-info-card" style={{ background: 'rgba(0,0,0,0.02)', borderLeft: 'none', padding: '16px', borderRadius: '12px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '100%' }}>
+                          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
+                            <Smartphone size={22} />
+                          </div>
+                          <div style={{ flex: 1 }}>
+                            <div style={{ fontSize: '0.95rem', fontWeight: '750', color: 'var(--text-primary)' }}>Cet appareil</div>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Connecté · Actif maintenant</div>
+                          </div>
+                          <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10b981' }}></div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
-            {renderLogoutBtn()}
-          </div>
+          </>
+        ) : (
+          <>
+            {currentView === 'menu' && renderMenuView()}
+
+            {currentView === 'account' && (
+              <div className="settings-panel-v2">
+                <div className="settings-avatar-section">
+                  <div className="settings-avatar-container">
+                    {user.avatar_url ? (
+                      <img src={getAvatarUrl(user.avatar_url)} alt="Profil" className="settings-avatar-img-v2" />
+                    ) : (
+                      <div className="settings-avatar-placeholder-v2">{getInitials(`${user.firstName} ${user.lastName || ''}`)}</div>
+                    )}
+                    <label htmlFor="avatar-upload" className="settings-avatar-badge">
+                      <Camera size={18} />
+                    </label>
+                    <input type="file" id="avatar-upload" hidden accept="image/*" onChange={handleAvatarChange} />
+                  </div>
+                  <h2 className="settings-user-name">{user.firstName} {user.lastName}</h2>
+                  <p className="settings-avatar-hint-v2">Appuyez sur l'icône pour modifier</p>
+                </div>
+
+                <form onSubmit={handleSaveProfile} className="settings-form-v2">
+                  <div className="settings-form-card">
+                    <div className="settings-input-group">
+                      <label>Prénom</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><User size={18} /></div>
+                        <input type="text" name="firstName" value={formData.firstName} onChange={handleInputChange} placeholder="Votre prénom" />
+                      </div>
+                    </div>
+                    <div className="settings-input-group">
+                      <label>Nom</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><User size={18} /></div>
+                        <input type="text" name="lastName" value={formData.lastName} onChange={handleInputChange} placeholder="Votre nom" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="settings-form-card">
+                    <div className="settings-input-group">
+                      <label>Titre professionnel</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><Briefcase size={18} /></div>
+                        <input type="text" name="headline" value={formData.headline} onChange={handleInputChange} placeholder="Ex: Designer UI/UX @Brainet" />
+                      </div>
+                    </div>
+                    <div className="settings-input-group">
+                      <label>Bio</label>
+                      <div className="input-container-pro">
+                        <textarea name="bio" value={formData.bio} onChange={handleInputChange} rows={3} placeholder="Dites-en un peu plus sur vous..." />
+                      </div>
+                    </div>
+                    <div className="settings-input-group">
+                      <label>Localisation</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><MapPin size={18} /></div>
+                        <input type="text" name="location" value={formData.location} onChange={handleInputChange} placeholder="Ville, Pays" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="settings-form-card">
+                    <div className="settings-input-group">
+                      <label>Email de contact</label>
+                      <div className="input-container-pro" style={{ opacity: 0.7 }}>
+                        <div className="input-icon-pro"><Mail size={18} /></div>
+                        <input type="email" value={formData.email} disabled />
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" className="settings-submit-btn" disabled={isSaving}>
+                    <Save size={20} />
+                    <span>{isSaving ? 'Enregistrement...' : 'Enregistrer les modifications'}</span>
+                  </button>
+                </form>
+                {renderLogoutBtn()}
+              </div>
+            )}
+
+            {currentView === 'security' && (
+              <div className="settings-panel-v2">
+                <div className="settings-avatar-section">
+                  <div className="settings-avatar-container" style={{ width: '64px', height: '64px', backgroundColor: '#ecfdf5', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%' }}>
+                    <ShieldCheck size={32} strokeWidth={2.5} />
+                  </div>
+                  <h2 className="settings-user-name">Sécurité du compte</h2>
+                  <p className="settings-avatar-hint-v2" style={{ color: '#10b981' }}>Votre compte est protégé</p>
+                </div>
+
+                <div className="settings-form-v2">
+                  <div className="settings-info-card">
+                    <p>Nous vous recommandons de changer votre mot de passe régulièrement pour maintenir un niveau de sécurité optimal.</p>
+                  </div>
+
+                <form className="settings-form-card" onSubmit={handlePasswordUpdate}>
+                    <div className="settings-input-group">
+                      <label>Mot de passe actuel</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><Lock size={18} /></div>
+                        <input 
+                          type={showPasswords.current ? "text" : "password"} 
+                          name="currentPassword"
+                          value={formData.currentPassword}
+                          onChange={handleInputChange}
+                          placeholder="••••••••" 
+                        />
+                        <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('current')}>
+                          {showPasswords.current ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="settings-input-group">
+                      <label>Nouveau mot de passe</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><Lock size={18} /></div>
+                        <input 
+                          type={showPasswords.new ? "text" : "password"} 
+                          name="newPassword"
+                          value={formData.newPassword}
+                          onChange={handleInputChange}
+                          placeholder="••••••••" 
+                        />
+                        <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('new')}>
+                          {showPasswords.new ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="settings-input-group">
+                      <label>Confirmer le mot de passe</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><Lock size={18} /></div>
+                        <input 
+                          type={showPasswords.confirm ? "text" : "password"} 
+                          name="confirmPassword"
+                          value={formData.confirmPassword}
+                          onChange={handleInputChange}
+                          placeholder="••••••••" 
+                        />
+                        <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('confirm')}>
+                          {showPasswords.confirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button type="submit" className="settings-submit-btn" disabled={isSaving}>
+                      {isSaving ? (
+                        <div className="btn-loader"></div>
+                      ) : (
+                        <>
+                          <Shield size={20} />
+                          <span>Mettre à jour le mot de passe</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  <div className="settings-form-card" style={{ marginTop: '20px' }}>
+                    <h3 className="settings-menu-section-title" style={{ margin: '0 0 16px 0' }}>Sessions actives</h3>
+                    <div className="settings-info-card" style={{ background: 'rgba(0,0,0,0.02)', borderLeft: 'none', padding: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
+                          <Smartphone size={20} />
+                        </div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: '0.9rem', fontWeight: '700', color: 'var(--text-primary)' }}>Cet appareil</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Connecté · Actif maintenant</div>
+                        </div>
+                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }}></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {renderLogoutBtn()}
+              </div>
+            )}
+          </>
         )}
       </div>
 

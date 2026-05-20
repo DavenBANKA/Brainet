@@ -75,16 +75,46 @@
     border: 1px solid #bfdbfe;
 }
 
-/* --- Social Feed Interaction Bar (compositeur) --- */
 .fb-feed-top-bar.post-composer-shell,
 .fb-feed-top-bar {
     display: flex;
     align-items: center;
     gap: 14px;
     width: 100%;
-    padding: 14px 16px 16px;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-    background: linear-gradient(180deg, #fafbfc 0%, #f4f6f8 100%);
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+    background: #ffffff;
+}
+
+.desktop-only-composer {
+    display: flex !important;
+}
+
+@media (max-width: 768px) {
+    .desktop-only-composer {
+        display: none !important;
+    }
+}
+
+.composer-placeholder-text {
+    color: #64748b;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.composer-actions-hint {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #94a3b8;
+}
+
+.composer-actions-hint svg {
+    transition: color 0.2s ease;
+}
+
+.fb-composer-trigger:hover .composer-actions-hint svg {
+    color: #0f172a;
 }
 
 /* Bandeau fin de progression d’envoi (type Instagram) — sous « Quoi de neuf » / en tête de fil */
@@ -187,37 +217,26 @@ html.dark-theme .post-upload-progress-instagram__fill {
 .fb-composer-trigger.post-composer-trigger,
 .fb-composer-trigger {
     flex: 1;
-    min-height: 52px;
-    background: #ffffff;
-    border: 1px solid rgba(15, 23, 42, 0.1);
-    border-radius: 16px;
-    padding: 10px 12px 10px 10px;
+    min-height: 44px;
+    background: #f1f5f9;
+    border: none;
+    border-radius: 12px;
+    padding: 0 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     cursor: pointer;
-    transition:
-        border-color 0.22s ease,
-        box-shadow 0.25s ease,
-        transform 0.2s ease;
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.9) inset,
-        0 4px 18px rgba(15, 23, 42, 0.06);
+    transition: background 0.2s ease;
 }
 
 .fb-composer-trigger:hover {
-    border-color: rgba(12, 51, 102, 0.35);
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 1) inset,
-        0 8px 28px rgba(12, 51, 102, 0.12);
-    transform: translateY(-1px);
+    background: #e2e8f0;
 }
 
-.fb-composer-trigger:focus-visible {
-    outline: none;
-    border-color: #0c3366;
-    box-shadow: 0 0 0 3px rgba(12, 51, 102, 0.2);
+.fb-composer-trigger:active {
+    transform: translateY(0);
+    scale: 0.99;
 }
 
 .post-composer-trigger__main {

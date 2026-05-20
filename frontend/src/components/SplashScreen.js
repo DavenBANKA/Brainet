@@ -18,9 +18,11 @@ const SplashScreen = () => {
       <footer className="splash-from-strip" aria-hidden>
         <div className="splash-from-stack">
           <span className="splash-from-prefix">from</span>
-          <span className="splash-from-brainet" translate="no">
-            Brainet
-          </span>
+          <img 
+            src={`${process.env.PUBLIC_URL || ''}/images/logo3.png`} 
+            alt="Brainet" 
+            className="splash-from-logo" 
+          />
         </div>
       </footer>
     </div>

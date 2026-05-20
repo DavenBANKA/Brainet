@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { SETTINGS_I18N } from '../i18n/settingsStrings';
+import SETTINGS_I18N from '../i18n/settingsStrings';
 import { useAuth } from './AuthContext';
 
 const LanguageContext = createContext({

@@ -574,10 +574,12 @@ router.get('/:studentId/notifications', async (req, res) => {
 
 router.put('/:studentId/notifications/read-all', async (req, res) => {
   try {
+    console.log(`[Notifications] Mark all read for student: ${req.params.studentId}`);
     await studentService.markAllNotificationsRead(req.params.studentId);
     res.json({ message: 'Toutes les notifications sont lues' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(`[Notifications Error] read-all:`, error);
+    res.status(500).json({ error: error.message, details: error.details || 'Internal Server Error' });
   }
 });
 

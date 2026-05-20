@@ -108,7 +108,7 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
                 aria-label="Notifications"
             >
                 {isIgNav ? (
-                    <Bell size={22} strokeWidth={1.85} className="notif-bell-nav-ig" aria-hidden />
+                    <Bell size={20} strokeWidth={1.85} className="notif-bell-nav-ig" aria-hidden />
                 ) : (
                     <Bell size={variant === 'feed' ? 18 : 22} />
                 )}

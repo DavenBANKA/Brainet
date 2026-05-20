@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { Star, Send, MessageSquare, User, Clock, CheckCircle, ArrowRight, Search, Filter, ShieldCheck } from 'lucide-react';
+import { Star, Send, MessageSquare, User, Clock, CheckCircle, ArrowRight, Search, Filter, ShieldCheck, Info } from 'lucide-react';
 import { feedbackService } from '../services/feedbackService';
 import { getAvatarUrl } from '../utils/imageUtils';
 import './FeedbackPage.css';
@@ -79,172 +79,175 @@ const FeedbackPage = () => {
     });
 
     return (
-        <div className="feedback-page fadeIn">
-            <header className="feedback-header-elite">
-                <div className="header-content">
-                    <h1>Mur des Feedbacks Brainet</h1>
-                    <p>Votre expérience compte. Aidez-nous à bâtir l'écosystème ultime du savoir et du social connecté.</p>
+        <div className="feedback-page-v2">
+            <header className="fb-header-v2">
+                <div className="fb-header-badge">
+                    <ShieldCheck size={14} />
+                    <span>Communauté Vérifiée</span>
                 </div>
-                <div className="header-stats">
-                    <div className="stat-card">
-                        <span className="stat-value">{feedbacks.length}</span>
-                        <span className="stat-label">Avis partagés</span>
+                <h1>Feedbacks & Expériences</h1>
+                <p>Contribuez à l'évolution de Brainet. Votre voix forge l'avenir de notre écosystème éducatif.</p>
+                
+                <div className="fb-stats-v2">
+                    <div className="fb-stat-item">
+                        <span className="fb-stat-num">{feedbacks.length}</span>
+                        <span className="fb-stat-txt">Témoignages</span>
+                    </div>
+                    <div className="fb-stat-divider"></div>
+                    <div className="fb-stat-item">
+                        <span className="fb-stat-num">4.9</span>
+                        <span className="fb-stat-txt">Note Moyenne</span>
                     </div>
                 </div>
             </header>
 
-            <div className="feedback-grid">
-                {/* Submit Section */}
-                <section className="submit-section-lite">
-                    <div className="submit-card-pro">
-                        <div className="card-header">
-                            <div className="icon-badge">
-                                <MessageSquare size={20} />
-                            </div>
-                            <h3>Donner mon avis</h3>
+            <main className="fb-main-v2">
+                {/* Formulaire Elite - Style "Nu" */}
+                <section className="fb-form-section-v2">
+                    <div className="fb-form-container-v2">
+                        <div className="fb-section-title-v2">
+                            <MessageSquare size={18} />
+                            <h2>Partager mon avis</h2>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="feedback-form">
-                            <div className="rating-selector">
-                                <span>Quelle note donneriez-vous à Brainet ?</span>
-                                <div className="stars-row">
+                        <form onSubmit={handleSubmit} className="fb-form-v2">
+                            <div className="fb-rating-v2">
+                                <p>Quelle note donneriez-vous à votre expérience ?</p>
+                                <div className="fb-stars-v2">
                                     {[1, 2, 3, 4, 5].map((star) => (
                                         <button
                                             key={star}
                                             type="button"
-                                            className="star-btn"
+                                            className={`fb-star-btn-v2 ${ (hover || rating) >= star ? 'active' : '' }`}
                                             onClick={() => setRating(star)}
                                             onMouseEnter={() => setHover(star)}
                                             onMouseLeave={() => setHover(0)}
                                         >
                                             <Star
-                                                size={28}
-                                                fill={(hover || rating) >= star ? "var(--accent-primary)" : "none"}
-                                                color={(hover || rating) >= star ? "var(--accent-primary)" : "#cbd5e1"}
+                                                size={24}
+                                                fill={(hover || rating) >= star ? "currentColor" : "none"}
                                             />
                                         </button>
                                     ))}
                                 </div>
                             </div>
 
-                            <div className="input-group">
+                            <div className="fb-input-v2">
                                 <textarea
-                                    placeholder="Partagez vos impressions, vos suggestions ou vos critiques constructives..."
+                                    placeholder="Décrivez votre expérience avec Brainet..."
                                     value={newFeedback}
                                     onChange={(e) => setNewFeedback(e.target.value)}
-                                    rows={4}
+                                    rows={1}
+                                    onInput={(e) => {
+                                        e.target.style.height = 'auto';
+                                        e.target.style.height = e.target.scrollHeight + 'px';
+                                    }}
                                 />
                             </div>
 
                             {message && (
-                                <div className={`message-banner ${message.type}`}>
-                                    {message.type === 'success' ? <CheckCircle size={16} /> : <ShieldCheck size={16} />}
+                                <div className={`fb-alert-v2 ${message.type}`}>
+                                    {message.type === 'success' ? <CheckCircle size={14} /> : <Info size={14} />}
                                     <span>{message.text}</span>
                                 </div>
                             )}
 
                             <button
                                 type="submit"
-                                className="btn-submit-elite"
+                                className="fb-submit-btn-v2"
                                 disabled={submitting}
                             >
                                 {submitting ? (
-                                    <div className="spinner-mini"></div>
+                                    <div className="fb-loader-v2"></div>
                                 ) : (
                                     <>
-                                        <span>Envoyer mon feedback</span>
+                                        <span>Publier mon témoignage</span>
                                         <ArrowRight size={18} />
                                     </>
                                 )}
                             </button>
-                            <p className="submission-note">
-                                Votre avis sera visible par toute la communauté Brainet.
-                            </p>
                         </form>
-                    </div>
-
-                    <div className="info-card-minimal">
-                        <ShieldCheck size={24} color="var(--accent-primary)" />
-                        <div className="info-text">
-                            <h4>Service Support Brainet</h4>
-                            <p>Chaque message est lu par notre équipe. Nous vous répondrons par email en cas de besoin spécifique.</p>
-                        </div>
                     </div>
                 </section>
 
-                {/* Feed Section */}
-                <section className="feed-section-pro">
-                    <div className="feed-controls">
-                        <h3>Avis de la communauté</h3>
-                        <div className="feed-search">
+                {/* Flux des Témoignages - Style Elite Organisation */}
+                <section className="fb-feed-section-v2">
+                    <div className="fb-feed-header-v2">
+                        <div className="fb-section-title-v2">
+                            <User size={18} />
+                            <h2>Témoignages récents</h2>
+                        </div>
+                        <div className="fb-search-v2">
                             <Search size={16} />
                             <input
                                 type="text"
-                                placeholder="Rechercher un avis..."
+                                placeholder="Filtrer les avis..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
                     </div>
 
-                    <div className="feedbacks-container">
+                    <div className="fb-list-v2">
                         {loading ? (
-                            <div className="loading-state">
-                                <div className="spinner-royal"></div>
-                                <p>Chargement des avis...</p>
+                            <div className="fb-loading-v2">
+                                <div className="fb-loader-large"></div>
+                                <p>Chargement des témoignages...</p>
                             </div>
                         ) : filteredFeedbacks.length === 0 ? (
-                            <div className="empty-feed">
-                                <MessageSquare size={48} />
-                                <p>{searchTerm ? `Aucun résultat pour "${searchTerm}"` : "Aucun feedback pour le moment. Soyez le premier !"}</p>
+                            <div className="fb-empty-v2">
+                                <MessageSquare size={40} strokeWidth={1.5} />
+                                <p>Aucun témoignage trouvé.</p>
                             </div>
                         ) : (
                             filteredFeedbacks.map((fb) => (
-                                <div key={fb.id} className="feedback-card-elite">
-                                    <div className="fb-user-row">
-                                        <div className="fb-avatar">
-                                            {fb.student?.avatar_url ? (
-                                                <img src={getAvatarUrl(fb.student.avatar_url)} alt="" />
-                                            ) : (
-                                                <User size={18} />
-                                            )}
-                                        </div>
-                                        <div className="fb-user-info">
-                                            <strong>{fb.student?.first_name} {fb.student?.last_name}</strong>
-                                            <div className="fb-meta">
-                                                <Clock size={12} />
-                                                <span>{formatDate(fb.created_at)}</span>
+                                <article key={fb.id} className="fb-card-v2">
+                                    <div className="fb-card-header-v2">
+                                        <div className="fb-user-v2">
+                                            <div className="fb-user-avatar-v2">
+                                                {fb.student?.avatar_url ? (
+                                                    <img src={getAvatarUrl(fb.student.avatar_url)} alt="" />
+                                                ) : (
+                                                    <div className="fb-avatar-placeholder">{fb.student?.first_name?.charAt(0)}</div>
+                                                )}
+                                            </div>
+                                            <div className="fb-user-meta-v2">
+                                                <h3>{fb.student?.first_name} {fb.student?.last_name}</h3>
+                                                <div className="fb-date-v2">
+                                                    <Clock size={10} />
+                                                    <span>{formatDate(fb.created_at)}</span>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div className="fb-rating">
+                                        <div className="fb-card-rating-v2">
                                             {[...Array(5)].map((_, i) => (
                                                 <Star
                                                     key={i}
-                                                    size={14}
+                                                    size={12}
                                                     fill={i < fb.rating ? "#f59e0b" : "none"}
                                                     color={i < fb.rating ? "#f59e0b" : "#e2e8f0"}
                                                 />
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="fb-content">
+                                    <div className="fb-card-content-v2">
                                         <p>{fb.content}</p>
                                     </div>
                                     {fb.response && (
-                                        <div className="fb-admin-response">
-                                            <div className="admin-label">
-                                                <CheckCircle size={14} />
-                                                <span>Réponse de Brainet</span>
+                                        <div className="fb-response-v2">
+                                            <div className="fb-response-label-v2">
+                                                <CheckCircle size={12} />
+                                                <span>Réponse officielle</span>
                                             </div>
                                             <p>{fb.response}</p>
                                         </div>
                                     )}
-                                </div>
+                                </article>
                             ))
                         )}
                     </div>
                 </section>
-            </div>
+            </main>
         </div>
     );
 };

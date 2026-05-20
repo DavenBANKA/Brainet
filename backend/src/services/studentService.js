@@ -771,23 +771,61 @@ export const studentService = {
 
   // Marquer une notification comme lue
   async markNotificationRead(studentId, notificationId) {
-    const { error } = await supabase
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
+    
+    let query = supabase
       .from('student_notifications')
       .update({ read: true })
-      .eq('id', notificationId)
-      .eq('student_id', studentId);
+      .eq('id', notificationId);
 
+    if (isUuid) {
+      query = query.eq('student_id', studentId);
+    } else {
+      // Fallback for Firebase UID
+      const { data: student } = await supabase
+        .from('students')
+        .select('id')
+        .eq('uid', studentId)
+        .maybeSingle();
+      
+      if (student?.id) {
+        query = query.eq('student_id', student.id);
+      } else {
+        query = query.eq('student_id', studentId); // Try anyway
+      }
+    }
+
+    const { error } = await query;
     if (error) throw error;
     return true;
   },
 
   async markAllNotificationsRead(studentId) {
-    const { error } = await supabase
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
+
+    let query = supabase
       .from('student_notifications')
       .update({ read: true })
-      .eq('student_id', studentId)
       .eq('read', false);
 
+    if (isUuid) {
+      query = query.eq('student_id', studentId);
+    } else {
+      // Fallback for Firebase UID
+      const { data: student } = await supabase
+        .from('students')
+        .select('id')
+        .eq('uid', studentId)
+        .maybeSingle();
+      
+      if (student?.id) {
+        query = query.eq('student_id', student.id);
+      } else {
+        query = query.eq('student_id', studentId); // Try anyway
+      }
+    }
+
+    const { error } = await query;
     if (error) throw error;
     return true;
   },
@@ -804,11 +842,29 @@ export const studentService = {
   },
 
   async deleteAllNotifications(studentId) {
-    const { error } = await supabase
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
+    
+    let query = supabase
       .from('student_notifications')
-      .delete()
-      .eq('student_id', studentId);
+      .delete();
 
+    if (isUuid) {
+      query = query.eq('student_id', studentId);
+    } else {
+      const { data: student } = await supabase
+        .from('students')
+        .select('id')
+        .eq('uid', studentId)
+        .maybeSingle();
+      
+      if (student?.id) {
+        query = query.eq('student_id', student.id);
+      } else {
+        query = query.eq('student_id', studentId);
+      }
+    }
+
+    const { error } = await query;
     if (error) throw error;
     return true;
   },

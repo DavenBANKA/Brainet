@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -263,9 +264,54 @@ const DashboardLayoutInner = () => {
     ? `${user.firstName} ${user.lastName || ''}`
     : (user?.first_name ? `${user.first_name} ${user.last_name || ''}` : (user?.name || 'Utilisateur'));
 
+  const brandMenuSheet = (brandMenuOpen && isMobile && compactNav) ? createPortal(
+    <>
+      <div className="sheet-backdrop-elite" onClick={() => setBrandMenuOpen(false)} />
+      <div className="bottom-sheet-elite brand-menu-sheet">
+        <div className="sheet-handle-elite" />
+        <div className="sheet-header-elite">
+          <h3>Brainet</h3>
+          <button className="close-sheet-btn-elite" onClick={() => setBrandMenuOpen(false)}><X size={20} /></button>
+        </div>
+        <div className="sheet-content-elite">
+          <p className="sheet-section-label-elite">Raccourcis</p>
+          <button
+            type="button"
+            className="sheet-item-elite"
+            onClick={() => {
+              navigate('/dashboard/badges');
+              setBrandMenuOpen(false);
+            }}
+          >
+            <div className="sheet-item-info-elite">
+              <span className="sheet-item-title-elite">S&apos;abonner à Premium</span>
+              <span className="sheet-item-hint-elite">Badges et avantages du compte</span>
+            </div>
+            <ChevronRight size={18} className="sheet-item-arrow-elite" />
+          </button>
+          <button
+            type="button"
+            className="sheet-item-elite"
+            onClick={() => {
+              setShowAppInstallModal(true);
+              setBrandMenuOpen(false);
+            }}
+          >
+            <div className="sheet-item-info-elite">
+              <span className="sheet-item-title-elite">Installer l&apos;application</span>
+              <span className="sheet-item-hint-elite">Accès rapide depuis l&apos;écran d&apos;accueil</span>
+            </div>
+            <ChevronRight size={18} className="sheet-item-arrow-elite" />
+          </button>
+        </div>
+      </div>
+    </>,
+    document.body
+  ) : null;
+
   return (
     <div className={`dashboard-layout top-nav-layout ${isDashboardFullscreen ? 'messaging-fullscreen' : ''}`}>
-
+      {brandMenuSheet}
       {/* MOBILE SIDEBAR OVERLAY */}
       {isMobile && (
         <>
@@ -406,8 +452,7 @@ const DashboardLayoutInner = () => {
                       type="button"
                       className="nav-ig-wordmark nav-ig-wordmark--brand-text"
                       aria-expanded={brandMenuOpen}
-                      aria-haspopup="menu"
-                      aria-label="Menu principal"
+                      aria-haspopup="dialog"
                       id="nav-brand-menu-button-ig"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -419,39 +464,6 @@ const DashboardLayoutInner = () => {
                       </span>
                       <ChevronDown size={13} strokeWidth={2.25} className="nav-brand-chevron" aria-hidden />
                     </button>
-                    {brandMenuOpen && (
-                      <div
-                        className="nav-brand-dropdown nav-brand-dropdown--ig"
-                        role="menu"
-                        aria-labelledby="nav-brand-menu-button-ig"
-                      >
-                        <p className="nav-brand-dropdown-eyebrow">Raccourcis</p>
-                        <button
-                          type="button"
-                          className="nav-brand-dropdown-item"
-                          role="menuitem"
-                          onClick={() => {
-                            navigate('/dashboard/badges');
-                            setBrandMenuOpen(false);
-                          }}
-                        >
-                          <span className="nav-brand-dropdown-item__title">S&apos;abonner à Premium</span>
-                          <span className="nav-brand-dropdown-item__hint">Badges et avantages du compte</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="nav-brand-dropdown-item"
-                          role="menuitem"
-                          onClick={() => {
-                            setShowAppInstallModal(true);
-                            setBrandMenuOpen(false);
-                          }}
-                        >
-                          <span className="nav-brand-dropdown-item__title">Installer l&apos;application</span>
-                          <span className="nav-brand-dropdown-item__hint">Accès rapide depuis l&apos;écran d&apos;accueil</span>
-                        </button>
-                      </div>
-                    )}
                   </div>
                 </div>
                 <div className="nav-ig-slice nav-ig-slice--right">

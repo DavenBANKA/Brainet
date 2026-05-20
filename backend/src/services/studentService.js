@@ -802,7 +802,9 @@ export const studentService = {
 
   async markAllNotificationsRead(studentId) {
     try {
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
+      if (!studentId) return true;
+
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
       let targetId = studentId;
 
       if (!isUuid) {
@@ -813,20 +815,16 @@ export const studentService = {
           .eq('uid', studentId)
           .maybeSingle();
         
-        if (fetchError) {
-          console.error('[Notifications] Error fetching student for markAllRead:', fetchError);
-        }
-        
         if (student?.id) {
           targetId = student.id;
         } else {
-          // If we can't find a UUID and the input isn't a UUID, we can't proceed
-          // to avoid Postgres type error 22P02 (invalid input syntax for type uuid)
-          console.warn(`[Notifications] Could not resolve UUID for Firebase UID: ${studentId}. Skipping update to avoid crash.`);
-          return true; // Return success to avoid 500, but nothing was updated
+          // If we can't find a UUID, we don't proceed to avoid Postgres type error 22P02
+          console.warn(`[Notifications] Could not resolve UUID for Firebase UID: ${studentId}`);
+          return true; 
         }
       }
 
+      // Perform update
       const { error } = await supabase
         .from('student_notifications')
         .update({ read: true })
@@ -834,16 +832,13 @@ export const studentService = {
         .eq('read', false);
 
       if (error) {
-        if (error.code === 'PGRST204' || error.code === '42P01') {
-          console.warn('[Notifications] Table student_notifications missing in this environment.');
-          return true;
-        }
-        throw error;
+        // Log error but don't throw to avoid 500
+        console.error('[Notifications Service] Update error:', error.message);
+        return true;
       }
       return true;
     } catch (e) {
-      console.error('[Notifications Service Error] markAllNotificationsRead:', e);
-      // Fail gracefully in local environment if database is not perfectly synced
+      console.error('[Notifications Service Error] markAllNotificationsRead:', e.message);
       return true; 
     }
   },

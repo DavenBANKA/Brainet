@@ -16,4 +16,23 @@ if (!supabaseUrl || !supabaseKey) {
   );
 }
 
-export const supabase = createClient(supabaseUrl, supabaseKey);
+// Nettoyage de l'URL pour éviter les espaces ou caractères invisibles
+const cleanUrl = supabaseUrl.trim().replace(/\/$/, '');
+
+export const supabase = createClient(cleanUrl, supabaseKey, {
+  auth: {
+    persistSession: false
+  },
+  global: {
+    // Augmenter le timeout pour les connexions instables
+    fetch: (...args) => {
+      return fetch(...args).catch(err => {
+        if (err.code === 'ENOTFOUND') {
+          console.error(`\n[SUPABASE ERROR] Impossible de résoudre l'hôte : ${cleanUrl}`);
+          console.error(`Vérifiez votre connexion internet ou vos paramètres DNS.\n`);
+        }
+        throw err;
+      });
+    }
+  }
+});

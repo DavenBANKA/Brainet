@@ -512,6 +512,7 @@ const SocialPostCard = ({
     role, // Add this
     isPublicView = false, // NEW PROP: Public viewing mode
     onActionClick = null, // NEW PROP: Action callback for public mode
+    onViewIncrement = () => {}, // NEW PROP: Notify parent of view increment
     showFeedNotice = () => {}
 }) => {
     // Validation stricte de la propriété
@@ -533,6 +534,7 @@ const SocialPostCard = ({
     const [isPostSheetMenu, setIsPostSheetMenu] = useState(
         () => typeof window !== 'undefined' && window.matchMedia(POST_OVERFLOW_SHEET_MEDIA).matches
     );
+    const [isCommentSheetOpen, setIsCommentSheetOpen] = useState(false);
     const [postMenuPopupPos, setPostMenuPopupPos] = useState({ top: 0, right: 0 });
 
     useEffect(() => {
@@ -598,6 +600,7 @@ const SocialPostCard = ({
 
                 if (res.data.success) {
                     setViews(prev => prev + 1);
+                    onViewIncrement(post.id);
                 }
             } catch (e) {
                 // En cas d'erreur (ex: réseau), on laisse une chance de réessayer plus tard
@@ -852,6 +855,13 @@ const SocialPostCard = ({
         setActiveShareMenuId(null);
     };
 
+    const closeCommentSheet = () => {
+        setIsCommentSheetOpen(false);
+        if (activeCommentPostId === post.id) {
+            toggleComments(null);
+        }
+    };
+
     const postMediaDownload = getPostMediaDownloadInfo(post);
 
     const postOverflowMenuItems = (
@@ -1005,9 +1015,85 @@ const SocialPostCard = ({
                   )
             : null;
 
+    const commentSheet = 
+        isCommentSheetOpen && isPostSheetMenu && activeCommentPostId === post.id
+            ? createPortal(
+                <>
+                    <div className="post-menu-backdrop post-menu-backdrop--sheet" role="presentation" aria-hidden onClick={closeCommentSheet} />
+                    <div
+                        className="post-sheet post-sheet--ig post-sheet--comments"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Commentaires du post"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="post-sheet__handle" aria-hidden />
+                        <div className="post-sheet__header-elite">
+                            <h3>Commentaires</h3>
+                            <button className="close-sheet-btn" onClick={closeCommentSheet}><X size={20} /></button>
+                        </div>
+                        <div className="post-comments-section post-comments-section--sheet fadeInFast">
+                            <div className="comments-list">
+                                {postComments[post.id]?.length > 0 ? (
+                                    postComments[post.id].map(comment => (
+                                        <div key={comment.id} className="comment-item">
+                                            <div 
+                                                className={`comment-avatar ${comment.author?.avatar_url ? 'no-bg' : ''}`}
+                                                onClick={() => navigate(`/dashboard/profile?user=${comment.author_id}`)}
+                                                style={{ cursor: 'pointer' }}
+                                            >
+                                                {comment.author?.avatar_url ? (
+                                                    <img
+                                                        src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : getAvatarUrl(comment.author.avatar_url)}
+                                                        alt="Avatar"
+                                                        style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
+                                                    />
+                                                ) : (
+                                                    <>{(comment.author?.first_name || comment.author?.name || '?')[0]}</>
+                                                )}
+                                            </div>
+                                            <div className="comment-bubble">
+                                                <div 
+                                                    className="comment-author-name"
+                                                    onClick={() => navigate(`/dashboard/profile?user=${comment.author_id}`)}
+                                                    style={{ cursor: 'pointer' }}
+                                                >
+                                                    {comment.author?.first_name ? `${comment.author.first_name} ${comment.author.last_name}` : comment.author?.name}
+                                                    {comment.author?.badge_type && (
+                                                        <BadgeIcon type={comment.author.badge_type} size={30} />
+                                                    )}
+                                                </div>
+                                                <p>{comment.content}</p>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="no-comments-yet">Aucun commentaire pour le moment.</div>
+                                )}
+                            </div>
+                            <div className="comment-composer">
+                                <input
+                                    type="text"
+                                    placeholder="Écrire un commentaire..."
+                                    value={commentText}
+                                    onChange={(e) => setCommentText(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleAddComment(post.id)}
+                                />
+                                <button onClick={() => handleAddComment(post.id)} disabled={!commentText.trim()}>
+                                    <Send size={16} />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </>,
+                document.body
+            )
+            : null;
+
     return (
         <>
             {postOverflowMenu}
+            {commentSheet}
             <div ref={postRef} id={`post-${post.id}`} className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
             {post.is_pinned && (
                 <div className="pinned-indicator-fb">
@@ -1174,7 +1260,14 @@ const SocialPostCard = ({
                 </button>
                 <button 
                     className="action-btn-fb" 
-                    onClick={() => isPublicView && onActionClick ? onActionClick('comment') : toggleComments(post.id)}
+                    onClick={() => {
+                        if (isPublicView && onActionClick) {
+                            onActionClick('comment');
+                        } else {
+                            toggleComments(post.id);
+                            if (isPostSheetMenu) setIsCommentSheetOpen(true);
+                        }
+                    }}
                 >
                     <MessageCircle size={18} /> <span>{post.comments_count}</span>
                 </button>
@@ -1516,7 +1609,7 @@ const SocialFeed = ({
                         });
                     }
                     
-                    // Update existing posts (for likes, comments, etc.)
+                    // Update existing posts (for likes, comments, views, etc.)
                     const reconciledFeed = feedRef.current.map(currentPost => {
                         const updatedPost = newFeedData.find(p => p.id === currentPost.id);
                         if (updatedPost) {
@@ -1531,7 +1624,17 @@ const SocialFeed = ({
                             if (bookmarkingPostsRef.current.has(currentPost.id)) {
                                 return { ...updatedPost, is_bookmarked: currentPost.is_bookmarked };
                             }
-                            return updatedPost;
+                            
+                            // PERSISTENCE DES VUES OPTIMISTE : Ne pas laisser le serveur écraser avec une valeur inférieure
+                            // si on sait qu'on a déjà incrémenté localement dans cette session.
+                            const serverViews = updatedPost.views_count || 0;
+                            const localViews = currentPost.views_count || 0;
+                            const finalViews = Math.max(serverViews, localViews);
+
+                            return {
+                                ...updatedPost,
+                                views_count: finalViews
+                            };
                         }
                         return currentPost;
                     });
@@ -2420,7 +2523,7 @@ const SocialFeed = ({
             return;
         }
 
-        if (activeCommentPostId === postId) {
+        if (activeCommentPostId === postId || !postId) {
             setActiveCommentPostId(null);
             return;
         }
@@ -2429,6 +2532,7 @@ const SocialFeed = ({
     };
 
     const loadComments = async (postId) => {
+        if (!postId) return;
         try {
             const res = await axios.get(`/social/posts/${postId}/comments`);
             setPostComments(prev => ({ ...prev, [postId]: res.data }));
@@ -2929,6 +3033,9 @@ const SocialFeed = ({
                                     handleJoinPublic={handleJoinPublic}
                                     isPublicView={isPublicView}
                                     onActionClick={onActionClick}
+                                    onViewIncrement={(postId) => {
+                                        setFeed(prev => prev.map(p => p.id === postId ? { ...p, views_count: (p.views_count || 0) + 1 } : p));
+                                    }}
                                     showFeedNotice={showFeedNotice}
                                 />
                             </div>
@@ -3022,6 +3129,9 @@ const SocialFeed = ({
                                 handleJoinPublic={handleJoinPublic}
                                 isPublicView={isPublicView}
                                 onActionClick={onActionClick}
+                                onViewIncrement={(postId) => {
+                                    setFeed(prev => prev.map(p => p.id === postId ? { ...p, views_count: (p.views_count || 0) + 1 } : p));
+                                }}
                                 showFeedNotice={showFeedNotice}
                             />
                         )

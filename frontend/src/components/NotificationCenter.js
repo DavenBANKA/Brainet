@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -9,8 +10,7 @@ import {
     Heart,
     MessageCircle,
     Share2,
-    UserPlus,
-    CheckCircle
+    UserPlus
 } from 'lucide-react';
 import './NotificationCenter.css';
 import { useNavUnread } from '../context/NavUnreadContext';
@@ -18,6 +18,7 @@ import { formatNavBadgeText } from '../utils/notificationBuckets';
 
 const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
     const isIgNav = variant === 'ig';
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
     const navigate = useNavigate();
     const { buckets, refresh } = useNavUnread();
     const [notifications, setNotifications] = useState([]);
@@ -65,10 +66,17 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
 
     const handleMarkAllAsRead = async () => {
         try {
-            await axios.put(`/students/${user.id}/notifications/read-all`);
-            await loadNotifications();
+            // Appel asynchrone sans attendre (fire and forget) pour la fluidité UI
+            axios.put(`/students/${user.id}/notifications/read-all`).catch(e => {
+                console.warn('Silent notification update error:', e.message);
+            });
+            
+            // Mise à jour immédiate de l'UI locale
+            setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+            await refresh();
         } catch (error) {
-            console.error('Error marking all as read:', error);
+            // On ne bloque pas l'utilisateur pour une erreur de marquage
+            console.warn('Error in local markAllAsRead:', error);
         }
     };
 
@@ -86,10 +94,14 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
     const handleClick = () => {
         if (mode === 'page') {
             navigate('/dashboard/notifications');
+            handleMarkAllAsRead();
         } else {
             const next = !showNotifications;
             setShowNotifications(next);
-            if (next) loadNotifications();
+            if (next) {
+                loadNotifications();
+                handleMarkAllAsRead();
+            }
         }
     };
 
@@ -98,6 +110,84 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
     if (!user?.id) {
         return null;
     }
+
+    const notificationContent = (
+        <div className={`notif-body-elite ${isMobile ? 'notif-body-sheet' : ''}`}>
+            {notifications.length === 0 ? (
+                <div className="notif-empty-elite">
+                    <ShieldCheck size={28} className="shield-icon" />
+                    <p>Système à jour</p>
+                </div>
+            ) : (
+                <div className="notif-list-scroll">
+                    {notifications.map(n => (
+                        <div key={n.id} className={`notif-item-elite ${n.read ? 'read' : 'unread'}`} onClick={() => !n.read && markAsRead(n.id)}>
+                            <div className="notif-icon-box">
+                                {getIcon(n.type)}
+                            </div>
+                            <div className="notif-item-content">
+                                <div className="notif-title-row">
+                                    <span className="notif-title">{n.title}</span>
+                                    <span className="notif-time">{new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                </div>
+                                <p className="notif-msg">{n.message}</p>
+
+                                {!n.read && n.type === 'group_invitation' && (
+                                    <button className="notif-join-btn" onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleJoinGroup(n.group_id, n.id);
+                                    }}>
+                                        <Users size={12} /> Rejoindre le cercle
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+
+    const notificationPanel = showNotifications && mode === 'dropdown' ? (
+        isMobile ? createPortal(
+            <>
+                <div className="sheet-backdrop-elite" onClick={() => setShowNotifications(false)} />
+                <div className="bottom-sheet-elite notification-sheet-elite">
+                    <div className="sheet-handle-elite" />
+                    <div className="sheet-header-elite">
+                        <h3>Alertes Brainet</h3>
+                        <div className="header-actions">
+                            <button className="close-sheet-btn-elite" onClick={() => setShowNotifications(false)}>
+                                <X size={20} />
+                            </button>
+                        </div>
+                    </div>
+                    <div className="sheet-content-elite">
+                        <p className="sheet-section-label-elite">
+                            {notifications.filter((n) => !n.read).length} non lues
+                        </p>
+                        {notificationContent}
+                    </div>
+                </div>
+            </>,
+            document.body
+        ) : (
+            <div className="notif-dropdown-elite blur-background">
+                <div className="notif-header-elite">
+                    <div className="header-title-stack">
+                        <h4>Alertes Brainet</h4>
+                        <span>{notifications.filter((n) => !n.read).length} non lues</span>
+                    </div>
+                    <div className="header-actions">
+                        <button className="notif-close-btn" onClick={() => setShowNotifications(false)}>
+                            <X size={16} />
+                        </button>
+                    </div>
+                </div>
+                {notificationContent}
+            </div>
+        )
+    ) : null;
 
     return (
         <div className={`notification-center-v2 ${variant}`}>
@@ -116,62 +206,7 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
                     <span className="notif-badge-elite">{alertBadgeText}</span>
                 ) : null}
             </button>
-
-            {showNotifications && mode === 'dropdown' && (
-                <div className="notif-dropdown-elite blur-background">
-                    <div className="notif-header-elite">
-                        <div className="header-title-stack">
-                            <h4>Alertes Brainet</h4>
-                            <span>{notifications.filter((n) => !n.read).length} non lues</span>
-                        </div>
-                        <div className="header-actions">
-                            {notifications.filter((n) => !n.read).length > 0 && (
-                                <button className="mark-all-btn" title="Tout marquer comme lu" onClick={handleMarkAllAsRead}>
-                                    <CheckCircle size={16} />
-                                </button>
-                            )}
-                            <button className="notif-close-btn" onClick={() => setShowNotifications(false)}>
-                                <X size={16} />
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="notif-body-elite">
-                        {notifications.length === 0 ? (
-                            <div className="notif-empty-elite">
-                                <ShieldCheck size={28} className="shield-icon" />
-                                <p>Système à jour</p>
-                            </div>
-                        ) : (
-                            <div className="notif-list-scroll">
-                                {notifications.map(n => (
-                                    <div key={n.id} className={`notif-item-elite ${n.read ? 'read' : 'unread'}`} onClick={() => !n.read && markAsRead(n.id)}>
-                                        <div className="notif-icon-box">
-                                            {getIcon(n.type)}
-                                        </div>
-                                        <div className="notif-item-content">
-                                            <div className="notif-title-row">
-                                                <span className="notif-title">{n.title}</span>
-                                                <span className="notif-time">{new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                            </div>
-                                            <p className="notif-msg">{n.message}</p>
-
-                                            {!n.read && n.type === 'group_invitation' && (
-                                                <button className="notif-join-btn" onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleJoinGroup(n.group_id, n.id);
-                                                }}>
-                                                    <Users size={12} /> Rejoindre le cercle
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
+            {notificationPanel}
         </div>
     );
 };

@@ -38,6 +38,9 @@ process.on('unhandledRejection', (reason, promise) => {
 
 // Fonction pour mettre é  jour toutes les progressions
 async function updateAllEnrollmentProgress() {
+  const isConnected = await checkSupabaseConnection();
+  if (!isConnected) return; // Silently skip if no connection
+  
   console.log('\nðŸ“ Mise é  jour des progressions des é©tudiants...');
 
   try {
@@ -74,12 +77,35 @@ async function updateAllEnrollmentProgress() {
   }
 }
 
+// Fonction pour tester la connexion é  Supabase
+async function checkSupabaseConnection() {
+  try {
+    const { error } = await supabase.from('students').select('id').limit(1);
+    if (error && error.code === 'ENOTFOUND') throw error;
+    return true;
+  } catch (error) {
+    if (error.code === 'ENOTFOUND' || error.message.includes('getaddrinfo ENOTFOUND')) {
+      return false;
+    }
+    // D'autres erreurs (auth, table manquante) sont acceptables pour ce test
+    return true;
+  }
+}
+
 // Fonction principale du worker
 async function runWorkerCycle() {
   console.log('\nðŸ”„ ========================================');
   console.log('ðŸ”„ Dé‰BUT DU CYCLE DE TRAVAIL');
   console.log('ðŸ”„ ========================================');
   console.log(`° ${new Date().toLocaleString()}\n`);
+
+  // Vérifier la connexion avant de commencer
+  const isConnected = await checkSupabaseConnection();
+  if (!isConnected) {
+    console.error(' [CONNEXION ERROR] Supabase est injoignable (ENOTFOUND).');
+    console.error(' Le cycle est annulé©. Prochaine tentative dans 15 minutes.');
+    return;
+  }
 
   try {
     // 1. Mettre é  jour les progressions des é©tudiants
@@ -112,6 +138,9 @@ async function runWorkerCycle() {
 
 // Fonction pour vé©rifier les modules urgents (jour actuel et suivant)
 async function checkUrgentModules() {
+  const isConnected = await checkSupabaseConnection();
+  if (!isConnected) return; // Silently skip if no connection
+
   console.log('\n¡ Vé©rification des modules urgents...');
   await progressiveModuleGenerator.checkUrgentModules();
 }

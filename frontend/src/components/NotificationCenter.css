@@ -221,6 +221,18 @@ html.dark-theme .notification-center-v2.ig .notif-trigger-pro.notif-trigger-ig.a
     overflow-y: auto;
 }
 
+.notif-body-sheet {
+    max-height: none !important;
+}
+
+.notification-sheet-elite .sheet-content-elite {
+    padding: 0 !important;
+}
+
+.notification-sheet-elite .notif-item-elite {
+    padding: 16px 20px;
+}
+
 .notif-empty-elite {
     padding: 40px 20px;
     text-align: center;

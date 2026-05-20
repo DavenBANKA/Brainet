@@ -2,7 +2,7 @@
  * Utility functions for handling image URLs
  */
 
-const API_BASE_URL = process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5000';
+const API_BASE_URL = process.env.REACT_APP_API_URL?.replace('/api', '') || 'https://www.lebrainet.com';
 
 /**
  * Get the full URL for an avatar image

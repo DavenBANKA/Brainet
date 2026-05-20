@@ -30,7 +30,18 @@ export const AuthProvider = ({ children }) => {
   const pushRegStartedRef = useRef(false);
 
   // Configuration axios
-  axios.defaults.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+  const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://www.lebrainet.com/api';
+  axios.defaults.baseURL = apiBaseUrl.endsWith('/') ? apiBaseUrl.slice(0, -1) : apiBaseUrl;
+
+  // Intercepteur pour s'assurer que les chemins commençant par / ne cassent pas la baseURL (ex: /api)
+  axios.interceptors.request.use((config) => {
+    if (config.url && config.url.startsWith('/') && config.baseURL && config.baseURL.endsWith('/api')) {
+      // Si l'URL commence par / et que la baseURL se termine par /api, 
+      // on rend l'URL relative pour conserver le /api
+      config.url = config.url.substring(1);
+    }
+    return config;
+  });
 
   // Gérer le résultat de la redirection Google (pour mobile)
   useEffect(() => {

@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import SocialFeed from '../components/SocialFeed';
 import axios from 'axios';
+import { getAvatarUrl } from '../utils/imageUtils';
 import { 
     LogIn, 
     UserPlus, 
@@ -167,9 +168,7 @@ const PublicSocialPage = () => {
                                         <div className="suggestion-avatar">
                                             {user.student?.avatar_url ? (
                                                 <img 
-                                                    src={user.student.avatar_url.startsWith('http') 
-                                                        ? user.student.avatar_url 
-                                                        : `http://localhost:5000${user.student.avatar_url}`} 
+                                                    src={getAvatarUrl(user.student.avatar_url)} 
                                                     alt="avatar" 
                                                 />
                                             ) : (
@@ -250,14 +249,12 @@ const PublicSocialPage = () => {
                                 <div key={user.student_id} className="suggestion-item">
                                     <div className="suggestion-rank">#{index + 1}</div>
                                     <div className="suggestion-avatar">
-                                        {user.student?.avatar_url ? (
-                                            <img 
-                                                src={user.student.avatar_url.startsWith('http') 
-                                                    ? user.student.avatar_url 
-                                                    : `http://localhost:5000${user.student.avatar_url}`} 
-                                                alt="avatar" 
-                                            />
-                                        ) : (
+                                            {user.student?.avatar_url ? (
+                                                <img 
+                                                    src={getAvatarUrl(user.student.avatar_url)} 
+                                                    alt="avatar" 
+                                                />
+                                            ) : (
                                             <div className="avatar-placeholder">
                                                 {getInitials(user.student?.firstName || user.student?.first_name || 'U')}
                                             </div>

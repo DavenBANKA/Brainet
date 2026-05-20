@@ -26,6 +26,9 @@ export const socialService = {
                 .from('social_posts')
                 .select(`
                     *,
+                    views_count,
+                    likes_count,
+                    comments_count,
                     original_post: social_posts!original_post_id (
                         id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count
                     )

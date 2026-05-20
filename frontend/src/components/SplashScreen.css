@@ -70,10 +70,18 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Logo « Brainet » — Image logo3 en bas */
-.splash-from-logo {
-  height: clamp(24px, 6vw, 32px);
-  width: auto;
-  object-fit: contain;
-  margin-top: 4px;
+/* « Brainet » — Grand Hotel, même encre que le logo */
+.splash-from-brainet {
+  font-family: 'Grand Hotel', 'Brush Script MT', 'Segoe Script', cursive;
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(1.65rem, 5.2vw, 2rem);
+  letter-spacing: 0;
+  line-height: 1;
+  display: inline-block;
+  color: #0c3366;
+  -webkit-text-fill-color: #0c3366;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }

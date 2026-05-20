@@ -678,7 +678,24 @@ export const socialService = {
             }
 
             // 3. Incrémenter de manière atomique via RPC
-            await supabase.rpc('increment_views', { post_id: postId });
+            const { error: rpcError } = await supabase.rpc('increment_views', { post_id: postId });
+            
+            if (rpcError) {
+                console.warn("[SocialService] RPC increment_views failed, trying manual fallback:", rpcError.message);
+                // Fallback: fetch, increment, save (less atomic but better than nothing)
+                const { data: currentPost, error: fetchError } = await supabase
+                    .from('social_posts')
+                    .select('views_count')
+                    .eq('id', postId)
+                    .single();
+                
+                if (!fetchError && currentPost) {
+                    await supabase
+                        .from('social_posts')
+                        .update({ views_count: (currentPost.views_count || 0) + 1 })
+                        .eq('id', postId);
+                }
+            }
 
             return { success: true };
         } catch (e) {

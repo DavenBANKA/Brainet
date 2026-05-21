@@ -494,4 +494,53 @@ router.get('/me', authenticateToken, async (req, res) => {
   }
 });
 
+// Changer le mot de passe
+router.post('/change-password', authenticateToken, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    const { userId, userType } = req.user;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: 'Mot de passe actuel et nouveau mot de passe requis' });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: 'Le nouveau mot de passe doit contenir au moins 6 caractères' });
+    }
+
+    const table = userType === 'organization' ? 'organizations' : 'students';
+    
+    // 1. Récupérer l'utilisateur pour vérifier l'ancien mot de passe
+    const { data: user, error: fetchError } = await supabase
+      .from(table)
+      .select('password_hash')
+      .eq('id', userId)
+      .single();
+
+    if (fetchError || !user || !user.password_hash) {
+      return res.status(404).json({ error: 'Utilisateur non trouvé ou compte externe' });
+    }
+
+    // 2. Vérifier l'ancien mot de passe
+    const isMatch = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!isMatch) {
+      return res.status(401).json({ error: 'Le mot de passe actuel est incorrect' });
+    }
+
+    // 3. Hasher le nouveau mot de passe et mettre à jour
+    const newHash = await bcrypt.hash(newPassword, 10);
+    const { error: updateError } = await supabase
+      .from(table)
+      .update({ password_hash: newHash })
+      .eq('id', userId);
+
+    if (updateError) throw updateError;
+
+    res.json({ message: 'Mot de passe mis à jour avec succès' });
+  } catch (error) {
+    console.error('Change password error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 export default router;

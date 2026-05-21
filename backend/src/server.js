@@ -76,6 +76,18 @@ app.use(postOpenGraphRoutes);
 app.use('/api', ogImageRoutes);
 
 // Routes
+app.get('/api', (req, res) => {
+  res.json({ 
+    status: 'OK', 
+    message: 'Brainet API', 
+    version: '1.0.0',
+    endpoints: {
+      health: '/api/health',
+      auth: '/api/auth'
+    }
+  });
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/upload', uploadRoutes); // Register upload route
 app.use('/api/gamification', gamificationRoutes);

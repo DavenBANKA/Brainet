@@ -8,7 +8,9 @@ import {
   signOut,
   updateProfile,
   GoogleAuthProvider,
-  signInWithPopup
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult
 } from 'firebase/auth';
 import { localPartFromEmail } from '../utils/nameFromEmail';
 
@@ -27,14 +29,38 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const pushRegStartedRef = useRef(false);
 
-  // Configuration axios: use env when provided, otherwise target same-origin API,
-  // and force HTTPS host proxy when frontend is accessed directly on :3000.
-  const resolvedApiBaseUrl = process.env.REACT_APP_API_URL && process.env.REACT_APP_API_URL.trim()
-    ? process.env.REACT_APP_API_URL
-    : (window.location.port === '3000'
-      ? `https://${window.location.hostname}/api`
-      : `${window.location.origin}/api`);
-  axios.defaults.baseURL = resolvedApiBaseUrl;
+  // Configuration axios
+  const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://www.lebrainet.com/api';
+  axios.defaults.baseURL = apiBaseUrl.endsWith('/') ? apiBaseUrl.slice(0, -1) : apiBaseUrl;
+
+  // Intercepteur pour s'assurer que les chemins commençant par / ne cassent pas la baseURL (ex: /api)
+  axios.interceptors.request.use((config) => {
+    if (config.url && config.url.startsWith('/') && config.baseURL && config.baseURL.endsWith('/api')) {
+      // Si l'URL commence par / et que la baseURL se termine par /api, 
+      // on rend l'URL relative pour conserver le /api
+      config.url = config.url.substring(1);
+    }
+    return config;
+  });
+
+  // Gérer le résultat de la redirection Google (pour mobile)
+  useEffect(() => {
+    const handleRedirectResult = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result?.user) {
+          console.log('✅ Connexion Google via redirect réussie:', result.user.email);
+          // L'utilisateur sera géré par onAuthStateChanged
+        }
+      } catch (error) {
+        if (error.code !== 'auth/popup-closed-by-user') {
+          console.error('Erreur redirect Google:', error);
+        }
+      }
+    };
+
+    handleRedirectResult();
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -55,9 +81,6 @@ export const AuthProvider = ({ children }) => {
           const { data: profile } = await axios.get(`/students/${firebaseUser.uid}`);
           if (profile) {
             userData = { ...userData, ...profile };
-            // Some legacy profiles can have null/empty id; keep a usable key for student routes.
-            if (!userData.id) userData.id = profile.uid || firebaseUser.uid;
-            if (!userData.uid) userData.uid = firebaseUser.uid;
             console.log('✅ Profil chargé depuis le serveur:', userData);
           }
         } catch (err) {
@@ -156,7 +179,7 @@ export const AuthProvider = ({ children }) => {
         }
       }
 
-      setLoading(false);
+      setTimeout(() => setLoading(false), 1500);
     });
 
     return () => unsubscribe();
@@ -238,12 +261,26 @@ export const AuthProvider = ({ children }) => {
     provider.setCustomParameters({ prompt: 'select_account' });
     provider.addScope('profile');
     provider.addScope('email');
+    
+    // Détecter si on est dans l'app native Brainet
+    const isNativeApp = !!window.__BRAINET_NATIVE__;
+    
     try {
-      const userCredential = await signInWithPopup(auth, provider);
-      return {
-        user: userCredential.user,
-        userType: 'student'
-      };
+      if (isNativeApp) {
+        // Sur mobile: utiliser redirect pour rester dans la WebView
+        console.log('🔄 Connexion Google via redirect (app native)');
+        await signInWithRedirect(auth, provider);
+        // La fonction retourne immédiatement, le résultat sera géré par getRedirectResult
+        return { redirecting: true };
+      } else {
+        // Sur desktop/web: utiliser popup comme avant
+        console.log('🔄 Connexion Google via popup (navigateur)');
+        const userCredential = await signInWithPopup(auth, provider);
+        return {
+          user: userCredential.user,
+          userType: 'student'
+        };
+      }
     } catch (error) {
       console.error("Firebase Google Login Error:", error?.code, error?.message);
       throw error;

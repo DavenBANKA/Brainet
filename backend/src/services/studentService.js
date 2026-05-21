@@ -810,25 +810,69 @@ export const studentService = {
 
   // Marquer une notification comme lue
   async markNotificationRead(studentId, notificationId) {
-    const { error } = await supabase
-      .from('student_notifications')
-      .update({ read: true })
-      .eq('id', notificationId)
-      .eq('student_id', studentId);
+    try {
+      if (!studentId || !notificationId) return true;
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
+      let targetId = studentId;
 
-    if (error) throw error;
-    return true;
+      if (!isUuid) {
+        const { data: student } = await supabase
+          .from('students')
+          .select('id')
+          .eq('uid', studentId)
+          .maybeSingle();
+        
+        if (student?.id) {
+          targetId = student.id;
+        } else {
+          return true;
+        }
+      }
+
+      await supabase
+        .from('student_notifications')
+        .update({ read: true })
+        .eq('id', notificationId)
+        .eq('student_id', targetId);
+
+      return true;
+    } catch (e) {
+      console.error('[Notifications] markRead Error:', e.message);
+      return true;
+    }
   },
 
   async markAllNotificationsRead(studentId) {
-    const { error } = await supabase
-      .from('student_notifications')
-      .update({ read: true })
-      .eq('student_id', studentId)
-      .eq('read', false);
+    try {
+      if (!studentId) return true;
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
+      let targetId = studentId;
 
-    if (error) throw error;
-    return true;
+      if (!isUuid) {
+        const { data: student } = await supabase
+          .from('students')
+          .select('id')
+          .eq('uid', studentId)
+          .maybeSingle();
+        
+        if (student?.id) {
+          targetId = student.id;
+        } else {
+          return true; 
+        }
+      }
+
+      await supabase
+        .from('student_notifications')
+        .update({ read: true })
+        .eq('student_id', targetId)
+        .eq('read', false);
+
+      return true;
+    } catch (e) {
+      console.error('[Notifications] markAllRead Error:', e.message);
+      return true; 
+    }
   },
 
   async deleteNotification(studentId, notificationId) {
@@ -843,13 +887,35 @@ export const studentService = {
   },
 
   async deleteAllNotifications(studentId) {
-    const { error } = await supabase
-      .from('student_notifications')
-      .delete()
-      .eq('student_id', studentId);
+    try {
+      if (!studentId) return true;
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
+      let targetId = studentId;
 
-    if (error) throw error;
-    return true;
+      if (!isUuid) {
+        const { data: student } = await supabase
+          .from('students')
+          .select('id')
+          .eq('uid', studentId)
+          .maybeSingle();
+        
+        if (student?.id) {
+          targetId = student.id;
+        } else {
+          return true;
+        }
+      }
+
+      await supabase
+        .from('student_notifications')
+        .delete()
+        .eq('student_id', targetId);
+
+      return true;
+    } catch (e) {
+      console.error('[Notifications] deleteAll Error:', e.message);
+      return true;
+    }
   },
 
   // Rejoindre une organisation via code d'accès

@@ -100,12 +100,7 @@
   height: auto;
 }
 
-/* Remove old sticky wrapper CSS that might conflict */
-
-/* --- Elite Component Base --- */
-.elite-sidebar-widget,
-.elite-profile-card,
-.x-widget-card,
+/* --- Center Column: Feed Frame --- */
 .elite-center-feed-frame {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.01) !important;
   background: #f7f9f9 !important;
@@ -127,11 +122,6 @@
   border-radius: 0 !important;
   background: var(--bg-tertiary, #f5f8ff) !important;
   overflow: visible !important;
-}
-
-.elite-center-feed-frame.feed-frame-communities-hub .feed-header-elite {
-  background: #ffffff;
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.07);
 }
 
 .elite-sidebar-widget,
@@ -635,74 +625,6 @@
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(12, 51, 102, 0.3);
   background: white;
-}
-
-/* --- Center Column: Feed Header --- */
-.feed-header-elite {
-  display: flex;
-  margin-bottom: 0;
-  border-bottom: none;
-  background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  width: 100%;
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
-  padding: 10px 12px 12px;
-  box-sizing: border-box;
-}
-
-.feed-frame-focused-view .feed-header-elite {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-  box-shadow: 0 1px 0 rgba(12, 51, 102, 0.08);
-}
-
-.feed-tabs-container {
-  display: flex;
-  width: 100%;
-  gap: 6px;
-  padding: 4px;
-  background: rgba(15, 23, 42, 0.04);
-  border-radius: 14px;
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  box-sizing: border-box;
-}
-
-.feed-tab-item {
-  flex: 1;
-  background: transparent;
-  border: none;
-  padding: 10px 12px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #64748b;
-  cursor: pointer;
-  position: relative;
-  transition:
-    background 0.22s ease,
-    color 0.22s ease,
-    box-shadow 0.22s ease;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  letter-spacing: 0.03em;
-  text-transform: none;
-  border-radius: 11px;
-  font-family: inherit;
-}
-
-.feed-tab-item:hover {
-  background: rgba(255, 255, 255, 0.65);
-  color: #0f172a;
-}
-
-.feed-tab-item.active {
-  color: #0f172a;
-  font-weight: 800;
-  background: #fff;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 4px 14px rgba(15, 23, 42, 0.08);
 }
 
 .elite-loading-container.pro-sober {

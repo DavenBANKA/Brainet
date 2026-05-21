@@ -2,16 +2,11 @@
 import React, { useState, useMemo } from 'react';
 import {
     Search,
-    MessageCircle,
-    BookOpen,
     Zap,
     ShieldCheck,
     FileText,
     LifeBuoy,
     ChevronRight,
-    PlayCircle,
-    Smartphone,
-    Mail,
     X
 } from 'lucide-react';
 import './HelpCenterInternal.css';
@@ -24,34 +19,11 @@ const HelpCenterInternal = () => {
     const categories = [
         { id: 'all', label: 'Toutes les aides', icon: LifeBuoy },
         { id: 'account', label: 'Mon Compte', icon: ShieldCheck },
-        { id: 'courses', label: 'Formations & IA', icon: BookOpen },
         { id: 'social', label: 'Réseau Social', icon: Zap },
         { id: 'billing', label: 'Plan Premium', icon: FileText },
     ];
 
     const faqs = [
-        // CATEGORY: COURSES
-        {
-            category: 'courses',
-            question: "Comment fonctionne l'IA Brainet dans mes cours ?",
-            answer: "L'IA analyse vos réponses aux quiz et feedbacks quotidiens pour restructurer votre programme du lendemain, assurant une courbe d'apprentissage optimale."
-        },
-        {
-            category: 'courses',
-            question: "Est-ce que je peux prolonger un parcours de 30 jours ?",
-            answer: "Oui, si vous n'avez pas terminé tous les modules, vous pouvez demander une extension de 7 jours via les paramètres du cours."
-        },
-        {
-            category: 'courses',
-            question: "Comment sont générés les exercices pratiques ?",
-            answer: "Nos algorithmes génèrent des exercices basés sur des cas réels d'entreprise, adaptés dynamiquement à votre niveau actuel maé®trise."
-        },
-        {
-            category: 'courses',
-            question: "Puis-je suivre plusieurs formations simultanément ?",
-            answer: "Brainet permet de suivre jusqu'à 3 formations en parallèle pour les membres Premium, afin de garantir une concentration maximale."
-        },
-
         // CATEGORY: SOCIAL
         {
             category: 'social',
@@ -221,41 +193,6 @@ const HelpCenterInternal = () => {
                         </div>
                     </div>
 
-                    {/* Contact & Resources Sidebar */}
-                    <aside className="help-sidebar-resources">
-                        <div className="resource-card-pro gradient-bg">
-                            <h4>Guide Rapide IA</h4>
-                            <p>Maé®trisez les commandes de l'IA Brainet en 5 minutes.</p>
-                            <button className="btn-resource"><PlayCircle size={18} /> Voir la vidéo</button>
-                        </div>
-
-                        <div className="contact-card-lite">
-                            <h4>Besoin d'un Mentor ?</h4>
-                            <div className="contact-options">
-                                <div className="contact-option-item">
-                                    <Mail size={18} />
-                                    <div className="co-text">
-                                        <strong>Par Email</strong>
-                                        <span>support@brainet.ai</span>
-                                    </div>
-                                </div>
-                                <div className="contact-option-item">
-                                    <MessageCircle size={18} />
-                                    <div className="co-text">
-                                        <strong>Live Chat</strong>
-                                        <span>Disponible 24/7 (IA)</span>
-                                    </div>
-                                </div>
-                                <div className="contact-option-item">
-                                    <Smartphone size={18} />
-                                    <div className="co-text">
-                                        <strong>Téléphone</strong>
-                                        <span>+33 1 88 00 22 (Elite)</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </aside>
                 </div>
             </div>
         </div>

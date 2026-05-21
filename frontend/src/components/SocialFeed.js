@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
@@ -512,6 +512,7 @@ const SocialPostCard = ({
     role, // Add this
     isPublicView = false, // NEW PROP: Public viewing mode
     onActionClick = null, // NEW PROP: Action callback for public mode
+    onViewIncrement = () => {}, // NEW PROP: Notify parent of view increment
     showFeedNotice = () => {}
 }) => {
     // Validation stricte de la propriété
@@ -527,11 +528,13 @@ const SocialPostCard = ({
     }, [post.id, post.views_count]);
 
     const postRef = React.useRef(null);
+    const viewTimeoutRef = useRef(null);
     const postMenuTriggerRef = useRef(null);
 
     const [isPostSheetMenu, setIsPostSheetMenu] = useState(
         () => typeof window !== 'undefined' && window.matchMedia(POST_OVERFLOW_SHEET_MEDIA).matches
     );
+    const [isCommentSheetOpen, setIsCommentSheetOpen] = useState(false);
     const [postMenuPopupPos, setPostMenuPopupPos] = useState({ top: 0, right: 0 });
 
     useEffect(() => {
@@ -568,15 +571,15 @@ const SocialPostCard = ({
     }, [activeMenuId, post.id, isPostSheetMenu, updatePostMenuPopupPosition]);
 
     useEffect(() => {
-        // Ne pas incrémenter si l'utilisateur est l'auteur
-        if (!authorId || (post.author_id && String(post.author_id) === String(authorId))) {
+        // Ne pas incrémenter si l'utilisateur est l'auteur (si on connaît l'utilisateur)
+        if (authorId && post.author_id && String(post.author_id) === String(authorId)) {
             return;
         }
 
         // Créer une clé unique pour ce post et cet utilisateur
-        const viewKey = `${post.id}-${authorId}`;
+        const viewKey = `${post.id}-${authorId || 'anonymous'}`;
         
-        // Si déjà vu, ne pas réincrémenter
+        // Si déjà vu dans cette session, ne pas réincrémenter
         if (viewedPosts.has(viewKey)) {
             return;
         }
@@ -587,7 +590,7 @@ const SocialPostCard = ({
                 return;
             }
             
-            // Marquer immédiatement comme vu
+            // Marquer immédiatement comme vu pour éviter les appels multiples pendant l'asynchronisme
             viewedPosts.add(viewKey);
             
             try {
@@ -597,10 +600,11 @@ const SocialPostCard = ({
 
                 if (res.data.success) {
                     setViews(prev => prev + 1);
+                    onViewIncrement(post.id);
                 }
             } catch (e) {
-                // En cas d'erreur, retirer de la liste pour permettre un nouvel essai
-                viewedPosts.delete(viewKey);
+                // En cas d'erreur (ex: réseau), on laisse une chance de réessayer plus tard
+                // mais on ne sature pas le serveur si c'est une erreur persistante
                 console.error('Erreur lors de l\'incrémentation des vues:', e);
             }
         };
@@ -609,14 +613,23 @@ const SocialPostCard = ({
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
-                    if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
-                        // Le post est visible à plus de 50%
-                        setTimeout(incrementPostView, 5000); // Attendre 5 secondes
+                    if (entry.isIntersecting) {
+                        // Le post est visible (même partiellement)
+                        // On planifie l'incrémentation après 500ms de visibilité continue
+                        if (!viewTimeoutRef.current) {
+                            viewTimeoutRef.current = setTimeout(incrementPostView, 500);
+                        }
+                    } else {
+                        // Le post n'est plus visible, on annule le timeout s'il n'a pas encore fuité
+                        if (viewTimeoutRef.current) {
+                            clearTimeout(viewTimeoutRef.current);
+                            viewTimeoutRef.current = null;
+                        }
                     }
                 });
             },
             {
-                threshold: 0.5, // Déclencher quand 50% du post est visible
+                threshold: 0.1, // Déclencher dès que 10% du post est visible
                 rootMargin: '0px'
             }
         );
@@ -628,6 +641,9 @@ const SocialPostCard = ({
         return () => {
             if (observer) {
                 observer.disconnect();
+            }
+            if (viewTimeoutRef.current) {
+                clearTimeout(viewTimeoutRef.current);
             }
         };
     }, [post.id, authorId, post.author_id]); // Dépendances spécifiques au post
@@ -839,6 +855,13 @@ const SocialPostCard = ({
         setActiveShareMenuId(null);
     };
 
+    const closeCommentSheet = () => {
+        setIsCommentSheetOpen(false);
+        if (activeCommentPostId === post.id) {
+            toggleComments(null);
+        }
+    };
+
     const postMediaDownload = getPostMediaDownloadInfo(post);
 
     const postOverflowMenuItems = (
@@ -992,9 +1015,85 @@ const SocialPostCard = ({
                   )
             : null;
 
+    const commentSheet = 
+        isCommentSheetOpen && isPostSheetMenu && activeCommentPostId === post.id
+            ? createPortal(
+                <>
+                    <div className="post-menu-backdrop post-menu-backdrop--sheet" role="presentation" aria-hidden onClick={closeCommentSheet} />
+                    <div
+                        className="post-sheet post-sheet--ig post-sheet--comments"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Commentaires du post"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="post-sheet__handle" aria-hidden />
+                        <div className="post-sheet__header-elite">
+                            <h3>Commentaires</h3>
+                            <button className="close-sheet-btn" onClick={closeCommentSheet}><X size={20} /></button>
+                        </div>
+                        <div className="post-comments-section post-comments-section--sheet fadeInFast">
+                            <div className="comments-list">
+                                {postComments[post.id]?.length > 0 ? (
+                                    postComments[post.id].map(comment => (
+                                        <div key={comment.id} className="comment-item">
+                                            <div 
+                                                className={`comment-avatar ${comment.author?.avatar_url ? 'no-bg' : ''}`}
+                                                onClick={() => navigate(`/dashboard/profile?user=${comment.author_id}`)}
+                                                style={{ cursor: 'pointer' }}
+                                            >
+                                                {comment.author?.avatar_url ? (
+                                                    <img
+                                                        src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : getAvatarUrl(comment.author.avatar_url)}
+                                                        alt="Avatar"
+                                                        style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
+                                                    />
+                                                ) : (
+                                                    <>{(comment.author?.first_name || comment.author?.name || '?')[0]}</>
+                                                )}
+                                            </div>
+                                            <div className="comment-bubble">
+                                                <div 
+                                                    className="comment-author-name"
+                                                    onClick={() => navigate(`/dashboard/profile?user=${comment.author_id}`)}
+                                                    style={{ cursor: 'pointer' }}
+                                                >
+                                                    {comment.author?.first_name ? `${comment.author.first_name} ${comment.author.last_name}` : comment.author?.name}
+                                                    {comment.author?.badge_type && (
+                                                        <BadgeIcon type={comment.author.badge_type} size={30} />
+                                                    )}
+                                                </div>
+                                                <p>{comment.content}</p>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="no-comments-yet">Aucun commentaire pour le moment.</div>
+                                )}
+                            </div>
+                            <div className="comment-composer">
+                                <input
+                                    type="text"
+                                    placeholder="Écrire un commentaire..."
+                                    value={commentText}
+                                    onChange={(e) => setCommentText(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleAddComment(post.id)}
+                                />
+                                <button onClick={() => handleAddComment(post.id)} disabled={!commentText.trim()}>
+                                    <Send size={16} />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </>,
+                document.body
+            )
+            : null;
+
     return (
         <>
             {postOverflowMenu}
+            {commentSheet}
             <div ref={postRef} id={`post-${post.id}`} className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
             {post.is_pinned && (
                 <div className="pinned-indicator-fb">
@@ -1161,7 +1260,14 @@ const SocialPostCard = ({
                 </button>
                 <button 
                     className="action-btn-fb" 
-                    onClick={() => isPublicView && onActionClick ? onActionClick('comment') : toggleComments(post.id)}
+                    onClick={() => {
+                        if (isPublicView && onActionClick) {
+                            onActionClick('comment');
+                        } else {
+                            toggleComments(post.id);
+                            if (isPostSheetMenu) setIsCommentSheetOpen(true);
+                        }
+                    }}
                 >
                     <MessageCircle size={18} /> <span>{post.comments_count}</span>
                 </button>
@@ -1242,6 +1348,63 @@ const SocialPostCard = ({
     );
 };
 
+/** Carrousel de suggestions (style Instagram/Threads) */
+const SuggestionCarousel = ({ title, items, type, onAction, navigate, followedIds, joinedGroupIds }) => {
+    if (!items || items.length === 0) return null;
+
+    return (
+        <div className="suggestion-carousel-wrapper">
+            <div className="suggestion-carousel-header">
+                <h3>{title}</h3>
+                <button className="suggestion-carousel-see-all" onClick={() => navigate(type === 'users' ? '/dashboard/following' : '/dashboard/communities')}>
+                    Voir tout
+                </button>
+            </div>
+            <div className="suggestion-carousel-track">
+                {items.map((item) => {
+                    const id = item.id || item.student_id;
+                    const isFollowing = type === 'users' && followedIds && followedIds.has(String(id));
+                    const isJoined = type === 'communities' && joinedGroupIds && joinedGroupIds.has(String(item.id));
+                    
+                    const name = type === 'users' 
+                        ? (item.first_name ? `${item.first_name} ${item.last_name}` : item.name)
+                        : item.name;
+                    
+                    const subtext = type === 'users'
+                        ? (item.headline || `Niveau ${item.level || 1}`)
+                        : `${item.member_count || 0} membres`;
+
+                    return (
+                        <div key={id} className="suggestion-card-elite">
+                            <button className="suggestion-card-close" aria-label="Masquer"><X size={14} /></button>
+                            <div className="suggestion-card-avatar" onClick={() => navigate(type === 'users' ? `/dashboard/social?user=${id}` : `/dashboard/group/${item.id}`)}>
+                                {item.avatar_url ? (
+                                    <img src={getAvatarUrl(item.avatar_url)} alt="" />
+                                ) : (
+                                    <div className="suggestion-card-initials">{(name || '?')[0]}</div>
+                                )}
+                            </div>
+                            <div className="suggestion-card-info">
+                                <h4 onClick={() => navigate(type === 'users' ? `/dashboard/social?user=${id}` : `/dashboard/group/${item.id}`)}>{name}</h4>
+                                <p>{subtext}</p>
+                            </div>
+                            <button 
+                                className={`suggestion-card-btn ${isFollowing || isJoined ? 'active' : ''}`}
+                                onClick={() => onAction(id)}
+                            >
+                                {type === 'users' 
+                                    ? (isFollowing ? 'Suivi(e)' : 'Suivre')
+                                    : (isJoined ? 'Ouvert' : 'Rejoindre')
+                                }
+                            </button>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
+
 const SocialFeed = ({
     user,
     role, // Added
@@ -1279,6 +1442,10 @@ const SocialFeed = ({
     const [showLocationPicker, setShowLocationPicker] = useState(false);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [newCommunity, setNewCommunity] = useState({ name: '', description: '' });
+    const [suggestedUsers, setSuggestedUsers] = useState([]);
+    const [suggestedCommunities, setSuggestedCommunities] = useState([]);
+    const [followedIds, setFollowedIds] = useState(new Set());
+    const [joinedGroupIds, setJoinedGroupIds] = useState(new Set());
     /** Barre type Instagram sous « Quoi de neuf » pendant l’envoi */
     const [postUploadProgress, setPostUploadProgress] = useState(null);
     const publishInFlightRef = useRef(false);
@@ -1442,7 +1609,7 @@ const SocialFeed = ({
                         });
                     }
                     
-                    // Update existing posts (for likes, comments, etc.)
+                    // Update existing posts (for likes, comments, views, etc.)
                     const reconciledFeed = feedRef.current.map(currentPost => {
                         const updatedPost = newFeedData.find(p => p.id === currentPost.id);
                         if (updatedPost) {
@@ -1457,7 +1624,17 @@ const SocialFeed = ({
                             if (bookmarkingPostsRef.current.has(currentPost.id)) {
                                 return { ...updatedPost, is_bookmarked: currentPost.is_bookmarked };
                             }
-                            return updatedPost;
+                            
+                            // PERSISTENCE DES VUES OPTIMISTE : Ne pas laisser le serveur écraser avec une valeur inférieure
+                            // si on sait qu'on a déjà incrémenté localement dans cette session.
+                            const serverViews = updatedPost.views_count || 0;
+                            const localViews = currentPost.views_count || 0;
+                            const finalViews = Math.max(serverViews, localViews);
+
+                            return {
+                                ...updatedPost,
+                                views_count: finalViews
+                            };
                         }
                         return currentPost;
                     });
@@ -1482,14 +1659,21 @@ const SocialFeed = ({
                         userId: authorId || 'anonymous',
                         userType: authorType || 'anonymous',
                         groupId: groupId,
-                        profileUserId: userIdInQuery
+                        profileUserId: userIdInQuery,
+                        _t: Date.now() // Bypass cache for true shuffle
                     }
                 })
             ];
 
-            // Ajouter le chargement des communautés publiques en parallèle
+            // Ajouter le chargement des communautés publiques et suggestions en parallèle
             if (!isPublicView) {
                 promises.push(axios.get('/students/groups/public'));
+                promises.push(axios.get('/students/popular'));
+                promises.push(axios.get('/students/groups/trending'));
+                if (authorId) {
+                    promises.push(axios.get(`/social/profile/${authorId}/following`));
+                    promises.push(axios.get(`/students/${authorId}/groups`));
+                }
             }
 
             const results = await Promise.all(promises);
@@ -1499,9 +1683,18 @@ const SocialFeed = ({
             setOriginalFeed(feedRes.data);
             applyFilter(feedRes.data, filterMode);
 
-            // Si on a chargé les communautés publiques
+            // Si on a chargé les communautés publiques et suggestions
             if (results.length > 1) {
                 setPublicCommunities(results[1].data);
+                setSuggestedUsers(results[2]?.data || []);
+                setSuggestedCommunities(results[3]?.data || []);
+                
+                if (results[4]) {
+                    setFollowedIds(new Set(results[4].data.map(f => String(f.following_id))));
+                }
+                if (results[5]) {
+                    setJoinedGroupIds(new Set(results[5].data.map(g => String(g.group?.id))));
+                }
             }
         } catch (error) {
             console.error('Erreur chargement:', error);
@@ -1548,6 +1741,7 @@ const SocialFeed = ({
         try {
             await axios.post(`/students/${authorId}/groups/${commId}/join`, { accessCode: null });
             showFeedNotice('Communauté rejointe.', 'success');
+            setJoinedGroupIds(prev => new Set(prev).add(String(commId)));
             loadFeed();
             if (onRefreshGroups) onRefreshGroups();
         } catch (error) {
@@ -2103,6 +2297,13 @@ const SocialFeed = ({
                 });
             setFeed(syncFromServer);
             setOriginalFeed(syncFromServer);
+            
+            setFollowedIds(prev => {
+                const next = new Set(prev);
+                if (data.followed) next.add(String(followingId));
+                else next.delete(String(followingId));
+                return next;
+            });
 
             if (data.followed) {
                 feedbackService.play('SUCCESS');
@@ -2252,8 +2453,12 @@ const SocialFeed = ({
         if (a.is_pinned && !b.is_pinned) return -1;
         if (!a.is_pinned && b.is_pinned) return 1;
 
-        // Second priority: Date (newest first)
-        return new Date(b.created_at) - new Date(a.created_at);
+        // Second priority: Respect the order from server (already shuffled in backend)
+        // If we want to keep newest first ONLY when NOT in shuffle mode, 
+        // we'd need to know if we are in discovery mode.
+        // But the user wants shuffle on home page, and the server handles that.
+        // So we just keep the array as is from the server.
+        return 0; 
     });
 
     const filteredFeed = sortedFeed.filter(post => {
@@ -2327,7 +2532,7 @@ const SocialFeed = ({
             return;
         }
 
-        if (activeCommentPostId === postId) {
+        if (activeCommentPostId === postId || !postId) {
             setActiveCommentPostId(null);
             return;
         }
@@ -2336,6 +2541,7 @@ const SocialFeed = ({
     };
 
     const loadComments = async (postId) => {
+        if (!postId) return;
         try {
             const res = await axios.get(`/social/posts/${postId}/comments`);
             setPostComments(prev => ({ ...prev, [postId]: res.data }));
@@ -2380,6 +2586,44 @@ const SocialFeed = ({
             loadComments(postId); // Revert list
         }
     };
+
+    /** Interleave suggestions into the feed */
+    const interleavedFeed = useMemo(() => {
+        if (profilePostsLayout === 'grid') return filteredFeed.map(p => ({ type: 'post', data: p }));
+        
+        const items = [];
+        // Determine insertion points (semi-random but stable for this feed instance)
+        const firstInsert = filteredFeed.length > 3 ? 3 : -1;
+        const secondInsert = filteredFeed.length > 10 ? 10 : -1;
+        
+        filteredFeed.forEach((post, idx) => {
+            items.push({ type: 'post', data: post });
+            
+            if (idx === firstInsert && !isPublicView && filterMode === 'global' && !userIdInQuery) {
+                if (suggestedUsers.length > 0) {
+                    items.push({ 
+                        type: 'suggestion', 
+                        suggestType: 'users',
+                        title: 'Suggestions pour vous',
+                        data: suggestedUsers.slice(0, 10) 
+                    });
+                }
+            }
+            
+            if (idx === secondInsert && !isPublicView && filterMode === 'global' && !userIdInQuery) {
+                if (suggestedCommunities.length > 0) {
+                    items.push({ 
+                        type: 'suggestion', 
+                        suggestType: 'communities',
+                        title: 'Communautés à découvrir',
+                        data: suggestedCommunities.slice(0, 10) 
+                    });
+                }
+            }
+        });
+        
+        return items.length > 0 ? items : feed.map(p => ({ type: 'post', data: p }));
+    }, [feed, suggestedUsers, suggestedCommunities, filterMode, userIdInQuery, isPublicView, profilePostsLayout]);
 
     if (fullPageComposer) {
         if (isPublicView || !user) {
@@ -2522,57 +2766,28 @@ const SocialFeed = ({
                 </div>
             )}
 
-            {/* CONDITIONAL TOP BAR: Only in Global view AND when no profile is selected AND not in public mode */}
-            {(filterMode === 'global' && !targetUserProfile && !isPublicView) ? (
-                <div className="fb-feed-top-bar post-composer-shell">
-                    <div
-                        className="fb-composer-trigger post-composer-trigger"
-                        onClick={() => navigate('/dashboard/create-post')}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                navigate('/dashboard/create-post');
-                            }
-                        }}
-                        role="button"
-                        tabIndex={0}
-                        aria-label="Créer une nouvelle publication"
-                    >
-                        <div className="post-composer-trigger__main">
-                            <div className="user-avatar-fb sm post-composer-trigger__avatar">
-                                {user?.avatar_url ? (
-                                    <img src={getAvatarUrl(user.avatar_url)} alt="" />
-                                ) : (
-                                    <User size={18} strokeWidth={2} aria-hidden />
-                                )}
-                            </div>
-                            <div className="post-composer-trigger__text">
-                                <span className="post-composer-trigger__eyebrow">Publication</span>
-                                <span className="post-composer-trigger__placeholder">
-                                    Quoi de neuf, {user?.first_name || user?.firstName || user?.name?.split(' ')[0] || 'vous'} ?
-                                </span>
-                            </div>
-                        </div>
-                        <div className="post-composer-trigger__chips" aria-hidden>
-                            <span className="post-composer-chip">
-                                <ImageIcon size={16} strokeWidth={2} />
-                                Photo
-                            </span>
-                            <span className="post-composer-chip">
-                                <Video size={16} strokeWidth={2} />
-                                Vidéo
-                            </span>
-                            <span className="post-composer-chip post-composer-chip--more">
-                                <FileText size={15} strokeWidth={2} />
-                                Fichier
-                            </span>
+            {/* DESKTOP COMPOSER BAR (Restored for Desktop Only) */}
+            {(!isPublicView && user) && (
+                <div className="fb-feed-top-bar post-composer-shell desktop-only-composer">
+                    <div className="user-avatar-fb" onClick={() => navigate('/dashboard/profile')}>
+                        {user?.avatar_url ? (
+                            <img src={getAvatarUrl(user.avatar_url)} alt="Avatar" />
+                        ) : (
+                            <User size={22} strokeWidth={2} />
+                        )}
+                    </div>
+                    <div className="fb-composer-trigger" onClick={() => navigate('/dashboard/create-post')}>
+                        <span className="composer-placeholder-text">
+                            Quoi de neuf, {user?.first_name || user?.firstName || 'vous'} ?
+                        </span>
+                        <div className="composer-actions-hint">
+                            <ImageIcon size={20} strokeWidth={1.75} />
+                            <Video size={20} strokeWidth={1.75} />
+                            <FileText size={20} strokeWidth={1.75} />
                         </div>
                     </div>
                 </div>
-            ) : (!groupId && !isPublicView && filterMode === 'global') ? (
-                /* No expertise hub anymore, just the feed */
-                null
-            ) : null}
+            )}
 
             {postUploadProgress && (
                 <div
@@ -2847,6 +3062,9 @@ const SocialFeed = ({
                                     handleJoinPublic={handleJoinPublic}
                                     isPublicView={isPublicView}
                                     onActionClick={onActionClick}
+                                    onViewIncrement={(postId) => {
+                                        setFeed(prev => prev.map(p => p.id === postId ? { ...p, views_count: (p.views_count || 0) + 1 } : p));
+                                    }}
                                     showFeedNotice={showFeedNotice}
                                 />
                             </div>
@@ -2897,39 +3115,55 @@ const SocialFeed = ({
                         </div>
                     </div>
                 ) : (
-                    filteredFeed.map(post => (
-                        <SocialPostCard
-                            key={post.id}
-                            post={post}
-                            user={user}
-                            authorId={authorId}
-                            authorType={authorType}
-                            activeMenuId={activeMenuId}
-                            setActiveMenuId={setActiveMenuId}
-                            activeShareMenuId={activeShareMenuId}
-                            setActiveShareMenuId={setActiveShareMenuId}
-                            handleLike={handleLike}
-                            handleToggleFollow={handleToggleFollow}
-                            copyToClipboard={copyToClipboard}
-                            handleShare={handleShare}
-                            toggleComments={toggleComments}
-                            initRepost={initRepost}
-                            activeCommentPostId={activeCommentPostId}
-                            postComments={postComments}
-                            commentText={commentText}
-                            setCommentText={setCommentText}
-                            handleAddComment={handleAddComment}
-                            handleDeletePost={handleDeletePost}
-                            navigate={navigate}
-                            groupAdminId={groupAdminId}
-                            handleTogglePin={handleTogglePin}
-                            handleToggleBookmark={handleToggleBookmark}
-                            userJoinedGroups={groups}
-                            handleJoinPublic={handleJoinPublic}
-                            isPublicView={isPublicView}
-                            onActionClick={onActionClick}
-                            showFeedNotice={showFeedNotice}
-                        />
+                    interleavedFeed.map((item, index) => (
+                        item.type === 'suggestion' ? (
+                            <SuggestionCarousel
+                                key={`suggest-${index}`}
+                                title={item.title}
+                                items={item.data}
+                                type={item.suggestType}
+                                onAction={item.suggestType === 'users' ? handleToggleFollow : handleJoinPublic}
+                                navigate={navigate}
+                                followedIds={followedIds}
+                                joinedGroupIds={joinedGroupIds}
+                            />
+                        ) : (
+                            <SocialPostCard
+                                key={item.data.id}
+                                post={item.data}
+                                user={user}
+                                authorId={authorId}
+                                authorType={authorType}
+                                activeMenuId={activeMenuId}
+                                setActiveMenuId={setActiveMenuId}
+                                activeShareMenuId={activeShareMenuId}
+                                setActiveShareMenuId={setActiveShareMenuId}
+                                handleLike={handleLike}
+                                handleToggleFollow={handleToggleFollow}
+                                copyToClipboard={copyToClipboard}
+                                handleShare={handleShare}
+                                toggleComments={toggleComments}
+                                initRepost={initRepost}
+                                activeCommentPostId={activeCommentPostId}
+                                postComments={postComments}
+                                commentText={commentText}
+                                setCommentText={setCommentText}
+                                handleAddComment={handleAddComment}
+                                handleDeletePost={handleDeletePost}
+                                navigate={navigate}
+                                groupAdminId={groupAdminId}
+                                handleTogglePin={handleTogglePin}
+                                handleToggleBookmark={handleToggleBookmark}
+                                userJoinedGroups={groups}
+                                handleJoinPublic={handleJoinPublic}
+                                isPublicView={isPublicView}
+                                onActionClick={onActionClick}
+                                onViewIncrement={(postId) => {
+                                    setFeed(prev => prev.map(p => p.id === postId ? { ...p, views_count: (p.views_count || 0) + 1 } : p));
+                                }}
+                                showFeedNotice={showFeedNotice}
+                            />
+                        )
                     ))
                 )}
             </div>

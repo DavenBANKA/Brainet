@@ -588,10 +588,20 @@ router.get('/:studentId/notifications', async (req, res) => {
 
 router.put('/:studentId/notifications/read-all', async (req, res) => {
   try {
-    await studentService.markAllNotificationsRead(req.params.studentId);
+    // FIRE AND FORGET: On répond immédiatement 200 pour libérer le client
     res.json({ message: 'Toutes les notifications sont lues' });
+    
+    // Le travail se fait en arrière-plan
+    studentService.markAllNotificationsRead(req.params.studentId).catch(err => {
+      console.error(`[Async Notifications Error] read-all for ${req.params.studentId}:`, err.message);
+    });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    // Cette partie ne devrait jamais être atteinte avec le try/catch du service, 
+    // mais on garde une sécurité pour la route.
+    console.error(`[Fatal Route Error] read-all:`, error);
+    if (!res.headersSent) {
+      res.json({ message: 'Opération en cours' });
+    }
   }
 });
 

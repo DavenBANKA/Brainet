@@ -73,188 +73,114 @@ const AnalyticsPage = () => {
 
     return (
         <div className="analytics-page">
-            {/* Print Only Header */}
-            <div className="print-header" style={{ display: 'none' }}>
-                <h1>Rapport d&apos;activité Brainet</h1>
-                <p>
-                    Généré le {new Date().toLocaleDateString('fr-FR')} — {user?.first_name} {user?.last_name}
-                </p>
-                <hr />
-            </div>
-
             <header className="analytics-header">
                 <div className="ana-title">
-                    <div className="ana-icon-box" aria-hidden>
-                        <Network size={28} strokeWidth={2.25} />
-                    </div>
-                    <div>
-                        <h1>Constellation</h1>
-                        <p>Vue d&apos;ensemble de votre activité et de votre présence sur le réseau</p>
-                    </div>
+                    <h1>Constellation</h1>
+                    <p>Performances & Analytics</p>
                 </div>
-                <button type="button" className="ana-export-btn" onClick={handleExport}>
-                    <Download size={16} strokeWidth={2} /> Exporter (PDF)
+                <button className="ana-export-btn" onClick={() => window.print()}>
+                    <Download size={14} />
+                    <span>Exporter</span>
                 </button>
             </header>
 
             <div className="ana-grid">
-                <div className="ana-kpi-strip">
-                    <div className="ana-kpi-card shadow-pro">
-                        <div className="kpi-top">
-                            <span className="kpi-label">POINTS D&apos;EXPÉRIENCE</span>
-                            <TrendingUp size={18} className="kpi-icon blue" />
-                        </div>
-                        <div className="kpi-val">{stats?.xp_points?.toLocaleString() || 0}</div>
-                        <div className={`kpi-trend ${stats?.trends?.xp?.direction || 'neutral'}`}>
-                            {stats?.trends?.xp?.direction === 'positive' ? <ArrowUp size={14} /> : null}
-                            {stats?.trends?.xp?.label || 'Évolution non disponible sur cette période'}
-                        </div>
+                {/* KPI Section */}
+                <div className="ana-kpi-card">
+                    <div className="kpi-top">
+                        <Activity size={12} className="kpi-icon" />
+                        <span className="kpi-label">Points XP</span>
                     </div>
-
-                    <div className="ana-kpi-card shadow-pro">
-                        <div className="kpi-top">
-                            <span className="kpi-label">JOURS ACTIFS CONSÉCUTIFS</span>
-                            <Activity size={18} className="kpi-icon red" />
-                        </div>
-                        <div className="kpi-val">{stats?.streak || 0} jours</div>
-                        <div className="kpi-trend neutral">
-                            {stats?.trends?.streakMsg || 'Basé sur vos jours de connexion récents'}
-                        </div>
-                    </div>
-
-                    <div className="ana-kpi-card shadow-pro">
-                        <div className="kpi-top">
-                            <span className="kpi-label">NIVEAU ACTUEL</span>
-                            <Award size={18} className="kpi-icon purple" />
-                        </div>
-                        <div className="kpi-val">Niv. {stats?.level || 1}</div>
-                        <div className="kpi-trend">
-                            {stats?.nextLevelXp != null
-                                ? `${stats.nextLevelXp} XP avant le niveau suivant`
-                                : 'Prochain palier en cours de calcul'}
-                        </div>
+                    <div className="kpi-val">{stats?.xp_points?.toLocaleString() || 0}</div>
+                    <div className={`kpi-trend ${stats?.trends?.xp?.direction || 'neutral'}`}>
+                        {stats?.trends?.xp?.direction === 'positive' && <ArrowUp size={10} />}
+                        <span>{stats?.trends?.xp?.label || 'Stable'}</span>
                     </div>
                 </div>
 
-                {/* CHARTS ROW */}
-                <div className="ana-chart-card large shadow-pro">
-                    <div className="chart-header">
-                        <h3>
-                            <Activity size={18} strokeWidth={2} /> Volume d&apos;activité
-                        </h3>
-                        <div className="chart-actions">
-                            <span
-                                className={activityPeriod === 'week' ? 'active' : ''}
-                                onClick={() => setActivityPeriod('week')}
-                            >
-                                Semaine
-                            </span>
-                            <span
-                                className={activityPeriod === 'month' ? 'active' : ''}
-                                onClick={() => setActivityPeriod('month')}
-                            >
-                                Mois
-                            </span>
-                        </div>
+                <div className="ana-kpi-card">
+                    <div className="kpi-top">
+                        <TrendingUp size={12} className="kpi-icon" />
+                        <span className="kpi-label">Assiduité</span>
                     </div>
-                    <div className="chart-body-bar">
-                        <div className="bar-chart-container" style={{ overflowX: activityPeriod === 'month' ? 'auto' : 'hidden' }}>
-                            {activityData.map((item, i) => (
-                                <div key={i} className="bar-col" style={{ minWidth: activityPeriod === 'month' ? '14px' : 'auto' }}>
-                                    <div className="bar-fill-track">
-                                        <div className="bar-fill" style={{ height: `${item.val > 100 ? 100 : item.val}%` }}>
-                                            <div className="bar-tooltip">{item.val} min</div>
-                                        </div>
-                                    </div>
-                                    <span className="bar-label" style={{ fontSize: activityPeriod === 'month' ? '0.6rem' : '0.75rem' }}>{item.label}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                    <div className="kpi-val">{stats?.streak || 0} jours</div>
+                    <div className="kpi-trend neutral">Série actuelle</div>
                 </div>
 
-                {/* SOCIAL ANALYTICS SECTION */}
-                <div className="ana-full-card social-analytics-section" style={{ marginTop: '0', gridColumn: 'span 4' }}>
+                <div className="ana-kpi-card">
+                    <div className="kpi-top">
+                        <Award size={12} className="kpi-icon" />
+                        <span className="kpi-label">Niveau</span>
+                    </div>
+                    <div className="kpi-val">Niv. {stats?.level || 1}</div>
+                    <div className="kpi-trend positive">Elite Member</div>
+                </div>
+
+                <div className="ana-kpi-card">
+                    <div className="kpi-top">
+                        <Users size={12} className="kpi-icon" />
+                        <span className="kpi-label">Réseau</span>
+                    </div>
+                    <div className="kpi-val">{socialStats.newFollowers}</div>
+                    <div className="kpi-trend positive">Abonnés</div>
+                </div>
+
+                {/* Social Analytics Section */}
+                <div className="social-analytics-section">
                     <div className="section-header-row">
                         <div className="title-block">
-                            <div className="icon-badge-social">
-                                <Users size={18} strokeWidth={2} />
-                            </div>
-                            <div>
-                                <h3>Publications et réseau</h3>
-                                <p className="section-sub">Métriques issues de votre activité sur le fil</p>
-                            </div>
+                            <h3>Impact Social</h3>
                         </div>
                         <div className="time-filters">
-                            {['day', 'week', 'month'].map((t) => (
+                            {['day', 'week', 'month'].map(p => (
                                 <button
-                                    key={t}
-                                    type="button"
-                                    className={`filter-pill ${socialTimeFrame === t ? 'active' : ''}`}
-                                    onClick={() => setSocialTimeFrame(t)}
+                                    key={p}
+                                    className={`filter-pill ${socialTimeFrame === p ? 'active' : ''}`}
+                                    onClick={() => setSocialTimeFrame(p)}
                                 >
-                                    {t === 'day' ? '24 h' : t === 'week' ? '7 jours' : '30 jours'}
+                                    {p === 'day' ? 'Jour' : p === 'week' ? 'Semaine' : 'Mois'}
                                 </button>
                             ))}
                         </div>
                     </div>
 
                     <div className="social-stats-grid">
-                        <div className="social-metric-group">
-                            <h4>Indicateurs sur la période</h4>
-                            <div className="metric-cards-row">
-                                <div className="metric-box box-blue">
-                                    <span className="m-label">Vues (cumul posts)</span>
-                                    <strong className="m-val">{socialStats.views.toLocaleString()}</strong>
-                                    <div className="m-footnote">Compteur global des publications</div>
-                                </div>
-                                <div className="metric-box box-red">
-                                    <span className="m-label">Réactions</span>
-                                    <strong className="m-val">{socialStats.likes.toLocaleString()}</strong>
-                                    <div className="m-footnote">Sur la période sélectionnée</div>
-                                </div>
-                                <div className="metric-box box-green">
-                                    <span className="m-label">Commentaires</span>
-                                    <strong className="m-val">{socialStats.comments.toLocaleString()}</strong>
-                                    <div className="m-footnote">Sur la période sélectionnée</div>
-                                </div>
+                        <div className="metric-cards-row">
+                            <div className="metric-box">
+                                <span className="m-label">Vues Totales</span>
+                                <div className="m-val">{socialStats.views.toLocaleString()}</div>
+                                <div className="m-trend up">Contenu</div>
                             </div>
-
-                            <div className="engagement-mini-chart">
-                                <div className="chart-bars-simple">
-                                    {(socialStats.engagementHistory || []).map((h, i) => (
-                                        <div
-                                            key={i}
-                                            className="s-bar-col"
-                                            title={`Créneau ${i + 1} : ${h} interaction(s)`}
-                                        >
-                                            <div
-                                                className="s-bar-fill"
-                                                style={{ height: `${(h / engagementMax) * 100}%` }}
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
-                                <span className="chart-legend-text">
-                                    Répartition des interactions (likes + commentaires) sur la période
-                                </span>
+                            <div className="metric-box">
+                                <span className="m-label">Engagement</span>
+                                <div className="m-val">{socialStats.likes + socialStats.comments}</div>
+                                <div className="m-trend neutral">Moyen</div>
                             </div>
                         </div>
 
+                        <div className="engagement-mini-chart">
+                            <div className="chart-bars-simple">
+                                {(socialStats.engagementHistory || []).map((val, i) => (
+                                    <div 
+                                        key={i} 
+                                        className="s-bar-fill" 
+                                        style={{ height: `${(val / engagementMax) * 100}%` }}
+                                    ></div>
+                                ))}
+                            </div>
+                            <span className="m-label" style={{ textAlign: 'center', marginTop: '4px' }}>Activité sur la période</span>
+                        </div>
+
                         <div className="followers-summary-panel">
-                            <h4>Nouveaux abonnés</h4>
-                            <p className="followers-summary-note">
-                                Personnes ayant commencé à suivre votre compte pendant la fenêtre affichée
-                                (hors messages directs).
-                            </p>
                             <div className="followers-summary-stat">
-                                <strong>{socialStats.newFollowers}</strong>
-                                <span>nouveau{socialStats.newFollowers !== 1 ? 'x' : ''} abonné{socialStats.newFollowers !== 1 ? 's' : ''}</span>
+                                <strong>+{socialStats.newFollowers}</strong>
+                                <p className="followers-summary-note">
+                                    Nouveau{socialStats.newFollowers !== 1 ? 'x' : ''} abonné{socialStats.newFollowers !== 1 ? 's' : ''}
+                                </p>
                             </div>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     );

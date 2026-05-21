@@ -45,6 +45,7 @@ import MessagingPage from './pages/MessagingPage';
 import CalendarPage from './pages/CalendarPage';
 import FavoritesPage from './pages/FavoritesPage';
 import FeedbackPage from './pages/FeedbackPage';
+import FollowingPage from './pages/FollowingPage';
 import HelpCenterInternal from './pages/HelpCenterInternal';
 import SplashScreen from './components/SplashScreen';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
@@ -159,6 +160,7 @@ const MainApp = () => {
           <Route path="communities" element={<RequireAuth><Communities /></RequireAuth>} />
           <Route path="private-groups" element={<RequireAuth><PrivateGroupsPage /></RequireAuth>} />
           <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
+          <Route path="following" element={<RequireAuth><FollowingPage /></RequireAuth>} />
           <Route path="favorites" element={<RequireAuth><FavoritesPage /></RequireAuth>} />
           <Route path="feedback" element={<RequireAuth><FeedbackPage /></RequireAuth>} />
           <Route path="help" element={<RequireAuth><HelpCenterInternal /></RequireAuth>} />

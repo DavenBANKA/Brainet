@@ -410,61 +410,6 @@ const Dashboard = () => {
               feedTab === 1 ? ' feed-frame-communities-hub' : ''
             }`}
           >
-            <div className="feed-header-elite">
-              <div className="feed-tabs-container">
-                <button
-                  className={`feed-tab-item ${feedTab === 0 ? 'active' : ''}`}
-                  onClick={() => {
-                    if (feedTab !== 0) {
-                      setIsChangingTab(true);
-                      setTimeout(() => {
-                        setFeedTab(0);
-                        setIsChangingTab(false);
-                      }, 50);
-                    }
-                  }}
-                >
-                  Pour vous
-                </button>
-                <button
-                  className={`feed-tab-item ${feedTab === 1 ? 'active' : ''}`}
-                  onClick={() => {
-                    if (!user) {
-                      redirectToLogin();
-                      return;
-                    }
-                    if (feedTab !== 1) {
-                      setIsChangingTab(true);
-                      setTimeout(() => {
-                        setFeedTab(1);
-                        setIsChangingTab(false);
-                      }, 50);
-                    }
-                  }}
-                >
-                  Communautés
-                </button>
-                <button
-                  className={`feed-tab-item ${feedTab === 2 ? 'active' : ''}`}
-                  onClick={() => {
-                    if (!user) {
-                      redirectToLogin();
-                      return;
-                    }
-                    if (feedTab !== 2) {
-                      setIsChangingTab(true);
-                      setTimeout(() => {
-                        setFeedTab(2);
-                        setIsChangingTab(false);
-                      }, 50);
-                    }
-                  }}
-                >
-                  Following
-                </button>
-              </div>
-            </div>
-
             {!isChangingTab && (
               <SocialFeed
                 user={user}
@@ -560,7 +505,7 @@ const Dashboard = () => {
                     );
                   })}
               </div>
-              <button type="button" className="right-widget-more" onClick={() => navigate('/dashboard/social')}>
+              <button type="button" className="right-widget-more" onClick={() => navigate('/dashboard/following')}>
                 Afficher plus
               </button>
             </section>

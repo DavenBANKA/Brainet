@@ -548,7 +548,6 @@ const Communities = () => {
                 <div className="communities-main-layout">
                     <aside className="communities-filter-sidebar">
                         <div className="communities-nav-card">
-                            <p className="communities-nav-label">Affichage</p>
                             <nav className="communities-nav-list">
                                 <button
                                     type="button"

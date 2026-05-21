@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -26,7 +27,8 @@ import {
   Plus,
   MessageCircle,
   Gem,
-  Lock
+  Lock,
+  Send
 } from 'lucide-react';
 import axios from 'axios';
 import './DashboardLayout.css';
@@ -77,7 +79,6 @@ const DashboardLayoutInner = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
   const [compactNav, setCompactNav] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768);
-  const [showMobilePagesSheet, setShowMobilePagesSheet] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [searchResults, setSearchResults] = useState({ courses: [], groups: [], students: [], posts: [] });
   const [isSearching, setIsSearching] = useState(false);
@@ -153,15 +154,6 @@ const DashboardLayoutInner = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  useEffect(() => {
-    if (!showMobilePagesSheet) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape') setShowMobilePagesSheet(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [showMobilePagesSheet]);
-
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
@@ -228,6 +220,7 @@ const DashboardLayoutInner = () => {
   /** Messagerie et fiche groupe : toujours plein écran. Hub, alertes : plein écran sur viewport étroit (≤1024px). */
   const isDashboardFullscreen =
     location.pathname === '/dashboard/messages' ||
+    location.pathname === '/dashboard/settings' ||
     /^\/dashboard\/group\/[^/]+$/.test(location.pathname) ||
     (isHubHubRoute && hubViewportCompact) ||
     (location.pathname === '/dashboard/notifications' && hubViewportCompact);
@@ -242,10 +235,6 @@ const DashboardLayoutInner = () => {
     setShowRouteTransition(true);
     const t = window.setTimeout(() => setShowRouteTransition(false), 560);
     return () => window.clearTimeout(t);
-  }, [location.pathname]);
-
-  useEffect(() => {
-    setShowMobilePagesSheet(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -275,9 +264,54 @@ const DashboardLayoutInner = () => {
     ? `${user.firstName} ${user.lastName || ''}`
     : (user?.first_name ? `${user.first_name} ${user.last_name || ''}` : (user?.name || 'Utilisateur'));
 
+  const brandMenuSheet = (brandMenuOpen && isMobile && compactNav) ? createPortal(
+    <>
+      <div className="sheet-backdrop-elite" onClick={() => setBrandMenuOpen(false)} />
+      <div className="bottom-sheet-elite brand-menu-sheet">
+        <div className="sheet-handle-elite" />
+        <div className="sheet-header-elite">
+          <h3>Brainet</h3>
+          <button className="close-sheet-btn-elite" onClick={() => setBrandMenuOpen(false)}><X size={20} /></button>
+        </div>
+        <div className="sheet-content-elite">
+          <p className="sheet-section-label-elite">Raccourcis</p>
+          <button
+            type="button"
+            className="sheet-item-elite"
+            onClick={() => {
+              navigate('/dashboard/badges');
+              setBrandMenuOpen(false);
+            }}
+          >
+            <div className="sheet-item-info-elite">
+              <span className="sheet-item-title-elite">S&apos;abonner à Premium</span>
+              <span className="sheet-item-hint-elite">Badges et avantages du compte</span>
+            </div>
+            <ChevronRight size={18} className="sheet-item-arrow-elite" />
+          </button>
+          <button
+            type="button"
+            className="sheet-item-elite"
+            onClick={() => {
+              setShowAppInstallModal(true);
+              setBrandMenuOpen(false);
+            }}
+          >
+            <div className="sheet-item-info-elite">
+              <span className="sheet-item-title-elite">Installer l&apos;application</span>
+              <span className="sheet-item-hint-elite">Accès rapide depuis l&apos;écran d&apos;accueil</span>
+            </div>
+            <ChevronRight size={18} className="sheet-item-arrow-elite" />
+          </button>
+        </div>
+      </div>
+    </>,
+    document.body
+  ) : null;
+
   return (
     <div className={`dashboard-layout top-nav-layout ${isDashboardFullscreen ? 'messaging-fullscreen' : ''}`}>
-
+      {brandMenuSheet}
       {/* MOBILE SIDEBAR OVERLAY */}
       {isMobile && (
         <>
@@ -406,10 +440,8 @@ const DashboardLayoutInner = () => {
                   <button
                     type="button"
                     className="nav-ig-plus-btn"
-                    aria-expanded={showMobilePagesSheet}
-                    aria-haspopup="dialog"
-                    aria-label="Menu et raccourcis"
-                    onClick={() => setShowMobilePagesSheet(true)}
+                    aria-label="Créer une publication"
+                    onClick={() => navigate('/dashboard/create-post')}
                   >
                     <Plus size={24} strokeWidth={2} aria-hidden />
                   </button>
@@ -420,8 +452,7 @@ const DashboardLayoutInner = () => {
                       type="button"
                       className="nav-ig-wordmark nav-ig-wordmark--brand-text"
                       aria-expanded={brandMenuOpen}
-                      aria-haspopup="menu"
-                      aria-label="Menu principal"
+                      aria-haspopup="dialog"
                       id="nav-brand-menu-button-ig"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -433,136 +464,22 @@ const DashboardLayoutInner = () => {
                       </span>
                       <ChevronDown size={13} strokeWidth={2.25} className="nav-brand-chevron" aria-hidden />
                     </button>
-                    {brandMenuOpen && (
-                      <div
-                        className="nav-brand-dropdown nav-brand-dropdown--ig"
-                        role="menu"
-                        aria-labelledby="nav-brand-menu-button-ig"
-                      >
-                        <p className="nav-brand-dropdown-eyebrow">Raccourcis</p>
-                        <button
-                          type="button"
-                          className="nav-brand-dropdown-item"
-                          role="menuitem"
-                          onClick={() => {
-                            navigate('/dashboard/badges');
-                            setBrandMenuOpen(false);
-                          }}
-                        >
-                          <span className="nav-brand-dropdown-item__title">S&apos;abonner à Premium</span>
-                          <span className="nav-brand-dropdown-item__hint">Badges et avantages du compte</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="nav-brand-dropdown-item"
-                          role="menuitem"
-                          onClick={() => {
-                            setShowAppInstallModal(true);
-                            setBrandMenuOpen(false);
-                          }}
-                        >
-                          <span className="nav-brand-dropdown-item__title">Installer l&apos;application</span>
-                          <span className="nav-brand-dropdown-item__hint">Accès rapide depuis l&apos;écran d&apos;accueil</span>
-                        </button>
-                      </div>
-                    )}
                   </div>
                 </div>
                 <div className="nav-ig-slice nav-ig-slice--right">
-                  <NotificationCenter user={user} variant="ig" />
+                  <div className="nav-ig-actions">
+                    <button
+                      type="button"
+                      className="nav-ig-action-btn"
+                      aria-label="Paramètres"
+                      onClick={() => navigate('/dashboard/settings')}
+                    >
+                      <Settings size={20} strokeWidth={2} />
+                    </button>
+                    <NotificationCenter user={user} variant="ig" />
+                  </div>
                 </div>
               </div>
-              {showMobilePagesSheet && (
-                <>
-                  <div
-                    className="mobile-ig-sheet-backdrop"
-                    role="presentation"
-                    aria-hidden
-                    onClick={() => setShowMobilePagesSheet(false)}
-                  />
-                  <div className="mobile-ig-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-ig-sheet-title">
-                    <div className="mobile-ig-sheet-handle" aria-hidden />
-                    <div className="mobile-ig-sheet-head">
-                      <div className="mobile-ig-sheet-head-text">
-                        <h2 id="mobile-ig-sheet-title">Navigation</h2>
-                        <p className="mobile-ig-sheet-sub">Parcourir l’application</p>
-                      </div>
-                      <button
-                        type="button"
-                        className="mobile-ig-sheet-close"
-                        aria-label="Fermer"
-                        onClick={() => setShowMobilePagesSheet(false)}
-                      >
-                        <X size={18} strokeWidth={2.25} />
-                      </button>
-                    </div>
-                    <nav className="mobile-ig-sheet-nav" aria-label="Navigation application">
-                      {MOBILE_SHEET_SECTIONS.map((section) => (
-                        <div key={section.title} className="mobile-ig-sheet-section">
-                          <p className="mobile-ig-sheet-section-label">{section.title}</p>
-                          <div className="mobile-ig-sheet-section-list">
-                            {section.items.map((item) => (
-                              <NavLink
-                                key={`${section.title}-${item.path}`}
-                                to={item.path}
-                                end={item.end === true}
-                                className={({ isActive }) =>
-                                  `mobile-ig-sheet-link ${isActive ? 'active' : ''}`
-                                }
-                                onClick={() => setShowMobilePagesSheet(false)}
-                              >
-                                <span className="mobile-ig-sheet-link-icon">
-                                  <item.icon size={18} strokeWidth={2} />
-                                </span>
-                                <span className="mobile-ig-sheet-link-label">{item.label}</span>
-                                {item.badgeKey ? (
-                                  <NavBadge
-                                    count={buckets[item.badgeKey]}
-                                    className="nav-unread-badge--ig-sheet"
-                                  />
-                                ) : null}
-                                <ChevronRight
-                                  size={16}
-                                  strokeWidth={2}
-                                  className="mobile-ig-sheet-chevron"
-                                  aria-hidden
-                                />
-                              </NavLink>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </nav>
-                    <div className="mobile-ig-sheet-footer">
-                      {user ? (
-                        <button
-                          type="button"
-                          className="mobile-ig-sheet-logout"
-                          onClick={() => {
-                            setShowMobilePagesSheet(false);
-                            handleLogout();
-                          }}
-                        >
-                          <LogOut size={18} strokeWidth={2} aria-hidden />
-                          <span>Déconnexion</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="mobile-ig-sheet-logout"
-                          onClick={() => {
-                            setShowMobilePagesSheet(false);
-                            navigate('/login?redirect=/dashboard');
-                          }}
-                        >
-                          <LogIn size={18} strokeWidth={2} aria-hidden />
-                          <span>Connexion</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
             </>
           ) : (
           <div className="nav-container-elite">

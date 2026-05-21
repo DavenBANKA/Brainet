@@ -4,51 +4,65 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import axios from 'axios';
+import { auth } from '../firebase/firebaseConfig';
+import { updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
 import {
   User,
   Mail,
   Lock,
-  Globe,
-  Moon,
   Save,
   LogOut,
   Shield,
-  Palette,
   Camera,
   Info,
   Check,
   X,
-  Settings as SettingsIcon
+  Settings as SettingsIcon,
+  ChevronRight,
+  Network,
+  Bookmark,
+  Calendar,
+  MessageSquare,
+  ChevronLeft,
+  UserCircle,
+  Briefcase,
+  MapPin,
+  ShieldCheck,
+  Smartphone,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { getAvatarUrl } from '../utils/imageUtils';
 import './Settings.css';
 
-const ICON = 18;
+const ICON = 20;
 const STROKE = 2;
-
-const DEFAULT_DISPLAY_PREFS = {
-  language: 'fr',
-  theme: 'light',
-  timezone: 'Africa/Lome'
-};
-
-const applyThemeClass = (theme) => {
-  const root = document.documentElement;
-  if (theme === 'dark') root.classList.add('dark-theme');
-  else root.classList.remove('dark-theme');
-};
 
 const Settings = () => {
   const { user, logout, updateUser } = useAuth();
   const { t, setLanguage } = useLanguage();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState('profile');
+  // Détection Desktop
+  const isDesktop = typeof window !== 'undefined' && window.innerWidth > 1024;
+
+  // Navigation interne : 'menu' (liste principale) ou un ID de section
+  const [currentView, setCurrentView] = useState(isDesktop ? 'account' : 'menu');
   const [avatarLightboxOpen, setAvatarLightboxOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [savingDisplay, setSavingDisplay] = useState(false);
   const [feedback, setFeedback] = useState({ show: false, message: '', type: 'success' });
+
+  // Mise à jour de la vue par défaut si on change de taille d'écran
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 1024 && currentView === 'menu') {
+        setCurrentView('account');
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [currentView]);
 
   const [formData, setFormData] = useState({
     firstName: user?.firstName || '',
@@ -62,164 +76,86 @@ const Settings = () => {
     confirmPassword: ''
   });
 
-  const [preferences, setPreferences] = useState(() => {
-    const lsLang = typeof localStorage !== 'undefined' ? localStorage.getItem('language') : null;
-    const lsTheme = typeof localStorage !== 'undefined' ? localStorage.getItem('theme') : null;
-    const lsTz = typeof localStorage !== 'undefined' ? localStorage.getItem('timezone') : null;
-    return {
-      language: lsLang === 'en' || lsLang === 'fr' ? lsLang : DEFAULT_DISPLAY_PREFS.language,
-      theme: lsTheme === 'dark' ? 'dark' : lsTheme === 'light' ? 'light' : DEFAULT_DISPLAY_PREFS.theme,
-      timezone: lsTz || DEFAULT_DISPLAY_PREFS.timezone
-    };
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    new: false,
+    confirm: false
   });
 
-  /** Applique un objet `settings` serveur / profil (langue + thème). */
-  const applySettingsPayload = useCallback(
-    (raw) => {
-      if (!raw || typeof raw !== 'object') return;
+  const togglePasswordVisibility = (key) => {
+    setShowPasswords(prev => ({ ...prev, [key]: !prev[key] }));
+  };
 
-      const lang =
-        typeof raw.language === 'string' && raw.language ? raw.language : null;
-      const theme = raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : null;
+  const handlePasswordUpdate = async (e) => {
+    e.preventDefault();
+    
+    if (!formData.currentPassword || !formData.newPassword || !formData.confirmPassword) {
+      showFeedback('Veuillez remplir tous les champs', 'error');
+      return;
+    }
 
-      if (lang === 'en' || lang === 'fr') {
-        setLanguage(lang);
-      }
+    if (formData.newPassword !== formData.confirmPassword) {
+      showFeedback('Les mots de passe ne correspondent pas', 'error');
+      return;
+    }
 
-      if (lang || theme) {
-        setPreferences((prev) => ({
-          ...prev,
-          ...(lang ? { language: lang } : {}),
-          ...(theme ? { theme: theme } : {})
-        }));
-        if (lang) localStorage.setItem('language', lang);
-        if (theme) {
-          localStorage.setItem('theme', theme);
-          applyThemeClass(theme);
+    if (formData.newPassword.length < 6) {
+      showFeedback('Le mot de passe doit faire au moins 6 caractères', 'error');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      // 1. Tenter via Firebase si c'est un étudiant connecté par Firebase
+      if (user?.role === 'student' && auth.currentUser) {
+        try {
+          // Re-authentification requise par Firebase pour changer le mot de passe
+          const credential = EmailAuthProvider.credential(user.email, formData.currentPassword);
+          await reauthenticateWithCredential(auth.currentUser, credential);
+          await updatePassword(auth.currentUser, formData.newPassword);
+          
+          showFeedback('Mot de passe mis à jour avec succès');
+          setFormData({ ...formData, currentPassword: '', newPassword: '', confirmPassword: '' });
+          return;
+        } catch (firebaseError) {
+          if (firebaseError.code === 'auth/wrong-password') {
+            showFeedback('Mot de passe actuel incorrect', 'error');
+            return;
+          }
+          // Si erreur de re-authentification, on tente peut-être le backend ou on s'arrête
+          console.error('Firebase password update error:', firebaseError);
         }
       }
-    },
-    [setLanguage]
-  );
 
-  const userSettingsKey = useMemo(() => {
-    if (!user?.settings || typeof user.settings !== 'object') return null;
-    try {
-      return JSON.stringify(user.settings);
-    } catch {
-      return null;
+      // 2. Fallback ou pour les Organisations : Appel API Backend
+      await axios.post('/auth/change-password', {
+        currentPassword: formData.currentPassword,
+        newPassword: formData.newPassword
+      });
+
+      showFeedback('Mot de passe mis à jour avec succès');
+      setFormData({ ...formData, currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (error) {
+      console.error('Password update error:', error);
+      const msg = error.response?.data?.error || 'Erreur lors de la mise à jour du mot de passe';
+      showFeedback(msg, 'error');
+    } finally {
+      setIsSaving(false);
     }
-  }, [user?.settings]);
+  };
 
   useEffect(() => {
     const tab = searchParams.get('tab');
-    if (tab === 'notifications') {
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          next.delete('tab');
-          return next;
-        },
-        { replace: true }
-      );
-      setActiveTab('preferences');
-    }
-  }, [searchParams, setSearchParams]);
-
-  useEffect(() => {
-    if (activeTab === 'notifications') setActiveTab('preferences');
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (!avatarLightboxOpen) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e) => {
-      if (e.key === 'Escape') setAvatarLightboxOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [avatarLightboxOpen]);
-
-  /* Profil Auth : dès que `user.settings` est disponible (réponse GET étudiant), aligner l’UI */
-  useEffect(() => {
-    if (!user?.id || user.role === 'organization') return;
-    if (!userSettingsKey) return;
-    try {
-      applySettingsPayload(JSON.parse(userSettingsKey));
-    } catch {
-      /* ignore */
-    }
-  }, [user?.id, user?.role, userSettingsKey, applySettingsPayload]);
-
-  /* Source de vérité : rechargement depuis l’API */
-  useEffect(() => {
-    if (!user?.id || user.role === 'organization') return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await axios.get(`/students/${user.id}`);
-        if (cancelled) return;
-        const ss = res.data?.settings;
-        if (ss && typeof ss === 'object') applySettingsPayload(ss);
-      } catch (error) {
-        console.error('Failed to fetch user settings', error);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id, user?.role, applySettingsPayload]);
-
-  const handleInputChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
+    if (tab) setCurrentView(tab);
+  }, [searchParams]);
 
   const showFeedback = (message, type = 'success') => {
     setFeedback({ show: true, message, type });
     setTimeout(() => setFeedback({ show: false, message: '', type: 'success' }), 3200);
   };
 
-  const handlePreferenceChange = async (key, value) => {
-    if (!user?.id || user.role === 'organization') return;
-    const newPreferences = { ...preferences, [key]: value };
-    setPreferences(newPreferences);
-    if (key === 'theme') {
-      applyThemeClass(value);
-      localStorage.setItem('theme', value);
-    }
-    if (key === 'language') {
-      setLanguage(value);
-      localStorage.setItem('language', value);
-    }
-
-    const payload = {
-      theme: newPreferences.theme,
-      language: newPreferences.language
-    };
-    const mergedSettings = {
-      ...(user.settings && typeof user.settings === 'object' ? user.settings : {}),
-      ...payload
-    };
-    updateUser({ ...user, settings: mergedSettings });
-
-    setSavingDisplay(true);
-    try {
-      await axios.put(`/students/${user.id}/settings`, { settings: payload });
-      showFeedback(t('savedDisplay'));
-    } catch (error) {
-      console.error('Failed to save preferences', error?.response?.data || error.message);
-      /* Ne pas annuler thème/langue : ils restent appliqués localement */
-      showFeedback(t('syncDisplayFailed'), 'error');
-    } finally {
-      setSavingDisplay(false);
-    }
+  const handleInputChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSaveProfile = async (e) => {
@@ -239,17 +175,14 @@ const Settings = () => {
         ...user,
         firstName: formData.firstName,
         lastName: formData.lastName,
-        first_name: formData.firstName,
-        last_name: formData.lastName,
         displayName: `${formData.firstName} ${formData.lastName || ''}`.trim(),
         headline: formData.headline,
         bio: formData.bio,
         location: formData.location
       });
-      showFeedback(t('profileSaved'));
+      showFeedback(t('profileSaved') || 'Profil mis à jour');
     } catch (error) {
-      console.error('Profile update failed', error);
-      showFeedback(t('profileError'), 'error');
+      showFeedback(t('profileError') || 'Erreur lors de la mise à jour', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -264,349 +197,496 @@ const Settings = () => {
     bodyFormData.append('avatar', file);
     try {
       const res = await axios.post('/upload/avatar', bodyFormData);
-      const updatedUser = { ...user, avatar_url: res.data.url };
-      updateUser(updatedUser);
-      showFeedback(t('avatarOk'));
+      updateUser({ ...user, avatar_url: res.data.url });
+      showFeedback(t('avatarOk') || 'Photo mise à jour');
     } catch (error) {
-      console.error('Avatar upload failed', error);
-      showFeedback(t('avatarErr'), 'error');
+      showFeedback(t('avatarErr') || 'Erreur lors de l\'envoi', 'error');
     }
   };
 
-  const menuItems = useMemo(
-    () => [
-      { id: 'profile', label: t('navProfile'), sub: t('navProfileSub'), Icon: User },
-      { id: 'security', label: t('navSecurity'), sub: t('navSecuritySub'), Icon: Lock },
-      { id: 'preferences', label: t('navDisplay'), sub: t('navDisplaySub'), Icon: Palette }
-    ],
-    [t]
-  );
+  const menuSections = [
+    {
+      title: 'Mon Compte',
+      items: [
+        { id: 'account', label: 'Informations personnelles', sub: 'Gérer votre profil et vos données', icon: UserCircle, color: '#3b82f6' },
+        { id: 'security', label: 'Sécurité', sub: 'Mot de passe et accès', icon: Lock, color: '#ef4444' }
+      ]
+    },
+    {
+      title: 'Navigation & Services',
+      items: [
+        { id: 'constellation', label: 'Constellation', sub: 'Performances et réseau', icon: Network, color: '#0ea5e9', action: () => navigate('/dashboard/constellation') },
+        { id: 'favorites', label: 'Favoris', sub: 'Contenus enregistrés', icon: Bookmark, color: '#f59e0b', action: () => navigate('/dashboard/favorites') },
+        { id: 'calendar', label: 'Planning', sub: 'Emploi du temps', icon: Calendar, color: '#10b981', action: () => navigate('/dashboard/calendar') }
+      ]
+    },
+    {
+      title: 'Assistance',
+      items: [
+        { id: 'feedback', label: 'Feedback', sub: 'Envoyer un avis', icon: MessageSquare, color: '#6366f1', action: () => navigate('/dashboard/feedback') },
+        { id: 'help', label: 'Centre d\'aide', sub: 'Questions et support', icon: Info, color: '#64748b', action: () => navigate('/dashboard/help') }
+      ]
+    }
+  ];
 
   const getInitials = (name) => {
     if (!name) return 'U';
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .substring(0, 2);
+    return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
   };
 
-  return (
-    <div className="settings-page">
-      <header className="settings-page-header">
-        <div className="settings-page-lead">
-          <div className="settings-page-icon" aria-hidden>
-            <SettingsIcon size={28} strokeWidth={2.25} />
-          </div>
-          <div>
-            <h1 className="settings-page-title">{t('pageTitle')}</h1>
-            <p className="settings-page-subtitle">{t('pageSubtitle')}</p>
-          </div>
-        </div>
-      </header>
+  const renderLogoutBtn = () => (
+    <button className="settings-menu-logout" onClick={() => { logout(); navigate('/login'); }}>
+      <LogOut size={18} strokeWidth={STROKE} />
+      <span>Déconnexion</span>
+    </button>
+  );
 
-      <div className="settings-layout">
-        <aside className="settings-aside" aria-label={t('menuKicker')}>
-          <nav className="settings-nav-card">
-            <p className="settings-nav-kicker">{t('menuKicker')}</p>
-            {menuItems.map((item) => (
+  const renderMenuView = () => (
+    <div className={`settings-menu-view ${isDesktop ? 'desktop-sidebar' : ''}`}>
+      {menuSections.map((section, sIdx) => (
+        <div key={sIdx} className="settings-menu-section">
+          <h3 className="settings-menu-section-title">{section.title}</h3>
+          <div className="settings-menu-list">
+            {section.items.map((item) => (
               <button
                 key={item.id}
-                type="button"
-                className={`settings-nav-item ${activeTab === item.id ? 'is-active' : ''}`}
-                onClick={() => setActiveTab(item.id)}
+                className={`settings-menu-item ${currentView === item.id ? 'active' : ''}`}
+                onClick={() => item.action ? item.action() : setCurrentView(item.id)}
               >
-                <item.Icon size={ICON} strokeWidth={STROKE} />
-                <span className="settings-nav-text">
-                  <span className="settings-nav-label">{item.label}</span>
-                  <span className="settings-nav-sub">{item.sub}</span>
-                </span>
+                <div className="settings-menu-item-icon" style={{ backgroundColor: `${item.color}15`, color: item.color }}>
+                  <item.icon size={ICON} strokeWidth={STROKE} />
+                </div>
+                <div className="settings-menu-item-text">
+                  <span className="settings-menu-item-label">{item.label}</span>
+                  {!isDesktop && <span className="settings-menu-item-sub">{item.sub}</span>}
+                </div>
+                {!isDesktop && <ChevronRight size={18} className="settings-menu-item-arrow" />}
               </button>
             ))}
-          </nav>
-
-          <div className="settings-aside-note">
-            <Shield size={16} strokeWidth={2} aria-hidden />
-            <p>{t('asideNote')}</p>
           </div>
-
-          <button
-            type="button"
-            className="settings-logout"
-            onClick={() => {
-              logout();
-              navigate('/login');
-            }}
-          >
-            <LogOut size={18} strokeWidth={2} />
-            {t('logout')}
-          </button>
-        </aside>
-
-        <main className="settings-main">
-          <div className="settings-panel">
-            {activeTab === 'profile' && (
-              <section className="settings-section">
-                <header className="settings-section-head">
-                  <h2 className="settings-section-title">{t('sectionProfile')}</h2>
-                  <p className="settings-section-desc">{t('sectionProfileDesc')}</p>
-                </header>
-
-                <div className="settings-avatar-row">
-                  <div className="settings-avatar-wrap">
-                    <button
-                      type="button"
-                      className="settings-avatar-lightbox-trigger"
-                      onClick={() => setAvatarLightboxOpen(true)}
-                      aria-label="Voir la photo en plein écran"
-                    >
-                      {user.avatar_url ? (
-                        <img src={getAvatarUrl(user.avatar_url)} alt="" className="settings-avatar-img" />
-                      ) : (
-                        <div className="settings-avatar-placeholder">{getInitials(`${user.firstName} ${user.lastName || ''}`)}</div>
-                      )}
-                    </button>
-                    <label htmlFor="settings-avatar-input" className="settings-avatar-edit">
-                      <Camera size={14} strokeWidth={2} />
-                    </label>
-                    <input type="file" id="settings-avatar-input" hidden accept="image/*" onChange={handleAvatarChange} />
-                  </div>
-                  <div>
-                    <p className="settings-avatar-title">{t('photo')}</p>
-                    <p className="settings-avatar-hint">{t('photoHint')}</p>
-                  </div>
-                </div>
-
-                <form onSubmit={handleSaveProfile} className="settings-form">
-                  <div className="settings-field-row">
-                    <div className="settings-field">
-                      <label htmlFor="fn">{t('firstName')}</label>
-                      <input
-                        id="fn"
-                        type="text"
-                        name="firstName"
-                        value={formData.firstName}
-                        onChange={handleInputChange}
-                        className="settings-input"
-                        autoComplete="given-name"
-                      />
-                    </div>
-                    <div className="settings-field">
-                      <label htmlFor="ln">{t('lastName')}</label>
-                      <input
-                        id="ln"
-                        type="text"
-                        name="lastName"
-                        value={formData.lastName}
-                        onChange={handleInputChange}
-                        className="settings-input"
-                        autoComplete="family-name"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="settings-field">
-                    <label htmlFor="em">{t('email')}</label>
-                    <div className="settings-input-icon">
-                      <Mail size={16} strokeWidth={2} aria-hidden />
-                      <input
-                        id="em"
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        className="settings-input"
-                        disabled
-                      />
-                    </div>
-                  </div>
-
-                  <div className="settings-field">
-                    <label htmlFor="hl">{t('headline')}</label>
-                    <input
-                      id="hl"
-                      type="text"
-                      name="headline"
-                      value={formData.headline}
-                      onChange={handleInputChange}
-                      placeholder={t('headlinePh')}
-                      className="settings-input"
-                    />
-                  </div>
-
-                  <div className="settings-field">
-                    <label htmlFor="loc">{t('location')}</label>
-                    <input
-                      id="loc"
-                      type="text"
-                      name="location"
-                      value={formData.location}
-                      onChange={handleInputChange}
-                      placeholder={t('locationPh')}
-                      className="settings-input"
-                    />
-                  </div>
-
-                  <div className="settings-field">
-                    <label htmlFor="bio">{t('bio')}</label>
-                    <textarea
-                      id="bio"
-                      name="bio"
-                      value={formData.bio}
-                      onChange={handleInputChange}
-                      placeholder={t('bioPh')}
-                      className="settings-textarea"
-                      rows={4}
-                    />
-                  </div>
-
-                  {feedback.show && activeTab === 'profile' && (
-                    <div className={`settings-toast settings-toast--${feedback.type}`} role="status">
-                      {feedback.type === 'success' ? <Check size={14} /> : <X size={14} />}
-                      {feedback.message}
-                    </div>
-                  )}
-
-                  <div className="settings-form-actions">
-                    <button type="submit" className="settings-btn-primary" disabled={isSaving}>
-                      <Save size={16} strokeWidth={2} />
-                      {isSaving ? t('saving') : t('save')}
-                    </button>
-                  </div>
-                </form>
-              </section>
-            )}
-
-            {activeTab === 'security' && (
-              <section className="settings-section">
-                <header className="settings-section-head">
-                  <h2 className="settings-section-title">{t('sectionSecurity')}</h2>
-                  <p className="settings-section-desc">{t('sectionSecurityDesc')}</p>
-                </header>
-
-                <form
-                  className="settings-form"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    showFeedback(t('pwdSoon'), 'error');
-                  }}
-                >
-                  <div className="settings-field">
-                    <label htmlFor="pw-cur">{t('currentPassword')}</label>
-                    <input id="pw-cur" type="password" className="settings-input" autoComplete="current-password" placeholder="••••••••" />
-                  </div>
-                  <div className="settings-field">
-                    <label htmlFor="pw-new">{t('newPassword')}</label>
-                    <input id="pw-new" type="password" className="settings-input" autoComplete="new-password" placeholder="••••••••" />
-                  </div>
-                  <div className="settings-tip">
-                    <Info size={14} strokeWidth={2} />
-                    <span>{t('pwdTip')}</span>
-                  </div>
-                  <div className="settings-form-actions">
-                    <button type="submit" className="settings-btn-secondary">
-                      {t('updatePassword')}
-                    </button>
-                  </div>
-                </form>
-
-                <div className="settings-danger">
-                  <h3 className="settings-danger-title">{t('sessionTitle')}</h3>
-                  <p className="settings-danger-text">{t('sessionText')}</p>
-                  <button type="button" className="settings-btn-danger-outline" onClick={() => { logout(); navigate('/login'); }}>
-                    {t('logoutBtn')}
-                  </button>
-                </div>
-              </section>
-            )}
-
-            {activeTab === 'preferences' && (
-              <section className="settings-section">
-                <header className="settings-section-head">
-                  <h2 className="settings-section-title">{t('sectionDisplay')}</h2>
-                  <p className="settings-section-desc">{t('sectionDisplayDesc')}</p>
-                </header>
-
-                {feedback.show && (
-                  <div className={`settings-toast settings-toast--${feedback.type}`} role="status">
-                    {feedback.type === 'success' ? <Check size={14} /> : <X size={14} />}
-                    {feedback.message}
-                  </div>
-                )}
-
-                <div className="settings-prefs" aria-busy={savingDisplay}>
-                  <div className="settings-field">
-                    <label htmlFor="lang" className="settings-inline-label">
-                      <Globe size={16} strokeWidth={2} /> {t('language')}
-                    </label>
-                    <select
-                      id="lang"
-                      value={preferences.language}
-                      onChange={(e) => handlePreferenceChange('language', e.target.value)}
-                      className="settings-select"
-                      disabled={savingDisplay}
-                    >
-                      <option value="fr">{t('langFr')}</option>
-                      <option value="en">{t('langEn')}</option>
-                    </select>
-                  </div>
-
-                  <div className="settings-field">
-                    <p className="settings-inline-label">
-                      <Moon size={16} strokeWidth={2} /> {t('theme')}
-                    </p>
-                    <div className="settings-theme-chips">
-                      <button
-                        type="button"
-                        className={`settings-chip ${preferences.theme === 'light' ? 'is-active' : ''}`}
-                        onClick={() => handlePreferenceChange('theme', 'light')}
-                        disabled={savingDisplay}
-                      >
-                        {t('themeLight')}
-                      </button>
-                      <button
-                        type="button"
-                        className={`settings-chip ${preferences.theme === 'dark' ? 'is-active' : ''}`}
-                        onClick={() => handlePreferenceChange('theme', 'dark')}
-                        disabled={savingDisplay}
-                      >
-                        {t('themeDark')}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            )}
-          </div>
-        </main>
+        </div>
+      ))}
+      <div className="settings-sidebar-footer">
+        {renderLogoutBtn()}
       </div>
+    </div>
+  );
 
-      {avatarLightboxOpen &&
-        user &&
-        createPortal(
-          <div
-            className="settings-avatar-lightbox-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Photo de profil"
-            onClick={() => setAvatarLightboxOpen(false)}
-          >
-            {user.avatar_url ? (
-              <img
-                src={getAvatarUrl(user.avatar_url)}
-                alt=""
-                className="settings-avatar-lightbox-img"
-                draggable={false}
-              />
-            ) : (
-              <div className="settings-avatar-lightbox-placeholder" aria-hidden>
-                {getInitials(`${user.firstName} ${user.lastName || ''}`)}
+  return (
+    <div className={`settings-page-v2 ${isDesktop ? 'settings-desktop-layout' : ''}`}>
+      {!isDesktop && (
+        <header className="settings-header-v2">
+          {currentView !== 'menu' && (
+            <button className="settings-back-btn" onClick={() => setCurrentView('menu')}>
+              <ChevronLeft size={24} />
+            </button>
+          )}
+          <h1 className="settings-title-v2">
+            {currentView === 'menu' ? 'Paramètres' : 
+             currentView === 'account' ? 'Compte' : 'Sécurité'}
+          </h1>
+        </header>
+      )}
+
+      <div className="settings-content-v2">
+        {isDesktop ? (
+          <>
+            <div className="settings-sidebar-container">
+              <div className="settings-sidebar-header">
+                <SettingsIcon size={24} />
+                <h2>Paramètres</h2>
+              </div>
+              {renderMenuView()}
+            </div>
+            <div className="settings-main-panel">
+              {currentView === 'account' && (
+                <div className="settings-panel-v2">
+                  <div className="settings-section-header-desktop">
+                    <h2>Informations personnelles</h2>
+                    <p>Gérez votre profil et vos informations de contact</p>
+                  </div>
+                  <div className="settings-avatar-section">
+                    <div className="settings-avatar-container">
+                      {user.avatar_url ? (
+                        <img src={getAvatarUrl(user.avatar_url)} alt="Profil" className="settings-avatar-img-v2" />
+                      ) : (
+                        <div className="settings-avatar-placeholder-v2">{getInitials(`${user.firstName} ${user.lastName || ''}`)}</div>
+                      )}
+                      <label htmlFor="avatar-upload" className="settings-avatar-badge">
+                        <Camera size={18} />
+                      </label>
+                      <input type="file" id="avatar-upload" hidden accept="image/*" onChange={handleAvatarChange} />
+                    </div>
+                    <div className="settings-user-info-text">
+                      <h2 className="settings-user-name">{user.firstName} {user.lastName}</h2>
+                      <p className="settings-avatar-hint-v2">Appuyez sur l'icône pour modifier votre photo</p>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleSaveProfile} className="settings-form-v2">
+                    <div className="settings-form-card">
+                      <div className="settings-form-row">
+                        <div className="settings-input-group">
+                          <label>Prénom</label>
+                          <div className="input-container-pro">
+                            <div className="input-icon-pro"><User size={18} /></div>
+                            <input type="text" name="firstName" value={formData.firstName} onChange={handleInputChange} placeholder="Votre prénom" />
+                          </div>
+                        </div>
+                        <div className="settings-input-group">
+                          <label>Nom</label>
+                          <div className="input-container-pro">
+                            <div className="input-icon-pro"><User size={18} /></div>
+                            <input type="text" name="lastName" value={formData.lastName} onChange={handleInputChange} placeholder="Votre nom" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="settings-form-card">
+                      <div className="settings-input-group">
+                        <label>Titre professionnel</label>
+                        <div className="input-container-pro">
+                          <div className="input-icon-pro"><Briefcase size={18} /></div>
+                          <input type="text" name="headline" value={formData.headline} onChange={handleInputChange} placeholder="Ex: Designer UI/UX @Brainet" />
+                        </div>
+                      </div>
+                      <div className="settings-input-group">
+                        <label>Bio</label>
+                        <div className="input-container-pro">
+                          <textarea name="bio" value={formData.bio} onChange={handleInputChange} rows={3} placeholder="Dites-en un peu plus sur vous..." />
+                        </div>
+                      </div>
+                      <div className="settings-input-group">
+                        <label>Localisation</label>
+                        <div className="input-container-pro">
+                          <div className="input-icon-pro"><MapPin size={18} /></div>
+                          <input type="text" name="location" value={formData.location} onChange={handleInputChange} placeholder="Ville, Pays" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="settings-form-card">
+                      <div className="settings-input-group">
+                        <label>Email de contact</label>
+                        <div className="input-container-pro" style={{ opacity: 0.7 }}>
+                          <div className="input-icon-pro"><Mail size={18} /></div>
+                          <input type="email" value={formData.email} disabled />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="settings-actions-desktop">
+                      <button type="submit" className="settings-submit-btn" disabled={isSaving}>
+                        <Save size={20} />
+                        <span>{isSaving ? 'Enregistrement...' : 'Enregistrer les modifications'}</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              {currentView === 'security' && (
+                <div className="settings-panel-v2">
+                  <div className="settings-section-header-desktop">
+                    <h2>Sécurité et accès</h2>
+                    <p>Protégez votre compte et gérez vos accès</p>
+                  </div>
+                  
+                  <div className="settings-security-status-desktop">
+                    <div className="settings-avatar-container" style={{ width: '48px', height: '48px', backgroundColor: '#ecfdf5', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%' }}>
+                      <ShieldCheck size={24} strokeWidth={2.5} />
+                    </div>
+                    <div className="settings-security-text">
+                      <h3 style={{ margin: 0, fontSize: '1rem' }}>Votre compte est sécurisé</h3>
+                      <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748b' }}>Dernière vérification aujourd'hui</p>
+                    </div>
+                  </div>
+
+                  <div className="settings-form-v2">
+                    <div className="settings-info-card">
+                      <p>Nous vous recommandons de changer votre mot de passe régulièrement pour maintenir un niveau de sécurité optimal.</p>
+                    </div>
+
+                    <form className="settings-form-card" onSubmit={handlePasswordUpdate}>
+                      <div className="settings-input-group">
+                        <label>Mot de passe actuel</label>
+                        <div className="input-container-pro">
+                          <div className="input-icon-pro"><Lock size={18} /></div>
+                          <input 
+                            type={showPasswords.current ? "text" : "password"} 
+                            name="currentPassword"
+                            value={formData.currentPassword}
+                            onChange={handleInputChange}
+                            placeholder="••••••••" 
+                          />
+                          <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('current')}>
+                            {showPasswords.current ? <EyeOff size={18} /> : <Eye size={18} />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="settings-form-row">
+                        <div className="settings-input-group">
+                          <label>Nouveau mot de passe</label>
+                          <div className="input-container-pro">
+                            <div className="input-icon-pro"><Lock size={18} /></div>
+                            <input 
+                              type={showPasswords.new ? "text" : "password"} 
+                              name="newPassword"
+                              value={formData.newPassword}
+                              onChange={handleInputChange}
+                              placeholder="••••••••" 
+                            />
+                            <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('new')}>
+                              {showPasswords.new ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="settings-input-group">
+                          <label>Confirmer le mot de passe</label>
+                          <div className="input-container-pro">
+                            <div className="input-icon-pro"><Lock size={18} /></div>
+                            <input 
+                              type={showPasswords.confirm ? "text" : "password"} 
+                              name="confirmPassword"
+                              value={formData.confirmPassword}
+                              onChange={handleInputChange}
+                              placeholder="••••••••" 
+                            />
+                            <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('confirm')}>
+                              {showPasswords.confirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="settings-actions-desktop">
+                        <button type="submit" className="settings-submit-btn" disabled={isSaving}>
+                          {isSaving ? (
+                            <div className="btn-loader"></div>
+                          ) : (
+                            <>
+                              <Shield size={20} />
+                              <span>Mettre à jour le mot de passe</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </form>
+
+                    <div className="settings-form-card" style={{ marginTop: '24px' }}>
+                      <h3 className="settings-menu-section-title" style={{ margin: '0 0 16px 0' }}>Sessions actives</h3>
+                      <div className="settings-info-card" style={{ background: 'rgba(0,0,0,0.02)', borderLeft: 'none', padding: '16px', borderRadius: '12px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '100%' }}>
+                          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
+                            <Smartphone size={22} />
+                          </div>
+                          <div style={{ flex: 1 }}>
+                            <div style={{ fontSize: '0.95rem', fontWeight: '750', color: 'var(--text-primary)' }}>Cet appareil</div>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Connecté · Actif maintenant</div>
+                          </div>
+                          <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10b981' }}></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            {currentView === 'menu' && renderMenuView()}
+
+            {currentView === 'account' && (
+              <div className="settings-panel-v2">
+                <div className="settings-avatar-section">
+                  <div className="settings-avatar-container">
+                    {user.avatar_url ? (
+                      <img src={getAvatarUrl(user.avatar_url)} alt="Profil" className="settings-avatar-img-v2" />
+                    ) : (
+                      <div className="settings-avatar-placeholder-v2">{getInitials(`${user.firstName} ${user.lastName || ''}`)}</div>
+                    )}
+                    <label htmlFor="avatar-upload" className="settings-avatar-badge">
+                      <Camera size={18} />
+                    </label>
+                    <input type="file" id="avatar-upload" hidden accept="image/*" onChange={handleAvatarChange} />
+                  </div>
+                  <h2 className="settings-user-name">{user.firstName} {user.lastName}</h2>
+                  <p className="settings-avatar-hint-v2">Appuyez sur l'icône pour modifier</p>
+                </div>
+
+                <form onSubmit={handleSaveProfile} className="settings-form-v2">
+                  <div className="settings-form-card">
+                    <div className="settings-input-group">
+                      <label>Prénom</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><User size={18} /></div>
+                        <input type="text" name="firstName" value={formData.firstName} onChange={handleInputChange} placeholder="Votre prénom" />
+                      </div>
+                    </div>
+                    <div className="settings-input-group">
+                      <label>Nom</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><User size={18} /></div>
+                        <input type="text" name="lastName" value={formData.lastName} onChange={handleInputChange} placeholder="Votre nom" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="settings-form-card">
+                    <div className="settings-input-group">
+                      <label>Titre professionnel</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><Briefcase size={18} /></div>
+                        <input type="text" name="headline" value={formData.headline} onChange={handleInputChange} placeholder="Ex: Designer UI/UX @Brainet" />
+                      </div>
+                    </div>
+                    <div className="settings-input-group">
+                      <label>Bio</label>
+                      <div className="input-container-pro">
+                        <textarea name="bio" value={formData.bio} onChange={handleInputChange} rows={3} placeholder="Dites-en un peu plus sur vous..." />
+                      </div>
+                    </div>
+                    <div className="settings-input-group">
+                      <label>Localisation</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><MapPin size={18} /></div>
+                        <input type="text" name="location" value={formData.location} onChange={handleInputChange} placeholder="Ville, Pays" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="settings-form-card">
+                    <div className="settings-input-group">
+                      <label>Email de contact</label>
+                      <div className="input-container-pro" style={{ opacity: 0.7 }}>
+                        <div className="input-icon-pro"><Mail size={18} /></div>
+                        <input type="email" value={formData.email} disabled />
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" className="settings-submit-btn" disabled={isSaving}>
+                    <Save size={20} />
+                    <span>{isSaving ? 'Enregistrement...' : 'Enregistrer les modifications'}</span>
+                  </button>
+                </form>
+                {renderLogoutBtn()}
               </div>
             )}
-          </div>,
-          document.body
+
+            {currentView === 'security' && (
+              <div className="settings-panel-v2">
+                <div className="settings-avatar-section">
+                  <div className="settings-avatar-container" style={{ width: '64px', height: '64px', backgroundColor: '#ecfdf5', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%' }}>
+                    <ShieldCheck size={32} strokeWidth={2.5} />
+                  </div>
+                  <h2 className="settings-user-name">Sécurité du compte</h2>
+                  <p className="settings-avatar-hint-v2" style={{ color: '#10b981' }}>Votre compte est protégé</p>
+                </div>
+
+                <div className="settings-form-v2">
+                  <div className="settings-info-card">
+                    <p>Nous vous recommandons de changer votre mot de passe régulièrement pour maintenir un niveau de sécurité optimal.</p>
+                  </div>
+
+                <form className="settings-form-card" onSubmit={handlePasswordUpdate}>
+                    <div className="settings-input-group">
+                      <label>Mot de passe actuel</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><Lock size={18} /></div>
+                        <input 
+                          type={showPasswords.current ? "text" : "password"} 
+                          name="currentPassword"
+                          value={formData.currentPassword}
+                          onChange={handleInputChange}
+                          placeholder="••••••••" 
+                        />
+                        <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('current')}>
+                          {showPasswords.current ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="settings-input-group">
+                      <label>Nouveau mot de passe</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><Lock size={18} /></div>
+                        <input 
+                          type={showPasswords.new ? "text" : "password"} 
+                          name="newPassword"
+                          value={formData.newPassword}
+                          onChange={handleInputChange}
+                          placeholder="••••••••" 
+                        />
+                        <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('new')}>
+                          {showPasswords.new ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="settings-input-group">
+                      <label>Confirmer le mot de passe</label>
+                      <div className="input-container-pro">
+                        <div className="input-icon-pro"><Lock size={18} /></div>
+                        <input 
+                          type={showPasswords.confirm ? "text" : "password"} 
+                          name="confirmPassword"
+                          value={formData.confirmPassword}
+                          onChange={handleInputChange}
+                          placeholder="••••••••" 
+                        />
+                        <button type="button" className="password-toggle-btn" onClick={() => togglePasswordVisibility('confirm')}>
+                          {showPasswords.confirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button type="submit" className="settings-submit-btn" disabled={isSaving}>
+                      {isSaving ? (
+                        <div className="btn-loader"></div>
+                      ) : (
+                        <>
+                          <Shield size={20} />
+                          <span>Mettre à jour le mot de passe</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  <div className="settings-form-card" style={{ marginTop: '20px' }}>
+                    <h3 className="settings-menu-section-title" style={{ margin: '0 0 16px 0' }}>Sessions actives</h3>
+                    <div className="settings-info-card" style={{ background: 'rgba(0,0,0,0.02)', borderLeft: 'none', padding: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
+                          <Smartphone size={20} />
+                        </div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: '0.9rem', fontWeight: '700', color: 'var(--text-primary)' }}>Cet appareil</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Connecté · Actif maintenant</div>
+                        </div>
+                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }}></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {renderLogoutBtn()}
+              </div>
+            )}
+          </>
         )}
+      </div>
+
+      <div className="settings-footer-spacer" />
+
+      {feedback.show && (
+        <div className={`settings-feedback-toast ${feedback.type}`}>
+          {feedback.message}
+        </div>
+      )}
     </div>
   );
 };

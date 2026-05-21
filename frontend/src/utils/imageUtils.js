@@ -2,23 +2,7 @@
  * Utility functions for handling image URLs
  */
 
-export const getApiBaseUrl = () => {
-  const envApiUrl = process.env.REACT_APP_API_URL;
-  if (envApiUrl && envApiUrl.trim()) {
-    return envApiUrl.replace(/\/api\/?$/, '');
-  }
-
-  if (typeof window !== 'undefined' && window.location) {
-      if (window.location.port === '3000') {
-        return `https://${window.location.hostname}`;
-      }
-      return window.location.origin;
-  }
-
-  return '';
-};
-
-const API_BASE_URL = getApiBaseUrl();
+const API_BASE_URL = process.env.REACT_APP_API_URL?.replace('/api', '') || 'https://www.lebrainet.com';
 
 /**
  * Get the full URL for an avatar image

@@ -52,6 +52,37 @@ const Login = () => {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    try {
+      setLoading(true);
+      const result = await loginWithGoogle();
+      
+      // Si c'est une redirection (mobile), ne pas naviguer tout de suite
+      if (result?.redirecting) {
+        console.log('🔄 Redirection vers Google en cours...');
+        // La page va se recharger après la redirection
+        return;
+      }
+      
+      // Sinon (popup desktop), naviguer normalement
+      navigate(afterLoginPath);
+    } catch (err) {
+      const code = err?.code || '';
+      let msg = 'Erreur lors de la connexion Google';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        msg = 'Connexion annulée';
+      } else if (code === 'auth/popup-blocked') {
+        msg = 'Popup bloquée. Veuillez autoriser les popups pour ce site.';
+      } else if (code === 'auth/unauthorized-domain') {
+        msg = 'Ce domaine n\'est pas autorisé pour la connexion Google (Firebase Console - Authentication - Paramètres - Domaines autorisés).';
+      } else if (err?.message) {
+        msg = err.message;
+      }
+      setError(msg);
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="auth-page elite-bg-pure">
       <NeuronBackground opacity={0.15} />
@@ -124,26 +155,7 @@ const Login = () => {
 
             <button
               className="btn-google"
-              onClick={async () => {
-                try {
-                  setLoading(true);
-                  await loginWithGoogle();
-                  navigate(afterLoginPath);
-                } catch (err) {
-                  const code = err?.code || '';
-                  let msg = 'Erreur lors de la connexion Google';
-                  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-                    msg = 'Connexion annulée';
-                  } else if (code === 'auth/unauthorized-domain') {
-                    msg = 'Ce domaine n’est pas autorisé pour la connexion Google (Firebase Console → Authentication → Paramètres → Domaines autorisés).';
-                  } else if (err?.message) {
-                    msg = err.message;
-                  }
-                  setError(msg);
-                } finally {
-                  setLoading(false);
-                }
-              }}
+              onClick={handleGoogleLogin}
               disabled={loading}
             >
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />

@@ -1,0 +1,94 @@
+name: brainet
+description: "Brainet mobile - WebView wrapper natif pour iOS et Android."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  webview_flutter: ^4.13.0
+  webview_flutter_android: ^4.0.0
+  webview_flutter_wkwebview: ^3.25.0
+  connectivity_plus: ^6.1.2
+  url_launcher: ^6.3.1
+  shared_preferences: ^2.3.4
+  google_fonts: ^6.3.2
+  path_provider: ^2.1.5
+  permission_handler: ^11.3.1
+  package_info_plus: ^8.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^5.0.0
+  icons_launcher: ^3.0.0
+  flutter_flavorizr: ^2.2.3
+  flutter_native_splash: ^2.4.3
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/logo.png
+    - assets/logo-foreground.png
+    - assets/logotype.png
+
+icons_launcher:
+  image_path: "assets/logo.png"
+  platforms:
+    android:
+      enable: true
+      image_path: "assets/logo.png"
+      adaptive_background_color: "#FFFFFF"
+      adaptive_foreground_image: "assets/logo-foreground.png"
+      adaptive_monochrome_image: "assets/logo-foreground.png"
+    ios:
+      enable: true
+      image_path: "assets/logo.png"
+
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/logo-foreground.png
+  color_dark: "#FFFFFF"
+  image_dark: assets/logo-foreground.png
+
+  android_12:
+    image: assets/logo-foreground.png
+    color: "#FFFFFF"
+    image_dark: assets/logo-foreground.png
+    color_dark: "#FFFFFF"
+
+  android: true
+  ios: true
+  web: false
+
+flavorizr:
+  app:
+    android:
+      flavorDimensions: "environment"
+    ios:
+      buildSettings:
+        PRODUCT_BUNDLE_IDENTIFIER:
+
+  flavors:
+    dev:
+      app:
+        name: "Brainet Dev"
+      android:
+        applicationId: "com.brainet.app.dev"
+      ios:
+        bundleId: "com.brainet.app.dev"
+
+    prod:
+      app:
+        name: "Brainet"
+      android:
+        applicationId: "com.brainet.app"
+      ios:
+        bundleId: "com.brainet.app"

@@ -1,5 +1,5 @@
 /** Libellés Configuration — FR / EN (extensible) */
-export const SETTINGS_I18N = {
+const settingsStrings = {
   fr: {
     pageTitle: 'Configuration',
     pageSubtitle:
@@ -9,8 +9,6 @@ export const SETTINGS_I18N = {
     navProfileSub: 'Identité et coordonnées',
     navSecurity: 'Sécurité',
     navSecuritySub: 'Mot de passe et session',
-    navDisplay: 'Affichage',
-    navDisplaySub: 'Langue et thème',
     asideNote:
       "Vos réglages sont enregistrés sur votre compte. Le mot de passe ne peut être modifié ici que si votre organisation l'autorise.",
     logout: 'Se déconnecter',
@@ -38,18 +36,6 @@ export const SETTINGS_I18N = {
     sessionTitle: 'Session',
     sessionText: 'Se déconnecter met fin à la session sur cet appareil.',
     logoutBtn: 'Déconnexion',
-    sectionDisplay: 'Affichage',
-    sectionDisplayDesc: "Langue de l'interface et apparence (clair / sombre).",
-    language: 'Langue',
-    langFr: 'Français',
-    langEn: 'English',
-    theme: 'Thème',
-    themeLight: 'Clair',
-    themeDark: 'Sombre — style réseau social',
-    savedDisplay: 'Préférences enregistrées',
-    errorDisplay: "Impossible d'enregistrer les préférences d'affichage.",
-    syncDisplayFailed:
-      'Préférences appliquées sur cet appareil. La synchronisation avec le compte a échoué (vérifiez la connexion ou la base).',
     pwdSoon: 'La modification du mot de passe sera disponible prochainement.',
     profileSaved: 'Profil enregistré',
     profileError: 'Erreur lors de la mise à jour',
@@ -64,8 +50,6 @@ export const SETTINGS_I18N = {
     navProfileSub: 'Identity and contact details',
     navSecurity: 'Security',
     navSecuritySub: 'Password and session',
-    navDisplay: 'Display',
-    navDisplaySub: 'Language and theme',
     asideNote:
       'Your settings are saved to your account. Password changes here depend on your organisation’s policy.',
     logout: 'Log out',
@@ -93,18 +77,6 @@ export const SETTINGS_I18N = {
     sessionTitle: 'Session',
     sessionText: 'Logging out ends the session on this device.',
     logoutBtn: 'Log out',
-    sectionDisplay: 'Display',
-    sectionDisplayDesc: 'Interface language and light / dark appearance.',
-    language: 'Language',
-    langFr: 'Français',
-    langEn: 'English',
-    theme: 'Theme',
-    themeLight: 'Light',
-    themeDark: 'Dark — social-style',
-    savedDisplay: 'Preferences saved',
-    errorDisplay: 'Could not save display preferences.',
-    syncDisplayFailed:
-      'Preferences applied on this device. Sync with your account failed (check connection or database).',
     pwdSoon: 'Password change will be available soon.',
     profileSaved: 'Profile saved',
     profileError: 'Could not update profile',
@@ -112,3 +84,5 @@ export const SETTINGS_I18N = {
     avatarErr: 'Could not update photo'
   }
 };
+
+export default settingsStrings;

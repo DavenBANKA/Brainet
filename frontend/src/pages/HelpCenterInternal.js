@@ -72,7 +72,7 @@ const HelpCenterInternal = () => {
         {
             category: 'account',
             question: "Comment supprimer mon compte et mes données ?",
-            answer: "Vous pouvez demander la clôture de votre compte via l'onglet Sécurité. Conformément au RGPD, toutes vos données seront anonymisées."
+            answer: "Rendez-vous dans Paramètres > Sécurité > Zone de danger, puis cliquez sur 'Supprimer définitivement mon compte'. La confirmation par mot de passe est requise, et toutes vos données (profil, posts, commentaires, messages, communautés, certificats) seront effacées immédiatement et de manière irréversible."
         }
     ];
 

@@ -537,4 +537,84 @@ router.post('/change-password', authenticateToken, async (req, res) => {
   }
 });
 
+// Apple Guideline 5.1.1(v) + Loi 2019-014 (IPDCP, droit à l'effacement) :
+// l'utilisateur doit pouvoir supprimer son compte ET toutes ses données depuis l'app.
+//
+// Re-vérification :
+//   - compte email/password → confirmation = mot de passe actuel
+//   - compte Google (pas de password_hash) → confirmation = texte "SUPPRIMER"
+//
+// Cascade :
+//   - 13 tables FK-ent à students(id) ON DELETE CASCADE → automatique via Postgres
+//   - Tables sociales/messaging sans FK (author_id, user_id, sender_id…) → nettoyage manuel
+router.delete('/account', authenticateToken, async (req, res) => {
+  try {
+    const { confirmation } = req.body;
+    const userId = req.user?.userId || req.user?.studentId;
+
+    if (!userId) {
+      return res.status(401).json({ error: 'Session invalide' });
+    }
+    if (!confirmation || typeof confirmation !== 'string') {
+      return res.status(400).json({ error: 'Confirmation requise' });
+    }
+
+    const { data: student, error: fetchError } = await supabase
+      .from('students')
+      .select('id, email, password_hash, avatar_url')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (fetchError) throw fetchError;
+    if (!student) {
+      return res.status(404).json({ error: 'Compte introuvable' });
+    }
+
+    // Re-auth selon le type de compte
+    if (student.password_hash) {
+      const isMatch = await bcrypt.compare(confirmation, student.password_hash);
+      if (!isMatch) {
+        return res.status(401).json({ error: 'Mot de passe incorrect' });
+      }
+    } else {
+      // Compte externe (Google) → l'utilisateur doit taper SUPPRIMER
+      if (confirmation.trim().toUpperCase() !== 'SUPPRIMER') {
+        return res.status(401).json({ error: 'Tapez SUPPRIMER pour confirmer' });
+      }
+    }
+
+    // Nettoyage manuel des tables sociales/messaging sans FK cascade vers students.
+    // Erreurs non bloquantes : on log et on continue pour que la suppression du compte
+    // aboutisse même si une table tierce est temporairement indisponible.
+    const cleanupOps = [
+      supabase.from('social_posts').delete().eq('author_id', userId),
+      supabase.from('social_likes').delete().eq('user_id', userId),
+      supabase.from('social_comments').delete().eq('author_id', userId),
+      supabase.from('direct_messages').delete().eq('sender_id', userId),
+      supabase.from('conversation_participants').delete().eq('user_id', userId),
+      supabase.from('group_posts').delete().eq('author_id', userId)
+    ];
+    const cleanupResults = await Promise.allSettled(cleanupOps);
+    cleanupResults.forEach((r, i) => {
+      if (r.status === 'rejected' || r.value?.error) {
+        console.warn(`[delete-account] cleanup step ${i} warning:`, r.reason || r.value?.error);
+      }
+    });
+
+    // Suppression finale du compte (cascade Postgres sur les 13 tables FK).
+    const { error: deleteError } = await supabase
+      .from('students')
+      .delete()
+      .eq('id', userId);
+
+    if (deleteError) throw deleteError;
+
+    console.log(`[delete-account] student=${userId} email=${student.email} deleted`);
+    res.json({ message: 'Compte supprimé définitivement' });
+  } catch (error) {
+    console.error('Delete account error:', error);
+    res.status(500).json({ error: error.message || 'Erreur lors de la suppression du compte' });
+  }
+});
+
 export default router;

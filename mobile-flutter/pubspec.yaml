@@ -1,7 +1,7 @@
 name: brainet
 description: "Brainet mobile - WebView wrapper natif pour iOS et Android."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+4
 
 environment:
   sdk: ^3.8.1

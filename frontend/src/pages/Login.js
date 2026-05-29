@@ -3,6 +3,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, AlertCircle } from 'lucide-react';
 import NeuronBackground from '../components/NeuronBackground';
+import { isIOSNativeShell } from '../utils/nativeShell';
 import './Auth.css';
 
 const Login = () => {
@@ -11,6 +12,8 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login, loginWithGoogle } = useAuth();
+  // Apple 4.8 : pas de Google Sign-In sans Sign in with Apple en équivalent.
+  const hideGoogleLogin = isIOSNativeShell();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const afterLoginPath = (() => {
@@ -149,18 +152,22 @@ const Login = () => {
               </button>
             </form>
 
-            <div className="auth-divider">
-              <span>ou</span>
-            </div>
+            {!hideGoogleLogin && (
+              <>
+                <div className="auth-divider">
+                  <span>ou</span>
+                </div>
 
-            <button
-              className="btn-google"
-              onClick={handleGoogleLogin}
-              disabled={loading}
-            >
-              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
-              <span>Se connecter avec Google</span>
-            </button>
+                <button
+                  className="btn-google"
+                  onClick={handleGoogleLogin}
+                  disabled={loading}
+                >
+                  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+                  <span>Se connecter avec Google</span>
+                </button>
+              </>
+            )}
 
             <div className="auth-footer-elite">
               <span>Pas encore de compte ?</span>

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { AlertCircle, User, Mail, Lock, UserPlus } from 'lucide-react';
 import NeuronBackground from '../components/NeuronBackground';
 import SEO from '../components/SEO';
+import { isIOSNativeShell } from '../utils/nativeShell';
 import './Auth.css';
 
 const Register = () => {
@@ -17,6 +18,8 @@ const Register = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { register, loginWithGoogle } = useAuth();
+  // Apple 4.8 : pas de Google Sign-In sans Sign in with Apple en équivalent.
+  const hideGoogleLogin = isIOSNativeShell();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const afterRegisterPath = (() => {
@@ -200,36 +203,40 @@ const Register = () => {
               </button>
             </form>
 
-            <div className="auth-divider">
-              <span>ou</span>
-            </div>
+            {!hideGoogleLogin && (
+              <>
+                <div className="auth-divider">
+                  <span>ou</span>
+                </div>
 
-            <button
-              className="btn-google"
-              onClick={async () => {
-                try {
-                  setLoading(true);
-                  const result = await loginWithGoogle();
-                  
-                  // Si c'est une redirection (mobile), ne pas naviguer tout de suite
-                  if (result?.redirecting) {
-                    console.log('🔄 Redirection vers Google en cours...');
-                    // La page va se recharger après la redirection
-                    return;
-                  }
-                  
-                  // Sinon (popup desktop), naviguer normalement
-                  navigate(afterRegisterPath);
-                } catch (err) {
-                  setError("Erreur lors de la connexion Google");
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-            >
-              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
-              <span>S'inscrire avec Google</span>
-            </button>
+                <button
+                  className="btn-google"
+                  onClick={async () => {
+                    try {
+                      setLoading(true);
+                      const result = await loginWithGoogle();
+
+                      // Si c'est une redirection (mobile), ne pas naviguer tout de suite
+                      if (result?.redirecting) {
+                        console.log('🔄 Redirection vers Google en cours...');
+                        // La page va se recharger après la redirection
+                        return;
+                      }
+
+                      // Sinon (popup desktop), naviguer normalement
+                      navigate(afterRegisterPath);
+                    } catch (err) {
+                      setError("Erreur lors de la connexion Google");
+                      setLoading(false);
+                    }
+                  }}
+                  disabled={loading}
+                >
+                  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+                  <span>S'inscrire avec Google</span>
+                </button>
+              </>
+            )}
 
             <div className="auth-footer-elite">
               <span>Vous avez déjà un compte ?</span>

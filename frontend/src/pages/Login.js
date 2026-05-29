@@ -3,6 +3,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, AlertCircle } from 'lucide-react';
 import NeuronBackground from '../components/NeuronBackground';
+import { isIOSNativeShell } from '../utils/nativeShell';
 import './Auth.css';
 
 const Login = () => {
@@ -11,6 +12,8 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login, loginWithGoogle } = useAuth();
+  // Apple 4.8 : pas de Google Sign-In sans Sign in with Apple en équivalent.
+  const hideGoogleLogin = isIOSNativeShell();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const afterLoginPath = (() => {
@@ -118,37 +121,41 @@ const Login = () => {
               </button>
             </form>
 
-            <div className="auth-divider">
-              <span>ou</span>
-            </div>
+            {!hideGoogleLogin && (
+              <>
+                <div className="auth-divider">
+                  <span>ou</span>
+                </div>
 
-            <button
-              className="btn-google"
-              onClick={async () => {
-                try {
-                  setLoading(true);
-                  await loginWithGoogle();
-                  navigate(afterLoginPath);
-                } catch (err) {
-                  const code = err?.code || '';
-                  let msg = 'Erreur lors de la connexion Google';
-                  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-                    msg = 'Connexion annulée';
-                  } else if (code === 'auth/unauthorized-domain') {
-                    msg = 'Ce domaine n’est pas autorisé pour la connexion Google (Firebase Console → Authentication → Paramètres → Domaines autorisés).';
-                  } else if (err?.message) {
-                    msg = err.message;
-                  }
-                  setError(msg);
-                } finally {
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-            >
-              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
-              <span>Se connecter avec Google</span>
-            </button>
+                <button
+                  className="btn-google"
+                  onClick={async () => {
+                    try {
+                      setLoading(true);
+                      await loginWithGoogle();
+                      navigate(afterLoginPath);
+                    } catch (err) {
+                      const code = err?.code || '';
+                      let msg = 'Erreur lors de la connexion Google';
+                      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+                        msg = 'Connexion annulée';
+                      } else if (code === 'auth/unauthorized-domain') {
+                        msg = 'Ce domaine n’est pas autorisé pour la connexion Google (Firebase Console → Authentication → Paramètres → Domaines autorisés).';
+                      } else if (err?.message) {
+                        msg = err.message;
+                      }
+                      setError(msg);
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
+                  disabled={loading}
+                >
+                  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+                  <span>Se connecter avec Google</span>
+                </button>
+              </>
+            )}
 
             <div className="auth-footer-elite">
               <span>Pas encore de compte ?</span>

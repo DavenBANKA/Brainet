@@ -544,9 +544,15 @@ router.post('/change-password', authenticateToken, async (req, res) => {
 //   - compte email/password → confirmation = mot de passe actuel
 //   - compte Google (pas de password_hash) → confirmation = texte "SUPPRIMER"
 //
+// Identifiants :
+//   - JWT interne : req.user.userId === students.id (UUID PK)
+//   - JWT Firebase : req.user.userId === students.uid (Firebase UID, stocké séparément)
+//   On résout les deux : lookup par uid puis fallback par id.
+//
 // Cascade :
-//   - 13 tables FK-ent à students(id) ON DELETE CASCADE → automatique via Postgres
+//   - 13 tables FK-ent à students(id) ON DELETE CASCADE → Postgres
 //   - Tables sociales/messaging sans FK (author_id, user_id, sender_id…) → nettoyage manuel
+//     avec les DEUX valeurs (id ET uid) car certaines tables stockent l'un, d'autres l'autre.
 router.delete('/account', authenticateToken, async (req, res) => {
   try {
     const { confirmation } = req.body;
@@ -559,13 +565,21 @@ router.delete('/account', authenticateToken, async (req, res) => {
       return res.status(400).json({ error: 'Confirmation requise' });
     }
 
-    const { data: student, error: fetchError } = await supabase
+    // Résolution uid (Google) → id (email/password) pour couvrir les deux schémas.
+    let { data: student, error: fetchError } = await supabase
       .from('students')
-      .select('id, email, password_hash, avatar_url')
-      .eq('id', userId)
+      .select('id, uid, password_hash')
+      .eq('uid', userId)
       .maybeSingle();
-
     if (fetchError) throw fetchError;
+    if (!student) {
+      ({ data: student, error: fetchError } = await supabase
+        .from('students')
+        .select('id, uid, password_hash')
+        .eq('id', userId)
+        .maybeSingle());
+      if (fetchError) throw fetchError;
+    }
     if (!student) {
       return res.status(404).json({ error: 'Compte introuvable' });
     }
@@ -583,21 +597,40 @@ router.delete('/account', authenticateToken, async (req, res) => {
       }
     }
 
-    // Nettoyage manuel des tables sociales/messaging sans FK cascade vers students.
-    // Erreurs non bloquantes : on log et on continue pour que la suppression du compte
-    // aboutisse même si une table tierce est temporairement indisponible.
+    // Identifiants utilisés dans le reste du schéma — selon la table, c'est soit
+    // students.id (UUID PK) soit students.uid (Firebase UID). On utilise les deux.
+    const ids = [student.id, student.uid].filter((v) => v != null && v !== '');
+
+    // Nettoyage manuel des tables sociales/messaging/recommandation sans FK cascade.
+    // Erreurs non bloquantes : on log et on continue pour que la suppression aboutisse.
     const cleanupOps = [
-      supabase.from('social_posts').delete().eq('author_id', userId),
-      supabase.from('social_likes').delete().eq('user_id', userId),
-      supabase.from('social_comments').delete().eq('author_id', userId),
-      supabase.from('direct_messages').delete().eq('sender_id', userId),
-      supabase.from('conversation_participants').delete().eq('user_id', userId),
-      supabase.from('group_posts').delete().eq('author_id', userId)
+      ['social_posts', 'author_id', ids],
+      ['social_likes', 'user_id', ids],
+      ['social_comments', 'author_id', ids],
+      ['direct_messages', 'sender_id', ids],
+      ['conversation_participants', 'user_id', ids],
+      ['group_posts', 'author_id', ids],
+      // Abonnements (réseau social)
+      ['social_follows', 'follower_id', ids],
+      ['social_follows', 'following_id', ids],
+      // Notifications push (table indexée par Firebase UID = students.uid)
+      ['push_device_tokens', 'student_uid', ids],
+      // Badges et intérêts (recommandations)
+      ['badge_subscriptions', 'user_id', ids],
+      ['user_interests', 'user_id', ids]
     ];
-    const cleanupResults = await Promise.allSettled(cleanupOps);
+    const cleanupResults = await Promise.allSettled(
+      cleanupOps.map(([table, col, vals]) =>
+        supabase.from(table).delete().in(col, vals)
+      )
+    );
     cleanupResults.forEach((r, i) => {
       if (r.status === 'rejected' || r.value?.error) {
-        console.warn(`[delete-account] cleanup step ${i} warning:`, r.reason || r.value?.error);
+        const [table, col] = cleanupOps[i];
+        console.warn(
+          `[delete-account] cleanup ${table}.${col} warning:`,
+          r.reason || r.value?.error
+        );
       }
     });
 
@@ -605,15 +638,19 @@ router.delete('/account', authenticateToken, async (req, res) => {
     const { error: deleteError } = await supabase
       .from('students')
       .delete()
-      .eq('id', userId);
+      .eq('id', student.id);
 
     if (deleteError) throw deleteError;
 
-    console.log(`[delete-account] student=${userId} email=${student.email} deleted`);
+    // Audit minimal : aucune donnée personnelle (email, uid Firebase) — uniquement
+    // la PK interne, qui ne référence plus rien après la suppression.
+    console.log(`[delete-account] student id=${student.id} deleted`);
     res.json({ message: 'Compte supprimé définitivement' });
   } catch (error) {
+    // L'erreur brute peut contenir du détail interne (nom de table, contrainte,
+    // hint RLS) — on log côté serveur et on renvoie un message générique au client.
     console.error('Delete account error:', error);
-    res.status(500).json({ error: error.message || 'Erreur lors de la suppression du compte' });
+    res.status(500).json({ error: 'Erreur lors de la suppression du compte' });
   }
 });
 

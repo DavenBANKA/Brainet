@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -161,11 +163,17 @@ class WebViewUtils {
     await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
     await controller.enableZoom(false);
 
-    // User-Agent custom : identifie l'app native (utile backend + Apple review).
+    // Plateforme runtime — utilisée par le web pour masquer Google Sign-In sur iOS
+    // (exigence Apple Guideline 4.8 — Sign in with Apple requis sinon).
+    final os = Platform.isIOS ? 'ios' : (Platform.isAndroid ? 'android' : 'other');
+
+    // User-Agent custom : identifie l'app native (utile backend + détection iOS web).
+    // Le suffixe BrainetApp-ios/android est la source de vérité côté frontend car
+    // c'est synchrone sur 1er render (le marqueur JS arrive après loadRequest).
     final ua =
         'Mozilla/5.0 (Linux; Android 10; fr-FR) AppleWebKit/537.36 '
         '(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 '
-        'BrainetApp/$appVersion';
+        'BrainetApp/$appVersion BrainetApp-$os/$appVersion';
     await controller.setUserAgent(ua);
 
     await controller.runJavaScript('''
@@ -178,7 +186,11 @@ class WebViewUtils {
         });
       }
       // Marqueur pour que la PWA puisse détecter qu'elle tourne dans l'app native.
-      window.__BRAINET_NATIVE__ = { platform: 'flutter', version: '$appVersion' };
+      window.__BRAINET_NATIVE__ = {
+        platform: 'flutter',
+        os: '$os',
+        version: '$appVersion'
+      };
     ''');
 
     debugPrint('   UA : $ua');

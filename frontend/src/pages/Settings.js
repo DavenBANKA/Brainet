@@ -30,7 +30,9 @@ import {
   ShieldCheck,
   Smartphone,
   Eye,
-  EyeOff
+  EyeOff,
+  Trash2,
+  AlertTriangle
 } from 'lucide-react';
 import { getAvatarUrl } from '../utils/imageUtils';
 import './Settings.css';
@@ -75,6 +77,39 @@ const Settings = () => {
     newPassword: '',
     confirmPassword: ''
   });
+
+  // Suppression de compte (Apple 5.1.1(v) + IPDCP) — re-auth requise.
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const isGoogleUser =
+    auth?.currentUser?.providerData?.some?.((p) => p.providerId === 'google.com') &&
+    !auth?.currentUser?.providerData?.some?.((p) => p.providerId === 'password');
+
+  const handleDeleteAccount = async () => {
+    setDeleteError('');
+    if (!deleteConfirmation) {
+      setDeleteError(isGoogleUser ? 'Tapez SUPPRIMER pour confirmer' : 'Mot de passe requis');
+      return;
+    }
+    setIsDeleting(true);
+    try {
+      await axios.delete('/auth/account', {
+        data: { confirmation: deleteConfirmation }
+      });
+      // Tout est effacé côté serveur — on déconnecte et on rentre à l'accueil.
+      await logout();
+      navigate('/', { replace: true });
+    } catch (err) {
+      const msg =
+        err?.response?.data?.error ||
+        err?.message ||
+        'Erreur lors de la suppression du compte';
+      setDeleteError(msg);
+      setIsDeleting(false);
+    }
+  };
 
   const [showPasswords, setShowPasswords] = useState({
     current: false,
@@ -491,6 +526,24 @@ const Settings = () => {
                         </div>
                       </div>
                     </div>
+
+                    <div className="settings-form-card" style={{ marginTop: '24px', borderColor: '#fecaca', background: '#fef2f2' }}>
+                      <h3 className="settings-menu-section-title" style={{ margin: '0 0 8px 0', color: '#b91c1c', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <AlertTriangle size={18} />
+                        <span>Zone de danger</span>
+                      </h3>
+                      <p style={{ margin: '0 0 16px 0', fontSize: '0.875rem', color: '#7f1d1d', lineHeight: 1.5 }}>
+                        La suppression de votre compte est définitive et irréversible. Vos posts, commentaires, messages, communautés et toutes vos données seront effacés immédiatement.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => { setDeleteConfirmation(''); setDeleteError(''); setDeleteModalOpen(true); }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 18px', borderRadius: '10px', border: '1px solid #b91c1c', background: '#fff', color: '#b91c1c', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}
+                      >
+                        <Trash2 size={18} />
+                        <span>Supprimer définitivement mon compte</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -672,6 +725,24 @@ const Settings = () => {
                       </div>
                     </div>
                   </div>
+
+                  <div className="settings-form-card" style={{ marginTop: '20px', borderColor: '#fecaca', background: '#fef2f2' }}>
+                    <h3 className="settings-menu-section-title" style={{ margin: '0 0 8px 0', color: '#b91c1c', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <AlertTriangle size={18} />
+                      <span>Zone de danger</span>
+                    </h3>
+                    <p style={{ margin: '0 0 14px 0', fontSize: '0.85rem', color: '#7f1d1d', lineHeight: 1.5 }}>
+                      La suppression de votre compte est définitive et irréversible. Vos posts, commentaires, messages, communautés et toutes vos données seront effacés immédiatement.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => { setDeleteConfirmation(''); setDeleteError(''); setDeleteModalOpen(true); }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', borderRadius: '10px', border: '1px solid #b91c1c', background: '#fff', color: '#b91c1c', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', width: '100%', justifyContent: 'center' }}
+                    >
+                      <Trash2 size={18} />
+                      <span>Supprimer mon compte</span>
+                    </button>
+                  </div>
                 </div>
                 {renderLogoutBtn()}
               </div>
@@ -686,6 +757,72 @@ const Settings = () => {
         <div className={`settings-feedback-toast ${feedback.type}`}>
           {feedback.message}
         </div>
+      )}
+
+      {deleteModalOpen && createPortal(
+        <div
+          onClick={() => !isDeleting && setDeleteModalOpen(false)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ background: '#fff', borderRadius: '16px', maxWidth: '440px', width: '100%', padding: '24px', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#fef2f2', color: '#b91c1c', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <AlertTriangle size={22} />
+              </div>
+              <h2 style={{ margin: 0, fontSize: '1.15rem', color: '#111827' }}>Supprimer définitivement votre compte ?</h2>
+            </div>
+
+            <p style={{ margin: '0 0 12px 0', fontSize: '0.9rem', color: '#374151', lineHeight: 1.5 }}>
+              Cette action est <strong>irréversible</strong>. Seront effacés immédiatement :
+            </p>
+            <ul style={{ margin: '0 0 16px 18px', padding: 0, fontSize: '0.85rem', color: '#4b5563', lineHeight: 1.7 }}>
+              <li>Votre profil, photo et informations personnelles</li>
+              <li>Vos posts, commentaires et likes</li>
+              <li>Vos conversations et messages privés</li>
+              <li>Vos inscriptions, certificats et progressions de cours</li>
+              <li>Vos abonnements et communautés rejointes</li>
+            </ul>
+
+            <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+              {isGoogleUser ? 'Tapez SUPPRIMER pour confirmer' : 'Tapez votre mot de passe pour confirmer'}
+            </label>
+            <input
+              type={isGoogleUser ? 'text' : 'password'}
+              value={deleteConfirmation}
+              onChange={(e) => { setDeleteConfirmation(e.target.value); setDeleteError(''); }}
+              placeholder={isGoogleUser ? 'SUPPRIMER' : '••••••••'}
+              disabled={isDeleting}
+              autoFocus
+              style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: `1px solid ${deleteError ? '#b91c1c' : '#d1d5db'}`, fontSize: '0.95rem', outline: 'none', boxSizing: 'border-box' }}
+            />
+            {deleteError && (
+              <p style={{ margin: '8px 0 0 0', fontSize: '0.8rem', color: '#b91c1c' }}>{deleteError}</p>
+            )}
+
+            <div style={{ display: 'flex', gap: '10px', marginTop: '20px', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => setDeleteModalOpen(false)}
+                disabled={isDeleting}
+                style={{ padding: '10px 18px', borderRadius: '10px', border: '1px solid #d1d5db', background: '#fff', color: '#374151', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={isDeleting || !deleteConfirmation}
+                style={{ padding: '10px 18px', borderRadius: '10px', border: 'none', background: '#b91c1c', color: '#fff', fontSize: '0.9rem', fontWeight: 600, cursor: (isDeleting || !deleteConfirmation) ? 'not-allowed' : 'pointer', opacity: (isDeleting || !deleteConfirmation) ? 0.6 : 1 }}
+              >
+                {isDeleting ? 'Suppression…' : 'Supprimer définitivement'}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );

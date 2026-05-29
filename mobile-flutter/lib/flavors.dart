@@ -59,7 +59,7 @@ class F {
       case Flavor.dev:
         return 'com.brainet.app.dev';
       case Flavor.prod:
-        return 'com.brainet.app';
+        return 'com.lebrainet.app';
     }
   }
 }

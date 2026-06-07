@@ -79,3 +79,4 @@ mobile-app/android/key.properties
 # Google Services (contient des clés API)
 google-services.json
 mobile-app/android/app/google-services.json
+.env.deployment

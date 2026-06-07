@@ -84,22 +84,19 @@ WantedBy=multi-user.target
 ```
 
 ### Etat courant valide (07 Juin 2026) — source de verite
-- LiveKit actif en systemd, expose en WS direct sur `ws://212.227.79.78:7880`
+- LiveKit actif en systemd, expose derriere Nginx (WSS) sur `wss://livekit.conseiluxlanguage.org`
+- Le port direct `7880` est FERMÉ via UFW (seul le port 443 Nginx est public pour le WebRTC signal).
 - Ollama actif en systemd sur `http://127.0.0.1:11434`
 - Modele disponible: `qwen3:8b`
-- UFW courant: `7880/tcp` OUVERT, `7881/tcp` OUVERT, `50000-50100/udp` OUVERT
-- IMPORTANT: la tentative de bascule WSS/Nginx a ete ANNULEE proprement faute de DNS disponible
+- UFW courant: `7881/tcp` OUVERT, `50000-50100/udp` OUVERT
 
 ### Journal court des dernieres operations (Juin 2026)
-1. Installation Ollama + activation systemd OK.
-2. Pull du modele `qwen3:8b` OK.
-3. Installation `livekit-server` v1.12.0 + service systemd OK.
-4. Premiere tentative WSS (`livekit.lebrainet.com`) preparee puis bloquee par `NXDOMAIN`.
-5. Revert execute:
-  - suppression vhost Nginx `livekit.lebrainet.com`
-  - restoration `bind_addresses: 0.0.0.0` dans `/etc/livekit/livekit.yaml`
-  - reouverture `7880/tcp` dans UFW
-6. Etat final confirme: mode WS direct par IP (pas de TLS/WSS tant que DNS absent).
+1. Configuration de WSS pour LiveKit achevee avec succes.
+2. Utilisation du domaine `livekit.conseiluxlanguage.org` au lieu de `.lebrainet.com`.
+3. Resolution de l'erreur Certbot liee a l'IPv6 (enregistrement AAAA supprime de la zone DNS).
+4. Generation du certificat SSL Let's Encrypt reussie.
+5. Fichier `.env` mis a jour (local et VPS) avec `LIVEKIT_WS_URL=wss://livekit.conseiluxlanguage.org`.
+6. Token Github mis a jour dans `.env.deployment` (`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`).
 
 ### Commandes de verification rapide (future session)
 ```bash
@@ -113,54 +110,24 @@ curl -s -o /dev/null -w 'livekit_http=%{http_code}\n' http://127.0.0.1:7880/
 
 ---
 
-## A FAIRE — Production WSS LiveKit (en attente enregistrement DNS)
+## Configuration de Production WSS LiveKit (Terminée)
 
-### Objectif
-Passer LiveKit de `ws://IP:7880` (non securise) a `wss://livekit.lebrainet.com` (HTTPS/WSS)
+### Objectif Atteint
+LiveKit est passe de `ws://IP:7880` (non securise) a `wss://livekit.conseiluxlanguage.org` (HTTPS/WSS)
 pour usage web et mobile sans warning navigateur ni erreur mixed-content.
 
-### Etape unique bloquante: enregistrement DNS
-Creer dans la zone DNS de lebrainet.com (hebergeur de domaine):
-- Type: A
-- Nom: `livekit`
-- Valeur: `212.227.79.78`
-- TTL: 300
+### Details techniques de la bascule
+- `livekit.yaml` ecoute desormais sur `127.0.0.1` au lieu de `0.0.0.0`.
+- Vhost Nginx pour `livekit.conseiluxlanguage.org` cree et redirige vers `127.0.0.1:7880`.
+- Certificat TLS (Let's Encrypt) installe via Certbot.
+- Port 7880 ferme sur le VPS via `ufw`.
+- Variables d'environnement `LIVEKIT_WS_URL` mises a jour partout (Frontend/Mobile/Backend).
 
-### Procedure complete apres creation du DNS (a executer sur VPS)
-
-1. Modifier `/etc/livekit/livekit.yaml`: changer `bind_addresses` de `0.0.0.0` a `127.0.0.1`
-2. Creer le vhost Nginx `/etc/nginx/sites-available/livekit.lebrainet.com`:
-```nginx
-server {
-    listen 80;
-    listen [::]:80;
-    server_name livekit.lebrainet.com;
-    location / {
-        proxy_pass http://127.0.0.1:7880;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 86400;
-        proxy_send_timeout 86400;
-    }
-}
-```
-3. Activer: `ln -sfn /etc/nginx/sites-available/livekit.lebrainet.com /etc/nginx/sites-enabled/`
-4. Recharger Nginx: `nginx -t && systemctl reload nginx`
-5. Emettre le certificat TLS: `certbot --nginx -d livekit.lebrainet.com --non-interactive --agree-tos -m admin@lebrainet.com --redirect`
-6. Fermer le port 7880 public: `ufw delete allow 7880/tcp`
-7. Mettre a jour LIVEKIT_WS_URL dans backend/.env: `LIVEKIT_WS_URL=wss://livekit.lebrainet.com`
-8. Verifier: `curl -I https://livekit.lebrainet.com` -> HTTP/2 200
-
-### Variables a mettre a jour dans backend/.env apres TLS
+### Variables actuelles dans backend/.env
 ```
 LIVEKIT_API_KEY=LK_45701c5f
 LIVEKIT_API_SECRET=da7e9e28178b007edbc00539be3a1b5bf048f8ba636f86dc
-LIVEKIT_WS_URL=wss://livekit.lebrainet.com
+LIVEKIT_WS_URL=wss://livekit.conseiluxlanguage.org
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen3:8b
 ```
@@ -532,8 +499,8 @@ Voir README.md pour le script complet avec verification post-cleanup.
 8. **Push**: `git push origin vps-deploy` (JAMAIS main)
 9. **Restore Local**: `git stash pop` pour restaurer modifs locales apres push
 
-### Nouveau Token GitHub (21 Mai 2026)
-Token actuel: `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`
+### Nouveau Token GitHub (07 Juin 2026)
+Token actuel: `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`
 Stocke dans: `.env.deployment` (local) ou via ssh-key (VPS recommande)
 
 ---

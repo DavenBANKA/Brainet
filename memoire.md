@@ -8,6 +8,7 @@
 - Installe via le script officiel: `curl -fsSL https://ollama.com/install.sh | sh`
 - Service systemd actif et enabled: `ollama.service` (demarre au boot, relance auto)
 - API locale: `http://127.0.0.1:11434`
+- API publique HTTPS: `https://ollama.conseiluxlanguage.org` (Reverse Proxy Nginx)
 - Mode: CPU-only (pas de GPU sur ce VPS)
 - Commandes utiles:
   - `systemctl status ollama`
@@ -86,7 +87,7 @@ WantedBy=multi-user.target
 ### Etat courant valide (07 Juin 2026) — source de verite
 - LiveKit actif en systemd, expose derriere Nginx (WSS) sur `wss://livekit.conseiluxlanguage.org`
 - Le port direct `7880` est FERMÉ via UFW (seul le port 443 Nginx est public pour le WebRTC signal).
-- Ollama actif en systemd sur `http://127.0.0.1:11434`
+- Ollama actif en systemd sur `http://127.0.0.1:11434` et exposé via `https://ollama.conseiluxlanguage.org`
 - Modele disponible: `qwen3:8b`
 - UFW courant: `7881/tcp` OUVERT, `50000-50100/udp` OUVERT
 
@@ -96,7 +97,9 @@ WantedBy=multi-user.target
 3. Resolution de l'erreur Certbot liee a l'IPv6 (enregistrement AAAA supprime de la zone DNS).
 4. Generation du certificat SSL Let's Encrypt reussie.
 5. Fichier `.env` mis a jour (local et VPS) avec `LIVEKIT_WS_URL=wss://livekit.conseiluxlanguage.org`.
-6. Token Github mis a jour dans `.env.deployment` (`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`).
+6. Token Github mis a jour dans `.env.deployment` (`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`).
+7. Création du sous-domaine `ollama.conseiluxlanguage.org` pour séparer l'API Ollama, sécurisé avec Certbot Let's Encrypt.
+8. Mise à jour de `OLLAMA_BASE_URL` dans le backend.
 
 ### Commandes de verification rapide (future session)
 ```bash
@@ -107,6 +110,19 @@ ss -lntup | grep -E ':7880|:7881|:11434'
 ufw status | grep -E '7880|7881|50000:50100'
 curl -s -o /dev/null -w 'livekit_http=%{http_code}\n' http://127.0.0.1:7880/
 ```
+
+---
+
+## Configuration de Production HTTPS Ollama (Terminée)
+
+### Objectif Atteint
+Ollama est passé de `http://127.0.0.1:11434` (local/interne) à `https://ollama.conseiluxlanguage.org` (HTTPS public sécurisé) pour un accès distant propre et une architecture scindée.
+
+### Details techniques de la bascule
+- Vhost Nginx pour `ollama.conseiluxlanguage.org` créé et configuré en reverse proxy vers `127.0.0.1:11434`.
+- Certificat TLS (Let's Encrypt) installé via Certbot.
+- Variable d'environnement `OLLAMA_BASE_URL` mise à jour dans le `backend/.env` (local et VPS).
+- PM2 redémarré sur le VPS pour appliquer les changements.
 
 ---
 
@@ -128,7 +144,7 @@ pour usage web et mobile sans warning navigateur ni erreur mixed-content.
 LIVEKIT_API_KEY=LK_45701c5f
 LIVEKIT_API_SECRET=da7e9e28178b007edbc00539be3a1b5bf048f8ba636f86dc
 LIVEKIT_WS_URL=wss://livekit.conseiluxlanguage.org
-OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_BASE_URL=https://ollama.conseiluxlanguage.org
 OLLAMA_MODEL=qwen3:8b
 ```
 
@@ -500,7 +516,7 @@ Voir README.md pour le script complet avec verification post-cleanup.
 9. **Restore Local**: `git stash pop` pour restaurer modifs locales apres push
 
 ### Nouveau Token GitHub (07 Juin 2026)
-Token actuel: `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`
+Token actuel: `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`
 Stocke dans: `.env.deployment` (local) ou via ssh-key (VPS recommande)
 
 ---

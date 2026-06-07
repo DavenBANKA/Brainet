@@ -1,5 +1,172 @@
 # Memoire Projet - Brainet (vps-deploy)
 
+## INSTALLATION LIVEKIT + OLLAMA (04 Juin 2026)
+
+### Ce qui a ete installe sur le VPS
+
+#### Ollama
+- Installe via le script officiel: `curl -fsSL https://ollama.com/install.sh | sh`
+- Service systemd actif et enabled: `ollama.service` (demarre au boot, relance auto)
+- API locale: `http://127.0.0.1:11434`
+- Mode: CPU-only (pas de GPU sur ce VPS)
+- Commandes utiles:
+  - `systemctl status ollama`
+  - `ollama list` — voir les modeles installes
+  - `ollama pull <modele>` — telecharger un modele
+
+#### Modele Qwen3 8B
+- Telecharge via: `ollama pull qwen3:8b`
+- Taille: 5.2 GB
+- Stocke dans: `/usr/share/ollama/.ollama/models`
+- Test: `ollama run qwen3:8b "ta question"`
+- Latence elevee car CPU-only, prevoir des delais de reponse plus longs qu'avec un GPU
+
+#### LiveKit Server
+- Version installee: 1.12.0
+- Binaire: `/usr/local/bin/livekit-server`
+- Config: `/etc/livekit/livekit.yaml` (permissions root:livekit, mode 640)
+- Service systemd actif et enabled: `livekit.service` (demarre au boot, relance auto)
+- Commandes utiles:
+  - `systemctl status livekit`
+  - `systemctl restart livekit`
+  - `journalctl -u livekit -f` — logs en temps reel
+
+### Configuration LiveKit actuelle (etat stable en attente WSS)
+- Ecoute sur: `0.0.0.0:7880` (WS direct sans TLS)
+- TCP RTC: port `7881`
+- Plage UDP WebRTC: `50000-50100`
+- IP externe: detectee automatiquement via STUN (`212.227.79.78`)
+- Connexion client: `ws://212.227.79.78:7880`
+
+### Credentials LiveKit
+- LIVEKIT_API_KEY: `LK_45701c5f`
+- LIVEKIT_API_SECRET: `da7e9e28178b007edbc00539be3a1b5bf048f8ba636f86dc`
+- LIVEKIT_WS_URL (temporaire): `ws://212.227.79.78:7880`
+
+### Ports UFW ouverts pour LiveKit
+- 7880/tcp — signal WebSocket (a fermer quand WSS Nginx active)
+- 7881/tcp — RTC TCP
+- 50000-50100/udp — WebRTC media
+
+### Fichier de configuration LiveKit (/etc/livekit/livekit.yaml)
+```yaml
+port: 7880
+bind_addresses:
+  - "0.0.0.0"
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  use_external_ip: true
+keys:
+  LK_45701c5f: da7e9e28178b007edbc00539be3a1b5bf048f8ba636f86dc
+logging:
+  level: info
+```
+
+### Fichier service systemd LiveKit (/etc/systemd/system/livekit.service)
+```
+[Unit]
+Description=LiveKit Server
+After=network.target
+
+[Service]
+User=livekit
+Group=livekit
+WorkingDirectory=/var/lib/livekit
+ExecStart=/usr/local/bin/livekit-server --config /etc/livekit/livekit.yaml
+Restart=always
+RestartSec=5
+LimitNOFILE=500000
+
+[Install]
+WantedBy=multi-user.target
+```
+
+### Etat courant valide (07 Juin 2026) — source de verite
+- LiveKit actif en systemd, expose en WS direct sur `ws://212.227.79.78:7880`
+- Ollama actif en systemd sur `http://127.0.0.1:11434`
+- Modele disponible: `qwen3:8b`
+- UFW courant: `7880/tcp` OUVERT, `7881/tcp` OUVERT, `50000-50100/udp` OUVERT
+- IMPORTANT: la tentative de bascule WSS/Nginx a ete ANNULEE proprement faute de DNS disponible
+
+### Journal court des dernieres operations (Juin 2026)
+1. Installation Ollama + activation systemd OK.
+2. Pull du modele `qwen3:8b` OK.
+3. Installation `livekit-server` v1.12.0 + service systemd OK.
+4. Premiere tentative WSS (`livekit.lebrainet.com`) preparee puis bloquee par `NXDOMAIN`.
+5. Revert execute:
+  - suppression vhost Nginx `livekit.lebrainet.com`
+  - restoration `bind_addresses: 0.0.0.0` dans `/etc/livekit/livekit.yaml`
+  - reouverture `7880/tcp` dans UFW
+6. Etat final confirme: mode WS direct par IP (pas de TLS/WSS tant que DNS absent).
+
+### Commandes de verification rapide (future session)
+```bash
+systemctl is-active livekit
+systemctl is-active ollama
+ollama list
+ss -lntup | grep -E ':7880|:7881|:11434'
+ufw status | grep -E '7880|7881|50000:50100'
+curl -s -o /dev/null -w 'livekit_http=%{http_code}\n' http://127.0.0.1:7880/
+```
+
+---
+
+## A FAIRE — Production WSS LiveKit (en attente enregistrement DNS)
+
+### Objectif
+Passer LiveKit de `ws://IP:7880` (non securise) a `wss://livekit.lebrainet.com` (HTTPS/WSS)
+pour usage web et mobile sans warning navigateur ni erreur mixed-content.
+
+### Etape unique bloquante: enregistrement DNS
+Creer dans la zone DNS de lebrainet.com (hebergeur de domaine):
+- Type: A
+- Nom: `livekit`
+- Valeur: `212.227.79.78`
+- TTL: 300
+
+### Procedure complete apres creation du DNS (a executer sur VPS)
+
+1. Modifier `/etc/livekit/livekit.yaml`: changer `bind_addresses` de `0.0.0.0` a `127.0.0.1`
+2. Creer le vhost Nginx `/etc/nginx/sites-available/livekit.lebrainet.com`:
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name livekit.lebrainet.com;
+    location / {
+        proxy_pass http://127.0.0.1:7880;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 86400;
+        proxy_send_timeout 86400;
+    }
+}
+```
+3. Activer: `ln -sfn /etc/nginx/sites-available/livekit.lebrainet.com /etc/nginx/sites-enabled/`
+4. Recharger Nginx: `nginx -t && systemctl reload nginx`
+5. Emettre le certificat TLS: `certbot --nginx -d livekit.lebrainet.com --non-interactive --agree-tos -m admin@lebrainet.com --redirect`
+6. Fermer le port 7880 public: `ufw delete allow 7880/tcp`
+7. Mettre a jour LIVEKIT_WS_URL dans backend/.env: `LIVEKIT_WS_URL=wss://livekit.lebrainet.com`
+8. Verifier: `curl -I https://livekit.lebrainet.com` -> HTTP/2 200
+
+### Variables a mettre a jour dans backend/.env apres TLS
+```
+LIVEKIT_API_KEY=LK_45701c5f
+LIVEKIT_API_SECRET=da7e9e28178b007edbc00539be3a1b5bf048f8ba636f86dc
+LIVEKIT_WS_URL=wss://livekit.lebrainet.com
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=qwen3:8b
+```
+
+---
+
 ## Regles de travail
 - Branche de travail et de deploiement: vps-deploy.
 - Main est intouchable pour le devops quotidien.
@@ -208,6 +375,20 @@ Voir README.md pour le script complet avec verification post-cleanup.
 - Verifier aussi qu'aucun nouveau fallback runtime ne reintroduit une lecture author vers `Utilisateur Brainet` par defaut dans le frontend.
 - Si un post affiche encore le fallback, c'est en general un ancien enregistrement orphelin, pas un bug des nouveaux posts.
 
+### Incident Groupes / Communautes 2026-05-10
+
+- Symptom: `Communauté créée` puis disparition apres refresh, et bouton `Rejoindre` qui revenait apres reload.
+- Cause racine: `studentService.getStudentGroups()` dependait encore d'une lecture fragile de `student_groups` avec embed FK, alors que la base prod renvoie surtout `student_id` / `group_id` et que certains contextes utilisent `uid` Firebase.
+- Correctif applique dans `backend/src/services/studentService.js`:
+  - requetes separees et UUID-safe sur `student_groups.student_id`;
+  - fallback legacy uniquement si `student_id` stocke encore un uid Firebase;
+  - hydratation manuelle des groupes depuis `organization_groups` via `group_id`;
+  - plus de dependance a un embed FK implicite pour afficher `Ouvrir` apres refresh.
+- Validation faite en prod le 10 Mai 2026:
+  - `CHK_COMM_TEST` reste en `Ouvrir` apres rechargement;
+  - groupe prive `UI Private Persist 20260510` reste visible apres refresh dans `Groupes privés`;
+  - la fiche du groupe expose bien les actions d'administration (`Ajouter des membres`, `Parametres`, `Voir les infos et les membres`).
+
 ### Incident Localhost 2026-04 (Detail Exhaustif)
 
 #### Symptomes observes
@@ -301,3 +482,84 @@ Voir README.md pour le script complet avec verification post-cleanup.
 - Local: `git fetch origin && git rev-list --left-right --count origin/main...vps-deploy`.
 - La valeur gauche doit etre `0` (aucun commit main manquant dans vps-deploy).
 - VPS: `git fetch <url-token> main vps-deploy` puis verifier `HEAD` = dernier commit `vps-deploy`.
+
+---
+
+## DEPLOYMENT MOBILE + FIXES NOTIFICATIONS (21 Mai 2026)
+
+### Commits Integres de Main
+- `98c9313` - Update SplashScreen styles and component
+- `fce97f4` - style: replace splash screen footer text with logo3 image
+- `60e7fc6` - fix: bulletproof notification system with fire-and-forget
+- `eacc486` - fix: resolve notification 500 error + improve UI responsiveness
+- `b493c8d` - fix: explicitly select views_count in social feed persistence
+- `07b74d4` - fix: ensure post views correctly persisted in database
+- `12b86dd` - fix: configuration des URLs de production pour l'application mobile
+
+### Structure Mobile Flutter Integree
+- Nouveau dossier: `mobile-flutter/`
+- Contient: Android (Kotlin/Gradle), iOS (Swift/Xcode), lib (Dart)
+- Flavors: `dev`, `prod` (build configs separees)
+- Config Google Sign-In: via `FIX_GOOGLE_SIGNIN_MOBILE.md`
+
+### URL Backend pour Mobile (a verifier dans le code)
+- Localisation probable: `mobile-flutter/lib/services/api_service.dart`
+- Variable: `baseUrl` ou `API_BASE_URL` (env ou config static)
+- Doit pointer vers: `https://lebrainet.com/api` en prod
+- Dev: peut utiliser `http://localhost:5000` ou `http://<machine-ip>:5000`
+- **Action:** Demander a ton collegue mobile d'activer les logs et confirmer l'URL utilisee
+
+### Ameliorations Notification System
+- Fire-and-forget queue implementee (resilience)
+- Pagination et batch processing (500 errors evites)
+- Logging/debug renforce
+
+### Fixes UI/UX
+- SplashScreen: logo3 remplace footer text
+- Composants dashboard/calendar/feedback ameliores
+
+### Procedure Merge Avec Conflits (Recap Complet)
+1. **Fetch + Detection**: `git fetch origin`, identifier commits sur `main` absents de `vps-deploy`
+2. **Stash Local**: `git stash push -m "reason" <fichiers>` pour preserves modifs locales
+3. **Merge**: `git merge --no-ff origin/main` depuis `vps-deploy`
+4. **Conflicts**: Git liste les fichiers en conflit (`UU`, `DU`, `UD`)
+5. **Resolution Intelligente**: 
+   - `git checkout --ours` pour garder nos correctifs critiques
+   - `git checkout --theirs` pour intégrer les nouvelles mises à jour
+   - `git rm` pour les fichiers supprimes volontairement
+6. **Validation Backend**: `node --check backend/src/<fichier>.js` pour chaque fichier touche
+7. **Commit**: `git commit --no-edit` pour conclure la merge
+8. **Push**: `git push origin vps-deploy` (JAMAIS main)
+9. **Restore Local**: `git stash pop` pour restaurer modifs locales apres push
+
+### Nouveau Token GitHub (21 Mai 2026)
+Token actuel: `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`
+Stocke dans: `.env.deployment` (local) ou via ssh-key (VPS recommande)
+
+---
+
+## CHECKLIST POUR NOUVELLE DISCUSSION (Fast Start)
+
+Avant d'ouvrir une nouvelle discussion avec l'agent:
+
+- [ ] Verifier l'etat actuel: `git log -n 3 origin/vps-deploy`
+- [ ] Identifier les nouvelles commits sur `main`: `git log origin/main..origin/vps-deploy --oneline`
+- [ ] Si besoin merge: utiliser la **Procedure Merge Avec Conflits** ci-dessus
+- [ ] Valider que le workspace local est clean: `git status`
+- [ ] Copier le **commit hash** de `origin/vps-deploy` pour reference
+- [ ] Si deployement VPS requis: preparer la list des fichiers changed
+
+### Variables Clés a Préparer pour la Nouvelle Discussion
+- **VPS IP/User**: `212.227.79.78` / `root`
+- **VPS DB**: `brainet_db` / `brainet_app` (user applicatif)
+- **Token GitHub**: Consulter `.env.deployment` avant chaque merge (regenerer si expire)
+- **Branches Principales**: `main` (read-only collegue), `vps-deploy` (prod)
+- **Ordre Immutable**: main -> vps-deploy (jamais inverse)
+
+### Points Critiques a Ne Pas Oublier
+1. **JAMAIS push sur `main`** - seulement pull/read
+2. **Toujours merger `main -> vps-deploy`** - pas l'inverse
+3. **Valider backend syntax** apres resolution conflits - `node --check`
+4. **Tester API locale** avant deploiement VPS
+5. **Token GitHub** peut expirer - revalidate avant merge si session longue
+6. **Mobile Flutter config** - verifier que dev/prod API endpoints sont corrects dans les builds AAB

@@ -124,6 +124,18 @@ Ollama est passé de `http://127.0.0.1:11434` (local/interne) à `https://ollama
 - Variable d'environnement `OLLAMA_BASE_URL` mise à jour dans le `backend/.env` (local et VPS).
 - PM2 redémarré sur le VPS pour appliquer les changements.
 
+### Incident Ollama 403 (08 Juin 2026)
+- **Symptôme** : L'API `https://ollama.conseiluxlanguage.org/api/tags` retournait une erreur `403 Forbidden` depuis l'extérieur, alors qu'Ollama tournait bien en local sur le VPS.
+- **Cause** : Ollama bloquait les requêtes externes (CORS) et rejetait les requêtes dont le header `Host` ne correspondait pas à localhost.
+- **Résolution** :
+  1. Ajout de `Environment="OLLAMA_ORIGINS=*"` dans `/etc/systemd/system/ollama.service` pour autoriser le CORS.
+  2. Modification de Nginx (`/etc/nginx/sites-available/ollama.conseiluxlanguage.org`) : remplacement de `proxy_set_header Host $host;` par `proxy_set_header Host localhost:11434;` pour contourner le filtrage interne de l'hôte par Ollama.
+  3. Redémarrage de `ollama` et rechargement de `nginx`. L'API est désormais 100% fonctionnelle en public.
+
+### Vérification LiveKit (08 Juin 2026)
+- Vérification que `https://livekit.conseiluxlanguage.org/` répond `OK` et que le service websocket WSS est pleinement opérationnel.
+- Le flux Nginx `wss://` -> `127.0.0.1:7880` fonctionne parfaitement.
+
 ---
 
 ## Configuration de Production WSS LiveKit (Terminée)

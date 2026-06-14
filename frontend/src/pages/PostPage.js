@@ -140,6 +140,31 @@ const PostPage = () => {
     const postUrl = `${window.location.origin}/post/${postId}?${utm}`;
     const ogType = post.media_type === 'video' ? 'video.other' : 'article';
 
+    // JSON-LD pour le post
+    const postSchema = {
+        "@context": "https://schema.org",
+        "@type": "SocialMediaPosting",
+        "headline": postTitle,
+        "description": postDescription,
+        "articleBody": post.content,
+        "author": {
+            "@type": "Person",
+            "name": authorName,
+            "url": `${window.location.origin}/dashboard/profile/${post.author_id}`
+        },
+        "datePublished": post.created_at,
+        "image": postImage,
+        "url": postUrl,
+        "publisher": {
+            "@type": "Organization",
+            "name": "Brainet",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://www.lebrainet.com/logo.png"
+            }
+        }
+    };
+
     return (
         <>
             <SEO 
@@ -149,6 +174,7 @@ const PostPage = () => {
                 url={postUrl}
                 type={ogType}
                 author={authorName}
+                schema={postSchema}
             />
             {/* Le contenu sera remplacé par la redirection */}
             <div style={{ 

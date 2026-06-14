@@ -162,7 +162,7 @@ export function buildOpenGraphHtml(post, opts) {
     const description =
         rawContent.length > 0
             ? rawContent.slice(0, 220) + (rawContent.length > 220 ? '…' : '')
-            : 'Publication sur Brainet — réseau social professionnel et apprentissage.';
+            : 'Publication sur Brainet — le réseau social professionnel.';
 
     const mediaType = (post.media_type || 'text').toLowerCase();
     let ogType = 'article';
@@ -173,25 +173,45 @@ export function buildOpenGraphHtml(post, opts) {
     let videoHeight = '720';
 
     const authorPic = resolveMediaUrl(post.author?.avatar_url, apiPublicBase);
+    const authorNameForOg = post.author
+        ? `${post.author.first_name || ''} ${post.author.last_name || ''}`.trim() || 'Brainet'
+        : 'Brainet';
+
+    // Helper : construit l'URL de l'image OG dynamique (PNG) pour les posts sans media
+    function buildDynamicOgImageUrl(type, extra = {}) {
+        const params = new URLSearchParams({
+            type,
+            author: authorNameForOg,
+            content: (post.content || '').substring(0, 150),
+            group: post.group?.name || '',
+            ...extra
+        });
+        return `${apiPublicBase}/api/og-image?${params.toString()}`;
+    }
 
     // VIDÉO - Style YouTube
     if (mediaType === 'video' && post.media_url) {
         ogType = 'video.other';
         ogVideo = resolveMediaUrl(post.media_url, apiPublicBase);
         
-        // Utiliser une miniature si disponible, sinon avatar de l'auteur
+        // 1) Vérifier thumbnail_url en BDD
+        // 2) Sinon, essayer le thumbnail auto-généré (_thumb.jpg) sur le meme path
+        // 3) Dernier recours : image OG dynamique PNG
         if (post.thumbnail_url) {
             ogImage = resolveMediaUrl(post.thumbnail_url, apiPublicBase);
         } else {
-            // Générer une image de prévisualisation professionnelle pour la vidéo
-            ogImage = authorPic || DEFAULT_OG_IMAGE;
+            // Essayer le thumbnail auto-généré : si video = /uploads/xxx.mp4 → thumbnail = /uploads/xxx_thumb.jpg
+            const videoPath = String(post.media_url || '');
+            const thumbPath = videoPath.replace(/\.[^/.]+$/, '_thumb.jpg');
+            ogImage = resolveMediaUrl(thumbPath, apiPublicBase);
+            console.log('[OG] Video - trying auto thumbnail:', ogImage);
         }
         
         const lower = (post.media_url || '').toLowerCase();
         if (lower.includes('.webm')) ogVideoType = 'video/webm';
         else if (lower.includes('.mov')) ogVideoType = 'video/quicktime';
         
-        console.log('[OG] Video post - Using thumbnail or author pic');
+        console.log('[OG] Video post - Using thumbnail:', ogImage);
     } 
     // IMAGES
     else if (mediaType === 'images' || mediaType === 'image') {
@@ -204,32 +224,30 @@ export function buildOpenGraphHtml(post, opts) {
             console.log('[OG] Fallback to author pic or default:', ogImage);
         }
     } 
-    // DOCUMENT - Prévisualisation professionnelle
+    // DOCUMENT - Image OG dynamique PNG
     else if (mediaType === 'document' || mediaType === 'pdf' || mediaType === 'application/pdf') {
-        // Utiliser l'avatar de l'auteur avec un badge document
-        ogImage = authorPic || DEFAULT_OG_IMAGE;
-        console.log('[OG] Document post - Using author pic');
+        ogImage = buildDynamicOgImageUrl('document', { filename: post.media_url?.split('/').pop() || 'Document' });
+        console.log('[OG] Document post - Using dynamic OG image');
     }
-    // LOCALISATION - Carte/Pin
+    // LOCALISATION - Image OG dynamique PNG
     else if (mediaType === 'location' || post.location) {
-        // Utiliser l'avatar de l'auteur avec un badge localisation
-        ogImage = authorPic || DEFAULT_OG_IMAGE;
-        console.log('[OG] Location post - Using author pic');
+        const loc = post.location;
+        ogImage = buildDynamicOgImageUrl('location', { address: loc ? `${loc.latitude},${loc.longitude}` : '' });
+        console.log('[OG] Location post - Using dynamic OG image');
     }
-    // TEXTE - Prévisualisation élégante
+    // TEXTE - Image OG dynamique PNG
     else if (mediaType === 'text' || !mediaType) {
-        // Utiliser l'avatar de l'auteur pour les posts texte
-        ogImage = authorPic || DEFAULT_OG_IMAGE;
-        console.log('[OG] Text post - Using author pic');
+        ogImage = buildDynamicOgImageUrl('text');
+        console.log('[OG] Text post - Using dynamic OG image');
     }
-    // REPOST
+    // REPOST - Image OG dynamique PNG
     else if (mediaType === 'repost') {
-        ogImage = authorPic || DEFAULT_OG_IMAGE;
-        console.log('[OG] Repost - Using author pic');
+        ogImage = buildDynamicOgImageUrl('text');
+        console.log('[OG] Repost - Using dynamic OG image');
     }
-    // AUTRES
+    // AUTRES - Image OG dynamique PNG
     else {
-        ogImage = authorPic || DEFAULT_OG_IMAGE;
+        ogImage = buildDynamicOgImageUrl('text');
     }
 
     const safeTitle = escapeHtml(titleBase);

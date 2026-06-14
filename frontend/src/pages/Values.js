@@ -1,79 +1,53 @@
 import React from 'react';
-import { Heart, Shield, Users, Lightbulb, Rocket, CheckCircle2, ArrowRight } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import PublicNav from '../components/PublicNav';
-import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
-import './SolutionPages.css';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 
 const Values = () => {
-  const navigate = useNavigate();
-
   return (
-    <div className="solution-page-pro">
-      <SEO 
-        title="Nos Valeurs"
-        description="Les valeurs de Brainet : excellence radicale, innovation souveraine, inclusion d'élite et transparence auditée. Une gouvernance éthique et technologique au service de l'expertise."
+    <div className="legal-page">
+      <SEO
+        title="Nos Valeurs | Brainet"
+        description="Les valeurs de Brainet : excellence radicale, innovation souveraine, inclusion d'élite et transparence auditée."
         url="https://www.lebrainet.com/values"
       />
-      <PublicNav />
+      <div className="legal-page__inner">
+        <header className="legal-page__hero">
+          <div className="legal-page__hero-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+          <h1>Nos Valeurs</h1>
+          <p className="legal-page__hero-sub">Les Piliers de notre Excellence</p>
+        </header>
 
-      {/* ðŸ›ï¸ ELITE HERO VALUES */}
-      <header className="solution-hero-hq">
-        <div className="hq-bg-mask">
-          <div className="hq-gradient-mask" style={{ background: 'var(--bg-tertiary)' }}></div>
-        </div>
-        <div className="container-hq">
-          <div className="badge-hq-elite">
-            <Heart size={12} />
-            <span>CORE PRINCIPLES</span>
-          </div>
-          <h1>Les Piliers de notre <span>Excellence</span>.</h1>
-          <p className="hq-lead">Une gouvernance É©thique et technologique au service de l'expertise souveraine.</p>
-        </div>
-      </header>
+        <section className="legal-page__section">
+          <h2>Core Principles</h2>
+          <p>Une gouvernance éthique et technologique au service de l'expertise souveraine.</p>
+        </section>
 
-      {/* ðŸ’Ž VALUES MATRIX */}
-      <section className="strategy-section-hq">
-        <div className="container-hq">
-          <div className="bento-matrix-mini">
-            <div className="bm-card">
-              <div className="icon-badge-pro blue"><Shield size={24} /></div>
-              <h4>Excellence Radicale</h4>
-              <p>ZÉ©ro compromis sur la rigueur acadÉ©mique et la prÉ©cision technologique.</p>
+        <section className="legal-page__section">
+          <h2>Les Quatre Piliers</h2>
+          <div className="legal-page__grid">
+            <div className="legal-page__card">
+              <h3>Excellence Radicale</h3>
+              <p>Zéro compromis sur la rigueur et la précision technologique. Chaque détail compte.</p>
             </div>
-            <div className="bm-card">
-              <div className="icon-badge-pro purple"><Lightbulb size={24} /></div>
-              <h4>Innovation Souveraine</h4>
-              <p>Utiliser l'IA pour libÉ©rer le potentiel humain, pas pour le remplacer.</p>
+            <div className="legal-page__card">
+              <h3>Innovation Souveraine</h3>
+              <p>Utiliser l'IA pour libérer le potentiel humain, pas pour le remplacer. La technologie au service de l'humain.</p>
             </div>
-            <div className="bm-card">
-              <div className="icon-badge-pro orange"><Users size={24} /></div>
-              <h4>Inclusion d'élite</h4>
-              <p>L'excellence pour tous, indÉ©pendamment des frontiÉ¨res gÉ©ographiques.</p>
+            <div className="legal-page__card">
+              <h3>Inclusion d'Élite</h3>
+              <p>L'excellence pour tous, indépendamment des frontières géographiques ou des moyens financiers.</p>
             </div>
-            <div className="bm-card">
-              <div className="icon-badge-pro green"><CheckCircle2 size={24} /></div>
-              <h4>Transparence AuditÉ©e</h4>
-              <p>Communication ouverte sur nos processus et rÉ©sultats certifiÉ©s.</p>
+            <div className="legal-page__card">
+              <h3>Transparence Auditée</h3>
+              <p>Communication ouverte sur nos processus et résultats certifiés. La confiance se gagne par la clarté.</p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ðŸ† VALUES CTA */}
-      <section className="vision-cta-hq">
-        <div className="container-hq">
-          <div className="cta-box-glass">
-            <h3>Alignez votre Futur.</h3>
-            <p>Rejoignez un É©cosystÉ¨me qui partage vos ambitions et respecte votre intÉ©gritÉ©.</p>
-            <button className="premium-button ripple" onClick={() => navigate('/register')}>
-              DÉ©marrer mon Ascension <ArrowRight size={20} />
-            </button>
-          </div>
+        <div className="legal-page__footer-contact">
+          <p>Alignez votre futur avec nos valeurs : <a href="mailto:contact@lebrainet.com">contact@lebrainet.com</a></p>
         </div>
-      </section>
-
+      </div>
       <PublicLegalStrip />
     </div>
   );

@@ -10,7 +10,9 @@ import {
     Heart,
     MessageCircle,
     Share2,
-    UserPlus
+    UserPlus,
+    Check,
+    XCircle
 } from 'lucide-react';
 import './NotificationCenter.css';
 import { useNavUnread } from '../context/NavUnreadContext';
@@ -55,6 +57,31 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
         }
     };
 
+    // Répondre à une invitation collab (accepter ou refuser)
+    const [collabResponding, setCollabResponding] = useState(new Set());
+
+    const handleCollabRespond = async (postId, notificationId, response) => {
+        if (collabResponding.has(notificationId)) return;
+        setCollabResponding(prev => new Set(prev).add(notificationId));
+        try {
+            await axios.post(`/social/posts/${postId}/collab/respond`, {
+                userId:   user.id,
+                userType: 'student',
+                response,
+            });
+            await axios.put(`/students/${user.id}/notifications/${notificationId}/read`);
+            await loadNotifications();
+        } catch (error) {
+            console.error('Collab respond error:', error);
+        } finally {
+            setCollabResponding(prev => {
+                const next = new Set(prev);
+                next.delete(notificationId);
+                return next;
+            });
+        }
+    };
+
     const markAsRead = async (notificationId) => {
         try {
             await axios.put(`/students/${user.id}/notifications/${notificationId}/read`);
@@ -83,10 +110,17 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
     const getIcon = (type) => {
         switch (type) {
             case 'like': return <Heart size={14} className="notif-type-icon like" fill="#ef4444" />;
+            case 'like_moment': return <Heart size={14} className="notif-type-icon like" fill="#fe2c55" />;
             case 'comment': return <MessageCircle size={14} className="notif-type-icon comment" />;
+            case 'comment_moment': return <MessageCircle size={14} className="notif-type-icon comment" style={{ color: '#fe2c55' }} />;
             case 'repost': return <Share2 size={14} className="notif-type-icon repost" />;
             case 'follow': return <UserPlus size={14} className="notif-type-icon follow" />;
             case 'group_invitation': return <Users size={14} className="notif-type-icon group" />;
+            case 'certification': return <span style={{ fontSize: 14 }}>🏆</span>;
+            case 'collab_invite':
+            case 'collab_accepted':
+            case 'collab_refused':
+            case 'collab_published': return <Users size={14} className="notif-type-icon collab" />;
             default: return <Bell size={14} className="notif-type-icon default" />;
         }
     };
@@ -121,7 +155,20 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
             ) : (
                 <div className="notif-list-scroll">
                     {notifications.map(n => (
-                        <div key={n.id} className={`notif-item-elite ${n.read ? 'read' : 'unread'}`} onClick={() => !n.read && markAsRead(n.id)}>
+        <div key={n.id} className={`notif-item-elite ${n.read ? 'read' : 'unread'} ${['certification','like_moment','comment_moment'].includes(n.type) && n.resource_id ? 'notif-item-clickable' : ''}`}
+                            onClick={() => {
+                                if (!n.read) markAsRead(n.id);
+                                if (n.type === 'certification' && n.resource_id) {
+                                    setShowNotifications(false);
+                                    navigate(`/dashboard?postId=${n.resource_id}`);
+                                }
+                                if ((n.type === 'like_moment' || n.type === 'comment_moment') && n.resource_id) {
+                                    setShowNotifications(false);
+                                    navigate(`/dashboard/moments?momentId=${n.resource_id}`);
+                                }
+                            }}
+                            style={['certification','like_moment','comment_moment'].includes(n.type) && n.resource_id ? { cursor: 'pointer' } : {}}
+                        >
                             <div className="notif-icon-box">
                                 {getIcon(n.type)}
                             </div>
@@ -139,6 +186,33 @@ const NotificationCenter = ({ user, variant = 'nav', mode = 'dropdown' }) => {
                                     }}>
                                         <Users size={12} /> Rejoindre le cercle
                                     </button>
+                                )}
+
+                                {!n.read && n.type === 'collab_invite' && n.resource_id && (
+                                    <div className="notif-collab-actions">
+                                        <button
+                                            className="notif-collab-btn notif-collab-btn--accept"
+                                            disabled={collabResponding.has(n.id)}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleCollabRespond(n.resource_id, n.id, 'accepted');
+                                            }}
+                                        >
+                                            <Check size={12} />
+                                            {collabResponding.has(n.id) ? '…' : 'Accepter'}
+                                        </button>
+                                        <button
+                                            className="notif-collab-btn notif-collab-btn--refuse"
+                                            disabled={collabResponding.has(n.id)}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleCollabRespond(n.resource_id, n.id, 'refused');
+                                            }}
+                                        >
+                                            <XCircle size={12} />
+                                            Refuser
+                                        </button>
+                                    </div>
                                 )}
                             </div>
                         </div>

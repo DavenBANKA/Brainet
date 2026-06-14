@@ -179,7 +179,7 @@ export const AuthProvider = ({ children }) => {
         }
       }
 
-      setTimeout(() => setLoading(false), 1500);
+      setLoading(false);
     });
 
     return () => unsubscribe();
@@ -350,6 +350,8 @@ export const AuthProvider = ({ children }) => {
     return user;
   };
 
+  const needsOnboarding = !!(user && !user.onboarding_completed && !user.username);
+
   const value = {
     user,
     role: user?.role || 'student',
@@ -360,7 +362,8 @@ export const AuthProvider = ({ children }) => {
     logout,
     updateUser,
     refreshUserProfile,
-    loading
+    loading,
+    needsOnboarding
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

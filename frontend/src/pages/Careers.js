@@ -50,7 +50,7 @@ const Careers = () => {
     <div className="info-page">
       <SEO 
         title="Carrières"
-        description="Rejoignez l'équipe Brainet. Postes ouverts en remote : ingénieur IA, développeur full stack, designer UX/UI. Construisons ensemble l'avenir de l'éducation en ligne en Afrique."
+        description="Rejoignez l'équipe Brainet. Postes ouverts en remote : ingénieur IA, développeur full stack, designer UX/UI. Construisons ensemble l'avenir des réseaux sociaux professionnels en Afrique."
         url="https://www.lebrainet.com/careers"
       />
       <PublicNav />
@@ -58,7 +58,7 @@ const Careers = () => {
       <div className="info-hero">
         <div className="info-hero-content">
           <h1>Rejoignez l'équipe Brainet</h1>
-          <p>Construisons ensemble l'avenir de l'éducation en ligne</p>
+          <p>Construisons ensemble l'avenir des réseaux sociaux professionnels</p>
         </div>
       </div>
 
@@ -69,20 +69,20 @@ const Careers = () => {
             <div className="benefit-card">
               <div className="benefit-icon">🏛️</div>
               <h3>Innovation</h3>
-              <p>Travaillez sur des technologies de pointe en IA et éducation</p>
+              <p>Travaillez sur des technologies de pointe en IA et réseaux sociaux</p>
             </div>
             <div className="benefit-card">
-              <div className="benefit-icon">Å’</div>
+              <div className="benefit-icon">🌍</div>
               <h3>Remote First</h3>
-              <p>Travaillez de n'importe oé¹ dans le monde</p>
+              <p>Travaillez de n'importe où dans le monde</p>
             </div>
             <div className="benefit-card">
-              <div className="benefit-icon">'œË†</div>
+              <div className="benefit-icon">🚀</div>
               <h3>Croissance</h3>
               <p>Développez vos compétences avec des formations continues</p>
             </div>
             <div className="benefit-card">
-              <div className="benefit-icon">'™°</div>
+              <div className="benefit-icon">💰</div>
               <h3>Rémunération</h3>
               <p>Salaires compétitifs et avantages attractifs</p>
             </div>
@@ -102,7 +102,7 @@ const Careers = () => {
                     <span className="position-tag">{position.type}</span>
                   </div>
                 </div>
-                <button className="position-apply">Postuler ' '™</button>
+                <button className="position-apply">Postuler »</button>
               </div>
             ))}
           </div>
@@ -110,7 +110,7 @@ const Careers = () => {
 
         <section className="cta-section">
           <h2>Vous ne trouvez pas le poste idéal ?</h2>
-          <p>Envoyez-nous une candidature spontanée, nous sommes toujours é  la recherche de talents</p>
+          <p>Envoyez-nous une candidature spontanée, nous sommes toujours à la recherche de talents</p>
           <button className="cta-button" onClick={() => navigate('/contact')}>
             Nous contacter
           </button>
@@ -123,4 +123,3 @@ const Careers = () => {
 };
 
 export default Careers;
-

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useNavigate, NavLink } from 'react-router-dom';
-import { Globe, Users, Plus, Search, TrendingUp, X, PlusCircle, Lock, ChevronLeft } from 'lucide-react';
+import { Globe, Users, Plus, Search, TrendingUp, X, PlusCircle, ChevronLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import EliteLoading from '../components/EliteLoading';
 import { getAvatarUrl } from '../utils/imageUtils';
 import { useHubCompactLayout } from '../hooks/useHubCompactLayout';
+import { useNavUnread } from '../context/NavUnreadContext';
 import './PrivateGroupsPage.css';
 import './Communities.css';
 
@@ -13,6 +14,7 @@ const Communities = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
     const compact = useHubCompactLayout();
+    const { clearSection } = useNavUnread();
     const [communities, setCommunities] = useState([]);
     const [myGroups, setMyGroups] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -22,12 +24,16 @@ const Communities = () => {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [newCommunity, setNewCommunity] = useState({ name: '', description: '' });
     const searchDebounceRef = useRef(null);
-    const myPrivateGroups = (myGroups || []).filter((g) => g.group?.type === 'closed');
     const isMember = (id) => myGroups.some((g) => String(g.group?.id) === String(id));
 
     useEffect(() => {
         fetchData();
     }, []);
+
+    // Effacer le badge communautés dès l'entrée dans la page
+    useEffect(() => {
+        clearSection('communities');
+    }, [clearSection]);
 
     useEffect(() => {
         if (!showCreateModal) return;
@@ -65,10 +71,16 @@ const Communities = () => {
     const handleCreateCommunity = async () => {
         if (!newCommunity.name.trim()) return;
         try {
-            await axios.post(`/students/${user.id}/communities`, newCommunity);
+            const res = await axios.post(`/students/${user.id}/communities`, newCommunity);
             setNewCommunity({ name: '', description: '' });
             setShowCreateModal(false);
-            fetchData();
+            // L'admin est automatiquement membre — naviguer directement vers la communauté
+            const newId = res.data?.id;
+            if (newId) {
+                navigate(`/dashboard/group/${newId}`);
+            } else {
+                fetchData();
+            }
         } catch (error) {
             console.error('Erreur creation:', error);
             alert(error.response?.data?.error || "Erreur lors de la création.");
@@ -141,7 +153,7 @@ const Communities = () => {
             >
                 <div className="communities-modal-accent" aria-hidden />
                 <div className="communities-modal-head">
-                    <h3 id="communities-modal-title">Nouvelle communauté</h3>
+                    <h3 id="communities-modal-title">Nouvelle communauté Brainet</h3>
                     <button
                         type="button"
                         className="communities-modal-close"
@@ -184,7 +196,7 @@ const Communities = () => {
                         disabled={!newCommunity.name.trim()}
                         onClick={handleCreateCommunity}
                     >
-                        Créer la communauté
+                        Lancer la communauté
                     </button>
                 </div>
             </div>
@@ -236,19 +248,12 @@ const Communities = () => {
                             <Globe size={17} strokeWidth={2} aria-hidden />
                             Communautés ouvertes
                         </NavLink>
-                        <NavLink
-                            to="/dashboard/private-groups"
-                            className={({ isActive }) => `pg-wa-tab${isActive ? ' is-active' : ''}`}
-                        >
-                            <Lock size={17} strokeWidth={2} aria-hidden />
-                            Groupes privés
-                        </NavLink>
                     </div>
 
                     <div className="pg-wa-strip" role="note">
                         <Globe size={15} strokeWidth={2} aria-hidden />
                         <span>
-                            Les communautés ouvertes sont visibles par tous les étudiants Brainet. Rejoignez un thème ou
+                            Les communautés ouvertes sont visibles par tous les membres Brainet. Rejoignez un thème ou
                             lancez le vôtre.
                         </span>
                     </div>
@@ -332,8 +337,10 @@ const Communities = () => {
                                             role="listitem"
                                             title={c.name}
                                         >
-                                            <div className="pg-wa-avatar" aria-hidden>
-                                                {av ? <img src={av} alt="" /> : <Users size={22} strokeWidth={2} />}
+                                            <div className="pg-wa-avatar-wrap" aria-hidden>
+                                                <div className="pg-wa-avatar">
+                                                    {av ? <img src={av} alt="" /> : <Users size={22} strokeWidth={2} />}
+                                                </div>
                                             </div>
                                             <div className="pg-wa-row-body">
                                                 <div className="pg-wa-row-top">
@@ -413,13 +420,6 @@ const Communities = () => {
                     >
                         <Globe size={16} strokeWidth={2} aria-hidden />
                         Communautés ouvertes
-                    </NavLink>
-                    <NavLink
-                        to="/dashboard/private-groups"
-                        className={({ isActive }) => `communities-hub-link${isActive ? ' is-active' : ''}`}
-                    >
-                        <Lock size={16} strokeWidth={2} aria-hidden />
-                        Groupes privés
                     </NavLink>
                 </nav>
 
@@ -521,43 +521,6 @@ const Communities = () => {
                                 <strong>{communities.length}</strong>
                             </div>
                         </div>
-
-                        <div className="communities-nav-card" style={{ marginTop: '1rem' }}>
-                            <p className="communities-nav-label">
-                                <Lock size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-                                Groupes privés
-                            </p>
-                            <p className="communities-sidebar-hint" style={{ marginTop: 0 }}>
-                                Espaces fermés : seuls les membres invités voient le groupe.
-                            </p>
-                            {myPrivateGroups.length > 0 ? (
-                                <>
-                                    <ul style={{ listStyle: 'none', padding: 0, margin: '10px 0 0' }}>
-                                        {myPrivateGroups.map((g) => (
-                                            <li key={g.group?.id} style={{ marginBottom: '0.5rem' }}>
-                                                <button
-                                                    type="button"
-                                                    className="communities-nav-item"
-                                                    style={{ width: '100%', justifyContent: 'flex-start' }}
-                                                    onClick={() => navigate(`/dashboard/group/${g.group.id}`)}
-                                                >
-                                                    <Lock size={16} />
-                                                    <span style={{ textAlign: 'left' }}>{g.group?.name}</span>
-                                                </button>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    <NavLink to="/dashboard/private-groups" className="communities-sidebar-link" style={{ marginTop: 12 }}>
-                                        Vue détaillée des groupes privés
-                                    </NavLink>
-                                </>
-                            ) : (
-                                <NavLink to="/dashboard/private-groups" className="communities-sidebar-link" style={{ marginTop: 10 }}>
-                                    <Lock size={16} aria-hidden />
-                                    Créer ou gérer des groupes privés
-                                </NavLink>
-                            )}
-                        </div>
                     </aside>
 
                     <section className="communities-main-panel">
@@ -574,12 +537,14 @@ const Communities = () => {
                                 filteredCommunities.map((c) => (
                                     <article key={c.id} className="comm-list-item">
                                         <div className="comm-list-left">
-                                            <div className="comm-avatar-circle">
-                                                {c.avatar_url ? (
-                                                    <img src={getAvatarUrl(c.avatar_url)} alt={c.name} />
-                                                ) : (
-                                                    <Users size={22} strokeWidth={2} />
-                                                )}
+                                            <div className="comm-avatar-wrap">
+                                                <div className="comm-avatar-circle">
+                                                    {c.avatar_url ? (
+                                                        <img src={getAvatarUrl(c.avatar_url)} alt={c.name} />
+                                                    ) : (
+                                                        <Users size={22} strokeWidth={2} />
+                                                    )}
+                                                </div>
                                             </div>
 
                                             <div className="comm-list-info">

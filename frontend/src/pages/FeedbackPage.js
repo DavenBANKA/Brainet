@@ -1,7 +1,8 @@
-
+﻿
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Star, Send, MessageSquare, User, Clock, CheckCircle, ArrowRight, Search, Filter, ShieldCheck, Info } from 'lucide-react';
 import { feedbackService } from '../services/feedbackService';
 import { getAvatarUrl } from '../utils/imageUtils';
@@ -9,6 +10,7 @@ import './FeedbackPage.css';
 
 const FeedbackPage = () => {
     const { user } = useAuth();
+    const { t } = useLanguage();
     const [feedbacks, setFeedbacks] = useState([]);
     const [newFeedback, setNewFeedback] = useState('');
     const [rating, setRating] = useState(0);
@@ -37,7 +39,7 @@ const FeedbackPage = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!newFeedback.trim() || rating === 0) {
-            setMessage({ type: 'error', text: 'Veuillez rédiger un commentaire et donner une note.' });
+            setMessage({ type: 'error', text: t('fb_error_required') });
             return;
         }
 
@@ -49,7 +51,7 @@ const FeedbackPage = () => {
                 is_public: true
             });
 
-            setMessage({ type: 'success', text: 'Merci ! Votre feedback a été envoyé avec succès.' });
+            setMessage({ type: 'success', text: t('fb_success') });
             setNewFeedback('');
             setRating(0);
             fetchFeedbacks();
@@ -86,7 +88,7 @@ const FeedbackPage = () => {
                     <span>Communauté Vérifiée</span>
                 </div>
                 <h1>Feedbacks & Expériences</h1>
-                <p>Contribuez à l'évolution de Brainet. Votre voix forge l'avenir de notre écosystème éducatif.</p>
+                <p>Contribuez à l'évolution de Brainet. Votre voix forge l'avenir de notre écosystème professionnel.</p>
                 
                 <div className="fb-stats-v2">
                     <div className="fb-stat-item">
@@ -134,7 +136,7 @@ const FeedbackPage = () => {
 
                             <div className="fb-input-v2">
                                 <textarea
-                                    placeholder="Décrivez votre expérience avec Brainet..."
+                                    placeholder={t("fb_placeholder")}
                                     value={newFeedback}
                                     onChange={(e) => setNewFeedback(e.target.value)}
                                     rows={1}
@@ -181,7 +183,7 @@ const FeedbackPage = () => {
                             <Search size={16} />
                             <input
                                 type="text"
-                                placeholder="Filtrer les avis..."
+                                placeholder={t("fb_filter")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
@@ -253,3 +255,5 @@ const FeedbackPage = () => {
 };
 
 export default FeedbackPage;
+
+

@@ -61,4 +61,56 @@ router.post('/conversations/init', async (req, res) => {
     }
 });
 
+// Bloquer un contact (conversation)
+router.post('/conversations/:conversationId/block', async (req, res) => {
+    try {
+        const { conversationId } = req.params;
+        const { userId } = req.body;
+        if (!userId) return res.status(400).json({ error: 'userId requis' });
+        await messagingService.blockConversation(conversationId, userId);
+        res.json({ success: true });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Débloquer un contact (conversation)
+router.post('/conversations/:conversationId/unblock', async (req, res) => {
+    try {
+        const { conversationId } = req.params;
+        const { userId } = req.body;
+        if (!userId) return res.status(400).json({ error: 'userId requis' });
+        await messagingService.unblockConversation(conversationId, userId);
+        res.json({ success: true });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Supprimer une conversation (côté utilisateur uniquement)
+router.delete('/conversations/:conversationId', async (req, res) => {
+    try {
+        const { conversationId } = req.params;
+        const userId = req.query.userId || req.body?.userId;
+        if (!userId) return res.status(400).json({ error: 'userId requis' });
+        await messagingService.deleteConversationForUser(conversationId, userId);
+        res.json({ success: true });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Vérifier si une conversation est bloquée
+router.get('/conversations/:conversationId/block-status', async (req, res) => {
+    try {
+        const { conversationId } = req.params;
+        const { userId } = req.query;
+        if (!userId) return res.status(400).json({ error: 'userId requis' });
+        const status = await messagingService.getBlockStatus(conversationId, userId);
+        res.json(status);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
 export default router;

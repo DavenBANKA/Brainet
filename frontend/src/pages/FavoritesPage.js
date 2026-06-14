@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { Bookmark, Newspaper, Search, Trash2, ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -6,8 +6,11 @@ import { useNavigate } from 'react-router-dom';
 import { getAvatarUrl } from '../utils/imageUtils';
 import './FavoritesPage.css';
 
+import { useLanguage } from '../context/LanguageContext';
+
 const FavoritesPage = () => {
     const { user } = useAuth();
+    const { t } = useLanguage();
     const navigate = useNavigate();
     const [favorites, setFavorites] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -87,7 +90,7 @@ const FavoritesPage = () => {
         return (
             <div className="favorites-pro favorites-pro--loading">
                 <Loader2 className="favorites-pro-spinner" size={36} aria-hidden />
-                <p className="favorites-pro-loading-text">Chargement de vos favoris…</p>
+                <p className="favorites-pro-loading-text">{t('fav_loading')}</p>
             </div>
         );
     }
@@ -96,11 +99,9 @@ const FavoritesPage = () => {
         <div className="favorites-pro fadeIn">
             <header className="favorites-pro-header">
                 <div className="favorites-pro-header-main">
-                    <span className="favorites-pro-kicker">Enregistrés</span>
-                    <h1 className="favorites-pro-title">Favoris</h1>
-                    <p className="favorites-pro-lead">
-                        Publications du fil social que vous avez mises de côté. Retrouvez-les et ouvrez le fil en un clic.
-                    </p>
+                    <span className="favorites-pro-kicker">{t('fav_kicker')}</span>
+                    <h1 className="favorites-pro-title">{t('fav_title')}</h1>
+                    <p className="favorites-pro-lead">{t('fav_lead')}</p>
                     <p className="favorites-pro-meta">
                         {favorites.length} publication{favorites.length !== 1 ? 's' : ''}
                     </p>
@@ -109,7 +110,7 @@ const FavoritesPage = () => {
                     <Search size={18} strokeWidth={2} aria-hidden />
                     <input
                         type="search"
-                        placeholder="Rechercher par auteur ou contenu…"
+                        placeholder={t('fav_search')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         aria-label="Rechercher dans les favoris"
@@ -123,7 +124,7 @@ const FavoritesPage = () => {
                         <article key={fav.db_id} className="favorites-pro-card">
                             <div className="favorites-pro-card-tag">
                                 <Newspaper size={14} strokeWidth={2} aria-hidden />
-                                <span>Publication</span>
+                                <span>{t('fav_publication')}</span>
                             </div>
                             <div className="favorites-pro-card-visual">
                                 <div className="favorites-pro-avatar-wrap">
@@ -149,7 +150,7 @@ const FavoritesPage = () => {
                                     className="favorites-pro-btn-open"
                                     onClick={() => navigate('/dashboard/social')}
                                 >
-                                    Ouvrir le fil
+                                    {t('fav_open')}
                                     <ArrowRight size={16} strokeWidth={2} aria-hidden />
                                 </button>
                                 <button
@@ -170,16 +171,14 @@ const FavoritesPage = () => {
                             <Bookmark size={32} strokeWidth={1.5} aria-hidden />
                         </div>
                         <h2 className="favorites-pro-empty-title">
-                            {favorites.length === 0 ? 'Aucun favori pour le moment' : 'Aucun résultat'}
+                            {favorites.length === 0 ? t('fav_empty_title') : t('fav_empty_no_results')}
                         </h2>
                         <p className="favorites-pro-empty-text">
                             {favorites.length === 0
-                                ? 'Ajoutez des publications depuis le fil social pour les retrouver ici.'
-                                : 'Essayez d’autres mots-clés dans la recherche.'}
+                                ? t('fav_empty_text')
+                                : t('fav_empty_no_results_text')}
                         </p>
-                        <button type="button" className="favorites-pro-btn-primary" onClick={() => navigate('/dashboard/social')}>
-                            Aller au fil social
-                        </button>
+                        <button type="button" className="favorites-pro-btn-primary" onClick={() => navigate('/dashboard/social')}>{t('fav_go_feed')}</button>
                     </div>
                 )}
             </main>
@@ -188,3 +187,4 @@ const FavoritesPage = () => {
 };
 
 export default FavoritesPage;
+

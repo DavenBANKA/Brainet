@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate, NavLink } from 'react-router-dom';
-import { Lock, PlusCircle, X, Globe, ChevronLeft, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Lock, PlusCircle, X, ChevronLeft, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BrainetLoadCard } from '../components/RouteTransitionLoader';
 import { getAvatarUrl } from '../utils/imageUtils';
 import { useHubCompactLayout } from '../hooks/useHubCompactLayout';
+import { useNavUnread } from '../context/NavUnreadContext';
 import './PrivateGroupsPage.css';
 import './Communities.css';
 
@@ -36,6 +37,7 @@ const PrivateGroupsPage = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
     const compact = useHubCompactLayout();
+    const { clearSection } = useNavUnread();
     const [myGroups, setMyGroups] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showCreateModal, setShowCreateModal] = useState(false);
@@ -58,6 +60,11 @@ const PrivateGroupsPage = () => {
     useEffect(() => {
         fetchMine();
     }, [user?.id]);
+
+    // Effacer le badge communautés/groupes dès l'entrée dans la page
+    useEffect(() => {
+        clearSection('communities');
+    }, [clearSection]);
 
     useEffect(() => {
         if (!showCreateModal) return;
@@ -119,7 +126,7 @@ const PrivateGroupsPage = () => {
                 </div>
                 <div className="communities-modal-body">
                     <p className="communities-search-hint" style={{ marginBottom: 16 }}>
-                        Ce groupe ne sera pas affiché dans l’exploration des communautés. Vous inviterez les membres depuis
+                        Ce groupe ne sera pas affiché dans l'exploration des communautés. Vous inviterez les membres depuis
                         la fiche du groupe après création.
                     </p>
                     <div className="communities-field">
@@ -163,6 +170,7 @@ const PrivateGroupsPage = () => {
         </div>
     );
 
+    /* ——— Mobile compact (style WhatsApp) ——— */
     if (compact) {
         return (
             <>
@@ -182,7 +190,7 @@ const PrivateGroupsPage = () => {
                                 <h1 className="pg-wa-title">Groupes privés</h1>
                                 <p className="pg-wa-sub">
                                     Espaces visibles uniquement par les membres : vous êtes administrateur et vous invitez
-                                    des comptes Brainet par e-mail. Non listés dans l’exploration des communautés.
+                                    des comptes Brainet par e-mail.
                                 </p>
                             </div>
                             <button
@@ -197,29 +205,11 @@ const PrivateGroupsPage = () => {
                         </div>
                     </div>
 
-                    <div className="pg-wa-tabs" role="tablist" aria-label="Type d’espace">
-                        <NavLink
-                            to="/dashboard/communities"
-                            end
-                            className={({ isActive }) => `pg-wa-tab${isActive ? ' is-active' : ''}`}
-                        >
-                            <Globe size={17} strokeWidth={2} aria-hidden />
-                            Communautés ouvertes
-                        </NavLink>
-                        <NavLink
-                            to="/dashboard/private-groups"
-                            className={({ isActive }) => `pg-wa-tab${isActive ? ' is-active' : ''}`}
-                        >
-                            <Lock size={17} strokeWidth={2} aria-hidden />
-                            Groupes privés
-                        </NavLink>
-                    </div>
-
                     <div className="pg-wa-strip" role="note">
                         <Lock size={15} strokeWidth={2} aria-hidden />
                         <span>
-                            Les personnes invitées doivent déjà avoir un compte Brainet. Vos cercles n’apparaissent pas
-                            dans l’exploration publique.
+                            Les personnes invitées doivent déjà avoir un compte Brainet. Vos cercles n'apparaissent pas
+                            dans l'exploration publique.
                         </span>
                     </div>
 
@@ -300,7 +290,7 @@ const PrivateGroupsPage = () => {
         );
     }
 
-    /* ——— Desktop : même esprit que l’ancienne page Communautés (conteneur, sidebar, cartes) ——— */
+    /* ——— Desktop : architecture identique à la page Communautés ——— */
     return (
         <>
             <div className="communities-page-container">
@@ -313,7 +303,7 @@ const PrivateGroupsPage = () => {
                             <h1 className="communities-page-title">Groupes privés</h1>
                             <p className="communities-page-subtitle">
                                 Espaces visibles uniquement par les membres : vous invitez des comptes Brainet par
-                                e-mail. Non listés dans l’exploration des communautés.
+                                e-mail. Non listés dans l'exploration des communautés.
                             </p>
                         </div>
                     </div>
@@ -330,44 +320,32 @@ const PrivateGroupsPage = () => {
                     </div>
                 </header>
 
-                <nav className="communities-hub-nav" aria-label="Choisir le type d'espace de groupe">
-                    <NavLink
-                        to="/dashboard/communities"
-                        end
-                        className={({ isActive }) => `communities-hub-link${isActive ? ' is-active' : ''}`}
-                    >
-                        <Globe size={16} strokeWidth={2} aria-hidden />
-                        Communautés ouvertes
-                    </NavLink>
-                    <NavLink
-                        to="/dashboard/private-groups"
-                        className={({ isActive }) => `communities-hub-link${isActive ? ' is-active' : ''}`}
-                    >
-                        <Lock size={16} strokeWidth={2} aria-hidden />
-                        Groupes privés
-                    </NavLink>
-                </nav>
-
-                <p className="communities-search-hint" style={{ marginBottom: 20 }}>
-                    Les personnes invitées doivent déjà avoir un compte Brainet. Les groupes privés n’apparaissent pas dans
-                    l’exploration publique.
-                </p>
-
                 <div className="communities-main-layout">
                     <aside className="communities-filter-sidebar">
-                        <div className="communities-nav-card">
-                            <p className="communities-nav-label">Navigation</p>
-                            <NavLink to="/dashboard/communities" className="communities-sidebar-link">
-                                <Globe size={16} aria-hidden />
-                                Voir les communautés ouvertes
-                            </NavLink>
-                        </div>
                         <div className="communities-stats-card">
                             <p className="communities-nav-label">Résumé</p>
                             <div className="communities-stat-row">
                                 <span>Groupes privés</span>
                                 <strong>{loading ? '…' : privateGroups.length}</strong>
                             </div>
+                            <div className="communities-stat-row">
+                                <span>Membres (total)</span>
+                                <strong>
+                                    {loading
+                                        ? '…'
+                                        : privateGroups.reduce(
+                                              (acc, entry) => acc + (entry.group?.member_count || 0),
+                                              0
+                                          )}
+                                </strong>
+                            </div>
+                        </div>
+                        <div className="communities-nav-card">
+                            <p className="communities-nav-label">À savoir</p>
+                            <p className="communities-sidebar-hint">
+                                Les groupes privés ne sont pas visibles dans l'exploration publique. Seuls les membres
+                                invités peuvent y accéder.
+                            </p>
                         </div>
                     </aside>
 
@@ -416,8 +394,14 @@ const PrivateGroupsPage = () => {
                                     return (
                                         <article key={g?.id} className="comm-list-item">
                                             <div className="comm-list-left">
-                                                <div className="comm-avatar-circle">
-                                                    {av ? <img src={av} alt="" /> : <Lock size={22} strokeWidth={2} />}
+                                                <div className="comm-avatar-wrap">
+                                                    <div className="comm-avatar-circle">
+                                                        {av ? (
+                                                            <img src={av} alt={g?.name} />
+                                                        ) : (
+                                                            <Lock size={22} strokeWidth={2} />
+                                                        )}
+                                                    </div>
                                                 </div>
                                                 <div className="comm-list-info">
                                                     <h3 className="comm-list-title">{g?.name}</h3>

@@ -1,0 +1,350 @@
+.live-tiktok-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    color: #fff;
+    z-index: 9999;
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+}
+
+.live-tiktok-video-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #000;
+}
+
+.remote-video-element, .local-video-element {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.live-waiting-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    padding: 20px;
+}
+
+/* ── Header TikTok Elite ── */
+.live-tiktok-header {
+    position: absolute;
+    top: env(safe-area-inset-top, 24px);
+    left: 0;
+    right: 0;
+    padding: 0 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+}
+
+.live-tk-author-box {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    padding: 3px;
+    padding-right: 14px;
+    border-radius: 40px;
+    gap: 8px;
+    border: 0.5px solid rgba(255,255,255,0.1);
+}
+
+.live-tk-av {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid #ff2d55;
+    object-fit: cover;
+}
+
+.live-tk-meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.live-tk-name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+.live-tk-likes {
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0.9;
+    color: #fff;
+}
+
+.live-tk-follow {
+    background: #ff2d55;
+    border: none;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-left: 6px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.live-tk-follow:active {
+    transform: scale(0.92);
+}
+
+.live-tk-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.live-tk-viewers {
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 0.5px solid rgba(255,255,255,0.1);
+}
+
+.live-tk-close {
+    background: rgba(0, 0, 0, 0.2);
+    border: none;
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* ── Footer & Chat ── */
+.live-tiktok-footer {
+    position: absolute;
+    bottom: env(safe-area-inset-bottom, 24px);
+    left: 0;
+    right: 0;
+    padding: 0 16px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.live-tk-chat-area {
+    max-height: 240px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    mask-image: linear-gradient(to top, black 85%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, black 85%, transparent 100%);
+    scrollbar-width: none;
+}
+
+.live-tk-chat-area::-webkit-scrollbar {
+    display: none;
+}
+
+.live-tk-msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(4px);
+    padding: 6px 12px;
+    border-radius: 16px;
+    width: fit-content;
+    max-width: 80%;
+    animation: msgIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes msgIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.live-tk-msg-av {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    margin-top: 2px;
+}
+
+.live-tk-msg-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.live-tk-msg-content strong {
+    color: rgba(255,255,255,0.6);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.live-tk-msg-content span {
+    font-size: 13.5px;
+    line-height: 1.4;
+    font-weight: 500;
+}
+
+.live-tk-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.live-tk-input-wrapper {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(15px);
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    padding: 2px 4px 2px 16px;
+    border: 0.5px solid rgba(255,255,255,0.1);
+}
+
+.live-tk-input-wrapper input {
+    background: none;
+    border: none;
+    color: #fff;
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    padding: 10px 0;
+}
+
+.live-tk-input-wrapper input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.live-tk-input-wrapper button {
+    background: #ff2d55;
+    border: none;
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.live-tk-side-btns {
+    display: flex;
+    gap: 10px;
+}
+
+.live-tk-icon-btn {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(15px);
+    border: none;
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.live-tk-icon-btn:active {
+    transform: scale(0.85);
+}
+
+/* ── Tap Effects (Hearts) ── */
+.tap-heart {
+    position: absolute;
+    bottom: 120px;
+    right: 20px;
+    z-index: 20;
+    pointer-events: none;
+    animation: tapFloat 2s cubic-bezier(0.2, 0, 0.2, 1) forwards;
+}
+
+@keyframes tapFloat {
+    0% {
+        transform: translateY(0) scale(0.5);
+        opacity: 0;
+    }
+    15% {
+        opacity: 1;
+        transform: translateY(-40px) scale(1.3);
+    }
+    100% {
+        transform: translateY(-500px) translateX(-40px) rotate(15deg) scale(0.9);
+        opacity: 0;
+    }
+}
+
+/* ── Loader ── */
+.live-tiktok-loading {
+    height: 100vh;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    gap: 20px;
+}
+
+.live-tk-gift-badge {
+    position: absolute;
+    right: 16px;
+    top: 100px;
+    background: linear-gradient(135deg, #ffd700, #ff9500);
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #000;
+    box-shadow: 0 4px 12px rgba(255, 149, 0, 0.4);
+    z-index: 15;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.loader {
+    width: 48px;
+    height: 48px;
+    border: 3px solid #ff2d55;
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    animation: rotation 1s linear infinite;
+}
+
+@keyframes rotation {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}

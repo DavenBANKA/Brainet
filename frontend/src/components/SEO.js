@@ -2,16 +2,19 @@ import { Helmet } from 'react-helmet-async';
 
 const SEO = ({ 
   title = 'Brainet', 
-  description = 'Brainet - Le réseau social professionnel africain dédié à l apprentissage et à l excellence. Connectez-vous, apprenez et développez vos compétences avec l IA.',
-  keywords = 'brainet, lebrainet, réseau social, afrique, social network, réseau africain, african social network, formation en ligne, intelligence artificielle, apprentissage, réseau social éducatif, certifications, cours IA, plateforme éducative africaine, e-learning afrique, facebook, linkedin, twitter, instagram, alternative linkedin, alternative facebook, réseau professionnel, plateforme sociale professionnelle, communauté en ligne, réseau social apprentissage, social media afrique, networking professionnel, réseau social formation, tiktok, snapchat, whatsapp',
+  description = 'Brainet est le réseau social professionnel africain de nouvelle génération. Connectez-vous, échangez et développez votre réseau avec des professionnels du monde entier.', 
+  keywords = 'brainet, lebrainet, réseau social, afrique, social network, réseau africain, african social network, réseau professionnel, communauté en ligne, plateforme sociale professionnelle, networking professionnel, social media afrique',
   image = 'https://www.lebrainet.com/blo.png',
   url = 'https://www.lebrainet.com',
   type = 'website',
   author = 'Brainet',
-  locale = 'fr_FR'
+  locale = 'fr_FR',
+  schema = null,
+  publishedTime = null,
+  modifiedTime = null
 }) => {
   const pageTitle = title && String(title).trim() ? String(title).trim() : 'Brainet';
-  const fullTitle = pageTitle === 'Brainet' ? 'Brainet' : `${pageTitle} | Brainet`;
+  const fullTitle = pageTitle === 'Brainet' ? 'Brainet — Le réseau social professionnel africain' : `${pageTitle} | Brainet`;
   
   // S'assurer que l'image est une URL complète
   const fullImageUrl = image.startsWith('http') ? image : `https://www.lebrainet.com${image}`;
@@ -21,19 +24,44 @@ const SEO = ({
                     fullImageUrl.endsWith('.jpg') || fullImageUrl.endsWith('.jpeg') ? 'image/jpeg' : 
                     'image/png';
 
+  // JSON-LD de base pour l'organisation
+  const defaultSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Brainet",
+    "url": "https://www.lebrainet.com",
+    "logo": "https://www.lebrainet.com/logo.png",
+    "sameAs": [
+      "https://twitter.com/lebrainet",
+      "https://www.facebook.com/lebrainet",
+      "https://www.linkedin.com/company/lebrainet",
+      "https://www.instagram.com/lebrainet"
+    ],
+    "description": description
+  };
+
+  // Article published/modified time tags
+  const articleTags = (type === 'article' && (publishedTime || modifiedTime)) ? `
+    ${publishedTime ? `<meta property="article:published_time" content="${publishedTime}" />` : ''}
+    ${modifiedTime ? `<meta property="article:modified_time" content="${modifiedTime}" />` : ''}
+  ` : '';
+
   return (
     <Helmet>
-      <title>{pageTitle === 'Brainet' ? 'Brainet' : fullTitle}</title>
+      <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
       <meta name="author" content={author} />
       <meta name="robots" content="index, follow" />
       <meta name="language" content="French" />
       
+      {/* Canonical URL */}
+      <link rel="canonical" href={url} />
+      
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={type} />
       <meta property="og:url" content={url} />
-      <meta property="og:title" content={pageTitle === 'Brainet' ? 'Brainet' : fullTitle} />
+      <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={fullImageUrl} />
       <meta property="og:image:secure_url" content={fullImageUrl} />
@@ -50,20 +78,24 @@ const SEO = ({
       <meta name="twitter:site" content="@lebrainet" />
       <meta name="twitter:creator" content="@lebrainet" />
       <meta name="twitter:url" content={url} />
-      <meta name="twitter:title" content={pageTitle === 'Brainet' ? 'Brainet' : fullTitle} />
+      <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={fullImageUrl} />
       <meta name="twitter:image:alt" content={pageTitle} />
       
-      {/* WhatsApp / Telegram */}
+      {/* WhatsApp / Telegram specific */}
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       
-      <link rel="canonical" href={url} />
-      
+      {/* Theme & PWA */}
       <meta name="theme-color" content="#6366f1" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+      {/* Structured Data */}
+      <script type="application/ld+json">
+        {JSON.stringify(schema || defaultSchema)}
+      </script>
     </Helmet>
   );
 };

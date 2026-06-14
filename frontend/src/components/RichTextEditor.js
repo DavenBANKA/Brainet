@@ -133,24 +133,24 @@ const RichTextEditor = ({
                     count: 150
                 },
                 {
-                    id: 'education',
+                    id: 'networking',
                     type: 'hashtag',
-                    display: '#education',
-                    tag: 'education',
+                    display: '#networking',
+                    tag: 'networking',
                     count: 120
                 },
                 {
-                    id: 'apprentissage',
+                    id: 'communauté',
                     type: 'hashtag',
-                    display: '#apprentissage',
-                    tag: 'apprentissage',
+                    display: '#communauté',
+                    tag: 'communauté',
                     count: 95
                 },
                 {
-                    id: 'formation',
+                    id: 'business',
                     type: 'hashtag',
-                    display: '#formation',
-                    tag: 'formation',
+                    display: '#business',
+                    tag: 'business',
                     count: 80
                 },
                 {

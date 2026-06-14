@@ -1,10 +1,16 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './SplashScreen.css';
 
 /**
  * Écran de lancement façon Instagram : fond blanc plein, logo centré, sans animation.
+ * Au montage, on retire le splash HTML natif (visible même sans connexion).
  */
 const SplashScreen = () => {
+  useEffect(() => {
+    // Retire le splash HTML statique dès que React a pris le relais
+    if (window.__removeSplash) window.__removeSplash();
+  }, []);
+
   return (
     <div className="splash-screen splash-screen--instagram">
       <div className="splash-content splash-content--instagram">

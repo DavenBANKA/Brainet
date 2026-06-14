@@ -1,9 +1,6 @@
 import express from 'express';
 import { studentService } from '../services/studentService.js';
 import { organizationService } from '../services/organizationService.js';
-import { aiDigestService } from '../services/aiDigestService.js';
-import { moduleService } from '../services/moduleService.js';
-import { progressiveModuleGenerator } from '../services/progressiveModuleGenerator.js';
 import { supabase } from '../config/supabase.js';
 import { localPartFromEmail } from '../utils/nameFromEmail.js';
 import { notifySignupCountChanged } from '../services/signupCountBroadcaster.js';
@@ -63,6 +60,125 @@ router.get('/popular', async (req, res) => {
 
 // --- AUTH & PROFILE ---
 
+// Check username availability (must be before /:studentId)
+router.get('/check-username/:username', async (req, res) => {
+  try {
+    const { username } = req.params;
+    const normalized = String(username).trim().toLowerCase();
+    if (!normalized || normalized.length < 3) {
+      return res.json({ available: false, reason: 'Trop court (3 caractères minimum)' });
+    }
+    if (!/^[a-zA-Z0-9._]+$/.test(normalized)) {
+      return res.json({ available: false, reason: 'Caractères autorisés : lettres, chiffres, points et underscores' });
+    }
+
+    // Search in JSONB settings->username using PostgREST-compatible filter
+    // PostgREST supports: ?select=uid&settings->>username=eq.value
+    // In supabase-js this translates to: .eq('settings->>username', normalized)
+    // But this can fail silently if RLS blocks or column interpretation is wrong.
+    // Safe approach: use raw SQL via RPC, or fetch and filter in JS.
+    let taken = false;
+
+    // Method: use supabase RPC with a simple SQL function if available,
+    // otherwise fetch students with settings and filter in-app
+    const { data, error } = await supabase
+      .from('students')
+      .select('uid, settings')
+      .not('settings', 'is', null);
+
+    if (error) {
+      console.error('[check-username] DB error:', error.message);
+      throw error;
+    }
+
+    taken = (data || []).some(s =>
+      s.settings && typeof s.settings === 'object' && s.settings.username === normalized
+    );
+
+    res.json({ available: !taken, reason: taken ? 'Ce pseudo existe déjà' : undefined });
+  } catch (error) {
+    console.error('[GET /students/check-username]', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Save onboarding data (profile info + pseudo) into settings JSONB + first/last name
+router.put('/:uid/onboarding', async (req, res) => {
+  try {
+    const { uid } = req.params;
+    const { firstName, lastName, dateOfBirth, gender, username } = req.body;
+
+    const normalizedUsername = username ? String(username).trim().toLowerCase() : '';
+    if (!normalizedUsername || normalizedUsername.length < 3) {
+      return res.status(400).json({ error: 'Pseudo invalide (3 caractères minimum)' });
+    }
+
+    // Check username uniqueness in existing JSONB settings
+    const { data: allStudents, error: fetchErr } = await supabase
+      .from('students')
+      .select('uid, settings')
+      .not('settings', 'is', null);
+    if (fetchErr) throw fetchErr;
+
+    const existingUser = (allStudents || []).find(s =>
+      s.settings && typeof s.settings === 'object' && s.settings.username === normalizedUsername && s.uid !== uid
+    );
+    if (existingUser) {
+      return res.status(409).json({ error: 'Ce pseudo est déjà pris' });
+    }
+
+    // Find the student
+    const { data: student } = await supabase
+      .from('students')
+      .select('*')
+      .eq('uid', uid)
+      .maybeSingle();
+    if (!student) return res.status(404).json({ error: 'Profil introuvable' });
+
+    // Merge into settings
+    const prev = student.settings && typeof student.settings === 'object' ? student.settings : {};
+    const mergedSettings = {
+      ...prev,
+      username: normalizedUsername,
+      date_of_birth: dateOfBirth || null,
+      gender: gender || null,
+      onboarding_completed: true
+    };
+
+    // Build update payload — username stored in settings JSONB
+    const updateData = { settings: mergedSettings, updated_at: new Date().toISOString() };
+    if (firstName) updateData.first_name = firstName;
+    if (lastName) updateData.last_name = lastName;
+
+    const { data: updated, error: updateError } = await supabase
+      .from('students')
+      .update(updateData)
+      .eq('uid', uid)
+      .select()
+      .single();
+    if (updateError) throw updateError;
+
+    console.log(`Onboarding complete pour ${uid} -> pseudo: ${normalizedUsername}`);
+
+    res.json({
+      id: updated.uid,
+      uid: updated.uid,
+      firstName: updated.first_name,
+      lastName: updated.last_name,
+      email: updated.email,
+      avatar_url: updated.avatar_url,
+      displayName: `${updated.first_name} ${updated.last_name}`,
+      username: normalizedUsername,
+      settings: updated.settings
+    });
+  } catch (error) {
+    console.error('[PUT /students/:uid/onboarding]', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// --- AUTH & PROFILE ---
+
 // Créer un étudiant depuis Firebase (Google Auth)
 router.post('/create-from-firebase', async (req, res) => {
   try {
@@ -84,6 +200,12 @@ router.post('/create-from-firebase', async (req, res) => {
     if (existingStudent) {
       // Mettre à jour les informations si nécessaire
       const updateData = {};
+      
+      // Toujours synchroniser l'email si celui de Firebase est différent
+      if (email && existingStudent.email !== email) {
+        updateData.email = email;
+      }
+
       if (photoURL && !existingStudent.avatar_url) {
         updateData.avatar_url = photoURL;
       }
@@ -195,7 +317,7 @@ router.post('/', async (req, res) => {
 router.put('/:uid/profile', async (req, res) => {
   try {
     const { uid } = req.params;
-    const { firstName, lastName, headline, bio, avatar_url } = req.body;
+    const { firstName, lastName, headline, bio, avatar_url, location } = req.body;
 
     // Vérifier que l'étudiant existe
     const { data: existingStudent } = await supabase
@@ -215,6 +337,7 @@ router.put('/:uid/profile', async (req, res) => {
     if (headline !== undefined) updateData.headline = headline;
     if (bio !== undefined) updateData.bio = bio;
     if (avatar_url !== undefined) updateData.avatar_url = avatar_url;
+    if (location !== undefined) updateData.location = location;
 
     // Mettre à jour la date de modification
     updateData.updated_at = new Date().toISOString();
@@ -241,6 +364,7 @@ router.put('/:uid/profile', async (req, res) => {
       displayName: `${updatedStudent.first_name} ${updatedStudent.last_name}`,
       headline: updatedStudent.headline,
       bio: updatedStudent.bio,
+      location: updatedStudent.location,
       organizationId: updatedStudent.organization_id
     });
   } catch (error) {
@@ -249,129 +373,6 @@ router.put('/:uid/profile', async (req, res) => {
   }
 });
 
-// Récupérer le Smart Digest IA
-router.get('/:studentId/smart-digest', async (req, res) => {
-  try {
-    const digest = await aiDigestService.getSmartDigest(req.params.studentId);
-    res.json(digest);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// --- COURSES & PROGRESS ---
-
-// RÉ©cupÉ©rer les prÉ©dictions d'un enrollment
-router.get('/enrollments/:enrollmentId/predictions', async (req, res) => {
-  try {
-    const { data, error } = await supabase
-      .from('enrollment_predictions')
-      .select('*')
-      .eq('enrollment_id', req.params.enrollmentId)
-      .maybeSingle();
-
-    if (error) throw error;
-    res.json(data);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// RÉ©cupÉ©rer le module actuel (jour J) pour un enrollment
-router.get('/enrollments/:enrollmentId/current-day-module', async (req, res) => {
-  try {
-    let dailyModule = await moduleService.getDailyModule(req.params.enrollmentId);
-
-    // Si le module est manquant et que ce n'est pas un jour spÉ©cial, on tente la gÉ©nÉ©ration "On-Demand" (Elite UX)
-    if (!dailyModule.module && !dailyModule.is_evaluation_day && !dailyModule.is_exam_day) {
-      console.log(`ðŸ”„ Module manquant pour l'enrollment ${req.params.enrollmentId}. Lancement de la gÉ©nÉ©ration...`);
-      await progressiveModuleGenerator.generateMissingModulesForEnrollment(dailyModule.enrollment);
-
-      // On recharge les donnÉ©es aprÉ¨s gÉ©nÉ©ration
-      dailyModule = await moduleService.getDailyModule(req.params.enrollmentId);
-    }
-
-    res.json(dailyModule);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// Inscrire un É©tudiant É  un cours
-router.post('/:studentId/enroll', async (req, res) => {
-  try {
-    const { courseId, startDate } = req.body;
-    const enrollment = await studentService.enrollStudent(
-      req.params.studentId,
-      courseId,
-      startDate
-    );
-    res.status(201).json(enrollment);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// RÉ©cupÉ©rer les inscriptions d'un É©tudiant
-router.get('/:studentId/enrollments', async (req, res) => {
-  try {
-    const enrollments = await studentService.getEnrollments(req.params.studentId);
-    res.json(enrollments);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// RÉ©cupÉ©rer une inscription spÉ©cifique
-router.get('/enrollments/:enrollmentId', async (req, res) => {
-  try {
-    const enrollment = await studentService.getEnrollmentById(req.params.enrollmentId);
-    res.json(enrollment);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// Alias pour compatibilitÉ© avec EvaluationPage.js
-router.get('/enrollment/:enrollmentId', async (req, res) => {
-  try {
-    const enrollment = await studentService.getEnrollmentById(req.params.enrollmentId);
-    res.json(enrollment);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// Mettre É  jour automatiquement la progression d'une inscription
-router.put('/enrollments/:enrollmentId/update-progress', async (req, res) => {
-  try {
-    const result = await studentService.updateEnrollmentProgress(req.params.enrollmentId);
-    res.json({
-      message: result.updated ? 'Progression mise É  jour' : 'Progression dÉ©jÉ  É  jour',
-      ...result
-    });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// Supprimer une inscription
-router.delete('/enrollments/:enrollmentId', async (req, res) => {
-  try {
-    const { enrollmentId } = req.params;
-    const { data, error } = await supabase
-      .from('enrollments')
-      .update({ status: 'cancelled' })
-      .eq('id', enrollmentId)
-      .select('*, courses(*)')
-      .single();
-
-    if (error) throw error;
-    res.json({ message: 'Inscription annulÉ©e avec succÉ¨s', enrollment: data });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
 
 // --- COMMUNITIES & GROUPS ---
 
@@ -700,6 +701,7 @@ router.get('/:studentId', async (req, res) => {
       }
     }
 
+    const s = student.settings && typeof student.settings === 'object' ? student.settings : {};
     const formattedStudent = {
       id: student.uid,
       uid: student.uid,
@@ -715,6 +717,10 @@ router.get('/:studentId', async (req, res) => {
       organization,
       created_at: student.created_at,
       auth_provider: student.auth_provider,
+      username: s.username ?? null,
+      onboarding_completed: s.onboarding_completed ?? false,
+      date_of_birth: s.date_of_birth ?? null,
+      gender: s.gender ?? null,
       settings: student.settings ?? null
     };
 
@@ -762,6 +768,70 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
     if (error) throw error;
     res.json({ success: true, ...updateData });
   } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Supprimer définitivement le compte étudiant
+router.delete('/:uid/account', async (req, res) => {
+  try {
+    const { uid } = req.params;
+
+    // Vérifier que l'étudiant existe
+    const { data: student, error: findErr } = await supabase
+      .from('students')
+      .select('uid, id, email')
+      .eq('uid', uid)
+      .maybeSingle();
+
+    if (findErr || !student) {
+      return res.status(404).json({ error: 'Compte introuvable' });
+    }
+
+    const studentPk = student.id;
+
+    // 1. Supprimer les notifications
+    await supabase.from('student_notifications').delete().eq('student_id', uid);
+
+    // 2. Supprimer les favoris
+    await supabase.from('user_favorites').delete().eq('user_id', uid);
+
+    // 3. Supprimer les abonnements (follows)
+    await supabase.from('social_follows').delete().or(`follower_id.eq.${uid},following_id.eq.${uid}`);
+
+    // 4. Supprimer les likes
+    await supabase.from('social_likes').delete().eq('user_id', uid);
+
+    // 5. Supprimer les commentaires
+    await supabase.from('social_comments').delete().eq('author_id', uid);
+
+    // 6. Supprimer les posts (soft delete)
+    await supabase
+      .from('social_posts')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('author_id', uid);
+
+    // 7. Supprimer les participations aux conversations
+    await supabase.from('conversation_participants').delete().eq('user_id', uid);
+
+    // 8. Supprimer les messages directs envoyés
+    await supabase.from('direct_messages').delete().eq('sender_id', uid);
+
+    // 9. Supprimer les inscriptions aux cours
+    await supabase.from('enrollments').delete().eq('student_id', studentPk);
+
+    // 10. Supprimer le profil étudiant
+    const { error: deleteErr } = await supabase
+      .from('students')
+      .delete()
+      .eq('uid', uid);
+
+    if (deleteErr) throw deleteErr;
+
+    console.log(`🗑️ Compte supprimé: ${uid} (${student.email})`);
+    res.json({ success: true, message: 'Compte supprimé avec succès' });
+  } catch (error) {
+    console.error('Erreur suppression compte:', error);
     res.status(500).json({ error: error.message });
   }
 });

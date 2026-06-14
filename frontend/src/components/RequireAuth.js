@@ -1,54 +1,21 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogIn, UserPlus } from 'lucide-react';
-import './RequireAuth.css';
 
 /**
- * Affiche le même cadre visuel que l’app mais invite à se connecter
- * (au lieu de rediriger silencieusement vers /login).
+ * Redirects to /login when user is not authenticated.
+ * Preserves the intended destination via ?redirect= query param.
  */
 const RequireAuth = ({ children }) => {
   const { user, loading } = useAuth();
   const location = useLocation();
-  const redirect = `${location.pathname}${location.search || ''}`;
 
   if (loading) {
-    return (
-      <div className="require-auth-loading" aria-busy="true">
-        <div className="require-auth-loading__dot" />
-      </div>
-    );
+    return null;
   }
 
   if (!user) {
-    const loginTo = `/login?redirect=${encodeURIComponent(redirect)}`;
-    const registerTo = `/register?redirect=${encodeURIComponent(redirect)}`;
-
-    return (
-      <div className="require-auth-page">
-        <div className="require-auth-card">
-          <h1 className="require-auth-title">Connexion requise</h1>
-          <p className="require-auth-text">
-            Connectez-vous pour accéder à cette page ou réaliser cette action. Vous utiliserez le même compte sur tous vos
-            appareils.
-          </p>
-          <div className="require-auth-actions">
-            <Link to={loginTo} className="require-auth-btn require-auth-btn--primary">
-              <LogIn size={18} />
-              Se connecter
-            </Link>
-            <Link to={registerTo} className="require-auth-btn require-auth-btn--secondary">
-              <UserPlus size={18} />
-              Créer un compte
-            </Link>
-          </div>
-          <Link to="/dashboard" className="require-auth-back">
-            ← Retour au fil
-          </Link>
-        </div>
-      </div>
-    );
+    const redirect = `${location.pathname}${location.search || ''}`;
+    return <Navigate to={`/login?redirect=${encodeURIComponent(redirect)}`} replace />;
   }
 
   return children;

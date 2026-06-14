@@ -1,5 +1,6 @@
-
+﻿
 import React, { useState, useMemo } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import {
     Search,
     Zap,
@@ -12,15 +13,16 @@ import {
 import './HelpCenterInternal.css';
 
 const HelpCenterInternal = () => {
+    const { t } = useLanguage();
     const [searchQuery, setSearchQuery] = useState('');
     const [activeCategory, setActiveCategory] = useState('all');
     const [showAll, setShowAll] = useState(false);
 
     const categories = [
-        { id: 'all', label: 'Toutes les aides', icon: LifeBuoy },
-        { id: 'account', label: 'Mon Compte', icon: ShieldCheck },
-        { id: 'social', label: 'Réseau Social', icon: Zap },
-        { id: 'billing', label: 'Plan Premium', icon: FileText },
+        { id: 'all', label: t('help_all'), icon: LifeBuoy },
+        { id: 'account', label: t('help_account'), icon: ShieldCheck },
+        { id: 'social', label: t('help_social'), icon: Zap },
+        { id: 'billing', label: t('help_billing'), icon: FileText },
     ];
 
     const faqs = [
@@ -45,7 +47,7 @@ const HelpCenterInternal = () => {
         {
             category: 'billing',
             question: "Que contient le Plan Premium ?",
-            answer: "Le plan Premium débloque l'IA Brainet illimitée, des fonctionnalités communautaires avancées, et les certifications certifiées Ceritox à la fin de chaque parcours."
+            answer: "Le plan Premium débloque l'IA Brainet illimitée, des fonctionnalités communautaires avancées, et des badges d'autorité vérifiés pour votre profil."
         },
         {
             category: 'billing',
@@ -153,7 +155,7 @@ const HelpCenterInternal = () => {
                     <div className="help-faq-section">
                         <div className="section-header-pro">
                             <h3>
-                                {searchQuery ? `Résultats pour "${searchQuery}"` : "Questions fréquentes"}
+                                {searchQuery ? `Résultats pour "${searchQuery}"` : t("help_faq_title")}
                                 <span className="results-count">({filteredFaqs.length})</span>
                             </h3>
                             {!showAll && filteredFaqs.length > 4 && (
@@ -200,3 +202,4 @@ const HelpCenterInternal = () => {
 };
 
 export default HelpCenterInternal;
+

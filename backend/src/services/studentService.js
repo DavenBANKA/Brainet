@@ -390,10 +390,7 @@ export const studentService = {
 
     const { data: group, error } = await supabase
       .from('organization_groups')
-      .select(`
-        *,
-        members: student_groups(count)
-      `)
+      .select('*')
       .eq('id', groupId)
       .single();
 
@@ -413,16 +410,25 @@ export const studentService = {
       }
     }
 
+    // Compter les membres via la colonne member_count (maintenue par trigger)
+    const memberCount = group.member_count ?? 0;
+
     let creator_uid = null;
     let viewer_is_admin = false;
+    let creator_first_name = null;
+    let creator_last_name = null;
+    let creator_avatar_url = null;
     const effectiveCreatorPk = await getEffectiveClosedGroupCreatorStudentPk(supabase, groupId, group.created_by);
     if (effectiveCreatorPk) {
       const { data: cr } = await supabase
         .from('students')
-        .select('uid')
+        .select('uid, first_name, last_name, avatar_url')
         .eq('id', effectiveCreatorPk)
         .maybeSingle();
       creator_uid = cr?.uid ?? null;
+      creator_first_name = cr?.first_name ?? null;
+      creator_last_name = cr?.last_name ?? null;
+      creator_avatar_url = cr?.avatar_url ?? null;
       if (viewerUserId) {
         const viewerRow = await resolveStudentRowForGroupMembership(supabase, viewerUserId);
         if (viewerRow?.id) {
@@ -434,11 +440,14 @@ export const studentService = {
       }
     }
 
-    const { invite_code: _omitInvite, members, ...safe } = group;
+    const { invite_code: _omitInvite, ...safe } = group;
     return {
       ...omitInviteCodeFromGroupRow(safe),
-      member_count: members?.[0]?.count || 0,
+      member_count: memberCount,
       creator_uid,
+      creator_first_name,
+      creator_last_name,
+      creator_avatar_url,
       viewer_is_admin
     };
   },
@@ -734,21 +743,21 @@ export const studentService = {
         .order('created_at', { ascending: false });
 
       if (error) {
-        // Suppress "table not found" error to avoid 500 on all pages
         if (error.code === 'PGRST204') return [];
         throw error;
       }
 
-      // Manual population of organization and group
       if (!notifications || notifications.length === 0) return [];
 
       const orgIds = [...new Set(notifications.map(n => n.organization_id).filter(Boolean))];
       const groupIds = [...new Set(notifications.map(n => n.group_id).filter(Boolean))];
+      // Récupérer les avatars des expéditeurs
+      const senderIds = [...new Set(notifications.map(n => n.sender_id).filter(Boolean))];
 
-      let orgs = [], groups = [];
+      let orgs = [], groups = [], senders = [];
 
       if (orgIds.length > 0) {
-        const { data } = await supabase.from('organizations').select('id, name').in('id', orgIds);
+        const { data } = await supabase.from('organizations').select('id, name, avatar_url').in('id', orgIds);
         if (data) orgs = data;
       }
 
@@ -757,12 +766,35 @@ export const studentService = {
         if (data) groups = data;
       }
 
-      // Attach data
-      return notifications.map(n => ({
-        ...n,
-        organization: orgs.find(o => String(o.id) === String(n.organization_id)) || null,
-        group: groups.find(g => String(g.id) === String(n.group_id)) || null
-      }));
+      // Enrichir avec les avatars des expéditeurs (étudiants)
+      if (senderIds.length > 0) {
+        const { data: byUid } = await supabase
+          .from('students')
+          .select('uid, id, first_name, last_name, avatar_url')
+          .in('uid', senderIds);
+        if (byUid) senders.push(...byUid);
+
+        // Aussi chercher par id pour les anciens enregistrements
+        const missingIds = senderIds.filter(sid => !senders.find(s => s.uid === sid));
+        if (missingIds.length > 0) {
+          const { data: byId } = await supabase
+            .from('students')
+            .select('uid, id, first_name, last_name, avatar_url')
+            .in('id', missingIds);
+          if (byId) senders.push(...byId);
+        }
+      }
+
+      return notifications.map(n => {
+        const sender = senders.find(s => s.uid === n.sender_id || s.id === n.sender_id);
+        return {
+          ...n,
+          organization: orgs.find(o => String(o.id) === String(n.organization_id)) || null,
+          group: groups.find(g => String(g.id) === String(n.group_id)) || null,
+          sender_name: sender ? `${sender.first_name || ''} ${sender.last_name || ''}`.trim() : (n.sender_name || null),
+          sender_avatar: sender?.avatar_url || null
+        };
+      });
     } catch (e) {
       console.warn("Notifications table could not be fetched (maybe missing):", e.message);
       return [];
@@ -1049,53 +1081,58 @@ export const studentService = {
     }
   },
 
-  // Lister les communautÉ©s publiques disponibles sur Brainet avec stats
+  // Lister les communautés publiques disponibles sur Brainet avec stats
   async getPublicGroups() {
     try {
+      // member_count est maintenu par trigger — lecture directe, pas de JOIN
       const { data, error } = await supabase
         .from('organization_groups')
-        .select(`
-          *,
-          members: student_groups(count)
-        `)
+        .select('*')
         .eq('type', 'public')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
 
-      // Filter out invalid groups and simplify the return
-      const validGroups = (data || []).filter(group => {
-        // Filter out groups that are missing critical data
-        return group && group.id && group.name;
-      }).map(group => ({
-        ...group,
-        member_count: group.members?.[0]?.count || 0
-      }));
-
-      return validGroups;
+      return (data || []).filter(g => g && g.id && g.name);
     } catch (e) {
       console.error("Get public groups failed:", e.message);
       return [];
     }
   },
 
-  // RÉ©cupÉ©rer les communautÉ©s "Trending" (Viroles)
+  // Récupérer les communautés "Trending" (Viroles)
   async getTrendingGroups(limit = 3) {
     try {
+      // Essayer via pool SQL d'abord (plus fiable)
+      const pool = getPgPool();
+      if (pool) {
+        try {
+          const { rows } = await pool.query(`
+            SELECT og.*
+            FROM organization_groups og
+            LEFT JOIN (
+              SELECT group_id, COUNT(*) AS activity_count
+              FROM social_posts
+              WHERE created_at > now() - interval '7 days'
+              GROUP BY group_id
+            ) activity ON activity.group_id = og.id
+            WHERE og.type = 'public'
+            ORDER BY (
+              (COALESCE(activity.activity_count, 0) * 10) /
+              POWER(EXTRACT(EPOCH FROM (now() - og.created_at))/3600 + 2, 1.2)
+            ) DESC
+            LIMIT $1
+          `, [limit]);
+          return rows;
+        } catch (pgErr) {
+          console.warn('[getTrendingGroups] pool error, fallback Supabase:', pgErr.message);
+        }
+      }
+
+      // Fallback : RPC Supabase (member_count déjà dans la colonne)
       const { data, error } = await supabase.rpc('get_trending_groups', { limit_val: limit });
       if (error) throw error;
-
-      // Enrich with member count
-      const enriched = await Promise.all((data || []).map(async (group) => {
-        const { count } = await supabase
-          .from('student_groups')
-          .select('*', { count: 'exact', head: true })
-          .eq('group_id', group.id);
-
-        return { ...group, member_count: count || 0 };
-      }));
-
-      return enriched;
+      return data || [];
     } catch (e) {
       console.error("Trending groups failed:", e);
       return [];
@@ -1184,10 +1221,22 @@ export const studentService = {
       });
     }
 
-    return allGroups.map((entry) => ({
-      ...entry,
-      group: omitInviteCodeFromGroupRow(entry.group)
-    }));
+    // Enrich groups with member count
+    const groupIds = allGroups.map(e => e.group?.id || e.id).filter(Boolean);
+
+    // member_count est maintenu par trigger — lecture directe depuis la colonne
+    const enriched = allGroups.map((entry) => {
+      const g = entry.group || entry;
+      return {
+        ...entry,
+        group: {
+          ...g,
+          member_count: g.member_count ?? 0
+        }
+      };
+    });
+
+    return enriched;
   },
 
   // Recherche globale (Cours + Communautés + Étudiants + Posts)
@@ -1237,6 +1286,9 @@ export const studentService = {
     groupsQuery = groupsQuery.neq('type', 'closed');
 
     const { data: groups } = await groupsQuery.limit(8);
+
+    // member_count lu directement depuis la colonne (maintenue par trigger)
+    const enrichedGroups = (groups || []).map(g => ({ ...g, member_count: g.member_count ?? 0 }));
 
     // 4. Recherche dans les étudiants (Membres de la plateforme)
     const { data: students, error: studentsError } = await supabase
@@ -1314,7 +1366,7 @@ export const studentService = {
 
     return {
       courses: courses || [],
-      groups: groups || [],
+      groups: enrichedGroups,
       students: enrichedStudents,
       posts
     };

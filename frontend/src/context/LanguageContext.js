@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import SETTINGS_I18N from '../i18n/settingsStrings';
+import UI_I18N from '../i18n/uiStrings';
 import { useAuth } from './AuthContext';
 
 const LanguageContext = createContext({
@@ -34,8 +35,11 @@ export function LanguageProvider({ children }) {
 
   const t = useCallback(
     (key) => {
+      // Chercher dans uiStrings d'abord, puis settingsStrings
+      const uiPack = UI_I18N[language] || UI_I18N.fr;
+      if (uiPack[key] !== undefined) return uiPack[key];
       const pack = SETTINGS_I18N[language] || SETTINGS_I18N.fr;
-      return pack[key] ?? SETTINGS_I18N.fr[key] ?? key;
+      return pack[key] ?? SETTINGS_I18N.fr[key] ?? UI_I18N.fr[key] ?? key;
     },
     [language]
   );

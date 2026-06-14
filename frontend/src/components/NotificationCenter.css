@@ -336,6 +336,47 @@ html.dark-theme .notification-center-v2.ig .notif-trigger-pro.notif-trigger-ig.a
     gap: 6px;
 }
 
+/* ── Collab invite actions ── */
+.notif-collab-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.notif-collab-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    font-family: inherit;
+}
+.notif-collab-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.notif-collab-btn--accept {
+    background: #dcfce7;
+    color: #166534;
+}
+.notif-collab-btn--accept:hover:not(:disabled) { background: #bbf7d0; }
+
+.notif-collab-btn--refuse {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.notif-collab-btn--refuse:hover:not(:disabled) { background: #fecaca; }
+
+/* Icône collab dans les notifs */
+.notif-type-icon.collab { color: var(--accent-primary, #002b67); }
+
+html.dark-theme .notif-collab-btn--accept { background: rgba(22,163,74,0.2); color: #86efac; }
+html.dark-theme .notif-collab-btn--refuse { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+
 .notif-mark-btn {
     background: none;
     border: none;

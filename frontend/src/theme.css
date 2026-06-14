@@ -100,34 +100,33 @@ h6 {
     transition: var(--transition-base);
 }
 
-/* ——— Thème sombre type X (Twitter) : gris très sombre, pas du noir pur ——— */
+/* ——— Thème sombre noir ciré pur ——— */
 html.dark-theme {
     color-scheme: dark;
-    /* Texte « même famille » que le logo sur fond sombre */
-    --brand-logo-ink: #93c5fd;
-    --bg-primary: #15202b;
-    --bg-secondary: #1e2732;
-    --bg-tertiary: #15202b;
-    --accent-primary: #1d9bf0;
-    --accent-secondary: #1a8cd8;
-    --accent-vibrant: #47a5f5;
-    --accent-soft: rgba(29, 155, 240, 0.12);
-    --text-primary: #e7e9ea;
-    --text-secondary: #c4ccda;
-    --text-muted: #8b98a5;
-    --border-light: rgba(239, 243, 244, 0.12);
-    --border-pro: rgba(239, 243, 244, 0.16);
-    --grad-intel: linear-gradient(135deg, #1d4f8f 0%, #1d9bf0 100%);
-    --grad-royal: linear-gradient(135deg, #1a5fb4 0%, #1d9bf0 100%);
-    --grad-surface: linear-gradient(180deg, #1e2732 0%, #15202b 100%);
-    --shadow-flat: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow-pro: 0 4px 12px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(239, 243, 244, 0.06);
-    --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.45);
+    --brand-logo-ink: #ffffff;
+    --bg-primary: #000000;
+    --bg-secondary: #0a0a0a;
+    --bg-tertiary: #000000;
+    --accent-primary: #ffffff;
+    --accent-secondary: #e2e8f0;
+    --accent-vibrant: #f1f5f9;
+    --accent-soft: rgba(255, 255, 255, 0.08);
+    --text-primary: #ffffff;
+    --text-secondary: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border-light: rgba(255, 255, 255, 0.08);
+    --border-pro: rgba(255, 255, 255, 0.12);
+    --grad-intel: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    --grad-royal: linear-gradient(135deg, #1a1a1a 0%, #3d3d3d 100%);
+    --grad-surface: linear-gradient(180deg, #000000 0%, #0a0a0a 100%);
+    --shadow-flat: 0 1px 2px rgba(0, 0, 0, 0.8);
+    --shadow-pro: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.8);
 }
 
 html.dark-theme body {
-    background-color: var(--bg-tertiary);
-    color: var(--text-primary);
+    background-color: #000000;
+    color: #ffffff;
 }
 
 html.dark-theme h1,
@@ -136,15 +135,24 @@ html.dark-theme h3,
 html.dark-theme h4,
 html.dark-theme h5,
 html.dark-theme h6 {
-    color: var(--text-primary) !important;
+    color: #ffffff !important;
 }
 
 html.dark-theme .btn-secondary {
-    background: #1e2732;
-    color: var(--text-primary);
-    border-color: var(--border-pro);
+    background: #0a0a0a;
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.12);
 }
 
 html.dark-theme .premium-button {
-    box-shadow: 0 8px 24px rgba(29, 155, 240, 0.25);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* Liens globaux en mode sombre */
+html.dark-theme a {
+    color: #60a5fa;  /* blue-400 — bleu ciel lisible sur noir */
+}
+
+html.dark-theme a:hover {
+    color: #93c5fd;  /* blue-300 */
 }

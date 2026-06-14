@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { feedbackService } from '../services/feedbackService';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useNavigate, useSearchParams, NavLink, useLocation } from 'react-router-dom';
 import {
   Calendar,
@@ -23,6 +24,8 @@ import {
   LifeBuoy,
   BarChart3,
   Search,
+  Radio,
+  Mic,
   PlusCircle,
   Home,
   Compass,
@@ -36,7 +39,8 @@ import {
   Crown,
   Hash,
   Globe,
-  Network
+  Network,
+  Lock
 } from 'lucide-react';
 import SocialFeed from '../components/SocialFeed';
 import BadgeIcon from '../components/BadgeIcon';
@@ -49,6 +53,7 @@ import './Dashboard.css';
 
 const Dashboard = () => {
   const { user, role, logout } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -65,10 +70,48 @@ const Dashboard = () => {
   const { buckets } = useNavUnread();
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showLeftMore, setShowLeftMore] = useState(false);
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   const leftSidebarRef = useRef(null);
   const rightSidebarRef = useRef(null);
   const leftMoreMenuRef = useRef(null);
+
+  // --- Gestion des Gestes (Swipe) ---
+  const touchStartX = useRef(null);
+  const touchStartY = useRef(null);
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+
+    const touchEndX = e.changedTouches[0].clientX;
+    const touchEndY = e.changedTouches[0].clientY;
+
+    const deltaX = touchEndX - touchStartX.current;
+    const deltaY = touchEndY - touchStartY.current;
+
+    // Seuil de détection du swipe (en pixels)
+    const swipeThreshold = 80;
+    // Vérifier si le swipe est plus horizontal que vertical
+    if (Math.abs(deltaX) > Math.abs(deltaY)) {
+      if (Math.abs(deltaX) > swipeThreshold) {
+        if (deltaX > 0) {
+          // Glissement vers la DROITE -> Créer un post
+          navigate('/dashboard/create-post');
+        } else {
+          // Glissement vers la GAUCHE -> Reels
+          navigate('/dashboard/reels');
+        }
+      }
+    }
+
+    touchStartX.current = null;
+    touchStartY.current = null;
+  };
 
   useEffect(() => {
     if (!showLeftMore) return;
@@ -111,6 +154,7 @@ const Dashboard = () => {
       setLeaderboard(leaderRes.data || []);
       setGroups(groupsRes.data || []);
       setTrendingGroups(trendingRes.data || []);
+      setIsDataLoaded(true);
 
     } catch (error) {
       console.error('Dashboard Data Error:', error);
@@ -201,30 +245,17 @@ const Dashboard = () => {
 
   return (
     <>
-      <div className="fb-dashboard-container">
+      <div 
+        className={`fb-dashboard-container ${!isDataLoaded ? 'dashboard-preloading' : ''}`}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         <div className="fb-main-grid-executive">
 
         {/* 1st COLUMN: ELITE PROFILE & STREAK */}
         <aside className="fb-left-column">
           <div className="sticky-wrapper" ref={leftSidebarRef}>
 
-            {!user ? (
-            <div className="elite-profile-card shadow-pro dashboard-guest-card">
-              <p className="dashboard-guest-card__lead">Même fil que les membres. Connectez-vous pour publier, message et personnaliser votre espace.</p>
-              <div className="dashboard-guest-card__actions">
-                <button type="button" className="dashboard-guest-btn dashboard-guest-btn--primary" onClick={redirectToLogin}>
-                  Se connecter
-                </button>
-                <button
-                  type="button"
-                  className="dashboard-guest-btn dashboard-guest-btn--ghost"
-                  onClick={() => navigate(`/register?redirect=${encodeURIComponent(`${location.pathname}${location.search || ''}`)}`)}
-                >
-                  Créer un compte
-                </button>
-              </div>
-            </div>
-            ) : (
             <div className="elite-profile-card shadow-pro">
               <div className="elite-profile-header">
                 <div className={`elite-avatar-box ${user?.avatar_url ? 'no-bg' : ''}`}>
@@ -254,11 +285,11 @@ const Dashboard = () => {
                   </div>
                   <span>Messages</span>
                 </div>
-                <div className="elite-action-item" onClick={() => navigate('/dashboard/constellation')}>
+                <div className="elite-action-item" onClick={() => navigate('/dashboard/private-groups')}>
                   <div className="action-icon-circle purple">
-                    <Network size={18} strokeWidth={2} />
+                    <Lock size={18} strokeWidth={2} />
                   </div>
-                  <span>Constellation</span>
+                  <span>Groupes privés</span>
                 </div>
                 <div className="elite-action-item" onClick={() => navigate('/dashboard/communities')}>
                   <div className="action-icon-circle teal">
@@ -354,11 +385,9 @@ const Dashboard = () => {
                 )}
               </nav>
             </div>
-            )}
 
-            {user && (
             <div className="elite-sidebar-widget">
-              <h4 className="elite-widget-title">ACTIVITÉ RÉCENTE</h4>
+              <h4 className="elite-widget-title">{t('dashboard_recent_activity')}</h4>
               <div className="elite-streak-plate">
                 <div className="streak-hero-cell">
                   <div className="streak-icon-pro">
@@ -366,7 +395,7 @@ const Dashboard = () => {
                   </div>
                   <div className="streak-digits">
                     <strong>{userStats.streak || 0}</strong>
-                    <span>JOURS ACTIFS</span>
+                    <span>{t('dashboard_active_days')}</span>
                   </div>
                 </div>
                 <div className="streak-dots-row">
@@ -384,13 +413,12 @@ const Dashboard = () => {
                 </div>
               </div>
             </div>
-            )}
 
             <div className="linkedin-footer">
               <div className="lnk-links">
                 <span onClick={() => navigate('/vision')}>Vision</span>
                 <span onClick={() => navigate('/help-center')}>Aide</span>
-                <span onClick={() => navigate('/terms')}>Conditions</span>
+                <span onClick={() => navigate('/terms')}>{t('nav_communities') === 'Communities' ? 'Terms' : 'Conditions'}</span>
                 <span onClick={() => navigate('/privacy')}>Confidentialité</span>
                 <span onClick={() => navigate('/accessibility')}>Accessibilité</span>
                 <span onClick={() => navigate('/customer-support')}>Assistance</span>
@@ -405,6 +433,116 @@ const Dashboard = () => {
 
         {/* 2nd COLUMN: CENTER FEED */}
         <main className="fb-center-column">
+          
+          {/* MY BRAINS PREMIUM RIBBON */}
+          <section className="my-brains-section-elite">
+            <div className="my-brains-header-elite">
+              <div className="my-brains-title-group">
+                {/* Title removed per user request */}
+              </div>
+              <div className="my-brains-actions-elite">
+                <button
+                  className="my-brains-btn-comm"
+                  aria-label="Spaces"
+                  onClick={() => navigate('/dashboard/spaces')}
+                >
+                  <img src="/audio.png" alt="Spaces" style={{ width: 28, height: 28, objectFit: 'contain' }} />
+                </button>
+                <button
+                  className="my-brains-btn-comm"
+                  aria-label="Reels"
+                  onClick={() => navigate('/dashboard/reels')}
+                >
+                  <img src="/reels.png" alt="Reels" style={{ width: 28, height: 28, objectFit: 'contain' }} />
+                </button>
+                <button
+                  className="my-brains-btn-comm"
+                  onClick={() => navigate('/dashboard/communities')}
+                  aria-label="Communautés"
+                >
+                  <img src="/comm.png" alt="Communautés" style={{ width: 32, height: 32, objectFit: 'contain' }} />
+                </button>
+                <button
+                  className="my-brains-btn-comm"
+                  aria-label="Live"
+                  onClick={() => navigate('/dashboard/lives-list')}
+                >
+                  <img src="/live.png" alt="Live" style={{ width: 37, height: 37, objectFit: 'contain' }} />
+                </button>
+                <button 
+                  className="my-brains-btn-create" 
+                  onClick={() => navigate('/dashboard/communities')}
+                >
+                  <PlusCircle size={14} />
+                  <span>{t('dashboard_create')}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="my-brains-ribbon-container">
+              <div className="my-brains-ribbon-track">
+                {(user ? groups : trendingGroups).slice(0, 8).map((g, idx) => {
+                  const groupObj = g.group ? g.group : g;
+                  const groupId = groupObj.id;
+                  const groupName = groupObj.name || 'Brain';
+                  const avatarUrl = getAvatarUrl(groupObj.avatar_url);
+                  const memberCount = groupObj.member_count || 0;
+                  
+                  const gradientBgs = [
+                    'linear-gradient(135deg, #6366f1 0%, #4338ca 100%)',
+                    'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)',
+                    'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+                    'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                    'linear-gradient(135deg, #ec4899 0%, #be185d 100%)',
+                    'linear-gradient(135deg, #10b981 0%, #047857 100%)'
+                  ];
+                  const bgGradient = gradientBgs[idx % gradientBgs.length];
+
+                  return (
+                    <div 
+                      key={groupId || idx} 
+                      className="my-brains-card-elite"
+                      onClick={() => navigate(`/dashboard/group/${groupId}`)}
+                    >
+                      <div className="my-brains-card-visual" style={{ background: bgGradient }}>
+                        {avatarUrl ? (
+                          <img src={avatarUrl} alt="" className="my-brains-card-img" />
+                        ) : (
+                          <span className="my-brains-card-initials">
+                            {groupName.substring(0, 1).toUpperCase()}
+                          </span>
+                        )}
+                        <div className="my-brains-card-overlay">
+                          <div className="my-brains-member-badge">
+                            <Users size={10} />
+                            <span>{memberCount}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="my-brains-card-info">
+                        <span className="my-brains-card-name">{groupName}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Empty state fallback */}
+            {user && groups.length === 0 && (
+              <div className="my-brains-empty-state">
+                <p>Vous n'avez pas encore rejoint d'espace Brainet.</p>
+                <button 
+                  type="button" 
+                  className="my-brains-empty-cta"
+                  onClick={() => navigate('/dashboard/communities')}
+                >
+                  Découvrir les espaces
+                </button>
+              </div>
+            )}
+          </section>
+
           <div
             className={`elite-center-feed-frame${feedTab > 0 ? ' feed-frame-focused-view' : ''}${
               feedTab === 1 ? ' feed-frame-communities-hub' : ''
@@ -419,8 +557,8 @@ const Dashboard = () => {
                 onRefreshGroups={fetchData}
                 hideInternalProfileHeader={true}
                 hashtagFilter={hashtagFromQuery || undefined}
-                isPublicView={!user}
-                onActionClick={!user ? redirectToLogin : undefined}
+                isPublicView={false}
+                smartFeedEnabled={feedTab === 0 || feedTab === 2}
               />
             )}
           </div>
@@ -435,7 +573,7 @@ const Dashboard = () => {
                 <span className="right-widget-premium-icon" aria-hidden>
                   <Crown size={18} strokeWidth={2} />
                 </span>
-                <h3 id="right-premium-title">Premium Brainet</h3>
+                <h3 id="right-premium-title">{t('dashboard_premium_title')}</h3>
               </div>
               <p className="right-widget-premium-text">
                 Débloquez l’expérience IA complète, les badges vérifiés et une visibilité renforcée sur le réseau.
@@ -453,7 +591,7 @@ const Dashboard = () => {
             <section className="right-widget-card right-widget-follow" aria-labelledby="right-follow-title">
               <div className="right-widget-card-heading">
                 <Users size={16} strokeWidth={2} aria-hidden />
-                <h3 id="right-follow-title">Qui suivre</h3>
+                <h3 id="right-follow-title">{t('dashboard_who_to_follow')}</h3>
               </div>
               <div className="follow-list-pro">
                 {leaderboard
@@ -499,7 +637,7 @@ const Dashboard = () => {
                           }}
                           disabled={isLoading}
                         >
-                          {isLoading ? '…' : isFollowed ? 'Suivi(e)' : 'Suivre'}
+                          {isLoading ? '…' : isFollowed ? t('dashboard_followed') : t('dashboard_follow')}
                         </button>
                       </div>
                     );
@@ -513,7 +651,7 @@ const Dashboard = () => {
             <section className="right-widget-card right-widget-trends" aria-labelledby="right-trends-title">
               <div className="right-widget-card-heading">
                 <Hash size={16} strokeWidth={2} aria-hidden />
-                <h3 id="right-trends-title">Tendances pour vous</h3>
+                <h3 id="right-trends-title">{t('dashboard_trends')}</h3>
               </div>
               <div className="trending-list-pro">
                 {trendingGroups.slice(0, 5).map((group, idx) => (
@@ -536,7 +674,7 @@ const Dashboard = () => {
 
             <footer className="right-widget-footer">
               <nav className="right-widget-footer-nav" aria-label="Liens légaux">
-                <button type="button" onClick={() => navigate('/terms')}>Conditions</button>
+                <button type="button" onClick={() => navigate('/terms')}>{t('nav_communities') === 'Communities' ? 'Terms' : 'Conditions'}</button>
                 <span className="right-widget-footer-dot" aria-hidden>·</span>
                 <button type="button" onClick={() => navigate('/privacy')}>Confidentialité</button>
                 <span className="right-widget-footer-dot" aria-hidden>·</span>
@@ -560,3 +698,5 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
+

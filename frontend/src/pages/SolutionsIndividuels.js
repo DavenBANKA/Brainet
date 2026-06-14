@@ -6,9 +6,6 @@ import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
 import './SolutionPages.css';
 
-/** Alias : même composant que PublicLegalStrip (nom PublicFooter toléré par ESLint). */
-const PublicFooter = PublicLegalStrip;
-
 const SolutionsIndividuels = () => {
     const navigate = useNavigate();
 
@@ -16,12 +13,12 @@ const SolutionsIndividuels = () => {
         <div className="solution-page-pro">
             <SEO 
                 title="Solutions Individuelles"
-                description="Solutions Brainet pour particuliers : parcours d'apprentissage personnalisés avec IA, certifications d'élite et mentor personnel 24/7. Transformez votre expertise en autorité sur le marché mondial."
+                description="Solutions Brainet pour particuliers : réseau professionnel personnalisé avec IA, communautés d'élite et assistant personnel 24/7. Transformez votre réseau en autorité sur le marché mondial."
                 url="https://www.lebrainet.com/solutions/individuel"
             />
             <PublicNav />
 
-            {/* 'º ELITE HERO INDIVIDUALS */}
+            {/* ELITE HERO INDIVIDUALS */}
             <header className="solution-hero-hq">
                 <div className="hq-bg-mask">
                     <img src="/e.jpg" alt="Individual Success" className="hq-img-bg" />
@@ -32,33 +29,33 @@ const SolutionsIndividuels = () => {
                         <Sparkles size={12} />
                         <span>INDIVIDUAL ASCENSION</span>
                     </div>
-                    <h1>L'Assise souveraine de votre <span>Carrière</span>.</h1>
-                    <p className="hq-lead">Brainet structure des programmes de haute précision pour transformer votre expertise en autorité sur le marché mondial.</p>
+                    <h1>L'Assise souveraine de votre <span>Réseau</span>.</h1>
+                    <p className="hq-lead">Brainet structure des connexions de haute précision pour transformer votre réseau en autorité sur le marché mondial.</p>
                 </div>
             </header>
 
-            {/* 🏗️ PERSONAL STRATEGY */}
+            {/* PERSONAL STRATEGY */}
             <section className="strategy-section-hq">
                 <div className="container-hq">
                     <div className="strategy-grid">
                         <div className="strategy-text">
-                            <div className="tag-pro">INGéNIERIE PERSONNELLE</div>
+                            <div className="tag-pro">INGÉNIERIE PERSONNELLE</div>
                             <h2>30 jours pour changer de <span>Dimension</span>.</h2>
-                            <p>Oubliez les formations passives. Brainet utilise une matrice IA pour ajuster chaque seconde de votre apprentissage é  votre courbe cognitive réelle.</p>
+                            <p>Oubliez les réseaux passifs. Brainet utilise une matrice IA pour ajuster chaque aspect de votre expérience sociale à votre profil réel.</p>
 
                             <div className="v-feature-stack">
                                 <div className="v-f-item">
                                     <div className="v-f-icon"><Command size={20} /></div>
                                     <div>
-                                        <h4>Parcours Piloté par la Donnée</h4>
-                                        <p>Chaque module est recalibré quotidiennement pour éliminer vos lacunes spécifiques.</p>
+                                        <h4>Réseau Piloté par la Donnée</h4>
+                                        <p>Chaque suggestion de connexion est recalibrée quotidiennement pour éliminer les interactions peu pertinentes.</p>
                                     </div>
                                 </div>
                                 <div className="v-f-item">
                                     <div className="v-f-icon"><Award size={20} /></div>
                                     <div>
-                                        <h4>Certifications d'élite</h4>
-                                        <p>Obtenez des validations académiques souveraines, sécurisées par protocole cryptographique.</p>
+                                        <h4>Communautés d'élite</h4>
+                                        <p>Rejoignez des espaces privés sécurisés, réservés aux professionnels vérifiés.</p>
                                     </div>
                                 </div>
                             </div>
@@ -68,13 +65,13 @@ const SolutionsIndividuels = () => {
                             <div className="bento-matrix-mini">
                                 <div className="bm-card">
                                     <Zap size={32} className="bm-icon purple" />
-                                    <h4>Assistance 24/7</h4>
-                                    <p>Un mentor personnel IA disponible en temps réel.</p>
+                                    <h4>Assistant 24/7</h4>
+                                    <p>Un assistant personnel IA disponible en temps réel.</p>
                                 </div>
                                 <div className="bm-card">
                                     <ShieldCheck size={32} className="bm-icon blue" />
                                     <h4>Souveraineté</h4>
-                                    <p>Prenez possesion de vos compétences é  vie.</p>
+                                    <p>Prenez possession de votre réseau à vie.</p>
                                 </div>
                                 <div className="bm-card large">
                                     <div className="trend-box">
@@ -91,7 +88,7 @@ const SolutionsIndividuels = () => {
                 </div>
             </section>
 
-            {/* '  INDIVIDUAL CTA */}
+            {/* INDIVIDUAL CTA */}
             <section className="vision-cta-hq">
                 <div className="container-hq">
                     <div className="cta-box-glass">
@@ -104,10 +101,9 @@ const SolutionsIndividuels = () => {
                 </div>
             </section>
 
-            <PublicFooter />
+            <PublicLegalStrip />
         </div>
     );
 };
 
 export default SolutionsIndividuels;
-

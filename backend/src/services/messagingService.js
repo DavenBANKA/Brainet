@@ -12,21 +12,38 @@ async function fetchStudentRowByAnyId(rawId) {
     const key = String(rawId).trim();
     if (!key) return null;
 
-    const { data: byUid, error: e1 } = await supabase
+    // Chercher en une seule requête OR sur uid ET id
+    try {
+        const { data: rows, error } = await supabase
+            .from('students')
+            .select(STUDENT_SEL)
+            .or(`uid.eq.${key},id.eq.${key}`)
+            .limit(1);
+
+        if (!error && rows?.[0]) return rows[0];
+        if (error) console.warn('[messaging] students or query:', error.message);
+    } catch (e) {
+        console.warn('[messaging] students or query exception:', e.message);
+    }
+
+    // Fallback séparé uid
+    const { data: byUid } = await supabase
         .from('students')
         .select(STUDENT_SEL)
         .eq('uid', key)
         .limit(1);
-    if (e1) console.warn('[messaging] students uid:', e1.message);
     if (byUid?.[0]) return byUid[0];
 
-    const { data: byPk, error: e2 } = await supabase
+    // Fallback séparé id
+    const { data: byPk } = await supabase
         .from('students')
         .select(STUDENT_SEL)
         .eq('id', key)
         .limit(1);
-    if (e2) console.warn('[messaging] students id:', e2.message);
-    return byPk?.[0] ?? null;
+    if (byPk?.[0]) return byPk[0];
+
+    console.warn(`[messaging] fetchStudentRowByAnyId: no student found for key="${key}"`);
+    return null;
 }
 
 function displayNameFromStudentRow(profile) {
@@ -42,7 +59,10 @@ function displayNameFromStudentRow(profile) {
 
 async function resolveStudentProfile(userId) {
     const profile = await fetchStudentRowByAnyId(userId);
-    if (!profile) return null;
+    if (!profile) {
+        console.warn(`[messaging] resolveStudentProfile: no profile found for userId="${userId}"`);
+        return null;
+    }
     const fullName = displayNameFromStudentRow(profile) || 'Membre';
     return { ...profile, name: fullName };
 }
@@ -74,7 +94,8 @@ export const messagingService = {
             const { data: participations, error: pError } = await supabase
                 .from('conversation_participants')
                 .select('conversation_id')
-                .eq('user_id', userId);
+                .eq('user_id', userId)
+                .eq('deleted_for_me', false);
 
             if (pError) {
                 console.error("[MessagingService] Error fetching participations:", pError);
@@ -105,6 +126,11 @@ export const messagingService = {
                 const otherParticipant = (conv.conversation_participants || [])
                     .find(p => String(p.user_id) !== String(userId));
 
+                // Statut de blocage pour l'utilisateur courant
+                const myParticipation = (conv.conversation_participants || [])
+                    .find(p => String(p.user_id) === String(userId));
+                const blockedByMe = myParticipation?.blocked_by_me || false;
+
                 // Récupérer le profil de l'autre participant
                 let otherProfile = {
                     name: 'Membre',
@@ -118,6 +144,7 @@ export const messagingService = {
                         ? await resolveOrganizationProfile(otherParticipant.user_id)
                         : await resolveStudentProfile(otherParticipant.user_id);
 
+                    // Fallback croisé
                     if (!profile && !isOrg) {
                         profile = await resolveOrganizationProfile(otherParticipant.user_id);
                     }
@@ -125,11 +152,30 @@ export const messagingService = {
                         profile = await resolveStudentProfile(otherParticipant.user_id);
                     }
 
+                    // Dernier recours : chercher dans social_profile via l'API sociale
+                    if (!profile && !isOrg) {
+                        try {
+                            const { data: sp } = await supabase
+                                .from('students')
+                                .select(STUDENT_SEL)
+                                .or(`uid.eq.${otherParticipant.user_id},id.eq.${otherParticipant.user_id},email.eq.${otherParticipant.user_id}`)
+                                .limit(1);
+                            if (sp?.[0]) {
+                                const fullName = displayNameFromStudentRow(sp[0]) || 'Membre';
+                                profile = { ...sp[0], name: fullName };
+                            }
+                        } catch { /* ignore */ }
+                    }
+
                     if (profile) {
                         otherProfile = {
                             ...profile,
                             id: profile.uid ?? profile.id ?? otherParticipant.user_id,
-                            name: profile.name || 'Membre',
+                            uid: profile.uid ?? otherParticipant.user_id,
+                            name: displayNameFromStudentRow(profile) || profile.name || 'Membre',
+                            first_name: profile.first_name || '',
+                            last_name: profile.last_name || '',
+                            avatar_url: profile.avatar_url || null,
                             user_type: isOrg ? 'organization' : 'student'
                         };
                     }
@@ -147,7 +193,8 @@ export const messagingService = {
                 return {
                     ...conv,
                     otherParticipant: otherProfile,
-                    lastMessage: lastMessage || null
+                    lastMessage: lastMessage || null,
+                    blockedByMe
                 };
             }));
 
@@ -286,6 +333,62 @@ export const messagingService = {
             .eq('id', msg.conversation_id);
 
         return { success: true, id: messageId };
+    },
+
+    /**
+     * Bloquer un contact dans une conversation.
+     * Stocke le blocage dans conversation_participants (colonne blocked_by).
+     */
+    async blockConversation(conversationId, userId) {
+        const { error } = await supabase
+            .from('conversation_participants')
+            .update({ blocked_by_me: true })
+            .eq('conversation_id', conversationId)
+            .eq('user_id', userId);
+        if (error) throw error;
+        return { success: true };
+    },
+
+    /**
+     * Débloquer un contact dans une conversation.
+     */
+    async unblockConversation(conversationId, userId) {
+        const { error } = await supabase
+            .from('conversation_participants')
+            .update({ blocked_by_me: false })
+            .eq('conversation_id', conversationId)
+            .eq('user_id', userId);
+        if (error) throw error;
+        return { success: true };
+    },
+
+    /**
+     * Supprimer une conversation côté utilisateur uniquement.
+     * On marque la participation comme deleted_for_me = true.
+     * La conversation reste pour l'autre participant.
+     */
+    async deleteConversationForUser(conversationId, userId) {
+        const { error } = await supabase
+            .from('conversation_participants')
+            .update({ deleted_for_me: true })
+            .eq('conversation_id', conversationId)
+            .eq('user_id', userId);
+        if (error) throw error;
+        return { success: true };
+    },
+
+    /**
+     * Récupérer le statut de blocage d'une conversation pour un utilisateur.
+     */
+    async getBlockStatus(conversationId, userId) {
+        const { data, error } = await supabase
+            .from('conversation_participants')
+            .select('blocked_by_me')
+            .eq('conversation_id', conversationId)
+            .eq('user_id', userId)
+            .maybeSingle();
+        if (error) throw error;
+        return { blocked: data?.blocked_by_me || false };
     },
 
     // Créer ou récupérer une conversation avec un autre utilisateur

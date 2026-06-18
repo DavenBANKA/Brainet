@@ -574,6 +574,201 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
 2. Pulled `vps-deploy` on VPS (fast-forward).
 3. Backend: `npm install`, Frontend: `npm install` + `npm run build` SUCCESS.
 4. PM2 services restarted (`backend`, `frontend`) SUCCESS.
+- Validation faite en prod le 10 Mai 2026:
+  - `CHK_COMM_TEST` reste en `Ouvrir` apres rechargement;
+  - groupe prive `UI Private Persist 20260510` reste visible apres refresh dans `Groupes privés`;
+  - la fiche du groupe expose bien les actions d'administration (`Ajouter des membres`, `Parametres`, `Voir les infos et les membres`).
+
+### Incident Localhost 2026-04 (Detail Exhaustif)
+
+#### Symptomes observes
+- Console navigateur: `ERR_CONNECTION_REFUSED` sur plusieurs endpoints `http://localhost:5000/api/...`.
+- Feed vide, suggestions vides, notifications vides, recherche en erreur reseau.
+- Auth Google percue comme lente (page login qui reste visible avant redirection).
+- Impression de perte de donnees alors que la base etait alimentee.
+
+#### Diagnostic realise
+- Verification backend VPS: API `5000` repondait localement (`/api/health` OK).
+- Verification base PostgreSQL VPS: posts/commentaires/media presents.
+- Verification architecture reverse proxy: Nginx en frontal avec `/api` et `/uploads` vers backend.
+- Verification bundle frontend servi en prod: presence historique de references `localhost`.
+- Verification finale bundle corrige: plus de literal runtime `http://localhost:5000`.
+
+#### Correctifs appliques (code)
+- `frontend/src/context/AuthContext.js`
+  - suppression du fallback API force en localhost.
+  - resolution dynamique de l'API avec host courant / proxy Nginx.
+- `frontend/src/utils/imageUtils.js`
+  - ajout/usage d'une resolution d'URL media basee sur host courant.
+  - suppression du fallback final localhost pour eviter les appels locaux en prod.
+- `frontend/src/pages/PublicSocialPage.js`
+  - remplacement des concatenations localhost pour avatars populaires.
+- `frontend/src/pages/StudentGroup.js`
+  - remplacement des URLs localhost pour cover/avatar communautes.
+- `frontend/src/pages/FeedbackPage.js`
+  - remplacement des URLs localhost pour avatar feedback.
+
+#### Correctifs appliques (ops/deploiement)
+- Push des correctifs sur `vps-deploy` puis pull VPS.
+- Rebuild frontend sur VPS apres chaque patch URL.
+- Redemarrage PM2 `backend` + `frontend` avec `--update-env`.
+- Verification de parite Git local/GitHub/VPS au meme commit.
+
+#### Commits de reference (incident localhost)
+- `922b71d` - derive API base from current host in production.
+- `09f6676` - remove remaining localhost media URL hardcodes.
+- `ac0174a` - remove residual localhost URL usage.
+- `d4a426e` - force https api/media host when running on `:3000`.
+
+#### Verification post-correctif (a refaire a chaque deploy)
+1. Verifier Nginx: `/` -> `3000`, `/api` -> `5000`, `/uploads` -> `5000`.
+2. Verifier backend: `curl http://127.0.0.1:5000/api/health`.
+3. Verifier frontend: page chargee sur domaine HTTPS.
+4. Verifier bundle actif: absence de literal runtime `http://localhost:5000`.
+5. Verifier feed/suggestions/notifications/recherche en session utilisateur.
+6. Verifier publication + commentaire + like + follow sur donnees reelles.
+
+#### Cache navigateur / PWA (point critique)
+- Meme apres fix serveur, un ancien bundle peut rester actif cote client.
+- Procedure obligatoire si comportement incoherent:
+  1. DevTools > Application > Service Workers > Unregister.
+  2. DevTools > Application > Clear Storage > Clear site data.
+  3. Hard refresh (`Ctrl+F5`).
+  4. Reconnexion.
+
+#### Regles anti-regression
+- Interdire tout fallback runtime force vers `localhost` dans le frontend.
+- Toujours preferer host courant ou routes proxifiees Nginx.
+- Grep de controle avant push: rechercher `localhost:5000` dans `frontend/src`.
+- Si occurrence restante: accepter uniquement commentaires/docs non-runtime.
+
+### Tests e2e Restants
+- Login utilisateur.
+- Creer un post texte.
+- Upload photo/vidéo.
+- Like / unlike.
+- Commentaire.
+- Follow utilisateur.
+- Verification du feed avec posts recents.
+
+## Ajout Procedure (03 Mai 2026)
+
+### Incident Merge Main -> vps-deploy
+- Cause: conflit resolu avec un bloc `catch` orphelin dans `backend/src/services/studentService.js`.
+- Effet: backend PM2 apparaissait `online` mais API indisponible (502 cote Nginx).
+- Correctif: restaurer le `try/catch` autour de l'initialisation de membership groupe prive.
+
+### Controle Obligatoire apres resolution de conflits backend
+1. Lancer `node --check` sur chaque fichier backend touche par conflit.
+2. Lancer un demarrage direct de verification: `cd backend && timeout 20s node src/server.js`.
+3. Redemarrer PM2 seulement apres validation syntaxe/demarrage.
+4. Verifier ensuite les 4 checks minimum:
+  - `curl http://127.0.0.1:5000/api/health` -> 200
+  - `curl http://127.0.0.1:3000/` -> 200
+  - `curl https://lebrainet.com/api/health` -> 200
+  - `curl https://lebrainet.com/` -> 200
+
+### Controle de parite commits (obligatoire)
+- Local: `git fetch origin && git rev-list --left-right --count origin/main...vps-deploy`.
+- La valeur gauche doit etre `0` (aucun commit main manquant dans vps-deploy).
+- VPS: `git fetch <url-token> main vps-deploy` puis verifier `HEAD` = dernier commit `vps-deploy`.
+
+---
+
+## DEPLOYMENT MOBILE + FIXES NOTIFICATIONS (21 Mai 2026)
+
+### Commits Integres de Main
+- `98c9313` - Update SplashScreen styles and component
+- `fce97f4` - style: replace splash screen footer text with logo3 image
+- `60e7fc6` - fix: bulletproof notification system with fire-and-forget
+- `eacc486` - fix: resolve notification 500 error + improve UI responsiveness
+- `b493c8d` - fix: explicitly select views_count in social feed persistence
+- `07b74d4` - fix: ensure post views correctly persisted in database
+- `12b86dd` - fix: configuration des URLs de production pour l'application mobile
+
+### Structure Mobile Flutter Integree
+- Nouveau dossier: `mobile-flutter/`
+- Contient: Android (Kotlin/Gradle), iOS (Swift/Xcode), lib (Dart)
+- Flavors: `dev`, `prod` (build configs separees)
+- Config Google Sign-In: via `FIX_GOOGLE_SIGNIN_MOBILE.md`
+
+### URL Backend pour Mobile (a verifier dans le code)
+- Localisation probable: `mobile-flutter/lib/services/api_service.dart`
+- Variable: `baseUrl` ou `API_BASE_URL` (env ou config static)
+- Doit pointer vers: `https://lebrainet.com/api` en prod
+- Dev: peut utiliser `http://localhost:5000` ou `http://<machine-ip>:5000`
+- **Action:** Demander a ton collegue mobile d'activer les logs et confirmer l'URL utilisee
+
+### Ameliorations Notification System
+- Fire-and-forget queue implementee (resilience)
+- Pagination et batch processing (500 errors evites)
+- Logging/debug renforce
+
+### Fixes UI/UX
+- SplashScreen: logo3 remplace footer text
+- Composants dashboard/calendar/feedback ameliores
+
+### Procedure Merge Avec Conflits (Recap Complet)
+1. **Fetch + Detection**: `git fetch origin`, identifier commits sur `main` absents de `vps-deploy`
+2. **Stash Local**: `git stash push -m "reason" <fichiers>` pour preserves modifs locales
+3. **Merge**: `git merge --no-ff origin/main` depuis `vps-deploy`
+4. **Conflicts**: Git liste les fichiers en conflit (`UU`, `DU`, `UD`)
+5. **Resolution Intelligente**: 
+   - `git checkout --ours` pour garder nos correctifs critiques
+   - `git checkout --theirs` pour intégrer les nouvelles mises à jour
+   - `git rm` pour les fichiers supprimes volontairement
+6. **Validation Backend**: `node --check backend/src/<fichier>.js` pour chaque fichier touche
+7. **Commit**: `git commit --no-edit` pour conclure la merge
+8. **Push**: `git push origin vps-deploy` (JAMAIS main)
+9. **Restore Local**: `git stash pop` pour restaurer modifs locales apres push
+
+### Nouveau Token GitHub (07 Juin 2026)
+Token actuel: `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`
+Stocke dans: `.env.deployment` (local) ou via ssh-key (VPS recommande)
+
+---
+
+## CHECKLIST POUR NOUVELLE DISCUSSION (Fast Start)
+
+Avant d'ouvrir une nouvelle discussion avec l'agent:
+
+- [ ] Verifier l'etat actuel: `git log -n 3 origin/vps-deploy`
+- [ ] Identifier les nouvelles commits sur `main`: `git log origin/main..origin/vps-deploy --oneline`
+- [ ] Si besoin merge: utiliser la **Procedure Merge Avec Conflits** ci-dessus
+- [ ] Valider que le workspace local est clean: `git status`
+- [ ] Copier le **commit hash** de `origin/vps-deploy` pour reference
+- [ ] Si deployement VPS requis: preparer la list des fichiers changed
+
+### Variables Clés a Préparer pour la Nouvelle Discussion
+- **VPS IP/User**: `212.227.79.78` / `root`
+- **VPS DB**: `brainet_db` / `brainet_app` (user applicatif)
+- **Token GitHub**: Consulter `.env.deployment` avant chaque merge (regenerer si expire)
+- **Branches Principales**: `main` (read-only collegue), `vps-deploy` (prod)
+- **Ordre Immutable**: main -> vps-deploy (jamais inverse)
+
+### Points Critiques a Ne Pas Oublier
+1. **JAMAIS push sur `main`** - seulement pull/read
+2. **Toujours merger `main -> vps-deploy`** - pas l'inverse
+3. **Valider backend syntax** apres resolution conflits - `node --check`
+4. **Tester API locale** avant deploiement VPS
+5. **Token GitHub** peut expirer - revalidate avant merge si session longue
+6. **Mobile Flutter config** - verifier que dev/prod API endpoints sont corrects dans les builds AAB
+
+---
+
+## DEPLOYMENT SUMMARY (18 Juin 2026)
+
+### Sync Accomplished ✅
+1. Merged `main` → `vps-deploy` pour intégrer toutes les dernières mises à jour du collègue (refonte sociale, requêtes IA, nouvelles tables).
+2. Resolved conflicts dans `server.js` (conservation variables d'env VPS), `socialService.js` (intégration des nouvelles méthodes main tout en conservant le fallback UID production) et `Communities.js`.
+3. Validated local git parity.
+4. Pushed to GitHub origin/vps-deploy.
+
+### VPS Deployment ✅
+1. Updated git remote with active GitHub token.
+2. Pulled `vps-deploy` on VPS (fast-forward).
+3. Backend: `npm install`, Frontend: `npm install` + `npm run build` SUCCESS.
+4. PM2 services restarted (`backend`, `frontend`) SUCCESS.
 
 ### Database Verified ✅
 - Executed 6 SQL migrations via PostgreSQL (en tant que `postgres` avec sudo) :
@@ -583,16 +778,16 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
   - `migration_comment_likes.sql`
   - `migration_add_filename_extra.sql`
   - `fix_member_count.sql`
+  - `add_settings_to_students_5.sql` (Créé de notre côté pour compenser un oubli de `main`)
 - Toutes les fonctions, triggers, tables (`social_comment_likes`), et colonnes ont été créés et appliqués avec succès sur `brainet_db`.
 
 ### Incident Backend & Onboarding Loop (18 Juin 2026)
-- **Symptôme** : L'API `/api/social/feed` plantait silencieusement et retournait un feed vide. De plus, les anciens utilisateurs se connectant via Google (ou autre) étaient redirigés de force vers la page de création de profil (`/onboarding`) et s'y retrouvaient bloqués.
-- **Cause racine** : 
-  - La grosse mise à jour de `main` a introduit l'obligation d'avoir un pseudo (`username`) via un `OnboardingGate`.
-  - La sauvegarde de l'onboarding et le feed social utilisaient la méthode `.not()` du client Supabase (`supabase.from(...).is(...).not(...)`).
-  - Cependant, le backend VPS utilisait un fallback custom `LocalQueryBuilder` (dans `backend/src/config/supabase.js`) qui **ne possédait pas la méthode `.not()`**. Cela causait une erreur `is(...).not is not a function`.
+- **Symptôme** : L'API `/api/social/feed` plantait silencieusement et retournait un feed vide. De plus, les anciens utilisateurs se connectant via Google (ou autre) étaient redirigés de force vers la page de création de profil (`/onboarding`) et s'y retrouvaient bloqués, avec des "Erreurs de vérification" lors de la saisie du pseudo.
+- **Cause racine (Double problème)** : 
+  1. **Bug `.not()`** : La grosse mise à jour de `main` a introduit l'obligation d'avoir un pseudo (`username`) via un `OnboardingGate`. La sauvegarde de l'onboarding et le feed social utilisaient la méthode `.not()` du client Supabase (`supabase.from(...).is(...).not(...)`). Cependant, le backend VPS utilisait un fallback custom `LocalQueryBuilder` (dans `backend/src/config/supabase.js`) qui **ne possédait pas la méthode `.not()`**. Cela causait une erreur `is(...).not is not a function`.
+  2. **Migration SQL manquante** : Le nouveau code Javascript de `main` essayait de lire et d'écrire le pseudo dans une colonne `settings` (JSONB) de la table `students`, mais **la migration SQL pour créer cette colonne n'avait pas été fournie**. La base de données rejetait donc les requêtes avec `column "settings" does not exist`.
   - En conséquence, les requêtes pour valider l'onboarding crashaient en 500, empêchant les utilisateurs d'enregistrer leur pseudo et les condamnant à une boucle infinie de redirection vers l'onboarding à chaque connexion.
 - **Correctif appliqué** :
-  - Ajout du support complet de la méthode `.not(column, operator, value)` dans la classe `LocalQueryBuilder` (`backend/src/config/supabase.js`).
-  - Traduction SQL des opérations `not.is`, `not.ilike`, `not.eq`, `not.in` dans la fonction `buildWhereClause`.
-- **Validation** : Push sur `vps-deploy`, pull et restart PM2 sur le VPS. L'API feed répond `200` et le tunnel d'onboarding peut de nouveau être sauvegardé et finalisé.
+  - **Code** : Ajout du support complet de la méthode `.not(column, operator, value)` dans la classe `LocalQueryBuilder` (`backend/src/config/supabase.js`) avec sa traduction SQL.
+  - **Base de données** : Création du script `backend/migrations/add_settings_to_students_5.sql` pour ajouter la colonne `settings JSONB DEFAULT '{}'::jsonb` et exécution sur le VPS.
+- **Validation** : Push sur `vps-deploy`, exécution SQL, pull et restart PM2 sur le VPS. L'API feed répond `200` et le tunnel d'onboarding valide et sauvegarde correctement les informations.

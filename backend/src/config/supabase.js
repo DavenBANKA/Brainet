@@ -73,6 +73,22 @@ function buildWhereClause(filters, values) {
     } else if (filter.type === 'ilike') {
       values.push(filter.value);
       parts.push(`${filter.column} ILIKE $${values.length}`);
+    } else if (filter.type === 'not') {
+      if (filter.operator === 'is') {
+        parts.push(filter.value === null ? `${filter.column} IS NOT NULL` : `${filter.column} IS NOT ${filter.value}`);
+      } else if (filter.operator === 'ilike') {
+        values.push(filter.value);
+        parts.push(`${filter.column} NOT ILIKE $${values.length}`);
+      } else if (filter.operator === 'eq') {
+        values.push(filter.value);
+        parts.push(`${filter.column} <> $${values.length}`);
+      } else if (filter.operator === 'neq') {
+        values.push(filter.value);
+        parts.push(`${filter.column} = $${values.length}`);
+      } else if (filter.operator === 'in') {
+        values.push(filter.value);
+        parts.push(`NOT (${filter.column} = ANY($${values.length}))`);
+      }
     } else if (filter.type === 'or') {
       const chunks = String(filter.expression || '')
         .split(',')
@@ -149,6 +165,7 @@ class LocalQueryBuilder {
   in(column, values) { this.filters.push({ type: 'in', column, values }); return this; }
   match(criteria) { Object.entries(criteria || {}).forEach(([column, value]) => this.eq(column, value)); return this; }
   ilike(column, value) { this.filters.push({ type: 'ilike', column, value }); return this; }
+  not(column, operator, value) { this.filters.push({ type: 'not', column, operator, value }); return this; }
   or(expression) { this.filters.push({ type: 'or', expression }); return this; }
   order(column, options = {}) { this.sortClause = `ORDER BY ${column} ${options.ascending === false ? 'DESC' : 'ASC'}`; return this; }
   range(start, end) { const offset = Math.max(0, Number(start) || 0); const limit = Math.max(0, Number(end) - offset + 1); this.offsetClause = `OFFSET ${offset}`; this.limitClause = `LIMIT ${limit}`; return this; }

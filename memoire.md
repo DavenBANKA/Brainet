@@ -558,3 +558,29 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
 4. **Tester API locale** avant deploiement VPS
 5. **Token GitHub** peut expirer - revalidate avant merge si session longue
 6. **Mobile Flutter config** - verifier que dev/prod API endpoints sont corrects dans les builds AAB
+
+---
+
+## DEPLOYMENT SUMMARY (18 Juin 2026)
+
+### Sync Accomplished ✅
+1. Merged `main` → `vps-deploy` pour intégrer toutes les dernières mises à jour du collègue (refonte sociale, requêtes IA, nouvelles tables).
+2. Resolved conflicts dans `server.js` (conservation variables d'env VPS), `socialService.js` (intégration des nouvelles méthodes main tout en conservant le fallback UID production) et `Communities.js`.
+3. Validated local git parity.
+4. Pushed to GitHub origin/vps-deploy.
+
+### VPS Deployment ✅
+1. Updated git remote with active GitHub token.
+2. Pulled `vps-deploy` on VPS (fast-forward).
+3. Backend: `npm install`, Frontend: `npm install` + `npm run build` SUCCESS.
+4. PM2 services restarted (`backend`, `frontend`) SUCCESS.
+
+### Database Verified ✅
+- Executed 6 SQL migrations via PostgreSQL (en tant que `postgres` avec sudo) :
+  - `trending_algorithm.sql`
+  - `migration_reposts_count.sql`
+  - `migration_messaging_block.sql`
+  - `migration_comment_likes.sql`
+  - `migration_add_filename_extra.sql`
+  - `fix_member_count.sql`
+- Toutes les fonctions, triggers, tables (`social_comment_likes`), et colonnes ont été créés et appliqués avec succès sur `brainet_db`.

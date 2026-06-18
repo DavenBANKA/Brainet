@@ -584,3 +584,15 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
   - `migration_add_filename_extra.sql`
   - `fix_member_count.sql`
 - Toutes les fonctions, triggers, tables (`social_comment_likes`), et colonnes ont été créés et appliqués avec succès sur `brainet_db`.
+
+### Incident Backend & Onboarding Loop (18 Juin 2026)
+- **Symptôme** : L'API `/api/social/feed` plantait silencieusement et retournait un feed vide. De plus, les anciens utilisateurs se connectant via Google (ou autre) étaient redirigés de force vers la page de création de profil (`/onboarding`) et s'y retrouvaient bloqués.
+- **Cause racine** : 
+  - La grosse mise à jour de `main` a introduit l'obligation d'avoir un pseudo (`username`) via un `OnboardingGate`.
+  - La sauvegarde de l'onboarding et le feed social utilisaient la méthode `.not()` du client Supabase (`supabase.from(...).is(...).not(...)`).
+  - Cependant, le backend VPS utilisait un fallback custom `LocalQueryBuilder` (dans `backend/src/config/supabase.js`) qui **ne possédait pas la méthode `.not()`**. Cela causait une erreur `is(...).not is not a function`.
+  - En conséquence, les requêtes pour valider l'onboarding crashaient en 500, empêchant les utilisateurs d'enregistrer leur pseudo et les condamnant à une boucle infinie de redirection vers l'onboarding à chaque connexion.
+- **Correctif appliqué** :
+  - Ajout du support complet de la méthode `.not(column, operator, value)` dans la classe `LocalQueryBuilder` (`backend/src/config/supabase.js`).
+  - Traduction SQL des opérations `not.is`, `not.ilike`, `not.eq`, `not.in` dans la fonction `buildWhereClause`.
+- **Validation** : Push sur `vps-deploy`, pull et restart PM2 sur le VPS. L'API feed répond `200` et le tunnel d'onboarding peut de nouveau être sauvegardé et finalisé.

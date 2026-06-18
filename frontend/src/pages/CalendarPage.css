@@ -305,7 +305,28 @@ html.dark-theme .agenda-count { background: rgba(255, 255, 255, 0.05); }
 
 /* Mobile Optimizations */
 @media (max-width: 768px) {
-    .cal-header-v2 { flex-direction: column; gap: 20px; align-items: flex-start; }
+    .cal-header-v2 { 
+        padding: 24px 16px 12px; 
+        flex-direction: column; 
+        gap: 16px; 
+    }
+    .cal-title-block h1 { font-size: 1.3rem; }
+    .cal-header-actions { width: 100%; justify-content: space-between; }
+    
+    .cal-main-v2 { padding: 0 16px; }
+    
+    .cal-section-v2 { 
+        max-width: 300px; /* Calendrier très petit */
+        margin: 0 auto 30px;
+    }
+    
     .cal-grid-v2 { gap: 4px; }
-    .cal-day { border-radius: 8px; }
+    .cal-day { border-radius: 6px; }
+    .cal-day-num { font-size: 0.75rem; }
+    .cal-weekdays-v2 span { font-size: 0.55rem; }
+    .cal-dots { margin-top: 2px; gap: 2px; }
+    .cal-dot { width: 3px; height: 3px; }
+    
+    .cal-month-nav h2 { font-size: 0.9rem; }
+    .cal-nav-btns button { width: 28px; height: 28px; }
 }

@@ -29,7 +29,7 @@ const Contact = () => {
     <div className="info-page">
       <SEO 
         title="Contact"
-        description="Contactez l'équipe Brainet. Nous sommes là pour répondre à toutes vos questions sur notre réseau social professionnel africain, nos formations et nos services."
+        description="Contactez l'équipe Brainet. Nous sommes là pour répondre à toutes vos questions sur notre réseau social professionnel et nos services."
         url="https://www.lebrainet.com/contact"
       />
       <PublicNav />

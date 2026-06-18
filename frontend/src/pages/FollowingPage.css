@@ -1,5 +1,5 @@
 .following-page-naked {
-    background: #ffffff;
+    background: transparent;
     min-height: 100vh;
     padding-bottom: 100px;
     display: flex;
@@ -7,7 +7,7 @@
 }
 
 .following-page-naked {
-    background: #ffffff;
+    background: transparent;
     min-height: 100vh;
     padding-bottom: 80px;
     display: flex;
@@ -256,4 +256,36 @@
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* Tab count badge */
+.tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    background: var(--border-light, rgba(226, 232, 240, 0.8));
+    border-radius: 9px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--text-muted, #64748b);
+    margin-left: 4px;
+    line-height: 1;
+}
+
+.tab-item-naked.active .tab-count {
+    background: var(--accent-primary, #002B67);
+    color: white;
+}
+
+html.dark-theme .tab-count {
+    background: rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+}
+
+html.dark-theme .tab-item-naked.active .tab-count {
+    background: #60a5fa;
+    color: #000000;
 }

@@ -8,8 +8,19 @@ import LocationPicker from './LocationPicker';
 import RichTextDisplay from './RichTextDisplay';
 import CommunityCard from './CommunityCard';
 import SocialFeedComposerBody from './SocialFeedComposerBody';
+import AlbumComposer from './AlbumComposer';
+import CollabComposer from './CollabComposer';
+import CreatePostComposer from './CreatePostComposer';
 import FollowSuggestions from './FollowSuggestions';
+import StoriesBar from './StoriesBar';
+import ShareSheet from './ShareSheet';
+import PostCommentSheet from './PostCommentSheet';
 import { generatePostShareUrl } from '../utils/shareUtils';
+import {
+  getPersonalizedFeed,
+  getSuggestionsByType,
+  mergeFeedItems,
+} from '../services/recommendationService';
 import {
     MAX_VIDEO_DURATION_SEC,
     MAX_VIDEO_SIZE_BYTES,
@@ -36,7 +47,6 @@ import {
     Clock,
     Shield,
     Wind,
-    BarChart2,
     Link,
     Flag,
     UserPlus,
@@ -46,6 +56,7 @@ import {
     Pin,
     PinOff,
     Bookmark,
+    Copy,
     LogIn,
     MapPin,
     Hash,
@@ -53,14 +64,129 @@ import {
     ChevronLeft,
     ChevronRight,
     Download,
+    BookImage,
+    Layers,
+    Mic,
+    Info,
+    Calendar,
 } from 'lucide-react';
 import './SocialFeed.css';
 import './DocumentPreview.css';
 import { feedbackService } from '../services/feedbackService';
+import { getFeedSummary } from '../services/aiService';
 import NotificationCenter from './NotificationCenter';
+import ComposerToolbar from './ComposerToolbar';
 
-// Système de suivi global des vues pour éviter les doublons
-const viewedPosts = new Set();
+// Système de suivi des vues — délai par post pour éviter spam pendant le scroll
+// On garde une Map avec le timestamp du dernier incrément par postId
+const viewedPostsTimestamps = new Map();
+
+// ── Certification de post (calculée à la volée, sans DB) ───────────────────
+// Points : like=1, commentaire=5, repost=7, partage=10
+// Niveaux : Bronze ≥500 | Argent ≥5000 | Or ≥50000 | Diamant ≥500000
+const POST_CERTIF_LEVELS = [
+    { key: 'diamond', label: 'Diamant', threshold: 500000, img: '/images/diamant.png' },
+    { key: 'gold',    label: 'Or',      threshold: 50000,  img: '/images/or.png'      },
+    { key: 'silver',  label: 'Argent',  threshold: 5000,   img: '/images/argent.png'  },
+    { key: 'bronze',  label: 'Bronze',  threshold: 500,    img: '/images/bronze.png'  },
+];
+
+const getPostPoints = (post) => {
+    const likes    = post.likes_count    || 0;
+    const comments = post.comments_count || 0;
+    const reposts  = post.reposts_count  || 0;
+    const shares   = post.shares_count   || 0;
+    return likes * 1 + comments * 5 + reposts * 7 + shares * 10;
+};
+
+const getCertificationFromPoints = (pts) =>
+    POST_CERTIF_LEVELS.find(l => pts >= l.threshold) || null;
+
+const getPostCertification = (post) =>
+    getCertificationFromPoints(getPostPoints(post));
+
+// Extrait les postIds des slides depuis le media_url d'un album
+const getAlbumSlideIds = (post) => {
+    if (post.media_type !== 'album') return null;
+    try {
+        const data = typeof post.media_url === 'string' ? JSON.parse(post.media_url) : post.media_url;
+        const slides = data?.slides;
+        if (!Array.isArray(slides)) return null;
+        const ids = slides.map(s => s.postId).filter(Boolean);
+        return ids.length > 0 ? ids : null;
+    } catch {
+        return null;
+    }
+};
+
+// Hook : pour un album, charge les stats de tous les slides et additionne les points
+const useAlbumCertification = (post) => {
+    const [certif, setCertif] = useState(null);
+    const [totalPts, setTotalPts] = useState(0);
+
+    useEffect(() => {
+        const slideIds = getAlbumSlideIds(post);
+        if (!slideIds) return;
+
+        let cancelled = false;
+        (async () => {
+            try {
+                const results = await Promise.all(
+                    slideIds.map(id =>
+                        axios.get(`/social/posts/${id}`)
+                            .then(r => r.data)
+                            .catch(() => null)
+                    )
+                );
+                if (cancelled) return;
+                const total = results.reduce((sum, p) => sum + (p ? getPostPoints(p) : 0), 0);
+                setTotalPts(total);
+                setCertif(getCertificationFromPoints(total));
+            } catch {
+                // silencieux
+            }
+        })();
+
+        return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [post.id]);
+
+    return { certif, totalPts };
+};
+
+// Badge pour un post normal (points directs)
+const PostCertificationBadge = React.memo(({ post }) => {
+    const certif = getPostCertification(post);
+    if (!certif) return null;
+    const pts = getPostPoints(post);
+    return (
+        <img
+            src={certif.img}
+            alt={`Certification ${certif.label}`}
+            className={`post-certif-badge post-certif-badge--${certif.key}`}
+            title={`Certification ${certif.label} · ${pts.toLocaleString('fr-FR')} points`}
+            aria-label={`Publication certifiée ${certif.label}`}
+            draggable={false}
+        />
+    );
+});
+
+// Badge pour un album (points cumulés de tous les slides)
+const AlbumCertificationBadge = React.memo(({ post }) => {
+    const { certif, totalPts } = useAlbumCertification(post);
+    if (!certif) return null;
+    return (
+        <img
+            src={certif.img}
+            alt={`Certification Album ${certif.label}`}
+            className={`post-certif-badge post-certif-badge--${certif.key}`}
+            title={`Certification Album ${certif.label} · ${totalPts.toLocaleString('fr-FR')} pts cumulés`}
+            aria-label={`Album certifié ${certif.label}`}
+            draggable={false}
+        />
+    );
+});
+// ────────────────────────────────────────────────────────────────────────────
 
 /** Menu « … » du post : feuille du bas (mobile) vs popup ancrée (desktop) */
 const POST_OVERFLOW_SHEET_MEDIA = '(max-width: 768px)';
@@ -225,8 +351,10 @@ const PostFeedVideo = ({ src }) => {
 };
 
 // Fonction helper pour afficher les médias (images, vidéos, documents et localisations)
-const MediaDisplay = ({ mediaUrl, mediaType, alt = "Media", filename = null, location = null }) => {
-    const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
+const MediaDisplay = React.memo(({ mediaUrl, mediaType, alt = "Media", filename = null, location = null, postId = null, onAlbumClick = null }) => {
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const [touchStart, setTouchStart] = React.useState(null);
+    const [touchEnd, setTouchEnd] = React.useState(null);
     
     if (!mediaUrl && !location) return null;
     
@@ -257,118 +385,181 @@ const MediaDisplay = ({ mediaUrl, mediaType, alt = "Media", filename = null, loc
     }
     
     if (!mediaUrl) return null;
-    
-    // Si c'est un tableau d'images (type 'images')
-    if (mediaType === 'images') {
-        let imageUrls = [];
+
+    // Helper pour extraire les données réelles d'un mediaUrl potentiellement enveloppé dans du JSON d'album
+    const resolveMedia = (mu, mt) => {
+        let finalUrl = mu;
+        let finalType = mt;
+
         try {
-            imageUrls = typeof mediaUrl === 'string' ? JSON.parse(mediaUrl) : mediaUrl;
-        } catch (e) {
-            console.error('Erreur parsing images:', e);
-            imageUrls = [mediaUrl];
+            const parsed = typeof mu === 'string' && (mu.startsWith('{') || mu.startsWith('[')) ? JSON.parse(mu) : mu;
+            
+            if (parsed?.slides) return { type: 'album', data: parsed };
+            if (parsed?.url) {
+                finalUrl = parsed.url;
+                if (typeof finalUrl === 'string' && (finalUrl.startsWith('[') || finalUrl.startsWith('{'))) {
+                    const inner = JSON.parse(finalUrl);
+                    if (Array.isArray(inner)) return { type: 'mixed', data: inner };
+                }
+            }
+            if (Array.isArray(parsed)) return { type: 'mixed', data: parsed };
+        } catch (e) { }
+
+        if (!finalType && typeof finalUrl === 'string') {
+            const ext = finalUrl.split('.').pop()?.toLowerCase();
+            if (['mp4', 'webm', 'avi', 'mov'].includes(ext)) finalType = 'video';
+            else if (['pdf', 'doc', 'docx', 'xls', 'xlsx'].includes(ext)) finalType = 'document';
+            else finalType = 'image';
         }
-        
-        if (!Array.isArray(imageUrls) || imageUrls.length === 0) return null;
-        
-        const nextImage = () => {
-            setCurrentImageIndex((prev) => (prev + 1) % imageUrls.length);
+
+        return { type: finalType || 'image', data: finalUrl };
+    };
+
+    const resolved = resolveMedia(mediaUrl, mediaType);
+    const mType = resolved.type;
+    const mData = resolved.data;
+
+    // ── Album : effet pile de cartes ──
+    if (mType === 'album') {
+        const slides = mData?.slides;
+        if (!Array.isArray(slides) || slides.length === 0) return null;
+
+        const minSwipeDistance = 30;
+        const slide = slides[currentImageIndex];
+        const nextSlide = () => setCurrentImageIndex(prev => (prev + 1) % slides.length);
+        const prevSlide = () => setCurrentImageIndex(prev => (prev - 1 + slides.length) % slides.length);
+
+        const onTouchStartAlbum = (e) => { setTouchStart(e.targetTouches[0].clientX); setTouchEnd(null); };
+        const onTouchMoveAlbum  = (e) => setTouchEnd(e.targetTouches[0].clientX);
+        const onTouchEndAlbum   = () => {
+            if (!touchStart || !touchEnd) return;
+            const dist = touchStart - touchEnd;
+            if (Math.abs(dist) > minSwipeDistance) dist > 0 ? nextSlide() : prevSlide();
         };
-        
-        const prevImage = () => {
-            setCurrentImageIndex((prev) => (prev - 1 + imageUrls.length) % imageUrls.length);
-        };
-        
-        const goToImage = (index) => {
-            setCurrentImageIndex(index);
-        };
-        
+
+        const hasNext1 = slides.length > 1;
+        const hasNext2 = slides.length > 2;
+
+        const slideRes = resolveMedia(slide.mediaUrl, slide.mediaType);
+
         return (
-            <div className="post-media-fb post-media-fb--carousel">
-                <div className="image-carousel-container">
-                    <div className="carousel-main">
-                        <img 
-                            src={getAvatarUrl(imageUrls[currentImageIndex])} 
-                            alt={`${alt} ${currentImageIndex + 1}`} 
-                            className="carousel-image"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                        
-                        {imageUrls.length > 1 && (
-                            <>
-                                <button type="button" className="carousel-btn carousel-prev" onClick={prevImage} aria-label="Image précédente">
-                                    <ChevronLeft size={20} strokeWidth={2.5} />
-                                </button>
-                                <button type="button" className="carousel-btn carousel-next" onClick={nextImage} aria-label="Image suivante">
-                                    <ChevronRight size={20} strokeWidth={2.5} />
-                                </button>
-                                <div className="carousel-counter carousel-counter--overlay">
-                                    {currentImageIndex + 1} / {imageUrls.length}
+            <div className="album-stack-wrapper">
+                {hasNext2 && <div className="album-stack__card album-stack__card--back2" />}
+                {hasNext1 && <div className="album-stack__card album-stack__card--back1" />}
+                <div
+                    className="album-stack__card album-stack__card--front"
+                    onTouchStart={onTouchStartAlbum}
+                    onTouchMove={onTouchMoveAlbum}
+                    onTouchEnd={onTouchEndAlbum}
+                    onClick={() => {
+                        if (onAlbumClick) onAlbumClick(postId);
+                        else if (postId) window.location.href = `/album/${postId}`;
+                    }}
+                    style={{ cursor: 'pointer' }}
+                >
+                    {slideRes.type === 'image' && (
+                        <img src={getAvatarUrl(slideRes.data)} alt="" className="album-stack__img" loading="lazy" />
+                    )}
+                    {slideRes.type === 'video' && (
+                        <PostFeedVideo src={slideRes.data} className="album-stack__img" />
+                    )}
+                    {slideRes.type === 'mixed' && (
+                        <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+                            {slideRes.data[0]?.type === 'video'
+                                ? <PostFeedVideo src={slideRes.data[0].url} className="album-stack__img" />
+                                : <img src={getAvatarUrl(slideRes.data[0]?.url)} alt="" className="album-stack__img" />
+                            }
+                            {slideRes.data.length > 1 && (
+                                <div className="album-stack__multi-indicator">
+                                    <Copy size={14} style={{ marginRight: 4 }} />
+                                    +{slideRes.data.length - 1}
                                 </div>
-                                <div className="carousel-dots carousel-dots--overlay" role="tablist" aria-label="Navigation du carrousel">
-                                    {imageUrls.map((_, index) => (
-                                        <button
-                                            key={index}
-                                            type="button"
-                                            role="tab"
-                                            aria-selected={index === currentImageIndex}
-                                            className={`carousel-dot ${index === currentImageIndex ? 'active' : ''}`}
-                                            onClick={() => goToImage(index)}
-                                            aria-label={`Aller à l'image ${index + 1}`}
-                                        />
-                                    ))}
-                                </div>
-                            </>
-                        )}
-                    </div>
+                            )}
+                        </div>
+                    )}
+                    {!slideRes.data && slide.content && (
+                        <div className="album-stack__text-only">
+                            <RichTextDisplay text={slide.content} />
+                        </div>
+                    )}
+                    {slideRes.data && slide.content && (
+                        <div className="album-stack__caption">
+                            <RichTextDisplay text={slide.content} />
+                        </div>
+                    )}
+                    {slides.length > 1 && <div className="album-stack__counter">{currentImageIndex + 1}/{slides.length}</div>}
+                    {slides.length > 1 && (
+                        <div className="album-stack__nav" onClick={e => e.stopPropagation()}>
+                            <button className="album-stack__nav-btn" onClick={prevSlide}><ChevronLeft size={16} /></button>
+                            <button className="album-stack__nav-btn" onClick={nextSlide}><ChevronRight size={16} /></button>
+                        </div>
+                    )}
                 </div>
             </div>
         );
     }
-    
-    const fullUrl = getAvatarUrl(mediaUrl);
-    
-    // Déterminer le type si pas fourni
-    if (!mediaType) {
-        const extension = mediaUrl.split('.').pop()?.toLowerCase();
-        if (['mp4', 'webm', 'avi', 'mov'].includes(extension)) {
-            mediaType = 'video';
-        } else if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf'].includes(extension)) {
-            mediaType = 'document';
+
+    // ── Type 'mixed', 'images' (Carousel) ──
+    if (mType === 'mixed' || mType === 'images') {
+        let items = [];
+        if (mType === 'images') {
+            try { items = typeof mData === 'string' && (mData.startsWith('[') || mData.startsWith('{')) ? JSON.parse(mData) : mData; } catch { items = [mData]; }
+            if (!Array.isArray(items)) items = [items];
+            items = items.map(url => ({ url, type: 'image' }));
         } else {
-            mediaType = 'image';
+            items = mData;
         }
-    }
-    
-    return (
-        <div className="post-media-fb">
-            {mediaType === 'video' ? (
-                <PostFeedVideo src={fullUrl} />
-            ) : mediaType === 'document' ? (
-                <div className="document-card-pro">
-                    <div className="document-card-header">
-                        <div className="document-icon-pro">
-                            <FileText size={24} strokeWidth={2} />
-                        </div>
-                        <div className="document-details">
-                            <div className="document-title">{filename || 'Document'}</div>
-                            <div className="document-meta">
-                                <span className="document-type">
-                                    {filename?.split('.').pop()?.toUpperCase() || 'FILE'}
-                                </span>
+        if (!Array.isArray(items) || items.length === 0) return null;
+
+        const nextSlide = () => setCurrentImageIndex(prev => (prev + 1) % items.length);
+        const prevSlide = () => setCurrentImageIndex(prev => (prev - 1 + items.length) % items.length);
+
+        return (
+            <div className="post-media-elite-carousel">
+                <div className="elite-carousel-viewport">
+                    <div className="elite-carousel-track" style={{ transform: `translateX(-${currentImageIndex * 100}%)` }}>
+                        {items.map((item, idx) => (
+                            <div key={idx} className="elite-carousel-slide">
+                                {item.type === 'video'
+                                    ? <PostFeedVideo src={getAvatarUrl(item.url)} />
+                                    : <img src={getAvatarUrl(item.url)} alt="" className="elite-slide-image" loading="lazy" />
+                                }
                             </div>
+                        ))}
+                    </div>
+                    {items.length > 1 && (
+                        <>
+                            <div className="elite-carousel-counter">{currentImageIndex + 1} / {items.length}</div>
+                            <div className="elite-carousel-nav">
+                                <button className="elite-nav-btn prev" onClick={e => { e.stopPropagation(); prevSlide(); }}><ChevronLeft size={18} /></button>
+                                <button className="elite-nav-btn next" onClick={e => { e.stopPropagation(); nextSlide(); }}><ChevronRight size={18} /></button>
+                            </div>
+                        </>
+                    )}
+                </div>
+                {items.length > 1 && (
+                    <div className="elite-carousel-footer">
+                        <div className="elite-carousel-dots-bottom">
+                            {items.map((_, idx) => (
+                                <div key={idx} className={`elite-dot-v4 ${idx === currentImageIndex ? 'active' : ''}`} onClick={e => { e.stopPropagation(); setCurrentImageIndex(idx); }} />
+                            ))}
                         </div>
                     </div>
-                    <a 
-                        href={fullUrl} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="document-action-btn"
-                    >
-                        <ArrowUpRight size={18} strokeWidth={2.5} />
-                        <span>Ouvrir le document</span>
-                    </a>
-                </div>
+                )}
+            </div>
+        );
+    }
+    
+    const fullUrl = getAvatarUrl(mData);
+    return (
+        <div className={`post-media-fb${mType === 'document' ? ' post-media-fb--no-style' : ''}`}>
+            {mType === 'video' ? (
+                <PostFeedVideo src={fullUrl} />
+            ) : mType === 'document' ? (
+                <a href={fullUrl} target="_blank" rel="noopener noreferrer" className="post-doc-pill">
+                    <img src="/images/doc.png" alt="doc" className="post-doc-pill__icon" />
+                    <span className="post-doc-pill__name">{filename || 'Document'}</span>
+                </a>
             ) : (
                 <div className="post-media-single">
                     <img src={fullUrl} alt={alt} loading="lazy" decoding="async" />
@@ -376,21 +567,41 @@ const MediaDisplay = ({ mediaUrl, mediaType, alt = "Media", filename = null, loc
             )}
         </div>
     );
-};
+});
 
 /** Aperçu carré type grille profil (Instagram) */
 const getProfilePostThumb = (post) => {
     const effective = !post.content && post.original_post ? post.original_post : post;
-    const url = effective?.media_url;
+    let url = effective?.media_url;
     const mediaType = effective?.media_type;
+
+    // Extraire l'URL si c'est du JSON (cas des slides d'album)
+    if (url && typeof url === 'string' && (url.startsWith('{') || url.startsWith('['))) {
+        try {
+            const parsed = JSON.parse(url);
+            if (parsed.url) url = parsed.url;
+            else if (Array.isArray(parsed) && parsed[0]?.url) url = parsed[0].url;
+            else if (parsed.slides && Array.isArray(parsed.slides) && parsed.slides[0]?.mediaUrl) {
+                // Cas d'un album complet
+                const firstSlide = parsed.slides[0];
+                if (typeof firstSlide.mediaUrl === 'string' && (firstSlide.mediaUrl.startsWith('{') || firstSlide.mediaUrl.startsWith('['))) {
+                    const inner = JSON.parse(firstSlide.mediaUrl);
+                    url = inner.url || (Array.isArray(inner) ? inner[0]?.url : null);
+                } else {
+                    url = firstSlide.mediaUrl;
+                }
+            }
+        } catch (e) { }
+    }
+
     if (!url) {
         const t = (effective?.content || '').trim();
         return { type: 'text', preview: t.slice(0, 120) };
     }
-    if (mediaType === 'images') {
+    if (mediaType === 'images' || mediaType === 'album') {
         try {
             const arr = typeof url === 'string' ? JSON.parse(url) : url;
-            const first = Array.isArray(arr) && arr.length ? arr[0] : null;
+            const first = Array.isArray(arr) && arr.length ? arr[0] : (arr.slides ? arr.slides[0]?.mediaUrl : null);
             return first ? { type: 'image', src: getAvatarUrl(first) } : { type: 'text', preview: '' };
         } catch {
             return { type: 'image', src: getAvatarUrl(url) };
@@ -424,16 +635,43 @@ const generateAlias = (user) => {
   return fullName.toLowerCase();
 };
 
+// Formate un nombre en format compact (1K, 1.5K, 1M...)
+const formatCount = (n) => {
+    if (!n || n < 1000) return n || 0;
+    if (n < 1000000) {
+        const k = n / 1000;
+        return (k % 1 === 0 ? k : parseFloat(k.toFixed(1))) + 'K';
+    }
+    const m = n / 1000000;
+    return (m % 1 === 0 ? m : parseFloat(m.toFixed(1))) + 'M';
+};
+
 // Fonction pour formater la date au style Twitter
 const formatTwitterDate = (dateString) => {
+  if (!dateString) return '';
   const date = new Date(dateString);
+  const now = new Date();
+  
+  const diffMs = now - date;
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  
+  // Si posté il y a moins de 24h
+  if (diffHours < 24) {
+    if (diffHours < 1) {
+        const diffMins = Math.floor(diffMs / (1000 * 60));
+        if (diffMins < 1) return 'À l\'instant';
+        return `${diffMins}m`;
+    }
+    return `${diffHours}h`;
+  }
+  
   const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 
                   'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
   
   const month = months[date.getMonth()];
   const day = date.getDate();
   
-  return `${month} ${day}`;
+  return `${month}, ${day}`;
 };
 
 // Composant pour gérer le "Voir plus / Voir moins"
@@ -442,12 +680,14 @@ const ExpandableText = ({ text, maxLines = 5, className = "post-text" }) => {
     const [shouldTruncate, setShouldTruncate] = useState(false);
     const textRef = useRef(null);
 
-    useEffect(() => {
+    // Mesurer si le texte dépasse avant le rendu (évite le flash)
+    useLayoutEffect(() => {
         if (textRef.current) {
-            const lineHeight = parseInt(window.getComputedStyle(textRef.current).lineHeight);
-            const maxHeight = lineHeight * maxLines;
             const actualHeight = textRef.current.scrollHeight;
-            setShouldTruncate(actualHeight > maxHeight);
+            const clientHeight = textRef.current.clientHeight;
+            if (actualHeight > clientHeight) {
+                setShouldTruncate(true);
+            }
         }
     }, [text, maxLines]);
 
@@ -455,34 +695,46 @@ const ExpandableText = ({ text, maxLines = 5, className = "post-text" }) => {
         display: '-webkit-box',
         WebkitLineClamp: isExpanded ? 'unset' : maxLines,
         WebkitBoxOrient: 'vertical',
-        overflow: isExpanded ? 'visible' : 'hidden',
+        overflow: 'hidden',
         whiteSpace: 'pre-wrap',
         wordWrap: 'break-word',
-        overflowWrap: 'break-word'
+        overflowWrap: 'break-word',
+        cursor: shouldTruncate ? 'pointer' : 'default'
     };
 
     return (
-        <div>
-            <div 
-                ref={textRef} 
-                className={className}
-                style={shouldTruncate && !isExpanded ? textStyle : { whiteSpace: 'pre-wrap', wordWrap: 'break-word', overflowWrap: 'break-word' }}
-            >
-                <RichTextDisplay text={text} />
-            </div>
-            {shouldTruncate && (
-                <button 
-                    className="see-more-btn" 
-                    onClick={() => setIsExpanded(!isExpanded)}
-                >
-                    {isExpanded ? 'Voir moins' : 'Voir plus'}
-                </button>
+        <div 
+            ref={textRef} 
+            className={`${className} ${shouldTruncate && !isExpanded ? 'is-truncated' : ''}`}
+            style={textStyle}
+            onClick={() => shouldTruncate && setIsExpanded(!isExpanded)}
+        >
+            <RichTextDisplay text={text} />
+            {shouldTruncate && !isExpanded && (
+                <div className="expand-text-hint" style={{ fontSize: '12px', color: 'var(--accent-primary)', fontWeight: '600', marginTop: '4px' }}>
+                    Voir plus...
+                </div>
             )}
         </div>
     );
 };
 
-const SocialPostCard = ({
+const filterAlbumSlides = (posts) => {
+    if (!Array.isArray(posts)) return [];
+    return posts.filter(p => {
+        // Exclure les reels et moments du feed normal (fallback frontend si backend pas redémarré)
+        if (p.media_type === 'reel' || p.media_type === 'moment') return false;
+        if (!p.media_url) return true;
+        try {
+            const muStr = typeof p.media_url === 'string' ? p.media_url : JSON.stringify(p.media_url);
+            return !muStr.includes('parentAlbumId') && !muStr.includes('frontendAlbumId');
+        } catch {
+            return true;
+        }
+    });
+};
+
+const SocialPostCard = React.memo(({
     post,
     user,
     authorId,
@@ -503,6 +755,8 @@ const SocialPostCard = ({
     setCommentText,
     handleAddComment,
     handleDeletePost,
+    handleDeleteComment,
+    handleLikeComment,
     navigate,
     groupAdminId,
     handleTogglePin,
@@ -513,19 +767,82 @@ const SocialPostCard = ({
     isPublicView = false, // NEW PROP: Public viewing mode
     onActionClick = null, // NEW PROP: Action callback for public mode
     onViewIncrement = () => {}, // NEW PROP: Notify parent of view increment
-    showFeedNotice = () => {}
+    showFeedNotice = () => {},
+    groupChatMode = false
 }) => {
     // Validation stricte de la propriété
-    const isAuthor = authorId && post.author_id && String(authorId) === String(post.author_id);
-    const isGroupAdmin = groupAdminId && String(authorId) === String(groupAdminId);
+    const isAuthor = useMemo(() => authorId && post.author_id && String(authorId) === String(post.author_id), [authorId, post.author_id]);
+    const isGroupAdmin = useMemo(() => groupAdminId && String(authorId) === String(groupAdminId), [groupAdminId, authorId]);
     const canDelete = isAuthor || isGroupAdmin;
 
     const [views, setViews] = useState(post.views_count || 0);
+    const [likeAnimating, setLikeAnimating] = useState(false);
+    const [repostAnimating, setRepostAnimating] = useState(false);
+    const [hasReposted, setHasReposted] = useState(false);
+    const [favAnimating, setFavAnimating] = useState(false);
+    const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
+    const [collabSheetOpen, setCollabSheetOpen] = useState(false);
+    const [keyboardOpen, setKeyboardOpen] = useState(false);
+    const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
+    const [slideStats, setSlideStats] = useState([]);
+    const [loadingSlideStats, setLoadingSlideStats] = useState(false);
+    const [cmpCommentPanel, setCmpCommentPanel] = useState(null); // null | 'emoji' | 'attach'
+
+    // Détection mode sombre pour les icônes
+    const [isDark, setIsDark] = useState(() =>
+        typeof document !== 'undefined' && document.documentElement.classList.contains('dark-theme')
+    );
+    useEffect(() => {
+        const update = () => setIsDark(document.documentElement.classList.contains('dark-theme'));
+        const observer = new MutationObserver(update);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        return () => observer.disconnect();
+    }, []);
+
+    // Sélectionne l'icône selon le thème
+    const icon = useCallback((light, dark) => isDark ? dark : light, [isDark]);
+
+    // Bloquer le scroll du body quand le share sheet est ouvert
+    useEffect(() => {
+        if (isShareSheetOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+        return () => { document.body.style.overflow = ''; };
+    }, [isShareSheetOpen]);
 
     // Sync views from prop updates (Polling)
     useEffect(() => {
         setViews(post.views_count || 0);
     }, [post.id, post.views_count]);
+
+    const handleLikeWithAnimation = useCallback((postId) => {
+        if (isPublicView && onActionClick) {
+            onActionClick('like');
+            return;
+        }
+        setLikeAnimating(true);
+        setTimeout(() => setLikeAnimating(false), 500);
+        handleLike(postId);
+    }, [isPublicView, onActionClick, handleLike]);
+
+    const handleRepostWithAnimation = useCallback((post) => {
+        if (isPublicView && onActionClick) {
+            onActionClick('repost');
+            return;
+        }
+        setRepostAnimating(true);
+        setTimeout(() => setRepostAnimating(false), 500);
+        setHasReposted(true);
+        initRepost(post);
+    }, [isPublicView, onActionClick, initRepost]);
+
+    const handleFavWithAnimation = useCallback((post) => {
+        setFavAnimating(true);
+        setTimeout(() => setFavAnimating(false), 500);
+        handleToggleBookmark(post);
+    }, [handleToggleBookmark]);
 
     const postRef = React.useRef(null);
     const viewTimeoutRef = useRef(null);
@@ -571,56 +888,36 @@ const SocialPostCard = ({
     }, [activeMenuId, post.id, isPostSheetMenu, updatePostMenuPopupPosition]);
 
     useEffect(() => {
-        // Ne pas incrémenter si l'utilisateur est l'auteur (si on connaît l'utilisateur)
-        if (authorId && post.author_id && String(post.author_id) === String(authorId)) {
-            return;
-        }
-
-        // Créer une clé unique pour ce post et cet utilisateur
-        const viewKey = `${post.id}-${authorId || 'anonymous'}`;
-        
-        // Si déjà vu dans cette session, ne pas réincrémenter
-        if (viewedPosts.has(viewKey)) {
-            return;
-        }
-
         const incrementPostView = async () => {
-            // Double vérification pour éviter les courses
-            if (viewedPosts.has(viewKey)) {
-                return;
-            }
-            
-            // Marquer immédiatement comme vu pour éviter les appels multiples pendant l'asynchronisme
-            viewedPosts.add(viewKey);
-            
+            const now = Date.now();
+            const lastSeen = viewedPostsTimestamps.get(post.id) || 0;
+
+            // Attendre au moins 30 secondes entre deux incréments du même post
+            if (now - lastSeen < 30000) return;
+
+            viewedPostsTimestamps.set(post.id, now);
+
             try {
                 const res = await axios.post(`/social/posts/${post.id}/view`, {
                     viewerId: authorId || 'anonymous'
                 });
-
                 if (res.data.success) {
                     setViews(prev => prev + 1);
                     onViewIncrement(post.id);
                 }
             } catch (e) {
-                // En cas d'erreur (ex: réseau), on laisse une chance de réessayer plus tard
-                // mais on ne sature pas le serveur si c'est une erreur persistante
-                console.error('Erreur lors de l\'incrémentation des vues:', e);
+                // silencieux
             }
         };
 
-        // Utiliser Intersection Observer pour détecter quand le post devient visible
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
                     if (entry.isIntersecting) {
-                        // Le post est visible (même partiellement)
-                        // On planifie l'incrémentation après 500ms de visibilité continue
                         if (!viewTimeoutRef.current) {
-                            viewTimeoutRef.current = setTimeout(incrementPostView, 500);
+                            viewTimeoutRef.current = setTimeout(incrementPostView, 1000);
                         }
                     } else {
-                        // Le post n'est plus visible, on annule le timeout s'il n'a pas encore fuité
                         if (viewTimeoutRef.current) {
                             clearTimeout(viewTimeoutRef.current);
                             viewTimeoutRef.current = null;
@@ -628,10 +925,7 @@ const SocialPostCard = ({
                     }
                 });
             },
-            {
-                threshold: 0.1, // Déclencher dès que 10% du post est visible
-                rootMargin: '0px'
-            }
+            { threshold: 0.3, rootMargin: '0px' }
         );
 
         if (postRef.current) {
@@ -639,14 +933,12 @@ const SocialPostCard = ({
         }
 
         return () => {
-            if (observer) {
-                observer.disconnect();
-            }
+            observer.disconnect();
             if (viewTimeoutRef.current) {
                 clearTimeout(viewTimeoutRef.current);
             }
         };
-    }, [post.id, authorId, post.author_id]); // Dépendances spécifiques au post
+    }, [post.id, authorId]);
 
     /* Menu actions post : bottom sheet (mobile) ou popup (desktop) */
     useEffect(() => {
@@ -668,188 +960,183 @@ const SocialPostCard = ({
         };
     }, [activeMenuId, post.id, setActiveMenuId, setActiveShareMenuId, isPostSheetMenu]);
 
+    // Helper function for full date format in info sheet
+    const formatFullDate = (dateStr) => {
+        if (!dateStr) return '';
+        try {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('fr-FR', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        } catch (e) {
+            return dateStr;
+        }
+    };
+
+    // Load stats of slides/images if the post is an album/carousel and Info modal is open
+    useEffect(() => {
+        if (!isInfoModalOpen) return;
+        
+        const targetPost = post.original_post || post;
+        const isAlbum = targetPost.media_type === 'album' || targetPost.media_type === 'images';
+        
+        // Vérifier si c'est un slide d'album (media_url JSON avec parentAlbumId)
+        const mu = targetPost.media_url;
+        const muStr = typeof mu === 'string' ? mu : JSON.stringify(mu || {});
+        const isSlideOfAlbum = muStr.includes('parentAlbumId') || muStr.includes('frontendAlbumId');
+
+        if (!isAlbum && !isSlideOfAlbum) return;
+
+        const loadStats = async () => {
+            setLoadingSlideStats(true);
+            try {
+                let slides = [];
+                if (targetPost.media_type === 'album') {
+                    try {
+                        const albumData = typeof targetPost.media_url === 'string' ? JSON.parse(targetPost.media_url) : targetPost.media_url;
+                        slides = albumData?.slides || [];
+                    } catch (e) { slides = []; }
+                } else if (targetPost.media_type === 'images') {
+                    try {
+                        const images = typeof targetPost.media_url === 'string' ? JSON.parse(targetPost.media_url) : targetPost.media_url;
+                        slides = Array.isArray(images) ? images.map((url, i) => ({ mediaUrl: url, content: `Image ${i + 1}` })) : [];
+                    } catch (e) { slides = []; }
+                } else if (isSlideOfAlbum) {
+                    // C'est un slide individuel (reposté ou affiché seul)
+                    slides = [{
+                        postId: targetPost.id,
+                        mediaUrl: targetPost.media_url,
+                        mediaType: targetPost.media_type,
+                        content: targetPost.content
+                    }];
+                }
+
+                const results = await Promise.all(slides.map(async (slide, idx) => {
+                    const slideId = slide.postId || `${targetPost.id}_slide_${idx}`;
+                    const hasRealPost = Boolean(slide.postId);
+
+                    // Helper pour extraire les infos réelles d'un mediaUrl potentiellement JSON
+                    const getSlideMedia = (mu, mt) => {
+                        let finalUrl = mu;
+                        let finalType = mt || 'image';
+
+                        if (mu) {
+                            try {
+                                const parsed = typeof mu === 'string' && (mu.startsWith('{') || mu.startsWith('[')) ? JSON.parse(mu) : mu;
+                                if (parsed?.url) {
+                                    finalUrl = parsed.url;
+                                } else if (Array.isArray(parsed) && parsed[0]) {
+                                    finalUrl = parsed[0].url || parsed[0];
+                                    finalType = parsed[0].type || 'image';
+                                } else if (parsed?.slides && Array.isArray(parsed.slides)) {
+                                    // Cas improbable où on a un album entier au lieu d'un slide
+                                    const first = parsed.slides[0];
+                                    const inner = getSlideMedia(first.mediaUrl, first.mediaType);
+                                    finalUrl = inner.url;
+                                    finalType = inner.type;
+                                }
+                            } catch { }
+                        }
+                        
+                        // Si finalUrl est encore du JSON (cas imbriqué)
+                        if (typeof finalUrl === 'string' && (finalUrl.startsWith('{') || finalUrl.startsWith('['))) {
+                            try {
+                                const parsed2 = JSON.parse(finalUrl);
+                                if (parsed2.url) finalUrl = parsed2.url;
+                                else if (Array.isArray(parsed2) && parsed2[0]?.url) finalUrl = parsed2[0].url;
+                            } catch {}
+                        }
+
+                        return { url: finalUrl, type: finalType };
+                    };
+
+                    if (hasRealPost) {
+                        try {
+                            const res = await axios.get(`/social/posts/${slideId}`);
+                            const data = res.data;
+                            // Utiliser les données du post réel en priorité
+                            const mediaInfo = getSlideMedia(data.media_url || slide.mediaUrl || null, data.media_type || slide.mediaType);
+                            
+                            return {
+                                index: idx,
+                                id: slideId,
+                                caption: data.content || slide.content || `Slide ${idx + 1}`,
+                                mediaUrl: mediaInfo.url,
+                                mediaType: mediaInfo.type,
+                                likes: data.likes_count || 0,
+                                comments: data.comments_count || 0,
+                                reposts: data.reposts_count || 0,
+                                isVirtual: false
+                            };
+                        } catch (err) {
+                            const mediaInfo = getSlideMedia(slide.mediaUrl || null, slide.mediaType);
+                            return {
+                                index: idx,
+                                id: slideId,
+                                caption: slide.content || `Slide ${idx + 1}`,
+                                mediaUrl: mediaInfo.url,
+                                mediaType: mediaInfo.type,
+                                likes: 0,
+                                comments: 0,
+                                reposts: 0,
+                                isVirtual: false
+                            };
+                        }
+                    } else {
+                        const getVirtualLikes = () => {
+                            try {
+                                const stored = localStorage.getItem('virtual_likes');
+                                return stored ? JSON.parse(stored) : [];
+                            } catch { return []; }
+                        };
+                        const getVirtualCommentsCount = () => {
+                            try {
+                                const stored = localStorage.getItem(`virtual_comments_${slideId}`);
+                                return stored ? JSON.parse(stored).length : 0;
+                            } catch { return 0; }
+                        };
+                        const isLiked = getVirtualLikes().includes(slideId);
+                        const storedLikes = (() => {
+                            try {
+                                return Number(localStorage.getItem(`virtual_likes_count_${slideId}`)) || (isLiked ? 1 : 0);
+                            } catch { return isLiked ? 1 : 0; }
+                        })();
+
+                        const mediaInfo = getSlideMedia(slide.mediaUrl || slide.media_url || null, slide.mediaType || slide.media_type);
+
+                        return {
+                            index: idx,
+                            id: slideId,
+                            caption: slide.content || `Slide ${idx + 1}`,
+                            mediaUrl: mediaInfo.url,
+                            mediaType: mediaInfo.type,
+                            likes: storedLikes,
+                            comments: getVirtualCommentsCount(),
+                            reposts: 0,
+                            isVirtual: true
+                        };
+                    }
+                }));
+                setSlideStats(results);
+            } catch (err) {
+                console.error("Error loading slide stats:", err);
+            } finally {
+                setLoadingSlideStats(false);
+            }
+        };
+
+        loadStats();
+    }, [isInfoModalOpen, post.id, post.media_type, post.media_url]);
+
     // DETECT PURE REPOST (No content + has original post)
     const isPureRepost = !post.content && post.original_post;
 
-    if (isPureRepost) {
-        return (
-
-            <div ref={postRef} id={`post-${post.id}`} className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
-                <div className="twitter-repost-header">
-                    <Repeat size={16} className="twitter-repost-icon" />
-                    <span className="twitter-repost-text">
-                        <strong 
-                            onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)} 
-                            className="twitter-repost-author"
-                        >
-                            {post.author?.first_name || post.author?.name || 'Utilisateur'}
-                        </strong> a reposté
-                    </span>
-                </div>
-
-                {/* RENDER ORIGINAL POST IN TWITTER-STYLE QUOTED FORMAT */}
-                <div className="twitter-quoted-post">
-                    <div className="post-header-fb">
-                        <div className="post-author-fb">
-                            {/* ORIGINAL AUTHOR AVATAR (Community Priority) */}
-                            <div className={`author-avatar-fb ${post.original_post.group?.avatar_url || post.original_post.author?.avatar_url ? 'no-bg' : ''}`}
-                                onClick={() => {
-                                    if (post.original_post.group) navigate(`/dashboard/group/${post.original_post.group.id}`);
-                                    else navigate(`/dashboard/social?user=${post.original_post.author_id}`);
-                                }}
-                                style={{ cursor: 'pointer' }}>
-
-                                {post.original_post.group ? (
-                                    // GROUP AVATAR
-                                    post.original_post.group.avatar_url ? (
-                                        <img src={getAvatarUrl(post.original_post.group.avatar_url)} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
-                                    ) : <Users size={20} />
-                                ) : (
-                                    // USER AVATAR
-                                    post.original_post.author?.avatar_url ? (
-                                        <img src={getAvatarUrl(post.original_post.author.avatar_url)} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
-                                    ) : <>{(post.original_post.author?.first_name || 'U')[0]}</>
-                                )}
-                            </div>
-
-                            <div className="author-info-fb">
-                                <div className="author-name-row">
-                                    {post.original_post.group ? (
-                                        // GROUP NAME as MAIN
-                                        <span className="author-name-elite" onClick={() => navigate(`/dashboard/group/${post.original_post.group.id}`)}>
-                                            {post.original_post.group.name}
-                                        </span>
-                                    ) : (
-                                        // USER NAME as MAIN
-                                        <>
-                                            <div className="author-name-elite-stack">
-                                                <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)}>
-                                                    {post.original_post.author?.first_name
-                                                        ? `${post.original_post.author.first_name} ${post.original_post.author.last_name}`
-                                                        : post.original_post.author?.name}
-                                                    {post.original_post.author?.badge_type && (
-                                                        <BadgeIcon type={post.original_post.author.badge_type} size={40} />
-                                                    )}
-                                                </span>
-                                                <span className="author-alias-twitter">@{generateAlias(post.original_post.author)}</span>
-                                            </div>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* JOIN BUTTON IF COMMUNITY */}
-                            {post.original_post.group && (
-                                <button
-                                    className={`join-comm-mini-btn ${userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id)) ? 'viewed' : ''}`}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        const isMember = userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id));
-                                        if (isMember) {
-                                            navigate(`/dashboard/group/${post.original_post.group.id}`);
-                                        } else {
-                                            handleJoinPublic(post.original_post.group.id);
-                                        }
-                                    }}
-                                >
-                                    {userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id)) ? 'Voir' : 'Rejoindre'}
-                                </button>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="post-content-fb">
-                        <ExpandableText text={post.original_post.content} maxLines={5} className="post-text" />
-                        <MediaDisplay 
-                            mediaUrl={post.original_post.media_url} 
-                            mediaType={post.original_post.media_type}
-                            alt="Media du post original"
-                            filename={post.original_post.filename}
-                            location={post.original_post.location}
-                        />
-                    </div>
-                </div>
-
-                {/* INTERACTIONS FOR THE REPOST ITSELF */}
-                <div className="post-actions-fb">
-                    <button 
-                        className={`action-btn-fb ${post.is_liked ? 'liked' : ''}`} 
-                        onClick={() => isPublicView && onActionClick ? onActionClick('like') : handleLike(post.id)}
-                    >
-                        <Heart size={18} fill={post.is_liked ? "#ef4444" : "none"} /> <span>{post.likes_count}</span>
-                    </button>
-                    <button 
-                        className="action-btn-fb" 
-                        onClick={() => isPublicView && onActionClick ? onActionClick('comment') : toggleComments(post.id)}
-                    >
-                        <MessageCircle size={18} /> <span>{post.comments_count}</span>
-                    </button>
-                    <div className="post-views-lite">
-                        <BarChart2 size={16} />
-                        <span>{views}</span>
-                    </div>
-                </div>
-
-                {/* COMMENTS SECTION (Same as standard) */}
-                {activeCommentPostId === post.id && !isPublicView && (
-                    <div className="post-comments-section fadeInFast">
-                        {/* Comment Composer */}
-                        <div className="comment-composer">
-                            <input
-                                type="text"
-                                placeholder="Écrire un commentaire..."
-                                value={commentText}
-                                onChange={(e) => setCommentText(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleAddComment(post.id)}
-                            />
-                            <button onClick={() => handleAddComment(post.id)} disabled={!commentText.trim()}>
-                                <Send size={16} />
-                            </button>
-                        </div>
-
-                        {/* Comments List */}
-                        <div className="comments-list">
-                            {postComments[post.id]?.length > 0 ? (
-                                postComments[post.id].map((comment) => (
-                                    <div key={comment.id} className="comment-item">
-                                        <div className="comment-avatar">
-                                            {comment.author?.avatar_url ? (
-                                                <img 
-                                                    src={getAvatarUrl(comment.author.avatar_url)} 
-                                                    alt="Avatar" 
-                                                />
-                                            ) : (
-                                                <>{(comment.author?.first_name || comment.author?.name || '?')[0]}</>
-                                            )}
-                                        </div>
-                                        <div className="comment-content">
-                                            <div className="comment-header">
-                                                <span className="comment-author">
-                                                    {comment.author?.first_name 
-                                                        ? `${comment.author.first_name} ${comment.author.last_name || ''}`.trim()
-                                                        : (comment.author?.name || 'Utilisateur')}
-                                                </span>
-                                                <span className="comment-date">
-                                                    {formatTwitterDate(comment.created_at)}
-                                                </span>
-                                            </div>
-                                            <div className="comment-text">{comment.content}</div>
-                                        </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div className="no-comments">
-                                    <MessageCircle size={24} />
-                                    <span>Aucun commentaire pour le moment</span>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                )}
-            </div>
-        );
-    }
-
+    // isPureRepost early return moved after shareSheet/commentSheet definitions below
     const closePostOverflowMenu = () => {
         setActiveMenuId(null);
         setActiveShareMenuId(null);
@@ -866,6 +1153,18 @@ const SocialPostCard = ({
 
     const postOverflowMenuItems = (
                           <>
+                          <button
+                              type="button"
+                              className="dropdown-item"
+                              role="menuitem"
+                              onClick={() => {
+                                  setIsInfoModalOpen(true);
+                                  closePostOverflowMenu();
+                              }}
+                          >
+                              <Info size={18} strokeWidth={2} aria-hidden />
+                              <span>Info sur le post</span>
+                          </button>
                           {canDelete && (
                               <button type="button" className="dropdown-item danger" role="menuitem" onClick={() => handleDeletePost(post.id)}>
                                   <Trash2 size={18} strokeWidth={2} aria-hidden />
@@ -896,71 +1195,6 @@ const SocialPostCard = ({
                                   <span>Télécharger</span>
                               </button>
                           )}
-                          <div className="dropdown-item-with-submenu">
-                              <button
-                                  type="button"
-                                  className="dropdown-item dropdown-item--with-trailing"
-                                  role="menuitem"
-                                  aria-expanded={activeShareMenuId === post.id}
-                                  aria-haspopup="true"
-                                  onClick={(e) => {
-                                      e.stopPropagation();
-                                      setActiveShareMenuId(activeShareMenuId === post.id ? null : post.id);
-                                  }}
-                              >
-                                  <span className="dropdown-item__start">
-                                      <Share2 size={18} strokeWidth={2} aria-hidden />
-                                      <span>Partager</span>
-                                  </span>
-                                  <ChevronRight size={18} strokeWidth={2} className="dropdown-item__trailing" aria-hidden />
-                              </button>
-                              {activeShareMenuId === post.id && (
-                                  <div className="share-submenu share-submenu--ig" role="menu">
-                                      <button type="button" role="menuitem" className="share-option whatsapp" onClick={() => handleShare(post.id, 'whatsapp')}>
-                                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-                                          </svg>
-                                          <span>WhatsApp</span>
-                                      </button>
-                                      <button type="button" role="menuitem" className="share-option whatsapp-status" onClick={() => handleShare(post.id, 'whatsapp-status')}>
-                                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-                                          </svg>
-                                          <span>Statut WhatsApp</span>
-                                      </button>
-                                      <button type="button" role="menuitem" className="share-option instagram" onClick={() => handleShare(post.id, 'instagram')}>
-                                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                                          </svg>
-                                          <span>Story Instagram</span>
-                                      </button>
-                                      <button type="button" role="menuitem" className="share-option facebook" onClick={() => handleShare(post.id, 'facebook')}>
-                                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                                          </svg>
-                                          <span>Facebook</span>
-                                      </button>
-                                      <button type="button" role="menuitem" className="share-option twitter" onClick={() => handleShare(post.id, 'twitter')}>
-                                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                              <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
-                                          </svg>
-                                          <span>Twitter</span>
-                                      </button>
-                                      <button type="button" role="menuitem" className="share-option telegram" onClick={() => handleShare(post.id, 'telegram')}>
-                                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-                                          </svg>
-                                          <span>Telegram</span>
-                                      </button>
-                                      <button type="button" role="menuitem" className="share-option linkedin" onClick={() => handleShare(post.id, 'linkedin')}>
-                                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                                          </svg>
-                                          <span>LinkedIn</span>
-                                      </button>
-                                  </div>
-                              )}
-                          </div>
                           <button
                               type="button"
                               className="dropdown-item danger"
@@ -1015,85 +1249,689 @@ const SocialPostCard = ({
                   )
             : null;
 
-    const commentSheet = 
-        isCommentSheetOpen && isPostSheetMenu && activeCommentPostId === post.id
-            ? createPortal(
-                <>
-                    <div className="post-menu-backdrop post-menu-backdrop--sheet" role="presentation" aria-hidden onClick={closeCommentSheet} />
-                    <div
-                        className="post-sheet post-sheet--ig post-sheet--comments"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label="Commentaires du post"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="post-sheet__handle" aria-hidden />
-                        <div className="post-sheet__header-elite">
-                            <h3>Commentaires</h3>
-                            <button className="close-sheet-btn" onClick={closeCommentSheet}><X size={20} /></button>
+    const commentSheet = (
+        <PostCommentSheet
+            isOpen={isCommentSheetOpen && isPostSheetMenu && activeCommentPostId === post.id}
+            onClose={closeCommentSheet}
+            postId={post.id}
+            user={user}
+            authorId={authorId}
+            authorType={authorType}
+            navigate={navigate}
+            onCountChange={(delta) => {
+                const updateCommentCount = current => current.map(p => p.id === post.id ? { ...p, comments_count: Math.max(0, (p.comments_count || 0) + delta) } : p);
+                // Since this delta is already handled by handleAddComment/handleDeleteComment in SocialFeed, 
+                // but PostCommentSheet handles its own adding/deleting, I might need to sync the feed state.
+                // Actually, I'll pass onCountChange to sync the parent feed state.
+            }}
+        />
+    );
+
+    const shareSheet = (
+        <ShareSheet
+            isOpen={isShareSheetOpen}
+            onClose={() => setIsShareSheetOpen(false)}
+            url={generatePostShareUrl(post.id)}
+            title="Brainet"
+            onNotice={showFeedNotice}
+        />
+    );
+    const infoModal = (isInfoModalOpen && typeof document !== 'undefined' && document.body) ? createPortal(
+        <>
+            <div className="post-menu-backdrop post-menu-backdrop--sheet" role="presentation" aria-hidden onClick={() => setIsInfoModalOpen(false)} />
+            <div
+                className="post-sheet post-sheet--ig"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Statistiques de la publication"
+                onClick={(e) => e.stopPropagation()}
+            >
+                <div className="post-sheet__handle" aria-hidden />
+                <div className="post-sheet__header-elite">
+                    <h3>Statistiques de la publication</h3>
+                    <button className="close-sheet-btn" onClick={() => setIsInfoModalOpen(false)}>
+                        <X size={20} />
+                    </button>
+                </div>
+                
+                <div className="post-dropdown post-dropdown--ig post-dropdown--sheet" role="menu">
+                    <div className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default' }}>
+                        <div className="dropdown-item__start">
+                            <Calendar size={18} strokeWidth={2} style={{ color: 'var(--text-muted)' }} />
+                            <span>Date de publication</span>
                         </div>
-                        <div className="post-comments-section post-comments-section--sheet fadeInFast">
+                        <span className="dropdown-item__trailing" style={{ fontWeight: '600' }}>
+                            {formatFullDate(post.created_at)}
+                        </span>
+                    </div>
+                    
+                    <div className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default' }}>
+                        <div className="dropdown-item__start">
+                            <FileText size={18} strokeWidth={2} style={{ color: 'var(--text-muted)' }} />
+                            <span>Type de publication</span>
+                        </div>
+                        <span className="dropdown-item__trailing" style={{ fontWeight: '600', textTransform: 'capitalize' }}>
+                            {(() => {
+                                if (post.original_post) return 'Repost';
+                                const mu = post.media_url;
+                                const muStr = typeof mu === 'string' ? mu : JSON.stringify(mu || {});
+                                const isSlideOfAlbum = muStr.includes('parentAlbumId') || muStr.includes('frontendAlbumId');
+                                return isSlideOfAlbum ? 'Slide d\'album' : (post.media_type === 'album' ? 'Album' : post.media_type === 'images' ? 'Images' : post.media_type === 'video' ? 'Vidéo' : 'Texte');
+                            })()}
+                        </span>
+                    </div>
+                    
+                    <div className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default' }}>
+                        <div className="dropdown-item__start">
+                            <Heart size={18} strokeWidth={2} className="stat-icon-heart" />
+                            <span>Likes</span>
+                        </div>
+                        <span className="dropdown-item__trailing" style={{ fontWeight: '600' }}>{post.likes_count || 0}</span>
+                    </div>
+                    
+                    <div className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default' }}>
+                        <div className="dropdown-item__start">
+                            <MessageCircle size={18} strokeWidth={2} className="stat-icon-comment" />
+                            <span>Commentaires</span>
+                        </div>
+                        <span className="dropdown-item__trailing" style={{ fontWeight: '600' }}>{post.comments_count || 0}</span>
+                    </div>
+                    
+                    <div className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default' }}>
+                        <div className="dropdown-item__start">
+                            <Repeat size={18} strokeWidth={2} className="stat-icon-repost" />
+                            <span>Partages (Reposts)</span>
+                        </div>
+                        <span className="dropdown-item__trailing" style={{ fontWeight: '600' }}>{post.reposts_count || 0}</span>
+                    </div>
+
+                    {/* Ligne Certification — uniquement si le post est certifié */}
+                    {(() => {
+                        // Utiliser le post effectif (original si repost, sinon le post lui-même)
+                        const effectivePost = post.original_post || post;
+                        const muStr = typeof effectivePost.media_url === 'string' ? effectivePost.media_url : JSON.stringify(effectivePost.media_url || '');
+                        const isSlide = muStr.includes('parentAlbumId') || muStr.includes('frontendAlbumId');
+                        if (isSlide) return null;
+
+                        // Composant interne pour album (hook asynchrone)
+                        const AlbumCertifRow = () => {
+                            const { certif } = useAlbumCertification(effectivePost);
+                            if (!certif) return null;
+                            return (
+                                <div className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default' }}>
+                                    <div className="dropdown-item__start">
+                                        <img src={certif.img} alt={certif.label} style={{ width: 20, height: 20, objectFit: 'contain' }} />
+                                        <span>Certifié</span>
+                                    </div>
+                                    <span className="dropdown-item__trailing" style={{ fontWeight: '700', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                        <img src={certif.img} alt="" style={{ width: 18, height: 18, objectFit: 'contain' }} />
+                                        {certif.label}
+                                    </span>
+                                </div>
+                            );
+                        };
+
+                        if (effectivePost.media_type === 'album') return <AlbumCertifRow />;
+
+                        const certif = getPostCertification(effectivePost);
+                        if (!certif) return null;
+                        return (
+                            <div className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default' }}>
+                                <div className="dropdown-item__start">
+                                    <img src={certif.img} alt={certif.label} style={{ width: 20, height: 20, objectFit: 'contain' }} />
+                                    <span>Certifié</span>
+                                </div>
+                                <span className="dropdown-item__trailing" style={{ fontWeight: '700', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                    <img src={certif.img} alt="" style={{ width: 18, height: 18, objectFit: 'contain' }} />
+                                    {certif.label}
+                                </span>
+                            </div>
+                        );
+                    })()}
+
+                    {/* Section Slides pour les albums ou slides individuels */}
+                    {(() => {
+                        const targetPost = post.original_post || post;
+                        const isAlbum = targetPost.media_type === 'album' || targetPost.media_type === 'images';
+                        const mu = targetPost.media_url;
+                        const muStr = typeof mu === 'string' ? mu : JSON.stringify(mu || {});
+                        const isSlideOfAlbum = muStr.includes('parentAlbumId') || muStr.includes('frontendAlbumId');
+                        
+                        if (!isAlbum && !isSlideOfAlbum) return null;
+
+                        return (
+                            <>
+                                <div className="dropdown-item" style={{ cursor: 'default', fontWeight: '700', textTransform: 'uppercase', fontSize: '11px', color: 'var(--text-muted)', borderTop: '1px solid var(--border-pro)' }}>
+                                    {isSlideOfAlbum ? 'Détails du Slide' : 'Détails des Slides'}
+                                </div>
+                                
+                                {loadingSlideStats ? (
+                                    <div className="post-info-loading" style={{ padding: '20px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+                                        <div className="post-info-spinner" />
+                                        <span style={{ fontSize: '13px', marginTop: '8px' }}>Chargement des slides...</span>
+                                    </div>
+                                ) : (
+                                    <>
+                                        {slideStats.map((slide, idx) => (
+                                            <div key={slide.id || idx} className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default', height: 'auto', padding: '12px 16px' }}>
+                                                <div className="dropdown-item__start" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                    <div className="slide-preview" style={{ width: 36, height: 36, borderRadius: 6, overflow: 'hidden', position: 'relative', background: 'var(--bg-secondary)', flexShrink: 0 }}>
+                                                        {slide.mediaUrl ? (
+                                                            slide.mediaType === 'video' ? (
+                                                                <div className="slide-preview-video-placeholder" style={{ fontSize: '8px', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0f172a', color: '#10b981', fontWeight: '700' }}>Vidéo</div>
+                                                            ) : (
+                                                                <img src={(() => {
+                                                                    // Extraire l'URL réelle si c'est un JSON (cas parentAlbumId)
+                                                                    try {
+                                                                        const mu = slide.mediaUrl;
+                                                                        if (typeof mu === 'string' && (mu.startsWith('{') || mu.startsWith('['))) {
+                                                                            const parsed = JSON.parse(mu);
+                                                                            if (parsed?.url) return getAvatarUrl(parsed.url);
+                                                                            if (Array.isArray(parsed) && parsed[0]?.url) return getAvatarUrl(parsed[0].url);
+                                                                        }
+                                                                        return getAvatarUrl(mu);
+                                                                    } catch { return getAvatarUrl(slide.mediaUrl); }
+                                                                })()} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                                            )
+                                                        ) : (
+                                                            <div className="slide-preview-text-placeholder" style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, #0c3366 0%, #1e40af 100%)', color: 'white', fontWeight: '800', fontSize: '12px' }}>A</div>
+                                                        )}
+                                                        <span className="slide-index" style={{ position: 'absolute', bottom: '2px', right: '2px', background: 'rgba(15, 23, 42, 0.75)', color: 'white', fontSize: '7px', fontWeight: '800', padding: '1px 3px', borderRadius: '3px' }}>#{idx + 1}</span>
+                                                    </div>
+                                                    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, gap: '2px' }}>
+                                                        <span style={{ fontSize: '13px', fontWeight: '600', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                            {isSlideOfAlbum ? 'Slide Original' : `Slide #${idx + 1}`}
+                                                        </span>
+                                                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                            {slide.caption || 'Sans légende'}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div className="dropdown-item__trailing" style={{ display: 'flex', gap: '8px', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                                                    <span title="Partages">🔄 {slide.reposts || 0}</span>
+                                                    <span title="Likes">❤️ {slide.likes || 0}</span>
+                                                    <span title="Commentaires">💬 {slide.comments || 0}</span>
+                                                </div>
+                                            </div>
+                                        ))}
+
+                                        {/* Somme des likes, commentaires, reposts de l'album - uniquement si c'est un album complet */}
+                                        {isAlbum && (
+                                            <>
+                                                <div className="dropdown-item" style={{ cursor: 'default', fontWeight: '700', textTransform: 'uppercase', fontSize: '11px', color: 'var(--text-muted)', borderTop: '1px solid var(--border-pro)' }}>
+                                                    Cumul de l'album
+                                                </div>
+
+                                                <div className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default' }}>
+                                                    <div className="dropdown-item__start">
+                                                        <Repeat size={18} className="stat-icon-repost" />
+                                                        <span>Total Partages (Reposts)</span>
+                                                    </div>
+                                                    <span className="dropdown-item__trailing" style={{ fontWeight: '600' }}>
+                                                        {slideStats.reduce((sum, s) => sum + (s.reposts || 0), 0)}
+                                                    </span>
+                                                </div>
+
+                                                <div className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default' }}>
+                                                    <div className="dropdown-item__start">
+                                                        <Heart size={18} className="stat-icon-heart" />
+                                                        <span>Total Likes</span>
+                                                    </div>
+                                                    <span className="dropdown-item__trailing" style={{ fontWeight: '600' }}>
+                                                        {slideStats.reduce((sum, s) => sum + (s.likes || 0), 0)}
+                                                    </span>
+                                                </div>
+
+                                                <div className="dropdown-item dropdown-item--with-trailing" style={{ cursor: 'default' }}>
+                                                    <div className="dropdown-item__start">
+                                                        <MessageCircle size={18} className="stat-icon-comment" />
+                                                        <span>Total Commentaires</span>
+                                                    </div>
+                                                    <span className="dropdown-item__trailing" style={{ fontWeight: '600' }}>
+                                                        {slideStats.reduce((sum, s) => sum + (s.comments || 0), 0)}
+                                                    </span>
+                                                </div>
+                                            </>
+                                        )}
+                                    </>
+                                )}
+                            </>
+                        );
+                    })()}
+                </div>
+            </div>
+        </>,
+        document.body
+    ) : null;
+
+    if (isPureRepost) {
+        return (
+            <>
+                {postOverflowMenu}
+                {commentSheet}
+                {shareSheet}
+                {infoModal}
+                <div ref={postRef} id={`post-${post.id}`} className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
+                    <div className="twitter-repost-header">
+                        <Repeat size={12} className="twitter-repost-icon" />
+                        <span className="twitter-repost-text">
+                            <strong
+                                onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}
+                                className="twitter-repost-author"
+                            >
+                                {post.author?.first_name || post.author?.name || 'Utilisateur'}
+                            </strong> a reposté
+                            {(() => {
+                                const mu = post.original_post?.media_url;
+                                const isSlide = mu && typeof mu === 'string' && (mu.includes('parentAlbumId') || mu.includes('frontendAlbumId'));
+                                return isSlide ? <> · <strong>Album</strong></> : null;
+                            })()}
+                            · <span className="author-alias-twitter">{formatTwitterDate(post.created_at)}</span>
+                        </span>
+                    </div>
+
+                    <div className="twitter-quoted-post">
+                        <div className="post-header-fb">
+                            <div className="post-author-fb">
+                                <div className={`author-avatar-fb ${post.original_post.group?.avatar_url || post.original_post.author?.avatar_url ? 'no-bg' : ''}`}
+                                    onClick={() => {
+                                        if (post.original_post.group) navigate(`/dashboard/group/${post.original_post.group.id}`);
+                                        else navigate(`/dashboard/social?user=${post.original_post.author_id}`);
+                                    }}
+                                    style={{ cursor: 'pointer' }}>
+                                    {post.original_post.group ? (
+                                        post.original_post.group.avatar_url ? (
+                                            <img src={getAvatarUrl(post.original_post.group.avatar_url)} alt="Group" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                        ) : <Users size={20} />
+                                    ) : (
+                                        post.original_post.author?.avatar_url ? (
+                                            <img src={getAvatarUrl(post.original_post.author.avatar_url)} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                        ) : <>{(post.original_post.author?.first_name || 'U')[0]}</>
+                                    )}
+                                </div>
+                                <div className="author-info-fb">
+                                    <div className="author-name-row">
+                                        {post.original_post.group ? (
+                                            <span className="author-name-elite" onClick={() => navigate(`/dashboard/group/${post.original_post.group.id}`)}>
+                                                {post.original_post.group.name}
+                                            </span>
+                                        ) : (
+                                            <div className="author-name-elite-stack">
+                                                <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)}>
+                                                    {post.original_post.author?.first_name
+                                                        ? `${post.original_post.author.first_name} ${post.original_post.author.last_name}`
+                                                        : post.original_post.author?.name}
+                                                    {post.original_post.author?.badge_type && (
+                                                        <BadgeIcon type={post.original_post.author.badge_type} size={40} />
+                                                    )}
+                                                </span>
+                                                <span className="author-alias-twitter">{formatTwitterDate(post.original_post.created_at)}</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                                {post.original_post.group && (
+                                    <button
+                                        className={`join-comm-mini-btn ${userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id)) ? 'viewed' : ''}`}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            const isMember = userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id));
+                                            if (isMember) navigate(`/dashboard/group/${post.original_post.group.id}`);
+                                            else handleJoinPublic(post.original_post.group.id);
+                                        }}
+                                    >
+                                        {userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id)) ? 'Voir' : 'Rejoindre'}
+                                    </button>
+                                )}
+                            </div>
+                            <div className="post-header-right">
+                                <PostCertificationBadge post={post.original_post} />
+                                <div className="post-menu-container">
+                                    <button
+                                        ref={postMenuTriggerRef}
+                                        type="button"
+                                        className="post-menu-trigger"
+                                        aria-label="Plus d'options"
+                                        aria-expanded={activeMenuId === post.id}
+                                        aria-haspopup={isPostSheetMenu ? 'dialog' : 'menu'}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setActiveMenuId(activeMenuId === post.id ? null : post.id);
+                                        }}
+                                    >
+                                        <MoreVertical size={17} strokeWidth={2} />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="post-content-fb">
+                            <ExpandableText text={post.original_post.content} maxLines={5} className="post-text" />
+                            <MediaDisplay
+                                mediaUrl={post.original_post.media_url}
+                                mediaType={post.original_post.media_type}
+                                alt="Media du post original"
+                                filename={post.original_post.filename}
+                                location={post.original_post.location}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="post-actions-fb">
+                        <button
+                            className={`action-btn-fb like-btn-icon ${post.is_liked ? 'liked' : ''}`}
+                            onClick={() => handleLikeWithAnimation(post.id)}
+                        >
+                            <span className={`like-icon-wrapper ${likeAnimating ? 'like-icon-animating' : ''}`}>
+                                <img
+                                    src={post.is_liked ? icon('/images/jaime.png', '/images/jaime1.png') : icon('/images/like.png', '/images/like1.png')}
+                                    alt={post.is_liked ? "J'aime" : "Like"}
+                                    className="like-btn-img"
+                                />
+                            </span>
+                            <span>{formatCount(post.likes_count)}</span>
+                        </button>
+                        <button
+                            className="action-btn-fb comment-btn-icon"
+                            onClick={async () => {
+                                if (isPublicView && onActionClick) {
+                                    onActionClick('comment');
+                                } else {
+                                    await toggleComments(post.id);
+                                    if (isPostSheetMenu) setIsCommentSheetOpen(true);
+                                }
+                            }}
+                        >
+                            <img src={icon("/images/comments.png", "/images/comments2.png")} alt="Commenter" className="comment-btn-img" />
+                            <span>{formatCount(post.comments_count)}</span>
+                        </button>
+                        {!isPublicView && (
+                            <>
+                                <button className="action-btn-fb repost-btn-icon" onClick={() => handleRepostWithAnimation(post)}>
+                                    <span className={`repost-icon-wrapper ${repostAnimating ? 'like-icon-animating' : ''}`}>
+                                        <img
+                                            src={hasReposted ? icon('/images/republie2.png', '/images/republie21.png') : icon('/images/republie1.png', '/images/republie11.png')}
+                                            alt="Republier"
+                                            className="repost-btn-img"
+                                        />
+                                    </span>
+                                    <span className="action-label">Republier{post.reposts_count > 0 ? ' ' + formatCount(post.reposts_count) : ''}</span>
+                                </button>
+                                <button className={`action-btn-fb fav-btn-icon ${post.is_bookmarked ? 'fav-active' : ''}`} onClick={() => handleFavWithAnimation(post)}>
+                                    <span className={`fav-icon-wrapper ${favAnimating ? 'like-icon-animating' : ''}`}>
+                                        <img
+                                            src={post.is_bookmarked ? icon('/images/fav2.png', '/images/fav21.png') : icon('/images/fav1.png', '/images/fav11.png')}
+                                            alt={post.is_bookmarked ? 'Enregistré' : 'Favori'}
+                                            className="fav-btn-img"
+                                        />
+                                    </span>
+                                    <span className="action-label">{post.is_bookmarked ? 'Enregistré' : 'Favori'}</span>
+                                </button>
+                                <div className="share-inline-wrapper">
+                                    <button
+                                        className="action-btn-fb share-inline-btn"
+                                        onClick={(e) => { e.stopPropagation(); setIsShareSheetOpen(true); }}
+                                    >
+                                        <img src={icon("/images/partage.png", "/images/partage1.png")} alt="Partager" className="share-btn-img" />
+                                        <span className="action-label">Partager</span>
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
+
+                    {activeCommentPostId === post.id && !isPublicView && (
+                        <div className="post-comments-section fadeInFast">
+                            <div className="chat-footer sg-chat-footer-composer comment-chat-footer">
+                                <ComposerToolbar.Panel
+                                    panel={cmpCommentPanel}
+                                    onClose={() => setCmpCommentPanel(null)}
+                                    onEmoji={(emoji) => setCommentText((prev) => prev + emoji)}
+                                    onFileSelect={null}
+                                    onLocation={null}
+                                />
+                                <div className="modern-input-wrapper">
+                                    <ComposerToolbar.Buttons panel={cmpCommentPanel} onToggle={setCmpCommentPanel} />
+                                    <form className="modern-input-form" onSubmit={(e) => { e.preventDefault(); handleAddComment(post.id); }}>
+                                        <input
+                                            type="text"
+                                            placeholder="Écrire un commentaire..."
+                                            value={commentText.startsWith('@reply:') ? commentText.replace(/^@reply:\{.*?\}\s*@\S+\s*/, '') : commentText}
+                                            onChange={(e) => setCommentText(e.target.value)}
+                                        />
+                                    </form>
+                                    <div className="input-right-actions">
+                                        {commentText.trim() ? (
+                                            <button className="send-btn-modern" onClick={() => handleAddComment(post.id)} disabled={!commentText.trim()} type="button">
+                                                <img src="/images/send.png" alt="Envoyer" style={{ width: 27, height: 27 }} />
+                                            </button>
+                                        ) : (
+                                            <button className="send-btn-modern" type="button" disabled style={{ opacity: 0.35, filter: 'blur(1px)', cursor: 'default' }}>
+                                                <img src="/images/send.png" alt="Envoyer" style={{ width: 27, height: 27 }} />
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
                             <div className="comments-list">
                                 {postComments[post.id]?.length > 0 ? (
-                                    postComments[post.id].map(comment => (
+                                    postComments[post.id].map((comment) => (
                                         <div key={comment.id} className="comment-item">
-                                            <div 
-                                                className={`comment-avatar ${comment.author?.avatar_url ? 'no-bg' : ''}`}
-                                                onClick={() => navigate(`/dashboard/profile?user=${comment.author_id}`)}
-                                                style={{ cursor: 'pointer' }}
-                                            >
-                                                {comment.author?.avatar_url ? (
-                                                    <img
-                                                        src={comment.author.avatar_url.startsWith('http') ? comment.author.avatar_url : getAvatarUrl(comment.author.avatar_url)}
-                                                        alt="Avatar"
-                                                        style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
-                                                    />
-                                                ) : (
-                                                    <>{(comment.author?.first_name || comment.author?.name || '?')[0]}</>
-                                                )}
+                                            <div className="comment-avatar">
+                                                {comment.author?.avatar_url
+                                                    ? <img src={getAvatarUrl(comment.author.avatar_url)} alt="Avatar" />
+                                                    : <>{(comment.author?.first_name || comment.author?.name || '?')[0]}</>
+                                                }
                                             </div>
-                                            <div className="comment-bubble">
-                                                <div 
-                                                    className="comment-author-name"
-                                                    onClick={() => navigate(`/dashboard/profile?user=${comment.author_id}`)}
-                                                    style={{ cursor: 'pointer' }}
-                                                >
-                                                    {comment.author?.first_name ? `${comment.author.first_name} ${comment.author.last_name}` : comment.author?.name}
-                                                    {comment.author?.badge_type && (
-                                                        <BadgeIcon type={comment.author.badge_type} size={30} />
+                                            <div className="comment-content">
+                                                <div className="comment-header">
+                                                    <span className="comment-author">
+                                                        {comment.author?.first_name
+                                                            ? `${comment.author.first_name} ${comment.author.last_name || ''}`.trim()
+                                                            : (comment.author?.name || 'Utilisateur')}
+                                                    </span>
+                                                    <span className="comment-date">{formatTwitterDate(comment.created_at)}</span>
+                                                    {String(comment.author_id) === String(authorId) && (
+                                                        <button className="comment-delete-btn" onClick={() => handleDeleteComment(post.id, comment.id)} aria-label="Supprimer">
+                                                            <img src="/images/delete.png" alt="Supprimer" style={{ width: 20, height: 20 }} />
+                                                        </button>
                                                     )}
                                                 </div>
-                                                <p>{comment.content}</p>
+                                                <div className="comment-text">{comment.content}</div>
+                                                <div className="comment-like-row">
+                                                    <button
+                                                        className={`comment-like-btn ${comment.is_liked ? 'liked' : ''}`}
+                                                        onClick={() => handleLikeComment(post.id, comment.id)}
+                                                        aria-label="J'aime"
+                                                    >
+                                                        <img
+                                                            src={comment.is_liked
+                                                                ? icon('/images/doigt2.png', '/images/doigt1.png')
+                                                                : icon('/images/like.png', '/images/like1.png')}
+                                                            alt="Like"
+                                                            style={{ width: 16, height: 16 }}
+                                                        />
+                                                        {comment.likes_count > 0 && (
+                                                            <span className="comment-like-count">{comment.likes_count}</span>
+                                                        )}
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     ))
                                 ) : (
-                                    <div className="no-comments-yet">Aucun commentaire pour le moment.</div>
+                                    <div className="no-comments"><MessageCircle size={24} /><span>Aucun commentaire pour le moment</span></div>
                                 )}
                             </div>
-                            <div className="comment-composer">
-                                <input
-                                    type="text"
-                                    placeholder="Écrire un commentaire..."
-                                    value={commentText}
-                                    onChange={(e) => setCommentText(e.target.value)}
-                                    onKeyDown={(e) => e.key === 'Enter' && handleAddComment(post.id)}
-                                />
-                                <button onClick={() => handleAddComment(post.id)} disabled={!commentText.trim()}>
-                                    <Send size={16} />
-                                </button>
+                        </div>
+                    )}
+                </div>
+            </>
+        );
+    }
+
+    if (groupChatMode) {
+        const isOwn = authorId && post.author_id && String(authorId) === String(post.author_id);
+        const avatarUrl = post.author?.avatar_url
+            ? (post.author.avatar_url.startsWith('http') ? post.author.avatar_url : getAvatarUrl(post.author.avatar_url))
+            : null;
+        const authorName = post.author?.first_name
+            ? `${post.author.first_name} ${post.author.last_name || ''}`.trim()
+            : (post.author?.name || 'Membre');
+
+        return (
+            <>
+                {postOverflowMenu}
+                {commentSheet}
+                {shareSheet}
+                <div ref={postRef} id={`post-${post.id}`} className={`sg-chat-row ${isOwn ? 'sg-chat-row--own' : 'sg-chat-row--other'}`}>
+                    {!isOwn && (
+                        <div className="sg-chat-avatar" onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)} title={authorName}>
+                            {avatarUrl
+                                ? <img src={avatarUrl} alt="" />
+                                : <span>{(authorName || '?')[0].toUpperCase()}</span>
+                            }
+                        </div>
+                    )}
+                    <div className="sg-chat-bubble-wrap">
+                        {!isOwn && (
+                            <div className="sg-chat-sender-name">
+                                {authorName}
+                                {groupAdminId && String(post.author_id) === String(groupAdminId) && (
+                                    <span className="sg-chat-admin-badge">Admin</span>
+                                )}
+                            </div>
+                        )}
+                        <div className={`sg-chat-bubble ${isOwn ? 'sg-chat-bubble--own' : 'sg-chat-bubble--other'}`}>
+                            {post.content ? <p className="sg-chat-text">{post.content}</p> : null}
+                            {post.media_url && (
+                                <div className="sg-chat-media">
+                                    <MediaDisplay
+                                        mediaUrl={post.media_url}
+                                        mediaType={post.media_type}
+                                        alt="Media"
+                                        filename={post.filename}
+                                        location={post.location}
+                                    />
+                                </div>
+                            )}
+                            <div className="sg-chat-meta">
+                                <span>{new Date(post.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             </div>
                         </div>
+                        <div className="sg-chat-actions">
+                            <button className={`sg-chat-action ${post.is_liked ? 'liked' : ''}`} onClick={() => handleLike(post.id)}>
+                                ❤ {post.likes_count > 0 ? post.likes_count : ''}
+                            </button>
+                            <button className="sg-chat-action" onClick={async () => { await toggleComments(post.id); }}>
+                                💬 {post.comments_count > 0 ? post.comments_count : ''}
+                            </button>
+                            {canDelete && (
+                                <button className="sg-chat-action sg-chat-action--delete" onClick={() => handleDeletePost(post.id)}>
+                                    🗑
+                                </button>
+                            )}
+                        </div>
+                        {activeCommentPostId === post.id && (
+                            <div className="sg-chat-comments">
+                                <div className="comments-list">
+                                    {postComments[post.id]?.map(comment => (
+                                        <div key={comment.id} className="comment-item">
+                                            <div className="comment-avatar">
+                                                {comment.author?.avatar_url
+                                                    ? <img src={getAvatarUrl(comment.author.avatar_url)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                                                    : <>{(comment.author?.first_name || '?')[0]}</>
+                                                }
+                                            </div>
+                                            <div className="comment-bubble">
+                                                <div className="comment-author-name">
+                                                    {comment.author?.first_name ? `${comment.author.first_name} ${comment.author.last_name}` : comment.author?.name}
+                                                    {String(comment.author_id) === String(authorId) && (
+                                                        <button className="comment-delete-btn" onClick={() => handleDeleteComment(post.id, comment.id)} aria-label="Supprimer">
+                                                            <img src="/images/delete.png" alt="Supprimer" style={{ width: 20, height: 20 }} />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                                <p>{comment.content}</p>
+                                                <div className="comment-like-row">
+                                                    <button
+                                                        className={`comment-like-btn ${comment.is_liked ? 'liked' : ''}`}
+                                                        onClick={() => handleLikeComment(post.id, comment.id)}
+                                                        aria-label="J'aime"
+                                                    >
+                                                        <img
+                                                            src={comment.is_liked
+                                                                ? icon('/images/doigt2.png', '/images/doigt1.png')
+                                                                : icon('/images/like.png', '/images/like1.png')}
+                                                            alt="Like"
+                                                            style={{ width: 16, height: 16 }}
+                                                        />
+                                                        {comment.likes_count > 0 && (
+                                                            <span className="comment-like-count">{comment.likes_count}</span>
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="chat-footer sg-chat-footer-composer comment-chat-footer">
+                                    <ComposerToolbar.Panel
+                                        panel={cmpCommentPanel}
+                                        onClose={() => setCmpCommentPanel(null)}
+                                        onEmoji={(emoji) => setCommentText((prev) => prev + emoji)}
+                                        onFileSelect={null}
+                                        onLocation={null}
+                                    />
+                                    <div className="modern-input-wrapper">
+                                        <ComposerToolbar.Buttons
+                                            panel={cmpCommentPanel}
+                                            onToggle={setCmpCommentPanel}
+                                        />
+                                        <form className="modern-input-form" onSubmit={(e) => { e.preventDefault(); handleAddComment(post.id); }}>
+                                            <input
+                                                type="text"
+                                                placeholder="Écrire un commentaire..."
+                                                value={commentText.startsWith('@reply:') ? commentText.replace(/^@reply:\{.*?\}\s*@\S+\s*/, '') : commentText}
+                                                onChange={(e) => setCommentText(e.target.value)}
+                                            />
+                                        </form>
+                                        <div className="input-right-actions">
+                                            {commentText.trim() ? (
+                                                <button
+                                                    className="send-btn-modern"
+                                                    onClick={() => handleAddComment(post.id)}
+                                                    disabled={!commentText.trim()}
+                                                    type="button"
+                                                >
+                                                    <img src="/images/send.png" alt="Envoyer" style={{ width: 27, height: 27 }} />
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    className="send-btn-modern"
+                                                    type="button"
+                                                    disabled
+                                                    style={{ opacity: 0.35, filter: 'blur(1px)', cursor: 'default' }}
+                                                >
+                                                    <img src="/images/send.png" alt="Envoyer" style={{ width: 27, height: 27 }} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                     </div>
-                </>,
-                document.body
-            )
-            : null;
+                </div>
+            </>
+        );
+    }
 
     return (
         <>
             {postOverflowMenu}
             {commentSheet}
+            {shareSheet}
+            {infoModal}
             <div ref={postRef} id={`post-${post.id}`} className={`fb-post-card fadeIn ${post.is_pinned ? 'pinned-post-fb' : ''}`}>
             {post.is_pinned && (
                 <div className="pinned-indicator-fb">
@@ -1118,7 +1956,7 @@ const SocialPostCard = ({
                     <div className="author-info-fb">
                         <div className="author-name-row">
                             <div className="author-name-elite-stack">
-                                <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
+                    <span className="author-name-elite" onClick={() => navigate(`/dashboard/social?user=${post.author_id}`)}>
                                     {post.author?.first_name
                                         ? `${post.author.first_name} ${post.author.last_name}`
                                         : (post.author?.name || 'Utilisateur Brainet')}
@@ -1126,7 +1964,14 @@ const SocialPostCard = ({
                                         <BadgeIcon type={post.author.badge_type} size={40} />
                                     )}
                                 </span>
-                                <span className="author-alias-twitter">@{generateAlias(post.author)}</span>
+                                <span className="author-alias-twitter">
+                                    {formatTwitterDate(post.created_at)}
+                                    {post.location?.address && (
+                                        <span className="post-location-inline">
+                                            {' · '}{post.location.address.split(',')[0]}
+                                        </span>
+                                    )}
+                                </span>
                             </div>
                             {post.author_type === 'organization' && (
                                 <span className="author-type-badge enterprise">PRO</span>
@@ -1134,7 +1979,7 @@ const SocialPostCard = ({
                             {groupAdminId && String(post.author_id) === String(groupAdminId) && (
                                 <span className="author-type-badge admin-badge">ADMIN</span>
                             )}
-                            {post.group_id && <span className="group-tag-lite"> • {post.group_name || 'Cercle'}</span>}
+                            {post.group_id && <span className="group-tag-lite">{post.group_name || 'Cercle'}</span>}
                         </div>
                     </div>
                 </div>
@@ -1148,6 +1993,14 @@ const SocialPostCard = ({
                             <span>{post.is_following ? 'Suivi(e)' : 'Suivre'}</span>
                         </button>
                     )}
+                    {(() => {
+                        // Slide d'album → pas de certif (elle appartient à l'album parent)
+                        const muStr = typeof post.media_url === 'string' ? post.media_url : JSON.stringify(post.media_url || '');
+                        const isSlide = muStr.includes('parentAlbumId') || muStr.includes('frontendAlbumId');
+                        if (isSlide) return null;
+                        if (post.media_type === 'album') return <AlbumCertificationBadge post={post} />;
+                        return <PostCertificationBadge post={post} />;
+                    })()}
                     <div className="post-menu-container">
                         <button
                             ref={postMenuTriggerRef}
@@ -1167,6 +2020,102 @@ const SocialPostCard = ({
                 </div>
             </div>
             <div className="post-content-fb">
+                {post.media_type === 'collab' && (() => {
+                    try {
+                        const cd = JSON.parse(post.media_url);
+                        const accepted = (cd.collaborators || []).filter(c => c.status === 'accepted');
+                        if (accepted.length === 0) return null;
+                        const all = [cd.emitter, ...accepted];
+                        const show = all.slice(0, 2);
+                        const third = all[2] || null;
+                        const extraCount = all.length - 3;
+
+                        return (
+                            <>
+                                {/* Sheet collab */}
+                                {collabSheetOpen && typeof document !== 'undefined' && document.body && createPortal(
+                                    <>
+                                        <div
+                                            className="post-menu-backdrop post-menu-backdrop--sheet"
+                                            role="presentation"
+                                            aria-hidden
+                                            onClick={() => setCollabSheetOpen(false)}
+                                        />
+                                        <div className="post-sheet post-sheet--ig post-sheet--collab" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
+                                            <div className="post-sheet__handle" aria-hidden />
+                                            <div className="post-sheet__header-elite">
+                                                <h3>Auteurs du post</h3>
+                                                <button className="close-sheet-btn" onClick={() => setCollabSheetOpen(false)}><X size={20} /></button>
+                                            </div>
+                                            <div className="collab-sheet-list">
+                                                {all.map((a, i) => (
+                                                    <div
+                                                        key={i}
+                                                        className="collab-sheet-row"
+                                                        onClick={() => { setCollabSheetOpen(false); navigate(`/dashboard/social?user=${a?.id}`); }}
+                                                    >
+                                                        <div className="collab-sheet-avatar">
+                                                            {a?.avatar
+                                                                ? <img src={getAvatarUrl(a.avatar)} alt="" />
+                                                                : <span>{(a?.name?.[0] || '?').toUpperCase()}</span>
+                                                            }
+                                                        </div>
+                                                        <div className="collab-sheet-info">
+                                                            <span className="collab-sheet-name">{a?.name || 'Utilisateur'}</span>
+                                                            <span className={`collab-sheet-role collab-sheet-role--${i === 0 ? 'emitter' : (a?.role === 'coauteur' ? 'coauteur' : 'invite')}`}>
+                                                                {i === 0 ? 'Émetteur' : a?.role === 'coauteur' ? 'Co-auteur' : 'Invité'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </>,
+                                    document.body
+                                )}
+
+                                {/* Triangle cliquable */}
+                                <div className="collab-authors-bar" onClick={e => { e.stopPropagation(); setCollabSheetOpen(true); }} style={{ cursor: 'pointer' }}>
+                                    <div className="collab-triangle">
+                                        <div className="collab-triangle__top">
+                                            {show.map((a, i) => (
+                                                <div key={i} className="collab-tri-avatar" title={a?.name || 'Auteur'}>
+                                                    {a?.avatar
+                                                        ? <img src={getAvatarUrl(a.avatar)} alt="" />
+                                                        : <span>{(a?.name?.[0] || '?').toUpperCase()}</span>
+                                                    }
+                                                </div>
+                                            ))}
+                                        </div>
+                                        {all.length >= 3 && (
+                                            <div className="collab-triangle__bottom">
+                                                {extraCount <= 0 ? (
+                                                    <div className="collab-tri-avatar" title={third?.name || 'Auteur'}>
+                                                        {third?.avatar
+                                                            ? <img src={getAvatarUrl(third.avatar)} alt="" />
+                                                            : <span>{(third?.name?.[0] || '?').toUpperCase()}</span>
+                                                        }
+                                                    </div>
+                                                ) : (
+                                                    <div className="collab-tri-avatar collab-tri-avatar--more">
+                                                        +{extraCount + 1}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <span className="collab-authors-label">
+                                        <Users size={11} strokeWidth={2} />
+                                        {all.length === 2
+                                            ? `${all[0]?.name || 'Auteur'} & ${all[1]?.name || 'Auteur'}`
+                                            : `${all[0]?.name || 'Auteur'} et ${all.length - 1} autre${all.length > 2 ? 's' : ''}`
+                                        }
+                                    </span>
+                                </div>
+                            </>
+                        );
+                    } catch { return null; }
+                })()}
                 <ExpandableText text={post.content} maxLines={5} className="post-text" />
                 <MediaDisplay 
                     mediaUrl={post.media_url} 
@@ -1174,7 +2123,27 @@ const SocialPostCard = ({
                     alt="Media du post"
                     filename={post.filename}
                     location={post.location}
+                    postId={post.id}
+                    onAlbumClick={(pid) => navigate(`/album/${pid}`)}
                 />
+                {/* Document inline (si présent en extra avec des images) */}
+                {(() => {
+                    try {
+                        const extra = post.extra ? JSON.parse(post.extra) : null;
+                        if (!extra?.doc) return null;
+                        return (
+                            <a
+                                href={extra.doc.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="post-doc-inline"
+                            >
+                                <FileText size={14} strokeWidth={2} />
+                                <span>{extra.doc.name || 'Document'}</span>
+                            </a>
+                        );
+                    } catch { return null; }
+                })()}
 
                 {/* REPOST CONTENT */}
                 {post.original_post && (
@@ -1210,12 +2179,24 @@ const SocialPostCard = ({
                                         </span>
                                         <span className="repost-group-tag" style={{ fontSize: '0.75rem' }}>
                                             Posté par {post.original_post.author?.first_name || 'Membre'}
+                                            {(() => {
+                                                const mu = post.original_post?.media_url;
+                                                const isSlide = mu && typeof mu === 'string' && (mu.includes('parentAlbumId') || mu.includes('frontendAlbumId'));
+                                                return isSlide ? <> · <strong>Album</strong></> : null;
+                                            })()}
+                                            · <span className="author-alias-twitter">{formatTwitterDate(post.original_post.created_at)}</span>
                                         </span>
                                     </>
                                 ) : (
                                     // USER NAME as MAIN
                                     <span className="repost-author-name" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)} style={{ cursor: 'pointer' }}>
                                         {post.original_post.author?.first_name || 'Utilisateur'}
+                                        {(() => {
+                                            const mu = post.original_post?.media_url;
+                                            const isSlide = mu && typeof mu === 'string' && (mu.includes('parentAlbumId') || mu.includes('frontendAlbumId'));
+                                            return isSlide ? <> · <strong>Album</strong></> : null;
+                                        })()}
+                                        · <span className="author-alias-twitter">{formatTwitterDate(post.original_post.created_at)}</span>
                                     </span>
                                 )}
                             </div>
@@ -1251,42 +2232,73 @@ const SocialPostCard = ({
                     </div>
                 )}
             </div>
+            {post.media_type !== 'album' && (
             <div className="post-actions-fb">
                 <button 
-                    className={`action-btn-fb ${post.is_liked ? 'liked' : ''}`} 
-                    onClick={() => isPublicView && onActionClick ? onActionClick('like') : handleLike(post.id)}
+                    className={`action-btn-fb like-btn-icon ${post.is_liked ? 'liked' : ''}`} 
+                    onClick={() => handleLikeWithAnimation(post.id)}
                 >
-                    <Heart size={18} fill={post.is_liked ? "#ef4444" : "none"} /> <span>{post.likes_count}</span>
+                    <span className={`like-icon-wrapper ${likeAnimating ? 'like-icon-animating' : ''}`}>
+                        <img
+                            src={post.is_liked ? icon('/images/jaime.png', '/images/jaime1.png') : icon('/images/like.png', '/images/like1.png')}
+                            alt={post.is_liked ? "J'aime" : "Like"}
+                            className="like-btn-img"
+                        />
+                    </span>
+                    <span>{formatCount(post.likes_count)}</span>
                 </button>
                 <button 
-                    className="action-btn-fb" 
-                    onClick={() => {
+                    className="action-btn-fb comment-btn-icon" 
+                    onClick={async () => {
                         if (isPublicView && onActionClick) {
                             onActionClick('comment');
                         } else {
-                            toggleComments(post.id);
+                            await toggleComments(post.id);
                             if (isPostSheetMenu) setIsCommentSheetOpen(true);
                         }
                     }}
                 >
-                    <MessageCircle size={18} /> <span>{post.comments_count}</span>
+                    <img src={icon("/images/comments.png", "/images/comments2.png")} alt="Commenter" className="comment-btn-img" />
+                    <span>{formatCount(post.comments_count)}</span>
                 </button>
                 {!isPublicView && (
                     <>
-                        <button className="action-btn-fb" onClick={() => initRepost(post)}>
-                            <Repeat size={18} /> <span className="action-label">Republier</span>
+                        <button className="action-btn-fb repost-btn-icon" onClick={() => handleRepostWithAnimation(post)}>
+                            <span className={`repost-icon-wrapper ${repostAnimating ? 'like-icon-animating' : ''}`}>
+                                <img
+                                    src={hasReposted ? icon('/images/republie2.png', '/images/republie21.png') : icon('/images/republie1.png', '/images/republie11.png')}
+                                    alt="Republier"
+                                    className="repost-btn-img"
+                                />
+                            </span>
+                            <span className="action-label">Republier{post.reposts_count > 0 ? ' ' + formatCount(post.reposts_count) : ''}</span>
                         </button>
-                        <button className={`action-btn-fb ${post.is_bookmarked ? 'liked' : ''}`} onClick={() => handleToggleBookmark(post)}>
-                            <Bookmark size={18} fill={post.is_bookmarked ? "var(--accent-primary)" : "none"} />
+                        <button className={`action-btn-fb fav-btn-icon ${post.is_bookmarked ? 'fav-active' : ''}`} onClick={() => handleFavWithAnimation(post)}>
+                            <span className={`fav-icon-wrapper ${favAnimating ? 'like-icon-animating' : ''}`}>
+                                <img
+                                    src={post.is_bookmarked ? icon('/images/fav2.png', '/images/fav21.png') : icon('/images/fav1.png', '/images/fav11.png')}
+                                    alt={post.is_bookmarked ? 'Enregistré' : 'Favori'}
+                                    className="fav-btn-img"
+                                />
+                            </span>
                             <span className="action-label">{post.is_bookmarked ? 'Enregistré' : 'Favori'}</span>
                         </button>
+                        <div className="share-inline-wrapper">
+                            <button
+                                className="action-btn-fb share-inline-btn"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsShareSheetOpen(true);
+                                }}
+                            >
+                                <img src={icon("/images/partage.png", "/images/partage1.png")} alt="Partager" className="share-btn-img" />
+                                <span className="action-label">Partager</span>
+                            </button>
+                        </div>
                     </>
                 )}
-                <div className="post-views-lite">
-                    <BarChart2 size={16} />
-                    <span>{views}</span>
-                </div>
             </div>
+            )}
 
             {/* COMMENTS SECTION */}
             {activeCommentPostId === post.id && !isPublicView && (
@@ -1320,8 +2332,31 @@ const SocialPostCard = ({
                                             {comment.author?.badge_type && (
                                                 <BadgeIcon type={comment.author.badge_type} size={30} />
                                             )}
+                                            {String(comment.author_id) === String(authorId) && (
+                                                <button className="comment-delete-btn" onClick={() => handleDeleteComment(post.id, comment.id)} aria-label="Supprimer">
+                                                    <img src="/images/delete.png" alt="Supprimer" style={{ width: 20, height: 20 }} />
+                                                </button>
+                                            )}
                                         </div>
                                         <p>{comment.content}</p>
+                                        <div className="comment-like-row">
+                                            <button
+                                                className={`comment-like-btn ${comment.is_liked ? 'liked' : ''}`}
+                                                onClick={() => handleLikeComment(post.id, comment.id)}
+                                                aria-label="J'aime"
+                                            >
+                                                <img
+                                                    src={comment.is_liked
+                                                        ? icon('/images/doigt2.png', '/images/doigt1.png')
+                                                        : icon('/images/like.png', '/images/like1.png')}
+                                                    alt="Like"
+                                                    style={{ width: 16, height: 16 }}
+                                                />
+                                                {comment.likes_count > 0 && (
+                                                    <span className="comment-like-count">{comment.likes_count}</span>
+                                                )}
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             ))
@@ -1329,38 +2364,71 @@ const SocialPostCard = ({
                             <div className="no-comments-yet">Aucun commentaire pour le moment.</div>
                         )}
                     </div>
-                    <div className="comment-composer">
-                        <input
-                            type="text"
-                            placeholder="Écrire un commentaire..."
-                            value={commentText}
-                            onChange={(e) => setCommentText(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleAddComment(post.id)}
+                    <div className="chat-footer sg-chat-footer-composer comment-chat-footer">
+                        <ComposerToolbar.Panel
+                            panel={cmpCommentPanel}
+                            onClose={() => setCmpCommentPanel(null)}
+                            onEmoji={(emoji) => setCommentText((prev) => prev + emoji)}
+                            onFileSelect={null}
+                            onLocation={null}
                         />
-                        <button onClick={() => handleAddComment(post.id)} disabled={!commentText.trim()}>
-                            <Send size={16} />
-                        </button>
+                        <div className="modern-input-wrapper">
+                            <ComposerToolbar.Buttons
+                                panel={cmpCommentPanel}
+                                onToggle={setCmpCommentPanel}
+                            />
+                            <form className="modern-input-form" onSubmit={(e) => { e.preventDefault(); handleAddComment(post.id); }}>
+                                <input
+                                    type="text"
+                                    placeholder="Écrire un commentaire..."
+                                    value={commentText.startsWith('@reply:') ? commentText.replace(/^@reply:\{.*?\}\s*@\S+\s*/, '') : commentText}
+                                    onChange={(e) => setCommentText(e.target.value)}
+                                />
+                            </form>
+                            <div className="input-right-actions">
+                                {commentText.trim() ? (
+                                    <button
+                                        className="send-btn-modern"
+                                        onClick={() => handleAddComment(post.id)}
+                                        disabled={!commentText.trim()}
+                                        type="button"
+                                    >
+                                        <img src="/images/send.png" alt="Envoyer" style={{ width: 27, height: 27 }} />
+                                    </button>
+                                ) : (
+                                    <button
+                                        className="send-btn-modern"
+                                        type="button"
+                                        disabled
+                                        style={{ opacity: 0.35, filter: 'blur(1px)', cursor: 'default' }}
+                                    >
+                                        <img src="/images/send.png" alt="Envoyer" style={{ width: 27, height: 27 }} />
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}
+            {infoModal}
         </div>
         </>
     );
-};
+});
 
 /** Carrousel de suggestions (style Instagram/Threads) */
 const SuggestionCarousel = ({ title, items, type, onAction, navigate, followedIds, joinedGroupIds }) => {
     if (!items || items.length === 0) return null;
 
     return (
-        <div className="suggestion-carousel-wrapper">
-            <div className="suggestion-carousel-header">
-                <h3>{title}</h3>
-                <button className="suggestion-carousel-see-all" onClick={() => navigate(type === 'users' ? '/dashboard/following' : '/dashboard/communities')}>
+        <div className="suggestion-carousel-wrapper-elite">
+            <div className="suggestion-carousel-header-elite">
+                <h3 className="suggestion-carousel-title-elite">{title}</h3>
+                <button className="suggestion-carousel-see-all-elite" onClick={() => navigate(type === 'users' ? '/dashboard/following' : '/dashboard/communities')}>
                     Voir tout
                 </button>
             </div>
-            <div className="suggestion-carousel-track">
+            <div className="suggestion-carousel-track-elite">
                 {items.map((item) => {
                     const id = item.id || item.student_id;
                     const isFollowing = type === 'users' && followedIds && followedIds.has(String(id));
@@ -1375,21 +2443,21 @@ const SuggestionCarousel = ({ title, items, type, onAction, navigate, followedId
                         : `${item.member_count || 0} membres`;
 
                     return (
-                        <div key={id} className="suggestion-card-elite">
-                            <button className="suggestion-card-close" aria-label="Masquer"><X size={14} /></button>
-                            <div className="suggestion-card-avatar" onClick={() => navigate(type === 'users' ? `/dashboard/social?user=${id}` : `/dashboard/group/${item.id}`)}>
+                        <div key={id} className="suggestion-card-elite-v2">
+                            <button className="suggestion-card-close-elite" aria-label="Masquer"><X size={16} /></button>
+                            <div className="suggestion-card-avatar-elite" onClick={() => navigate(type === 'users' ? `/dashboard/social?user=${id}` : `/dashboard/group/${item.id}`)}>
                                 {item.avatar_url ? (
                                     <img src={getAvatarUrl(item.avatar_url)} alt="" />
                                 ) : (
-                                    <div className="suggestion-card-initials">{(name || '?')[0]}</div>
+                                    <div className="suggestion-card-initials-elite">{(name || '?')[0]}</div>
                                 )}
                             </div>
-                            <div className="suggestion-card-info">
+                            <div className="suggestion-card-info-elite">
                                 <h4 onClick={() => navigate(type === 'users' ? `/dashboard/social?user=${id}` : `/dashboard/group/${item.id}`)}>{name}</h4>
                                 <p>{subtext}</p>
                             </div>
                             <button 
-                                className={`suggestion-card-btn ${isFollowing || isJoined ? 'active' : ''}`}
+                                className={`suggestion-card-btn-elite ${isFollowing || isJoined ? 'active' : ''}`}
                                 onClick={() => onAction(id)}
                             >
                                 {type === 'users' 
@@ -1403,6 +2471,34 @@ const SuggestionCarousel = ({ title, items, type, onAction, navigate, followedId
             </div>
         </div>
     );
+};
+
+// Helper functions for frontend post deletion persistence (localStorage)
+const getDeletedPostIds = () => {
+    try {
+        const stored = localStorage.getItem('deleted_post_ids');
+        return stored ? new Set(JSON.parse(stored)) : new Set();
+    } catch (e) {
+        return new Set();
+    }
+};
+
+const addDeletedPostId = (postId) => {
+    try {
+        const stored = localStorage.getItem('deleted_post_ids');
+        const list = stored ? JSON.parse(stored) : [];
+        if (!list.includes(postId)) {
+            list.push(postId);
+            localStorage.setItem('deleted_post_ids', JSON.stringify(list));
+        }
+    } catch (e) {}
+};
+
+const filterDeletedPosts = (postsList) => {
+    if (!postsList || !Array.isArray(postsList)) return postsList;
+    const deletedIds = getDeletedPostIds();
+    if (deletedIds.size === 0) return postsList;
+    return postsList.filter(p => p && !deletedIds.has(p.id));
 };
 
 const SocialFeed = ({
@@ -1422,16 +2518,38 @@ const SocialFeed = ({
     targetPostId = null, // NEW PROP: Specific post to highlight
     hashtagFilter = null, // NEW PROP: Filter posts by hashtag
     fullPageComposer = false, // Page plein écran /dashboard/create-post (même UI que l’ancien modal)
-    profilePostsLayout = null // 'grid' = grille carrée type Instagram (page profil)
+    profilePostsLayout = null, // 'grid' = grille carrée type Instagram (page profil)
+    initialPosts = null, // ALBUM: si fourni, skip le fetch API et affiche ces posts directement
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
-    const [originalFeed, setOriginalFeed] = useState([]);
-    const [feed, setFeed] = useState([]);
-    const [pendingPosts, setPendingPosts] = useState([]); // NEW: Posts waiting to be shown
+    const [originalFeedState, setOriginalFeedState] = useState([]);
+    const [feedState, setFeedState] = useState([]);
+
+    const originalFeed = filterDeletedPosts(originalFeedState);
+    const feed = filterDeletedPosts(feedState);
+
+    const setOriginalFeed = (val) => {
+        setOriginalFeedState(prev => {
+            const raw = typeof val === 'function' ? val(prev) : val;
+            return filterDeletedPosts(raw);
+        });
+    };
+
+    const setFeed = (val) => {
+        setFeedState(prev => {
+            const raw = typeof val === 'function' ? val(prev) : val;
+            return filterDeletedPosts(raw);
+        });
+    };
     const [publicCommunities, setPublicCommunities] = useState([]);
     const [postContent, setPostContent] = useState('');
     const [reposting, setReposting] = useState(null);
+    const [showAlbumComposer, setShowAlbumComposer] = useState(false);
+    const [albumPublishing, setAlbumPublishing] = useState(false);
+    const [showCollabComposer, setShowCollabComposer] = useState(false);
+    const [collabCollaborators, setCollabCollaborators] = useState([]); // invités confirmés
+    const [collabPublishing, setCollabPublishing] = useState(false);
     const [selectedFiles, setSelectedFiles] = useState([]); // Changé de selectedFile à selectedFiles (array)
     const [uploadPreviews, setUploadPreviews] = useState([]); // Changé de uploadPreview à uploadPreviews (array)
     const [currentImageIndex, setCurrentImageIndex] = useState(0); // Pour le carrousel
@@ -1449,6 +2567,19 @@ const SocialFeed = ({
     /** Barre type Instagram sous « Quoi de neuf » pendant l’envoi */
     const [postUploadProgress, setPostUploadProgress] = useState(null);
     const publishInFlightRef = useRef(false);
+
+    // PAGINATION
+    const [offset, setOffset] = useState(0);
+    const [hasMore, setHasMore] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const loaderRef = useRef(null);
+    const LIMIT = 20;
+
+    // SMART FEED (Recommandations IA)
+    const [smartFeedEnabled, setSmartFeedEnabled] = useState(false);
+    const [aiSuggestions, setAiSuggestions] = useState([]);
+    const [aiPattern, setAiPattern] = useState(null);
+    const [aiLoading, setAiLoading] = useState(false);
 
     const authorId = user?.id || organization?.id;
     const authorType = role || (user ? 'student' : 'organization');
@@ -1468,6 +2599,7 @@ const SocialFeed = ({
     }, [bookmarkingPosts]);
 
     const [activeMenuId, setActiveMenuId] = useState(null);
+    const [storiesRefreshKey, setStoriesRefreshKey] = useState(0);
     const [activeShareMenuId, setActiveShareMenuId] = useState(null);
     const feedNoticeTimerRef = useRef(null);
     const [feedNotice, setFeedNotice] = useState(null);
@@ -1487,12 +2619,7 @@ const SocialFeed = ({
         feedRef.current = feed;
     }, [feed]);
 
-    // Effacer les pending posts quand on change vers l'onglet Communautés ou Following
-    useEffect(() => {
-        if ((filterMode === 'groups' && !groupId) || filterMode === 'following') {
-            setPendingPosts([]);
-        }
-    }, [filterMode, groupId]);
+
 
     // Raccourci legacy : ouvrir la page de publication (ex. intégrations tierces)
     useEffect(() => {
@@ -1570,50 +2697,49 @@ const SocialFeed = ({
     // LISTEN FOR EXTERNAL NEW POSTS
     useEffect(() => {
         if (externalNewPost) {
-            setFeed(prev => [externalNewPost, ...prev]);
+            setFeed(prev => prev.some(p => p.id === externalNewPost.id) ? prev : [externalNewPost, ...prev]);
         }
     }, [externalNewPost]);
 
-    // REAL-TIME POLLING (Auto-refresh every 8s) - Modified to use pending posts
+    // REAL-TIME POLLING (Auto-refresh every 8s) - Optimized with setTimeout
     useEffect(() => {
-        const interval = setInterval(() => {
-            // Only poll if window is focused AND (user is identified OR in public mode)
+        let timerId;
+        
+        const poll = async () => {
+            if (initialPosts !== null) return;
+            
             if (!document.hidden && (authorId || isPublicView)) {
-                // Ne pas faire de polling si on est dans l'onglet Communautés (vue cartes) ou Following
                 if ((filterMode === 'groups' && !groupId) || filterMode === 'following') {
-                    return; // Skip polling for community cards view and following view
+                    timerId = setTimeout(poll, 8000);
+                    return;
                 }
                 
-                // We call a silent version of loadFeed logic
-                // To avoid flickering, we don't toggle loading state
-                axios.get('/social/feed', {
-                    params: {
-                        userId: authorId || 'anonymous',
-                        userType: authorType || 'anonymous',
-                        groupId: groupId,
-                        profileUserId: userIdInQuery
-                    }
-                }).then(res => {
-                    const newFeedData = res.data;
+                const pollParams = {
+                    userId: authorId || 'anonymous',
+                    userType: authorType || 'anonymous',
+                    groupId: groupId || undefined,
+                };
+                if (userIdInQuery) pollParams.profileUserId = userIdInQuery;
+
+                try {
+                    const res = await axios.get('/social/feed', { params: pollParams });
+                    const newFeedData = filterAlbumSlides(filterDeletedPosts(res.data));
                     
-                    // Compare with current feed to find new posts
                     const currentPostIds = new Set(feedRef.current.map(p => p.id));
                     const newPosts = newFeedData.filter(post => !currentPostIds.has(post.id));
                     
-                    if (newPosts.length > 0) {
-                        // Add new posts to pending instead of directly to feed
-                        setPendingPosts(prev => {
-                            const existingPendingIds = new Set(prev.map(p => p.id));
-                            const uniqueNewPosts = newPosts.filter(post => !existingPendingIds.has(post.id));
-                            return [...uniqueNewPosts, ...prev];
-                        });
-                    }
+                    let hasChanges = newPosts.length > 0;
                     
-                    // Update existing posts (for likes, comments, views, etc.)
-                    const reconciledFeed = feedRef.current.map(currentPost => {
+                    let reconciledFeed = feedRef.current.map(currentPost => {
                         const updatedPost = newFeedData.find(p => p.id === currentPost.id);
                         if (updatedPost) {
-                            // Refs : le setInterval garde une closure périmée sur likingPosts/bookmarkingPosts
+                            // Check if stats changed significantly to justify re-render
+                            if (updatedPost.likes_count !== currentPost.likes_count || 
+                                updatedPost.comments_count !== currentPost.comments_count ||
+                                updatedPost.views_count !== currentPost.views_count) {
+                                hasChanges = true;
+                            }
+
                             if (likingPostsRef.current.has(currentPost.id)) {
                                 return {
                                     ...updatedPost,
@@ -1625,48 +2751,67 @@ const SocialFeed = ({
                                 return { ...updatedPost, is_bookmarked: currentPost.is_bookmarked };
                             }
                             
-                            // PERSISTENCE DES VUES OPTIMISTE : Ne pas laisser le serveur écraser avec une valeur inférieure
-                            // si on sait qu'on a déjà incrémenté localement dans cette session.
                             const serverViews = updatedPost.views_count || 0;
                             const localViews = currentPost.views_count || 0;
                             const finalViews = Math.max(serverViews, localViews);
 
-                            return {
-                                ...updatedPost,
-                                views_count: finalViews
-                            };
+                            return { ...updatedPost, views_count: finalViews };
                         }
                         return currentPost;
                     });
 
-                    setFeed(reconciledFeed);
-                    setOriginalFeed(reconciledFeed);
-                }).catch(err => {
-                    console.error("Polling error", err);
-                });
-            }
-        }, 8000); // 8 seconds
-
-        return () => clearInterval(interval);
-    }, [authorId, authorType, groupId, filterMode, user, organization, isPublicView]); // Dependencies for stable closure
-
-    const loadFeed = async () => {
-        try {
-            // Charger le feed et les communautés publiques en parallèle
-            const promises = [
-                axios.get('/social/feed', {
-                    params: {
-                        userId: authorId || 'anonymous',
-                        userType: authorType || 'anonymous',
-                        groupId: groupId,
-                        profileUserId: userIdInQuery,
-                        _t: Date.now() // Bypass cache for true shuffle
+                    if (newPosts.length > 0) {
+                        reconciledFeed = [...newPosts, ...reconciledFeed];
                     }
-                })
+
+                    if (hasChanges) {
+                        setFeed(reconciledFeed);
+                        setOriginalFeed(reconciledFeed);
+                    }
+                } catch (err) {
+                    console.error("Polling error", err);
+                }
+            }
+            timerId = setTimeout(poll, 8000);
+        };
+
+        timerId = setTimeout(poll, 8000);
+        return () => clearTimeout(timerId);
+    }, [authorId, authorType, groupId, filterMode, user, organization, isPublicView, userIdInQuery, initialPosts]);
+
+    const loadFeed = async (isInitial = true) => {
+        // Si le mode Smart Feed est activé, utiliser le chargement IA
+        if (smartFeedEnabled && !isPublicView && filterMode === 'global') {
+            await loadSmartFeed(isInitial);
+            return;
+        }
+
+        if (isInitial) {
+            setLoading(true);
+            setOffset(0);
+            setHasMore(true);
+        } else {
+            setLoadingMore(true);
+        }
+
+        try {
+            const currentOffset = isInitial ? 0 : offset;
+            
+            const feedParams = {
+                userId: authorId || 'anonymous',
+                userType: authorType || 'anonymous',
+                groupId: groupId || undefined,
+                _t: Date.now(),
+                limit: LIMIT,
+                offset: currentOffset
+            };
+            if (userIdInQuery) feedParams.profileUserId = userIdInQuery;
+
+            const promises = [
+                axios.get('/social/feed', { params: feedParams })
             ];
 
-            // Ajouter le chargement des communautés publiques et suggestions en parallèle
-            if (!isPublicView) {
+            if (isInitial && !isPublicView) {
                 promises.push(axios.get('/students/groups/public'));
                 promises.push(axios.get('/students/popular'));
                 promises.push(axios.get('/students/groups/trending'));
@@ -1678,13 +2823,44 @@ const SocialFeed = ({
 
             const results = await Promise.all(promises);
             
-            // Traiter les résultats
             const feedRes = results[0];
-            setOriginalFeed(feedRes.data);
-            applyFilter(feedRes.data, filterMode);
+            const rawData = feedRes.data || [];
+            const feedData = filterAlbumSlides(rawData);
+            
+            if (isInitial) {
+                setOriginalFeed(feedData);
+                applyFilter(feedData, filterMode);
+                setOffset(LIMIT);
+            } else {
+                let addedCount = 0;
+                setOriginalFeed(prev => {
+                    const ids = new Set(prev.map(p => p.id));
+                    const newPosts = feedData.filter(p => !ids.has(p.id));
+                    addedCount = newPosts.length;
+                    return [...prev, ...newPosts];
+                });
+                setFeed(prev => {
+                    const ids = new Set(prev.map(p => p.id));
+                    return [...prev, ...feedData.filter(p => !ids.has(p.id))];
+                });
+                setOffset(prev => prev + LIMIT);
+                // Si aucun nouveau post après déduplication → plus rien à charger
+                if (addedCount === 0) {
+                    setHasMore(false);
+                }
+            }
 
-            // Si on a chargé les communautés publiques et suggestions
-            if (results.length > 1) {
+            // Si le backend retourne moins que LIMIT → plus de posts disponibles
+            if (rawData.length < LIMIT) {
+                setHasMore(false);
+            }
+
+            // Si le backend retourne 0 posts → stopper immédiatement
+            if (rawData.length === 0) {
+                setHasMore(false);
+            }
+
+            if (isInitial && results.length > 1) {
                 setPublicCommunities(results[1].data);
                 setSuggestedUsers(results[2]?.data || []);
                 setSuggestedCommunities(results[3]?.data || []);
@@ -1700,8 +2876,97 @@ const SocialFeed = ({
             console.error('Erreur chargement:', error);
         } finally {
             setLoading(false);
+            setLoadingMore(false);
         }
     };
+
+    // ─────────────────────────────────────────────────────────────
+    // SMART FEED (Recommandations IA)
+    // ─────────────────────────────────────────────────────────────
+
+    const loadSmartFeed = async (isInitial = true) => {
+        if (isInitial) {
+            setLoading(true);
+            setAiLoading(true);
+            setOffset(0);
+            setHasMore(true);
+        } else {
+            setLoadingMore(true);
+        }
+
+        try {
+            const currentOffset = isInitial ? 0 : offset;
+
+            const result = await getPersonalizedFeed(currentOffset, LIMIT);
+
+            if (result.success) {
+                const feedData = filterAlbumSlides(result.posts || []);
+
+                if (isInitial) {
+                    setOriginalFeed(feedData);
+                    setFeed(feedData);
+                    setAiSuggestions(result.suggestions || []);
+                    setAiPattern(result.pattern);
+                    setOffset(LIMIT);
+                } else {
+                    let addedCount = 0;
+                    setOriginalFeed(prev => {
+                        const ids = new Set(prev.map(p => p.id));
+                        const newPosts = feedData.filter(p => !ids.has(p.id));
+                        addedCount = newPosts.length;
+                        return [...prev, ...newPosts];
+                    });
+                    setFeed(prev => {
+                        const ids = new Set(prev.map(p => p.id));
+                        return [...prev, ...feedData.filter(p => !ids.has(p.id))];
+                    });
+                    // Ajouter les nouvelles suggestions
+                    setAiSuggestions(prev => [...prev, ...(result.suggestions || [])]);
+                    setOffset(prev => prev + LIMIT);
+                    if (addedCount === 0) {
+                        setHasMore(false);
+                    }
+                }
+
+                // Si pas assez de posts → plus de contenu disponible
+                if (feedData.length < LIMIT / 2) {
+                    setHasMore(false);
+                }
+            } else {
+                // Fallback: désactiver le smart feed et charger le feed normal
+                setSmartFeedEnabled(false);
+                await loadFeed(isInitial);
+            }
+        } catch (error) {
+            console.error('[SmartFeed] Erreur chargement:', error);
+            // Fallback: désactiver le smart feed
+            setSmartFeedEnabled(false);
+            await loadFeed(isInitial);
+        } finally {
+            setLoading(false);
+            setLoadingMore(false);
+            setAiLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        if (initialPosts !== null || !hasMore || loading || loadingMore) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting) {
+                    loadFeed(false);
+                }
+            },
+            { threshold: 0.1 }
+        );
+
+        if (loaderRef.current) {
+            observer.observe(loaderRef.current);
+        }
+
+        return () => observer.disconnect();
+    }, [hasMore, loading, loadingMore, initialPosts, offset]);
 
     const applyFilter = (data, mode) => {
         let filtered = data;
@@ -1731,11 +2996,18 @@ const SocialFeed = ({
         }
     };
 
+    // Si initialPosts fourni (mode album), injecter directement sans fetch
     useEffect(() => {
+        if (initialPosts !== null) {
+            setFeed(initialPosts);
+            setOriginalFeed(initialPosts);
+            setLoading(false);
+            return;
+        }
         if (user || organization || isPublicView) {
             loadFeed();
         }
-    }, [filterMode, user, organization, userIdInQuery, groupId, isPublicView, hashtagFilter]);
+    }, [filterMode, user, organization, userIdInQuery, groupId, isPublicView, hashtagFilter, initialPosts]);
 
     const handleJoinPublic = async (commId) => {
         try {
@@ -2161,16 +3433,351 @@ const SocialFeed = ({
         }
     };
 
-    // Function to show pending posts
-    const showPendingPosts = () => {
-        if (pendingPosts.length > 0) {
-            setFeed(prev => [...pendingPosts, ...prev]);
-            setOriginalFeed(prev => [...pendingPosts, ...prev]);
-            setPendingPosts([]);
+    const handleStartLive = async (caption, groupId) => {
+        try {
+            const res = await axios.post('/live/start', {
+                authorId,
+                authorType,
+                title: caption || 'Live en cours',
+                groupId: groupId || undefined
+            });
+            const { post } = res.data;
+            navigate(`/dashboard/live/${post.id}`);
+        } catch (error) {
+            console.error('Erreur démarrage live:', error);
+            showFeedNotice('Impossible de démarrer le live.', 'error');
         }
     };
 
-    const handleLike = async (postId) => {
+    /**
+     * Publication d'un album : upload des médias de chaque slide,
+     * puis création d'un post réel par slide + 1 post parent album.
+     * Les slides sont de vrais posts social_posts avec extra.parent_album_id.
+     */
+    const handlePublishAlbum = async (slides, albumCaption = '') => {
+        setAlbumPublishing(true);
+        try {
+            const uploadMediaConfig = {
+                headers: { 'Content-Type': 'multipart/form-data' },
+                timeout: 3 * 60 * 60 * 1000
+            };
+
+            // 1. Upload les médias de chaque slide
+            const resolvedSlides = [];
+            for (const slide of slides) {
+                const mediaItems = [];
+                const slideFiles = slide.files || (slide.file ? [slide.file] : []);
+
+                if (slideFiles.length > 0) {
+                    for (const file of slideFiles) {
+                        const formData = new FormData();
+                        formData.append('file', file);
+                        const uploadRes = await axios.post('/upload/media', formData, uploadMediaConfig);
+                        mediaItems.push({
+                            url: uploadRes.data.url,
+                            type: file.type.startsWith('video/') ? 'video' : 'image'
+                        });
+                    }
+                }
+
+                let mediaUrl = null;
+                let mediaType = slide.mediaType || 'text';
+
+                if (mediaItems.length === 1) {
+                    mediaUrl = mediaItems[0].url;
+                    mediaType = mediaItems[0].type;
+                } else if (mediaItems.length > 1) {
+                    mediaUrl = JSON.stringify(mediaItems);
+                    mediaType = 'mixed';
+                }
+
+                resolvedSlides.push({
+                    content: slide.content || '',
+                    mediaUrl,
+                    mediaType
+                });
+            }
+
+            // 2. Générer un ID d'album côté frontend (évite le besoin d'un PATCH)
+            //    Cet ID est stocké dans le media_url de chaque slide pour les filtrer du feed global.
+            const frontendAlbumId = `alb_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+            // 3. Créer un vrai post par slide AVANT le post album
+            //    Chaque slide stocke frontendAlbumId pour être filtré du feed global.
+            const slidePostIds = [];
+            for (const slide of resolvedSlides) {
+                const slideMediaUrl = JSON.stringify({
+                    url: slide.mediaUrl || null,
+                    parentAlbumId: frontendAlbumId
+                });
+                const slideRes = await axios.post('/social/posts', {
+                    authorId,
+                    authorType,
+                    content: slide.content || '',
+                    mediaType: slide.mediaType || 'text',
+                    mediaUrl: slideMediaUrl,
+                    groupId: groupId || null,
+                    location: null,
+                });
+                slidePostIds.push(slideRes.data.id);
+            }
+
+            // 4. Créer le post album EN DERNIER avec tous les IDs slides déjà inclus
+            //    → Aucun PATCH nécessaire, tout est complet dès la création
+            const slidesWithIds = resolvedSlides.map((s, i) => ({
+                ...s,
+                postId: slidePostIds[i]
+            }));
+            const albumRes = await axios.post('/social/posts', {
+                authorId,
+                authorType,
+                content: albumCaption,
+                mediaType: 'album',
+                mediaUrl: JSON.stringify({ slides: slidesWithIds }),
+                groupId: groupId || null,
+                location: null
+            });
+            const albumPost = albumRes.data;
+            const albumPostId = albumPost.id;
+
+            // Ajouter au feed local
+            if (albumPost) {
+                setFeed(prev => [albumPost, ...prev]);
+                setOriginalFeed(prev => [albumPost, ...prev]);
+            }
+
+            setShowAlbumComposer(false);
+            feedbackService.play('SUCCESS');
+            showFeedNotice('Album publié avec succès.', 'success');
+
+            // Naviguer vers la page album après création
+            if (fullPageComposer) {
+                navigate(`/album/${albumPostId}`, { replace: true });
+            }
+        } catch (error) {
+            console.error('Erreur publication album:', error);
+            feedbackService.play('ERROR');
+            showFeedNotice('Erreur lors de la publication de l\'album : ' + (error.response?.data?.error || error.message), 'error');
+        } finally {
+            setAlbumPublishing(false);
+        }
+    };
+
+    /**
+     * Publication d'un post collab : upload du média si présent,
+     * puis POST /social/collab avec les collaborateurs.
+     */
+    const handlePublishCollab = async () => {
+        if (collabCollaborators.length === 0) return;
+        setCollabPublishing(true);
+        try {
+            const uploadMediaConfig = {
+                headers: { 'Content-Type': 'multipart/form-data' },
+                timeout: 3 * 60 * 60 * 1000
+            };
+
+            let uploadedMediaUrl  = null;
+            let uploadedMediaType = 'text';
+
+            // Upload du média si présent dans le composeur normal
+            if (selectedFiles.length > 0) {
+                const formData = new FormData();
+                formData.append('file', selectedFiles[0]);
+                const res = await axios.post('/upload/media', formData, uploadMediaConfig);
+                uploadedMediaUrl  = res.data.url;
+                uploadedMediaType = 'image';
+            } else if (selectedVideo) {
+                const formData = new FormData();
+                formData.append('file', selectedVideo);
+                const res = await axios.post('/upload/media', formData, uploadMediaConfig);
+                uploadedMediaUrl  = res.data.url;
+                uploadedMediaType = 'video';
+            }
+
+            const res = await axios.post('/social/collab', {
+                authorId:      authorId,
+                authorType:    authorType,
+                content:       postContent,
+                mediaUrl:      uploadedMediaUrl,
+                mediaType:     uploadedMediaType,
+                collaborators: collabCollaborators,
+            });
+
+            // Réinitialiser le composeur
+            setPostContent('');
+            setSelectedFiles([]);
+            setUploadPreviews([]);
+            setSelectedVideo(null);
+            setVideoPreview(null);
+            setCollabCollaborators([]);
+            setShowCollabComposer(false);
+
+            feedbackService.play('SUCCESS');
+            showFeedNotice(
+                `Post collab créé — en attente de ${collabCollaborators.length} collaborateur(s).`,
+                'success'
+            );
+        } catch (error) {
+            console.error('Erreur publication collab:', error);
+            feedbackService.play('ERROR');
+            showFeedNotice('Erreur lors de la création du post collab : ' + (error.response?.data?.error || error.message), 'error');
+        } finally {
+            setCollabPublishing(false);
+        }
+    };
+
+    // === handleCreatePostDirect : version directe pour CreatePostComposer ===
+    // Accepte { files, videoFile, caption } sans passer par l'état React
+    const handleCreatePostDirect = React.useCallback(async ({ files = [], videoFile = null, caption = '', location = null, doc = null, isReel = false, isMoment = false }) => {
+        if (!caption.trim() && files.length === 0 && !videoFile && !doc) return;
+        if (publishInFlightRef.current) return;
+        publishInFlightRef.current = true;
+
+        const uploadMediaConfig = {
+            headers: { 'Content-Type': 'multipart/form-data' },
+            timeout: 3 * 60 * 60 * 1000
+        };
+
+        // Tous les médias (images + vidéos) dans un seul tableau
+        const allMediaFiles = [
+            ...files,
+            ...(videoFile ? [videoFile] : [])
+        ];
+        const totalParts = allMediaFiles.length + (doc ? 1 : 0);
+        if (totalParts > 0) setPostUploadProgress({ percent: 2 });
+
+        try {
+            const mediaItems = []; // [{url, type}]
+            let docData = null;
+            const seg = totalParts > 0 ? 78 / totalParts : 0;
+            let offset = 0;
+
+            // Uploader tous les médias (images + vidéos mélangés) — indépendamment
+            for (const file of allMediaFiles) {
+                try {
+                    const fd = new FormData();
+                    fd.append('file', file);
+                    const r = await axios.post('/upload/media', fd, {
+                        ...uploadMediaConfig,
+                        onUploadProgress: (ev) => {
+                            if (!ev.total) return;
+                            setPostUploadProgress({ percent: Math.min(92, offset + (ev.loaded / ev.total) * seg) });
+                        }
+                    });
+                    mediaItems.push({
+                        url:  r.data.url,
+                        type: file.type.startsWith('video/') ? 'video' : 'image'
+                    });
+                } catch (err) {
+                    console.warn(`Upload échoué pour ${file.name}:`, err.message);
+                    // On continue avec les autres fichiers
+                }
+                offset += seg;
+                setPostUploadProgress({ percent: Math.min(92, offset) });
+            }
+
+            if (doc) {
+                const fd = new FormData();
+                fd.append('file', doc);
+                const r = await axios.post('/upload/media', fd, {
+                    ...uploadMediaConfig,
+                    onUploadProgress: (ev) => {
+                        if (!ev.total) return;
+                        setPostUploadProgress({ percent: Math.min(92, offset + (ev.loaded / ev.total) * seg) });
+                    }
+                });
+                docData = r.data;
+                offset += seg;
+                setPostUploadProgress({ percent: Math.min(92, offset) });
+            }
+
+            if (totalParts > 0) setPostUploadProgress({ percent: 96 });
+
+            // Déterminer le type de média
+            let mediaType, mediaUrl, filename;
+            const hasVideo = mediaItems.some(m => m.type === 'video');
+            const hasImage = mediaItems.some(m => m.type === 'image');
+
+            if (mediaItems.length === 0 && docData) {
+                // Uniquement un document
+                mediaType = docData.type || 'document';
+                mediaUrl  = docData.url;
+                filename  = doc.name;
+            } else if (mediaItems.length === 1 && !hasVideo) {
+                // Une seule image — moment si publié depuis l'onglet MOMENT
+                mediaType = isMoment ? 'moment' : 'image';
+                mediaUrl  = mediaItems[0].url;
+            } else if (mediaItems.length === 1 && hasVideo) {
+                // Une seule vidéo — reel si publié depuis l'onglet REEL
+                mediaType = isReel ? 'reel' : 'video';
+                mediaUrl  = mediaItems[0].url;
+            } else if (hasVideo || (hasImage && mediaItems.length > 1)) {
+                // Mélange ou plusieurs images → mixed/images
+                if (hasVideo && hasImage) {
+                    // Vrai mélange : mixed avec metadata de type
+                    mediaType = 'mixed';
+                    mediaUrl  = JSON.stringify(mediaItems); // [{url, type}]
+                } else {
+                    // Plusieurs images seulement — moment si onglet MOMENT
+                    mediaType = isMoment ? 'moment' : 'images';
+                    mediaUrl  = JSON.stringify(mediaItems.map(m => m.url));
+                }
+            } else {
+                mediaType = 'text';
+                mediaUrl  = null;
+            }
+
+            const res = await axios.post('/social/posts', {
+                authorId,
+                authorType,
+                content: caption,
+                mediaType,
+                mediaUrl,
+                filename: filename || null,
+                groupId: groupId || null,
+                location: location ? {
+                    latitude:  location.latitude,
+                    longitude: location.longitude,
+                    address:   location.address || `${location.latitude}, ${location.longitude}`
+                } : null,
+                extra: (mediaItems.length > 0 && docData)
+                    ? JSON.stringify({ doc: { url: docData.url, name: doc.name, type: docData.type } })
+                    : null
+            });
+
+            const newPost = res.data;
+            feedbackService.play('SUCCESS');
+            if (totalParts > 0) {
+                setPostUploadProgress({ percent: 100 });
+                window.setTimeout(() => setPostUploadProgress(null), 550);
+            }
+
+            if (newPost) {
+                if (groupId) loadFeed();
+                else if (isMoment) {
+                    // Un moment ne doit PAS apparaître dans le feed des posts
+                    // (il est filtré côté backend via media_type='moment')
+                } else {
+                    setFeed(prev => [newPost, ...prev]);
+                    setOriginalFeed(prev => [newPost, ...prev]);
+                }
+            } else {
+                if (!isMoment) loadFeed();
+            }
+            // Navigation gérée par CreatePostComposer (timer 3s)
+        } catch (error) {
+            console.error('Erreur publication directe:', error);
+            setPostUploadProgress(null);
+            showFeedNotice('Impossible de publier : ' + (error.response?.data?.error || error.message), 'error');
+        } finally {
+            publishInFlightRef.current = false;
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [authorId, authorType, groupId, navigate]);
+
+
+
+    const handleLike = useCallback(async (postId) => {
         // Si en mode public, déclencher le callback d'action
         if (isPublicView && onActionClick) {
             onActionClick('like');
@@ -2246,7 +3853,7 @@ const SocialFeed = ({
                 return newSet;
             });
         }
-    };
+    }, [authorId, authorType, isPublicView, onActionClick, likingPosts, feed, showFeedNotice]);
 
     const handleViewIncrement = async (postId) => {
         try {
@@ -2376,15 +3983,20 @@ const SocialFeed = ({
                 params: { userId: authorId, userType: authorType }
             });
 
-            // UI Update
-            setFeed(current => current.filter(p => p.id !== postId));
+            // Sauvegarder dans le localStorage pour filtrage persistant côté frontend
+            addDeletedPostId(postId);
+
+            // Recharger le feed complet avec un nouvel ordre mélangé
+            // (pas de filtre local — on veut un ordre totalement nouveau)
             setActiveMenuId(null);
             feedbackService.play('SUCCESS');
             showFeedNotice('Post supprimé.', 'success');
+            await loadFeed(true);
         } catch (error) {
             console.error('Error deleting post:', error);
+            const msg = error.response?.data?.error || error.message || 'Erreur inconnue';
             feedbackService.play('ERROR');
-            showFeedNotice('La suppression a échoué. Réessayez.', 'error');
+            showFeedNotice(`Suppression échouée : ${msg}`, 'error');
         }
     };
 
@@ -2489,6 +4101,16 @@ const SocialFeed = ({
             ? filteredFeed.filter((p) => String(p.id) !== String(highlightPost.id))
             : filteredFeed;
 
+    // Scroll lock quand la modal de post est ouverte
+    useEffect(() => {
+        if (highlightPost) {
+            document.body.classList.add('profile-post-open');
+        } else {
+            document.body.classList.remove('profile-post-open');
+        }
+        return () => document.body.classList.remove('profile-post-open');
+    }, [highlightPost]);
+
     const openPostInProfile = (postId) => {
         const next = new URLSearchParams(searchParams);
         next.set('post', String(postId));
@@ -2504,15 +4126,28 @@ const SocialFeed = ({
             return;
         }
 
+        // Optimistic increment
+        const updateCount = curr => curr.map(p =>
+            p.id === post.id ? { ...p, reposts_count: (p.reposts_count || 0) + 1 } : p
+        );
+        setFeed(updateCount);
+        setOriginalFeed(updateCount);
+
         try {
             await axios.post(`/social/posts/${post.id}/repost`, {
                 authorId,
                 authorType,
-                content: '' // Empty content for instant repost
+                content: ''
             });
             feedbackService.play('SUCCESS');
-            navigate('/dashboard'); // Redirect to dashboard
+            showFeedNotice('Publication republicée.', 'success');
         } catch (error) {
+            // Revert
+            const revert = curr => curr.map(p =>
+                p.id === post.id ? { ...p, reposts_count: Math.max(0, (p.reposts_count || 1) - 1) } : p
+            );
+            setFeed(revert);
+            setOriginalFeed(revert);
             console.error('Erreur repost instantané:', error);
             feedbackService.play('ERROR');
             showFeedNotice('Erreur lors de la republication.', 'error');
@@ -2536,14 +4171,17 @@ const SocialFeed = ({
             setActiveCommentPostId(null);
             return;
         }
+        // Charger d'abord les commentaires, puis ouvrir
+        await loadComments(postId);
         setActiveCommentPostId(postId);
-        loadComments(postId);
     };
 
     const loadComments = async (postId) => {
         if (!postId) return;
         try {
-            const res = await axios.get(`/social/posts/${postId}/comments`);
+            const res = await axios.get(`/social/posts/${postId}/comments`, {
+                params: { userId: authorId, userType: authorType }
+            });
             setPostComments(prev => ({ ...prev, [postId]: res.data }));
         } catch (error) {
             console.error('Erreur chargement commentaires:', error);
@@ -2587,51 +4225,116 @@ const SocialFeed = ({
         }
     };
 
+    const handleDeleteComment = async (postId, commentId) => {
+        // Optimistic remove
+        setPostComments(prev => ({
+            ...prev,
+            [postId]: (prev[postId] || []).filter(c => c.id !== commentId)
+        }));
+        setFeed(curr => curr.map(p => p.id === postId ? { ...p, comments_count: Math.max(0, (p.comments_count || 1) - 1) } : p));
+        setOriginalFeed(curr => curr.map(p => p.id === postId ? { ...p, comments_count: Math.max(0, (p.comments_count || 1) - 1) } : p));
+        try {
+            await axios.delete(`/social/posts/${postId}/comments/${commentId}`, { data: { authorId, authorType } });
+            feedbackService.play('CLICK');
+        } catch (error) {
+            feedbackService.play('ERROR');
+            loadComments(postId); // Revert on error
+        }
+    };
+
+    const handleLikeComment = async (postId, commentId) => {
+        // Optimistic toggle
+        setPostComments(prev => ({
+            ...prev,
+            [postId]: (prev[postId] || []).map(c =>
+                c.id === commentId
+                    ? { ...c, is_liked: !c.is_liked, likes_count: (c.likes_count || 0) + (c.is_liked ? -1 : 1) }
+                    : c
+            )
+        }));
+        try {
+            await axios.post(`/social/posts/${postId}/comments/${commentId}/like`, { userId: authorId, userType: authorType });
+            feedbackService.play('CLICK');
+        } catch (error) {
+            feedbackService.play('ERROR');
+            // Revert
+            setPostComments(prev => ({
+                ...prev,
+                [postId]: (prev[postId] || []).map(c =>
+                    c.id === commentId
+                        ? { ...c, is_liked: !c.is_liked, likes_count: Math.max(0, (c.likes_count || 0) + (c.is_liked ? -1 : 1)) }
+                        : c
+                )
+            }));
+        }
+    };
+
     /** Interleave suggestions into the feed */
     const interleavedFeed = useMemo(() => {
         if (profilePostsLayout === 'grid') return filteredFeed.map(p => ({ type: 'post', data: p }));
-        
+
+        // Mode Smart Feed activé: utiliser le merge avec suggestions IA
+        if (smartFeedEnabled && !isPublicView && filterMode === 'global' && aiSuggestions.length > 0) {
+            const merged = mergeFeedItems(filteredFeed, aiSuggestions, aiPattern);
+            return merged.map(item => {
+                if (item.type === 'suggestion') {
+                    // Convertir au format attendu par le rendu
+                    return {
+                        type: 'suggestion',
+                        suggestType: item.suggestionType,
+                        title: item.suggestionType === 'reel' ? '🎬 Reels pour vous' :
+                               item.suggestionType === 'space' ? '🔴 Spaces actifs' :
+                               '🏘️ Communautés recommandées',
+                        data: item.suggestionType === 'community' ? [item.data] :
+                               item.suggestionType === 'space' ? [item.data] :
+                               [item.data],
+                        aiReason: item.reason,
+                    };
+                }
+                return item;
+            });
+        }
+
         const items = [];
         // Determine insertion points (semi-random but stable for this feed instance)
         const firstInsert = filteredFeed.length > 3 ? 3 : -1;
         const secondInsert = filteredFeed.length > 10 ? 10 : -1;
-        
+
         filteredFeed.forEach((post, idx) => {
             items.push({ type: 'post', data: post });
-            
+
             if (idx === firstInsert && !isPublicView && filterMode === 'global' && !userIdInQuery) {
                 if (suggestedUsers.length > 0) {
-                    items.push({ 
-                        type: 'suggestion', 
+                    items.push({
+                        type: 'suggestion',
                         suggestType: 'users',
                         title: 'Suggestions pour vous',
-                        data: suggestedUsers.slice(0, 10) 
+                        data: suggestedUsers.slice(0, 10)
                     });
                 }
             }
-            
+
             if (idx === secondInsert && !isPublicView && filterMode === 'global' && !userIdInQuery) {
                 if (suggestedCommunities.length > 0) {
-                    items.push({ 
-                        type: 'suggestion', 
+                    items.push({
+                        type: 'suggestion',
                         suggestType: 'communities',
                         title: 'Communautés à découvrir',
-                        data: suggestedCommunities.slice(0, 10) 
+                        data: suggestedCommunities.slice(0, 10)
                     });
                 }
             }
         });
-        
+
         return items.length > 0 ? items : feed.map(p => ({ type: 'post', data: p }));
-    }, [feed, suggestedUsers, suggestedCommunities, filterMode, userIdInQuery, isPublicView, profilePostsLayout]);
+    }, [feed, suggestedUsers, suggestedCommunities, filterMode, userIdInQuery, isPublicView, profilePostsLayout, smartFeedEnabled, aiSuggestions, aiPattern]);
 
     if (fullPageComposer) {
         if (isPublicView || !user) {
             return null;
         }
-        const backTarget = groupId ? `/dashboard/group/${groupId}` : '/dashboard';
         return (
-            <div className="search-page create-post-page--full">
+            <>
                 {postUploadProgress && (
                     <div
                         className={`post-upload-progress-instagram${postUploadProgress.percent >= 100 ? ' post-upload-progress-instagram--done' : ''}`}
@@ -2640,6 +4343,7 @@ const SocialFeed = ({
                         aria-valuemax={100}
                         aria-valuenow={Math.min(100, Math.round(postUploadProgress.percent || 0))}
                         aria-label="Envoi de la publication"
+                        style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9999 }}
                     >
                         <div
                             className="post-upload-progress-instagram__fill"
@@ -2650,59 +4354,79 @@ const SocialFeed = ({
                     </div>
                 )}
                 {feedNotice && (
-                    <div className={`social-feed-notice social-feed-notice--${feedNotice.tone}`} role="status">
+                    <div className={`social-feed-notice social-feed-notice--${feedNotice.tone}`} role="status"
+                        style={{ position: 'fixed', top: 48, left: 0, right: 0, zIndex: 9998 }}>
                         {feedNotice.message}
                     </div>
                 )}
-                <div className="search-page__inner create-post-page__inner--full">
-                    <header className="search-page__header create-post-page__header--minimal">
-                        <div className="search-page__title-row create-post-page__title-row--solo">
-                            <h1 className="search-page__title">Créer un post</h1>
-                        </div>
-                    </header>
-
-                    <div className="search-page__body create-post-page__body">
-                        <SocialFeedComposerBody
-                            variant="searchPage"
-                            idPrefix="page"
-                            user={user}
-                            displayName={displayName}
-                            authorId={authorId}
-                            postContent={postContent}
-                            setPostContent={setPostContent}
-                            uploadPreviews={uploadPreviews}
-                            currentImageIndex={currentImageIndex}
-                            prevImage={prevImage}
-                            nextImage={nextImage}
-                            goToImage={goToImage}
-                            removeImage={removeImage}
-                            selectedFiles={selectedFiles}
-                            selectedVideo={selectedVideo}
-                            videoPreview={videoPreview}
-                            clearVideo={() => {
-                                setSelectedVideo(null);
-                                setVideoPreview(null);
-                            }}
-                            selectedDocument={selectedDocument}
-                            clearDocument={() => setSelectedDocument(null)}
-                            selectedLocation={selectedLocation}
-                            clearLocation={() => setSelectedLocation(null)}
-                            handleFileSelect={handleFileSelect}
-                            handleVideoSelect={handleVideoSelect}
-                            handleDocumentSelect={handleDocumentSelect}
-                            handleLocationSelect={handleLocationSelect}
-                            handleCreatePost={handleCreatePost}
-                            onOpenMentionPicker={handleOpenMentionPicker}
-                            onCancel={() => navigate(backTarget)}
-                        />
-                    </div>
-                </div>
-                <LocationPicker
-                    isOpen={showLocationPicker}
-                    onClose={() => setShowLocationPicker(false)}
-                    onLocationSelect={handleLocationPicked}
+                <CreatePostComposer
+                    user={user}
+                    groupId={groupId}
+                    isPublishing={albumPublishing || publishInFlightRef.current}
+                    onPublishPost={({ files, caption, location, doc }) => {
+                        handleCreatePostDirect({
+                            files: files || [],
+                            videoFile: null, // tous les fichiers passent via files[]
+                            caption: caption || '',
+                            location: location || null,
+                            doc: doc || null,
+                        });
+                    }}
+                    onPublishAlbum={({ files, caption, slides: combineSlides }) => {
+                        // Format Combiné : { slides: [{files, caption, location, doc}] }
+                        if (combineSlides && combineSlides.length > 0) {
+                            // Convertir chaque slide combiné au format handlePublishAlbum
+                            const albumSlides = combineSlides.map((slide, i) => {
+                                if (slide.files && slide.files.length > 0) {
+                                    // Garder tous les fichiers dans un seul slide
+                                    return {
+                                        id: Date.now() + i * 100,
+                                        files: slide.files,
+                                        preview: URL.createObjectURL(slide.files[0]),
+                                        mediaType: slide.files.length > 1 ? 'mixed' : (slide.files[0].type.startsWith('video/') ? 'video' : 'image'),
+                                        content: slide.caption || '',
+                                    };
+                                } else {
+                                    // Slide texte pur (Mémo)
+                                    return {
+                                        id: Date.now() + i * 100,
+                                        files: [],
+                                        file: null,
+                                        preview: null,
+                                        mediaType: 'text',
+                                        content: slide.caption || '',
+                                    };
+                                }
+                            });
+                            handlePublishAlbum(albumSlides, '');
+                            return;
+                        }
+                        // Format classique : { files, caption }
+                        if (!files || files.length === 0) return;
+                        const slides = files.map((f, i) => ({
+                            id: Date.now() + i,
+                            file: f,
+                            preview: URL.createObjectURL(f),
+                            mediaType: f.type.startsWith('video/') ? 'video' : 'image',
+                            content: i === 0 ? caption : '',
+                        }));
+                        handlePublishAlbum(slides, caption);
+                    }}
+                    onPublishReel={({ file, caption }) => {
+                        if (!file) return;
+                        handleCreatePostDirect({ files: [], videoFile: file, caption: caption || '', isReel: true });
+                    }}
+                    onPublishMoment={({ files, caption }) => {
+                        if (!files?.length) return;
+                        handleCreatePostDirect({ files, caption: caption || '', isMoment: true });
+                        // Rafraîchir la StoriesBar après publication
+                        setTimeout(() => setStoriesRefreshKey(k => k + 1), 3500);
+                    }}
+                    onPublishLive={({ caption }) => {
+                        handleStartLive(caption, groupId);
+                    }}
                 />
-            </div>
+            </>
         );
     }
 
@@ -2712,6 +4436,10 @@ const SocialFeed = ({
                 <div className={`social-feed-notice social-feed-notice--${feedNotice.tone}`} role="status">
                     {feedNotice.message}
                 </div>
+            )}
+            {/* ── BARRE DE MOMENTS (stories) — visible sur le feed global uniquement ── */}
+            {!userIdInQuery && !groupId && !isPublicView && (
+                <StoriesBar key={storiesRefreshKey} user={user} />
             )}
             {/* PROFILE HEADER VIEW */}
             {(targetUserProfile && !hideInternalProfileHeader) && (
@@ -2735,7 +4463,7 @@ const SocialFeed = ({
                                 </h2>
                                 <div className="profile-alias-tag">@{generateAlias(targetUserProfile)}</div>
                             </div>
-                            <p className="profile-bio-lite">Passionné par l'apprentissage continu et l'innovation éducative sur Brainet.</p>
+                            <p className="profile-bio-lite">Passionné par les connexions professionnelles et le networking sur Brainet.</p>
                             <div className="profile-stats-row">
                                 <div className="p-stat"><strong>{filteredFeed.length}</strong> Post{filteredFeed.length > 1 ? 's' : ''}</div>
                                 <div className="p-stat"><strong>124</strong> Abonnés</div>
@@ -2848,14 +4576,7 @@ const SocialFeed = ({
 
             {/* FEED STREAM */}
             <div className="feed-stream-v2">
-                {/* NEW POSTS NOTIFICATION BAR - Ne pas afficher dans la vue Communautés ou Following */}
-                {pendingPosts.length > 0 && !(filterMode === 'groups' && !groupId) && filterMode !== 'following' && (
-                    <div className="new-posts-bar" onClick={showPendingPosts}>
-                        <div className="new-posts-content">
-                            <span>Show {pendingPosts.length} new post{pendingPosts.length > 1 ? 's' : ''}</span>
-                        </div>
-                    </div>
-                )}
+
 
                 {loading ? (
                     <div className="feed-skeleton-stack" role="status" aria-live="polite" aria-busy="true" aria-label="Chargement du fil">
@@ -3015,7 +4736,7 @@ const SocialFeed = ({
                         <div className="empty-icon-wrapper">
                             <Wind size={48} strokeWidth={1.5} />
                         </div>
-                        <h3>{profileGridActive ? 'Aucune publication' : 'SILENCE ACADÉMIQUE'}</h3>
+                        <h3>{profileGridActive ? 'Aucune publication' : 'FIL SILENCIEUX'}</h3>
                         <p>
                             {profileGridActive
                                 ? 'Les publications de ce profil apparaîtront ici sous forme de grille.'
@@ -3027,10 +4748,11 @@ const SocialFeed = ({
                 ) : profileGridActive ? (
                     <div className="profile-feed-grid-mode">
                         {highlightPost && (
-                            <div className="profile-feed-highlight" id={`post-${highlightPost.id}`}>
+                            <div className="profile-feed-highlight" id={`post-${highlightPost.id}`} onClick={clearPostQueryParam}>
+                                <div onClick={e => e.stopPropagation()}>
                                 <div className="profile-feed-highlight-bar">
                                     <button type="button" className="profile-feed-highlight-close" onClick={clearPostQueryParam}>
-                                        Fermer
+                                        ✕ Fermer
                                     </button>
                                 </div>
                                 <SocialPostCard
@@ -3054,12 +4776,15 @@ const SocialFeed = ({
                                     setCommentText={setCommentText}
                                     handleAddComment={handleAddComment}
                                     handleDeletePost={handleDeletePost}
+                                    handleDeleteComment={handleDeleteComment}
+                                    handleLikeComment={handleLikeComment}
                                     navigate={navigate}
                                     groupAdminId={groupAdminId}
                                     handleTogglePin={handleTogglePin}
                                     handleToggleBookmark={handleToggleBookmark}
                                     userJoinedGroups={groups}
                                     handleJoinPublic={handleJoinPublic}
+                                groupChatMode={!!groupId}
                                     isPublicView={isPublicView}
                                     onActionClick={onActionClick}
                                     onViewIncrement={(postId) => {
@@ -3067,6 +4792,7 @@ const SocialFeed = ({
                                     }}
                                     showFeedNotice={showFeedNotice}
                                 />
+                                </div>
                             </div>
                         )}
                         <div className="profile-posts-grid" role="list">
@@ -3150,6 +4876,8 @@ const SocialFeed = ({
                                 setCommentText={setCommentText}
                                 handleAddComment={handleAddComment}
                                 handleDeletePost={handleDeletePost}
+                                handleDeleteComment={handleDeleteComment}
+                                handleLikeComment={handleLikeComment}
                                 navigate={navigate}
                                 groupAdminId={groupAdminId}
                                 handleTogglePin={handleTogglePin}
@@ -3166,6 +4894,18 @@ const SocialFeed = ({
                         )
                     ))
                 )}
+
+                {/* INFINITE SCROLL LOADER */}
+                {hasMore && initialPosts === null && (
+                    <div ref={loaderRef} className="feed-infinite-loader">
+                        {loadingMore && <div className="spinner-ios-pro" />}
+                    </div>
+                )}
+                {!hasMore && initialPosts === null && feed.length > 0 && (
+                    <div className="feed-end-indicator">
+                        Vous avez tout vu 👋
+                    </div>
+                )}
             </div>
 
             {/* Location Picker Modal */}
@@ -3178,5 +4918,6 @@ const SocialFeed = ({
     );
 };
 
+export { SocialPostCard };
 export default SocialFeed;
 

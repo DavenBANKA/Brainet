@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import SocialFeed from '../components/SocialFeed';
+import SEO from '../components/SEO';
 import axios from 'axios';
 import { getAvatarUrl } from '../utils/imageUtils';
 import { 
@@ -73,9 +74,28 @@ const PublicSocialPage = () => {
         return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
     };
 
+    const feedSchema = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Fil Social Public | Brainet",
+        "description": "Découvrez les dernières publications de la communauté Brainet. Réseau social, IA et excellence en Afrique.",
+        "url": "https://www.lebrainet.com/social",
+        "publisher": {
+            "@type": "Organization",
+            "name": "Brainet",
+            "logo": "https://www.lebrainet.com/logo.png"
+        }
+    };
+
     return (
-        <div className="public-social-page-layout">
-            {/* HEADER SIMPLE */}
+        <div className="public-social-page">
+            <SEO 
+                title="Fil Social Public"
+                description="Explorez le fil d'actualité de Brainet, le réseau social professionnel africain. Découvrez des contenus sur les connexions, l'IA et les communautés."
+                url="https://www.lebrainet.com/social"
+                schema={feedSchema}
+            />
+            {/* Header public */}
             <div className="public-header">
                 <div className="header-logo">
                     <img src="/blo.png" alt="Brainet" className="logo-image" />
@@ -118,7 +138,7 @@ const PublicSocialPage = () => {
                                 <h2>Rejoignez Brainet</h2>
                             </div>
                             <p className="welcome-description">
-                                Découvrez une communauté d'apprenants passionnés et accélérez votre progression.
+                                Découvrez une communauté de professionnels passionnés et accélérez votre réseau.
                             </p>
                             <div className="welcome-features">
                                 <div className="feature-item">
@@ -206,7 +226,7 @@ const PublicSocialPage = () => {
                             <h2>Rejoignez Brainet</h2>
                         </div>
                         <p className="welcome-description">
-                            Découvrez une communauté d'apprenants passionnés et accélérez votre progression.
+                            Découvrez une communauté de professionnels passionnés et accélérez votre réseau.
                         </p>
                         <div className="welcome-features">
                             <div className="feature-item">
@@ -285,6 +305,7 @@ const PublicSocialPage = () => {
                         isPublicView={!user}
                         onActionClick={handleActionClick}
                         targetPostId={postId}
+                        smartFeedEnabled={!!user}
                     />
                 </div>
             </div>

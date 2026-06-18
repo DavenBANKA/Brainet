@@ -16,7 +16,8 @@ const defaultBuckets = {
 
 const NavUnreadContext = createContext({
   buckets: defaultBuckets,
-  refresh: async () => {}
+  refresh: async () => {},
+  clearSection: () => {}
 });
 
 export function NavUnreadProvider({ userId, children }) {
@@ -32,6 +33,26 @@ export function NavUnreadProvider({ userId, children }) {
     }
   }, [userId]);
 
+  /**
+   * Efface immédiatement le badge d'une section dans l'UI,
+   * puis marque les notifications correspondantes comme lues en arrière-plan.
+   * section: 'messages' | 'communities' | 'alerts' | 'all'
+   */
+  const clearSection = useCallback((section) => {
+    if (!userId) return;
+
+    // Mise à jour optimiste immédiate
+    setBuckets((prev) => {
+      if (section === 'all') return defaultBuckets;
+      return { ...prev, [section]: 0 };
+    });
+
+    // Marquer comme lus en arrière-plan (fire & forget)
+    axios
+      .put(`/students/${userId}/notifications/read-all`)
+      .catch((e) => console.warn('NavUnread clearSection:', e.message));
+  }, [userId]);
+
   useEffect(() => {
     refresh();
   }, [refresh]);
@@ -44,7 +65,7 @@ export function NavUnreadProvider({ userId, children }) {
   }, [refresh]);
 
   return (
-    <NavUnreadContext.Provider value={{ buckets, refresh }}>
+    <NavUnreadContext.Provider value={{ buckets, refresh, clearSection }}>
       {children}
     </NavUnreadContext.Provider>
   );

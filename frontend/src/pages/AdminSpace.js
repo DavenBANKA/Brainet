@@ -256,7 +256,7 @@ const AdminSpace = () => {
                         </ResponsiveContainer>
                     </div>
                     <div className="performance-legend">
-                        <div className="legend-item"><div className="dot-l blue"></div> Activité des apprenants (%)</div>
+                        <div className="legend-item"><div className="dot-l blue"></div> Activité des utilisateurs (%)</div>
                     </div>
                 </div>
 

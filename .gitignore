@@ -80,3 +80,9 @@ mobile-app/android/key.properties
 google-services.json
 mobile-app/android/app/google-services.json
 .env.deployment
+
+# Brainet — assets locaux (screenshots App Store, designs sources)
+.brainet_assets/
+
+# Xcode — fichiers backup générés par Flutter/Xcode lors des changements de signing
+mobile-flutter/ios/Runner.xcodeproj/*.bak

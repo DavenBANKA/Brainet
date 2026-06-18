@@ -14,13 +14,13 @@ import {
   Settings,
   LogOut,
   LogIn,
-  LayoutDashboard,
   Globe,
   Users,
   X,
   Menu,
   Search,
   Zap,
+  Sparkles,
   ChevronRight,
   ChevronDown,
   FileText,
@@ -28,23 +28,49 @@ import {
   MessageCircle,
   Gem,
   Lock,
-  Send
+  Send,
+  Mail,
+  Mic
 } from 'lucide-react';
 import axios from 'axios';
 import './DashboardLayout.css';
 import NotificationCenter from './NotificationCenter';
 import RouteTransitionLoader from './RouteTransitionLoader';
 import AppInstallModal from './AppInstallModal';
+
 import { getAvatarUrl } from '../utils/imageUtils';
 import { NavUnreadProvider, useNavUnread } from '../context/NavUnreadContext';
 import NavBadge from './NavBadge';
+import { useLanguage } from '../context/LanguageContext';
+
+/** Logo Brainet servant d'icône d'accueil — Ultra Pro UI/UX (Le "B" de Brainet du SplashScreen) */
+const BrainetHomeIcon = ({ isActive }) => (
+  <span 
+    style={{ 
+      fontFamily: "'Grand Hotel', 'Brush Script MT', 'Segoe Script', cursive",
+      fontSize: isActive ? '31px' : '27px',
+      color: isActive ? '#0c3366' : '#64748b',
+      transition: 'all 0.2s ease',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      height: '100%',
+      width: '100%',
+      lineHeight: 0,
+      transform: isActive ? 'translateY(-1px)' : 'none',
+    }}
+  >
+    B
+  </span>
+);
 
 /** Panneau « + » : liste complète, regroupée par sections. */
 const MOBILE_SHEET_SECTIONS = [
   {
     title: 'Fil & recherche',
     items: [
-      { path: '/dashboard', icon: LayoutDashboard, label: 'Fil & tableau', end: true, badgeKey: null },
+      { path: '/dashboard', icon: BrainetHomeIcon, label: 'Fil & tableau', end: true, badgeKey: null },
+      { path: '/dashboard/explore', icon: Sparkles, label: 'Explorer', badgeKey: null },
       { path: '/dashboard/search', icon: Search, label: 'Recherche', badgeKey: null }
     ]
   },
@@ -53,8 +79,9 @@ const MOBILE_SHEET_SECTIONS = [
     items: [
       { path: '/dashboard/messages', icon: MessageSquare, label: 'Messages', badgeKey: 'messages' },
       { path: '/dashboard/notifications', icon: Bell, label: 'Notifications', badgeKey: 'alerts' },
-      { path: '/dashboard/constellation', icon: Network, label: 'Constellation', badgeKey: null },
+      { path: '/dashboard/constellation', icon: Network, label: 'Groupes privés', badgeKey: null },
       { path: '/dashboard/communities', icon: Globe, label: 'Communautés', badgeKey: 'communities' },
+      { path: '/dashboard/spaces', icon: Mic, label: 'Spaces', badgeKey: null },
       { path: '/dashboard/private-groups', icon: Lock, label: 'Groupes privés', badgeKey: null },
       { path: '/dashboard/favorites', icon: Bookmark, label: 'Favoris', badgeKey: null }
     ]
@@ -64,10 +91,10 @@ const MOBILE_SHEET_SECTIONS = [
     items: [{ path: '/dashboard/calendar', icon: Calendar, label: 'Planning', badgeKey: null }]
   },
   {
-    title: 'Compte',
+    title: 'Profil',
     items: [
       { path: '/dashboard/profile', icon: User, label: 'Mon profil', badgeKey: null },
-      { path: '/dashboard/settings', icon: Settings, label: 'Paramètres', badgeKey: null }
+      { path: '/dashboard/settings', icon: Settings, label: 'Outils', badgeKey: null }
     ]
   }
 ];
@@ -75,7 +102,9 @@ const MOBILE_SHEET_SECTIONS = [
 const DashboardLayoutInner = () => {
   const { user, logout } = useAuth();
   const { buckets } = useNavUnread();
+  const { t } = useLanguage();
   const navigate = useNavigate();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1024);
   const [compactNav, setCompactNav] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768);
@@ -154,6 +183,16 @@ const DashboardLayoutInner = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const isProfilePage = location.pathname.startsWith('/dashboard/profile') || 
+    location.pathname.startsWith('/dashboard/account') ||
+    location.pathname.startsWith('/dashboard/security') ||
+    location.pathname.startsWith('/dashboard/notifications-list') ||
+    location.pathname.startsWith('/dashboard/appearance') ||
+    location.pathname.startsWith('/dashboard/language') ||
+    location.pathname.startsWith('/dashboard/logout') ||
+    location.pathname.startsWith('/dashboard/delete-account') ||
+    location.pathname.startsWith('/dashboard/following');
+
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
@@ -168,21 +207,20 @@ const DashboardLayoutInner = () => {
   };
 
   const menuItems = [
-    { path: '/dashboard', icon: LayoutDashboard, label: 'Tableau', badgeKey: null },
-    { path: '/dashboard/search', icon: Search, label: 'Recherche', badgeKey: null },
-    { path: '/dashboard/constellation', icon: Network, label: 'Constellation', badgeKey: null },
-    { path: '/dashboard/communities', icon: Globe, label: 'Communautés', badgeKey: 'communities' },
-    { path: '/dashboard/settings', icon: Settings, label: 'Configuration', badgeKey: null }
+    { path: '/dashboard', icon: BrainetHomeIcon, label: t('nav_home'), badgeKey: null },
+    { path: '/dashboard/search', icon: Search, label: t('nav_search'), badgeKey: null },
+    { path: '/dashboard/private-groups', icon: Lock, label: t('nav_private_groups'), badgeKey: null },
+    { path: '/dashboard/communities', icon: Globe, label: t('nav_communities'), badgeKey: 'communities' },
+    { path: '/dashboard/settings', icon: Settings, label: t('nav_settings'), badgeKey: null }
   ];
 
-  /** Accueil, Recherche, Communautés (icône Gem), Messages, Profil (avatar). */
+  /** Accueil, Communautés (icône Gem), Profil (avatar). */
   const bottomMenuItems = [
-    { path: '/dashboard', icon: LayoutDashboard, label: 'Accueil', badgeKey: null, end: true },
-    { path: '/dashboard/search', icon: Search, label: 'Recherche', badgeKey: null },
-    /** Gem → page dédiée groupes privés (distincte de Communautés) */
-    { path: '/dashboard/private-groups', icon: Gem, label: 'Groupes privés', badgeKey: 'communities' },
-    { path: '/dashboard/messages', icon: MessageCircle, label: 'Messages', badgeKey: 'messages' },
-    { path: '/dashboard/profile', label: 'Profil', badgeKey: 'alerts', kind: 'profile', end: true }
+    { path: '/dashboard', icon: BrainetHomeIcon, label: 'Accueil', badgeKey: null, end: true, imgSrc: '/home.png', imgSize: 28 },
+    { path: '/dashboard/explore', icon: null, label: 'Explorer', badgeKey: null, imgSrc: '/exp.png', imgSize: 28 },
+    { path: '/dashboard/private-groups', icon: Users, label: 'Groupes privés', badgeKey: 'communities', imgSrc: '/groupe.png', imgSize: 31 },
+    { path: '/dashboard/notifications-list', icon: null, label: 'Notifications', badgeKey: 'alerts', imgSrc: '/notification.png', imgSize: 37 },
+    { path: '/dashboard/settings', icon: null, label: 'Outils', badgeKey: null, imgSrc: '/outils.png', imgSize: 45 }
   ];
 
   const getInitials = (name) => {
@@ -201,7 +239,6 @@ const DashboardLayoutInner = () => {
     }
   };
 
-  const location = useLocation();
   const [hubViewportCompact, setHubViewportCompact] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1024px)').matches
   );
@@ -220,7 +257,15 @@ const DashboardLayoutInner = () => {
   /** Messagerie et fiche groupe : toujours plein écran. Hub, alertes : plein écran sur viewport étroit (≤1024px). */
   const isDashboardFullscreen =
     location.pathname === '/dashboard/messages' ||
-    location.pathname === '/dashboard/settings' ||
+    location.pathname === '/dashboard/info' ||
+    location.pathname === '/dashboard/create-post' ||
+    location.pathname === '/dashboard/reels' ||
+    location.pathname === '/dashboard/explore' ||
+    location.pathname === '/dashboard/moments' ||
+    location.pathname === '/dashboard/lives-list' ||
+    location.pathname === '/dashboard/lives/create' ||
+    location.pathname === '/dashboard/spaces' ||
+    location.pathname === '/dashboard/spaces/create' ||
     /^\/dashboard\/group\/[^/]+$/.test(location.pathname) ||
     (isHubHubRoute && hubViewportCompact) ||
     (location.pathname === '/dashboard/notifications' && hubViewportCompact);
@@ -285,7 +330,7 @@ const DashboardLayoutInner = () => {
           >
             <div className="sheet-item-info-elite">
               <span className="sheet-item-title-elite">S&apos;abonner à Premium</span>
-              <span className="sheet-item-hint-elite">Badges et avantages du compte</span>
+              <span className="sheet-item-hint-elite">Badges et avantages Premium</span>
             </div>
             <ChevronRight size={18} className="sheet-item-arrow-elite" />
           </button>
@@ -299,7 +344,7 @@ const DashboardLayoutInner = () => {
           >
             <div className="sheet-item-info-elite">
               <span className="sheet-item-title-elite">Installer l&apos;application</span>
-              <span className="sheet-item-hint-elite">Accès rapide depuis l&apos;écran d&apos;accueil</span>
+              <span className="sheet-item-hint-elite">Raccourci depuis l&apos;écran d&apos;accueil</span>
             </div>
             <ChevronRight size={18} className="sheet-item-arrow-elite" />
           </button>
@@ -310,10 +355,10 @@ const DashboardLayoutInner = () => {
   ) : null;
 
   return (
-    <div className={`dashboard-layout top-nav-layout ${isDashboardFullscreen ? 'messaging-fullscreen' : ''}`}>
+    <div className={`dashboard-layout top-nav-layout ${isDashboardFullscreen ? 'messaging-fullscreen' : ''} ${isProfilePage ? 'is-profile-page' : ''}`}>
       {brandMenuSheet}
       {/* MOBILE SIDEBAR OVERLAY */}
-      {isMobile && (
+      {isMobile && !isDashboardFullscreen && !isProfilePage && (
         <>
           <div className={`sidebar-overlay ${sidebarOpen ? 'open' : ''}`} onClick={closeSidebar}></div>
           <aside className={`dashboard-sidebar ${sidebarOpen ? 'open' : ''}`}>
@@ -321,13 +366,13 @@ const DashboardLayoutInner = () => {
               {!user ? (
                 <div className="sidebar-guest-stack">
                   <strong className="sidebar-guest-title">Brainet</strong>
-                  <p className="sidebar-guest-hint">Connectez-vous pour accéder à tout le réseau.</p>
+                  <p className="sidebar-guest-hint">Connectez-vous pour rejoindre tout le réseau.</p>
                   <div className="sidebar-guest-btns">
                     <button type="button" className="sidebar-guest-btn sidebar-guest-btn--primary" onClick={() => { navigate('/login?redirect=/dashboard'); closeSidebar(); }}>
-                      Connexion
+                      {t('nav_login')}
                     </button>
                     <button type="button" className="sidebar-guest-btn" onClick={() => { navigate('/register?redirect=/dashboard'); closeSidebar(); }}>
-                      Inscription
+                      {t('nav_register')}
                     </button>
                   </div>
                 </div>
@@ -342,76 +387,76 @@ const DashboardLayoutInner = () => {
                   </div>
                   <div className="sidebar-user-info">
                     <strong>{userName}</strong>
-                    <span onClick={() => { navigate('/dashboard/profile'); closeSidebar(); }} style={{ cursor: 'pointer', color: 'var(--accent-primary)', fontSize: '0.75rem', fontWeight: '700' }}>Voir mon profil</span>
+                    <span onClick={() => { navigate('/dashboard/profile'); closeSidebar(); }} style={{ cursor: 'pointer', color: 'var(--accent-primary)', fontSize: '0.75rem', fontWeight: '700' }}>{t('nav_see_profile')}</span>
                   </div>
                 </div>
               )}
               <button className="btn-close-sidebar" onClick={closeSidebar}><X size={24} /></button>
             </div>
             <nav className="sidebar-nav">
-              <div className="sidebar-section-label">SERVICES ÉLITE</div>
+              <div className="sidebar-section-label">{t('sidebar_elite')}</div>
               <NavLink to="/dashboard/profile" className="sidebar-nav-item" onClick={closeSidebar}>
                 <User size={20} />
-                <span>Mon Profil</span>
+                <span>{t('nav_profile')}</span>
               </NavLink>
               <NavLink to="/dashboard/favorites" className="sidebar-nav-item" onClick={closeSidebar}>
                 <Bookmark size={20} />
-                <span>Favoris</span>
+                <span>{t('nav_favorites')}</span>
               </NavLink>
               <NavLink to="/dashboard/calendar" className="sidebar-nav-item" onClick={closeSidebar}>
                 <Calendar size={20} />
-                <span>Planning</span>
+                <span>{t('nav_calendar')}</span>
               </NavLink>
               <NavLink to="/dashboard/messages" className="sidebar-nav-item" onClick={closeSidebar}>
                 <span className="sidebar-nav-icon-wrap">
                   <MessageSquare size={20} />
                   <NavBadge count={buckets.messages} className="nav-unread-badge--sidebar" />
                 </span>
-                <span>Mes Messages</span>
+                <span>{t('nav_messages')}</span>
               </NavLink>
               <NavLink to="/dashboard/notifications" className="sidebar-nav-item" onClick={closeSidebar}>
                 <span className="sidebar-nav-icon-wrap">
                   <Bell size={20} />
                   <NavBadge count={buckets.alerts} className="nav-unread-badge--sidebar" />
                 </span>
-                <span>Mes Alertes</span>
+                <span>{t('nav_notifications')}</span>
               </NavLink>
 
-              <div className="sidebar-section-label">COMMUNAUTÉS</div>
+              <div className="sidebar-section-label">{t('sidebar_communities')}</div>
               <NavLink to="/dashboard/communities" className="sidebar-nav-item" onClick={closeSidebar}>
                 <span className="sidebar-nav-icon-wrap">
                   <Globe size={20} />
                   <NavBadge count={buckets.communities} className="nav-unread-badge--sidebar" />
                 </span>
-                <span>Réseau Global</span>
+                <span>{t('sidebar_global_network')}</span>
               </NavLink>
 
-              <div className="sidebar-section-label">ANALYTIQUE</div>
+              <div className="sidebar-section-label">{t('sidebar_analytics')}</div>
               <NavLink to="/dashboard/constellation" className="sidebar-nav-item" onClick={closeSidebar}>
                 <Network size={20} strokeWidth={2} />
-                <span>Performances</span>
+                <span>{t('sidebar_performances')}</span>
               </NavLink>
 
-              <div className="sidebar-section-label">ASSISTANCE</div>
+              <div className="sidebar-section-label">{t('sidebar_support')}</div>
               <NavLink to="/dashboard/feedback" className="sidebar-nav-item" onClick={closeSidebar}>
                 <MessageSquare size={20} />
-                <span>Feedback</span>
+                <span>{t('nav_feedback')}</span>
               </NavLink>
               <NavLink to="/dashboard/help" className="sidebar-nav-item" onClick={closeSidebar}>
                 <LifeBuoy size={20} />
-                <span>Aide Ceritox</span>
+                <span>{t('nav_help')}</span>
               </NavLink>
               <NavLink to="/dashboard/settings" className="sidebar-nav-item" onClick={closeSidebar}>
                 <Settings size={20} />
-                <span>Paramètres</span>
+                <span>{t('nav_settings')}</span>
               </NavLink>
 
               {(user?.role === 'organization' || user?.role === 'super_admin' || user?.is_super_admin) && (
                 <>
-                  <div className="sidebar-section-label">ADMINISTRATION</div>
+                  <div className="sidebar-section-label">{t('sidebar_admin')}</div>
                   <NavLink to="/dashboard/admin" className="sidebar-nav-item admin-link" onClick={closeSidebar}>
                     <ShieldCheck size={20} />
-                    <span>Espace Institution</span>
+                    <span>{t('nav_admin')}</span>
                   </NavLink>
                 </>
               )}
@@ -421,7 +466,7 @@ const DashboardLayoutInner = () => {
                   <div className="sidebar-divider"></div>
                   <button className="sidebar-nav-item logout" onClick={handleLogout}>
                     <LogOut size={20} />
-                    <span>Déconnexion</span>
+                    <span>{t('nav_logout')}</span>
                   </button>
                 </>
               )}
@@ -431,52 +476,65 @@ const DashboardLayoutInner = () => {
       )}
 
       {/* ELITE TOP NAVIGATION */}
-      {!isDashboardFullscreen && (
+      {!isDashboardFullscreen && !isProfilePage && (
         <header className={`fb-top-nav ${isMobile && compactNav ? 'fb-top-nav--ig' : ''}`}>
           {isMobile && compactNav ? (
             <>
-              <div className="nav-container-elite nav-container-ig">
-                <div className="nav-ig-slice nav-ig-slice--left">
+              <div className="nav-container-elite nav-container-ig band-top-nav-container">
+                <div className="band-nav-far-left">
                   <button
                     type="button"
-                    className="nav-ig-plus-btn"
+                    className="band-nav-icon-btn band-nav-plus-btn"
                     aria-label="Créer une publication"
                     onClick={() => navigate('/dashboard/create-post')}
                   >
-                    <Plus size={24} strokeWidth={2} aria-hidden />
+                    <Plus size={22} strokeWidth={2.2} />
                   </button>
                 </div>
-                <div className="nav-ig-slice nav-ig-slice--center">
-                  <div className={`nav-brand-wrap nav-brand-wrap--ig ${brandMenuOpen ? 'nav-brand-wrap--open' : ''}`}>
-                    <button
-                      type="button"
-                      className="nav-ig-wordmark nav-ig-wordmark--brand-text"
-                      aria-expanded={brandMenuOpen}
-                      aria-haspopup="dialog"
-                      id="nav-brand-menu-button-ig"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setBrandMenuOpen((o) => !o);
-                      }}
-                    >
-                      <span className="nav-ig-wordmark-brand" translate="no">
-                        Brainet
-                      </span>
-                      <ChevronDown size={13} strokeWidth={2.25} className="nav-brand-chevron" aria-hidden />
-                    </button>
-                  </div>
+                <div className="band-nav-left" onClick={() => navigate('/dashboard')}>
+                  <span className="band-logo-text band-logo-text--cursive">Brainet</span>
                 </div>
-                <div className="nav-ig-slice nav-ig-slice--right">
-                  <div className="nav-ig-actions">
-                    <button
-                      type="button"
-                      className="nav-ig-action-btn"
-                      aria-label="Paramètres"
-                      onClick={() => navigate('/dashboard/settings')}
-                    >
-                      <Settings size={20} strokeWidth={2} />
-                    </button>
-                    <NotificationCenter user={user} variant="ig" />
+                <div className="band-nav-right">
+                  <button
+                    type="button"
+                    className="band-nav-icon-btn"
+                    aria-label="Recherche"
+                    onClick={() => navigate('/dashboard/search')}
+                    style={{ marginRight: '-8px' }}
+                  >
+                    <img
+                      src={`${process.env.PUBLIC_URL || ''}/search.png`}
+                      alt="Recherche"
+                      style={{ width: 38, height: 38, objectFit: 'contain' }}
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    className="band-nav-icon-btn"
+                    aria-label="Messages"
+                    onClick={() => navigate('/dashboard/messages')}
+                  >
+                    <div className="band-icon-badge-wrapper">
+                      <img
+                          src={`${process.env.PUBLIC_URL || ''}/mess.png`}
+                          alt="Messages"
+                          style={{ width: 38, height: 38, objectFit: 'contain' }}
+                        />
+                      {buckets.messages > 0 && (
+                        <span className="band-badge-dot">{buckets.messages}</span>
+                      )}
+                    </div>
+                  </button>
+                  <div
+                    className="band-profile-avatar"
+                    style={{ width: '23px', height: '23px' }}
+                    onClick={() => navigate('/dashboard/profile')}
+                  >
+                    {user?.avatar_url ? (
+                      <img src={getAvatarUrl(user.avatar_url)} alt="Profil" />
+                    ) : (
+                      <div className="band-avatar-fallback">{getInitials(userName)}</div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -511,7 +569,7 @@ const DashboardLayoutInner = () => {
                   <Search size={18} className="search-icon-nav" />
                   <input
                     type="text"
-                    placeholder={isMobile ? "Rechercher..." : "Rechercher des communautés, membres..."}
+                    placeholder={isMobile ? t('search_placeholder_short') : t('search_placeholder')}
                     className="nav-search-input"
                     value={searchValue}
                     onFocus={() => setShowSearchPopup(true)}
@@ -530,7 +588,7 @@ const DashboardLayoutInner = () => {
                       <div className="search-suggestions">
                         <div className="search-popup-header">
                           <span>Membres suggérés</span>
-                          {popularUsers.length > 0 && <span style={{ opacity: 0.6 }}>{popularUsers.length} membres</span>}
+                          {popularUsers.length > 0 && <span style={{ opacity: 0.6 }}>{popularUsers.length} {t('dashboard_members')}</span>}
                         </div>
                         <div className="suggestions-list-users">
                           {popularUsers.length > 0 ? (
@@ -570,7 +628,7 @@ const DashboardLayoutInner = () => {
                     ) : isSearching ? (
                       <div className="search-loading-state">
                         <div className="search-loading-spinner"></div>
-                        <p>Recherche en cours...</p>
+                        <p>{t('search_loading')}</p>
                       </div>
                     ) : (
                       <div className="search-results-content">
@@ -578,7 +636,7 @@ const DashboardLayoutInner = () => {
                           <div className="search-section">
                             <div className="section-label">
                               <FileText size={14} />
-                              <span>Publications</span>
+                              <span>{t('search_publications')}</span>
                               <span className="result-count-badge">{searchResults.posts.length}</span>
                             </div>
                             {searchResults.posts.map((post) => (
@@ -600,7 +658,7 @@ const DashboardLayoutInner = () => {
                           <div className="search-section">
                             <div className="section-label">
                               <Globe size={14} /> 
-                              <span>Communautés</span>
+                              <span>{t('nav_communities')}</span>
                               <span className="result-count-badge">{searchResults.groups.length}</span>
                             </div>
                             {searchResults.groups.map(group => (
@@ -622,7 +680,7 @@ const DashboardLayoutInner = () => {
                           <div className="search-section">
                             <div className="section-label">
                               <User size={14} /> 
-                              <span>Membres</span>
+                              <span>{t('search_members')}</span>
                               <span className="result-count-badge">{searchResults.students.length}</span>
                             </div>
                             {searchResults.students.map(student => (
@@ -651,7 +709,7 @@ const DashboardLayoutInner = () => {
                         {(!searchResults.groups?.length && !searchResults.students?.length && !searchResults.posts?.length) && !isSearching && (
                           <div className="search-no-results">
                             <Search size={32} className="no-results-icon" />
-                            <p>Aucun résultat.</p>
+                            <p>{t('search_no_results')}</p>
                           </div>
                         )}
                       </div>
@@ -670,17 +728,25 @@ const DashboardLayoutInner = () => {
                     className={({ isActive }) => `nav-link-elite ${isActive ? 'active' : ''}`}
                     end={item.path === '/dashboard'}
                   >
-                    <div className="nav-icon-wrapper nav-icon-wrapper--badged">
-                      <item.icon size={22} strokeWidth={2} />
-                      {item.badgeKey ? (
-                        <NavBadge
-                          count={buckets[item.badgeKey]}
-                          className="nav-unread-badge--desktop"
-                        />
-                      ) : null}
-                    </div>
-                    <span className="nav-label">{item.label}</span>
-                    <div className="active-indicator"></div>
+                    {({ isActive }) => (
+                      <>
+                        <div className="nav-icon-wrapper nav-icon-wrapper--badged">
+                          <item.icon 
+                            size={22} 
+                            strokeWidth={2} 
+                            {...(item.icon === BrainetHomeIcon ? { isActive } : {})}
+                          />
+                          {item.badgeKey ? (
+                            <NavBadge
+                              count={buckets[item.badgeKey]}
+                              className="nav-unread-badge--desktop"
+                            />
+                          ) : null}
+                        </div>
+                        <span className="nav-label">{item.label}</span>
+                        <div className="active-indicator"></div>
+                      </>
+                    )}
                   </NavLink>
                 ))}
               </nav>
@@ -708,7 +774,7 @@ const DashboardLayoutInner = () => {
               ) : user ? (
                 <>
                   <div className="nav-profile-trigger" onClick={() => navigate('/dashboard/profile')}>
-                    <div className={`nav-avatar-mini ${user?.avatar_url ? 'no-bg' : ''}`}>
+                    <div className={`nav-avatar-mini ${user?.avatar_url ? 'no-bg' : ''}`} style={{ width: '20px', height: '20px' }}>
                       {user?.avatar_url ? (
                         <img src={getAvatarUrl(user.avatar_url)} alt="Moi" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
                       ) : (
@@ -716,7 +782,7 @@ const DashboardLayoutInner = () => {
                       )}
                     </div>
                     <div className="nav-profile-meta">
-                      <span className="me-text">Moi</span>
+                      <span className="me-text">{t('dashboard_me')}</span>
                       <ChevronRight size={12} className="meta-arrow" />
                     </div>
                   </div>
@@ -730,14 +796,14 @@ const DashboardLayoutInner = () => {
               ) : (
                 <div className="nav-right-guest">
                   <button type="button" className="nav-guest-link" onClick={() => navigate('/login?redirect=/dashboard')}>
-                    Connexion
+                    {t('nav_login')}
                   </button>
                   <button
                     type="button"
                     className="nav-guest-link nav-guest-link--primary"
                     onClick={() => navigate('/register?redirect=/dashboard')}
                   >
-                    Inscription
+                    {t('nav_register')}
                   </button>
                 </div>
               )}
@@ -749,9 +815,25 @@ const DashboardLayoutInner = () => {
 
       {/* MOBILE BOTTOM NAVIGATION */}
       {
-        isMobile && (
+        isMobile && !isDashboardFullscreen && (
           <nav className="mobile-bottom-nav" role="navigation" aria-label="Navigation principale">
-            {bottomMenuItems.map((item) => (
+            {bottomMenuItems.map((item) => {
+              if (item.disabled) {
+                return (
+                  <span
+                    key={item.label}
+                    className="mobile-nav-item"
+                    aria-label={item.label}
+                    title={item.label}
+                    style={{ opacity: 0.5, cursor: 'default' }}
+                  >
+                    <span className="mobile-nav-icon-wrap">
+                      <img src={item.imgSrc} alt={item.label} className="mobile-nav-png-icon" aria-hidden />
+                    </span>
+                  </span>
+                );
+              }
+              return (
               <NavLink
                 key={item.path}
                 to={item.path}
@@ -784,13 +866,24 @@ const DashboardLayoutInner = () => {
                       </>
                     ) : (
                       <>
-                        <item.icon
-                          size={23}
-                          strokeWidth={isActive ? 2.35 : 1.9}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden
-                        />
+                        {item.imgSrc ? (
+                          <img
+                            src={item.imgSrc}
+                            alt={item.label}
+                            className="mobile-nav-png-icon"
+                            style={item.imgSize ? { width: item.imgSize, height: item.imgSize } : undefined}
+                            aria-hidden
+                          />
+                        ) : (
+                          <item.icon
+                            size={23}
+                            {...(item.icon === BrainetHomeIcon ? { isActive } : {})}
+                            strokeWidth={isActive ? 2.35 : 1.9}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden
+                          />
+                        )}
                         {item.badgeKey ? (
                           <NavBadge count={buckets[item.badgeKey]} className="nav-unread-badge--bottom" />
                         ) : null}
@@ -799,14 +892,15 @@ const DashboardLayoutInner = () => {
                   </span>
                 )}
               </NavLink>
-            ))}
+              );
+            })}
           </nav>
         )
       }
 
-      <div className={`dashboard-main ${isDashboardFullscreen ? 'no-margin' : ''}`}>
+      <div className={`dashboard-main ${isDashboardFullscreen ? 'no-margin' : (isProfilePage ? 'no-header-offset' : '')}`}>
         <main
-          className={`page-content ${isDashboardFullscreen ? 'no-padding' : ''}`}
+          className={`page-content ${(isDashboardFullscreen || isProfilePage) ? 'no-padding' : ''}`}
           aria-busy={showRouteTransition}
         >
           {showRouteTransition && <RouteTransitionLoader />}

@@ -69,6 +69,7 @@
     background: transparent !important;
     padding: 0 !important;
     border-radius: 0 !important;
+    font-size: inherit !important;
 }
 
 .hashtag-highlight {
@@ -77,6 +78,7 @@
     background: transparent !important;
     padding: 0 !important;
     border-radius: 0 !important;
+    font-size: inherit !important;
 }
 
 .placeholder-text {

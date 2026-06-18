@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -7,10 +7,12 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import PendingApproval from './pages/PendingApproval';
 import Dashboard from './pages/Dashboard';
+import LandingPage from './pages/LandingPage';
 import SearchPage from './pages/SearchPage';
 import CreatePostPage from './pages/CreatePostPage';
 import CreatePostMentionsPage from './pages/CreatePostMentionsPage';
 import Settings from './pages/Settings';
+import Info from './pages/Info';
 import Vision from './pages/Vision';
 import Mission from './pages/Mission';
 import Values from './pages/Values';
@@ -47,14 +49,32 @@ import FavoritesPage from './pages/FavoritesPage';
 import FeedbackPage from './pages/FeedbackPage';
 import FollowingPage from './pages/FollowingPage';
 import HelpCenterInternal from './pages/HelpCenterInternal';
-import SplashScreen from './components/SplashScreen';
-import PWAInstallPrompt from './components/PWAInstallPrompt';
 import PostPage from './pages/PostPage';
+import AlbumPage from './pages/AlbumPage';
 import LegacySocialRedirect from './components/LegacySocialRedirect';
 import RequireAuth from './components/RequireAuth';
 import ProfileGate from './components/ProfileGate';
 import BadgesPage from './pages/BadgesPage';
 import BadgesEnterprisePage from './pages/BadgesEnterprisePage';
+import AccountPage from './pages/AccountPage';
+import SecurityPage from './pages/SecurityPage';
+import NotificationsListPage from './pages/NotificationsListPage';
+import AppearancePage from './pages/AppearancePage';
+import LanguagePage from './pages/LanguagePage';
+import LogoutPage from './pages/LogoutPage';
+import DeleteAccountPage from './pages/DeleteAccountPage';
+import OnboardingGate from './components/OnboardingGate';
+import Onboarding from './pages/Onboarding';
+import ExplorePage from './pages/ExplorePage';
+
+
+import ReelsPage from './pages/ReelsPage';
+import MomentsPage from './pages/MomentsPage';
+import LivePage from './pages/LivePage';
+import LiveListPage from './pages/LiveListPage';
+import CreateLivePage from './pages/CreateLivePage';
+import SpacesPage from './pages/SpacesPage';
+import CreateSpacePage from './pages/CreateSpacePage';
 
 
 // Route publique (redirige vers dashboard si déjà connecté pour login/register uniquement)
@@ -63,53 +83,52 @@ const PublicRoute = ({ children, redirectIfLoggedIn = true }) => {
   return (user && redirectIfLoggedIn) ? <Navigate to="/dashboard" replace /> : children;
 };
 
-/** Même fil pour tous : invités et connectés arrivent sur /dashboard */
-const RootRedirect = () => <Navigate to="/dashboard" replace />;
+/** Route racine : landing pour invités, dashboard pour connectés */
+const RootRedirect = () => {
+  const { user, loading } = useAuth();
 
-/** Durée minimale d’affichage du splash (ressenti proche de l’app Instagram au lancement, ~1,8–2 s). */
-const INSTAGRAM_SPLASH_MIN_MS = 1850;
+  // Pendant le chargement de l'auth :
+  // - Invités (pas de session Firebase) → LandingPage immédiatement (le splash est déjà caché par index.html)
+  // - Connectés (session Firebase en localStorage) → null pour laisser le splash HTML visible
+  if (loading) {
+    const hasSession = (() => {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          if ((localStorage.key(i) || '').indexOf('firebase') !== -1) return true;
+        }
+      } catch(e) {}
+      return false;
+    })();
+    return hasSession ? null : <LandingPage />;
+  }
+
+  return user ? <Navigate to="/dashboard" replace /> : <LandingPage />;
+};
 
 const LEGAL_PAGE_REGEX =
   /\/(privacy|terms|accessibility|customer-support|ad-preferences|advertising|download|about|help-center|status|vision|mission|team|values|contact|blog|careers)/;
 
 const MainApp = () => {
   const { loading } = useAuth();
-  const appStartedAt = useRef(Date.now());
-  const [minSplashDone, setMinSplashDone] = useState(false);
 
-  const isLegalPage = window.location.pathname.match(LEGAL_PAGE_REGEX);
-
+  // Retire le splash HTML dès que l'auth est prête ou que React a pris le relais
   useEffect(() => {
-    if (window.location.pathname.match(LEGAL_PAGE_REGEX)) {
-      setMinSplashDone(true);
+    if (!loading && window.__removeSplash) {
+      window.__removeSplash();
     }
-  }, []);
-
-  useEffect(() => {
-    if (loading) return;
-    const elapsed = Date.now() - appStartedAt.current;
-    const wait = Math.max(0, INSTAGRAM_SPLASH_MIN_MS - elapsed);
-    const id = setTimeout(() => setMinSplashDone(true), wait);
-    return () => clearTimeout(id);
   }, [loading]);
-
-  const showSplash = !isLegalPage && (loading || !minSplashDone);
-
-  if (showSplash) {
-    return <SplashScreen />;
-  }
 
   return (
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <PWAInstallPrompt />
       <Routes>
-        {/* Global Entry Point */}
+            {/* Global Entry Point */}
         <Route path="/" element={<RootRedirect />} />
 
         {/* Public Routes */}
         <Route path="/login" element={<PublicRoute redirectIfLoggedIn={true}><Login /></PublicRoute>} />
         <Route path="/register" element={<PublicRoute redirectIfLoggedIn={true}><Register /></PublicRoute>} />
         <Route path="/pending-approval" element={<PendingApproval />} />
+        <Route path="/onboarding" element={<RequireAuth><Onboarding /></RequireAuth>} />
 
         {/* Solution Presentation Pages */}
         <Route path="/vision" element={<Vision />} />
@@ -140,17 +159,21 @@ const MainApp = () => {
         {/* Post Page (Public - for Open Graph meta tags) */}
         <Route path="/post/:postId" element={<PostPage />} />
 
+        {/* Album Page */}
+        <Route path="/album/:postId" element={<AlbumPage />} />
+
         {/* Anciennes URL publiques → fil unifié */}
         <Route path="/social/:postId" element={<LegacySocialRedirect />} />
         <Route path="/social" element={<LegacySocialRedirect />} />
 
         {/* Fil + navigation : accessible aux invités ; pages sensibles derrière RequireAuth */}
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<Dashboard />} />
+        <Route path="/dashboard" element={<OnboardingGate><DashboardLayout /></OnboardingGate>}>
+          <Route index element={<RequireAuth><Dashboard /></RequireAuth>} />
           <Route path="search" element={<RequireAuth><SearchPage /></RequireAuth>} />
           <Route path="create-post" element={<RequireAuth><CreatePostPage /></RequireAuth>} />
           <Route path="create-post/mentions" element={<RequireAuth><CreatePostMentionsPage /></RequireAuth>} />
           <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
+          <Route path="info" element={<RequireAuth><Info /></RequireAuth>} />
           <Route path="admin" element={<RequireAuth><AdminSpace /></RequireAuth>} />
           <Route path="group/:groupId" element={<RequireAuth><StudentGroup /></RequireAuth>} />
           <Route path="social" element={<Dashboard />} />
@@ -169,6 +192,21 @@ const MainApp = () => {
           <Route path="badges/entreprise" element={<RequireAuth><BadgesEnterprisePage /></RequireAuth>} />
           <Route path="badges" element={<RequireAuth><BadgesPage /></RequireAuth>} />
           <Route path="rewards" element={<Navigate to="../badges" replace relative="path" />} />
+          <Route path="account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+          <Route path="security" element={<RequireAuth><SecurityPage /></RequireAuth>} />
+          <Route path="notifications-list" element={<RequireAuth><NotificationsListPage /></RequireAuth>} />
+          <Route path="appearance" element={<RequireAuth><AppearancePage /></RequireAuth>} />
+          <Route path="language" element={<RequireAuth><LanguagePage /></RequireAuth>} />
+          <Route path="logout" element={<RequireAuth><LogoutPage /></RequireAuth>} />
+          <Route path="delete-account" element={<RequireAuth><DeleteAccountPage /></RequireAuth>} />
+          <Route path="explore" element={<RequireAuth><ExplorePage /></RequireAuth>} />
+          <Route path="reels" element={<RequireAuth><ReelsPage /></RequireAuth>} />
+          <Route path="moments" element={<RequireAuth><MomentsPage /></RequireAuth>} />
+          <Route path="lives-list" element={<RequireAuth><LiveListPage /></RequireAuth>} />
+          <Route path="lives/create" element={<RequireAuth><CreateLivePage /></RequireAuth>} />
+          <Route path="spaces" element={<RequireAuth><SpacesPage /></RequireAuth>} />
+          <Route path="spaces/create" element={<RequireAuth><CreateSpacePage /></RequireAuth>} />
+          <Route path="live/:postId" element={<RequireAuth><LivePage /></RequireAuth>} />
         </Route>
       </Routes>
     </Router>

@@ -1,110 +1,65 @@
 import React from 'react';
-import { Target, Globe, Award, CheckCircle2, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import PublicNav from '../components/PublicNav';
-import PublicLegalStrip from '../components/PublicLegalStrip';
+import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
-import './SolutionPages.css';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 
 const Mission = () => {
-  const navigate = useNavigate();
-
   return (
-    <div className="solution-page-pro">
-      <SEO 
-        title="Notre Mission"
-        description="La mission de Brainet : démocratiser l'excellence numérique en Afrique et dans le monde. Éliminer les barrières de la connaissance avec l'IA et offrir à chacun les outils d'une souveraineté intellectuelle."
+    <div className="legal-page">
+      <SEO
+        title="Notre Mission | Brainet"
+        description="La mission de Brainet : démocratiser l'excellence numérique en Afrique et dans le monde. Éliminer les barrières entre les professionnels avec l'IA."
         url="https://www.lebrainet.com/mission"
       />
-      <PublicNav />
+      <div className="legal-page__inner">
+        <header className="legal-page__hero">
+          <div className="legal-page__hero-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          <h1>Notre Mission</h1>
+          <p className="legal-page__hero-sub">Démocratiser l'Excellence Numérique</p>
+        </header>
 
-      {/* 'º ELITE HERO MISSION */}
-      <header className="solution-hero-hq">
-        <div className="hq-bg-mask">
-          <img src="/b.jpg" alt="Global Mission" className="hq-img-bg" />
-          <div className="hq-gradient-mask"></div>
-        </div>
-        <div className="container-hq">
-          <div className="badge-hq-elite">
-            <Target size={12} />
-            <span>IMPACT GLOBAL</span>
+        <section className="legal-page__section">
+          <h2>Notre Engagement</h2>
+          <div className="legal-page__highlight">
+            <p>Éliminer les barrières entre les individus en offrant à chacun les outils d'une connexion authentique et d'une visibilité professionnelle absolue.</p>
           </div>
-          <h1>Démocratiser l'Excellence <span>Numérique</span>.</h1>
-          <p className="hq-lead">éliminer les barrières de la connaissance en offrant é  chaque individu les outils d'une souveraineté intellectuelle absolue.</p>
-        </div>
-      </header>
+          <p>Brainet ne se contente pas de mettre en relation. Nous construisons des ponts entre les talents et les opportunités, en utilisant l'IA pour ramener l'équité au cœur des interactions sociales.</p>
+        </section>
 
-      {/* 🏗️ STRATEGIC CORE */}
-      <section className="strategy-section-hq">
-        <div className="container-hq">
-          <div className="strategy-grid">
-            <div className="strategy-text">
-              <div className="tag-pro">NOTRE ENGAGEMENT</div>
-              <h2>Une architecture pour <span>tous</span>.</h2>
-              <p>Brainet ne se contente pas de distribuer du savoir. Nous construisons des ponts entre le potentiel latent et le succès concret, en utilisant l'IA pour ramener l'équité au cÉ…'œur de l'éducation.</p>
-
-              <div className="v-feature-stack">
-                <div className="v-f-item">
-                  <div className="v-f-icon"><Globe size={20} /></div>
-                  <div>
-                    <h4>Inclusion Radicale</h4>
-                    <p>Accessible partout, sans contrainte de ressources ou de situation géographique.</p>
-                  </div>
-                </div>
-                <div className="v-f-item">
-                  <div className="v-f-icon"><ShieldCheck size={20} /></div>
-                  <div>
-                    <h4>Excellence Certifiée</h4>
-                    <p>Maintenir les standards académiques les plus élevés pour garantir la valeur de vos acquis.</p>
-                  </div>
-                </div>
-              </div>
+        <section className="legal-page__section">
+          <h2>Piliers Fondamentaux</h2>
+          <div className="legal-page__grid">
+            <div className="legal-page__card">
+              <h3>Inclusion Radicale</h3>
+              <p>Accessible partout, sans contrainte de ressources ou de situation géographique.</p>
             </div>
-
-            <div className="strategy-visual">
-              <div className="bento-matrix-mini">
-                <div className="bm-card">
-                  <Award size={32} className="bm-icon orange" />
-                  <h4>Crédibilité</h4>
-                  <p>Partenariats avec les leaders mondiaux de l'industrie.</p>
-                </div>
-                <div className="bm-card">
-                  <Zap size={32} className="bm-icon purple" />
-                  <h4>Agilité</h4>
-                  <p>Cycles d'apprentissage rapides et ultra-efficaces.</p>
-                </div>
-                <div className="bm-card large">
-                  <div className="trend-box">
-                    <CheckCircle2 size={48} className="bm-icon green" />
-                    <div className="trend-stats">
-                      <strong>10k+</strong>
-                      <span>Carrières transformées</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div className="legal-page__card">
+              <h3>Excellence Certifiée</h3>
+              <p>Maintenir les standards les plus élevés pour garantir la qualité de votre réseau et de vos échanges.</p>
+            </div>
+            <div className="legal-page__card">
+              <h3>Crédibilité</h3>
+              <p>Partenariats avec les acteurs majeurs de l'industrie pour des opportunités reconnues.</p>
+            </div>
+            <div className="legal-page__card">
+              <h3>Agilité</h3>
+              <p>Cycles de connexion rapides et ultra-efficaces grâce à l'IA.</p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* '  MISSION CTA */}
-      <section className="vision-cta-hq">
-        <div className="container-hq">
-          <div className="cta-box-glass">
-            <h3>Participez é  la révolution.</h3>
-            <p>Votre ascension est le moteur de notre mission. Ensemble, redéfinissons les frontières du possible.</p>
-            <button className="premium-button ripple" onClick={() => navigate('/register')}>
-              Rejoindre la Communauté <ArrowRight size={20} />
-            </button>
-          </div>
-        </div>
-      </section>
+        <section className="legal-page__section">
+          <h2>Impact</h2>
+          <p><strong>10 000+</strong> carrières transformées grâce à notre communauté. Chaque ascension est le moteur de notre mission.</p>
+        </section>
 
+        <div className="legal-page__footer-contact">
+          <p>Rejoignez la communauté : <a href="mailto:contact@lebrainet.com">contact@lebrainet.com</a></p>
+        </div>
+      </div>
       <PublicLegalStrip />
     </div>
   );
 };
 
 export default Mission;
-

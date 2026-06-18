@@ -1,6 +1,5 @@
-import { supabase } from '../config/supabase.js';
+﻿import { supabase } from '../config/supabase.js';
 import bcrypt from 'bcrypt';
-import { aiCourseGenerator } from './aiCourseGenerator.js';
 
 export const organizationService = {
   // CrÉ©er une organisation (inscription entreprise)
@@ -405,68 +404,4 @@ export const organizationService = {
     }));
   },
 
-  // --- COURS DE GROUPE ---
-
-  // GÉ©nÉ©rer un cours pour tout le groupe
-  async generateCourseForGroup(orgId, groupId, topic, difficulty) {
-    // 1. GÉ©nÉ©ration REELLE via Mistral AI
-    const generatedCourse = await aiCourseGenerator.generateGroupCourse(topic, difficulty);
-
-    // Adapter le format pour la base de donnÉ©es
-    const courseData = {
-      title: generatedCourse.course_info.title,
-      description: generatedCourse.course_info.description,
-      topic: topic,
-      difficulty: difficulty,
-      duration_days: 15, // Cursus accÉ©lÉ©rÉ©
-      total_modules: generatedCourse.modules.length,
-      is_public: false,
-      content: generatedCourse // Stocker tout le JSON gÉ©nÉ©rÉ© (modules, quiz, exams)
-    };
-
-    const { data: course, error: courseError } = await supabase
-      .from('courses')
-      .insert(courseData)
-      .select()
-      .single();
-
-    if (courseError) throw courseError;
-
-    // 2. Lier le cours au groupe
-    await supabase.from('group_courses').insert({
-      group_id: groupId,
-      course_id: course.id
-    });
-
-    // 3. Inscrire tous les membres du groupe
-    const { data: members } = await supabase
-      .from('student_groups')
-      .select('student_id')
-      .eq('group_id', groupId)
-      .eq('status', 'active');
-
-    if (members && members.length > 0) {
-      const enrollments = members.map(m => ({
-        student_id: m.student_id,
-        course_id: course.id,
-        start_date: new Date().toISOString().split('T')[0],
-        status: 'active'
-      }));
-
-      await supabase.from('enrollments').insert(enrollments);
-    }
-
-    // 4. Poster une notification dans le feed
-    await this.createGroupPost(
-      groupId,
-      orgId,
-      'organization',
-      `Nouveau cursus assignÉ© : ${course.title}. Bon courage É  tous !`,
-      'course_share',
-      course.id,
-      { title: course.title, topic }
-    );
-
-    return course;
-  }
 };

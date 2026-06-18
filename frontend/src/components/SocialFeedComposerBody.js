@@ -5,9 +5,11 @@ import {
     Video,
     X,
     User,
+    Users,
     Globe,
     MapPin,
-    AtSign
+    AtSign,
+    BookImage
 } from 'lucide-react';
 import { getAvatarUrl } from '../utils/imageUtils';
 import RichTextEditor from './RichTextEditor';
@@ -50,7 +52,12 @@ const SocialFeedComposerBody = ({
     onOpenMentionPicker,
     onCloseHeader = () => {},
     onCancel = () => {},
-    showInnerHeader = true
+    showInnerHeader = true,
+    onOpenAlbum = null,   // NEW: ouvre le composeur d'album
+    onOpenCollab = null,  // NEW: ouvre le sélecteur de collaborateurs
+    collabCollaborators = [], // NEW: collaborateurs sélectionnés
+    onPublishCollab = null,   // NEW: publie le post collab
+    collabPublishing = false, // NEW: en cours de publication collab
 }) => {
     const mediaId = `${idPrefix}-media`;
     const videoId = `${idPrefix}-video`;
@@ -123,6 +130,35 @@ const SocialFeedComposerBody = ({
                     <span className="post-composer-tool__label">Lieu</span>
                 </button>
             </div>
+            {typeof onOpenAlbum === 'function' && (
+                <div className="modal-tool-icon post-composer-tool">
+                    <button
+                        type="button"
+                        className="post-composer-tool__btn post-composer-tool__btn--album"
+                        onClick={onOpenAlbum}
+                        title="Créer un album (jusqu'à 20 posts)"
+                    >
+                        <BookImage size={20} strokeWidth={2} />
+                        <span className="post-composer-tool__label">Album</span>
+                    </button>
+                </div>
+            )}
+            {typeof onOpenCollab === 'function' && (
+                <div className="modal-tool-icon post-composer-tool">
+                    <button
+                        type="button"
+                        className="post-composer-tool__btn post-composer-tool__btn--collab"
+                        onClick={onOpenCollab}
+                        title="Inviter des collaborateurs"
+                    >
+                        <Users size={20} strokeWidth={2} />
+                        <span className="post-composer-tool__label">Collab</span>
+                        {collabCollaborators.length > 0 && (
+                            <span className="file-count-badge">{collabCollaborators.length}</span>
+                        )}
+                    </button>
+                </div>
+            )}
         </div>
     );
 
@@ -191,10 +227,35 @@ const SocialFeedComposerBody = ({
                     <button type="button" className="create-post-page__btn-cancel" onClick={onCancel}>
                         Annuler
                     </button>
-                    <button type="button" className="create-post-page__btn-publish" disabled={publishDisabled} onClick={handleCreatePost}>
-                        Publier
-                    </button>
+                    {collabCollaborators.length > 0 ? (
+                        <button
+                            type="button"
+                            className="create-post-page__btn-publish create-post-page__btn-collab"
+                            disabled={collabPublishing}
+                            onClick={onPublishCollab}
+                        >
+                            {collabPublishing ? 'Envoi…' : `Publier en collab (${collabCollaborators.length})`}
+                        </button>
+                    ) : (
+                        <button type="button" className="create-post-page__btn-publish" disabled={publishDisabled} onClick={handleCreatePost}>
+                            Publier
+                        </button>
+                    )}
                 </div>
+
+                {/* Preview des collaborateurs sélectionnés */}
+                {collabCollaborators.length > 0 && (
+                    <div className="collab-preview-bar">
+                        <Users size={13} strokeWidth={2} />
+                        <span>Avec :</span>
+                        {collabCollaborators.map(c => (
+                            <span key={c.id} className={`collab-preview-pill collab-preview-pill--${c.role === 'coauteur' ? 'coauteur' : 'invite'}`}>
+                                {c.name}
+                                <em>{c.role === 'coauteur' ? ' · co-auteur' : ' · invité'}</em>
+                            </span>
+                        ))}
+                    </div>
+                )}
             </div>
         );
     }

@@ -3,6 +3,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, AlertCircle } from 'lucide-react';
 import NeuronBackground from '../components/NeuronBackground';
+import { isIOSNativeShell } from '../utils/nativeShell';
 import './Auth.css';
 
 const Login = () => {
@@ -11,6 +12,8 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login, loginWithGoogle } = useAuth();
+  // Apple 4.8 : pas de Google Sign-In sans Sign in with Apple en équivalent.
+  const hideGoogleLogin = isIOSNativeShell();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const afterLoginPath = (() => {
@@ -37,7 +40,6 @@ const Login = () => {
       await login(email, password);
       navigate(afterLoginPath);
     } catch (err) {
-      // Traduction simple des erreurs Firebase communes
       let message = "Erreur de connexion";
       if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
         message = "Email ou mot de passe incorrect";
@@ -57,14 +59,11 @@ const Login = () => {
       setLoading(true);
       const result = await loginWithGoogle();
       
-      // Si c'est une redirection (mobile), ne pas naviguer tout de suite
       if (result?.redirecting) {
         console.log('🔄 Redirection vers Google en cours...');
-        // La page va se recharger après la redirection
         return;
       }
       
-      // Sinon (popup desktop), naviguer normalement
       navigate(afterLoginPath);
     } catch (err) {
       const code = err?.code || '';
@@ -74,7 +73,7 @@ const Login = () => {
       } else if (code === 'auth/popup-blocked') {
         msg = 'Popup bloquée. Veuillez autoriser les popups pour ce site.';
       } else if (code === 'auth/unauthorized-domain') {
-        msg = 'Ce domaine n\'est pas autorisé pour la connexion Google (Firebase Console - Authentication - Paramètres - Domaines autorisés).';
+        msg = 'Ce domaine n\'est pas autorisé pour la connexion Google.';
       } else if (err?.message) {
         msg = err.message;
       }
@@ -85,7 +84,6 @@ const Login = () => {
 
   return (
     <div className="auth-page elite-bg-pure">
-      <NeuronBackground opacity={0.15} />
       <div className="auth-container">
         <div className="auth-box-elite">
           <div className="auth-logo-center">
@@ -93,30 +91,27 @@ const Login = () => {
           </div>
 
           <div className="auth-content">
-            <h1>Se connecter</h1>
+            <h1>Accéder à Brainet</h1>
+            <p className="auth-subtitle">Connectez-vous à votre réseau professionnel</p>
 
             {accountExistsHint && (
-              <div className="alert-error" style={{ background: 'rgba(37, 99, 235, 0.12)', borderColor: 'rgba(37, 99, 235, 0.35)' }}>
-                <span>
-                  Un compte existe déjà avec cet e-mail. Entrez votre mot de passe pour retrouver votre espace sur cet
-                  appareil ou navigateur.
-                </span>
+              <div className="alert-error" style={{ background: 'rgba(12, 51, 102, 0.06)', borderColor: 'rgba(12, 51, 102, 0.15)', color: '#0c3366' }}>
+                <span>Un compte existe déjà avec cet e-mail. Entrez votre mot de passe pour retrouver votre espace.</span>
               </div>
             )}
 
             {error && (
               <div className="alert-error">
-                <AlertCircle size={16} />
+                <AlertCircle size={14} />
                 <span>{error}</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="form">
               <div className="form-field">
-                <label htmlFor="email">Email</label>
+                <label>Email</label>
                 <div className="input-with-icon">
                   <input
-                    id="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -124,19 +119,18 @@ const Login = () => {
                     required
                     autoComplete="email"
                   />
-                  <Lock size={16} className="input-icon" />
+                  <Mail size={16} className="input-icon" />
                 </div>
               </div>
 
               <div className="form-field">
-                <label htmlFor="password">Mot de passe</label>
+                <label>Mot de passe</label>
                 <div className="input-with-icon">
                   <input
-                    id="password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
+                    placeholder="••••••••"
                     required
                     autoComplete="current-password"
                   />
@@ -145,22 +139,26 @@ const Login = () => {
               </div>
 
               <button type="submit" className="btn-submit" disabled={loading}>
-                {loading ? 'Connexion...' : 'Continuer'}
+                {loading ? 'Connexion…' : 'Accéder au réseau'}
               </button>
             </form>
 
-            <div className="auth-divider">
-              <span>ou</span>
-            </div>
+            {!hideGoogleLogin && (
+              <>
+                <div className="auth-divider">
+                  <span>ou</span>
+                </div>
 
-            <button
-              className="btn-google"
-              onClick={handleGoogleLogin}
-              disabled={loading}
-            >
-              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
-              <span>Se connecter avec Google</span>
-            </button>
+                <button
+                  className="btn-google"
+                  onClick={handleGoogleLogin}
+                  disabled={loading}
+                >
+                  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+                  <span>Se connecter avec Google</span>
+                </button>
+              </>
+            )}
 
             <div className="auth-footer-elite">
               <span>Pas encore de compte ?</span>
@@ -172,7 +170,7 @@ const Login = () => {
                 }
                 className="elite-link"
               >
-                Rejoindre l'élite
+                Rejoindre Brainet
               </Link>
             </div>
           </div>

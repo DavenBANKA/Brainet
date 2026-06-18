@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { AlertCircle, User, Mail, Lock, UserPlus } from 'lucide-react';
-import NeuronBackground from '../components/NeuronBackground';
 import SEO from '../components/SEO';
+import { isIOSNativeShell } from '../utils/nativeShell';
 import './Auth.css';
 
 const Register = () => {
@@ -17,12 +17,14 @@ const Register = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { register, loginWithGoogle } = useAuth();
+  // Apple 4.8 : pas de Google Sign-In sans Sign in with Apple en équivalent.
+  const hideGoogleLogin = isIOSNativeShell();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const afterRegisterPath = (() => {
     const r = searchParams.get('redirect');
     if (r && r.startsWith('/') && !r.startsWith('//')) return r;
-    return '/dashboard';
+    return '/onboarding';
   })();
 
   const handleChange = (e) => {
@@ -83,10 +85,9 @@ const Register = () => {
     <div className="auth-page elite-bg-pure">
       <SEO 
         title="Inscription"
-        description="Rejoignez Brainet, le réseau social professionnel africain pour l'apprentissage et l'excellence. Créez votre compte gratuitement et accédez à des formations IA, des certifications et une communauté d'apprenants."
+        description="Rejoignez Brainet, le réseau social professionnel pour les connexions et l'excellence."
         url="https://www.lebrainet.com/register"
       />
-      <NeuronBackground opacity={0.15} />
       <div className="auth-container">
         <div className="auth-box-elite">
           <div className="auth-logo-center">
@@ -94,8 +95,8 @@ const Register = () => {
           </div>
 
           <div className="auth-content">
-            <h1>Créer un compte</h1>
-            <p className="auth-subtitle">Rejoignez le réseau social professionnel de référence</p>
+            <h1>Rejoindre Brainet</h1>
+            <p className="auth-subtitle">Le réseau professionnel de référence pour l'excellence</p>
 
             <div className="account-type-choice-lite">
               <button className="type-btn active">Personnel</button>
@@ -104,7 +105,7 @@ const Register = () => {
 
             {error && (
               <div className="alert-error">
-                <AlertCircle size={16} />
+                <AlertCircle size={14} />
                 <span>{error}</span>
               </div>
             )}
@@ -112,10 +113,9 @@ const Register = () => {
             <form onSubmit={handleSubmit} className="form">
               <div className="form-row">
                 <div className="form-field">
-                  <label htmlFor="firstName">Prénom</label>
+                  <label>Prénom</label>
                   <div className="input-without-icon">
                     <input
-                      id="firstName"
                       type="text"
                       name="firstName"
                       value={formData.firstName}
@@ -127,10 +127,9 @@ const Register = () => {
                 </div>
 
                 <div className="form-field">
-                  <label htmlFor="lastName">Nom</label>
+                  <label>Nom</label>
                   <div className="input-without-icon">
                     <input
-                      id="lastName"
                       type="text"
                       name="lastName"
                       value={formData.lastName}
@@ -143,10 +142,9 @@ const Register = () => {
               </div>
 
               <div className="form-field">
-                <label htmlFor="email">Email</label>
+                <label>Email</label>
                 <div className="input-with-icon">
                   <input
-                    id="email"
                     type="email"
                     name="email"
                     value={formData.email}
@@ -159,10 +157,9 @@ const Register = () => {
               </div>
 
               <div className="form-field">
-                <label htmlFor="password">Mot de passe</label>
+                <label>Mot de passe</label>
                 <div className="input-with-icon">
                   <input
-                    id="password"
                     type="password"
                     name="password"
                     value={formData.password}
@@ -175,10 +172,9 @@ const Register = () => {
               </div>
 
               <div className="form-field">
-                <label htmlFor="confirmPassword">Confirmer le mot de passe</label>
+                <label>Confirmer le mot de passe</label>
                 <div className="input-with-icon">
                   <input
-                    id="confirmPassword"
                     type="password"
                     name="confirmPassword"
                     value={formData.confirmPassword}
@@ -191,48 +187,49 @@ const Register = () => {
               </div>
 
               <button type="submit" className="btn-submit" disabled={loading}>
-                {loading ? 'Création...' : (
+                {loading ? 'Création…' : (
                   <>
                     <UserPlus size={18} />
-                    <span>Créer mon compte</span>
+                    <span>Créer mon espace Brainet</span>
                   </>
                 )}
               </button>
             </form>
 
-            <div className="auth-divider">
-              <span>ou</span>
-            </div>
+            {!hideGoogleLogin && (
+              <>
+                <div className="auth-divider">
+                  <span>ou</span>
+                </div>
 
-            <button
-              className="btn-google"
-              onClick={async () => {
-                try {
-                  setLoading(true);
-                  const result = await loginWithGoogle();
-                  
-                  // Si c'est une redirection (mobile), ne pas naviguer tout de suite
-                  if (result?.redirecting) {
-                    console.log('🔄 Redirection vers Google en cours...');
-                    // La page va se recharger après la redirection
-                    return;
-                  }
-                  
-                  // Sinon (popup desktop), naviguer normalement
-                  navigate(afterRegisterPath);
-                } catch (err) {
-                  setError("Erreur lors de la connexion Google");
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-            >
-              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
-              <span>S'inscrire avec Google</span>
-            </button>
+                <button
+                  className="btn-google"
+                  onClick={async () => {
+                    try {
+                      setLoading(true);
+                      const result = await loginWithGoogle();
+
+                      if (result?.redirecting) {
+                        console.log('🔄 Redirection vers Google en cours...');
+                        return;
+                      }
+
+                      navigate(afterRegisterPath);
+                    } catch (err) {
+                      setError("Erreur lors de la connexion Google");
+                      setLoading(false);
+                    }
+                  }}
+                  disabled={loading}
+                >
+                  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+                  <span>Rejoindre avec Google</span>
+                </button>
+              </>
+            )}
 
             <div className="auth-footer-elite">
-              <span>Vous avez déjà un compte ?</span>
+              <span>Déjà membre ?</span>
               <Link
                 to={
                   afterRegisterPath !== '/dashboard'
@@ -241,14 +238,10 @@ const Register = () => {
                 }
                 className="elite-link"
               >
-                Se connecter
+                Accéder à Brainet
               </Link>
             </div>
           </div>
-        </div>
-
-        <div className="auth-back-link-center">
-          <Link to="/">← Retour à l'accueil</Link>
         </div>
       </div>
     </div>

@@ -1,173 +1,129 @@
 import React from 'react';
 import SEO from '../components/SEO';
-import PublicNav from '../components/PublicNav';
 import PublicLegalStrip from '../components/PublicLegalStrip';
-import './SolutionPages.css';
 
 const Privacy = () => {
   return (
-    <div className="info-page-pro">
+    <div className="legal-page">
       <SEO
         title="Politique de confidentialité | Brainet"
         description="Politique de confidentialité Brainet : données collectées, finalités, droits RGPD, sécurité et exercice de vos droits."
         url="https://www.lebrainet.com/privacy"
       />
-      <PublicNav />
 
-      <header className="legal-doc-hero">
-        <div className="legal-doc-container">
-          <p className="legal-doc-kicker">Protection des données</p>
+      <div className="legal-page__inner">
+        <header className="legal-page__hero">
+          <div className="legal-page__hero-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
           <h1>Politique de confidentialité</h1>
-          <p className="legal-doc-lead">
-            Dernière mise à jour : 15 avril 2026. Cette politique décrit comment Brainet traite les données à caractère
-            personnel dans le cadre du Service.
-          </p>
-        </div>
-      </header>
+          <p className="legal-page__hero-sub">Protection des données — Dernière mise à jour : 15 avril 2026</p>
+        </header>
 
-      <main className="legal-doc-main">
-        <article className="legal-prose">
+        <section className="legal-page__section">
           <h2>1. Responsable du traitement</h2>
-          <p>
-            Le responsable du traitement des données collectées via le Service est l&apos;Éditeur de la plateforme
-            Brainet, identifiable comme tel sur le site (mentions légales). Pour les questions relatives à la présente
-            politique, vous pouvez écrire à :{' '}
-            <a href="mailto:contact@lebrainet.com">contact@lebrainet.com</a>.
-          </p>
+          <p>Le responsable du traitement des données collectées via le Service est l'Éditeur de la plateforme Brainet. Pour toute question : <a href="mailto:contact@lebrainet.com">contact@lebrainet.com</a>.</p>
+        </section>
 
+        <section className="legal-page__section">
           <h2>2. Données collectées</h2>
-          <p>Selon votre usage du Service, peuvent être collectées notamment :</p>
-          <ul>
-            <li>
-              <strong>Données d&apos;inscription et de compte :</strong> identifiant, nom, prénom, adresse électronique,
-              photo de profil, éventuellement numéro de téléphone ou informations complémentaires que vous choisissez de
-              renseigner ;
-            </li>
-            <li>
-              <strong>Données d&apos;usage :</strong> publications, messages, interactions (likes, commentaires,
-              abonnements), préférences d&apos;affichage lorsque vous les activez ;
-            </li>
-            <li>
-              <strong>Données techniques :</strong> adresse IP, type d&apos;appareil et de navigateur, journaux de
-              sécurité et d&apos;incident, identifiants de session, dans la mesure nécessaire au fonctionnement et à la
-              sécurité du Service ;
-            </li>
-            <li>
-              <strong>Données communiquées volontairement :</strong> contenu des messages adressés au support ou
-              réponses à des enquêtes d&apos;amélioration du produit.
-            </li>
-          </ul>
+          <div className="legal-page__card-list">
+            <div className="legal-page__card">
+              <h3>Inscription</h3>
+              <p>Identifiant, nom, prénom, email, photo de profil, numéro de téléphone (optionnel).</p>
+            </div>
+            <div className="legal-page__card">
+              <h3>Usage</h3>
+              <p>Publications, messages, interactions (likes, commentaires, abonnements), préférences.</p>
+            </div>
+            <div className="legal-page__card">
+              <h3>Techniques</h3>
+              <p>Adresse IP, type d'appareil et navigateur, journaux de sécurité et d'incident.</p>
+            </div>
+            <div className="legal-page__card">
+              <h3>Volontaires</h3>
+              <p>Messages au support, réponses aux enquêtes d'amélioration du produit.</p>
+            </div>
+          </div>
+        </section>
 
+        <section className="legal-page__section">
           <h2>3. Finalités et bases légales</h2>
-          <p>Les données sont traitées pour :</p>
-          <ul>
-            <li>
-              <strong>Exécution du contrat</strong> (fourniture du compte, du fil d&apos;actualité, de la messagerie et
-              des fonctionnalités associées) ;
-            </li>
-            <li>
-              <strong>Intérêt légitime</strong> : sécurité du Service, lutte contre la fraude et les abus, amélioration
-              des performances, statistiques agrégées et non nominatives lorsque possible ;
-            </li>
-            <li>
-              <strong>Obligations légales</strong> lorsque la loi l&apos;impose (conservation de certaines traces,
-              réponse aux autorités compétentes) ;
-            </li>
-            <li>
-              <strong>Consentement</strong> lorsque requis (par exemple pour certaines communications ou cookies non
-              essentiels), retirable à tout moment sans affecter la licéité du traitement antérieur.
-            </li>
+          <ul className="legal-page__list">
+            <li><strong>Exécution du contrat</strong> — fourniture du compte, fil d'actualité, messagerie et fonctionnalités associées.</li>
+            <li><strong>Intérêt légitime</strong> — sécurité du service, lutte contre la fraude et les abus, amélioration des performances, statistiques agrégées.</li>
+            <li><strong>Obligations légales</strong> — conservation de certaines traces, réponse aux autorités compétentes.</li>
+            <li><strong>Consentement</strong> — pour certaines communications ou cookies non essentiels (retirable à tout moment).</li>
           </ul>
+        </section>
 
+        <section className="legal-page__section">
           <h2>4. Destinataires des données</h2>
-          <p>
-            Les données sont accessibles aux équipes habilitées de l&apos;Éditeur et à ses sous-traitants techniques
-            strictement nécessaires à l&apos;hébergement, à la maintenance et à la sécurité (hébergeur, prestataire
-            d&apos;authentification, outils d&apos;analyse d&apos;audience le cas échéant), dans le respect de contrats
-            encadrant la confidentialité et la conformité au RGPD.
-          </p>
-          <p>
-            Les Contenus que vous rendez publics sur le Service (profil, publications) sont visibles selon les paramètres
-            et le fonctionnement du réseau ; ils ne sont pas « vendus » à des annonceurs au sens traditionnel sans base
-            légale appropriée et information préalable.
-          </p>
+          <p>Les données sont accessibles aux équipes habilitées de l'Éditeur et à ses sous-traitants techniques (hébergeur, authentification, analyse d'audience) dans le respect de contrats encadrant la confidentialité et la conformité au RGPD.</p>
+        </section>
 
+        <section className="legal-page__section">
           <h2>5. Durée de conservation</h2>
-          <p>
-            Les données de compte sont conservées pendant la durée d&apos;utilisation du Service, puis archivées ou
-            supprimées dans un délai raisonnable après clôture du compte, sous réserve des obligations légales de
-            conservation ou de la nécessité de défendre un droit en justice.
-          </p>
-          <p>
-            Les journaux techniques et de sécurité peuvent être conservés pour une durée limitée compatible avec la
-            finalité poursuivie et la réglementation applicable.
-          </p>
+          <p>Les données de compte sont conservées pendant la durée d'utilisation du Service, puis archivées ou supprimées après clôture du compte, sous réserve des obligations légales.</p>
+        </section>
 
-          <h2>6. Transferts hors Union européenne</h2>
-          <p>
-            Si certains sous-traitants sont situés en dehors de l&apos;Espace économique européen, des garanties
-            appropriées (clauses contractuelles types de la Commission européenne ou décision d&apos;adéquation) sont
-            mises en œuvre lorsque le transfert est nécessaire.
-          </p>
+        <section className="legal-page__section">
+          <h2>6. Sécurité</h2>
+          <div className="legal-page__highlight">
+            <p>L'Éditeur met en œuvre des mesures techniques et organisationnelles appropriées : chiffrement HTTPS, contrôle d'accès, sauvegardes, mise à jour des composants.</p>
+          </div>
+        </section>
 
-          <h2>7. Sécurité</h2>
-          <p>
-            L&apos;Éditeur met en œuvre des mesures techniques et organisationnelles appropriées : chiffrement des
-            communications lorsque le protocole le permet (HTTPS), contrôle d&apos;accès, sauvegardes, mise à jour des
-            composants. Aucun système n&apos;étant infaillible, l&apos;Utilisateur est invité à choisir un mot de passe
-            robuste et à activer les options de sécurité proposées (authentification renforcée si disponible).
-          </p>
-
-          <h2>8. Vos droits (RGPD)</h2>
-          <p>Sous réserve des conditions légales, vous disposez des droits suivants :</p>
-          <ul>
-            <li>droit d&apos;accès et de rectification des données vous concernant ;</li>
-            <li>droit à l&apos;effacement (« droit à l&apos;oubli »), droit à la limitation du traitement ;</li>
-            <li>droit à la portabilité lorsque le traitement est automatisé et fondé sur le consentement ou le contrat ;</li>
-            <li>droit d&apos;opposition au traitement fondé sur l&apos;intérêt légitime, pour des raisons tenant à votre situation particulière ;</li>
-            <li>droit de retirer votre consentement à tout moment pour les traitements qui y sont fondés ;</li>
-            <li>droit d&apos;introduire une réclamation auprès de l&apos;autorité de protection des données (en France, la CNIL : <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">cnil.fr</a>).</li>
+        <section className="legal-page__section">
+          <h2>7. Vos droits RGPD</h2>
+          <ul className="legal-page__list">
+            <li>Droit d'accès et de rectification</li>
+            <li>Droit à l'effacement (« droit à l'oubli »)</li>
+            <li>Droit à la limitation du traitement</li>
+            <li>Droit à la portabilité des données</li>
+            <li>Droit d'opposition au traitement</li>
+            <li>Droit de retirer votre consentement à tout moment</li>
+            <li>Droit d'introduire une réclamation auprès de la CNIL</li>
           </ul>
-          <p>
-            Pour exercer vos droits, adressez une demande à{' '}
-            <a href="mailto:contact@lebrainet.com">contact@lebrainet.com</a> en précisant votre identité et la nature de
-            votre demande. Une pièce d&apos;identité peut être demandée en cas de doute légitime sur l&apos;identité du
-            demandeur.
-          </p>
+          <p>Pour exercer vos droits : <a href="mailto:contact@lebrainet.com">contact@lebrainet.com</a></p>
+        </section>
 
-          <h2>9. Cookies et traceurs</h2>
-          <p>
-            Le Service peut utiliser des cookies strictement nécessaires au fonctionnement (session, sécurité) et,
-            selon votre consentement lorsque la loi l&apos;exige, des cookies ou traceurs de mesure d&apos;audience ou de
-            personnalisation. Vous pouvez paramétrer votre navigateur pour refuser certains cookies ; le refus des
-            cookies essentiels peut toutefois limiter l&apos;accès à certaines fonctionnalités.
-          </p>
+        <section className="legal-page__section">
+          <h2>8. Cookies et traceurs</h2>
+          <p>Le Service peut utiliser des cookies strictement nécessaires au fonctionnement (session, sécurité) et, selon votre consentement, des cookies de mesure d'audience ou de personnalisation.</p>
+        </section>
 
-          <h2>10. Mineurs</h2>
-          <p>
-            Le Service n&apos;est pas destiné aux personnes qui n&apos;ont pas l&apos;âge requis pour consentir au
-            traitement de leurs données dans leur pays. Si vous avez connaissance qu&apos;un mineur a fourni des
-            données sans autorisation parentale le cas échéant, contactez-nous afin que nous puissions prendre les
-            mesures appropriées.
-          </p>
-
-          <h2>11. Évolution de la politique</h2>
-          <p>
-            La présente politique peut être mise à jour pour refléter l&apos;évolution du Service ou des obligations
-            légales. La date de dernière mise à jour est indiquée en tête de document ; nous vous invitons à la
-            consulter régulièrement.
-          </p>
-
-          <footer className="legal-prose-footer">
-            <p>
-              Contact données personnelles :{' '}
-              <a href="mailto:contact@lebrainet.com">contact@lebrainet.com</a>
-            </p>
-          </footer>
-        </article>
-      </main>
+        <section className="legal-page__section">
+          <h2>9. Évolution de la politique</h2>
+          <p>Cette politique peut être mise à jour. La date de dernière mise à jour est indiquée en tête de document.</p>
+        </section>
+      </div>
 
       <PublicLegalStrip />
+
+      <style>{`
+        .legal-page { background: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+        .legal-page__inner { max-width: 800px; margin: 0 auto; padding: 80px 24px 40px; flex: 1; }
+        .legal-page__hero { text-align: center; margin-bottom: 60px; }
+        .legal-page__hero-icon { width: 72px; height: 72px; margin: 0 auto 20px; background: #0a0a0a; border-radius: 18px; display: flex; align-items: center; justify-content: center; color: #fff; }
+        .legal-page__hero h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; color: #0a0a0a; margin: 0 0 12px; line-height: 1.15; }
+        .legal-page__hero-sub { font-size: 1rem; color: #6b7280; margin: 0; }
+        .legal-page__section { margin-bottom: 40px; }
+        .legal-page__section h2 { font-size: 1.35rem; font-weight: 700; color: #0a0a0a; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid #f3f4f6; }
+        .legal-page__section p { line-height: 1.8; color: #4b5563; margin: 0 0 10px; font-size: 0.95rem; }
+        .legal-page__section a { color: #0a0a0a; text-decoration: underline; text-underline-offset: 3px; }
+        .legal-page__highlight { background: #f9fafb; border-left: 4px solid #0a0a0a; padding: 20px 24px; border-radius: 0 12px 12px 0; margin: 14px 0; }
+        .legal-page__highlight p { color: #1f2937; margin: 0; font-weight: 500; }
+        .legal-page__card-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 14px 0; }
+        .legal-page__card { background: #f9fafb; border: 1px solid #f3f4f6; border-radius: 12px; padding: 20px; }
+        .legal-page__card h3 { font-size: 0.95rem; font-weight: 700; color: #0a0a0a; margin: 0 0 6px; }
+        .legal-page__card p { font-size: 0.88rem; color: #6b7280; margin: 0; line-height: 1.6; }
+        .legal-page__list { list-style: none; padding: 0; margin: 14px 0; }
+        .legal-page__list li { padding: 10px 0 10px 24px; position: relative; color: #4b5563; font-size: 0.95rem; line-height: 1.6; border-bottom: 1px solid #f9fafb; }
+        .legal-page__list li::before { content: ''; position: absolute; left: 0; top: 16px; width: 8px; height: 8px; background: #0a0a0a; border-radius: 50%; opacity: 0.3; }
+        .legal-page__list li strong { color: #0a0a0a; }
+        @media (max-width: 640px) { .legal-page__inner { padding: 40px 16px; } .legal-page__hero h1 { font-size: 2rem; } .legal-page__card-list { grid-template-columns: 1fr; } }
+      `}</style>
     </div>
   );
 };

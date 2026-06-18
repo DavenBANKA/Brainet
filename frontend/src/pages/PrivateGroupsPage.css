@@ -1,25 +1,19 @@
-/* Groupes privés — plein écran, aucun cadre ni bordure colorée */
+﻿/* Groupes privés — plein écran, aucun cadre ni bordure colorée */
 
 .pg-wa-root {
     --pg-accent: #2563eb;
     --pg-accent-mid: #3b82f6;
     --pg-ink: #0f172a;
     --pg-muted: #64748b;
-    /* Séparateurs très discrets, neutres (pas de « trait bleu ») */
     --pg-hairline: rgba(15, 23, 42, 0.06);
 
     box-sizing: border-box;
-    flex: 1 1 auto;
-    min-height: 0;
     width: 100%;
     max-width: none;
     margin: 0;
     padding: 0;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    /* Même fond que le dashboard : pas de second plan = pas d’effet cadre */
+    padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px) + 16px);
     background: transparent;
-    display: flex;
-    flex-direction: column;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
 }
@@ -272,15 +266,10 @@
 }
 
 .pg-wa-list-shell {
-    flex: 1;
-    min-height: 0;
     margin: 0;
     background: transparent;
     border: none;
     border-radius: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
     box-shadow: none;
 }
 
@@ -321,8 +310,6 @@
 }
 
 .pg-wa-conv-list {
-    flex: 1;
-    overflow-y: auto;
     background: transparent;
 }
 

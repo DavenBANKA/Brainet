@@ -37,6 +37,7 @@ const CreatePostPage = () => {
       groupId={groupId}
       hideInternalProfileHeader
       fullPageComposer
+      smartFeedEnabled={true}
     />
   );
 };

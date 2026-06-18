@@ -23,6 +23,7 @@
     "firebase-admin": "^12.7.0",
     "fluent-ffmpeg": "^2.1.2",
     "jsonwebtoken": "^9.0.2",
+    "livekit-server-sdk": "^2.15.4",
     "multer": "^2.0.2",
     "pg": "^8.17.2",
     "sharp": "^0.33.2"

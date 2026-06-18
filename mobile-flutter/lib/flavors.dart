@@ -36,6 +36,7 @@ class F {
   static List<String> get internalHosts => const [
         'lebrainet.com',
         'about-brainet.vercel.app',
+        'livekit.conseiluxlanguage.org',
         // Firebase Auth
         'firebaseapp.com',
         'brainet-de5f7.firebaseapp.com',
@@ -59,7 +60,7 @@ class F {
       case Flavor.dev:
         return 'com.brainet.app.dev';
       case Flavor.prod:
-        return 'com.brainet.app';
+        return 'com.lebrainet.app';
     }
   }
 }

@@ -25,6 +25,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useNavigate } from 'react-router-dom';
 import { useHubCompactLayout } from '../hooks/useHubCompactLayout';
+import { useNavUnread } from '../context/NavUnreadContext';
 import './NotificationsPage.css';
 
 const ICON_STROKE = 2.25;
@@ -42,6 +43,7 @@ const NotificationsPage = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
     const compact = useHubCompactLayout();
+    const { clearSection } = useNavUnread();
     const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('all');
@@ -68,6 +70,11 @@ const NotificationsPage = () => {
     useEffect(() => {
         loadNotifications();
     }, [loadNotifications]);
+
+    // Effacer le badge alertes dès l'entrée dans les notifications
+    useEffect(() => {
+        clearSection('alerts');
+    }, [clearSection]);
 
     useEffect(() => {
         const onDoc = (e) => {

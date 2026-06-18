@@ -509,6 +509,43 @@
     object-fit: cover;
 }
 
+/* Wrapper avatar + badge Brainet (desktop) */
+.comm-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+}
+
+/* Wrapper avatar + badge Brainet (mobile) */
+.pg-wa-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* Badge signature Brainet — creux en bas à droite */
+.comm-brainet-badge {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 5px rgba(0, 43, 103, 0.2);
+    z-index: 2;
+    pointer-events: none;
+    transition: transform 0.2s ease;
+}
+
+.comm-list-item:hover .comm-brainet-badge,
+.pg-wa-row:hover .comm-brainet-badge {
+    transform: scale(1.15);
+}
+
 .comm-list-info {
     flex: 1;
     min-width: 0;
@@ -856,9 +893,10 @@
     .communities-page-container {
         max-width: none;
         margin: 0;
-        padding: 0 0 16px;
+        padding: 0;
         padding-left: max(0px, env(safe-area-inset-left, 0px));
         padding-right: max(0px, env(safe-area-inset-right, 0px));
+        padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px) + 16px);
         min-height: calc(100dvh - 48px - 46px - env(safe-area-inset-bottom, 0px));
         background: var(--bg-tertiary);
     }

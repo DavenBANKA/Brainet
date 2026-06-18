@@ -1,0 +1,293 @@
+/* ── Album Page ── */
+.album-page {
+    max-width: 640px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg-primary, #f5f8ff);
+}
+
+.album-page--loading,
+.album-page--error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    gap: 16px;
+    color: var(--text-muted, #64748b);
+}
+
+.album-page--error button {
+    padding: 10px 20px;
+    background: var(--accent-primary, #002b67);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.album-page__spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid #e2e8f0;
+    border-top-color: var(--accent-primary, #002b67);
+    border-radius: 50%;
+    animation: albumSpin 0.8s linear infinite;
+}
+
+@keyframes albumSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* Header */
+.album-page__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-pro, rgba(0,0,0,0.06));
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.album-page__back {
+    background: transparent !important;
+    border: none;
+    cursor: pointer;
+    color: var(--text-primary, #0f172a);
+    display: flex;
+    align-items: center;
+    padding: 0;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+.album-page__back:hover { 
+    background: transparent !important;
+    opacity: 0.7;
+}
+
+.album-page__author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.album-page__avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--bg-tertiary, #e2e8f0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--text-primary, #0f172a);
+    flex-shrink: 0;
+}
+.album-page__avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.album-page__author-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.album-page__author-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary, #0f172a);
+}
+
+.album-page__subtitle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    color: var(--text-muted, #64748b);
+}
+
+.album-page__header-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary, #0f172a);
+}
+
+/* Actions album */
+.album-page__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-pro, rgba(0,0,0,0.06));
+}
+
+.album-page__action-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    border: none;
+    background: none;
+    color: var(--text-secondary, #475569);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background 0.12s, color 0.12s;
+}
+.album-page__action-btn:hover { background: transparent !important; opacity: 0.8; }
+.album-page__action-btn--liked  { color: #ef4444; }
+.album-page__action-btn--active { color: var(--accent-primary, #002b67); }
+
+/* Commentaires */
+.album-page__comments {
+    padding: 0 0 8px;
+    border-bottom: 6px solid var(--bg-tertiary, #f1f5f9);
+}
+
+.album-page__comments-list {
+    padding: 12px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.album-page__no-comments {
+    font-size: 0.825rem;
+    color: var(--text-muted, #94a3b8);
+    text-align: center;
+    padding: 8px 0;
+    margin: 0;
+}
+
+.album-page__comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.album-page__comment-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--bg-tertiary, #e2e8f0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    flex-shrink: 0;
+}
+.album-page__comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.album-page__comment-body {
+    flex: 1;
+    background: var(--bg-secondary, #f8fafc);
+    border-radius: 12px;
+    padding: 8px 12px;
+}
+
+.album-page__comment-author {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-primary, #0f172a);
+    display: block;
+    margin-bottom: 2px;
+}
+
+.album-page__comment-body p {
+    font-size: 0.875rem;
+    color: var(--text-primary, #1e293b);
+    margin: 0;
+    line-height: 1.4;
+}
+
+.album-page__comment-del {
+    background: none;
+    border: none;
+    color: var(--text-muted, #94a3b8);
+    font-size: 0.75rem;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+}
+
+.album-page__comment-input {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px 0;
+}
+
+.album-page__comment-input input {
+    flex: 1;
+    padding: 9px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border-pro, rgba(15,23,42,0.12));
+    background: var(--bg-secondary, #f8fafc);
+    font-size: 0.875rem;
+    color: var(--text-primary, #0f172a);
+    outline: none;
+}
+
+.album-page__comment-input button {
+    padding: 9px 16px;
+    border-radius: 20px;
+    border: none;
+    background: var(--accent-primary, #002b67);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+}
+.album-page__comment-input button:disabled { opacity: 0.4; cursor: default; }
+
+.album-page__divider {
+    height: 6px;
+    background: var(--bg-tertiary, #f1f5f9);
+}
+
+/* Texte global de l'album */
+.album-page__global-caption {
+    padding: 14px 16px;
+    font-size: 0.92rem;
+    color: var(--text-primary, #1e293b);
+    line-height: 1.55;
+    background: #fff;
+    border-bottom: 6px solid var(--bg-tertiary, #f1f5f9);
+}
+
+/* Feed des posts — même spacing que le dashboard */
+.album-page__feed {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* Chaque post a un séparateur */
+.album-page__feed > * {
+    border-bottom: 6px solid var(--bg-tertiary, #f1f5f9);
+}
+
+/* Dark theme */
+html.dark-theme .album-page { background: #0d0d0d; }
+html.dark-theme .album-page__header { background: #111; border-bottom-color: rgba(255,255,255,0.07); }
+html.dark-theme .album-page__back { color: #f1f5f9; }
+html.dark-theme .album-page__back:hover { background: rgba(255,255,255,0.07); }
+html.dark-theme .album-page__header-title { color: #f1f5f9; }
+html.dark-theme .album-page__global-caption { background: #111; color: #e2e8f0; border-bottom-color: #0d0d0d; }
+html.dark-theme .album-page__feed > * { border-bottom-color: #0d0d0d; }

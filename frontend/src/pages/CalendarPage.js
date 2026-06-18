@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import axios from 'axios';
 import {
     ChevronLeft,
@@ -12,6 +13,7 @@ import './CalendarPage.css';
 
 const CalendarPage = () => {
     const { user } = useAuth();
+    const { t } = useLanguage();
     // Core State
     const [currentDate, setCurrentDate] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState(new Date());
@@ -221,10 +223,10 @@ const CalendarPage = () => {
                         const now = new Date();
                         setCurrentDate(now);
                         setSelectedDate(now);
-                    }}>Aujourd'hui</button>
+                    }}>{t('cal_today')}</button>
                     <button className="cal-btn-primary" onClick={() => setShowPostModal(true)}>
                         <Zap size={18} />
-                        <span>Planifier Post</span>
+                        <span>{t('cal_schedule_post')}</span>
                     </button>
                 </div>
             </header>
@@ -251,7 +253,7 @@ const CalendarPage = () => {
                 <section className="agenda-section-v2">
                     <div className="agenda-header-v2">
                         <h3>{selectedDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
-                        <span className="agenda-count">{selectedPosts.length} posts</span>
+                        <span className="agenda-count">{selectedPosts.length} {t('cal_posts')}</span>
                     </div>
 
                     <div className="agenda-feed-v2">
@@ -263,7 +265,7 @@ const CalendarPage = () => {
                                         <span>{new Date(post.scheduledDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                     </div>
                                     <div className="item-content">
-                                        <div className="item-badge">{post.status === 'published' ? 'Publié' : 'Planifié'}</div>
+                                        <div className="item-badge">{post.status === 'published' ? t('cal_published') : t('cal_scheduled')}</div>
                                         <p>"{post.content}"</p>
                                     </div>
                                     <div className="item-actions">
@@ -272,8 +274,8 @@ const CalendarPage = () => {
                                         </button>
                                         {activeMenuId === post.id && (
                                             <div className="item-dropdown">
-                                                <div className="drop-item" onClick={() => { publishNow(post.id); setActiveMenuId(null); }}>Publier maintenant</div>
-                                                <div className="drop-item delete" onClick={() => { deletePost(post.id); setActiveMenuId(null); }}>Annuler</div>
+                                                <div className="drop-item" onClick={() => { publishNow(post.id); setActiveMenuId(null); }}>{t('cal_publish_now')}</div>
+                                                <div className="drop-item delete" onClick={() => { deletePost(post.id); setActiveMenuId(null); }}>{t('cal_cancel_post')}</div>
                                             </div>
                                         )}
                                     </div>
@@ -282,8 +284,8 @@ const CalendarPage = () => {
                         ) : (
                             <div className="agenda-empty-v2">
                                 <div className="empty-icon-v2"><Zap size={32} /></div>
-                                <p>Aucune publication prévue</p>
-                                <button className="btn-empty-add" onClick={() => setShowPostModal(true)}>Programmer un post</button>
+                                <p>{t('cal_no_posts')}</p>
+                                <button className="btn-empty-add" onClick={() => setShowPostModal(true)}>{t('cal_schedule_btn')}</button>
                             </div>
                         )}
                     </div>
@@ -330,8 +332,8 @@ const CalendarPage = () => {
                             </div>
                         </div>
                         <div className="modal-actions">
-                            <button className="btn-text" onClick={() => setShowPostModal(false)}>Annuler</button>
-                            <button className="btn-primary social-btn" onClick={handleSchedulePost}>Planifier</button>
+                            <button className="btn-text" onClick={() => setShowPostModal(false)}>{t('cal_cancel_post')}</button>
+                            <button className="btn-primary social-btn" onClick={handleSchedulePost}>{t('cal_schedule_confirm')}</button>
                         </div>
                     </div>
                 </div>
@@ -350,3 +352,6 @@ const CalendarPage = () => {
 };
 
 export default CalendarPage;
+
+
+

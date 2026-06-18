@@ -856,8 +856,8 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
 }
 
 .nav-avatar-mini {
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--grad-intel);
   color: white;
@@ -949,6 +949,19 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
 }
 
 /* --- Layout Adjusment for Top Nav --- */
+.dashboard-layout.is-profile-page .fb-top-nav {
+  display: none !important;
+}
+
+.dashboard-layout.is-profile-page .dashboard-main {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.dashboard-layout.is-profile-page .dashboard-sidebar {
+  display: none !important;
+}
+
 .top-nav-layout .dashboard-main {
   margin-left: 0;
   margin-top: 60px;
@@ -1457,14 +1470,14 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
   }
 
   .mobile-nav-item.active .mobile-nav-icon-wrap {
-    background: rgba(0, 43, 103, 0.08);
+    background: transparent;
     border: none;
     box-shadow: none;
     transform: none;
   }
 
   html.dark-theme .mobile-nav-item.active .mobile-nav-icon-wrap {
-    background: rgba(255, 255, 255, 0.08);
+    background: transparent;
   }
 
   .mobile-nav-item.active svg {
@@ -1526,6 +1539,16 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
     top: auto;
     bottom: 4px;
     right: 2px;
+  }
+
+  .mobile-nav-png-icon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  html.dark-theme .mobile-nav-png-icon {
+    filter: invert(1) brightness(1.2);
   }
 
   /* Sidebar Overlay */
@@ -1737,6 +1760,11 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
   height: 100dvh;
   min-height: 100vh;
   min-height: 100dvh;
+}
+
+.dashboard-main.no-header-offset {
+  margin-top: 0 !important;
+  margin-left: 0 !important;
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -2816,3 +2844,205 @@ html.dark-theme .mobile-ig-sheet-logout:active {
   color: #fff;
   border: none;
 }
+
+/* ==========================================
+   BAND STYLE PREMIUM MOBILE HEADER
+   ========================================== */
+.band-top-nav-container {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  height: 48px !important;
+  padding: 0 16px !important;
+  background: transparent !important;
+  border-bottom: none !important;
+}
+
+html.dark-theme .band-top-nav-container {
+  background: transparent !important;
+  border-bottom: none !important;
+}
+
+/* Bouton + dans le coin gauche */
+.band-nav-far-left {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.band-nav-plus-btn {
+  color: #0c3366 !important;
+}
+
+html.dark-theme .band-nav-plus-btn {
+  color: #93c5fd !important;
+}
+
+/* Logo centré entre le + et les icônes */
+.band-nav-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12px;
+  cursor: pointer;
+}
+
+.band-logo-text {
+  font-family: 'Outfit', 'Inter', -apple-system, sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #0f172a; /* Sleek black exactly like band logo */
+  text-transform: lowercase;
+  transition: opacity 0.2s ease;
+}
+
+html.dark-theme .band-logo-text {
+  color: #f8fafc;
+}
+
+.band-logo-text:hover {
+  opacity: 0.8;
+}
+
+.band-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 0px;
+}
+
+.band-nav-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  color: #334155;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.dark-theme .band-nav-icon-btn {
+  color: #cbd5e1;
+}
+
+html.dark-theme .band-nav-icon-btn img {
+  filter: invert(1) brightness(1.2);
+}
+
+.band-nav-icon-btn:hover {
+  color: #000;
+  transform: scale(1.05);
+}
+
+html.dark-theme .band-nav-icon-btn:hover {
+  color: #fff;
+}
+
+.band-icon-badge-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.band-badge-dot {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #ef4444;
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+  height: 14px;
+  min-width: 14px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border: 1px solid #fff;
+}
+
+html.dark-theme .band-badge-dot {
+  border-color: #0b1220;
+}
+
+.band-profile-avatar {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+}
+
+html.dark-theme .band-profile-avatar {
+  background: #1e293b;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.band-profile-avatar:hover {
+  transform: scale(1.08);
+  border-color: #1d4ed8;
+}
+
+.band-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.band-avatar-fallback {
+  font-size: 9px;
+  font-weight: 800;
+  color: #1d4ed8;
+  letter-spacing: -0.02em;
+}
+
+html.dark-theme .band-avatar-fallback {
+  color: #38bdf8;
+}
+
+/* ==========================================
+   MINIMAL MOBILE TRANSPARENT HEADER (REVERTED TO SERIOUS BAND COPY)
+   ========================================== */
+.fb-top-nav.fb-top-nav--ig {
+  position: absolute !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+html.dark-theme .fb-top-nav.fb-top-nav--ig {
+  position: absolute !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+.band-logo-text--cursive {
+  font-family: 'Grand Hotel', 'Brush Script MT', 'Segoe Script', cursive !important;
+  font-size: 26px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  color: #0c3366 !important;
+  text-shadow: 0 1px 3px rgba(12, 51, 102, 0.08);
+  transition: opacity 0.2s ease;
+}
+
+html.dark-theme .band-logo-text--cursive {
+  color: #93c5fd !important;
+  text-shadow: 0 1px 6px rgba(147, 197, 253, 0.15);
+}
+
+
+

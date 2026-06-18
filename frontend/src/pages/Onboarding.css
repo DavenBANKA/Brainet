@@ -1,0 +1,462 @@
+/* ─── Onboarding – Dashboard Light Theme ─────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+.onboard {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f5f8ff;
+}
+
+/* ─── Subtle background decorations ──────────────────────────── */
+.onboard__clouds {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.onboard__clouds::before {
+  content: '';
+  position: absolute;
+  width: 120%;
+  height: 120%;
+  top: -10%;
+  left: -10%;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 20%, rgba(12, 51, 102, 0.03) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 70% 30%, rgba(30, 64, 175, 0.02) 0%, transparent 50%),
+    radial-gradient(ellipse 70% 40% at 50% 60%, rgba(12, 51, 102, 0.02) 0%, transparent 50%);
+  animation: cloud-drift 20s ease-in-out infinite alternate;
+}
+
+.onboard__clouds::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 50%, rgba(30, 64, 175, 0.015) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 35% at 60% 40%, rgba(12, 51, 102, 0.01) 0%, transparent 45%);
+  animation: cloud-shift 25s ease-in-out infinite alternate;
+}
+
+@keyframes cloud-drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(2%, -1%) scale(1.02); }
+  100% { transform: translate(-1%, 1%) scale(0.98); }
+}
+
+@keyframes cloud-shift {
+  0%   { opacity: 0.6; transform: translate(0, 0); }
+  50%  { opacity: 0.9; transform: translate(-1.5%, 0.5%); }
+  100% { opacity: 0.7; transform: translate(1%, -0.5%); }
+}
+
+/* ─── Glow central ────────────────────────────────────────────── */
+.onboard__glow {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 600px;
+  height: 600px;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(12, 51, 102, 0.04) 0%, rgba(30, 64, 175, 0.02) 30%, transparent 70%);
+  animation: glow-pulse 8s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+}
+
+/* ─── Step Container ──────────────────────────────────────────── */
+.onboard__step {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  padding: 0 24px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.onboard__step:has(.onboard__back) {
+  padding-top: 12px;
+}
+
+.onboard__step--enter {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.onboard__step--exit {
+  opacity: 0;
+  transform: translateY(-16px);
+}
+
+/* ─── Content (no card, directly on page) ─────────────────────── */
+.onboard__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+}
+
+/* ─── Back Button ─────────────────────────────────────────────── */
+.onboard__back {
+  position: absolute;
+  top: -32px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #536471;
+  cursor: pointer;
+  transition: color 0.2s, transform 0.15s;
+  padding: 0;
+}
+
+.onboard__back:hover {
+  color: #0f172a;
+  transform: translateX(-2px);
+}
+
+.onboard__back:active {
+  transform: translateX(0);
+}
+
+/* ─── Badge ──────────────────────────────────────────────────── */
+.onboard__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  background: rgba(12, 51, 102, 0.06);
+  color: #0c3366;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 20px;
+}
+
+/* ─── Titles ──────────────────────────────────────────────────── */
+.onboard__title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 8px;
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+
+.onboard__desc {
+  font-size: 15px;
+  color: #536471;
+  margin: 0 0 32px;
+  text-align: center;
+  max-width: 340px;
+  line-height: 1.5;
+}
+
+/* ─── Error ────────────────────────────────────────────────────── */
+.onboard__error {
+  background: rgba(239, 68, 68, 0.06);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  color: #dc2626;
+  padding: 12px 16px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 500;
+  width: 100%;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* ─── Fields ──────────────────────────────────────────────────── */
+.onboard__fields {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.onboard__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.onboard__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.onboard__field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.01em;
+}
+
+.onboard__field input,
+.onboard__field select {
+  padding: 14px 16px;
+  border: 1.5px solid rgba(15, 23, 42, 0.1);
+  border-radius: 50px;
+  font-size: 15px;
+  background: #ffffff;
+  color: #0f172a;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.onboard__field input::placeholder {
+  color: rgba(83, 100, 113, 0.5);
+}
+
+.onboard__field input:focus,
+.onboard__field select:focus {
+  border-color: #0c3366;
+  box-shadow: 0 0 0 3px rgba(12, 51, 102, 0.08);
+}
+
+.onboard__field select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* ─── Pseudo Input ────────────────────────────────────────────── */
+.onboard__pseudo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.onboard__pseudo-at {
+  position: absolute;
+  left: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #536471;
+  pointer-events: none;
+}
+
+.onboard__pseudo-wrap input {
+  padding-left: 34px;
+  padding-right: 44px;
+  font-size: 15px;
+}
+
+.onboard__pseudo-ic {
+  position: absolute;
+  right: 16px;
+}
+
+.onboard__pseudo-ic--ok { color: #16a34a; }
+.onboard__pseudo-ic--err { color: #dc2626; }
+
+.onboard__pseudo-fb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 6px;
+  padding: 0 4px;
+}
+
+.onboard__pseudo-fb.ok { color: #16a34a; }
+.onboard__pseudo-fb.err { color: #dc2626; }
+.onboard__pseudo-fb.checking { color: #536471; }
+
+.onboard__spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(83, 100, 113, 0.2);
+  border-top-color: #0c3366;
+  border-radius: 50%;
+  animation: sp 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes sp {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Terms ────────────────────────────────────────────────────── */
+.onboard__terms {
+  width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-bottom: 24px;
+}
+
+.onboard__terms article {
+  padding: 0;
+}
+
+.onboard__terms h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 20px 0 6px;
+}
+
+.onboard__terms h4:first-child { margin-top: 0; }
+
+.onboard__terms p {
+  font-size: 14px;
+  color: #536471;
+  line-height: 1.7;
+  margin: 0 0 10px;
+}
+
+.onboard__terms::-webkit-scrollbar { width: 4px; }
+.onboard__terms::-webkit-scrollbar-track { background: transparent; }
+.onboard__terms::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.1); border-radius: 2px; }
+
+/* ─── Button ──────────────────────────────────────────────────── */
+.onboard__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 16px 24px;
+  margin-top: 32px;
+  border: none;
+  border-radius: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #0c3366;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+  box-shadow: 0 2px 8px rgba(12, 51, 102, 0.15);
+}
+
+.onboard__btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(12, 51, 102, 0.2);
+  background: #0a2a55;
+}
+
+.onboard__btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.onboard__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ─── Welcome ──────────────────────────────────────────────────── */
+.onboard__welcome {
+  text-align: center;
+  animation: welcome-in 0.8s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+@keyframes welcome-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.onboard__welcome-logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  margin-bottom: 32px;
+}
+
+.onboard__welcome-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+}
+
+.onboard__welcome-sub {
+  font-size: 16px;
+  color: #536471;
+  margin: 0 0 24px;
+  font-weight: 400;
+}
+
+.onboard__welcome-sub strong {
+  color: #0c3366;
+  font-weight: 600;
+}
+
+.onboard__welcome-pseudo {
+  font-size: 20px;
+  font-weight: 600;
+  color: #0c3366;
+  display: inline-block;
+  letter-spacing: 0.01em;
+}
+
+/* ─── Branding ────────────────────────────────────────────────── */
+.onboard__brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: rgba(83, 100, 113, 0.5);
+  font-weight: 500;
+  margin-top: 40px;
+}
+
+.onboard__brand img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  opacity: 0.4;
+}
+
+/* ─── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .onboard__content,
+  .onboard__welcome-inner {
+    padding: 0;
+  }
+
+  .onboard__row {
+    grid-template-columns: 1fr;
+  }
+
+  .onboard__title {
+    font-size: 24px;
+  }
+
+  .onboard__welcome-title {
+    font-size: 26px;
+  }
+}

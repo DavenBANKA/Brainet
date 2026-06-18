@@ -8,6 +8,9 @@ export function looksLikeEmail(str) {
 
 export function getUserDisplayName(user) {
   if (!user) return 'Utilisateur';
+  // Prioritize pseudo (username) over real name
+  const un = user.username;
+  if (un != null && String(un).trim() !== '') return String(un).trim();
   const fn = user.firstName ?? user.first_name;
   const ln = user.lastName ?? user.last_name;
   if (fn != null && String(fn).trim() !== '') {
@@ -20,6 +23,9 @@ export function getUserDisplayName(user) {
 
 export function getUserAliasSlug(user) {
   if (!user) return 'utilisateur';
+  // Prioritize pseudo
+  const un = user.username;
+  if (un != null && String(un).trim() !== '') return String(un).trim().toLowerCase();
   const fn = user.firstName || user.first_name || '';
   const ln = user.lastName || user.last_name || '';
   let fullName = '';

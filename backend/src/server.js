@@ -15,30 +15,22 @@ const uploadsLegacyDir = path.resolve(__dirname, '../../public/uploads');
 const uploadsRootLegacyDir = path.resolve(__dirname, '../../../public/uploads');
 const enableAiBackgroundJobs = (process.env.ENABLE_AI_BACKGROUND_JOBS || 'true').toLowerCase() === 'true';
 
-// Middleware
 app.use(cors());
-app.use(express.json());
-
+app.use(express.json({ limit: '500mb' }));
+app.use(express.urlencoded({ extended: true, limit: '500mb' }));
 
 import uploadRoutes from './routes/uploadRoutes.js';
 import gamificationRoutes from './routes/gamificationRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
-import onboardingRoutes from './routes/onboardingRoutes.js';
-import courseRoutes from './routes/courseRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
-import moduleRoutes from './routes/moduleRoutes.js';
-import evaluationRoutes from './routes/evaluationRoutes.js';
-import examRoutes from './routes/examRoutes.js';
-import certificateRoutes from './routes/certificateRoutes.js';
 import statsRoutes from './routes/statsRoutes.js';
 import aiChatRoutes from './routes/aiChatRoutes.js';
-import dailyCourseRoutes from './routes/dailyCourseRoutes.js';
-import evaluationSystemRoutes from './routes/evaluationSystemRoutes.js';
-import certificateSystemRoutes from './routes/certificateSystemRoutes.js';
+import aiOllamaRoutes from './routes/aiOllamaRoutes.js';
 import organizationRoutes from './routes/organizationRoutes.js';
 import superAdminRoutes from './routes/superAdminRoutes.js';
 import socialRoutes from './routes/socialRoutes.js';
+import spaceRoutes from './routes/spaceRoutes.js';
 import constellationRoutes from './routes/constellationRoutes.js';
 import messagingRoutes from './routes/messagingRoutes.js';
 import favoritesRoutes from './routes/favoritesRoutes.js';
@@ -49,14 +41,13 @@ import fluxRoutes from './routes/fluxRoutes.js';
 import badgeRoutes from './routes/badgeRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import postOpenGraphRoutes from './routes/postOpenGraphRoutes.js';
+import sitemapRoutes from './routes/sitemapRoutes.js';
 import ogImageRoutes from './routes/ogImageRoutes.js';
 import pushRoutes from './routes/pushRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
-import { progressiveModuleGenerator } from './services/progressiveModuleGenerator.js';
-import { dailyCourseGenerator } from './services/dailyCourseGenerator.js';
-import { evaluationSystemService } from './services/evaluationSystemService.js';
+import liveRoutes from './routes/liveRoutes.js';
+import recommendationRoutes from './routes/recommendationRoutes.js';
 import { getPostgresHealth, isPostgresConfigured } from './config/postgres.js';
-
 
 // ...
 
@@ -69,46 +60,29 @@ if (uploadsRootLegacyDir !== uploadsStaticDir && uploadsRootLegacyDir !== upload
   app.use('/uploads', express.static(uploadsRootLegacyDir));
 }
 
-// Open Graph (prévisualisations WhatsApp / réseaux) — HTML statique pour /post/:id et /social?post=
+// SEO & Open Graph
 app.use(postOpenGraphRoutes);
-
-// Open Graph Image Generator
+app.use(sitemapRoutes);
 app.use('/api', ogImageRoutes);
 
-// Routes
 app.get('/api', (req, res) => {
-  res.json({ 
-    status: 'OK', 
-    message: 'Brainet API', 
-    version: '1.0.0',
-    endpoints: {
-      health: '/api/health',
-      auth: '/api/auth'
-    }
-  });
+  res.json({ status: 'OK', message: 'Brainet API', version: '1.0.0' });
 });
 
 app.use('/api/auth', authRoutes);
-app.use('/api/upload', uploadRoutes); // Register upload route
+app.use('/api/upload', uploadRoutes);
 app.use('/api/gamification', gamificationRoutes);
-app.use('/api/analytics', analyticsRoutes); // <--- Added Analytics Routes
-app.use('/api/onboarding', onboardingRoutes);
-app.use('/api/courses', courseRoutes);
+app.use('/api/analytics', analyticsRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/push', pushRoutes);
 app.use('/api/public', publicRoutes);
-app.use('/api/modules', moduleRoutes);
-app.use('/api/evaluations', evaluationRoutes);
-app.use('/api/exams', examRoutes);
-app.use('/api/certificates', certificateRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/ai', aiChatRoutes);
-app.use('/api/daily-course', dailyCourseRoutes);
-app.use('/api/evaluation-system', evaluationSystemRoutes);
-app.use('/api/certificate-system', certificateSystemRoutes);
+app.use('/api/ai/ollama', aiOllamaRoutes);
 app.use('/api/organization', organizationRoutes);
 app.use('/api/admin', superAdminRoutes);
 app.use('/api/social', socialRoutes);
+app.use('/api/spaces', spaceRoutes);
 app.use('/api/constellation', constellationRoutes);
 app.use('/api/messages', messagingRoutes);
 app.use('/api/favorites', favoritesRoutes);
@@ -118,10 +92,11 @@ app.use('/api/announcements', announcementRoutes);
 app.use('/api/flux', fluxRoutes);
 app.use('/api/badges', badgeRoutes);
 app.use('/api/social/search', searchRoutes);
+app.use('/api/live', liveRoutes);
+app.use('/api/recommendations', recommendationRoutes);
 
-// Route de test
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'API de formation en ligne' });
+  res.json({ status: 'OK' });
 });
 
 app.get('/api/health/postgres', async (req, res) => {
@@ -136,10 +111,7 @@ if (fs.existsSync(path.join(followingBuildPath, 'index.html'))) {
   app.use('/following', express.static(followingBuildPath, { index: 'index.html' }));
 }
 
-/**
- * Un seul processus (API + build CRA) : WhatsApp / LinkedIn reçoivent le HTML OG sur /post/:id.
- * Activer : SERVE_SPA=1 et build le frontend ; option FRONTEND_BUILD_PATH ( défaut ../../frontend/build ).
- */
+// SPA
 const serveSpa = process.env.SERVE_SPA === '1' || process.env.SERVE_SPA === 'true';
 const frontendBuildPath = process.env.FRONTEND_BUILD_PATH
   ? path.resolve(process.cwd(), process.env.FRONTEND_BUILD_PATH)
@@ -153,31 +125,16 @@ if (serveSpa && fs.existsSync(path.join(frontendBuildPath, 'index.html'))) {
       if (err) next(err);
     });
   });
-  console.log(`📦 SPA servie depuis ${frontendBuildPath} (SERVE_SPA=1) — /post/:id → Open Graph puis routes React`);
 }
 
 app.listen(PORT, () => {
-  console.log(`🚀 Serveur démarré sur le port ${PORT}`);
-
-  if (enableAiBackgroundJobs) {
-    // Démarrer la génération progressive des modules en arrière-plan
-    progressiveModuleGenerator.startPeriodicCheck();
-  } else {
-    console.log('⏸️ ENABLE_AI_BACKGROUND_JOBS=false : génération progressive IA désactivée');
-  }
-
-  // Garder la génération quotidienne active
-  dailyCourseGenerator.startDailyGeneration();
-
-  // Démarrer le nettoyage périodique des notifications expirées
-  evaluationSystemService.startPeriodicCleanup();
+  console.log(`Brainet API démarré sur le port ${PORT}`);
 });
 
-// Éviter le crash du serveur en cas d'erreurs non gérées
-process.on('unhandledRejection', (reason, promise) => {
-  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled Rejection:', reason);
 });
 
 process.on('uncaughtException', (err) => {
-  console.error('Uncaught Exception thrown:', err);
+  console.error('Uncaught Exception:', err);
 });

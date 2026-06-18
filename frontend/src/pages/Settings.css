@@ -592,12 +592,16 @@ html.dark-theme .settings-avatar-badge {
 }
 
 html.dark-theme .settings-sidebar-container {
-  background: #0f172a;
-  border-right-color: rgba(255, 255, 255, 0.05);
+  background: #000000;
+  border-right-color: rgba(255, 255, 255, 0.08);
 }
 
 html.dark-theme .settings-main-panel {
-  background: #0f172a;
+  background: #000000;
+}
+
+html.dark-theme .settings-content-v2 {
+  background: #000000;
 }
 
 html.dark-theme .desktop-sidebar .settings-menu-item:hover {
@@ -605,24 +609,24 @@ html.dark-theme .desktop-sidebar .settings-menu-item:hover {
 }
 
 html.dark-theme .desktop-sidebar .settings-menu-item.active {
-  background: rgba(59, 130, 246, 0.15);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 html.dark-theme .settings-security-status-desktop {
-  background: rgba(16, 185, 129, 0.1);
+  background: rgba(255, 255, 255, 0.04);
 }
 
-/* --- Thème sombre existant ajusté --- */
-html.dark-theme .settings-header-v2 { background: var(--bg-tertiary); }
-html.dark-theme .settings-back-btn { background: rgba(255, 255, 255, 0.05); }
-html.dark-theme .settings-menu-item:active { background: rgba(255, 255, 255, 0.03); }
-html.dark-theme .settings-avatar-container { background: #1e293b; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); }
-html.dark-theme .settings-avatar-badge { border-color: #1e293b; }
+/* --- Thème sombre noir ciré --- */
+html.dark-theme .settings-header-v2 { background: #000000; }
+html.dark-theme .settings-back-btn { background: rgba(255, 255, 255, 0.04); }
+html.dark-theme .settings-menu-item:active { background: rgba(255, 255, 255, 0.04); }
+html.dark-theme .settings-avatar-container { background: #0a0a0a; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8); }
+html.dark-theme .settings-avatar-badge { border-color: #000000; }
 html.dark-theme .settings-input-group input, 
-html.dark-theme .settings-input-group textarea { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.05); }
-html.dark-theme .settings-input-group input:focus { background: rgba(255, 255, 255, 0.05); }
-html.dark-theme .option-choices { background: rgba(255, 255, 255, 0.05); }
-html.dark-theme .choice-pill.active { background: rgba(255, 255, 255, 0.1); color: white; }
-html.dark-theme .settings-info-card { background: rgba(59, 130, 246, 0.1); }
-html.dark-theme .settings-info-card p { color: #93c5fd; }
+html.dark-theme .settings-input-group textarea { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08); color: #ffffff; }
+html.dark-theme .settings-input-group input:focus { background: rgba(255, 255, 255, 0.06); }
+html.dark-theme .option-choices { background: rgba(255, 255, 255, 0.04); }
+html.dark-theme .choice-pill.active { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+html.dark-theme .settings-info-card { background: rgba(255, 255, 255, 0.04); }
+html.dark-theme .settings-info-card p { color: #e2e8f0; }
 html.dark-theme .settings-menu-logout { background: rgba(239, 68, 68, 0.1); }

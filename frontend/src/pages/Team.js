@@ -1,97 +1,60 @@
 import React from 'react';
-import { Users as UsersRound, Brain, BookOpen, Sparkles, ArrowRight, ShieldCheck, Cpu } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import PublicNav from '../components/PublicNav';
-import PublicLegalStrip from '../components/PublicLegalStrip';
 import SEO from '../components/SEO';
-import './SolutionPages.css';
+import PublicLegalStrip from '../components/PublicLegalStrip';
 
 const Team = () => {
-  const navigate = useNavigate();
-
   return (
-    <div className="solution-page-pro">
-      <SEO 
-        title="Notre Équipe"
-        description="L'équipe Brainet : une coalition mondiale de chercheurs, pédagogues et ingénieurs dédiés à votre ascension. Experts en IA, ingénierie pédagogique et design d'expérience."
+    <div className="legal-page">
+      <SEO
+        title="Notre Équipe | Brainet"
+        description="L'équipe Brainet : une coalition mondiale d'ingénieurs, de créateurs et de chercheurs dédiés à votre expérience."
         url="https://www.lebrainet.com/team"
       />
-      <PublicNav />
+      <div className="legal-page__inner">
+        <header className="legal-page__hero">
+          <div className="legal-page__hero-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h1>Notre Équipe</h1>
+          <p className="legal-page__hero-sub">L'intelligence derrière la Technologie</p>
+        </header>
 
-      {/* 'º ELITE HERO TEAM */}
-      <header className="solution-hero-hq">
-        <div className="hq-bg-mask">
-          <img src="/c.jpg" alt="Expert Team" className="hq-img-bg" />
-          <div className="hq-gradient-mask"></div>
-        </div>
-        <div className="container-hq">
-          <div className="badge-hq-elite">
-            <UsersRound size={12} />
-            <span>COLLECTIF D'EXPERTS</span>
-          </div>
-          <h1>L'intelligence derrière la <span>Technologie</span>.</h1>
-          <p className="hq-lead">Une coalition mondiale de chercheurs, pédagogues et ingénieurs dédiés é  votre ascension.</p>
-        </div>
-      </header>
+        <section className="legal-page__section">
+          <h2>Collectif d'Experts</h2>
+          <p>Une coalition mondiale d'ingénieurs, de créateurs et de chercheurs dédiés à votre expérience. Chaque aspect de votre parcours Brainet est le fruit d'une collaboration entre les esprits les plus brillants des secteurs technologique et créatif.</p>
+        </section>
 
-      {/* 🏗️ EXPERTISE DEPARTMENTS */}
-      <section className="strategy-section-hq">
-        <div className="container-hq">
-          <div className="strategy-text" style={{ maxWidth: '800px', margin: '0 auto 6rem', textAlign: 'center' }}>
-            <div className="tag-pro">COEUR D'INGéNIERIE</div>
-            <h2>Une synergie multidisciplinaire <span>d'exception</span>.</h2>
-            <p>Chaque aspect de votre parcours Brainet est le fruit d'une collaboration entre les esprits les plus brillants des secteurs technologique et académique.</p>
-          </div>
-
-          <div className="bento-matrix-pro" style={{ gridTemplateRows: 'auto' }}>
-            {/* Dept 1 */}
-            <div className="bm-card">
-              <div className="icon-badge-pro blue"><Cpu size={32} /></div>
-              <h4>IA & Systèmes</h4>
-              <p>Conception des algorithmes souverains et de l'architecture centrale Brainet-Guard.</p>
+        <section className="legal-page__section">
+          <h2>Départements d'Expertise</h2>
+          <div className="legal-page__grid">
+            <div className="legal-page__card">
+              <h3>IA & Systèmes</h3>
+              <p>Conception des algorithmes souverains et de l'architecture centrale de Brainet.</p>
             </div>
-
-            {/* Dept 2 */}
-            <div className="bm-card">
-              <div className="icon-badge-pro purple"><BookOpen size={32} /></div>
-              <h4>Ingénierie Pédagogique</h4>
-              <p>Structure des parcours de haute fidélité basés sur les sciences cognitives.</p>
+            <div className="legal-page__card">
+              <h3>Produit & Expérience</h3>
+              <p>Conception des parcours utilisateur et des fonctionnalités basées sur les comportements sociaux.</p>
             </div>
-
-            {/* Dept 3 */}
-            <div className="bm-card">
-              <div className="icon-badge-pro orange"><Sparkles size={32} /></div>
-              <h4>Design d'Expérience</h4>
-              <p>Interface et interactions haute résolution pour un focus cognitif maximal.</p>
+            <div className="legal-page__card">
+              <h3>Design d'Expérience</h3>
+              <p>Interface et interactions haute résolution pour une navigation fluide et intuitive.</p>
             </div>
-
-            {/* Dept 4 */}
-            <div className="bm-card">
-              <div className="icon-badge-pro green"><ShieldCheck size={32} /></div>
-              <h4>Gouvernance & Audit</h4>
-              <p>Garantie du respect des standards académiques mondiaux et de la cybersécurité.</p>
+            <div className="legal-page__card">
+              <h3>Gouvernance & Audit</h3>
+              <p>Garantie du respect des standards internationaux et de la cybersécurité.</p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* '  TEAM CTA */}
-      <section className="vision-cta-hq">
-        <div className="container-hq">
-          <div className="cta-box-glass">
-            <h3>Envie de rejoindre le collectif ?</h3>
-            <p>Nous recherchons en permanence des talents souverains pour bé¢tir le futur de la connaissance.</p>
-            <button className="premium-button ripple" onClick={() => navigate('/contact')}>
-              Explorer les opportunités <ArrowRight size={20} />
-            </button>
+        <section className="legal-page__section">
+          <h2>Nous Rejoindre</h2>
+          <p>Nous recherchons en permanence des talents pour bâtir le futur des connexions professionnelles.</p>
+          <div className="legal-page__footer-contact">
+            <p>Candidatures : <a href="mailto:contact@lebrainet.com">contact@lebrainet.com</a></p>
           </div>
-        </div>
-      </section>
-
+        </section>
+      </div>
       <PublicLegalStrip />
     </div>
   );
 };
 
 export default Team;
-

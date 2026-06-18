@@ -1,906 +1,481 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
-import {
-    Camera,
-    MapPin,
-    Edit2,
-    Users,
-    Info,
-    X,
-    MessageSquare,
-    Eye,
-    Globe,
-    ShieldCheck,
-    ExternalLink,
-    Plus,
-    UserCircle,
-    BarChart3,
-    Zap
-} from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import SocialFeed from '../components/SocialFeed';
+import { Camera, MapPin, Edit2, UserPlus, UserCheck, Settings, MoreVertical, X, Share2, Link, Mail, Copy, Check, Info, Trash2, Video, FileText, Layers } from 'lucide-react';
+import axios from 'axios';
+import { getImageUrl, getAvatarUrl } from '../utils/imageUtils';
 import BadgeIcon from '../components/BadgeIcon';
-import { getImageUrl } from '../utils/imageUtils';
-
 import './Profile.css';
 
 const Profile = () => {
-    const { user, updateUser, refreshUserProfile } = useAuth();
+    const { user, updateUser } = useAuth();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const targetUserIdFromQuery = searchParams.get('user');
     const isOwnProfile = !targetUserIdFromQuery || targetUserIdFromQuery === user?.id;
     const profileUserId = targetUserIdFromQuery || user?.id;
 
-    const [isEditing, setIsEditing] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const [activeTab, setActiveTab] = useState('photos');
+    const [loading, setLoading] = useState(true);
     const [targetUser, setTargetUser] = useState(null);
+    const [posts, setPosts] = useState([]);
     const [isFollowing, setIsFollowing] = useState(false);
-    const [stats, setStats] = useState({
-        followersCount: 0,
-        followingCount: 0,
-        postsCount: 0
-    });
-    const [suggestedProfiles, setSuggestedProfiles] = useState([]);
-    const [activeTab, setActiveTab] = useState('posts');
-    const [relationships, setRelationships] = useState([]);
-    const [loadingRelationships, setLoadingRelationships] = useState(false);
-    const [showSuggestionsModal, setShowSuggestionsModal] = useState(false);
-    const [allSuggestions, setAllSuggestions] = useState([]);
-    const [pageNotice, setPageNotice] = useState(null);
-    const pageNoticeTimerRef = useRef(null);
-
-    const showPageNotice = (message, tone = 'success') => {
-        if (pageNoticeTimerRef.current) clearTimeout(pageNoticeTimerRef.current);
-        setPageNotice({ message, tone });
-        pageNoticeTimerRef.current = setTimeout(() => setPageNotice(null), 3500);
-    };
-
+    const [followLoading, setFollowLoading] = useState(false);
+    const [stats, setStats] = useState({ followersCount: 0, followingCount: 0, postsCount: 0 });
     const [profileData, setProfileData] = useState({
-        firstName: '',
-        lastName: '',
-        headline: '',
-        location: 'Togo',
-        bio: '',
-        badge_type: null,
-        cover_url: null
+        firstName: '', lastName: '', headline: '', location: '',
+        bio: '', badge_type: null, avatar_url: null, cover_url: null, username: null
     });
+    const coverInputRef = useRef(null);
+    const [lightbox, setLightbox] = useState(null);
+    // Invite sheet state
+    const [showInvite, setShowInvite] = useState(false);
+    const [copied, setCopied] = useState(false);
 
     useEffect(() => {
-        if (user && isOwnProfile) {
-            setProfileData({
-                firstName: user.first_name || user.firstName || '',
-                lastName: user.last_name || user.lastName || '',
-                headline: user.headline || '',
-                location: user.location || 'Togo',
-                bio: user.bio || '',
-                badge_type: user.badge_type || null,
-                cover_url: user.cover_url || null
-            });
-        }
-    }, [user, isOwnProfile]);
-
-    useEffect(() => {
-        fetchProfileStats();
-    }, [profileUserId]);
-
-    useEffect(() => {
-        if (activeTab !== 'posts') {
-            fetchRelationships();
-        }
-    }, [activeTab, profileUserId, user?.id]);
-
-    const fetchProfileStats = async () => {
-        if (!profileUserId) return;
-
-        try {
-            const [socialRes, popularRes] = await Promise.all([
-                axios.get(`/social/profile/${profileUserId}${!isOwnProfile ? `?viewerId=${user?.id}` : ''}`),
-                axios.get('/students/popular').catch(() => ({ data: [] }))
-            ]);
-
-            if (socialRes.data) {
-                setTargetUser(socialRes.data);
-                setIsFollowing(socialRes.data.isFollowing);
-                if (!isOwnProfile) {
+        const fetchProfile = async () => {
+            if (!profileUserId) return;
+            setLoading(true);
+            try {
+                const res = await axios.get(`/social/profile/${profileUserId}${!isOwnProfile ? `?viewerId=${user?.id}` : ''}`);
+                if (res.data) {
+                    setTargetUser(res.data);
+                    setIsFollowing(res.data.isFollowing || false);
+                    const s = res.data.settings && typeof res.data.settings === 'object' ? res.data.settings : {};
                     setProfileData({
-                        firstName: socialRes.data.first_name || socialRes.data.firstName || '',
-                        lastName: socialRes.data.last_name || socialRes.data.lastName || '',
-                        headline: socialRes.data.headline || '',
-                        location: socialRes.data.location || 'Togo',
-                        bio: socialRes.data.bio || '',
-                        badge_type: socialRes.data.badge_type || null,
-                        cover_url: socialRes.data.cover_url || null
+                        firstName: res.data.first_name || '',
+                        lastName: res.data.last_name || '',
+                        headline: res.data.headline || '',
+                        location: res.data.location || '',
+                        bio: res.data.bio || '',
+                        badge_type: res.data.badge_type || null,
+                        avatar_url: res.data.avatar_url || null,
+                        cover_url: res.data.cover_url || null,
+                        username: s.username || null
                     });
+                    setStats({
+                        followersCount: res.data.stats?.followersCount || 0,
+                        followingCount: res.data.stats?.followingCount || 0,
+                        postsCount: res.data.stats?.postsCount || 0
+                    });
+                    const postsRes = await axios.get(`/social/feed?profileUserId=${profileUserId}`);
+                    if (postsRes.data) setPosts(postsRes.data);
                 }
+            } catch (error) {
+                console.error('Error fetching profile:', error);
+            } finally {
+                setLoading(false);
             }
+        };
+        fetchProfile();
+    }, [profileUserId, isOwnProfile, user?.id]);
 
-            setStats({
-                followersCount: socialRes.data?.stats?.followersCount || 0,
-                followingCount: socialRes.data?.stats?.followingCount || 0,
-                postsCount: socialRes.data?.stats?.postsCount || 0
-            });
+    // Fermer lightbox avec Escape
+    useEffect(() => {
+        if (!lightbox && !showInvite) return;
+        const onKey = (e) => {
+            if (e.key === 'Escape') { setLightbox(null); setShowInvite(false); }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [lightbox, showInvite]);
 
-            const popular = Array.isArray(popularRes.data) ? popularRes.data : [];
-            setSuggestedProfiles(
-                popular.filter((s) => String(s.id) !== String(profileUserId))
-            );
-        } catch (error) {
-            console.error('Error fetching profile stats:', error);
-        }
-    };
+    const siteUrl = process.env.REACT_APP_PUBLIC_URL || process.env.REACT_APP_API_URL?.replace('/api', '') || 'https://www.lebrainet.com';
+    const profileUrl = `${siteUrl}/dashboard/profile?user=${profileUserId}`;
 
-    const fetchRelationships = async () => {
-        if (!profileUserId) return;
-        setLoadingRelationships(true);
+    const handleCopyLink = async () => {
         try {
-            const viewerQ = user?.id ? `?viewerId=${encodeURIComponent(user.id)}` : '';
-            const endpoint =
-                activeTab === 'followers'
-                    ? `/social/followers/${profileUserId}/student${viewerQ}`
-                    : `/social/following/${profileUserId}/student${viewerQ}`;
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(profileUrl);
+            } else {
+                // Fallback pour HTTP (dev local)
+                const ta = document.createElement('textarea');
+                ta.value = profileUrl;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch { /* ignore */ }
+    };
 
-            const { data } = await axios.get(endpoint);
-            setRelationships(data || []);
-        } catch (error) {
-            console.error('Error fetching relationships:', error);
-            setRelationships([]);
-        } finally {
-            setLoadingRelationships(false);
+    const handleShareNative = async () => {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: `${fullName} sur Brainet`,
+                    text: `Rejoins ${fullName} sur Brainet !`,
+                    url: profileUrl
+                });
+            } catch { /* ignore */ }
+        } else {
+            handleCopyLink();
         }
     };
 
-    const fetchAllSuggestions = async () => {
-        try {
-            const { data } = await axios.get('/students/popular');
-            const list = Array.isArray(data) ? data : [];
-            setAllSuggestions(list.filter((s) => String(s.id) !== String(profileUserId)));
-        } catch (error) {
-            console.error('Error fetching all suggestions:', error);
-            setAllSuggestions([]);
-        }
-    };
-
-    const handleShowAllSuggestions = () => {
-        setShowSuggestionsModal(true);
-        fetchAllSuggestions();
-    };
-
-    const handleTabChange = (tab) => {
-        setActiveTab(tab);
-    };
-
-    const handleFollowFromList = async (targetId, targetType) => {
-        try {
-            await axios.post('/social/follow', {
-                followerId: user.id,
-                followerType: 'student',
-                followingId: targetId,
-                followingType: targetType || 'student'
-            });
-            fetchRelationships();
-            fetchProfileStats();
-        } catch (error) {
-            console.error('Error following:', error);
-        }
+    const handleShareEmail = () => {
+        const subject = encodeURIComponent(`Rejoins ${fullName} sur Brainet`);
+        const body = encodeURIComponent(`Salut !\n\nJe t'invite à rejoindre Brainet et à suivre ${fullName}.\n\nClique ici : ${profileUrl}`);
+        window.open(`mailto:?subject=${subject}&body=${body}`);
     };
 
     const handleToggleFollow = async () => {
+        if (!user || followLoading) return;
+        setFollowLoading(true);
         try {
             const { data } = await axios.post('/social/follow', {
-                followerId: user.id,
-                followerType: 'student',
-                followingId: profileUserId,
-                followingType: 'student'
+                followerId: user.id, followerType: 'student',
+                followingId: profileUserId, followingType: 'student'
             });
             setIsFollowing(data.followed);
-            if (data.stats) {
-                setStats((prev) => ({
-                    ...prev,
-                    followersCount: data.stats.followersCount,
-                    followingCount: data.stats.followingCount,
-                    postsCount: data.stats.postsCount
-                }));
-            } else {
-                fetchProfileStats();
-            }
-        } catch (error) {
-            console.error('Error following:', error);
-        }
+            setStats(prev => ({ ...prev, followersCount: data.stats?.followersCount ?? prev.followersCount }));
+        } catch (err) { console.error('Follow error:', err); }
+        finally { setFollowLoading(false); }
     };
 
-    const handleAvatarChange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const formData = new FormData();
-        formData.append('userId', user.id);
-        formData.append('userType', 'student');
-        formData.append('avatar', file);
+    const handleDeletePost = async (e, postId) => {
+        e.stopPropagation();
+        if (!window.confirm('Voulez-vous vraiment supprimer ce post ?')) return;
 
         try {
-            setLoading(true);
-            const res = await axios.post('/upload/avatar', formData);
-            const updatedUser = { ...user, avatar_url: res.data.url };
-            updateUser(updatedUser);
-            showPageNotice('Photo de profil mise à jour.', 'success');
-        } catch (error) {
-            console.error('Avatar upload failed', error);
-            const msg =
-                error.response?.data?.error ||
-                'Erreur lors de la mise à jour de la photo.';
-            showPageNotice(msg, 'error');
-        } finally {
-            setLoading(false);
+            await axios.delete(`/social/posts/${postId}?userId=${user.id}&userType=student`);
+            setPosts(prev => prev.filter(p => p.id !== postId));
+            // Le compteur d'affichage utilise posts.length, donc il se mettra à jour automatiquement
+        } catch (err) {
+            console.error('Delete post error:', err);
+            alert('Erreur lors de la suppression du post');
         }
     };
 
     const handleCoverChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-
-        const formData = new FormData();
-        formData.append('userId', user.id);
-        formData.append('userType', 'student');
-        formData.append('cover', file);
-
+        const fd = new FormData();
+        fd.append('userId', user.id);
+        fd.append('userType', 'student');
+        fd.append('cover', file);
         try {
-            setLoading(true);
-            const res = await axios.post('/upload/cover', formData);
-            const updatedUser = { ...user, cover_url: res.data.url };
-            updateUser(updatedUser);
-            showPageNotice('Image de couverture mise à jour.', 'success');
-        } catch (error) {
-            console.error('Cover upload failed', error);
-            const msg =
-                error.response?.data?.error ||
-                "Erreur lors de la mise à jour de l'image de couverture.";
-            showPageNotice(msg, 'error');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleSaveProfile = async () => {
-        try {
-            setLoading(true);
-            await axios.post('/social/profile/update', {
-                userId: user.id,
-                userType: 'student',
-                first_name: profileData.firstName,
-                last_name: profileData.lastName,
-                bio: profileData.bio,
-                headline: profileData.headline,
-                location: profileData.location
-            });
-
-            // Rafraîchir le profil depuis le serveur pour s'assurer que les données sont à jour
-            const refreshedProfile = await refreshUserProfile();
-            
-            // Mettre à jour les données locales avec les données fraîches du serveur
-            if (refreshedProfile) {
-                setProfileData({
-                    firstName: refreshedProfile.first_name || refreshedProfile.firstName || '',
-                    lastName: refreshedProfile.last_name || refreshedProfile.lastName || '',
-                    bio: refreshedProfile.bio || '',
-                    headline: refreshedProfile.headline || '',
-                    location: refreshedProfile.location || ''
-                });
+            const res = await axios.post('/upload/cover', fd);
+            if (res.data?.url) {
+                setProfileData(prev => ({ ...prev, cover_url: res.data.url }));
+                updateUser({ cover_url: res.data.url });
             }
-            
-            setIsEditing(false);
-            showPageNotice('Profil mis à jour.', 'success');
-        } catch (error) {
-            console.error('Profile update failed', error);
-            showPageNotice('Erreur lors de la mise à jour du profil.', 'error');
-        } finally {
-            setLoading(false);
+        } catch (err) { console.error(err); }
+    };
+
+    if (loading && !targetUser) {
+        return <div className="pf-loading"><div className="pf-loading-spinner" /></div>;
+    }
+
+    const avatarUrl = profileData.avatar_url ? getImageUrl(profileData.avatar_url) : null;
+    const coverUrl  = profileData.cover_url  ? getImageUrl(profileData.cover_url)  : null;
+    const initials  = `${profileData.firstName?.[0] || ''}${profileData.lastName?.[0] || ''}`.toUpperCase() || '?';
+    const fullName  = `${profileData.firstName} ${profileData.lastName}`.trim();
+
+    // Helper pour extraire la miniature d'un post
+    const getPostThumb = (post) => {
+        let url = post.media_url;
+        const type = post.media_type;
+
+        // Extraction d'URL si c'est du JSON
+        if (url && typeof url === 'string' && (url.startsWith('{') || url.startsWith('['))) {
+            try {
+                const parsed = JSON.parse(url);
+                if (parsed.url) url = parsed.url;
+                else if (Array.isArray(parsed) && parsed[0]) {
+                    url = typeof parsed[0] === 'string' ? parsed[0] : parsed[0].url;
+                }
+                else if (parsed.slides && Array.isArray(parsed.slides) && parsed.slides[0]?.mediaUrl) {
+                    const firstSlide = parsed.slides[0];
+                    url = firstSlide.mediaUrl;
+                    if (typeof url === 'string' && (url.startsWith('{') || url.startsWith('['))) {
+                        const inner = JSON.parse(url);
+                        url = inner.url || (Array.isArray(inner) ? (typeof inner[0] === 'string' ? inner[0] : inner[0].url) : null);
+                    }
+                }
+            } catch (e) { }
         }
+
+        if (type === 'video' || (typeof url === 'string' && /\.(mp4|webm|mov|avi)$/i.test(url))) {
+            return { type: 'video', src: getAvatarUrl(url) };
+        }
+        if (type === 'images' || type === 'album' || (url && typeof url === 'string' && (url.includes('slides') || url.includes('parentAlbumId')))) {
+            return { type: 'album', src: getAvatarUrl(url) };
+        }
+        if (type === 'document') {
+            return { type: 'doc' };
+        }
+        if (url) {
+            return { type: 'image', src: getAvatarUrl(url) };
+        }
+        return { type: 'text', content: post.content };
     };
 
-    const getInitials = () => {
-        return `${profileData.firstName?.[0] || 'U'}${profileData.lastName?.[0] || ''}`.toUpperCase();
-    };
-
-    const generateAlias = () => {
-        const firstName = profileData.firstName?.toLowerCase() || '';
-        const lastName = profileData.lastName?.toLowerCase() || '';
-        return `@${firstName}${lastName}`;
-    };
-
-    const coverSubject = isOwnProfile ? user : targetUser;
-    const coverUrl = coverSubject?.cover_url ? getImageUrl(coverSubject.cover_url) : null;
-    const avatarSubject = isOwnProfile ? user : targetUser;
-    const avatarUrlResolved = avatarSubject?.avatar_url ? getImageUrl(avatarSubject.avatar_url) : null;
+    // Filtrage strict — pas de cadres vides
+    const mediaPosts = posts.filter(p =>
+        p.media_url &&
+        (p.media_type === 'image' || p.media_type === 'photo' || p.media_type === 'images' || p.media_type === 'album' || (!p.media_type && p.media_url))
+    );
+    const videoPosts = posts.filter(p => p.media_url && (p.media_type === 'video' || (typeof p.media_url === 'string' && /\.(mp4|webm|mov|avi)$/i.test(p.media_url))));
+    const textPosts  = posts.filter(p => !p.media_url && p.content && p.content.trim().length > 0);
+    const displayPosts = activeTab === 'photos' ? mediaPosts : activeTab === 'videos' ? videoPosts : textPosts;
 
     return (
-        <div className="linkedin-profile-container profile-page-brainet">
-            {pageNotice && (
-                <div className={`profile-page-notice profile-page-notice--${pageNotice.tone}`} role="status">
-                    {pageNotice.message}
-                </div>
-            )}
-            <div className="profile-main-layout">
-                <div className="profile-left-col">
-                    <section className="profile-card profile-intro-card profile-intro-card--ig">
-                        <div
-                            className="profile-cover"
-                            style={{
-                                backgroundImage: coverUrl
-                                    ? `url(${coverUrl})`
-                                    : 'linear-gradient(135deg, #e8eef5 0%, #c9d6e8 45%, #bac8db 100%)',
-                                backgroundSize: 'cover',
-                                backgroundPosition: 'center'
-                            }}
+        <div className="pf-page">
+            {/* ---- COVER ---- */}
+            <div className="pf-cover">
+                {coverUrl ? (
+                    <img
+                        src={coverUrl}
+                        alt="cover"
+                        className="pf-cover-img pf-clickable"
+                        onClick={() => setLightbox({ src: coverUrl, type: 'cover' })}
+                    />
+                ) : (
+                    <div className="pf-cover-placeholder" />
+                )}
+                {isOwnProfile && (
+                    <>
+                        <input
+                            ref={coverInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleCoverChange}
+                            style={{ display: 'none' }}
+                        />
+                        <button
+                            className="pf-cover-edit-btn"
+                            title="Changer la couverture"
+                            onClick={e => { e.stopPropagation(); coverInputRef.current?.click(); }}
+                            type="button"
                         >
-                            <div className="cover-overlay"></div>
-                            {isOwnProfile && (
-                                <>
-                                    <label htmlFor="cover-upload" className="cover-edit-btn" title="Modifier la couverture">
-                                        <Camera size={16} />
-                                    </label>
-                                    <input 
-                                        type="file" 
-                                        id="cover-upload" 
-                                        hidden 
-                                        accept="image/*" 
-                                        onChange={handleCoverChange} 
-                                    />
-                                </>
-                            )}
-                        </div>
-
-                        <div className="profile-intro-content">
-                            <div className="profile-ig-mobile-header">
-                            <div className="avatar-section">
-                                <div className="profile-avatar-nexus">
-                                    {avatarUrlResolved ? (
-                                        <img src={avatarUrlResolved} alt="" />
-                                    ) : (
-                                        <div className="avatar-placeholder">{getInitials()}</div>
-                                    )}
-                                    {isOwnProfile && (
-                                        <>
-                                            <label htmlFor="avatar-upload" className="avatar-edit-icon" title="Changer la photo">
-                                                <Camera size={18} />
-                                            </label>
-                                            <input type="file" id="avatar-upload" hidden accept="image/*" onChange={handleAvatarChange} />
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="profile-ig-stats-row" aria-label="Statistiques du profil">
-                                <button
-                                    type="button"
-                                    className="profile-ig-stat"
-                                    onClick={() => handleTabChange('posts')}
-                                >
-                                    <strong>{stats.postsCount}</strong>
-                                    <span>publications</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    className="profile-ig-stat"
-                                    onClick={() => handleTabChange('followers')}
-                                >
-                                    <strong>{stats.followersCount}</strong>
-                                    <span>abonnés</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    className="profile-ig-stat"
-                                    onClick={() => handleTabChange('following')}
-                                >
-                                    <strong>{stats.followingCount}</strong>
-                                    <span>Suivis</span>
-                                </button>
-                            </div>
-                            </div>
-
-                            <div className="profile-header-actions">
-                                {isOwnProfile ? (
-                                    <button className="btn-primary-pill" onClick={() => setIsEditing(true)}>
-                                        <Edit2 size={16} />
-                                        <span>Modifier le profil</span>
-                                    </button>
-                                ) : (
-                                    <div className="visitor-actions">
-                                        <button
-                                            className={`btn-primary-pill ${isFollowing ? 'btn-outline' : ''}`}
-                                            onClick={handleToggleFollow}
-                                        >
-                                            {isFollowing ? 'Abonné' : '+ Suivre'}
-                                        </button>
-                                        <button
-                                            className="btn-outline-pill"
-                                            onClick={() => navigate(`/dashboard/messages?userId=${targetUser?.id}&userType=${targetUser?.author_type || 'student'}`)}
-                                        >
-                                            <MessageSquare size={16} />
-                                            <span>Message</span>
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="profile-identity-info profile-identity-info--ig">
-                                <div className="name-row">
-                                    <h2 className="profile-person-name">{profileData.firstName} {profileData.lastName}</h2>
-                                    {profileData.badge_type && (
-                                        <BadgeIcon type={profileData.badge_type} size={50} />
-                                    )}
-                                </div>
-                                <p className="profile-alias-ig" translate="no">
-                                    {generateAlias()}
-                                </p>
-                                {profileData.headline?.trim() ? (
-                                    <p className="profile-bio-ig">{profileData.headline}</p>
-                                ) : null}
-                                {profileData.location?.trim() ? (
-                                    <div className="profile-location-ig">
-                                        <MapPin size={12} strokeWidth={2} className="profile-location-ig__pin" aria-hidden />
-                                        <span>{profileData.location}</span>
-                                    </div>
-                                ) : null}
-
-                                <div className="profile-quick-stats profile-quick-stats--desktop">
-                                    <button type="button" className="q-stat" onClick={() => handleTabChange('posts')}>
-                                        <strong>{stats.postsCount}</strong>
-                                        <span>publications</span>
-                                    </button>
-                                    <button type="button" className="q-stat" onClick={() => handleTabChange('followers')}>
-                                        <strong>{stats.followersCount}</strong>
-                                        <span>abonnés</span>
-                                    </button>
-                                    <button type="button" className="q-stat" onClick={() => handleTabChange('following')}>
-                                        <strong>{stats.followingCount}</strong>
-                                        <span>Suivis</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* ANALYTICS CARD */}
-                    <section className="profile-card mt-3 profile-analytics-overview">
-                        <div className="card-header">
-                            <div className="header-title">
-                                <h3><BarChart3 size={18} strokeWidth={2} className="card-header-inline-icon" aria-hidden /> Aperçu</h3>
-                                <p className="private-info"><Eye size={12} /> {isOwnProfile ? 'Visible par vous' : 'Indicateurs publics'}</p>
-                            </div>
-                        </div>
-                        <div className="analytics-grid-premium">
-                            <div className="analytics-item-pro" onClick={() => navigate('/dashboard/social')} role="button">
-                                <div className="a-icon blue"><Users size={20} /></div>
-                                <div className="a-content">
-                                    <strong>{stats.followersCount}</strong>
-                                    <span>Personnes qui suivent ce profil</span>
-                                </div>
-                            </div>
-                            <div className="analytics-item-pro" onClick={() => navigate('/dashboard/social')} role="button">
-                                <div className="a-icon orange"><UserCircle size={20} /></div>
-                                <div className="a-content">
-                                    <strong>{stats.followingCount}</strong>
-                                    <span>Profils suivis depuis ce compte</span>
-                                </div>
-                            </div>
-                            <div className="analytics-item-pro" onClick={() => navigate('/dashboard/social')} role="button">
-                                <div className="a-icon purple"><MessageSquare size={20} /></div>
-                                <div className="a-content">
-                                    <strong>{stats.postsCount}</strong>
-                                    <span>Publications sur le fil social</span>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* INFOS / ABOUT CARD */}
-                    <section className="profile-card mt-3">
-                        <div className="card-header">
-                            <h3>Infos</h3>
-                            {isOwnProfile && (
-                                <button className="icon-btn-round" onClick={() => setIsEditing(true)}>
-                                    <Edit2 size={16} />
-                                </button>
-                            )}
-                        </div>
-                        <div className="card-body">
-                            {profileData.bio ? (
-                                <p className="about-text-pro">{profileData.bio}</p>
-                            ) : (
-                                <div className="empty-bio-pro">
-                                    <Info size={16} />
-                                    <p>Pas de description pour le moment. {isOwnProfile && "Ajoutez un résumé pour vous faire connaître."}</p>
-                                </div>
-                            )}
-                        </div>
-                    </section>
-
-                    {/* ACTIVITY SECTION */}
-                    <section className="profile-card mt-3 profile-activity-section">
-                        <div className="card-header profile-activity-header">
-                            <div className="header-title">
-                                <h3 className="profile-activity-heading">Contenu</h3>
-                            </div>
-                            {isOwnProfile && (
-                                <button className="btn-outline-pill profile-activity-create" onClick={() => navigate('/dashboard/create-post')}>
-                                    Nouvelle publication
-                                </button>
-                            )}
-                        </div>
-                        <div className="activity-filters activity-filters--ig" role="tablist" aria-label="Sections du profil">
-                            <button 
-                                type="button"
-                                role="tab"
-                                aria-selected={activeTab === 'posts'}
-                                className={`filter-chip filter-chip--ig ${activeTab === 'posts' ? 'active' : ''}`}
-                                onClick={() => handleTabChange('posts')}
-                            >
-                                Publications
+                            <Camera size={16} />
+                        </button>
+                    </>
+                )}
+                <div className="pf-top-actions">
+                    {isOwnProfile && (
+                        <>
+                            <button className="pf-top-btn" title="Version">
+                                <Info size={15} />
                             </button>
-                            <button 
-                                type="button"
-                                role="tab"
-                                aria-selected={activeTab === 'followers'}
-                                className={`filter-chip filter-chip--ig ${activeTab === 'followers' ? 'active' : ''}`}
-                                onClick={() => handleTabChange('followers')}
-                            >
-                                Abonnés
+                            <button className="pf-top-btn" onClick={() => navigate('/dashboard/settings')} title="Outils">
+                                <img src="/outils.png" alt="Outils" style={{ width: 37, height: 37, objectFit: 'contain' }} />
                             </button>
-                            <button 
-                                type="button"
-                                role="tab"
-                                aria-selected={activeTab === 'following'}
-                                className={`filter-chip filter-chip--ig ${activeTab === 'following' ? 'active' : ''}`}
-                                onClick={() => handleTabChange('following')}
-                            >
-                                Suivis
+                            <button className="pf-top-btn" onClick={() => navigate('/dashboard/info')} title="Informations">
+                                <Settings size={17} />
                             </button>
-                        </div>
-                        <div className="activity-feed-container">
-                            {activeTab === 'posts' ? (
-                                <SocialFeed
-                                    user={user}
-                                    filterMode="global"
-                                    hideInternalProfileHeader={true}
-                                    targetUserId={profileUserId}
-                                    profilePostsLayout="grid"
-                                />
-                            ) : (
-                                <div className="relationships-container-pro">
-                                    {loadingRelationships ? (
-                                        <div className="loading-relationships">
-                                            <div className="spinner-pro"></div>
-                                            <p>Chargement...</p>
-                                        </div>
-                                    ) : relationships.length === 0 ? (
-                                        <div className="empty-relationships empty-relationships--ig">
-                                            <p className="empty-relationships__title">
-                                                {activeTab === 'followers' ? 'Aucun abonné pour l’instant' : 'Aucun compte suivi'}
-                                            </p>
-                                            <p className="empty-relationships__hint">
-                                                {activeTab === 'followers'
-                                                    ? 'Lorsque des personnes suivront ce profil, elles apparaîtront ici.'
-                                                    : 'Les comptes suivis par ce profil s’affichent ici.'}
-                                            </p>
-                                        </div>
-                                    ) : (
-                                        <ul className="relationships-list-ig" aria-label={activeTab === 'followers' ? 'Abonnés' : 'Comptes suivis'}>
-                                            {relationships.map((rel, idx) => {
-                                                const profile = rel.profile || {};
-                                                const isFollowingThis = rel.isFollowing || false;
-                                                const isSelf = String(profile.id) === String(user?.id);
-                                                const displayName =
-                                                    profile.name ||
-                                                    `${profile.first_name || ''} ${profile.last_name || ''}`.trim() ||
-                                                    'Membre';
-                                                const subline = profile.headline?.trim() || null;
-
-                                                return (
-                                                    <li key={`${profile.id || idx}-${activeTab}`} className="rel-row-ig">
-                                                        <button
-                                                            type="button"
-                                                            className="rel-row-ig__main"
-                                                            onClick={() => navigate(`/dashboard/profile?user=${profile.id}`)}
-                                                        >
-                                                            <span className="rel-row-ig__avatar">
-                                                                {profile.avatar_url ? (
-                                                                    <img src={getImageUrl(profile.avatar_url)} alt="" />
-                                                                ) : (
-                                                                    <span className="rel-row-ig__placeholder" aria-hidden>
-                                                                        {(displayName[0] || 'U').toUpperCase()}
-                                                                    </span>
-                                                                )}
-                                                            </span>
-                                                            <span className="rel-row-ig__text">
-                                                                <span className="rel-row-ig__name">{displayName}</span>
-                                                                {subline ? (
-                                                                    <span className="rel-row-ig__sub">{subline}</span>
-                                                                ) : null}
-                                                            </span>
-                                                        </button>
-                                                        {!isSelf ? (
-                                                            <div className="rel-row-ig__actions">
-                                                                <button
-                                                                    type="button"
-                                                                    className={
-                                                                        isFollowingThis
-                                                                            ? 'rel-btn-ig rel-btn-ig--following'
-                                                                            : 'rel-btn-ig rel-btn-ig--follow'
-                                                                    }
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        handleFollowFromList(profile.id, profile.type || 'student');
-                                                                    }}
-                                                                >
-                                                                    {isFollowingThis ? 'Abonné' : 'Suivre'}
-                                                                </button>
-                                                            </div>
-                                                        ) : null}
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    </section>
-                </div>
-
-                {/* RIGHT COLUMN: SIDEBAR */}
-                <div className="profile-right-col">
-                    {/* Resources Section */}
-                    <section className="profile-card sidebar-resources">
-                        <div className="resource-item" onClick={() => navigate('/dashboard/settings')}>
-                            <div className="resource-icon">
-                                <Globe size={16} />
-                            </div>
-                            <div className="resource-text">
-                                <h4>Préférences</h4>
-                                <p>Langue, thème, notifications</p>
-                            </div>
-                        </div>
-                        <div className="divider-thin"></div>
-                        <div className="resource-item" onClick={() => navigate('/dashboard/profile')}>
-                            <div className="resource-icon">
-                                <Users size={16} />
-                            </div>
-                            <div className="resource-text">
-                                <h4>Voir le profil public</h4>
-                                <p>Aperçu tel qu&apos;affiché aux autres</p>
-                            </div>
-                        </div>
-                        {isOwnProfile && user?.role === 'organization' && (
-                            <>
-                                <div className="divider-thin"></div>
-                                <div className="resource-item resource-highlight" onClick={() => navigate('/dashboard/admin')}>
-                                    <div className="resource-icon primary">
-                                        <ShieldCheck size={16} />
-                                    </div>
-                                    <div className="resource-text">
-                                        <h4>Espace Admin</h4>
-                                        <p>Gérer votre organisation</p>
-                                    </div>
-                                    <ExternalLink size={14} color="var(--li-primary)" />
-                                </div>
-                            </>
-                        )}
-                    </section>
-
-                    <section className="profile-card mt-3 profile-network-cta">
-                        <div className="profile-network-cta-inner">
-                            <div className="profile-network-icon">
-                                <Zap size={22} strokeWidth={2} aria-hidden />
-                            </div>
-                            <div>
-                                <h3 className="profile-network-title">Fil social</h3>
-                                <p className="profile-network-desc">
-                                    Publiez, commentez et échangez avec la communauté Brainet.
-                                </p>
-                                <button
-                                    type="button"
-                                    className="profile-network-btn"
-                                    onClick={() => navigate('/dashboard/social')}
-                                >
-                                    Ouvrir le fil
-                                </button>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* Suggestions */}
-                    <section className="profile-card mt-3">
-                        <div className="card-header-simple">
-                            <h3>Suggestions</h3>
-                            <button className="btn-text-link" onClick={handleShowAllSuggestions}>Voir tout</button>
-                        </div>
-                        <div className="suggestions-list-modern">
-                            {suggestedProfiles.slice(0, 3).map((s) => (
-                                <div
-                                    key={s.id}
-                                    className="suggestion-item-modern"
-                                    onClick={() => navigate(`/dashboard/profile?user=${s.id}`)}
-                                >
-                                    <div className="suggestion-avatar">
-                                        {s.avatar_url ? (
-                                            <img src={getImageUrl(s.avatar_url)} alt="" />
-                                        ) : (
-                                            <div className="avatar-placeholder-small">
-                                                {(s.first_name || s.name || 'U')[0].toUpperCase()}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="suggestion-info">
-                                        <h4>{s.name || `${s.first_name || ''} ${s.last_name || ''}`.trim()}</h4>
-                                        {s.headline ? <p>{s.headline}</p> : null}
-                                    </div>
-                                    <button
-                                        type="button"
-                                        className="btn-follow-small"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            navigate(`/dashboard/profile?user=${s.id}`);
-                                        }}
-                                        aria-label="Voir le profil"
-                                    >
-                                        <Plus size={14} />
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
-
-                    {/* Footer */}
-                    <footer className="sidebar-footer">
-                        <div className="footer-links-compact">
-                            <a href="/about">À propos</a>
-                            <a href="/accessibility">Accessibilité</a>
-                            <a href="/help-center">Aide</a>
-                            <a href="/privacy">Confidentialité</a>
-                            <a href="/terms">Conditions</a>
-                        </div>
-                        <div className="footer-copyright">
-                            <span>Brainet © 2026</span>
-                        </div>
-                    </footer>
+                        </>
+                    )}
                 </div>
             </div>
 
-            {/* MODAL EDIT */}
-            {isEditing && (
-                <div className="linkedin-modal-overlay" onClick={() => setIsEditing(false)}>
-                    <div className="linkedin-modal-content" onClick={e => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>Modifier l'introduction</h3>
-                            <button className="close-btn" onClick={() => setIsEditing(false)}>
-                                <X size={20} />
-                            </button>
-                        </div>
-                        <div className="modal-body">
-                            <p className="mandatory-fields">
-                                Les champs marqués d'un astérisque (*) sont obligatoires
-                            </p>
-                            <div className="form-grid">
-                                <div className="form-group">
-                                    <label>Prénom</label>
-                                    <input
-                                        type="text"
-                                        placeholder="Votre prénom"
-                                        value={profileData.firstName}
-                                        onChange={e => setProfileData({ ...profileData, firstName: e.target.value })}
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>Nom</label>
-                                    <input
-                                        type="text"
-                                        placeholder="Votre nom de famille"
-                                        value={profileData.lastName}
-                                        onChange={e => setProfileData({ ...profileData, lastName: e.target.value })}
-                                    />
-                                </div>
+            {/* ---- AVATAR ---- */}
+            <div className="pf-avatar-wrap">
+                <div
+                    className={`pf-avatar ${avatarUrl ? 'pf-clickable' : ''}`}
+                    onClick={() => avatarUrl && setLightbox({ src: avatarUrl, type: 'avatar' })}
+                >
+                    {avatarUrl ? (
+                        <img src={avatarUrl} alt={fullName} referrerPolicy="no-referrer" />
+                    ) : (
+                        <span className="pf-avatar-initials">{initials}</span>
+                    )}
+                </div>
+            </div>
+
+            {/* ---- INFOS ---- */}
+            <div className="pf-info">
+                <h1 className="pf-name">
+                    {fullName}
+                    {profileData.badge_type && <BadgeIcon type={profileData.badge_type} size={20} />}
+                </h1>
+                {profileData.username && (
+                    <p className="pf-username" style={{ color: '#3b82f6', fontSize: 14, fontWeight: 600, margin: '2px 0 6px', fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}>@{profileData.username}</p>
+                )}
+                {profileData.headline && <p className="pf-headline">{profileData.headline}</p>}
+                {profileData.location && (
+                    <p className="pf-location"><MapPin size={13} />{profileData.location}</p>
+                )}
+            </div>
+
+            {/* ---- STATS ---- */}
+            <div className="pf-stats">
+                <button
+                    className="pf-stat pf-stat--btn"
+                    onClick={() => navigate(`/dashboard/following?tab=followers&user=${profileUserId}`)}
+                >
+                    <span className="pf-stat-value">{stats.followersCount}</span>
+                    <span className="pf-stat-label">followers</span>
+                </button>
+                <button
+                    className="pf-stat pf-stat--btn"
+                    onClick={() => navigate(`/dashboard/following?tab=following&user=${profileUserId}`)}
+                >
+                    <span className="pf-stat-value">{stats.followingCount}</span>
+                    <span className="pf-stat-label">following</span>
+                </button>
+                <div className="pf-stat">
+                    <span className="pf-stat-value">{posts.length}</span>
+                    <span className="pf-stat-label">posts</span>
+                </div>
+            </div>
+
+            {/* ---- BOUTONS ---- */}
+            <div className="pf-actions">
+                {isOwnProfile ? (
+                    <>
+                        <button className="pf-btn pf-btn--primary" onClick={() => navigate('/dashboard/account')}>
+                            <Edit2 size={15} />Edit profile
+                        </button>
+                        <button className="pf-btn pf-btn--secondary" onClick={() => setShowInvite(true)}>
+                            <UserPlus size={15} />Add friend
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <button
+                            className={`pf-btn ${isFollowing ? 'pf-btn--secondary' : 'pf-btn--primary'}`}
+                            onClick={handleToggleFollow}
+                            disabled={followLoading}
+                        >
+                            {isFollowing ? <UserCheck size={15} /> : <UserPlus size={15} />}
+                            {isFollowing ? 'Following' : 'Follow'}
+                        </button>
+                        <button
+                            className="pf-btn pf-btn--secondary"
+                            onClick={() => navigate(`/dashboard/messages?userId=${profileUserId}`)}
+                        >
+                            Message
+                        </button>
+                    </>
+                )}
+            </div>
+
+            {/* ---- TABS ---- */}
+            <div className="pf-tabs">
+                <button className={`pf-tab ${activeTab === 'photos' ? 'pf-tab--active' : ''}`} onClick={() => setActiveTab('photos')}>Photos</button>
+                <button className={`pf-tab ${activeTab === 'videos' ? 'pf-tab--active' : ''}`} onClick={() => setActiveTab('videos')}>Vidéos</button>
+                <button className={`pf-tab ${activeTab === 'posts' ? 'pf-tab--active' : ''}`} onClick={() => setActiveTab('posts')}>Posts</button>
+            </div>
+
+            {/* ---- GRILLE ---- */}
+            <div className="pf-grid">
+                {displayPosts.length > 0 ? (
+                    displayPosts.map(post => {
+                        const thumb = getPostThumb(post);
+                        return (
+                            <div key={post.id} className="pf-grid-item" onClick={() => navigate(`/dashboard/social?post=${encodeURIComponent(post.id)}`)}>
+                                {thumb.type === 'video' ? (
+                                    <div className="pf-grid-media">
+                                        <video src={thumb.src} muted playsInline />
+                                        <div className="pf-grid-icon"><Video size={18} /></div>
+                                    </div>
+                                ) : thumb.type === 'album' ? (
+                                    <div className="pf-grid-media">
+                                        <img src={thumb.src} alt="" />
+                                        <div className="pf-grid-icon"><Layers size={18} /></div>
+                                    </div>
+                                ) : thumb.type === 'doc' ? (
+                                    <div className="pf-grid-text pf-grid-doc">
+                                        <FileText size={32} />
+                                        <span>Document</span>
+                                    </div>
+                                ) : thumb.type === 'image' ? (
+                                    <img src={thumb.src} alt="" />
+                                ) : (
+                                    <div className="pf-grid-text"><p>{thumb.content}</p></div>
+                                )}
+                                
+
                             </div>
-                            <div className="form-group">
-                                <label>Titre professionnel</label>
-                                <input
-                                    type="text"
-                                    placeholder="Ex: Développeur Full Stack, Designer UX/UI..."
-                                    value={profileData.headline}
-                                    onChange={e => setProfileData({ ...profileData, headline: e.target.value })}
-                                />
-                            </div>
-                            <div className="form-group">
-                                <label>Localisation</label>
-                                <input
-                                    type="text"
-                                    placeholder="Ex: Paris, France"
-                                    value={profileData.location}
-                                    onChange={e => setProfileData({ ...profileData, location: e.target.value })}
-                                />
-                            </div>
-                            <div className="form-group">
-                                <label>Résumé professionnel</label>
-                                <textarea
-                                    rows="5"
-                                    placeholder="Décrivez votre parcours, vos compétences et vos objectifs professionnels..."
-                                    value={profileData.bio}
-                                    onChange={e => setProfileData({ ...profileData, bio: e.target.value })}
-                                />
-                            </div>
-                        </div>
-                        <div className="modal-footer">
-                            <button className="btn-cancel-modern" onClick={() => setIsEditing(false)}>
-                                Annuler
-                            </button>
-                            <button className="btn-save-linkedin" onClick={handleSaveProfile} disabled={loading}>
-                                {loading ? 'Enregistrement...' : 'Enregistrer'}
-                            </button>
-                        </div>
+                        );
+                    })
+                ) : (
+                    <div className="pf-empty">
+                        <p>{activeTab === 'photos' ? 'Aucune photo' : activeTab === 'videos' ? 'Aucune vidéo' : 'Aucun post'}</p>
                     </div>
+                )}
+            </div>
+
+            {/* ---- LIGHTBOX ---- */}
+            {lightbox && (
+                <div className="pf-lightbox" onClick={() => setLightbox(null)}>
+                    <button className="pf-lightbox-close" onClick={() => setLightbox(null)}>
+                        <X size={22} />
+                    </button>
+                    <img
+                        src={lightbox.src}
+                        alt=""
+                        className={`pf-lightbox-img ${lightbox.type === 'avatar' ? 'pf-lightbox-img--avatar' : ''}`}
+                        onClick={e => e.stopPropagation()}
+                        referrerPolicy="no-referrer"
+                        draggable={false}
+                    />
                 </div>
             )}
 
-            {/* MODAL SUGGESTIONS */}
-            {showSuggestionsModal && (
-                <div className="suggestions-modal-overlay" onClick={() => setShowSuggestionsModal(false)}>
-                    <div className="suggestions-modal-content" onClick={e => e.stopPropagation()}>
-                        <div className="suggestions-modal-header">
-                            <h3>Comptes suggérés</h3>
-                            <button className="close-btn" onClick={() => setShowSuggestionsModal(false)}>
-                                <X size={20} />
+            {/* ---- INVITE BOTTOM SHEET ---- */}
+            {showInvite && (
+                <div className="pf-invite-overlay" onClick={() => setShowInvite(false)}>
+                    <div className="pf-invite-sheet" onClick={e => e.stopPropagation()}>
+                        <div className="pf-invite-handle" />
+                        <div className="pf-invite-header">
+                            <h3>Inviter un ami</h3>
+                            <button className="pf-invite-close" onClick={() => setShowInvite(false)}>
+                                <X size={18} />
                             </button>
                         </div>
-                        <div className="suggestions-modal-body">
-                            {allSuggestions.length === 0 ? (
-                                <div className="suggestions-loading">
-                                    <div className="spinner-pro"></div>
-                                    <p>Chargement des suggestions...</p>
+
+                        {/* Aperçu du profil */}
+                        <div className="pf-invite-preview">
+                            <div className="pf-invite-avatar">
+                                {avatarUrl ? (
+                                    <img src={avatarUrl} alt="" referrerPolicy="no-referrer" />
+                                ) : (
+                                    <span>{initials}</span>
+                                )}
+                            </div>
+                            <div className="pf-invite-preview-info">
+                                <p className="pf-invite-name">{fullName}</p>
+                                <p className="pf-invite-sub">Partage ton profil Brainet</p>
+                            </div>
+                        </div>
+
+                        {/* Lien copiable */}
+                        <div className="pf-invite-link-box">
+                            <span className="pf-invite-link-text">{profileUrl}</span>
+                            <button className="pf-invite-copy-btn" onClick={handleCopyLink}>
+                                {copied ? <Check size={16} /> : <Copy size={16} />}
+                                {copied ? 'Copié !' : 'Copier'}
+                            </button>
+                        </div>
+
+                        {/* Options */}
+                        <div className="pf-invite-options">
+                            <button className="pf-invite-option" onClick={handleShareNative}>
+                                <div className="pf-invite-option-icon" style={{ background: '#eff6ff', color: '#3b82f6' }}>
+                                    <Share2 size={20} />
                                 </div>
-                            ) : (
-                                <div className="suggestions-grid-modal">
-                                    {allSuggestions.map((s) => (
-                                        <div
-                                            key={s.id}
-                                            className="suggestion-card-modal"
-                                            onClick={() => {
-                                                navigate(`/dashboard/profile?user=${s.id}`);
-                                                setShowSuggestionsModal(false);
-                                            }}
-                                        >
-                                            <div className="suggestion-avatar-modal">
-                                                {s.avatar_url ? (
-                                                    <img src={getImageUrl(s.avatar_url)} alt="" />
-                                                ) : (
-                                                    <div className="avatar-placeholder-modal">
-                                                        {(s.first_name || s.name || 'U')[0].toUpperCase()}
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <div className="suggestion-info-modal">
-                                                <h4>{s.name || `${s.first_name || ''} ${s.last_name || ''}`.trim()}</h4>
-                                                {s.headline ? (
-                                                    <p className="suggestion-headline">{s.headline}</p>
-                                                ) : null}
-                                            </div>
-                                            <div className="suggestion-actions-modal">
-                                                <button
-                                                    type="button"
-                                                    className="btn-follow-modal"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        navigate(`/dashboard/profile?user=${s.id}`);
-                                                        setShowSuggestionsModal(false);
-                                                    }}
-                                                >
-                                                    Voir le profil
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
+                                <span>Partager</span>
+                            </button>
+                            <button className="pf-invite-option" onClick={handleCopyLink}>
+                                <div className="pf-invite-option-icon" style={{ background: '#f0fdf4', color: '#16a34a' }}>
+                                    <Link size={20} />
                                 </div>
-                            )}
+                                <span>Lien</span>
+                            </button>
+                            <button className="pf-invite-option" onClick={handleShareEmail}>
+                                <div className="pf-invite-option-icon" style={{ background: '#fef3c7', color: '#d97706' }}>
+                                    <Mail size={20} />
+                                </div>
+                                <span>Email</span>
+                            </button>
                         </div>
                     </div>
                 </div>

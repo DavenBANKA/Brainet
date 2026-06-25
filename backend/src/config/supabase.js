@@ -231,10 +231,10 @@ class LocalQueryBuilder {
         const columns = Object.keys(this.payload || {});
         const updateValues = columns.map((column) => this.payload[column]);
         const assignments = columns.map((column, index) => `${column} = $${index + 1}`);
-        const whereValues = [];
-        const whereClause = buildWhereClause(this.filters, whereValues);
+        const combinedValues = [...updateValues];
+        const whereClause = buildWhereClause(this.filters, combinedValues);
         const query = `UPDATE ${this.tableName} SET ${assignments.join(', ')} ${whereClause} RETURNING *`;
-        const result = await pgPool.query(query, [...updateValues, ...whereValues]);
+        const result = await pgPool.query(query, combinedValues);
         return { data: result.rows.map((record) => projectRow(record, this.selectClause)), error: null };
       }
 

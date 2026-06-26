@@ -164,9 +164,15 @@ export const socialService = {
         
         if (viewerId) {
             try {
+                const currentPostIds = posts.map(p => p.id);
+                
                 const [likesRes, favsRes, pkRes] = await Promise.all([
-                    supabase.from('social_likes').select('post_id').match({ user_id: viewerId, user_type: viewerType }),
-                    supabase.from('user_favorites').select('item_id').match({ user_id: viewerId, user_type: viewerType, item_type: 'post' }),
+                    currentPostIds.length > 0
+                        ? supabase.from('social_likes').select('post_id').match({ user_id: viewerId, user_type: viewerType }).in('post_id', currentPostIds)
+                        : Promise.resolve({ data: [] }),
+                    currentPostIds.length > 0
+                        ? supabase.from('user_favorites').select('item_id').match({ user_id: viewerId, user_type: viewerType, item_type: 'post' }).in('item_id', currentPostIds)
+                        : Promise.resolve({ data: [] }),
                     supabase.from('students').select('id').eq('uid', viewerId).maybeSingle()
                 ]);
 

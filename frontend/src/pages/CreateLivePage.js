@@ -25,7 +25,7 @@ const CreateLivePage = () => {
         const fetchGroups = async () => {
             try {
                 if (user?.id) {
-                    const { data: memberships } = await axios.get(`/student/${user.id}/groups`);
+                    const { data: memberships } = await axios.get(`/students/${user.id}/groups`);
                     setUserGroups(memberships.map(m => m.group) || []);
                 }
             } catch (err) {

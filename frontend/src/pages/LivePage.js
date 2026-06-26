@@ -190,7 +190,11 @@ const LivePage = () => {
         <div className="live-tiktok-loading">
             <div style={{ textAlign: 'center', padding: '20px' }}>
                 <X size={48} color="#ff2d55" style={{ marginBottom: '20px' }} />
-                <p style={{ marginBottom: '20px', fontWeight: '600' }}>Oups ! {error}</p>
+                <p style={{ marginBottom: '20px', fontWeight: '600' }}>
+                    {error === 'Permission denied' || error.includes('NotAllowedError') 
+                        ? "Impossible d'accéder à la caméra ou au micro. Veuillez autoriser l'accès dans les paramètres de votre navigateur."
+                        : `Oups ! ${error}`}
+                </p>
                 <button 
                     className="live-tk-follow" 
                     style={{ padding: '12px 30px', fontSize: '14px' }}

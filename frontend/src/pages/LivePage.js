@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { X, Users, Send, Camera, Mic, MicOff, CameraOff, RefreshCw, Heart, MessageCircle, Share2, MoreVertical } from 'lucide-react';
-import { Room, RoomEvent, VideoPresets } from 'livekit-client';
+import { Room, RoomEvent, VideoPresets, createLocalTracks } from 'livekit-client';
 import { getAvatarUrl } from '../utils/imageUtils';
 import './LivePage.css';
 
@@ -110,12 +110,16 @@ const LivePage = () => {
                 setParticipants(r.numParticipants);
 
                 if (ownLive) {
-                    await r.localParticipant.enableCameraAndMicrophone();
-                    r.localParticipant.videoTrackPublications.forEach((pub) => {
-                        if (pub.videoTrack) {
-                            pub.videoTrack.attach(localVideoRef.current);
-                        }
+                    const tracks = await createLocalTracks({
+                        audio: true,
+                        video: true,
                     });
+                    for (const track of tracks) {
+                        await r.localParticipant.publishTrack(track);
+                        if (track.kind === 'video' && localVideoRef.current) {
+                            track.attach(localVideoRef.current);
+                        }
+                    }
                 }
                 setLoading(false);
             } catch (err) {

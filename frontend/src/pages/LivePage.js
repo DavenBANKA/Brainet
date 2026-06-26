@@ -111,8 +111,11 @@ const LivePage = () => {
 
                 if (ownLive) {
                     await r.localParticipant.enableCameraAndMicrophone();
-                    const videoTrack = r.localParticipant.getTrack(RoomEvent.TrackPublished)?.track;
-                    if (videoTrack?.kind === 'video') videoTrack.attach(localVideoRef.current);
+                    r.localParticipant.videoTrackPublications.forEach((pub) => {
+                        if (pub.videoTrack) {
+                            pub.videoTrack.attach(localVideoRef.current);
+                        }
+                    });
                 }
                 setLoading(false);
             } catch (err) {

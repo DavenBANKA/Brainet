@@ -6,11 +6,11 @@ const router = express.Router();
 // Rejoindre un live (générer un token)
 router.post('/join', async (req, res) => {
     try {
-        const { roomName, participantName } = req.body;
+        const { roomName, participantName, isPublisher = false } = req.body;
         if (!roomName || !participantName) {
             return res.status(400).json({ error: 'roomName et participantName sont requis' });
         }
-        const token = await liveService.generateToken(roomName, participantName, false);
+        const token = await liveService.generateToken(roomName, participantName, Boolean(isPublisher));
         res.json({ token });
     } catch (error) {
         res.status(500).json({ error: error.message });

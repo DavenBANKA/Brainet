@@ -59,7 +59,8 @@ const LivePage = () => {
 
                 const { data } = await axios.post('/live/join', {
                     roomName,
-                    participantName: user?.displayName || user?.name || `user-${Math.floor(Math.random() * 1000)}`
+                    participantName: user?.displayName || user?.name || `user-${Math.floor(Math.random() * 1000)}`,
+                    isPublisher: ownLive
                 });
 
                 const r = new Room({

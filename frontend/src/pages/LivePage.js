@@ -218,7 +218,7 @@ const LivePage = () => {
         <div className="live-tiktok-container" onClick={handleTap}>
             {/* ── Vidéo Background ── */}
             <div className="live-tiktok-video-wrap" ref={videoContainerRef}>
-                {isAuthor && <video ref={localVideoRef} className="local-video-element" autoPlay muted playsInline />}
+                <video ref={localVideoRef} className="local-video-element" autoPlay muted playsInline style={{ display: isAuthor ? 'block' : 'none' }} />
                 {!isAuthor && participants <= 1 && (
                     <div className="live-waiting-overlay">
                         <div>

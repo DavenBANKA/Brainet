@@ -2414,6 +2414,33 @@ const SocialPostCard = React.memo(({
         </div>
         </>
     );
+}, (prev, next) => {
+    if (prev.post.id !== next.post.id) return false;
+    if (prev.post.likes_count !== next.post.likes_count) return false;
+    if (prev.post.comments_count !== next.post.comments_count) return false;
+    if (prev.post.is_liked !== next.post.is_liked) return false;
+    if (prev.post.is_bookmarked !== next.post.is_bookmarked) return false;
+    if (prev.post.is_pinned !== next.post.is_pinned) return false;
+    if (prev.post.views_count !== next.post.views_count) return false;
+    if (prev.post.reposts_count !== next.post.reposts_count) return false;
+
+    const wasActiveMenu = prev.activeMenuId === prev.post.id;
+    const isActiveMenu = next.activeMenuId === next.post.id;
+    if (wasActiveMenu !== isActiveMenu) return false;
+
+    const wasShare = prev.activeShareMenuId === prev.post.id;
+    const isShare = next.activeShareMenuId === next.post.id;
+    if (wasShare !== isShare) return false;
+
+    const wasCommenting = prev.activeCommentPostId === prev.post.id;
+    const isCommenting = next.activeCommentPostId === next.post.id;
+    if (wasCommenting !== isCommenting) return false;
+
+    if (isCommenting && prev.commentText !== next.commentText) return false;
+
+    if (prev.postComments[prev.post.id] !== next.postComments[next.post.id]) return false;
+
+    return true;
 });
 
 /** Carrousel de suggestions (style Instagram/Threads) */

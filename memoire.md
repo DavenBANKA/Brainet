@@ -828,3 +828,15 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
   - Backend poussé sur `vps-deploy`, script de déploiement distant pour `pm2 restart backend`.
   - Frontend poussé sur `vps-deploy`, script de déploiement distant pour compilation `npm run build` et `pm2 restart frontend`.
 - **Validation** : Chute drastique du temps d'exécution SQL et parfaite fluidité côté client lors des interactions avec le fil d'actualité.
+
+### Incident LiveKit : Permission Caméra et Erreur 404 (26 Juin 2026 - Suite)
+- **Symptôme** : L'utilisateur obtenait une interface bloquée avec un message d'erreur "Oups ! Permission denied" au moment de lancer un direct (Live). En parallèle, la console affichait une erreur 404 sur l'API `/api/student/.../groups`.
+- **Diagnostic** : 
+  1. LiveKit se connectait bel et bien avec succès (`signal connected`). L'erreur `Permission denied` provenait de `navigator.mediaDevices.getUserMedia()`, bloquée soit par la configuration de confidentialité du navigateur de l'utilisateur, soit par l'absence d'une autorisation explicite. L'interface ne l'expliquait pas clairement.
+  2. L'erreur réseau 404 était causée par le composant `CreateLivePage.js` qui appelait l'endpoint `/api/student/${user.id}/groups` au lieu de `/api/students/${user.id}/groups`.
+- **Correctif appliqué** :
+  - **Code (Frontend)** :
+    - Remplacement du message d'erreur cryptique dans `LivePage.js` par un texte descriptif expliquant à l'utilisateur de cliquer sur le cadenas du navigateur pour autoriser la caméra/micro.
+    - Correction de la route API dans `CreateLivePage.js` pour interroger la bonne URL avec le suffixe `students`.
+- **Déploiement VPS** : Code poussé sur `vps-deploy`, compilé (`npm run build`) sur le serveur de production, suivi d'un redémarrage du service PM2 `frontend`.
+- **Note pour les testeurs** : Les caches persistants des Progressive Web Apps (PWA) sont agressifs. Le contournement des anomalies persistantes post-déploiement nécessite *toujours* de vider le Service Worker via `Inspecter > Application > Storage > Clear site data`.

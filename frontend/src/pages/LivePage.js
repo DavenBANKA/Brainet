@@ -116,8 +116,13 @@ const LivePage = () => {
                     });
                     for (const track of tracks) {
                         await r.localParticipant.publishTrack(track);
-                        if (track.kind === 'video' && localVideoRef.current) {
-                            track.attach(localVideoRef.current);
+                        if (track.kind === 'video' && videoContainerRef.current) {
+                            const element = track.attach();
+                            element.className = 'local-video-element';
+                            element.muted = true;
+                            element.playsInline = true;
+                            element.style.transform = 'scaleX(-1)'; // Mirror for local camera
+                            videoContainerRef.current.appendChild(element);
                         }
                     }
                 }
@@ -218,7 +223,6 @@ const LivePage = () => {
         <div className="live-tiktok-container" onClick={handleTap}>
             {/* ── Vidéo Background ── */}
             <div className="live-tiktok-video-wrap" ref={videoContainerRef}>
-                <video ref={localVideoRef} className="local-video-element" autoPlay muted playsInline style={{ display: isAuthor ? 'block' : 'none' }} />
                 {!isAuthor && participants <= 1 && (
                     <div className="live-waiting-overlay">
                         <div>

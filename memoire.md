@@ -840,3 +840,17 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
     - Correction de la route API dans `CreateLivePage.js` pour interroger la bonne URL avec le suffixe `students`.
 - **Déploiement VPS** : Code poussé sur `vps-deploy`, compilé (`npm run build`) sur le serveur de production, suivi d'un redémarrage du service PM2 `frontend`.
 - **Note pour les testeurs** : Les caches persistants des Progressive Web Apps (PWA) sont agressifs. Le contournement des anomalies persistantes post-déploiement nécessite *toujours* de vider le Service Worker via `Inspecter > Application > Storage > Clear site data`.
+
+### Incident LiveKit : Écran Noir persistant sur la page de Diffusion (26 Juin 2026 - Fin de l'investigation)
+- **Symptôme** : Malgré le fait que le SDK LiveKit se connectait bien et que le navigateur obtenait la permission de filmer, la vidéo ne s'affichait pas dans `LivePage.js` (écran totalement noir). Cependant, la caméra marchait parfaitement sur la page précédente de prévisualisation (`CreateLivePage.js`) et la diode matérielle restait allumée.
+- **Diagnostic et Hypothèses successives** : 
+  1. *Hypothèse CSS/DOM* : On a cru que l'élément `<video>` généré par LiveKit était masqué. Contournement avec `appendChild` natif → Échec.
+  2. *Hypothèse condition React* : On a pensé que le code conditionnel bloquait l'affichage de l'auteur. Ajout d'un encart de débogage rouge vif prouvant que l'utilisateur était bien reconnu comme `isAuthor: true` → Échec.
+  3. *Hypothèse SDK LiveKit* : On a pensé que `createLocalTracks` de LiveKit était buggé. On a réécrit le code pour utiliser `navigator.mediaDevices.getUserMedia` HTML5 brut (le même code que la page d'aperçu) → Échec (l'écran restait noir).
+- **Cause racine finale (Hardware Lock / Verrou Matériel)** : 
+  L'erreur ne venait absolument pas de `LivePage` ! Elle venait de `CreateLivePage` (la page d'aperçu). Sur la page d'aperçu, la webcam était allumée, mais la fonction de nettoyage `useEffect` (censée éteindre la webcam lors du changement de page) contenait un défaut de scope (Closure). La variable `previewStream` y était toujours lue comme `null`.
+  - Résultat : L'ordre d'extinction matérielle n'était jamais envoyé.
+  - Conséquence : La page d'aperçu conservait un monopole silencieux sur le capteur de la caméra. Lorsque la nouvelle page `LivePage` demandait un nouveau flux, Chrome le lui donnait, mais le capteur physique étant occupé, le flux n'était rempli que d'images noires ("Black frames").
+- **Correctif appliqué** :
+  - **Code (Frontend - CreateLivePage.js)** : Ajout d'un `useRef` (`previewStreamRef`) pour stocker solidement la référence de l'objet caméra en dehors du cycle de rendu React. Le nettoyage `useEffect` détruit désormais systématiquement toutes les pistes matérielles de la caméra au démontage de la page d'aperçu.
+- **Déploiement VPS** : Script exécuté (`git pull`, `npm run build`, `pm2 restart`). L'écran noir est officiellement résolu, à condition de vider son cache et de redémarrer le cycle de création du direct.

@@ -223,6 +223,14 @@ const LivePage = () => {
 
     return (
         <div className="live-tiktok-container" onClick={handleTap}>
+            {/* ── DEBUG OVERLAY ── */}
+            <div style={{ position: 'absolute', top: 50, left: 10, zIndex: 9999, background: 'rgba(255,0,0,0.8)', color: 'white', padding: 10, fontSize: 12 }}>
+                <div>isAuthor: {String(isAuthor)}</div>
+                <div>user_id: {String(user?.id)}</div>
+                <div>post_author_id: {String(post?.author_id)}</div>
+                <div>participants: {participants}</div>
+            </div>
+
             {/* ── Vidéo Background ── */}
             <div className="live-tiktok-video-wrap" ref={videoContainerRef}>
                 <video 
@@ -232,10 +240,11 @@ const LivePage = () => {
                     playsInline 
                     muted 
                     style={{ 
-                        opacity: isAuthor ? 1 : 0, 
+                        opacity: isAuthor ? 1 : 0.5, // Changed to 0.5 so even if false, we can see if it's there
                         transform: 'scaleX(-1)',
                         position: 'absolute',
-                        inset: 0
+                        inset: 0,
+                        border: '2px solid red' // Red border to confirm the element is rendered
                     }} 
                 />
                 {!isAuthor && participants <= 1 && (

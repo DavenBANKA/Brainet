@@ -35,15 +35,18 @@ const CreateLivePage = () => {
         fetchGroups();
     }, []);
 
+    const previewStreamRef = useRef(null);
+
     const startPreview = useCallback(async () => {
         try {
-            if (previewStream) {
-                previewStream.getTracks().forEach(track => track.stop());
+            if (previewStreamRef.current) {
+                previewStreamRef.current.getTracks().forEach(track => track.stop());
             }
             const stream = await navigator.mediaDevices.getUserMedia({ 
                 video: { facingMode }, 
                 audio: true 
             });
+            previewStreamRef.current = stream;
             setPreviewStream(stream);
             if (videoRef.current) videoRef.current.srcObject = stream;
         } catch (err) {
@@ -54,8 +57,8 @@ const CreateLivePage = () => {
     useEffect(() => {
         startPreview();
         return () => {
-            if (previewStream) {
-                previewStream.getTracks().forEach(track => track.stop());
+            if (previewStreamRef.current) {
+                previewStreamRef.current.getTracks().forEach(track => track.stop());
             }
         };
     }, [startPreview]);

@@ -816,3 +816,15 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
   - **Déploiement (VPS)** : Déploiement complet via un script Node sur le VPS (git pull, \`npm run build\` forcé dans le dossier frontend, puis \`pm2 restart all\`) incluant la résolution locale d'un conflit de merge sur \`supabase.js\`.
 - **Validation** : Les tests en Navigation Privée confirment que l'écran de lancement de live s'ouvre proprement et affiche la caméra.
 - **Leçon à retenir (CRITIQUE)** : En cas de bug "fantôme" qui persiste malgré les déploiements, **vider le cache du navigateur est indispensable**. L'utilisateur doit : aller dans l'inspecteur web > Application > Service workers > Unregister, puis Storage > Clear site data, et enfin rafraîchir avec \`Ctrl + F5\`.
+
+### Optimisation des Performances de bout en bout (26 Juin 2026)
+- **Symptôme** : L'application (frontend) ramait énormément lors de l'affichage du fil d'actualité. De plus, le temps de chargement du mur (backend) était long et non optimal, avec des chutes de fluidité lors des likes ou des commentaires.
+- **Cause racine 1 (Backend)** : La fonction `_enrichPosts` (`backend/src/services/socialService.js`) interrogeait l'intégralité de l'historique des "likes" et des "favoris" de l'utilisateur à chaque chargement de flux. Aucune pagination ou filtrage par IDs de posts n'était appliqué, provoquant une surcharge de la base de données.
+- **Cause racine 2 (Frontend)** : Le composant géant `SocialFeed.js` re-rendait l'intégralité du mur de posts (souvent plus de 20 posts lourds) à chaque frappe dans un champ de commentaire ou clic sur le bouton J'aime, car le composant `SocialPostCard` recevait de nouvelles références de fonctions et d'états globaux, ce qui cassait la mémorisation (`React.memo`).
+- **Correctif appliqué** :
+  - **Backend** : Modification de la requête Supabase (`.in('post_id', currentPostIds)`) pour filtrer strictement les likes et favoris aux seuls posts affichés à l'écran.
+  - **Frontend** : Implémentation chirurgicale d'un comparateur de propriétés personnalisé dans le `React.memo` du composant `SocialPostCard`. React bloque désormais le re-rendu d'un post si celui-ci n'est pas directement impacté par l'action de l'utilisateur (ex: saisie de texte dans le post voisin).
+- **Déploiement VPS** : 
+  - Backend poussé sur `vps-deploy`, script de déploiement distant pour `pm2 restart backend`.
+  - Frontend poussé sur `vps-deploy`, script de déploiement distant pour compilation `npm run build` et `pm2 restart frontend`.
+- **Validation** : Chute drastique du temps d'exécution SQL et parfaite fluidité côté client lors des interactions avec le fil d'actualité.

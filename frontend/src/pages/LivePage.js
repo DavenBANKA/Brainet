@@ -110,20 +110,22 @@ const LivePage = () => {
                 setParticipants(r.numParticipants);
 
                 if (ownLive) {
-                    const tracks = await createLocalTracks({
-                        audio: true,
-                        video: true,
-                    });
-                    for (const track of tracks) {
-                        await r.localParticipant.publishTrack(track);
-                        if (track.kind === 'video' && videoContainerRef.current) {
-                            const element = track.attach();
-                            element.className = 'local-video-element';
-                            element.muted = true;
-                            element.playsInline = true;
-                            element.style.transform = 'scaleX(-1)'; // Mirror for local camera
-                            videoContainerRef.current.appendChild(element);
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+                        if (localVideoRef.current) {
+                            localVideoRef.current.srcObject = stream;
+                            localVideoRef.current.play().catch(e => console.error("Video play error:", e));
                         }
+                        
+                        const tracks = await createLocalTracks({
+                            audio: true,
+                            video: true,
+                        });
+                        for (const track of tracks) {
+                            await r.localParticipant.publishTrack(track);
+                        }
+                    } catch (e) {
+                        console.error("Camera error:", e);
                     }
                 }
                 setLoading(false);
@@ -223,6 +225,19 @@ const LivePage = () => {
         <div className="live-tiktok-container" onClick={handleTap}>
             {/* ── Vidéo Background ── */}
             <div className="live-tiktok-video-wrap" ref={videoContainerRef}>
+                <video 
+                    ref={localVideoRef} 
+                    className="local-video-element" 
+                    autoPlay 
+                    playsInline 
+                    muted 
+                    style={{ 
+                        opacity: isAuthor ? 1 : 0, 
+                        transform: 'scaleX(-1)',
+                        position: 'absolute',
+                        inset: 0
+                    }} 
+                />
                 {!isAuthor && participants <= 1 && (
                     <div className="live-waiting-overlay">
                         <div>

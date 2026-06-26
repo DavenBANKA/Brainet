@@ -111,19 +111,17 @@ const LivePage = () => {
 
                 if (ownLive) {
                     try {
-                        const tracks = await createLocalTracks({
-                            audio: true,
-                            video: true,
-                        });
-                        for (const track of tracks) {
-                            await r.localParticipant.publishTrack(track);
-                            if (track.kind === 'video' && localVideoRef.current) {
-                                // Contourner l'attach() de LiveKit en injectant le MediaStreamTrack pur
-                                const stream = new MediaStream([track.mediaStreamTrack]);
-                                localVideoRef.current.srcObject = stream;
-                                localVideoRef.current.play().catch(e => console.error("Play error:", e));
-                            }
+                        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+                        if (localVideoRef.current) {
+                            localVideoRef.current.srcObject = stream;
+                            localVideoRef.current.play().catch(e => console.error("Play error:", e));
                         }
+                        
+                        const videoTrack = stream.getVideoTracks()[0];
+                        const audioTrack = stream.getAudioTracks()[0];
+                        
+                        if (videoTrack) await r.localParticipant.publishTrack(videoTrack);
+                        if (audioTrack) await r.localParticipant.publishTrack(audioTrack);
                     } catch (e) {
                         console.error("Camera error:", e);
                     }

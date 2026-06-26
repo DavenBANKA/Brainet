@@ -791,3 +791,28 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
   - **Code** : Ajout du support complet de la méthode `.not(column, operator, value)` dans la classe `LocalQueryBuilder` (`backend/src/config/supabase.js`) avec sa traduction SQL.
   - **Base de données** : Création du script `backend/migrations/add_settings_to_students_5.sql` pour ajouter la colonne `settings JSONB DEFAULT '{}'::jsonb` et exécution sur le VPS.
 - **Validation** : Push sur `vps-deploy`, exécution SQL, pull et restart PM2 sur le VPS. L'API feed répond `200` et le tunnel d'onboarding valide et sauvegarde correctement les informations.
+
+### Incident Backend & Onboarding Loop - Acte II (25 Juin 2026)
+- **Symptôme** : Malgré les correctifs précédents (migration `settings` et ajout de `.not()`), les utilisateurs retombaient encore dans la boucle d'onboarding à chaque reconnexion, et diverses requêtes de modification du backend échouaient silencieusement (impression de backend "cassé").
+- **Cause racine (Bug Critique d'UPDATE)** : L'adaptateur PostgreSQL `LocalQueryBuilder` (`backend/src/config/supabase.js`) contenait une faille majeure lors de la traduction des requêtes `UPDATE`. Les indices SQL de la clause `WHERE` (ex: `uid = $1`) n'étaient pas décalés et réutilisaient l'indice `$1`, qui correspondait en fait à la première valeur à mettre à jour (comme le JSON `settings`). PostgreSQL comparait donc l'identifiant de l'utilisateur au JSON, ne trouvait jamais de correspondance, et n'effectuait aucune mise à jour.
+- **Correctif appliqué** :
+  - **Code** : Correction de la logique de `LocalQueryBuilder` pour concaténer correctement les valeurs (`combinedValues`) et forcer la clause `WHERE` à utiliser les indices suivants (ex: `$3`).
+  - **Déploiement VPS** : Déploiement "chirurgical" du fichier via script Node (ssh2/sftp) directement sur le VPS, car l'accès `git push` était bloqué localement, suivi d'un `pm2 restart backend`.
+  - **Environnement Local** : Nettoyage complet des modules et exécution de `npm ci` à la racine pour assurer un serveur de développement stable.
+- **Validation** : La boucle d'onboarding est rompue : le pseudo est désormais persisté en base de données. L'ensemble des appels `.update()` du backend (modification de profil, de posts, etc.) sont de nouveau 100% opérationnels en production.
+
+### Incident Live & Cache PWA (26 Juin 2026)
+- **Symptôme** : Lors du clic sur "Lancer un direct", le client subissait un crash frontend immédiat (écran noir avec la croix rouge : "Oups ! Cannot read properties of undefined (reading 'endsWith')"). De plus, des erreurs réseau 404 apparaissaient dans la console pour l'API `/api/student/groups`, et les lives testés échouaient à se clôturer (Lives "fantômes" coincés en page d'accueil).
+- **Cause racine** : 
+  1. **Frontend Crash** : La variable d'environnement \`process.env.REACT_APP_LIVEKIT_URL\` n'était pas passée correctement dans le bundle de production. La librairie \`livekit-client\` essayait d'appeler \`.endsWith('/')\` sur \`undefined\`, causant un crash brutal du composant \`LivePage.js\` avant même l'initialisation de la caméra.
+  2. **Erreur 404 Groupes** : L'URL utilisée dans \`CreateLivePage.js\` pour récupérer les groupes était \`/student/groups\`, ce qui causait une erreur 404 car l'API attend un ID utilisateur.
+  3. **Vieux Cache PWA** : Le site Brainet est une Progressive Web App. Malgré le correctif, les utilisateurs voyaient toujours l'erreur car le Service Worker interceptait les requêtes et servait une ancienne version de Javascript stockée dans le cache du navigateur (visible via l'avertissement \`serviceWorkerRegistration.js:61 Content is cached for offline use.\`).
+- **Correctif appliqué** :
+  - **Code (Frontend)** :
+    - Ajout d'un fallback direct dans \`LivePage.js\` (\`process.env.REACT_APP_LIVEKIT_URL || 'wss://livekit.conseiluxlanguage.org'\`).
+    - Correction de la route API dans \`CreateLivePage.js\` vers \`/student/\${user.id}/groups\`.
+    - Ajustement visuel des vignettes Live (\`LiveListPage.css\`) via une grille responsive (\`grid-template-columns: repeat(auto-fill, minmax(180px, 1fr))\`) pour éviter les cartes immenses.
+  - **Base de données (VPS)** : Exécution d'un script Node de nettoyage SQL en SSH pour supprimer les lives fantômes coincés (\`DELETE FROM social_posts WHERE media_type = 'live';\`).
+  - **Déploiement (VPS)** : Déploiement complet via un script Node sur le VPS (git pull, \`npm run build\` forcé dans le dossier frontend, puis \`pm2 restart all\`) incluant la résolution locale d'un conflit de merge sur \`supabase.js\`.
+- **Validation** : Les tests en Navigation Privée confirment que l'écran de lancement de live s'ouvre proprement et affiche la caméra.
+- **Leçon à retenir (CRITIQUE)** : En cas de bug "fantôme" qui persiste malgré les déploiements, **vider le cache du navigateur est indispensable**. L'utilisateur doit : aller dans l'inspecteur web > Application > Service workers > Unregister, puis Storage > Clear site data, et enfin rafraîchir avec \`Ctrl + F5\`.

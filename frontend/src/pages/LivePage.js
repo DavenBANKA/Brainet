@@ -227,7 +227,6 @@ const LivePage = () => {
             <div style={{ position: 'absolute', top: 50, left: 10, zIndex: 9999, background: 'rgba(255,0,0,0.8)', color: 'white', padding: 10, fontSize: 12 }}>
                 <div>isAuthor: {String(isAuthor)}</div>
                 <div>user_id: {String(user?.id)}</div>
-                <div>post_author_id: {String(post?.author_id)}</div>
                 <div>participants: {participants}</div>
             </div>
 

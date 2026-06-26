@@ -24,8 +24,10 @@ const CreateLivePage = () => {
     useEffect(() => {
         const fetchGroups = async () => {
             try {
-                const { data: memberships } = await axios.get('/student/groups');
-                setUserGroups(memberships.map(m => m.group) || []);
+                if (user?.id) {
+                    const { data: memberships } = await axios.get(`/student/${user.id}/groups`);
+                    setUserGroups(memberships.map(m => m.group) || []);
+                }
             } catch (err) {
                 console.error("Erreur groupes:", err);
             }

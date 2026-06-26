@@ -104,7 +104,8 @@ const LivePage = () => {
                     }
                 });
 
-                await r.connect(process.env.REACT_APP_LIVEKIT_URL, data.token);
+                const livekitUrl = process.env.REACT_APP_LIVEKIT_URL || 'wss://livekit.conseiluxlanguage.org';
+                await r.connect(livekitUrl, data.token);
                 setParticipants(r.numParticipants);
 
                 if (ownLive) {

@@ -1374,8 +1374,9 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Barre du bas : même fond que la page, trait fin type Instagram, icônes plates */
+  /* ── Bottom nav Instagram-grade ─────────────────────────────────────── */
   .mobile-bottom-nav {
+    --mbn-h: 49px;
     position: fixed;
     bottom: 0;
     left: 0;
@@ -1385,20 +1386,20 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
     justify-content: space-around;
     align-items: stretch;
     gap: 0;
-    padding: 0 2px env(safe-area-inset-bottom, 0px);
-    min-height: calc(46px + env(safe-area-inset-bottom, 0px));
+    height: calc(var(--mbn-h) + env(safe-area-inset-bottom, 0px));
+    min-height: calc(var(--mbn-h) + env(safe-area-inset-bottom, 0px));
+    padding: 0 4px env(safe-area-inset-bottom, 0px);
     box-sizing: border-box;
-    background: var(--bg-tertiary);
-    border-top: 1px solid var(--border-pro);
+    background: rgba(255, 255, 255, 0.92);
+    border-top: 0.5px solid rgba(0, 0, 0, 0.12);
     box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
   }
 
   html.dark-theme .mobile-bottom-nav {
-    background: var(--bg-tertiary);
-    border-top-color: var(--border-pro);
-    box-shadow: none;
+    background: rgba(15, 23, 42, 0.88);
+    border-top-color: rgba(255, 255, 255, 0.1);
   }
 
   .mobile-nav-item {
@@ -1411,12 +1412,13 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
     max-width: none;
     margin: 0;
     padding: 0;
-    color: var(--text-muted);
+    height: var(--mbn-h);
+    color: var(--text-primary);
     text-decoration: none;
     position: relative;
     border-radius: 0;
-    transition: color 0.15s ease, opacity 0.15s ease;
     -webkit-tap-highlight-color: transparent;
+    user-select: none;
   }
 
   .mobile-bottom-nav .mobile-nav-icon-wrap {
@@ -1424,45 +1426,76 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
     align-items: center;
     justify-content: center;
     position: relative;
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
     padding: 0;
     box-sizing: border-box;
     border-radius: 14px;
     background: transparent;
     border: none;
     box-shadow: none;
-    transform: none;
-    transition:
-      background 0.2s ease,
-      opacity 0.15s ease,
-      box-shadow 0.2s ease;
+    transform: scale(1);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-bottom-nav .mobile-nav-svg {
+    display: block;
+    color: var(--text-primary);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s ease;
+  }
+
+  .mobile-nav-item:not(.active) .mobile-nav-svg {
+    color: var(--text-primary);
+    opacity: 1;
+  }
+
+  .mobile-nav-item.active .mobile-nav-svg {
+    color: var(--text-primary);
+  }
+
+  html.dark-theme .mobile-nav-item .mobile-nav-svg {
+    color: #f8fafc;
+  }
+
+  .mobile-nav-item:active .mobile-nav-icon-wrap {
+    transform: scale(0.88);
   }
 
   .mobile-bottom-nav .nav-unread-badge--bottom {
-    top: 5px;
-    right: 2px;
+    top: 8px;
+    right: 6px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    font-size: 8px;
+    font-weight: 800;
+    border-width: 1.5px;
+    border-color: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  }
+
+  html.dark-theme .mobile-bottom-nav .nav-unread-badge--bottom {
+    border-color: #0f172a;
   }
 
   .mobile-nav-item:not(.active) svg {
-    color: var(--text-muted);
+    color: inherit;
     filter: none;
-    opacity: 0.88;
+    opacity: 1;
   }
 
   html.dark-theme .mobile-nav-item:not(.active) svg {
-    color: var(--text-muted);
+    color: inherit;
     filter: none;
   }
 
   .mobile-nav-item svg {
     flex-shrink: 0;
-    transition: color 0.18s ease, stroke-width 0.18s ease, opacity 0.18s ease;
   }
 
   .mobile-nav-item:not(.active):active .mobile-nav-icon-wrap,
   .mobile-nav-item.active:active .mobile-nav-icon-wrap {
-    opacity: 0.65;
+    opacity: 1;
   }
 
   .mobile-nav-item.active {
@@ -1481,24 +1514,29 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
   }
 
   .mobile-nav-item.active svg {
-    color: var(--text-primary);
+    color: inherit;
     filter: none;
   }
 
   html.dark-theme .mobile-nav-item {
-    color: var(--text-muted);
+    color: #f8fafc;
   }
 
   html.dark-theme .mobile-nav-item.active {
-    color: var(--text-primary);
+    color: #f8fafc;
   }
 
   html.dark-theme .mobile-nav-item.active svg {
-    color: var(--text-primary);
+    color: inherit;
     filter: none;
   }
 
-  /* Onglet profil : avatar circulaire comme Instagram */
+  /* Create : léger accent optique au centre */
+  .mobile-nav-item--create .mobile-nav-svg {
+    transform: translateY(0.5px);
+  }
+
+  /* Onglet profil : avatar + anneau actif type Instagram */
   .mobile-nav-profile-avatar {
     width: 26px;
     height: 26px;
@@ -1510,10 +1548,12 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
     font-size: 0.625rem;
     font-weight: 700;
     letter-spacing: -0.02em;
-    background: var(--bg-secondary);
+    background: linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%);
     color: var(--text-primary);
-    border: 1px solid var(--border-pro);
+    border: 1.5px solid transparent;
+    box-sizing: border-box;
     flex-shrink: 0;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
   }
 
   .mobile-nav-profile-avatar img {
@@ -1524,26 +1564,32 @@ html.dark-theme .nav-brand-wrap--ig.nav-brand-wrap--open .nav-brand-chevron {
   }
 
   .mobile-nav-profile-avatar--active {
+    border-color: transparent;
     box-shadow:
-      0 0 0 2px var(--bg-tertiary),
+      0 0 0 1.5px var(--bg-tertiary, #fff),
       0 0 0 3px var(--text-primary);
+  }
+
+  html.dark-theme .mobile-nav-profile-avatar {
+    background: linear-gradient(145deg, #334155 0%, #1e293b 100%);
+    color: #f8fafc;
   }
 
   html.dark-theme .mobile-nav-profile-avatar--active {
     box-shadow:
-      0 0 0 2px var(--bg-tertiary),
-      0 0 0 3px var(--text-primary);
+      0 0 0 1.5px #0f172a,
+      0 0 0 3px #f8fafc;
   }
 
   .mobile-nav-item--profile .nav-unread-badge--profile-tab {
     top: auto;
-    bottom: 4px;
-    right: 2px;
+    bottom: 8px;
+    right: 6px;
   }
 
   .mobile-nav-png-icon {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     object-fit: contain;
   }
 

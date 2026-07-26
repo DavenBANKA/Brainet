@@ -69,6 +69,8 @@ import {
     Mic,
     Info,
     Calendar,
+    Volume2,
+    VolumeX,
 } from 'lucide-react';
 import './SocialFeed.css';
 import './DocumentPreview.css';
@@ -252,12 +254,15 @@ async function triggerPostMediaDownload(url, filename) {
     }
 }
 
-/** Vidéo dans le fil : lecture auto après 1 s de visibilité, overlay unique (sans doublon avec le bouton natif) */
-const PostFeedVideo = ({ src }) => {
+/** Vidéo fil — autoplay muet, tap play/pause, mute IG-style */
+const PostFeedVideo = ({ src, className = '' }) => {
     const [isPlaying, setIsPlaying] = useState(false);
+    const [isMuted, setIsMuted] = useState(true);
+    const [showChrome, setShowChrome] = useState(true);
     const videoRef = useRef(null);
     const wrapRef = useRef(null);
     const autoplayTimerRef = useRef(null);
+    const chromeTimerRef = useRef(null);
 
     useEffect(() => {
         const el = wrapRef.current;
@@ -279,10 +284,11 @@ const PostFeedVideo = ({ src }) => {
                         const v = videoRef.current;
                         if (!v) return;
                         v.muted = true;
+                        setIsMuted(true);
                         v.playsInline = true;
                         v.play().catch(() => {});
                         autoplayTimerRef.current = null;
-                    }, 1000);
+                    }, 650);
                 } else {
                     clearAutoplayTimer();
                     if (videoRef.current) {
@@ -296,62 +302,246 @@ const PostFeedVideo = ({ src }) => {
         observer.observe(el);
         return () => {
             clearAutoplayTimer();
+            if (chromeTimerRef.current) clearTimeout(chromeTimerRef.current);
             observer.disconnect();
         };
     }, [src]);
 
+    const flashChrome = () => {
+        setShowChrome(true);
+        if (chromeTimerRef.current) clearTimeout(chromeTimerRef.current);
+        chromeTimerRef.current = window.setTimeout(() => setShowChrome(false), 1600);
+    };
+
     const togglePlay = () => {
         const v = videoRef.current;
         if (!v) return;
-        if (isPlaying) {
-            v.pause();
-        } else {
+        if (v.paused) {
             v.play().catch(() => {});
+        } else {
+            v.pause();
         }
+        flashChrome();
+    };
+
+    const toggleMute = (e) => {
+        e.stopPropagation();
+        const v = videoRef.current;
+        if (!v) return;
+        const next = !v.muted;
+        v.muted = next;
+        setIsMuted(next);
+        flashChrome();
     };
 
     return (
-        <div ref={wrapRef} className={`video-player-pro ${isPlaying ? 'playing' : ''}`}>
+        <div
+            ref={wrapRef}
+            className={`ig-video ${isPlaying ? 'is-playing' : ''} ${showChrome ? 'is-chrome' : ''} ${className}`.trim()}
+            onClick={(e) => {
+                e.stopPropagation();
+                togglePlay();
+            }}
+        >
             <video
                 ref={videoRef}
                 src={src}
-                controls
                 preload="metadata"
-                className="video-element-pro"
-                controlsList="nodownload"
+                className="ig-video__el"
                 playsInline
-                onPlay={() => setIsPlaying(true)}
+                muted={isMuted}
+                loop
+                onPlay={() => {
+                    setIsPlaying(true);
+                    flashChrome();
+                }}
                 onPause={() => setIsPlaying(false)}
                 onEnded={() => setIsPlaying(false)}
-            >
-                Votre navigateur ne supporte pas les vidéos.
-            </video>
-            <div
-                className="video-control-overlay"
-                role="button"
-                tabIndex={0}
-                aria-label={isPlaying ? 'Mettre en pause' : 'Lire la vidéo'}
-                onClick={(e) => {
-                    e.stopPropagation();
-                    togglePlay();
-                }}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        togglePlay();
-                    }
-                }}
-            >
-                <div className="play-icon" />
-                <div className="pause-icon" />
+            />
+            <div className={`ig-video__play ${isPlaying ? 'is-hidden' : ''}`} aria-hidden>
+                <span className="ig-video__play-icon" />
             </div>
-            <div className="video-overlay-gradient" aria-hidden />
+            <button
+                type="button"
+                className="ig-video__mute"
+                aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
+                onClick={toggleMute}
+            >
+                {isMuted ? <VolumeX size={16} strokeWidth={2.4} /> : <Volume2 size={16} strokeWidth={2.4} />}
+            </button>
+        </div>
+    );
+};
+
+/** Ratios Instagram feed : portrait max 4:5, paysage max 1.91:1 */
+const IG_ASPECT_MIN = 4 / 5;   // 0.8  — le plus haut
+const IG_ASPECT_MAX = 1.91;    // paysage large
+const clampIgAspect = (w, h) => {
+    if (!w || !h) return 1;
+    const raw = w / h;
+    return Math.min(IG_ASPECT_MAX, Math.max(IG_ASPECT_MIN, raw));
+};
+
+/**
+ * Cadre image feed — architecture Instagram :
+ * largeur 100% → hauteur dérivée du ratio clampé → object-fit: cover
+ */
+const PostImageFrame = ({
+    src,
+    alt = '',
+    className = '',
+    lockedAspect = null,
+    onAspect = null,
+    priority = false,
+}) => {
+    const [status, setStatus] = useState('loading'); // loading | ready | error
+    const [aspect, setAspect] = useState(lockedAspect || 1);
+
+    useEffect(() => {
+        if (lockedAspect) setAspect(lockedAspect);
+    }, [lockedAspect]);
+
+    useEffect(() => {
+        setStatus('loading');
+    }, [src]);
+
+    const handleLoad = (e) => {
+        const img = e.currentTarget;
+        const next = lockedAspect || clampIgAspect(img.naturalWidth, img.naturalHeight);
+        setAspect(next);
+        if (!lockedAspect && typeof onAspect === 'function') onAspect(next);
+        setStatus('ready');
+    };
+
+    return (
+        <div
+            className={`pm-frame ${status === 'ready' ? 'is-ready' : ''} ${status === 'error' ? 'is-error' : ''} ${className}`.trim()}
+            style={{ aspectRatio: `${aspect}` }}
+        >
+            {status === 'loading' && <div className="pm-frame__skeleton" aria-hidden />}
+            {status === 'error' ? (
+                <div className="pm-frame__fallback" role="img" aria-label="Image indisponible">
+                    <ImageIcon size={28} strokeWidth={1.5} />
+                </div>
+            ) : (
+                <img
+                    src={src}
+                    alt={alt}
+                    className="pm-frame__img"
+                    loading={priority ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable={false}
+                    onLoad={handleLoad}
+                    onError={() => setStatus('error')}
+                />
+            )}
+        </div>
+    );
+};
+
+/** Carrousel multi-images — viewport verrouillé sur le ratio de la 1re slide */
+const PostImageCarousel = ({ items }) => {
+    const [index, setIndex] = useState(0);
+    const [frameAspect, setFrameAspect] = useState(1);
+    const [touchStartX, setTouchStartX] = useState(null);
+    const [touchEndX, setTouchEndX] = useState(null);
+    const total = items.length;
+
+    const go = (next) => setIndex(Math.max(0, Math.min(total - 1, next)));
+    const prev = () => go(index - 1);
+    const next = () => go(index + 1);
+
+    const onTouchStart = (e) => {
+        setTouchStartX(e.targetTouches[0].clientX);
+        setTouchEndX(null);
+    };
+    const onTouchMove = (e) => setTouchEndX(e.targetTouches[0].clientX);
+    const onTouchEnd = () => {
+        if (touchStartX == null || touchEndX == null) return;
+        const dist = touchStartX - touchEndX;
+        if (Math.abs(dist) < 42) return;
+        if (dist > 0) next();
+        else prev();
+    };
+
+    if (!total) return null;
+
+    return (
+        <div className="pm-carousel" style={{ '--pm-aspect': frameAspect }}>
+            <div
+                className="pm-carousel__viewport"
+                style={{ aspectRatio: `${frameAspect}` }}
+                onTouchStart={onTouchStart}
+                onTouchMove={onTouchMove}
+                onTouchEnd={onTouchEnd}
+            >
+                <div
+                    className="pm-carousel__track"
+                    style={{ transform: `translate3d(-${index * 100}%,0,0)` }}
+                >
+                    {items.map((item, i) => (
+                        <div key={i} className="pm-carousel__slide">
+                            {item.type === 'video' ? (
+                                <PostFeedVideo src={getAvatarUrl(item.url)} />
+                            ) : (
+                                <PostImageFrame
+                                    src={getAvatarUrl(item.url)}
+                                    alt=""
+                                    lockedAspect={i === 0 ? null : frameAspect}
+                                    onAspect={i === 0 ? setFrameAspect : null}
+                                    priority={i === 0}
+                                    className="pm-carousel__media"
+                                />
+                            )}
+                        </div>
+                    ))}
+                </div>
+
+                {total > 1 && (
+                    <>
+                        <span className="pm-carousel__counter" aria-hidden>
+                            {index + 1}/{total}
+                        </span>
+                        <button
+                            type="button"
+                            className={`pm-carousel__chev pm-carousel__chev--prev${index === 0 ? ' is-disabled' : ''}`}
+                            aria-label="Précédent"
+                            disabled={index === 0}
+                            onClick={(e) => { e.stopPropagation(); prev(); }}
+                        >
+                            <ChevronLeft size={16} strokeWidth={2.25} />
+                        </button>
+                        <button
+                            type="button"
+                            className={`pm-carousel__chev pm-carousel__chev--next${index === total - 1 ? ' is-disabled' : ''}`}
+                            aria-label="Suivant"
+                            disabled={index === total - 1}
+                            onClick={(e) => { e.stopPropagation(); next(); }}
+                        >
+                            <ChevronRight size={16} strokeWidth={2.25} />
+                        </button>
+                        <div className="pm-carousel__dots" role="tablist" aria-label="Images">
+                            {items.map((_, i) => (
+                                <button
+                                    key={i}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={i === index}
+                                    aria-label={`Image ${i + 1}`}
+                                    className={`pm-carousel__dot${i === index ? ' is-active' : ''}`}
+                                    onClick={(e) => { e.stopPropagation(); go(i); }}
+                                />
+                            ))}
+                        </div>
+                    </>
+                )}
+            </div>
         </div>
     );
 };
 
 // Fonction helper pour afficher les médias (images, vidéos, documents et localisations)
-const MediaDisplay = React.memo(({ mediaUrl, mediaType, alt = "Media", filename = null, location = null, postId = null, onAlbumClick = null }) => {
+const MediaDisplay = React.memo(({ mediaUrl, mediaType, alt = '', filename = null, location = null, postId = null, onAlbumClick = null }) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [touchStart, setTouchStart] = React.useState(null);
     const [touchEnd, setTouchEnd] = React.useState(null);
@@ -510,49 +700,19 @@ const MediaDisplay = React.memo(({ mediaUrl, mediaType, alt = "Media", filename 
             items = mData;
         }
         if (!Array.isArray(items) || items.length === 0) return null;
-
-        const nextSlide = () => setCurrentImageIndex(prev => (prev + 1) % items.length);
-        const prevSlide = () => setCurrentImageIndex(prev => (prev - 1 + items.length) % items.length);
-
-        return (
-            <div className="post-media-elite-carousel">
-                <div className="elite-carousel-viewport">
-                    <div className="elite-carousel-track" style={{ transform: `translateX(-${currentImageIndex * 100}%)` }}>
-                        {items.map((item, idx) => (
-                            <div key={idx} className="elite-carousel-slide">
-                                {item.type === 'video'
-                                    ? <PostFeedVideo src={getAvatarUrl(item.url)} />
-                                    : <img src={getAvatarUrl(item.url)} alt="" className="elite-slide-image" loading="lazy" />
-                                }
-                            </div>
-                        ))}
-                    </div>
-                    {items.length > 1 && (
-                        <>
-                            <div className="elite-carousel-counter">{currentImageIndex + 1} / {items.length}</div>
-                            <div className="elite-carousel-nav">
-                                <button className="elite-nav-btn prev" onClick={e => { e.stopPropagation(); prevSlide(); }}><ChevronLeft size={18} /></button>
-                                <button className="elite-nav-btn next" onClick={e => { e.stopPropagation(); nextSlide(); }}><ChevronRight size={18} /></button>
-                            </div>
-                        </>
-                    )}
+        if (items.length === 1 && items[0].type !== 'video') {
+            return (
+                <div className="pm-shell">
+                    <PostImageFrame src={getAvatarUrl(items[0].url)} alt={alt || ''} priority />
                 </div>
-                {items.length > 1 && (
-                    <div className="elite-carousel-footer">
-                        <div className="elite-carousel-dots-bottom">
-                            {items.map((_, idx) => (
-                                <div key={idx} className={`elite-dot-v4 ${idx === currentImageIndex ? 'active' : ''}`} onClick={e => { e.stopPropagation(); setCurrentImageIndex(idx); }} />
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </div>
-        );
+            );
+        }
+        return <PostImageCarousel items={items} />;
     }
     
     const fullUrl = getAvatarUrl(mData);
     return (
-        <div className={`post-media-fb${mType === 'document' ? ' post-media-fb--no-style' : ''}`}>
+        <div className={`post-media-fb${mType === 'document' ? ' post-media-fb--no-style' : ''} ${mType === 'image' || !mType ? 'pm-shell' : ''}`.trim()}>
             {mType === 'video' ? (
                 <PostFeedVideo src={fullUrl} />
             ) : mType === 'document' ? (
@@ -561,9 +721,7 @@ const MediaDisplay = React.memo(({ mediaUrl, mediaType, alt = "Media", filename 
                     <span className="post-doc-pill__name">{filename || 'Document'}</span>
                 </a>
             ) : (
-                <div className="post-media-single">
-                    <img src={fullUrl} alt={alt} loading="lazy" decoding="async" />
-                </div>
+                <PostImageFrame src={fullUrl} alt={alt || ''} priority />
             )}
         </div>
     );
@@ -723,7 +881,7 @@ const filterAlbumSlides = (posts) => {
     if (!Array.isArray(posts)) return [];
     return posts.filter(p => {
         // Exclure les reels et moments du feed normal (fallback frontend si backend pas redémarré)
-        if (p.media_type === 'reel' || p.media_type === 'moment') return false;
+        if (p.media_type === 'reel' || p.media_type === 'moment' || p.media_type === 'live') return false;
         if (!p.media_url) return true;
         try {
             const muStr = typeof p.media_url === 'string' ? p.media_url : JSON.stringify(p.media_url);
@@ -2120,7 +2278,7 @@ const SocialPostCard = React.memo(({
                 <MediaDisplay 
                     mediaUrl={post.media_url} 
                     mediaType={post.media_type}
-                    alt="Media du post"
+                    alt=""
                     filename={post.filename}
                     location={post.location}
                     postId={post.id}
@@ -2145,92 +2303,102 @@ const SocialPostCard = React.memo(({
                     } catch { return null; }
                 })()}
 
-                {/* REPOST CONTENT */}
-                {post.original_post && (
+                {/* REPOST / quote — masquer les stubs vides (ex. « U Utilisateur. ») */}
+                {(() => {
+                    const op = post.original_post;
+                    if (!op || !op.id) return null;
+                    const hasAuthor = Boolean(
+                        op.group?.name ||
+                        op.author?.first_name ||
+                        op.author?.name ||
+                        op.author?.avatar_url
+                    );
+                    // Stub cassé côté API → pastille « U Utilisateur. » : on n'affiche pas
+                    if (!hasAuthor) return null;
+                    return (
                     <div className="repost-content-card shadow-sm">
                         <div className="repost-header-lite">
                             <div className="repost-avatar-mini"
                                 onClick={() => {
-                                    if (post.original_post.group) navigate(`/dashboard/group/${post.original_post.group.id}`);
-                                    else navigate(`/dashboard/social?user=${post.original_post.author_id}`);
+                                    if (op.group) navigate(`/dashboard/group/${op.group.id}`);
+                                    else navigate(`/dashboard/social?user=${op.author_id}`);
                                 }}
                                 style={{ cursor: 'pointer' }}>
 
-                                {post.original_post.group ? (
-                                    // GROUP AVATAR
-                                    post.original_post.group.avatar_url ? (
-                                        <img src={getAvatarUrl(post.original_post.group.avatar_url)} alt="Group" />
+                                {op.group ? (
+                                    op.group.avatar_url ? (
+                                        <img src={getAvatarUrl(op.group.avatar_url)} alt="Group" />
                                     ) : <Users size={16} />
                                 ) : (
-                                    // USER AVATAR
-                                    post.original_post.author?.avatar_url ? (
-                                        <img src={getAvatarUrl(post.original_post.author.avatar_url)} alt="Avatar" />
+                                    op.author?.avatar_url ? (
+                                        <img src={getAvatarUrl(op.author.avatar_url)} alt="Avatar" />
                                     ) : (
-                                        <div className="initial-avatar-mini">{(post.original_post.author?.first_name || 'U')[0]}</div>
+                                        <div className="initial-avatar-mini">{(op.author?.first_name || op.author?.name || 'U')[0]}</div>
                                     )
                                 )}
                             </div>
                             <div className="repost-meta-col">
-                                {post.original_post.group ? (
-                                    // GROUP NAME as MAIN
+                                {op.group ? (
                                     <>
-                                        <span className="repost-author-name" onClick={() => navigate(`/dashboard/group/${post.original_post.group.id}`)} style={{ cursor: 'pointer' }}>
-                                            {post.original_post.group.name}
+                                        <span className="repost-author-name" onClick={() => navigate(`/dashboard/group/${op.group.id}`)} style={{ cursor: 'pointer' }}>
+                                            {op.group.name}
                                         </span>
                                         <span className="repost-group-tag" style={{ fontSize: '0.75rem' }}>
-                                            Posté par {post.original_post.author?.first_name || 'Membre'}
+                                            Posté par {op.author?.first_name || 'Membre'}
                                             {(() => {
-                                                const mu = post.original_post?.media_url;
+                                                const mu = op?.media_url;
                                                 const isSlide = mu && typeof mu === 'string' && (mu.includes('parentAlbumId') || mu.includes('frontendAlbumId'));
                                                 return isSlide ? <> · <strong>Album</strong></> : null;
                                             })()}
-                                            · <span className="author-alias-twitter">{formatTwitterDate(post.original_post.created_at)}</span>
+                                            {op.created_at ? <> · <span className="author-alias-twitter">{formatTwitterDate(op.created_at)}</span></> : null}
                                         </span>
                                     </>
                                 ) : (
-                                    // USER NAME as MAIN
-                                    <span className="repost-author-name" onClick={() => navigate(`/dashboard/social?user=${post.original_post.author_id}`)} style={{ cursor: 'pointer' }}>
-                                        {post.original_post.author?.first_name || 'Utilisateur'}
+                                    <span className="repost-author-name" onClick={() => navigate(`/dashboard/social?user=${op.author_id}`)} style={{ cursor: 'pointer' }}>
+                                        {op.author?.first_name
+                                            ? `${op.author.first_name}${op.author.last_name ? ` ${op.author.last_name}` : ''}`
+                                            : (op.author?.name || 'Utilisateur')}
                                         {(() => {
-                                            const mu = post.original_post?.media_url;
+                                            const mu = op?.media_url;
                                             const isSlide = mu && typeof mu === 'string' && (mu.includes('parentAlbumId') || mu.includes('frontendAlbumId'));
                                             return isSlide ? <> · <strong>Album</strong></> : null;
                                         })()}
-                                        · <span className="author-alias-twitter">{formatTwitterDate(post.original_post.created_at)}</span>
+                                        {op.created_at ? <> · <span className="author-alias-twitter">{formatTwitterDate(op.created_at)}</span></> : null}
                                     </span>
                                 )}
                             </div>
-                            {post.original_post.group && (
+                            {op.group && (
                                 <button
-                                    className={`join-comm-mini-btn ${userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id)) ? 'viewed' : ''}`}
+                                    className={`join-comm-mini-btn ${userJoinedGroups.some(g => String(g.group?.id) === String(op.group.id)) ? 'viewed' : ''}`}
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        const isMember = userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id));
+                                        const isMember = userJoinedGroups.some(g => String(g.group?.id) === String(op.group.id));
                                         if (isMember) {
-                                            navigate(`/dashboard/group/${post.original_post.group.id}`);
+                                            navigate(`/dashboard/group/${op.group.id}`);
                                         } else {
-                                            handleJoinPublic(post.original_post.group.id);
+                                            handleJoinPublic(op.group.id);
                                         }
                                     }}
                                 >
-                                    {userJoinedGroups.some(g => String(g.group?.id) === String(post.original_post.group.id)) ? 'Voir' : 'Rejoindre'}
+                                    {userJoinedGroups.some(g => String(g.group?.id) === String(op.group.id)) ? 'Voir' : 'Rejoindre'}
                                 </button>
                             )}
                         </div>
-                        <ExpandableText text={post.original_post.content} maxLines={5} className="repost-text-body" />
-                        {post.original_post.media_url && (
+                        {op.content ? <ExpandableText text={op.content} maxLines={5} className="repost-text-body" /> : null}
+                        {op.media_url && (
                             <div className="repost-media-mini">
                                 <MediaDisplay 
-                                    mediaUrl={post.original_post.media_url} 
-                                    mediaType={post.original_post.media_type}
+                                    mediaUrl={op.media_url} 
+                                    mediaType={op.media_type}
                                     alt="Media du repost"
-                                    filename={post.original_post.filename}
-                                    location={post.original_post.location}
+                                    filename={op.filename}
+                                    location={op.location}
                                 />
                             </div>
                         )}
                     </div>
-                )}
+                    );
+                })()}
             </div>
             {post.media_type !== 'album' && (
             <div className="post-actions-fb">
@@ -2416,60 +2584,111 @@ const SocialPostCard = React.memo(({
     );
 });
 
-/** Carrousel de suggestions (style Instagram/Threads) */
+/** Carrousel suggestions — Instagram-grade */
 const SuggestionCarousel = ({ title, items, type, onAction, navigate, followedIds, joinedGroupIds }) => {
-    if (!items || items.length === 0) return null;
+    const [dismissed, setDismissed] = useState(() => new Set());
+
+    const visible = useMemo(
+        () => (items || []).filter((item) => {
+            const id = String(item.id || item.student_id);
+            return id && !dismissed.has(id);
+        }),
+        [items, dismissed]
+    );
+
+    if (visible.length === 0) return null;
+
+    const seeAllPath = type === 'users' ? '/dashboard/following' : '/dashboard/communities';
+    const defaultSub =
+        type === 'users' ? 'Suggestions pour vous' : 'Communautés à découvrir';
 
     return (
-        <div className="suggestion-carousel-wrapper-elite">
-            <div className="suggestion-carousel-header-elite">
-                <h3 className="suggestion-carousel-title-elite">{title}</h3>
-                <button className="suggestion-carousel-see-all-elite" onClick={() => navigate(type === 'users' ? '/dashboard/following' : '/dashboard/communities')}>
+        <section className="ig-suggest" aria-label={title || defaultSub}>
+            <header className="ig-suggest__header">
+                <h3 className="ig-suggest__title">{title || defaultSub}</h3>
+                <button
+                    type="button"
+                    className="ig-suggest__see-all"
+                    onClick={() => navigate(seeAllPath)}
+                >
                     Voir tout
                 </button>
-            </div>
-            <div className="suggestion-carousel-track-elite">
-                {items.map((item) => {
+            </header>
+
+            <div className="ig-suggest__track">
+                {visible.map((item) => {
                     const id = item.id || item.student_id;
-                    const isFollowing = type === 'users' && followedIds && followedIds.has(String(id));
-                    const isJoined = type === 'communities' && joinedGroupIds && joinedGroupIds.has(String(item.id));
-                    
-                    const name = type === 'users' 
-                        ? (item.first_name ? `${item.first_name} ${item.last_name}` : item.name)
-                        : item.name;
-                    
-                    const subtext = type === 'users'
-                        ? (item.headline || `Niveau ${item.level || 1}`)
-                        : `${item.member_count || 0} membres`;
+                    const idStr = String(id);
+                    const isFollowing = type === 'users' && followedIds?.has(idStr);
+                    const isJoined = type === 'communities' && joinedGroupIds?.has(String(item.id));
+                    const active = isFollowing || isJoined;
+
+                    const name = type === 'users'
+                        ? (item.first_name
+                            ? `${item.first_name}${item.last_name ? ` ${item.last_name}` : ''}`
+                            : (item.name || 'Utilisateur'))
+                        : (item.name || 'Communauté');
+
+                    const handle = type === 'users'
+                        ? (item.username
+                            ? `@${String(item.username).replace(/^@/, '')}`
+                            : (item.headline || defaultSub))
+                        : `${item.member_count || 0} membre${(item.member_count || 0) > 1 ? 's' : ''}`;
+
+                    const profilePath = type === 'users'
+                        ? `/dashboard/social?user=${id}`
+                        : `/dashboard/group/${item.id}`;
 
                     return (
-                        <div key={id} className="suggestion-card-elite-v2">
-                            <button className="suggestion-card-close-elite" aria-label="Masquer"><X size={16} /></button>
-                            <div className="suggestion-card-avatar-elite" onClick={() => navigate(type === 'users' ? `/dashboard/social?user=${id}` : `/dashboard/group/${item.id}`)}>
+                        <article key={idStr} className="ig-suggest__card">
+                            <button
+                                type="button"
+                                className="ig-suggest__dismiss"
+                                aria-label="Masquer"
+                                onClick={() => setDismissed((prev) => new Set(prev).add(idStr))}
+                            >
+                                <X size={14} strokeWidth={2.4} />
+                            </button>
+
+                            <button
+                                type="button"
+                                className="ig-suggest__avatar"
+                                onClick={() => navigate(profilePath)}
+                                aria-label={name}
+                            >
                                 {item.avatar_url ? (
                                     <img src={getAvatarUrl(item.avatar_url)} alt="" />
                                 ) : (
-                                    <div className="suggestion-card-initials-elite">{(name || '?')[0]}</div>
+                                    <span className="ig-suggest__initials" aria-hidden>
+                                        {(name || '?').trim().charAt(0).toUpperCase()}
+                                    </span>
                                 )}
-                            </div>
-                            <div className="suggestion-card-info-elite">
-                                <h4 onClick={() => navigate(type === 'users' ? `/dashboard/social?user=${id}` : `/dashboard/group/${item.id}`)}>{name}</h4>
-                                <p>{subtext}</p>
-                            </div>
-                            <button 
-                                className={`suggestion-card-btn-elite ${isFollowing || isJoined ? 'active' : ''}`}
+                            </button>
+
+                            <button
+                                type="button"
+                                className="ig-suggest__name"
+                                onClick={() => navigate(profilePath)}
+                                title={name}
+                            >
+                                {name}
+                            </button>
+                            <p className="ig-suggest__meta" title={handle}>{handle}</p>
+
+                            <button
+                                type="button"
+                                className={`ig-suggest__cta${active ? ' is-active' : ''}`}
                                 onClick={() => onAction(id)}
                             >
-                                {type === 'users' 
+                                {type === 'users'
                                     ? (isFollowing ? 'Suivi(e)' : 'Suivre')
-                                    : (isJoined ? 'Ouvert' : 'Rejoindre')
-                                }
+                                    : (isJoined ? 'Rejoint' : 'Rejoindre')}
                             </button>
-                        </div>
+                        </article>
                     );
                 })}
             </div>
-        </div>
+        </section>
     );
 };
 
@@ -3424,21 +3643,8 @@ const SocialFeed = ({
         }
     };
 
-    const handleStartLive = async (caption, groupId) => {
-        try {
-            const res = await axios.post('/live/start', {
-                authorId,
-                authorType,
-                title: caption || 'Live en cours',
-                groupId: groupId || undefined
-            });
-            const { post } = res.data;
-            navigate(`/dashboard/live/${post.id}`);
-        } catch (error) {
-            console.error('Erreur démarrage live:', error);
-            showFeedNotice('Impossible de démarrer le live.', 'error');
-        }
-    };
+    // Live en pause — démarrage désactivé
+    // (handler retiré volontairement)
 
     /**
      * Publication d'un album : upload des médias de chaque slide,
@@ -4269,21 +4475,21 @@ const SocialFeed = ({
             const merged = mergeFeedItems(filteredFeed, aiSuggestions, aiPattern);
             return merged.map(item => {
                 if (item.type === 'suggestion') {
+                    // Spaces en pause — ne pas afficher
+                    if (item.suggestionType === 'space') return null;
                     // Convertir au format attendu par le rendu
                     return {
                         type: 'suggestion',
                         suggestType: item.suggestionType,
                         title: item.suggestionType === 'reel' ? '🎬 Reels pour vous' :
-                               item.suggestionType === 'space' ? '🔴 Spaces actifs' :
                                '🏘️ Communautés recommandées',
                         data: item.suggestionType === 'community' ? [item.data] :
-                               item.suggestionType === 'space' ? [item.data] :
                                [item.data],
                         aiReason: item.reason,
                     };
                 }
                 return item;
-            });
+            }).filter(Boolean);
         }
 
         const items = [];
@@ -4412,9 +4618,6 @@ const SocialFeed = ({
                         handleCreatePostDirect({ files, caption: caption || '', isMoment: true });
                         // Rafraîchir la StoriesBar après publication
                         setTimeout(() => setStoriesRefreshKey(k => k + 1), 3500);
-                    }}
-                    onPublishLive={({ caption }) => {
-                        handleStartLive(caption, groupId);
                     }}
                 />
             </>

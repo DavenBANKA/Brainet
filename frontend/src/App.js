@@ -70,12 +70,6 @@ import ExplorePage from './pages/ExplorePage';
 
 import ReelsPage from './pages/ReelsPage';
 import MomentsPage from './pages/MomentsPage';
-import LivePage from './pages/LivePage';
-import LiveListPage from './pages/LiveListPage';
-import CreateLivePage from './pages/CreateLivePage';
-import SpacesPage from './pages/SpacesPage';
-import CreateSpacePage from './pages/CreateSpacePage';
-
 
 // Route publique (redirige vers dashboard si déjà connecté pour login/register uniquement)
 const PublicRoute = ({ children, redirectIfLoggedIn = true }) => {
@@ -202,11 +196,6 @@ const MainApp = () => {
           <Route path="explore" element={<RequireAuth><ExplorePage /></RequireAuth>} />
           <Route path="reels" element={<RequireAuth><ReelsPage /></RequireAuth>} />
           <Route path="moments" element={<RequireAuth><MomentsPage /></RequireAuth>} />
-          <Route path="lives-list" element={<RequireAuth><LiveListPage /></RequireAuth>} />
-          <Route path="lives/create" element={<RequireAuth><CreateLivePage /></RequireAuth>} />
-          <Route path="spaces" element={<RequireAuth><SpacesPage /></RequireAuth>} />
-          <Route path="spaces/create" element={<RequireAuth><CreateSpacePage /></RequireAuth>} />
-          <Route path="live/:postId" element={<RequireAuth><LivePage /></RequireAuth>} />
         </Route>
       </Routes>
     </Router>

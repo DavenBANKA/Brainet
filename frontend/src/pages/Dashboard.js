@@ -443,13 +443,6 @@ const Dashboard = () => {
               <div className="my-brains-actions-elite">
                 <button
                   className="my-brains-btn-comm"
-                  aria-label="Spaces"
-                  onClick={() => navigate('/dashboard/spaces')}
-                >
-                  <img src="/audio.png" alt="Spaces" style={{ width: 28, height: 28, objectFit: 'contain' }} />
-                </button>
-                <button
-                  className="my-brains-btn-comm"
                   aria-label="Reels"
                   onClick={() => navigate('/dashboard/reels')}
                 >
@@ -461,13 +454,6 @@ const Dashboard = () => {
                   aria-label="Communautés"
                 >
                   <img src="/comm.png" alt="Communautés" style={{ width: 32, height: 32, objectFit: 'contain' }} />
-                </button>
-                <button
-                  className="my-brains-btn-comm"
-                  aria-label="Live"
-                  onClick={() => navigate('/dashboard/lives-list')}
-                >
-                  <img src="/live.png" alt="Live" style={{ width: 37, height: 37, objectFit: 'contain' }} />
                 </button>
                 <button 
                   className="my-brains-btn-create" 

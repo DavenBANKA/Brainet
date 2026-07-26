@@ -33,7 +33,6 @@ const Dashboard = () => {
     const [userEvolution, setUserEvolution] = useState([]);
     const [engagement, setEngagement] = useState(null);
     const [health, setHealth] = useState(null);
-    const [apiKeys, setApiKeys] = useState(null);
     const [rankings, setRankings] = useState({ likes: [], comments: [], views: [] });
     const [rankingMetric, setRankingMetric] = useState('likes');
     const [loading, setLoading] = useState(true);
@@ -41,13 +40,12 @@ const Dashboard = () => {
     useEffect(() => {
         const loadDashboard = async () => {
             try {
-                const [statsRes, notifRes, evolRes, engageRes, healthRes, apiRes, rankLikes, rankComments, rankViews] = await Promise.all([
+                const [statsRes, notifRes, evolRes, engageRes, healthRes, rankLikes, rankComments, rankViews] = await Promise.all([
                     axios.get('/admin/stats'),
                     axios.get('/admin/notifications'),
                     axios.get('/admin/analytics/users'),
                     axios.get('/admin/analytics/engagement'),
                     axios.get('/admin/infrastructure/health'),
-                    axios.get('/admin/infrastructure/api-keys'),
                     axios.get('/admin/analytics/rankings?metric=likes'),
                     axios.get('/admin/analytics/rankings?metric=comments'),
                     axios.get('/admin/analytics/rankings?metric=views')
@@ -57,7 +55,6 @@ const Dashboard = () => {
                 setUserEvolution(evolRes.data);
                 setEngagement(engageRes.data);
                 setHealth(healthRes.data);
-                setApiKeys(apiRes.data);
                 setRankings({
                     likes: rankLikes.data,
                     comments: rankComments.data,
@@ -87,7 +84,7 @@ const Dashboard = () => {
             ]);
             setStats(statsRes.data);
             setNotifications(notifRes.data.notifications);
-        } catch (error) {
+        } catch {
             alert("Erreur lors de l'approbation");
         }
     };

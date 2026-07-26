@@ -1,6 +1,11 @@
-/* Noir absolu + reflet « ciré » */
+/* Polices dédiées au compteur (le portail charge Plus Jakarta / Outfit ailleurs) */
+@import url('https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@500;600&display=swap');
+
+/* Noir absolu + reflet « ciré ». Fixé plein écran pour couvrir le fond clair du portail. */
 .following-page {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
   min-height: 100vh;
   min-height: 100dvh;
   background: #000000;
@@ -11,6 +16,7 @@
   -webkit-user-select: none;
   user-select: none;
   touch-action: manipulation;
+  cursor: pointer;
 }
 
 .following-page__gloss {
@@ -41,7 +47,7 @@
   min-height: 100dvh;
 }
 
-/* Zone centrale : chiffre au milieu de l’écran (vertical + horizontal) */
+/* Zone centrale : chiffre au milieu de l'écran (vertical + horizontal) */
 .following-page__center {
   flex: 1;
   display: flex;
@@ -96,7 +102,7 @@
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* Écran d’accueil : fond noir, Brainet seul au centre */
+/* Écran d'accueil : fond noir, Brainet seul au centre */
 .following-page__splash {
   flex: 1;
   display: flex;

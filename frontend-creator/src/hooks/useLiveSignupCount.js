@@ -5,6 +5,9 @@ const POLL_MS = 1000;
 const ANIM_MS = 720;
 
 function apiUrl(path) {
+  // Même stratégie que le reste du portail : chemin relatif `/api` proxifié
+  // (dev via vite.config, prod via reverse-proxy same-origin). VITE_API_URL
+  // permet de cibler un domaine d'API distinct si nécessaire.
   const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
   return `${base}${path}`;
 }
@@ -16,19 +19,25 @@ function easeOutCubic(t) {
 /**
  * SSE pour mise à jour immédiate à chaque inscription + polling léger en parallèle.
  * Animation fluide quand le nombre change (ex. 47 → 48).
+ *
+ * @returns {{ shown: string, count: number|null, connected: boolean }}
  */
 export function useLiveSignupCount() {
   const [rawCount, setRawCount] = useState(null);
   const [display, setDisplay] = useState(null);
   const [error, setError] = useState(null);
+  const [connected, setConnected] = useState(false);
 
   const displayRef = useRef(null);
   const rafRef = useRef(null);
   const initialDone = useRef(false);
 
   useEffect(() => {
+    let cancelled = false;
+
     const applyCount = (n) => {
-      if (typeof n === 'number') {
+      if (cancelled) return;
+      if (typeof n === 'number' && Number.isFinite(n)) {
         setRawCount(n);
         setError(null);
       }
@@ -41,7 +50,9 @@ export function useLiveSignupCount() {
         const data = await res.json();
         applyCount(data.count);
       } catch {
-        setError('—');
+        // On ne bascule en état d'erreur que si l'on n'a jamais rien reçu,
+        // pour éviter de faire clignoter le compteur sur un hoquet réseau.
+        if (!cancelled && displayRef.current === null) setError('—');
       }
     };
 
@@ -52,19 +63,22 @@ export function useLiveSignupCount() {
     let es;
     try {
       es = new EventSource(apiUrl('/api/public/signups-stream'));
+      es.onopen = () => !cancelled && setConnected(true);
       es.onmessage = (e) => {
         try {
           const data = JSON.parse(e.data);
           if (typeof data.count === 'number') applyCount(data.count);
         } catch {
-          /* ignore */
+          /* ignore ping / keep-alive */
         }
       };
+      es.onerror = () => !cancelled && setConnected(false);
     } catch {
       /* SSE indisponible : le polling suffit */
     }
 
     return () => {
+      cancelled = true;
       clearInterval(pollId);
       try {
         es?.close();
@@ -108,6 +122,8 @@ export function useLiveSignupCount() {
     return () => cancelAnimationFrame(rafRef.current);
   }, [rawCount]);
 
-  const shown = error ?? (display !== null ? String(display) : '…');
-  return { shown };
+  const shown =
+    error ?? (display !== null ? display.toLocaleString('fr-FR') : '…');
+
+  return { shown, count: display, connected };
 }

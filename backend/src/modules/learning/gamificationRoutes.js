@@ -1,5 +1,5 @@
 import express from 'express';
-import { gamificationService } from '../services/gamificationService.js';
+import { gamificationService } from '../../services/gamificationService.js';
 
 const router = express.Router();
 

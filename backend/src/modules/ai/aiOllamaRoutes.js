@@ -5,7 +5,7 @@
  */
 
 import express from 'express';
-import { authenticateToken } from '../middleware/auth.js';
+import { authenticateToken } from '../../middleware/auth.js';
 import {
   suggestPostContent,
   improveText,
@@ -16,9 +16,9 @@ import {
   generateStoryCaption,
   whyFollow,
   analyzeSentiment,
-} from '../services/ollamaService.js';
-import { checkOllamaHealth, OLLAMA_MODEL, OLLAMA_BASE_URL } from '../config/ollama.js';
-import { supabase } from '../config/supabase.js';
+} from '../../services/ollamaService.js';
+import { checkOllamaHealth, OLLAMA_MODEL, OLLAMA_BASE_URL } from '../../config/ollama.js';
+import { supabase } from '../../config/supabase.js';
 
 const router = express.Router();
 

@@ -1,5 +1,5 @@
 import express from 'express';
-import { fetchPostForOg, buildOpenGraphHtml } from '../utils/postOpenGraphHtml.js';
+import { fetchPostForOg, buildOpenGraphHtml } from '../../utils/postOpenGraphHtml.js';
 
 const router = express.Router();
 

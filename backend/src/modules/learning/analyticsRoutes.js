@@ -1,6 +1,6 @@
 
 import express from 'express';
-import { analyticsService } from '../services/analyticsService.js';
+import { analyticsService } from '../../services/analyticsService.js';
 
 const router = express.Router();
 

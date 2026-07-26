@@ -5,13 +5,13 @@
  */
 
 import express from 'express';
-import { authenticateToken } from '../middleware/auth.js';
+import { authenticateToken } from '../../middleware/auth.js';
 import {
   getPersonalizedFeed,
   getSuggestionsByType,
   generateSuggestionPattern,
   getUserProfile,
-} from '../services/recommendationService.js';
+} from '../../services/recommendationService.js';
 
 const router = express.Router();
 

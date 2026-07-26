@@ -1,5 +1,5 @@
 import express from 'express';
-import { ogImageGenerator } from '../services/ogImageGenerator.js';
+import { ogImageGenerator } from '../../services/ogImageGenerator.js';
 
 const router = express.Router();
 

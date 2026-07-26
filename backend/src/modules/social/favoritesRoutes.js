@@ -1,5 +1,5 @@
 import express from 'express';
-import { favoritesService } from '../services/favoritesService.js';
+import { favoritesService } from '../../services/favoritesService.js';
 
 const router = express.Router();
 

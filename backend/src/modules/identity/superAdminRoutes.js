@@ -1,7 +1,7 @@
 import express from 'express';
-import { superAdminService } from '../services/superAdminService.js';
-import { platformAnalyticsService } from '../services/platformAnalyticsService.js';
-import { generateToken } from '../middleware/auth.js';
+import { superAdminService } from '../../services/superAdminService.js';
+import { platformAnalyticsService } from '../../services/platformAnalyticsService.js';
+import { generateToken } from '../../middleware/auth.js';
 
 const router = express.Router();
 

@@ -5,8 +5,12 @@ import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { logger, assertConfig } from './platform/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Fail-fast : on refuse de démarrer si la config critique est absente.
+assertConfig();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -15,72 +19,36 @@ app.use(cors());
 app.use(express.json({ limit: '500mb' }));
 app.use(express.urlencoded({ extended: true, limit: '500mb' }));
 
+import { registerIdentityRoutes } from './modules/identity/index.js';
+import { registerLearningRoutes } from './modules/learning/index.js';
+import { registerAiRoutes } from './modules/ai/index.js';
+import { registerSocialRoutes } from './modules/social/index.js';
+import { registerMessagingRoutes } from './modules/messaging/index.js';
+import { registerSeoRoutes } from './modules/seo/index.js';
 import uploadRoutes from './routes/uploadRoutes.js';
-import gamificationRoutes from './routes/gamificationRoutes.js';
-import authRoutes from './routes/authRoutes.js';
-import analyticsRoutes from './routes/analyticsRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
-import statsRoutes from './routes/statsRoutes.js';
-import aiChatRoutes from './routes/aiChatRoutes.js';
-import aiOllamaRoutes from './routes/aiOllamaRoutes.js';
-import organizationRoutes from './routes/organizationRoutes.js';
-import superAdminRoutes from './routes/superAdminRoutes.js';
-import socialRoutes from './routes/socialRoutes.js';
-import spaceRoutes from './routes/spaceRoutes.js';
-import constellationRoutes from './routes/constellationRoutes.js';
-import messagingRoutes from './routes/messagingRoutes.js';
-import favoritesRoutes from './routes/favoritesRoutes.js';
-import feedbackRoutes from './routes/feedbackRoutes.js';
-import systemRoutes from './routes/systemRoutes.js';
-import announcementRoutes from './routes/announcementRoutes.js';
-import fluxRoutes from './routes/fluxRoutes.js';
-import badgeRoutes from './routes/badgeRoutes.js';
-import searchRoutes from './routes/searchRoutes.js';
-import postOpenGraphRoutes from './routes/postOpenGraphRoutes.js';
-import sitemapRoutes from './routes/sitemapRoutes.js';
-import ogImageRoutes from './routes/ogImageRoutes.js';
 import pushRoutes from './routes/pushRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
-import liveRoutes from './routes/liveRoutes.js';
-import recommendationRoutes from './routes/recommendationRoutes.js';
 
 // Static uploads
 app.use('/uploads', express.static('public/uploads'));
 
 // SEO & Open Graph
-app.use(postOpenGraphRoutes);
-app.use(sitemapRoutes);
-app.use('/api', ogImageRoutes);
+registerSeoRoutes(app);
 
 app.get('/api', (req, res) => {
   res.json({ status: 'OK', message: 'Brainet API', version: '1.0.0' });
 });
 
-app.use('/api/auth', authRoutes);
+registerIdentityRoutes(app);
+registerLearningRoutes(app);
+registerAiRoutes(app);
+registerSocialRoutes(app);
+registerMessagingRoutes(app);
 app.use('/api/upload', uploadRoutes);
-app.use('/api/gamification', gamificationRoutes);
-app.use('/api/analytics', analyticsRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/push', pushRoutes);
 app.use('/api/public', publicRoutes);
-app.use('/api/stats', statsRoutes);
-app.use('/api/ai', aiChatRoutes);
-app.use('/api/ai/ollama', aiOllamaRoutes);
-app.use('/api/organization', organizationRoutes);
-app.use('/api/admin', superAdminRoutes);
-app.use('/api/social', socialRoutes);
-app.use('/api/spaces', spaceRoutes);
-app.use('/api/constellation', constellationRoutes);
-app.use('/api/messages', messagingRoutes);
-app.use('/api/favorites', favoritesRoutes);
-app.use('/api/feedbacks', feedbackRoutes);
-app.use('/api/system', systemRoutes);
-app.use('/api/announcements', announcementRoutes);
-app.use('/api/flux', fluxRoutes);
-app.use('/api/badges', badgeRoutes);
-app.use('/api/social/search', searchRoutes);
-app.use('/api/live', liveRoutes);
-app.use('/api/recommendations', recommendationRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK' });
@@ -103,13 +71,13 @@ if (serveSpa && fs.existsSync(path.join(frontendBuildPath, 'index.html'))) {
 }
 
 app.listen(PORT, () => {
-  console.log(`Brainet API démarré sur le port ${PORT}`);
+  logger.info({ port: PORT }, 'Brainet API démarré');
 });
 
 process.on('unhandledRejection', (reason) => {
-  console.error('Unhandled Rejection:', reason);
+  logger.error({ err: reason }, 'Unhandled Rejection');
 });
 
 process.on('uncaughtException', (err) => {
-  console.error('Uncaught Exception:', err);
+  logger.error({ err }, 'Uncaught Exception');
 });

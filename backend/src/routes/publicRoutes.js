@@ -1,6 +1,5 @@
 import express from 'express';
 import { supabase } from '../config/supabase.js';
-import { signupCountEvents } from '../services/signupCountBroadcaster.js';
 
 const router = express.Router();
 
@@ -12,42 +11,11 @@ async function fetchStudentsCount() {
   return typeof count === 'number' ? count : 0;
 }
 
-/**
- * GET /api/public/signups-stream
- * Server-Sent Events : pousse le compteur à chaque nouvelle inscription (+ ping keep-alive).
+/*
+ * Note : le flux SSE `/api/public/signups-stream` est désormais terminé dans la
+ * passerelle Go (gateway/), qui interroge `/signups-count` ci-dessous et diffuse
+ * à tous les clients. L'ancien endpoint SSE Node (et son EventEmitter) a été retiré.
  */
-router.get('/signups-stream', async (req, res) => {
-  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache, no-transform');
-  res.setHeader('Connection', 'keep-alive');
-  res.setHeader('X-Accel-Buffering', 'no');
-  if (typeof res.flushHeaders === 'function') res.flushHeaders();
-
-  const send = async () => {
-    try {
-      const count = await fetchStudentsCount();
-      res.write(`data: ${JSON.stringify({ count, t: Date.now() })}\n\n`);
-    } catch (e) {
-      res.write(`event: error\ndata: ${JSON.stringify({ message: e.message })}\n\n`);
-    }
-  };
-
-  await send();
-
-  const onChanged = () => {
-    send();
-  };
-  signupCountEvents.on('changed', onChanged);
-
-  const ping = setInterval(() => {
-    res.write(': ping\n\n');
-  }, 25000);
-
-  req.on('close', () => {
-    clearInterval(ping);
-    signupCountEvents.off('changed', onChanged);
-  });
-});
 
 /**
  * GET /api/public/signups-count

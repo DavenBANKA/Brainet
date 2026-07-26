@@ -1,8 +1,8 @@
 ﻿import express from 'express';
 import bcrypt from 'bcrypt';
-import { supabase } from '../config/supabase.js';
-import { generateToken, authenticateToken } from '../middleware/auth.js';
-import { accessCodeService } from '../services/accessCodeService.js';
+import { supabase } from '../../config/supabase.js';
+import { generateToken, authenticateToken } from '../../middleware/auth.js';
+import { accessCodeService } from '../../services/accessCodeService.js';
 
 const router = express.Router();
 

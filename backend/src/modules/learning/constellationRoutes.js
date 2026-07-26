@@ -1,6 +1,6 @@
 import express from 'express';
-import { authenticateToken } from '../middleware/auth.js';
-import { constellationService } from '../services/constellationService.js';
+import { authenticateToken } from '../../middleware/auth.js';
+import { constellationService } from '../../services/constellationService.js';
 
 const router = express.Router();
 

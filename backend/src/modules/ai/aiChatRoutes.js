@@ -1,8 +1,8 @@
 
 import express from 'express';
-import { authenticateToken } from '../middleware/auth.js';
+import { authenticateToken } from '../../middleware/auth.js';
 import { Mistral } from '@mistralai/mistralai';
-import { getNextMistralKey } from '../config/mistral.js';
+import { getNextMistralKey } from '../../config/mistral.js';
 
 const router = express.Router();
 

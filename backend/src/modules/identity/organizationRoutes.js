@@ -1,8 +1,8 @@
 import express from 'express';
-import { organizationService } from '../services/organizationService.js';
-import { studentService } from '../services/studentService.js';
-import { generateToken } from '../middleware/auth.js';
-import { supabase } from '../config/supabase.js';
+import { organizationService } from '../../services/organizationService.js';
+import { studentService } from '../../services/studentService.js';
+import { generateToken } from '../../middleware/auth.js';
+import { supabase } from '../../config/supabase.js';
 
 const router = express.Router();
 

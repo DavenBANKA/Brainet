@@ -3,7 +3,6 @@ import { studentService } from '../services/studentService.js';
 import { organizationService } from '../services/organizationService.js';
 import { supabase } from '../config/supabase.js';
 import { localPartFromEmail } from '../utils/nameFromEmail.js';
-import { notifySignupCountChanged } from '../services/signupCountBroadcaster.js';
 
 const router = express.Router();
 
@@ -284,8 +283,6 @@ router.post('/create-from-firebase', async (req, res) => {
     if (createError) throw createError;
 
     console.log(`✅ Nouveau profil étudiant créé: ${resolved.first_name} ${resolved.last_name} (${email})`);
-
-    notifySignupCountChanged();
 
     res.status(201).json({
       id: newStudent.uid,

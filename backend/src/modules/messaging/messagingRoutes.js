@@ -1,5 +1,5 @@
 import express from 'express';
-import { messagingService } from '../services/messagingService.js';
+import { messagingService } from '../../services/messagingService.js';
 
 const router = express.Router();
 

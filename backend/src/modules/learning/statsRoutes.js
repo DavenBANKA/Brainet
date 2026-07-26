@@ -1,5 +1,5 @@
 import express from 'express';
-import { getKeyStats, resetKeyRotation } from '../config/mistral.js';
+import { getKeyStats, resetKeyRotation } from '../../config/mistral.js';
 
 const router = express.Router();
 

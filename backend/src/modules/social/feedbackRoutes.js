@@ -1,7 +1,7 @@
 
 import express from 'express';
-import { authenticateToken } from '../middleware/auth.js';
-import { feedbackService } from '../services/feedbackService.js';
+import { authenticateToken } from '../../middleware/auth.js';
+import { feedbackService } from '../../services/feedbackService.js';
 
 const router = express.Router();
 

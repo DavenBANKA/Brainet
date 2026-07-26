@@ -1,6 +1,6 @@
 import express from 'express';
-import { socialService } from '../services/socialService.js';
-import { supabase } from '../config/supabase.js';
+import { socialService } from '../../services/socialService.js';
+import { supabase } from '../../config/supabase.js';
 
 const router = express.Router();
 

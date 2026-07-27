@@ -1,23 +1,40 @@
-# Brainet — dev local (Phases 1 & 2).
+# Brainet — stack complète (core-api Node + media-service Rust + gateway Go).
 #
-# Le core-api Node tourne sur la machine hôte (`cd backend && npm start`, :5000).
-# La passerelle Go (:8080) proxifie /api/* vers le core-api et /media/* vers le
-# media-service Rust (:8090), et termine nativement le SSE des inscriptions.
+# Seule la passerelle expose un port sur l'hôte (:8080) : c'est le point d'entrée.
+# core-api et media-service ne sont joignables que sur le réseau interne.
 #
 # Usage :
-#   1) cd backend && npm start
-#   2) docker compose -f infra/docker-compose.yml up --build
-#   3) l'app tape http://localhost:8080
+#   docker compose -f infra/docker-compose.yml up --build
+#   → l'app tape http://localhost:8080
+#
+# Le core-api lit ses secrets depuis backend/.env (Supabase, JWT, Mistral, R2…).
 
 services:
+  core-api:
+    build:
+      context: ../backend
+    env_file: ../backend/.env
+    environment:
+      - PORT=5000
+      - MEDIA_SERVICE_URL=http://media-service:8090
+    expose:
+      - "5000"
+    volumes:
+      - uploads:/app/public/uploads
+    depends_on:
+      - media-service
+    restart: unless-stopped
+
   media-service:
     build:
       context: ../media-service
     environment:
       - PORT=8090
       - MAX_BODY_MB=50
-    ports:
-      - "8090:8090"
+      # ffmpeg, ghostscript et polices sont fournis par l'image (debian-slim).
+      # WATERMARK_LOGO_PATH est défini dans le Dockerfile du service.
+    expose:
+      - "8090"
     restart: unless-stopped
 
   gateway:
@@ -25,15 +42,17 @@ services:
       context: ../gateway
     environment:
       - PORT=8080
-      - CORE_API_URL=http://host.docker.internal:5000
+      - CORE_API_URL=http://core-api:5000
       - MEDIA_SERVICE_URL=http://media-service:8090
       - SIGNUPS_POLL_MS=1000
       - RATE_LIMIT_RPS=50
       - RATE_LIMIT_BURST=100
     ports:
       - "8080:8080"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     depends_on:
+      - core-api
       - media-service
     restart: unless-stopped
+
+volumes:
+  uploads:

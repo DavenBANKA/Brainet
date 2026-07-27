@@ -710,7 +710,7 @@ const MessagingPage = () => {
                                             <div className="conv-name-with-badge">
                                                 <span className="conv-name">{getDisplayName(conv.otherParticipant)}</span>
                                                 {conv.otherParticipant.badge_type && (
-                                                    <BadgeIcon type={conv.otherParticipant.badge_type} size={28} />
+                                                    <BadgeIcon type={conv.otherParticipant.badge_type} size={18} />
                                                 )}
                                             </div>
                                             <span className="conv-time">
@@ -728,7 +728,7 @@ const MessagingPage = () => {
                             ))
                         ) : (
                             <div className="empty-convs">
-                                <Shield size={32} />
+                                <Send size={28} strokeWidth={1.5} />
                                 <p>{t('msg_no_convs')}</p>
                             </div>
                         )}
@@ -762,7 +762,7 @@ const MessagingPage = () => {
                                         <div className="chat-user-name-with-badge">
                                             <h3>{getDisplayName(activeConv.otherParticipant)}</h3>
                                             {activeConv.otherParticipant.badge_type && (
-                                                <BadgeIcon type={activeConv.otherParticipant.badge_type} size={35} />
+                                                <BadgeIcon type={activeConv.otherParticipant.badge_type} size={18} />
                                             )}
                                         </div>
                                         <span className="chat-user-subtitle">{t('msg_online')}</span>
@@ -790,27 +790,7 @@ const MessagingPage = () => {
 
                                     return (
                                         <div key={msg.id} className={`message-row ${isOwn ? 'own' : 'other'}`}>
-                                            {/* Avatar � gauche pour les messages re�us */}
-                                            {!isOwn && (
-                                                <div className="message-avatar">
-                                                    {activeConv.otherParticipant.avatar_url ? (
-                                                        <img src={getAvatarUrl(activeConv.otherParticipant.avatar_url) || undefined} alt="" />
-                                                    ) : (
-                                                        <div className="message-avatar-placeholder">{getAvatarLetter(activeConv.otherParticipant)}</div>
-                                                    )}
-                                                </div>
-                                            )}
                                             <div className="message-bubble-wrapper">
-                                                {!isOwn && (
-                                                    <div className="message-sender-header">
-                                                        <div className="message-sender-name-with-badge">
-                                                            <span className="message-sender-name">{getDisplayName(activeConv.otherParticipant)}</span>
-                                                            {activeConv.otherParticipant.badge_type && (
-                                                                <BadgeIcon type={activeConv.otherParticipant.badge_type} size={25} />
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                )}
                                                 <div className={`message-bubble ${isOwn ? 'message-bubble-own' : ''}`}>
                                                     {isOwn && (
                                                         <button
@@ -824,7 +804,7 @@ const MessagingPage = () => {
                                                                 handleDeleteMessage(msg.id);
                                                             }}
                                                         >
-                                                            <Trash2 size={15} strokeWidth={2} />
+                                                            <Trash2 size={14} strokeWidth={2} />
                                                         </button>
                                                     )}
                                                     {msg.media_type === 'image' ? (
@@ -861,7 +841,7 @@ const MessagingPage = () => {
                                                     <div className="message-meta">
                                                         <span>{new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                                         {isOwn && (
-                                                            msg.read ? <CheckCheck size={14} className="status-read" /> : <Check size={14} />
+                                                            msg.read ? <CheckCheck size={16} className="status-read" /> : <Check size={16} />
                                                         )}
                                                     </div>
                                                 </div>
@@ -918,7 +898,7 @@ const MessagingPage = () => {
                                             ) : (
                                                 <input
                                                     type="text"
-                                                    placeholder="Ecrivez votre message..."
+                                                    placeholder="Message"
                                                     value={newMessage}
                                                     onChange={(e) => setNewMessage(e.target.value)}
                                                 />
@@ -955,15 +935,11 @@ const MessagingPage = () => {
                         </>
                     ) : (
                         <div className="empty-chat-visual">
-                            <div className="empty-icon-box">
-                                <Shield size={54} />
+                            <div className="empty-icon-box empty-icon-box--ig">
+                                <Send size={32} strokeWidth={1.75} />
                             </div>
-                            <h2>Vos Messages Sécurisés</h2>
-                            <p>Sélectionnez une discussion pour commencer à échanger en toute confidentialité sur Brainet.</p>
-                            <div className="secure-badge">
-                                <CheckCheck size={18} />
-                                <span>Chiffrement de bout en bout actif</span>
-                            </div>
+                            <h2>Brainet Messages</h2>
+                            <p>Envoie et reçois des messages sans que ton téléphone soit connecté à internet.<br />Utilise Brainet sur plusieurs appareils à la fois.</p>
                         </div>
                     )}
                 </main>

@@ -40,7 +40,7 @@ const UsersAnalytics = () => {
                 setEvolution(evolRes.data);
                 setDemographics(demoRes.data);
                 setRecentUsers(recentRes.data);
-            } catch (error) {
+            } catch {
                 // Fallback for demo if routes are not exactly prefixed with /admin
                 try {
                     const [evolRes, demoRes, recentRes] = await Promise.all([

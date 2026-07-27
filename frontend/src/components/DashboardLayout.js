@@ -15,7 +15,6 @@ import {
   LogOut,
   LogIn,
   Globe,
-  Users,
   X,
   Menu,
   Search,
@@ -26,11 +25,9 @@ import {
   FileText,
   Plus,
   MessageCircle,
-  Gem,
   Lock,
   Send,
-  Mail,
-  Mic
+  Mail
 } from 'lucide-react';
 import axios from 'axios';
 import './DashboardLayout.css';
@@ -42,11 +39,17 @@ import { getAvatarUrl } from '../utils/imageUtils';
 import { NavUnreadProvider, useNavUnread } from '../context/NavUnreadContext';
 import NavBadge from './NavBadge';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  NavIconHome,
+  NavIconExplore,
+  NavIconGroups,
+  NavIconActivity
+} from './MobileNavIcons';
 
-/** Logo Brainet servant d'icône d'accueil — Ultra Pro UI/UX (Le "B" de Brainet du SplashScreen) */
+/** Icône d’accueil desktop / sheet — monogramme B Brainet */
 const BrainetHomeIcon = ({ isActive }) => (
-  <span 
-    style={{ 
+  <span
+    style={{
       fontFamily: "'Grand Hotel', 'Brush Script MT', 'Segoe Script', cursive",
       fontSize: isActive ? '31px' : '27px',
       color: isActive ? '#0c3366' : '#64748b',
@@ -81,7 +84,6 @@ const MOBILE_SHEET_SECTIONS = [
       { path: '/dashboard/notifications', icon: Bell, label: 'Notifications', badgeKey: 'alerts' },
       { path: '/dashboard/constellation', icon: Network, label: 'Groupes privés', badgeKey: null },
       { path: '/dashboard/communities', icon: Globe, label: 'Communautés', badgeKey: 'communities' },
-      { path: '/dashboard/spaces', icon: Mic, label: 'Spaces', badgeKey: null },
       { path: '/dashboard/private-groups', icon: Lock, label: 'Groupes privés', badgeKey: null },
       { path: '/dashboard/favorites', icon: Bookmark, label: 'Favoris', badgeKey: null }
     ]
@@ -214,13 +216,19 @@ const DashboardLayoutInner = () => {
     { path: '/dashboard/settings', icon: Settings, label: t('nav_settings'), badgeKey: null }
   ];
 
-  /** Accueil, Communautés (icône Gem), Profil (avatar). */
+  /** Bottom bar : Accueil · Explorer · Groupes privés · Activité · Profil */
   const bottomMenuItems = [
-    { path: '/dashboard', icon: BrainetHomeIcon, label: 'Accueil', badgeKey: null, end: true, imgSrc: '/home.png', imgSize: 28 },
-    { path: '/dashboard/explore', icon: null, label: 'Explorer', badgeKey: null, imgSrc: '/exp.png', imgSize: 28 },
-    { path: '/dashboard/private-groups', icon: Users, label: 'Groupes privés', badgeKey: 'communities', imgSrc: '/groupe.png', imgSize: 31 },
-    { path: '/dashboard/notifications-list', icon: null, label: 'Notifications', badgeKey: 'alerts', imgSrc: '/notification.png', imgSize: 37 },
-    { path: '/dashboard/settings', icon: null, label: 'Outils', badgeKey: null, imgSrc: '/outils.png', imgSize: 45 }
+    { path: '/dashboard', icon: NavIconHome, label: 'Accueil', badgeKey: null, end: true },
+    { path: '/dashboard/explore', icon: NavIconExplore, label: 'Explorer', badgeKey: null },
+    { path: '/dashboard/private-groups', icon: NavIconGroups, label: t('nav_private_groups'), badgeKey: null },
+    { path: '/dashboard/notifications-list', icon: NavIconActivity, label: 'Activité', badgeKey: 'alerts' },
+    {
+      path: '/dashboard/profile',
+      icon: null,
+      label: 'Profil',
+      badgeKey: null,
+      kind: 'profile'
+    }
   ];
 
   const getInitials = (name) => {
@@ -262,10 +270,6 @@ const DashboardLayoutInner = () => {
     location.pathname === '/dashboard/reels' ||
     location.pathname === '/dashboard/explore' ||
     location.pathname === '/dashboard/moments' ||
-    location.pathname === '/dashboard/lives-list' ||
-    location.pathname === '/dashboard/lives/create' ||
-    location.pathname === '/dashboard/spaces' ||
-    location.pathname === '/dashboard/spaces/create' ||
     /^\/dashboard\/group\/[^/]+$/.test(location.pathname) ||
     (isHubHubRoute && hubViewportCompact) ||
     (location.pathname === '/dashboard/notifications' && hubViewportCompact);
@@ -813,7 +817,7 @@ const DashboardLayoutInner = () => {
         </header>
       )}
 
-      {/* MOBILE BOTTOM NAVIGATION */}
+      {/* MOBILE BOTTOM NAVIGATION — Instagram-grade */}
       {
         isMobile && !isDashboardFullscreen && (
           <nav className="mobile-bottom-nav" role="navigation" aria-label="Navigation principale">
@@ -825,10 +829,10 @@ const DashboardLayoutInner = () => {
                     className="mobile-nav-item"
                     aria-label={item.label}
                     title={item.label}
-                    style={{ opacity: 0.5, cursor: 'default' }}
+                    style={{ opacity: 0.45, cursor: 'default' }}
                   >
                     <span className="mobile-nav-icon-wrap">
-                      <img src={item.imgSrc} alt={item.label} className="mobile-nav-png-icon" aria-hidden />
+                      {item.icon ? <item.icon active={false} /> : null}
                     </span>
                   </span>
                 );
@@ -838,14 +842,21 @@ const DashboardLayoutInner = () => {
                 key={item.path}
                 to={item.path}
                 end={item.end === true}
-                className={({ isActive }) =>
-                  `mobile-nav-item ${isActive ? 'active' : ''} ${item.kind === 'profile' ? 'mobile-nav-item--profile' : ''}`
-                }
+                className={({ isActive: routeActive }) => {
+                  const isActive = item.kind === 'profile' ? isProfilePage : routeActive;
+                  return [
+                    'mobile-nav-item',
+                    isActive ? 'active' : '',
+                    item.kind === 'profile' ? 'mobile-nav-item--profile' : ''
+                  ].filter(Boolean).join(' ');
+                }}
                 aria-label={item.label}
                 title={item.label}
               >
-                {({ isActive }) => (
-                  <span className="mobile-nav-icon-wrap">
+                {({ isActive: routeActive }) => {
+                  const isActive = item.kind === 'profile' ? isProfilePage : routeActive;
+                  return (
+                  <span className={`mobile-nav-icon-wrap ${isActive ? 'is-active' : ''}`}>
                     {item.kind === 'profile' ? (
                       <>
                         <span
@@ -866,31 +877,15 @@ const DashboardLayoutInner = () => {
                       </>
                     ) : (
                       <>
-                        {item.imgSrc ? (
-                          <img
-                            src={item.imgSrc}
-                            alt={item.label}
-                            className="mobile-nav-png-icon"
-                            style={item.imgSize ? { width: item.imgSize, height: item.imgSize } : undefined}
-                            aria-hidden
-                          />
-                        ) : (
-                          <item.icon
-                            size={23}
-                            {...(item.icon === BrainetHomeIcon ? { isActive } : {})}
-                            strokeWidth={isActive ? 2.35 : 1.9}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden
-                          />
-                        )}
+                        {item.icon ? <item.icon active={isActive} /> : null}
                         {item.badgeKey ? (
                           <NavBadge count={buckets[item.badgeKey]} className="nav-unread-badge--bottom" />
                         ) : null}
                       </>
                     )}
                   </span>
-                )}
+                  );
+                }}
               </NavLink>
               );
             })}

@@ -22,7 +22,6 @@ import {
     Users,
     UserPlus,
     Search,
-    Radio,
     Globe,
     Lock,
     Calendar,
@@ -255,7 +254,8 @@ const CaptionSheet = ({
                     {tab === 'post' ? 'Nouvelle publication' :
                      tab === 'memo' ? 'Mémo' :
                      tab === 'combine' ? 'Combiné' :
-                     tab === 'reel' ? 'Nouveau Reel' : tab === 'moment' ? 'Nouveau Moment' : 'Live'}
+                     tab === 'reel' ? 'Nouveau Reel' :
+                     tab === 'moment' ? 'Nouveau Moment' : 'Nouvelle publication'}
                 </span>
                 <div style={{ width: 40 }} />
             </header>
@@ -640,7 +640,6 @@ const CreatePostComposer = ({
     onPublishAlbum,
     onPublishReel,
     onPublishMoment,
-    onPublishLive,
 }) => {
     const navigate   = useNavigate();
     const [searchParams] = useSearchParams();
@@ -851,8 +850,6 @@ const CreatePostComposer = ({
             onPublishReel?.({ file: files[0] || null, caption: cap });
         } else if (tab === 'moment') {
             onPublishMoment?.({ files, caption: cap });
-        } else if (tab === 'live') {
-            onPublishLive?.({ caption: cap });
         }
 
         // Naviguer vers le dashboard après 3 secondes

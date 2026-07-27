@@ -118,7 +118,8 @@ export function mergeFeedItems(posts, suggestions, pattern) {
   // Créer une map des suggestions par type pour un accès rapide
   const suggestionMap = {
     reel: suggestions.filter(s => s.suggestionType === 'reel'),
-    space: suggestions.filter(s => s.suggestionType === 'space'),
+    // Spaces en pause — suggestions masquées
+    space: [],
     community: suggestions.filter(s => s.suggestionType === 'community'),
   };
 

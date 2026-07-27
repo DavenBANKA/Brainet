@@ -1,0 +1,39 @@
+# Brainet — dev local (Phases 1 & 2).
+#
+# Le core-api Node tourne sur la machine hôte (`cd backend && npm start`, :5000).
+# La passerelle Go (:8080) proxifie /api/* vers le core-api et /media/* vers le
+# media-service Rust (:8090), et termine nativement le SSE des inscriptions.
+#
+# Usage :
+#   1) cd backend && npm start
+#   2) docker compose -f infra/docker-compose.yml up --build
+#   3) l'app tape http://localhost:8080
+
+services:
+  media-service:
+    build:
+      context: ../media-service
+    environment:
+      - PORT=8090
+      - MAX_BODY_MB=50
+    ports:
+      - "8090:8090"
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: ../gateway
+    environment:
+      - PORT=8080
+      - CORE_API_URL=http://host.docker.internal:5000
+      - MEDIA_SERVICE_URL=http://media-service:8090
+      - SIGNUPS_POLL_MS=1000
+      - RATE_LIMIT_RPS=50
+      - RATE_LIMIT_BURST=100
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - media-service
+    restart: unless-stopped

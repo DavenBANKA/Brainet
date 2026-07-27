@@ -1,0 +1,20 @@
+[package]
+name = "media-service"
+version = "0.1.0"
+edition = "2021"
+description = "Brainet media-service — pipeline média (Phase 2). Compression d'images en Rust pur."
+
+[dependencies]
+axum = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+# `image` en Rust pur (aucune dépendance système) — formats d'entrée usuels du réseau social.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp"] }
+# Rasterisation SVG → PNG (OG images), Rust pur.
+resvg = "0.44"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

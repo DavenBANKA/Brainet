@@ -854,3 +854,133 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
 - **Correctif appliqué** :
   - **Code (Frontend - CreateLivePage.js)** : Ajout d'un `useRef` (`previewStreamRef`) pour stocker solidement la référence de l'objet caméra en dehors du cycle de rendu React. Le nettoyage `useEffect` détruit désormais systématiquement toutes les pistes matérielles de la caméra au démontage de la page d'aperçu.
 - **Déploiement VPS** : Script exécuté (`git pull`, `npm run build`, `pm2 restart`). L'écran noir est officiellement résolu, à condition de vider son cache et de redémarrer le cycle de création du direct.
+
+---
+
+## Stabilisation du Live intermittent (10 Juillet 2026)
+
+### Demande et symptôme
+- Le direct ne démarrait ou ne s'affichait pas de manière fiable : le problème pouvait disparaître lors d'un essai puis revenir au suivant.
+- L'objectif de cette intervention est de fiabiliser tout le passage `CreateLivePage` (aperçu) vers `LivePage` (diffusion), et pas seulement de masquer l'écran noir.
+- Le diagnostic a été effectué sur la branche obligatoire `vps-deploy`, sans toucher à `main` et sans écraser les modifications locales déjà présentes.
+
+### Causes racines identifiées
+
+#### 1. Course asynchrone pendant l'acquisition de la caméra
+- `CreateLivePage.js` appelait `navigator.mediaDevices.getUserMedia()` de manière asynchrone.
+- Le nettoyage arrêtait uniquement le flux connu dans `previewStreamRef.current` au moment du démontage.
+- Une requête `getUserMedia()` plus ancienne pouvait cependant se terminer **après** ce nettoyage, notamment lors d'un changement rapide de caméra, d'une navigation rapide ou du double cycle d'effets de React en développement.
+- Cette ancienne requête reprenait alors la caméra sans être enregistrée comme flux actif. La page de diffusion demandait ensuite un second flux, avec un comportement variable selon le navigateur et le matériel : écran noir, flux absent ou caméra occupée.
+- Cela explique le caractère intermittent qui persistait malgré le premier correctif `previewStreamRef` du 26 Juin.
+
+#### 2. Reconnaissance incomplète du diffuseur
+- `LivePage.js` considérait l'utilisateur comme auteur seulement si `post.author_id === user.id`.
+- Brainet possède deux identifiants possibles pour un étudiant : l'UUID PostgreSQL `students.id` et le Firebase UID `students.uid`.
+- Selon l'ancienneté du post ou la forme du profil chargé, `post.author_id` pouvait correspondre à l'un tandis que le frontend comparait uniquement l'autre.
+- Le vrai auteur pouvait donc être connecté à LiveKit avec les droits d'un spectateur (`isPublisher: false`) et aucune piste caméra/micro n'était publiée.
+
+#### 3. Erreur caméra masquée
+- L'exception de `getUserMedia()` dans `LivePage.js` était seulement envoyée dans `console.error`.
+- Le composant terminait ensuite son chargement normalement, ce qui donnait l'impression d'un live connecté mais vide.
+- L'erreur doit remonter jusqu'à l'état d'erreur de la page afin d'afficher une explication exploitable à l'utilisateur.
+
+#### 4. Fermeture incomplète du live
+- Le bouton de fermeture quittait simplement la page sans appeler `/api/live/end/:postId`.
+- Le post pouvait donc conserver `extra.isLive = true` et rester affiché dans la liste des directs actifs alors que le diffuseur avait quitté la salle.
+- C'est une des sources possibles des lives fantômes observés auparavant.
+
+### Correctifs appliqués localement
+
+#### `frontend/src/pages/CreateLivePage.js`
+- Ajout de `previewRequestRef`, compteur d'identité des demandes d'acquisition caméra.
+- Chaque nouveau `getUserMedia()` invalide la demande précédente.
+- Si une ancienne demande aboutit après son invalidation, toutes ses pistes sont immédiatement arrêtées et le flux n'est jamais attaché au DOM.
+- Centralisation du nettoyage dans `stopPreview()` :
+  - invalidation des demandes encore en attente ;
+  - arrêt de toutes les pistes du flux courant ;
+  - remise à `null` de la référence et de `video.srcObject` ;
+  - remise à zéro de l'état React.
+- Appel explicite de `stopPreview()` avant la navigation vers la page de diffusion.
+- Protection contre un double clic sur le bouton de démarrage pendant que la requête est déjà en cours.
+- Identifiant de création du live résolu via `user.id || user.uid`.
+- Rechargement des groupes lorsque `user.id` ou `user.uid` change, au lieu d'un effet figé avec un tableau de dépendances vide.
+
+#### `frontend/src/pages/LivePage.js`
+- Reconnaissance de l'auteur contre les deux identifiants disponibles : `user.id` et `user.uid`.
+- Ajout de `localStreamRef` pour conserver et arrêter explicitement le flux de diffusion.
+- Ajout d'un indicateur `cancelled` dans l'initialisation asynchrone : si la page est démontée pendant la connexion LiveKit ou pendant `getUserMedia()`, la salle est déconnectée et les pistes tardives sont arrêtées.
+- Nettoyage complet au démontage : pistes caméra/micro, `video.srcObject` et connexion LiveKit.
+- Les erreurs d'acquisition caméra sont maintenant propagées vers l'interface au lieu d'être masquées.
+- Ajout de `handleExit()` : arrêt local, déconnexion LiveKit, appel de fin du live pour l'auteur, puis retour au dashboard.
+- Les boutons `Quitter` et la croix utilisent désormais cette fermeture propre.
+- Suppression de l'overlay rouge de débogage, de la bordure rouge et des imports LiveKit/icônes devenus inutiles.
+
+### Validations locales effectuées
+- `git diff --check` : **succès**, aucune erreur d'espaces ou de patch.
+- Build frontend de production avec `npm.cmd run build` : **succès**.
+- Résultat Create React App : `Compiled with warnings` ; les avertissements ESLint restants sont préexistants et non bloquants.
+- Le bundle de production a bien été généré.
+- Relecture du diff : changements fonctionnels limités à `CreateLivePage.js` et `LivePage.js`.
+- Aucun déploiement, push ou changement de base de données n'a été effectué pendant cette phase.
+
+### Blocage VPS constaté le 10 Juillet 2026
+- Deux tentatives SSH vers le VPS ont échoué avant l'authentification avec `Timed out while waiting for handshake`.
+- Un test direct du port TCP 22 a ensuite échoué (`TCP connect failed`).
+- Le ping vers l'adresse du VPS a également expiré.
+- L'échec se produit avant l'utilisation du mot de passe : il indique une indisponibilité du VPS, du service SSH, du pare-feu ou du chemin réseau, et non une erreur de credentials.
+- En conséquence, le correctif est actuellement **validé localement mais pas encore déployé ni validé en production**.
+
+### Procédure de reprise dès que le VPS répond
+1. Vérifier le port SSH 22 et se connecter au VPS.
+2. Contrôler `systemctl status livekit`, `pm2 list`, Nginx et les derniers logs frontend/backend.
+3. Contrôler les ports LiveKit : `7881/tcp` et `50000-50100/udp` ; le signal doit rester exposé uniquement via le WSS Nginx.
+4. Vérifier `/api/health`, `/api/live/active` et `https://livekit.conseiluxlanguage.org/`.
+5. Examiner les lives actifs en base et ne supprimer que les enregistrements fantômes clairement identifiés.
+6. Revalider le diff et le build, puis créer un commit sur `vps-deploy` uniquement.
+7. Pousser `vps-deploy`, tirer la branche sur le VPS, reconstruire le frontend et redémarrer le service PM2 frontend.
+8. Vider le cache PWA/Service Worker sur les appareils de test.
+9. Faire plusieurs cycles complets consécutifs, pas un seul :
+   - ouvrir l'aperçu ;
+   - changer de caméra si disponible ;
+   - lancer le direct ;
+   - vérifier l'image et le son du diffuseur ;
+   - rejoindre depuis un deuxième navigateur ou appareil ;
+   - vérifier image, son, chat et réactions ;
+   - fermer avec la croix ;
+   - confirmer la disparition du live dans `/api/live/active` ;
+   - recommencer rapidement afin de détecter une fuite ou un verrou caméra résiduel.
+10. Ne déclarer l'incident résolu qu'après ces tests de production répétés.
+
+### Rappel de sécurité
+- Des secrets VPS, LiveKit et GitHub ont historiquement été inscrits dans ce document ou partagés en conversation.
+- Ne plus ajouter de nouveau secret en clair dans `memoire.md`, les scripts suivis par Git ou les commits.
+- Renouveler les credentials exposés et utiliser des variables d'environnement, des clés SSH et un gestionnaire de secrets.
+
+---
+
+## INITIALISATION DE L'APPLICATION MOBILE REACT NATIVE & CI/CD (02 Août 2026)
+
+### Objectif et Décision d'Architecture
+- Abandon des anciennes approches wrapper au profit d'une **application native unique React Native (Expo SDK 57)** pour couvrir simultanément iOS et Android avec une base de code unifiée.
+- Création d'un dossier dédié `mobile-react-native/` à la racine du dépôt.
+- Mise en place d'un pipeline CI/CD GitHub Actions pour automatiser la génération des builds Android (APK & AAB).
+
+### Réalisations & Configuration
+1. **Application Mobile React Native (`mobile-react-native/`)** :
+   - Initialisée avec Expo SDK 57 / React Native 0.86 et TypeScript.
+   - Routage géré par Expo Router (`expo-router`).
+   - Dépendances UI & animation pré-installées (`react-native-reanimated`, `react-native-safe-area-context`, `react-native-screens`, `expo-image`, `expo-glass-effect`).
+   - Script d'exécution racine ajouté dans `package.json` (`npm run start-mobile-rn`).
+
+2. **Pipeline CI/CD Android (`.github/workflows/android-build.yml`)** :
+   - Workflow déclenché sur tout push vers `vps-deploy` impactant le dossier mobile ou manuellement (`workflow_dispatch`).
+   - Environnement automatisé : Node.js 20, Java JDK 17 (Zulu), Android SDK.
+   - Génération automatique native via `npx expo prebuild --platform android`.
+   - Build Gradle Release de l'**APK** (`app-release.apk`) pour installation de test directe.
+   - Build Gradle Release de l'**AAB** (`app-release.aab`) pour publication Google Play Store.
+   - Sauvegarde automatique des exécutables compilés dans les **Artifacts GitHub Actions**.
+
+### Règles d'Engagement & Branches
+- **Branche active** : `vps-deploy` (TOUTES les modifications et pushs se font sur cette branche).
+- **Branche `main`** : Strictement réservée à la récupération des mises à jour du collègue (`git fetch origin` / `git merge`). **Aucun push direct sur `main`**.
+

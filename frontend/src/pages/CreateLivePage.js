@@ -19,6 +19,17 @@ const CreateLivePage = () => {
     const [loading, setLoading] = useState(false);
     
     const videoRef = useRef(null);
+    const previewStreamRef = useRef(null);
+    const previewRequestRef = useRef(0);
+
+    const stopPreview = useCallback(() => {
+        previewRequestRef.current += 1;
+        const stream = previewStreamRef.current;
+        previewStreamRef.current = null;
+        if (stream) stream.getTracks().forEach(track => track.stop());
+        if (videoRef.current) videoRef.current.srcObject = null;
+        setPreviewStream(null);
+    }, []);
 
     // Charger les groupes de l'utilisateur
     useEffect(() => {
@@ -33,19 +44,23 @@ const CreateLivePage = () => {
             }
         };
         fetchGroups();
-    }, []);
-
-    const previewStreamRef = useRef(null);
+    }, [user?.id, user?.uid]);
 
     const startPreview = useCallback(async () => {
+        const requestId = previewRequestRef.current + 1;
+        previewRequestRef.current = requestId;
         try {
-            if (previewStreamRef.current) {
-                previewStreamRef.current.getTracks().forEach(track => track.stop());
-            }
+            const previousStream = previewStreamRef.current;
+            previewStreamRef.current = null;
+            if (previousStream) previousStream.getTracks().forEach(track => track.stop());
             const stream = await navigator.mediaDevices.getUserMedia({ 
                 video: { facingMode }, 
                 audio: true 
             });
+            if (previewRequestRef.current !== requestId) {
+                stream.getTracks().forEach(track => track.stop());
+                return;
+            }
             previewStreamRef.current = stream;
             setPreviewStream(stream);
             if (videoRef.current) videoRef.current.srcObject = stream;
@@ -56,12 +71,8 @@ const CreateLivePage = () => {
 
     useEffect(() => {
         startPreview();
-        return () => {
-            if (previewStreamRef.current) {
-                previewStreamRef.current.getTracks().forEach(track => track.stop());
-            }
-        };
-    }, [startPreview]);
+        return stopPreview;
+    }, [startPreview, stopPreview]);
 
     const toggleMute = () => {
         if (previewStream) {
@@ -83,11 +94,12 @@ const CreateLivePage = () => {
     };
 
     const handleStartLive = async () => {
+        if (loading) return;
         if (!title.trim()) return alert('Veuillez donner un titre à votre direct.');
         
         try {
             setLoading(true);
-            const authorId = user?.id;
+            const authorId = user?.id || user?.uid;
             const authorType = role || (user ? 'student' : 'organization');
             
             const res = await axios.post('/live/start', {
@@ -98,6 +110,7 @@ const CreateLivePage = () => {
             });
             
             const { post } = res.data;
+            stopPreview();
             navigate(`/dashboard/live/${post.id}`);
         } catch (error) {
             console.error('Erreur démarrage live:', error);

@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
-import { X, Users, Send, Camera, Mic, MicOff, CameraOff, RefreshCw, Heart, MessageCircle, Share2, MoreVertical } from 'lucide-react';
-import { Room, RoomEvent, VideoPresets, createLocalTracks } from 'livekit-client';
+import { X, Users, Send, Heart, Share2, MoreVertical } from 'lucide-react';
+import { Room, RoomEvent, VideoPresets } from 'livekit-client';
 import { getAvatarUrl } from '../utils/imageUtils';
 import './LivePage.css';
 
@@ -31,6 +31,14 @@ const LivePage = () => {
     const localVideoRef = useRef(null);
     const wakeLockRef = useRef(null);
     const chatEndRef = useRef(null);
+    const localStreamRef = useRef(null);
+
+    const stopLocalStream = () => {
+        const stream = localStreamRef.current;
+        localStreamRef.current = null;
+        if (stream) stream.getTracks().forEach(track => track.stop());
+        if (localVideoRef.current) localVideoRef.current.srcObject = null;
+    };
 
     // Prévenir la mise en veille
     useEffect(() => {
@@ -43,6 +51,7 @@ const LivePage = () => {
 
     useEffect(() => {
         let currentRoom = null;
+        let cancelled = false;
         const initLive = async () => {
             try {
                 setLoading(true);
@@ -54,7 +63,10 @@ const LivePage = () => {
                 const roomName = extra?.roomName;
                 if (!roomName) throw new Error('Configuration de salle manquante');
 
-                const ownLive = String(post.author_id) === String(user?.id);
+                const authorId = String(post.author_id);
+                const ownLive = [user?.id, user?.uid]
+                    .filter(Boolean)
+                    .some(id => authorId === String(id));
                 setIsOwnLive(ownLive);
 
                 const { data } = await axios.post('/live/join', {
@@ -107,11 +119,20 @@ const LivePage = () => {
 
                 const livekitUrl = process.env.REACT_APP_LIVEKIT_URL || 'wss://livekit.conseiluxlanguage.org';
                 await r.connect(livekitUrl, data.token);
+                if (cancelled) {
+                    r.disconnect();
+                    return;
+                }
                 setParticipants(r.numParticipants);
 
                 if (ownLive) {
                     try {
                         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+                        if (cancelled) {
+                            stream.getTracks().forEach(track => track.stop());
+                            return;
+                        }
+                        localStreamRef.current = stream;
                         if (localVideoRef.current) {
                             localVideoRef.current.srcObject = stream;
                             localVideoRef.current.play().catch(e => console.error("Play error:", e));
@@ -124,6 +145,7 @@ const LivePage = () => {
                         if (audioTrack) await r.localParticipant.publishTrack(audioTrack);
                     } catch (e) {
                         console.error("Camera error:", e);
+                        throw e;
                     }
                 }
                 setLoading(false);
@@ -133,8 +155,25 @@ const LivePage = () => {
             }
         };
         initLive();
-        return () => currentRoom?.disconnect();
-    }, [postId, user]);
+        return () => {
+            cancelled = true;
+            stopLocalStream();
+            currentRoom?.disconnect();
+        };
+    }, [postId, user?.id, user?.uid]);
+
+    const handleExit = async () => {
+        stopLocalStream();
+        room?.disconnect();
+        if (isAuthor) {
+            try {
+                await axios.post(`/live/end/${postId}`);
+            } catch (err) {
+                console.error('Erreur fermeture live:', err);
+            }
+        }
+        navigate('/dashboard');
+    };
 
     useEffect(() => {
         chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -211,7 +250,7 @@ const LivePage = () => {
                 <button 
                     className="live-tk-follow" 
                     style={{ padding: '12px 30px', fontSize: '14px' }}
-                    onClick={() => navigate('/dashboard')}
+                    onClick={handleExit}
                 >
                     Quitter
                 </button>
@@ -221,13 +260,6 @@ const LivePage = () => {
 
     return (
         <div className="live-tiktok-container" onClick={handleTap}>
-            {/* ── DEBUG OVERLAY ── */}
-            <div style={{ position: 'absolute', top: 50, left: 10, zIndex: 9999, background: 'rgba(255,0,0,0.8)', color: 'white', padding: 10, fontSize: 12 }}>
-                <div>isAuthor: {String(isAuthor)}</div>
-                <div>user_id: {String(user?.id)}</div>
-                <div>participants: {participants}</div>
-            </div>
-
             {/* ── Vidéo Background ── */}
             <div className="live-tiktok-video-wrap" ref={videoContainerRef}>
                 <video 
@@ -237,11 +269,10 @@ const LivePage = () => {
                     playsInline 
                     muted 
                     style={{ 
-                        opacity: isAuthor ? 1 : 0.5, // Changed to 0.5 so even if false, we can see if it's there
+                        opacity: isAuthor ? 1 : 0,
                         transform: 'scaleX(-1)',
                         position: 'absolute',
-                        inset: 0,
-                        border: '2px solid red' // Red border to confirm the element is rendered
+                        inset: 0
                     }} 
                 />
                 {!isAuthor && participants <= 1 && (
@@ -270,7 +301,7 @@ const LivePage = () => {
                         <Users size={14} /> 
                         <span>{participants}</span>
                     </div>
-                    <button className="live-tk-close" onClick={() => navigate('/dashboard')}>
+                    <button className="live-tk-close" onClick={handleExit}>
                         <X size={20} />
                     </button>
                 </div>

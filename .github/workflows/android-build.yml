@@ -1,0 +1,76 @@
+name: Android React Native Build (APK & AAB)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - vps-deploy
+    paths:
+      - 'mobile-react-native/**'
+      - '.github/workflows/android-build.yml'
+
+jobs:
+  build-android:
+    name: Build Android APK and AAB
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: 'mobile-react-native/package-lock.json'
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'zulu'
+
+      - name: Setup Gradle Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('mobile-react-native/android/**/*.gradle*', 'mobile-react-native/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Install dependencies
+        cwd: mobile-react-native
+        run: npm install
+
+      - name: Expo Prebuild (Generate Native Android Project)
+        cwd: mobile-react-native
+        run: npx expo prebuild --platform android --clean
+
+      - name: Make Gradle Wrapper Executable
+        cwd: mobile-react-native/android
+        run: chmod +x gradlew
+
+      - name: Build Android Release APK
+        cwd: mobile-react-native/android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Build Android Release AAB
+        cwd: mobile-react-native/android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: brainet-android-apk
+          path: mobile-react-native/android/app/build/outputs/apk/release/*.apk
+          retention-days: 7
+
+      - name: Upload AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: brainet-android-aab
+          path: mobile-react-native/android/app/build/outputs/bundle/release/*.aab
+          retention-days: 7

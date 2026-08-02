@@ -8,9 +8,11 @@
     "build-mobile": "cd mobile-app && npm run build-mobile",
     "start-frontend": "cd frontend && npm start",
     "start-backend": "cd backend && npm start",
-    "install-all": "npm run install-desktop && npm run install-mobile && npm run install-frontend",
+    "start-mobile-rn": "cd mobile-react-native && npm start",
+    "install-all": "npm run install-desktop && npm run install-mobile && npm run install-frontend && npm run install-mobile-rn",
     "install-desktop": "cd desktop-app && npm install",
     "install-mobile": "cd mobile-app && npm install",
+    "install-mobile-rn": "cd mobile-react-native && npm install",
     "install-following": "cd following && npm install",
     "install-frontend": "cd frontend && npm install",
     "dev-following": "cd following && npm run dev",
@@ -25,5 +27,8 @@
     "name": "Brainet",
     "email": "contact@lebrainet.com"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "ssh2": "^1.17.0"
+  }
 }

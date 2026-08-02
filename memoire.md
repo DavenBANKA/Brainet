@@ -984,3 +984,43 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
 - **Branche active** : `vps-deploy` (TOUTES les modifications et pushs se font sur cette branche).
 - **Branche `main`** : Strictement réservée à la récupération des mises à jour du collègue (`git fetch origin` / `git merge`). **Aucun push direct sur `main`**.
 
+---
+
+## CONFIGURATION BASE DE DONNÉES LOCALE DOCKER & ÉTAT DU PROJET (02 Août 2026)
+
+### 1. Décisions & Migration de l'Environnement de Développement Local
+- **Supabase Cloud abandonné** : Transition complète vers la base de données PostgreSQL native.
+- **Support VPS indisponible temporairement** : Mise en place d'un environnement de base de données PostgreSQL local via Docker sous WSL (Oracle Linux).
+- **Format du Dump de Production** : `ma_base.dump` (2.5 Mo) généré avec PostgreSQL 17 (version header 1.16).
+
+### 2. Déploiement & Résolution du Conflit de Port
+- **Conteneur Docker PostgreSQL 17** :
+  - Nom du conteneur : `brainet-db`
+  - Image officielle : `postgres:17`
+  - Base de données : `brainet_db`
+  - Utilisateur : `brainet_app`
+  - Mot de passe : `ChangeMe_Strong_Only_Temp`
+  - **Port hôte ajusté à 5433** (au lieu de 5432) pour éviter le conflit avec le relai réseau WSL (`wslrelay.exe`).
+
+- **Procédure de Restauration Exécutée sur WSL** :
+  ```bash
+  docker rm -f brainet-db 2>/dev/null
+  docker run -d --name brainet-db -p 5433:5432 -e POSTGRES_DB=brainet_db -e POSTGRES_USER=brainet_app -e POSTGRES_PASSWORD=ChangeMe_Strong_Only_Temp --restart always postgres:17
+  docker exec -i brainet-db pg_restore -h localhost -U brainet_app -d brainet_db --no-owner < /mnt/g/zen/projets/Brainet/ma_base.dump
+  ```
+
+- **Validation des Données en Base** :
+  - Restauration validée sans perte de données.
+  - Test de santé PostgreSQL (`/api/health/postgres`) : **`ok: true`**.
+  - Comptage vérifié en base : **11 étudiants (`students`)** et **4 publications sociales (`social_posts`)**.
+
+### 3. État Actuel du Projet & Services
+- **Backend Node.js/Express (Port 5000)** : Operational & Healthy (`http://localhost:5000/api/health` -> `200 OK`).
+- **Frontend React Web (Port 3000)** : Operational (`http://localhost:3000/` -> `200 OK`).
+- **Application Mobile React Native (`mobile-react-native/`)** : Initialisée avec Expo SDK 57 / React Native 0.86, prête pour l'intégration Pixel Perfect des maquettes.
+- **CI/CD Build Mobile (`.github/workflows/android-build.yml`)** : Configuré pour générer automatiquement l'APK et l'AAB Android à chaque push sur `vps-deploy`.
+
+### 4. Prochaine Étape
+- Soumission des maquettes UI par l'utilisateur pour le développement écran par écran de la version mobile React Native.
+
+

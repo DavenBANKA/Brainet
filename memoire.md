@@ -1114,9 +1114,19 @@ npm start
 
 | Rôle | Email | Mot de passe | Utilisation |
 | :--- | :--- | :--- | :--- |
-| 👤 **Étudiant Démo** | `demo@brainet.com` | `Password123!` | Navigation globale, cours, feed, messagerie, profil. |
-| 👤 **Étudiante Test** | `sophie.martin@test.com` | `Password123!` | Compte avec historique pour tester likes, partages et commentaires. |
-| 🏢 **Organisation** | `davenbankachor22@gmail.com` | `Password123!` | Accès portail créateur / organisation (WABEK). |
+### 4. Incident Splash Screen Bloqué & Résolution (08 Août 2026)
+- **Symptôme** : Au lancement de `http://localhost:3000`, la page restait figée indéfiniment sur l'écran blanc avec le logo "B" et la mention "from Brainet".
+- **Causes racines** :
+  1. **Verrou Splash HTML (`#html-splash`)** : `public/index.html` laissait le splash affiché si un reliquat de clé `firebase` ou token existait en localStorage, attendant que React appelle `window.__removeSplash()`.
+  2. **Attente API distante en local** : `AuthContext.js` utilisait `https://www.lebrainet.com/api` par défaut au lieu de `http://localhost:5000/api` sur `localhost`, bloquant les requêtes en timeout réseau et maintenant l'état `loading: true`.
+  3. **Blocage RootRedirect** : `RootRedirect` retournait `null` pendant le chargement, masquant la Landing Page et l'accès à la connexion.
+- **Correctifs appliqués** :
+  - `public/index.html` : ajout d'un timeout de sécurité (800ms) et masquage immédiat du splash.
+  - `frontend/src/context/AuthContext.js` : détection dynamique de l'hôte (`localhost` / `127.0.0.1` -> `http://localhost:5000/api`) et support complet du login unifié étudiant/organisation.
+  - `frontend/src/utils/imageUtils.js` : résolution dynamique des médias vers `localhost:5000`.
+  - `frontend/src/App.js` : suppression du splash dès le montage de React et rendu immédiat.
+- **Validation** : Le site s'ouvre instantanément sur la page d'accueil ou de connexion sans aucun blocage.
+
 
 
 

@@ -2,7 +2,18 @@
  * Utility functions for handling image URLs
  */
 
-const API_BASE_URL = process.env.REACT_APP_API_URL?.replace('/api', '') || 'https://www.lebrainet.com';
+const getDynamicMediaBaseUrl = () => {
+  if (process.env.REACT_APP_API_URL) return process.env.REACT_APP_API_URL.replace('/api', '');
+  if (typeof window !== 'undefined') {
+    const hostname = window.location.hostname;
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return 'http://localhost:5000';
+    }
+  }
+  return 'https://www.lebrainet.com';
+};
+
+const API_BASE_URL = getDynamicMediaBaseUrl();
 
 /**
  * Get the full URL for an avatar image

@@ -29,8 +29,18 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const pushRegStartedRef = useRef(false);
 
-  // Configuration axios
-  const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://www.lebrainet.com/api';
+  // Configuration axios avec résolution dynamique localhost / prod
+  const getDynamicApiUrl = () => {
+    if (process.env.REACT_APP_API_URL) return process.env.REACT_APP_API_URL;
+    if (typeof window !== 'undefined') {
+      const hostname = window.location.hostname;
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        return 'http://localhost:5000/api';
+      }
+    }
+    return 'https://www.lebrainet.com/api';
+  };
+  const apiBaseUrl = getDynamicApiUrl();
   axios.defaults.baseURL = apiBaseUrl.endsWith('/') ? apiBaseUrl.slice(0, -1) : apiBaseUrl;
 
   // Intercepteur pour s'assurer que les chemins commençant par / ne cassent pas la baseURL (ex: /api)
@@ -142,37 +152,33 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('user', JSON.stringify(userData));
         localStorage.setItem('token', token);
       } else {
-        // Vérifier si une organisation est connectée (Legacy Flow)
+        // Vérifier si un étudiant ou une organisation est connecté via stockage local
+        const storedToken = localStorage.getItem('token');
+        const storedUserData = localStorage.getItem('user');
         const storedOrgToken = localStorage.getItem('org_token');
         const orgData = localStorage.getItem('organization');
 
-        if (storedOrgToken && orgData) {
-          const parsedOrg = JSON.parse(orgData);
-          if (!parsedOrg.role) parsedOrg.role = 'organization';
-          
-          // Rafraîchir aussi le profil de l'organisation depuis le backend
+        if (storedToken && storedUserData) {
           try {
-            const { data: orgProfile } = await axios.get(`/organizations/${parsedOrg.id}`);
-            if (orgProfile) {
-              const refreshedOrg = { ...parsedOrg, ...orgProfile, role: 'organization' };
-              setUser(refreshedOrg);
-              localStorage.setItem('organization', JSON.stringify(refreshedOrg));
-              axios.defaults.headers.common['Authorization'] = `Bearer ${storedOrgToken}`;
-              console.log('✅ Profil organisation rafraîchi:', refreshedOrg);
-            } else {
-              setUser(parsedOrg);
-              axios.defaults.headers.common['Authorization'] = `Bearer ${storedOrgToken}`;
-            }
-          } catch (error) {
-            console.warn('Erreur rafraîchissement organisation:', error);
+            const parsedUser = JSON.parse(storedUserData);
+            setUser(parsedUser);
+            axios.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
+          } catch (e) {
+            setUser(null);
+          }
+        } else if (storedOrgToken && orgData) {
+          try {
+            const parsedOrg = JSON.parse(orgData);
+            if (!parsedOrg.role) parsedOrg.role = 'organization';
             setUser(parsedOrg);
             axios.defaults.headers.common['Authorization'] = `Bearer ${storedOrgToken}`;
+          } catch (e) {
+            setUser(null);
           }
         } else {
           setUser(null);
           localStorage.removeItem('user');
           localStorage.removeItem('token');
-          // Clean org data too
           localStorage.removeItem('organization');
           localStorage.removeItem('org_token');
           delete axios.defaults.headers.common['Authorization'];
@@ -211,27 +217,34 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      // Tentative de connexion étudiant (Firebase)
+      // 1. Tentative de connexion étudiant (Firebase)
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       return { user: userCredential.user, userType: 'student' };
     } catch (error) {
-      // Si Firebase échoue, on tente la connexion organisation via l'API classique
+      // 2. Si Firebase échoue (ex: compte local / compte organisation / test direct),
+      // tenter la connexion unifiée backend
       try {
         const response = await axios.post('/auth/unified-login', { email, password });
         const { userType, token: newToken, user: userData } = response.data;
 
-        if (userType === 'organization') {
-          const userWithRole = { ...userData, role: 'organization' };
-          localStorage.setItem('org_token', newToken);
-          localStorage.setItem('organization', JSON.stringify(userWithRole));
+        if (userType === 'student' || userType === 'organization') {
+          const userWithRole = { ...userData, role: userType };
+          if (userType === 'organization') {
+            localStorage.setItem('org_token', newToken);
+            localStorage.setItem('organization', JSON.stringify(userWithRole));
+          } else {
+            localStorage.setItem('token', newToken);
+            localStorage.setItem('user', JSON.stringify(userWithRole));
+          }
           axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
           setUser(userWithRole);
-          return { user: userWithRole, userType: 'organization' };
+          return { user: userWithRole, userType };
         }
-        throw error; // Re-jeter l'erreur Firebase si ce n'est pas une org
-      } catch (orgError) {
-        console.error("Auth Error:", error);
-        throw error; // On renvoie l'erreur Firebase originale par défaut
+        throw error;
+      } catch (backendError) {
+        console.error("Auth Error:", backendError);
+        const errMsg = backendError.response?.data?.error || error.message;
+        throw new Error(errMsg);
       }
     }
   };

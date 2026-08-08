@@ -135,32 +135,40 @@
   <div id="root"></div>
 
   <script>
-    // Retire le splash HTML dès que le navigateur exécute ce script
+    // Retire le splash HTML dès que le navigateur exécute ce script ou au montage React
     (function() {
+      function hideSplash() {
+        var el = document.getElementById('html-splash');
+        if (el) {
+          el.classList.add('hidden');
+          setTimeout(function() {
+            if (el && el.parentNode) {
+              el.style.display = 'none';
+            }
+          }, 200);
+        }
+      }
+
+      window.__removeSplash = hideSplash;
+
       // Pour les visiteurs non connectés, on cache le splash immédiatement
-      // On détecte si l'utilisateur a un token/session Firebase en localStorage
       var hasFirebaseSession = false;
       try {
         for (var i = 0; i < localStorage.length; i++) {
           var key = localStorage.key(i);
-          if (key && key.indexOf('firebase') !== -1) {
+          if (key && (key.indexOf('firebase') !== -1 || key === 'token' || key === 'user' || key === 'org_token')) {
             hasFirebaseSession = true;
             break;
           }
         }
       } catch(e) {}
 
-      // Si pas de session Firebase → visiteur → cacher le splash tout de suite
       if (!hasFirebaseSession) {
-        var el = document.getElementById('html-splash');
-        if (el) el.classList.add('hidden');
+        hideSplash();
       }
 
-      // Pour les utilisateurs connectés, React appellera cette fonction
-      window.__removeSplash = function() {
-        var el = document.getElementById('html-splash');
-        if (el) el.classList.add('hidden');
-      };
+      // Sécurité absolue : quoi qu'il arrive, retirer le splash HTML après 800ms
+      setTimeout(hideSplash, 800);
     })();
   </script>
 </body>

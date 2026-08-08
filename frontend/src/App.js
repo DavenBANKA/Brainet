@@ -87,19 +87,8 @@ const PublicRoute = ({ children, redirectIfLoggedIn = true }) => {
 const RootRedirect = () => {
   const { user, loading } = useAuth();
 
-  // Pendant le chargement de l'auth :
-  // - Invités (pas de session Firebase) → LandingPage immédiatement (le splash est déjà caché par index.html)
-  // - Connectés (session Firebase en localStorage) → null pour laisser le splash HTML visible
   if (loading) {
-    const hasSession = (() => {
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          if ((localStorage.key(i) || '').indexOf('firebase') !== -1) return true;
-        }
-      } catch(e) {}
-      return false;
-    })();
-    return hasSession ? null : <LandingPage />;
+    return null;
   }
 
   return user ? <Navigate to="/dashboard" replace /> : <LandingPage />;
@@ -111,9 +100,9 @@ const LEGAL_PAGE_REGEX =
 const MainApp = () => {
   const { loading } = useAuth();
 
-  // Retire le splash HTML dès que l'auth est prête ou que React a pris le relais
+  // Retire le splash HTML dès que React monte
   useEffect(() => {
-    if (!loading && window.__removeSplash) {
+    if (window.__removeSplash) {
       window.__removeSplash();
     }
   }, [loading]);

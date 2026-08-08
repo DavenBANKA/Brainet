@@ -1112,8 +1112,14 @@ npm start
 
 ### 3. Tableau Récapitulatif des Accès de Test
 
-| Rôle | Email | Mot de passe | Utilisation |
+| Rôle | Email | Mot de passe | Utilisation & Périmètre |
 | :--- | :--- | :--- | :--- |
+| 👤 **Étudiant Démo** | `demo@brainet.com` | `Password123!` | Compte de test principal pour naviguer sur tout le feed social, profil, cours, notifications et messagerie. |
+| 👤 **Étudiante Test** | `sophie.martin@test.com` | `Password123!` | Compte avec historique pour tester les interactions sociales (likes, partages, commentaires et follows). |
+| 🏢 **Organisation / Créateur** | `davenbankachor22@gmail.com` | `Password123!` | Accès portail créateur / organisation (`WABEK`) et gestion des formations et étudiants. |
+
+---
+
 ### 4. Incident Splash Screen Bloqué & Résolution (08 Août 2026)
 - **Symptôme** : Au lancement de `http://localhost:3000`, la page restait figée indéfiniment sur l'écran blanc avec le logo "B" et la mention "from Brainet".
 - **Causes racines** :
@@ -1124,8 +1130,46 @@ npm start
   - `public/index.html` : ajout d'un timeout de sécurité (800ms) et masquage immédiat du splash.
   - `frontend/src/context/AuthContext.js` : détection dynamique de l'hôte (`localhost` / `127.0.0.1` -> `http://localhost:5000/api`) et support complet du login unifié étudiant/organisation.
   - `frontend/src/utils/imageUtils.js` : résolution dynamique des médias vers `localhost:5000`.
-  - `frontend/src/App.js` : suppression du splash dès le montage de React et rendu immédiat.
+  - `frontend/src/App.js` : suppression du splash dès le montage de React et rendu immédiat de la page.
+  - `frontend/.env` : configuration explicite de `REACT_APP_API_URL=http://localhost:5000/api`.
 - **Validation** : Le site s'ouvre instantanément sur la page d'accueil ou de connexion sans aucun blocage.
+
+---
+
+### 5. Commandes de Démarrage pour Chaque Composant du Monorepo
+
+| Composant | Répertoire | Commande | Port / URL |
+| :--- | :--- | :--- | :--- |
+| 🗄️ **Base de Données** | *(Racine)* | `wsl docker start brainet-db` | `Port 5433` (PostgreSQL 17) |
+| ⚙️ **Backend API** | `backend/` | `npm start` | [http://localhost:5000](http://localhost:5000) |
+| 🌐 **Frontend Web** | `frontend/` | `npm start` | [http://localhost:3000](http://localhost:3000) |
+| 📱 **Mobile React Native** | `mobile-react-native/` | `npm start` *(ou `npx expo start`)* | Expo Metro Bundler |
+| 🏢 **Portail Créateur** | `frontend-creator/` | `npm run dev` | [http://localhost:5173](http://localhost:5173) |
+| 🖥️ **Application Desktop** | `desktop-app/` | `npm start` | Electron Window |
+| 📊 **Compteur Following** | `following/` | `npm run dev` | [http://localhost:5174](http://localhost:5174) |
+
+---
+
+### 6. Guide de Dépannage Rapide (Troubleshooting Cheatsheet)
+
+1. **Port 5000 déjà occupé (`EADDRINUSE`)** :
+   ```powershell
+   netstat -ano | findstr :5000
+   taskkill /PID <PID_TROUVE> /F
+   ```
+2. **Base de données inaccessible (`ECONNREFUSED` sur le port 5433)** :
+   ```powershell
+   wsl docker start brainet-db
+   wsl -d OracleLinux_9_5 -u root -- iptables -I INPUT -p tcp --dport 5433 -j ACCEPT
+   ```
+3. **Mise à jour de l'IP WSL dans le Backend** :
+   - Vérifier l'IP courante : `wsl -d OracleLinux_9_5 ip addr show eth0`
+   - Ajuster `POSTGRES_HOST=<IP_WSL>` dans `backend/.env`.
+4. **Cache navigateur / Service Worker PWA bloquant** :
+   - Inspecteur (F12) > Application > Service Workers > **Unregister**.
+   - Storage > **Clear site data**.
+   - Forcer le rechargement : **`Ctrl + F5`**.
+
 
 
 

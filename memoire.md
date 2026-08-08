@@ -1023,4 +1023,100 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
 ### 4. Prochaine Étape
 - Soumission des maquettes UI par l'utilisateur pour le développement écran par écran de la version mobile React Native.
 
+---
+
+## ENVIRONNEMENT LOCAL, COMPTES DE TEST & PROCÉDURE DE REDÉMARRAGE (08 Août 2026)
+
+### 1. Opérations & Résolutions Réseau Effectuées
+- **Docker sous WSL (OracleLinux_9_5)** :
+  - Démarrage du démon Docker systemd dans WSL (`systemctl status docker`).
+  - Vérification du conteneur `brainet-db` (PostgreSQL 17) exposé sur le port hôte `5433`.
+- **Connectivité Windows <-> WSL2** :
+  - Autorisation du port 5433 dans le pare-feu interne WSL via :
+    ```bash
+    wsl -d OracleLinux_9_5 -u root -- iptables -I INPUT -p tcp --dport 5433 -j ACCEPT
+    ```
+  - Configuration de `POSTGRES_HOST=172.23.157.239` et `POSTGRES_PORT=5433` dans `backend/.env`.
+  - Test de santé validé : `getPostgresHealth()` retourne `configured: true, ok: true` sur `brainet_db`.
+- **Création & Harmonisation des Comptes de Test** :
+  - Script créé et exécuté : `backend/scripts/setup-test-user.js`.
+  - Mot de passe universel configuré : **`Password123!`**.
+  - Comptes actifs vérifiés en base :
+    - 👤 **Étudiant (Principal / Démo)** : `demo@brainet.com` / `Password123!`
+    - 👤 **Étudiante (Interactions / Social)** : `sophie.martin@test.com` / `Password123!`
+    - 🏢 **Organisation / Créateur** : `davenbankachor22@gmail.com` / `Password123!`
+- **Validation Backend** :
+  - Initialisation complète sans crash : 2 clés Mistral configurées, serveur opérationnel sur le port `5000`.
+
+---
+
+### 2. Procédure Pas-à-Pas pour Rallumer le Projet (Après Extinction du PC)
+
+Quand tu rallumes ton PC Windows, suis ces étapes dans l'ordre :
+
+#### 🔹 Étape 1 : Démarrer la Base de Données (Docker WSL)
+Ouvre un terminal PowerShell :
+```powershell
+wsl docker start brainet-db
+```
+*Si besoin de vérifier que le conteneur tourne bien :*
+```powershell
+wsl -d OracleLinux_9_5 docker ps
+```
+
+> **Note Réseau WSL :** Si au redémarrage complet de Windows l'IP de WSL a changé ou que le backend signale `ECONNREFUSED` / `ETIMEDOUT` :
+> 1. Récupère l'IP courante de WSL :
+>    ```powershell
+>    wsl -d OracleLinux_9_5 ip addr show eth0
+>    ```
+> 2. Vérifie la règle iptables :
+>    ```powershell
+>    wsl -d OracleLinux_9_5 -u root -- iptables -I INPUT -p tcp --dport 5433 -j ACCEPT
+>    ```
+> 3. Mets à jour la ligne `POSTGRES_HOST=<IP_WSL>` dans `backend/.env` si l'IP a changé.
+
+---
+
+#### 🔹 Étape 2 : Démarrer le Backend (API Express — Port 5000)
+Dans un terminal dédié :
+```powershell
+cd g:\zen\projets\Brainet\backend
+npm start
+```
+*Message attendu :*
+```text
+🔑 2 clé(s) Mistral API configurée(s)
+Brainet API démarré sur le port 5000
+```
+
+---
+
+#### 🔹 Étape 3 : Démarrer le Frontend Web (React — Port 3000)
+Dans un deuxième terminal :
+```powershell
+cd g:\zen\projets\Brainet\frontend
+npm start
+```
+L'interface s'ouvre sur : [http://localhost:3000](http://localhost:3000)
+
+---
+
+#### 🔹 Étape 4 : Démarrer l'App Mobile React Native (Expo)
+Dans un troisième terminal (pour tester les maquettes mobiles) :
+```powershell
+cd g:\zen\projets\Brainet\mobile-react-native
+npm start
+```
+
+---
+
+### 3. Tableau Récapitulatif des Accès de Test
+
+| Rôle | Email | Mot de passe | Utilisation |
+| :--- | :--- | :--- | :--- |
+| 👤 **Étudiant Démo** | `demo@brainet.com` | `Password123!` | Navigation globale, cours, feed, messagerie, profil. |
+| 👤 **Étudiante Test** | `sophie.martin@test.com` | `Password123!` | Compte avec historique pour tester likes, partages et commentaires. |
+| 🏢 **Organisation** | `davenbankachor22@gmail.com` | `Password123!` | Accès portail créateur / organisation (WABEK). |
+
+
 

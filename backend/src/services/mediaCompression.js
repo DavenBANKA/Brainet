@@ -1,42 +1,18 @@
-import sharp from 'sharp';
-import ffmpeg from 'fluent-ffmpeg';
-import ffmpegStatic from 'ffmpeg-static';
-import ffprobeInstaller from '@ffprobe-installer/ffprobe';
+import { mediaServiceClient } from './mediaServiceClient.js';
 import path from 'path';
 import fs from 'fs';
-import { exec } from 'child_process';
-import { promisify } from 'util';
 
-const execAsync = promisify(exec);
-
-/** Binaires embarqués (Windows/macOS/Linux) si FFmpeg n’est pas dans le PATH. Surcharge : FFMPEG_PATH / FFPROBE_PATH */
-if (process.env.FFMPEG_PATH) {
-    ffmpeg.setFfmpegPath(process.env.FFMPEG_PATH);
-} else if (ffmpegStatic) {
-    ffmpeg.setFfmpegPath(ffmpegStatic);
-}
-if (process.env.FFPROBE_PATH) {
-    ffmpeg.setFfprobePath(process.env.FFPROBE_PATH);
-} else if (ffprobeInstaller?.path) {
-    ffmpeg.setFfprobePath(ffprobeInstaller.path);
-}
+/**
+ * Tout le traitement média lourd (image, vidéo, audio, PDF, miniatures, durée)
+ * est délégué au media-service (Rust). Ce module ne fait plus qu'orchestrer :
+ * lecture fichier → appel service → écriture résultat. Plus aucune dépendance
+ * FFmpeg / sharp côté Node.
+ */
 
 class MediaCompressionService {
     constructor() {
-        // Configuration de compression
-        this.imageConfig = {
-            avatar: { width: 200, height: 200, quality: 85 },
-            cover: { width: 1200, height: 400, quality: 80 },
-            post: { width: 800, height: 600, quality: 75 },
-            community: { width: 600, height: 300, quality: 80 }
-        };
-        
-        this.videoConfig = {
-            maxSize: 10 * 1024 * 1024, // 10MB max
-            bitrate: '1000k',
-            resolution: '720p'
-        };
-
+        // Les profils image/vidéo vivent désormais dans le media-service.
+        // Seuls les types de documents restent nécessaires ici (dispatch processMedia).
         this.documentConfig = {
             maxSize: 50 * 1024 * 1024, // 50MB max pour documents
             supportedTypes: ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.rtf'],
@@ -49,37 +25,24 @@ class MediaCompressionService {
      */
     async compressImage(inputPath, outputPath, type = 'post') {
         try {
-            const config = this.imageConfig[type] || this.imageConfig.post;
-            
-            const metadata = await sharp(inputPath).metadata();
-            console.log(`Image originale: ${metadata.width}x${metadata.height}, ${Math.round(metadata.size / 1024)}KB`);
+            // Délégation au media-service (Rust) : lecture → compression → écriture.
+            const input = fs.readFileSync(inputPath);
+            const jpeg = await mediaServiceClient.compressImage(input, type);
+            fs.writeFileSync(outputPath, jpeg);
 
-            await sharp(inputPath)
-                .resize(config.width, config.height, {
-                    fit: 'cover',
-                    position: 'center'
-                })
-                .jpeg({ 
-                    quality: config.quality,
-                    progressive: true,
-                    mozjpeg: true
-                })
-                .toFile(outputPath);
+            const originalSize = input.length;
+            const compressedSize = jpeg.length;
+            const compressionRatio = ((originalSize - compressedSize) / originalSize * 100).toFixed(1);
 
-            // Vérifier la compression
-            const originalStats = fs.statSync(inputPath);
-            const compressedStats = fs.statSync(outputPath);
-            const compressionRatio = ((originalStats.size - compressedStats.size) / originalStats.size * 100).toFixed(1);
-            
-            console.log(`Compression: ${Math.round(originalStats.size / 1024)}KB → ${Math.round(compressedStats.size / 1024)}KB (${compressionRatio}% réduit)`);
-            
+            console.log(`Compression (media-service): ${Math.round(originalSize / 1024)}KB → ${Math.round(compressedSize / 1024)}KB (${compressionRatio}% réduit)`);
+
             // Supprimer le fichier original
             fs.unlinkSync(inputPath);
-            
+
             return {
                 success: true,
-                originalSize: originalStats.size,
-                compressedSize: compressedStats.size,
+                originalSize,
+                compressedSize,
                 compressionRatio: parseFloat(compressionRatio)
             };
         } catch (error) {
@@ -92,104 +55,55 @@ class MediaCompressionService {
      * Compresse une vidéo
      */
     async compressVideo(inputPath, outputPath) {
-        return new Promise((resolve, reject) => {
-            const originalStats = fs.statSync(inputPath);
-            console.log(`Vidéo originale: ${Math.round(originalStats.size / 1024 / 1024)}MB`);
+        try {
+            // Transcodage délégué au media-service (sans watermark : géré séparément).
+            const input = fs.readFileSync(inputPath);
+            const out = await mediaServiceClient.compressVideo(input, { watermark: false });
+            fs.writeFileSync(outputPath, out);
 
-            ffmpeg(inputPath)
-                .videoCodec('libx264')
-                .audioCodec('aac')
-                .videoBitrate(this.videoConfig.bitrate)
-                .size('1280x720')
-                .format('mp4')
-                .outputOptions([
-                    '-preset fast',
-                    '-crf 28',
-                    '-movflags +faststart'
-                ])
-                .on('start', (commandLine) => {
-                    console.log('Compression vidéo démarrée:', commandLine);
-                })
-                .on('progress', (progress) => {
-                    console.log(`Progression: ${Math.round(progress.percent || 0)}%`);
-                })
-                .on('end', () => {
-                    try {
-                        const compressedStats = fs.statSync(outputPath);
-                        const compressionRatio = ((originalStats.size - compressedStats.size) / originalStats.size * 100).toFixed(1);
-                        
-                        console.log(`Compression vidéo: ${Math.round(originalStats.size / 1024 / 1024)}MB → ${Math.round(compressedStats.size / 1024 / 1024)}MB (${compressionRatio}% réduit)`);
-                        
-                        // Supprimer le fichier original
-                        fs.unlinkSync(inputPath);
-                        
-                        resolve({
-                            success: true,
-                            originalSize: originalStats.size,
-                            compressedSize: compressedStats.size,
-                            compressionRatio: parseFloat(compressionRatio)
-                        });
-                    } catch (error) {
-                        reject(error);
-                    }
-                })
-                .on('error', (error) => {
-                    console.error('Erreur compression vidéo:', error);
-                    reject(new Error(`Échec compression vidéo: ${error.message}`));
-                })
-                .save(outputPath);
-        });
+            const originalSize = input.length;
+            const compressedSize = out.length;
+            const compressionRatio = ((originalSize - compressedSize) / originalSize * 100).toFixed(1);
+            console.log(`Compression vidéo (media-service): ${Math.round(originalSize / 1024 / 1024)}MB → ${Math.round(compressedSize / 1024 / 1024)}MB (${compressionRatio}% réduit)`);
+
+            fs.unlinkSync(inputPath);
+            return {
+                success: true,
+                originalSize,
+                compressedSize,
+                compressionRatio: parseFloat(compressionRatio)
+            };
+        } catch (error) {
+            console.error('Erreur compression vidéo:', error);
+            throw new Error(`Échec compression vidéo: ${error.message}`);
+        }
     }
 
     /**
      * Compresse un fichier audio
      */
     async compressAudio(inputPath, outputPath) {
-        return new Promise((resolve, reject) => {
-            const originalStats = fs.statSync(inputPath);
-            console.log(`Audio original: ${Math.round(originalStats.size / 1024)}KB`);
+        try {
+            const input = fs.readFileSync(inputPath);
+            const out = await mediaServiceClient.compressAudio(input);
+            fs.writeFileSync(outputPath, out);
 
-            ffmpeg(inputPath)
-                .audioCodec('libmp3lame')
-                .audioBitrate('64k')
-                .audioChannels(1)
-                .audioFrequency(22050)
-                .format('mp3')
-                .outputOptions([
-                    '-compression_level 9'
-                ])
-                .on('start', (commandLine) => {
-                    console.log('Compression audio démarrée:', commandLine);
-                })
-                .on('progress', (progress) => {
-                    console.log(`Progression audio: ${Math.round(progress.percent || 0)}%`);
-                })
-                .on('end', () => {
-                    try {
-                        const compressedStats = fs.statSync(outputPath);
-                        const compressionRatio = ((originalStats.size - compressedStats.size) / originalStats.size * 100).toFixed(1);
-                        
-                        console.log(`Compression audio: ${Math.round(originalStats.size / 1024)}KB → ${Math.round(compressedStats.size / 1024)}KB (${compressionRatio}% réduit)`);
-                        
-                        // Supprimer le fichier original
-                        fs.unlinkSync(inputPath);
-                        
-                        resolve({
-                            success: true,
-                            originalSize: originalStats.size,
-                            compressedSize: compressedStats.size,
-                            compressionRatio: parseFloat(compressionRatio)
-                        });
-                    } catch (error) {
-                        reject(error);
-                    }
-                })
-                .on('error', (error) => {
-                    console.error('Erreur compression audio:', error);
-                    reject(new Error(`Échec compression audio: ${error.message}`));
-                })
-                .save(outputPath);
-        });
+            const originalSize = input.length;
+            const compressedSize = out.length;
+            const compressionRatio = ((originalSize - compressedSize) / originalSize * 100).toFixed(1);
+            console.log(`Compression audio (media-service): ${Math.round(originalSize / 1024)}KB → ${Math.round(compressedSize / 1024)}KB (${compressionRatio}% réduit)`);
+
+            fs.unlinkSync(inputPath);
+            return {
+                success: true,
+                originalSize,
+                compressedSize,
+                compressionRatio: parseFloat(compressionRatio)
+            };
+        } catch (error) {
+            console.error('Erreur compression audio:', error);
+            throw new Error(`Échec compression audio: ${error.message}`);
+        }
     }
 
     /**
@@ -238,44 +152,26 @@ class MediaCompressionService {
      */
     async compressPDF(inputPath, outputPath) {
         try {
-            const originalStats = fs.statSync(inputPath);
-            console.log(`PDF original: ${Math.round(originalStats.size / 1024)}KB`);
+            // Compression déléguée au media-service (fallback « original » géré côté service
+            // si Ghostscript est indisponible).
+            const input = fs.readFileSync(inputPath);
+            const out = await mediaServiceClient.compressPdf(input);
+            fs.writeFileSync(outputPath, out);
 
-            // Utiliser Ghostscript pour compresser le PDF
-            const gsCommand = `gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook -dNOPAUSE -dQUIET -dBATCH -sOutputFile="${outputPath}" "${inputPath}"`;
-            
-            await execAsync(gsCommand);
+            const originalSize = input.length;
+            const compressedSize = out.length;
+            const compressionRatio = ((originalSize - compressedSize) / originalSize * 100).toFixed(1);
+            console.log(`Compression PDF (media-service): ${Math.round(originalSize / 1024)}KB → ${Math.round(compressedSize / 1024)}KB (${compressionRatio}% réduit)`);
 
-            // Vérifier la compression
-            const compressedStats = fs.statSync(outputPath);
-            const compressionRatio = ((originalStats.size - compressedStats.size) / originalStats.size * 100).toFixed(1);
-            
-            console.log(`Compression PDF: ${Math.round(originalStats.size / 1024)}KB → ${Math.round(compressedStats.size / 1024)}KB (${compressionRatio}% réduit)`);
-            
-            // Supprimer le fichier original
             fs.unlinkSync(inputPath);
-            
             return {
                 success: true,
-                originalSize: originalStats.size,
-                compressedSize: compressedStats.size,
+                originalSize,
+                compressedSize,
                 compressionRatio: parseFloat(compressionRatio)
             };
         } catch (error) {
             console.error('Erreur compression PDF:', error);
-            // Si Ghostscript n'est pas disponible, retourner le fichier original
-            if (error.message.includes('gs') || error.message.includes('ghostscript')) {
-                console.warn('Ghostscript non disponible, fichier PDF non compressé');
-                fs.renameSync(inputPath, outputPath);
-                const stats = fs.statSync(outputPath);
-                return {
-                    success: true,
-                    originalSize: stats.size,
-                    compressedSize: stats.size,
-                    compressionRatio: 0,
-                    warning: 'PDF non compressé (Ghostscript non disponible)'
-                };
-            }
             throw new Error(`Échec compression PDF: ${error.message}`);
         }
     }
@@ -311,43 +207,19 @@ class MediaCompressionService {
         }
     }
     /**
-     * Durée de la piste vidéo en secondes (ffprobe / FFmpeg requis).
+     * Durée de la piste vidéo en secondes (via le media-service / ffprobe distant).
      */
-    getVideoDurationSeconds(inputPath) {
-        return new Promise((resolve, reject) => {
-            ffmpeg.ffprobe(inputPath, (err, metadata) => {
-                if (err) {
-                    reject(err);
-                    return;
-                }
-                const d = metadata?.format?.duration;
-                if (typeof d === 'number' && Number.isFinite(d) && d >= 0) {
-                    resolve(d);
-                } else {
-                    reject(new Error('Durée vidéo introuvable'));
-                }
-            });
-        });
+    async getVideoDurationSeconds(inputPath) {
+        const input = fs.readFileSync(inputPath);
+        return mediaServiceClient.probeDuration(input);
     }
 
     async generateVideoThumbnail(videoPath, thumbnailPath) {
-        return new Promise((resolve, reject) => {
-            ffmpeg(videoPath)
-                .screenshots({
-                    timestamps: ['00:00:02'],
-                    filename: path.basename(thumbnailPath),
-                    folder: path.dirname(thumbnailPath),
-                    size: '400x300'
-                })
-                .on('end', () => {
-                    console.log('Miniature vidéo générée');
-                    resolve(thumbnailPath);
-                })
-                .on('error', (error) => {
-                    console.error('Erreur génération miniature:', error);
-                    reject(error);
-                });
-        });
+        const input = fs.readFileSync(videoPath);
+        const jpeg = await mediaServiceClient.videoThumbnail(input);
+        fs.writeFileSync(thumbnailPath, jpeg);
+        console.log('Miniature vidéo générée (media-service)');
+        return thumbnailPath;
     }
 }
 

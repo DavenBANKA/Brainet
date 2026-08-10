@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     LineChart,
     Line,
@@ -27,6 +27,33 @@ import {
     TrendingUp
 } from 'lucide-react';
 
+/** Tooltip personnalisé Recharts — déclaré au niveau module (pas recréé à chaque rendu). */
+const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+        return (
+            <div style={{
+                background: 'rgba(255, 255, 255, 0.95)',
+                border: '1px solid rgba(0, 0, 0, 0.1)',
+                padding: '12px',
+                borderRadius: '12px',
+                backdropFilter: 'blur(10px)',
+                color: '#1e293b',
+                boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)'
+            }}>
+                <p style={{ margin: '0 0 8px 0', borderBottom: '1px solid rgba(0,0,0,0.05)', paddingBottom: '4px', fontSize: '0.8rem', fontWeight: 'bold' }}>{label}</p>
+                {payload.map((entry, index) => (
+                    <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '4px 0' }}>
+                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: entry.color }}></div>
+                        <span style={{ fontSize: '0.9rem' }}>{entry.name}:</span>
+                        <span style={{ fontWeight: 'bold', marginLeft: 'auto' }}>{entry.value.toLocaleString()}</span>
+                    </div>
+                ))}
+            </div>
+        );
+    }
+    return null;
+};
+
 const RealTimeFlux = () => {
     const [data, setData] = useState([]);
     const [totals, setTotals] = useState({
@@ -39,7 +66,7 @@ const RealTimeFlux = () => {
         comments: 0,
         views: 0
     });
-    const [error, setError] = useState(null);
+    const [, setError] = useState(null);
 
     const metricsConfig = [
         { key: 'students', label: 'Utilisateurs', color: '#2563eb', icon: Users },
@@ -52,57 +79,29 @@ const RealTimeFlux = () => {
         { key: 'comments', label: 'Commentaires', color: '#0891b2', icon: MessageCircle },
     ];
 
-    const fetchData = async () => {
-        try {
-            const res = await axios.get('/flux/realtime-metrics');
-            const newMetrics = res.data.metrics;
-            const timestamp = new Date(res.data.timestamp).toLocaleTimeString();
-
-            setTotals(newMetrics);
-
-            setData(prevData => {
-                const newData = [...prevData, { time: timestamp, ...newMetrics }];
-                if (newData.length > 20) return newData.slice(1);
-                return newData;
-            });
-            setError(null);
-        } catch (err) {
-            console.error('Error fetching real-time data:', err);
-            setError('Erreur de connexion au flux temps réel');
-        }
-    };
-
     useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const res = await axios.get('/flux/realtime-metrics');
+                const newMetrics = res.data.metrics;
+                const timestamp = new Date(res.data.timestamp).toLocaleTimeString();
+
+                setTotals(newMetrics);
+                setData(prevData => {
+                    const newData = [...prevData, { time: timestamp, ...newMetrics }];
+                    if (newData.length > 20) return newData.slice(1);
+                    return newData;
+                });
+                setError(null);
+            } catch (err) {
+                console.error('Error fetching real-time data:', err);
+                setError('Erreur de connexion au flux temps réel');
+            }
+        };
         fetchData();
         const interval = setInterval(fetchData, 3000);
         return () => clearInterval(interval);
     }, []);
-
-    const CustomTooltip = ({ active, payload, label }) => {
-        if (active && payload && payload.length) {
-            return (
-                <div style={{
-                    background: 'rgba(255, 255, 255, 0.95)',
-                    border: '1px solid rgba(0, 0, 0, 0.1)',
-                    padding: '12px',
-                    borderRadius: '12px',
-                    backdropFilter: 'blur(10px)',
-                    color: '#1e293b',
-                    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)'
-                }}>
-                    <p style={{ margin: '0 0 8px 0', borderBottom: '1px solid rgba(0,0,0,0.05)', paddingBottom: '4px', fontSize: '0.8rem', fontWeight: 'bold' }}>{label}</p>
-                    {payload.map((entry, index) => (
-                        <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '4px 0' }}>
-                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: entry.color }}></div>
-                            <span style={{ fontSize: '0.9rem' }}>{entry.name}:</span>
-                            <span style={{ fontWeight: 'bold', marginLeft: 'auto' }}>{entry.value.toLocaleString()}</span>
-                        </div>
-                    ))}
-                </div>
-            );
-        }
-        return null;
-    };
 
     return (
         <div style={{
@@ -235,7 +234,7 @@ const RealTimeFlux = () => {
                             fontWeight: '600'
                         }}>
                             <ArrowUpRight size={16} />
-                            <span>+{(Math.random() * 0.5).toFixed(2)}% sec</span>
+                            <span>+{((totals[metric.key] % 50) / 100).toFixed(2)}% sec</span>
                         </div>
                     </div>
                 ))}

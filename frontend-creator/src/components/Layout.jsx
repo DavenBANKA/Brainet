@@ -13,7 +13,8 @@ import {
     ShieldAlert,
     UserCog,
     Bell,
-    Activity
+    Activity,
+    MonitorPlay
 } from 'lucide-react';
 import './Layout.css';
 
@@ -37,7 +38,8 @@ const Layout = () => {
         { path: '/moderation', icon: ShieldAlert, label: 'Sécurité' },
         { path: '/team', icon: UserCog, label: 'Équipe' },
         { path: '/announcements', icon: Bell, label: 'Annonces' },
-        { path: '/flux', icon: Activity, label: 'Flux Live' }
+        { path: '/flux', icon: Activity, label: 'Flux Live' },
+        { path: '/live', icon: MonitorPlay, label: 'Compteur', external: true }
     ];
 
     const getInitials = (name) => {
@@ -62,18 +64,35 @@ const Layout = () => {
 
                     <nav className="nav-center">
                         {menuItems.map((item) => (
-                            <NavLink
-                                key={item.path}
-                                to={item.path}
-                                className={({ isActive }) => `nav-link-elite ${isActive ? 'active' : ''}`}
-                                end={item.path === '/'}
-                            >
-                                <div className="nav-icon-wrapper">
-                                    <item.icon size={24} />
-                                </div>
-                                <span className="nav-label">{item.label}</span>
-                                <div className="active-indicator"></div>
-                            </NavLink>
+                            item.external ? (
+                                <a
+                                    key={item.path}
+                                    href={`${import.meta.env.BASE_URL}live`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="nav-link-elite"
+                                    title="Ouvrir le compteur public dans un nouvel onglet"
+                                >
+                                    <div className="nav-icon-wrapper">
+                                        <item.icon size={24} />
+                                    </div>
+                                    <span className="nav-label">{item.label}</span>
+                                    <div className="active-indicator"></div>
+                                </a>
+                            ) : (
+                                <NavLink
+                                    key={item.path}
+                                    to={item.path}
+                                    className={({ isActive }) => `nav-link-elite ${isActive ? 'active' : ''}`}
+                                    end={item.path === '/'}
+                                >
+                                    <div className="nav-icon-wrapper">
+                                        <item.icon size={24} />
+                                    </div>
+                                    <span className="nav-label">{item.label}</span>
+                                    <div className="active-indicator"></div>
+                                </NavLink>
+                            )
                         ))}
                     </nav>
 

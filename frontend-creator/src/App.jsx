@@ -1,5 +1,4 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
@@ -13,6 +12,7 @@ import Team from './pages/Team';
 import Settings from './pages/Settings';
 import Announcements from './pages/Announcements';
 import RealTimeFlux from './pages/RealTimeFlux';
+import LiveCounter from './pages/LiveCounter';
 import Login from './pages/Login';
 
 // Configure Axios
@@ -36,6 +36,9 @@ function App() {
     <Router>
       <Routes>
         <Route path="/login" element={<Login />} />
+
+        {/* Compteur public d'inscriptions (ex-app « following ») — plein écran, sans authentification */}
+        <Route path="/live" element={<LiveCounter />} />
 
         <Route path="/" element={
           <ProtectedRoute>

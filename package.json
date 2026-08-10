@@ -1,24 +1,19 @@
 {
   "name": "brainet-complete",
   "version": "1.0.0",
-  "description": "Brainet - Système complet avec tous les installateurs",
+  "description": "Brainet - Plateforme web (frontend, portail créateur + compteur live intégré, backend)",
   "scripts": {
-    "build-all": "node build-all-installers.js",
-    "build-desktop": "cd desktop-app && npm run build-all",
-    "build-mobile": "cd mobile-app && npm run build-mobile",
     "start-frontend": "cd frontend && npm start",
     "start-backend": "cd backend && npm start",
     "start-mobile-rn": "cd mobile-react-native && npm start",
-    "install-all": "npm run install-desktop && npm run install-mobile && npm run install-frontend && npm run install-mobile-rn",
-    "install-desktop": "cd desktop-app && npm install",
-    "install-mobile": "cd mobile-app && npm install",
+    "install-all": "npm run install-frontend && npm run install-creator && npm run install-mobile-rn",
     "install-mobile-rn": "cd mobile-react-native && npm install",
-    "install-following": "cd following && npm install",
     "install-frontend": "cd frontend && npm install",
-    "dev-following": "cd following && npm run dev",
-    "build-following": "cd following && npm run build",
+    "install-creator": "cd frontend-creator && npm install",
+    "dev-creator": "cd frontend-creator && npm run dev",
+    "build-creator": "cd frontend-creator && npm run build",
     "dev": "concurrently \"npm run start-backend\" \"npm run start-frontend\"",
-    "setup": "npm run install-all && npm run build-all"
+    "setup": "npm run install-all"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

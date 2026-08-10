@@ -3,16 +3,14 @@
  * Génère des images PNG pour les posts sans média (WhatsApp, Facebook, LinkedIn exigent PNG/JPEG)
  */
 
-import sharp from 'sharp';
+import { mediaServiceClient } from './mediaServiceClient.js';
 
 /**
- * Crée une image PNG à partir d'un SVG brut
+ * Crée une image PNG à partir d'un SVG brut.
+ * La rasterisation est déléguée au media-service (Rust / resvg).
  */
 async function svgToPng(svgString) {
-    const buffer = Buffer.from(svgString);
-    return sharp(buffer)
-        .png()
-        .toBuffer();
+    return mediaServiceClient.svgToPng(svgString);
 }
 
 /**

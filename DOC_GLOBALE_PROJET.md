@@ -21,7 +21,7 @@ Ce document présente une vue d'ensemble exhaustive du projet **Brainet**, une p
    - [4.9 DRM, Sécurisation des Médias & Compression](#49-drm-sécurisation-des-médias--compression)
    - [4.10 Portail Administrateur / Créateur (Vite/React 19)](#410-portail-administrateur--créateur-vitereact-19)
    - [4.11 Applications Mobiles & Application Desktop](#411-applications-mobiles--application-desktop)
-   - [4.12 Module Public de Suivi des Inscriptions (Following)](#412-module-public-de-suivi-des-inscriptions-following)
+   - [4.12 Compteur Public de Suivi des Inscriptions](#412-compteur-public-de-suivi-des-inscriptions)
 5. [Spécifications Non Fonctionnelles & SEO](#5-spécifications-non-fonctionnelles--seo)
 
 ---
@@ -44,15 +44,15 @@ Brainet est architecturé sous la forme d'un monorepo contenant les applications
 ```mermaid
 graph TD
     subgraph Clients
-        DA[desktop-app / Electron] --> FE[frontend / React 18 SPA]
-        MA[mobile-app / Capacitor] --> FE
-        MF[mobile-flutter / Flutter WebView] --> FE
+        FE[frontend / React 18 SPA]
         FC[frontend-creator / React 19 + Vite]
-        FO[following / Live Counter]
     end
 
-    subgraph Backend & API
-        BE[backend / Node.js + Express]
+    GW["gateway / Go — proxy + SSE + rate-limit"]
+
+    subgraph Runtimes
+        BE[core-api / Node.js + Express]
+        MED[media-service / Rust — Axum]
     end
 
     subgraph Services Externes
@@ -61,34 +61,39 @@ graph TD
         AI2[Ollama Local / Qwen-3:8B]
         STR[Cloudflare R2 / S3]
         NOTIF[Firebase Cloud Messaging]
-        LIVE[LiveKit Server]
     end
 
-    FE -->|API Requests| BE
-    FC -->|API Requests| BE
-    FO -->|SSE / Poll| BE
-    
+    FE -->|/api/*| GW
+    FC -->|/api/*| GW
+    GW -->|proxy /api/*| BE
+    GW -->|/media/*| MED
+    GW -.->|SSE signups-stream| GW
+
     BE -->|SQL Query / RPC| DB
     BE -->|Tuteur Pédagogique| AI1
     BE -->|Scoring Feed / Recommandations / Modération| AI2
-    BE -->|Transcoding & Watermark via FFmpeg| STR
+    BE -->|traitement média| MED
     BE -->|Push Notifications| NOTIF
-    BE -->|Live Rooms Token| LIVE
+    MED -->|Watermark / compression / OG| STR
 ```
 
 ### 🛠️ Stack Technique par Composant
 
-*   **Backend (`/backend`)** :
-    *   Node.js (type `module` ES6).
-    *   Framework Express pour l'API REST.
-    *   Client `@supabase/supabase-js` et driver `pg` pour les intéractions PostgreSQL directes.
-    *   `fluent-ffmpeg`, `ffmpeg-static`, et `@ffprobe-installer/ffprobe` pour le traitement, le filigranage (watermark) et la compression des vidéos et audios.
-    *   `sharp` pour le redimensionnement et l'optimisation des images.
+> **Architecture (évolution) :** le backend est passé à une cible **polyglotte** — core-api Node (métier + orchestration), passerelle **Go** (`/gateway`, edge + SSE + rate-limit) et **media-service Rust** (`/media-service`, traitement média). Détails et plan : [`docs/ARCHITECTURE_BACKEND.md`](docs/ARCHITECTURE_BACKEND.md).
+
+*   **Core-API (`/backend`)** — métier & orchestration :
+    *   Node.js (type `module` ES6), Express, découpé en **6 modules** de domaine + couche `platform/` (config, db, logger pino, auth).
+    *   Client `@supabase/supabase-js` et driver `pg` pour PostgreSQL.
     *   Client `@aws-sdk/client-s3` pour l'upload de médias volumineux vers Cloudflare R2.
-    *   SDK `@mistralai/mistralai` pour les agents de tutorat pédagogique.
-    *   Intégration d'un serveur local Ollama pour l'inférence LLM autonome.
-    *   `firebase-admin` pour les notifications push multiplateformes.
-    *   `livekit-server-sdk` pour gérer l'attribution de tokens de flux temps réel.
+    *   SDK `@mistralai/mistralai` pour le tutorat pédagogique + serveur local Ollama.
+    *   `firebase-admin` pour les notifications push.
+    *   **Tout le traitement média est délégué au media-service** (plus de `sharp`/`ffmpeg` côté Node).
+
+*   **Passerelle (`/gateway`)** — Go :
+    *   Reverse proxy streaming devant le core-api, **hub SSE natif** (`/api/public/signups-stream`), rate-limiting par IP. Point d'entrée unique (`:8080`).
+
+*   **Media-service (`/media-service`)** — Rust (Axum) :
+    *   Compression d'images (crate `image`), rasterisation SVG→PNG des OG (resvg), watermark + transcodage vidéo (ffmpeg), audio, miniatures, sonde de durée (ffprobe), compression PDF (ghostscript).
 
 *   **Frontend Principal (`/frontend`)** :
     *   Single Page Application (SPA) React 18.
@@ -102,20 +107,7 @@ graph TD
     *   Recharts pour les indicateurs financiers, les statistiques d'utilisation sociale, d'engagement sur les cours et de rétention utilisateur.
     *   Système de modération de contenu en temps réel et de validation d'entreprises (multi-tenant).
 
-*   **Application Desktop (`/desktop-app`)** :
-    *   Wrapper natif Electron.
-    *   Scripts automatisés de build d'installateurs multiplateformes (`electron-builder`) produisant des fichiers `.exe` (Windows NSIS), `.dmg` (macOS), `.deb` et `.AppImage` (Linux).
-    *   Page hors-ligne embarquée pour gérer la perte de connexion réseau.
-
-*   **Application Mobile Flutter (`/mobile-flutter`)** :
-    *   Wrapper WebView natif écrit en Dart / Flutter.
-    *   Sert d'alternative ultra-légère à Capacitor.
-    *   Comprend la gestion du statut de connexion (`connectivity_plus`), le support des polices système Google Fonts, et des configurations de flavors (`Dev` et `Prod`).
-
-*   **Compteur Public (`/following`)** :
-    *   Vite + React 18.
-    *   Compteur interactif d'inscriptions, mis à jour instantanément via Server-Sent Events (SSE) `/api/public/signups-stream` (et polling de secours).
-    *   Mode plein écran sur double-tap et interface visuelle épurée (effets de reflets CSS gloss et vignette).
+> **Retirés :** les clients **mobile** (Capacitor `/mobile-app`, Flutter `/mobile-flutter`) et **desktop** (Electron `/desktop-app`) ont été supprimés — le projet est recentré sur le web. L'ex-app **`/following`** (compteur public d'inscriptions temps réel) a été **fusionnée dans le portail creator** (route publique `/live`).
 
 ---
 
@@ -315,13 +307,8 @@ Une messagerie sécurisée en tête-à-tête (ou de groupe) :
 *   **Partage Géographique** : Module permettant d'envoyer sa localisation géographique en direct sous forme de coordonnées GPS interactives.
 *   **Fonctionnalités Clés** : Blocage de contacts, suppression de messages individuels par leur auteur, suppression unilatérale de l'historique d'une conversation (masquage thread).
 
-### 4.7 Diffusion en Direct (Live Streaming)
-Un système de classes virtuelles et webinaires :
-*   **Technologie** : Propulsé par le SDK de streaming temps réel **LiveKit**.
-*   **Flux de travail** : 
-    *   Un créateur ou enseignant planifie et lance un Live via `/api/live/create`.
-    *   Le backend interagit avec le serveur LiveKit pour générer un salon sécurisé et retourne un jeton d'accès (Token) d'animateur.
-    *   Les étudiants accèdent à la liste des Lives en cours et rejoignent le flux en tant que spectateurs ou participants avec audio/vidéo/tchat textuel.
+### 4.7 Diffusion en Direct (Live Streaming) — _retiré_
+> La fonctionnalité de diffusion en direct (LiveKit) et les « spaces » audio ont été **retirés du produit**. Cette section est conservée pour l'historique.
 
 ### 4.8 Couches d'Intelligence Artificielle (Mistral Cloud & Ollama Local)
 Brainet tire parti de l'IA à deux niveaux distincts :
@@ -349,7 +336,7 @@ Afin de protéger le contenu pédagogique payant et de réduire les coûts de st
     *   Toutes les vidéos téléversées par les formateurs passent par un microservice backend qui utilise FFmpeg pour superposer un logo officiel "Brainet" semi-transparent dans le coin de l'image.
     *   Cela décourage l'enregistrement sauvage de l'écran et la fuite de contenus exclusifs.
 *   **Pipeline de Compression de Médias** :
-    *   *Images* : Traitées via la librairie `sharp`, redimensionnées selon leur usage (Avatar, Couverture, Post) et sauvegardées au format JPEG progressif (qualité de 75 à 85%).
+    *   *Images* : Traitées par le **media-service (Rust, crate `image`)**, redimensionnées selon leur usage (Avatar, Couverture, Post) et sauvegardées en JPEG (qualité 75 à 85%).
     *   *Vidéos* : Ré-encodées en H.264 / AAC au format MP4 compressé avec une résolution maximale de 720p et un bitrate maîtrisé.
     *   *Audios* : Compressés au format MP3 mono 22kHz à 64kbps pour assurer une écoute claire et ultra-légère des notes vocales.
     *   *Documents PDF* : Réduits en taille via un traitement Ghostscript (`gs` avec profil `/ebook`).
@@ -370,11 +357,11 @@ Brainet offre une expérience native multiplateforme :
 *   **Client Mobile Capacitor** : Compile l'application React en exploitant les fonctionnalités des smartphones : notifications push natives, retours haptiques tactiles, gestion optimisée du clavier virtuel et des barres d'état système.
 *   **Client Mobile Flutter WebView** : Alternative légère et performante qui charge la web app de manière transparente avec gestion intelligente du cache, blocage des ouvertures d'URL externes non sécurisées et demandeurs de permissions (caméra, micro pour les Lives et vocaux).
 
-### 4.12 Module Public de Suivi des Inscriptions (Following)
-Ce projet annexe (`/following`) est une interface événementielle destinée à être affichée en public ou lors de présentations :
-*   Se connecte à l'API via des flux de données Server-Sent Events (SSE).
-*   Affiche en temps réel le compteur total des inscriptions avec des animations d'incrémentation fluides (interpolations cubiques en 720ms).
-*   Gère le passage en plein écran complet via double-tap et le masquage des détails de marque par appui long de 2 secondes.
+### 4.12 Compteur Public de Suivi des Inscriptions
+Ce compteur événementiel (affichage public / présentations) est désormais **intégré au portail creator** (route publique `/live`, ex-app `/following`) :
+*   Alimenté par le **hub SSE de la passerelle Go** (`/api/public/signups-stream`), qui interroge le core-api et diffuse à tous les clients.
+*   Compteur temps réel avec animations d'incrémentation fluides (interpolations cubiques en 720 ms).
+*   Passage en plein écran via double-tap, masquage des détails de marque par appui long de 2 secondes.
 
 ---
 

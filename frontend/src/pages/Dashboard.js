@@ -443,13 +443,6 @@ const Dashboard = () => {
               <div className="my-brains-actions-elite">
                 <button
                   className="my-brains-btn-comm"
-                  aria-label="Spaces"
-                  onClick={() => navigate('/dashboard/spaces')}
-                >
-                  <img src="/audio.png" alt="Spaces" style={{ width: 28, height: 28, objectFit: 'contain' }} />
-                </button>
-                <button
-                  className="my-brains-btn-comm"
                   aria-label="Reels"
                   onClick={() => navigate('/dashboard/reels')}
                 >

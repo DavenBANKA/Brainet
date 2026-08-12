@@ -1170,6 +1170,374 @@ npm start
    - Storage > **Clear site data**.
    - Forcer le rechargement : **`Ctrl + F5`**.
 
+---
+
+## REMISE EN SERVICE COMPLÈTE DE L'ENVIRONNEMENT LOCAL (10 Août 2026)
+
+### Objectif de l'intervention
+- La production VPS étant temporairement en pause, l'objectif était de rendre Brainet entièrement accessible en local afin de consulter la plateforme web et de préparer les maquettes de l'application mobile React Native.
+- L'environnement Docker, la copie locale de PostgreSQL et les comptes de test avaient déjà été préparés, mais l'utilisateur ne pouvait toujours pas se connecter après un redémarrage Windows.
+- Aucun changement de code source applicatif n'a été nécessaire pendant cette intervention.
+
+### Audit initial constaté
+- Aucun service Brainet n'écoutait initialement sur les ports `3000`, `5000` ou `5433`.
+- Les seuls processus Node visibles appartenaient à Playwright et non au projet Brainet.
+- WSL était installé avec la distribution par défaut `OracleLinux_9_5` en WSL2, mais la distribution n'était pas encore active.
+- Le premier accès WSL depuis l'environnement de diagnostic a nécessité une autorisation système ; une fois lancé, Oracle Linux et systemd fonctionnaient normalement.
+
+### État Docker et PostgreSQL confirmé
+- Service Docker Oracle Linux : `active`.
+- Conteneur Brainet : `brainet-db`.
+- Image : `postgres:17`.
+- Publication Docker : `0.0.0.0:5433 -> 5432/tcp`.
+- Politique de redémarrage du conteneur : automatique.
+- IP WSL observée pendant l'intervention : `172.23.157.239/20`.
+- Passerelle Windows vue depuis WSL : `172.23.144.1`.
+- IP privée Docker du conteneur `brainet-db` : `172.17.0.2`.
+- Base locale : `brainet_db`.
+- Utilisateur applicatif : `brainet_app`.
+- Données vérifiées : **12 étudiants** et **4 publications sociales**.
+- Les comptes de test `demo@brainet.com`, `sophie.martin@test.com` et le compte organisation existaient bien avec un `password_hash` renseigné.
+
+### Symptôme trompeur observé
+- Le backend pouvait démarrer et `/api/health` retournait `{ "status": "OK" }`, alors que PostgreSQL restait inaccessible.
+- Le vrai test utile est `/api/health/postgres` : il retournait `503` ou expirait.
+- La connexion unifiée `/api/auth/unified-login` expirait d'abord, puis pouvait retourner `401` après les deux timeouts de recherche (`students`, puis `organizations`).
+- Un `401` dans ce contexte ne signifiait donc pas que le mot de passe était faux : les requêtes PostgreSQL n'atteignaient simplement pas la base.
+
+### Cause racine réseau
+- `backend/.env` pointait correctement vers l'IP WSL et le port publié Docker :
+  - `POSTGRES_HOST=172.23.157.239`
+  - `POSTGRES_PORT=5433`
+- La règle `iptables INPUT --dport 5433` documentée auparavant ne suffisait pas pour un port publié par Docker.
+- Après le DNAT Docker, le trafic vers PostgreSQL traverse la chaîne `DOCKER-USER` et cible le conteneur sur le port interne `5432`.
+- Une règle ajoutée trop tôt pouvait fonctionner quelques secondes puis disparaître lorsque Docker redémarrait et reconstruisait ses tables réseau.
+- WSL s'arrêtait aussi lorsqu'aucun processus Linux ne le maintenait actif. Au prochain appel `wsl.exe`, systemd et Docker redémarraient, le conteneur était recréé dans le réseau et les règles manuelles disparaissaient.
+- Cela expliquait le comportement intermittent : connexion PostgreSQL directe réussie une fois, puis `ECONNREFUSED`, `EACCES` ou timeout lors du test suivant.
+
+### Tentative Windows non retenue
+- La création d'un relais Windows avec `netsh interface portproxy` vers `127.0.0.1:5433` a été envisagée.
+- Elle n'a pas été appliquée car `netsh` demandait une console Windows exécutée explicitement en administrateur.
+- Aucun `portproxy` Windows n'est donc à prendre en compte dans la configuration finale.
+
+### Solution réseau appliquée
+- Une règle Docker strictement limitée a été retenue :
+  - source : passerelle Windows `172.23.144.1/32` ;
+  - destination : conteneur Brainet `172.17.0.2/32` ;
+  - protocole : TCP ;
+  - port destination interne : `5432` ;
+  - chaîne : `DOCKER-USER`.
+- Cette restriction évite d'ouvrir PostgreSQL à tout le sous-réseau ou à toutes les interfaces.
+
+Commande logique utilisée :
+```bash
+iptables -I DOCKER-USER \
+  -s 172.23.144.1/32 \
+  -d 172.17.0.2/32 \
+  -p tcp --dport 5432 \
+  -j ACCEPT
+```
+
+### Service systemd installé dans Oracle Linux
+- Unité installée : `/etc/systemd/system/brainet-db-network.service`.
+- Service activé avec `systemctl enable brainet-db-network.service`.
+- Le service :
+  1. dépend de `docker.service` et s'exécute après Docker ;
+  2. garantit le démarrage de `brainet-db` ;
+  3. remet la règle `DOCKER-USER` limitée ;
+  4. conserve l'état `active (exited)` avec `RemainAfterExit=yes`.
+- État vérifié pendant l'intervention : `active` et activé dans `multi-user.target`.
+
+Contenu de référence de l'unité :
+```ini
+[Unit]
+Description=Allow Windows host to reach Brainet PostgreSQL container
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/docker start brainet-db
+ExecStart=/usr/sbin/iptables -I DOCKER-USER -s 172.23.144.1/32 -d 172.17.0.2/32 -p tcp --dport 5432 -j ACCEPT
+ExecStop=/usr/sbin/iptables -D DOCKER-USER -s 172.23.144.1/32 -d 172.17.0.2/32 -p tcp --dport 5432 -j ACCEPT
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+
+### Maintien de WSL actif pendant la session Windows
+- systemd ne suffit pas toujours à empêcher WSL de terminer la distribution lorsqu'aucun processus interactif Linux ne reste actif.
+- Un processus Windows caché a donc été lancé pour maintenir la distribution active :
+```powershell
+Start-Process -WindowStyle Hidden -FilePath wsl.exe `
+  -ArgumentList @('-d','OracleLinux_9_5','--exec','tail','-f','/dev/null')
+```
+- Le PID observé le 10 août (`10484`) est temporaire et ne doit jamais être réutilisé comme identifiant fixe.
+- Pour vérifier le maintien actif :
+```powershell
+Get-Process wsl
+wsl -d OracleLinux_9_5 -- docker ps --filter name=brainet-db
+```
+
+### Services Brainet lancés
+- Frontend React : actif sur `0.0.0.0:3000`.
+- Backend Express : actif sur `:::5000`.
+- Les services ont été lancés en fenêtre cachée afin de laisser les terminaux disponibles.
+- Les journaux de diagnostic ont été redirigés vers `C:\tmp\brainet-backend-<date>.out.log` et `.err.log` ; ils ne font pas partie du dépôt Git.
+
+### Validation finale réussie
+- Connexion PostgreSQL directe depuis Node : `DB_OK`, avec 12 étudiants lus.
+- `/api/health/postgres` :
+  - `ok: true` ;
+  - base : `brainet_db` ;
+  - utilisateur : `brainet_app`.
+- `/api/auth/unified-login` avec le compte démo :
+  - `userType=student` ;
+  - email retourné : `demo@brainet.com` ;
+  - token JWT présent.
+- Frontend `http://localhost:3000` : **HTTP 200**.
+- Accès utilisateur livré :
+  - URL : `http://localhost:3000` ;
+  - compte principal : `demo@brainet.com` ;
+  - mot de passe de test : celui déjà documenté dans la section comptes de test.
+
+### Procédure rapide pour une future discussion ou après redémarrage
+
+#### 1. Maintenir WSL actif
+```powershell
+Start-Process -WindowStyle Hidden -FilePath wsl.exe `
+  -ArgumentList @('-d','OracleLinux_9_5','--exec','tail','-f','/dev/null')
+```
+
+#### 2. Vérifier Docker, PostgreSQL et le service réseau
+```powershell
+wsl -d OracleLinux_9_5 -- systemctl is-active docker
+wsl -d OracleLinux_9_5 -- docker ps --filter name=brainet-db
+wsl -d OracleLinux_9_5 -u root -- systemctl restart brainet-db-network.service
+```
+
+#### 3. Vérifier que l'IP WSL n'a pas changé
+```powershell
+wsl -d OracleLinux_9_5 -- ip -4 -brief addr show eth0
+```
+- Si l'IP n'est plus `172.23.157.239`, mettre à jour `POSTGRES_HOST` dans `backend/.env` avant de lancer le backend.
+- La passerelle peut aussi changer. La lire avec :
+```powershell
+wsl -d OracleLinux_9_5 -- ip route show default
+```
+- Si la passerelle ou l'IP privée du conteneur change, mettre à jour l'unité systemd :
+```powershell
+wsl -d OracleLinux_9_5 -- docker inspect brainet-db --format "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}"
+```
+
+#### 4. Démarrer le backend
+```powershell
+cd G:\zen\projets\Brainet\backend
+npm start
+```
+
+#### 5. Démarrer le frontend
+```powershell
+cd G:\zen\projets\Brainet\frontend
+npm start
+```
+
+#### 6. Tests obligatoires avant d'annoncer que l'accès fonctionne
+```powershell
+Invoke-RestMethod http://localhost:5000/api/health
+Invoke-RestMethod http://localhost:5000/api/health/postgres
+Invoke-WebRequest -UseBasicParsing http://localhost:3000
+```
+- Ne pas se contenter de `/api/health` : il ne teste pas PostgreSQL.
+- Tester aussi `/api/auth/unified-login` avec le compte démo.
+
+### Diagnostic rapide selon le symptôme
+- **Port 3000 fermé** : frontend non lancé ou compilation React en cours.
+- **Port 5000 fermé** : backend non lancé ou `EADDRINUSE` lors d'un double démarrage.
+- **`/api/health` OK mais `/api/health/postgres` en 503** : problème WSL/Docker/règle `DOCKER-USER`, pas problème Express.
+- **Login lent puis 401** : vérifier PostgreSQL avant de modifier le mot de passe.
+- **`ECONNREFUSED` sur `172.23.157.239:5433`** : conteneur arrêté, WSL redémarré, IP modifiée ou service réseau non relancé.
+- **`EADDRINUSE :::5000`** : un backend Brainet fonctionne déjà ; identifier son PID avant tout arrêt et ne jamais tuer tous les processus Node indistinctement.
+
+### Règles de prudence pour les prochaines sessions
+- Ne pas supprimer ou recréer `brainet-db` : il contient la copie locale utile aux maquettes.
+- Ne pas exécuter de nettoyage SQL sans identifier précisément les données ciblées.
+- Ne pas utiliser un PID consigné dans ce document : les PID changent à chaque lancement.
+- Ne pas arrêter tous les processus Node ; cibler uniquement les processus Brainet identifiés.
+- Conserver la branche `vps-deploy` et ne jamais pousser ces adaptations locales vers `main`.
+- Les identifiants de test ne doivent jamais être réutilisés en production.
+
+---
+
+## SYNCHRONISATION DE MAIN ET CORRECTIF ONBOARDING (10-11 AOÛT 2026)
+
+### État prioritaire pour la prochaine reprise
+
+- Dépôt : `G:\zen\projets\Brainet` ; branche de travail/déploiement : `vps-deploy`.
+- `origin/main` appartient au collègue et sert de source des évolutions produit. Ne jamais développer ni pousser directement sur `main` depuis cet environnement.
+- Dernier `main` intégré : `b6632719cde97b105bdb359fc25a8e8f8e17a55e`.
+- Commit local de fusion : `75183898ca3219bd7a72929482f99dcc621f2dc1` (`merge: integrate origin/main while preserving vps adaptations`).
+- `origin/main` est bien ancêtre de `HEAD`. Écart vérifié après fusion : `0` commit manquant depuis `main`, `129` commits propres à `vps-deploy`.
+- Aucun push effectué après la fusion. Production VPS toujours considérée en pause ; validations faites en local.
+
+### Méthode de fusion employée
+
+1. `git fetch origin`, puis sauvegarde des changements suivis et non suivis dans un stash temporaire.
+2. `git merge --no-ff --no-commit origin/main`.
+3. Résolution manuelle, réconciliation des dépendances et tests.
+4. Restauration exacte du stash utilisateur.
+5. Commit local de fusion, sans push.
+
+Le stash temporaire a été restauré puis supprimé. Un ancien stash indépendant reste présent : `stash@{0}: On vps-deploy: wip memoire before main merge`. Ne pas le supprimer avant inspection.
+
+### Évolutions de main intégrées
+
+- Backend réorganisé dans `backend/src/modules/` (`ai`, `identity`, `learning`, `messaging`, `seo`, `social`) et nouvelle couche `backend/src/platform/`.
+- Passerelle Go dans `gateway/`, service média Rust dans `media-service/`, orchestration dans `infra/docker-compose.yml`.
+- Compteur Live Signup intégré à `frontend-creator` et nettoyage d'anciens médias/wrappers.
+- Suppressions acceptées : ancien Capacitor `mobile-app`, Flutter `mobile-flutter`, Electron `desktop-app`, application autonome `following` et fonctionnalité Spaces.
+
+### Adaptations locales volontairement conservées
+
+- Application mobile de référence : `mobile-react-native/`.
+- LiveKit : `backend/src/routes/liveRoutes.js`, `backend/src/services/liveService.js`, pages `CreateLivePage`, `LiveListPage`, `LivePage`, routes React, montage `/api/live` et bouton dashboard.
+- Compatibilité PostgreSQL directe local/VPS, scripts VPS locaux et dépendance racine `ssh2`.
+- `livekit-server-sdk` et `livekit-client` rétablis ; `pino` et `pino-pretty` installés.
+- `backend/src/platform/config.js` accepte Supabase **ou** PostgreSQL direct. En direct : `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` sont requis.
+
+### Tests de fusion
+
+- `node --check` réussi sur les **81 fichiers JavaScript backend**.
+- Builds production du frontend React et de `frontend-creator` réussis.
+- Démarrage backend PostgreSQL direct et présence des routes Live validés.
+- `git diff --cached --check` propre ; aucun fichier non fusionné.
+- Go et Rust absents de Windows : tests natifs non exécutés.
+- Lint Expo non terminé : Expo voulait créer/télécharger ESLint et le réseau a répondu `EACCES`. Aucun fichier suivi modifié.
+- Avertissements ESLint et taille de bundle React non bloquants.
+
+### Services localhost après fusion
+
+- Frontend : `http://localhost:3000`, dernier test HTTP `200`.
+- Backend : `http://localhost:5000`, dernier `/api/health` HTTP `200`.
+- Processus cachés et PID temporaires. Ne jamais tuer tous les processus Node ; cibler uniquement le PID du port `3000` ou `5000`.
+
+```powershell
+Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+  Where-Object { $_.LocalPort -in 3000,5000 } |
+  Select-Object LocalAddress,LocalPort,OwningProcess
+```
+
+### Incident onboarding : « Erreur de vérification » (11 août 2026)
+
+À l'étape 3/4, un pseudo valide affichait `Erreur de vérification` et bloquait `Continuer`.
+
+```text
+GET /api/students/check-username/test.brainet3111
+500 {"error":"column \"uid\" does not exist"}
+```
+
+Après le premier ajustement : `500 {"error":"column \"settings\" does not exist"}`.
+
+Cause : le code récupéré supposait `students.uid` et un JSONB `settings`, alors que PostgreSQL local utilise `students.id` et ne possédait pas `settings`. Colonnes constatées avant migration :
+
+```text
+id,first_name,last_name,email,password_hash,created_at,organization_id,
+registered_with_code,followers_count,following_count,avatar_url,bio,
+headline,location,cover_url,status,badge_type
+```
+
+Correctif appliqué :
+
+- migration additive `backend/migrations/add_student_onboarding_fields.sql` ;
+- ajout idempotent de `username TEXT`, `date_of_birth DATE`, `gender TEXT`, `onboarding_completed BOOLEAN NOT NULL DEFAULT FALSE` ;
+- index unique insensible à la casse sur `LOWER(username)` pour les valeurs non nulles ;
+- adaptation de `backend/src/routes/studentRoutes.js` à `students.id` et aux colonnes dédiées ;
+- objet `settings` synthétique conservé dans la réponse pour compatibilité frontend.
+
+Migration exécutée avec succès sur `brainet_db`, sans suppression de données et rejouable grâce à `IF NOT EXISTS`.
+
+Validations : endpoint pseudo `200 {"available":true}` ; sauvegarde avec identifiant inexistant `404` attendu sans mutation réelle ; frontend `200` ; syntaxe de `studentRoutes.js` valide.
+
+### Changements présents mais non commités après la fusion
+
+- `backend/src/routes/studentRoutes.js` et `backend/migrations/add_student_onboarding_fields.sql` (onboarding).
+- `memoire.md`, suppressions locales de quatre anciens SQL racine.
+- `check_lives_vps.js`, `deploy_fix_and_clean_vps.js`, `cmd.txt`, `mobile-react-native/.claude/`.
+- Restes non suivis dans `mobile-app/` et `mobile-flutter/`.
+
+Ne pas faire `git add -A` aveuglément. `mobile-app/` et `mobile-flutter/` sont des restes locaux ; l'application à poursuivre est `mobile-react-native/`. Avant une autre fusion, commiter séparément le correctif onboarding ou le sauvegarder avec un stash incluant les non-suivis.
+
+### Reprise Git recommandée
+
+```powershell
+cd G:\zen\projets\Brainet
+git branch --show-current
+git status --short
+git fetch origin
+git rev-list --left-right --count origin/main...HEAD
+git log -5 --oneline --decorate
+```
+
+Dans `git rev-list --left-right --count origin/main...HEAD`, le premier nombre est le retard sur `main`, le second les commits propres à la branche locale. Résultat après fusion : `0 129`.
+
+Avant une nouvelle fusion : préserver les changements suivis/non suivis, fusionner uniquement dans `vps-deploy`, conserver PostgreSQL/LiveKit/React Native, tester, restaurer les travaux locaux, ne pousser qu'après demande explicite.
+
+### Tests minimaux avant d'annoncer que le local fonctionne
+
+```powershell
+Invoke-WebRequest -UseBasicParsing http://localhost:3000/
+Invoke-WebRequest -UseBasicParsing http://localhost:5000/api/health
+Invoke-WebRequest -UseBasicParsing http://localhost:5000/api/health/postgres
+Invoke-WebRequest -UseBasicParsing http://localhost:5000/api/students/check-username/pseudo.test.unique
+```
+
+Attendus : frontend `200`, backend `200`, PostgreSQL `200` avec `ok: true`, pseudo `200` avec la clé `available`.
+
+### Sécurité
+
+- Ne plus recopier de mot de passe VPS, token GitHub, secret LiveKit ou mot de passe PostgreSQL dans ce journal.
+- Garder les secrets dans les `.env` non suivis, variables d'environnement ou gestionnaire de secrets.
+- Des secrets historiques figurent dans les anciennes sections : les considérer comme exposés et les remplacer avant remise en production.
+- Ne jamais commiter `.env`, token GitHub ou clé privée.
+
+### Application mobile React Native — maquettes implémentées (11 août 2026)
+
+Les écrans Expo Router actuellement disponibles dans `mobile-react-native/src/app/` sont : accueil public, connexion, inscription, profil complémentaire, centres d’intérêt, fil d’actualité, recherche, groupes privés, création d’un groupe privé, communautés et création d’une communauté. La navigation transporte l’identifiant utilisateur entre les écrans qui interrogent l’API.
+
+L’écran `create-community.tsx` reproduit la maquette « Créer une communauté » : nom (60 caractères), description (300), catégorie optionnelle, image de couverture 16:9 via `expo-image-picker`, visibilité ouverte et envoi réel vers `POST /api/students/:studentId/communities`. Le bouton `+` de `communities.tsx` ouvre cet écran.
+
+Compatibilité backend ajoutée dans `backend/src/services/studentService.js` pour privilégier PostgreSQL direct lorsque le schéma local est disponible. Une dérive historique faisait traiter `organization_groups.created_by` comme UUID alors que la copie locale le stocke en VARCHAR. La migration additive `backend/migrations/fix_group_notification_trigger_compatibility.sql` protège aussi le trigger de notification lorsque `organization_id` est NULL et explicite les conversions texte.
+
+Validation effectuée : création réelle d’un compte temporaire et d’une communauté publique, retour d’un UUID et du type `public`, puis suppression ciblée de toutes les données temporaires. `node --check` du service backend, `npx.cmd tsc --noEmit` et export Expo Web des 14 routes réussis. Le dossier d’export temporaire a été supprimé. Aucun push Git n’a été effectué.
+
+L’écran `more.tsx` (« Plus / Moi ») reproduit le hub Navigation, Assistance et Paramètres. La recherche mène à `/search`, la barre basse conserve `userId`, le bouton central ouvre la création de communauté, la déconnexion demande confirmation et revient à `/login`, et la suppression de compte appelle l’API existante après un avertissement définitif. Les outils qui attendent encore leur propre maquette affichent un message explicite. Accès ajouté depuis l’onglet « Moi » de `communities.tsx`. TypeScript et export Expo Web des 15 routes réussis ; export temporaire supprimé.
+
+L’écran `network.tsx` reproduit le fil « Réseau » : compositeur photo/vidéo/événement, cartes de publications, médias, statistiques, actions aimer/enregistrer, bouton flottant et barre basse. Il interroge réellement `GET /api/social/feed` avec `userId` ; si la base renvoie une liste vide ou si l’API est indisponible, des publications de démonstration fidèles à la maquette empêchent un écran vide. L’onglet Réseau de `feed.tsx` et celui de `more.tsx` ouvrent désormais cette route. Test API local `200 []`, TypeScript réussi et export Expo Web des 16 routes réussi ; export temporaire supprimé.
+
+L’écran `profile.tsx` reproduit le profil personnel « Moi » : couverture/avatar réels avec fallbacks, identité, pseudo, métier, localisation, ancienneté, compteurs, partage natif, onglets Publications/Médias/Enregistrés, grille et état vide. Il charge `GET /api/students/:id` et les publications filtrées via `/api/social/feed`. La route backend profil a été rendue compatible avec les deux schémas (`students.uid` historique ou `students.id` PostgreSQL local) et restitue aussi les colonnes onboarding locales. Accès « Moi » raccordé depuis Réseau, Communautés et Plus ; le menu hamburger de l’accueil ouvre Plus. Test réel avec compte temporaire puis nettoyage réussi, syntaxe backend et TypeScript réussis, export Expo Web des 17 routes réussi ; export temporaire supprimé.
+
+### Paramètres, édition du profil et publication mobile (12 août 2026)
+
+Trois parcours complémentaires ont été ajoutés :
+
+- `settings.tsx` : écran Paramètres fidèle à la maquette, accès aux informations personnelles, rubriques compte/préférences/aide, interrupteurs économie de données et lecture automatique. Ces deux préférences sont chargées depuis le profil et persistées par `PUT /api/students/:id/settings`.
+- `edit-profile.tsx` : modification du nom, pseudo, date de naissance, localisation, profession, bio et liens présentés dans la maquette ; sélection de photo via `expo-image-picker`, upload par `/api/upload/avatar`, puis sauvegarde réelle par `PUT /api/students/:id/profile`.
+- `create-post.tsx` : compositeur complet jusqu’à 2 000 caractères, sélection photo/vidéo native, aperçu/suppression/remplacement du média, lieu et hashtag sous forme de puces, outils additionnels et panneau « Plus d’options ». L’upload utilise `/api/upload/media`, puis la publication réelle utilise `POST /api/social/posts`. Le compositeur, le bouton flottant Réseau, le bouton central Paramètres et l’état vide du profil ouvrent ce parcours.
+
+Compatibilité locale ajoutée : migrations additives `backend/migrations/add_student_settings.sql` (`students.settings JSONB`) et `backend/migrations/add_social_post_location.sql` (`social_posts.location TEXT`). Le service de préférences et la route de mise à jour du profil utilisent PostgreSQL direct quand il est configuré, tout en conservant le chemin Supabase historique.
+
+Validation réelle : création d’un compte temporaire, sauvegarde des préférences, modification en « Test Mobile », création d’une publication avec lieu, vérification de chaque réponse puis suppression ciblée de la publication et du compte. Syntaxe backend et TypeScript réussis. Export Expo Web réussi sur les 20 routes ; export et scripts temporaires supprimés. Aucun push effectué.
+
+### Finalisation du flux mobile et Android CI (12 août 2026)
+
+Audit de navigation réalisé pour supprimer les impasses principales. Nouvelles routes : `messages.tsx`, `chat.tsx`, `notifications.tsx`, `forgot-password.tsx` et `preference-detail.tsx`. Elles couvrent la liste de conversations, une conversation avec envoi réel, les notifications avec « tout lire », la récupération de compte et les sous-rubriques sécurité/notifications/langue/apparence/visibilité/accessibilité/aide/à propos. Les boutons correspondants de Connexion, Plus, Paramètres et des barres de navigation sont raccordés.
+
+La création de groupe privé n’est plus une simulation : `create-private-group.tsx` appelle réellement `POST /api/students/:id/private-groups`. Test local réussi avec groupe de type `closed`, puis suppression ciblée du groupe, de son appartenance et du compte temporaire.
+
+Configuration Android : l’application Expo porte désormais le nom `Brainet`, le slug `brainet-mobile` et l’identifiant Android `com.brainet.mobile`. Le workflow `.github/workflows/android-build.yml` utilise `npm ci`, exécute TypeScript, génère Android avec Expo Prebuild, construit et vérifie APK + AAB, puis publie deux artefacts GitHub pendant 30 jours. L’URL API peut être fournie au lancement manuel et vaut par défaut `https://lebrainet.com/api`.
+
+Validation : TypeScript réussi, syntaxe backend réussie, export Expo Web réussi pour les 25 routes. Expo Prebuild Android réussi. Le build Gradle local a téléchargé Gradle mais s’est arrêté uniquement parce que le SDK Android n’est pas installé/configuré sur cette machine Windows ; GitHub Actions installe l’environnement Android sur son runner et constitue la validation/production prévue des APK/AAB.
 
 
 

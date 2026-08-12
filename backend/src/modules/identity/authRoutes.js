@@ -2,6 +2,7 @@
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { supabase } from '../../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../../config/postgres.js';
 import { generateToken, authenticateToken } from '../../middleware/auth.js';
 import { accessCodeService } from '../../services/accessCodeService.js';
 
@@ -92,19 +93,35 @@ router.post('/register', async (req, res) => {
     // UID applicatif requis (contrainte NOT NULL) pour les comptes email/password
     const generatedUid = `email_${crypto.randomUUID()}`;
 
+    const insertPayload = {
+      first_name: firstName,
+      last_name: lastName,
+      email: email,
+      password_hash: passwordHash,
+      organization_id: organizationId,
+      registered_with_code: cleanAccessCode
+    };
+
+    // Les schémas Supabase historiques exigent uid/auth_provider, tandis que
+    // la copie PostgreSQL locale utilise uniquement id (généré par défaut).
+    if (isPostgresConfigured() && pgPool) {
+      const columnsResult = await pgPool.query(
+        `SELECT column_name FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name = 'students'
+           AND column_name IN ('uid', 'auth_provider')`
+      );
+      const columns = new Set(columnsResult.rows.map(({ column_name }) => column_name));
+      if (columns.has('uid')) insertPayload.uid = generatedUid;
+      if (columns.has('auth_provider')) insertPayload.auth_provider = 'email';
+    } else {
+      insertPayload.uid = generatedUid;
+      insertPayload.auth_provider = 'email';
+    }
+
     // CrÉ©er le compte 
     const { data: student, error } = await supabase
       .from('students')
-      .insert({
-        uid: generatedUid,
-        auth_provider: 'email',
-        first_name: firstName,
-        last_name: lastName,
-        email: email,
-        password_hash: passwordHash,
-        organization_id: organizationId,
-        registered_with_code: cleanAccessCode
-      })
+      .insert(insertPayload)
       .select()
       .single();
 

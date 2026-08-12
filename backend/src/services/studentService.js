@@ -153,7 +153,35 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
   let data = null;
   let error = null;
 
-  const rpcRes = await supabase.rpc('create_organization_group_student', {
+  // En environnement local, le pool PostgreSQL connaît le schéma réel. On le
+  // privilégie afin de ne pas dépendre d'une ancienne RPC Supabase dont le
+  // paramètre `created_by` peut encore être typé UUID alors que la colonne est
+  // devenue VARCHAR après la migration Firebase.
+  const directPool = getPgPool();
+  if (directPool) {
+    try {
+      const directInsert = createdBy
+        ? await directPool.query(
+            `INSERT INTO public.organization_groups (name, description, type, created_by)
+             VALUES ($1, $2, $3, $4::text)
+             RETURNING *`,
+            [trimmed, desc, type, String(createdBy)]
+          )
+        : await directPool.query(
+            `INSERT INTO public.organization_groups (name, description, type)
+             VALUES ($1, $2, $3)
+             RETURNING *`,
+            [trimmed, desc, type]
+          );
+      data = directInsert.rows[0] || null;
+    } catch (directError) {
+      // Le pool distant peut être indisponible ou utiliser l'ancien schéma :
+      // les chemins RPC/PostgREST ci-dessous restent alors disponibles.
+      console.warn('createStudentGroupLikeCommunity direct pg:', directError.message || directError);
+    }
+  }
+
+  const rpcRes = data ? { data: null, error: null } : await supabase.rpc('create_organization_group_student', {
     p_name: trimmed,
     p_description: desc,
     p_type: type,
@@ -166,7 +194,7 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
       `${rpcRes.error.message || ''}${rpcRes.error.details || ''}`
     );
 
-  if (!rpcRes.error && rpcRes.data) {
+  if (!data && !rpcRes.error && rpcRes.data) {
     data = rpcRes.data;
   } else if (!rpcMissing && rpcRes.error) {
     console.warn('create_organization_group_student RPC:', rpcRes.error);
@@ -291,6 +319,29 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
 async function resolveStudentRowForGroupMembership(supabase, studentIdParam) {
   if (studentIdParam == null || studentIdParam === '') return null;
   const sel = 'id, organization_id';
+
+  const pool = getPgPool();
+  if (pool) {
+    const direct = await pool.query(
+      'SELECT id, organization_id FROM students WHERE id::text = $1 LIMIT 1',
+      [String(studentIdParam)]
+    );
+    if (direct.rows[0]) return direct.rows[0];
+
+    const uidColumn = await pool.query(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'students' AND column_name = 'uid'`
+    );
+    if (uidColumn.rowCount) {
+      const byUid = await pool.query(
+        'SELECT id, organization_id FROM students WHERE uid = $1 LIMIT 1',
+        [String(studentIdParam)]
+      );
+      return byUid.rows[0] ?? null;
+    }
+    return null;
+  }
+
   let { data, error } = await supabase.from('students').select(sel).eq('uid', studentIdParam).limit(1);
   if (error) throw error;
   if (data?.[0]) return data[0];
@@ -1507,6 +1558,19 @@ export const studentService = {
   async updateSettings(studentId, incoming) {
     if (!incoming || typeof incoming !== 'object') {
       throw new Error('Paramètres invalides');
+    }
+
+    const pool = getPgPool();
+    if (pool) {
+      const result = await pool.query(
+        `UPDATE public.students
+         SET settings = COALESCE(settings, '{}'::jsonb) || $2::jsonb
+         WHERE id::text = $1
+         RETURNING *`,
+        [studentId, JSON.stringify(incoming)]
+      );
+      if (!result.rows[0]) throw new Error('Étudiant introuvable');
+      return result.rows[0];
     }
 
     const fetchSettingsRow = async () => {

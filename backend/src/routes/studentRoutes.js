@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import { studentService } from '../services/studentService.js';
 import { organizationService } from '../services/organizationService.js';
 import { supabase } from '../config/supabase.js';
+import { isPostgresConfigured, pgPool } from '../config/postgres.js';
 import { localPartFromEmail } from '../utils/nameFromEmail.js';
 
 const router = express.Router();
@@ -83,17 +84,15 @@ router.get('/check-username/:username', async (req, res) => {
     // otherwise fetch students with settings and filter in-app
     const { data, error } = await supabase
       .from('students')
-      .select('uid, settings')
-      .not('settings', 'is', null);
+      .select('username')
+      .not('username', 'is', null);
 
     if (error) {
       console.error('[check-username] DB error:', error.message);
       throw error;
     }
 
-    taken = (data || []).some(s =>
-      s.settings && typeof s.settings === 'object' && s.settings.username === normalized
-    );
+    taken = (data || []).some(s => String(s.username || '').toLowerCase() === normalized);
 
     res.json({ available: !taken, reason: taken ? 'Ce pseudo existe déjà' : undefined });
   } catch (error) {
@@ -116,12 +115,12 @@ router.put('/:uid/onboarding', async (req, res) => {
     // Check username uniqueness in existing JSONB settings
     const { data: allStudents, error: fetchErr } = await supabase
       .from('students')
-      .select('uid, settings')
-      .not('settings', 'is', null);
+      .select('id, username')
+      .not('username', 'is', null);
     if (fetchErr) throw fetchErr;
 
     const existingUser = (allStudents || []).find(s =>
-      s.settings && typeof s.settings === 'object' && s.settings.username === normalizedUsername && s.uid !== uid
+      String(s.username || '').toLowerCase() === normalizedUsername && String(s.id) !== String(uid)
     );
     if (existingUser) {
       return res.status(409).json({ error: 'Ce pseudo est déjà pris' });
@@ -131,29 +130,23 @@ router.put('/:uid/onboarding', async (req, res) => {
     const { data: student } = await supabase
       .from('students')
       .select('*')
-      .eq('uid', uid)
+      .eq('id', uid)
       .maybeSingle();
     if (!student) return res.status(404).json({ error: 'Profil introuvable' });
 
-    // Merge into settings
-    const prev = student.settings && typeof student.settings === 'object' ? student.settings : {};
-    const mergedSettings = {
-      ...prev,
+    const updateData = {
       username: normalizedUsername,
       date_of_birth: dateOfBirth || null,
       gender: gender || null,
       onboarding_completed: true
     };
-
-    // Build update payload — username stored in settings JSONB
-    const updateData = { settings: mergedSettings, updated_at: new Date().toISOString() };
     if (firstName) updateData.first_name = firstName;
     if (lastName) updateData.last_name = lastName;
 
     const { data: updated, error: updateError } = await supabase
       .from('students')
       .update(updateData)
-      .eq('uid', uid)
+      .eq('id', uid)
       .select()
       .single();
     if (updateError) throw updateError;
@@ -161,18 +154,54 @@ router.put('/:uid/onboarding', async (req, res) => {
     console.log(`Onboarding complete pour ${uid} -> pseudo: ${normalizedUsername}`);
 
     res.json({
-      id: updated.uid,
-      uid: updated.uid,
+      id: updated.id,
+      uid: updated.uid || updated.id,
       firstName: updated.first_name,
       lastName: updated.last_name,
       email: updated.email,
       avatar_url: updated.avatar_url,
       displayName: `${updated.first_name} ${updated.last_name}`,
       username: normalizedUsername,
-      settings: updated.settings
+      onboarding_completed: true,
+      settings: {
+        username: normalizedUsername,
+        date_of_birth: dateOfBirth || null,
+        gender: gender || null,
+        onboarding_completed: true
+      }
     });
   } catch (error) {
     console.error('[PUT /students/:uid/onboarding]', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Save onboarding interests and community preferences.
+router.put('/:uid/preferences', async (req, res) => {
+  try {
+    const { uid } = req.params;
+    const interests = Array.isArray(req.body?.interests) ? req.body.interests : [];
+    const communities = Array.isArray(req.body?.communities) ? req.body.communities : [];
+    const clean = (values) => [...new Set(values.map((value) => String(value).trim()).filter(Boolean))].slice(0, 20);
+
+    const cleanInterests = clean(interests);
+    const cleanCommunities = clean(communities);
+    const updatePayload = isPostgresConfigured()
+      ? { interests: JSON.stringify(cleanInterests), community_preferences: JSON.stringify(cleanCommunities) }
+      : { interests: cleanInterests, community_preferences: cleanCommunities };
+
+    const { data, error } = await supabase
+      .from('students')
+      .update(updatePayload)
+      .eq('id', uid)
+      .select('id, interests, community_preferences')
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) return res.status(404).json({ error: 'Profil introuvable' });
+    res.json(data);
+  } catch (error) {
+    console.error('[PUT /students/:uid/preferences]', error);
     res.status(500).json({ error: error.message });
   }
 });
@@ -317,7 +346,22 @@ router.post('/', async (req, res) => {
 router.put('/:uid/profile', async (req, res) => {
   try {
     const { uid } = req.params;
-    const { firstName, lastName, headline, bio, avatar_url, location } = req.body;
+    const { firstName, lastName, headline, bio, avatar_url, location, username, date_of_birth } = req.body;
+
+    if (isPostgresConfigured() && pgPool) {
+      const result = await pgPool.query(
+        `UPDATE public.students SET
+           first_name = COALESCE($2, first_name), last_name = COALESCE($3, last_name),
+           headline = COALESCE($4, headline), bio = COALESCE($5, bio),
+           avatar_url = COALESCE($6, avatar_url), location = COALESCE($7, location),
+           username = COALESCE($8, username), date_of_birth = COALESCE($9::date, date_of_birth)
+         WHERE id::text = $1 RETURNING *`,
+        [uid, firstName ?? null, lastName ?? null, headline ?? null, bio ?? null, avatar_url ?? null, location ?? null, username ?? null, date_of_birth || null]
+      );
+      const row = result.rows[0];
+      if (!row) return res.status(404).json({ error: 'Étudiant non trouvé' });
+      return res.json({ id: row.id, uid: row.id, firstName: row.first_name, lastName: row.last_name, email: row.email, avatar_url: row.avatar_url, displayName: `${row.first_name} ${row.last_name}`, headline: row.headline, bio: row.bio, location: row.location, username: row.username, date_of_birth: row.date_of_birth });
+    }
 
     // Vérifier que l'étudiant existe
     const { data: existingStudent } = await supabase
@@ -685,9 +729,23 @@ router.get('/:studentId', async (req, res) => {
       return data?.[0] ?? null;
     };
 
-    let student = await fetchStudentRow('uid', param);
-    if (!student) {
-      student = await fetchStudentRow('id', param);
+    let student = null;
+    if (isPostgresConfigured() && pgPool) {
+      const columnsResult = await pgPool.query(
+        `SELECT column_name FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name = 'students' AND column_name = 'uid'`
+      );
+      const hasUid = columnsResult.rowCount > 0;
+      const result = await pgPool.query(
+        hasUid
+          ? `SELECT * FROM public.students WHERE id::text = $1 OR uid = $1 LIMIT 1`
+          : `SELECT * FROM public.students WHERE id::text = $1 LIMIT 1`,
+        [param]
+      );
+      student = result.rows[0] ?? null;
+    } else {
+      student = await fetchStudentRow('uid', param);
+      if (!student) student = await fetchStudentRow('id', param);
     }
 
     if (!student) {
@@ -714,8 +772,8 @@ router.get('/:studentId', async (req, res) => {
 
     const s = student.settings && typeof student.settings === 'object' ? student.settings : {};
     const formattedStudent = {
-      id: student.uid,
-      uid: student.uid,
+      id: student.uid ?? student.id,
+      uid: student.uid ?? student.id,
       firstName: student.first_name,
       lastName: student.last_name,
       email: student.email,
@@ -724,14 +782,15 @@ router.get('/:studentId', async (req, res) => {
       displayName: `${student.first_name} ${student.last_name}`,
       headline: student.headline,
       bio: student.bio,
+      location: student.location ?? null,
       organizationId: student.organization_id,
       organization,
       created_at: student.created_at,
       auth_provider: student.auth_provider,
-      username: s.username ?? null,
-      onboarding_completed: s.onboarding_completed ?? false,
-      date_of_birth: s.date_of_birth ?? null,
-      gender: s.gender ?? null,
+      username: student.username ?? s.username ?? null,
+      onboarding_completed: student.onboarding_completed ?? s.onboarding_completed ?? false,
+      date_of_birth: student.date_of_birth ?? s.date_of_birth ?? null,
+      gender: student.gender ?? s.gender ?? null,
       settings: student.settings ?? null
     };
 

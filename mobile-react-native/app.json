@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "mobile-react-native",
-    "slug": "mobile-react-native",
+    "name": "Brainet",
+    "slug": "brainet-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.brainet.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

@@ -2,6 +2,11 @@ name: Android React Native Build (APK & AAB)
 
 on:
   workflow_dispatch:
+    inputs:
+      api_url:
+        description: URL publique de l'API Brainet
+        required: false
+        default: https://lebrainet.com/api
   push:
     branches:
       - vps-deploy
@@ -13,6 +18,9 @@ jobs:
   build-android:
     name: Build Android APK and AAB
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      EXPO_PUBLIC_API_URL: ${{ inputs.api_url || 'https://lebrainet.com/api' }}
 
     steps:
       - name: Checkout repository
@@ -41,9 +49,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Install dependencies
+      - name: Install dependencies reproducibly
         cwd: mobile-react-native
-        run: npm install
+        run: npm ci
+
+      - name: Type-check mobile app
+        cwd: mobile-react-native
+        run: npx tsc --noEmit
 
       - name: Expo Prebuild (Generate Native Android Project)
         cwd: mobile-react-native
@@ -61,16 +73,23 @@ jobs:
         cwd: mobile-react-native/android
         run: ./gradlew bundleRelease --no-daemon
 
+      - name: Verify Android packages
+        run: |
+          test -n "$(find mobile-react-native/android/app/build/outputs/apk/release -name '*.apk' -print -quit)"
+          test -n "$(find mobile-react-native/android/app/build/outputs/bundle/release -name '*.aab' -print -quit)"
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: brainet-android-apk
           path: mobile-react-native/android/app/build/outputs/apk/release/*.apk
-          retention-days: 7
+          retention-days: 30
+          if-no-files-found: error
 
       - name: Upload AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: brainet-android-aab
           path: mobile-react-native/android/app/build/outputs/bundle/release/*.aab
-          retention-days: 7
+          retention-days: 30
+          if-no-files-found: error

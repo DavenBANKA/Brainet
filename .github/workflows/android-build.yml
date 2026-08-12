@@ -50,27 +50,30 @@ jobs:
             ${{ runner.os }}-gradle-
 
       - name: Install dependencies reproducibly
-        cwd: mobile-react-native
-        run: npm ci
+        working-directory: mobile-react-native
+        shell: bash
+        run: |
+          test -f package-lock.json
+          npm ci
 
       - name: Type-check mobile app
-        cwd: mobile-react-native
+        working-directory: mobile-react-native
         run: npx tsc --noEmit
 
       - name: Expo Prebuild (Generate Native Android Project)
-        cwd: mobile-react-native
+        working-directory: mobile-react-native
         run: npx expo prebuild --platform android --clean
 
       - name: Make Gradle Wrapper Executable
-        cwd: mobile-react-native/android
+        working-directory: mobile-react-native/android
         run: chmod +x gradlew
 
       - name: Build Android Release APK
-        cwd: mobile-react-native/android
+        working-directory: mobile-react-native/android
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Build Android Release AAB
-        cwd: mobile-react-native/android
+        working-directory: mobile-react-native/android
         run: ./gradlew bundleRelease --no-daemon
 
       - name: Verify Android packages

@@ -19,6 +19,9 @@ jobs:
     name: Build Android APK and AAB
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    concurrency:
+      group: android-${{ github.ref }}
+      cancel-in-progress: true
     env:
       EXPO_PUBLIC_API_URL: ${{ inputs.api_url || 'https://lebrainet.com/api' }}
 

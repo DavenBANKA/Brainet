@@ -4,7 +4,7 @@
     "slug": "brainet-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/brainet-icon.png",
     "scheme": "mobilereactnative",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -13,10 +13,8 @@
     "android": {
       "package": "com.brainet.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#F7FAFF",
+        "foregroundImage": "./assets/images/brainet-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -29,9 +27,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#F7FAFF",
+          "image": "./assets/images/brainet-icon-foreground.png",
+          "imageWidth": 120
         }
       ]
     ],

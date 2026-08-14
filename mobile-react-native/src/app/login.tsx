@@ -19,6 +19,7 @@ const NAVY = '#073b79';
 const INK = '#091429';
 const MUTED = '#687588';
 const FIELD = '#dce3ec';
+const MOCK_AUTH_ENABLED = true;
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '') ??
   (Platform.OS === 'android' ? 'http://10.0.2.2:5000/api' : 'http://localhost:5000/api');
@@ -40,9 +41,17 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const canSubmit = email.trim().length > 3 && password.length > 0 && !loading;
+  const canSubmit = !loading;
 
   async function handleLogin() {
+    if (MOCK_AUTH_ENABLED) {
+      setError('');
+      setLoading(true);
+      const identity = email.trim().split('@')[0].replace(/[._-]+/g, ' ').trim();
+      router.replace({ pathname: '/feed', params: { firstName: identity || 'test', userId: 'demo-mobile' } });
+      return;
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
       setError('Saisissez une adresse email valide.');

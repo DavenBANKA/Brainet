@@ -1,0 +1,207 @@
+/* ============================================
+   LANGUAGE PAGE
+   ============================================ */
+
+.lang-page {
+  min-height: 100vh;
+  background: var(--bg-tertiary, #f5f8ff);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--text-primary, #0f172a);
+  padding-bottom: 120px;
+}
+
+/* ---- Header ---- */
+.lang-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg-tertiary, #f5f8ff);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light, rgba(226, 232, 240, 0.8));
+}
+
+.lang-back-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-primary, #0f172a);
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.lang-back-btn:hover { background: rgba(0, 0, 0, 0.05); }
+
+.lang-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text-primary, #0f172a);
+  letter-spacing: -0.01em;
+}
+
+/* ---- Body ---- */
+.lang-body {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ---- Globe section ---- */
+.lang-globe-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  background: var(--bg-primary, #fff);
+  border: 1.5px solid var(--border-light, rgba(226, 232, 240, 0.8));
+  border-radius: 20px;
+  text-align: center;
+}
+
+.lang-globe-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: rgba(12, 51, 102, 0.06);
+  color: var(--accent-primary, #002B67);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lang-globe-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted, #64748b);
+  margin: 0;
+  line-height: 1.5;
+  max-width: 280px;
+}
+
+/* ---- Section title ---- */
+.lang-section-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted, #64748b);
+  margin: 0 0 12px 0;
+}
+
+/* ---- Options ---- */
+.lang-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lang-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg-primary, #fff);
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  text-align: left;
+}
+
+.lang-option:hover {
+  background: var(--bg-secondary, #fcfdfe);
+}
+
+.lang-option--active {
+  border-color: var(--accent-primary, #002B67);
+}
+
+.lang-flag {
+  font-size: 1.8rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.lang-option-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lang-option-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary, #0f172a);
+}
+
+.lang-option-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted, #64748b);
+  font-weight: 500;
+}
+
+.lang-option-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border-light, rgba(226, 232, 240, 0.8));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.lang-option-check--active {
+  background: var(--accent-primary, #002B67);
+  border-color: var(--accent-primary, #002B67);
+  color: white;
+}
+
+/* ---- Dark theme ---- */
+html.dark-theme .lang-page {
+  background: #000000;
+}
+html.dark-theme .lang-header {
+  background: #000000;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+html.dark-theme .lang-back-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+html.dark-theme .lang-globe-section {
+  background: #0a0a0a;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html.dark-theme .lang-globe-icon {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+html.dark-theme .lang-option {
+  background: #0a0a0a;
+}
+html.dark-theme .lang-option:hover {
+  background: #111111;
+}
+html.dark-theme .lang-option--active {
+  border-color: #ffffff;
+}
+html.dark-theme .lang-option-check--active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+}

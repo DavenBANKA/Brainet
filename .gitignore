@@ -1,0 +1,103 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Build outputs
+dist/
+build/
+out/
+
+# Testing
+coverage/
+.nyc_output/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Frontend specific
+frontend/build/
+frontend/.env.local
+
+# Backend specific
+backend/dist/
+backend/.env.local
+# Uploads utilisateurs : jamais versionnés (utiliser R2/S3 en prod). On conserve
+# uniquement l'avatar par défaut et un .gitkeep pour garder le dossier.
+backend/public/uploads/*
+!backend/public/uploads/.gitkeep
+!backend/public/uploads/avatar-default.png
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Misc
+.cache/
+.parcel-cache/
+
+# Sauvegardes locales Capacitor Android (ne pas versionner)
+mobile-app/android_incomplete_backup_*/
+
+# Android Keystore - CRITIQUE: Ne JAMAIS commiter ces fichiers!
+*.keystore
+*.jks
+keystore.properties
+key.properties
+mobile-app/android/app/keystore/*.keystore
+mobile-app/android/app/keystore/*.jks
+mobile-app/android/app/keystore/keystore.properties
+mobile-app/android/key.properties
+
+# Google Services (contient des clés API)
+google-services.json
+mobile-app/android/app/google-services.json
+
+# Brainet — assets locaux (screenshots App Store, designs sources)
+.brainet_assets/
+
+# Binaires d'installeurs desktop/mobile : distribuer via GitHub Releases, pas Git.
+frontend/public/Brainet-Setup.*
+frontend/public/Brainet.apk
+frontend/public/Brainet.ipa
+
+# Artefacts de build Rust (media-service)
+media-service/target/
+
+# Fichiers de travail jetables
+Untitled-*.txt
+backend/Untitled-*.txt
+
+# Xcode — fichiers backup générés par Flutter/Xcode lors des changements de signing
+mobile-flutter/ios/Runner.xcodeproj/*.bak

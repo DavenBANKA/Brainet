@@ -1,0 +1,768 @@
+/* ============================================
+   RESPONSIVE DESIGN - PREMIUM & PROFESSIONAL
+   Breakpoints: Mobile (< 768px), Tablet (768-1024px), Desktop (> 1024px)
+   ============================================ */
+
+/* ============================================
+   GLOBAL RESPONSIVE UTILITIES
+   ============================================ */
+
+/* Hide on mobile */
+@media (max-width: 767px) {
+  .hide-mobile {
+    display: none !important;
+  }
+}
+
+/* Hide on tablet */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .hide-tablet {
+    display: none !important;
+  }
+}
+
+/* Hide on desktop */
+@media (min-width: 1025px) {
+  .hide-desktop {
+    display: none !important;
+  }
+}
+
+/* ============================================
+   NAVIGATION RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+
+  /* Public Navigation */
+  .public-nav,
+  .public-nav-hq {
+    padding: 15px 20px;
+  }
+
+  .public-nav .nav-links,
+  .nav-links-executive {
+    display: none;
+  }
+
+  .public-nav .nav-actions,
+  .nav-actions-hq {
+    gap: 8px;
+  }
+
+  .public-nav .nav-actions button,
+  .public-nav .nav-actions a,
+  .btn-register-elite,
+  .btn-login-executive {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  /* Mobile Menu Toggle */
+  .mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #1f2937;
+  }
+
+  .mobile-menu-toggle svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .public-nav .logo-text {
+    font-size: 20px;
+  }
+
+  .public-nav .nav-actions button,
+  .public-nav .nav-actions a {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+
+/* ============================================
+   DASHBOARD LAYOUT RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-sidebar {
+    position: fixed;
+    left: -280px;
+    top: 0;
+    height: 100vh;
+    width: 280px;
+    z-index: 1000;
+    transition: left 0.3s ease;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .dashboard-sidebar.open {
+    left: 0;
+  }
+
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+  }
+
+  .sidebar-overlay.active {
+    display: block;
+  }
+
+  .dashboard-main {
+    margin-left: 0;
+    padding: 20px 15px;
+  }
+
+  .dashboard-header {
+    padding: 15px 20px;
+  }
+
+  .mobile-sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mobile-sidebar-toggle:hover {
+    background: #f9fafb;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-main {
+    padding: 15px 10px;
+  }
+
+  .dashboard-header {
+    padding: 12px 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 20px;
+  }
+}
+
+/* ============================================
+   CARDS & GRIDS RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+
+  .stats-grid,
+  .courses-grid,
+  .modules-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+
+  .stats-grid,
+  .courses-grid,
+  .modules-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .card h3 {
+    font-size: 16px;
+  }
+
+  .card p {
+    font-size: 13px;
+  }
+}
+
+/* ============================================
+   FORMS RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .auth-container {
+    padding: 20px;
+  }
+
+  .auth-card {
+    padding: 30px 20px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .auth-card h2 {
+    font-size: 24px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+}
+
+/* ============================================
+   LANDING PAGE RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+
+  .hero-section,
+  .hero-elite {
+    padding: 60px 30px;
+    height: auto !important;
+    min-height: auto !important;
+  }
+
+  .hero-section h1,
+  .hero-elite h1 {
+    font-size: 42px;
+  }
+
+  .hero-section p,
+  .hero-subtitle {
+    font-size: 18px;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+  }
+
+  .section {
+    padding: 60px 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .hero-section h1 {
+    font-size: 32px;
+    line-height: 1.2;
+  }
+
+  .hero-section p {
+    font-size: 16px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-buttons button,
+  .hero-buttons a {
+    width: 100%;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .feature-card {
+    padding: 25px 20px;
+  }
+
+  .section {
+    padding: 40px 20px;
+  }
+
+  .section h2 {
+    font-size: 28px;
+  }
+}
+
+/* ============================================
+   COURSE PAGES RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .course-overview-container {
+    padding: 20px;
+  }
+
+  .course-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .modules-list {
+    gap: 15px;
+  }
+}
+
+@media (max-width: 768px) {
+  .course-overview-container {
+    padding: 15px;
+  }
+
+  .course-header h1 {
+    font-size: 24px;
+  }
+
+  .course-meta {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .module-card {
+    padding: 16px;
+  }
+
+  .module-card h3 {
+    font-size: 16px;
+  }
+
+  .steps-list {
+    gap: 8px;
+  }
+
+  .step-item {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
+
+/* ============================================
+   MODULE DETAIL RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .module-detail-container {
+    padding: 20px;
+  }
+
+  .module-content {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 768px) {
+  .module-detail-container {
+    padding: 15px;
+  }
+
+  .module-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .module-header h1 {
+    font-size: 22px;
+  }
+
+  .module-content {
+    padding: 20px 15px;
+  }
+
+  .module-content h2 {
+    font-size: 20px;
+  }
+
+  .module-content h3 {
+    font-size: 18px;
+  }
+
+  .module-navigation {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .module-navigation button {
+    width: 100%;
+  }
+}
+
+/* ============================================
+   AI CHAT ASSISTANT RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .ai-chat-container {
+    right: 15px;
+    bottom: 15px;
+    width: 380px;
+    max-height: 550px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ai-chat-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+    z-index: 9999;
+  }
+
+  .ai-chat-header {
+    border-radius: 0;
+  }
+
+  .ai-chat-messages {
+    padding: 15px;
+  }
+
+  .ai-chat-input-container {
+    padding: 12px 15px;
+  }
+
+  .ai-chat-button {
+    width: 56px;
+    height: 56px;
+    bottom: 20px;
+    right: 20px;
+  }
+}
+
+/* ============================================
+   CERTIFICATE RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .certificate-wrapper {
+    padding: 40px 20px;
+  }
+
+  .certificate-container {
+    padding: 50px 60px;
+  }
+
+  .platform-name {
+    font-size: 38px;
+  }
+
+  .certificate-title {
+    font-size: 44px;
+  }
+
+  .recipient-name {
+    font-size: 40px;
+    padding: 12px 40px;
+  }
+
+  .course-name {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 768px) {
+  .certificate-actions {
+    flex-direction: column;
+    padding: 15px 20px;
+    gap: 10px;
+  }
+
+  .action-buttons {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .certificate-wrapper {
+    padding: 30px 15px;
+  }
+
+  .certificate-container {
+    padding: 40px 30px;
+  }
+
+  .platform-name {
+    font-size: 28px;
+  }
+
+  .certificate-title {
+    font-size: 32px;
+  }
+
+  .recipient-name {
+    font-size: 28px;
+    padding: 10px 25px;
+  }
+
+  .course-name {
+    font-size: 20px;
+  }
+
+  .grade-value {
+    font-size: 28px;
+  }
+
+  .signature-section {
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .certification-badge {
+    width: 80px;
+    height: 80px;
+    bottom: 30px;
+    right: 30px;
+  }
+
+  .badge-icon {
+    font-size: 22px;
+  }
+
+  .badge-text {
+    font-size: 8px;
+  }
+}
+
+/* ============================================
+   TABLES RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .table-container {
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 600px;
+  }
+}
+
+@media (max-width: 768px) {
+  table {
+    font-size: 13px;
+  }
+
+  table th,
+  table td {
+    padding: 10px 8px;
+  }
+}
+
+/* ============================================
+   MODALS RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .modal-content {
+    width: 95%;
+    max-width: 95%;
+    margin: 20px auto;
+    padding: 25px 20px;
+  }
+
+  .modal-header h2 {
+    font-size: 20px;
+  }
+
+  .modal-footer {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .modal-footer button {
+    width: 100%;
+  }
+}
+
+/* ============================================
+   SETTINGS PAGE RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .settings-container {
+    padding: 15px;
+  }
+
+  .settings-section {
+    padding: 20px 15px;
+  }
+
+  .settings-section h2 {
+    font-size: 18px;
+  }
+
+  .settings-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .settings-row label {
+    width: 100%;
+  }
+
+  .settings-row select,
+  .settings-row input {
+    width: 100%;
+  }
+}
+
+/* ============================================
+   FOOTER RESPONSIVE
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .footer-content {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    text-align: center;
+  }
+
+  .footer-section h3 {
+    font-size: 16px;
+  }
+
+  .footer-section ul li {
+    font-size: 13px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+}
+
+/* ============================================
+   ANIMATIONS & TRANSITIONS
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================
+   TOUCH IMPROVEMENTS FOR MOBILE
+   ============================================ */
+
+@media (max-width: 768px) {
+
+  /* Larger touch targets */
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    min-height: 44px;
+  }
+
+  /* Better spacing for touch */
+  .nav-links a,
+  .sidebar-nav a {
+    padding: 12px 16px;
+  }
+
+  /* Prevent text selection on buttons */
+  button {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+}
+
+/* ============================================
+   LANDSCAPE MODE FOR MOBILE
+   ============================================ */
+
+@media (max-width: 768px) and (orientation: landscape) {
+  .hero-section {
+    padding: 30px 20px;
+  }
+
+  .hero-section h1 {
+    font-size: 28px;
+  }
+
+  .ai-chat-container {
+    max-height: 90vh;
+  }
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+
+@media print {
+
+  .no-print,
+  .dashboard-sidebar,
+  .dashboard-header,
+  .ai-chat-button,
+  .ai-chat-container,
+  .mobile-sidebar-toggle,
+  .mobile-menu-toggle {
+    display: none !important;
+  }
+
+  .dashboard-main {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: white;
+  }
+}

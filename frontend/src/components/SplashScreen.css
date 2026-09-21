@@ -1,0 +1,87 @@
+/* Écran de lancement Instagram : blanc #fff, logo centré, « From » / « Brainet » en bas (même encre que le logo) */
+
+.splash-screen.splash-screen--instagram {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: max(env(safe-area-inset-top), 0px) max(env(safe-area-inset-right), 0px) 0
+    max(env(safe-area-inset-left), 0px);
+  box-sizing: border-box;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  z-index: 10000;
+}
+
+.splash-content.splash-content--instagram {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+}
+
+.splash-logo-instagram {
+  display: block;
+  width: auto;
+  height: clamp(104px, 26vmin, 140px);
+  max-width: min(200px, 72vw);
+  object-fit: contain;
+  background: transparent;
+}
+
+.splash-from-strip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px));
+  box-sizing: border-box;
+}
+
+.splash-from-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+/* « from » — minuscules, italique (style distinct du script Brainet) */
+.splash-from-prefix {
+  font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.15;
+  color: #0c3366;
+  -webkit-text-fill-color: #0c3366;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* « Brainet » — Grand Hotel, même encre que le logo */
+.splash-from-brainet {
+  font-family: 'Grand Hotel', 'Brush Script MT', 'Segoe Script', cursive;
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(1.65rem, 5.2vw, 2rem);
+  letter-spacing: 0;
+  line-height: 1;
+  display: inline-block;
+  color: #0c3366;
+  -webkit-text-fill-color: #0c3366;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}

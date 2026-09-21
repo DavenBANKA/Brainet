@@ -1,0 +1,40 @@
+{
+    "id": "/",
+    "short_name": "Brainet",
+    "name": "Brainet — Le réseau social professionnel africain",
+    "description": "Connectez-vous, échangez et développez votre réseau avec des professionnels du monde entier.",
+    "icons": [
+        {
+            "src": "favicon-full.png",
+            "sizes": "256x256",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "favicon-full.png",
+            "sizes": "256x256",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ],
+    "start_url": ".",
+    "scope": ".",
+    "display": "standalone",
+    "theme_color": "#6366f1",
+    "background_color": "#ffffff",
+    "orientation": "portrait-primary",
+    "lang": "fr",
+    "categories": ["social", "professional"]
+}

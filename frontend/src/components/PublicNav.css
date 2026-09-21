@@ -1,0 +1,276 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Grand+Hotel&display=swap');
+
+/* ─── Public Nav (identical to Landing Page nav) ─── */
+.pn__nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  padding: 0 24px;
+  background: rgba(248, 250, 252, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+  z-index: 1000;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.pn__nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+}
+
+.pn__nav-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+/* Brand Logo */
+.pn__nav-brand {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 10px;
+  padding: 4px;
+  transition: opacity 0.2s ease;
+}
+
+.pn__nav-brand:hover {
+  opacity: 0.8;
+}
+
+.pn__nav-brand-text {
+  font-family: 'Grand Hotel', 'Brush Script MT', 'Segoe Script', cursive;
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #0c3366;
+  text-shadow: 0 1px 3px rgba(12, 51, 102, 0.08);
+}
+
+/* Nav Links */
+.pn__nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pn__nav-link {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  padding: 9px 16px;
+  border-radius: 30px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pn__nav-link:hover,
+.pn__nav-link.active {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+.pn__nav-drop {
+  position: relative;
+}
+
+.pn__chevron {
+  transition: transform 0.2s ease;
+}
+
+.pn__chevron.rotated {
+  transform: rotate(180deg);
+}
+
+/* Dropdown Panel */
+.pn__dropdown {
+  position: relative;
+}
+
+.pn__dropdown-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 8px;
+  min-width: 270px;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0,0,0,0.03);
+  animation: pn-dropdown-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1100;
+}
+
+@keyframes pn-dropdown-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+.pn__dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.pn__dropdown-item:hover {
+  background: #f8fafc;
+}
+
+.pn__dd-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pn__dd-icon--blue   { background: rgba(12, 51, 102, 0.08); color: #0c3366; }
+.pn__dd-icon--orange { background: rgba(234, 88, 12, 0.08);  color: #ea580c; }
+.pn__dd-icon--purple { background: rgba(124, 58, 237, 0.08); color: #7c3aed; }
+.pn__dd-icon--green  { background: rgba(16, 185, 129, 0.08); color: #059669; }
+
+.pn__dd-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pn__dd-text strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pn__dd-text span {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+/* Nav Actions */
+.pn__nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pn__btn-lang {
+  background: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 30px;
+  padding: 7px 13px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.pn__btn-lang:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.pn__nav-signup-link {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  padding: 9px 14px;
+  border-radius: 30px;
+  transition: all 0.2s;
+}
+
+.pn__nav-signup-link:hover {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+.pn__btn-login {
+  background: #0c3366;
+  border: none;
+  border-radius: 30px;
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(12, 51, 102, 0.25);
+  transition: all 0.2s ease;
+}
+
+.pn__btn-login:hover {
+  background: #0a2849;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(12, 51, 102, 0.35);
+}
+
+.pn__btn-icon {
+  transition: transform 0.2s ease;
+}
+
+.pn__btn-login:hover .pn__btn-icon {
+  transform: translateX(3px);
+}
+
+/* ─── Page body offset for fixed nav ─── */
+.pn__page {
+  min-height: 100vh;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+}
+
+.pn__page-body {
+  padding-top: 76px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .pn__nav-links {
+    display: none;
+  }
+
+  .pn__nav-brand-text {
+    font-size: 32px;
+  }
+
+  .pn__btn-lang span {
+    display: none;
+  }
+}

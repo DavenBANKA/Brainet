@@ -1,0 +1,152 @@
+.community-list-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    background: #fff;
+    border-radius: 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow: 0 1px 4px rgba(0, 43, 103, 0.04);
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+}
+
+.community-list-item:hover {
+    background: #f8fafc;
+    border-color: rgba(12, 51, 102, 0.22);
+    box-shadow: 0 6px 20px rgba(0, 43, 103, 0.1);
+    transform: translateY(-2px);
+}
+
+/* Wrapper pour l'avatar + badge Brainet */
+.community-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+    margin-right: 14px;
+    width: 48px;
+    height: 48px;
+}
+
+.community-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(12, 51, 102, 0.08);
+}
+
+.community-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Badge signature Brainet — creux en bas à droite */
+.brainet-badge {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 43, 103, 0.18);
+    z-index: 2;
+    pointer-events: none;
+    transition: transform 0.2s ease;
+}
+
+.community-list-item:hover .brainet-badge {
+    transform: scale(1.12);
+}
+
+.community-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.community-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    margin: 0 0 3px 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.community-members {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #64748b;
+    margin: 0;
+}
+
+.community-arrow {
+    color: #cbd5e1;
+    flex-shrink: 0;
+    margin-left: 12px;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.community-list-item:hover .community-arrow {
+    color: #0c3366;
+    transform: translateX(3px);
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .community-list-item {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .community-list-item:hover {
+        background: #263548;
+        border-color: rgba(12, 51, 102, 0.4);
+    }
+
+    .community-name {
+        color: #f1f5f9;
+    }
+
+    .community-members {
+        color: #94a3b8;
+    }
+
+    .brainet-badge {
+        background: #1e293b;
+    }
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .community-list-item {
+        padding: 12px 14px;
+    }
+
+    .community-avatar-wrap {
+        width: 42px;
+        height: 42px;
+        margin-right: 12px;
+    }
+
+    .community-avatar {
+        width: 42px;
+        height: 42px;
+    }
+
+    .community-name {
+        font-size: 0.9rem;
+    }
+
+    .community-members {
+        font-size: 0.75rem;
+    }
+}

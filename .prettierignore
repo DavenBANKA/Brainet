@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+**/public/uploads/
+**/public/*.exe
+**/public/*.dmg
+**/public/*.AppImage
+**/public/*.apk
+**/public/*.ipa
+*.min.js
+gateway/
+media-service/target/
+**/*.sql

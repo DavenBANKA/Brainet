@@ -1,0 +1,142 @@
+.pwa-prompt-overlay {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    width: 90%;
+    max-width: 400px;
+}
+
+.pwa-prompt-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    padding: 1.5rem;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+}
+
+.close-prompt {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.close-prompt:hover {
+    color: var(--text-primary);
+    transform: scale(1.1);
+}
+
+.pwa-icon {
+    width: 64px;
+    height: 64px;
+    background: white;
+    padding: 8px;
+    border-radius: 16px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+}
+
+.pwa-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.pwa-text h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+}
+
+.pwa-text p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.4;
+}
+
+.install-button {
+    width: 100%;
+    height: 48px;
+    background: var(--accent-primary);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.install-button:hover {
+    background: var(--accent-vibrant);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(30, 64, 175, 0.2);
+}
+
+.ios-instructions {
+    width: 100%;
+    background: var(--bg-tertiary);
+    padding: 1rem;
+    border-radius: 14px;
+    text-align: left;
+}
+
+.ios-instructions .step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.ios-instructions .step:last-child {
+    margin-bottom: 0;
+}
+
+.ios-instructions svg {
+    color: var(--accent-primary);
+}
+
+.fadeIn {
+    animation: fadeInPrompt 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInPrompt {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .pwa-prompt-overlay {
+        bottom: 1rem;
+        width: calc(100% - 2rem);
+    }
+}

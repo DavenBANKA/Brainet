@@ -1,0 +1,115 @@
+/**
+ * Authentification / autorisation (JWT interne + ID tokens Firebase vérifiés).
+ *
+ * Deux familles de tokens sont acceptées :
+ *   1. JWT interne signé par le serveur (organisations, super-admins, étudiants
+ *      inscrits par email/mot de passe) — vérifié avec JWT_SECRET.
+ *   2. ID token Firebase (étudiants Google/Firebase) — vérifié
+ *      CRYPTOGRAPHIQUEMENT via firebase-admin (`verifyIdToken`).
+ *
+ * ⚠️ Il n'y a plus de repli `jwt.decode()` non vérifié : un token dont la
+ * signature n'est pas validée est rejeté.
+ */
+import jwt from 'jsonwebtoken';
+import { config } from '../platform/config.js';
+import { verifyFirebaseToken } from '../platform/firebaseAdmin.js';
+import { logger } from '../platform/logger.js';
+
+const JWT_SECRET = config.auth.jwtSecret;
+
+/** Extrait le token « Bearer xxx » de l'en-tête Authorization. */
+function extractToken(req) {
+  const authHeader = req.headers['authorization'];
+  return authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+}
+
+/** Vérifie le token et pose req.user, ou renvoie null si invalide. */
+async function resolveUser(token) {
+  // 1. JWT interne (org / admin / étudiant email-mot de passe).
+  try {
+    return jwt.verify(token, JWT_SECRET);
+  } catch {
+    /* pas un JWT interne valide → on tente Firebase */
+  }
+  // 2. ID token Firebase (vérifié via le SDK admin).
+  const decoded = await verifyFirebaseToken(token);
+  return {
+    userId: decoded.uid,
+    firebaseUid: decoded.uid,
+    email: decoded.email || null,
+    role: 'student',
+    // Compat : d'anciens consommateurs lisent req.user.studentId.
+    studentId: decoded.uid,
+  };
+}
+
+/** Middleware : exige un token valide. */
+export const authenticateToken = async (req, res, next) => {
+  const token = extractToken(req);
+  if (!token) {
+    return res.status(401).json({ error: 'Token requis' });
+  }
+  try {
+    req.user = await resolveUser(token);
+    return next();
+  } catch (err) {
+    if (err?.code === 'firebase-not-configured') {
+      logger.error('[auth] Token non signé par le serveur reçu, mais Firebase Admin non configuré — rejet');
+    }
+    return res.status(403).json({ error: 'Token invalide ou expiré' });
+  }
+};
+
+/**
+ * Middleware : authentification facultative. Pose req.user si un token valide
+ * est fourni, mais laisse passer les requêtes anonymes (ex. flux public).
+ */
+export const optionalAuth = async (req, res, next) => {
+  const token = extractToken(req);
+  if (!token) return next();
+  try {
+    req.user = await resolveUser(token);
+  } catch {
+    /* token invalide → traité comme anonyme */
+  }
+  return next();
+};
+
+/** Réservé aux super-administrateurs. */
+export const requireSuperAdmin = (req, res, next) => {
+  if (!req.user || req.user.role !== 'super_admin') {
+    return res.status(403).json({ error: 'Accès réservé aux super administrateurs' });
+  }
+  next();
+};
+
+/** Réservé aux organisations. */
+export const requireOrganization = (req, res, next) => {
+  if (!req.user || req.user.role !== 'organization') {
+    return res.status(403).json({ error: 'Accès réservé aux organisations' });
+  }
+  next();
+};
+
+/** Réservé aux étudiants. */
+export const requireStudent = (req, res, next) => {
+  if (!req.user || req.user.role !== 'student') {
+    return res.status(403).json({ error: 'Accès réservé aux étudiants' });
+  }
+  next();
+};
+
+/** Génère un JWT interne avec rôle ('student' | 'organization' | 'super_admin'). */
+export const generateToken = (userId, email, role = 'student') => {
+  return jwt.sign(
+    {
+      userId,
+      email,
+      role,
+      // Garder studentId pour compatibilité avec le code existant.
+      ...(role === 'student' && { studentId: userId }),
+    },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+};

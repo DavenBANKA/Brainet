@@ -57,21 +57,23 @@ router.get('/', async (req, res) => {
                 case 'daily':
                     return true;
 
-                case 'interval_days':
+                case 'interval_days': {
                     const startDate = new Date(announcement.created_at);
                     const startDayTimestamp = Math.floor(startDate.getTime() / (1000 * 60 * 60 * 24));
                     const daysDiff = currentDayTimestamp - startDayTimestamp;
                     const interval = announcement.recurrence_interval || 1;
                     return daysDiff % interval === 0;
+                }
 
                 case 'weekly':
                     if (!announcement.recurrence_days || announcement.recurrence_days.length === 0) return true;
                     return announcement.recurrence_days.includes(currentDay);
 
-                case 'monthly':
+                case 'monthly': {
                     const dayOfMonth = now.getDate();
                     const targetDay = announcement.recurrence_interval || 1;
                     return dayOfMonth === targetDay;
+                }
 
                 default:
                     return true;

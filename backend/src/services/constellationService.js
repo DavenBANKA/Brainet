@@ -26,15 +26,8 @@ export const constellationService = {
                 label: role === 'organization' ? 'BUSINESS CORE' : 'NEURAL CORE',
                 type: 'core',
                 val: 35,
-                meta: { description: role === 'organization' ? 'Centre de commandement de votre entreprise.' : 'Centre de traitement de données et conscience académique.' }
+                meta: { description: role === 'organization' ? 'Centre de commandement de votre entreprise.' : 'Centre de traitement de données et activité sociale.' }
             });
-
-            // 2. ROLE-SPECIFIC LOGIC
-            if (role === 'organization') {
-                await this._buildOrganizationNodes(userId, nodes, links);
-            } else {
-                await this._buildStudentNodes(userId, nodes, links);
-            }
 
             // 3. SOCIAL HUB (Common)
             if (postsRes.data?.length > 0) {
@@ -98,69 +91,4 @@ export const constellationService = {
         }
     },
 
-    async _buildStudentNodes(userId, nodes, links) {
-        const { data: enrolls } = await supabase.from('student_enrollments').select(`
-      id, status, progress_percent,
-      course: courses (id, title, category)
-    `).eq('student_id', userId);
-
-        if (!enrolls?.length) return;
-
-        const categories = {};
-        enrolls.forEach(enroll => {
-            const c = enroll.course;
-            if (!c) return;
-
-            if (!categories[c.category]) {
-                const catId = `cat-${c.category.replace(/\s+/g, '-').toLowerCase()}`;
-                categories[c.category] = catId;
-                nodes.push({
-                    id: catId,
-                    label: c.category.toUpperCase(),
-                    type: 'category',
-                    val: 18,
-                    meta: { description: `Pôle stratégique : ${c.category}` }
-                });
-                links.push({ source: 'core', target: catId, distance: 160 });
-            }
-
-            nodes.push({
-                id: `course-${c.id}`,
-                label: c.title,
-                type: 'knowledge',
-                val: 10 + (enroll.progress_percent / 10),
-                meta: { status: enroll.status, progress: enroll.progress_percent }
-            });
-            links.push({ source: categories[c.category], target: `course-${c.id}`, distance: 90 });
-        });
-    },
-
-    async _buildOrganizationNodes(orgId, nodes, links) {
-        // 1. Fetch Provided Courses
-        const { data: courses } = await supabase.from('courses').select('id, title, category, student_count')
-            .eq('organization_id', orgId);
-
-        if (courses?.length > 0) {
-            const catalogHubId = 'hub-catalog';
-            nodes.push({
-                id: catalogHubId,
-                label: 'CATALOGUE FORMATIONS',
-                type: 'hub',
-                val: 25,
-                meta: { description: 'Vos modules de formation actifs.' }
-            });
-            links.push({ source: 'core', target: catalogHubId, distance: 170 });
-
-            courses.forEach(c => {
-                nodes.push({
-                    id: `course-${c.id}`,
-                    label: c.title,
-                    type: 'organization_course',
-                    val: 14 + (Math.log10(c.student_count + 1) * 2),
-                    meta: { description: `${c.student_count} étudiants inscrits.` }
-                });
-                links.push({ source: catalogHubId, target: `course-${c.id}`, distance: 100 });
-            });
-        }
-    }
 };

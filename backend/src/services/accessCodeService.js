@@ -64,15 +64,15 @@ export const accessCodeService = {
   generateAccessCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Sans O, 0, I, 1
     let code = '';
-    
+
     for (let i = 0; i < 12; i++) {
       code += chars.charAt(Math.floor(Math.random() * chars.length));
-      // Ajouter un tiret tous les 4 caractÉ¨res (sauf É  la fin)
+      // Ajouter un tiret tous les 4 caractÉ¨res (sauf É  la fin)
       if ((i + 1) % 4 === 0 && i < 11) {
         code += '-';
       }
     }
-    
+
     return code;
   },
 

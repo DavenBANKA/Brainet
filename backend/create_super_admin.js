@@ -13,14 +13,19 @@ async function createSuperAdmin() {
   try {
     console.log('ðŸ” CrÉ©ation du super admin...');
 
-    // Informations du super admin
+    // Le compte initial réutilise la table historique super_admins.
+    // Les identifiants ne doivent jamais être écrits dans le dépôt.
     const adminData = {
-      name: 'Super Admin',
-      email: 'lionesspretty7@gmail.com',
-      password: 'malikapretty7'
+      name: process.env.ADMIN_BOOTSTRAP_NAME || 'Super Admin',
+      email: process.env.ADMIN_BOOTSTRAP_EMAIL,
+      password: process.env.ADMIN_BOOTSTRAP_PASSWORD
     };
 
-    // VÉ©rifier si le super admin existe dÉ©jÉ 
+    if (!adminData.email || !adminData.password || adminData.password.length < 12) {
+      throw new Error('ADMIN_BOOTSTRAP_EMAIL et ADMIN_BOOTSTRAP_PASSWORD (12 caractères minimum) sont requis');
+    }
+
+    // VÉ©rifier si le super admin existe dÉ©jÉ
     const { data: existing } = await supabase
       .from('super_admins')
       .select('id')
@@ -28,7 +33,7 @@ async function createSuperAdmin() {
       .single();
 
     if (existing) {
-      console.log('š ï¸  Un super admin avec cet email existe dÉ©jÉ ');
+      console.log('š ï¸  Un super admin avec cet email existe dÉ©jÉ ');
       return;
     }
 
@@ -41,7 +46,9 @@ async function createSuperAdmin() {
       .insert({
         name: adminData.name,
         email: adminData.email,
-        password_hash: passwordHash
+        password_hash: passwordHash,
+        role: 'super_admin',
+        status: 'active'
       })
       .select()
       .single();
@@ -50,8 +57,7 @@ async function createSuperAdmin() {
 
     console.log('œ… Super admin crÉ©É© avec succÉ¨s !');
     console.log('ðŸ“§ Email:', adminData.email);
-    console.log('ðŸ”‘ Mot de passe:', adminData.password);
-    console.log('š ï¸  IMPORTANT: Changez ce mot de passe en production !');
+    console.log('Le mot de passe fourni par variable d’environnement n’est pas affiché.');
     console.log('');
     console.log('Vous pouvez maintenant vous connecter sur:');
     console.log('POST http://localhost:3000/api/admin/login');

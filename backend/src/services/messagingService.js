@@ -151,8 +151,6 @@ export const messagingService = {
                     if (!profile && isOrg) {
                         profile = await resolveStudentProfile(otherParticipant.user_id);
                     }
-
-                    // Dernier recours : chercher dans social_profile via l'API sociale
                     if (!profile && !isOrg) {
                         try {
                             const { data: sp } = await supabase

@@ -231,7 +231,7 @@ router.post('/:orgId/regenerate-code', async (req, res) => {
   }
 });
 
-// Mettre É  jour le profil de l'organisation
+// Mettre É  jour le profil de l'organisation
 router.put('/:orgId', async (req, res) => {
   try {
     const { orgId } = req.params;
@@ -247,7 +247,7 @@ router.put('/:orgId', async (req, res) => {
     const organization = await organizationService.updateOrganization(orgId, updates);
 
     res.json({
-      message: 'Profil mis É  jour',
+      message: 'Profil mis É  jour',
       organization: {
         id: organization.id,
         name: organization.name,
@@ -267,7 +267,7 @@ router.delete('/:orgId/students/:studentId', async (req, res) => {
   try {
     const { orgId, studentId } = req.params;
 
-    // VÉ©rifier que l'É©tudiant appartient bien É  cette organisation
+    // VÉ©rifier que l'É©tudiant appartient bien É  cette organisation
     const { data: student, error: studentError } = await supabase
       .from('students')
       .select('*')
@@ -277,11 +277,9 @@ router.delete('/:orgId/students/:studentId', async (req, res) => {
 
     if (studentError || !student) {
       return res.status(404).json({
-        error: 'É‰tudiant non trouvÉ© ou n\'appartient pas É  cette organisation'
+        error: 'É‰tudiant non trouvÉ© ou n\'appartient pas É  cette organisation'
       });
     }
-
-    // Supprimer l'É©tudiant (les enrollments seront supprimÉ©s en cascade)
     const { error: deleteError } = await supabase
       .from('students')
       .delete()
@@ -472,20 +470,4 @@ router.post('/:orgId/groups/:groupId/feed', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
-
-// GÉ©nÉ©rer un cours pour le groupe
-router.post('/:orgId/groups/:groupId/generate-course', async (req, res) => {
-  try {
-    const { orgId, groupId } = req.params;
-    const { topic, difficulty } = req.body;
-
-    if (!topic) return res.status(400).json({ error: 'Le sujet est requis' });
-
-    const course = await organizationService.generateCourseForGroup(orgId, groupId, topic, difficulty || 'intermediate');
-    res.status(201).json({ message: 'Cours gÉ©nÉ©rÉ© et assignÉ©', course });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
 export default router;

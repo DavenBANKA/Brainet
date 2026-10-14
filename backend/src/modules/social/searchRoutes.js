@@ -1,7 +1,16 @@
 import express from 'express';
+import { optionalAuth, authenticateToken } from '../../middleware/auth.js';
+import { studentService } from '../../services/studentService.js';
 import { supabase } from '../../config/supabase.js';
 
 const router = express.Router();
+
+router.get('/', authenticateToken, async (req, res, next) => {
+  try {
+    const q = safeSearchTerm(req.query.q);
+    res.json(await studentService.globalSearch(req.user.userId, q));
+  } catch (error) { next(error); }
+});
 
 /**
  * Terme de recherche sûr pour PostgREST .or() (pas de virgule dans la valeur, pas de %/_ parasites).
@@ -16,7 +25,7 @@ function safeSearchTerm(raw) {
 }
 
 // Recherche pour les mentions : comptes membres (étudiants), organisations, communautés (groupes publics)
-router.get('/users', async (req, res) => {
+router.get('/users', optionalAuth, async (req, res) => {
     try {
         const rawQ = req.query.q;
         const query = rawQ == null ? '' : String(rawQ).trim();
@@ -28,11 +37,11 @@ router.get('/users', async (req, res) => {
         // Étudiants — aligné sur GET /api/students/search (pas de colonne "name" sur students)
         let studentsQuery = supabase
             .from('students')
-            .select('id, first_name, last_name, email, avatar_url');
+            .select('id, first_name, last_name, avatar_url');
 
         if (searchTerm.length > 0) {
             studentsQuery = studentsQuery.or(
-                `first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`
+                `first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%`
             );
         }
 
@@ -56,7 +65,7 @@ router.get('/users', async (req, res) => {
         }
 
         // Communautés / groupes (organization_groups)
-        let groupsQuery = supabase.from('organization_groups').select('id, name');
+        let groupsQuery = supabase.from('organization_groups').select('id, name').eq('type', 'public');
 
         if (searchTerm.length > 0) {
             groupsQuery = groupsQuery.ilike('name', `%${searchTerm}%`);
@@ -80,7 +89,7 @@ router.get('/users', async (req, res) => {
                     name:
                         student.first_name || student.last_name
                             ? `${student.first_name || ''} ${student.last_name || ''}`.trim()
-                            : student.email || null,
+                            : null,
                     avatar_url: student.avatar_url
                 });
             });
@@ -133,7 +142,7 @@ router.get('/users', async (req, res) => {
         });
 
         res.json(results.slice(0, parsedLimit));
-        
+
     } catch (error) {
         console.error('Erreur recherche utilisateurs:', error);
         res.status(500).json({ error: 'Erreur lors de la recherche d\'utilisateurs' });
@@ -144,14 +153,14 @@ router.get('/users', async (req, res) => {
 router.get('/hashtags', async (req, res) => {
     try {
         const { q: query, limit = 10 } = req.query;
-        
+
         // Si pas de requête, retourner les hashtags populaires
         if (!query) {
             const popularHashtags = [
                 { tag: 'brainet', count: 150 },
-                { tag: 'education', count: 120 },
-                { tag: 'apprentissage', count: 95 },
-                { tag: 'formation', count: 80 },
+                { tag: 'photographie', count: 120 },
+                { tag: 'creation', count: 95 },
+                { tag: 'communaute', count: 80 },
                 { tag: 'tech', count: 75 },
                 { tag: 'innovation', count: 60 },
                 { tag: 'developpement', count: 55 },
@@ -159,37 +168,37 @@ router.get('/hashtags', async (req, res) => {
                 { tag: 'ia', count: 45 },
                 { tag: 'data', count: 40 }
             ];
-            
+
             return res.json(popularHashtags.slice(0, parseInt(limit)));
         }
-        
+
         // Rechercher les hashtags dans les posts existants
         const { data: posts, error } = await supabase
-            .from('posts')
+            .from('social_posts')
             .select('content')
             .ilike('content', `%#${query}%`)
             .limit(100); // Limite pour l'analyse
-            
+
         if (error) {
             console.error('Erreur recherche hashtags:', error);
             // Fallback avec hashtags par défaut
             const defaultHashtags = [
-                'brainet', 'education', 'apprentissage', 'formation', 'tech', 
+                'brainet', 'photographie', 'creation', 'communaute', 'tech',
                 'innovation', 'developpement', 'programmation', 'ia', 'data'
             ].filter(tag => tag.toLowerCase().includes(query.toLowerCase()));
-            
+
             const results = defaultHashtags.map(tag => ({
                 tag: tag,
                 count: Math.floor(Math.random() * 50) + 10
             }));
-            
+
             return res.json(results.slice(0, parseInt(limit)));
         }
-        
+
         // Extraire et compter les hashtags
         const hashtagCounts = {};
         const hashtagRegex = /#([a-zA-Z0-9_]+)/g;
-        
+
         posts.forEach(post => {
             let match;
             while ((match = hashtagRegex.exec(post.content)) !== null) {
@@ -199,15 +208,15 @@ router.get('/hashtags', async (req, res) => {
                 }
             }
         });
-        
+
         // Convertir en tableau et trier par popularité
         const results = Object.entries(hashtagCounts)
             .map(([tag, count]) => ({ tag, count }))
             .sort((a, b) => b.count - a.count)
             .slice(0, parseInt(limit));
-        
+
         res.json(results);
-        
+
     } catch (error) {
         console.error('Erreur recherche hashtags:', error);
         res.status(500).json({ error: 'Erreur lors de la recherche de hashtags' });

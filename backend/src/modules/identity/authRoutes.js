@@ -1,4 +1,4 @@
-﻿import express from 'express';
+import express from 'express';
 import bcrypt from 'bcrypt';
 import { supabase } from '../../config/supabase.js';
 import { generateToken, authenticateToken } from '../../middleware/auth.js';
@@ -72,7 +72,7 @@ router.post('/register', async (req, res) => {
       cleanAccessCode = accessCode.replace(/[\s-]/g, '').toUpperCase();
     }
 
-    // VÉ©rifier si l'email existe dÉ©jÉ 
+    // VÉ©rifier si l'email existe dÉ©jÉ
     const { data: existingStudent } = await supabase
       .from('students')
       .select('id')
@@ -81,14 +81,14 @@ router.post('/register', async (req, res) => {
 
     if (existingStudent) {
       return res.status(409).json({
-        error: 'Cet email est dÉ©jÉ  utilisÉ©'
+        error: 'Cet email est dÉ©jÉ  utilisÉ©'
       });
     }
 
     // Hasher le mot de passe
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // CrÉ©er le compte 
+    // CrÉ©er le compte
     const { data: student, error } = await supabase
       .from('students')
       .insert({
@@ -118,7 +118,7 @@ router.post('/register', async (req, res) => {
         organization: organizationName
       },
       token,
-      next_step: 'Choisissez votre formation : POST /api/auth/choose-course'
+      next_step: 'Complétez votre profil'
     });
   } catch (error) {
     console.error('Registration error:', error);
@@ -283,13 +283,6 @@ router.post('/login', async (req, res) => {
     // GÉ©nÉ©rer un token JWT
     const token = generateToken(student.id, student.email, 'student');
 
-    // VÉ©rifier si l'É©tudiant a dÉ©jÉ  une inscription active
-    const { data: enrollments } = await supabase
-      .from('enrollments')
-      .select('*, courses(*)')
-      .eq('student_id', student.id)
-      .eq('status', 'active');
-
     res.json({
       message: 'Connexion rÉ©ussie',
       student: {
@@ -299,9 +292,7 @@ router.post('/login', async (req, res) => {
         email: student.email,
         avatar_url: student.avatar_url
       },
-      token,
-      has_active_course: enrollments && enrollments.length > 0,
-      enrollments: enrollments || []
+      token
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -362,7 +353,7 @@ router.post('/change-password', authenticateToken, async (req, res) => {
     }
 
     const table = userType === 'organization' ? 'organizations' : 'students';
-    
+
     // 1. Récupérer l'utilisateur pour vérifier l'ancien mot de passe
     const { data: user, error: fetchError } = await supabase
       .from(table)

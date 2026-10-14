@@ -1,0 +1,392 @@
+import { supabase } from '../../config/supabase.js';
+import { parsePeriod } from './validation.js';
+
+function fail(error) {
+  if (error) throw error;
+}
+
+async function count(table, configure = (query) => query) {
+  const result = await configure(supabase.from(table).select('*', { count: 'exact', head: true }));
+  fail(result.error);
+  return result.count || 0;
+}
+
+function dayKey(value) {
+  return new Date(value).toISOString().slice(0, 10);
+}
+
+function aggregateByDay(rows = [], field = 'created_at') {
+  const values = new Map();
+  for (const row of rows) {
+    if (!row[field]) continue;
+    const key = dayKey(row[field]);
+    values.set(key, (values.get(key) || 0) + 1);
+  }
+  return [...values.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, value]) => ({ date, value }));
+}
+
+async function createdSeries(table, period, configure = (query) => query) {
+  const window = parsePeriod(period);
+  let query = supabase.from(table).select('created_at').gte('created_at', window.start).lte('created_at', window.end);
+  query = configure(query);
+  const { data, error } = await query;
+  fail(error);
+  return aggregateByDay(data);
+}
+
+async function page(table, { limit, offset }, configure = (query) => query, select = '*') {
+  let query = supabase
+    .from(table)
+    .select(select, { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1);
+  query = configure(query);
+  const { data, error, count: total } = await query;
+  fail(error);
+  return { items: data || [], total: total || 0, limit, offset };
+}
+
+async function audit({ adminId, action, targetType, targetId = null, reason = null, result = 'success', metadata = {} }) {
+  const { data, error } = await supabase
+    .from('admin_audit_log')
+    .insert({ admin_id: adminId, action, target_type: targetType, target_id: targetId, reason, result, metadata })
+    .select()
+    .single();
+  fail(error);
+  return data;
+}
+
+const CONTENT_TYPES = new Set(['post', 'comment', 'reel', 'moment', 'combined', 'profile', 'community']);
+const DECISIONS = new Set(['keep', 'hide_temporarily', 'remove', 'warn', 'restrict', 'suspend']);
+
+export const adminService = {
+  audit,
+
+  async dashboard() {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+    const month = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+    const thirty = new Date(now.getTime() - 30 * 86400000).toISOString();
+    const previousSixty = new Date(now.getTime() - 60 * 86400000).toISOString();
+    const [members, newToday, postsToday, newMonth, postsMonth, recent30, prior30, presence] = await Promise.all([
+      count('students'),
+      count('students', (q) => q.gte('created_at', today)),
+      count('social_posts', (q) => q.gte('created_at', today).is('deleted_at', null)),
+      count('students', (q) => q.gte('created_at', month)),
+      count('social_posts', (q) => q.gte('created_at', month).is('deleted_at', null)),
+      count('students', (q) => q.gte('created_at', thirty)),
+      count('students', (q) => q.gte('created_at', previousSixty).lt('created_at', thirty)),
+      count('admin_member_presence', (q) => q.gte('seen_at', new Date(now.getTime() - 15 * 60000).toISOString())),
+    ]);
+    const average = recent30 / 30;
+    const priorAverage = prior30 / 30;
+    return {
+      updatedAt: now.toISOString(),
+      members: { total: members, newToday },
+      presence: { recent: presence, windowMinutes: 15 },
+      accounts: {
+        dailyAverage30d: Number(average.toFixed(2)),
+        changeVsPrevious30d: priorAverage ? Number((((average - priorAverage) / priorAverage) * 100).toFixed(2)) : null,
+        newThisMonth: newMonth,
+      },
+      publications: { today: postsToday, thisMonth: postsMonth },
+    };
+  },
+
+  async dashboardMetric(metric, period = '30d') {
+    const allowed = {
+      members: ['students', (q) => q],
+      account_creations: ['students', (q) => q],
+      publications: ['social_posts', (q) => q.is('deleted_at', null)],
+      presence: ['admin_member_presence', (q) => q],
+    };
+    if (metric === 'health') return this.health();
+    if (!allowed[metric]) {
+      const error = new Error('Indicateur inconnu');
+      error.status = 404;
+      throw error;
+    }
+    const [table, configure] = allowed[metric];
+    return { metric, period, series: await createdSeries(table, period, configure), updatedAt: new Date().toISOString() };
+  },
+
+  async liveFeed({ pagination, type }) {
+    return page('social_posts', pagination, (query) => {
+      let q = query.is('deleted_at', null);
+      if (type && type !== 'all') q = q.eq('media_type', type);
+      return q;
+    });
+  },
+
+  liveEvents({ pagination, type }) {
+    return page('admin_live_events', pagination, (query) => type && type !== 'all' ? query.eq('event_type', type) : query);
+  },
+
+  async analytics(domain, period = '30d') {
+    const supported = new Set([
+      'global', 'growth', 'users', 'engagement', 'retention', 'publications', 'reels-moments',
+      'combined', 'messaging', 'private-groups', 'communities', 'paid-badge', 'referrals', 'reports', 'performance',
+    ]);
+    if (!supported.has(domain)) {
+      const error = new Error('Analyse inconnue');
+      error.status = 404;
+      throw error;
+    }
+    const window = parsePeriod(period);
+    const { data, error } = await supabase.rpc('get_brainet_admin_analytics', {
+      p_domain: domain,
+      p_start: window.start,
+      p_end: window.end,
+    });
+    fail(error);
+    return { domain, period, start: window.start, end: window.end, updatedAt: new Date().toISOString(), data: data || {} };
+  },
+
+  async moderationSummary(adminId) {
+    const [priority, recent, assigned, pendingDecisions] = await Promise.all([
+      count('moderation_reports', (q) => q.eq('priority', 'high').in('status', ['pending', 'reviewing'])),
+      count('moderation_reports', (q) => q.gte('created_at', new Date(Date.now() - 86400000).toISOString())),
+      count('moderation_reports', (q) => q.eq('assigned_to', adminId).in('status', ['pending', 'reviewing'])),
+      count('moderation_reports', (q) => q.eq('status', 'decision_pending')),
+    ]);
+    return { priority, recent, assigned, pendingDecisions, updatedAt: new Date().toISOString() };
+  },
+
+  reports(filters, pagination) {
+    return page('moderation_reports', pagination, (query) => {
+      let q = query;
+      for (const [key, value] of Object.entries(filters)) if (value) q = q.eq(key, value);
+      return q;
+    });
+  },
+
+  async report(id) {
+    const { data, error } = await supabase.from('moderation_reports').select('*, moderation_evidence(*), moderation_notes(*), moderation_decisions(*)').eq('id', id).maybeSingle();
+    fail(error);
+    if (!data) {
+      const notFound = new Error('Signalement introuvable');
+      notFound.status = 404;
+      throw notFound;
+    }
+    return data;
+  },
+
+  async assignReport({ id, assigneeId, adminId }) {
+    const { data, error } = await supabase.from('moderation_reports').update({ assigned_to: assigneeId, status: 'reviewing', updated_at: new Date().toISOString() }).eq('id', id).select().single();
+    fail(error);
+    await audit({ adminId, action: 'moderation.assign', targetType: 'report', targetId: id, metadata: { assigneeId } });
+    return data;
+  },
+
+  async addNote({ id, note, adminId }) {
+    const { data, error } = await supabase.from('moderation_notes').insert({ report_id: id, admin_id: adminId, note }).select().single();
+    fail(error);
+    await audit({ adminId, action: 'moderation.note.add', targetType: 'report', targetId: id });
+    return data;
+  },
+
+  async decide({ id, decision, reason, note, durationHours, scope, confirmed, adminId }) {
+    if (!DECISIONS.has(decision)) {
+      const error = new Error('Décision invalide');
+      error.status = 400;
+      throw error;
+    }
+    if (decision !== 'keep' && confirmed !== true) {
+      const error = new Error('Confirmation explicite requise');
+      error.status = 400;
+      throw error;
+    }
+    if (decision === 'hide_temporarily' && !durationHours) {
+      const error = new Error('Durée requise pour un masquage temporaire');
+      error.status = 400;
+      throw error;
+    }
+    const { data, error } = await supabase.rpc('apply_brainet_moderation_decision', {
+      p_report_id: id,
+      p_admin_id: adminId,
+      p_decision: decision,
+      p_reason: reason,
+      p_note: note || null,
+      p_duration_hours: durationHours,
+      p_scope: scope || 'target',
+    });
+    fail(error);
+    return data;
+  },
+
+  appeals(pagination, status) {
+    return page('moderation_appeals', pagination, (q) => status ? q.eq('status', status) : q);
+  },
+
+  async resolveAppeal({ id, outcome, reason, note, adminId }) {
+    const allowed = new Set(['confirm', 'modify', 'cancel']);
+    if (!allowed.has(outcome)) {
+      const error = new Error('Issue de contestation invalide');
+      error.status = 400;
+      throw error;
+    }
+    const { data, error } = await supabase.from('moderation_appeals').update({ status: 'resolved', outcome, resolution_reason: reason, internal_note: note || null, resolved_by: adminId, resolved_at: new Date().toISOString() }).eq('id', id).select().single();
+    fail(error);
+    await audit({ adminId, action: 'moderation.appeal.resolve', targetType: 'appeal', targetId: id, reason, metadata: { outcome } });
+    return data;
+  },
+
+  async search(query, pagination) {
+    const term = query.trim();
+    if (!term) return { items: [], total: 0, ...pagination };
+    const pattern = `%${term.replaceAll('%', '\\%').replaceAll('_', '\\_')}%`;
+    const [users, communities, reports] = await Promise.all([
+      supabase.from('students').select('id,first_name,last_name,email,status,created_at').or(`email.ilike.${pattern},first_name.ilike.${pattern},last_name.ilike.${pattern}`).limit(pagination.limit),
+      supabase.from('organization_groups').select('id,name,type,created_at').eq('type', 'public').ilike('name', pattern).limit(pagination.limit),
+      supabase.from('moderation_reports').select('id,target_type,status,reason,created_at').ilike('reason', pattern).limit(pagination.limit),
+    ]);
+    fail(users.error || communities.error || reports.error);
+    const items = [
+      ...(users.data || []).map((item) => ({ type: 'user', ...item })),
+      ...(communities.data || []).map((item) => ({ type: 'community', ...item })),
+      ...(reports.data || []).map((item) => ({ type: 'report', ...item })),
+    ];
+    return { items: items.slice(pagination.offset, pagination.offset + pagination.limit), total: items.length, ...pagination };
+  },
+
+  users(filters, pagination) {
+    return page('students', pagination, (q) => {
+      let query = q;
+      if (filters.status) query = query.eq('status', filters.status);
+      if (filters.q) query = query.or(`email.ilike.%${filters.q}%,first_name.ilike.%${filters.q}%,last_name.ilike.%${filters.q}%`);
+      return query;
+    }, 'id,first_name,last_name,email,status,avatar_url,created_at,is_premium');
+  },
+
+  async user(id) {
+    const { data, error } = await supabase.from('students').select('id,first_name,last_name,email,status,avatar_url,created_at,is_premium,settings').eq('id', id).maybeSingle();
+    fail(error);
+    if (!data) {
+      const notFound = new Error('Utilisateur introuvable');
+      notFound.status = 404;
+      throw notFound;
+    }
+    return data;
+  },
+
+  async userPublicContent(id, pagination) {
+    return page('social_posts', pagination, (q) => q.eq('author_id', id).is('deleted_at', null));
+  },
+
+  async userRelationships(id) {
+    const [referrals, rewards, subscriptions, payments] = await Promise.all([
+      supabase.from('referrals').select('*').or(`referrer_id.eq.${id},referred_id.eq.${id}`).order('created_at', { ascending: false }),
+      supabase.from('referral_rewards').select('*').eq('owner_id', id).order('created_at', { ascending: false }),
+      supabase.from('badge_subscriptions').select('*').eq('member_id', id).order('created_at', { ascending: false }),
+      supabase.from('payments').select('*').eq('member_id', id).order('created_at', { ascending: false }),
+    ]);
+    fail(referrals.error || rewards.error || subscriptions.error || payments.error);
+    return { referrals: referrals.data || [], rewards: rewards.data || [], subscriptions: subscriptions.data || [], payments: payments.data || [] };
+  },
+
+  async changeUserStatus({ id, status, reason, durationHours, adminId }) {
+    const allowed = new Set(['active', 'restricted', 'suspended']);
+    if (!allowed.has(status)) {
+      const error = new Error('État de compte invalide');
+      error.status = 400;
+      throw error;
+    }
+    const until = durationHours ? new Date(Date.now() + durationHours * 3600000).toISOString() : null;
+    const { data, error } = await supabase.from('students').update({ status, restriction_until: until }).eq('id', id).select('id,status,restriction_until').single();
+    fail(error);
+    await audit({ adminId, action: `user.${status}`, targetType: 'user', targetId: id, reason, metadata: { durationHours } });
+    return data;
+  },
+
+  groups(pagination) { return page('organization_groups', pagination, (q) => q.in('type', ['private', 'closed'])); },
+  communities(pagination) { return page('organization_groups', pagination, (q) => q.eq('type', 'public')); },
+  subscriptions(pagination) { return page('badge_subscriptions', pagination); },
+  payments(pagination) { return page('payments', pagination); },
+  referrals(pagination, state) { return page('referral_rewards', pagination, (q) => state ? q.eq('state', state) : q); },
+  supportTickets(pagination, status) { return page('admin_support_tickets', pagination, (q) => status ? q.eq('status', status) : q); },
+  admins(pagination) { return page('super_admins', pagination, (q) => q, 'id,email,name,role,status,last_login_at,created_at'); },
+  auditLog(pagination, filters = {}) { return page('admin_audit_log', pagination, (q) => {
+    let query = q;
+    if (filters.adminId) query = query.eq('admin_id', filters.adminId);
+    if (filters.action) query = query.eq('action', filters.action);
+    if (filters.result) query = query.eq('result', filters.result);
+    return query;
+  }); },
+  incidents(pagination, status) { return page('platform_incidents', pagination, (q) => status ? q.eq('status', status) : q); },
+
+  async detail(table, id, select = '*') {
+    const { data, error } = await supabase.from(table).select(select).eq('id', id).maybeSingle();
+    fail(error);
+    if (!data) {
+      const notFound = new Error('Ressource introuvable');
+      notFound.status = 404;
+      throw notFound;
+    }
+    return data;
+  },
+
+  async assignSupport({ id, assigneeId, adminId }) {
+    const { data, error } = await supabase.from('admin_support_tickets').update({ assigned_to: assigneeId, status: 'assigned', updated_at: new Date().toISOString() }).eq('id', id).select().single();
+    fail(error);
+    await audit({ adminId, action: 'support.assign', targetType: 'support_ticket', targetId: id, metadata: { assigneeId } });
+    return data;
+  },
+
+  async replySupport({ id, body, adminId }) {
+    const { data, error } = await supabase.from('admin_support_messages').insert({ ticket_id: id, sender_type: 'admin', sender_id: adminId, body }).select().single();
+    fail(error);
+    await supabase.from('admin_support_tickets').update({ status: 'waiting_member', updated_at: new Date().toISOString() }).eq('id', id);
+    await audit({ adminId, action: 'support.reply', targetType: 'support_ticket', targetId: id });
+    return data;
+  },
+
+  async setSupportStatus({ id, status, adminId }) {
+    if (!['open', 'closed'].includes(status)) {
+      const error = new Error('État de demande invalide');
+      error.status = 400;
+      throw error;
+    }
+    const { data, error } = await supabase.from('admin_support_tickets').update({ status, closed_at: status === 'closed' ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq('id', id).select().single();
+    fail(error);
+    await audit({ adminId, action: `support.${status}`, targetType: 'support_ticket', targetId: id });
+    return data;
+  },
+
+  async cancelReferralReward({ id, reason, adminId }) {
+    const { data, error } = await supabase.from('referral_rewards').update({ state: 'cancelled', cancelled_at: new Date().toISOString(), cancellation_reason: reason }).eq('id', id).in('state', ['available', 'reserved']).select().maybeSingle();
+    fail(error);
+    if (!data) {
+      const conflict = new Error('Cette remise ne peut plus être annulée');
+      conflict.status = 409;
+      throw conflict;
+    }
+    await audit({ adminId, action: 'referral.reward.cancel', targetType: 'referral_reward', targetId: id, reason });
+    return data;
+  },
+
+  async createRefundRequest({ paymentId, reason, adminId }) {
+    const { data, error } = await supabase.from('admin_refund_requests').insert({ payment_id: paymentId, reason, requested_by: adminId }).select().single();
+    fail(error);
+    await audit({ adminId, action: 'payment.refund.request', targetType: 'payment', targetId: paymentId, reason, metadata: { refundRequestId: data.id } });
+    return data;
+  },
+
+  async confirmRefund({ id, reason, adminId }) {
+    const { data, error } = await supabase.rpc('confirm_brainet_admin_refund', { p_request_id: id, p_admin_id: adminId, p_reason: reason });
+    fail(error);
+    return data;
+  },
+
+  async health() {
+    const started = performance.now();
+    const { error } = await supabase.from('admin_audit_log').select('id', { head: true }).limit(1);
+    const latencyMs = Math.round(performance.now() - started);
+    return {
+      updatedAt: new Date().toISOString(),
+      api: { status: 'available' },
+      database: { status: error ? 'unavailable' : 'available', latencyMs },
+    };
+  },
+};
+
+export { CONTENT_TYPES, DECISIONS };

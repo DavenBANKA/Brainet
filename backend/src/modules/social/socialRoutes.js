@@ -29,7 +29,7 @@ router.get('/posts/:id', async (req, res) => {
     try {
         const { id } = req.params;
         const { userId, userType } = req.query;
-        
+
         // Récupérer le post de base
         const { data: post, error } = await supabase
             .from('social_posts')
@@ -55,15 +55,6 @@ router.get('/posts/:id', async (req, res) => {
 });
 
 // Get Smart Matches
-router.get('/matchmaking/:userId', async (req, res) => {
-    try {
-        const matches = await socialService.getMatches(req.params.userId);
-        res.json(matches);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
 // Get Trending Posts
 router.get('/trending', async (req, res) => {
     try {
@@ -103,13 +94,15 @@ router.patch('/posts/:id', async (req, res) => {
         // First verify the post exists (and is not soft-deleted)
         const { data: existing, error: fetchError } = await supabase
             .from('social_posts')
-            .select('id')
+            .select('id, author_id, author_type')
             .eq('id', id)
             .is('deleted_at', null)
             .maybeSingle();
 
         if (fetchError) throw fetchError;
         if (!existing) return res.status(404).json({ error: 'Post non trouvé.' });
+        await assertSelf(req, existing.author_id);
+        if (existing.author_type !== req.user.role) return res.status(403).json({ error: 'Action non autorisée.' });
 
         const { data, error } = await supabase
             .from('social_posts')
@@ -120,7 +113,7 @@ router.patch('/posts/:id', async (req, res) => {
         if (error) throw error;
         res.json(data);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -355,47 +348,16 @@ router.post('/profile/update', async (req, res) => {
         res.status(error.status || 500).json({ error: error.message });
     }
 });
-
-// RÉ©cupÉ©rer les badges d'un utilisateur
-router.get('/profile/:userId/achievements', async (req, res) => {
-    try {
-        const { data, error } = await supabase
-            .from('student_achievements')
-            .select('*')
-            .eq('student_id', req.params.userId);
-        if (error) throw error;
-        res.json(data);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
 // Get Trending Groups (Alias for Dashboard)
 router.get('/groups/trending', async (req, res) => {
     try {
-        const { studentService } = await import('../services/studentService.js');
+        const { studentService } = await import('../../services/studentService.js');
         const trending = await studentService.getTrendingGroups(3);
         res.json(trending);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
-
-// Get Course Recommendations
-router.get('/recommendations/courses', async (req, res) => {
-    try {
-        const { data, error } = await supabase
-            .from('courses')
-            .select('*')
-            .eq('is_published', true)
-            .limit(4);
-        if (error) throw error;
-        res.json(data);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
 // Get Social Analytics
 router.get('/analytics/:userId', async (req, res) => {
     try {

@@ -8,13 +8,11 @@
  */
 import authRoutes from './authRoutes.js';
 import organizationRoutes from './organizationRoutes.js';
-import superAdminRoutes from './superAdminRoutes.js';
 import systemRoutes from './systemRoutes.js';
 
 /** Monte toutes les routes du domaine identity sur l'app Express. */
 export function registerIdentityRoutes(app) {
   app.use('/api/auth', authRoutes);
   app.use('/api/organization', organizationRoutes);
-  app.use('/api/admin', superAdminRoutes);
   app.use('/api/system', systemRoutes);
 }

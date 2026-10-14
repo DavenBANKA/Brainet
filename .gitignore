@@ -45,9 +45,6 @@ tmp/
 temp/
 *.tmp
 
-# Frontend specific
-frontend/build/
-frontend/.env.local
 
 # Backend specific
 backend/dist/
@@ -68,29 +65,20 @@ backend/public/uploads/*
 .parcel-cache/
 
 # Sauvegardes locales Capacitor Android (ne pas versionner)
-mobile-app/android_incomplete_backup_*/
 
 # Android Keystore - CRITIQUE: Ne JAMAIS commiter ces fichiers!
 *.keystore
 *.jks
 keystore.properties
 key.properties
-mobile-app/android/app/keystore/*.keystore
-mobile-app/android/app/keystore/*.jks
-mobile-app/android/app/keystore/keystore.properties
-mobile-app/android/key.properties
 
 # Google Services (contient des clés API)
 google-services.json
-mobile-app/android/app/google-services.json
 
 # Brainet — assets locaux (screenshots App Store, designs sources)
 .brainet_assets/
 
 # Binaires d'installeurs desktop/mobile : distribuer via GitHub Releases, pas Git.
-frontend/public/Brainet-Setup.*
-frontend/public/Brainet.apk
-frontend/public/Brainet.ipa
 
 # Artefacts de build Rust (media-service)
 media-service/target/
@@ -100,4 +88,6 @@ Untitled-*.txt
 backend/Untitled-*.txt
 
 # Xcode — fichiers backup générés par Flutter/Xcode lors des changements de signing
-mobile-flutter/ios/Runner.xcodeproj/*.bak
+
+# Cache local du gestionnaire de dépendances
+.pnpm-store/

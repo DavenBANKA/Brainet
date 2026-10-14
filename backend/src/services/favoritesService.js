@@ -1,21 +1,14 @@
-import { createClient } from '@supabase/supabase-js';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_KEY
-);
+import { supabase } from '../config/supabase.js';
 
 export const favoritesService = {
-    async getFavorites(userId, userType) {
+    async getFavorites(userId, userType, filter = 'all') {
         try {
             const { data, error } = await supabase
                 .from('user_favorites')
                 .select('*')
                 .eq('user_id', userId)
                 .eq('user_type', userType)
+                .eq('item_type', 'post')
                 .order('created_at', { ascending: false });
 
             if (error) throw error;
@@ -23,25 +16,12 @@ export const favoritesService = {
             // Fetch details for each item based on item_type
             const favoritesWithDetails = await Promise.all(data.map(async (fav) => {
                 let details = null;
-                if (fav.item_type === 'course') {
-                    const { data: course } = await supabase
-                        .from('courses')
-                        .select('*, course_metadata(*)')
-                        .eq('id', fav.item_id)
-                        .single();
-                    details = course;
-                } else if (fav.item_type === 'module') {
-                    const { data: module } = await supabase
-                        .from('daily_modules')
-                        .select('*, courses(title)')
-                        .eq('id', fav.item_id)
-                        .single();
-                    details = module;
-                } else if (fav.item_type === 'post') {
+                if (fav.item_type === 'post') {
                     const { data: post } = await supabase
                         .from('social_posts')
                         .select('*')
                         .eq('id', fav.item_id)
+                        .is('deleted_at', null)
                         .single();
 
                     if (post) {
@@ -71,7 +51,7 @@ export const favoritesService = {
                 };
             }));
 
-            return favoritesWithDetails.filter(f => f.details !== null);
+            return favoritesWithDetails.filter(f => f.details !== null && (filter !== 'videos' || ['video', 'reel'].includes(f.details.media_type)));
         } catch (error) {
             console.error('Error in getFavorites:', error);
             return [];
@@ -79,6 +59,11 @@ export const favoritesService = {
     },
 
     async toggleFavorite(userId, userType, itemId, itemType) {
+        if (itemType !== 'post') {
+            const error = new Error('Seules les publications peuvent être enregistrées.');
+            error.status = 400;
+            throw error;
+        }
         try {
             // Check if exists
             const { data: existing, error: checkError } = await supabase

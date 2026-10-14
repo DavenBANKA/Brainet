@@ -28,12 +28,12 @@ function resolveMediaUrl(path, apiPublicBase) {
     if (!path || typeof path !== 'string') return null;
     const p = path.trim();
     if (!p) return null;
-    
+
     // Si c'est déjà une URL complète (http:// ou https://), la retourner telle quelle
     if (p.startsWith('http://') || p.startsWith('https://')) {
         return p.replace(/^http:\/\//i, 'https://');
     }
-    
+
     // Sinon, construire l'URL complète avec le base URL
     const base = (apiPublicBase || '').replace(/\/$/, '');
     const joined = `${base}${p.startsWith('/') ? '' : '/'}${p}`;
@@ -44,7 +44,7 @@ function resolveMediaUrl(path, apiPublicBase) {
 function pickOgImage(mediaUrl, mediaType, apiPublicBase) {
     if (!mediaUrl) return null;
     const mt = (mediaType || '').toLowerCase();
-    
+
     // Pour les images (simples ou multiples)
     if (mt === 'images' || mt === 'image') {
         const s = String(mediaUrl).trim();
@@ -62,7 +62,7 @@ function pickOgImage(mediaUrl, mediaType, apiPublicBase) {
         // Sinon c'est une URL simple
         return resolveMediaUrl(s, apiPublicBase);
     }
-    
+
     // Pour les autres types, essayer quand même de résoudre l'URL
     return resolveMediaUrl(mediaUrl, apiPublicBase);
 }
@@ -138,18 +138,18 @@ function generateDynamicOgImage(post, type, siteUrl) {
         content: (post.content || '').substring(0, 150),
         group: post.group?.name || ''
     });
-    
+
     return `${siteUrl}/api/og-image?${params.toString()}`;
 }
 
 export function buildOpenGraphHtml(post, opts) {
     const { siteUrl, apiPublicBase, canonicalUrl } = opts;
-    
+
     console.log('[OG] Building Open Graph for post:', post.id);
     console.log('[OG] Media type:', post.media_type);
     console.log('[OG] Media URL:', post.media_url);
     console.log('[OG] API Public Base:', apiPublicBase);
-    
+
     const authorName = post.author
         ? `${post.author.first_name || ''} ${post.author.last_name || ''}`.trim() || 'Brainet'
         : 'Brainet';
@@ -193,10 +193,9 @@ export function buildOpenGraphHtml(post, opts) {
     if (mediaType === 'video' && post.media_url) {
         ogType = 'video.other';
         ogVideo = resolveMediaUrl(post.media_url, apiPublicBase);
-        
+
         // 1) Vérifier thumbnail_url en BDD
         // 2) Sinon, essayer le thumbnail auto-généré (_thumb.jpg) sur le meme path
-        // 3) Dernier recours : image OG dynamique PNG
         if (post.thumbnail_url) {
             ogImage = resolveMediaUrl(post.thumbnail_url, apiPublicBase);
         } else {
@@ -206,13 +205,13 @@ export function buildOpenGraphHtml(post, opts) {
             ogImage = resolveMediaUrl(thumbPath, apiPublicBase);
             console.log('[OG] Video - trying auto thumbnail:', ogImage);
         }
-        
+
         const lower = (post.media_url || '').toLowerCase();
         if (lower.includes('.webm')) ogVideoType = 'video/webm';
         else if (lower.includes('.mov')) ogVideoType = 'video/quicktime';
-        
+
         console.log('[OG] Video post - Using thumbnail:', ogImage);
-    } 
+    }
     // IMAGES
     else if (mediaType === 'images' || mediaType === 'image') {
         const img = pickOgImage(post.media_url, mediaType, apiPublicBase);
@@ -223,7 +222,7 @@ export function buildOpenGraphHtml(post, opts) {
             ogImage = authorPic || DEFAULT_OG_IMAGE;
             console.log('[OG] Fallback to author pic or default:', ogImage);
         }
-    } 
+    }
     // DOCUMENT - Image OG dynamique PNG
     else if (mediaType === 'document' || mediaType === 'pdf' || mediaType === 'application/pdf') {
         ogImage = buildDynamicOgImageUrl('document', { filename: post.media_url?.split('/').pop() || 'Document' });
@@ -278,10 +277,10 @@ export function buildOpenGraphHtml(post, opts) {
     if (ogType === 'video.other') {
         twitterCard = 'player';
     }
-    
+
     // Ajouter des meta tags spécifiques selon le type
     let additionalMeta = '';
-    
+
     if (mediaType === 'document' || mediaType === 'pdf') {
         additionalMeta = `
     <meta property="og:type" content="article" />
@@ -301,7 +300,7 @@ export function buildOpenGraphHtml(post, opts) {
     // Icône selon le type de contenu
     let contentIcon = '📄';
     let contentLabel = 'Publication';
-    
+
     if (mediaType === 'video') {
         contentIcon = '🎥';
         contentLabel = 'Vidéo';
@@ -327,7 +326,7 @@ export function buildOpenGraphHtml(post, opts) {
     <title>${safeTitle}</title>
     <meta name="description" content="${safeDesc}" />
     <link rel="canonical" href="${safeUrl}" />
-    
+
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="${ogType}" />
     <meta property="og:url" content="${safeUrl}" />
@@ -341,7 +340,7 @@ export function buildOpenGraphHtml(post, opts) {
     <meta property="og:site_name" content="Brainet" />
     <meta property="og:locale" content="fr_FR" />
     ${videoTags}${additionalMeta}
-    
+
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="${twitterCard}" />
     <meta name="twitter:title" content="${safeTitle}" />
@@ -349,12 +348,12 @@ export function buildOpenGraphHtml(post, opts) {
     <meta name="twitter:image" content="${safeImage}" />
     <meta name="twitter:image:alt" content="${safeTitle}" />
     <meta name="twitter:site" content="@Brainet" />
-    
+
     <!-- Additional Meta Tags -->
     <meta name="author" content="${escapeHtml(authorName)}" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0f172a" />
-    
+
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {

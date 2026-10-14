@@ -7,7 +7,7 @@
 #   docker compose -f infra/docker-compose.yml up --build
 #   → l'app tape http://localhost:8080
 #
-# Le core-api lit ses secrets depuis backend/.env (Supabase, JWT, Mistral, R2…).
+# Le core-api lit ses secrets depuis backend/.env (Supabase, JWT, Firebase, R2…).
 
 services:
   core-api:

@@ -9,7 +9,6 @@ router.get('/realtime-metrics', async (req, res) => {
         const [
             { count: studentsCount },
             { count: orgsCount },
-            { count: activeEnrollments },
             { count: premiumCount },
             { count: postsCount },
             { count: likesCount },
@@ -17,7 +16,6 @@ router.get('/realtime-metrics', async (req, res) => {
         ] = await Promise.all([
             supabase.from('students').select('*', { count: 'exact', head: true }),
             supabase.from('organizations').select('*', { count: 'exact', head: true }),
-            supabase.from('enrollments').select('*', { count: 'exact', head: true }).eq('status', 'active'),
             supabase.from('students').select('*', { count: 'exact', head: true }).eq('is_premium', true),
             supabase.from('social_posts').select('*', { count: 'exact', head: true }),
             supabase.from('social_likes').select('*', { count: 'exact', head: true }),
@@ -28,7 +26,7 @@ router.get('/realtime-metrics', async (req, res) => {
         const { data: postsWithViews } = await supabase
             .from('social_posts')
             .select('views_count');
-        
+
         const viewsCount = postsWithViews?.reduce((sum, post) => sum + (post.views_count || 0), 0) || 0;
 
         res.json({
@@ -36,7 +34,6 @@ router.get('/realtime-metrics', async (req, res) => {
             metrics: {
                 students: studentsCount || 0,
                 organizations: orgsCount || 0,
-                active_enrollments: activeEnrollments || 0,
                 premium_users: premiumCount || 0,
                 posts: postsCount || 0,
                 likes: likesCount || 0,

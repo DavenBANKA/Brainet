@@ -612,124 +612,11 @@ export const studentService = {
     return { success: true };
   },
 
-  // Inscrire un É©tudiant É  un cours
-  async enrollStudent(studentId, courseId, startDate) {
-    const { data, error } = await supabase
-      .from('enrollments')
-      .insert({
-        student_id: studentId,
-        course_id: courseId,
-        start_date: startDate || new Date().toISOString().split('T')[0],
-        current_day: 1,
-        status: 'active'
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data;
-  },
-
   // RÉ©cupÉ©rer les inscriptions d'un É©tudiant (avec mise à jour auto du jour actuel)
-  async getEnrollments(studentId) {
-    const { data: enrollments, error } = await supabase
-      .from('enrollments')
-      .select(`
-        *,
-        courses (*)
-      `)
-      .eq('student_id', studentId)
-      .neq('status', 'cancelled');
-
-    if (error) throw error;
-
-    // Mise à jour automatique du current_day basÉ© sur la date
-    const updatedEnrollments = await Promise.all(enrollments.map(async (enrollment) => {
-      const enrollmentDate = new Date(enrollment.created_at || enrollment.start_date);
-      enrollmentDate.setHours(0, 0, 0, 0);
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      const diffTime = Math.abs(today - enrollmentDate);
-      const daysSinceEnrollment = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-      const actualCurrentDay = Math.min(daysSinceEnrollment, 30);
-
-
-
-      if (actualCurrentDay !== enrollment.current_day) {
-        const { data: updated } = await supabase
-          .from('enrollments')
-          .update({ current_day: actualCurrentDay })
-          .eq('id', enrollment.id)
-          .select('*, courses(*)')
-          .single();
-        return updated || enrollment;
-      }
-      return enrollment;
-    }));
-
-    return updatedEnrollments;
-  },
 
   // RÉ©cupÉ©rer une inscription spÉ©cifique par son ID
-  async getEnrollmentById(enrollmentId) {
-    const { data, error } = await supabase
-      .from('enrollments')
-      .select('*, courses(*)')
-      .eq('id', enrollmentId)
-      .neq('status', 'cancelled')
-      .single();
 
-    if (error) throw error;
-    return data;
-  },
-
-  // Mettre É  jour automatiquement le current_day basÉ© sur la date d'inscription
-  async updateEnrollmentProgress(enrollmentId) {
-    // RÉ©cupÉ©rer l'inscription
-    const { data: enrollment, error: fetchError } = await supabase
-      .from('enrollments')
-      .select('created_at, start_date, current_day')
-      .eq('id', enrollmentId)
-      .single();
-
-    if (fetchError) throw fetchError;
-
-    // Calculer le jour actuel basé sur la date d'inscription (jours calendaires)
-    const enrollmentDate = new Date(enrollment.created_at || enrollment.start_date);
-    enrollmentDate.setHours(0, 0, 0, 0);
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const diffTime = Math.abs(today - enrollmentDate);
-    const daysSinceEnrollment = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-    const actualCurrentDay = Math.min(daysSinceEnrollment, 30); // Max 30 jours
-
-    // Mettre É  jour seulement si le jour a changÉ©
-    if (actualCurrentDay !== enrollment.current_day) {
-      const { data, error: updateError } = await supabase
-        .from('enrollments')
-        .update({ current_day: actualCurrentDay })
-        .eq('id', enrollmentId)
-        .select()
-        .single();
-
-      if (updateError) throw updateError;
-
-      // Update AI Predictions based on new progress
-      try {
-        await supabase.rpc('update_enrollment_predictions', { eid: enrollmentId });
-      } catch (e) {
-        console.warn("Prediction update failed:", e.message);
-      }
-
-      return { updated: true, current_day: actualCurrentDay, data };
-    }
-
-    return { updated: false, current_day: enrollment.current_day };
-  },
+  // Mettre É  jour automatiquement le current_day basÉ© sur la date d'inscription
 
   // --- GESTION DES GROUPES & NOTIFICATIONS ---
 
@@ -814,7 +701,7 @@ export const studentService = {
           .select('id')
           .eq('uid', studentId)
           .maybeSingle();
-        
+
         if (student?.id) {
           targetId = student.id;
         } else {
@@ -847,11 +734,11 @@ export const studentService = {
           .select('id')
           .eq('uid', studentId)
           .maybeSingle();
-        
+
         if (student?.id) {
           targetId = student.id;
         } else {
-          return true; 
+          return true;
         }
       }
 
@@ -864,7 +751,7 @@ export const studentService = {
       return true;
     } catch (e) {
       console.error('[Notifications] markAllRead Error:', e.message);
-      return true; 
+      return true;
     }
   },
 
@@ -891,7 +778,7 @@ export const studentService = {
           .select('id')
           .eq('uid', studentId)
           .maybeSingle();
-        
+
         if (student?.id) {
           targetId = student.id;
         } else {
@@ -1238,21 +1125,12 @@ export const studentService = {
 
     return enriched;
   },
-
-  // Recherche globale (Cours + Communautés + Étudiants + Posts)
   async globalSearch(studentId, query) {
     if (!query || query.length < 2) {
-      return { courses: [], groups: [], students: [], posts: [] };
+      return { groups: [], students: [], posts: [] };
     }
 
     const safePattern = `%${String(query).replace(/%/g, '')}%`;
-
-    // 1. Recherche dans les cours
-    const { data: courses } = await supabase
-      .from('courses')
-      .select('*')
-      .or(`title.ilike.${safePattern},description.ilike.${safePattern}`)
-      .limit(5);
 
     // 2. Étudiant connecté : uid Firebase ou id PK
     let orgStudent = null;
@@ -1293,8 +1171,8 @@ export const studentService = {
     // 4. Recherche dans les étudiants (Membres de la plateforme)
     const { data: students, error: studentsError } = await supabase
       .from('students')
-      .select('id, uid, first_name, last_name, email, avatar_url, headline')
-      .or(`first_name.ilike.${safePattern},last_name.ilike.${safePattern},email.ilike.${safePattern}`)
+      .select('id, uid, first_name, last_name, avatar_url, headline')
+      .or(`first_name.ilike.${safePattern},last_name.ilike.${safePattern}`)
       .limit(12);
 
     console.log('Search query:', query);
@@ -1311,7 +1189,7 @@ export const studentService = {
     // Filtrer aussi par nom complet si la recherche contient un espace
     if (query.includes(' ')) {
       const queryLower = query.toLowerCase();
-      enrichedStudents = enrichedStudents.filter(s => 
+      enrichedStudents = enrichedStudents.filter(s =>
         s.fullName.includes(queryLower)
       );
     }
@@ -1365,7 +1243,6 @@ export const studentService = {
     }
 
     return {
-      courses: courses || [],
       groups: enrichedGroups,
       students: enrichedStudents,
       posts
@@ -1433,4 +1310,3 @@ export const studentService = {
     throw new Error('Mise à jour des paramètres impossible (aucune ligne correspondante)');
   }
 };
-

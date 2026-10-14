@@ -1,48 +1,28 @@
-
 import pg from 'pg';
-import fs from 'fs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import dotenv from 'dotenv';
 
-const dbUrl = "postgresql://postgres:Daven91596788@db.gmhvkdxpwsqkzmngecgd.supabase.co:5432/postgres";
-const sql = fs.readFileSync('c:/Projet/Brainet/backend/src/config/fix_uuid_migration.sql', 'utf8');
+dotenv.config();
 
-const pool = new pg.Pool({
-    connectionString: dbUrl,
-    ssl: { rejectUnauthorized: false }
-});
+const databaseUrl = process.env.DATABASE_URL;
+const requestedFile = process.argv[2];
 
-async function run() {
-    console.log("Attempting to connect to Supabase DB...");
-    try {
-        const res = await pool.query(sql);
-        console.log("Migration successful!");
-        console.log(res);
-    } catch (e) {
-        console.error("Migration failed:", e);
-        if (e.code === 'ENOTFOUND') {
-            console.log("\n--- TROUBLESHOOTING ---");
-            console.log("Hostname not found. This might be an IPv6 issue.");
-            console.log("Trying direct IP connection...");
-            const ipPool = new pg.Pool({
-                host: '2a05:d01c:30c:9d1c:6b1a:ca57:b512:813a',
-                user: 'postgres',
-                password: 'Daven91596788',
-                database: 'postgres',
-                port: 5432,
-                ssl: { rejectUnauthorized: false }
-            });
-            try {
-                await ipPool.query(sql);
-                console.log("Migration successful via IP!");
-            } catch (ipError) {
-                console.error("Direct IP migration also failed:", ipError.message);
-                console.log("\n=> ACTION REQUIRED: Run the SQL in backend/src/config/fix_uuid_migration.sql manually in Supabase Dashboard.");
-            } finally {
-                await ipPool.end();
-            }
-        }
-    } finally {
-        await pool.end();
-    }
+if (!databaseUrl) throw new Error('DATABASE_URL est requis pour appliquer un schéma');
+if (!requestedFile) throw new Error('Usage : node src/scripts/apply_migration.js <fichier.sql>');
+
+const backendRoot = path.resolve(import.meta.dirname, '../..');
+const filePath = path.resolve(backendRoot, requestedFile);
+if (filePath !== backendRoot && !filePath.startsWith(`${backendRoot}${path.sep}`)) {
+  throw new Error('Le fichier SQL doit se trouver dans le dossier backend');
 }
 
-run();
+const sql = await fs.readFile(filePath, 'utf8');
+const pool = new pg.Pool({ connectionString: databaseUrl, ssl: { rejectUnauthorized: false } });
+
+try {
+  await pool.query(sql);
+  console.log(`Schéma appliqué : ${path.relative(backendRoot, filePath)}`);
+} finally {
+  await pool.end();
+}

@@ -1,24 +1,13 @@
 {
-  "name": "brainet-complete",
+  "name": "brainet-social",
   "version": "1.0.0",
-  "description": "Brainet - Plateforme web (frontend, portail créateur + compteur live intégré, backend)",
+  "private": true,
+  "description": "Backend du réseau social Brainet",
   "scripts": {
-    "start-frontend": "cd frontend && npm start",
-    "start-backend": "cd backend && npm start",
-    "install-all": "npm run install-frontend && npm run install-creator",
-    "install-frontend": "cd frontend && npm install",
-    "install-creator": "cd frontend-creator && npm install",
-    "dev-creator": "cd frontend-creator && npm run dev",
-    "build-creator": "cd frontend-creator && npm run build",
-    "dev": "concurrently \"npm run start-backend\" \"npm run start-frontend\"",
-    "setup": "npm run install-all"
-  },
-  "devDependencies": {
-    "concurrently": "^8.2.2"
-  },
-  "author": {
-    "name": "Brainet",
-    "email": "contact@lebrainet.com"
-  },
-  "license": "MIT"
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "setup": "npm --prefix backend install",
+    "test": "npm --prefix backend test",
+    "lint": "npm --prefix backend run lint"
+  }
 }

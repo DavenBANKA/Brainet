@@ -1,9 +1,10 @@
 import express from 'express';
+import { referralService } from '../services/referralRuntime.js';
 import { studentService } from '../services/studentService.js';
 import { organizationService } from '../services/organizationService.js';
 import { supabase } from '../config/supabase.js';
 import { localPartFromEmail } from '../utils/nameFromEmail.js';
-import { protectMutations } from '../platform/identity.js';
+import { protectMutations, assertSelf } from '../platform/identity.js';
 
 const router = express.Router();
 
@@ -111,6 +112,7 @@ router.get('/check-username/:username', async (req, res) => {
 router.put('/:uid/onboarding', async (req, res) => {
   try {
     const { uid } = req.params;
+    await assertSelf(req, uid);
     const { firstName, lastName, dateOfBirth, gender, username } = req.body;
 
     const normalizedUsername = username ? String(username).trim().toLowerCase() : '';
@@ -163,6 +165,10 @@ router.put('/:uid/onboarding', async (req, res) => {
       .single();
     if (updateError) throw updateError;
 
+    try {
+      await referralService.qualify(updated, req.user.emailVerified === true && req.user.email?.toLowerCase() === updated.email?.toLowerCase());
+    } catch (error) { console.warn('[referrals] Qualification à réessayer :', error.message); }
+
     console.log(`Onboarding complete pour ${uid} -> pseudo: ${normalizedUsername}`);
 
     res.json({
@@ -189,6 +195,11 @@ router.post('/create-from-firebase', async (req, res) => {
   try {
     const { uid, email, firstName, lastName, displayName, photoURL, provider } = req.body;
 
+    await assertSelf(req, uid);
+    if (req.user.firebaseUid && req.user.email?.toLowerCase() !== email?.toLowerCase()) {
+      return res.status(403).json({ error: "L’e-mail doit correspondre au compte authentifié." });
+    }
+
     if (!uid || !email) {
       return res.status(400).json({
         error: 'UID et email requis'
@@ -205,7 +216,7 @@ router.post('/create-from-firebase', async (req, res) => {
     if (existingStudent) {
       // Mettre à jour les informations si nécessaire
       const updateData = {};
-      
+
       // Toujours synchroniser l'email si celui de Firebase est différent
       if (email && existingStudent.email !== email) {
         updateData.email = email;
@@ -243,7 +254,7 @@ router.post('/create-from-firebase', async (req, res) => {
           .single();
 
         if (updateError) throw updateError;
-        
+
         return res.json({
           id: updatedStudent.uid,
           uid: updatedStudent.uid,
@@ -320,6 +331,7 @@ router.post('/', async (req, res) => {
 router.put('/:uid/profile', async (req, res) => {
   try {
     const { uid } = req.params;
+    await assertSelf(req, uid);
     const { firstName, lastName, headline, bio, avatar_url, location } = req.body;
 
     // Vérifier que l'étudiant existe
@@ -580,13 +592,13 @@ router.put('/:studentId/notifications/read-all', async (req, res) => {
   try {
     // FIRE AND FORGET: On répond immédiatement 200 pour libérer le client
     res.json({ message: 'Toutes les notifications sont lues' });
-    
+
     // Le travail se fait en arrière-plan
     studentService.markAllNotificationsRead(req.params.studentId).catch(err => {
       console.error(`[Async Notifications Error] read-all for ${req.params.studentId}:`, err.message);
     });
   } catch (error) {
-    // Cette partie ne devrait jamais être atteinte avec le try/catch du service, 
+    // Cette partie ne devrait jamais être atteinte avec le try/catch du service,
     // mais on garde une sécurité pour la route.
     console.error(`[Fatal Route Error] read-all:`, error);
     if (!res.headersSent) {
@@ -779,6 +791,7 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
 router.delete('/:uid/account', async (req, res) => {
   try {
     const { uid } = req.params;
+    await assertSelf(req, uid);
 
     // Vérifier que l'étudiant existe
     const { data: student, error: findErr } = await supabase
@@ -791,7 +804,6 @@ router.delete('/:uid/account', async (req, res) => {
       return res.status(404).json({ error: 'Compte introuvable' });
     }
 
-    const studentPk = student.id;
 
     // 1. Supprimer les notifications
     await supabase.from('student_notifications').delete().eq('student_id', uid);
@@ -820,9 +832,6 @@ router.delete('/:uid/account', async (req, res) => {
     // 8. Supprimer les messages directs envoyés
     await supabase.from('direct_messages').delete().eq('sender_id', uid);
 
-    // 9. Supprimer les inscriptions aux cours
-    await supabase.from('enrollments').delete().eq('student_id', studentPk);
-
     // 10. Supprimer le profil étudiant
     const { error: deleteErr } = await supabase
       .from('students')
@@ -840,4 +849,3 @@ router.delete('/:uid/account', async (req, res) => {
 });
 
 export default router;
-

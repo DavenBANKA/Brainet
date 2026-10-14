@@ -36,6 +36,7 @@ async function resolveUser(token) {
   return {
     userId: decoded.uid,
     firebaseUid: decoded.uid,
+    emailVerified: decoded.email_verified === true,
     email: decoded.email || null,
     role: 'student',
     // Compat : d'anciens consommateurs lisent req.user.studentId.
@@ -83,6 +84,31 @@ export const requireSuperAdmin = (req, res, next) => {
   next();
 };
 
+export const ADMIN_ROLES = Object.freeze([
+  'super_admin',
+  'moderator',
+  'support_manager',
+  'analyst',
+  'payments_manager',
+  'read_only_admin',
+]);
+
+/** Autorise tout compte administratif authentifié. */
+export const requireAdmin = (req, res, next) => {
+  if (!req.user || !ADMIN_ROLES.includes(req.user.role)) {
+    return res.status(403).json({ error: 'Accès réservé à l’administration' });
+  }
+  next();
+};
+
+/** Garde déclarative pour les routes réservées à certains rôles. */
+export const requireAdminRole = (...roles) => (req, res, next) => {
+  if (!req.user || !roles.includes(req.user.role)) {
+    return res.status(403).json({ error: 'Permission administrative insuffisante' });
+  }
+  next();
+};
+
 /** Réservé aux organisations. */
 export const requireOrganization = (req, res, next) => {
   if (!req.user || req.user.role !== 'organization') {
@@ -100,7 +126,7 @@ export const requireStudent = (req, res, next) => {
 };
 
 /** Génère un JWT interne avec rôle ('student' | 'organization' | 'super_admin'). */
-export const generateToken = (userId, email, role = 'student') => {
+export const generateToken = (userId, email, role = 'student', extraClaims = {}) => {
   return jwt.sign(
     {
       userId,
@@ -108,6 +134,7 @@ export const generateToken = (userId, email, role = 'student') => {
       role,
       // Garder studentId pour compatibilité avec le code existant.
       ...(role === 'student' && { studentId: userId }),
+      ...extraClaims,
     },
     JWT_SECRET,
     { expiresIn: '30d' }

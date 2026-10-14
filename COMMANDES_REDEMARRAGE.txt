@@ -1,80 +1,11 @@
-===========================================
-  COMMANDES DE REDÉMARRAGE - BACKEND
-===========================================
+Brainet — services du réseau social
 
-⚠️  IMPORTANT: Le backend DOIT être redémarré pour que la route /api/upload/audio fonctionne!
+À la racine :
+npm run setup
+npm run dev
 
--------------------------------------------
-MÉTHODE 1: Redémarrage Simple
--------------------------------------------
+Stack complète :
+docker compose -f infra/docker-compose.yml up --build
 
-1. Dans le terminal où le backend tourne:
-   Appuyez sur: Ctrl + C
-
-2. Puis tapez:
-   cd backend
-   npm start
-
--------------------------------------------
-MÉTHODE 2: Tuer le Processus (Windows)
--------------------------------------------
-
-1. Trouver le processus sur le port 5000:
-   netstat -ano | findstr :5000
-
-2. Tuer le processus (remplacer 12345 par le PID trouvé):
-   taskkill /PID 12345 /F
-
-3. Redémarrer:
-   cd backend
-   npm start
-
--------------------------------------------
-MÉTHODE 3: Tuer tous les Node.js
--------------------------------------------
-
-⚠️  Attention: Ceci tue TOUS les processus Node!
-
-1. Tuer tous les Node:
-   taskkill /F /IM node.exe
-
-2. Attendre 5 secondes
-
-3. Redémarrer:
-   cd backend
-   npm start
-
--------------------------------------------
-VÉRIFICATION
--------------------------------------------
-
-Après redémarrage, vous devriez voir:
-✅ "Server running on port 5000"
-
-Test rapide:
-1. Ouvrir la messagerie
-2. Maintenir le bouton microphone appuyé
-3. Parler
-4. Relâcher
-5. Le vocal devrait s'uploader (pas d'erreur 404)
-
--------------------------------------------
-DÉPANNAGE
--------------------------------------------
-
-Si l'erreur 404 persiste:
-
-1. Vérifier que vous êtes dans le bon dossier:
-   pwd
-
-2. Vérifier le fichier uploadRoutes.js:
-   node -c src/routes/uploadRoutes.js
-
-3. Vérifier les logs du serveur:
-   (regarder le terminal où npm start tourne)
-
-4. Tester la route manuellement:
-   curl -X POST http://localhost:5000/api/upload/audio
-   (devrait retourner erreur 400, pas 404)
-
-===========================================
+Configuration : backend/.env.example
+Vérifications : npm test ; npm run lint

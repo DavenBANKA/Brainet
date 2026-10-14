@@ -1,6 +1,5 @@
 /**
- * Organisation Brainet Academy — même référence que createCommunity / organization_groups.
- * final_exams : ne pas envoyer organization_id depuis le client — défaut SQL (voir final_exams_organization_id.sql).
+ * Organisation Brainet — même référence que createCommunity / organization_groups.
  */
 export const DEFAULT_BRAINET_ORG_ID = 'a86c13d9-2afd-4eb4-a8de-df7642878234';
 
@@ -26,15 +25,4 @@ export function normalizeUuid(value) {
 export function organizationIdForInsert(candidate) {
   const u = normalizeUuid(candidate);
   return u || DEFAULT_BRAINET_ORG_ID;
-}
-
-/**
- * Prépare un INSERT `final_exams` sans envoyer `organization_id` depuis le JSON.
- * PostgREST peut typer la valeur en « texte » et provoquer 42804 (uuid vs varchar) ;
- * la valeur par défaut est définie en SQL (voir final_exams_organization_id.sql).
- */
-export function withBrainetOrganization(row) {
-  if (!row || typeof row !== 'object') return row;
-  const { organization_id: _omit, ...rest } = row;
-  return rest;
 }

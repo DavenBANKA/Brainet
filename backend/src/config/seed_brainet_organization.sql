@@ -1,5 +1,4 @@
--- À exécuter une fois sur Supabase : ligne « Brainet Academy » pour les FK organization_groups.organization_id.
--- Mot de passe factice (ne pas utiliser pour la connexion) : hash bcrypt de « BrainetSeed-NoLogin ».
+-- Brainet : schéma et fonctions du réseau social.
 
 INSERT INTO organizations (
   id,
@@ -12,8 +11,8 @@ INSERT INTO organizations (
 )
 VALUES (
   'a86c13d9-2afd-4eb4-a8de-df7642878234',
-  'Brainet Academy',
-  'brainet.academy.system@noreply.brainet',
+  'Brainet',
+  'brainet.system@noreply.brainet',
   '$2b$10$LzRu6eJlk6h1.vtyASBx7uqtDppAhUmVgR7t46t66/WatO1lpbFM2',
   'BRN-ACAD-SYS',
   'active',

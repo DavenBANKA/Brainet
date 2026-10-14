@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 
 // Secret défini AVANT l'import du module (config le lit au chargement).
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_KEY ||= 'test-key-not-for-production';
 process.env.JWT_SECRET = 'secret-de-test-unitaire-ne-pas-utiliser-en-prod';
 
 const { generateToken } = await import('../middleware/auth.js');

@@ -23,36 +23,6 @@ jobs:
         env:
           JWT_SECRET: ci-secret-not-used-in-prod
 
-  frontend:
-    name: Frontend (React)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - run: npm install
-      - run: npm run lint
-      - run: npm run build
-
-  frontend-creator:
-    name: Frontend Creator (Vite)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend-creator
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - run: npm install
-      - run: npm run lint --if-present
-      - run: npm run build
-
   gateway:
     name: Gateway (Go)
     runs-on: ubuntu-latest

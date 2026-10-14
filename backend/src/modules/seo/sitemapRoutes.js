@@ -11,24 +11,7 @@ const SITE_URL = process.env.PUBLIC_SITE_URL || 'https://www.lebrainet.com';
 router.get('/sitemap.xml', async (req, res) => {
     try {
         // 1. Pages statiques de base
-        const staticPages = [
-            '',
-            '/login',
-            '/register',
-            '/social',
-            '/vision',
-            '/mission',
-            '/values',
-            '/team',
-            '/solutions/entreprises',
-            '/solutions/individuels',
-            '/about',
-            '/blog',
-            '/careers',
-            '/help-center',
-            '/contact',
-            '/status'
-        ];
+        const staticPages = [];
 
         // 2. Récupérer les derniers posts publics (limité à 1000 pour éviter de saturer le sitemap)
         const { data: posts } = await supabase

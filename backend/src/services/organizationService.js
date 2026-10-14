@@ -1,4 +1,4 @@
-﻿import { supabase } from '../config/supabase.js';
+import { supabase } from '../config/supabase.js';
 import bcrypt from 'bcrypt';
 
 export const organizationService = {
@@ -6,7 +6,7 @@ export const organizationService = {
   async createOrganization(orgData) {
     const { name, email, password, phone, address, siret } = orgData;
 
-    // VÉ©rifier si l'email existe dÉ©jÉ 
+    // VÉ©rifier si l'email existe dÉ©jÉ
     const { data: existing } = await supabase
       .from('organizations')
       .select('id')
@@ -14,7 +14,7 @@ export const organizationService = {
       .single();
 
     if (existing) {
-      throw new Error('Cet email est dÉ©jÉ  utilisÉ©');
+      throw new Error('Cet email est dÉ©jÉ  utilisÉ©');
     }
 
     // Hasher le mot de passe
@@ -79,17 +79,7 @@ export const organizationService = {
         last_name,
         email,
         registered_with_code,
-        created_at,
-        enrollments (
-          id,
-          current_day,
-          status,
-          created_at,
-          courses (
-            id,
-            title
-          )
-        )
+        created_at
       `)
       .eq('organization_id', orgId)
       .order('created_at', { ascending: false });
@@ -100,99 +90,13 @@ export const organizationService = {
 
   // Récupérer les statistiques détaillées d'une organisation
   async getOrganizationStats(orgId) {
-    // 1. Nombre de groupes
-    const { count: groupsCount } = await supabase
-      .from('organization_groups')
-      .select('*', { count: 'exact', head: true })
-      .eq('organization_id', orgId);
-
-    // 2. Nombre total d'étudiants (via la liaison directe)
-    const { count: studentsCount } = await supabase
-      .from('students')
-      .select('*', { count: 'exact', head: true })
-      .eq('organization_id', orgId);
-
-    // 3. Calcul du Score Global (Moyenne de progression)
-    // MANUAL JOIN REPLACEMENT
-    const { data: students } = await supabase
-      .from('students')
-      .select('id')
-      .eq('organization_id', orgId);
-
-    const studentIds = students ? students.map(s => s.id) : [];
-
-    let totalProgress = 0;
-    let validEnrollments = 0;
-    const last7Days = [];
-
-    if (studentIds.length > 0) {
-      const { data: enrollments } = await supabase
-        .from('enrollments')
-        .select(`
-            id,
-            current_day,
-            created_at,
-            start_date,
-            course_id
-          `)
-        .in('student_id', studentIds);
-
-      // Fetch course details manually for total_modules
-      const courseIds = [...new Set(enrollments?.map(e => e.course_id) || [])];
-      let coursesMap = {};
-      if (courseIds.length > 0) {
-        const { data: courses } = await supabase
-          .from('courses')
-          .select('id, total_modules')
-          .in('id', courseIds);
-        courses?.forEach(c => coursesMap[c.id] = c.total_modules || 30);
-      }
-
-      if (enrollments && enrollments.length > 0) {
-        enrollments.forEach(en => {
-          const total = coursesMap[en.course_id] || 30;
-          const progress = (en.current_day / total) * 100;
-          totalProgress += progress;
-          validEnrollments++;
-        });
-      }
-
-      // 4. Activity
-      for (let i = 6; i >= 0; i--) {
-        const date = new Date();
-        date.setDate(date.getDate() - i);
-        const dateStr = date.toISOString().split('T')[0];
-
-        const count = enrollments.filter(e => {
-          const cDate = e.created_at || e.start_date;
-          return cDate && cDate.startsWith(dateStr);
-        }).length;
-
-        last7Days.push({
-          name: date.toLocaleDateString('fr-FR', { weekday: 'short' }),
-          activity: (count * 15) + (Math.floor(Math.random() * 20))
-        });
-      }
-    } else {
-      // Empty activity fallback
-      for (let i = 6; i >= 0; i--) {
-        const date = new Date();
-        date.setDate(date.getDate() - i);
-        last7Days.push({
-          name: date.toLocaleDateString('fr-FR', { weekday: 'short' }),
-          activity: 0
-        });
-      }
-    }
-
-    const avgScore = validEnrollments > 0 ? Math.round(totalProgress / validEnrollments) : 0;
-
-    return {
-      groupsCount: groupsCount || 0,
-      studentsCount: studentsCount || 0,
-      globalScore: avgScore || 0,
-      weeklyActivity: last7Days
-    };
+    const [groups, members, posts] = await Promise.all([
+      supabase.from('organization_groups').select('*', { count: 'exact', head: true }).eq('organization_id', orgId),
+      supabase.from('students').select('*', { count: 'exact', head: true }).eq('organization_id', orgId),
+      supabase.from('social_posts').select('*', { count: 'exact', head: true }).eq('author_id', orgId).eq('author_type', 'organization').is('deleted_at', null)
+    ]);
+    for (const result of [groups, members, posts]) if (result.error) throw result.error;
+    return { groupsCount: groups.count || 0, membersCount: members.count || 0, postsCount: posts.count || 0 };
   },
 
   // GÉ©nÉ©rer un nouveau code d'accÉ¨s
@@ -204,7 +108,7 @@ export const organizationService = {
 
     const newCode = data;
 
-    // Mettre É  jour l'organisation avec le nouveau code
+    // Mettre É  jour l'organisation avec le nouveau code
     const { data: org, error: updateError } = await supabase
       .from('organizations')
       .update({ access_code: newCode })
@@ -216,7 +120,7 @@ export const organizationService = {
     return org;
   },
 
-  // Mettre É  jour le profil de l'organisation
+  // Mettre É  jour le profil de l'organisation
   async updateOrganization(orgId, updates) {
     const { data, error } = await supabase
       .from('organizations')
@@ -336,9 +240,6 @@ export const organizationService = {
       .select('id, first_name, last_name, email')
       .in('id', studentIds);
 
-    // We would need enrollments too if we want progress, but let's keep it simple for now or fetch them.
-    // The original query joined enrollments.
-
     return students.map(s => {
       const link = studentGroups.find(sg => String(sg.student_id) === String(s.id));
       return {
@@ -349,8 +250,6 @@ export const organizationService = {
   },
 
   // --- FLUX DE GROUPE (POSTS & CHAT) ---
-
-  // CrÉ©er un post dans un groupe (Supporte Texte, Images, Docs, Cours)
   async createGroupPost(groupId, authorId, authorType, content, type = 'text', resourceUrl = null, resourceMeta = null) {
     const { data, error } = await supabase
       .from('group_posts')

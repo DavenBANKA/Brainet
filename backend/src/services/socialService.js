@@ -1,5 +1,4 @@
 import { supabase } from '../config/supabase.js';
-import { gamificationService } from './gamificationService.js';
 import { studentService } from './studentService.js';
 import { notifyStudentPush } from './pushNotificationService.js';
 import { moderateContent, analyzeSentiment } from './ollamaService.js';
@@ -9,7 +8,7 @@ export const socialService = {
 
     // Récupérer le fil d'actualité (global, groupe, ou profil spécifique)
     async getGlobalFeed(limit = 20, offset = 0, viewerId = null, viewerType = 'student', groupId = null, profileUserId = null, mediaType = null) {
-        // Safeguard for frontend passing literal "undefined" or "null" strings
+        // Safeguard for API clients passing literal "undefined" or "null" strings
         if (viewerId === 'undefined' || viewerId === 'null') viewerId = null;
         if (profileUserId === 'undefined' || profileUserId === 'null' || profileUserId === '') profileUserId = null;
         if (groupId === 'undefined' || groupId === 'null' || groupId === '') groupId = null;
@@ -92,35 +91,6 @@ export const socialService = {
         }
     },
 
-    // RÉ©cupÉ©rer les matches intelligents (Mentors / Pairs)
-    async getMatches(userId, limit = 3) {
-        try {
-            const { data: matches, error } = await supabase.rpc('get_smart_matches', {
-                learner_uuid: userId,
-                limit_val: limit
-            });
-
-            if (error) {
-                if (error.code === 'PGRST202') {
-                    // La fonction SQL n'existe pas encore, on renvoie une liste vide silencieusement
-                    return [];
-                }
-                throw error;
-            }
-            if (!matches) return [];
-
-            const enriched = await Promise.all(matches.map(async (m) => {
-                const profile = await this._fetchAuthorProfile(m.mentor_id, 'student');
-                return { ...m, profile };
-            }));
-
-            return enriched;
-        } catch (err) {
-            console.error("Matchmaking failed:", err);
-            return [];
-        }
-    },
-
     // RÉ©cupÉ©rer les posts "Trending" (Virole / TikTok style)
     async getTrendingFeed(limit = 10, offset = 0, viewerId = null, viewerType = 'student') {
         try {
@@ -161,7 +131,7 @@ export const socialService = {
         let likedPostIds = new Set();
         let bookmarkedPostIds = new Set();
         let userGroupIds = new Set();
-        
+
         if (viewerId) {
             try {
                 const [likesRes, favsRes, pkRes] = await Promise.all([
@@ -172,7 +142,7 @@ export const socialService = {
 
                 if (likesRes.data) likesRes.data.forEach(like => likedPostIds.add(like.post_id));
                 if (favsRes.data) favsRes.data.forEach(fav => bookmarkedPostIds.add(fav.item_id));
-                
+
                 const studentPk = pkRes?.data?.id;
                 if (studentPk) {
                     const { data: memberships } = await supabase
@@ -201,7 +171,7 @@ export const socialService = {
                 try {
                     const muStr = typeof post.media_url === 'string' ? post.media_url : JSON.stringify(post.media_url);
                     if (muStr.includes('parentAlbumId') || muStr.includes('frontendAlbumId')) return false;
-                } catch (e) {}
+                } catch (e) { /* Métadonnées optionnelles absentes. */ }
             }
 
             if (post.group_id) {
@@ -209,13 +179,13 @@ export const socialService = {
                 if (feedGroupId) {
                     return String(post.group_id) === String(feedGroupId);
                 }
-                
+
                 // If we are in global feed: show if member OR if group is public
                 const groupInfo = groupsMap.get(post.group_id);
                 const isPublic = groupInfo?.type === 'public';
                 return isPublic || userGroupIds.has(post.group_id);
             }
-            
+
             // Post with no group: show only in global feed
             return !feedGroupId;
         });
@@ -317,7 +287,7 @@ export const socialService = {
         try {
             const { data: groups } = await supabase.from('organization_groups').select('id, name, avatar_url, type').in('id', ids);
             (groups || []).forEach(g => map.set(g.id, g));
-        } catch (e) {}
+        } catch (e) { /* Métadonnées optionnelles absentes. */ }
         return map;
     },
 
@@ -327,7 +297,7 @@ export const socialService = {
         try {
             const { data } = await supabase.from('social_follows').select('following_id').eq('follower_id', viewerId).in('following_id', authorIds);
             (data || []).forEach(f => set.add(f.following_id));
-        } catch (e) {}
+        } catch (e) { /* Métadonnées optionnelles absentes. */ }
         return set;
     },
 
@@ -339,7 +309,7 @@ export const socialService = {
                 .select('id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count')
                 .in('id', ids);
             (posts || []).forEach(p => map.set(p.id, p));
-        } catch (e) {}
+        } catch (e) { /* Métadonnées optionnelles absentes. */ }
         return map;
     },
 
@@ -352,7 +322,7 @@ export const socialService = {
         const tryTable = async (tbl, isOrgField) => {
             try {
                 let query = supabase.from(tbl).select('*');
-                
+
                 if (isOrgField) {
                     if (!isUuid(id)) return null; // Les orgs ont toujours des UUIDs
                     query = query.eq('id', id);
@@ -372,9 +342,9 @@ export const socialService = {
                         displayName: fullName || 'Utilisateur Brainet'
                     };
                 }
-            } catch (e) { 
+            } catch (e) {
                 console.warn(`[socialService._fetchAuthorProfile] Error in ${tbl}:`, e.message);
-                return null; 
+                return null;
             }
             return null;
         };
@@ -392,50 +362,8 @@ export const socialService = {
     },
 
     // RÉ©cupÉ©rer la liste des abonnements (Following)
-    async getFollowing(userId) {
-        try {
-            const { data: follows, error } = await supabase
-                .from('social_follows')
-                .select('*')
-                .eq('follower_id', userId);
-
-            if (error) throw error;
-            if (!follows) return [];
-
-            const enriched = await Promise.all(follows.map(async (f) => {
-                const profile = await this._fetchAuthorProfile(f.following_id, f.following_type);
-                return { ...f, profile };
-            }));
-
-            return enriched;
-        } catch (e) {
-            console.error("Get following failed:", e);
-            return [];
-        }
-    },
 
     // RÉ©cupÉ©rer la liste des abonnÉ©s (Followers)
-    async getFollowers(userId) {
-        try {
-            const { data: follows, error } = await supabase
-                .from('social_follows')
-                .select('*')
-                .eq('following_id', userId);
-
-            if (error) throw error;
-            if (!follows) return [];
-
-            const enriched = await Promise.all(follows.map(async (f) => {
-                const profile = await this._fetchAuthorProfile(f.follower_id, f.follower_type);
-                return { ...f, profile };
-            }));
-
-            return enriched;
-        } catch (e) {
-            console.error("Get followers failed:", e);
-            return [];
-        }
-    },
 
     // === WRITE ===
 
@@ -555,13 +483,6 @@ export const socialService = {
 
         if (error) throw error;
 
-        // GAMIFICATION: +50 XP
-        try {
-            await gamificationService.awardPoints(authorId, authorType, 'POST_CREATION');
-        } catch (err) {
-            console.warn('Gamification error:', err);
-        }
-
         // Enrichir le post avec les données de l'auteur avant de le retourner
         const enrichedPosts = await this._enrichPosts([data], authorId, authorType);
         return enrichedPosts[0] || data;
@@ -600,8 +521,6 @@ export const socialService = {
 
         if (error) throw error;
 
-        // Points avant le repost (sur le post original)
-        const pointsBeforeRepost = this._computePostPoints(originalPost);
 
         // Incrémenter reposts_count sur le post original
         await supabase.rpc('increment_reposts_count', { p_post_id: originalPostId }).catch(async () => {
@@ -625,11 +544,6 @@ export const socialService = {
                     'post'
                 );
             }
-
-            // Vérifier si une certification est nouvellement obtenue sur le post original
-            const { data: postOrigAfter } = await supabase.from('social_posts').select('likes_count,comments_count,shares_count').eq('id', originalPostId).maybeSingle();
-            const pointsAfterRepost = this._computePostPoints(postOrigAfter || {});
-            await this._checkAndNotifyCertification(originalPostId, pointsBeforeRepost, pointsAfterRepost);
         } catch (err) {
             console.warn('Notification error on repost:', err);
         }
@@ -677,9 +591,6 @@ export const socialService = {
             return { liked: false, likes_count: row?.likes_count ?? null };
         }
 
-        // Points avant le like (pour détecter le franchissement d'un seuil)
-        const { data: postBefore } = await supabase.from('social_posts').select('likes_count,comments_count,shares_count').eq('id', postId).maybeSingle();
-        const pointsBefore = this._computePostPoints(postBefore || {});
 
         // Like
         await supabase.from('social_likes').insert({
@@ -712,14 +623,8 @@ export const socialService = {
                         'post'
                     );
                 }
-
-                await gamificationService.awardPoints(post.author_id, post.author_type, 'LIKE_RECEIVED');
-
-                // Vérifier si une certification est nouvellement obtenue
-                const pointsAfter = this._computePostPoints(post);
-                await this._checkAndNotifyCertification(postId, pointsBefore, pointsAfter);
             } catch (err) {
-                console.warn('Notification/Gamification error on like:', err);
+                console.warn('Notification error on like:', err);
             }
         }
 
@@ -767,7 +672,6 @@ export const socialService = {
 
         // Incrémenter le compteur de commentaires (Automatique via Trigger DB)
         try {
-            const pointsBefore = this._computePostPoints(postCheck);
 
             // Notifications
             if (postCheck.author_type === 'student' && String(postCheck.author_id) !== String(authorId)) {
@@ -792,14 +696,8 @@ export const socialService = {
                     'post'
                 );
             }
-            await gamificationService.awardPoints(authorId, authorType, 'COMMENT');
-
-            // Vérifier si une certification est nouvellement obtenue
-            const { data: postAfter } = await supabase.from('social_posts').select('likes_count,comments_count,shares_count').eq('id', postId).maybeSingle();
-            const pointsAfter = this._computePostPoints(postAfter || {});
-            await this._checkAndNotifyCertification(postId, pointsBefore, pointsAfter);
         } catch (err) {
-            console.warn('Notification/Gamification error on comment:', err);
+            console.warn('Notification error on comment:', err);
         }
 
         return data;
@@ -1060,61 +958,6 @@ export const socialService = {
     },
 
 
-    // ── Certification : vérifie si un seuil vient d'être franchi et notifie ──
-    // Appelé après chaque like / comment / repost sur un post.
-    // Logique : on compare les points AVANT et APRÈS l'action.
-    // On utilise les mêmes seuils que le frontend (sans nouvelle table).
-    async _checkAndNotifyCertification(postId, pointsBefore, pointsAfter) {
-        try {
-            const LEVELS = [
-                { key: 'bronze',  label: 'Bronze',  threshold: 500    },
-                { key: 'silver',  label: 'Argent',  threshold: 5000   },
-                { key: 'gold',    label: 'Or',       threshold: 50000  },
-                { key: 'diamond', label: 'Diamant',  threshold: 500000 },
-            ];
-
-            // Trouver si un nouveau seuil est franchi entre avant et après
-            const newLevel = LEVELS.find(
-                l => pointsBefore < l.threshold && pointsAfter >= l.threshold
-            );
-            if (!newLevel) return; // aucun seuil franchi
-
-            // Récupérer l'auteur du post
-            const { data: post } = await supabase
-                .from('social_posts')
-                .select('author_id, author_type, content')
-                .eq('id', postId)
-                .maybeSingle();
-
-            if (!post || post.author_type !== 'student') return;
-
-            const preview = post.content
-                ? `"${post.content.substring(0, 40)}${post.content.length > 40 ? '…' : ''}"`
-                : 'Votre publication';
-
-            await this._createNotification(
-                post.author_id,
-                'certification',
-                `🏆 Certification ${newLevel.label} obtenue !`,
-                `${preview} vient d'obtenir la certification ${newLevel.label}.`,
-                null,
-                postId,
-                'post'
-            );
-        } catch (err) {
-            console.warn('[certification] Notification error (non bloquant):', err.message);
-        }
-    },
-
-    // Calcule les points d'engagement d'un post (même formule que le frontend)
-    _computePostPoints(post) {
-        const likes    = post.likes_count    || 0;
-        const comments = post.comments_count || 0;
-        const reposts  = post.reposts_count  || 0;
-        const shares   = post.shares_count   || 0;
-        return likes * 1 + comments * 5 + reposts * 7 + shares * 10;
-    },
-
     // Helper technique pour crÉ©er une notification
     async _createNotification(recipientId, type, title, message, actorId = null, resourceId = null, resourceType = null) {
         try {
@@ -1167,7 +1010,7 @@ export const socialService = {
 
         const tryStudent = async () => {
             let query = supabase.from('students').select('id, uid');
-            
+
             // Depuis la migration, students.id est un VARCHAR, il peut donc contenir n'importe quelle chaîne
             query = query.or(`id.eq.${s},uid.eq.${s}`);
 
@@ -1338,10 +1181,10 @@ export const socialService = {
     async updateProfile(userId, userType, updateData) {
         try {
             console.log(`[socialService.updateProfile] Début mise à jour pour ${userId} (${userType})`);
-            
+
             // 1. Trouver le profil pour récupérer l'ID interne (UUID/VARCHAR) et le TYPE réel
             const profile = await this._fetchAuthorProfile(userId, userType);
-            
+
             // Déterminer la table réelle basée sur le profil trouvé (ou le type fourni)
             const isStudent = (profile && (profile.first_name !== undefined || profile.uid !== undefined)) || userType === 'student';
             const actualTable = isStudent ? 'students' : 'organizations';
@@ -1371,7 +1214,6 @@ export const socialService = {
                     // Si l'ID n'est pas un UUID, on utilise l'UID pour un étudiant
                     query = query.eq('uid', profile.uid);
                 } else {
-                    // Dernier recours : matching texte sur id
                     query = query.eq('id', profile.id);
                 }
             } else {
@@ -1390,14 +1232,14 @@ export const socialService = {
                     }
                 }
             }
-            
+
             const { data, error } = await query.select().maybeSingle();
 
             if (error) {
                 console.error(`[socialService.updateProfile] Erreur Supabase (${actualTable}):`, error.message, error.details);
                 throw new Error(`Erreur base de données: ${error.message}`);
             }
-            
+
             if (!data) {
                 console.warn(`[socialService.updateProfile] Aucun enregistrement mis à jour pour ${userId}`);
             }
@@ -1416,11 +1258,11 @@ export const socialService = {
 
         // Résoudre l'identité pour s'assurer qu'on a le bon ID interne (UUID)
         const keys = await this._resolveIdentityKeys(userId);
-        
+
         // Helper pour filtrer uniquement les UUIDs valides pour les colonnes de type UUID en base
         const isUuid = (val) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
         const uuidKeys = keys.filter(isUuid);
-        
+
         // Si on a des UUIDs, on les utilise en priorité pour éviter les erreurs de type Postgres
         // Sinon on utilise les clés brutes (au risque d'une erreur 500 si la colonne est UUID)
         const searchIds = uuidKeys.length > 0 ? uuidKeys : (keys.length > 0 ? keys : [userId]);

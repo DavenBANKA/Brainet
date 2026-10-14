@@ -44,15 +44,10 @@ export const config = {
   },
 
   ai: {
-    mistralApiKey: optional('MISTRAL_API_KEY') || optional('MISTRAL_API_KEYS'),
     ollamaBaseUrl: optional('OLLAMA_BASE_URL'),
     ollamaModel: optional('OLLAMA_MODEL'),
   },
 
-  spa: {
-    serve: optional('SERVE_SPA') === '1' || optional('SERVE_SPA') === 'true',
-    buildPath: optional('FRONTEND_BUILD_PATH'),
-  },
 };
 
 /**

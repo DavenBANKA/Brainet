@@ -3,8 +3,63 @@ import bcrypt from 'bcrypt';
 import { supabase } from '../../config/supabase.js';
 import { generateToken, authenticateToken } from '../../middleware/auth.js';
 import { accessCodeService } from '../../services/accessCodeService.js';
+import { verifyFirebaseToken } from '../../platform/firebaseAdmin.js';
 
 const router = express.Router();
+
+// Échange un ID token Firebase (Google) contre le JWT interne Brainet.
+router.post('/google', async (req, res) => {
+  try {
+    const idToken = String(req.body?.idToken || '').trim();
+    if (!idToken) return res.status(400).json({ error: 'Jeton Firebase requis' });
+    const firebaseUser = await verifyFirebaseToken(idToken);
+    if (!firebaseUser?.uid || !firebaseUser?.email) return res.status(401).json({ error: 'Connexion Google invalide ou expirée' });
+    const email = firebaseUser.email.toLowerCase();
+    let { data: student, error: findError } = await supabase
+      .from('students')
+      .select('*')
+      .eq('uid', firebaseUser.uid)
+      .maybeSingle();
+    if (findError) throw findError;
+
+    if (!student) {
+      const fullName = String(firebaseUser.name || '').trim();
+      const parts = fullName.split(/\s+/).filter(Boolean);
+      const firstName = parts[0] || email.split('@')[0];
+      const lastName = parts.slice(1).join(' ');
+      const insert = await supabase.from('students').insert({
+        uid: firebaseUser.uid,
+        first_name: firstName,
+        last_name: lastName || 'Brainet',
+        email,
+        avatar_url: firebaseUser.picture || null,
+        auth_provider: 'google',
+      }).select().single();
+      if (insert.error) throw insert.error;
+      student = insert.data;
+    }
+
+    const studentId = student.uid || student.id;
+    const token = generateToken(studentId, student.email, 'student', {
+      emailVerified: firebaseUser.email_verified === true,
+      authProvider: 'google',
+      firebaseUid: firebaseUser.uid,
+    });
+    return res.json({
+      token,
+      student: {
+        id: studentId,
+        firstName: student.first_name,
+        lastName: student.last_name,
+        email: student.email,
+        avatar_url: student.avatar_url,
+      },
+    });
+  } catch (error) {
+    console.error('[POST /auth/google]', error);
+    return res.status(500).json({ error: 'Connexion Google impossible' });
+  }
+});
 
 // Valider un code d'accÉ¨s (avant inscription)
 router.post('/validate-code', async (req, res) => {

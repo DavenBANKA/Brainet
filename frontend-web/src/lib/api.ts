@@ -14,6 +14,9 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
     },
   })
   const payload = await response.json().catch(() => ({}))
+  if (response.status === 401) {
+    window.dispatchEvent(new CustomEvent('brainet:session-expired'))
+  }
   if (!response.ok) throw new Error(payload.error || 'Une erreur est survenue.')
   return payload
 }

@@ -5,6 +5,7 @@ import { organizationService } from '../services/organizationService.js';
 import { supabase } from '../config/supabase.js';
 import { localPartFromEmail } from '../utils/nameFromEmail.js';
 import { protectMutations, assertSelf } from '../platform/identity.js';
+import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -415,6 +416,7 @@ router.get('/groups/trending', async (req, res) => {
 router.post('/:studentId/communities', async (req, res) => {
   try {
     const { studentId } = req.params;
+    await assertSelf(req, studentId);
     const community = await studentService.createCommunity(studentId, req.body);
     res.status(201).json(community);
   } catch (error) {
@@ -426,6 +428,7 @@ router.post('/:studentId/communities', async (req, res) => {
 router.post('/:studentId/private-groups', async (req, res) => {
   try {
     const { studentId } = req.params;
+    await assertSelf(req, studentId);
     const group = await studentService.createPrivateClosedGroup(studentId, req.body);
     res.status(201).json(group);
   } catch (error) {
@@ -436,6 +439,7 @@ router.post('/:studentId/private-groups', async (req, res) => {
 router.post('/:studentId/groups/:groupId/members', async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
+    await assertSelf(req, studentId);
     const { email, studentUid } = req.body || {};
     const result = await studentService.addClosedGroupMember(studentId, groupId, { email, studentUid });
     res.status(201).json(result);
@@ -448,6 +452,7 @@ router.post('/:studentId/groups/:groupId/members', async (req, res) => {
 router.post('/:studentId/groups/:groupId/members/batch', async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
+    await assertSelf(req, studentId);
     const { studentUids } = req.body || {};
     const result = await studentService.addClosedGroupMembersBatch(studentId, groupId, studentUids);
     res.status(201).json(result);
@@ -457,9 +462,10 @@ router.post('/:studentId/groups/:groupId/members/batch', async (req, res) => {
   }
 });
 
-router.get('/:studentId/groups/:groupId/members', async (req, res) => {
+router.get('/:studentId/groups/:groupId/members', authenticateToken, async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
+    await assertSelf(req, studentId);
     const members = await studentService.listGroupMembers(studentId, groupId);
     res.json(members);
   } catch (error) {
@@ -470,6 +476,7 @@ router.get('/:studentId/groups/:groupId/members', async (req, res) => {
 router.delete('/:adminId/groups/:groupId/members/:targetId', async (req, res) => {
   try {
     const { adminId, groupId, targetId } = req.params;
+    await assertSelf(req, adminId);
     await studentService.removeClosedGroupMember(adminId, groupId, targetId);
     res.json({ success: true });
   } catch (error) {
@@ -482,6 +489,7 @@ router.delete('/:adminId/groups/:groupId/members/:targetId', async (req, res) =>
 router.post('/:studentId/groups/:groupId/join', async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
+    await assertSelf(req, studentId);
     const { accessCode } = req.body;
     const membership = await studentService.joinGroup(studentId, groupId, accessCode);
     res.status(201).json({ message: 'CommunautÉ© rejointe !', membership });
@@ -494,6 +502,7 @@ router.post('/:studentId/groups/:groupId/join', async (req, res) => {
 router.delete('/:studentId/groups/:groupId/leave', async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
+    await assertSelf(req, studentId);
     await studentService.leaveGroup(studentId, groupId);
     res.json({ message: 'Vous avez quittÉ© la communautÉ©' });
   } catch (error) {
@@ -514,9 +523,10 @@ router.post('/:studentId/join-organization', async (req, res) => {
 });
 
 // RÉ©cupÉ©rer un groupe spÉ©cifique par ID (?viewer=uid pour groupes privés et métadonnées admin)
-router.get('/groups/:groupId', async (req, res) => {
+router.get('/groups/:groupId', authenticateToken, async (req, res) => {
   try {
     const viewer = req.query.viewer || null;
+    await assertSelf(req, viewer);
     const group = await studentService.getGroupById(req.params.groupId, { viewerUserId: viewer });
     res.json(group);
   } catch (error) {
@@ -533,9 +543,10 @@ router.get('/groups/:groupId', async (req, res) => {
 });
 
 // Lister les groupes de l'É©tudiant
-router.get('/:studentId/groups', async (req, res) => {
+router.get('/:studentId/groups', authenticateToken, async (req, res) => {
   try {
     const { studentId } = req.params;
+    await assertSelf(req, studentId);
     const groups = await studentService.getStudentGroups(studentId);
     res.json(groups);
   } catch (error) {
@@ -555,9 +566,10 @@ router.get('/organization/:orgId/groups', async (req, res) => {
 });
 
 // RÉ©cupÉ©rer le flux d'un groupe
-router.get('/:studentId/groups/:groupId/feed', async (req, res) => {
+router.get('/:studentId/groups/:groupId/feed', authenticateToken, async (req, res) => {
   try {
-    const { groupId } = req.params;
+    const { groupId, studentId } = req.params;
+    await assertSelf(req, studentId);
     const feed = await organizationService.getGroupFeed(groupId);
     res.json(feed);
   } catch (error) {
@@ -569,6 +581,7 @@ router.get('/:studentId/groups/:groupId/feed', async (req, res) => {
 router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
   try {
     const { groupId, studentId } = req.params;
+    await assertSelf(req, studentId);
     const { content } = req.body;
     const post = await organizationService.createGroupPost(groupId, studentId, 'student', content);
     res.status(201).json(post);

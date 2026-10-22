@@ -1,9 +1,9 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
-type ApiOptions = RequestInit & { token?: string }
+type ApiOptions = RequestInit & { token?: string; suppressAuthEvent?: boolean }
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const { token, headers, ...request } = options
+  const { token, suppressAuthEvent, headers, ...request } = options
   const isFormData = request.body instanceof FormData
   const response = await fetch(`${API_URL}${path}`, {
     ...request,
@@ -14,7 +14,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
     },
   })
   const payload = await response.json().catch(() => ({}))
-  if (response.status === 401) {
+  if (response.status === 401 && !suppressAuthEvent) {
     window.dispatchEvent(new CustomEvent('brainet:session-expired'))
   }
   if (!response.ok) throw new Error(payload.error || 'Une erreur est survenue.')

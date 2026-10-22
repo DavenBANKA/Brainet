@@ -3,7 +3,7 @@ import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthShell } from '../components/AuthShell'
 import { Field, PasswordField, PrimaryButton, SecondaryButton } from '../components/Form'
-import { api, persistSession } from '../lib/api'
+import { api, clearSession, persistSession } from '../lib/api'
 import { signInWithGoogle } from '../lib/firebase'
 
 type AsyncState = 'idle' | 'loading' | 'success' | 'error'
@@ -16,41 +16,27 @@ export function LaunchPage() {
   const navigate = useNavigate()
   useEffect(() => {
     let cancelled = false
-    let retryTimer: number | undefined
+    let nextPage = '/welcome'
+    const controller = new AbortController()
+    const token = localStorage.getItem('brainet_token')
+    const redirectTimer = window.setTimeout(() => {
+      if (!cancelled) navigate(nextPage, { replace: true })
+    }, 2200)
+    const requestTimer = window.setTimeout(() => controller.abort(), 1700)
 
-    async function openNextPage() {
-      if (!navigator.onLine) return
-
-      const startedAt = Date.now()
-      try {
-        await api<{ status: string }>('/health')
-
-        let nextPage = '/welcome'
-        const token = localStorage.getItem('brainet_token')
-        if (token) {
-          try {
-            await api('/auth/me', { token })
-            nextPage = '/home'
-          } catch {
-            localStorage.removeItem('brainet_token')
-          }
-        }
-
-        const remaining = Math.max(0, 1100 - (Date.now() - startedAt))
-        retryTimer = window.setTimeout(() => {
-          if (!cancelled) navigate(nextPage, { replace: true })
-        }, remaining)
-      } catch {
-        retryTimer = window.setTimeout(openNextPage, 2500)
-      }
+    if (token && navigator.onLine) {
+      api('/auth/me', { token, signal: controller.signal, suppressAuthEvent: true })
+        .then(() => { nextPage = '/home' })
+        .catch((error) => {
+          if (error instanceof DOMException && error.name === 'AbortError') return
+          clearSession()
+        })
     }
-
-    openNextPage()
-    window.addEventListener('online', openNextPage)
     return () => {
       cancelled = true
-      window.removeEventListener('online', openNextPage)
-      if (retryTimer) window.clearTimeout(retryTimer)
+      controller.abort()
+      window.clearTimeout(redirectTimer)
+      window.clearTimeout(requestTimer)
     }
   }, [navigate])
 

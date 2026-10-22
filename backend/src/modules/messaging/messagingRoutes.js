@@ -47,6 +47,10 @@ router.get('/messages/:conversationId', async (req, res) => {
 router.post('/messages', async (req, res) => {
     try {
         const { conversationId, senderId, senderType, content, mediaType } = req.body;
+        const callerIds = await resolveCallerIds(req);
+        if (!callerIds.has(String(senderId))) {
+            return res.status(403).json({ error: 'Vous ne pouvez pas envoyer un message sous une autre identité.' });
+        }
         const message = await messagingService.sendMessage(conversationId, senderId, senderType, content, mediaType);
         res.status(201).json(message);
     } catch (error) {
@@ -74,6 +78,10 @@ router.delete('/message/:messageId', async (req, res) => {
 router.post('/conversations/init', async (req, res) => {
     try {
         const { userId1, type1, userId2, type2 } = req.body;
+        const callerIds = await resolveCallerIds(req);
+        if (!callerIds.has(String(userId1))) {
+            return res.status(403).json({ error: 'Vous ne pouvez pas créer une conversation sous une autre identité.' });
+        }
         const conversationId = await messagingService.getOrCreateConversation(userId1, type1, userId2, type2);
         res.json({ conversationId });
     } catch (error) {

@@ -1,0 +1,10 @@
+.launch{min-height:100svh;display:grid;place-items:center}
+.access-icon{color:#fff;display:grid;place-items:center}
+.access-form small{color:rgba(255,255,255,.5);font-size:13px}
+.access-form--identity{gap:18px}
+.code-input{font-size:24px!important;letter-spacing:.5em;text-align:center}
+.notice{gap:20px}
+.rules{display:grid;gap:12px;color:rgba(255,255,255,.66);font-size:14px;line-height:1.5}
+.rules span{padding-left:16px;position:relative}.rules span:before{content:'·';position:absolute;left:0;color:#fff}
+.criteria{display:flex;flex-wrap:wrap;gap:10px 16px;color:rgba(255,255,255,.44);font-size:12px}.criteria .met{color:#fff}
+.space-list{display:grid;gap:4px}.space-list button{display:grid;grid-template-columns:36px 1fr 24px;align-items:center;gap:12px;border:0;background:transparent;color:#fff;text-align:left;padding:14px 0}.space-list button:hover{background:rgba(255,255,255,.04)}.space-list span{color:rgba(255,255,255,.7)}

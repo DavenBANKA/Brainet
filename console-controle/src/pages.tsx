@@ -2,10 +2,11 @@ import { FormEvent, ReactNode, useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   Activity, AlertTriangle, BarChart3, ChevronLeft, ChevronRight, ClipboardList, Eye,
-  HeartPulse, Home, LoaderCircle, LogOut, Maximize2, MessageSquareWarning, Minimize2,
-  MonitorCog, Radar, Search, Settings, ShieldCheck, UserCog, Users, UsersRound, X,
+  HeartPulse, Home, KeyRound, LoaderCircle, LockKeyhole, LogOut, Mail, Maximize2,
+  MessageSquareWarning, Minimize2, MonitorCog, Radar, Search, Settings, ShieldAlert,
+  ShieldCheck, UserCog, Users, UsersRound, X,
 } from 'lucide-react'
-import { adminLogin, api, clearToken, type Admin, type ApiError } from './lib/api'
+import { adminLogin, api, authToken, clearToken, type Admin, type ApiError } from './lib/api'
 
 const ICON_SIZE = 19
 type AccessMode = 'login' | 'recovery' | 'reset' | 'denied'
@@ -46,6 +47,38 @@ export function AccessPage({ mode }: { mode: AccessMode }) {
   return <main className="access"><Header/><form className="access-form" onSubmit={submit}><h1>{copy[0]}</h1><p>{copy[1]}</p>{status && <div className="form-status">{status}</div>}<label>Adresse e-mail professionnelle<input autoComplete="email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="nom@entreprise.com" required /></label>{mode !== 'recovery' && <label>Mot de passe<div className="input-with-action"><input autoComplete="current-password" type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Mot de passe" required/><IconButton label="Afficher le mot de passe" onClick={() => setShowPassword(!showPassword)}><Eye size={ICON_SIZE}/></IconButton></div></label>}{mode === 'login' && <label className="check"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}/><span>Rester connecté sur cet appareil</span></label>}<button className="primary" disabled={pending}>{pending ? 'Connexion…' : mode === 'login' ? 'Se connecter' : mode === 'recovery' ? 'Envoyer le lien' : 'Enregistrer le mot de passe'}</button>{mode === 'login' && <><button type="button" className="text-button" onClick={() => navigate('/recuperation')}>Mot de passe oublié ?</button><button type="button" className="text-button" onClick={() => setStatus('Le centre d’aide sera relié à l’assistance Brainet.')}>Besoin d’aide ?</button></>}</form></main>
 }
 function Header() { return <header className="access-header"><Brand small/><div><strong>Brainet Admin</strong><span>Administration · Accès sécurisé</span></div></header> }
+
+export function LaunchPage() {
+  const navigate = useNavigate()
+  useEffect(() => { const timer = window.setTimeout(() => navigate(authToken() ? '/accueil' : '/connexion', { replace: true }), 1800); return () => window.clearTimeout(timer) }, [navigate])
+  return <main className="launch" aria-label="Lancement de Brainet Admin"><Brand /></main>
+}
+
+export function IdentityPage({ state = 'normal' }: { state?: 'normal' | 'invalid' | 'reauth' }) {
+  const navigate = useNavigate(); const [code, setCode] = useState(''); const [status, setStatus] = useState(''); const reauth = state === 'reauth'
+  function submit(e: FormEvent) { e.preventDefault(); if (code.length !== 6) return setStatus('Saisissez les six chiffres du code de sécurité.'); if (reauth) navigate('/accueil'); else setStatus(state === 'invalid' ? 'Ce code est incorrect ou expiré. Demandez-en un nouveau.' : 'Vérification de votre identité…') }
+  return <main className="access"><Header/><form className="access-form access-form--identity" onSubmit={submit}><div className="access-icon">{reauth ? <LockKeyhole size={32}/> : <ShieldCheck size={32}/>}</div><h1>{reauth ? 'Réauthentifiez votre session' : 'Confirmez votre identité'}</h1><p>{reauth ? 'Cette action nécessite une vérification récente.' : 'Saisissez le code de sécurité pour continuer.'}</p>{!reauth && <small>Code envoyé à a•••@brainet.com</small>}{status && <div className="form-status">{status}</div>}<label>Code de sécurité<input className="code-input" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="–  –  –  –  –  –" autoFocus/></label><small>Nouveau code disponible dans 00:45</small><button className="primary">{reauth ? 'Confirmer' : 'Vérifier le code'}</button><button type="button" className="text-button" onClick={() => setStatus('Un nouveau code a été envoyé.')}>Renvoyer le code</button></form></main>
+}
+
+export function NoticePage({ kind }: { kind: 'mail' | 'rules' | 'account' }) {
+  const navigate = useNavigate(); const data = {
+    mail: { icon: <Mail size={32}/>, title: 'Consultez votre messagerie', text: 'Un lien sécurisé a été envoyé à votre adresse e-mail professionnelle.', button: 'Retour à la connexion', next: '/connexion' },
+    rules: { icon: <ShieldCheck size={32}/>, title: 'Règles administratives', text: 'Avant votre première session, prenez connaissance des règles essentielles de confidentialité, traçabilité et modération.', button: 'J’ai compris', next: '/accueil' },
+    account: { icon: <ShieldAlert size={32}/>, title: 'Compte indisponible', text: 'Votre compte administrateur est suspendu, désactivé ou en cours d’examen.', button: 'Retour à la connexion', next: '/connexion' },
+  }[kind]
+  return <main className="access"><Header/><section className="access-form notice"><div className="access-icon">{data.icon}</div><h1>{data.title}</h1><p>{data.text}</p>{kind === 'rules' && <div className="rules"><span>Les informations d’administration restent confidentielles.</span><span>Chaque action sensible est journalisée.</span><span>Les messages privés ne sont jamais consultables.</span></div>}<button className="primary" onClick={() => navigate(data.next)}>{data.button}</button></section></main>
+}
+
+export function PasswordPage() {
+  const navigate = useNavigate(); const [one, setOne] = useState(''); const [two, setTwo] = useState(''); const [status, setStatus] = useState(''); const valid = one.length >= 12 && /[A-Z]/.test(one) && /[0-9]/.test(one)
+  function submit(e: FormEvent) { e.preventDefault(); if (!valid) return setStatus('Le mot de passe doit contenir 12 caractères, une majuscule et un chiffre.'); if (one !== two) return setStatus('Les mots de passe sont différents.'); setStatus('Mot de passe enregistré.'); window.setTimeout(() => navigate('/connexion'), 900) }
+  return <main className="access"><Header/><form className="access-form" onSubmit={submit}><div className="access-icon"><KeyRound size={32}/></div><h1>Choisissez un nouveau mot de passe</h1><p>Définissez puis confirmez votre nouveau mot de passe.</p>{status && <div className="form-status">{status}</div>}<label>Nouveau mot de passe<input type="password" value={one} onChange={e => setOne(e.target.value)} required/></label><label>Confirmer le mot de passe<input type="password" value={two} onChange={e => setTwo(e.target.value)} required/></label><div className="criteria"><span className={one.length >= 12 ? 'met' : ''}>Au moins 12 caractères</span><span className={/[A-Z]/.test(one) ? 'met' : ''}>Une majuscule</span><span className={/[0-9]/.test(one) ? 'met' : ''}>Un chiffre</span></div><button className="primary">Enregistrer le mot de passe</button></form></main>
+}
+
+export function SpacePage() {
+  const navigate = useNavigate(); const spaces = ['Brainet — Production', 'Brainet — Modération', 'Brainet — Support']
+  return <main className="access"><Header/><section className="access-form"><h1>Choisissez un espace</h1><p>Sélectionnez l’espace administratif que vous souhaitez ouvrir.</p><div className="space-list">{spaces.map((space, index) => <button key={space} onClick={() => navigate('/accueil')}><span>{index === 0 ? <ShieldCheck/> : <UsersRound/>}</span><strong>{space}</strong><ChevronRight size={18}/></button>)}</div><button className="text-button" onClick={() => navigate('/connexion')}>Retour à la connexion</button></section></main>
+}
 
 export function ConsolePage() {
   const location = useLocation(); const navigate = useNavigate(); const [expanded, setExpanded] = useState(false); const [admin, setAdmin] = useState<Admin | null>(null)

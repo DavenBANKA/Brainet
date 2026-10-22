@@ -802,11 +802,26 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
   }
 });
 
+router.get('/:uid/account/consequences', authenticateToken, async (req, res) => {
+  try {
+    await assertSelf(req, req.params.uid);
+    const uid = req.params.uid;
+    const [posts, comments, groups, subscriptions] = await Promise.all([
+      supabase.from('social_posts').select('*', { count: 'exact', head: true }).eq('author_id', uid).is('deleted_at', null),
+      supabase.from('social_comments').select('*', { count: 'exact', head: true }).eq('author_id', uid),
+      supabase.from('student_groups').select('*', { count: 'exact', head: true }).eq('student_id', uid),
+      supabase.from('badge_subscriptions').select('*', { count: 'exact', head: true }).eq('member_id', uid).in('status', ['pending', 'active', 'past_due'])
+    ]);
+    res.json({ posts: posts.count || 0, comments: comments.count || 0, groups: groups.count || 0, activeSubscriptions: subscriptions.count || 0, irreversible: true });
+  } catch (error) { res.status(error.status || 500).json({ error: error.message }); }
+});
+
 // Supprimer définitivement le compte étudiant
 router.delete('/:uid/account', async (req, res) => {
   try {
     const { uid } = req.params;
     await assertSelf(req, uid);
+    if (req.body?.confirmation !== 'SUPPRIMER') return res.status(400).json({ error: 'Saisissez SUPPRIMER pour confirmer.' });
 
     // Vérifier que l'étudiant existe
     const { data: student, error: findErr } = await supabase
@@ -846,6 +861,9 @@ router.delete('/:uid/account', async (req, res) => {
 
     // 8. Supprimer les messages directs envoyés
     await supabase.from('direct_messages').delete().eq('sender_id', uid);
+
+    // 9. Résilier les abonnements au badge avant la suppression du profil
+    await supabase.from('badge_subscriptions').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('member_id', uid).in('status', ['pending', 'active', 'past_due']);
 
     // 10. Supprimer le profil étudiant
     const { error: deleteErr } = await supabase

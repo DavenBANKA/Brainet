@@ -30,7 +30,7 @@ Après la fenêtre Google, le frontend transmet l’ID token Firebase au backend
 - W-088 à W-096 : profils et activité.
 - W-097 à W-125 : paramètres, favoris, parrainage, badge, aide et gestion du compte.
 
-Les écrans métier sont accessibles par `/screen/:numero`, en complément des routes principales `/home`, `/explore`, `/reels`, `/messages`, `/create`, `/combined`, `/profile` et `/settings`.
+Les 125 écrans possèdent désormais une interface dédiée : W001–W012 utilisent les parcours d’accès complets et W013–W125 sont accessibles par `/screen/:numero`, en complément des routes principales `/home`, `/explore`, `/reels`, `/messages`, `/create`, `/combined`, `/profile` et `/settings`. Le démarrage vérifie automatiquement qu’aucun identifiant W013–W125 ne manque dans le catalogue.
 
 ## Vérifications
 

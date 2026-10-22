@@ -32,6 +32,8 @@ Après la fenêtre Google, le frontend transmet l’ID token Firebase au backend
 
 Les 125 écrans possèdent désormais une interface dédiée : W001–W012 utilisent les parcours d’accès complets et W013–W125 sont accessibles par `/screen/:numero`, en complément des routes principales `/home`, `/explore`, `/reels`, `/messages`, `/create`, `/combined`, `/profile` et `/settings`. Le démarrage vérifie automatiquement qu’aucun identifiant W013–W125 ne manque dans le catalogue.
 
+Chaque écran possède également un fichier explicite dans `src/pages/screens/`, de `W001.tsx` à `W125.tsx`. Le registre `NumberedScreen` charge ces fichiers dans l’application ; ils ne servent donc pas uniquement d’inventaire documentaire.
+
 ## Vérifications
 
 ```bash

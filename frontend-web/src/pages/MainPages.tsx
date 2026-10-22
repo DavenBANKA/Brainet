@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { screenTitles } from '../data/screens'
-import { ScreenExperience } from '../components/ScreenExperience'
+import { NumberedScreen } from '../components/NumberedScreen'
 import { api, authToken, clearSession, getSessionUser } from '../lib/api'
 import { signOutFirebase } from '../lib/firebase'
 
@@ -73,4 +73,4 @@ const settingGroups=[['Votre compte',[['Compte','98'],['Sécurité','99'],['Noti
 export function SettingsPage(){const navigate=useNavigate();async function open(label:string,id:string){if(label==='Déconnexion'){await signOutFirebase();clearSession();navigate('/login');return}navigate(`/screen/${id}`)}return <AppShell title="Paramètres"><div className="settings-home">{settingGroups.map(([group,items])=><section key={String(group)}><h2>{String(group)}</h2>{(items as string[][]).map(([label,id])=><button onClick={()=>open(label,id)} key={id}><span>{label}</span><ChevronRight/></button>)}</section>)}</div></AppShell>}
 
 export function ScreenPage(){const {id='13'}=useParams();const n=Number(id);const title=screenTitles[n]||'Brainet';return <AppShell title={title}><ScreenContent id={n}/></AppShell>}
-function ScreenContent({id}:{id:number}){return <ScreenExperience id={id}/>}
+function ScreenContent({id}:{id:number}){return <NumberedScreen id={id}/>}

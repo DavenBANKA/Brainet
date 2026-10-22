@@ -3,12 +3,14 @@ import { ArrowLeft, BadgeCheck, Check, ChevronRight, CircleAlert, GripVertical, 
 import { useNavigate } from 'react-router-dom'
 import { screenTitles } from '../data/screens'
 import { screenDetails } from '../data/screenDetails'
+import { HomePublicationScreen } from './HomePublicationScreens'
 
 const demoImages=['city-night','creative-desk','friends-africa','architecture-light','portrait-editorial','ocean-calm']
 
 export function ScreenExperience({id}:{id:number}) {
   const detail=screenDetails[id]; const navigate=useNavigate(); const [query,setQuery]=useState(''); const [selected,setSelected]=useState(0); const [done,setDone]=useState(false); const [enabled,setEnabled]=useState<Record<number,boolean>>({});
   const filtered=useMemo(()=>detail?.items.filter(item=>item.toLowerCase().includes(query.toLowerCase()))||[],[detail,query])
+  if(id>=13&&id<=25)return <HomePublicationScreen id={id}/>
   if(!detail)return <section className="experience-empty"><CircleAlert/><h2>Écran introuvable</h2><button onClick={()=>navigate('/home')}>Retour à l’accueil</button></section>
   const next=id<125?`/screen/${id+1}`:'/home'
   function complete(){setDone(true);window.setTimeout(()=>setDone(false),1800)}

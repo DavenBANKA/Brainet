@@ -29,3 +29,12 @@ export async function adminLogin(email: string, password: string) {
   saveToken(result.token)
   return result
 }
+
+/** Requests a short-lived confirmation token required by sensitive operations. */
+export async function adminReauthenticate(password: string) {
+  const result = await api<{ token: string; expiresInSeconds: number }>('/admin/auth/reauthenticate', {
+    method: 'POST', body: JSON.stringify({ password }),
+  })
+  saveToken(result.token)
+  return result
+}

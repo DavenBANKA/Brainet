@@ -365,7 +365,7 @@ router.get('/following/:userId/:userType', async (req, res) => {
 // Update Profile Info
 router.post('/profile/update', async (req, res) => {
     try {
-        const { userId, userType, bio, headline, location, first_name, last_name, name, email } = req.body;
+        const { userId, userType, bio, headline, location, first_name, last_name, name, email, avatar_url } = req.body;
         await assertSelf(req, userId);
 
         const updateData = {};
@@ -373,6 +373,7 @@ router.post('/profile/update', async (req, res) => {
         if (headline !== undefined) updateData.headline = headline;
         if (location !== undefined) updateData.location = location;
         if (email !== undefined) updateData.email = email;
+        if (avatar_url !== undefined) updateData.avatar_url = avatar_url;
 
         if (userType === 'student') {
             if (first_name !== undefined) updateData.first_name = first_name;

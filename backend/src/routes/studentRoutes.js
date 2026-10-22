@@ -763,6 +763,7 @@ router.get('/:studentId', async (req, res) => {
 router.put('/:studentId/settings', async (req, res) => {
   try {
     const { studentId } = req.params;
+    await assertSelf(req, studentId);
     const { settings } = req.body;
     const updatedStudent = await studentService.updateSettings(studentId, settings);
     res.json(updatedStudent);
@@ -777,6 +778,7 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
   try {
     const { groupId } = req.params;
     const { userId, whoCanPost, name, description } = req.body;
+    await assertSelf(req, userId);
 
     const owns = await studentService.assertUserOwnsGroup(userId, groupId);
     if (!owns) {

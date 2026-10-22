@@ -11,7 +11,7 @@ type Props = {
   compact?: boolean
 }
 
-export function AuthShell({ children, step, totalSteps = 4, back = true, compact = false }: Props) {
+export function AuthShell({ children, step, totalSteps = 4, back = true, wide = false, compact = false }: Props) {
   const navigate = useNavigate()
   return (
     <main className="auth-page">
@@ -27,7 +27,7 @@ export function AuthShell({ children, step, totalSteps = 4, back = true, compact
         <p className="universe-signature">Brainet · Des idées, des liens, votre monde.</p>
       </aside>
       <section className="auth-zone">
-        <div className={`auth-panel ${compact ? 'auth-panel--compact' : ''}`}>
+        <div className={`auth-panel ${wide ? 'auth-panel--wide' : ''} ${compact ? 'auth-panel--compact' : ''}`}>
           {step && (
             <div className="progression">
               <button type="button" onClick={() => navigate(-1)}>{back ? '← Retour     ' : ''}Étape {step} sur {totalSteps}</button>

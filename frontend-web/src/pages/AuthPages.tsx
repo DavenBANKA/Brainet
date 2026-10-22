@@ -110,10 +110,16 @@ export function LoginPage() {
 }
 
 export function RegisterPage() {
-  const navigate = useNavigate(); const [error, setError] = useState(''); const [loading, setLoading] = useState(false)
+  const navigate = useNavigate(); const [error, setError] = useState(''); const [loading, setLoading] = useState(false); const [password, setPassword] = useState('')
+  const criteria = {
+    length: password.length >= 12,
+    letters: /[a-z]/.test(password) && /[A-Z]/.test(password),
+    complexity: /\d/.test(password) && /[^A-Za-z0-9]/.test(password),
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setLoading(true); setError('')
     const data = new FormData(event.currentTarget)
+    if (!Object.values(criteria).every(Boolean)) { setLoading(false); setError('Votre mot de passe ne respecte pas encore tous les critères.'); return }
     if (data.get('password') !== data.get('confirmPassword')) { setLoading(false); setError('Les mots de passe ne correspondent pas.'); return }
     sessionStorage.setItem('brainet_registration', JSON.stringify(Object.fromEntries(data.entries())))
     navigate('/onboarding')
@@ -123,8 +129,8 @@ export function RegisterPage() {
       <Title subtitle="Quelques informations suffisent pour commencer.">Créez votre compte Brainet</Title>
       <form onSubmit={submit} className="form-stack">
         <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" required />
-        <PasswordField label="Mot de passe" name="password" autoComplete="new-password" placeholder="Créez un mot de passe" minLength={12} required />
-        <div className="password-criteria"><span>○&nbsp; Au moins 12 caractères</span><span>○&nbsp; Une majuscule et une minuscule</span><span>○&nbsp; Un chiffre et un caractère spécial</span></div>
+        <PasswordField label="Mot de passe" name="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" placeholder="Créez un mot de passe" minLength={12} required />
+        <div className="password-criteria" aria-live="polite"><span className={criteria.length ? 'met' : ''}>{criteria.length ? '✓' : '○'}&nbsp; Au moins 12 caractères</span><span className={criteria.letters ? 'met' : ''}>{criteria.letters ? '✓' : '○'}&nbsp; Une majuscule et une minuscule</span><span className={criteria.complexity ? 'met' : ''}>{criteria.complexity ? '✓' : '○'}&nbsp; Un chiffre et un caractère spécial</span></div>
         <PasswordField label="Confirmer le mot de passe" name="confirmPassword" autoComplete="new-password" placeholder="Saisissez-le à nouveau" required />
         <details className="referral-option"><summary>J’ai un code de parrainage</summary><Field label="Code de parrainage" name="referralCode" placeholder="Saisissez votre code" /></details>
         <label className="check"><input type="checkbox" required /><span>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</span></label>
@@ -145,6 +151,14 @@ export function OnboardingPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setStatus('loading'); setError('')
     const profile = Object.fromEntries(new FormData(event.currentTarget).entries())
+    const birthDate = String(profile.birthDate || '')
+    const date = new Date(birthDate)
+    const now = new Date()
+    let age = now.getFullYear() - date.getFullYear()
+    if (now < new Date(now.getFullYear(), date.getMonth(), date.getDate())) age -= 1
+    if (!birthDate || Number.isNaN(date.getTime()) || date > now || age < 13) {
+      setStatus('error'); setError('Vous devez indiquer une date valide et avoir au moins 13 ans.'); return
+    }
     const registration = JSON.parse(sessionStorage.getItem('brainet_registration') || '{}')
     try {
       const result = await api<{ token: string; student: { id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/register', {
@@ -188,12 +202,27 @@ export function TermsPage() {
 }
 
 export function UsernamePage() {
-  const navigate = useNavigate(); const [username, setUsername] = useState(''); const valid = /^[a-z0-9._]{3,24}$/i.test(username)
+  const navigate = useNavigate(); const [username, setUsername] = useState(''); const formatValid = /^[a-z0-9._]{3,24}$/i.test(username)
+  const [availability, setAvailability] = useState<'idle' | 'checking' | 'available' | 'taken' | 'error'>('idle')
+  useEffect(() => {
+    if (!formatValid) { setAvailability('idle'); return }
+    setAvailability('checking')
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await api<{ available: boolean }>(`/students/check-username/${encodeURIComponent(username)}`)
+        setAvailability(result.available ? 'available' : 'taken')
+      } catch { setAvailability('error') }
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [formatValid, username])
+  const valid = formatValid && availability === 'available'
+  const usernameError = username && !formatValid ? '3 à 24 caractères : lettres, chiffres, point ou tiret bas.' : availability === 'taken' ? 'Ce pseudo est déjà utilisé.' : availability === 'error' ? 'Impossible de vérifier ce pseudo pour le moment.' : undefined
+  const usernameHint = availability === 'checking' ? 'Vérification…' : availability === 'available' ? '✓ Ce pseudo est disponible.' : 'Vous pourrez le modifier plus tard dans les paramètres.'
   return (
     <AuthShell step={3}>
       <Title subtitle="Choisissez un pseudo unique pour votre profil Brainet.">Comment vous retrouver ?</Title>
       <form className="form-stack" onSubmit={(event) => { event.preventDefault(); if (valid) { sessionStorage.setItem('brainet_username', username); navigate('/welcome-final') } }}>
-        <Field label="Pseudo" name="username" value={username} onChange={(event) => setUsername(event.target.value.replace(/\s/g, '').toLowerCase())} placeholder="@  votre.pseudo" error={username && !valid ? '3 à 24 caractères : lettres, chiffres, point ou tiret bas.' : undefined} hint={valid ? '✓ Ce pseudo est disponible.' : 'Vous pourrez le modifier plus tard dans les paramètres.'} required />
+        <Field label="Pseudo" name="username" value={username} onChange={(event) => setUsername(event.target.value.replace(/\s/g, '').toLowerCase())} placeholder="@  votre.pseudo" error={usernameError} hint={usernameHint} required />
         <div className="profile-preview"><div className="avatar-initials">CL</div><div><p>Camille Laurent</p><small>@{username || 'votre.pseudo'}</small></div></div>
         <PrimaryButton disabled={!valid}>Continuer</PrimaryButton>
       </form>
@@ -218,12 +247,20 @@ export function ReferralPage() {
 }
 
 export function VerificationPage() {
-  const navigate = useNavigate(); const [sent, setSent] = useState(false)
+  const navigate = useNavigate(); const [sent, setSent] = useState(false); const [status, setStatus] = useState<AsyncState>('idle'); const [error, setError] = useState('')
+  const user = useMemo(() => { try { return JSON.parse(localStorage.getItem('brainet_user') || '{}') as { email?: string } } catch { return {} } }, [])
+  async function sendVerification() {
+    setStatus('loading'); setError('')
+    try {
+      await api('/referrals/email-verification/request', { method: 'POST', token: localStorage.getItem('brainet_token') || '' })
+      setSent(true); setStatus('success')
+    } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Envoi impossible.') }
+  }
   return (
     <AuthShell back={false}>
       <Title subtitle="Nous vous enverrons un lien pour confirmer votre adresse.">Vérifiez votre adresse e-mail</Title>
-      <p className="verification-email">camille.laurent@example.com</p>
-      {sent ? <><p className="feedback feedback--success"><Check size={17} />E-mail envoyé. Consultez votre boîte de réception.</p><PrimaryButton onClick={() => navigate('/verify-email/result?status=success')}>J’ai vérifié mon adresse</PrimaryButton><SecondaryButton onClick={() => setSent(false)}>Renvoyer l’e-mail</SecondaryButton></> : <div className="form-stack"><PrimaryButton onClick={() => setSent(true)}>Envoyer le lien de vérification</PrimaryButton><button className="button button--text" type="button">Modifier mon adresse e-mail</button></div>}
+      <p className="verification-email">{user.email || 'camille.laurent@example.com'}</p>
+      {sent ? <><p className="feedback feedback--success"><Check size={17} />E-mail envoyé. Consultez votre boîte de réception.</p><PrimaryButton onClick={() => navigate('/verify-email/result?status=success')}>J’ai vérifié mon adresse</PrimaryButton><SecondaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Renvoyer l’e-mail</SecondaryButton></> : <div className="form-stack"><PrimaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Envoyer le lien de vérification</PrimaryButton><button className="button button--text" type="button">Modifier mon adresse e-mail</button>{error && <p className="feedback feedback--error" role="alert"><CircleAlert size={17} />{error}</p>}</div>}
     </AuthShell>
   )
 }

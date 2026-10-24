@@ -63,13 +63,41 @@ function getMockData<T>(path: string): T {
       updatedAt: new Date().toISOString(),
     } as unknown as T
   }
-  if (path.startsWith('/admin/moderation/reports')) {
+  if (path.match(/\/admin\/moderation\/reports\/[^/?]+/)) {
     return {
-      items: [
-        { id: 'r1', target_type: 'Publication', reason: 'Contenu promotionnel non sollicité', created_at: new Date().toISOString() },
-        { id: 'r2', target_type: 'Profil', reason: 'Usurpation d’identité potentielle', created_at: new Date(Date.now() - 1800000).toISOString() },
-        { id: 'r3', target_type: 'Commentaire', reason: 'Langage inapproprié ou harcèlement', created_at: new Date(Date.now() - 3600000).toISOString() },
-      ],
+      id: path.split('/').pop() || 'r1',
+      target_type: 'Publication',
+      reason: 'Signalement pour contenu trompeur et spam commercial répété.',
+      category: 'spam',
+      created_at: new Date(Date.now() - 1800000).toISOString(),
+      details: 'L’auteur du post a publié 14 messages identiques en 5 minutes avec un lien externe non vérifié.',
+      author_name: 'Membre suspect',
+    } as unknown as T
+  }
+  if (path.startsWith('/admin/moderation/reports')) {
+    const allReports = [
+      { id: 'r1', target_type: 'Publication', reason: 'Contenu promotionnel non sollicité ou spam répété', created_at: new Date(Date.now() - 300000).toISOString(), type: 'post' },
+      { id: 'r2', target_type: 'Commentaire', reason: 'Langage injurieux et non-respect des règles de la communauté', created_at: new Date(Date.now() - 900000).toISOString(), type: 'comment' },
+      { id: 'r3', target_type: 'Profil', reason: 'Usurpation d’identité ou profil suspect non vérifié', created_at: new Date(Date.now() - 1800000).toISOString(), type: 'profile' },
+      { id: 'r4', target_type: 'Reel', reason: 'Violation de propriété intellectuelle et droits d’auteur', created_at: new Date(Date.now() - 3600000).toISOString(), type: 'reel' },
+      { id: 'r5', target_type: 'Moment', reason: 'Contenu éphémère à caractère trompeur ou diffamatoire', created_at: new Date(Date.now() - 5400000).toISOString(), type: 'moment' },
+      { id: 'r6', target_type: 'Communauté', reason: 'Espace public diffusant des sollicitations frauduleuses', created_at: new Date(Date.now() - 7200000).toISOString(), type: 'community' },
+      { id: 'r7', target_type: 'Recours', reason: 'Demande de réexamen suite à restriction temporaire du compte', created_at: new Date(Date.now() - 10800000).toISOString(), type: 'appeals' },
+    ]
+    const urlParams = new URLSearchParams(path.split('?')[1] || '')
+    const filter = urlParams.get('type')
+    const items = filter && filter !== 'all' ? allReports.filter(r => r.type === filter) : allReports
+    return { items } as unknown as T
+  }
+  if (path.match(/\/admin\/management\/[^/]+\/[^/?]+/)) {
+    return {
+      id: path.split('/').pop() || '1',
+      name: 'Jean Dupont',
+      email: 'jean.dupont@univ-paris.fr',
+      role: 'Étudiant actif',
+      status: 'Actif',
+      created_at: new Date().toISOString(),
+      notes: 'Compte validé lors de la rentrée 2026. Aucune infraction constatée.',
     } as unknown as T
   }
   if (path.startsWith('/admin/management/')) {
@@ -77,6 +105,7 @@ function getMockData<T>(path: string): T {
       items: [
         { id: 'm1', name: 'Jean Dupont', email: 'jean.dupont@univ-paris.fr', role: 'Étudiant actif', status: 'Actif', created_at: new Date().toISOString() },
         { id: 'm2', name: 'Marie Curie', email: 'marie.curie@recherche.org', role: 'Enseignante', status: 'Actif', created_at: new Date().toISOString() },
+        { id: 'm3', name: 'Alexandre Dumas', email: 'alex@brainet.com', role: 'Modérateur', status: 'Actif', created_at: new Date(Date.now() - 86400000).toISOString() },
       ],
     } as unknown as T
   }

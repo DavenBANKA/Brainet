@@ -104,16 +104,20 @@ function getMockData<T>(path: string): T {
     return {
       items: [
         { id: 'm1', name: 'Jean Dupont', email: 'jean.dupont@univ-paris.fr', role: 'Étudiant actif', status: 'Actif', created_at: new Date().toISOString() },
-        { id: 'm2', name: 'Marie Curie', email: 'marie.curie@recherche.org', role: 'Enseignante', status: 'Actif', created_at: new Date().toISOString() },
-        { id: 'm3', name: 'Alexandre Dumas', email: 'alex@brainet.com', role: 'Modérateur', status: 'Actif', created_at: new Date(Date.now() - 86400000).toISOString() },
+        { id: 'm2', name: 'Marie Curie', email: 'marie.curie@recherche.org', role: 'Enseignante-chercheuse', status: 'Actif', created_at: new Date(Date.now() - 1800000).toISOString() },
+        { id: 'm3', name: 'Alexandre Dumas', email: 'alex@brainet.com', role: 'Modérateur certifié', status: 'Actif', created_at: new Date(Date.now() - 86400000).toISOString() },
+        { id: 'm4', name: 'Sophie Bernard', email: 'sophie.b@campus.fr', role: 'Responsable communauté', status: 'En attente', created_at: new Date(Date.now() - 172800000).toISOString() },
       ],
     } as unknown as T
   }
   if (path.startsWith('/admin/audit')) {
     return {
       items: [
-        { id: 'a1', action: 'Connexion administrateur', target_type: 'Session', target_id: 'admin@brainet.com', created_at: new Date().toISOString() },
-        { id: 'a2', action: 'Mise à jour des règles', target_type: 'Système', target_id: 'v2.1', created_at: new Date(Date.now() - 3600000).toISOString() },
+        { id: 'a1', action: 'Connexion administrateur', target_type: 'Session', target_id: 'admin@brainet.com', created_at: new Date(Date.now() - 60000).toISOString() },
+        { id: 'a2', action: 'Modération de contenu', target_type: 'Publication', target_id: '#pub-8942', created_at: new Date(Date.now() - 900000).toISOString() },
+        { id: 'a3', action: 'Validation de compte', target_type: 'Membre', target_id: 'sophie.laurent@edu.fr', created_at: new Date(Date.now() - 1800000).toISOString() },
+        { id: 'a4', action: 'Mise à jour des règles', target_type: 'Système', target_id: 'Règles v2.1', created_at: new Date(Date.now() - 3600000).toISOString() },
+        { id: 'a5', action: 'Export d’analyses', target_type: 'Rapport', target_id: 'CSV 30j', created_at: new Date(Date.now() - 86400000).toISOString() },
       ],
     } as unknown as T
   }

@@ -194,6 +194,7 @@ html,body,#root{min-height:100%;overflow-x:hidden}body{overflow-y:auto;backgroun
   padding-bottom: 24px !important;
 }
 
+/* Styles des listes de données et rangées */
 .row {
   display: grid !important;
   grid-template-columns: 140px 1fr auto !important;
@@ -240,6 +241,187 @@ html,body,#root{min-height:100%;overflow-x:hidden}body{overflow-y:auto;backgroun
   font-size: 12px !important;
   color: rgba(255, 255, 255, 0.45) !important;
   white-space: nowrap !important;
+}
+
+/* Page Gestion — Actif et noms d'utilisateurs bien séparés */
+.row--management {
+  grid-template-columns: 1fr auto auto !important;
+  gap: 24px !important;
+}
+.management-info {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  text-align: left !important;
+}
+.management-info strong {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.management-info small {
+  font-size: 12px !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.management-info .sub-role {
+  font-size: 11px !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  width: fit-content !important;
+  margin-top: 2px !important;
+}
+.status-badge {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: #34d399 !important;
+  background: rgba(52, 211, 153, 0.12) !important;
+  border: 1px solid rgba(52, 211, 153, 0.3) !important;
+  padding: 5px 12px !important;
+  border-radius: 9999px !important;
+  white-space: nowrap !important;
+  display: inline-block !important;
+}
+
+/* Page Audit — Phrases parfaitement alignées */
+.row--audit {
+  grid-template-columns: minmax(210px, 280px) 1fr auto !important;
+  gap: 24px !important;
+}
+.audit-action strong {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+}
+.audit-target {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+}
+.audit-target span {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: rgba(255, 255, 255, 0.65) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  padding: 4px 8px !important;
+  border-radius: 5px !important;
+  white-space: nowrap !important;
+}
+.audit-target code {
+  font-size: 13px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* Page Accueil — Empêcher les chiffres de chevaucher les icônes */
+.home-view {
+  position: relative !important;
+  min-height: calc(100svh - 130px) !important;
+  width: 100% !important;
+}
+.corner {
+  position: absolute !important;
+  display: grid !important;
+  gap: 20px !important;
+  z-index: 2 !important;
+  max-width: 280px !important;
+}
+.corner--top-left {
+  top: 16px !important;
+  left: 0 !important;
+}
+.corner--bottom-left {
+  bottom: 24px !important;
+  left: 0 !important;
+}
+.corner--top-right {
+  top: 16px !important;
+  right: 84px !important;
+  text-align: right !important;
+}
+.corner--bottom-right {
+  bottom: 24px !important;
+  right: 84px !important;
+  text-align: right !important;
+}
+.corner p {
+  margin: 0 !important;
+  display: grid !important;
+  gap: 4px !important;
+}
+.corner span {
+  font-size: 12px !important;
+  color: rgba(255, 255, 255, 0.48) !important;
+  line-height: 1.4 !important;
+}
+.corner strong {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.01em !important;
+}
+.context-nav {
+  position: absolute !important;
+  right: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  z-index: 5 !important;
+}
+.context-nav .icon-button {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.context-nav .icon-button:hover, .context-nav .icon-button.is-active {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+.central-mark {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+.central-mark > * {
+  pointer-events: auto !important;
+}
+.metric-focus {
+  background: rgba(15, 15, 15, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 20px !important;
+  padding: 32px 40px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9) !important;
+  backdrop-filter: blur(12px) !important;
+  z-index: 10 !important;
 }
 
 .sheet {
@@ -360,10 +542,18 @@ html,body,#root{min-height:100%;overflow-x:hidden}body{overflow-y:auto;backgroun
   .console-content {
     padding: 24px 18px 80px 18px !important;
   }
-  .row {
+  .row, .row--management, .row--audit {
     grid-template-columns: 1fr !important;
     gap: 8px !important;
     padding: 14px 16px !important;
+  }
+  .corner {
+    position: static !important;
+    margin: 16px 0 !important;
+  }
+  .corner--top-right, .corner--bottom-right {
+    right: 0 !important;
+    text-align: left !important;
   }
   .sheet {
     align-items: flex-end !important;

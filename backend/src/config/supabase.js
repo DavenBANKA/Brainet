@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
+import WebSocket from 'ws';
 
 dotenv.config();
 
@@ -20,6 +21,7 @@ if (!supabaseUrl || !supabaseKey) {
 const cleanUrl = supabaseUrl.trim().replace(/\/$/, '');
 
 export const supabase = createClient(cleanUrl, supabaseKey, {
+  realtime: { transport: WebSocket },
   auth: {
     persistSession: false
   },

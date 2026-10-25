@@ -2,6 +2,9 @@ import express from 'express';
 import { socialService } from '../../services/socialService.js';
 import { supabase } from '../../config/supabase.js';
 import { protectMutations, assertSelf } from '../../platform/identity.js';
+import { optionalAuth } from '../../middleware/auth.js';
+import { findStudent } from '../../platform/memberIdentity.js';
+import { assertPostAccess, createPrivacyContext, denied } from './privacy.js';
 
 const router = express.Router();
 
@@ -9,6 +12,26 @@ const router = express.Router();
 // publiques. Sur les handlers ci-dessous, assertSelf() empêche en plus d'agir
 // sous l'identité d'un autre compte (usurpation).
 router.use(protectMutations);
+router.use(optionalAuth);
+router.use(async (req, res, next) => {
+    try {
+        // Viewer-specific content must derive its identity from authentication.
+        req.query.userId = req.user?.userId || null;
+        req.query.viewerId = req.user?.userId || null;
+        if (!req.path.startsWith('/profile/')) req.query.userType = req.user?.role || 'student';
+        if (req.method !== 'GET' && req.method !== 'HEAD') {
+            for (const field of ['authorId','userId','followerId','viewerId']) {
+                if (req.body?.[field]) await assertSelf(req, req.body[field]);
+            }
+            for (const field of ['authorType','userType','followerType']) {
+                if (req.body?.[field] && req.body[field] !== req.user.role) throw denied('Type de compte non autorisé.');
+            }
+        }
+        const postPath = req.path.match(/^\/posts\/([^/]+)(?:\/(.*))?$/);
+        if (postPath) await assertPostAccess(req.user?.userId, postPath[1], postPath[2] === 'comments' && req.method === 'POST' ? 'comments' : 'view');
+        next();
+    } catch (error) { res.status(error.status || 500).json({ error: error.status ? error.message : 'Service indisponible.' }); }
+});
 
 // Get Global Feed
 router.get('/feed', async (req, res) => {
@@ -47,8 +70,9 @@ router.get('/posts/:id', async (req, res) => {
             return res.status(404).json({ error: 'Post non trouvé' });
         }
 
-        const enriched = await socialService._enrichPosts([post], userId, userType, { skipGroupFilter: true });
-        res.json(enriched[0] || post);
+        const enriched = await socialService._enrichPosts([post], userId, userType);
+        if (!enriched[0]) return res.status(404).json({ error: 'Publication introuvable.' });
+        res.json(enriched[0]);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -71,6 +95,8 @@ router.post('/posts', async (req, res) => {
     try {
         const { authorId, authorType, content, mediaType, mediaUrl, groupId, location, filename, extra } = req.body;
         await assertSelf(req, authorId);
+        if (!authorId || authorType !== req.user.role || typeof content !== 'string' || content.length > 5000 || (!content.trim() && !mediaUrl)) return res.status(400).json({ error: 'Publication invalide.' });
+        if (!['text','image','video','reel','moment','album','document'].includes(mediaType)) return res.status(400).json({ error: 'Format invalide.' });
         const post = await socialService.createPost(authorId, authorType, content, mediaType, mediaUrl, groupId, location, filename, extra);
         res.status(201).json(post);
     } catch (error) {
@@ -146,7 +172,7 @@ router.post('/posts/:id/comments', async (req, res) => {
     try {
         const { authorId, authorType, content } = req.body;
         await assertSelf(req, authorId);
-        const comment = await socialService.addComment(req.params.id, authorId, authorType, content);
+        const comment = await socialService.addComment(req.params.id, authorId, authorType, content, req.body.parentId);
         res.status(201).json(comment);
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message });
@@ -204,6 +230,24 @@ router.post('/follow', async (req, res) => {
     try {
         const { followerId, followerType, followingId, followingType } = req.body;
         await assertSelf(req, followerId);
+        if (followingType === 'student') {
+            const target = await findStudent(supabase, followingId, 'id,uid,settings');
+            if (!target) return res.status(404).json({ error: 'Profil introuvable.' });
+            const privacy = await createPrivacyContext(followerId);
+            if (target.settings?.privacy?.visibility === 'private' && !await privacy.permits(target.id)) {
+                const { data: existing, error: readError } = await supabase.from('member_follow_requests').select('id').eq('follower_id', followerId).eq('follower_type', followerType).eq('target_id', String(target.id)).maybeSingle();
+                if (readError) throw readError;
+                if (existing) {
+                    const { error } = await supabase.from('member_follow_requests').delete().eq('id', existing.id);
+                    if (error) throw error;
+                    return res.json({ following: false, requested: false });
+                }
+                const { error } = await supabase.from('member_follow_requests').upsert({ follower_id: followerId, follower_type: followerType, target_id: String(target.id) }, { onConflict: 'follower_id,follower_type,target_id' });
+                if (error) throw error;
+                await socialService._createNotification(String(target.id), 'follow_request', 'Demande de suivi', 'Un membre souhaite vous suivre.', followerId, null, 'follow_request');
+                return res.json({ following: false, requested: true });
+            }
+        }
         const result = await socialService.toggleFollow(followerId, followerType, followingId, followingType);
         res.json(result);
     } catch (error) {
@@ -262,6 +306,7 @@ router.get('/profile/:id', async (req, res) => {
         const stats = await socialService.getProfileStats(req.params.id, userType);
 
         let isFollowing = false;
+        let followRequested = false;
         if (viewerId && viewerId !== req.params.id) {
             const { data } = await supabase
                 .from('social_follows')
@@ -269,13 +314,22 @@ router.get('/profile/:id', async (req, res) => {
                 .match({ follower_id: viewerId, following_id: req.params.id })
                 .maybeSingle();
             isFollowing = !!data;
+            if (!isFollowing && userType === 'student') {
+                const target = await findStudent(supabase, req.params.id, 'id');
+                if (target) {
+                    const { data: request, error } = await supabase.from('member_follow_requests').select('id').eq('follower_id', viewerId).eq('target_id', String(target.id)).maybeSingle();
+                    if (error) throw error;
+                    followRequested = !!request;
+                }
+            }
         }
 
         res.json({
             ...profile,
             author_type: userType,
             stats,
-            isFollowing
+            isFollowing,
+            followRequested
         });
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -333,7 +387,8 @@ router.post('/profile/update', async (req, res) => {
         if (bio !== undefined) updateData.bio = bio;
         if (headline !== undefined) updateData.headline = headline;
         if (location !== undefined) updateData.location = location;
-        if (email !== undefined) updateData.email = email;
+        // Email changes require an independent verification workflow.
+        if (email !== undefined) return res.status(400).json({ error: 'Contactez le support pour modifier votre adresse e-mail.' });
 
         if (userType === 'student') {
             if (first_name !== undefined) updateData.first_name = first_name;
@@ -427,12 +482,17 @@ async function _checkAndPublish(postId, collabData) {
 router.post('/collab', async (req, res) => {
     try {
         const { authorId, authorType, content, mediaUrl, mediaType, collaborators } = req.body;
+        await assertSelf(req, authorId);
 
         if (!authorId || !Array.isArray(collaborators) || collaborators.length === 0) {
             return res.status(400).json({ error: 'authorId et collaborators sont requis.' });
         }
         if (collaborators.length > 5) {
             return res.status(400).json({ error: 'Maximum 5 collaborateurs par post collab.' });
+        }
+        const privacy = await createPrivacyContext(req.user.userId);
+        for (const collaborator of collaborators) {
+            if (!await privacy.permits(collaborator.id, 'collaborations')) throw denied('Ce compte refuse les collaborations.');
         }
 
         // Enrichir les collaborateurs avec leur profil

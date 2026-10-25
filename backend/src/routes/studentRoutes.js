@@ -5,6 +5,8 @@ import { organizationService } from '../services/organizationService.js';
 import { supabase } from '../config/supabase.js';
 import { localPartFromEmail } from '../utils/nameFromEmail.js';
 import { protectMutations, assertSelf } from '../platform/identity.js';
+import { authenticateToken, optionalAuth } from '../middleware/auth.js';
+import { findStudent, publicStudent } from '../platform/memberIdentity.js';
 
 const router = express.Router();
 
@@ -12,6 +14,17 @@ const router = express.Router();
 // notifications, SUPPRESSION DE COMPTE…) exige un token valide. Les lectures de
 // navigation publique restent ouvertes.
 router.use(protectMutations);
+router.use(optionalAuth);
+router.param(['studentId', 'adminId', 'uid'], async (req, res, next, id) => {
+  const privateRoute = req.method !== 'GET' || /\/(notifications|groups|search)(\/|$)/.test(req.path);
+  if (!privateRoute) return next();
+  if (!req.user) return authenticateToken(req, res, async () => {
+    try { await assertSelf(req, id); next(); }
+    catch (error) { res.status(error.status || 500).json({ error: error.message }); }
+  });
+  try { await assertSelf(req, id); next(); }
+  catch (error) { res.status(error.status || 500).json({ error: error.message }); }
+});
 
 function resolveStudentNames({ email, firstName, lastName, displayName }) {
   const fromMail = localPartFromEmail(email);
@@ -53,7 +66,7 @@ router.get('/popular', async (req, res) => {
     if (error) throw error;
 
     const enrichedStudents = (students || []).map((s) => ({
-      ...s,
+      ...publicStudent(s),
       name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Étudiant'
     }));
 
@@ -89,7 +102,7 @@ router.get('/check-username/:username', async (req, res) => {
     // otherwise fetch students with settings and filter in-app
     const { data, error } = await supabase
       .from('students')
-      .select('uid, settings')
+      .select('id, uid, settings')
       .not('settings', 'is', null);
 
     if (error) {
@@ -115,31 +128,38 @@ router.put('/:uid/onboarding', async (req, res) => {
     await assertSelf(req, uid);
     const { firstName, lastName, dateOfBirth, gender, username } = req.body;
 
+    if (req.body.termsAccepted !== true) return res.status(400).json({ error: 'L’acceptation des conditions est requise.' });
+    if ([firstName, lastName].some(value => typeof value !== 'string' || !value.trim() || value.trim().length > 50)) {
+      return res.status(400).json({ error: 'Prénom et nom requis (50 caractères maximum chacun).' });
+    }
+    if (dateOfBirth != null && (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || !Number.isFinite(Date.parse(dateOfBirth)) || new Date(dateOfBirth).toISOString().slice(0,10) !== dateOfBirth || Date.parse(dateOfBirth) > Date.now())) {
+      return res.status(400).json({ error: 'Date de naissance invalide.' });
+    }
+    if (gender != null && !['Femme','Homme','Non binaire','Préfère ne pas préciser'].includes(gender)) {
+      return res.status(400).json({ error: 'Choix de genre invalide.' });
+    }
+
     const normalizedUsername = username ? String(username).trim().toLowerCase() : '';
-    if (!normalizedUsername || normalizedUsername.length < 3) {
+    if (!/^[a-z0-9._]{3,30}$/.test(normalizedUsername)) {
       return res.status(400).json({ error: 'Pseudo invalide (3 caractères minimum)' });
     }
 
     // Check username uniqueness in existing JSONB settings
     const { data: allStudents, error: fetchErr } = await supabase
       .from('students')
-      .select('uid, settings')
+      .select('id, uid, settings')
       .not('settings', 'is', null);
     if (fetchErr) throw fetchErr;
 
     const existingUser = (allStudents || []).find(s =>
-      s.settings && typeof s.settings === 'object' && s.settings.username === normalizedUsername && s.uid !== uid
+      s.settings && typeof s.settings === 'object' && s.settings.username === normalizedUsername && s.uid !== uid && String(s.id) !== uid
     );
     if (existingUser) {
       return res.status(409).json({ error: 'Ce pseudo est déjà pris' });
     }
 
     // Find the student
-    const { data: student } = await supabase
-      .from('students')
-      .select('*')
-      .eq('uid', uid)
-      .maybeSingle();
+    const student = await findStudent(supabase, uid);
     if (!student) return res.status(404).json({ error: 'Profil introuvable' });
 
     // Merge into settings
@@ -149,18 +169,19 @@ router.put('/:uid/onboarding', async (req, res) => {
       username: normalizedUsername,
       date_of_birth: dateOfBirth || null,
       gender: gender || null,
+      terms_accepted_at: prev.terms_accepted_at || new Date().toISOString(),
       onboarding_completed: true
     };
 
     // Build update payload — username stored in settings JSONB
     const updateData = { settings: mergedSettings, updated_at: new Date().toISOString() };
-    if (firstName) updateData.first_name = firstName;
-    if (lastName) updateData.last_name = lastName;
+    updateData.first_name = firstName.trim();
+    updateData.last_name = lastName.trim();
 
     const { data: updated, error: updateError } = await supabase
       .from('students')
       .update(updateData)
-      .eq('uid', uid)
+      .eq('id', student.id)
       .select()
       .single();
     if (updateError) throw updateError;
@@ -172,7 +193,7 @@ router.put('/:uid/onboarding', async (req, res) => {
     console.log(`Onboarding complete pour ${uid} -> pseudo: ${normalizedUsername}`);
 
     res.json({
-      id: updated.uid,
+      id: updated.id,
       uid: updated.uid,
       firstName: updated.first_name,
       lastName: updated.last_name,
@@ -184,6 +205,7 @@ router.put('/:uid/onboarding', async (req, res) => {
     });
   } catch (error) {
     console.error('[PUT /students/:uid/onboarding]', error);
+    if (error.code === '23505') return res.status(409).json({ error: 'Ce pseudo est déjà pris.' });
     res.status(500).json({ error: error.message });
   }
 });
@@ -193,6 +215,7 @@ router.put('/:uid/onboarding', async (req, res) => {
 // Créer un étudiant depuis Firebase (Google Auth)
 router.post('/create-from-firebase', async (req, res) => {
   try {
+    if (!req.user.firebaseUid) return res.status(403).json({ error: 'Identité Firebase vérifiée requise.' });
     const { uid, email, firstName, lastName, displayName, photoURL, provider } = req.body;
 
     await assertSelf(req, uid);
@@ -516,7 +539,7 @@ router.post('/:studentId/join-organization', async (req, res) => {
 // RÉ©cupÉ©rer un groupe spÉ©cifique par ID (?viewer=uid pour groupes privés et métadonnées admin)
 router.get('/groups/:groupId', async (req, res) => {
   try {
-    const viewer = req.query.viewer || null;
+    const viewer = req.user?.userId || null;
     const group = await studentService.getGroupById(req.params.groupId, { viewerUserId: viewer });
     res.json(group);
   } catch (error) {
@@ -558,6 +581,7 @@ router.get('/organization/:orgId/groups', async (req, res) => {
 router.get('/:studentId/groups/:groupId/feed', async (req, res) => {
   try {
     const { groupId } = req.params;
+    await studentService.getGroupById(groupId, { viewerUserId: req.user?.userId });
     const feed = await organizationService.getGroupFeed(groupId);
     res.json(feed);
   } catch (error) {
@@ -569,6 +593,7 @@ router.get('/:studentId/groups/:groupId/feed', async (req, res) => {
 router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
   try {
     const { groupId, studentId } = req.params;
+    await studentService.getGroupById(groupId, { viewerUserId: req.user?.userId });
     const { content } = req.body;
     const post = await organizationService.createGroupPost(groupId, studentId, 'student', content);
     res.status(201).json(post);
@@ -739,7 +764,8 @@ router.get('/:studentId', async (req, res) => {
       settings: student.settings ?? null
     };
 
-    res.json(formattedStudent);
+    const owner = req.user && (String(req.user.userId) === String(student.id) || String(req.user.userId) === String(student.uid));
+    res.json(owner ? { ...formattedStudent, id: student.id } : publicStudent(student));
   } catch (error) {
     console.error('Erreur récupération étudiant:', error);
     res.status(500).json({ error: error.message });
@@ -751,11 +777,12 @@ router.put('/:studentId/settings', async (req, res) => {
   try {
     const { studentId } = req.params;
     const { settings } = req.body;
-    const updatedStudent = await studentService.updateSettings(studentId, settings);
-    res.json(updatedStudent);
+    const { validateNotificationSettings } = await import('../platform/notificationPreferences.js');
+    const updatedStudent = await studentService.updateSettings(studentId, validateNotificationSettings(settings));
+    res.json({ settings: updatedStudent.settings });
   } catch (error) {
     console.error('[PUT /students/:id/settings]', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
@@ -764,6 +791,7 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
   try {
     const { groupId } = req.params;
     const { userId, whoCanPost, name, description } = req.body;
+    await assertSelf(req, userId);
 
     const owns = await studentService.assertUserOwnsGroup(userId, groupId);
     if (!owns) {
@@ -793,54 +821,10 @@ router.delete('/:uid/account', async (req, res) => {
     const { uid } = req.params;
     await assertSelf(req, uid);
 
-    // Vérifier que l'étudiant existe
-    const { data: student, error: findErr } = await supabase
-      .from('students')
-      .select('uid, id, email')
-      .eq('uid', uid)
-      .maybeSingle();
-
-    if (findErr || !student) {
-      return res.status(404).json({ error: 'Compte introuvable' });
-    }
-
-
-    // 1. Supprimer les notifications
-    await supabase.from('student_notifications').delete().eq('student_id', uid);
-
-    // 2. Supprimer les favoris
-    await supabase.from('user_favorites').delete().eq('user_id', uid);
-
-    // 3. Supprimer les abonnements (follows)
-    await supabase.from('social_follows').delete().or(`follower_id.eq.${uid},following_id.eq.${uid}`);
-
-    // 4. Supprimer les likes
-    await supabase.from('social_likes').delete().eq('user_id', uid);
-
-    // 5. Supprimer les commentaires
-    await supabase.from('social_comments').delete().eq('author_id', uid);
-
-    // 6. Supprimer les posts (soft delete)
-    await supabase
-      .from('social_posts')
-      .update({ deleted_at: new Date().toISOString() })
-      .eq('author_id', uid);
-
-    // 7. Supprimer les participations aux conversations
-    await supabase.from('conversation_participants').delete().eq('user_id', uid);
-
-    // 8. Supprimer les messages directs envoyés
-    await supabase.from('direct_messages').delete().eq('sender_id', uid);
-
-    // 10. Supprimer le profil étudiant
-    const { error: deleteErr } = await supabase
-      .from('students')
-      .delete()
-      .eq('uid', uid);
-
-    if (deleteErr) throw deleteErr;
-
-    console.log(`🗑️ Compte supprimé: ${uid} (${student.email})`);
+    const student = await findStudent(supabase, uid, 'id,uid');
+    if (!student) return res.status(404).json({ error: 'Compte introuvable' });
+    const { error } = await supabase.rpc('brainet_delete_member', { p_member_id: String(student.id) });
+    if (error) throw error;
     res.json({ success: true, message: 'Compte supprimé avec succès' });
   } catch (error) {
     console.error('Erreur suppression compte:', error);

@@ -2,13 +2,21 @@ import express from 'express';
 import { optionalAuth, authenticateToken } from '../../middleware/auth.js';
 import { studentService } from '../../services/studentService.js';
 import { supabase } from '../../config/supabase.js';
+import { socialService } from '../../services/socialService.js';
 
 const router = express.Router();
 
 router.get('/', authenticateToken, async (req, res, next) => {
   try {
     const q = safeSearchTerm(req.query.q);
-    res.json(await studentService.globalSearch(req.user.userId, q));
+    const result = await studentService.globalSearch(req.user.userId, q);
+    const ids = result.posts.map(p => p.id);
+    if (ids.length) {
+      const { data, error } = await supabase.from('social_posts').select('*').in('id', ids).is('deleted_at', null);
+      if (error) throw error;
+      result.posts = await socialService._enrichPosts(data || [], req.user.userId, req.user.role);
+    }
+    res.json(result);
   } catch (error) { next(error); }
 });
 
@@ -18,7 +26,7 @@ router.get('/', authenticateToken, async (req, res, next) => {
 function safeSearchTerm(raw) {
     return String(raw ?? '')
         .trim()
-        .replace(/,/g, ' ')
+        .replace(/[(),"\\*]/g, ' ')
         .replace(/[%_]/g, '')
         .replace(/\s+/g, ' ')
         .slice(0, 80);
@@ -37,11 +45,11 @@ router.get('/users', optionalAuth, async (req, res) => {
         // Étudiants — aligné sur GET /api/students/search (pas de colonne "name" sur students)
         let studentsQuery = supabase
             .from('students')
-            .select('id, first_name, last_name, avatar_url');
+            .select('id, first_name, last_name, avatar_url, status, username:settings->>username');
 
         if (searchTerm.length > 0) {
             studentsQuery = studentsQuery.or(
-                `first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%`
+                `first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%,settings->>username.ilike.%${searchTerm}%`
             );
         }
 
@@ -81,6 +89,7 @@ router.get('/users', optionalAuth, async (req, res) => {
 
         if (students) {
             students.forEach((student) => {
+                if (['banned', 'suspended'].includes(student.status)) return;
                 results.push({
                     id: student.id,
                     type: 'student',
@@ -90,7 +99,8 @@ router.get('/users', optionalAuth, async (req, res) => {
                         student.first_name || student.last_name
                             ? `${student.first_name || ''} ${student.last_name || ''}`.trim()
                             : null,
-                    avatar_url: student.avatar_url
+                    avatar_url: student.avatar_url,
+                    username: student.username
                 });
             });
         }
@@ -150,70 +160,33 @@ router.get('/users', optionalAuth, async (req, res) => {
 });
 
 // Recherche de hashtags
-router.get('/hashtags', async (req, res) => {
+router.get('/hashtags', optionalAuth, async (req, res) => {
     try {
         const { q: query, limit = 10 } = req.query;
 
-        // Si pas de requête, retourner les hashtags populaires
-        if (!query) {
-            const popularHashtags = [
-                { tag: 'brainet', count: 150 },
-                { tag: 'photographie', count: 120 },
-                { tag: 'creation', count: 95 },
-                { tag: 'communaute', count: 80 },
-                { tag: 'tech', count: 75 },
-                { tag: 'innovation', count: 60 },
-                { tag: 'developpement', count: 55 },
-                { tag: 'programmation', count: 50 },
-                { tag: 'ia', count: 45 },
-                { tag: 'data', count: 40 }
-            ];
-
-            return res.json(popularHashtags.slice(0, parseInt(limit)));
-        }
-
-        // Rechercher les hashtags dans les posts existants
-        const { data: posts, error } = await supabase
-            .from('social_posts')
-            .select('content')
-            .ilike('content', `%#${query}%`)
-            .limit(100); // Limite pour l'analyse
-
-        if (error) {
-            console.error('Erreur recherche hashtags:', error);
-            // Fallback avec hashtags par défaut
-            const defaultHashtags = [
-                'brainet', 'photographie', 'creation', 'communaute', 'tech',
-                'innovation', 'developpement', 'programmation', 'ia', 'data'
-            ].filter(tag => tag.toLowerCase().includes(query.toLowerCase()));
-
-            const results = defaultHashtags.map(tag => ({
-                tag: tag,
-                count: Math.floor(Math.random() * 50) + 10
-            }));
-
-            return res.json(results.slice(0, parseInt(limit)));
-        }
+        // Suggestions come only from content this viewer can actually access.
+        const posts = await socialService.getGlobalFeed(100, 0, req.user?.userId, req.user?.role || 'student');
+        const needle = String(query || '').toLowerCase().replace(/^#/, '');
 
         // Extraire et compter les hashtags
-        const hashtagCounts = {};
-        const hashtagRegex = /#([a-zA-Z0-9_]+)/g;
+        const hashtagCounts = new Map();
+        const hashtagRegex = /#([\p{L}\p{N}_]+)/gu;
 
         posts.forEach(post => {
             let match;
             while ((match = hashtagRegex.exec(post.content)) !== null) {
                 const tag = match[1].toLowerCase();
-                if (tag.includes(query.toLowerCase())) {
-                    hashtagCounts[tag] = (hashtagCounts[tag] || 0) + 1;
+                if (tag.includes(needle)) {
+                    hashtagCounts.set(tag, (hashtagCounts.get(tag) || 0) + 1);
                 }
             }
         });
 
         // Convertir en tableau et trier par popularité
-        const results = Object.entries(hashtagCounts)
+        const results = [...hashtagCounts]
             .map(([tag, count]) => ({ tag, count }))
             .sort((a, b) => b.count - a.count)
-            .slice(0, parseInt(limit));
+            .slice(0, Math.min(50, Math.max(1, Number(limit) || 10)));
 
         res.json(results);
 

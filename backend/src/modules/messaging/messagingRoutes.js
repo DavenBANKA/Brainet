@@ -1,7 +1,9 @@
 import express from 'express';
 import { messagingService } from '../../services/messagingService.js';
 import { authenticateToken } from '../../middleware/auth.js';
-import { resolveCallerIds } from '../../platform/identity.js';
+import { resolveCallerIds, assertSelf } from '../../platform/identity.js';
+import { conversationAccess } from './access.js';
+import { createPrivacyContext, denied } from '../social/privacy.js';
 
 const router = express.Router();
 
@@ -9,6 +11,38 @@ const router = express.Router();
 // (lecture comprise) exigent un token valide. (Auparavant : les conversations
 // et messages de n'importe qui étaient lisibles en fournissant un id.)
 router.use(authenticateToken);
+
+// Ne jamais faire confiance à une identité reçue dans le corps ou l’URL.
+router.use(async (req, res, next) => {
+    try {
+        for (const id of [req.body?.senderId, req.body?.userId1, req.body?.userId, req.query.userId]) {
+            if (id) await assertSelf(req, id);
+        }
+        if (req.body?.senderType && req.body.senderType !== req.user.role) {
+            return res.status(403).json({ error: 'Type de compte non autorisé.' });
+        }
+        if (req.body?.type1 && req.body.type1 !== req.user.role) {
+            return res.status(403).json({ error: 'Type de compte non autorisé.' });
+        }
+        if (req.path === '/conversations/init' && !req.body?.userId1) {
+            return res.status(400).json({ error: 'Identité du demandeur requise.' });
+        }
+        if (req.method === 'POST' && req.path === '/messages') {
+            const participant = await conversationAccess(req, req.body?.conversationId, { sending: true });
+            req.body.senderId = participant.user_id;
+            req.body.senderType = participant.user_type;
+            if (typeof req.body.content !== 'string' || !req.body.content.trim() || req.body.content.length > 20000) {
+                return res.status(400).json({ error: 'Message requis (20 000 caractères maximum).' });
+            }
+        }
+        next();
+    } catch (error) { res.status(error.status || 500).json({ error: error.message }); }
+});
+
+router.param('conversationId', async (req, res, next, conversationId) => {
+    try { await conversationAccess(req, conversationId); next(); }
+    catch (error) { res.status(error.status || 500).json({ error: error.message }); }
+});
 
 // La liste des conversations d'un :userId n'est accessible qu'à ce compte.
 router.param('userId', async (req, res, next, userId) => {
@@ -74,6 +108,10 @@ router.delete('/message/:messageId', async (req, res) => {
 router.post('/conversations/init', async (req, res) => {
     try {
         const { userId1, type1, userId2, type2 } = req.body;
+        if (type2 === 'student') {
+            const privacy = await createPrivacyContext(req.user.userId);
+            if (!await privacy.permits(userId2, 'messages')) throw denied('Ce compte ne permet pas les messages de votre compte.');
+        }
         const conversationId = await messagingService.getOrCreateConversation(userId1, type1, userId2, type2);
         res.json({ conversationId });
     } catch (error) {

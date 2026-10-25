@@ -6,7 +6,8 @@ import { supabase } from '../config/supabase.js';
 import { mediaCompression } from '../services/mediaCompression.js';
 import { cloudflareR2 } from '../services/cloudflareR2Service.js';
 import { videoWatermarkService } from '../services/videoWatermarkService.js';
-import { protectMutations, assertSelf } from '../platform/identity.js';
+import { protectMutations, assertSelf, resolveCallerIds } from '../platform/identity.js';
+import { assertGroupOwner } from '../platform/groupAccess.js';
 
 const router = express.Router();
 
@@ -628,6 +629,10 @@ router.post('/audio', uploadSmall.single('file'), async (req, res) => {
     }
 });
 
+async function requireGroupOwner(req) {
+    await assertGroupOwner(supabase, req.body.groupId, req.user.role, await resolveCallerIds(req));
+}
+
 // Route Upload Community Cover (Groupe)
 router.post('/community-cover', uploadSmall.single('cover'), async (req, res) => {
     try {
@@ -638,7 +643,7 @@ router.post('/community-cover', uploadSmall.single('cover'), async (req, res) =>
             return res.status(400).json({ error: 'Aucun fichier uploadé' });
         }
 
-        console.log(`Traitement cover communauté ${groupId}`);
+        await requireGroupOwner(req);
         
         // Compresser le fichier
         const result = await processAndCompress(file, 'community');
@@ -657,7 +662,8 @@ router.post('/community-cover', uploadSmall.single('cover'), async (req, res) =>
         });
     } catch (error) {
         console.error('Community Cover Upload Error:', error);
-        res.status(500).json({ error: error.message || 'Erreur upload cover communauté' });
+        if (req.file?.path) safeUnlink(req.file.path);
+        res.status(error.status || 500).json({ error: error.message || 'Erreur upload cover communauté' });
     }
 });
 
@@ -671,7 +677,7 @@ router.post('/community-avatar', uploadSmall.single('avatar'), async (req, res) 
             return res.status(400).json({ error: 'Aucun fichier uploadé' });
         }
 
-        console.log(`Traitement avatar communauté ${groupId}`);
+        await requireGroupOwner(req);
         
         // Compresser le fichier
         const result = await processAndCompress(file, 'avatar');
@@ -690,7 +696,8 @@ router.post('/community-avatar', uploadSmall.single('avatar'), async (req, res) 
         });
     } catch (error) {
         console.error('Community Avatar Upload Error:', error);
-        res.status(500).json({ error: error.message || 'Erreur upload avatar communauté' });
+        if (req.file?.path) safeUnlink(req.file.path);
+        res.status(error.status || 500).json({ error: error.message || 'Erreur upload avatar communauté' });
     }
 });
 

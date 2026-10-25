@@ -3,6 +3,7 @@
  * Les robots ne voient pas le JS React : cette page doit être servie par le même domaine que le lien partagé.
  */
 import { supabase } from '../config/supabase.js';
+import { assertPostAccess } from '../modules/social/privacy.js';
 
 const DEFAULT_OG_IMAGE = process.env.OG_DEFAULT_IMAGE || 'https://www.lebrainet.com/blo.png';
 
@@ -91,6 +92,9 @@ async function fetchAuthor(authorId, authorType) {
 }
 
 export async function fetchPostForOg(postId) {
+    // Link preview crawlers are anonymous: never disclose a private post.
+    try { await assertPostAccess(null, postId); }
+    catch (error) { if ([403, 404].includes(error.status)) return null; throw error; }
     const { data: post, error } = await supabase
         .from('social_posts')
         .select('*')

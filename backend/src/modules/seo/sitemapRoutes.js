@@ -1,5 +1,6 @@
 import express from 'express';
 import { supabase } from '../../config/supabase.js';
+import { socialService } from '../../services/socialService.js';
 
 const router = express.Router();
 
@@ -14,17 +15,20 @@ router.get('/sitemap.xml', async (req, res) => {
         const staticPages = [];
 
         // 2. Récupérer les derniers posts publics (limité à 1000 pour éviter de saturer le sitemap)
-        const { data: posts } = await supabase
+        const { data: candidates, error: postError } = await supabase
             .from('social_posts')
-            .select('id, created_at')
+            .select('*')
+            .is('deleted_at', null)
             .order('created_at', { ascending: false })
-            .limit(1000);
+            .limit(200);
+        if (postError) throw postError;
+        const posts = await socialService._enrichPosts(candidates || [], null, 'student');
 
         // 3. Récupérer les profils publics (si on a un flag public, sinon on prend les plus actifs ou tous)
         // Pour l'instant on prend les 500 derniers étudiants créés
         const { data: students } = await supabase
             .from('students')
-            .select('id, created_at')
+            .select('id, created_at, settings, status')
             .order('created_at', { ascending: false })
             .limit(500);
 
@@ -55,7 +59,7 @@ router.get('/sitemap.xml', async (req, res) => {
 
         // Ajouter les profils
         if (students) {
-            students.forEach(student => {
+            students.filter(s => s.settings?.privacy?.visibility !== 'private' && !['banned', 'suspended'].includes(s.status)).forEach(student => {
                 xml += '  <url>\n';
                 xml += `    <loc>${SITE_URL}/dashboard/profile/${student.id}</loc>\n`;
                 xml += `    <lastmod>${new Date(student.created_at).toISOString().split('T')[0]}</lastmod>\n`;

@@ -9,7 +9,7 @@
     "dev": "node --watch src/server.js",
     "dev:utf8": "node --watch src/server.js",
     "start:utf8": "node src/server.js",
-    "test": "node --test src/platform/auth.test.js src/services/referralService.test.js src/modules/admin/admin.test.js src/modules/admin/schema.test.js src/server.test.js",
+    "test": "node --test src/platform/auth.test.js src/platform/groupAccess.test.js src/platform/memberIdentity.test.js src/platform/memberSessions.test.js src/platform/notificationPreferences.test.js src/services/referralService.test.js src/services/pushNotificationService.test.js src/modules/admin/admin.test.js src/modules/admin/schema.test.js src/modules/identity/mobileSchema.test.js src/modules/messaging/access.test.js src/modules/social/privacy.test.js src/modules/social/searchRoutes.test.js src/server.test.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"src/**/*.js\""
@@ -18,7 +18,7 @@
     "@aws-sdk/client-s3": "^3.1027.0",
     "@aws-sdk/s3-request-presigner": "^3.1027.0",
     "@supabase/supabase-js": "^2.39.0",
-    "bcrypt": "^5.1.1",
+    "bcrypt": "npm:bcryptjs@^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
@@ -27,6 +27,7 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",
     "pg": "^8.17.2",
+    "ws": "^8.18.0",
     "pino": "^10.3.1",
     "pino-pretty": "^13.1.3"
   },

@@ -14,8 +14,13 @@ import jwt from 'jsonwebtoken';
 import { config } from '../platform/config.js';
 import { verifyFirebaseToken } from '../platform/firebaseAdmin.js';
 import { logger } from '../platform/logger.js';
+import { createHash } from 'node:crypto';
+import { supabase } from '../config/supabase.js';
+import { findStudent } from '../platform/memberIdentity.js';
+import { assertMemberSession } from '../platform/memberSessions.js';
 
 const JWT_SECRET = config.auth.jwtSecret;
+export const passwordFingerprint = (hash) => createHash('sha256').update(String(hash || '')).digest('hex');
 
 /** Extrait le token « Bearer xxx » de l'en-tête Authorization. */
 function extractToken(req) {
@@ -24,15 +29,30 @@ function extractToken(req) {
 }
 
 /** Vérifie le token et pose req.user, ou renvoie null si invalide. */
-async function resolveUser(token) {
+async function resolveUser(token, allowRegistration = false) {
   // 1. JWT interne (org / admin / étudiant email-mot de passe).
+  let internal;
   try {
-    return jwt.verify(token, JWT_SECRET);
+    internal = jwt.verify(token, JWT_SECRET);
   } catch {
     /* pas un JWT interne valide → on tente Firebase */
   }
+  if (internal) {
+    if (internal.role === 'student') {
+      const member = await findStudent(supabase, String(internal.userId), 'id,uid,password_hash,status');
+      if (!member || ['banned','suspended'].includes(member.status) || internal.passwordVersion !== passwordFingerprint(member.password_hash)) {
+        throw new Error('Session expirée ou révoquée.');
+      }
+      await assertMemberSession(internal);
+    }
+    return internal;
+  }
   // 2. ID token Firebase (vérifié via le SDK admin).
   const decoded = await verifyFirebaseToken(token);
+  const member = await findStudent(supabase, decoded.uid, 'id,uid,status');
+  if ((!member && !allowRegistration) || ['banned', 'suspended'].includes(member?.status)) {
+    throw new Error('Compte indisponible.');
+  }
   return {
     userId: decoded.uid,
     firebaseUid: decoded.uid,
@@ -51,7 +71,7 @@ export const authenticateToken = async (req, res, next) => {
     return res.status(401).json({ error: 'Token requis' });
   }
   try {
-    req.user = await resolveUser(token);
+    req.user = await resolveUser(token, req.method === 'POST' && req.originalUrl?.split('?')[0] === '/api/students/create-from-firebase');
     return next();
   } catch (err) {
     if (err?.code === 'firebase-not-configured') {
@@ -66,6 +86,7 @@ export const authenticateToken = async (req, res, next) => {
  * est fourni, mais laisse passer les requêtes anonymes (ex. flux public).
  */
 export const optionalAuth = async (req, res, next) => {
+  if (req.user) return next();
   const token = extractToken(req);
   if (!token) return next();
   try {

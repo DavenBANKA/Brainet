@@ -11,6 +11,7 @@
  */
 import { supabase } from './db.js';
 import { authenticateToken } from '../middleware/auth.js';
+import { findStudent } from './memberIdentity.js';
 
 /**
  * Renvoie l'ensemble des identifiants qui représentent légitimement l'appelant
@@ -29,11 +30,7 @@ export async function resolveCallerIds(req) {
   // Étudiant : réconcilier id <-> uid.
   if (primary) {
     try {
-      const { data } = await supabase
-        .from('students')
-        .select('id, uid')
-        .or(`id.eq.${primary},uid.eq.${primary}`)
-        .maybeSingle();
+      const data = await findStudent(supabase, primary, 'id, uid');
       if (data?.id) ids.add(String(data.id));
       if (data?.uid) ids.add(String(data.uid));
     } catch {

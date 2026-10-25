@@ -1,4 +1,6 @@
 import { supabase } from '../config/supabase.js';
+import { assertPostAccess } from '../modules/social/privacy.js';
+import { socialService } from './socialService.js';
 
 export const favoritesService = {
     async getFavorites(userId, userType, filter = 'all') {
@@ -17,6 +19,8 @@ export const favoritesService = {
             const favoritesWithDetails = await Promise.all(data.map(async (fav) => {
                 let details = null;
                 if (fav.item_type === 'post') {
+                    try { await assertPostAccess(userId, fav.item_id); }
+                    catch (accessError) { if ([403,404].includes(accessError.status)) return { ...fav, details: null }; throw accessError; }
                     const { data: post } = await supabase
                         .from('social_posts')
                         .select('*')
@@ -42,7 +46,7 @@ export const favoritesService = {
                             post.author = author;
                         }
                     }
-                    details = post;
+                    details = post ? (await socialService._enrichPosts([post], userId, userType))[0] : null;
                 }
 
                 return {
@@ -54,7 +58,7 @@ export const favoritesService = {
             return favoritesWithDetails.filter(f => f.details !== null && (filter !== 'videos' || ['video', 'reel'].includes(f.details.media_type)));
         } catch (error) {
             console.error('Error in getFavorites:', error);
-            return [];
+            throw error;
         }
     },
 

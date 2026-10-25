@@ -61,6 +61,7 @@ import uploadRoutes from './routes/uploadRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
 import pushRoutes from './routes/pushRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
+import memberRoutes from './modules/identity/memberRoutes.js';
 
 // Static uploads
 app.use('/uploads', express.static('public/uploads'));
@@ -81,6 +82,7 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/push', pushRoutes);
 app.use('/api/public', publicRoutes);
+app.use('/api/member', memberRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK' });

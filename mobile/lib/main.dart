@@ -1,0 +1,244 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'core/api.dart';
+import 'core/url_strategy.dart'
+    if (dart.library.js_interop) 'core/url_strategy_web.dart';
+import 'core/session.dart';
+import 'ui/theme.dart';
+import 'ui/widgets.dart';
+import 'features/auth.dart';
+import 'features/home.dart';
+import 'features/onboarding.dart';
+import 'features/verify_email.dart';
+import 'features/feed.dart';
+import 'features/profile.dart';
+import 'features/settings.dart';
+import 'features/notification_target.dart';
+import 'core/push.dart';
+import 'ui/startup_screen.dart';
+
+void main() {
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  configureUrlStrategy();
+  // Android keeps its branded launch screen until the first Flutter frame.
+  // Release that frame only after session restoration, avoiding a second splash.
+  final holdLaunchScreen =
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  if (holdLaunchScreen) binding.deferFirstFrame();
+  runApp(
+    BrainetApp(
+      session: Session(BrainetApi()),
+      onInitialized: holdLaunchScreen ? binding.allowFirstFrame : null,
+    ),
+  );
+}
+
+class BrainetApp extends StatefulWidget {
+  final Session session;
+  final VoidCallback? onInitialized;
+  const BrainetApp({super.key, required this.session, this.onInitialized});
+  @override
+  State<BrainetApp> createState() => _BrainetAppState();
+}
+
+class _BrainetAppState extends State<BrainetApp> with WidgetsBindingObserver {
+  final navigator = GlobalKey<NavigatorState>();
+  bool signedIn = false;
+  final messenger = GlobalKey<ScaffoldMessengerState>();
+  void openPush(PushMessage message) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final context = navigator.currentState?.overlay?.context;
+      if (!mounted ||
+          context == null ||
+          !widget.session.notifications.accepts(message)) {
+        return;
+      }
+      try {
+        final opened = await openNotificationTarget(context, message.data);
+        if (!opened && context.mounted) {
+          await openScreen(context, const NotificationsScreen());
+        }
+      } catch (e) {
+        if (context.mounted) showError(context, e);
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final s = widget.session;
+    if (state == AppLifecycleState.resumed && s.user != null) {
+      s.notifications.restore(
+        s.id,
+        enabled: s.user?['settings']?['notifications']?['enabled'] != false,
+      );
+    }
+  }
+
+  void sessionChanged() {
+    final next = widget.session.user != null;
+    if (signedIn && !next) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) navigator.currentState?.popUntil((route) => route.isFirst);
+      });
+    }
+    signedIn = next;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.session.notifications.onOpen = openPush;
+    widget.session.notifications.onMessage = (message) {
+      messenger.currentState?.showSnackBar(
+        SnackBar(
+          content: Text(message.title),
+          action: SnackBarAction(
+            label: 'Voir',
+            onPressed: () => openPush(message),
+          ),
+        ),
+      );
+    };
+    widget.session.addListener(sessionChanged);
+    initialize();
+  }
+
+  Future<void> initialize() async {
+    try {
+      await widget.session.initialize();
+    } finally {
+      // Also release the native screen when initialization produces an error,
+      // so the user can see the retry action instead of an endless splash.
+      widget.onInitialized?.call();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.session.notifications.onOpen = null;
+    widget.session.notifications.onMessage = null;
+    widget.session.removeListener(sessionChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SessionScope(
+    session: widget.session,
+    child: AnimatedBuilder(
+      animation: widget.session,
+      builder: (context, _) => MaterialApp(
+        title: 'Brainet',
+        navigatorKey: navigator,
+        scaffoldMessengerKey: messenger,
+        onGenerateRoute: (settings) {
+          final uri = Uri.tryParse(settings.name ?? '/');
+          final segments = uri?.pathSegments ?? [];
+          if (uri?.path == '/notifications') {
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (_) =>
+                  const _SharedDestination(kind: 'notifications', id: ''),
+            );
+          }
+          if (segments.length == 2 &&
+              ['post', 'profile'].contains(segments.first)) {
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (_) =>
+                  _SharedDestination(kind: segments.first, id: segments[1]),
+            );
+          }
+          if (uri?.path == '/reset-password') {
+            return MaterialPageRoute(
+              builder: (_) =>
+                  RecoveryScreen(token: uri!.queryParameters['token']),
+              settings: settings,
+            );
+          }
+          if (uri?.path == '/verify-email') {
+            return MaterialPageRoute(
+              builder: (_) =>
+                  VerifyEmailScreen(token: uri!.queryParameters['token'] ?? ''),
+              settings: settings,
+            );
+          }
+          if (uri?.path == '/invite') {
+            return MaterialPageRoute(
+              builder: (_) => AuthScreen(
+                register: true,
+                referralCode: uri!.queryParameters['ref'],
+              ),
+              settings: settings,
+            );
+          }
+          return null;
+        },
+        debugShowCheckedModeBanner: false,
+        theme: brainetTheme(Brightness.light),
+        darkTheme: brainetTheme(Brightness.dark),
+        themeMode: widget.session.themeMode,
+        builder: (context, child) => ColoredBox(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: child,
+            ),
+          ),
+        ),
+        home: widget.session.loading
+            ? const StartupScreen()
+            : widget.session.startupError != null
+            ? Scaffold(
+                body: EmptyState(
+                  title: 'Connexion indisponible',
+                  message: widget.session.startupError!,
+                  action: 'Réessayer',
+                  onAction: widget.session.initialize,
+                ),
+              )
+            : widget.session.user == null
+            ? const WelcomeScreen()
+            : widget.session.needsOnboarding
+            ? const OnboardingScreen()
+            : const HomeScreen(),
+      ),
+    ),
+  );
+}
+
+class _SharedDestination extends StatefulWidget {
+  final String kind, id;
+  const _SharedDestination({required this.kind, required this.id});
+  @override
+  State<_SharedDestination> createState() => _SharedDestinationState();
+}
+
+class _SharedDestinationState extends State<_SharedDestination> {
+  Future<dynamic>? post;
+  @override
+  Widget build(BuildContext context) {
+    final session = SessionScope.of(context);
+    if (session.loading) {
+      return const StartupScreen();
+    }
+    if (session.user == null) return const WelcomeScreen();
+    if (session.needsOnboarding) return const OnboardingScreen();
+    if (widget.kind == 'notifications') return const NotificationsScreen();
+    if (widget.kind == 'profile') return ProfileScreen(userId: widget.id);
+    post ??= session.api.get('/api/social/posts/${widget.id}');
+    return Scaffold(
+      body: AsyncPanel(
+        future: post!,
+        retry: () => setState(
+          () => post = session.api.get('/api/social/posts/${widget.id}'),
+        ),
+        builder: (data) => PostScreen(post: Map<String, dynamic>.from(data)),
+      ),
+    );
+  }
+}

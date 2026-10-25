@@ -1,124 +1,67 @@
-import admin from 'firebase-admin';
+import { admin, initFirebaseAdmin } from '../platform/firebaseAdmin.js';
 import { supabase } from '../config/supabase.js';
+import { findStudent } from '../platform/memberIdentity.js';
+import { assertMemberSession } from '../platform/memberSessions.js';
+import { notificationRecipient } from '../platform/notificationPreferences.js';
 
-let firebaseReady = false;
-
-function initFirebaseAdmin() {
-  if (firebaseReady) return true;
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (!raw || !raw.trim()) {
-    return false;
-  }
-  try {
-    const cred = JSON.parse(raw);
-    if (!admin.apps.length) {
-      admin.initializeApp({
-        credential: admin.credential.cert(cred),
-      });
-    }
-    firebaseReady = true;
-    return true;
-  } catch (e) {
-    console.warn('[push] FIREBASE_SERVICE_ACCOUNT_JSON invalide ou absent — push désactivé:', e.message);
-    return false;
-  }
+const invalidRequest = message => Object.assign(new Error(message), { status: 400 });
+export function validatePushToken(token) {
+  if (typeof token !== 'string' || !token.trim() || token.length > 4096) throw invalidRequest('Jeton de notification invalide.');
+  return token.trim();
 }
 
-/**
- * Résout l’UID Firebase à partir d’un id interne ou uid déjà connu.
- */
-export async function resolveStudentFirebaseUid(rawKey) {
-  if (rawKey === undefined || rawKey === null) return null;
-  const s = String(rawKey).trim();
-  const { data } = await supabase
-    .from('students')
-    .select('uid')
-    .or(`id.eq.${s},uid.eq.${s}`)
-    .maybeSingle();
-  return data?.uid || null;
-}
-
-export async function saveDeviceToken({ studentUid, fcmToken, platform = 'web' }) {
-  if (!studentUid || !fcmToken) {
-    const err = new Error('studentUid et fcmToken requis');
-    err.statusCode = 400;
-    throw err;
-  }
-  const { error } = await supabase.from('push_device_tokens').upsert(
-    {
-      student_uid: studentUid,
-      fcm_token: fcmToken,
-      platform: platform || 'web',
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'fcm_token' }
-  );
+export async function saveDeviceToken({ studentUid, sessionId, fcmToken, platform = 'web' }, db = supabase) {
+  const token = validatePushToken(fcmToken);
+  if (!['web', 'android', 'ios'].includes(platform)) throw invalidRequest('Plateforme invalide.');
+  const member = await findStudent(db, String(studentUid), 'id,status');
+  if (!member || ['banned', 'suspended'].includes(member.status)) throw Object.assign(new Error('Compte indisponible.'), { status: 403 });
+  try { await assertMemberSession({ sid: sessionId, userId: member.id }, db); }
+  catch { throw Object.assign(new Error('Reconnectez-vous pour activer les notifications.'), { status: 401 }); }
+  const { error } = await db.from('push_device_tokens').upsert({
+    student_uid: String(member.id), session_id: sessionId, fcm_token: token, platform,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'fcm_token' });
   if (error) throw error;
   return { ok: true };
 }
 
-export async function removeDeviceToken(fcmToken) {
-  if (!fcmToken) return;
-  await supabase.from('push_device_tokens').delete().eq('fcm_token', fcmToken);
+export async function removeDeviceToken(fcmToken, studentUid, sessionId, db = supabase) {
+  const token = validatePushToken(fcmToken);
+  const member = await findStudent(db, String(studentUid), 'id');
+  if (!member || !sessionId) return;
+  // A late logout from another account/session must not erase its replacement.
+  const { error } = await db.from('push_device_tokens').delete()
+    .eq('fcm_token', token).eq('student_uid', String(member.id)).eq('session_id', sessionId);
+  if (error) throw error;
 }
 
-async function deleteInvalidTokens(tokensToRemove) {
-  if (!tokensToRemove?.length) return;
-  await supabase.from('push_device_tokens').delete().in('fcm_token', tokensToRemove);
-}
-
-/**
- * Envoie une notification push à tous les appareils enregistrés pour un destinataire
- * (même clé que student_notifications.student_id : id ou uid en base).
- */
-export async function notifyStudentPush({ recipientId, title, body, data = {} }) {
-  if (!initFirebaseAdmin()) return;
-  const uid = await resolveStudentFirebaseUid(recipientId);
-  if (!uid) return;
-
-  const { data: rows, error } = await supabase
-    .from('push_device_tokens')
-    .select('fcm_token')
-    .eq('student_uid', uid);
-
-  if (error) {
-    console.warn('[push] lecture tokens:', error.message);
-    return;
-  }
-
-  const tokens = (rows || []).map((r) => r.fcm_token).filter(Boolean);
-  if (!tokens.length) return;
-
-  const dataStrings = {};
-  for (const [k, v] of Object.entries({ ...data, type: data.type || 'alert' })) {
-    if (v === undefined || v === null) dataStrings[k] = '';
-    else dataStrings[k] = String(v);
-  }
-
-  const messaging = admin.messaging();
-  const link =
-    process.env.PUBLIC_APP_URL || process.env.REACT_APP_PUBLIC_URL || 'https://www.lebrainet.com';
-
-  try {
-    const res = await messaging.sendEachForMulticast({
-      tokens,
-      notification: { title: title || 'Brainet', body: body || '' },
-      data: dataStrings,
-      webpush: {
-        fcmOptions: {
-          link: `${link.replace(/\/$/, '')}/dashboard/notifications`,
-        },
-      },
+/** Registered devices must still belong to an active session of this recipient. */
+export async function notifyStudentPush({ recipientId, title, body, data = {} }, { db = supabase, messaging } = {}) {
+  const member = await notificationRecipient(recipientId, data.type, db);
+  if (!member || (!messaging && !initFirebaseAdmin())) return;
+  const { data: rows, error } = await db.from('push_device_tokens')
+    .select('fcm_token,session_id,member_sessions!inner(member_id,revoked_at,expires_at)')
+    .eq('student_uid', String(member.id));
+  if (error) throw error;
+  const tokens = [...new Set((rows || []).filter(row => row.session_id &&
+    String(row.member_sessions?.member_id) === String(member.id) &&
+    !row.member_sessions?.revoked_at && Date.parse(row.member_sessions?.expires_at) > Date.now())
+    .map(row => row.fcm_token).filter(Boolean))];
+  const dataStrings = Object.fromEntries(Object.entries({ ...data, type: data.type || 'alert', recipient_id: member.id })
+    .map(([key, value]) => [key, value == null ? '' : String(value)]));
+  const sender = messaging || admin.messaging();
+  const base = process.env.PUBLIC_SITE_URL || process.env.PUBLIC_APP_URL || process.env.REACT_APP_PUBLIC_URL;
+  for (let offset = 0; offset < tokens.length; offset += 500) {
+    const batch = tokens.slice(offset, offset + 500);
+    const result = await sender.sendEachForMulticast({
+      tokens: batch, notification: { title: title || 'Brainet', body: body || '' }, data: dataStrings,
+      ...(base ? { webpush: { fcmOptions: { link: `${base.replace(/\/$/, '')}/notifications` } } } : {}),
     });
-
-    const invalid = [];
-    res.responses.forEach((r, i) => {
-      if (!r.success && r.error?.code === 'messaging/registration-token-not-registered') {
-        invalid.push(tokens[i]);
-      }
-    });
-    if (invalid.length) await deleteInvalidTokens(invalid);
-  } catch (e) {
-    console.warn('[push] sendEachForMulticast:', e.message);
+    const invalid = result.responses.flatMap((response, index) =>
+      !response.success && ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token'].includes(response.error?.code) ? [batch[index]] : []);
+    if (invalid.length) {
+      const removal = await db.from('push_device_tokens').delete().in('fcm_token', invalid).eq('student_uid', String(member.id));
+      if (removal.error) throw removal.error;
+    }
   }
 }

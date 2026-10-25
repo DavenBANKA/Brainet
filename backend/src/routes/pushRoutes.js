@@ -7,7 +7,7 @@ const router = express.Router();
 /**
  * POST /api/push/register
  * Body: { token: string, platform?: 'web' | 'android' | 'ios' }
- * Enregistre le jeton FCM pour l’étudiant connecté (Firebase UID).
+ * Enregistre le jeton FCM pour le membre et sa session active.
  */
 router.post('/register', authenticateToken, requireStudent, async (req, res) => {
   try {
@@ -21,13 +21,14 @@ router.post('/register', authenticateToken, requireStudent, async (req, res) => 
     }
     await saveDeviceToken({
       studentUid,
+      sessionId: req.user?.sid,
       fcmToken: token.trim(),
       platform: platform || 'web',
     });
     res.json({ ok: true });
   } catch (e) {
     console.error('[POST /push/register]', e);
-    res.status(500).json({ error: e.message || 'Erreur serveur' });
+    res.status(e.status || 500).json({ error: e.status ? e.message : 'Erreur serveur' });
   }
 });
 
@@ -41,11 +42,11 @@ router.delete('/register', authenticateToken, requireStudent, async (req, res) =
     if (!token) {
       return res.status(400).json({ error: 'token requis' });
     }
-    await removeDeviceToken(String(token).trim());
+    await removeDeviceToken(token, req.user?.userId || req.user?.studentId, req.user?.sid);
     res.json({ ok: true });
   } catch (e) {
     console.error('[DELETE /push/register]', e);
-    res.status(500).json({ error: e.message || 'Erreur serveur' });
+    res.status(e.status || 500).json({ error: e.status ? e.message : 'Erreur serveur' });
   }
 });
 

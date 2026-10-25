@@ -2,6 +2,9 @@ import { supabase } from '../config/supabase.js';
 import { studentService } from './studentService.js';
 import { notifyStudentPush } from './pushNotificationService.js';
 import { moderateContent, analyzeSentiment } from './ollamaService.js';
+import { findStudent, publicStudent } from '../platform/memberIdentity.js';
+import { assertPostAccess, createPrivacyContext } from '../modules/social/privacy.js';
+import { notificationRecipient } from '../platform/notificationPreferences.js';
 
 export const socialService = {
     // === READ ===
@@ -33,8 +36,7 @@ export const socialService = {
                     )
                 `)
                 .is('deleted_at', null)
-                .not('media_url', 'ilike', '%parentAlbumId%')
-                .not('media_url', 'ilike', '%frontendAlbumId%')
+                .or('media_url.is.null,and(media_url.not.ilike.*parentAlbumId*,media_url.not.ilike.*frontendAlbumId*)')
                 .order('created_at', { ascending: false })
                 .range(offset, offset + fetchLimit - 1);
 
@@ -46,7 +48,7 @@ export const socialService = {
             if (mediaType === 'reel') {
                 query = query.eq('media_type', 'reel');
             } else if (mediaType === 'moment') {
-                query = query.eq('media_type', 'moment');
+                query = query.eq('media_type', 'moment').gte('created_at', new Date(Date.now() - 86400000).toISOString());
             } else if (mediaType === 'live') {
                 query = query.eq('media_type', 'live');
             } else {
@@ -87,7 +89,7 @@ export const socialService = {
             return this._enrichPosts(posts, viewerId, viewerType, { feedGroupId: groupId || null });
         } catch (err) {
             console.error("Internal socialService error:", err);
-            return [];
+            throw err;
         }
     },
 
@@ -125,7 +127,7 @@ export const socialService = {
     },
 
     async _enrichPosts(posts, viewerId, viewerType, enrichOptions = {}) {
-        const { feedGroupId = null, skipGroupFilter = false } = enrichOptions;
+        const { feedGroupId = null } = enrichOptions;
 
         // 1. Fetch all likes, favorites, and group memberships for this viewer
         let likedPostIds = new Set();
@@ -143,7 +145,7 @@ export const socialService = {
                 if (likesRes.data) likesRes.data.forEach(like => likedPostIds.add(like.post_id));
                 if (favsRes.data) favsRes.data.forEach(fav => bookmarkedPostIds.add(fav.item_id));
 
-                const studentPk = pkRes?.data?.id;
+                const studentPk = pkRes?.data?.id || (await findStudent(supabase, String(viewerId), 'id'))?.id;
                 if (studentPk) {
                     const { data: memberships } = await supabase
                         .from('student_groups')
@@ -165,7 +167,7 @@ export const socialService = {
         const groupsMap = await this._batchFetchGroups(Array.from(allGroupIds));
 
         // 3. Filter posts
-        const filteredPosts = skipGroupFilter ? posts : posts.filter(post => {
+        const groupFilteredPosts = posts.filter(post => {
             // Filter slides
             if (post.media_url) {
                 try {
@@ -177,7 +179,7 @@ export const socialService = {
             if (post.group_id) {
                 // If we are in a specific group feed
                 if (feedGroupId) {
-                    return String(post.group_id) === String(feedGroupId);
+                    return String(post.group_id) === String(feedGroupId) && (groupsMap.get(post.group_id)?.type === 'public' || userGroupIds.has(post.group_id));
                 }
 
                 // If we are in global feed: show if member OR if group is public
@@ -189,6 +191,21 @@ export const socialService = {
             // Post with no group: show only in global feed
             return !feedGroupId;
         });
+        const privacy = await createPrivacyContext(viewerId);
+        const visible = await Promise.all(groupFilteredPosts.map(async post => {
+            if (post.media_type === 'moment' && Date.now() - new Date(post.created_at).getTime() > 86400000) return false;
+            if (post.author_type === 'student' && !await privacy.permits(post.author_id)) return false;
+            if (post.original_post?.author_type === 'student' && !await privacy.permits(post.original_post.author_id)) return false;
+            if (post.original_post?.group_id && groupsMap.get(post.original_post.group_id)?.type !== 'public' && !userGroupIds.has(post.original_post.group_id)) return false;
+            if (post.media_type === 'collab') {
+                try {
+                    const payload = typeof post.media_url === 'string' ? JSON.parse(post.media_url) : post.media_url;
+                    if (!payload?.published && !privacy.ids.includes(String(post.author_id)) && !payload?.collaborators?.some(c => privacy.ids.includes(String(c.id)))) return false;
+                } catch { return false; }
+            }
+            return true;
+        }));
+        const filteredPosts = groupFilteredPosts.filter((post, i) => visible[i]);
 
         // 4. Collect other unique IDs for batching
         const authorIds = new Set();
@@ -219,6 +236,10 @@ export const socialService = {
             if (!post.original_post && post.original_post_id) {
                 post.original_post = missedOriginalsMap.get(post.original_post_id);
             }
+            if (post.original_post_id) {
+                try { await assertPostAccess(viewerId, post.original_post_id); }
+                catch (error) { if ([403, 404].includes(error.status)) return null; throw error; }
+            }
 
             let originalAuthor = null;
             let originalGroup = null;
@@ -246,7 +267,7 @@ export const socialService = {
             };
         }));
 
-        return enrichedPosts;
+        return enrichedPosts.filter(Boolean);
     },
 
     // New batch helpers
@@ -260,10 +281,10 @@ export const socialService = {
             if (!validIds.length) return map;
 
             // Fetch students (by id or uid)
-            const { data: students } = await supabase.from('students').select('*').or(`id.in.(${validIds.join(',')}),uid.in.(${validIds.join(',')})`);
-            (students || []).forEach(s => {
+            const students = await Promise.all(validIds.map(id => findStudent(supabase, String(id))));
+            students.filter(Boolean).forEach(s => {
                 const name = s.first_name ? `${s.first_name} ${s.last_name || ''}`.trim() : s.name;
-                const profile = { ...s, name: name || 'Utilisateur', displayName: name || 'Utilisateur' };
+                const profile = { ...publicStudent(s), name: name || 'Utilisateur', displayName: name || 'Utilisateur' };
                 map.set(s.id, profile);
                 map.set(s.uid, profile);
             });
@@ -271,7 +292,7 @@ export const socialService = {
             // Fetch organizations for missing IDs
             const missingIds = validIds.filter(id => !map.has(id));
             if (missingIds.length) {
-                const { data: orgs } = await supabase.from('organizations').select('*').in('id', missingIds);
+                const { data: orgs } = await supabase.from('organizations').select('id,name,avatar_url,bio,location').in('id', missingIds);
                 (orgs || []).forEach(o => {
                     const profile = { ...o, displayName: o.name };
                     map.set(o.id, profile);
@@ -321,7 +342,13 @@ export const socialService = {
 
         const tryTable = async (tbl, isOrgField) => {
             try {
-                let query = supabase.from(tbl).select('*');
+                if (!isOrgField) {
+                    const member = await findStudent(supabase, String(id));
+                    if (!member) return null;
+                    const profile = publicStudent(member);
+                    return { ...profile, displayName: profile.name };
+                }
+                let query = supabase.from(tbl).select('id,name,avatar_url,bio,location');
 
                 if (isOrgField) {
                     if (!isUuid(id)) return null; // Les orgs ont toujours des UUIDs
@@ -397,13 +424,15 @@ export const socialService = {
         }
 
         if (groupId) {
-            const { data: group } = await supabase
+            const { data: group, error: groupError } = await supabase
                 .from('organization_groups')
                 .select('created_by, who_can_post, type')
                 .eq('id', groupId)
                 .single();
 
-            if (group?.type === 'closed') {
+            if (groupError) throw groupError;
+            if (!group) throw Object.assign(new Error('Groupe introuvable.'), { status: 404 });
+            if (group.type !== 'public') {
                 const member = await studentService.isUserMemberOfGroup(authorId, groupId);
                 if (!member) {
                     throw new Error('Vous devez être membre de ce groupe privé pour publier.');
@@ -411,13 +440,9 @@ export const socialService = {
             }
 
             if (group?.who_can_post === 'admin' && group.created_by) {
-                const { data: cr } = await supabase
-                    .from('students')
-                    .select('uid')
-                    .eq('id', group.created_by)
-                    .maybeSingle();
-                if (cr?.uid && String(cr.uid) !== String(authorId)) {
-                    throw new Error("Seul l'administrateur peut publier dans cet espace (Mode Annonce).");
+                const creator = await findStudent(supabase, String(group.created_by), 'id,uid');
+                if (![creator?.id, creator?.uid, group.created_by].filter(Boolean).map(String).includes(String(authorId))) {
+                    throw Object.assign(new Error("Seul l'administrateur peut publier dans cet espace (Mode Annonce)."), { status: 403 });
                 }
             }
             insertData.group_id = groupId;
@@ -638,7 +663,15 @@ export const socialService = {
     },
 
     // Commenter
-    async addComment(postId, authorId, authorType, content) {
+    async addComment(postId, authorId, authorType, content, parentId = null) {
+        if (typeof content !== 'string' || !content.trim() || content.length > 2000) throw Object.assign(new Error('Le commentaire doit contenir entre 1 et 2 000 caractères.'), { status: 400 });
+        content = content.trim();
+        if (parentId) {
+            const { data: parent, error } = await supabase.from('social_comments').select('id,parent_id').eq('id', parentId).eq('post_id', postId).maybeSingle();
+            if (error) throw error;
+            if (!parent) throw Object.assign(new Error('Le commentaire auquel vous répondez est introuvable.'), { status: 404 });
+            parentId = parent.parent_id || parent.id;
+        }
         // BAN/SUSPENSION CHECK
         await this._checkBanStatus(authorId, authorType, 'commenter');
 
@@ -663,7 +696,8 @@ export const socialService = {
                 post_id: postId,
                 author_id: authorId,
                 author_type: authorType,
-                content
+                content,
+                parent_id: parentId
             })
             .select()
             .single();
@@ -705,6 +739,10 @@ export const socialService = {
 
     // Liker/Unliker un commentaire
     async toggleCommentLike(postId, commentId, userId, userType) {
+        const { data: comment, error: commentError } = await supabase.from('social_comments')
+            .select('id').eq('id', commentId).eq('post_id', postId).maybeSingle();
+        if (commentError) throw commentError;
+        if (!comment) throw Object.assign(new Error('Commentaire introuvable'), { status: 404 });
         const { data: existing } = await supabase
             .from('social_comment_likes')
             .select('id')
@@ -752,8 +790,7 @@ export const socialService = {
 
         if (error) throw error;
 
-        // Décrémenter le compteur (le trigger DB s'en charge normalement, sinon manuellement)
-        await supabase.rpc('decrement_comments_count', { p_post_id: postId }).catch(() => {});
+        // The database DELETE trigger updates the count, including child replies.
 
         return { success: true };
     },
@@ -961,6 +998,9 @@ export const socialService = {
     // Helper technique pour crÉ©er une notification
     async _createNotification(recipientId, type, title, message, actorId = null, resourceId = null, resourceType = null) {
         try {
+            const recipient = await notificationRecipient(recipientId, type);
+            if (!recipient) return false;
+            recipientId = String(recipient.id);
             const { error } = await supabase
                 .from('student_notifications')
                 .insert({

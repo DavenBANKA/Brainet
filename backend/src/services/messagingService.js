@@ -1,5 +1,6 @@
 import { supabase } from '../config/supabase.js';
 import { notifyStudentPush } from './pushNotificationService.js';
+import { notificationRecipient } from '../platform/notificationPreferences.js';
 
 /** Colonnes réelles de `students` (pas de colonne `name` en base). */
 const STUDENT_SEL = 'id, uid, first_name, last_name, avatar_url, email, headline';
@@ -248,6 +249,8 @@ export const messagingService = {
             const recipient = participants?.find(p => String(p.user_id) !== String(senderId));
 
             if (recipient && recipient.user_type === 'student') {
+                const member = await notificationRecipient(recipient.user_id, 'direct_message');
+                if (!member) return message;
                 const senderProf =
                     senderType === 'organization'
                         ? await resolveOrganizationProfile(senderId)
@@ -256,7 +259,7 @@ export const messagingService = {
 
                 const notifBody = `${senderName} vous a envoyé un message : "${content.substring(0, 40)}${content.length > 40 ? '...' : ''}"`;
                 await supabase.from('student_notifications').insert({
-                    student_id: recipient.user_id,
+                    student_id: String(member.id),
                     type: 'direct_message',
                     title: 'Nouveau message privé',
                     message: notifBody,

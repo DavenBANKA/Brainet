@@ -18,7 +18,7 @@ router.get('/:userId/:userType', async (req, res) => {
         const favorites = await favoritesService.getFavorites(userId, userType, filter);
         res.json(favorites);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 

@@ -31,7 +31,7 @@ router.post('/', authenticateToken, async (req, res) => {
             return res.status(400).json({ error: 'Contenu et note requis' });
         }
 
-        const feedback = await feedbackService.createFeedback(req.user.id, {
+        const feedback = await feedbackService.createFeedback(req.user.userId, {
             content,
             rating,
             is_public
@@ -50,7 +50,7 @@ router.post('/', authenticateToken, async (req, res) => {
  */
 router.get('/me', authenticateToken, async (req, res) => {
     try {
-        const feedbacks = await feedbackService.getUserFeedbacks(req.user.id);
+        const feedbacks = await feedbackService.getUserFeedbacks(req.user.userId);
         res.json(feedbacks);
     } catch (error) {
         console.error('Error fetching user feedbacks:', error);

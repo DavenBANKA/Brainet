@@ -26,7 +26,7 @@ const router = express.Router();
  */
 router.get('/feed', authenticateToken, async (req, res) => {
   try {
-    const userId = req.user.uid || req.user.id;
+    const userId = req.user.userId;
     const userType = req.user.role === 'organization' ? 'organization' : 'student';
     const offset = parseInt(req.query.offset) || 0;
     const limit = parseInt(req.query.limit) || 20;
@@ -57,10 +57,10 @@ router.get('/feed', authenticateToken, async (req, res) => {
  * Récupère des suggestions pour un type spécifique
  * Types: 'reel', 'space', 'community'
  */
-router.get('/:type', authenticateToken, async (req, res) => {
+router.get('/:type(reel|space|community)', authenticateToken, async (req, res) => {
   try {
     const { type } = req.params;
-    const userId = req.user.uid || req.user.id;
+    const userId = req.user.userId;
     const userType = req.user.role === 'organization' ? 'organization' : 'student';
     const limit = parseInt(req.query.limit) || 10;
 
@@ -100,7 +100,7 @@ router.get('/:type', authenticateToken, async (req, res) => {
  */
 router.get('/pattern', authenticateToken, async (req, res) => {
   try {
-    const userId = req.user.uid || req.user.id;
+    const userId = req.user.userId;
     const userType = req.user.role === 'organization' ? 'organization' : 'student';
 
     const userProfile = await getUserProfile(userId, userType);
@@ -138,7 +138,7 @@ router.get('/pattern', authenticateToken, async (req, res) => {
  */
 router.post('/pattern/refresh', authenticateToken, async (req, res) => {
   try {
-    const userId = req.user.uid || req.user.id;
+    const userId = req.user.userId;
     const userType = req.user.role === 'organization' ? 'organization' : 'student';
 
     const userProfile = await getUserProfile(userId, userType);

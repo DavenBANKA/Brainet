@@ -1759,6 +1759,103 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
   - `npm test` : 125/125 écrans Figma validés.
 - **Push Effectué** : Code source complet et consolidé poussé sur la branche distante `origin/frontend-web`.
 
+### 10. Audit Exhaustif Backend, Transition Vercel + Neon DB & Plan de Liaison Monorepo (29 Octobre 2026)
+
+#### 1. Contexte & Nouvelle Stratégie d'Hébergement
+- **Indisponibilité temporaire du VPS** : Le déploiement initial Docker/VPS étant temporairement bloqué, la production bascule sur une infrastructure Serverless moderne et haute disponibilité :
+  - **Frontend** : Hébergé sur **Vercel** (Global Edge CDN, SSL automatique, rechargement instantané, zéro maintenance serveur).
+  - **Base de Données** : Hébergée sur **Neon Serverless PostgreSQL** (auto-scaling, branching, connection pooling natif `-pooler` idéal pour le serverless).
+  - **Backend API** : Intégration Serverless Express sur Vercel (monorepo) avec redirection d'API sans CORS, ou alternativement micro-service Node.js sur Railway/Render si des daemons longs ou workers PM2 sont requis.
+  - **Nom de Domaine Personnalisé** : Pointage DNS direct des enregistrements `@` (A/ALIAS) et `www` (CNAME) vers l'infrastructure Vercel pour éliminer toute mention de `.vercel.app`.
+
+---
+
+#### 2. Faisabilité Technique : Héberger Frontend + Backend sur Vercel (Monorepo)
+- **Est-ce faisable techniquement ? OUI.**
+  Vercel supporte nativement l'exécution de fonctions serverless Node.js aux côtés d'une SPA React Vite :
+  - **Structure Monorepo Vercel** :
+    - Dossier `frontend-web/` : Compilé via `npm run build` en bundle statique (`frontend-web/dist`).
+    - Dossier `backend/` ou point d'entrée racine `/api/index.js` : Exporte l'instance Express sous forme de fonction serverless (`export default app`).
+    - Fichier de configuration racine `vercel.json` assurant le routage unifié :
+      ```json
+      {
+        "version": 2,
+        "builds": [
+          { "src": "frontend-web/package.json", "use": "@vercel/static-build", "config": { "distDir": "dist" } },
+          { "src": "backend/src/server.js", "use": "@vercel/node" }
+        ],
+        "routes": [
+          { "src": "/api/(.*)", "dest": "backend/src/server.js" },
+          { "src": "/(.*)", "dest": "frontend-web/$1" }
+        ]
+      }
+      ```
+- **Spécificités et Contraintes Serverless sur Vercel** :
+  1. **Stockage Stateless des Fichiers** : Vercel n'autorise pas l'écriture permanente sur le disque local (`public/uploads/`). **Atout Brainet** : Le backend intègre déjà `cloudflareR2Service.js` (Cloudflare R2 / AWS S3) avec génération d'URLs pré-signées, ce qui est 100 % conforme aux exigences cloud.
+  2. **Connexions PostgreSQL Serverless** : Les fonctions serverless ouvrent et ferment rapidement des connexions. L'utilisation du **Connection Pooler de Neon** (`-pooler.neon.tech`) dans `DATABASE_URL` évite l'épuisement des sockets.
+  3. **Workers d'Arrière-Plan & WebSockets** :
+     - Les scripts daemons en boucle infinie (`notificationWorker.js`, WebSockets natifs purs) ne peuvent pas tourner 24h/24 dans une fonction serverless Vercel (timeout 10s–60s).
+     - **Solution Vercel** : Les notifications et tâches récurrentes sont déclenchées par **Vercel Cron Jobs** (`vercel.json` avec schedule `* * * * *`).
+     - Pour la messagerie en temps réel : bascule sur le polling court / SSE (Server-Sent Events) ou Pusher/Ably.
+
+---
+
+#### 3. Audit Exhaustif du Backend (Comparaison `main` vs `frontend-web`)
+- **Constat Majeur sur l'Historique Git** :
+  - La branche `main` contenait encore les reliquats d'un ancien prototype e-learning (`aiCourseGenerator`, `evaluationService`, `examService`).
+  - La branche `frontend-web` possède **déjà l'architecture modulaire moderne DDD la plus aboutie**, nettoyée de ces dépendances obsolètes et organisée en domaines stricts :
+    - `src/modules/identity/` : Authentification, sessions, hachage bcrypt, gardes de sécurité `assertSelf()`.
+    - `src/modules/social/` : Publications multi-formats, carrousels, likes, commentaires imbriqués, partages, recommandations, système d'abonnements.
+    - `src/modules/messaging/` : Conversations directes, groupes, pièces jointes, messages vocaux.
+    - `src/modules/ai/` : Intégration IA / Ollama / résumés.
+    - `src/modules/seo/` : Balises Open Graph dynamiques pour l'aperçu sur WhatsApp, Twitter, LinkedIn.
+    - `src/modules/admin/` : Console d'administration, modération des signalements, journal d'audit.
+    - `src/services/referralService.js` : Programme de parrainage et remises 10 %.
+    - `src/platform/config.js` : Validation `fail-fast` des variables d'environnement au démarrage.
+
+---
+
+#### 4. Matrice d'Adéquation : Écrans Figma (W-001 à W-125) vs Endpoints Backend
+
+| Lot Figma | Écrans Couverts | Routes Frontend | Endpoints Backend Correspondants | Statut Base & API |
+| :--- | :--- | :--- | :--- | :--- |
+| **Lot 1 : Auth & Démarrage** | W-001 à W-012 | `/welcome`, `/login`, `/register`, `/onboarding` | `POST /api/students/login`<br>`POST /api/students/register`<br>`POST /api/students/verify-email`<br>`POST /api/students/resend-code` | ✅ Prêt dans `studentRoutes.js` et `identity/authRoutes.js`. Table `students` prête. |
+| **Lot 2 : Accueil & Feed** | W-013 à W-025 | `/home`, `/screen/13-25` | `GET /api/social/feed`<br>`GET /api/social/trending`<br>`POST /api/social/posts`<br>`POST /api/social/posts/:id/like`<br>`POST /api/social/posts/:id/comments`<br>`POST /api/social/posts/:id/share` | ✅ Prêt dans `socialRoutes.js`. Tables `social_posts`, `social_likes`, `social_comments`, `social_follows`. |
+| **Lot 3 : Explorer & Recherche** | W-026 à W-031 | `/explore`, `/screen/26-31` | `GET /api/social/search?q=&tab=`<br>`GET /api/social/recommendations` | ✅ Prêt dans `searchRoutes.js`. Recherche full-text PostgreSQL sur profils, communautés et publications. |
+| **Lot 4 : Reels & Vidéos** | W-032 à W-036 | `/reels`, `/screen/32-36` | `GET /api/social/feed?mediaType=video`<br>`POST /api/social/posts/:id/like` | ✅ Prêt. Filtrage par `media_type = 'video'`. Stockage vidéo Cloudflare R2 prêt. |
+| **Lot 5 : Messagerie & Espaces** | W-037 à W-059 | `/messages`, `/screen/37-59` | `GET /api/messages/conversations`<br>`GET /api/messages/conversations/:id/messages`<br>`POST /api/messages/conversations/:id/messages`<br>`POST /api/messages/conversations/direct` | ✅ Prêt dans `messagingRoutes.js` et `messagingService.js`. Tables `conversations`, `messages`. |
+| **Lot 6 : Studio de Création & Combiné** | W-060 à W-087 | `/create`, `/combined`, `/screen/60-87` | `POST /api/upload/presign`<br>`POST /api/social/posts` (avec JSON parts) | ✅ Prêt dans `uploadRoutes.js` et `socialService.js`. Support des médias multiples et métadonnées de cadrage. |
+| **Lot 7 : Profils & Réseau** | W-088 à W-096 | `/profile`, `/profile/:username`, `/screen/88-96` | `GET /api/students/:id`<br>`PUT /api/students/:id`<br>`POST /api/social/follow`<br>`GET /api/social/followers` | ✅ Prêt dans `studentRoutes.js` et `socialService.js`. Colonnes avatar, bannière, bio, followers_count. |
+| **Lot 8 : Paramètres, Sécurité, Badge & Légal** | W-097 à W-125 | `/settings`, `/screen/97-125` | `GET /api/social/referrals/me`<br>`GET /api/students/member/badge/offers`<br>`POST /api/students/member/badge/subscribe`<br>`PUT /api/students/password`<br>`DELETE /api/students/:id` | ✅ Logique parrainage (`referralService.js`), badge et sécurité prête. Tables `referral_codes`, `badge_subscriptions`. |
+
+---
+
+#### 5. Plan d'Action & Déploiement Neon DB
+1. **Création & Provisionnement Neon** :
+   - Créer un projet Neon (ex: `brainet-production`).
+   - Récupérer la chaîne de connexion avec pooler :
+     `DATABASE_URL=postgresql://neondb_owner:***@ep-***-pooler.c-2.aws.neon.tech/neondb?sslmode=require`
+2. **Initialisation du Schéma SQL sur Neon** :
+   - Exécuter la suite ordonnée des scripts SQL (ou le script maître combiné) :
+     1. `backend/FINAL_SETUP.sql` (Tables fondamentales : `students`, `social_posts`, `social_likes`, `social_comments`, `social_follows`, triggers de compteurs).
+     2. `backend/migration_groups_system.sql` (Communautés et espaces de discussion).
+     3. `backend/src/config/messaging_tables.sql` (Messagerie instantanée, conversations et messages).
+     4. `backend/src/config/referral_system.sql` (Programme parrainage, codes promo, remises 10 % et abonnements Badge Brainet).
+     5. `backend/src/config/trending_algorithm.sql` (Calcul des tendances algorithmiques).
+3. **Configuration Vercel** :
+   - Définir les variables d'environnement sur le dashboard Vercel :
+     - `DATABASE_URL` (Chaîne Neon avec pooler)
+     - `JWT_SECRET` (Clé secrète robuste)
+     - `CORS_ORIGINS` (URL du domaine personnalisé)
+     - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`
+4. **Liaison du Nom de Domaine Personnalisé** :
+   - Ajouter le domaine dans **Vercel Settings > Domains**.
+   - Configurer les DNS chez le registrar :
+     - Type `A` ou `ALIAS` pour `@` pointant vers l'IP Anycast Vercel `76.76.21.21`.
+     - Type `CNAME` pour `www` pointant vers `cname.vercel-dns.com`.
+   - Vercel génère et renouvelle le certificat SSL Let's Encrypt automatiquement sous 2 minutes.
+
+
 
 
 

@@ -1,4 +1,4 @@
-import { Check, CircleAlert, KeyRound, LoaderCircle } from 'lucide-react'
+import { Check, CircleAlert, Heart, KeyRound, LoaderCircle, Lock, ShieldCheck } from 'lucide-react'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthShell } from '../components/AuthShell'
@@ -50,17 +50,13 @@ export function LaunchPage() {
 
 export function WelcomePage() {
   return (
-    <AuthShell back={false} wide>
-      <div className="welcome-grid">
-        <div className="welcome-copy">
-          <Title subtitle="Partagez vos idées, découvrez de nouveaux contenus et rejoignez des communautés qui vous ressemblent.">Votre monde. Vos connexions.</Title>
-        </div>
-        <div className="welcome-actions">
-          <Link className="button button--primary" to="/register">Créer un compte</Link>
-          <Link className="button button--secondary" to="/login">Se connecter</Link>
-          <p className="legal-copy">En continuant, vous acceptez les <Link to="/terms">Conditions d’utilisation</Link> et reconnaissez avoir pris connaissance de la <Link to="/terms">Politique de confidentialité</Link>.</p>
-          <a className="help-link" href="#aide">Centre d’aide</a>
-        </div>
+    <AuthShell back={false} compact>
+      <Title subtitle="Partagez vos idées, découvrez de nouveaux contenus et rejoignez des communautés qui vous ressemblent.">Votre monde. Vos connexions.</Title>
+      <div className="welcome-actions">
+        <Link className="button button--primary" to="/register">Créer un compte</Link>
+        <Link className="button button--secondary" to="/login">Se connecter</Link>
+        <p className="legal-copy">En continuant, vous acceptez les <Link to="/terms">Conditions d’utilisation</Link> et reconnaissez avoir pris connaissance de la <Link to="/terms">Politique de confidentialité</Link>.</p>
+        <a className="help-link" href="#aide">Centre d’aide</a>
       </div>
     </AuthShell>
   )
@@ -96,12 +92,17 @@ export function LoginPage() {
 }
 
 export function RegisterPage() {
-  const navigate = useNavigate(); const [error, setError] = useState(''); const [loading, setLoading] = useState(false); const [password, setPassword] = useState('')
+  const navigate = useNavigate(); const [error, setError] = useState(''); const [loading, setLoading] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [accepted, setAccepted] = useState(false)
   const criteria = {
     length: password.length >= 12,
     letters: /[a-z]/.test(password) && /[A-Z]/.test(password),
     complexity: /\d/.test(password) && /[^A-Za-z0-9]/.test(password),
   }
+  const canSubmit = Boolean(email.trim() && Object.values(criteria).every(Boolean) && password === confirmPassword && accepted)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setLoading(true); setError('')
     const data = new FormData(event.currentTarget)
@@ -114,14 +115,14 @@ export function RegisterPage() {
     <AuthShell back={false} compact>
       <Title subtitle="Quelques informations suffisent pour commencer.">Créez votre compte Brainet</Title>
       <form onSubmit={submit} className="form-stack">
-        <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" required />
+        <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="vous@exemple.com" required />
         <PasswordField label="Mot de passe" name="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" placeholder="Créez un mot de passe" minLength={12} required />
         <div className="password-criteria" aria-live="polite"><span className={criteria.length ? 'met' : ''}>{criteria.length ? '✓' : '○'}&nbsp; Au moins 12 caractères</span><span className={criteria.letters ? 'met' : ''}>{criteria.letters ? '✓' : '○'}&nbsp; Une majuscule et une minuscule</span><span className={criteria.complexity ? 'met' : ''}>{criteria.complexity ? '✓' : '○'}&nbsp; Un chiffre et un caractère spécial</span></div>
-        <PasswordField label="Confirmer le mot de passe" name="confirmPassword" autoComplete="new-password" placeholder="Saisissez-le à nouveau" required />
+        <PasswordField label="Confirmer le mot de passe" name="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="Saisissez-le à nouveau" required />
         <details className="referral-option"><summary>J’ai un code de parrainage</summary><Field label="Code de parrainage" name="referralCode" placeholder="Saisissez votre code" /></details>
-        <label className="check"><input type="checkbox" required /><span>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</span></label>
+        <label className="check"><input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required /><span>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</span></label>
         {error && <p className="feedback feedback--error"><CircleAlert size={17} />{error}</p>}
-        <PrimaryButton disabled={loading}>Créer mon compte</PrimaryButton>
+        <PrimaryButton disabled={loading || !canSubmit}>Créer mon compte</PrimaryButton>
         <div className="separator"><span>ou</span></div>
         <GoogleButton onError={setError} />
       </form>
@@ -134,10 +135,13 @@ export function OnboardingPage() {
   const navigate = useNavigate()
   const [status, setStatus] = useState<AsyncState>('idle')
   const [error, setError] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [birthDate, setBirthDate] = useState('')
+  const canContinue = Boolean(firstName.trim() && lastName.trim() && birthDate)
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setStatus('loading'); setError('')
-    const profile = Object.fromEntries(new FormData(event.currentTarget).entries())
-    const birthDate = String(profile.birthDate || '')
     const date = new Date(birthDate)
     const now = new Date()
     let age = now.getFullYear() - date.getFullYear()
@@ -146,6 +150,7 @@ export function OnboardingPage() {
       setStatus('error'); setError('Vous devez indiquer une date valide et avoir au moins 13 ans.'); return
     }
     const registration = JSON.parse(sessionStorage.getItem('brainet_registration') || '{}')
+    const profile = { firstName: firstName.trim(), lastName: lastName.trim(), birthDate }
     try {
       const result = await api<{ token: string; student: { id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/register', {
         method: 'POST',
@@ -164,11 +169,11 @@ export function OnboardingPage() {
     <AuthShell step={1}>
       <Title subtitle="Ces informations nous aident à configurer votre compte.">Faisons connaissance</Title>
       <form onSubmit={submit} className="form-stack">
-        <Field label="Prénom" name="firstName" autoComplete="given-name" placeholder="Votre prénom" hint="Visible sur votre profil" required />
-        <Field label="Nom" name="lastName" autoComplete="family-name" placeholder="Votre nom" hint="Visible sur votre profil" required />
-        <Field label="Date de naissance" name="birthDate" type="date" hint="Privée · Jamais affichée sur votre profil" required />
+        <Field label="Prénom" name="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" placeholder="Votre prénom" hint="Visible sur votre profil" required />
+        <Field label="Nom" name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" placeholder="Votre nom" hint="Visible sur votre profil" required />
+        <Field label="Date de naissance" name="birthDate" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} hint="Privée · Jamais affichée sur votre profil" required />
         {error && <p className="feedback feedback--error" role="alert"><CircleAlert size={17} />{error}</p>}
-        <PrimaryButton disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Créer mon compte</PrimaryButton>
+        <PrimaryButton disabled={status === 'loading' || !canContinue}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Continuer</PrimaryButton>
       </form>
     </AuthShell>
   )
@@ -179,7 +184,11 @@ export function TermsPage() {
   return (
     <AuthShell step={2} compact>
       <Title subtitle="Pour partager et échanger dans un espace respectueux.">Quelques règles avant de commencer</Title>
-      <div className="terms-list"><p><strong>Respecter les autres.</strong><span>Échangez avec bienveillance, même lorsque les points de vue diffèrent.</span></p><p><strong>Garder le contrôle de ses données.</strong><span>Choisissez ce que vous partagez et avec qui vous le partagez.</span></p><p><strong>Partager des contenus conformes aux règles.</strong><span>Contribuez à un espace sûr et respectueux de chacun.</span></p></div>
+      <div className="terms-list">
+        <div className="terms-item"><Heart size={18} className="terms-icon" /><div><strong>Respecter les autres.</strong><span>Échangez avec bienveillance, même lorsque les points de vue diffèrent.</span></div></div>
+        <div className="terms-item"><Lock size={18} className="terms-icon" /><div><strong>Garder le contrôle de ses données.</strong><span>Choisissez ce que vous partagez et avec qui vous le partagez.</span></div></div>
+        <div className="terms-item"><ShieldCheck size={18} className="terms-icon" /><div><strong>Partager des contenus conformes aux règles.</strong><span>Contribuez à un espace sûr et respectueux de chacun.</span></div></div>
+      </div>
       <div className="legal-links"><Link to="/terms">Conditions d’utilisation</Link><Link to="/terms">Politique de confidentialité</Link><Link to="/terms">Règles de la communauté</Link></div>
       <label className="check check--boxed"><input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} /><span>J’accepte les Conditions d’utilisation et la Politique de confidentialité.</span></label>
       <PrimaryButton disabled={!accepted} onClick={() => navigate('/username')}>Accepter et continuer</PrimaryButton>

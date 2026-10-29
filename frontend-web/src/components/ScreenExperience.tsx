@@ -1,50 +1,21 @@
-import { useMemo, useState } from 'react'
-import { ArrowLeft, BadgeCheck, Check, ChevronRight, CircleAlert, GripVertical, Heart, Image, LoaderCircle, MessageCircle, Mic, Play, Search, Send, Share2, Sparkles, Upload, Users } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
-import { screenTitles } from '../data/screens'
-import { screenDetails } from '../data/screenDetails'
-import { HomePublicationScreen } from './HomePublicationScreens'
+import { Navigate } from 'react-router-dom'
+import {
+  CreatePage,
+  ExplorePage,
+  FeedPage,
+  MessagesPage,
+  ProfilePage,
+  ReelsPage,
+  SettingsPage,
+} from '../pages/MainPages'
 
-const demoImages=['city-night','creative-desk','friends-africa','architecture-light','portrait-editorial','ocean-calm']
-
-export function ScreenExperience({id}:{id:number}) {
-  const detail=screenDetails[id]; const navigate=useNavigate(); const [query,setQuery]=useState(''); const [selected,setSelected]=useState(0); const [done,setDone]=useState(false); const [enabled,setEnabled]=useState<Record<number,boolean>>({});
-  const filtered=useMemo(()=>detail?.items.filter(item=>item.toLowerCase().includes(query.toLowerCase()))||[],[detail,query])
-  if(id>=13&&id<=25)return <HomePublicationScreen id={id}/>
-  if(!detail)return <section className="experience-empty"><CircleAlert/><h2>Écran introuvable</h2><button onClick={()=>navigate('/home')}>Retour à l’accueil</button></section>
-  const next=id<125?`/screen/${id+1}`:'/home'
-  function complete(){setDone(true);window.setTimeout(()=>setDone(false),1800)}
-  return <section className={`screen-experience kind-${detail.kind}`} data-screen={`W-${String(id).padStart(3,'0')}`}>
-    <header className="experience-head"><button className="icon-action" onClick={()=>navigate(-1)} aria-label="Retour"><ArrowLeft/></button><div><span>W-{String(id).padStart(3,'0')}</span><h1>{screenTitles[id]}</h1><p>{detail.description}</p></div></header>
-    {detail.kind==='feed'&&<FeedExperience id={id} items={detail.items}/>} 
-    {detail.kind==='viewer'&&<ViewerExperience id={id} items={detail.items}/>} 
-    {detail.kind==='sheet'&&<SheetExperience items={detail.items}/>} 
-    {detail.kind==='search'&&<SearchExperience query={query} setQuery={setQuery} items={filtered}/>} 
-    {detail.kind==='list'&&<ListExperience items={filtered}/>} 
-    {detail.kind==='chat'&&<ChatExperience id={id} items={detail.items}/>} 
-    {detail.kind==='builder'&&<BuilderExperience id={id} items={detail.items} selected={selected} setSelected={setSelected}/>} 
-    {detail.kind==='profile'&&<ProfileExperience id={id} items={detail.items}/>} 
-    {detail.kind==='settings'&&<SettingsExperience items={detail.items} enabled={enabled} setEnabled={setEnabled}/>} 
-    {detail.kind==='form'&&<FormExperience id={id} items={detail.items}/>} 
-    {detail.kind==='commerce'&&<CommerceExperience id={id} items={detail.items} selected={selected} setSelected={setSelected}/>} 
-    {detail.kind==='confirm'&&<ConfirmExperience id={id} items={detail.items}/>} 
-    {detail.kind==='status'&&<StatusExperience items={detail.items}/>} 
-    <footer className="experience-actions">{detail.secondary&&<button className="secondary-action" onClick={()=>navigate(-1)}>{detail.secondary}</button>}{detail.primary&&<button className="primary-action" onClick={complete}>{detail.primary}</button>}<button className="next-screen" onClick={()=>navigate(next)}>Écran suivant <ChevronRight/></button></footer>
-    {done&&<div className="action-toast" role="status"><Check/> Action enregistrée</div>}
-  </section>
+export function ScreenExperience({ id }: { id: number }) {
+  if (id >= 13 && id <= 25) return <FeedPage initialScreen={id} />
+  if (id >= 26 && id <= 31) return <ExplorePage initialScreen={id} />
+  if (id >= 32 && id <= 36) return <ReelsPage initialScreen={id} />
+  if (id >= 37 && id <= 59) return <MessagesPage initialScreen={id} />
+  if (id >= 60 && id <= 87) return <CreatePage initialScreen={id} />
+  if (id >= 88 && id <= 96) return <ProfilePage initialScreen={id} />
+  if (id >= 97 && id <= 125) return <SettingsPage initialScreen={id} />
+  return <Navigate to="/welcome" replace />
 }
-
-function FeedExperience({id,items}:{id:number;items:string[]}){const [liked,setLiked]=useState(false);return <div className="experience-feed"><div className="experience-moments">{['Vous','Ama','Ali','Léa','Koffi'].map((name,index)=><button key={name}><span>{index?name[0]:'+'}</span><small>{name}</small></button>)}</div><article className="experience-post"><div className="experience-author"><span className="avatar">AM</span><div><strong>Ama Mensah <BadgeCheck/></strong><small>@ama.mensah · Aujourd’hui, 18:42</small></div></div>{id===14?<div className="logo-menu"><button>Favoris</button><button>S’abonner au badge</button></div>:id===25?<div className="moment-view"><img src="https://picsum.photos/seed/brainet-moment-full/900/1100" alt="Moment"/><div className="moment-progress"/><p>Une idée simple pour terminer la journée.</p></div>:<><p>Une idée partagée sur Brainet, pensée pour ouvrir une vraie conversation.</p><img src={`https://picsum.photos/seed/brainet-screen-${id}/900/620`} alt="Publication"/><div className="experience-post-actions"><button className={liked?'active':''} onClick={()=>setLiked(!liked)}><Heart/>128</button><button><MessageCircle/>24</button><button><Share2/>Partager</button></div></>}<div className="experience-inline-list">{items.map(x=><span key={x}>{x}</span>)}</div></article></div>}
-
-function ViewerExperience({id,items}:{id:number;items:string[]}){return <div className="experience-viewer"><img src={`https://picsum.photos/seed/viewer-${id}/900/1200`} alt="Média affiché"/><button className="viewer-play"><Play/></button><div className="viewer-copy"><strong>Ama Lawson <BadgeCheck/></strong><p>{items.join(' · ')}</p></div><div className="viewer-rail"><button><Heart/><small>12,8 k</small></button><button><MessageCircle/><small>482</small></button><button><Share2/></button></div></div>}
-function SheetExperience({items}:{items:string[]}){return <div className="experience-sheet"><span className="sheet-handle"/>{items.map((x,i)=><button key={x}><span>{i+1}</span>{x}<ChevronRight/></button>)}</div>}
-function SearchExperience({query,setQuery,items}:{query:string;setQuery:(v:string)=>void;items:string[]}){return <div className="experience-search"><label><Search/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder="Rechercher sur Brainet"/></label><div className="search-tabs"><button className="active">Tout</button><button>Publications</button><button>Personnes</button><button>Communautés</button></div><ListExperience items={items}/></div>}
-function ListExperience({items}:{items:string[]}){return <div className="experience-list">{items.map((x,i)=><button key={x}><span className="avatar">{x.slice(0,2).toUpperCase()}</span><div><strong>{x}</strong><small>{i%2?'Informations mises à jour récemment':'Disponible sur Brainet'}</small></div><ChevronRight/></button>)}</div>}
-function ChatExperience({id,items}:{id:number;items:string[]}){const [draft,setDraft]=useState('');const [sent,setSent]=useState<string[]>([]);if(id===40||id===42||id===43)return <div className="experience-chat"><div className="chat-history"><p className="received">Bonjour, avez-vous vu la nouvelle publication ?</p><p className="sent">Oui, je viens de la découvrir.</p>{sent.map((x,i)=><p className="sent" key={i}>{x}</p>)}</div><div className="chat-compose"><button><Upload/></button><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Écrire un message…"/><button><Mic/></button><button onClick={()=>{if(draft.trim()){setSent([...sent,draft]);setDraft('')}}}><Send/></button></div></div>;return <div className="space-grid experience-spaces">{items.map((x,i)=><button key={x}>{i%3===0?<MessageCircle/>:i%3===1?<Users/>:<Sparkles/>}<strong>{x}</strong><span>Ouvrir <ChevronRight/></span></button>)}</div>}
-function BuilderExperience({id,items,selected,setSelected}:{id:number;items:string[];selected:number;setSelected:(v:number)=>void}){const [text,setText]=useState('');return <div className="experience-builder"><div className="builder-preview">{id===69||id===77?<textarea value={text} onChange={e=>setText(e.target.value)} placeholder="Écrivez votre idée…"/>:<><Image/><strong>Aperçu du contenu</strong><small>Glissez un média ou choisissez-le sur votre appareil.</small><button><Upload/> Choisir un fichier</button></>}</div><div className="builder-options">{items.map((x,i)=><button className={selected===i?'active':''} onClick={()=>setSelected(i)} key={x}>{id===81&&<GripVertical/>}<span>{String(i+1).padStart(2,'0')}</span>{x}<ChevronRight/></button>)}</div></div>}
-function ProfileExperience({id,items}:{id:number;items:string[]}){return <div className="experience-profile"><div className="profile-summary"><span className="profile-avatar">CL</span><div><h2>Camille Laurent <BadgeCheck/></h2><p>@camille.laurent</p><p>Créatrice, curieuse et passionnée par les idées qui rapprochent.</p><div><strong>128</strong> publications · <strong>4,8 k</strong> abonnés · <strong>382</strong> abonnements</div></div></div>{id===90?<div className="profile-grid">{demoImages.map(x=><img key={x} src={`https://picsum.photos/seed/${x}/500/500`} alt="Contenu"/>)}</div>:<ListExperience items={items}/>}</div>}
-function SettingsExperience({items,enabled,setEnabled}:{items:string[];enabled:Record<number,boolean>;setEnabled:(v:Record<number,boolean>)=>void}){return <div className="experience-settings">{items.map((x,i)=><button onClick={()=>setEnabled({...enabled,[i]:!enabled[i]})} key={x}><div><strong>{x}</strong><small>Gérez cette préférence pour votre compte.</small></div><span className={`switch ${enabled[i]?'on':''}`}><i/></span></button>)}</div>}
-function FormExperience({id,items}:{id:number;items:string[]}){return <form className="experience-form" onSubmit={e=>e.preventDefault()}>{id===117&&<label className="form-search"><Search/><input placeholder="Comment pouvons-nous vous aider ?"/></label>}{items.map((x,i)=><label key={x}><span>{x}</span>{i===items.length-1||id===118||id===119?<textarea placeholder={`Saisissez ${x.toLowerCase()}…`}/>:<input placeholder={x}/>}</label>)}<label className="upload-control"><Upload/> Ajouter une pièce jointe<input hidden type="file"/></label></form>}
-function CommerceExperience({id,items,selected,setSelected}:{id:number;items:string[];selected:number;setSelected:(v:number)=>void}){return <div className="experience-commerce"><div className="badge-hero"><BadgeCheck/><span>BADGE BRAINET</span><strong>{id===113?'−10 %':'2 500 FCFA'}</strong><small>{id===113?'Remise de parrainage non cumulable':'par mois'}</small></div><div className="offer-list">{items.map((x,i)=><button className={selected===i?'active':''} onClick={()=>setSelected(i)} key={x}><span>{i===selected?<Check/>:<i/>}</span><div><strong>{x}</strong><small>{id===109?(i?'Validé':'En attente'):'Inclus dans votre parcours Brainet'}</small></div></button>)}</div></div>}
-function ConfirmExperience({id,items}:{id:number;items:string[]}){const [value,setValue]=useState('');return <div className="experience-confirm"><CircleAlert/><h2>{id===123?'Se déconnecter de Brainet ?':'Cette action demande votre confirmation'}</h2><p>Prenez le temps de vérifier les conséquences ci-dessous.</p><ul>{items.map(x=><li key={x}><Check/>{x}</li>)}</ul>{id>=124&&<><label>Mot de passe<input type="password" placeholder="Votre mot de passe"/></label>{id===125&&<label>Confirmation<input value={value} onChange={e=>setValue(e.target.value)} placeholder="Saisissez SUPPRIMER"/></label>}</>}</div>}
-function StatusExperience({items}:{items:string[]}){return <div className="experience-status"><LoaderCircle className="spin"/><h2>Traitement en cours</h2><div>{items.map(x=><p key={x}><Check/>{x}</p>)}</div></div>}

@@ -1855,6 +1855,25 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
      - Type `CNAME` pour `www` pointant vers `cname.vercel-dns.com`.
    - Vercel génère et renouvelle le certificat SSL Let's Encrypt automatiquement sous 2 minutes.
 
+### 11. Restructuration Monorepo Globale sur la Branche Develop (30-31 Octobre 2026)
+- **Objectif** : Unifier l'ensemble des branches éparses (`frontend-web`, `main`, `console-control`, `brainet-mobile`) au sein d'une branche unique **`develop`** avec une arborescence claire, professionnelle et prête pour la production.
+- **Organisation Cible Mise en Place** :
+  - `frontend/web/` : Application Web React 19 + Vite (125 écrans Figma W-001 à W-125, zéro erreur TypeScript, build en 26s).
+  - `frontend/mobile/` : Application Mobile Native (Android & iOS) unifiée issue de `brainet-mobile`.
+  - `frontend/admin-console/` : Console d'administration et de modération sur tablette issue de `console-control`.
+  - `backend/` : API Node.js Express commune, modulaire (Identity, Social, Messaging, AI, Admin, SEO, Cloudflare R2, DB Pool).
+  - `backend/migrations/` : Consolidation des scripts SQL avec `00_master_neon_init.sql` (schéma prêt à coller dans Neon DB) et guide `README.md`.
+  - `infra/` : Scripts de déploiement et services annexes (`gateway`, `media-service`, `infra/scripts/`).
+  - `vercel.json` : Routage Monorepo serverless unifié (`/api/*` vers le backend Express, `/*` vers le build statique `frontend/web/dist`).
+  - `package.json` : Scripts racine unifiés (`npm run build:web`, `npm run dev:web`, `npm run test:backend`, etc.).
+- **Nettoyage Réalisé** :
+  - Élimination des répertoires fantômes orphelins (`mobile-app/`, `mobile-flutter/`, `mobile-react-native/`) et scripts temporaires `.txt`.
+- **Validation** :
+  - `npm --prefix frontend/web run build` : Succès en 26.82s (1 611 modules, 0 erreur).
+  - `npm --prefix frontend/web test` : 125/125 écrans validés.
+  - `npm --prefix backend test` : 22 tests unitaires et d'intégration validés (100% de réussite).
+
+
 
 
 

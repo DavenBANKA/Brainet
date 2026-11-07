@@ -89,6 +89,31 @@ function getMockData<T>(path: string): T {
     const items = filter && filter !== 'all' ? allReports.filter(r => r.type === filter) : allReports
     return { items } as unknown as T
   }
+  if (path.startsWith('/admin/access/roles')) {
+    return {
+      sensitiveActions: [
+        { action: 'admin.create', label: 'Création d’un compte administrateur', requiresReauth: true },
+        { action: 'admin.update_access', label: 'Changement de rôle ou d’état d’un accès', requiresReauth: true },
+      ],
+      roles: [
+        { id: 'super_admin', label: 'Super administrateur', summary: 'Périmètre complet, y compris les comptes administratifs.', limits: ['Seul rôle autorisé à créer ou modifier un accès.', 'Ne peut pas désactiver son propre accès.', 'Ne peut pas retirer le dernier super administrateur actif.'], permissions: ['*'] },
+        { id: 'moderator', label: 'Modération', summary: 'Examine et tranche les signalements publics.', limits: ['Écriture limitée à la modération.', 'Aucun accès aux paiements ni aux comptes administratifs.'], permissions: ['dashboard.read', 'live.read', 'moderation.read', 'moderation.write', 'audit.read'] },
+        { id: 'support_manager', label: 'Assistance', summary: 'Répond aux membres et suit les dossiers.', limits: ['Écriture limitée à l’assistance.', 'Aucun accès à la modération ni aux paiements.'], permissions: ['dashboard.read', 'users.read', 'support.read', 'support.write', 'audit.read'] },
+        { id: 'analyst', label: 'Analyses', summary: 'Consulte et exporte les indicateurs.', limits: ['Aucune action d’écriture hors export des analyses.'], permissions: ['dashboard.read', 'live.read', 'analytics.read', 'analytics.export'] },
+        { id: 'payments_manager', label: 'Paiements', summary: 'Suit paiements, remboursements et parrainage.', limits: ['Écriture limitée aux paiements.', 'Aucun accès à la modération ni aux comptes administratifs.'], permissions: ['dashboard.read', 'payments.read', 'payments.write', 'referrals.read', 'audit.read'] },
+        { id: 'read_only_admin', label: 'Lecture seule', summary: 'Consulte la console sans modifier les données.', limits: ['Aucune permission d’écriture.'], permissions: ['dashboard.read', 'live.read', 'analytics.read', 'moderation.read', 'users.read', 'payments.read', 'referrals.read', 'support.read', 'audit.read', 'health.read'] },
+      ],
+    } as unknown as T
+  }
+  if (path.startsWith('/admin/management/admins')) {
+    return {
+      items: [
+        { id: 'admin-01', name: 'Administrateur Brainet', email: 'admin@brainet.com', role: 'super_admin', status: 'active', created_at: new Date().toISOString() },
+        { id: 'admin-02', name: 'Équipe modération', email: 'moderation@brainet.com', role: 'moderator', status: 'active', created_at: new Date(Date.now() - 86400000).toISOString() },
+        { id: 'admin-03', name: 'Équipe assistance', email: 'support@brainet.com', role: 'support_manager', status: 'suspended', created_at: new Date(Date.now() - 172800000).toISOString() },
+      ],
+    } as unknown as T
+  }
   if (path.match(/\/admin\/management\/[^/]+\/[^/?]+/)) {
     return {
       id: path.split('/').pop() || '1',
@@ -113,6 +138,7 @@ function getMockData<T>(path: string): T {
   if (path.startsWith('/admin/audit')) {
     return {
       items: [
+        { id: 'a0', action: 'admin.update_access', target_type: 'admin', target_id: 'support@brainet.com', reason: 'Passage du compte assistance en lecture seule le temps de l’audit.', created_at: new Date(Date.now() - 30000).toISOString() },
         { id: 'a1', action: 'Connexion administrateur', target_type: 'Session', target_id: 'admin@brainet.com', created_at: new Date(Date.now() - 60000).toISOString() },
         { id: 'a2', action: 'Modération de contenu', target_type: 'Publication', target_id: '#pub-8942', created_at: new Date(Date.now() - 900000).toISOString() },
         { id: 'a3', action: 'Validation de compte', target_type: 'Membre', target_id: 'sophie.laurent@edu.fr', created_at: new Date(Date.now() - 1800000).toISOString() },

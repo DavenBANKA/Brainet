@@ -4,17 +4,9 @@ import { supabase } from '../../config/supabase.js';
 import { authenticateToken, generateToken, requireAdmin } from '../../middleware/auth.js';
 import { adminService } from './service.js';
 import { parseDuration, parsePagination, parsePeriod, requireText } from './validation.js';
+import { ROLE_CATALOG, ROLE_PERMISSIONS, SENSITIVE_ACCESS_ACTIONS, assertProvisionalPassword, isAdminRole } from './roles.js';
 
 const router = express.Router();
-
-const ROLE_PERMISSIONS = Object.freeze({
-  super_admin: ['*'],
-  moderator: ['dashboard.read', 'live.read', 'moderation.read', 'moderation.write', 'audit.read'],
-  support_manager: ['dashboard.read', 'users.read', 'support.read', 'support.write', 'audit.read'],
-  analyst: ['dashboard.read', 'live.read', 'analytics.read', 'analytics.export'],
-  payments_manager: ['dashboard.read', 'payments.read', 'payments.write', 'referrals.read', 'audit.read'],
-  read_only_admin: ['dashboard.read', 'live.read', 'analytics.read', 'moderation.read', 'users.read', 'payments.read', 'referrals.read', 'support.read', 'audit.read', 'health.read'],
-});
 
 const can = (permission) => (req, res, next) => {
   const permissions = ROLE_PERMISSIONS[req.user?.role] || [];
@@ -74,6 +66,11 @@ router.get('/me', handler(async (req) => {
   if (error) throw error;
   return { admin: data, permissions: ROLE_PERMISSIONS[data.role] || [] };
 }));
+
+router.get('/access/roles', handler(() => ({
+  roles: ROLE_CATALOG,
+  sensitiveActions: SENSITIVE_ACCESS_ACTIONS,
+})));
 
 router.get('/search', can('users.read'), handler((req) => adminService.search(req.query.q || '', parsePagination(req.query))));
 
@@ -149,33 +146,92 @@ router.post('/management/support/:id/assign', can('support.write'), handler((req
 router.post('/management/support/:id/replies', can('support.write'), handler((req) => adminService.replySupport({ id: req.params.id, body: requireText(req.body.body, 'Réponse', 10000), adminId: req.user.userId })));
 router.post('/management/support/:id/close', can('support.write'), handler((req) => adminService.setSupportStatus({ id: req.params.id, status: 'closed', adminId: req.user.userId })));
 router.post('/management/support/:id/reopen', can('support.write'), handler((req) => adminService.setSupportStatus({ id: req.params.id, status: 'open', adminId: req.user.userId })));
-router.get('/management/admins', (req, res, next) => req.user.role === 'super_admin' ? next() : res.status(403).json({ error: 'Accès réservé au super administrateur' }), handler((req) => adminService.admins(parsePagination(req.query))));
-router.post('/management/admins', requireRecentReauth, (req, res, next) => req.user.role === 'super_admin' ? next() : res.status(403).json({ error: 'Accès réservé au super administrateur' }), handler(async (req, res) => {
+const superAdminOnly = (req, res, next) => (req.user.role === 'super_admin' ? next() : res.status(403).json({ error: 'Accès réservé au super administrateur' }));
+const ADMIN_STATUSES = ['active', 'suspended', 'disabled'];
+
+function actionPrefix(value) {
+  if (value == null || value === '') return undefined;
+  if (typeof value !== 'string' || !/^[a-z][a-z0-9._]{0,40}$/.test(value)) {
+    const error = new Error('Préfixe d’action invalide');
+    error.status = 400;
+    throw error;
+  }
+  return value;
+}
+
+async function assertAccessChangeAllowed({ actorId, target, updates }) {
+  if (actorId === target.id && updates.status && updates.status !== 'active') {
+    const error = new Error('Vous ne pouvez pas suspendre ou désactiver votre propre accès.');
+    error.status = 409;
+    throw error;
+  }
+  const removesLastSuper = (target.role || 'super_admin') === 'super_admin'
+    && (target.status || 'active') === 'active'
+    && ((updates.role && updates.role !== 'super_admin') || (updates.status && updates.status !== 'active'));
+  if (!removesLastSuper) return;
+  const { count, error } = await supabase.from('super_admins').select('id', { count: 'exact', head: true }).eq('role', 'super_admin').eq('status', 'active');
+  if (error) throw error;
+  if ((count || 0) <= 1) {
+    const locked = new Error('Le dernier super administrateur actif ne peut pas être retiré.');
+    locked.status = 409;
+    throw locked;
+  }
+}
+
+router.get('/management/admins', superAdminOnly, handler((req) => adminService.admins(parsePagination(req.query))));
+router.get('/management/admins/:id', superAdminOnly, handler((req) => adminService.detail('super_admins', req.params.id, 'id,email,name,role,status,last_login_at,created_at,updated_at')));
+router.post('/management/admins', requireRecentReauth, superAdminOnly, handler(async (req) => {
   const role = req.body.role;
-  if (!ROLE_PERMISSIONS[role]) return res.status(400).json({ error: 'Rôle administratif invalide' });
-  const password = requireText(req.body.password, 'Mot de passe provisoire', 500);
+  if (!isAdminRole(role)) {
+    const error = new Error('Rôle administratif invalide');
+    error.status = 400;
+    throw error;
+  }
+  const password = assertProvisionalPassword(requireText(req.body.password, 'Mot de passe provisoire', 500));
+  const reason = requireText(req.body.reason, 'Motif');
   const payload = { email: requireText(req.body.email, 'E-mail', 320).toLowerCase(), name: requireText(req.body.name, 'Nom', 120), role, status: 'active', password_hash: await bcrypt.hash(password, 12) };
   const { data, error } = await supabase.from('super_admins').insert(payload).select('id,email,name,role,status,created_at').single();
   if (error) throw error;
-  await adminService.audit({ adminId: req.user.userId, action: 'admin.create', targetType: 'admin', targetId: data.id, metadata: { role } });
+  await adminService.audit({ adminId: req.user.userId, action: 'admin.create', targetType: 'admin', targetId: data.id, reason, metadata: { role } });
   return data;
 }));
-router.patch('/management/admins/:id', requireRecentReauth, (req, res, next) => req.user.role === 'super_admin' ? next() : res.status(403).json({ error: 'Accès réservé au super administrateur' }), handler(async (req, res) => {
+router.patch('/management/admins/:id', requireRecentReauth, superAdminOnly, handler(async (req) => {
   const updates = {};
   if (req.body.role) {
-    if (!ROLE_PERMISSIONS[req.body.role]) return res.status(400).json({ error: 'Rôle administratif invalide' });
+    if (!isAdminRole(req.body.role)) {
+      const error = new Error('Rôle administratif invalide');
+      error.status = 400;
+      throw error;
+    }
     updates.role = req.body.role;
   }
   if (req.body.status) {
-    if (!['active', 'suspended', 'disabled'].includes(req.body.status)) return res.status(400).json({ error: 'État administratif invalide' });
+    if (!ADMIN_STATUSES.includes(req.body.status)) {
+      const error = new Error('État administratif invalide');
+      error.status = 400;
+      throw error;
+    }
     updates.status = req.body.status;
   }
+  if (!updates.role && !updates.status) {
+    const error = new Error('Aucune modification d’accès');
+    error.status = 400;
+    throw error;
+  }
+  const reason = requireText(req.body.reason, 'Motif');
+  const current = await adminService.detail('super_admins', req.params.id, 'id,role,status');
+  await assertAccessChangeAllowed({ actorId: req.user.userId, target: current, updates });
   const { data, error } = await supabase.from('super_admins').update({ ...updates, updated_at: new Date().toISOString() }).eq('id', req.params.id).select('id,email,name,role,status').single();
   if (error) throw error;
-  await adminService.audit({ adminId: req.user.userId, action: 'admin.update_access', targetType: 'admin', targetId: req.params.id, reason: requireText(req.body.reason, 'Motif'), metadata: updates });
+  await adminService.audit({ adminId: req.user.userId, action: 'admin.update_access', targetType: 'admin', targetId: req.params.id, reason, metadata: updates });
   return data;
 }));
-router.get('/audit', can('audit.read'), handler((req) => adminService.auditLog(parsePagination(req.query), { adminId: req.query.adminId, action: req.query.action, result: req.query.result })));
+router.get('/audit', can('audit.read'), handler((req) => adminService.auditLog(parsePagination(req.query), {
+  adminId: req.query.adminId,
+  action: req.query.action,
+  actionPrefix: actionPrefix(req.query.actionPrefix),
+  result: req.query.result,
+})));
 router.get('/health', can('health.read'), handler(() => adminService.health()));
 router.get('/health/incidents', can('health.read'), handler((req) => adminService.incidents(parsePagination(req.query), req.query.status)));
 router.get('/health/incidents/:id', can('health.read'), handler((req) => adminService.detail('platform_incidents', req.params.id)));

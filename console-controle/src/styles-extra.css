@@ -11,6 +11,24 @@
 html,body,#root{min-height:100%;overflow-x:hidden}body{overflow-y:auto;background:#000;color:#fff}
 .console-content{overflow-x:clip}
 .sheet section{overscroll-behavior:contain}
+.access-view{display:grid;gap:28px}
+.access-block{display:grid;gap:14px}
+.access-block h2,.access-heading h2{margin:0;font-size:18px;font-weight:500}
+.access-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.access-note,.access-empty{margin:0;color:rgba(255,255,255,.66);font-size:13px}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.role-card{padding:16px 18px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03)}
+.role-card h3{margin:0 0 6px;font-size:16px;font-weight:500}
+.role-card p,.role-card li,.sensitive-list{color:rgba(255,255,255,.72);font-size:13px;line-height:1.45}
+.role-card ul{margin:8px 0 0;padding-left:18px}
+.perm-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.perm-list code,.sensitive-list code{font-size:11px;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.08)}
+.sensitive-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.audit-action small{display:block;margin-top:4px;color:rgba(255,255,255,.55);font-size:12px;white-space:normal}
+.access-form-sheet{display:grid;gap:14px;width:min(480px,100%);margin-left:auto;min-height:100%;padding:28px 24px;background:#0c0c0c;border-left:1px solid rgba(255,255,255,.08)}
+.access-form-sheet h2{margin:0;font-size:24px;font-weight:500}
+.access-form-sheet label{display:grid;gap:6px;font-size:13px;color:rgba(255,255,255,.72)}
+.access-form-sheet input,.access-form-sheet select,.access-form-sheet textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#000;color:#fff}
 .settings-sessions{margin-top:40px;display:grid;gap:12px;max-width:560px}
 .settings-sessions h2{font-size:18px;font-weight:500;margin:0}
 .settings-sessions p{margin:0;color:rgba(255,255,255,.72);font-size:13px}

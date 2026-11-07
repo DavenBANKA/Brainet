@@ -43,6 +43,40 @@ test('RBAC admin : un analyste ne peut pas décider une modération', async () =
   }
 });
 
+test('catalogue des rôles : la lecture seule n’a aucune écriture', async () => {
+  const { ROLE_CATALOG, assertProvisionalPassword } = await import('./roles.js');
+  const readOnly = ROLE_CATALOG.find((role) => role.id === 'read_only_admin');
+  assert.ok(readOnly);
+  assert.equal(readOnly.permissions.some((permission) => permission.endsWith('.write') || permission === '*'), false);
+  assert.equal(ROLE_CATALOG.length, 6);
+  assert.throws(() => assertProvisionalPassword('court'), /12 caractères/);
+});
+
+test('RBAC admin : un analyste lit les limites mais pas les comptes', async () => {
+  const token = jwt.sign(
+    { userId: 'admin-test', email: 'analyst@example.test', role: 'analyst', admin: true },
+    process.env.JWT_SECRET,
+    { expiresIn: '5m' }
+  );
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    const roles = await fetch(`http://127.0.0.1:${server.address().port}/api/admin/access/roles`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(roles.status, 200);
+    const body = await roles.json();
+    const moderator = body.roles.find((role) => role.id === 'moderator');
+    assert.equal(moderator.permissions.includes('payments.write'), false);
+    const accounts = await fetch(`http://127.0.0.1:${server.address().port}/api/admin/management/admins`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(accounts.status, 403);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 test('une action critique exige une réauthentification récente', async () => {
   const token = jwt.sign(
     { userId: 'admin-test', email: 'admin@example.test', role: 'super_admin', admin: true },

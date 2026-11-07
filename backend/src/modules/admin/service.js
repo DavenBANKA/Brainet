@@ -309,6 +309,7 @@ export const adminService = {
     let query = q;
     if (filters.adminId) query = query.eq('admin_id', filters.adminId);
     if (filters.action) query = query.eq('action', filters.action);
+    if (filters.actionPrefix) query = query.like('action', `${filters.actionPrefix}%`);
     if (filters.result) query = query.eq('result', filters.result);
     return query;
   }); },

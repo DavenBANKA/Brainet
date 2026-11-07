@@ -14,6 +14,7 @@ Définir `VITE_BRAINET_API_URL` dans `.env` si l'API n'est pas servie sur `http:
 ## Parcours inclus
 
 - accès administrateur, récupération et réauthentification ;
+- gestion des accès (`/acces`) : droits de chaque rôle, comptes administratifs, journal des actions sensibles ;
 - accueil métrique, flux public, analyses, modération et gestion ;
 - recherche globale, audit, préférences et profil ;
 - vues de chargement, absence de données, erreurs et mode agrandi.

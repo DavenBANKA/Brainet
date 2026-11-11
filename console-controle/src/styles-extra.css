@@ -29,6 +29,28 @@ html,body,#root{min-height:100%;overflow-x:hidden}body{overflow-y:auto;backgroun
 .access-form-sheet h2{margin:0;font-size:24px;font-weight:500}
 .access-form-sheet label{display:grid;gap:6px;font-size:13px;color:rgba(255,255,255,.72)}
 .access-form-sheet input,.access-form-sheet select,.access-form-sheet textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#000;color:#fff}
+.rail nav{gap:22px !important}
+.context-nav{gap:14px !important}
+.management-view .filter-row{gap:12px !important}
+.management-view .filter-row button{display:inline-flex !important;align-items:center !important;gap:8px !important}
+.management-view .filter-row button span{background:none !important;border:0 !important;padding:0 !important;border-radius:0 !important;letter-spacing:0 !important;text-transform:none !important;font-size:13px !important;font-weight:500 !important;color:inherit !important}
+.management-view .row--management,.access-view .row--management{border-color:transparent !important;box-shadow:none !important;background:transparent !important;padding:8px 2px !important}
+.management-view .row--management:hover,.access-view .row--management:hover{transform:none !important;background:rgba(255,255,255,.04) !important;border-color:transparent !important}
+.row--management span.sub-role,.row--management span.status-badge{background:none !important;border:0 !important;padding:0 !important;border-radius:0 !important;box-shadow:none !important;letter-spacing:0 !important;text-transform:none !important}
+.row--management .sub-role{font-size:12px !important;font-weight:400 !important;color:rgba(255,255,255,.55) !important}
+.row--management .status-badge.is-active{color:#34d399 !important;font-size:13px !important;font-weight:500 !important}
+.row--management .status-badge.is-other{color:rgba(255,255,255,.55) !important;font-size:13px !important;font-weight:500 !important}
+.subpage-back{display:inline-flex !important;align-items:center !important;gap:6px !important;margin:0 0 8px !important}
+.subpage-actions{justify-content:flex-start !important;gap:16px !important}
+.subpage-actions .primary,.subpage-actions .text-button,.access-heading .primary{display:inline-flex !important;align-items:center !important;gap:8px !important;width:auto !important}
+.subpage-field,.setting-list label{display:grid;gap:8px}
+.setting-list input,.setting-list textarea,.subpage-field textarea{width:100%;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;border-radius:10px;padding:12px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}
+.language-choice{margin:0 !important}
+.settings-sessions{display:grid;gap:12px;margin-top:28px}
+.settings-sessions h2{margin:0;font-size:18px;font-weight:500}
+html[data-motion="reduced"] *{animation:none !important;transition:none !important}
+html[data-density="compact"] .row--management{padding-top:2px !important;padding-bottom:2px !important}
 .settings-sessions{margin-top:40px;display:grid;gap:12px;max-width:560px}
 .settings-sessions h2{font-size:18px;font-weight:500;margin:0}
 .settings-sessions p{margin:0;color:rgba(255,255,255,.72);font-size:13px}

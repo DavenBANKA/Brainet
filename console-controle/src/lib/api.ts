@@ -82,6 +82,7 @@ function getMockData<T>(path: string): T {
       { id: 'r4', target_type: 'Reel', reason: 'Violation de propriété intellectuelle et droits d’auteur', created_at: new Date(Date.now() - 3600000).toISOString(), type: 'reel' },
       { id: 'r5', target_type: 'Moment', reason: 'Contenu éphémère à caractère trompeur ou diffamatoire', created_at: new Date(Date.now() - 5400000).toISOString(), type: 'moment' },
       { id: 'r6', target_type: 'Communauté', reason: 'Espace public diffusant des sollicitations frauduleuses', created_at: new Date(Date.now() - 7200000).toISOString(), type: 'community' },
+      { id: 'r8', target_type: 'Combiné', reason: 'Publication et reel liés signalés pour le même contenu trompeur', created_at: new Date(Date.now() - 9000000).toISOString(), type: 'combined' },
       { id: 'r7', target_type: 'Recours', reason: 'Demande de réexamen suite à restriction temporaire du compte', created_at: new Date(Date.now() - 10800000).toISOString(), type: 'appeals' },
     ]
     const urlParams = new URLSearchParams(path.split('?')[1] || '')

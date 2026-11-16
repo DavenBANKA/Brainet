@@ -83,12 +83,18 @@ function getMockData<T>(path: string): T {
       { id: 'r5', target_type: 'Moment', reason: 'Contenu éphémère à caractère trompeur ou diffamatoire', created_at: new Date(Date.now() - 5400000).toISOString(), type: 'moment' },
       { id: 'r6', target_type: 'Communauté', reason: 'Espace public diffusant des sollicitations frauduleuses', created_at: new Date(Date.now() - 7200000).toISOString(), type: 'community' },
       { id: 'r8', target_type: 'Combiné', reason: 'Publication et reel liés signalés pour le même contenu trompeur', created_at: new Date(Date.now() - 9000000).toISOString(), type: 'combined' },
-      { id: 'r7', target_type: 'Recours', reason: 'Demande de réexamen suite à restriction temporaire du compte', created_at: new Date(Date.now() - 10800000).toISOString(), type: 'appeals' },
     ]
     const urlParams = new URLSearchParams(path.split('?')[1] || '')
     const filter = urlParams.get('type')
     const items = filter && filter !== 'all' ? allReports.filter(r => r.type === filter) : allReports
     return { items } as unknown as T
+  }
+  if (path.startsWith('/admin/moderation/appeals')) {
+    return {
+      items: [
+        { id: 'appeal-1', target_type: 'Recours', message: 'Demande de réexamen suite à une restriction temporaire du compte.', status: 'pending', created_at: new Date(Date.now() - 10800000).toISOString() },
+      ],
+    } as unknown as T
   }
   if (path.startsWith('/admin/access/roles')) {
     return {

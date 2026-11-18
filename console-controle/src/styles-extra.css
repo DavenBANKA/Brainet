@@ -133,6 +133,10 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   box-sizing: border-box !important;
 }
 
+.analytics-view > .context-nav--long {
+  display: none !important;
+}
+
 .topline {
   display: flex !important;
   justify-content: space-between !important;

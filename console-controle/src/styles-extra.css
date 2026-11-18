@@ -133,17 +133,6 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   box-sizing: border-box !important;
 }
 
-.console.console--analytics {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-.console.console--analytics .rail,
-.console.console--analytics .analytics-view > .context-nav--long {
-  display: none !important;
-}
-.console.console--analytics .console-content {
-  grid-column: 1 !important;
-}
-
 .topline {
   display: flex !important;
   justify-content: space-between !important;

@@ -11,18 +11,25 @@ export const clearToken = () => localStorage.removeItem(TOKEN_KEY)
 // TODO: Données statiques / mockées en cas d'absence de backend actif pour tester la maquette Figma
 function getMockData<T>(path: string): T {
   if (path.startsWith('/admin/dashboard/')) {
+    const metric = path.split('?')[0].split('/').pop()
+    if (metric === 'health') {
+      return {
+        updatedAt: new Date().toISOString(),
+        api: { status: 'available' },
+        database: { status: 'available', latencyMs: 42 },
+      } as unknown as T
+    }
+    const seriesByMetric: Record<string, number[]> = {
+      members: [610, 680, 720, 790, 810, 870, 890],
+      account_creations: [92, 104, 116, 121, 119, 130, 142],
+      publications: [410, 455, 502, 530, 570, 610, 640],
+      presence: [530, 620, 710, 680, 790, 840, 890],
+    }
+    const values = seriesByMetric[metric || ''] || []
     return {
+      metric,
       period: '30d',
-      recent: 890,
-      series: [
-        { label: 'J-6', value: 720 },
-        { label: 'J-5', value: 810 },
-        { label: 'J-4', value: 790 },
-        { label: 'J-3', value: 850 },
-        { label: 'J-2', value: 910 },
-        { label: 'J-1', value: 870 },
-        { label: 'Auj', value: 890 },
-      ],
+      series: values.map((value, index) => ({ label: `J-${values.length - index - 1}`, value })),
     } as unknown as T
   }
   if (path.startsWith('/admin/dashboard')) {
@@ -40,26 +47,52 @@ function getMockData<T>(path: string): T {
     } as unknown as T
   }
   if (path.startsWith('/admin/live/contents')) {
+    const allContents = [
+      { id: '1', type: 'post', media_type: 'Publication', author_name: 'Sophie Laurent', caption: 'Lancement du nouveau programme d’innovation avec les étudiants.' },
+      { id: '2', type: 'reel', media_type: 'Reel', author_name: 'Alexandre Dumas', caption: 'Retour vidéo sur le hackathon Brainet 2026.' },
+      { id: '3', type: 'moment', media_type: 'Moment', author_name: 'Camille Martin', caption: 'Session de mentorat collectif en direct dans l’auditorium.' },
+      { id: '4', type: 'memo', media_type: 'Note', author_name: 'Nina Moreau', caption: 'Une ressource partagée avec la communauté.' },
+      { id: '5', type: 'combined', media_type: 'Combiné', author_name: 'Yanis Robert', caption: 'Publication associée à un reel.' },
+      { id: '6', type: 'community', media_type: 'Communauté', author_name: 'Équipe Brainet', caption: 'Nouvelle activité dans une communauté.' },
+      { id: '7', type: 'report', media_type: 'Signalement', author_name: 'Équipe modération', caption: 'Un signalement nécessite un examen.' },
+    ]
+    const filter = new URLSearchParams(path.split('?')[1] || '').get('type')
     return {
-      items: [
-        { id: '1', media_type: 'Publication', author_name: 'Sophie Laurent', caption: 'Lancement du nouveau programme d’innovation avec les étudiants.' },
-        { id: '2', media_type: 'Reel', author_name: 'Alexandre Dumas', caption: 'Retour vidéo sur le hackathon Brainet 2026.' },
-        { id: '3', media_type: 'Moment', author_name: 'Camille Martin', caption: 'Session de mentorat collectif en direct dans l’auditorium.' },
-      ],
+      items: filter && filter !== 'all' ? allContents.filter(item => item.type === filter) : allContents,
     } as unknown as T
   }
   if (path.startsWith('/admin/live/events')) {
+    const allEvents = [
+      { id: 'e1', type: 'community', actor_name: 'Thomas Bernard', message: 'a rejoint la communauté Intelligence Artificielle.', created_at: new Date().toISOString() },
+      { id: 'e2', type: 'post', actor_name: 'Sarah Benali', message: 'a partagé un nouveau projet de recherche.', created_at: new Date(Date.now() - 360000).toISOString() },
+      { id: 'e3', type: 'reel', actor_name: 'Lucas Morel', message: 'a publié un reel sur la vie du campus.', created_at: new Date(Date.now() - 720000).toISOString() },
+      { id: 'e4', type: 'moment', actor_name: 'Camille Martin', message: 'a publié un moment de mentorat.', created_at: new Date(Date.now() - 1080000).toISOString() },
+      { id: 'e5', type: 'memo', actor_name: 'Nina Moreau', message: 'a partagé une note de projet.', created_at: new Date(Date.now() - 1440000).toISOString() },
+      { id: 'e6', type: 'combined', actor_name: 'Yanis Robert', message: 'a publié un contenu combiné.', created_at: new Date(Date.now() - 1800000).toISOString() },
+      { id: 'e7', type: 'report', actor_name: 'Équipe modération', message: 'a reçu un signalement à examiner.', created_at: new Date(Date.now() - 2160000).toISOString() },
+    ]
+    const filter = new URLSearchParams(path.split('?')[1] || '').get('type')
     return {
-      items: [
-        { id: 'e1', actor_name: 'Thomas Bernard', message: 'a rejoint la communauté Intelligence Artificielle.', created_at: new Date().toISOString() },
-        { id: 'e2', actor_name: 'Sarah Benali', message: 'a partagé un nouveau projet de recherche.', created_at: new Date(Date.now() - 360000).toISOString() },
-        { id: 'e3', actor_name: 'Lucas Morel', message: 'a créé un groupe d’entraide mathématiques.', created_at: new Date(Date.now() - 720000).toISOString() },
-      ],
+      items: filter && filter !== 'all' ? allEvents.filter(event => event.type === filter) : allEvents,
     } as unknown as T
   }
   if (path.startsWith('/admin/analytics/')) {
+    const [route, query = ''] = path.split('?')
+    const routeParts = route.split('/')
+    const isComparison = routeParts[routeParts.length - 1] === 'compare'
+    const domain = routeParts[isComparison ? routeParts.length - 2 : routeParts.length - 1] || 'global'
+    const period = new URLSearchParams(query).get('period') || '30d'
+    const domains = ['global', 'growth', 'users', 'engagement', 'retention', 'publications', 'reels-moments', 'combined', 'messaging', 'private-groups', 'communities', 'paid-badge', 'referrals', 'reports', 'performance']
+    const periods = ['24h', '7d', '30d', '3mo', '1y']
+    const offset = (domains.indexOf(domain) + 1) * 3 + (periods.indexOf(period) + 1) * 5
+    const data = [20, 36, 28, 55, 44, 68, 76, 63, 89, 95, 110, 125].map(value => value + offset)
+    if (isComparison) {
+      return { domain, period, current: data, previous: data.map(value => value * 0.76), updatedAt: new Date().toISOString() } as unknown as T
+    }
     return {
-      data: [20, 36, 28, 55, 44, 68, 76, 63, 89, 95, 110, 125],
+      domain,
+      period,
+      data,
       updatedAt: new Date().toISOString(),
     } as unknown as T
   }
@@ -155,12 +188,12 @@ function getMockData<T>(path: string): T {
     } as unknown as T
   }
   if (path.startsWith('/admin/search')) {
-    return {
-      items: [
-        { id: 's1', type: 'Membre', name: 'Alexandre Dumas', email: 'alex@brainet.com' },
-        { id: 's2', type: 'Groupe', name: 'Communauté IA & Design' },
-      ],
-    } as unknown as T
+    const items = [
+      { id: 's1', type: 'Membre', name: 'Alexandre Dumas', email: 'alex@brainet.com' },
+      { id: 's2', type: 'Groupe', name: 'Communauté IA & Design' },
+    ]
+    const query = new URLSearchParams(path.split('?')[1] || '').get('q')?.trim().toLocaleLowerCase('fr')
+    return { items: query ? items.filter(item => `${item.name} ${item.email || ''}`.toLocaleLowerCase('fr').includes(query)) : items } as unknown as T
   }
   if (path.startsWith('/admin/settings/sessions')) {
     return {

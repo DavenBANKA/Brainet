@@ -1,10 +1,10 @@
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Activity, AlertTriangle, BadgeCheck, BarChart3, CalendarRange, ChevronLeft, ChevronRight, ClipboardList, Clock3, Compass, Cpu, CreditCard, Eye,
-  FileText, Files, Film, Fingerprint, Gift, KeyRound, Layers, LayoutGrid, LifeBuoy, LoaderCircle, Lock, LockKeyhole, LogOut, Mail, Maximize2,
-  MessageSquare, Minimize2, Network, Radio, Scale, ScanFace, Search, ShieldAlert,
-  ShieldCheck, SlidersHorizontal, Sparkles, TrendingUp, UserRound, Users, UsersRound, X,
+  AlertTriangle, BadgeCheck, BarChart3, ChevronLeft, ChevronRight, Clock3, CreditCard, Eye,
+  FileText, Film, Gift, KeyRound, Layers, LayoutGrid, LifeBuoy, LoaderCircle, Lock, LockKeyhole, Mail,
+  MessageSquare, Scale, ShieldAlert,
+  ShieldCheck, UserRound, Users, UsersRound, X,
 } from 'lucide-react'
 import { adminLogin, adminReauthenticate, api, authToken, clearToken, type Admin, type ApiError } from './lib/api'
 import { AccessView } from './access'
@@ -20,14 +20,22 @@ type Dashboard = {
 type Item = Record<string, unknown>
 
 const primary = [
-  ['/accueil', Compass, 'nav.home'], ['/flux', Radio, 'nav.live'], ['/analyses', TrendingUp, 'nav.analytics'],
-  ['/moderation', Eye, 'nav.moderation'], ['/gestion', Network, 'nav.management'], ['/acces', Fingerprint, 'nav.access'],
+  ['/accueil', '/brand/figma/nav-home.svg', 'nav.home', 36],
+  ['/flux', '/brand/figma/nav-live.svg', 'nav.live', 36],
+  ['/analyses', '/brand/figma/nav-analytics.svg', 'nav.analytics', 36],
+  ['/moderation', '/brand/figma/nav-moderation.svg', 'nav.moderation', 36],
+  ['/gestion', '/brand/figma/nav-gestion.svg', 'nav.management', 36],
 ] as const
-const secondary = [['/recherche', Search, 'nav.search'], ['/audit', ClipboardList, 'nav.audit'], ['/parametres', SlidersHorizontal, 'nav.settings'], ['/profil', ScanFace, 'nav.profile']] as const
+const secondary = [
+  ['/recherche', '/brand/figma/nav-search.svg', 'nav.search'],
+  ['/audit', '/brand/figma/nav-audit.svg', 'nav.audit'],
+  ['/parametres', '/brand/figma/nav-settings.svg', 'nav.settings'],
+  ['/profil', '/brand/figma/nav-profile.svg', 'nav.profile'],
+] as const
 const analytics = [
   ['global', 'Vue globale'], ['growth', 'Croissance'], ['users', 'Utilisateurs'], ['engagement', 'Engagement'], ['retention', 'Rétention'], ['publications', 'Publications'], ['reels-moments', 'Reels et Moments'], ['combined', 'Combinés'], ['messaging', 'Messagerie'], ['private-groups', 'Groupes privés'], ['communities', 'Communautés'], ['paid-badge', 'Badge payant'], ['referrals', 'Parrainage'], ['reports', 'Signalements'], ['performance', 'Performance technique'],
 ] as const
-function Brand({ small = false }: { small?: boolean }) { return <img className={`brand ${small ? 'brand--small' : ''}`} src="/brand/brainet-mark.png" alt="Brainet" /> }
+function Brand({ small = false }: { small?: boolean }) { return <img className={`brand ${small ? 'brand--small' : ''}`} src="/brand/figma/logo-officiel.png" alt="Brainet" /> }
 function IconButton({ label, children, onClick, active = false }: { label: string; children: ReactNode; onClick?: () => void; active?: boolean }) {
   return <button className={`icon-button ${active ? 'is-active' : ''}`} title={label} aria-label={label} onClick={onClick}>{children}</button>
 }
@@ -47,7 +55,7 @@ export function AccessPage({ mode }: { mode: AccessMode }) {
   const copy = mode === 'login' ? ['Connexion administrateur', 'Accédez à la supervision sécurisée de Brainet.'] : content[mode]
   return <main className="access"><Header/><form className="access-form" onSubmit={submit}><h1>{copy[0]}</h1><p>{copy[1]}</p>{status && <div className="form-status">{status}</div>}<label>Adresse e-mail professionnelle<input autoComplete="email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="nom@entreprise.com" required /></label>{mode !== 'recovery' && <label>Mot de passe<div className="input-with-action"><input autoComplete="current-password" type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••••••" required/><IconButton label="Afficher le mot de passe" onClick={() => setShowPassword(!showPassword)}><Eye size={ICON_SIZE}/></IconButton></div></label>}{mode === 'login' && <label className="check"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}/><span>Rester connecté sur cet appareil</span></label>}<button className="primary" disabled={pending}>{pending ? 'Connexion…' : mode === 'login' ? 'Se connecter' : mode === 'recovery' ? 'Envoyer le lien' : 'Enregistrer le mot de passe'}</button>{mode === 'login' && <><button type="button" className="text-button" onClick={() => navigate('/recuperation')}>Mot de passe oublié ?</button><button type="button" className="text-button" onClick={() => setHelpOpen(true)}>Besoin d’aide ?</button></>}</form>{helpOpen && <div className="sheet"><section><button type="button" className="close" onClick={() => setHelpOpen(false)} aria-label="Fermer"><X size={18} /></button><span>Assistance administrative</span><h2>Centre d’aide</h2><p>Pour toute demande d’accès, de réinitialisation de mot de passe ou d’assistance technique, veuillez contacter l’équipe de sécurité Brainet.</p><small>Contact sécurité : support-admin@brainet.com</small><button type="button" className="primary" onClick={() => setHelpOpen(false)}>Fermer</button></section></div>}</main>
 }
-function Header() { return <header className="access-header"><Brand small/><div><strong>Consol Control</strong><span>Administration · Accès sécurisé</span></div></header> }
+function Header() { return <header className="access-header"><img className="brand-mark" src="/brand/figma/logo-officiel.png" alt="Brainet" width={36} height={36} /><div><strong>Identité et sécurité</strong></div></header> }
 
 export function LaunchPage() {
   const navigate = useNavigate()
@@ -85,46 +93,34 @@ export function ConsolePage() {
   const location = useLocation(); const navigate = useNavigate(); const { t } = useI18n(); const [expanded, setExpanded] = useState(false); const [admin, setAdmin] = useState<Admin | null>(null); const [logoutOpen, setLogoutOpen] = useState(false)
   useEffect(() => { api<{admin: Admin}>('/admin/me').then(x => setAdmin(x.admin)).catch((e: ApiError) => { if (e.status === 401 || e.status === 403) { clearToken(); navigate('/connexion', { replace: true }) } }) }, [navigate])
   const path = location.pathname
-  const identity = visibleIdentity(admin, t)
-  return <main className={`console ${expanded ? 'console--expanded' : ''}`}><aside className="rail"><nav>{primary.map(([to, Icon, label]) => <NavLink key={to} to={to} className={({isActive}) => isActive ? 'rail-link active' : 'rail-link'} title={t(label)}><Icon size={ICON_SIZE}/><span>{t(label)}</span></NavLink>)}</nav></aside><nav className="rail-bottom">{secondary.map(([to, Icon, label]) => <NavLink key={to} to={to} className={({isActive}) => isActive ? 'rail-link active' : 'rail-link'} title={t(label)}><Icon size={ICON_SIZE}/><span>{t(label)}</span></NavLink>)}<button className="rail-link" title={t('nav.logout')} onClick={() => setLogoutOpen(true)}><LogOut size={ICON_SIZE}/><span>{t('nav.logout')}</span></button></nav><section className="console-content"><Topline name={identity.name}/><button className="expand-control" onClick={() => setExpanded(!expanded)} title={expanded ? 'Réduire' : 'Agrandir'}>{expanded ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button>{path.startsWith('/acces') ? <AccessView admin={admin}/> : path.startsWith('/flux') ? <LiveView/> : path.startsWith('/analyses') ? <AnalyticsView/> : path.startsWith('/moderation') ? <ModerationView/> : path.startsWith('/gestion') ? <ManagementView/> : path.startsWith('/recherche') ? <SearchView/> : path.startsWith('/audit') ? <AuditView/> : path.startsWith('/parametres') ? <SettingsView/> : path.startsWith('/profil') ? <ProfileView admin={admin}/> : <HomeView/>}</section>{logoutOpen && <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="logout-title"><section><h2 id="logout-title">{t('logout.title')}</h2><div className="sheet-actions"><button type="button" className="text-button" onClick={() => setLogoutOpen(false)}>{t('logout.cancel')}</button><button type="button" className="primary" onClick={() => { clearToken(); navigate('/connexion') }}>{t('logout.confirm')}</button></div></section></div>}</main>
+  return <main className={`console console--figma ${expanded ? 'console--expanded' : ''}`}><nav className="shell-nav-main">{primary.map(([to, icon, label, size]) => <NavLink key={to} to={to} className={({isActive}) => isActive ? 'rail-link active' : 'rail-link'} title={t(label)}><img src={icon} alt="" width={size} height={size} /><span>{t(label)}</span></NavLink>)}</nav><nav className="shell-nav-bottom">{secondary.map(([to, icon, label]) => <NavLink key={to} to={to} className={({isActive}) => isActive ? 'rail-link active' : 'rail-link'} title={t(label)}><img src={icon} alt="" width={27} height={27} /><span>{t(label)}</span></NavLink>)}<button className="rail-link" title={t('nav.logout')} onClick={() => setLogoutOpen(true)}><img src="/brand/figma/nav-logout.svg" alt="" width={27} height={27} /><span>{t('nav.logout')}</span></button></nav><section className="console-content"><button className="expand-control" onClick={() => setExpanded(!expanded)} title={expanded ? 'Réduire' : 'Agrandir'}><img src="/brand/figma/nav-expand.svg" alt="" width={24} height={24} /></button>{path.startsWith('/acces') ? <AccessView admin={admin}/> : path.startsWith('/flux') ? <LiveView/> : path.startsWith('/analyses') ? <AnalyticsView/> : path.startsWith('/moderation') ? <ModerationView/> : path.startsWith('/gestion') ? <ManagementView/> : path.startsWith('/recherche') ? <SearchView/> : path.startsWith('/audit') ? <AuditView/> : path.startsWith('/parametres') ? <SettingsView/> : path.startsWith('/profil') ? <ProfileView admin={admin}/> : <HomeView/>}</section>{logoutOpen && <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="logout-title"><section><h2 id="logout-title">{t('logout.title')}</h2><div className="sheet-actions"><button type="button" className="text-button" onClick={() => setLogoutOpen(false)}>{t('logout.cancel')}</button><button type="button" className="primary" onClick={() => { clearToken(); navigate('/connexion') }}>{t('logout.confirm')}</button></div></section></div>}</main>
 }
-function Topline({ name }: { name: string }) { return <header className="topline"><div>Consol Control</div><p>{name}</p></header> }
-
-const homeActions = [
-  ['Membres', 'members', Users],
-  ['Nouveaux aujourd’hui', 'account_creations', Sparkles],
-  ['Présence récente', 'presence', Activity],
-  ['Publications aujourd’hui', 'publications', FileText],
-  ['Moyenne quotidienne / 30 j', 'account_creations', BarChart3],
-  ['Nouveaux ce mois', 'account_creations', CalendarRange],
-  ['Publications ce mois', 'publications', Files],
-  ['Santé de la plateforme', 'health', Cpu],
+const homeContext = [
+  ['members', 'Nombre total de membres', '/brand/figma/ctx-members.svg'],
+  ['presence', 'Utilisateurs présents', '/brand/figma/ctx-presence.svg'],
+  ['account_creations', 'Créations de comptes', '/brand/figma/ctx-accounts.svg'],
+  ['publications', 'Publications créées', '/brand/figma/ctx-publications.svg'],
+  ['health', 'Santé de la plateforme', '/brand/figma/ctx-health.svg'],
 ] as const
 
 function HomeView() {
-  const [data, setData] = useState<Dashboard | null>(null); const [active, setActive] = useState(''); const [metric, setMetric] = useState<Item | null>(null); const [metricLoading, setMetricLoading] = useState(false); const [error, setError] = useState<string | null>(null)
+  const [data, setData] = useState<Dashboard | null>(null); const [active, setActive] = useState(''); const [metric, setMetric] = useState<Item | null>(null); const [error, setError] = useState<string | null>(null)
   useEffect(() => { api<Dashboard>('/admin/dashboard').then(setData).catch(e => setError(e.message)) }, [])
-  async function select(label: string, endpoint: string) {
-    setActive(label); setMetric(null); setMetricLoading(true); setError(null)
-    try {
-      const result = await api<Item>(`/admin/dashboard/${endpoint}?period=30d`)
-      const values: Record<string, number | undefined> = {
-        'Membres': data?.members.total,
-        'Nouveaux aujourd’hui': data?.members.newToday,
-        'Présence récente': data?.presence.recent,
-        'Publications aujourd’hui': data?.publications.today,
-        'Moyenne quotidienne / 30 j': data?.accounts.dailyAverage30d,
-        'Nouveaux ce mois': data?.accounts.newThisMonth,
-        'Publications ce mois': data?.publications.thisMonth,
-      }
-      const value = values[label]
-      setMetric(typeof value === 'number' ? { ...result, recent: value } : result)
-    } catch (e) { setError((e as Error).message) } finally { setMetricLoading(false) }
-  }
-  return <div className="home-view"><Status loading={!data && !error} error={error}/>{data && <><div className="corner corner--top-left"><Metric label="Membres" value={data.members.total}/><Metric label="Nouveaux comptes aujourd’hui" value={data.members.newToday}/></div><div className="corner corner--top-right"><Metric label="Utilisateurs présents, dernières minutes" value={data.presence.recent}/><Metric label="Publications créées aujourd’hui" value={data.publications.today}/></div><div className="corner corner--bottom-left"><Metric label="Moyenne des créations / jour, 30 jours" value={data.accounts.dailyAverage30d}/><Metric label="Évolution sur 30 jours" value={data.accounts.changeVsPrevious30d === null ? '—' : `${data.accounts.changeVsPrevious30d}%`}/></div><div className="corner corner--bottom-right"><Metric label="Nouveaux comptes du mois" value={data.accounts.newThisMonth}/><Metric label="Contenus publiés ce mois" value={data.publications.thisMonth}/></div><section className="central-mark">{metricLoading ? <div className="quiet-state">Chargement des données…</div> : metric ? <MetricFocus title={active} data={metric} onClose={() => { setMetric(null); setActive('') }}/> : <Brand/>}</section><nav className="context-nav">{homeActions.map(([label, endpoint, Icon]) => <IconButton key={label} label={label} active={active === label} onClick={() => select(label, endpoint)}><Icon size={18}/></IconButton>)}</nav><time className="updated">Actualisé à {new Date(data.updatedAt).toLocaleTimeString('fr-FR')}</time></>}</div>
+  async function select(endpoint: string) { if (active === endpoint) { setActive(''); setMetric(null); return }; setActive(endpoint); try { setMetric(await api<Item>(`/admin/dashboard/${endpoint}?period=30d`)) } catch (e) { setError((e as Error).message) } }
+  const count = (value: number) => value.toLocaleString('fr-FR')
+  const focus = !data || !active ? null : active === 'members'
+    ? { title: 'Nombre total de membres', value: count(data.members.total), detail: `+${count(data.members.newToday)} aujourd’hui`, positive: true }
+    : active === 'presence'
+      ? { title: 'Utilisateurs présents', value: count(data.presence.recent), detail: `${count(data.publications.today)} publications aujourd’hui`, positive: false }
+      : active === 'account_creations'
+        ? { title: 'Créations de comptes', value: count(data.accounts.dailyAverage30d), detail: data.accounts.changeVsPrevious30d === null ? '—' : `${data.accounts.changeVsPrevious30d > 0 ? '+' : ''}${data.accounts.changeVsPrevious30d.toLocaleString('fr-FR')} % sur 30 jours`, positive: (data.accounts.changeVsPrevious30d ?? 0) >= 0 }
+        : active === 'publications'
+          ? { title: 'Publications créées', value: count(data.publications.today), detail: `${count(data.publications.thisMonth)} ce mois`, positive: false }
+          : { title: 'Santé de la plateforme', value: typeof metric?.recent === 'number' ? count(metric.recent) : '—', detail: 'Période 30 jours', positive: false }
+  return <div className="home-view"><Status loading={!data && !error} error={error}/>{data && <><button type="button" className="corner corner--top-left" onClick={() => select('members')}><Metric label="Membres" value={count(data.members.total)} detail={`${count(data.members.newToday)} nouveaux aujourd’hui`} /></button><button type="button" className="corner corner--top-right" onClick={() => select('presence')}><Metric label="Présence récente" value={count(data.presence.recent)} detail={`${count(data.publications.today)} publications aujourd’hui`} /></button><button type="button" className="corner corner--bottom-left" onClick={() => select('account_creations')}><Metric label="Moyenne quotidienne sur 30 jours" value={`${count(data.accounts.dailyAverage30d)} comptes`} detail={data.accounts.changeVsPrevious30d === null ? '—' : `${data.accounts.changeVsPrevious30d > 0 ? '+' : ''}${data.accounts.changeVsPrevious30d.toLocaleString('fr-FR')} % sur les 30 jours précédents`} positive={data.accounts.changeVsPrevious30d !== null && data.accounts.changeVsPrevious30d >= 0} /></button><button type="button" className="corner corner--bottom-right" onClick={() => select('publications')}><Metric label="Ce mois" value={`${count(data.accounts.newThisMonth)} nouveaux comptes`} detail={`${count(data.publications.thisMonth)} contenus publiés`} /></button><section className="central-mark">{focus ? <MetricFocus title={focus.title} value={focus.value} detail={focus.detail} positive={focus.positive} series={Array.isArray(metric?.series) ? (metric.series as Item[]).map(item => Number(item.value || 0)) : []} /> : <img className="brand-official" src="/brand/figma/logo-officiel.png" alt="Brainet" width={500} height={500} />}</section><nav className="home-context">{homeContext.map(([endpoint, label, icon]) => <button key={endpoint} type="button" className={active === endpoint ? 'is-active' : ''} title={label} aria-label={label} onClick={() => select(endpoint)}><img src={icon} alt="" width={24} height={24} /></button>)}</nav><time className="updated">Actualisé à {new Date(data.updatedAt).toLocaleTimeString('fr-FR')}</time></>}</div>
 }
-function Metric({label, value}: {label:string; value:string|number}) { return <p><span>{label}</span><strong>{value}</strong></p> }
-function MetricFocus({title, data, onClose}: {title:string; data:Item; onClose:()=>void}) { const series = Array.isArray(data.series) ? data.series as Item[] : []; const apiStatus = typeof data.api === 'object' && data.api ? String((data.api as Item).status || 'indisponible') : ''; const databaseStatus = typeof data.database === 'object' && data.database ? String((data.database as Item).status || 'indisponible') : ''; const health = apiStatus || databaseStatus ? `API ${apiStatus} · base de données ${databaseStatus}` : null; return <section className="metric-focus"><button className="close" onClick={onClose}><X size={18}/></button><span>{title}</span><strong>{health || (typeof data.recent === 'number' ? data.recent : series.reduce((sum, d) => sum + Number(d.value || 0), 0).toLocaleString('fr-FR'))}</strong>{series.length > 0 && <Sparkline values={series.map(x => Number(x.value || 0))}/>}<small>{health ? `Contrôle effectué à ${data.updatedAt ? new Date(String(data.updatedAt)).toLocaleTimeString('fr-FR') : '—'}` : `Période analysée : ${String(data.period || '30d')}`}</small></section> }
+function Metric({ label, value, detail, positive = false }: { label: string; value: string; detail: string; positive?: boolean }) { return <p><span>{label}</span><strong>{value}</strong><small className={positive ? 'is-positive' : ''}>{detail}</small></p> }
+function MetricFocus({ title, value, detail, positive, series }: { title: string; value: string; detail: string; positive: boolean; series: number[] }) { return <section className="metric-focus"><span>{title}</span><strong>{value}</strong>{series.length > 0 && <Sparkline values={series} />}<small className={positive ? 'is-positive' : ''}>{detail}</small></section> }
 
 function LiveView() {
   const [contents, setContents] = useState<Item[]>([])

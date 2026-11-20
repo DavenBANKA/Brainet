@@ -635,8 +635,8 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 
 /* Accueil, modération, audit — cadres décoratifs retirés, thème inchangé */
 .brand {
-  opacity: 0.72;
-  filter: brightness(0.78);
+  opacity: 1;
+  filter: none;
 }
 .home-view .context-nav .icon-button {
   background: transparent !important;
@@ -752,6 +752,161 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 .audit-view .row--audit {
   align-items: start !important;
 }
+
+/* Accueil Figma A024 — navigation en verre, logo officiel, métriques libres */
+.console.console--figma {
+  display: block !important;
+  grid-template-columns: none !important;
+  background: #000;
+}
+.console.console--figma .console-content {
+  grid-column: auto !important;
+  width: 100% !important;
+  min-height: 100svh !important;
+  padding: 0 !important;
+}
+.console--figma .view {
+  padding: 56px 48px 128px 140px !important;
+  margin: 0 !important;
+}
+.shell-nav-main,
+.shell-nav-bottom {
+  position: fixed;
+  z-index: 6;
+  display: flex;
+  background: transparent;
+}
+.shell-nav-main {
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+  gap: 12px;
+}
+.shell-nav-bottom {
+  left: 24px;
+  bottom: 18px;
+  flex-direction: row;
+  gap: 12px;
+}
+.shell-nav-main .rail-link,
+.shell-nav-bottom .rail-link {
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 22px !important;
+  width: 64px !important;
+  height: 64px !important;
+  transform: none !important;
+}
+.shell-nav-main .rail-link {
+  width: 84px !important;
+  height: 84px !important;
+  border-radius: 28.5px !important;
+}
+.shell-nav-main .rail-link.active,
+.shell-nav-bottom .rail-link.active {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.shell-nav-main .rail-link img,
+.shell-nav-bottom .rail-link img,
+.expand-control img {
+  display: block;
+}
+.console--figma .expand-control {
+  right: 24px;
+  bottom: 22px;
+  width: 56px;
+  height: 56px;
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 0;
+}
+.console--expanded .shell-nav-main,
+.console--expanded .shell-nav-bottom {
+  display: none;
+}
+.brand-official {
+  width: min(500px, 42vw);
+  height: min(500px, 42vw);
+  object-fit: contain;
+  opacity: 1;
+  filter: none;
+}
+.home-view .corner {
+  max-width: 370px !important;
+  gap: 8px !important;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: inherit;
+  padding: 0;
+}
+.home-view .corner p {
+  gap: 8px !important;
+}
+.home-view .corner span,
+.home-view .corner small {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: rgba(255, 255, 255, 0.66) !important;
+}
+.home-view .corner strong {
+  font-size: 32px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+.home-view .corner--bottom-right strong {
+  font-size: 28px !important;
+}
+.home-view .corner small.is-positive {
+  color: #a8dfc0 !important;
+}
+.home-view .corner--top-left { top: 78px !important; left: 172px !important; }
+.home-view .corner--top-right { top: 78px !important; right: 140px !important; }
+.home-view .corner--bottom-left { bottom: 150px !important; left: 172px !important; }
+.home-view .corner--bottom-right { bottom: 150px !important; right: 140px !important; }
+.home-context {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 4;
+}
+.home-context button {
+  width: 56px;
+  height: 56px;
+  border-radius: 19px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.home-context button.is-active {
+  background: rgba(255, 255, 255, 0.14);
+}
+.home-context img { opacity: 0.66; display: block; }
+.home-view .metric-focus strong {
+  font-size: clamp(64px, 8vw, 96px) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.1 !important;
+}
+.home-view .metric-focus span,
+.home-view .metric-focus small { font-size: 16px !important; color: rgba(255,255,255,.66); }
+.home-view .metric-focus small.is-positive { color: #a8dfc0 !important; }
+.brand-mark { width: 36px; height: 36px; object-fit: contain; filter: none; opacity: 1; }
+.console:has(.home-view) .home-view {
+  min-height: 100svh !important;
+  height: 100svh !important;
+}
 @media (max-width: 720px) {
   .console:has(.home-view),
   .console:has(.home-view) .console-content,
@@ -790,4 +945,11 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   .moderation-view .filter-row {
     gap: 4px 8px !important;
   }
+  .shell-nav-main { left: 8px; gap: 8px; }
+  .shell-nav-main .rail-link { width: 48px !important; height: 48px !important; border-radius: 16px !important; }
+  .shell-nav-bottom { left: 8px; bottom: 8px; gap: 8px; }
+  .shell-nav-bottom .rail-link,
+  .shell-nav-bottom .rail-link { width: 44px !important; height: 44px !important; }
+  .home-view { padding: 12px 12px 88px 64px !important; }
+  .console--figma .view { padding: 24px 16px 96px 64px !important; }
 }

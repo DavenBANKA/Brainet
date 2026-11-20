@@ -1,4 +1,5 @@
 import { Bell, Bookmark, ChevronDown, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { FeedTab, Moment, Post } from '../../data/feed'
 import { feedTabs } from '../../data/feed'
@@ -101,9 +102,10 @@ export function ActionBar() {
 }
 
 /** « Brainet Social / Publication ». */
-export function PostCard({ post }: { post: Post }) {
+export function PostCard({ post, onOpenMedia, variant = 'feed' }: { post: Post; onOpenMedia?: () => void; variant?: 'feed' | 'detail' }) {
+  const [expanded, setExpanded] = useState(false)
   return (
-    <article className="bn-post">
+    <article className={'bn-post' + (variant === 'detail' ? ' bn-post--detail' : '')}>
       <header className="bn-post__header">
         <Avatar person={post.author} size={42} />
         <div className="bn-post__identity">
@@ -124,10 +126,15 @@ export function PostCard({ post }: { post: Post }) {
         {post.text ? <p className="bn-post__text">{post.text}</p> : null}
         {post.quote ? <p className="bn-post__quote">{post.quote}</p> : null}
         {post.excerpt ? <p className="bn-post__excerpt">{post.excerpt}</p> : null}
+        {post.expandable && !expanded ? (
+          <button type="button" className="bn-post__more" onClick={() => setExpanded(true)} aria-expanded={false}>
+            plus
+          </button>
+        ) : null}
         {post.media ? (
-          <div className="bn-post__media">
+          <button type="button" className="bn-post__media" onClick={onOpenMedia} aria-label={`Ouvrir la photo : ${post.media.alt}`}>
             <img src={post.media.src} alt={post.media.alt} loading="lazy" decoding="async" />
-          </div>
+          </button>
         ) : null}
         <ActionBar />
         <p className="bn-post__likes">{post.likedBy}</p>
@@ -139,9 +146,11 @@ export function PostCard({ post }: { post: Post }) {
             {c.text}
           </p>
         ))}
-        <button type="button" className="bn-post__all-comments">
-          Voir tous les commentaires ({post.commentCount})
-        </button>
+        {variant === 'feed' ? (
+          <button type="button" className="bn-post__all-comments">
+            Voir tous les commentaires ({post.commentCount})
+          </button>
+        ) : null}
         <p className="bn-post__date">{post.date}</p>
       </div>
     </article>

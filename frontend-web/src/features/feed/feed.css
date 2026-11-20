@@ -241,8 +241,22 @@
   line-height: 23px;
 }
 
+.bn-post__more {
+  width: 72px;
+  height: 44px;
+  border: 1px solid var(--texte-principal);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: normal;
+  /* Libellé collé en haut du cadre, comme dans la maquette */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
 .bn-post__media {
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: center;
   height: 300px;
@@ -440,4 +454,63 @@
   .bn-post__media img {
     height: auto;
   }
+}
+
+/* W-014 — menu du logo : 272 × 124, centré sous le logo (y 76) */
+.bn-logo-menu {
+  top: 76px;
+  left: calc(50% - 136px);
+  width: 272px;
+}
+
+/* ───────── W-017 — Détail de publication ───────── */
+.bn-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 0 40px;
+}
+
+.bn-detail__back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+}
+
+.bn-detail__title {
+  font-size: 22px;
+  line-height: normal;
+}
+
+.bn-detail__footer {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.bn-post--detail .bn-post__media {
+  height: 280px;
+}
+
+.bn-post--detail .bn-post__media img {
+  object-fit: cover;
+}
+
+.bn-discussion {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+  padding: 36px 28px 24px 0;
+}
+
+.bn-discussion__title {
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.bn-discussion__spacer {
+  flex: 1 0 0;
+  min-height: 1px;
 }

@@ -21,6 +21,8 @@ export type Post = {
   text?: string
   quote?: string
   excerpt?: string
+  /** Texte tronqué : bouton « plus » 72 × 44 (W-015). */
+  expandable?: boolean
   media?: PostMedia
   likedBy: string
   caption: string
@@ -73,6 +75,16 @@ export const feedPosts: Post[] = [
   },
 ]
 
+/** W-015 — lecture du fil : publication texte tronquée avec « plus ». */
+export const readingPosts: Post[] = [{ ...feedPosts[1], expandable: true }]
+
+export const viewerMedia = {
+  src: '/media/photos/cape-coast-full.png',
+  alt: 'Pirogues et village côtier à Cape Coast',
+  caption: 'Cape Coast, Ghana · Photo par Ama Mensah',
+  position: '1 / 4',
+}
+
 export const suggestedAccounts = [
   { person: people.lea, subtitle: 'Écriture & idées' },
   { person: people.malik, subtitle: 'Photographie' },
@@ -89,3 +101,21 @@ export const recommendedCommunities = [
   { name: 'Regards du monde', meta: 'Photographie · 2,4 k membres' },
   { name: 'Écriture & idées', meta: 'Création · 860 membres' },
 ]
+
+export type Comment = { id: string; author: Person; text: string; meta: string; reply?: boolean }
+
+/** W-017 — Discussion d’une publication. */
+export const postComments: Comment[] = [
+  { id: 'c1', author: people.lea, text: 'Cette lumière est incroyable. Merci pour ce regard.', meta: 'Il y a 12 min    J’aime 4    Répondre' },
+  { id: 'c2', author: people.malik, text: 'On entend presque la mer. C’est où exactement ?', meta: 'Il y a 12 min    J’aime 4    Répondre' },
+  { id: 'c3', author: people.ama, text: 'À Cape Coast, tout près du port. ✨', meta: 'Il y a 12 min    J’aime 4    Répondre', reply: true },
+  { id: 'c4', author: people.sofia, text: 'Un magnifique début de journée.', meta: 'Il y a 12 min    J’aime 4    Répondre' },
+]
+
+export const detailPost: Post = {
+  ...feedPosts[0],
+  media: { src: '/media/photos/cape-coast-detail.png', alt: 'Pirogues alignées sur la plage de Cape Coast' },
+  topComments: [],
+}
+
+export const detailFooter = 'Avec Léa Martin · Cape Coast, Ghana · Abonnement payant'

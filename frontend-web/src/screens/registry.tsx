@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { HomeFeed } from './home/HomeFeed'
+import { PostDetail } from './home/PostDetail'
 
 /**
  * Registre des écrans du Figma (W-001 → W-125).
@@ -8,4 +9,8 @@ import { HomeFeed } from './home/HomeFeed'
  */
 export const screens: Record<number, { title: string; component: ComponentType }> = {
   13: { title: 'Fil d’actualité', component: HomeFeed },
+  14: { title: 'Menu du logo', component: () => <HomeFeed overlay="logo-menu" /> },
+  15: { title: 'Lecture du fil', component: () => <HomeFeed variant="reading" /> },
+  16: { title: 'Visionneuse photo et vidéo', component: () => <HomeFeed overlay="viewer" /> },
+  17: { title: 'Détail d’une publication', component: PostDetail },
 }

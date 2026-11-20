@@ -253,3 +253,54 @@
     color: var(--texte-principal);
   }
 }
+
+/* ── Variante « détail » (W-017) : colonne 680 px à 264 px, discussion 472 px collée à droite ── */
+.bn-app--detail .bn-main {
+  width: 680px;
+  margin-left: 264px;
+}
+
+.bn-app--detail .bn-aside {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: auto;
+  width: 472px;
+  height: 100vh;
+  padding: 0;
+  overflow-y: auto;
+}
+
+@media (max-width: 1439px) {
+  .bn-app--detail .bn-main {
+    width: auto;
+    margin-left: 104px;
+    margin-right: 496px;
+  }
+}
+
+@media (max-width: 1147px) {
+  .bn-app--detail .bn-main {
+    margin-right: 24px;
+  }
+
+  .bn-app--detail .bn-aside {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0 24px 0 104px;
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-app--detail .bn-main,
+  .bn-app--detail .bn-aside {
+    margin: 0;
+    padding: 0 16px;
+  }
+
+  .bn-app--detail .bn-aside {
+    padding-bottom: 88px;
+  }
+}

@@ -1,5 +1,44 @@
 [
-  { "id": "W013-1440", "path": "/screen/13", "width": 1440, "height": 1024 },
-  { "id": "W013-1280", "path": "/screen/13", "width": 1280, "height": 832 },
-  { "id": "W013-1024", "path": "/screen/13", "width": 1024, "height": 768 }
+  {
+    "id": "W013-1440",
+    "path": "/screen/13",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-1280",
+    "path": "/screen/13",
+    "width": 1280,
+    "height": 832
+  },
+  {
+    "id": "W013-1024",
+    "path": "/screen/13",
+    "width": 1024,
+    "height": 768
+  },
+  {
+    "id": "W014-1440",
+    "path": "/screen/14",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W015-1440",
+    "path": "/screen/15",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W016-1440",
+    "path": "/screen/16",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W017-1440",
+    "path": "/screen/17",
+    "width": 1440,
+    "height": 1024
+  }
 ]

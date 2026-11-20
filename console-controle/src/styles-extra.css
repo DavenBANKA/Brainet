@@ -16,16 +16,16 @@ html,body,#root{min-height:100%;overflow-x:hidden}body{overflow-y:auto;backgroun
 .access-block h2,.access-heading h2{margin:0;font-size:18px;font-weight:500}
 .access-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .access-note,.access-empty{margin:0;color:rgba(255,255,255,.66);font-size:13px}
-.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.role-card{padding:16px 18px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03)}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.role-card{padding:18px 0;border:0;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0;background:transparent}
 .role-card h3{margin:0 0 6px;font-size:16px;font-weight:500}
 .role-card p,.role-card li,.sensitive-list{color:rgba(255,255,255,.72);font-size:13px;line-height:1.45}
 .role-card ul{margin:8px 0 0;padding-left:18px}
 .perm-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.perm-list code,.sensitive-list code{font-size:11px;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.08)}
+.perm-list code,.sensitive-list code{font-size:11px;padding:4px 0;border-radius:0;background:transparent;color:rgba(255,255,255,.65)}
 .sensitive-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .audit-action small{display:block;margin-top:4px;color:rgba(255,255,255,.55);font-size:12px;white-space:normal}
-.access-form-sheet{display:grid;gap:14px;width:min(480px,100%);margin-left:auto;min-height:100%;padding:28px 24px;background:#0c0c0c;border-left:1px solid rgba(255,255,255,.08)}
+.access-form-sheet{display:grid;gap:14px;width:min(480px,100%);margin-left:auto;min-height:100%;padding:28px 24px;background:#000000;border-left:1px solid rgba(255,255,255,.08)}
 .access-form-sheet h2{margin:0;font-size:24px;font-weight:500}
 .access-form-sheet label{display:grid;gap:6px;font-size:13px;color:rgba(255,255,255,.72)}
 .access-form-sheet input,.access-form-sheet select,.access-form-sheet textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#000;color:#fff}
@@ -57,7 +57,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 .settings-sessions time{display:block;color:rgba(255,255,255,.42);font-size:11px;margin-top:4px}
 .profile-copy label{display:grid;gap:8px;color:rgba(255,255,255,.66);font-size:13px}
 .profile-copy input,.reauth-sheet input{min-height:52px;padding:0 14px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:transparent;color:#fff;outline:none}
-.reauth-sheet{position:relative;width:min(520px,100%);padding:42px 38px 34px;background:#090909;display:grid;gap:18px;max-height:88svh;overflow:auto;border-radius:26px 26px 0 0}
+.reauth-sheet{position:relative;width:min(520px,100%);padding:42px 38px 34px;background:#000000;display:grid;gap:18px;max-height:88svh;overflow:auto;border-radius:26px 26px 0 0}
 .reauth-sheet h2,.reauth-sheet p{margin:0}
 .reauth-sheet>span{color:rgba(255,255,255,.5);font-size:12px}
 .reauth-sheet p{color:rgba(255,255,255,.66);line-height:1.45}
@@ -77,7 +77,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   inset: 0 auto 0 0;
   width: 88px !important;
   padding: 24px 0 20px !important;
-  background: #080808 !important;
+  background: #000000 !important;
   border-right: 0 !important;
   display: flex !important;
   flex-direction: column !important;
@@ -146,7 +146,8 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   align-items: center !important;
   justify-content: flex-start !important;
   gap: 10px !important;
-  background: #080808;
+  background: #000000 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .analytics-view > .context-nav--long {
@@ -260,10 +261,11 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   grid-template-columns: 140px 1fr auto !important;
   gap: 20px !important;
   align-items: center !important;
-  padding: 16px 20px !important;
-  background: rgba(255, 255, 255, 0.03) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 12px !important;
+  padding: 14px 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 0 !important;
   color: #ffffff !important;
   text-align: left !important;
   width: 100% !important;
@@ -272,9 +274,9 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   box-sizing: border-box !important;
 }
 .row:hover {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-  transform: translateY(-1px) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.2) !important;
+  transform: none !important;
 }
 .row span {
   font-size: 11px !important;
@@ -282,9 +284,9 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   text-transform: uppercase !important;
   letter-spacing: 0.06em !important;
   color: rgba(255, 255, 255, 0.75) !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-  padding: 5px 10px !important;
-  border-radius: 6px !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
   display: inline-block !important;
   width: fit-content !important;
   white-space: nowrap !important;
@@ -333,22 +335,22 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 .management-info .sub-role {
   font-size: 11px !important;
   color: rgba(255, 255, 255, 0.6) !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  padding: 2px 6px !important;
-  border-radius: 4px !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
   width: fit-content !important;
   margin-top: 2px !important;
 }
 .status-badge {
   font-size: 11px !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.06em !important;
   color: #34d399 !important;
-  background: rgba(52, 211, 153, 0.12) !important;
-  border: 1px solid rgba(52, 211, 153, 0.3) !important;
-  padding: 5px 12px !important;
-  border-radius: 9999px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
   white-space: nowrap !important;
   display: inline-block !important;
 }
@@ -499,7 +501,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   position: relative !important;
   width: min(620px, 100%) !important;
   padding: 34px 32px !important;
-  background: #111111 !important;
+  background: #000000 !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 18px !important;
   display: grid !important;
@@ -528,7 +530,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 }
 .sheet select, .sheet textarea {
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  background: #181818 !important;
+  background: #000000 !important;
   color: #ffffff !important;
   border-radius: 10px !important;
   padding: 12px 14px !important;
@@ -539,7 +541,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   border-color: rgba(255, 255, 255, 0.4) !important;
 }
 .sheet select option {
-  background: #181818 !important;
+  background: #000000 !important;
   color: #ffffff !important;
 }
 .sheet textarea {

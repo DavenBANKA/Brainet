@@ -1,10 +1,10 @@
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Activity, AlertTriangle, BadgeCheck, BarChart3, ChevronLeft, ChevronRight, ClipboardList, Clock3, CreditCard, Eye,
-  FileText, Files, Film, Gift, HeartPulse, Home, KeyRound, Layers, LayoutGrid, LifeBuoy, LoaderCircle, Lock, LockKeyhole, LogOut, Mail, Maximize2,
-  MessageSquare, Minimize2, Radar, Scale, Search, Settings, ShieldAlert,
-  ShieldCheck, UserCog, UserPlus, UserRound, Users, UsersRound, X,
+  Activity, AlertTriangle, BadgeCheck, BarChart3, CalendarRange, ChevronLeft, ChevronRight, ClipboardList, Clock3, Compass, Cpu, CreditCard, Eye,
+  FileText, Files, Film, Fingerprint, Gift, KeyRound, Layers, LayoutGrid, LifeBuoy, LoaderCircle, Lock, LockKeyhole, LogOut, Mail, Maximize2,
+  MessageSquare, Minimize2, Network, Radio, Scale, ScanFace, Search, ShieldAlert,
+  ShieldCheck, SlidersHorizontal, Sparkles, TrendingUp, UserRound, Users, UsersRound, X,
 } from 'lucide-react'
 import { adminLogin, adminReauthenticate, api, authToken, clearToken, type Admin, type ApiError } from './lib/api'
 import { AccessView } from './access'
@@ -20,10 +20,10 @@ type Dashboard = {
 type Item = Record<string, unknown>
 
 const primary = [
-  ['/accueil', Home, 'nav.home'], ['/flux', Radar, 'nav.live'], ['/analyses', BarChart3, 'nav.analytics'],
-  ['/moderation', ShieldCheck, 'nav.moderation'], ['/gestion', Users, 'nav.management'], ['/acces', KeyRound, 'nav.access'],
+  ['/accueil', Compass, 'nav.home'], ['/flux', Radio, 'nav.live'], ['/analyses', TrendingUp, 'nav.analytics'],
+  ['/moderation', Eye, 'nav.moderation'], ['/gestion', Network, 'nav.management'], ['/acces', Fingerprint, 'nav.access'],
 ] as const
-const secondary = [['/recherche', Search, 'nav.search'], ['/audit', ClipboardList, 'nav.audit'], ['/parametres', Settings, 'nav.settings'], ['/profil', UserCog, 'nav.profile']] as const
+const secondary = [['/recherche', Search, 'nav.search'], ['/audit', ClipboardList, 'nav.audit'], ['/parametres', SlidersHorizontal, 'nav.settings'], ['/profil', ScanFace, 'nav.profile']] as const
 const analytics = [
   ['global', 'Vue globale'], ['growth', 'Croissance'], ['users', 'Utilisateurs'], ['engagement', 'Engagement'], ['retention', 'Rétention'], ['publications', 'Publications'], ['reels-moments', 'Reels et Moments'], ['combined', 'Combinés'], ['messaging', 'Messagerie'], ['private-groups', 'Groupes privés'], ['communities', 'Communautés'], ['paid-badge', 'Badge payant'], ['referrals', 'Parrainage'], ['reports', 'Signalements'], ['performance', 'Performance technique'],
 ] as const
@@ -92,13 +92,13 @@ function Topline({ name }: { name: string }) { return <header className="topline
 
 const homeActions = [
   ['Membres', 'members', Users],
-  ['Nouveaux aujourd’hui', 'account_creations', UserPlus],
+  ['Nouveaux aujourd’hui', 'account_creations', Sparkles],
   ['Présence récente', 'presence', Activity],
   ['Publications aujourd’hui', 'publications', FileText],
   ['Moyenne quotidienne / 30 j', 'account_creations', BarChart3],
-  ['Nouveaux ce mois', 'account_creations', UsersRound],
+  ['Nouveaux ce mois', 'account_creations', CalendarRange],
   ['Publications ce mois', 'publications', Files],
-  ['Santé de la plateforme', 'health', HeartPulse],
+  ['Santé de la plateforme', 'health', Cpu],
 ] as const
 
 function HomeView() {

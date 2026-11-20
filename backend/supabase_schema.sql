@@ -318,58 +318,151 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.brainet_admin_daily(p_start timestamptz, p_end timestamptz, p_values jsonb)
+RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
+  -- Complète une série quotidienne avec des zéros : [{"day":"2026-11-01","value":0}, …]
+  SELECT COALESCE(jsonb_agg(jsonb_build_object('day', d::date, 'value', COALESCE((p_values->>(d::date::text))::numeric, 0)) ORDER BY d), '[]'::jsonb)
+  FROM generate_series(date_trunc('day', p_start), date_trunc('day', p_end), interval '1 day') AS d;
+$$;
+
 CREATE OR REPLACE FUNCTION public.get_brainet_admin_analytics(p_domain text, p_start timestamptz, p_end timestamptz)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE result jsonb;
+DECLARE
+  result jsonb;
+  kpis jsonb := '{}'::jsonb;
+  series jsonb := '{}'::jsonb;
+  span interval := p_end - p_start;
+  prev_start timestamptz := p_start - (p_end - p_start);
+  members_total bigint;
+  members_before bigint;
+  new_accounts bigint;
+  new_prev bigint;
 BEGIN
   IF p_start >= p_end THEN RAISE EXCEPTION 'Invalid analytics period'; END IF;
 
   CASE p_domain
     WHEN 'global', 'growth', 'users' THEN
-      SELECT jsonb_build_object(
-        'membersTotal',(SELECT count(*) FROM students),
-        'newAccounts',(SELECT count(*) FROM students WHERE created_at BETWEEN p_start AND p_end),
-        'publications',(SELECT count(*) FROM social_posts WHERE created_at BETWEEN p_start AND p_end AND deleted_at IS NULL),
-        'accountSeries',(SELECT COALESCE(jsonb_agg(x ORDER BY x.bucket_day),'[]'::jsonb) FROM (SELECT date_trunc('day',created_at)::date AS bucket_day,count(*) AS value FROM students WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)
-      ) INTO result;
+      SELECT count(*) INTO members_total FROM students;
+      SELECT count(*) INTO members_before FROM students WHERE created_at < p_start;
+      SELECT count(*) INTO new_accounts FROM students WHERE created_at BETWEEN p_start AND p_end;
+      SELECT count(*) INTO new_prev FROM students WHERE created_at BETWEEN prev_start AND p_start;
+      series := jsonb_build_object(
+        'newAccounts', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date AS d, count(*) AS n FROM students WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'members', (SELECT COALESCE(jsonb_agg(jsonb_build_object('day', d::date, 'value', (SELECT count(*) FROM students WHERE created_at < d + interval '1 day')) ORDER BY d), '[]'::jsonb) FROM generate_series(date_trunc('day', p_start), date_trunc('day', p_end), interval '1 day') d),
+        'previousNewAccounts', brainet_admin_daily(prev_start, p_start, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date AS d, count(*) AS n FROM students WHERE created_at BETWEEN prev_start AND p_start GROUP BY 1) x)),
+        'returning', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (
+          SELECT a.d, count(DISTINCT a.who) AS n FROM (
+            SELECT created_at::date AS d, author_id::text AS who FROM social_posts WHERE created_at BETWEEN p_start AND p_end
+            UNION ALL SELECT created_at::date, user_id::text FROM social_likes WHERE created_at BETWEEN p_start AND p_end
+            UNION ALL SELECT created_at::date, author_id::text FROM social_comments WHERE created_at BETWEEN p_start AND p_end
+          ) a JOIN students s ON s.id::text = a.who AND s.created_at < p_start GROUP BY 1) x))
+      );
+      kpis := jsonb_build_object(
+        'membersTotal', members_total,
+        'present', (SELECT count(*) FROM admin_member_presence WHERE seen_at > now() - interval '15 minutes'),
+        'newToday', (SELECT count(*) FROM students WHERE created_at >= date_trunc('day', now())),
+        'newAccounts', new_accounts,
+        'dailyAverage', round(new_accounts::numeric / GREATEST(1, ceil(extract(epoch FROM span) / 86400)), 0),
+        'growthPercent', CASE WHEN members_before > 0 THEN round(new_accounts::numeric * 100 / members_before, 2) END,
+        'versusPreviousPercent', CASE WHEN new_prev > 0 THEN round((new_accounts - new_prev)::numeric * 100 / new_prev, 1) END,
+        'returning', (SELECT count(DISTINCT a.who) FROM (
+            SELECT author_id::text AS who FROM social_posts WHERE created_at BETWEEN p_start AND p_end
+            UNION ALL SELECT user_id::text FROM social_likes WHERE created_at BETWEEN p_start AND p_end
+            UNION ALL SELECT author_id::text FROM social_comments WHERE created_at BETWEEN p_start AND p_end
+          ) a JOIN students s ON s.id::text = a.who AND s.created_at < p_start)
+      );
+      result := jsonb_build_object('membersTotal', members_total, 'newAccounts', new_accounts,
+        'publications', (SELECT count(*) FROM social_posts WHERE created_at BETWEEN p_start AND p_end AND deleted_at IS NULL),
+        'accountSeries', series->'newAccounts');
     WHEN 'engagement' THEN
-      SELECT jsonb_build_object(
-        'likes',(SELECT count(*) FROM social_likes WHERE created_at BETWEEN p_start AND p_end),
-        'comments',(SELECT count(*) FROM social_comments WHERE created_at BETWEEN p_start AND p_end),
-        'posts',(SELECT count(*) FROM social_posts WHERE created_at BETWEEN p_start AND p_end AND deleted_at IS NULL)
-      ) INTO result;
-    WHEN 'publications', 'reels-moments', 'combined' THEN
-      SELECT jsonb_build_object(
-        'total',(SELECT count(*) FROM social_posts WHERE created_at BETWEEN p_start AND p_end AND deleted_at IS NULL),
-        'series',(SELECT COALESCE(jsonb_agg(x ORDER BY x.bucket_day),'[]'::jsonb) FROM (SELECT date_trunc('day',created_at)::date AS bucket_day,count(*) AS value FROM social_posts WHERE created_at BETWEEN p_start AND p_end AND deleted_at IS NULL GROUP BY 1) x)
-      ) INTO result;
+      kpis := jsonb_build_object(
+        'likes', (SELECT count(*) FROM social_likes WHERE created_at BETWEEN p_start AND p_end),
+        'comments', (SELECT count(*) FROM social_comments WHERE created_at BETWEEN p_start AND p_end),
+        'reposts', (SELECT count(*) FROM social_posts WHERE original_post_id IS NOT NULL AND created_at BETWEEN p_start AND p_end),
+        'shares', NULL, 'favorites', NULL, 'engagementRate', NULL);
+      series := jsonb_build_object(
+        'likes', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM social_likes WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'comments', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM social_comments WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'reposts', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM social_posts WHERE original_post_id IS NOT NULL AND created_at BETWEEN p_start AND p_end GROUP BY 1) x)));
+      result := jsonb_build_object('likes', kpis->'likes', 'comments', kpis->'comments',
+        'posts', (SELECT count(*) FROM social_posts WHERE created_at BETWEEN p_start AND p_end AND deleted_at IS NULL));
+    WHEN 'publications' THEN
+      kpis := jsonb_build_object(
+        'created', (SELECT count(*) FROM social_posts WHERE created_at BETWEEN p_start AND p_end),
+        'deleted', (SELECT count(*) FROM social_posts WHERE deleted_at BETWEEN p_start AND p_end),
+        'photos', (SELECT count(*) FROM social_posts WHERE media_type = 'image' AND created_at BETWEEN p_start AND p_end),
+        'videos', (SELECT count(*) FROM social_posts WHERE media_type = 'video' AND created_at BETWEEN p_start AND p_end),
+        'texts', (SELECT count(*) FROM social_posts WHERE COALESCE(media_type, 'text') = 'text' AND created_at BETWEEN p_start AND p_end));
+      series := jsonb_build_object(
+        'total', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM social_posts WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'photos', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM social_posts WHERE media_type = 'image' AND created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'videos', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM social_posts WHERE media_type = 'video' AND created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'texts', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM social_posts WHERE COALESCE(media_type, 'text') = 'text' AND created_at BETWEEN p_start AND p_end GROUP BY 1) x)));
+      result := jsonb_build_object('total', kpis->'created', 'series', series->'total');
     WHEN 'messaging' THEN
-      SELECT jsonb_build_object(
-        'conversations',(SELECT count(*) FROM conversations WHERE created_at BETWEEN p_start AND p_end),
-        'messages',(SELECT count(*) FROM direct_messages WHERE created_at BETWEEN p_start AND p_end)
-      ) INTO result;
-    WHEN 'private-groups' THEN
-      SELECT jsonb_build_object('groups',(SELECT count(*) FROM organization_groups WHERE type IN ('private','closed') AND created_at BETWEEN p_start AND p_end)) INTO result;
-    WHEN 'communities' THEN
-      SELECT jsonb_build_object('communities',(SELECT count(*) FROM organization_groups WHERE type='public' AND created_at BETWEEN p_start AND p_end)) INTO result;
+      kpis := jsonb_build_object(
+        'conversations', (SELECT count(*) FROM conversations WHERE created_at BETWEEN p_start AND p_end),
+        'messages', (SELECT count(*) FROM direct_messages WHERE created_at BETWEEN p_start AND p_end),
+        'activeGroups', NULL, 'failureRate', NULL, 'media', NULL);
+      series := jsonb_build_object(
+        'messages', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM direct_messages WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'conversations', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM conversations WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)));
+      result := jsonb_build_object('conversations', kpis->'conversations', 'messages', kpis->'messages');
+    WHEN 'private-groups', 'communities' THEN
+      kpis := jsonb_build_object(
+        'created', (SELECT count(*) FROM organization_groups g WHERE (CASE WHEN p_domain = 'communities' THEN g.type = 'public' ELSE g.type IN ('private','closed') END) AND g.created_at BETWEEN p_start AND p_end),
+        'total', (SELECT count(*) FROM organization_groups g WHERE (CASE WHEN p_domain = 'communities' THEN g.type = 'public' ELSE g.type IN ('private','closed') END)),
+        'newMembers', (SELECT count(*) FROM student_groups m JOIN organization_groups g ON g.id = m.group_id WHERE (CASE WHEN p_domain = 'communities' THEN g.type = 'public' ELSE g.type IN ('private','closed') END) AND m.joined_at BETWEEN p_start AND p_end),
+        'posts', (SELECT count(*) FROM group_posts p JOIN organization_groups g ON g.id = p.group_id WHERE (CASE WHEN p_domain = 'communities' THEN g.type = 'public' ELSE g.type IN ('private','closed') END) AND p.created_at BETWEEN p_start AND p_end),
+        'averageMembers', (SELECT round(avg(c), 1) FROM (SELECT count(m.student_id) c FROM organization_groups g LEFT JOIN student_groups m ON m.group_id = g.id WHERE (CASE WHEN p_domain = 'communities' THEN g.type = 'public' ELSE g.type IN ('private','closed') END) GROUP BY g.id) x),
+        'deleted', NULL);
+      series := jsonb_build_object(
+        'created', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT g.created_at::date d, count(*) n FROM organization_groups g WHERE (CASE WHEN p_domain = 'communities' THEN g.type = 'public' ELSE g.type IN ('private','closed') END) AND g.created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'members', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT m.joined_at::date d, count(*) n FROM student_groups m JOIN organization_groups g ON g.id = m.group_id WHERE (CASE WHEN p_domain = 'communities' THEN g.type = 'public' ELSE g.type IN ('private','closed') END) AND m.joined_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'posts', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT p.created_at::date d, count(*) n FROM group_posts p JOIN organization_groups g ON g.id = p.group_id WHERE (CASE WHEN p_domain = 'communities' THEN g.type = 'public' ELSE g.type IN ('private','closed') END) AND p.created_at BETWEEN p_start AND p_end GROUP BY 1) x)));
+      result := CASE WHEN p_domain = 'communities' THEN jsonb_build_object('communities', kpis->'created') ELSE jsonb_build_object('groups', kpis->'created') END;
     WHEN 'paid-badge' THEN
-      SELECT jsonb_build_object('payments',(SELECT count(*) FROM payments WHERE created_at BETWEEN p_start AND p_end)) INTO result;
+      kpis := jsonb_build_object(
+        'started', (SELECT count(*) FROM badge_subscriptions WHERE created_at BETWEEN p_start AND p_end),
+        'active', (SELECT count(*) FROM badge_subscriptions WHERE status = 'active'),
+        'renewals', NULL,
+        'cancellations', (SELECT count(*) FROM badge_subscriptions WHERE status = 'cancelled' AND updated_at BETWEEN p_start AND p_end),
+        'paymentsSucceeded', (SELECT count(*) FROM payments p WHERE to_jsonb(p)->>'status' IN ('succeeded','paid','completed','success') AND p.created_at BETWEEN p_start AND p_end),
+        'paymentsFailed', (SELECT count(*) FROM payments p WHERE to_jsonb(p)->>'status' IN ('failed','error','declined') AND p.created_at BETWEEN p_start AND p_end));
+      series := jsonb_build_object(
+        'started', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM badge_subscriptions WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'cancellations', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT updated_at::date d, count(*) n FROM badge_subscriptions WHERE status = 'cancelled' AND updated_at BETWEEN p_start AND p_end GROUP BY 1) x)));
+      result := jsonb_build_object('payments', (SELECT count(*) FROM payments WHERE created_at BETWEEN p_start AND p_end));
     WHEN 'referrals' THEN
-      SELECT jsonb_build_object(
-        'discountPercent',10,'stackable',false,
-        'rewards',(SELECT count(*) FROM referral_rewards WHERE created_at BETWEEN p_start AND p_end),
-        'used',(SELECT count(*) FROM referral_rewards WHERE state='used' AND used_at BETWEEN p_start AND p_end)
-      ) INTO result;
+      kpis := jsonb_build_object(
+        'invitations', (SELECT count(*) FROM referrals WHERE created_at BETWEEN p_start AND p_end),
+        'pending', (SELECT count(*) FROM referrals r WHERE to_jsonb(r)->>'status' = 'pending' AND r.created_at BETWEEN p_start AND p_end),
+        'validated', (SELECT count(*) FROM referrals r WHERE to_jsonb(r)->>'status' IN ('validated','completed','rewarded') AND r.created_at BETWEEN p_start AND p_end),
+        'rewardsUsed', (SELECT count(*) FROM referral_rewards WHERE state = 'used' AND used_at BETWEEN p_start AND p_end));
+      kpis := kpis || jsonb_build_object('conversionPercent', CASE WHEN (kpis->>'invitations')::numeric > 0 THEN round((kpis->>'validated')::numeric * 100 / (kpis->>'invitations')::numeric, 1) END);
+      series := jsonb_build_object(
+        'invitations', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM referrals WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'validated', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT r.created_at::date d, count(*) n FROM referrals r WHERE to_jsonb(r)->>'status' IN ('validated','completed','rewarded') AND r.created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'rewardsUsed', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT used_at::date d, count(*) n FROM referral_rewards WHERE state = 'used' AND used_at BETWEEN p_start AND p_end GROUP BY 1) x)));
+      result := jsonb_build_object('discountPercent', 10, 'stackable', false, 'rewards', (SELECT count(*) FROM referral_rewards WHERE created_at BETWEEN p_start AND p_end), 'used', kpis->'rewardsUsed');
     WHEN 'reports' THEN
-      SELECT jsonb_build_object(
-        'received',(SELECT count(*) FROM moderation_reports WHERE created_at BETWEEN p_start AND p_end),
-        'processed',(SELECT count(*) FROM moderation_reports WHERE status='processed' AND updated_at BETWEEN p_start AND p_end)
-      ) INTO result;
-    WHEN 'retention', 'performance' THEN
-      result := jsonb_build_object('available',false,'reason','metric_collection_required');
+      kpis := jsonb_build_object(
+        'received', (SELECT count(*) FROM moderation_reports WHERE created_at BETWEEN p_start AND p_end),
+        'pending', (SELECT count(*) FROM moderation_reports WHERE status IN ('pending','reviewing','decision_pending')),
+        'processed', (SELECT count(*) FROM moderation_reports WHERE status = 'processed' AND updated_at BETWEEN p_start AND p_end),
+        'rejected', (SELECT count(*) FROM moderation_decisions d WHERE d.decision = 'keep' AND d.applied_at BETWEEN p_start AND p_end),
+        'averageDelayHours', (SELECT round(avg(extract(epoch FROM updated_at - created_at) / 3600)::numeric, 1) FROM moderation_reports WHERE status = 'processed' AND updated_at BETWEEN p_start AND p_end));
+      series := jsonb_build_object(
+        'received', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM moderation_reports WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'processed', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT updated_at::date d, count(*) n FROM moderation_reports WHERE status = 'processed' AND updated_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'previousReceived', brainet_admin_daily(prev_start, p_start, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM moderation_reports WHERE created_at BETWEEN prev_start AND p_start GROUP BY 1) x)));
+      result := jsonb_build_object('received', kpis->'received', 'processed', kpis->'processed');
+    WHEN 'retention', 'performance', 'reels-moments', 'combined' THEN
+      -- Ces mesures exigent une collecte d'événements qui n'existe pas encore : écran « Données indisponibles » (A071).
+      RETURN jsonb_build_object('available', false, 'reason', 'metric_collection_required', 'kpis', '{}'::jsonb, 'series', '{}'::jsonb);
     ELSE RAISE EXCEPTION 'Unknown analytics domain';
   END CASE;
-  RETURN COALESCE(result,'{}'::jsonb);
+  RETURN COALESCE(result, '{}'::jsonb) || jsonb_build_object('available', true, 'kpis', kpis, 'series', series);
 END;
 $$;
 
@@ -411,4 +504,5 @@ ALTER TABLE public.platform_incidents ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON FUNCTION public.apply_brainet_moderation_decision(uuid,uuid,text,text,text,integer,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.get_brainet_admin_analytics(text,timestamptz,timestamptz) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.brainet_admin_daily(timestamptz,timestamptz,jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.confirm_brainet_admin_refund(uuid,uuid,text) FROM PUBLIC;

@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+/**
+ * Recette visuelle : compare chaque écran rendu à sa maquette Figma exportée.
+ *   1. npm run build:preview && npx vite preview --port 4173
+ *   2. npm run visual [W013]     → visual-tests/out/<id>-{app,diff}.png + report.json
+ * Une référence plus petite que l'écran (export Figma réduit) est comparée après
+ * réduction de la capture à la même taille.
+ */
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import pixelmatch from 'pixelmatch'
+import { PNG } from 'pngjs'
+
+const root = new URL('..', import.meta.url).pathname
+const base = process.env.PREVIEW_URL || 'http://localhost:4173'
+const chrome = process.env.CHROME_BIN || 'google-chrome'
+const only = process.argv.slice(2)
+const screens = JSON.parse(readFileSync(join(root, 'visual-tests/screens.json'), 'utf8')).filter(
+  (s) => !only.length || only.some((o) => s.id.startsWith(o)),
+)
+const outDir = join(root, 'visual-tests/out')
+mkdirSync(outDir, { recursive: true })
+
+/** Réduction par moyenne de zone (box filter). */
+function resize(png, w, h) {
+  const out = new PNG({ width: w, height: h })
+  const sx = png.width / w
+  const sy = png.height / h
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const acc = [0, 0, 0, 0]
+      let n = 0
+      for (let yy = Math.floor(y * sy); yy < Math.min(png.height, Math.ceil((y + 1) * sy)); yy++) {
+        for (let xx = Math.floor(x * sx); xx < Math.min(png.width, Math.ceil((x + 1) * sx)); xx++) {
+          const i = (yy * png.width + xx) * 4
+          for (let c = 0; c < 4; c++) acc[c] += png.data[i + c]
+          n++
+        }
+      }
+      const o = (y * w + x) * 4
+      for (let c = 0; c < 4; c++) out.data[o + c] = Math.round(acc[c] / n)
+    }
+  }
+  return out
+}
+
+const rows = []
+for (const s of screens) {
+  const refPath = join(root, 'visual-tests/figma', `${s.id}.png`)
+  if (!existsSync(refPath)) {
+    rows.push({ id: s.id, status: 'référence manquante' })
+    continue
+  }
+  const appPath = join(outDir, `${s.id}-app.png`)
+  const sep = s.path.includes('?') ? '&' : '?'
+  const theme = s.theme ? `${sep}theme=${s.theme}` : ''
+  execFileSync(
+    chrome,
+    [
+      '--headless=new',
+      '--no-sandbox',
+      '--disable-gpu',
+      '--hide-scrollbars',
+      '--force-device-scale-factor=1',
+      `--user-data-dir=/tmp/bn-visual-${s.id}`,
+      `--window-size=${s.width},${s.height}`,
+      '--virtual-time-budget=6000',
+      `--screenshot=${appPath}`,
+      `${base}${s.path}${theme}`,
+    ],
+    { stdio: 'ignore' },
+  )
+  let app = PNG.sync.read(readFileSync(appPath))
+  const ref = PNG.sync.read(readFileSync(refPath))
+  if (app.width !== ref.width || app.height !== ref.height) app = resize(app, ref.width, ref.height)
+  const diff = new PNG({ width: ref.width, height: ref.height })
+  const changed = pixelmatch(ref.data, app.data, diff.data, ref.width, ref.height, { threshold: 0.1, includeAA: false })
+  writeFileSync(join(outDir, `${s.id}-diff.png`), PNG.sync.write(diff))
+  const pct = (100 * changed) / (ref.width * ref.height)
+  rows.push({ id: s.id, status: pct < 1 ? 'OK' : 'ÉCART', ecart: `${pct.toFixed(2)} %`, pixels: changed })
+}
+console.table(rows)
+writeFileSync(join(outDir, 'report.json'), JSON.stringify(rows, null, 2))
+if (rows.some((r) => r.status !== 'OK')) process.exitCode = 1

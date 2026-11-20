@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import {
   AuthCallbackPage,
@@ -16,27 +16,17 @@ import {
   WelcomeFinalPage,
   WelcomePage,
 } from './pages/AuthPages'
-import {
-  CombinedPage,
-  CreatePage,
-  ExplorePage,
-  FeedPage,
-  MessagesPage,
-  ProfilePage,
-  ReelsPage,
-  ScreenPage,
-  SettingsPage,
-} from './pages/MainPages'
-import { authToken, persistSession } from './lib/api'
+import { authToken } from './lib/api'
+import { HomeFeed } from './screens/home/HomeFeed'
+import { ScreenIndex, ScreenPreview } from './screens/ScreenPreview'
+
+/** Aperçu par numéro d’écran : en développement, ou si VITE_SCREEN_PREVIEW=true (recette). */
+const screenPreviewEnabled = import.meta.env.DEV || import.meta.env.VITE_SCREEN_PREVIEW === 'true'
 
 function Private({ children }: { children: ReactNode }) {
+  const location = useLocation()
   if (!authToken()) {
-    persistSession('brainet-demo-local-token', {
-      id: 'demo-user-1',
-      firstName: 'Camille',
-      lastName: 'Laurent',
-      email: 'camille@brainet.africa',
-    })
+    return <Navigate to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`} replace />
   }
   return <>{children}</>
 }
@@ -44,7 +34,7 @@ function Private({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <Routes>
-      {/* 1. Onboarding & Authentication Routes */}
+      {/* 1. Connexion et démarrage (W-001 → W-012) */}
       <Route path="/" element={<LaunchPage />} />
       <Route path="/welcome" element={<WelcomePage />} />
       <Route path="/login" element={<LoginPage />} />
@@ -60,20 +50,12 @@ export default function App() {
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
-      {/* 2. Core Social Application Routes */}
-      <Route path="/home" element={<Private><FeedPage /></Private>} />
-      <Route path="/explore" element={<Private><ExplorePage /></Private>} />
-      <Route path="/reels" element={<Private><ReelsPage /></Private>} />
-      <Route path="/messages" element={<Private><MessagesPage /></Private>} />
-      <Route path="/create" element={<Private><CreatePage /></Private>} />
-      <Route path="/combined" element={<Private><CombinedPage /></Private>} />
-      <Route path="/profile" element={<Private><ProfilePage /></Private>} />
-      <Route path="/profile/:username" element={<Private><ProfilePage /></Private>} />
-      <Route path="/settings" element={<Private><SettingsPage /></Private>} />
-      <Route path="/post/:id" element={<Private><FeedPage /></Private>} />
+      {/* 2. Application connectée — un écran Figma par route */}
+      <Route path="/home" element={<Private><HomeFeed /></Private>} />
 
-      {/* 3. Screen Routes (Backward Compatibility with AppShell & modals) */}
-      <Route path="/screen/:id" element={<ScreenPage />} />
+      {/* 3. Recette visuelle : /screen/13 affiche W-013 (développement ou VITE_SCREEN_PREVIEW=true) */}
+      {screenPreviewEnabled ? <Route path="/screens" element={<ScreenIndex />} /> : null}
+      {screenPreviewEnabled ? <Route path="/screen/:id" element={<ScreenPreview />} /> : null}
 
       {/* 4. Fallback */}
       <Route path="*" element={<Navigate to="/home" replace />} />

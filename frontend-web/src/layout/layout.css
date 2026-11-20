@@ -1,0 +1,255 @@
+/* ───────── Coque de l’application ─────────
+ * Valeurs relevées dans les frames W-013A (1440 / 1280 / 1024) :
+ *  1440 : navigation 240 px · fil à 1/6 + 40 px (280) · colonne à 2/3 + 80 px (1040)
+ *  1280 : rail 80 px · fil à 104 px · colonne à 848 px
+ *  1024 : rail 80 px · fil centré dans l’espace restant (192 px) · pas de colonne
+ *  < 820 : adaptation téléphone (barre d’onglets en bas), sans maquette Figma.
+ */
+.bn-app {
+  position: relative;
+  min-height: 100vh;
+  background: var(--surface-fond);
+}
+
+.bn-main {
+  position: relative;
+  width: var(--fil-largeur);
+  margin-left: calc(100% / 6 + 40px);
+}
+
+.bn-aside {
+  position: absolute;
+  top: 0;
+  left: calc(200% / 3 + 80px);
+  width: var(--colonne-largeur);
+  padding: 32px 20px 0 0;
+  overflow: hidden;
+}
+
+/* ── Navigation 240 px ── */
+.bn-nav {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: var(--nav-large);
+  height: 100vh;
+  padding: 24px;
+  overflow: hidden;
+  background: var(--surface-fond);
+}
+
+.bn-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bn-nav__identity {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 64px;
+}
+
+.bn-nav__logo {
+  flex-shrink: 0;
+  width: 64px;
+  height: 48px;
+  background: var(--logo) center / cover no-repeat;
+}
+
+.bn-nav__wordmark {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-nav__primary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bn-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: var(--rayon-controle);
+  color: var(--texte-secondaire);
+  font-size: 16px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-nav__item svg {
+  flex-shrink: 0;
+}
+
+.bn-nav__item:hover {
+  background: var(--etat-survol);
+}
+
+.bn-nav__item.is-active {
+  background: var(--etat-selection);
+  color: var(--texte-principal);
+  font-weight: 500;
+}
+
+.bn-nav__item .lucide {
+  color: var(--texte-principal);
+}
+
+.bn-nav__spacer {
+  flex: 1 0 0;
+  min-height: 1px;
+}
+
+.bn-nav__secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bn-nav__item--small {
+  height: 44px;
+  font-size: 14px;
+}
+
+.bn-nav__item--small.is-active {
+  background: var(--etat-selection);
+}
+
+.bn-nav__account {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.bn-nav__account-id {
+  display: flex;
+  flex-direction: column;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-nav__account-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bn-nav__account-handle {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+}
+
+.bn-tabbar {
+  display: none;
+}
+
+/* ── 1148–1439 : rail 80 px, fil à 104 px, colonne à 848 px ── */
+@media (max-width: 1439px) {
+  .bn-nav {
+    gap: 12px;
+    width: var(--nav-rail);
+    padding: 20px 18px;
+  }
+
+  .bn-nav__identity {
+    height: 48px;
+  }
+
+  .bn-nav__logo {
+    width: 44px;
+    height: 33px;
+    background-size: contain;
+  }
+
+  .bn-nav__wordmark,
+  .bn-nav__label,
+  .bn-nav__account-id {
+    display: none;
+  }
+
+  .bn-nav__primary {
+    gap: 4px;
+  }
+
+  .bn-nav__item {
+    justify-content: center;
+    height: 44px;
+    padding: 0;
+  }
+
+  .bn-nav__account {
+    justify-content: center;
+  }
+
+  .bn-main {
+    margin-left: 104px;
+  }
+
+  .bn-aside {
+    left: 848px;
+  }
+}
+
+/* ── 820–1147 : rail 80 px, fil centré, pas de colonne (frame 1024) ── */
+@media (max-width: 1147px) {
+  .bn-main {
+    margin-left: calc((100% - var(--nav-rail) - var(--fil-largeur)) / 2 + var(--nav-rail));
+  }
+
+  .bn-aside {
+    display: none;
+  }
+}
+
+/* ── < 820 : téléphone ── */
+@media (max-width: 819px) {
+  .bn-nav {
+    display: none;
+  }
+
+  .bn-main {
+    width: 100%;
+    margin-left: 0;
+    padding: 0 16px calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .bn-tabbar {
+    position: fixed;
+    z-index: 30;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    justify-content: space-around;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding: 10px 8px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--contour-18);
+    background: var(--surface-fond);
+  }
+
+  .bn-tabbar__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--rayon-controle);
+    color: var(--texte-secondaire);
+  }
+
+  .bn-tabbar__item.is-active {
+    background: var(--etat-selection);
+    color: var(--texte-principal);
+  }
+}

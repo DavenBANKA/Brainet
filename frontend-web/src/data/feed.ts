@@ -1,0 +1,91 @@
+import { people, type Person } from './people'
+
+export type Moment = {
+  person: Person
+  label: string
+  /** Moment non vu : double contour blanc ; vu : contour 18 %. */
+  unseen: boolean
+  own?: boolean
+  active?: boolean
+}
+
+export type PostMedia = {
+  src: string
+  alt: string
+}
+
+export type Post = {
+  id: string
+  author: Person
+  meta: string
+  text?: string
+  quote?: string
+  excerpt?: string
+  media?: PostMedia
+  likedBy: string
+  caption: string
+  topComments: { author: string; text: string }[]
+  commentCount: number
+  date: string
+}
+
+export const moments: Moment[] = [
+  { person: people.camille, label: 'Votre Moment', unseen: true, own: true },
+  { person: people.ama, label: 'Ama', unseen: true, active: true },
+  { person: people.lea, label: 'Léa', unseen: true },
+  { person: people.malik, label: 'Malik', unseen: true },
+  { person: people.sofia, label: 'Sofia', unseen: true },
+  { person: people.noah, label: 'Noah', unseen: false },
+  { person: people.ines, label: 'Inès', unseen: false },
+]
+
+export const feedTabs = ['Pour vous', 'Abonnements', 'Combinés'] as const
+export type FeedTab = (typeof feedTabs)[number]
+
+const sharedEngagement = {
+  likedBy: 'Aimé par Léa Martin et 127 autres personnes',
+  caption: 'Cape Coast, Ghana · Les couleurs d’un matin calme. #RegardsDuMonde',
+  topComments: [
+    { author: 'Léa Martin', text: 'Cette lumière est incroyable.' },
+    { author: 'Malik Diallo', text: 'On entend presque la mer.' },
+  ],
+  commentCount: 18,
+  date: '5 octobre 2026',
+}
+
+export const feedPosts: Post[] = [
+  {
+    id: 'post-cape-coast',
+    author: people.ama,
+    meta: '@amam · il y a 24 min',
+    text: 'Il y a des endroits qui nous apprennent à ralentir. Ce matin, j’ai laissé la ville derrière moi pour écouter la côte.',
+    media: { src: '/media/photos/cape-coast-feed.png', alt: 'Pirogues colorées sur la plage de Cape Coast au lever du jour' },
+    ...sharedEngagement,
+  },
+  {
+    id: 'post-regarder-autrement',
+    author: people.lea,
+    meta: '@lea.m · il y a 1 h',
+    text: 'Les petites choses qui nous inspirent aujourd’hui. Et vous ?',
+    quote: '« Regarder autrement, c’est parfois simplement prendre le temps de rester. »',
+    excerpt: 'Une rencontre au bord de l’eau, un carnet ouvert, et une idée… plus',
+    ...sharedEngagement,
+  },
+]
+
+export const suggestedAccounts = [
+  { person: people.lea, subtitle: 'Écriture & idées' },
+  { person: people.malik, subtitle: 'Photographie' },
+  { person: people.sofia, subtitle: 'Art & design' },
+]
+
+export const combinedHighlight = {
+  cover: '/media/photos/carnets-littoral-cover.png',
+  title: 'Carnets du littoral',
+  meta: 'Par Ama Mensah · 3 parties · Post / Mémo / Post',
+}
+
+export const recommendedCommunities = [
+  { name: 'Regards du monde', meta: 'Photographie · 2,4 k membres' },
+  { name: 'Écriture & idées', meta: 'Création · 860 membres' },
+]

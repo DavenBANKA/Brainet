@@ -1,0 +1,149 @@
+import { Bell, Bookmark, ChevronDown, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import type { FeedTab, Moment, Post } from '../../data/feed'
+import { feedTabs } from '../../data/feed'
+import { Avatar } from '../../ui/Avatar'
+import { Icon } from '../../ui/Icon'
+import { IconButton } from '../../ui/IconButton'
+import './feed.css'
+
+/** « Brainet Social / En-tête du fil » : Créer · logo centré (menu Brainet) · notifications, paramètres, informations. */
+export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => void; logoMenuOpen?: boolean }) {
+  return (
+    <header className="bn-feed-header">
+      <Link to="/create" className="bn-icon-button" aria-label="Créer" title="Créer">
+        <Icon icon={Plus} />
+      </Link>
+      <button
+        type="button"
+        className="bn-feed-header__brand"
+        aria-label="Menu Brainet"
+        aria-haspopup="menu"
+        aria-expanded={logoMenuOpen ?? false}
+        onClick={onLogoMenu}
+      >
+        <span className="bn-feed-header__logo" aria-hidden="true" />
+        <span className="bn-feed-header__chevron" aria-hidden="true">
+          <Icon icon={ChevronDown} size={16} />
+        </span>
+      </button>
+      <div className="bn-feed-header__actions">
+        <Link to="/notifications" className="bn-icon-button" aria-label="Notifications" title="Notifications">
+          <Icon icon={Bell} />
+        </Link>
+        <Link to="/settings" className="bn-icon-button" aria-label="Paramètres" title="Paramètres">
+          <Icon icon={Settings} />
+        </Link>
+        <IconButton icon={Info} label="Informations" />
+      </div>
+    </header>
+  )
+}
+
+/** « Brainet Social / Ligne des Moments ». */
+export function MomentsRow({ moments }: { moments: Moment[] }) {
+  return (
+    <section className="bn-moments" aria-label="Moments">
+      {moments.map((m) => (
+        <button key={m.person.id} type="button" className="bn-moment" aria-label={m.own ? 'Ajouter un Moment' : `Moment de ${m.person.name}`}>
+          <span className={'bn-moment__ring' + (m.unseen ? ' is-unseen' : '')}>
+            <span className="bn-moment__inner">
+              <Avatar person={m.person} size={52} />
+            </span>
+            {m.own ? (
+              <span className="bn-moment__add" aria-hidden="true">
+                <Icon icon={Plus} size={16} />
+              </span>
+            ) : null}
+          </span>
+          <span className="bn-moment__label">{m.label}</span>
+          {m.active ? <span className="bn-moment__activity" aria-hidden="true" /> : null}
+        </button>
+      ))}
+    </section>
+  )
+}
+
+/** « Brainet Social / Sélecteur du fil ». */
+export function FeedTabs({ active, onChange }: { active: FeedTab; onChange?: (tab: FeedTab) => void }) {
+  return (
+    <div className="bn-feed-tabs" role="tablist" aria-label="Fil">
+      {feedTabs.map((tab) => (
+        <button
+          key={tab}
+          type="button"
+          role="tab"
+          aria-selected={tab === active}
+          className={'bn-feed-tabs__tab' + (tab === active ? ' is-active' : '')}
+          onClick={() => onChange?.(tab)}
+        >
+          {tab}
+          {tab === active ? <span className="bn-feed-tabs__indicator" aria-hidden="true" /> : null}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** « Brainet Social / Barre d’actions ». */
+export function ActionBar() {
+  return (
+    <div className="bn-actions">
+      <div className="bn-actions__group">
+        <IconButton icon={Heart} label="J’aime" />
+        <IconButton icon={MessageCircle} label="Commentaires" />
+        <IconButton icon={Repeat2} label="Republier" />
+        <IconButton icon={Send} label="Partager" />
+      </div>
+      <IconButton icon={Bookmark} label="Ajouter aux favoris" />
+    </div>
+  )
+}
+
+/** « Brainet Social / Publication ». */
+export function PostCard({ post }: { post: Post }) {
+  return (
+    <article className="bn-post">
+      <header className="bn-post__header">
+        <Avatar person={post.author} size={42} />
+        <div className="bn-post__identity">
+          <div className="bn-post__name">
+            <span>{post.author.name}</span>
+            {post.author.verified ? (
+              <span className="bn-post__badge" title="Badge Brainet">
+                <Icon icon={BadgeCheck} size={17} />
+              </span>
+            ) : null}
+          </div>
+          <p className="bn-post__meta">{post.meta}</p>
+        </div>
+        <IconButton icon={Ellipsis} label="Menu de la publication" />
+      </header>
+      <span className="bn-post__rail" aria-hidden="true" />
+      <div className="bn-post__content">
+        {post.text ? <p className="bn-post__text">{post.text}</p> : null}
+        {post.quote ? <p className="bn-post__quote">{post.quote}</p> : null}
+        {post.excerpt ? <p className="bn-post__excerpt">{post.excerpt}</p> : null}
+        {post.media ? (
+          <div className="bn-post__media">
+            <img src={post.media.src} alt={post.media.alt} loading="lazy" decoding="async" />
+          </div>
+        ) : null}
+        <ActionBar />
+        <p className="bn-post__likes">{post.likedBy}</p>
+        <p className="bn-post__caption">{post.caption}</p>
+        {post.topComments.map((c) => (
+          <p key={c.author} className="bn-post__comment">
+            {c.author}
+            {'   '}
+            {c.text}
+          </p>
+        ))}
+        <button type="button" className="bn-post__all-comments">
+          Voir tous les commentaires ({post.commentCount})
+        </button>
+        <p className="bn-post__date">{post.date}</p>
+      </div>
+    </article>
+  )
+}

@@ -1,0 +1,54 @@
+/*
+ * Design tokens — extraits du Figma « Brainet — Web App / Desktop App »
+ * (page 01 — Web Design System, variables des frames W-013A / W-013B).
+ * Les noms reprennent ceux des variables Figma (texte/principal → --texte-principal).
+ */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-fond: #000000;
+  --texte-principal: #ffffff;
+  --texte-secondaire: rgba(255, 255, 255, 0.66);
+  --texte-discret: rgba(255, 255, 255, 0.42);
+  --etat-desactive: rgba(255, 255, 255, 0.28);
+  --etat-survol: rgba(255, 255, 255, 0.06);
+  --etat-selection: rgba(255, 255, 255, 0.1);
+  --action-fond: #ffffff;
+  --action-texte: #000000;
+  --contour-18: rgba(255, 255, 255, 0.18);
+  --contour-36: rgba(255, 255, 255, 0.36);
+  --opacite-18: rgba(255, 255, 255, 0.18);
+  --etat-erreur: #ff8a8a;
+  --etat-succes: #8ce0b0;
+  --etat-avertissement: #f4ca7a;
+  --logo: url('/brand/logo-blanc.png');
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --surface-fond: #fafafa;
+  --texte-principal: #111111;
+  --texte-secondaire: rgba(17, 17, 17, 0.64);
+  --texte-discret: rgba(17, 17, 17, 0.42);
+  --etat-desactive: rgba(17, 17, 17, 0.28);
+  --etat-survol: rgba(17, 17, 17, 0.05);
+  --etat-selection: rgba(17, 17, 17, 0.09);
+  --action-fond: #111111;
+  --action-texte: #fafafa;
+  --contour-18: rgba(17, 17, 17, 0.18);
+  --contour-36: rgba(17, 17, 17, 0.36);
+  --opacite-18: rgba(17, 17, 17, 0.18);
+  --logo: url('/brand/logo-noir.png');
+}
+
+:root {
+  /* Typographie : Inter Regular 400 / Medium 500 (Fondations) */
+  --police: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /* Espacements (Fondations : 8 / 16 / 24 / 40 / 64) */
+  --rayon-controle: 12px;
+  /* Grille Web (frames 1440 / 1280 / 1024) */
+  --nav-large: 240px;
+  --nav-rail: 80px;
+  --fil-largeur: 720px;
+  --colonne-largeur: 300px;
+}

@@ -136,7 +136,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 .rail-bottom {
   position: fixed !important;
   z-index: 11;
-  left: 96px;
+  left: 0;
   right: 0;
   bottom: 0;
   min-height: 72px;
@@ -603,9 +603,8 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
     padding: 24px 18px 88px 18px !important;
   }
   .rail-bottom {
-    left: 64px;
     min-height: 58px;
-    padding: 8px;
+    padding: 8px 11px;
     gap: 4px !important;
   }
   .row, .row--management, .row--audit {

@@ -164,7 +164,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 }
 .topline div {
   font-size: 15px !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   color: #ffffff !important;
 }
 .topline span {
@@ -197,23 +197,26 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 .view-title > span {
   display: inline-block !important;
   font-size: 12px !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.08em !important;
-  color: rgba(255, 255, 255, 0.45) !important;
-  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: rgba(255, 255, 255, 0.42) !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
 }
 .view-title h1 {
-  font-size: clamp(26px, 3.2vw, 36px) !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.025em !important;
-  margin: 6px 0 10px !important;
+  font-size: 32px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.2 !important;
+  margin: 8px 0 0 !important;
   color: #ffffff !important;
 }
 .view-title p {
-  color: rgba(255, 255, 255, 0.65) !important;
+  color: rgba(255, 255, 255, 0.66) !important;
   line-height: 1.5 !important;
-  font-size: 14px !important;
-  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  margin: 8px 0 0 !important;
 }
 
 .filter-row, .periods {
@@ -229,7 +232,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   padding: 8px 16px !important;
   color: rgba(255, 255, 255, 0.7) !important;
   border-radius: 9999px !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   font-weight: 500 !important;
   transition: all 0.15s ease !important;
   cursor: pointer !important;
@@ -243,7 +246,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   background: #ffffff !important;
   color: #000000 !important;
   border-color: #ffffff !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   box-shadow: 0 2px 8px rgba(255, 255, 255, 0.15) !important;
 }
 
@@ -280,7 +283,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 }
 .row span {
   font-size: 11px !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.06em !important;
   color: rgba(255, 255, 255, 0.75) !important;
@@ -362,7 +365,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 }
 .audit-action strong {
   font-size: 14px !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   color: #ffffff !important;
   white-space: nowrap !important;
 }
@@ -374,7 +377,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 }
 .audit-target span {
   font-size: 11px !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.06em !important;
   color: rgba(255, 255, 255, 0.65) !important;
@@ -439,7 +442,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 }
 .corner strong {
   font-size: 20px !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   color: #ffffff !important;
   letter-spacing: -0.01em !important;
 }
@@ -473,8 +476,8 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   pointer-events: none !important;
   z-index: 1 !important;
 }
-.central-mark > * {
-  pointer-events: auto !important;
+.home-view .central-mark {
+  transform: translateX(16px);
 }
 .metric-focus {
   background: transparent !important;
@@ -511,8 +514,8 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8) !important;
 }
 .sheet h2 {
-  font-size: 22px !important;
-  font-weight: 600 !important;
+  font-size: 24px !important;
+  font-weight: 500 !important;
   margin: 0 !important;
   color: #fff !important;
 }
@@ -690,7 +693,8 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   border: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
-  font-size: 12.5px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
   padding: 7px 10px !important;
 }
 .moderation-view .filter-row button span {
@@ -711,12 +715,20 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   box-shadow: none !important;
 }
 .moderation-view .view-title h1 {
-  font-size: clamp(24px, 2.6vw, 32px) !important;
+  font-size: 32px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.2 !important;
 }
-.moderation-view .view-title p,
+.moderation-view .view-title p {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+}
 .moderation-view .row strong,
 .category-note {
-  font-size: 13px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
 }
 .category-note {
   margin: -8px 0 18px;
@@ -852,11 +864,14 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 .home-view .corner small {
   font-size: 14px !important;
   font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
   color: rgba(255, 255, 255, 0.66) !important;
 }
 .home-view .corner strong {
   font-size: 32px !important;
   font-weight: 400 !important;
+  line-height: 1 !important;
   letter-spacing: 0 !important;
 }
 .home-view .corner--bottom-right strong {
@@ -867,8 +882,8 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
 }
 .home-view .corner--top-left { top: 78px !important; left: 172px !important; }
 .home-view .corner--top-right { top: 78px !important; right: 140px !important; }
-.home-view .corner--bottom-left { bottom: 150px !important; left: 172px !important; }
-.home-view .corner--bottom-right { bottom: 150px !important; right: 140px !important; }
+.home-view .corner--bottom-left { bottom: 158px !important; left: 172px !important; }
+.home-view .corner--bottom-right { bottom: 158px !important; right: 140px !important; }
 .home-context {
   position: absolute;
   right: 24px;
@@ -893,15 +908,116 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   background: rgba(255, 255, 255, 0.14);
 }
 .home-context img { opacity: 0.66; display: block; }
+.home-context button.is-active img { opacity: 1; }
+.home-view .metric-focus { gap: 14px !important; }
 .home-view .metric-focus strong {
-  font-size: clamp(64px, 8vw, 96px) !important;
+  font-size: 96px !important;
   font-weight: 400 !important;
-  letter-spacing: -0.03em !important;
+  letter-spacing: -2.88px !important;
   line-height: 1.1 !important;
 }
-.home-view .metric-focus span,
-.home-view .metric-focus small { font-size: 16px !important; color: rgba(255,255,255,.66); }
+.home-view .metric-focus span {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  color: rgba(255,255,255,.66) !important;
+}
+.home-view .metric-focus small {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  color: rgba(255,255,255,.66) !important;
+}
 .home-view .metric-focus small.is-positive { color: #a8dfc0 !important; }
+.home-view .updated {
+  left: calc(50% + 16px) !important;
+  right: auto !important;
+  bottom: 96px !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  color: rgba(255, 255, 255, 0.42) !important;
+}
+.home-view--focus .corner span,
+.home-view--focus .corner small {
+  color: rgba(255, 255, 255, 0.42) !important;
+}
+.home-view--focus .corner strong {
+  color: rgba(255, 255, 255, 0.66) !important;
+}
+.home-view--focus .corner small.is-positive {
+  color: rgba(255, 255, 255, 0.42) !important;
+}
+.shell-nav-bottom .rail-link {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 21.66px !important;
+}
+.access-header strong {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+}
+.access-header span {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: rgba(255, 255, 255, 0.66) !important;
+}
+.access-form {
+  gap: 24px !important;
+  padding-top: 0 !important;
+  min-height: 100svh;
+  align-content: center;
+}
+.access-form h1 {
+  font-size: 32px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+}
+.access-form > p {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: rgba(255, 255, 255, 0.66) !important;
+}
+.access-form label {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+}
+.access-form input {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+}
+.access-form input::placeholder { color: rgba(255, 255, 255, 0.42); }
+.access-form .check input { border-color: rgba(255, 255, 255, 0.36); }
+.access-actions { display: grid; gap: 4px; }
+.access .primary,
+.console .primary {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+}
+.access .primary:disabled {
+  background: rgba(255, 255, 255, 0.28) !important;
+  color: #000 !important;
+  opacity: 1 !important;
+}
+.access .text-button {
+  min-height: 48px !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+}
 .brand-mark { width: 36px; height: 36px; object-fit: contain; filter: none; opacity: 1; }
 .console:has(.home-view) .home-view {
   min-height: 100svh !important;
@@ -948,8 +1064,7 @@ html[data-density="compact"] .row--management{padding-top:2px !important;padding
   .shell-nav-main { left: 8px; gap: 8px; }
   .shell-nav-main .rail-link { width: 48px !important; height: 48px !important; border-radius: 16px !important; }
   .shell-nav-bottom { left: 8px; bottom: 8px; gap: 8px; }
-  .shell-nav-bottom .rail-link,
-  .shell-nav-bottom .rail-link { width: 44px !important; height: 44px !important; }
+  .shell-nav-bottom .rail-link { width: 44px !important; height: 44px !important; border-radius: 16px !important; }
   .home-view { padding: 12px 12px 88px 64px !important; }
   .console--figma .view { padding: 24px 16px 96px 64px !important; }
 }

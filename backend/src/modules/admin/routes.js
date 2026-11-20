@@ -74,7 +74,7 @@ router.get('/access/roles', handler(() => ({
 router.get('/search', can('users.read'), handler((req) => adminService.search(req.query.q || '', parsePagination(req.query))));
 
 router.get('/dashboard', can('dashboard.read'), handler(() => adminService.dashboard()));
-router.get('/dashboard/:metric', can('dashboard.read'), handler((req) => adminService.dashboardMetric(req.params.metric, req.query.period || '30d')));
+router.get('/dashboard/:metric', can('dashboard.read'), handler((req) => adminService.dashboardMetric(req.params.metric, req.query.mode === 'month' ? 'month' : 'day')));
 
 router.get('/live/contents', can('live.read'), handler((req) => adminService.liveFeed({ pagination: parsePagination(req.query), type: req.query.type })));
 router.get('/live/events', can('live.read'), handler((req) => adminService.liveEvents({ pagination: parsePagination(req.query), type: req.query.type })));

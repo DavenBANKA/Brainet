@@ -11,29 +11,6 @@ async function count(table, configure = (query) => query) {
   return result.count || 0;
 }
 
-function dayKey(value) {
-  return new Date(value).toISOString().slice(0, 10);
-}
-
-function aggregateByDay(rows = [], field = 'created_at') {
-  const values = new Map();
-  for (const row of rows) {
-    if (!row[field]) continue;
-    const key = dayKey(row[field]);
-    values.set(key, (values.get(key) || 0) + 1);
-  }
-  return [...values.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, value]) => ({ date, value }));
-}
-
-async function createdSeries(table, period, configure = (query) => query) {
-  const window = parsePeriod(period);
-  let query = supabase.from(table).select('created_at').gte('created_at', window.start).lte('created_at', window.end);
-  query = configure(query);
-  const { data, error } = await query;
-  fail(error);
-  return aggregateByDay(data);
-}
-
 async function page(table, { limit, offset }, configure = (query) => query, select = '*') {
   let query = supabase
     .from(table)
@@ -98,33 +75,89 @@ export const adminService = {
     };
   },
 
-  async dashboardMetric(metric, period = '30d') {
-    const allowed = {
-      members: ['students', (q) => q],
-      account_creations: ['students', (q) => q],
-      publications: ['social_posts', (q) => q.is('deleted_at', null)],
-      presence: ['admin_member_presence', (q) => q],
+  /**
+   * Détail d'un indicateur de l'accueil (écrans A026–A031).
+   * `mode` : 'day' | 'month' pour les créations de comptes (A028 / A029).
+   * Les séries sont complètes (zéros inclus) pour que le graphique garde ses repères.
+   */
+  async dashboardMetric(metric, mode = 'day') {
+    const now = new Date();
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const rows = async (table, field, from, configure = (q) => q) => {
+      const { data, error } = await configure(supabase.from(table).select(field).gte(field, from.toISOString()).lte(field, now.toISOString()));
+      fail(error);
+      return (data || []).map((row) => new Date(row[field]));
     };
-    if (metric === 'health') return this.health();
-    if (!allowed[metric]) {
-      const error = new Error('Indicateur inconnu');
-      error.status = 404;
-      throw error;
+    const byHour = (dates) => Array.from({ length: 25 }, (_, hour) => ({ label: `${String(hour).padStart(2, '0')}h`, value: dates.filter((d) => d.getHours() < hour).length }));
+    const byDay = (dates, from, days) => Array.from({ length: days }, (_, i) => {
+      const day = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
+      const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+      return { label: String(i + 1), value: dates.filter((d) => d >= day && d < next).length };
+    });
+    if (metric === 'health') return { metric, ...(await this.health()) };
+    if (metric === 'members') {
+      const from = new Date(startOfDay.getTime() - 29 * 86400000);
+      const [total, created] = await Promise.all([count('students'), rows('students', 'created_at', from)]);
+      const before = total - created.length;
+      let running = before;
+      const series = byDay(created, from, 30).map((point) => ({ ...point, value: (running += point.value) }));
+      const today = created.filter((d) => d >= startOfDay).length;
+      return { metric, value: total, change: today, series, updatedAt: now.toISOString() };
     }
-    const [table, configure] = allowed[metric];
-    return { metric, period, series: await createdSeries(table, period, configure), updatedAt: new Date().toISOString() };
+    if (metric === 'presence') {
+      const from = new Date(now.getTime() - 15 * 60000);
+      const seen = await rows('admin_member_presence', 'seen_at', from);
+      const series = Array.from({ length: 16 }, (_, i) => ({ label: String(i - 15), value: seen.filter((d) => d <= new Date(from.getTime() + i * 60000)).length }));
+      return { metric, value: seen.length, series, windowMinutes: 15, updatedAt: now.toISOString() };
+    }
+    if (metric === 'account_creations') {
+      if (mode === 'month') {
+        const created = await rows('students', 'created_at', startOfMonth);
+        const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const prevSame = new Date(prevStart.getTime() + (now - startOfMonth));
+        const previous = await count('students', (q) => q.gte('created_at', prevStart.toISOString()).lt('created_at', prevSame.toISOString()));
+        let running = 0;
+        const series = byDay(created, startOfMonth, now.getDate()).map((point) => ({ ...point, value: (running += point.value) }));
+        return { metric, mode, value: created.length, changePercent: previous ? Number((((created.length - previous) / previous) * 100).toFixed(1)) : null, series, updatedAt: now.toISOString() };
+      }
+      const created = await rows('students', 'created_at', startOfDay);
+      const yesterdayStart = new Date(startOfDay.getTime() - 86400000);
+      const yesterdaySame = new Date(yesterdayStart.getTime() + (now - startOfDay));
+      const previous = await count('students', (q) => q.gte('created_at', yesterdayStart.toISOString()).lt('created_at', yesterdaySame.toISOString()));
+      return { metric, mode: 'day', value: created.length, changePercent: previous ? Number((((created.length - previous) / previous) * 100).toFixed(1)) : null, series: byHour(created), updatedAt: now.toISOString() };
+    }
+    if (metric === 'publications') {
+      const created = await rows('social_posts', 'created_at', startOfDay, (q) => q.is('deleted_at', null));
+      const month = await count('social_posts', (q) => q.gte('created_at', startOfMonth.toISOString()).is('deleted_at', null));
+      return { metric, value: created.length, month, series: byHour(created), updatedAt: now.toISOString() };
+    }
+    const error = new Error('Indicateur inconnu');
+    error.status = 404;
+    throw error;
   },
 
+  /** Contenus publics du flux (A036–A051), avec l'auteur public. */
   async liveFeed({ pagination, type }) {
-    return page('social_posts', pagination, (query) => {
-      let q = query.is('deleted_at', null);
-      if (type && type !== 'all') q = q.eq('media_type', type);
-      return q;
+    const MEDIA = { publications: ['image', 'text', 'pdf'], reels: ['video'] };
+    if (type && type !== 'all' && !MEDIA[type]) return { items: [], total: 0, ...pagination };
+    const result = await page('social_posts', pagination, (query) => {
+      const q = query.is('deleted_at', null);
+      return type && MEDIA[type] ? q.in('media_type', MEDIA[type]) : q;
+    }, 'id,author_id,author_type,content,media_type,media_url,created_at,likes_count,comments_count');
+    const ids = [...new Set(result.items.map((item) => item.author_id).filter(Boolean))];
+    const { data: authors } = ids.length ? await supabase.from('students').select('id,first_name,last_name,avatar_url').in('id', ids) : { data: [] };
+    const byId = new Map((authors || []).map((a) => [a.id, a]));
+    result.items = result.items.map((item) => {
+      const author = byId.get(item.author_id);
+      return { ...item, author: author ? { id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre', avatarUrl: author.avatar_url || null } : null };
     });
+    return result;
   },
 
   liveEvents({ pagination, type }) {
-    return page('admin_live_events', pagination, (query) => type && type !== 'all' ? query.eq('event_type', type) : query);
+    const EVENTS = { publications: 'publication', reels: 'reel', moments: 'moment', memos: 'memo', combined: 'combined', communities: 'community', reports: 'report' };
+    return page('admin_live_events', pagination, (query) => (type && type !== 'all' ? query.eq('event_type', EVENTS[type] || type) : query));
   },
 
   async analytics(domain, period = '30d') {

@@ -46,6 +46,11 @@ async function page(table, { limit, offset }, configure = (query) => query, sele
   return { items: data || [], total: total || 0, limit, offset };
 }
 
+/** Retire les caractères qui changeraient la structure d'un filtre PostgREST `.or()`. */
+function cleanSearch(value) {
+  return String(value || '').replace(/[,()*%\\"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+}
+
 async function audit({ adminId, action, targetType, targetId = null, reason = null, result = 'success', metadata = {} }) {
   const { data, error } = await supabase
     .from('admin_audit_log')
@@ -232,7 +237,7 @@ export const adminService = {
   },
 
   async search(query, pagination) {
-    const term = query.trim();
+    const term = cleanSearch(query);
     if (!term) return { items: [], total: 0, ...pagination };
     const pattern = `%${term.replaceAll('%', '\\%').replaceAll('_', '\\_')}%`;
     const [users, communities, reports] = await Promise.all([
@@ -253,7 +258,8 @@ export const adminService = {
     return page('students', pagination, (q) => {
       let query = q;
       if (filters.status) query = query.eq('status', filters.status);
-      if (filters.q) query = query.or(`email.ilike.%${filters.q}%,first_name.ilike.%${filters.q}%,last_name.ilike.%${filters.q}%`);
+      const term = cleanSearch(filters.q);
+      if (term) query = query.or(`email.ilike.%${term}%,first_name.ilike.%${term}%,last_name.ilike.%${term}%`);
       return query;
     }, 'id,first_name,last_name,email,status,avatar_url,created_at,is_premium');
   },
@@ -309,7 +315,7 @@ export const adminService = {
     let query = q;
     if (filters.adminId) query = query.eq('admin_id', filters.adminId);
     if (filters.action) query = query.eq('action', filters.action);
-    if (filters.actionPrefix) query = query.like('action', `${filters.actionPrefix}%`);
+    if (filters.actionPrefix) query = query.like('action', `${filters.actionPrefix.replaceAll('_', '\\_')}%`);
     if (filters.result) query = query.eq('result', filters.result);
     return query;
   }); },

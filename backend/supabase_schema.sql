@@ -36,6 +36,31 @@ CREATE TABLE IF NOT EXISTS public.admin_sessions (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS admin_sessions_admin_idx ON public.admin_sessions(admin_id, created_at DESC);
+
+-- Codes de vérification à usage unique (écrans A003/A004). Seule l'empreinte du code est stockée.
+CREATE TABLE IF NOT EXISTS public.admin_login_challenges (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  admin_id uuid NOT NULL REFERENCES public.super_admins(id) ON DELETE CASCADE,
+  code_hash text NOT NULL,
+  remember boolean NOT NULL DEFAULT false,
+  attempts integer NOT NULL DEFAULT 0,
+  expires_at timestamptz NOT NULL,
+  resend_after timestamptz NOT NULL,
+  used_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Liens de récupération du mot de passe (écrans A005–A007). Seule l'empreinte du jeton est stockée.
+CREATE TABLE IF NOT EXISTS public.admin_password_resets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  admin_id uuid NOT NULL REFERENCES public.super_admins(id) ON DELETE CASCADE,
+  token_hash text NOT NULL UNIQUE,
+  expires_at timestamptz NOT NULL,
+  used_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS public.admin_member_presence (
   member_id text PRIMARY KEY,
   seen_at timestamptz NOT NULL DEFAULT now()
@@ -368,6 +393,8 @@ $$;
 
 ALTER TABLE public.super_admins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_login_challenges ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_password_resets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_member_presence ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_live_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.moderation_reports ENABLE ROW LEVEL SECURITY;

@@ -1,12 +1,32 @@
 import express from 'express';
 import bcrypt from 'bcrypt';
 import { supabase } from '../../config/supabase.js';
-import { authenticateToken, generateToken, requireAdmin } from '../../middleware/auth.js';
+import { createAdminAuthRouter, registerSessionRoutes, requireAdminSession } from './auth.js';
+import { forgetSessionsOf, store } from './security.js';
 import { adminService } from './service.js';
 import { parseDuration, parsePagination, parsePeriod, requireText } from './validation.js';
 import { ROLE_CATALOG, ROLE_PERMISSIONS, SENSITIVE_ACCESS_ACTIONS, assertProvisionalPassword, isAdminRole } from './roles.js';
 
 const router = express.Router();
+
+function csvCell(value) {
+  const text = value == null ? '' : String(value);
+  return /[",\n;]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+/** Aplatit la réponse d'analyse en lignes clé/valeur lisibles dans un tableur. */
+export function analyticsToCsv(result) {
+  const rows = [['indicateur', 'valeur']];
+  const walk = (value, path) => {
+    if (value == null) return;
+    if (Array.isArray(value)) value.forEach((item, index) => walk(item, `${path}[${index}]`));
+    else if (typeof value === 'object') Object.entries(value).forEach(([key, item]) => walk(item, path ? `${path}.${key}` : key));
+    else rows.push([path, value]);
+  };
+  rows.push(['domaine', result.domain], ['période', result.period], ['début', result.start], ['fin', result.end]);
+  walk(result.data, '');
+  return rows.map((row) => row.map(csvCell).join(',')).join('\n') + '\n';
+}
 
 const can = (permission) => (req, res, next) => {
   const permissions = ROLE_PERMISSIONS[req.user?.role] || [];
@@ -35,36 +55,15 @@ function requireRecentReauth(req, res, next) {
   next();
 }
 
-router.post('/auth/login', handler(async (req, res) => {
-  const email = requireText(req.body.email, 'E-mail', 320).toLowerCase();
-  const password = requireText(req.body.password, 'Mot de passe', 500);
-  const { data: admin, error } = await supabase.from('super_admins').select('*').eq('email', email).maybeSingle();
-  if (error) throw error;
-  if (!admin || (admin.status || 'active') !== 'active' || !(await bcrypt.compare(password, admin.password_hash))) {
-    return res.status(401).json({ error: 'E-mail ou mot de passe incorrect' });
-  }
-  const role = admin.role || 'super_admin';
-  const token = generateToken(admin.id, admin.email, role, { admin: true });
-  await supabase.from('super_admins').update({ last_login_at: new Date().toISOString() }).eq('id', admin.id);
-  return { token, admin: { id: admin.id, email: admin.email, name: admin.name, role } };
-}));
-
-router.use(authenticateToken, requireAdmin);
-
-router.post('/auth/reauthenticate', handler(async (req, res) => {
-  const password = requireText(req.body.password, 'Mot de passe', 500);
-  const { data: admin, error } = await supabase.from('super_admins').select('*').eq('id', req.user.userId).maybeSingle();
-  if (error) throw error;
-  if (!admin || (admin.status || 'active') !== 'active' || !(await bcrypt.compare(password, admin.password_hash))) {
-    return res.status(401).json({ error: 'Réauthentification refusée' });
-  }
-  return { token: generateToken(admin.id, admin.email, admin.role || 'super_admin', { admin: true, reauthAt: Date.now() }), expiresInSeconds: 300 };
-}));
+router.use(createAdminAuthRouter());
+router.use(requireAdminSession);
+registerSessionRoutes(router, { audit: (entry) => adminService.audit(entry) });
 
 router.get('/me', handler(async (req) => {
   const { data, error } = await supabase.from('super_admins').select('id,email,name,role,status,preferences,last_login_at,created_at').eq('id', req.user.userId).single();
   if (error) throw error;
-  return { admin: data, permissions: ROLE_PERMISSIONS[data.role] || [] };
+  const { data: extra } = await supabase.from('super_admins').select('rules_accepted_at').eq('id', req.user.userId).maybeSingle();
+  return { admin: { ...data, rulesAcceptedAt: extra?.rules_accepted_at || null }, permissions: ROLE_PERMISSIONS[data.role] || [] };
 }));
 
 router.get('/access/roles', handler(() => ({
@@ -95,7 +94,7 @@ router.get('/analytics/:domain/export', can('analytics.export'), handler(async (
   if (!['json', 'csv'].includes(format)) return res.status(400).json({ error: 'Format disponible : json ou csv' });
   const result = await adminService.analytics(req.params.domain, req.query.period || '30d');
   if (format === 'json') return result;
-  const body = `domain,period,start,end\n${result.domain},${result.period},${result.start},${result.end}\n`;
+  const body = analyticsToCsv(result);
   res.type('text/csv').attachment(`${result.domain}-${result.period}.csv`).send(body);
 }));
 
@@ -147,7 +146,7 @@ router.post('/management/support/:id/replies', can('support.write'), handler((re
 router.post('/management/support/:id/close', can('support.write'), handler((req) => adminService.setSupportStatus({ id: req.params.id, status: 'closed', adminId: req.user.userId })));
 router.post('/management/support/:id/reopen', can('support.write'), handler((req) => adminService.setSupportStatus({ id: req.params.id, status: 'open', adminId: req.user.userId })));
 const superAdminOnly = (req, res, next) => (req.user.role === 'super_admin' ? next() : res.status(403).json({ error: 'Accès réservé au super administrateur' }));
-const ADMIN_STATUSES = ['active', 'suspended', 'disabled'];
+const ADMIN_STATUSES = ['active', 'suspended', 'disabled', 'review'];
 
 function actionPrefix(value) {
   if (value == null || value === '') return undefined;
@@ -223,6 +222,8 @@ router.patch('/management/admins/:id', requireRecentReauth, superAdminOnly, hand
   await assertAccessChangeAllowed({ actorId: req.user.userId, target: current, updates });
   const { data, error } = await supabase.from('super_admins').update({ ...updates, updated_at: new Date().toISOString() }).eq('id', req.params.id).select('id,email,name,role,status').single();
   if (error) throw error;
+  if (updates.status && updates.status !== 'active') await store.revokeAdminSessions(req.params.id);
+  forgetSessionsOf();
   await adminService.audit({ adminId: req.user.userId, action: 'admin.update_access', targetType: 'admin', targetId: req.params.id, reason, metadata: updates });
   return data;
 }));
@@ -250,14 +251,9 @@ router.patch('/settings/preferences', handler(async (req) => {
   if (error) throw error;
   return data;
 }));
-router.get('/settings/sessions', handler(async (req) => {
-  const { data, error } = await supabase.from('admin_sessions').select('id,created_at,last_seen_at,revoked_at,user_agent').eq('admin_id', req.user.userId).order('created_at', { ascending: false });
-  if (error) throw error;
-  return { sessions: data || [] };
-}));
 router.delete('/settings/sessions', requireRecentReauth, handler(async (req) => {
-  const { error } = await supabase.from('admin_sessions').update({ revoked_at: new Date().toISOString() }).eq('admin_id', req.user.userId).is('revoked_at', null);
-  if (error) throw error;
+  await store.revokeAdminSessions(req.user.userId, req.user.sessionId);
+  forgetSessionsOf();
   await adminService.audit({ adminId: req.user.userId, action: 'admin.sessions.revoke_all', targetType: 'admin', targetId: req.user.userId });
   return { revoked: true };
 }));

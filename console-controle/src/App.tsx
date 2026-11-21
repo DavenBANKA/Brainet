@@ -8,7 +8,7 @@ import { LivePage } from './console/Live'
 import { AnalyticsPage } from './console/Analytics'
 import { AdminAccountsPage, AuditPage, DocumentPage, ManagementPage, ModerationPage, ProfilePage, SettingsPage } from './console/Pages'
 
-function Private({ variant = 'standard', dock = 'small', children }: { variant?: 'home' | 'standard' | 'compact'; dock?: 'large' | 'small'; children: ReactNode }) {
+function Private({ variant = 'standard', dock = 'small', children }: { variant?: 'home' | 'live' | 'standard' | 'compact'; dock?: 'large' | 'small'; children: ReactNode }) {
   if (!authToken()) return <Navigate to="/connexion" replace />
   return <Shell variant={variant} dock={dock}>{children}</Shell>
 }
@@ -29,7 +29,7 @@ export default function App() {
       <Route path="/premiere-connexion" element={<FirstLoginPage />} />
       <Route path="/documents/:id" element={<DocumentPage />} />
       <Route path="/accueil" element={<Private variant="home" dock="large"><HomePage /></Private>} />
-      <Route path="/flux" element={<Private variant="home" dock="small"><LivePage /></Private>} />
+      <Route path="/flux" element={<Private variant="live" dock="small"><LivePage /></Private>} />
       <Route path="/analyses/:domain?" element={<Private><AnalyticsPage /></Private>} />
       <Route path="/moderation" element={<Private><ModerationPage /></Private>} />
       <Route path="/gestion" element={<Private><ManagementPage /></Private>} />

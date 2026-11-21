@@ -36,7 +36,7 @@ const PRIMARY = [
 ]
 const GESTION_PERMS = ['users.read', 'payments.read', 'referrals.read', 'support.read']
 
-export function Shell({ variant, dock = 'large', children }: { variant: 'home' | 'standard' | 'compact'; dock?: 'large' | 'small'; children: ReactNode }) {
+export function Shell({ variant, dock = 'large', children }: { variant: 'home' | 'live' | 'standard' | 'compact'; dock?: 'large' | 'small'; children: ReactNode }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [admin, setAdmin] = useState<Admin | null>(null)

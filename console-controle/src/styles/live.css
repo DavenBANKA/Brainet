@@ -2,12 +2,12 @@
 .live__title { position: absolute; left: 214px; top: 55px; margin: 0; font-weight: 400; font-size: 16px; line-height: 1.5; }
 .live__updated { position: absolute; right: 172px; top: 57px; font-size: 12px; line-height: 1.5; color: var(--text-3); }
 .live__tools { position: absolute; right: 36px; top: 36px; display: flex; gap: 12px; }
-.live__filters { position: absolute; left: 180px; top: 120px; display: flex; gap: 6px; }
+.live__filters { position: absolute; left: calc(180px + (100% - 1366px) / 2); top: 120px; display: flex; gap: 6px; }
 .live__filters .pill { min-width: 84px; height: 56px; padding: 0 16px; border-radius: 18px; font-size: 14px; background: transparent; color: var(--text-2); }
 .live__filters .pill.is-selected { background: rgba(255, 255, 255, 0.1); color: #fff; }
 .live__filters .pill:hover:not(.is-selected) { background: var(--fill-faint); color: #fff; }
 
-.stage { position: absolute; left: 180px; top: 160px; width: 872px; height: 780px; }
+.stage { position: absolute; left: calc(180px + (100% - 1366px) / 2); top: 160px; width: 872px; height: 780px; }
 .has-filters .stage { top: 240px; }
 .stage__side { position: absolute; top: 100px; width: 191px; height: 308px; overflow: hidden; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
 .stage__side--prev { left: 0; width: 82px; border-radius: 0; }
@@ -51,7 +51,7 @@
 .events__skeleton { font-size: 14px; color: var(--text-3); white-space: pre; line-height: 1.5; margin-bottom: 32px; }
 
 /* Contenu ouvert (A046) et auteur (A047) */
-.opened__back { position: absolute; left: 180px; top: 94px; }
+.opened__back { position: absolute; left: calc(180px + (100% - 1366px) / 2); top: 94px; }
 .card__profile { position: absolute; left: 82px; top: 582px; width: 160px; }
 .author { position: absolute; left: 82px; top: 36px; width: 708px; line-height: 1.21; }
 .author__initial { display: grid; place-items: center; width: 80px; height: 80px; font-size: 32px; color: var(--text-2); }
@@ -65,13 +65,14 @@
 .author__stats dt { margin-top: 10px; font-size: 13px; color: var(--text-2); }
 .author .pill { width: 160px; }
 
+/* Au-delà de 1366 px de large, le carrousel reste centré entre le rail et l’activité. */
 /* Agrandi (A048) : pas de titre, outils en haut à gauche, carte 856 px. */
 /* Avec les filtres, le carrousel descend de 80 px mais la navigation reste en bas (A045). */
 .has-filters .stage__nav { top: 602px; }
 .has-filters .stage__count { top: 664px; }
 .is-expanded .live__tools { left: 40px; right: auto; top: 36px; }
 .is-expanded .live__title, .is-expanded .live__updated { display: none; }
-.is-expanded .stage { left: 32px; width: 1020px; }
+.is-expanded .stage { left: calc(32px + (100% - 1366px) / 2); width: 1020px; }
 .is-expanded .card { width: 856px; }
 .is-expanded .card__media { width: 856px; height: 554px; }
 .is-expanded .card__text { width: 856px; }
@@ -80,7 +81,7 @@
 .is-expanded .stage__nav .round--next { left: 964px; }
 
 /* États centrés sur la carte (A049, A050) */
-.content-state { position: absolute; left: 262px; top: 377px; width: 708px; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.21; }
+.content-state { position: absolute; left: calc(262px + (100% - 1366px) / 2); top: 377px; width: 708px; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.21; }
 .stage .content-state { left: 82px; top: 217px; }
 .content-state h2 { margin: 24px 0 0; font-size: 24px; font-weight: 400; }
 .content-state p { margin: 24px 0 0; font-size: 15px; color: var(--text-2); }
@@ -96,5 +97,7 @@
 .events:has(.events__new) .event { padding-bottom: 18px; }
 
 /* Chargement (A051) */
-.live-loading { position: absolute; left: 596px; top: 502px; }
+.live-loading { position: absolute; left: calc(596px + (100% - 1366px) / 2); top: 502px; }
+.silhouette--prev { left: calc(180px + (100% - 1366px) / 2); }
+.silhouette--next { left: calc(988px + (100% - 1366px) / 2); }
 .silhouette { position: absolute; top: 290px; width: 64px; height: 240px; background: rgba(255, 255, 255, 0.02); }

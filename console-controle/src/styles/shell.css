@@ -6,10 +6,11 @@
 .rail__item { position: relative; display: grid; place-items: center; width: 84px; height: 84px; margin-left: 6px; border-radius: 28.5px; }
 .rail__item img { width: 36px; height: 36px; opacity: 0.66; }
 .rail__item.is-active img { opacity: 1; }
-/* Variante Accueil (A024) : fonds pleins */
-.rail--home .rail__item { background: var(--fill-faint); }
-.rail--home .rail__item.is-active { width: 90px; margin-left: 3px; background: var(--fill-hover); }
-.rail--home .rail__item:hover:not(.is-active) { background: var(--fill-hover); }
+/* Variante Accueil (A024) et Flux (A036, rayon 19) : fonds pleins */
+.rail--live .rail__item { border-radius: 19px; }
+.rail--home .rail__item, .rail--live .rail__item { background: var(--fill-faint); }
+.rail--home .rail__item.is-active, .rail--live .rail__item.is-active { width: 90px; margin-left: 3px; background: var(--fill-hover); }
+.rail--home .rail__item:hover:not(.is-active), .rail--live .rail__item:hover:not(.is-active) { background: var(--fill-hover); }
 /* Variante standard (Analyses, Modération, Gestion) : squircle 52 dans une cellule 84 */
 .rail--standard .rail__item::before { content: ''; position: absolute; inset: 16px; border-radius: var(--r-squircle); background: var(--fill-control); box-shadow: inset 0 0 0 1px var(--line-soft); }
 .rail--standard .rail__item.is-active::before { inset: 14px; background: rgba(255, 255, 255, 0.14); }
@@ -23,19 +24,19 @@
 /* Barre du bas */
 .dock { position: absolute; z-index: 20; left: 24px; bottom: 18px; display: flex; gap: 12px; }
 .dock__item { position: relative; display: grid; place-items: center; width: 64px; height: 64px; }
-.dock__item::before { content: ''; position: absolute; inset: 2.29px; border-radius: 21.7px; background: var(--fill-control); box-shadow: inset 0 0 0 1.14px var(--line-soft); }
+.dock__item::before { content: ''; position: absolute; inset: 0; border-radius: 21.66px; background: var(--fill-faint); }
 .dock__item:hover::before, .dock__item.is-active::before { background: rgba(255, 255, 255, 0.1); }
 .dock__item.is-active::before { background: rgba(255, 255, 255, 0.14); }
 .dock__item img { position: relative; width: 27.43px; height: 27.43px; opacity: 0.66; }
 .dock__item.is-active img { opacity: 1; }
 .dock--small { bottom: 22px; gap: 12px; }
 .dock--small .dock__item { width: 56px; height: 56px; }
-.dock--small .dock__item::before { inset: 2px; border-radius: var(--r-squircle); box-shadow: inset 0 0 0 1px var(--line-soft); }
+.dock--small .dock__item::before { inset: 2px; border-radius: var(--r-squircle); background: var(--fill-control); box-shadow: inset 0 0 0 1px var(--line-soft); }
 .dock--small .dock__item img { width: 24px; height: 24px; }
 
 /* Squircle 56 générique (contexte, agrandir, analyses) */
 .sq { position: relative; display: grid; place-items: center; width: 56px; height: 56px; flex: none; }
-.sq::before { content: ''; position: absolute; inset: 2px; border-radius: var(--r-squircle); background: var(--fill-control); box-shadow: inset 0 0 0 1px var(--line-soft); }
+.sq::before { content: ''; position: absolute; inset: 2px; border-radius: var(--r-squircle); background: var(--fill-faint); }
 .sq:hover::before { inset: 0; background: rgba(255, 255, 255, 0.1); }
 .sq.is-active::before { inset: 0; background: rgba(255, 255, 255, 0.14); }
 .sq:active::before { inset: 3px; }

@@ -128,7 +128,7 @@ export function LivePage() {
     <div className={`page live${showFilters ? ' has-filters' : ''}`}>
       {header}
       {opened && !author && <button type="button" className="round opened__back" aria-label="Retour au flux" onClick={() => setOpened(null)}><FigmaIcon name="fl-back" size={24} /></button>}
-      {!items && !error && <><span className="silhouette" style={{ left: 180 }} /><span className="silhouette" style={{ left: 988 }} /><div className="live-loading"><Spinner size={40} /></div></>}
+      {!items && !error && <><span className="silhouette silhouette--prev" /><span className="silhouette silhouette--next" /><div className="live-loading"><Spinner size={40} /></div></>}
       {items && items.length === 0 && (
         <ContentState icon={<FigmaIcon name="fl-radio" size={32} />} title="Aucun contenu à afficher" text="Aucun contenu public ne correspond à la sélection actuelle." action="Afficher tous les contenus" onAction={() => { setFilter('all'); load() }} />
       )}

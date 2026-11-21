@@ -180,9 +180,22 @@ function Kpis({ kpis, values, tight }: { kpis: Kpi[]; values: Record<string, num
   )
 }
 
-const CW = 978, CH = 398
+/** Taille réelle du graphique : le dessin suit la largeur disponible (marges du Figma), sans déformation. */
+function useBox(initial: { w: number; h: number }) {
+  const [box, setBox] = useState(initial)
+  const [el, setEl] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => { const { width, height } = e.contentRect; if (width && height) setBox({ w: Math.round(width), h: Math.round(height) }) })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [el])
+  return [box, setEl] as const
+}
 
 function Chart({ domain, data, previous, rows }: { domain: Domain; data: Data; previous: Data | null; rows: number }) {
+  const [box, boxRef] = useBox({ w: 978, h: 398 })
+  const CW = box.w, CH = box.h
   const all = domain.series!.map((s) => ({ s, points: build(s, data.series || {}) })).filter((x) => x.points.length && x.points.some((p) => p.value !== null))
   const series = all.filter((x) => x.s.panel !== 'sub')
   const sub = all.filter((x) => x.s.panel === 'sub')
@@ -209,7 +222,7 @@ function Chart({ domain, data, previous, rows }: { domain: Domain; data: Data; p
       return { lo, hi, ticks: [lo, lo + (hi - lo) / 2, hi] }
     }
     return { left: range('left'), right: range('right') }
-  }, [data, previous]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data, previous, CH]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!len) return <p className="an-nodata">Aucune donnée sur cette période.</p>
   const x = (i: number) => (len === 1 ? CW / 2 : (i / (len - 1)) * CW)
   const y = (v: number, axis: 'left' | 'right' = 'left') => { const sc = scale[axis] || scale.left!; return CH - ((v - sc.lo) / (sc.hi - sc.lo || 1)) * CH }
@@ -222,7 +235,7 @@ function Chart({ domain, data, previous, rows }: { domain: Domain; data: Data; p
   const stackTop = (i: number, upto: number) => barSeries.slice(0, upto + 1).reduce((a, x) => a + (x.points[i]?.value || 0), 0)
 
   return (
-    <figure className={`an-chart an-chart--rows${rows}${sub.length ? ' has-sub' : ''}`}>
+    <figure ref={boxRef} className={`an-chart an-chart--rows${rows}${sub.length ? ' has-sub' : ''}`}>
       <figcaption className="sr-only">{domain.label} — évolution sur la période</figcaption>
       <span className="an-axis-title an-axis-title--left">{domain.axes?.[0]}</span>
       {domain.axes?.[1] && scale.right && <span className="an-axis-title an-axis-title--right">{domain.axes[1]}</span>}
@@ -258,7 +271,7 @@ function Chart({ domain, data, previous, rows }: { domain: Domain; data: Data; p
         const top = s.kind === 'bars' && stackedBars ? stackTop(sel, barSeries.findIndex((b) => b.s.key === s.key)) : v
         return <Marker key={s.key} s={s} style={{ left: pct(x(sel), CW), top: pct(y(top, s.axis), CH), zIndex: 3 - j }} />
       })}
-      {sub.length > 0 && <SubPanel title={domain.sub || sub[0].s.label} series={sub} len={len} sel={sel} />}
+      {sub.length > 0 && <SubPanel title={domain.sub || sub[0].s.label} series={sub} len={len} sel={sel} cw={CW} />}
       <div className="an-xticks">{tickIdx.map((i) => <span key={i}>{label(i)}</span>)}</div>
       {(hover !== null || domain.staticTip) && <div className="an-tip" role="status">
         <b>{label(sel)}</b>
@@ -291,7 +304,7 @@ function build(s: Serie, src: Record<string, Point[]>): Point[] {
   return pts.map((p) => { if (p.value !== null) total += p.value; return { day: p.day, value: p.value === null ? null : total } })
 }
 
-function SubPanel({ title, series, len, sel }: { title: string; series: { s: Serie; points: Point[] }[]; len: number; sel: number }) {
+function SubPanel({ title, series, len, sel, cw: CW }: { title: string; series: { s: Serie; points: Point[] }[]; len: number; sel: number; cw: number }) {
   const vals = series.flatMap((x) => x.points.map((p) => p.value).filter((v): v is number => v !== null))
   const percentScale = series.every((x) => x.s.label.includes('(%)'))
   const hi = percentScale ? 100 : niceCeil(Math.max(1, ...vals)), lo = 0

@@ -26,7 +26,8 @@
   - `src/console/Home.tsx` (A024–A035), `Live.tsx` (A036–A051), `Analytics.tsx` + `analyticsConfig.ts` (A052–A072)
   - `src/console/Pages.tsx` : écrans sans maquette (modération, gestion, comptes, journal, paramètres, profil)
   - `src/lib/api.ts` (client, erreurs, connectivité), `demo.ts` (données de la maquette, `VITE_DEMO=1`), `format.ts`
-  - `src/styles/*.css` : un fichier par zone ; icônes Figma dans `public/brand/figma/*.svg`
+  - `src/styles/*.css` : un fichier par zone ; icônes + logo Figma dans `src/assets/figma/` (intégrés en data URI via
+    `src/lib/figmaAssets.ts` : `figmaAsset()`, `LOGO`) ; logo de démarrage écrit dans index.html (plugin `bootLogo` de vite.config)
   - Spécifications extraites du Figma : `console-controle/docs/FIGMA_SPEC.md`
 
 ## Figma
@@ -104,4 +105,6 @@
   Panneau de détail Modération/Gestion collé en bas (bottom 0, sans contour bas),
   défilement invisible. Textes agrandis (12→13, 13→14, 14→16, 15→17, 16→18) dans pages.css et live.css ; lignes 80 px, avatar 44.
 - 2026-11-21 (15h15) : préparation de l’hébergement de test (voir section dédiée). Pas de fusion dans `console-control` (décision de Daven).
+- 2026-11-21 (16h) : plus aucun chargement visible : icônes/logo intégrés au paquet (0 requête image), logo de la page
+  de garde dans index.html (visible avant le JS, retiré au montage de React, même position : écart 0 %). Logo réduit à 336 px.
 - À faire si Daven le demande : états de l’accueil A033–A035 ; A002B (indice Verr Maj non simulable en test).

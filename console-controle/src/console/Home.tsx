@@ -4,6 +4,7 @@ import { CircleAlert, CloudOff } from 'lucide-react'
 import { api, type ApiError } from '../lib/api'
 import { compact, n, percent, time } from '../lib/format'
 import { Button, FigmaIcon, LinkButton, Lucide } from '../components/ui'
+import { LOGO } from '../lib/figmaAssets'
 import { FullState, useShell } from './Shell'
 
 type Dashboard = {
@@ -77,7 +78,7 @@ export function HomePage() {
       <Corner pos="bl" label="Moyenne quotidienne sur 30 jours" value={d && `${n(Math.round(d.accounts.dailyAverage30d))} comptes`} detail={d && (change === null ? '—' : `${percent(change, { signed: true })} sur les 30 jours précédents`)} positive={change !== null && change >= 0} onClick={() => select('account_creations')} />
       <Corner pos="br" label="Ce mois" value={d && `${n(d.accounts.newThisMonth)} nouveaux comptes`} detail={d && `${n(d.publications.thisMonth)} contenus publiés`} onClick={() => select('publications')} />
 
-      {!active && <button type="button" className="symbol" aria-label="Afficher les indicateurs" aria-expanded={revealed} onClick={() => setRevealed(!revealed)}><img src={`${import.meta.env.BASE_URL}brand/figma/logo-officiel.png`} alt="" /></button>}
+      {!active && <button type="button" className="symbol" aria-label="Afficher les indicateurs" aria-expanded={revealed} onClick={() => setRevealed(!revealed)}><img src={LOGO} alt="" /></button>}
       {active && metricError && (
         <FullState
           icon={<Lucide icon={CloudOff} size={32} />}

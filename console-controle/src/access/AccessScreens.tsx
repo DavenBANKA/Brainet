@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 're
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Check, CircleAlert, CircleCheck, Folder, Link2, LockKeyhole, Mail, MessagesSquare, Shield, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { api, authToken, clearToken, login, logout, verifyCode, type Admin, type ApiError } from '../lib/api'
+import { LOGO } from '../lib/figmaAssets'
 import { Button, Checkbox, CodeInput, Field, LinkButton, Lucide, PasswordField, Spinner, useCountdown } from '../components/ui'
 
 const LAST_EMAIL = 'brainet_admin_email'
@@ -20,7 +21,7 @@ export function AccessLayout({ children, subtitle = 'Administration · Accès s�
   return (
     <main className="access">
       <div className="access__brand">
-        <img src={`${import.meta.env.BASE_URL}brand/figma/logo-officiel.png`} alt="" />
+        <img src={LOGO} alt="" />
         <p>Brainet Admin<small>{subtitle}</small></p>
       </div>
       <section className="access__column">{children}</section>
@@ -61,7 +62,7 @@ export function LaunchPage() {
     return () => clearTimeout(timer)
   }, [navigate])
   // Page de garde : symbole seul (A001A) pendant 3 s avant l’ouverture.
-  return <main className="launch"><img src={`${import.meta.env.BASE_URL}brand/figma/logo-officiel.png`} alt="Brainet" /></main>
+  return <main className="launch"><img src={LOGO} alt="Brainet" /></main>
 }
 
 /* A002 — Connexion -------------------------------------------------- */

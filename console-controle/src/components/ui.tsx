@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Check, Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { figmaAsset } from '../lib/figmaAssets'
 
 /** Icône Lucide au trait de la maquette (1,5 px absolu). */
 export function Lucide({ icon: Icon, size = 20, color, className }: { icon: typeof Check; size?: number; color?: string; className?: string }) {
   return <Icon size={size} strokeWidth={1.5} absoluteStrokeWidth color={color} className={className} aria-hidden="true" />
 }
 
-/** Icône exportée du Figma (public/brand/figma). */
+/** Icône exportée du Figma (src/assets/figma, intégrée au paquet). */
 export function FigmaIcon({ name, size = 24, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
-  return <img src={`${import.meta.env.BASE_URL}brand/figma/${name}.svg`} width={size} height={size} alt="" className={className} style={style} draggable={false} />
+  return <img src={figmaAsset(`${name}.svg`)} width={size} height={size} alt="" className={className} style={style} draggable={false} />
 }
 
 export function Spinner({ size = 20, color = 'currentColor' }: { size?: number; color?: string }) {

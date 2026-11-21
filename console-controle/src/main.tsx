@@ -16,3 +16,6 @@ createRoot(document.getElementById('root')!).render(
     {import.meta.env.VITE_HASH_ROUTER === '1' ? <HashRouter><App /></HashRouter> : <BrowserRouter><App /></BrowserRouter>}
   </StrictMode>,
 )
+
+// L’application a pris le relais : on retire l’écran de démarrage (même logo, même position, donc sans saut).
+requestAnimationFrame(() => document.getElementById('boot')?.remove())

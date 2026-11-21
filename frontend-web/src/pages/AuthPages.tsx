@@ -1,15 +1,19 @@
-import { Check, CircleAlert, Heart, KeyRound, LoaderCircle, Lock, ShieldCheck } from 'lucide-react'
+import { Check as CheckIcon, CircleAlert, KeyRound, LoaderCircle } from 'lucide-react'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthShell } from '../components/AuthShell'
-import { Field, PasswordField, PrimaryButton, SecondaryButton } from '../components/Form'
+import { Check, Field, PasswordField, PrimaryButton, SecondaryButton, TextButton } from '../components/Form'
 import { api, clearSession, persistSession } from '../lib/api'
 import { signInWithGoogle } from '../lib/firebase'
 
 type AsyncState = 'idle' | 'loading' | 'success' | 'error'
 
-function Title({ children, subtitle }: { children: React.ReactNode; subtitle?: string }) {
-  return <><h1>{children}</h1>{subtitle && <p className="subtitle">{subtitle}</p>}</>
+function Title({ children, subtitle, small }: { children: React.ReactNode; subtitle?: string; small?: boolean }) {
+  return <div className={'auth-intro' + (small ? ' auth-intro--27' : '')}><h1>{children}</h1>{subtitle && <p>{subtitle}</p>}</div>
+}
+
+function Feedback({ tone, children }: { tone: 'error' | 'success'; children: React.ReactNode }) {
+  return <p className={`auth-feedback auth-feedback--${tone}`} role={tone === 'error' ? 'alert' : 'status'}>{tone === 'success' ? <CheckIcon size={16} /> : <CircleAlert size={16} />}{children}</p>
 }
 
 export function LaunchPage() {
@@ -19,8 +23,10 @@ export function LaunchPage() {
     let nextPage = '/welcome'
     const controller = new AbortController()
     const token = localStorage.getItem('brainet_token')
+    // `?fige` : aperçu figé (tests visuels), pas de redirection.
+    const frozen = new URLSearchParams(window.location.search).has('fige')
     const redirectTimer = window.setTimeout(() => {
-      if (!cancelled) navigate(nextPage, { replace: true })
+      if (!cancelled && !frozen) navigate(nextPage, { replace: true })
     }, 2200)
     const requestTimer = window.setTimeout(() => controller.abort(), 1700)
 
@@ -42,7 +48,7 @@ export function LaunchPage() {
 
   return (
     <main className="launch" aria-busy="true" aria-label="Chargement de Brainet">
-      <img className="launch__logo" src="/brand/brainet-mark.png" alt="Brainet" />
+      <img className="launch__logo" src="/brand/auth/logo-officiel.png" alt="Brainet" />
       <span className="sr-only">Vérification de la connexion</span>
     </main>
   )
@@ -50,14 +56,14 @@ export function LaunchPage() {
 
 export function WelcomePage() {
   return (
-    <AuthShell back={false} compact>
+    <AuthShell>
       <Title subtitle="Partagez vos idées, découvrez de nouveaux contenus et rejoignez des communautés qui vous ressemblent.">Votre monde. Vos connexions.</Title>
-      <div className="welcome-actions">
-        <Link className="button button--primary" to="/register">Créer un compte</Link>
-        <Link className="button button--secondary" to="/login">Se connecter</Link>
-        <p className="legal-copy">En continuant, vous acceptez les <Link to="/terms">Conditions d’utilisation</Link> et reconnaissez avoir pris connaissance de la <Link to="/terms">Politique de confidentialité</Link>.</p>
-        <a className="help-link" href="#aide">Centre d’aide</a>
+      <div className="auth-group auth-group--12">
+        <Link className="auth-btn auth-btn--primary" to="/register">Créer un compte</Link>
+        <Link className="auth-btn auth-btn--secondary" to="/login">Se connecter</Link>
       </div>
+      <p className="auth-legal">En continuant, vous acceptez les <Link to="/terms">Conditions d’utilisation</Link> et reconnaissez avoir pris connaissance de la <Link to="/terms">Politique de confidentialité</Link>.</p>
+      <a className="auth-help" href="#aide">Centre d’aide</a>
     </AuthShell>
   )
 }
@@ -66,6 +72,7 @@ export function LoginPage() {
   const navigate = useNavigate()
   const [status, setStatus] = useState<AsyncState>('idle')
   const [error, setError] = useState('')
+  const [remember, setRemember] = useState(false)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setStatus('loading'); setError('')
     const data = new FormData(event.currentTarget)
@@ -75,18 +82,21 @@ export function LoginPage() {
     } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Connexion impossible.') }
   }
   return (
-    <AuthShell back={false} compact>
+    <AuthShell narrow tight>
       <Title subtitle="Connectez-vous pour continuer sur Brainet.">Heureux de vous retrouver</Title>
-      <form onSubmit={submit} className="form-stack">
-        <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" required />
-        <PasswordField label="Mot de passe" name="password" autoComplete="current-password" placeholder="Votre mot de passe" required />
-        <div className="form-row"><label className="check"><input type="checkbox" /> <span>Rester connecté sur cet appareil</span></label><Link to="/forgot-password">Mot de passe oublié ?</Link></div>
-        {error && <p className="feedback feedback--error" role="alert"><CircleAlert size={17} />{error}</p>}
+      <form onSubmit={submit}>
+        <div className="auth-group auth-group--16">
+          <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" required />
+          <PasswordField label="Mot de passe" name="password" autoComplete="current-password" placeholder="Votre mot de passe" required />
+        </div>
+        <Check checked={remember} onChange={setRemember}>Rester connecté sur cet appareil</Check>
+        <Link className="auth-link" to="/forgot-password">Mot de passe oublié ?</Link>
+        {error && <Feedback tone="error">{error}</Feedback>}
         <PrimaryButton disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Se connecter</PrimaryButton>
-        <div className="separator"><span>ou</span></div>
+        <p className="auth-or">ou</p>
         <GoogleButton onError={setError} />
       </form>
-      <p className="switch-copy">Nouveau sur Brainet ? <Link to="/register">Créer un compte</Link></p>
+      <p className="auth-switch">Vous n’avez pas encore de compte ? <Link to="/register">Créer un compte</Link></p>
     </AuthShell>
   )
 }
@@ -111,22 +121,25 @@ export function RegisterPage() {
     sessionStorage.setItem('brainet_registration', JSON.stringify(Object.fromEntries(data.entries())))
     navigate('/onboarding')
   }
+  const criterion = (met: boolean, label: string) => <span className={met ? 'met' : undefined}><b>{met ? '✓' : ''}</b>{'  '}{label}</span>
   return (
-    <AuthShell back={false} compact>
-      <Title subtitle="Quelques informations suffisent pour commencer.">Créez votre compte Brainet</Title>
-      <form onSubmit={submit} className="form-stack">
-        <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="vous@exemple.com" required />
-        <PasswordField label="Mot de passe" name="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" placeholder="Créez un mot de passe" minLength={12} required />
-        <div className="password-criteria" aria-live="polite"><span className={criteria.length ? 'met' : ''}>{criteria.length ? '✓' : '○'}&nbsp; Au moins 12 caractères</span><span className={criteria.letters ? 'met' : ''}>{criteria.letters ? '✓' : '○'}&nbsp; Une majuscule et une minuscule</span><span className={criteria.complexity ? 'met' : ''}>{criteria.complexity ? '✓' : '○'}&nbsp; Un chiffre et un caractère spécial</span></div>
-        <PasswordField label="Confirmer le mot de passe" name="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="Saisissez-le à nouveau" required />
-        <details className="referral-option"><summary>J’ai un code de parrainage</summary><Field label="Code de parrainage" name="referralCode" placeholder="Saisissez votre code" /></details>
-        <label className="check"><input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required /><span>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</span></label>
-        {error && <p className="feedback feedback--error"><CircleAlert size={17} />{error}</p>}
+    <AuthShell narrow tight>
+      <Title small subtitle="Quelques informations suffisent pour commencer.">Créez votre compte Brainet</Title>
+      <form onSubmit={submit}>
+        <div className="auth-group auth-group--12">
+          <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="vous@exemple.com" required />
+          <PasswordField label="Mot de passe" name="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" placeholder="Créez un mot de passe" minLength={12} required />
+          <div className="auth-criteria" aria-live="polite">{criterion(criteria.length, 'Au moins 12 caractères')}{criterion(criteria.letters, 'Une majuscule et une minuscule')}{criterion(criteria.complexity, 'Un chiffre et un caractère spécial')}</div>
+          <PasswordField label="Confirmer le mot de passe" name="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="Saisissez-le à nouveau" required />
+        </div>
+        <details className="auth-referral"><summary>J’ai un code de parrainage</summary><Field label="Code de parrainage" name="referralCode" placeholder="Saisissez votre code" /></details>
+        <Check checked={accepted} onChange={setAccepted}>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</Check>
+        {error && <Feedback tone="error">{error}</Feedback>}
         <PrimaryButton disabled={loading || !canSubmit}>Créer mon compte</PrimaryButton>
-        <div className="separator"><span>ou</span></div>
+        <p className="auth-or">ou</p>
         <GoogleButton onError={setError} />
       </form>
-      <p className="switch-copy">Vous avez déjà un compte ? <Link to="/login">Se connecter</Link></p>
+      <p className="auth-switch auth-switch--18">Vous avez déjà un compte ? <Link to="/login">Se connecter</Link></p>
     </AuthShell>
   )
 }
@@ -168,29 +181,35 @@ export function OnboardingPage() {
   return (
     <AuthShell step={1}>
       <Title subtitle="Ces informations nous aident à configurer votre compte.">Faisons connaissance</Title>
-      <form onSubmit={submit} className="form-stack">
-        <Field label="Prénom" name="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" placeholder="Votre prénom" hint="Visible sur votre profil" required />
-        <Field label="Nom" name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" placeholder="Votre nom" hint="Visible sur votre profil" required />
-        <Field label="Date de naissance" name="birthDate" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} hint="Privée · Jamais affichée sur votre profil" required />
-        {error && <p className="feedback feedback--error" role="alert"><CircleAlert size={17} />{error}</p>}
+      <form onSubmit={submit}>
+        <div className="auth-group auth-group--18">
+          <Field label="Prénom" name="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" placeholder="Votre prénom" hint="Visible sur votre profil" required />
+          <Field label="Nom" name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" placeholder="Votre nom" hint="Visible sur votre profil" required />
+          <Field label="Date de naissance" name="birthDate" type={birthDate ? 'date' : 'text'} onFocus={(e) => { e.currentTarget.type = 'date' }} value={birthDate} onChange={(e) => setBirthDate(e.target.value)} placeholder="JJ / MM / AAAA" hint="Privée · Jamais affichée sur votre profil" required />
+        </div>
+        {error && <Feedback tone="error">{error}</Feedback>}
         <PrimaryButton disabled={status === 'loading' || !canContinue}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Continuer</PrimaryButton>
       </form>
     </AuthShell>
   )
 }
 
+const principles = [
+  { icon: 'heart-handshake', title: 'Respecter les autres.', text: 'Échangez avec bienveillance, même lorsque les points de vue diffèrent.' },
+  { icon: 'lock-keyhole', title: 'Garder le contrôle de ses données.', text: 'Choisissez ce que vous partagez et avec qui vous le partagez.' },
+  { icon: 'shield-check', title: 'Partager des contenus conformes aux règles.', text: 'Contribuez à un espace sûr et respectueux de chacun.' },
+]
+
 export function TermsPage() {
   const navigate = useNavigate(); const [accepted, setAccepted] = useState(false)
   return (
-    <AuthShell step={2} compact>
-      <Title subtitle="Pour partager et échanger dans un espace respectueux.">Quelques règles avant de commencer</Title>
-      <div className="terms-list">
-        <div className="terms-item"><Heart size={18} className="terms-icon" /><div><strong>Respecter les autres.</strong><span>Échangez avec bienveillance, même lorsque les points de vue diffèrent.</span></div></div>
-        <div className="terms-item"><Lock size={18} className="terms-icon" /><div><strong>Garder le contrôle de ses données.</strong><span>Choisissez ce que vous partagez et avec qui vous le partagez.</span></div></div>
-        <div className="terms-item"><ShieldCheck size={18} className="terms-icon" /><div><strong>Partager des contenus conformes aux règles.</strong><span>Contribuez à un espace sûr et respectueux de chacun.</span></div></div>
+    <AuthShell step={2} narrow tight>
+      <Title small subtitle="Pour partager et échanger dans un espace respectueux.">Quelques règles avant de commencer</Title>
+      <div className="auth-group auth-group--22">
+        {principles.map((p) => <div className="auth-principle" key={p.icon}><img src={`/brand/auth/${p.icon}.svg`} alt="" width={18} height={18} /><div><strong>{p.title}</strong><span>{p.text}</span></div></div>)}
       </div>
-      <div className="legal-links"><Link to="/terms">Conditions d’utilisation</Link><Link to="/terms">Politique de confidentialité</Link><Link to="/terms">Règles de la communauté</Link></div>
-      <label className="check check--boxed"><input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} /><span>J’accepte les Conditions d’utilisation et la Politique de confidentialité.</span></label>
+      <div className="auth-docs"><Link to="/terms">Conditions d’utilisation</Link><Link to="/terms">Politique de confidentialité</Link><Link to="/terms">Règles de la communauté</Link></div>
+      <Check checked={accepted} onChange={setAccepted}>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</Check>
       <PrimaryButton disabled={!accepted} onClick={() => navigate('/username')}>Accepter et continuer</PrimaryButton>
     </AuthShell>
   )
@@ -216,9 +235,9 @@ export function UsernamePage() {
   return (
     <AuthShell step={3}>
       <Title subtitle="Choisissez un pseudo unique pour votre profil Brainet.">Comment vous retrouver ?</Title>
-      <form className="form-stack" onSubmit={(event) => { event.preventDefault(); if (valid) { sessionStorage.setItem('brainet_username', username); navigate('/welcome-final') } }}>
-        <Field label="Pseudo" name="username" value={username} onChange={(event) => setUsername(event.target.value.replace(/\s/g, '').toLowerCase())} placeholder="@  votre.pseudo" error={usernameError} hint={usernameHint} required />
-        <div className="profile-preview"><div className="avatar-initials">CL</div><div><p>Camille Laurent</p><small>@{username || 'votre.pseudo'}</small></div></div>
+      <form onSubmit={(event) => { event.preventDefault(); if (valid) { sessionStorage.setItem('brainet_username', username); navigate('/welcome-final') } }}>
+        <Field label="Pseudo" name="username" prefix="@" value={username} onChange={(event) => setUsername(event.target.value.replace(/\s/g, '').toLowerCase())} placeholder="votre.pseudo" error={usernameError} hint={usernameHint} required />
+        <div className="auth-preview"><div className="auth-avatar">CL</div><div><p className="auth-preview__name">Camille Laurent</p><p className="auth-preview__handle">@{username || 'votre.pseudo'}</p></div></div>
         <PrimaryButton disabled={!valid}>Continuer</PrimaryButton>
       </form>
     </AuthShell>
@@ -234,9 +253,15 @@ export function ReferralPage() {
     catch (reason) { setStatus('error'); setMessage(reason instanceof Error ? reason.message : 'Code non reconnu.') }
   }
   return (
-    <AuthShell back={false}>
+    <AuthShell>
       <Title subtitle="Ajoutez le code de la personne qui vous a fait découvrir Brainet.">Vous avez été invité ?</Title>
-      <div className="form-stack"><Field label="Code de parrainage" name="referral" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Saisissez votre code" /><PrimaryButton onClick={validate} disabled={!code || status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Valider le code</PrimaryButton><button className="button button--text" type="button" onClick={() => navigate('/verify-email')}>Passer pour le moment</button>{message && <p className={`feedback feedback--${status}`}>{status === 'success' ? <Check size={17} /> : <CircleAlert size={17} />}{message}</p>}<div className="referral-rules"><span>Une fois votre adresse e-mail vérifiée et votre profil complété, votre parrain recevra une remise de 10 % sur le badge Brainet.</span><span>Une seule remise peut être utilisée par paiement. Les remises ne sont pas cumulables.</span></div></div>
+      <Field label="Code de parrainage" name="referral" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Saisissez votre code" />
+      <div className="auth-group auth-group--10">
+        <PrimaryButton onClick={validate} disabled={!code || status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Valider le code</PrimaryButton>
+        <TextButton onClick={() => navigate('/verify-email')}>Passer pour le moment</TextButton>
+      </div>
+      {message && <Feedback tone={status === 'success' ? 'success' : 'error'}>{message}</Feedback>}
+      <div className="auth-rules"><p>Une fois votre adresse e-mail vérifiée et votre profil complété, votre parrain recevra une remise de 10 % sur le badge Brainet.</p><p>Une seule remise peut être utilisée par paiement. Les remises ne sont pas cumulables.</p></div>
     </AuthShell>
   )
 }
@@ -252,10 +277,24 @@ export function VerificationPage() {
     } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Envoi impossible.') }
   }
   return (
-    <AuthShell back={false}>
+    <AuthShell>
       <Title subtitle="Nous vous enverrons un lien pour confirmer votre adresse.">Vérifiez votre adresse e-mail</Title>
-      <p className="verification-email">{user.email || 'camille.laurent@example.com'}</p>
-      {sent ? <><p className="feedback feedback--success"><Check size={17} />E-mail envoyé. Consultez votre boîte de réception.</p><PrimaryButton onClick={() => navigate('/verify-email/result?status=success')}>J’ai vérifié mon adresse</PrimaryButton><SecondaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Renvoyer l’e-mail</SecondaryButton></> : <div className="form-stack"><PrimaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Envoyer le lien de vérification</PrimaryButton><button className="button button--text" type="button">Modifier mon adresse e-mail</button>{error && <p className="feedback feedback--error" role="alert"><CircleAlert size={17} />{error}</p>}</div>}
+      <p className="auth-email">{user.email || 'camille.laurent@example.com'}</p>
+      {sent && <Feedback tone="success">E-mail envoyé. Consultez votre boîte de réception.</Feedback>}
+      <div className="auth-group auth-group--12">
+        {sent ? (
+          <>
+            <PrimaryButton onClick={() => navigate('/verify-email/result?status=success')}>J’ai vérifié mon adresse</PrimaryButton>
+            <SecondaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Renvoyer l’e-mail</SecondaryButton>
+          </>
+        ) : (
+          <>
+            <PrimaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Envoyer le lien de vérification</PrimaryButton>
+            <TextButton>Modifier mon adresse e-mail</TextButton>
+          </>
+        )}
+      </div>
+      {error && <Feedback tone="error">{error}</Feedback>}
     </AuthShell>
   )
 }
@@ -263,31 +302,49 @@ export function VerificationPage() {
 export function VerificationResultPage() {
   const [params] = useSearchParams(); const status = params.get('status') || 'success'; const success = status === 'success'
   const [checking, setChecking] = useState(true)
-  useEffect(() => { const timer = window.setTimeout(() => setChecking(false), 900); return () => window.clearTimeout(timer) }, [])
-  if (checking) return <AuthShell back={false}><StatusIcon><LoaderCircle className="spin" /></StatusIcon><Title subtitle="Nous confirmons la validité de votre lien. Un instant, s’il vous plaît.">Vérification de votre adresse…</Title></AuthShell>
+  const frozen = params.has('fige')
+  useEffect(() => { if (frozen) return; const timer = window.setTimeout(() => setChecking(false), 900); return () => window.clearTimeout(timer) }, [frozen])
+  if (checking) return <AuthShell center><StatusIcon><img className="spin" src="/brand/auth/loader-circle.svg" alt="" /></StatusIcon><Title subtitle="Nous confirmons la validité de votre lien. Un instant, s’il vous plaît.">Vérification de votre adresse…</Title></AuthShell>
   return (
-    <AuthShell back={false}>
-      <StatusIcon tone={success ? 'success' : 'error'}>{success ? <Check /> : <CircleAlert />}</StatusIcon>
+    <AuthShell center>
+      <StatusIcon tone={success ? 'success' : 'error'}>{success ? <CheckIcon /> : <CircleAlert />}</StatusIcon>
       <Title subtitle={success ? 'Votre adresse est confirmée. Votre compte Brainet est prêt.' : status === 'expired' ? 'Ce lien a expiré. Demandez un nouvel e-mail pour continuer.' : 'Ce lien est invalide ou a déjà été utilisé.'}>{success ? 'Adresse vérifiée' : 'Impossible de vérifier ce lien'}</Title>
-      <Link className="button button--primary" to={success ? '/home' : '/verify-email'}>{success ? 'Continuer vers Brainet' : 'Demander un nouveau lien'}</Link>
+      <Link className="auth-btn auth-btn--primary" to={success ? '/home' : '/verify-email'}>{success ? 'Continuer vers Brainet' : 'Demander un nouveau lien'}</Link>
     </AuthShell>
   )
 }
 
 export function WelcomeFinalPage() {
   return (
-    <AuthShell back={false} step={4}>
-      <div className="final-welcome"><img className="final-logo" src="/brand/brainet-mark.png" alt="" /><div className="profile-preview profile-preview--center"><div className="avatar-initials">CL</div><div><p>Camille Laurent</p><small>@camille.laurent</small></div></div><Title subtitle="Votre profil est prêt. Place aux rencontres et aux découvertes.">Bienvenue sur Brainet, Camille</Title><div className="form-stack full-width"><Link className="button button--primary" to="/referral">Continuer</Link><button className="button button--text" type="button">Voir mon profil</button></div></div>
+    <AuthShell step={4} back={false} center>
+      <img className="auth-final-logo" src="/brand/auth/logo-officiel.png" alt="" width={72} height={54} />
+      <div className="auth-preview auth-preview--center"><div className="auth-avatar">CL</div><div><p className="auth-preview__name">Camille Laurent</p><p className="auth-preview__handle">@camille.laurent</p></div></div>
+      <Title subtitle="Votre profil est prêt. Place aux rencontres et aux découvertes.">Bienvenue sur Brainet, Camille</Title>
+      <div className="auth-group auth-group--10">
+        <Link className="auth-btn auth-btn--primary" to="/referral">Continuer</Link>
+        <TextButton>Voir mon profil</TextButton>
+      </div>
     </AuthShell>
   )
 }
 
 export function ForgotPasswordPage() {
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState(false); const [email, setEmail] = useState('')
   return (
-    <AuthShell back={false}>
+    <AuthShell>
       <Title subtitle="Saisissez votre adresse e-mail pour recevoir un lien de récupération.">Mot de passe oublié ?</Title>
-      {!sent ? <form className="form-stack" onSubmit={(e) => { e.preventDefault(); setSent(true) }}><Field label="Adresse e-mail" name="email" type="email" placeholder="vous@exemple.com" required /><PrimaryButton>Envoyer le lien</PrimaryButton><Link className="button button--text" to="/login">Retour à la connexion</Link></form> : <><p className="feedback feedback--success"><Check size={17} />Si cette adresse existe, un lien vient d’être envoyé.</p><Link className="button button--secondary" to="/login">Retour à la connexion</Link></>}
+      {!sent ? (
+        <form onSubmit={(e) => { e.preventDefault(); setSent(true) }}>
+          <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@exemple.com" required />
+          <PrimaryButton disabled={!email.trim()}>Envoyer le lien</PrimaryButton>
+          <Link className="auth-btn auth-btn--text" to="/login">Retour à la connexion</Link>
+        </form>
+      ) : (
+        <>
+          <Feedback tone="success">Si cette adresse existe, un lien vient d’être envoyé.</Feedback>
+          <Link className="auth-btn auth-btn--secondary" to="/login">Retour à la connexion</Link>
+        </>
+      )}
     </AuthShell>
   )
 }
@@ -295,14 +352,14 @@ export function ForgotPasswordPage() {
 export function ResetPasswordPage() {
   const [password, setPassword] = useState(''); const [confirm, setConfirm] = useState(''); const valid = useMemo(() => password.length >= 12 && password === confirm, [password, confirm])
   return (
-    <AuthShell eyebrow="Nouveau mot de passe">
+    <AuthShell>
       <StatusIcon><KeyRound /></StatusIcon><Title subtitle="Choisissez un mot de passe que vous n’utilisez sur aucun autre service.">Sécurisez votre compte</Title>
-      <form className="form-stack" onSubmit={(e) => e.preventDefault()}><PasswordField label="Nouveau mot de passe" name="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={12} required hint="Au moins 12 caractères." /><PasswordField label="Confirmer" name="confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={confirm && confirm !== password ? 'Les mots de passe sont différents.' : undefined} required /><PrimaryButton disabled={!valid}>Enregistrer le mot de passe</PrimaryButton></form>
+      <form onSubmit={(e) => e.preventDefault()}><PasswordField label="Nouveau mot de passe" name="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={12} required hint="Au moins 12 caractères." /><PasswordField label="Confirmer" name="confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={confirm && confirm !== password ? 'Les mots de passe sont différents.' : undefined} required /><PrimaryButton disabled={!valid}>Enregistrer le mot de passe</PrimaryButton></form>
     </AuthShell>
   )
 }
 
-function StatusIcon({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: 'neutral' | 'success' | 'error' }) { return <div className={`status-icon status-icon--${tone}`}>{children}</div> }
+function StatusIcon({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: 'neutral' | 'success' | 'error' }) { return <div className={`auth-status auth-status--${tone}`}>{children}</div> }
 
 function GoogleButton({ onError }: { onError: (message: string) => void }) {
   const navigate = useNavigate()
@@ -314,7 +371,7 @@ function GoogleButton({ onError }: { onError: (message: string) => void }) {
       navigate('/home')
     } catch (reason) { onError(reason instanceof Error ? reason.message : 'Connexion Google impossible.') }
   }
-  return <SecondaryButton type="button" onClick={connect}><span className="google-mark">G</span>Continuer avec Google</SecondaryButton>
+  return <SecondaryButton type="button" onClick={connect}>Continuer avec Google</SecondaryButton>
 }
 
 export function AuthCallbackPage() {

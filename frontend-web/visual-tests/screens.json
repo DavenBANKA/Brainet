@@ -1,7 +1,7 @@
 [
   {
     "id": "W001-1440",
-    "path": "/",
+    "path": "/?fige",
     "width": 1440,
     "height": 1024
   },
@@ -61,7 +61,7 @@
   },
   {
     "id": "W011-1440",
-    "path": "/verify-email/result",
+    "path": "/verify-email/result?fige",
     "width": 1440,
     "height": 1024
   },

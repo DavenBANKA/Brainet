@@ -3,41 +3,59 @@ import { useNavigate } from 'react-router-dom'
 
 type Props = {
   children: ReactNode
-  eyebrow?: string
+  /** Étape du parcours d’inscription (1 → 4) : « ← Retour     Étape n sur 4 » + points. */
   step?: number
   totalSteps?: number
+  /** « ← Retour » devant l’étape (absent à l’étape 4). */
   back?: boolean
-  wide?: boolean
-  compact?: boolean
+  /** Marge latérale de la zone de droite : 101 px (défaut) ou 111 px (formulaires longs). */
+  narrow?: boolean
+  /** Espacement vertical de la zone : 24 px (défaut) ou 14 px (formulaires longs). */
+  tight?: boolean
+  /** Contenu centré (W-008 bienvenue, W-011 résultat). */
+  center?: boolean
 }
 
-export function AuthShell({ children, step, totalSteps = 4, back = true, wide = false, compact = false }: Props) {
+/**
+ * Coque des écrans de connexion (W-002 → W-012), d’après les auto-layouts du Figma :
+ * « Univers Brainet » 778 px (p 56 / 68 / 64 / 72, justifié entre) + « Zone de démarrage » 662 px
+ * (p 40 × 101 ou 111, centrée verticalement, gap 24 ou 14).
+ */
+export function AuthShell({ children, step, totalSteps = 4, back = true, narrow = false, tight = false, center = false }: Props) {
   const navigate = useNavigate()
   return (
     <main className="auth-page">
       <aside className="auth-universe" aria-label="Univers Brainet">
-        <img className="universe-logo" src="/brand/brainet-mark.png" alt="Brainet" />
-        <div className="universe-story">
-          <p className="universe-quote">Les belles idées commencent par un échange.</p>
-          <p className="universe-author">Léa Martin</p>
-          <p className="universe-meta">Dans Écriture &amp; idées · il y a 2 h</p>
-          <p className="universe-post">« Et si on partageait les petites choses qui nous ont inspirés aujourd’hui ? Je commence : une conversation inattendue. »</p>
-          <p className="universe-stats">12 réactions&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 réponses</p>
+        <img className="auth-universe__logo" src="/brand/auth/logo-officiel.png" alt="Brainet" width={100} height={75} />
+        <div className="auth-universe__story">
+          <p className="auth-universe__quote">Les belles idées commencent par un échange.</p>
+          <p className="auth-universe__author">Léa Martin</p>
+          <p className="auth-universe__meta">Dans Écriture &amp; idées · il y a 2 h</p>
+          <p className="auth-universe__post">« Et si on partageait les petites choses qui nous ont inspirés aujourd’hui ? Je commence : une conversation inattendue. »</p>
+          <p className="auth-universe__meta auth-universe__stats">12 réactions{'     '}3 réponses</p>
         </div>
-        <p className="universe-signature">Brainet · Des idées, des liens, votre monde.</p>
+        <p className="auth-universe__signature">Brainet · Des idées, des liens, votre monde.</p>
       </aside>
-      <section className="auth-zone">
-        <div className={`auth-panel ${wide ? 'auth-panel--wide' : ''} ${compact ? 'auth-panel--compact' : ''}`}>
-          {step && (
-            <div className="progression">
-              <button type="button" onClick={() => navigate(-1)}>{back ? '← Retour     ' : ''}Étape {step} sur {totalSteps}</button>
-              <div className="progression-dots" aria-hidden="true">
-                {Array.from({ length: totalSteps }, (_, index) => <span key={index} className={index < step ? 'active' : ''} />)}
-              </div>
-            </div>
-          )}
-          {children}
-        </div>
+      <section className={'auth-zone' + (narrow ? ' auth-zone--narrow' : '') + (tight ? ' auth-zone--tight' : '') + (center ? ' auth-zone--center' : '')}>
+        {step ? (
+          <div className="auth-progress">
+            {back && step < totalSteps ? (
+              <button type="button" className="auth-progress__label" onClick={() => navigate(-1)}>
+                {'← Retour     '}Étape {step} sur {totalSteps}
+              </button>
+            ) : (
+              <span className="auth-progress__label">
+                Étape {step} sur {totalSteps}
+              </span>
+            )}
+            <span className="auth-progress__dots" aria-hidden="true">
+              {Array.from({ length: totalSteps }, (_, i) => (
+                <span key={i} className={i + 1 === step ? 'is-current' : undefined} />
+              ))}
+            </span>
+          </div>
+        ) : null}
+        {children}
       </section>
     </main>
   )

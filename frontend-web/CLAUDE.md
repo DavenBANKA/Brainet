@@ -7,7 +7,7 @@ Reproduire le Figma au pixel près, module par module, sur la branche `Daven-fro
 Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). Web 1440 / 1280 / 1024 + version téléphone (< 820 px) dessinée dans le même style (pas de maquette mobile dans le Figma).
 
 ## Fait (W-001 → W-059)
-- W-001 → W-012 : authentification (code d'origine conservé).
+- W-001 → W-012 : authentification refaite au pixel (`src/pages/AuthPages.tsx`, `src/components/AuthShell.tsx`, `Form.tsx`, `src/styles/auth.css` réécrit, assets `public/brand/auth`). Aperçus figés : `/?fige`, `/verify-email/result?fige`.
 - W-013 → W-025 : Accueil & publications (`src/screens/home`, `src/features/feed`, `src/features/comments`).
 - W-026 → W-031 : Explorer & Recherche (`src/screens/explore`, `src/features/explore`).
 - W-032 → W-036 : Reels (`src/screens/reels`, `src/features/reels`).
@@ -48,3 +48,4 @@ Trailer des commits :
 ```
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
+- Titres Inter ≥ 27 px : le Figma les rend ~0,6 % plus étroits → `letter-spacing: -0.1px` (sinon retour à la ligne parasite).

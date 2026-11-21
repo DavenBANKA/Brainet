@@ -431,7 +431,9 @@ BEGIN
         'paymentsFailed', (SELECT count(*) FROM payments p WHERE to_jsonb(p)->>'status' IN ('failed','error','declined') AND p.created_at BETWEEN p_start AND p_end));
       series := jsonb_build_object(
         'started', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM badge_subscriptions WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
-        'cancellations', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT updated_at::date d, count(*) n FROM badge_subscriptions WHERE status = 'cancelled' AND updated_at BETWEEN p_start AND p_end GROUP BY 1) x)));
+        'cancellations', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT updated_at::date d, count(*) n FROM badge_subscriptions WHERE status = 'cancelled' AND updated_at BETWEEN p_start AND p_end GROUP BY 1) x)),
+        'active', (SELECT COALESCE(jsonb_agg(jsonb_build_object('day', d::date, 'value', (SELECT count(*) FROM badge_subscriptions b WHERE b.created_at < d + interval '1 day' AND NOT (b.status = 'cancelled' AND b.updated_at < d + interval '1 day'))) ORDER BY d), '[]'::jsonb) FROM generate_series(date_trunc('day', p_start), date_trunc('day', p_end), interval '1 day') d),
+        'paymentSuccessRate', (SELECT COALESCE(jsonb_agg(jsonb_build_object('day', d::date, 'value', (SELECT CASE WHEN count(*) FILTER (WHERE to_jsonb(p)->>'status' IN ('succeeded','paid','completed','success','failed','error','declined')) > 0 THEN round(count(*) FILTER (WHERE to_jsonb(p)->>'status' IN ('succeeded','paid','completed','success'))::numeric * 100 / count(*) FILTER (WHERE to_jsonb(p)->>'status' IN ('succeeded','paid','completed','success','failed','error','declined')), 1) END FROM payments p WHERE p.created_at::date = d::date)) ORDER BY d), '[]'::jsonb) FROM generate_series(date_trunc('day', p_start), date_trunc('day', p_end), interval '1 day') d));
       result := jsonb_build_object('payments', (SELECT count(*) FROM payments WHERE created_at BETWEEN p_start AND p_end));
     WHEN 'referrals' THEN
       kpis := jsonb_build_object(
@@ -455,7 +457,8 @@ BEGIN
       series := jsonb_build_object(
         'received', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM moderation_reports WHERE created_at BETWEEN p_start AND p_end GROUP BY 1) x)),
         'processed', brainet_admin_daily(p_start, p_end, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT updated_at::date d, count(*) n FROM moderation_reports WHERE status = 'processed' AND updated_at BETWEEN p_start AND p_end GROUP BY 1) x)),
-        'previousReceived', brainet_admin_daily(prev_start, p_start, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM moderation_reports WHERE created_at BETWEEN prev_start AND p_start GROUP BY 1) x)));
+        'previousReceived', brainet_admin_daily(prev_start, p_start, (SELECT COALESCE(jsonb_object_agg(d, n), '{}'::jsonb) FROM (SELECT created_at::date d, count(*) n FROM moderation_reports WHERE created_at BETWEEN prev_start AND p_start GROUP BY 1) x)),
+        'delayHours', (SELECT COALESCE(jsonb_agg(jsonb_build_object('day', d::date, 'value', (SELECT round(avg(extract(epoch FROM r.updated_at - r.created_at) / 3600)::numeric, 1) FROM moderation_reports r WHERE r.status = 'processed' AND r.updated_at::date = d::date)) ORDER BY d), '[]'::jsonb) FROM generate_series(date_trunc('day', p_start), date_trunc('day', p_end), interval '1 day') d));
       result := jsonb_build_object('received', kpis->'received', 'processed', kpis->'processed');
     WHEN 'retention', 'performance', 'reels-moments', 'combined' THEN
       -- Ces mesures exigent une collecte d'événements qui n'existe pas encore : écran « Données indisponibles » (A071).

@@ -7,8 +7,8 @@ import { hm, initials, longDate, n, time } from '../lib/format'
 import { FigmaIcon, LinkButton, Lucide, Spinner } from '../components/ui'
 import { FullState, useShell } from './Shell'
 
-type Content = { id: string; author?: { id: string; name: string; avatarUrl?: string | null } | null; author_id?: string; media_type?: string; media_url?: string | null; content?: string; created_at: string; likes_count?: number; comments_count?: number }
-type LiveEvent = { id: string; event_type: string; actor_name?: string | null; summary?: string; created_at: string }
+type Content = { id: string; author?: { id: string; name: string; avatarUrl?: string | null; handle?: string | null } | null; author_id?: string; media_type?: string; media_url?: string | null; content?: string; created_at: string; likes_count?: number; comments_count?: number }
+type LiveEvent = { id: string; event_type: string; target_type?: string | null; metadata?: { media_type?: string } | null; actor_name?: string | null; summary?: string; created_at: string }
 
 const FILTERS = [
   ['all', 'Tous'], ['publications', 'Publications'], ['reels', 'Reels'], ['moments', 'Moments'], ['memos', 'Mémos'],
@@ -16,6 +16,12 @@ const FILTERS = [
 ] as const
 const EVENT_LABEL: Record<string, string> = { publication: 'Publication', reel: 'Reel', moment: 'Moment', memo: 'Mémo', combined: 'Combiné', community: 'Communauté', report: 'Signalement' }
 const KIND_LABEL: Record<string, string> = { image: 'Photo', video: 'Vidéo', text: 'Mémo', pdf: 'Document' }
+/** Libellé sous l’événement (maquette : « Photo », « Combiné », « Reel »…). */
+const eventLabel = (e: LiveEvent) => {
+  const t = (e.metadata?.media_type || e.target_type || '').toLowerCase()
+  if (e.event_type === 'publication') return KIND_LABEL[t] || (t === 'photo' ? 'Photo' : t === 'vidéo' ? 'Vidéo' : 'Publication')
+  return EVENT_LABEL[e.event_type] || e.event_type
+}
 
 export function LivePage() {
   const navigate = useNavigate()
@@ -103,7 +109,7 @@ export function LivePage() {
           </span>
           <div>
             <p className="event__text" style={{ margin: 0 }}>{e.summary || `${e.actor_name || 'Un membre'} a publié un contenu.`}</p>
-            <div className="event__meta"><span>{EVENT_LABEL[e.event_type] || e.event_type}</span><time>{hm(e.created_at)}</time></div>
+            <div className="event__meta"><span>{eventLabel(e)}</span><time>{hm(e.created_at)}</time></div>
           </div>
         </article>
       ))}
@@ -184,7 +190,7 @@ function Card({ item, opened, onAuthor, onUnavailable }: { item: Content; opened
       <header className="card__head">
         <span className="card__avatar" aria-hidden="true">{item.author?.avatarUrl ? <img src={item.author.avatarUrl} alt="" /> : initials(item.author?.name || '').slice(0, 2)}</span>
         <button type="button" className="card__who" onClick={onAuthor}>
-          <b>{item.author?.name || 'Membre'}</b>
+          <b>{item.author?.name || 'Membre'}{item.author?.handle && <small>@{item.author.handle}</small>}</b>
           <span>{when}</span>
         </button>
       </header>

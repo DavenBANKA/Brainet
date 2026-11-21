@@ -1,5 +1,5 @@
 /* Flux en direct A036–A051 (Figma 1366 × 1024). */
-.live__title { position: absolute; left: 214px; top: 55px; font-size: 16px; line-height: 1.5; }
+.live__title { position: absolute; left: 214px; top: 55px; margin: 0; font-weight: 400; font-size: 16px; line-height: 1.5; }
 .live__updated { position: absolute; right: 172px; top: 57px; font-size: 12px; line-height: 1.5; color: var(--text-3); }
 .live__tools { position: absolute; right: 36px; top: 36px; display: flex; gap: 12px; }
 .live__filters { position: absolute; left: 180px; top: 120px; display: flex; gap: 0; }
@@ -11,18 +11,18 @@
 .has-filters .stage { top: 240px; }
 .stage__side { position: absolute; top: 100px; width: 191px; height: 308px; overflow: hidden; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
 .stage__side--prev { left: 0; width: 82px; border-radius: 0; }
-.stage__side--next { left: 808px; }
+.stage__side--next { left: 808px; width: 62px; border-radius: 10px 0 0 10px; }
 .stage__side img, .stage__side video { width: 100%; height: 100%; object-fit: cover; opacity: 0.66; }
 .stage__side-name { position: absolute; top: 420px; font-size: 12px; line-height: 1.5; color: var(--text-2); }
 .card { position: absolute; left: 82px; top: 0; width: 708px; }
-.card__head { display: flex; align-items: center; gap: 0; height: 46px; }
+.card__head { display: flex; align-items: center; gap: 0; height: 41px; }
 .card__avatar { display: grid; place-items: center; width: 36px; height: 36px; margin-right: 12px; flex: none; font-size: 14px; color: var(--text-2); }
 .card__avatar img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
 .card__who { display: flex; flex-direction: column; text-align: left; }
 .card__who b { font-size: 14px; font-weight: 400; line-height: 1.5; }
 .card__who b small { margin-left: 10px; font-size: 13px; color: var(--text-2); }
-.card__who span { font-size: 12px; line-height: 1.5; color: var(--text-3); }
-.card__media { width: 708px; height: 472px; margin-top: 10px; background: rgba(255, 255, 255, 0.04); overflow: hidden; }
+.card__who span { margin-top: 2px; font-size: 12px; line-height: 1.5; color: var(--text-3); }
+.card__media { width: 708px; height: 472px; margin-top: 15px; background: rgba(255, 255, 255, 0.04); overflow: hidden; }
 .card__media img, .card__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card__media--video { height: 398px; }
 .card__media--reel { width: 278px; height: 494px; margin-left: 215px; border-radius: 10px; }
@@ -33,11 +33,11 @@
 .player__track span { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; }
 .player__bar { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .player__time { flex: 1; font-size: 12px; color: var(--text-2); }
-.stage__nav { position: absolute; top: 682px; left: 0; right: 0; height: 56px; }
+.stage__nav { position: absolute; top: 686px; left: 0; right: 0; height: 56px; }
 .stage__nav .round--prev { position: absolute; left: 0; }
 .stage__nav .round--next { position: absolute; left: 816px; }
 .stage__open { position: absolute; left: 50%; transform: translateX(-50%); }
-.stage__count { position: absolute; top: 744px; left: 0; right: 0; text-align: center; font-size: 12px; line-height: 1.5; color: var(--text-3); }
+.stage__count { position: absolute; margin: 0; top: 744px; left: 0; right: 0; text-align: center; font-size: 12px; line-height: 1.5; color: var(--text-3); }
 
 .events { position: absolute; left: calc(100% - 282px); top: 184px; width: 250px; display: flex; flex-direction: column; gap: 0; }
 .has-filters .events { top: 184px; }

@@ -1,30 +1,33 @@
 /* Accueil A024–A035. Coordonnées du Figma 1366 × 1024 ; le centre suit le milieu de l'écran. */
-.corner { position: absolute; width: 370px; display: flex; flex-direction: column; text-align: left; line-height: 1; }
+.corner { position: absolute; width: 370px; display: flex; flex-direction: column; text-align: left; line-height: 1.21; }
 .corner--tl { left: 172px; top: 78px; }
 .corner--tr { right: 140px; top: 78px; text-align: right; align-items: flex-end; }
-.corner--bl { left: 172px; bottom: 148px; }
-.corner--br { right: 140px; bottom: 153px; text-align: right; align-items: flex-end; }
+.corner--bl { left: 172px; bottom: 145px; }
+.corner--br { right: 140px; bottom: 150px; text-align: right; align-items: flex-end; }
 .corner__label { font-size: 14px; color: var(--text-2); }
-.corner__value { margin-top: 11px; font-size: 32px; color: #fff; font-variant-numeric: tabular-nums; }
+.corner__value { margin-top: 8px; font-size: 32px; color: #fff; }
 .corner--br .corner__value { font-size: 28px; }
-.corner__detail { margin-top: 15px; font-size: 14px; color: var(--text-2); }
-.corner--br .corner__detail { margin-top: 14px; }
+.corner__detail { margin-top: 8px; font-size: 14px; color: var(--text-2); }
 .corner__detail.is-positive { color: var(--success); }
 .corner__value.is-loading { opacity: 0.35; }
 .corner__detail.is-loading { color: var(--text-3); }
 .home.is-focus .corner__label, .home.is-focus .corner__detail, .home.is-focus .corner__detail.is-positive { color: var(--text-3); }
 .home.is-focus .corner__value { color: var(--text-2); }
 
-.symbol { position: absolute; left: calc(50% + 16px); top: 50%; width: 500px; height: 500px; transform: translate(-50%, -50%); object-fit: contain; }
+.symbol { position: absolute; left: calc(50% + 16px); top: 50%; width: 500px; height: 500px; padding: 0; transform: translate(-50%, -50%); background: none; border: 0; cursor: default; }
+.symbol img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.context-zone { position: absolute; right: 0; top: 0; bottom: 0; width: 120px; z-index: 14; }
+.context:not(.is-shown) { opacity: 0; }
+.context { transition: opacity 0.2s ease; }
 .home .updated { bottom: 96px; }
 
 .context { position: absolute; z-index: 15; right: 24px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 12px; }
 
 /* Indicateur central (A026–A030) */
 .focus { position: absolute; left: 176px; right: 144px; top: calc(50% - 251px); display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1; }
-.focus__title { font-size: 16px; color: var(--text-2); }
-.focus__value { margin-top: 17px; font-size: 96px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.focus__sub { margin-top: 5px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.focus__title { font-size: 16px; line-height: 1.21; color: var(--text-2); }
+.focus__value { margin-top: 14px; font-size: 96px; line-height: 1.1; letter-spacing: -0.03em; }
+.focus__sub { margin-top: 14px; font-size: 14px; line-height: 1.21; color: var(--text-2); }
 .focus__sub.is-positive { color: var(--success); }
 .focus__note { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
 .focus__toggle { display: flex; gap: 24px; margin-top: 17px; font-size: 13px; }
@@ -32,21 +35,21 @@
 .focus__toggle button.is-on { color: #fff; font-weight: 500; }
 .focus--toggle { top: calc(50% - 276px); }
 
-.mini-chart { position: absolute; left: calc(50% - 272px); top: calc(50% + 0px); width: 598px; }
+.mini-chart { position: absolute; left: calc(50% - 272px); top: calc(50% + 0px); width: 598px; margin: 0; }
 .mini-chart__label { font-size: 11px; color: var(--text-3); line-height: 1; }
 .mini-chart svg { display: block; margin-top: 11px; }
 .mini-chart__ticks { position: relative; height: 14px; margin-top: 13px; font-size: 11px; color: var(--text-3); }
 .mini-chart__ticks span { position: absolute; top: 0; white-space: nowrap; }
 
 /* Santé (A031) */
-.health { position: absolute; left: 176px; right: 144px; top: calc(50% - 225px); display: flex; flex-direction: column; align-items: center; text-align: center; }
-.health__title { font-size: 16px; color: var(--text-2); line-height: 1.5; }
-.health__label { margin-top: 25px; font-size: 14px; color: var(--text-2); line-height: 1.5; }
-.health__value { margin-top: 8px; font-size: 96px; line-height: 1.2; }
+.health { position: absolute; left: 176px; right: 144px; top: calc(50% - 225px); line-height: 1.21; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.health__title { font-size: 16px; color: var(--text-2); }
+.health__label { margin-top: 30px; font-size: 14px; color: var(--text-2); }
+.health__value { margin-top: 12px; font-size: 96px; line-height: 1.1; letter-spacing: -0.03em; }
 .health__cols { position: absolute; top: 250px; left: 0; right: 0; display: grid; grid-template-columns: repeat(3, 349px); justify-content: center; }
-.health__cols div { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.health__cols span { font-size: 14px; color: var(--text-2); line-height: 1.5; }
-.health__cols strong { font-size: 32px; font-weight: 400; line-height: 1.2; }
+.health__cols div { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.health__cols span { font-size: 14px; color: var(--text-2); }
+.health__cols strong { font-size: 32px; font-weight: 400; }
 
 /* Agrandi (A032) */
 .is-expanded .focus { top: calc(50% - 328px); }

@@ -6,7 +6,7 @@
 const now = () => new Date().toISOString()
 const day = (i: number) => new Date(Date.now() - (29 - i) * 86400000).toISOString().slice(0, 10)
 const wave = (base: number, amp: number, len = 30, trend = 0) =>
-  Array.from({ length: len }, (_, i) => ({ day: day(i + 30 - len), value: Math.round(base + trend * i + amp * Math.sin(i / 2.2) + amp * 0.4 * Math.cos(i / 1.3)) }))
+  Array.from({ length: len }, (_, i) => ({ day: day(i + 30 - len), value: ((v: number) => (base < 100 ? Math.round(v * 100) / 100 : Math.round(v)))(base + trend * i + amp * Math.sin(i / 2.2) + amp * 0.4 * Math.cos(i / 1.3)) }))
 const cumul = (start: number, end: number) => Array.from({ length: 30 }, (_, i) => ({ day: day(i), value: Math.round(start + ((end - start) * (i / 29)) ** 1 + 900 * Math.sin(i / 4)) }))
 
 const admin = { id: 'demo', email: 'admin@brainet.com', name: 'Administrateur Brainet', role: 'super_admin', status: 'active', rulesAcceptedAt: now(), preferences: {} }
@@ -15,27 +15,29 @@ const analytics: Record<string, { kpis: Record<string, number | null>; series: R
   global: { kpis: { membersTotal: 248760, present: 18492, newToday: 1284, dailyAverage: 1106 }, series: { members: cumul(216000, 248760), present: wave(16000, 800, 30, 80), newAccounts: wave(1050, 140), returning: wave(9000, 400) } },
   growth: { kpis: { membersTotal: 248760, newAccounts: 31842, growthPercent: 14.68, versusPreviousPercent: 8.4 }, series: { members: cumul(216000, 248760), newAccounts: wave(1050, 160), previousNewAccounts: wave(980, 120) } },
   users: { kpis: { membersTotal: 248760, present: 18492, newAccounts: 31842, returning: 9731 }, series: { members: cumul(216000, 248760), present: wave(16000, 900), newAccounts: wave(1050, 160), returning: wave(320, 40) } },
-  engagement: { kpis: { likes: 118400, comments: 26480, reposts: 7860, shares: 12460, favorites: 18430, engagementRate: 4.8 }, series: { likes: wave(3900, 300, 30, 10), comments: wave(880, 90), reposts: wave(260, 30) } },
+  engagement: { kpis: { likes: 118400, comments: 26480, reposts: 7860, shares: 12460, favorites: 18430, engagementRate: 4.8 }, series: { likes: wave(3900, 300, 30, 10), comments: wave(880, 90), reposts: wave(260, 30), shares: wave(415, 40), favorites: wave(614, 50) } },
   retention: { available: false, kpis: {}, series: {} },
   publications: { kpis: { created: 286430, deleted: 1840, photos: 182600, videos: 73830, texts: 30000 }, series: { total: wave(9500, 600), photos: wave(6000, 400), videos: wave(2400, 200), texts: wave(1000, 120) } },
   'reels-moments': { available: false, kpis: {}, series: {} },
   combined: { available: false, kpis: {}, series: {} },
-  messaging: { kpis: { conversations: 18240, messages: 8426000, activeGroups: 12480, failureRate: 0.38, media: 614200 }, series: { messages: wave(280000, 20000), conversations: wave(600, 60) } },
-  'private-groups': { kpis: { created: 1340, posts: 9840, averageMembers: 24.6, newMembers: 2140, deleted: 84 }, series: { created: wave(44, 8), members: wave(70, 10), posts: wave(330, 40) } },
+  messaging: { kpis: { conversations: 18240, messages: 8426000, activeGroups: 12480, failureRate: 0.38, media: 614200 }, series: { messages: wave(280000, 20000), conversations: wave(600, 60), failures: wave(0.38, 0.05) } },
+  'private-groups': { kpis: { created: 1340, posts: 9840, averageMembers: 24.6, newMembers: 2140, deleted: 84 }, series: { created: wave(44, 8), members: wave(70, 10), posts: wave(330, 40), deleted: wave(3, 1), averageMembers: wave(24.6, 0.4) } },
   communities: { kpis: { created: 286, total: 4820, newMembers: 56420, posts: 84260 }, series: { created: wave(9, 3), members: wave(1880, 200), posts: wave(2800, 300) } },
-  'paid-badge': { kpis: { started: 4218, active: 18640, renewals: 3862, cancellations: 426, paymentsSucceeded: 7826, paymentsFailed: 254 }, series: { started: wave(140, 20), cancellations: wave(14, 4) } },
+  'paid-badge': { kpis: { started: 4218, active: 18640, renewals: 3862, cancellations: 426, paymentsSucceeded: 7826, paymentsFailed: 254 }, series: { started: wave(140, 20), cancellations: wave(14, 4), renewals: wave(128, 18), active: cumul(15800, 18640), paymentSuccessRate: wave(96.8, 0.6) } },
   referrals: { kpis: { invitations: 12460, pending: 2184, validated: 6312, rewardsUsed: 4286, conversionPercent: 50.7 }, series: { invitations: wave(415, 40), validated: wave(210, 30), rewardsUsed: wave(143, 20) } },
-  reports: { kpis: { received: 3480, pending: 624, processed: 2420, rejected: 436, averageDelayHours: 6.4 }, series: { received: wave(116, 20), processed: wave(80, 15), previousReceived: wave(105, 18) } },
+  reports: { kpis: { received: 3480, pending: 624, processed: 2420, rejected: 436, averageDelayHours: 6.4 }, series: { received: wave(116, 20), processed: wave(80, 15), previousReceived: wave(105, 18), delayHours: wave(6.4, 1.2) } },
   performance: { available: false, kpis: {}, series: {} },
 }
 
 const people = ['Ali', 'Ama', 'Koffi', 'Sena', 'Yao']
+/** Visuels de démonstration neutres (dégradés), à la place des photos de la maquette. */
+const pic = (a: string, b: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="708" height="472"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="708" height="472" fill="url(#g)"/></svg>`)}`
 const contents = [
-  { id: 'c1', author: { name: 'Ali', id: 'u1' }, media_type: 'image', content: 'La lumière traverse la cour. Tout devient plus calme.', created_at: now() },
+  { id: 'c1', author: { name: 'Ali', id: 'u1', handle: 'ali.regards' }, media_type: 'image', media_url: pic('#d9d4cb', '#6f7a5c'), content: 'La lumière traverse la cour. Tout devient plus calme.', created_at: now() },
   { id: 'c2', author: { name: 'Koffi', id: 'u2' }, media_type: 'video', content: 'Une autre manière d’habiter la lumière.', created_at: now() },
   { id: 'c3', author: { name: 'Sena', id: 'u3' }, media_type: 'text', content: 'Prendre le temps de regarder. Une lumière, une ombre, un détail que l’on n’avait jamais remarqué.', created_at: now() },
-  { id: 'c4', author: { name: 'Ama', id: 'u4' }, media_type: 'image', content: 'Lumières de passage', created_at: now() },
-  { id: 'c5', author: { name: 'Yao', id: 'u5' }, media_type: 'image', content: 'Le marché au petit matin.', created_at: now() },
+  { id: 'c4', author: { name: 'Ama', id: 'u4' }, media_type: 'image', media_url: pic('#4b5a3a', '#1d2418'), content: 'Lumières de passage', created_at: now() },
+  { id: 'c5', author: { name: 'Yao', id: 'u5' }, media_type: 'image', media_url: pic('#e8e4dc', '#a8a39a'), content: 'Le marché au petit matin.', created_at: now() },
 ]
 const events = [
   { id: 'e1', event_type: 'publication', actor_name: 'Ali', summary: 'Ali a publié une photo.', target_type: 'Photo', created_at: now() },

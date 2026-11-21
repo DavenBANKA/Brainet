@@ -1,56 +1,65 @@
 /* Analyses A052–A072 (Figma 1366 × 1024). */
-.an-rail { position: absolute; right: 24px; top: 32px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 2; }
+.an-rail { position: absolute; right: 24px; top: 32px; height: 888px; padding-left: 8px; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 2; }
+.an-rail::-webkit-scrollbar { display: none; }
+.an-rail > * { flex: none; }
 .an-rail__item { width: 56px; height: 56px; }
-.an-rail__item.is-selected { width: 62px; margin-right: -6px; background: rgba(255, 255, 255, 0.14); }
+.an-rail__item.is-selected { width: 62px; margin-right: 0; background: rgba(255, 255, 255, 0.14); }
 .an-empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding-left: 32px; }
 .an-empty h1 { margin: 0; font-size: 32px; font-weight: 400; line-height: 1.2; }
 .an-empty p { margin: 20px 0 0; font-size: 15px; color: var(--text-2); }
 .an-title { position: absolute; left: 172px; top: 59px; margin: 0; font-size: 16px; font-weight: 400; line-height: 1.5; }
-.an-actions { position: absolute; left: 1048px; top: 52px; display: flex; gap: 32px; }
-.an-action { display: inline-flex; align-items: center; gap: 8px; height: 32px; font-size: 13px; color: var(--text-2); }
-.an-action img { opacity: 0.66; }
-.an-action:hover, .an-action.is-on { color: #fff; }
-.an-action.is-on img, .an-action:hover img { opacity: 1; }
-.an-periods { position: absolute; left: 172px; top: 112px; display: flex; gap: 0; }
-.an-periods button { height: 32px; padding: 0 0; margin-right: 32px; font-size: 13px; color: var(--text-2); }
+.an-actions { position: absolute; left: 1048px; top: 40px; display: flex; gap: 28px; }
+.an-action { display: inline-flex; align-items: center; gap: 6px; height: 56px; font-size: 13px; line-height: 1.2; color: #fff; }
+.an-action:hover, .an-action.is-on { text-decoration: underline; text-underline-offset: 4px; }
+.an-periods { position: absolute; left: 172px; top: 100px; display: flex; gap: 20px; }
+.an-periods button { min-width: 48px; height: 56px; padding: 0; text-align: left; font-size: 13px; line-height: 1.2; color: #fff; }
 .an-periods button.is-on { color: #fff; font-weight: 500; }
-.an-periods button:hover { color: #fff; }
+.an-periods button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .an-periods--dialog { position: static; margin: 20px 0 8px; }
 
 .an-kpis { position: absolute; left: 172px; top: 190px; margin: 0; display: grid; }
 .an-kpis--row { grid-template-columns: repeat(4, 252px); column-gap: 24px; }
-.an-kpis--grid { grid-template-columns: repeat(3, 343px); column-gap: 25px; row-gap: 52px; }
+.an-kpis--grid { grid-template-columns: repeat(3, 367px); row-gap: 41px; }
+.an-kpis--grid dd { margin-top: 4px; }
+.an-kpis--grid.is-tight { row-gap: 31px; }
+.an-kpis--grid.is-tight dd { margin-top: 2px; }
 .an-kpi dt { font-size: 14px; line-height: 1.5; color: #fff; }
 .an-kpi dd { margin: 2px 0 0; font-size: 28px; line-height: 1.2; }
 .an-kpi dd.is-up { color: var(--success); }
 .an-kpi dd.is-down { color: var(--error); }
-.an-kpi dd.an-kpi__prev { margin-top: 6px; font-size: 12px; color: var(--text-3); }
+dd.an-kpi__prev { margin-top: 6px; font-size: 12px; color: var(--text-3); }
 
 .an-chart { position: absolute; left: 220px; top: 360px; width: 978px; height: 398px; margin: 0; }
-.an-chart--rows2 { top: 420px; height: 340px; }
+.an-chart--rows2 { top: 420px; height: 338px; }
+.an-chart.has-sub { height: 238px; }
+.an-chart.has-sub .an-legend { top: calc(100% + 168px); }
+.an-sub { position: absolute; left: 0; right: 0; top: calc(100% + 78px); height: 22px; }
+.an-tick--sub { font-size: 8px; }
+.an-sub__title { position: absolute; top: -30px; left: 0; font-size: 12px; line-height: 1.5; }
+.an-note { position: absolute; left: 220px; top: 907px; margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-2); }
 .an-svg { display: block; overflow: visible; cursor: crosshair; }
 .an-svg path, .an-svg line { vector-effect: non-scaling-stroke; }
 .an-axis-title { position: absolute; top: -30px; font-size: 12px; line-height: 1.5; }
 .an-axis-title--left { left: 0; }
 .an-axis-title--right { right: -8px; width: 200px; text-align: right; }
-.an-tick { position: absolute; font-size: 12px; line-height: 1; transform: translateY(-50%); white-space: nowrap; }
-.an-tick--left { right: calc(100% + 10px); text-align: right; }
+.an-tick { position: absolute; font-size: 12px; line-height: 1.5; transform: translateY(-50%); white-space: nowrap; }
+.an-tick--left { left: -48px; }
 .an-tick--right { left: calc(100% + 8px); }
-.an-xtick { position: absolute; top: calc(100% + 23px); transform: translateX(-50%); font-size: 12px; line-height: 1.5; }
-.an-tip { position: absolute; top: 6px; width: 228px; padding: 12px 14px; background: #000; border: 1px solid var(--line-soft); border-radius: 12px; pointer-events: none; }
-.an-tip b { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; }
-.an-tip div { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; height: 25px; font-size: 12px; }
+.an-xticks { position: absolute; top: calc(100% + 23px); left: 0; right: 0; display: flex; justify-content: space-between; font-size: 12px; line-height: 1.5; }
+.an-tip { position: absolute; left: 16px; top: 6px; width: 228px; padding: 14px; background: #000; pointer-events: none; z-index: 4; }
+.an-tip b { display: block; height: 26px; font-size: 13px; font-weight: 400; line-height: 1.5; }
+.an-tip div { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; height: 25px; font-size: 12px; line-height: 1.5; }
 .an-tip div span:last-child { text-align: right; }
-.an-mark { width: 8px; height: 8px; display: inline-block; }
-.an-mark--line { border-radius: 50%; background: currentColor; }
-.an-mark--dashed { transform: rotate(45deg); background: currentColor; }
-.an-mark--bars { background: currentColor; }
-.an-mark--area { background: none; position: relative; }
-.an-mark--area::before, .an-mark--area::after { content: ''; position: absolute; left: 3px; top: -1px; width: 2px; height: 10px; background: currentColor; transform: rotate(45deg); }
-.an-mark--area::after { transform: rotate(-45deg); }
+.an-mark { display: inline-block; width: 7px; height: 7px; }
+.an-mark--plot { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.an-mark--circle { border-radius: 50%; background: currentColor; }
+.an-mark--diamond { background: currentColor; transform: rotate(45deg) scale(0.9); }
+.an-mark--plot.an-mark--diamond { transform: translate(-50%, -50%) rotate(45deg); }
+.an-mark--square { background: currentColor; }
+.an-mark--cross { width: 9px; height: 9px; background: linear-gradient(45deg, transparent 43%, currentColor 43%, currentColor 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, currentColor 43%, currentColor 57%, transparent 57%); }
 .an-mark--prev { background: rgba(255, 255, 255, 0.42); border-radius: 50%; }
-.an-legend { position: absolute; top: calc(100% + 76px); left: 0; display: flex; gap: 28px; margin: 0; padding: 0; list-style: none; }
-.an-legend li { display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 1.5; white-space: nowrap; }
+.an-legend { position: absolute; top: calc(100% + 68px); left: 0; display: flex; gap: 24px; margin: 0; padding: 0; list-style: none; }
+.an-legend li { display: flex; align-items: center; gap: 8px; height: 48px; font-size: 12px; line-height: 1.5; white-space: nowrap; }
 .an-updated { position: absolute; left: 172px; top: 926px; width: 1078px; text-align: center; font-size: 12px; line-height: 1.5; }
 .an-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .an-nodata { position: absolute; left: 220px; top: 520px; color: var(--text-2); font-size: 15px; }
@@ -61,4 +70,4 @@
 .is-expanded .an-rail { display: none; }
 .is-expanded .an-title, .is-expanded .an-periods, .is-expanded .an-kpis, .is-expanded .an-updated { left: 56px; }
 .is-expanded .an-chart { left: 104px; }
-.console:has(.an-rail) .expand { display: none; } /* Le rail des 15 analyses occupe le coin bas droit. */
+

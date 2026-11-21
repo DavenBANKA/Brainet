@@ -146,11 +146,11 @@ export const adminService = {
       return type && MEDIA[type] ? q.in('media_type', MEDIA[type]) : q;
     }, 'id,author_id,author_type,content,media_type,media_url,created_at,likes_count,comments_count');
     const ids = [...new Set(result.items.map((item) => item.author_id).filter(Boolean))];
-    const { data: authors } = ids.length ? await supabase.from('students').select('id,first_name,last_name,avatar_url').in('id', ids) : { data: [] };
+    const { data: authors } = ids.length ? await supabase.from('students').select('id,first_name,last_name,avatar_url,settings').in('id', ids) : { data: [] };
     const byId = new Map((authors || []).map((a) => [a.id, a]));
     result.items = result.items.map((item) => {
       const author = byId.get(item.author_id);
-      return { ...item, author: author ? { id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre', avatarUrl: author.avatar_url || null } : null };
+      return { ...item, author: author ? { id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre', avatarUrl: author.avatar_url || null, handle: author.settings?.username || null } : null };
     });
     return result;
   },

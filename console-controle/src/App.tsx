@@ -29,7 +29,7 @@ export default function App() {
       <Route path="/premiere-connexion" element={<FirstLoginPage />} />
       <Route path="/documents/:id" element={<DocumentPage />} />
       <Route path="/accueil" element={<Private variant="home" dock="large"><HomePage /></Private>} />
-      <Route path="/flux" element={<Private variant="compact"><LivePage /></Private>} />
+      <Route path="/flux" element={<Private variant="home" dock="small"><LivePage /></Private>} />
       <Route path="/analyses/:domain?" element={<Private><AnalyticsPage /></Private>} />
       <Route path="/moderation" element={<Private><ModerationPage /></Private>} />
       <Route path="/gestion" element={<Private><ManagementPage /></Private>} />

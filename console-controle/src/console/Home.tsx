@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CircleAlert, CloudOff } from 'lucide-react'
 import { api, type ApiError } from '../lib/api'
-import { n, percent, time } from '../lib/format'
+import { compact, n, percent, time } from '../lib/format'
 import { Button, FigmaIcon, LinkButton, Lucide } from '../components/ui'
 import { FullState, useShell } from './Shell'
 
@@ -56,7 +56,7 @@ export function HomePage() {
 
   if (error && !data) return (
     <div className="page home">
-      <Context active={active} onSelect={select} />
+      <Context active={active} shown={false} onReveal={() => {}} onSelect={select} />
       <FullState
         icon={<Lucide icon={CircleAlert} size={32} />}
         title="Impossible de charger l’accueil"
@@ -67,6 +67,7 @@ export function HomePage() {
   )
 
   const loading = !data
+  const [revealed, setRevealed] = useState(false)
   const d = data
   const change = d?.accounts.changeVsPrevious30d ?? null
   return (
@@ -76,7 +77,7 @@ export function HomePage() {
       <Corner pos="bl" label="Moyenne quotidienne sur 30 jours" value={d && `${n(Math.round(d.accounts.dailyAverage30d))} comptes`} detail={d && (change === null ? '—' : `${percent(change, { signed: true })} sur les 30 jours précédents`)} positive={change !== null && change >= 0} onClick={() => select('account_creations')} />
       <Corner pos="br" label="Ce mois" value={d && `${n(d.accounts.newThisMonth)} nouveaux comptes`} detail={d && `${n(d.publications.thisMonth)} contenus publiés`} onClick={() => select('publications')} />
 
-      {!active && <img className="symbol" src="/brand/figma/logo-officiel.png" alt="" />}
+      {!active && <button type="button" className="symbol" aria-label="Afficher les indicateurs" aria-expanded={revealed} onClick={() => setRevealed(!revealed)}><img src="/brand/figma/logo-officiel.png" alt="" /></button>}
       {active && metricError && (
         <FullState
           icon={<Lucide icon={CloudOff} size={32} />}
@@ -88,15 +89,17 @@ export function HomePage() {
       )}
       {active && !metricError && <Focus k={active} d={d} metric={metric} mode={mode} setMode={(m) => { setMode(m); loadMetric('account_creations', m) }} />}
 
-      {!expanded && <Context active={active} onSelect={select} />}
+      {!expanded && <div className="context-zone" onPointerEnter={() => setRevealed(true)} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setRevealed(false) }} />}
+      {!expanded && <Context active={active} shown={revealed || Boolean(active)} onReveal={setRevealed} onSelect={select} />}
       <time className="updated">{loading ? '' : `Actualisé à ${time(d!.updatedAt)}`}</time>
     </div>
   )
 }
 
-function Context({ active, onSelect }: { active: Key | null; onSelect: (k: Key) => void }) {
+/** A024 : navigation contextuelle masquée ; A025 : révélée au survol du bord droit, au clavier ou en touchant le symbole. */
+function Context({ active, shown, onReveal, onSelect }: { active: Key | null; shown: boolean; onReveal: (v: boolean) => void; onSelect: (k: Key) => void }) {
   return (
-    <nav className="context" aria-label="Indicateurs de l’accueil">
+    <nav className={`context${shown ? ' is-shown' : ''}`} aria-label="Indicateurs de l’accueil" onFocus={() => onReveal(true)} onPointerEnter={() => onReveal(true)} onPointerLeave={(e) => { if (e.pointerType === 'mouse') onReveal(false) }}>
       {CONTEXT.map((c) => (
         <button key={c.key} type="button" className={`sq${active === c.key ? ' is-active' : ''}`} aria-label={c.label} aria-pressed={active === c.key} title={c.label} onClick={() => onSelect(c.key)}>
           <FigmaIcon name={c.icon} size={24} />
@@ -126,7 +129,7 @@ function Focus({ k, d, metric, mode, setMode }: { k: Key; d: Dashboard | null; m
         <span className="health__label">Disponibilité globale</span>
         <span className="health__value">{m ? percent(m.availability, { digits: 2 }) : '— —'}</span>
         <div className="health__cols">
-          <div><span>Requêtes traitées</span><strong>{m?.requests != null ? n(m.requests) : '—'}</strong></div>
+          <div><span>Requêtes traitées</span><strong>{m?.requests != null ? compact(m.requests) : '—'}</strong></div>
           <div><span>Temps de réponse moyen</span><strong>{m?.responseTimeMs != null ? `${n(m.responseTimeMs)} ms` : m?.database?.latencyMs != null ? `${n(m.database.latencyMs)} ms` : '—'}</strong></div>
           <div><span>Erreurs récentes</span><strong>{m ? percent(m.errorRate, { digits: 2 }) : '—'}</strong></div>
         </div>

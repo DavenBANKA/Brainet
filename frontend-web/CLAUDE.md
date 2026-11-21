@@ -1,0 +1,45 @@
+# Brainet (Yann) — frontend web · consignes pour Claude Code
+
+Répondre en français, court et technique. Demander avant toute modification majeure.
+
+## Objectif
+Reproduire le Figma au pixel près, module par module, sur la branche `Daven-frontend`.
+Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). Web 1440 / 1280 / 1024 + version téléphone (< 820 px) dessinée dans le même style (pas de maquette mobile dans le Figma).
+
+## Fait (W-001 → W-036)
+- W-001 → W-012 : authentification (code d'origine conservé).
+- W-013 → W-025 : Accueil & publications (`src/screens/home`, `src/features/feed`, `src/features/comments`).
+- W-026 → W-031 : Explorer & Recherche (`src/screens/explore`, `src/features/explore`).
+- W-032 → W-036 : Reels (`src/screens/reels`, `src/features/reels`).
+
+## À faire, dans l'ordre
+Messages W-037–044 · Groupes privés W-045–052 · Communautés W-053–059 · Création W-060–073 · Combiné W-074–087 · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
+Un module = un commit + push sur `Daven-frontend`, avec les écarts dans le message.
+
+## Stack et conventions
+Vite 7, React 19, TypeScript, React Router 7, lucide-react, @fontsource/inter. **Pas de Tailwind** : CSS simple + jetons (`src/styles/tokens.css`).
+- Coque : `src/layout/AppLayout.tsx` (variants `feed`, `detail`, `surface`, `immersive`), navigation `src/layout/Navigation.tsx` (tons `explore`, `public`, `reels`).
+- UI partagée : `src/ui` (Avatar, Icon (`tight` = tracé plein cadre), IconButton, Menu, BottomSheet, Dialog, useFocusTrap).
+- Données de démo : `src/data/*.ts` (pas d'appel API simulé ; `src/lib/api.ts` = vrai client).
+- Chaque écran est enregistré dans `src/screens/registry.tsx` (états : `/screen/32?etat=pause`).
+
+## Règles de fidélité Figma (apprises)
+- Contours Figma = intérieurs : padding − 1 px + border, ou `box-shadow: inset`.
+- Hauteurs de ligne arrondies : 11→17, 12→18 (ou 17), 13→19/20, 14→20/21, 15→23, 16→23/24, 20→30, 22→27/32.
+- Ne jamais placer une image à une position fractionnaire (utiliser `round()`), sinon rééchantillonnage.
+- Les icônes « Icône … » des Reels occupent tout le cadre : `<Icon tight />` (viewBox 2 2 20 20, trait 1,4).
+
+## Boucle de travail par écran (économe en tokens)
+1. Lister les frames d'une page : `get_metadata` sur la page, une seule fois, sauvegarder le fichier. Positions : `python3 scripts/figma/figboxes.py <fichier> <nodeId>`.
+2. Référence : `get_screenshot` **sans base64** → télécharger l'URL avec `curl -L -o visual-tests/figma/W0XX-1440.png`.
+3. `get_design_context` uniquement sur le composant utile (panneau, menu…), pas sur la frame entière, avec `excludeScreenshot: true`.
+4. Assets : télécharger les URL d'assets avec curl (ou `python3 scripts/figma/crop_assets.py ref.png public/media/... nom:x,y,w,h`).
+5. Ajouter l'entrée dans `visual-tests/screens.json`, puis :
+   `npm run build:preview && npx vite preview --port 4173` (dans un autre terminal), puis `node scripts/visual-diff.mjs W0XX-1440`.
+   Objectif < 1 % (le reste = rendu des polices). Carte des écarts : `python3 scripts/figma/heat.py visual-tests/out/W0XX-1440-diff.png`. Mesures : `node scripts/measure.mjs /screen/XX 1440 1024 '.selecteur'`.
+6. `npm test` (lint + types), commit, `git push origin HEAD:Daven-frontend`.
+
+Trailer des commits :
+```
+Co-Authored-By: Claude <noreply@anthropic.com>
+```

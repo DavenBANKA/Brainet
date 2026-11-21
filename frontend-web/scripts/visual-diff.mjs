@@ -83,6 +83,8 @@ for (const s of screens) {
   let a = app
   let r = ref
   // « only » : ne compare qu'une zone (ex. un panneau posé sur un contexte différent), raison documentée dans screens.json.
+  // Zones « ignore » : défauts avérés de la maquette (raison dans `why`) — la référence y est recopiée.
+  for (const z of s.ignore || []) PNG.bitblt(ref, app, z.x, z.y, z.w, z.h, z.x, z.y)
   // Le panneau de l'app est collé sur la référence : seul lui peut produire un écart, mesuré sur
   // l'écran entier (même seuil, même plancher de rendu des polices que les autres écrans).
   if (s.only) {

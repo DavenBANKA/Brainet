@@ -90,8 +90,32 @@
     "height": 1024
   },
   {
+    "id": "W013L-1024",
+    "path": "/screen/13?theme=light",
+    "width": 1024,
+    "height": 768
+  },
+  {
+    "id": "W013L-1280",
+    "path": "/screen/13?theme=light",
+    "width": 1280,
+    "height": 832
+  },
+  {
+    "id": "W013L-1440",
+    "path": "/screen/13?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W014-1440",
     "path": "/screen/14",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W014L-1440",
+    "path": "/screen/14?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -102,8 +126,20 @@
     "height": 1024
   },
   {
+    "id": "W015L-1440",
+    "path": "/screen/15?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W016-1440",
     "path": "/screen/16",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W016L-1440",
+    "path": "/screen/16?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -114,8 +150,27 @@
     "height": 1024
   },
   {
+    "id": "W017L-1440",
+    "path": "/screen/17?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W018-1440",
     "path": "/screen/18",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W018L-1440",
+    "path": "/screen/18?theme=light",
     "width": 1440,
     "height": 1024,
     "only": {
@@ -140,8 +195,34 @@
     }
   },
   {
+    "id": "W019L-1440",
+    "path": "/screen/19?theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
     "id": "W020-1440",
     "path": "/screen/20",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 123,
+      "w": 840,
+      "h": 901,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W020L-1440",
+    "path": "/screen/20?theme=light",
     "width": 1440,
     "height": 1024,
     "only": {
@@ -167,8 +248,35 @@
     }
   },
   {
+    "id": "W021L-1440",
+    "path": "/screen/21?theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 674,
+      "y": 296,
+      "w": 326,
+      "h": 376,
+      "appDy": 36,
+      "why": "Seul le menu est comparé (contexte simplifié dans le Figma, décalé de 36 px)."
+    }
+  },
+  {
     "id": "W022-1440",
     "path": "/screen/22",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 180,
+      "y": 215,
+      "w": 1080,
+      "h": 594,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W022L-1440",
+    "path": "/screen/22?theme=light",
     "width": 1440,
     "height": 1024,
     "only": {
@@ -193,6 +301,19 @@
     }
   },
   {
+    "id": "W023L-1440",
+    "path": "/screen/23?theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 410,
+      "y": 386,
+      "w": 620,
+      "h": 253,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
     "id": "W024-1440",
     "path": "/screen/24",
     "width": 1440,
@@ -206,8 +327,27 @@
     }
   },
   {
+    "id": "W024L-1440",
+    "path": "/screen/24?theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 410,
+      "y": 226,
+      "w": 620,
+      "h": 572,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
     "id": "W025-1440",
     "path": "/screen/25",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W025L-1440",
+    "path": "/screen/25?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -236,8 +376,38 @@
     "height": 1024
   },
   {
+    "id": "W026CL-1440",
+    "path": "/screen/26?etat=saisie&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W026L-1024",
+    "path": "/screen/26?theme=light",
+    "width": 1024,
+    "height": 768
+  },
+  {
+    "id": "W026L-1280",
+    "path": "/screen/26?theme=light",
+    "width": 1280,
+    "height": 832
+  },
+  {
+    "id": "W026L-1440",
+    "path": "/screen/26?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W027-1440",
     "path": "/screen/27",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W027L-1440",
+    "path": "/screen/27?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -248,8 +418,20 @@
     "height": 1024
   },
   {
+    "id": "W028L-1440",
+    "path": "/screen/28?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W029-1440",
     "path": "/screen/29",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W029L-1440",
+    "path": "/screen/29?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -260,8 +442,20 @@
     "height": 1024
   },
   {
+    "id": "W030L-1440",
+    "path": "/screen/30?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W031-1440",
     "path": "/screen/31",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W031L-1440",
+    "path": "/screen/31?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -284,8 +478,32 @@
     "height": 1024
   },
   {
+    "id": "W032L-1024",
+    "path": "/screen/32?theme=light",
+    "width": 1024,
+    "height": 768
+  },
+  {
+    "id": "W032L-1280",
+    "path": "/screen/32?theme=light",
+    "width": 1280,
+    "height": 832
+  },
+  {
+    "id": "W032L-1440",
+    "path": "/screen/32?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W033-1440",
     "path": "/screen/33",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W033L-1440",
+    "path": "/screen/33?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -296,8 +514,20 @@
     "height": 1024
   },
   {
+    "id": "W034L-1440",
+    "path": "/screen/34?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W035A-1440",
     "path": "/screen/35",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035AL-1440",
+    "path": "/screen/35?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -308,8 +538,20 @@
     "height": 1024
   },
   {
+    "id": "W035BL-1440",
+    "path": "/screen/35?etat=propre&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W035C-1440",
     "path": "/screen/35?etat=motif",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035CL-1440",
+    "path": "/screen/35?etat=motif&theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -320,8 +562,20 @@
     "height": 1024
   },
   {
+    "id": "W036AL-1440",
+    "path": "/screen/36?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W036B-1440",
     "path": "/screen/36?etat=tampon",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W036BL-1440",
+    "path": "/screen/36?etat=tampon&theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -332,8 +586,20 @@
     "height": 1024
   },
   {
+    "id": "W036CL-1440",
+    "path": "/screen/36?etat=vide&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W036D-1440",
     "path": "/screen/36?etat=ajour",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W036DL-1440",
+    "path": "/screen/36?etat=ajour&theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -344,8 +610,20 @@
     "height": 1024
   },
   {
+    "id": "W036EL-1440",
+    "path": "/screen/36?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W036F-1440",
     "path": "/screen/36?etat=indisponible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W036FL-1440",
+    "path": "/screen/36?etat=indisponible&theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -356,8 +634,20 @@
     "height": 1024
   },
   {
+    "id": "W036GL-1440",
+    "path": "/screen/36?etat=horsligne&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W037-1440",
     "path": "/screen/37",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W037L-1440",
+    "path": "/screen/37?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -368,8 +658,20 @@
     "height": 1024
   },
   {
+    "id": "W038L-1440",
+    "path": "/screen/38?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W039-1440",
     "path": "/screen/39",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W039L-1440",
+    "path": "/screen/39?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -380,8 +682,20 @@
     "height": 1024
   },
   {
+    "id": "W040L-1440",
+    "path": "/screen/40?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W041-1440",
     "path": "/screen/41",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W041L-1440",
+    "path": "/screen/41?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -392,8 +706,20 @@
     "height": 1024
   },
   {
+    "id": "W042L-1440",
+    "path": "/screen/42?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W043-1440",
     "path": "/screen/43",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W043L-1440",
+    "path": "/screen/43?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -404,8 +730,20 @@
     "height": 1024
   },
   {
+    "id": "W044L-1440",
+    "path": "/screen/44?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W045-1440",
     "path": "/screen/45",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W045L-1440",
+    "path": "/screen/45?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -416,8 +754,20 @@
     "height": 1024
   },
   {
+    "id": "W046L-1440",
+    "path": "/screen/46?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W047-1440",
     "path": "/screen/47",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W047L-1440",
+    "path": "/screen/47?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -428,8 +778,20 @@
     "height": 1024
   },
   {
+    "id": "W048L-1440",
+    "path": "/screen/48?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W049-1440",
     "path": "/screen/49",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W049L-1440",
+    "path": "/screen/49?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -440,8 +802,20 @@
     "height": 1024
   },
   {
+    "id": "W050L-1440",
+    "path": "/screen/50?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W051-1440",
     "path": "/screen/51",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W051L-1440",
+    "path": "/screen/51?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -452,8 +826,20 @@
     "height": 1024
   },
   {
+    "id": "W052L-1440",
+    "path": "/screen/52?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W053-1440",
     "path": "/screen/53",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W053L-1440",
+    "path": "/screen/53?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -464,8 +850,20 @@
     "height": 1024
   },
   {
+    "id": "W054L-1440",
+    "path": "/screen/54?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W055-1440",
     "path": "/screen/55",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W055L-1440",
+    "path": "/screen/55?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -476,8 +874,20 @@
     "height": 1024
   },
   {
+    "id": "W056L-1440",
+    "path": "/screen/56?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W057-1440",
     "path": "/screen/57",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W057L-1440",
+    "path": "/screen/57?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -488,8 +898,20 @@
     "height": 1024
   },
   {
+    "id": "W058L-1440",
+    "path": "/screen/58?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W059-1440",
     "path": "/screen/59",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W059L-1440",
+    "path": "/screen/59?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -500,8 +922,20 @@
     "height": 1024
   },
   {
+    "id": "W060L-1440",
+    "path": "/screen/60?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W061-1440",
     "path": "/screen/61",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W061L-1440",
+    "path": "/screen/61?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -512,8 +946,20 @@
     "height": 1024
   },
   {
+    "id": "W062L-1440",
+    "path": "/screen/62?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W063-1440",
     "path": "/screen/63",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W063L-1440",
+    "path": "/screen/63?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -524,10 +970,40 @@
     "height": 1024
   },
   {
+    "id": "W064L-1440",
+    "path": "/screen/64?theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 218,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
     "id": "W065-1440",
     "path": "/screen/65",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W065L-1440",
+    "path": "/screen/65?theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 218,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
   },
   {
     "id": "W066-1440",
@@ -536,14 +1012,50 @@
     "height": 1024
   },
   {
+    "id": "W066L-1440",
+    "path": "/screen/66?theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 218,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
     "id": "W067-1440",
     "path": "/screen/67",
     "width": 1440,
     "height": 1024
   },
   {
+    "id": "W067L-1440",
+    "path": "/screen/67?theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 265,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
     "id": "W068-1440",
     "path": "/screen/68",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W068L-1440",
+    "path": "/screen/68?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -554,8 +1066,20 @@
     "height": 1024
   },
   {
+    "id": "W069L-1440",
+    "path": "/screen/69?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W070-1440",
     "path": "/screen/70",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W070L-1440",
+    "path": "/screen/70?theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -566,14 +1090,32 @@
     "height": 1024
   },
   {
+    "id": "W071L-1440",
+    "path": "/screen/71?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W072-1440",
     "path": "/screen/72",
     "width": 1440,
     "height": 1024
   },
   {
+    "id": "W072L-1440",
+    "path": "/screen/72?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W073-1440",
     "path": "/screen/73",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W073L-1440",
+    "path": "/screen/73?theme=light",
     "width": 1440,
     "height": 1024
   }

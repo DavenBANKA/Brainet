@@ -1621,3 +1621,64 @@
     left: 16px;
   }
 }
+
+/* Thème clair (W-032B → W-036B) : la scène reste noire, comme le Figma — on y rétablit les jetons sombres.
+   Sur téléphone, le Reel occupe tout l'écran : tout le module reste sombre. */
+[data-theme='light'] .bn-reels__stage {
+  color-scheme: dark;
+  --surface-fond: #000000;
+  --texte-principal: #ffffff;
+  --texte-secondaire: rgba(255, 255, 255, 0.66);
+  --texte-discret: rgba(255, 255, 255, 0.42);
+  --etat-desactive: rgba(255, 255, 255, 0.28);
+  --etat-survol: rgba(255, 255, 255, 0.06);
+  --etat-selection: rgba(255, 255, 255, 0.1);
+  --action-fond: #ffffff;
+  --action-texte: #000000;
+  --contour-18: rgba(255, 255, 255, 0.18);
+  --contour-36: rgba(255, 255, 255, 0.36);
+  --opacite-18: rgba(255, 255, 255, 0.18);
+  background: #000;
+  color: var(--texte-principal);
+}
+
+/* États (W-036 clair) : scène noire sous l'en-tête ; le chargement y reste en texte clair,
+   la carte d'état garde le fond clair (#fafafa) du thème. */
+[data-theme='light'] .bn-reels--state {
+  background: linear-gradient(#000, #000) 0 84px / 100% calc(100% - 84px) no-repeat;
+}
+[data-theme='light'] .bn-reels-loading {
+  --texte-principal: #ffffff;
+  --texte-secondaire: rgba(255, 255, 255, 0.66);
+  --etat-selection: rgba(255, 255, 255, 0.1);
+  --etat-survol: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+[data-theme='light'] .bn-reels-state {
+  background: var(--surface-fond);
+}
+@media (max-width: 819px) {
+  [data-theme='light'] .bn-reels--state {
+    background: var(--surface-fond);
+  }
+}
+
+@media (max-width: 819px) {
+  [data-theme='light'] .bn-reels:not(.bn-reels--state) {
+    color-scheme: dark;
+    --surface-fond: #000000;
+    --texte-principal: #ffffff;
+    --texte-secondaire: rgba(255, 255, 255, 0.66);
+    --texte-discret: rgba(255, 255, 255, 0.42);
+    --etat-desactive: rgba(255, 255, 255, 0.28);
+    --etat-survol: rgba(255, 255, 255, 0.06);
+    --etat-selection: rgba(255, 255, 255, 0.1);
+    --action-fond: #ffffff;
+    --action-texte: #000000;
+    --contour-18: rgba(255, 255, 255, 0.18);
+    --contour-36: rgba(255, 255, 255, 0.36);
+    --opacite-18: rgba(255, 255, 255, 0.18);
+    background: #000;
+    color: var(--texte-principal);
+  }
+}

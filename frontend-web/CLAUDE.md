@@ -14,7 +14,14 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - W-037 → W-044 : Messages, écrans principaux (`src/screens/messages`, `src/features/messages`) ; variantes d'état (chargement, erreur, hors ligne, vocal en cours…) à compléter.
 - W-045 → W-052 : Groupes privés (`src/screens/groups`, `src/features/groups`) ; écrans « Normal » faits, variantes d'état à compléter.
 - W-053 → W-059 : Communautés (`src/screens/communities`, `src/features/communities`), en flex (auto-layout Figma) ; écrans « Normal » faits, variantes (Découverte, Visibilité, Règles, Aperçu, Sur demande…) à compléter.
-- W-060 → W-073 : Création de contenu (`src/screens/create/Create.tsx`, `src/features/create/` : `CreateShell` (en-tête 88 px plein écran, sans navigation), `CreateOption`, `CreateToolbar`, `CreateField`, `Glyph` = Lucide trait absolu 1,6) ; routes `/creer/*` ; 14 écrans « Normal · Sombre » sous 1 % ; variantes Clair / Chargement / Erreur à compléter.
+- W-060 → W-073 : Création de contenu (`src/screens/create/Create.tsx`, `src/features/create/` : `CreateShell` (en-tête 88 px plein écran, sans navigation), `CreateOption`, `CreateToolbar`, `CreateField`, `Glyph` = Lucide trait absolu 1,6) ; routes `/creer/*` ; 14 écrans sous 1 % en sombre et en clair ; variantes Chargement / Erreur à compléter.
+
+## Thème clair
+- Jetons `[data-theme='light']` (`src/styles/tokens.css`), activés par `?theme=light` (aperçus) ou `saveThemePreference`.
+- Écrans clairs comparés : `W0XXL-<largeur>` dans `screens.json` (frame « Clair » jumelle de la frame sombre). W-013 → W-073 : 76/76 sous 1 %. W-001 → W-012 : pas de version claire dans le Figma.
+- Reels : en clair, la scène (`.bn-reels__stage`) reste noire → jetons sombres redéclarés sur la scène ; états W-036 : scène noire, carte d'état claire ; téléphone : tout le module reste sombre.
+- `ignore` dans screens.json : zone où la maquette est fautive (raison dans `why`), la référence y est recopiée. Ex. W-064L → W-067L : « Champ » resté en thème Sombre dans le Figma.
+- Pour chaque nouveau module : télécharger aussi la frame « B — Clair · Normal » et ajouter l'entrée `W0XXL-1440` (`path` + `?theme=light`). Ne jamais coder de couleur en dur : toujours les jetons.
 
 ## À faire, dans l'ordre
 Combiné W-074–087 (réutiliser `CreateShell` : mêmes composants « Brainet / Création & Combiné ») · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.

@@ -5,8 +5,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CircleAlert, FileUser, FileText, Image, Search, Users, WifiOff, X } from 'lucide-react'
-import { api, logout, onConnectivity, reauthenticate, type Admin, type ApiError } from '../lib/api'
-import { initials } from '../lib/format'
+import { lastSyncAt, api, logout, onConnectivity, reauthenticate, type Admin, type ApiError } from '../lib/api'
+import { hm, initials } from '../lib/format'
 import { Button, FigmaIcon, LinkButton, Lucide, PasswordField, Spinner, useCanvasScale } from '../components/ui'
 import { lastEmail } from '../access/AccessScreens'
 
@@ -95,7 +95,7 @@ export function Shell({ variant, dock = 'large', children }: { variant: 'home' |
   const role = admin ? ROLE_LABELS[admin.role] || admin.role : 'Rôle'
   return (
     <Ctx.Provider value={{ admin, permissions, can, expanded, setExpanded, withReauth }}>
-      <main className={`console${expanded ? ' is-expanded' : ''}`} style={scaleStyle}>
+      <main className={`console${expanded ? ' is-expanded' : ''}${offline && offline !== 'restored' ? ' is-offline' : ''}`} style={scaleStyle}>
         {children}
         <nav className={`rail rail--${variant}`} aria-label="Navigation principale">
           {PRIMARY.filter((item) => !permissions.length || can(item.permission)).map((item) => (
@@ -136,11 +136,11 @@ export function Shell({ variant, dock = 'large', children }: { variant: 'home' |
         {offline && offline !== 'restored' && (
           <div className="offline" role="alertdialog" aria-labelledby="offline-title">
             <div className="offline__card">
-              <Lucide icon={WifiOff} size={32} />
               <h2 id="offline-title">{offline === 'failed' ? 'Reconnexion impossible' : 'Connexion interrompue'}</h2>
               <p>{offline === 'failed' ? 'La console n’arrive pas à joindre le serveur. Les dernières données affichées peuvent ne plus être à jour.' : 'Certaines informations peuvent ne plus être à jour.'}</p>
+              {lastSyncAt && <p className="offline__sync">Dernière synchronisation : {hm(lastSyncAt.toISOString())}</p>}
               <Button onClick={retryConnection} loading={offline === 'retrying'} loadingLabel="Reconnexion…">Réessayer</Button>
-              <LinkButton onClick={() => setOffline(null)}>Continuer avec les données affichées</LinkButton>
+              {lastSyncAt && <button type="button" className="offline__continue" onClick={() => setOffline(null)}>Continuer avec les données disponibles</button>}
             </div>
           </div>
         )}
@@ -171,7 +171,7 @@ function DockButton({ icon, label, onClick, active }: { icon: string; label: str
   return <button type="button" className={`dock__item${active ? ' is-active' : ''}`} aria-label={label} title={label} onClick={onClick}><FigmaIcon name={icon} size={27} /></button>
 }
 
-export function Dialog({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
+export function Dialog({ title, children, onClose, wide, className }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
@@ -182,7 +182,7 @@ export function Dialog({ title, children, onClose, wide }: { title: string; chil
   }, [onClose])
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div ref={ref} className={`dialog${wide ? ' dialog--wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={ref} className={`dialog${wide ? ' dialog--wide' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}</h2>
         {children}
       </div>
@@ -208,20 +208,21 @@ export function ReauthDialog({ onClose, onConfirmed }: { onClose: () => void; on
     }
   }
   const email = lastEmail()
+  // A023 : modale 504 px — en-tête, mot de passe, « Continuer », autre méthode, déconnexion.
   return (
-    <Dialog title="Confirmez votre identité" onClose={onClose}>
-      <p>Votre session doit être vérifiée avant de continuer.</p>
-      {email && <span className="t-14">{email.replace(/^(.).*@/, '$1•••@')}</span>}
-      {phase === 'error' && <span className="t-14 is-error" role="alert">Les informations saisies ne permettent pas de confirmer votre identité.</span>}
-      {phase === 'locked' && <span className="t-14 is-error" role="alert">La vérification est temporairement bloquée après plusieurs tentatives.</span>}
-      {phase === 'done' && <span className="t-14 is-success" role="status">Identité confirmée.</span>}
+    <Dialog title="Confirmez votre identité" onClose={onClose} className="reauth">
+      <p className="reauth__sub">Votre session doit être vérifiée avant de continuer.</p>
+      {email && <p className="reauth__email">{email.replace(/^(.).*@/, '$1•••@')}</p>}
+      {phase === 'error' && <p className="reauth__msg is-error" role="alert">Les informations saisies ne permettent pas de confirmer votre identité.</p>}
+      {phase === 'locked' && <p className="reauth__msg is-error" role="alert">La vérification est temporairement bloquée après plusieurs tentatives.</p>}
+      {phase === 'done' && <p className="reauth__msg is-success" role="status">Identité confirmée.</p>}
       <form id="reauth" onSubmit={submit}>
         <PasswordField label="Mot de passe" autoComplete="current-password" placeholder="Mot de passe" value={password} onChange={(e) => { setPassword(e.target.value); if (phase === 'error') setPhase('input') }} disabled={phase === 'checking' || phase === 'locked' || phase === 'done'} />
       </form>
-      <div className="dialog__actions">
+      <div className="reauth__actions">
         <Button form="reauth" type="submit" disabled={!password || phase === 'locked'} loading={phase === 'checking' || phase === 'done'} loadingLabel="Vérification en cours…">Continuer</Button>
-        <LinkButton onClick={() => navigate('/session?etat=fermee')}>Se déconnecter</LinkButton>
-        <LinkButton onClick={onClose}>Annuler</LinkButton>
+        <button type="button" className="reauth__alt" onClick={() => navigate('/connexion?motif=session')}>Utiliser une autre méthode</button>
+        <button type="button" className="reauth__alt" onClick={() => navigate('/session?etat=fermee')}>Se déconnecter</button>
       </div>
     </Dialog>
   )
@@ -255,11 +256,11 @@ function SearchOverlay({ onClose, can }: { onClose: () => void; can: (p: string)
   const title = (h: Hit) => String(h.type === 'user' ? `${h.first_name ?? ''} ${h.last_name ?? ''}`.trim() || 'Membre' : h.type === 'community' ? h.name ?? 'Communauté' : h.reason ?? 'Signalement')
   const meta = (h: Hit) => [h.type === 'report' ? h.target_type : null, h.status].filter(Boolean).map(String).join(' · ')
   return (
-    <div className="search" role="dialog" aria-modal="true" aria-label="Recherche globale">
+    <div className={`search${q.trim() ? '' : ' is-empty'}`} role="dialog" aria-modal="true" aria-label="Recherche globale">
       <div className="search__bar">
         <div className="search__field">
           <Lucide icon={Search} size={20} />
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un membre, une communauté ou un signalement" aria-label="Recherche" />
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher dans Brainet Admin" aria-label="Recherche" />
           {state === 'loading' ? <Spinner /> : q && <button type="button" aria-label="Effacer" onClick={() => setQ('')}><Lucide icon={X} size={20} /></button>}
         </div>
         <button type="button" className="search__close" onClick={onClose}>Fermer <Lucide icon={X} size={18} /></button>

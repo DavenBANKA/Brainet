@@ -47,8 +47,13 @@ const events = [
   { id: 'e5', event_type: 'report', actor_name: null, summary: 'Une publication vient d’être signalée.', target_type: 'Signalement', created_at: now() },
 ]
 
+/** Période précédente de démonstration : mêmes courbes, valeurs réduites. */
+const scaled = (v: unknown, f: number): unknown => typeof v === 'number' ? (Number.isInteger(v) ? Math.round(v * f) : Math.round(v * f * 100) / 100) : Array.isArray(v) ? v.map((x) => scaled(x, f)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'day' ? x : scaled(x, f)])) : v
+
 export async function demoResponse<T>(path: string, init: RequestInit = {}): Promise<T> {
   await new Promise((resolve) => setTimeout(resolve, 120))
+  // Revue visuelle de l’état de chargement : ?attente laisse les analyses en suspens.
+  if (location.search.includes('attente') && path.includes('/analytics/')) await new Promise(() => {})
   const url = new URL(path, 'http://demo')
   const p = url.pathname.replace(/^\/admin/, '')
   const method = (init.method || 'GET').toUpperCase()
@@ -69,7 +74,7 @@ export async function demoResponse<T>(path: string, init: RequestInit = {}): Pro
     else body = url.searchParams.get('mode') === 'month' ? { mode: 'month', value: 31842, changePercent: 8.4, series: Array.from({ length: 28 }, (_, i) => ({ label: String(i + 1), value: Math.round(1137 * (i + 1) + 120 * Math.sin(i)) })) } : { mode: 'day', value: 1284, changePercent: 6.2, series: hours }
   } else if (p === '/live/contents') body = { items: contents, total: contents.length }
   else if (p === '/live/events') body = { items: events, total: events.length }
-  else if (/^\/analytics\/[^/]+\/compare$/.test(p)) { const d = p.split('/')[2]; body = { current: { domain: d, data: analytics[d] }, comparison: { domain: d, data: analytics[d] } } }
+  else if (/^\/analytics\/[^/]+\/compare$/.test(p)) { const d = p.split('/')[2]; body = { current: { domain: d, data: analytics[d] }, comparison: { domain: d, data: scaled(analytics[d], 0.872) } } }
   else if (p.startsWith('/analytics/')) { const d = p.split('/')[2]; body = { domain: d, period: url.searchParams.get('period') || '30d', data: { available: true, ...analytics[d] } } }
   else if (p === '/access/roles') body = { roles: [], sensitiveActions: [] }
   else if (p === '/moderation/reports') body = { items: [
@@ -78,6 +83,7 @@ export async function demoResponse<T>(path: string, init: RequestInit = {}): Pro
     { id: 'r3', target_type: 'user', reason: 'Usurpation d’identité ou profil suspect non vérifié', status: 'reviewing', priority: 'normal', created_at: now() },
   ], total: 3 }
   else if (p === '/moderation/appeals') body = { items: [{ id: 'a1', status: 'pending', reason: 'Demande de réexamen suite à une restriction temporaire du compte.', created_at: now() }], total: 1 }
+  else if (p.startsWith('/live/authors/')) body = { id: p.split('/')[3], name: 'Ali', handle: 'ali.regards', bio: 'Architecture, lumière et petits instants du quotidien. Je partage les lieux qui invitent à ralentir.', counts: { publications: 24, followers: 128, following: 96 } }
   else if (p === '/moderation/summary') body = { priority: 4, recent: 37, assigned: 6, pendingDecisions: 2, updatedAt: now() }
   else if (p.startsWith('/moderation/reports/')) body = { id: 'r1', target_type: 'publication', reason: 'Contenu promotionnel non sollicité ou spam répété', status: 'pending', priority: 'high', created_at: now(), assigned_to: null, moderation_evidence: [{ id: 'e1', content_snapshot: 'Gagnez 500 000 F en une semaine, cliquez ici.', created_at: now() }], moderation_notes: [], moderation_decisions: [] }
   else if (p === '/management/support/m0') body = { ticket: { id: 'm0', subject: 'Accès au badge payant', status: 'open', created_at: now() }, messages: [{ id: 'x1', sender_type: 'member', body: 'Bonjour, mon badge n’apparaît pas après paiement.', created_at: now() }] }

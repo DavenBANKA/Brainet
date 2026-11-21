@@ -155,12 +155,31 @@ export const adminService = {
     return result;
   },
 
+  /** A047 : informations publiques de l’auteur (aucune donnée privée). */
+  async liveAuthor(id) {
+    const { data: author, error } = await supabase.from('students').select('id,first_name,last_name,avatar_url,bio,settings').eq('id', id).maybeSingle();
+    if (error) throw error;
+    if (!author) { const e = new Error('Auteur introuvable'); e.status = 404; throw e; }
+    const tally = async (query) => { const { count: c, error: e } = await query; return e ? null : c ?? 0; };
+    const [publications, followers, following] = await Promise.all([
+      tally(supabase.from('social_posts').select('id', { count: 'exact', head: true }).eq('author_id', id).is('deleted_at', null)),
+      tally(supabase.from('social_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', id)),
+      tally(supabase.from('social_follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', id)),
+    ]);
+    return {
+      id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre',
+      avatarUrl: author.avatar_url || null, handle: author.settings?.username || null, bio: author.bio || null,
+      counts: { publications, followers, following },
+    };
+  },
+
   liveEvents({ pagination, type }) {
     const EVENTS = { publications: 'publication', reels: 'reel', moments: 'moment', memos: 'memo', combined: 'combined', communities: 'community', reports: 'report' };
     return page('admin_live_events', pagination, (query) => (type && type !== 'all' ? query.eq('event_type', EVENTS[type] || type) : query));
   },
 
-  async analytics(domain, period = '30d') {
+  /** `endAt` permet la comparaison : la période comparée se termine où commence la période principale. */
+  async analytics(domain, period = '30d', endAt = new Date()) {
     const supported = new Set([
       'global', 'growth', 'users', 'engagement', 'retention', 'publications', 'reels-moments',
       'combined', 'messaging', 'private-groups', 'communities', 'paid-badge', 'referrals', 'reports', 'performance',
@@ -170,7 +189,7 @@ export const adminService = {
       error.status = 404;
       throw error;
     }
-    const window = parsePeriod(period);
+    const window = parsePeriod(period, endAt);
     const { data, error } = await supabase.rpc('get_brainet_admin_analytics', {
       p_domain: domain,
       p_start: window.start,

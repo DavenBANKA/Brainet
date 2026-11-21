@@ -35,12 +35,21 @@ export function onConnectivity(listener: Listener) {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
+/** Heure de la dernière réponse du serveur (A022B : « Dernière synchronisation »). */
+export let lastSyncAt: Date | null = null
 function notify(offline: boolean) {
+  if (!offline) lastSyncAt = new Date()
   listeners.forEach((listener) => listener({ offline }))
 }
 
+// Le navigateur signale aussi la perte et le retour du réseau (A022).
+if (typeof window !== 'undefined') {
+  window.addEventListener('offline', () => notify(true))
+  window.addEventListener('online', () => notify(false))
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  if (DEMO) return (await import('./demo')).demoResponse<T>(path, init)
+  if (DEMO) return (await import('./demo')).demoResponse<T>(path, init).then((r) => { if (navigator.onLine) lastSyncAt = new Date(); return r })
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
   const token = authToken()

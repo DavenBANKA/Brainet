@@ -524,6 +524,8 @@ export function SpacePage() {
   const [error, setError] = useState(false)
   const [selected, setSelected] = useState<string>('')
   const [query, setQuery] = useState('')
+  // A011D : espace momentanément indisponible (?indisponible=<espace>).
+  const unavailable = new URLSearchParams(location.search).get('indisponible')
   const opened = useMemo(() => JSON.parse(localStorage.getItem('brainet_admin_spaces') || '[]') as string[], [])
   const load = () => {
     setError(false)
@@ -532,7 +534,7 @@ export function SpacePage() {
       .then(({ admin }) => {
         const list = (ROLE_SPACES[admin.role] || []).map((id) => SPACES[id])
         setSpaces(list)
-        setSelected(list[0]?.id || '')
+        setSelected(list.find((x) => x.id !== unavailable)?.id || '')
       })
       .catch((e: ApiError) => (e.status === 401 ? navigate('/session') : setError(true)))
   }
@@ -543,19 +545,19 @@ export function SpacePage() {
     navigate(space.to, { replace: true })
   }
   useEffect(() => {
-    if (spaces?.length !== 1) return
+    if (spaces?.length !== 1 || spaces[0].id === unavailable) return
     const timer = setTimeout(() => open(spaces[0]), 900)
     return () => clearTimeout(timer)
   })
-  const detail = (space: Space) => (opened.includes(space.id) ? space.detail.replace(' · Première ouverture', '') : space.detail)
+  const detail = (space: Space) => (space.id === unavailable ? 'Indisponible' : opened.includes(space.id) ? space.detail.replace(' · Première ouverture', '') : space.detail)
   const row = (space: Space) => (
-    <button key={space.id} type="button" className={`space${selected === space.id ? ' is-selected' : ''}`} onClick={() => setSelected(space.id)} onDoubleClick={() => open(space)}>
+    <button key={space.id} type="button" disabled={space.id === unavailable} className={`space${selected === space.id ? ' is-selected' : ''}`} onClick={() => setSelected(space.id)} onDoubleClick={() => open(space)}>
       <Lucide icon={space.icon} size={20} />
       <span className="space__body"><strong>{space.label}</strong><small>{detail(space)}</small></span>
       <Lucide icon={selected === space.id ? Check : ArrowRight} size={20} />
     </button>
   )
-  if (spaces && spaces.length === 1) return (
+  if (spaces && spaces.length === 1 && spaces[0].id !== unavailable) return (
     <AccessLayout subtitle="Accès sécurisé">
       <Title>Ouverture de votre espace</Title>
       <Text>Vous allez être redirigé vers votre espace autorisé.</Text>
@@ -581,6 +583,7 @@ export function SpacePage() {
       <Title>Choisissez un espace</Title>
       <Text>Sélectionnez l’environnement dans lequel vous souhaitez travailler.</Text>
       {error && <Status tone="error">Les espaces autorisés n’ont pas pu être chargés. Réessayez.</Status>}
+      {unavailable && !error && <Status>L’espace demandé est momentanément indisponible. Choisissez un autre espace autorisé.</Status>}
       {!spaces && !error && <Wait />}
       {spaces && spaces.length > 4 && <Field label="Rechercher un espace" placeholder="Nom de l’espace" value={query} onChange={(e) => setQuery(e.target.value)} />}
       {spaces && <div className="spaces">{visible.map(row)}</div>}

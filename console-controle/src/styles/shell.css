@@ -73,10 +73,13 @@
 .state .btn { width: auto; }
 
 /* Perte de connexion (A022) : voile + carte */
-.offline { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(0, 0, 0, 0.72); }
-.offline__card { width: 480px; display: flex; flex-direction: column; gap: 12px; }
+.offline { position: absolute; inset: 0; z-index: 15; display: grid; place-items: center; background: #000; }
+/* A022 : seules les destinations disponibles hors ligne restent actives. */
+.is-offline .rail > :not(:first-child), .is-offline .dock > :first-child { opacity: 0.28; pointer-events: none; }
+.offline__card { width: 480px; display: flex; flex-direction: column; line-height: 1.21; }
 .offline__card h2 { margin: 0; font-size: 24px; font-weight: 400; }
-.offline__card p { margin: 0 0 18px; font-size: 14px; color: var(--text-2); }
+.offline__card p { margin: 25px 0 0; font-size: 15px; color: var(--text-2); }
+.offline__card .btn { margin-top: 23px; height: 56px; border-radius: 12px; font-size: 15px; }
 .offline-banner { position: absolute; z-index: 30; left: 50%; top: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: var(--r-control); background: #000; box-shadow: inset 0 0 0 1px var(--line-soft); font-size: 13px; color: var(--text-2); }
 
 /* Dialogues (A023, déconnexion, décisions) */
@@ -91,17 +94,35 @@
 .dialog .link { justify-content: center; }
 
 /* Recherche globale (A017–A019) : par-dessus la page */
-.search { position: absolute; z-index: 45; inset: 0; background: #000; padding: 112px 0 0 304px; }
-.search__bar { display: flex; align-items: center; gap: 16px; width: 668px; }
-.search__field { flex: 1; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 12px 0 16px; border-radius: var(--r-control); box-shadow: inset 0 0 0 1px var(--line); }
-.search__field:focus-within { box-shadow: inset 0 0 0 2px #fff; }
-.search__field input { flex: 1; height: 100%; border: 0; outline: 0; background: transparent; font-size: 16px; }
-.search__close { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
-.search__filter { margin-top: 16px; height: 40px; padding: 0 12px; border-radius: 10px; background: #000; box-shadow: inset 0 0 0 1px var(--line-soft); font-size: 13px; }
-.search__results { width: 668px; max-height: calc(100vh - 300px); overflow: auto; margin-top: 24px; }
-.search__group { margin: 0 0 8px; font-size: 13px; color: var(--text-2); }
-.search__row { display: flex; align-items: center; gap: 14px; width: 100%; height: 64px; padding: 0 12px; border-radius: var(--r-control); text-align: left; }
+.search { position: absolute; z-index: 15; inset: 0; background: #000; padding: 112px 0 0 303px; }
+.search.is-empty { padding-top: 454px; }
+.search__bar { display: flex; align-items: center; gap: 21px; }
+.search__field { width: 660px; display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.search__field:focus-within { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72); }
+.search__field input { flex: 1; height: 100%; border: 0; outline: 0; background: transparent; font-size: 16px; color: #fff; }
+.search__field input::placeholder { color: var(--text-2); }
+.search__close { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); }
+.search__filter { margin-top: 12px; width: 92px; height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); color: #fff; font-size: 14px; }
+.search__results { width: 760px; max-height: 700px; overflow: auto; margin-top: 32px; }
+.search__group { margin: 0 0 12px; font-size: 14px; line-height: 1.21; color: var(--text-2); }
+.search__row { display: flex; align-items: center; gap: 16px; width: 100%; height: 72px; padding: 0 12px; border-radius: 12px; text-align: left; }
 .search__row:hover { background: var(--fill-hover); }
 .search__row strong { display: block; font-size: 14px; font-weight: 500; }
 .search__row span { font-size: 12px; color: var(--text-2); }
 .search__more { margin-top: 8px; }
+.offline__card .offline__sync { margin-top: 23px; font-size: 14px; }
+.offline__continue { margin-top: 18px; height: 48px; border-radius: 12px; font-size: 15px; }
+.offline__continue:hover { background: var(--fill-hover); }
+
+/* A023 : confirmation d’identité */
+.dialog.reauth { width: 504px; padding: 32px; gap: 0; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); font-weight: 500; }
+.reauth h2 { font-size: 24px; font-weight: 500; line-height: 1.5; }
+.reauth .reauth__sub { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.reauth .reauth__email { margin: 36px 0 0; font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.reauth .reauth__msg { margin: 12px 0 0; font-size: 14px; }
+.reauth form { margin-top: 16px; }
+.reauth__actions { display: flex; flex-direction: column; margin-top: 16px; }
+.reauth__actions .btn { height: 56px; border-radius: 12px; font-size: 15px; font-weight: 500; }
+.reauth__alt { height: 48px; margin-top: 16px; border-radius: 12px; font-size: 15px; font-weight: 500; }
+.reauth__alt + .reauth__alt { margin-top: 16px; }
+.reauth__alt:hover { background: var(--fill-hover); }

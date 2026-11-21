@@ -1,11 +1,10 @@
 /** Analyses A052–A072. */
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { NavLink, useNavigate, useParams } from 'react-router-dom'
-import { ChartNoAxesColumn, CircleAlert } from 'lucide-react'
+import { NavLink, useParams } from 'react-router-dom'
 import { api, downloadFile, type ApiError } from '../lib/api'
 import { n, percent, time } from '../lib/format'
-import { Button, FigmaIcon, LinkButton, Lucide, Spinner } from '../components/ui'
-import { Dialog, FullState, useShell } from './Shell'
+import { FigmaIcon, Spinner } from '../components/ui'
+import { useShell } from './Shell'
 import { DOMAINS, PERIOD_OPTIONS, type Domain, type Kpi, type Period, type Serie } from './analyticsConfig'
 
 type Point = { day: string; value: number | null }
@@ -30,9 +29,11 @@ export function AnalyticsPage() {
   )
 }
 
+const PREV: Record<Period, string> = { '24h': '24 h précédentes', '7d': '7 jours précédents', '30d': '30 jours précédents', '3m': '3 mois précédents', '1y': 'Année précédente' }
+const BLUE = '#8cb9ea'
+
 function DomainView({ domain }: { domain: Domain }) {
-  const { can } = useShell()
-  const navigate = useNavigate()
+  const { can, expanded } = useShell()
   const [period, setPeriod] = useState<Period>('30d')
   const [data, setData] = useState<Data | null>(null)
   const [previous, setPrevious] = useState<Data | null>(null)
@@ -43,6 +44,7 @@ function DomainView({ domain }: { domain: Domain }) {
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
+    if (!domain.kpis) return
     let live = true
     setData(null); setError(null)
     const path = comparing ? `/admin/analytics/${domain.slug}/compare?period=${period}&compare=${period}` : `/admin/analytics/${domain.slug}?period=${period}`
@@ -50,40 +52,104 @@ function DomainView({ domain }: { domain: Domain }) {
       .then((r) => { if (!live) return; setData(r.current?.data ?? r.data ?? {}); setPrevious(r.comparison?.data ?? null); setUpdatedAt(new Date()) })
       .catch((e) => live && setError(e))
     return () => { live = false }
-  }, [domain.slug, period, comparing, reload])
+  }, [domain.slug, domain.kpis, period, comparing, reload])
 
-  const unavailable = !domain.kpis || data?.available === false
+  const periodLabel = PERIOD_OPTIONS.find(([k]) => k === period)![1]
+  const unavailable = !domain.kpis || data?.available === false || Boolean(error)
+  const title = domain.title || domain.label
+  const periods = (
+    <div className="an-periods" role="radiogroup" aria-label="Période">
+      {PERIOD_OPTIONS.map(([key, label]) => <button key={key} type="button" role="radio" aria-checked={period === key} className={period === key ? 'is-on' : ''} onClick={() => setPeriod(key)}>{label}</button>)}
+    </div>
+  )
+
+  // A070 : l’export occupe la page, sous le titre « Exporter l’analyse ».
+  if (exporting) return (
+    <>
+      <h1 className="an-title">Exporter l’analyse</h1>
+      {periods}
+      <ExportPanel domain={domain} period={period} periodLabel={periodLabel} comparing={comparing} onClose={() => setExporting(false)} />
+    </>
+  )
+
+  const cmpDomain: Domain | null = comparing && domain.series ? {
+    ...domain, staticTip: true, axes: [`${domain.axes?.[0] || ''} · échelle commune`],
+    series: [{ ...domain.series[0], label: periodLabel, axis: 'left' }, { key: '__prev', label: PREV[period], kind: 'dashed', color: BLUE, axis: 'left' }],
+  } : null
+  const cmpData: Data | null = cmpDomain && data ? { ...data, series: { ...data.series, ...(previous ? { __prev: build({ ...domain.series![0] }, previous.series || {}) } : {}) } } : null
+
   return (
     <>
-      <h1 className="an-title">{domain.title || domain.label}</h1>
-      {!unavailable && (
+      <h1 className="an-title">{comparing ? `${title} · Comparaison de deux périodes` : title}</h1>
+      {!expanded && (
         <div className="an-actions">
-          <button type="button" className={`an-action${comparing ? ' is-on' : ''}`} aria-pressed={comparing} onClick={() => setComparing(!comparing)}><FigmaIcon name="an-compare" size={24} />Comparer</button>
-          {can('analytics.export') && <button type="button" className="an-action" onClick={() => setExporting(true)}><FigmaIcon name="an-export" size={24} />Exporter</button>}
+          <button type="button" className={`an-action${comparing ? ' is-on' : ''}`} aria-pressed={comparing} disabled={unavailable} onClick={() => setComparing(!comparing)}><FigmaIcon name="an-compare" size={24} />Comparer</button>
+          {can('analytics.export') && <button type="button" className="an-action" disabled={unavailable} onClick={() => setExporting(true)}><FigmaIcon name="an-export" size={24} />Exporter</button>}
         </div>
       )}
-      {!unavailable && (
-        <div className="an-periods" role="radiogroup" aria-label="Période">
-          {PERIOD_OPTIONS.map(([key, label]) => <button key={key} type="button" role="radio" aria-checked={period === key} className={period === key ? 'is-on' : ''} onClick={() => setPeriod(key)}>{label}</button>)}
-        </div>
-      )}
+      {periods}
+      {comparing && <span className="an-compare-label">{PREV[period]}</span>}
 
       {unavailable ? (
-        <FullState icon={<Lucide icon={ChartNoAxesColumn} size={32} />} title="Analyse indisponible" text="Les données nécessaires à cette analyse ne sont pas encore collectées." note="Les indicateurs apparaîtront dès que la collecte sera active." actions={<LinkButton onClick={() => navigate('/analyses/global')}>Revenir à la vue globale</LinkButton>} />
-      ) : error ? (
-        <FullState icon={<Lucide icon={CircleAlert} size={32} />} title="L’analyse n’a pas pu être chargée" text="Les données sont momentanément indisponibles." actions={<LinkButton onClick={() => setReload((x) => x + 1)}>Réessayer</LinkButton>} />
+        <>
+          <div className="an-state" role="status">
+            <FigmaIcon name="an-unavailable" size={32} />
+            <h2>Données indisponibles</h2>
+            <p>Les données de cette analyse ne peuvent pas être affichées actuellement.</p>
+            <button type="button" className="an-state__retry" onClick={() => setReload((x) => x + 1)}>Réessayer</button>
+          </div>
+          <time className="an-updated">Dernière actualisation à {time(updatedAt)}</time>
+        </>
       ) : !data ? (
-        <div className="an-loading" role="status" aria-label="Chargement de l’analyse"><Spinner size={40} /></div>
+        <AnalyticsLoading domain={domain} />
+      ) : cmpDomain && cmpData ? (
+        <>
+          <CompareKpis kpi={domain.kpis![0]} periodLabel={periodLabel} prevLabel={PREV[period]} value={data.kpis?.[domain.kpis![0].key]} previous={previous?.kpis?.[domain.kpis![0].key]} />
+          <Chart domain={cmpDomain} data={cmpData} previous={null} rows={1} />
+          <div className="an-compare-actions">
+            <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('.an-periods [aria-checked="true"]')?.focus()}>Modifier période principale</button>
+            <button type="button" onClick={() => setPeriod(PERIOD_OPTIONS[(PERIOD_OPTIONS.findIndex(([k]) => k === period) + 1) % PERIOD_OPTIONS.length][0])}>Modifier période comparée</button>
+            <button type="button" onClick={() => setComparing(false)}>Fermer comparaison</button>
+          </div>
+          <time className="an-updated">Actualisé à {time(updatedAt)}</time>
+        </>
       ) : (
         <>
-          <Kpis kpis={domain.kpis!} tight={domain.tight} values={data.kpis || {}} previous={comparing ? previous?.kpis : undefined} />
-          <Chart domain={domain} data={data} previous={comparing ? previous : null} rows={domain.kpis!.length > 4 ? 2 : 1} />
+          <Kpis kpis={domain.kpis!} tight={domain.tight} values={data.kpis || {}} />
+          <Chart domain={domain} data={data} previous={null} rows={domain.kpis!.length > 4 ? 2 : 1} />
           {domain.note && <p className="an-note">{domain.note}</p>}
           <time className="an-updated">Actualisé à {time(updatedAt)}</time>
         </>
       )}
-      {exporting && <ExportDialog domain={domain} period={period} onClose={() => setExporting(false)} />}
     </>
+  )
+}
+
+/** A069 : période principale, période comparée, différence absolue et relative. */
+function CompareKpis({ kpi, periodLabel, prevLabel, value, previous }: { kpi: Kpi; periodLabel: string; prevLabel: string; value?: number | null; previous?: number | null }) {
+  const diff = typeof value === 'number' && typeof previous === 'number' ? value - previous : null
+  const rel = diff !== null && previous ? (diff / Math.abs(previous)) * 100 : null
+  const tone = (v: number | null) => (v === null ? '' : v > 0 ? 'is-up' : v < 0 ? 'is-down' : '')
+  return (
+    <dl className="an-kpis an-kpis--row">
+      <div className="an-kpi"><dt>Période principale · {periodLabel}</dt><dd>{fmt(kpi, value)}</dd></div>
+      <div className="an-kpi"><dt>{prevLabel}</dt><dd>{fmt(kpi, previous)}</dd></div>
+      <div className="an-kpi"><dt>Différence</dt><dd className={tone(diff)}>{diff === null ? '—' : `${diff > 0 ? '+' : diff < 0 ? '−' : ''}${n(Math.abs(diff))}`}</dd></div>
+      <div className="an-kpi"><dt>Différence relative</dt><dd className={tone(rel)}>{rel === null ? '—' : percent(rel, { signed: true, digits: 2 })}</dd></div>
+    </dl>
+  )
+}
+
+/** A072 : indicateurs « — » atténués, axes vides et indicateur de chargement au centre du graphique. */
+function AnalyticsLoading({ domain }: { domain: Domain }) {
+  return (
+    <div className="an-wait" role="status" aria-label="Chargement de l’analyse">
+      <dl className="an-wait__kpis">{domain.kpis!.slice(0, 4).map((k) => <div key={k.key}><dt>{k.label}</dt><dd>—</dd></div>)}</dl>
+      <span className="an-axis-title an-wait__axis">{domain.axes?.[0]}</span>
+      <div className="an-wait__plot" />
+      <div className="an-wait__ticks"><span>J1</span><span>J8</span><span>J15</span><span>J22</span><span>J30</span></div>
+      <div className="an-wait__spin"><Spinner size={16} /></div>
+    </div>
   )
 }
 
@@ -97,19 +163,16 @@ function fmt(kpi: Kpi, v: number | null | undefined) {
   return n(v)
 }
 
-function Kpis({ kpis, values, previous, tight }: { kpis: Kpi[]; values: Record<string, number | null>; previous?: Record<string, number | null>; tight?: boolean }) {
+function Kpis({ kpis, values, tight }: { kpis: Kpi[]; values: Record<string, number | null>; tight?: boolean }) {
   return (
     <dl className={`an-kpis an-kpis--${kpis.length > 4 ? 'grid' : 'row'}${tight ? ' is-tight' : ''}`}>
       {kpis.map((k) => {
         const v = values[k.key]
         const tone = k.tone === 'auto' && typeof v === 'number' ? (v > 0 ? ' is-up' : v < 0 ? ' is-down' : '') : ''
-        const p = previous?.[k.key]
-        const delta = typeof v === 'number' && typeof p === 'number' && p !== 0 && !k.format ? ((v - p) / Math.abs(p)) * 100 : null
         return (
           <div key={k.key} className="an-kpi">
             <dt>{k.label}</dt>
             <dd className={tone.trim()}>{fmt(k, v)}</dd>
-            {previous && <dd className="an-kpi__prev">{delta === null ? 'Période précédente : —' : `${percent(delta, { signed: true })} vs période précédente`}</dd>}
           </div>
         )
       })}
@@ -263,7 +326,7 @@ function rollingMean(points: Point[]): Point[] {
 function niceCeil(v: number) {
   if (v <= 0) return 1
   const p = 10 ** Math.floor(Math.log10(v)), f = v / p
-  return (f < 2 ? Math.ceil(f * 10) / 10 : Math.ceil(f)) * p
+  return (f < 2 ? Math.ceil(f * 5 - 1e-9) / 5 : Math.ceil(f - 1e-9)) * p
 }
 const tick = (v: number) => {
   const a = Math.abs(v), t = (x: number) => String(Math.round(x * 10) / 10).replace('.', ',')
@@ -291,27 +354,66 @@ function Encoding({ s }: { s: Serie }) {
   )
 }
 
-function ExportDialog({ domain, period, onClose }: { domain: Domain; period: Period; onClose: () => void }) {
-  const [format, setFormat] = useState<'csv' | 'json'>('csv')
+/** A070 : formats PDF, CSV ou PNG et contenu de l’export. */
+function ExportPanel({ domain, period, periodLabel, comparing, onClose }: { domain: Domain; period: Period; periodLabel: string; comparing: boolean; onClose: () => void }) {
+  const [format, setFormat] = useState<'pdf' | 'csv' | 'png'>('pdf')
+  const [opts, setOpts] = useState({ chart: true, values: true, comparison: true })
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   async function go() {
     setBusy(true); setFailed(false)
-    try { await downloadFile(`/admin/analytics/${domain.slug}/export?period=${period}&format=${format}`, `${domain.slug}-${period}.${format}`); onClose() }
-    catch { setFailed(true) } finally { setBusy(false) }
+    try {
+      if (format === 'csv') await downloadFile(`/admin/analytics/${domain.slug}/export?period=${period}&format=csv`, `${domain.slug}-${period}.csv`)
+      else {
+        const r = await api<{ data: Data }>(`/admin/analytics/${domain.slug}?period=${period}`)
+        await exportVisual(format, domain, r.data, periodLabel, opts)
+        await api(`/admin/analytics/${domain.slug}/export?period=${period}&format=json`).catch(() => undefined) // trace au journal
+      }
+      onClose()
+    } catch { setFailed(true) } finally { setBusy(false) }
   }
-  const label = PERIOD_OPTIONS.find(([k]) => k === period)?.[1]
+  const box = (on: boolean) => <FigmaIcon name={on ? 'an-check-on' : 'an-check-off'} size={20} />
   return (
-    <Dialog title="Exporter l’analyse" onClose={onClose}>
-      <p className="dialog__text">{domain.label} · {label}. Les données exportées sont agrégées et ne contiennent aucune information personnelle.</p>
-      <div className="an-periods an-periods--dialog" role="radiogroup" aria-label="Format">
-        {(['csv', 'json'] as const).map((f) => <button key={f} type="button" role="radio" aria-checked={format === f} className={format === f ? 'is-on' : ''} onClick={() => setFormat(f)}>{f.toUpperCase()}</button>)}
+    <section className="an-export" aria-label="Exporter l’analyse">
+      <h2>{domain.title || domain.label}</h2>
+      <p>{periodLabel}{comparing ? ` · Comparaison active : ${PREV[period]}` : ''}</p>
+      <div className="an-export__formats" role="radiogroup" aria-label="Format">
+        {(['pdf', 'csv', 'png'] as const).map((f) => <button key={f} type="button" role="radio" aria-checked={format === f} className={format === f ? 'is-on' : ''} onClick={() => setFormat(f)}><FigmaIcon name={format === f ? 'an-check-on' : 'an-check-off'} size={18} />{f.toUpperCase()}</button>)}
       </div>
-      {failed && <p className="dialog__error" role="alert">L’export n’a pas pu être généré. Réessayez.</p>}
-      <div className="dialog__actions">
-        <Button variant="secondary" onClick={onClose}>Annuler</Button>
-        <Button loading={busy} loadingLabel="Export en cours" onClick={go}>Exporter</Button>
+      <div className="an-export__opts">
+        {([['chart', 'Inclure le graphique'], ['values', 'Inclure les valeurs agrégées'], ['comparison', 'Inclure la période de comparaison si active']] as const).map(([k, l]) => (
+          <button key={k} type="button" role="checkbox" aria-checked={opts[k]} onClick={() => setOpts({ ...opts, [k]: !opts[k] })}>{box(opts[k])}{l}</button>
+        ))}
       </div>
-    </Dialog>
+      {failed && <p className="an-export__error" role="alert">L’export n’a pas pu être généré. Réessayez.</p>}
+      <div className="an-export__actions">
+        <button type="button" disabled={busy} onClick={go}>{busy ? <Spinner size={20} /> : <FigmaIcon name="an-download" size={20} />}{busy ? 'Export en cours' : 'Exporter'}</button>
+        <button type="button" onClick={onClose}>Annuler</button>
+      </div>
+    </section>
   )
+}
+
+/** PNG : le graphique affiché, rendu sur fond noir. PDF : page d’impression du navigateur (indicateurs + graphique). */
+async function exportVisual(format: 'pdf' | 'png', domain: Domain, data: Data, periodLabel: string, opts: { chart: boolean; values: boolean }) {
+  const svg = document.querySelector<SVGSVGElement>('.an-svg')
+  const title = `${domain.title || domain.label} — ${periodLabel}`
+  const kpis = opts.values ? (domain.kpis || []).map((k) => `<div><span>${k.label}</span><b>${fmt(k, data.kpis?.[k.key])}</b></div>`).join('') : ''
+  const chart = opts.chart && svg ? new XMLSerializer().serializeToString(svg) : ''
+  if (format === 'pdf') {
+    const w = window.open('', '_blank')
+    if (!w) throw new Error('popup')
+    w.document.write(`<!doctype html><html lang="fr"><head><title>${title}</title><style>body{font:14px Inter,system-ui,sans-serif;margin:32px;color:#000}h1{font-size:20px;font-weight:500}.k{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.k span{display:block;color:#555;font-size:12px}.k b{font-size:22px;font-weight:400}svg{width:100%;height:320px;background:#000}</style></head><body><h1>${title}</h1><div class="k">${kpis}</div>${chart}<p style="color:#555;font-size:11px">Données agrégées, sans information personnelle. Exporté le ${new Date().toLocaleString('fr-FR')}.</p></body></html>`)
+    w.document.close(); w.focus(); w.print()
+    return
+  }
+  if (!svg) throw new Error('no chart')
+  const img = new Image()
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(chart.replace('<svg', `<svg width="${1956}" height="${796}"`))}`
+  await img.decode()
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1956, height: 796 })
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0)
+  const a = Object.assign(document.createElement('a'), { href: canvas.toDataURL('image/png'), download: `${domain.slug}.png` })
+  a.click()
 }

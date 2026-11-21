@@ -77,15 +77,17 @@ router.get('/dashboard', can('dashboard.read'), handler(() => adminService.dashb
 router.get('/dashboard/:metric', can('dashboard.read'), handler((req) => adminService.dashboardMetric(req.params.metric, req.query.mode === 'month' ? 'month' : 'day')));
 
 router.get('/live/contents', can('live.read'), handler((req) => adminService.liveFeed({ pagination: parsePagination(req.query), type: req.query.type })));
+router.get('/live/authors/:id', can('live.read'), handler((req) => adminService.liveAuthor(req.params.id)));
 router.get('/live/events', can('live.read'), handler((req) => adminService.liveEvents({ pagination: parsePagination(req.query), type: req.query.type })));
 
 router.get('/analytics/:domain', can('analytics.read'), handler((req) => adminService.analytics(req.params.domain, req.query.period || '30d')));
 router.get('/analytics/:domain/compare', can('analytics.read'), handler(async (req) => {
-  parsePeriod(req.query.period || '30d');
-  parsePeriod(req.query.compare || '30d');
+  const main = parsePeriod(req.query.period || '30d');
+  parsePeriod(req.query.compare || req.query.period || '30d');
+  // Période comparée : celle qui précède immédiatement la période principale.
   const [current, comparison] = await Promise.all([
-    adminService.analytics(req.params.domain, req.query.period || '30d'),
-    adminService.analytics(req.params.domain, req.query.compare || '30d'),
+    adminService.analytics(req.params.domain, main.key),
+    adminService.analytics(req.params.domain, req.query.compare || main.key, main.start),
   ]);
   return { current, comparison };
 }));

@@ -1,11 +1,11 @@
 /** Flux en direct A036–A051. */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CircleAlert, ImageOff, Radio, Users } from 'lucide-react'
+import { CircleAlert, Users } from 'lucide-react'
 import { api, type ApiError } from '../lib/api'
 import { hm, initials, longDate, n, time } from '../lib/format'
-import { FigmaIcon, LinkButton, Lucide, Spinner } from '../components/ui'
-import { FullState, useShell } from './Shell'
+import { FigmaIcon, Lucide, Spinner } from '../components/ui'
+import { useShell } from './Shell'
 
 type Content = { id: string; author?: { id: string; name: string; avatarUrl?: string | null; handle?: string | null } | null; author_id?: string; media_type?: string; media_url?: string | null; content?: string; created_at: string; likes_count?: number; comments_count?: number }
 type LiveEvent = { id: string; event_type: string; target_type?: string | null; metadata?: { media_type?: string } | null; actor_name?: string | null; summary?: string; created_at: string }
@@ -36,6 +36,7 @@ export function LivePage() {
   const [pending, setPending] = useState<LiveEvent[]>([])
   const [opened, setOpened] = useState<Content | null>(null)
   const [author, setAuthor] = useState<Content['author'] | null>(null)
+  const [brokenId, setBrokenId] = useState<string | null>(null)
   const [updatedAt, setUpdatedAt] = useState(new Date())
   const pausedRef = useRef(paused)
   pausedRef.current = paused
@@ -96,7 +97,7 @@ export function LivePage() {
     </>
   )
 
-  const eventsColumn = !expanded && (
+  const eventsColumn = (
     <aside className="events" aria-label="Activité en direct" aria-live="polite">
       {paused && <div className="events__pause"><b>Défilement en pause</b><span>{hm(paused)}</span></div>}
       {paused && pending.length > 0 && <button type="button" className="pill events__new" onClick={resume}>{pending.length} nouvelle{pending.length > 1 ? 's' : ''} activité{pending.length > 1 ? 's' : ''}</button>}
@@ -119,47 +120,34 @@ export function LivePage() {
   if (error && !items) return (
     <div className="page live">
       {header}
-      <FullState icon={<Lucide icon={CircleAlert} size={32} />} title="Le flux n’a pas pu être chargé" text="Les contenus publics ne sont pas disponibles pour le moment." actions={<LinkButton onClick={load}>Réessayer</LinkButton>} />
-    </div>
-  )
-
-  if (author) return (
-    <div className="page live">
-      <button type="button" className="round opened__back" aria-label="Retour au flux" onClick={() => setAuthor(null)}><FigmaIcon name="fl-back" size={24} /></button>
-      <section className="author">
-        <div className="author__initial">{author.avatarUrl ? <img src={author.avatarUrl} alt="" width={80} height={80} style={{ borderRadius: '50%' }} /> : initials(author.name).slice(0, 1)}</div>
-        <h2>{author.name}</h2>
-        <div className="author__stats">
-          <div><strong>{n(items?.filter((i) => i.author?.id === author.id).length ?? 0)}</strong><span>Publications récentes</span></div>
-        </div>
-        <button type="button" className="pill" onClick={() => navigate(`/gestion?onglet=users&id=${author.id}`)}>Ouvrir le profil</button>
-      </section>
-      {eventsColumn}
+      <ContentState icon={<Lucide icon={CircleAlert} size={32} />} title="Le flux n’a pas pu être chargé" text="Les contenus publics ne sont pas disponibles pour le moment." action="Réessayer" onAction={load} />
     </div>
   )
 
   return (
     <div className={`page live${showFilters ? ' has-filters' : ''}`}>
       {header}
-      {opened && <button type="button" className="round opened__back" aria-label="Retour au flux" onClick={() => setOpened(null)}><FigmaIcon name="fl-back" size={24} /></button>}
+      {opened && !author && <button type="button" className="round opened__back" aria-label="Retour au flux" onClick={() => setOpened(null)}><FigmaIcon name="fl-back" size={24} /></button>}
       {!items && !error && <><span className="silhouette" style={{ left: 180 }} /><span className="silhouette" style={{ left: 988 }} /><div className="live-loading"><Spinner size={40} /></div></>}
       {items && items.length === 0 && (
-        <FullState icon={<Lucide icon={Radio} size={32} />} title="Aucun contenu à afficher" text="Aucun contenu public ne correspond à la sélection actuelle." actions={filter !== 'all' && <button type="button" className="pill" onClick={() => setFilter('all')}>Afficher tous les contenus</button>} />
+        <ContentState icon={<FigmaIcon name="fl-radio" size={32} />} title="Aucun contenu à afficher" text="Aucun contenu public ne correspond à la sélection actuelle." action="Afficher tous les contenus" onAction={() => { setFilter('all'); load() }} />
       )}
       {content && (
         <section className="stage" aria-roledescription="carrousel" aria-label="Contenus publics">
-          {!opened && prev && <Side item={prev} where="prev" />}
-          {!opened && next && <Side item={next} where="next" />}
-          <Card item={content} opened={Boolean(opened)} onAuthor={() => content.author && setAuthor(content.author)} onUnavailable={() => setItems((list) => list && list.filter((x) => x.id !== content.id))} />
-          {!opened && (
-            <div className="stage__nav">
-              {items!.length > 1 && <button type="button" className="round round--prev" aria-label="Contenu précédent" onClick={() => setIndex((i) => (i - 1 + items!.length) % items!.length)}><FigmaIcon name="fl-prev" size={24} /></button>}
-              <button type="button" className="pill stage__open" onClick={() => setOpened(content)}>Ouvrir</button>
-              {items!.length > 1 && <button type="button" className="round round--next" aria-label="Contenu suivant" onClick={() => setIndex((i) => (i + 1) % items!.length)}><FigmaIcon name="fl-next" size={24} /></button>}
-            </div>
-          )}
-          {opened && content.author && <div className="stage__nav"><button type="button" className="pill" onClick={() => navigate(`/gestion?onglet=users&id=${content.author!.id}`)}>Ouvrir le profil</button></div>}
-          {!opened && <p className="stage__count">{index + 1} / {items!.length}</p>}
+          {prev && <Side item={prev} where="prev" />}
+          {next && <Side item={next} where="next" />}
+          {author
+            ? <AuthorPanel author={author} onProfile={() => navigate(`/gestion?onglet=users&id=${author.id}`)} />
+            : brokenId === content.id
+              ? <ContentState icon={<FigmaIcon name="an-unavailable" size={32} />} title="Contenu indisponible" text="Ce contenu a été supprimé, rendu privé ou n’est plus accessible." action="Passer au contenu suivant" onAction={() => { setBrokenId(null); setIndex((i) => (i + 1) % items!.length) }} />
+              : <Card item={content} opened={Boolean(opened)} onAuthor={() => content.author && setAuthor(content.author)} onUnavailable={() => setBrokenId(content.id)} />}
+          {opened && !author && content.author && <button type="button" className="pill card__profile" onClick={() => navigate(`/gestion?onglet=users&id=${content.author!.id}`)}>Ouvrir le profil</button>}
+          <div className="stage__nav">
+            {items!.length > 1 && <button type="button" className="round round--prev" aria-label="Contenu précédent" onClick={() => { setAuthor(null); setOpened(null); setIndex((i) => (i - 1 + items!.length) % items!.length) }}><FigmaIcon name="fl-prev" size={24} /></button>}
+            {!opened && !author && brokenId !== content.id && <button type="button" className="pill stage__open" onClick={() => setOpened(content)}>Ouvrir</button>}
+            {items!.length > 1 && <button type="button" className="round round--next" aria-label="Contenu suivant" onClick={() => { setAuthor(null); setOpened(null); setIndex((i) => (i + 1) % items!.length) }}><FigmaIcon name="fl-next" size={24} /></button>}
+          </div>
+          <p className="stage__count">{index + 1} / {items!.length}</p>
         </section>
       )}
       {eventsColumn}
@@ -171,20 +159,16 @@ function Side({ item, where }: { item: Content; where: 'prev' | 'next' }) {
   return (
     <>
       <div className={`stage__side stage__side--${where}`} aria-hidden="true">{item.media_url && item.media_type === 'image' && <img src={item.media_url} alt="" />}</div>
-      <span className="stage__side-name" style={{ left: where === 'prev' ? 0 : 808 }}>{item.author?.name || 'Membre'}</span>
+      <span className={`stage__side-name stage__side-name--${where}`}>{item.author?.name || 'Membre'}</span>
     </>
   )
 }
 
 function Card({ item, opened, onAuthor, onUnavailable }: { item: Content; opened: boolean; onAuthor: () => void; onUnavailable: () => void }) {
-  const [broken, setBroken] = useState(false)
-  useEffect(() => setBroken(false), [item.id])
+  const setBroken = (v: boolean) => { if (v) onUnavailable() }
   const kind = item.media_type || 'text'
   const label = KIND_LABEL[kind] || 'Publication'
   const when = opened ? `${label} · ${longDate(item.created_at)} · ${hm(item.created_at)}` : `${label} · ${hm(item.created_at)}`
-  if (broken) return (
-    <FullState icon={<Lucide icon={ImageOff} size={32} />} title="Contenu indisponible" text="Ce contenu a été supprimé, rendu privé ou n’est plus accessible." actions={<button type="button" className="pill" onClick={onUnavailable}>Passer au contenu suivant</button>} />
-  )
   return (
     <article className="card">
       <header className="card__head">
@@ -226,5 +210,41 @@ function Video({ src, onError }: { src: string; onError: () => void }) {
         </div>
       </div>
     </>
+  )
+}
+
+type Author = { id: string; name: string; avatarUrl?: string | null; handle?: string | null; bio?: string | null; counts?: { publications: number | null; followers: number | null; following: number | null } }
+
+/** A047 : informations publiques de l’auteur, à la place de la carte. */
+function AuthorPanel({ author, onProfile }: { author: NonNullable<Content['author']>; onProfile: () => void }) {
+  const [info, setInfo] = useState<Author | null>(null)
+  useEffect(() => { api<Author>(`/admin/live/authors/${author.id}`).then(setInfo).catch(() => setInfo(null)) }, [author.id])
+  const a: Author = info || author
+  const c = info?.counts
+  return (
+    <section className="author" aria-label={`Auteur : ${a.name}`}>
+      <div className="author__initial">{a.avatarUrl ? <img src={a.avatarUrl} alt="" width={80} height={80} /> : initials(a.name).slice(0, 1)}</div>
+      <h2>{a.name}</h2>
+      {a.handle && <p className="author__handle">@{a.handle}</p>}
+      {a.bio && <p className="author__bio">{a.bio}</p>}
+      <dl className="author__stats">
+        <div><dd>{c?.publications != null ? n(c.publications) : '—'}</dd><dt>Publications</dt></div>
+        <div><dd>{c?.followers != null ? n(c.followers) : '—'}</dd><dt>Abonnés</dt></div>
+        <div><dd>{c?.following != null ? n(c.following) : '—'}</dd><dt>Abonnements</dt></div>
+      </dl>
+      <button type="button" className="pill" onClick={onProfile}>Ouvrir le profil</button>
+    </section>
+  )
+}
+
+/** A049 / A050 : état centré sur la zone de la carte (icône 32, titre 24, texte 15, bouton 56). */
+function ContentState({ icon, title, text, action, onAction }: { icon: ReactNode; title: string; text: string; action: string; onAction: () => void }) {
+  return (
+    <div className="content-state" role="status">
+      {icon}
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <button type="button" className="content-state__action" onClick={onAction}>{action}</button>
+    </div>
   )
 }

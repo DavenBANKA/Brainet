@@ -35,9 +35,17 @@ const secondaryDestinations: Destination[] = [
 ]
 
 /** Navigation Web : barre de 240 px (≥ 1440) ou rail de 80 px (1024–1439), d’après « Brainet Social / Navigation Web ». */
-export function Navigation({ active }: { active: Section }) {
+export type NavTone = 'default' | 'explore' | 'public'
+
+/**
+ * tone « explore » : variante des frames W-026 → W-028 (libellés en texte principal, poids normal,
+ * compte affiché « Camille · @camille »). tone « public » : W-029 → W-031 (destination active en poids normal).
+ */
+export function Navigation({ active, tone = 'default' }: { active: Section; tone?: NavTone }) {
+  const accountName = tone === 'explore' ? currentUser.firstName : currentUser.name
+  const accountHandle = tone === 'explore' ? currentUser.firstName.toLowerCase() : currentUser.handle
   return (
-    <nav className="bn-nav" aria-label="Navigation principale">
+    <nav className={'bn-nav' + (tone !== 'default' ? ` bn-nav--${tone}` : '')} aria-label="Navigation principale">
       <Link to="/home" className="bn-nav__identity" aria-label="Brainet — Accueil">
         <span className="bn-nav__logo" aria-hidden="true" />
         <span className="bn-nav__wordmark">brainet</span>
@@ -80,8 +88,8 @@ export function Navigation({ active }: { active: Section }) {
       <Link to="/profile" className="bn-nav__account" title={currentUser.name}>
         <Avatar person={currentUser} size={36} />
         <span className="bn-nav__account-id">
-          <span className="bn-nav__account-name">{currentUser.name}</span>
-          <span className="bn-nav__account-handle">@{currentUser.handle}</span>
+          <span className="bn-nav__account-name">{accountName}</span>
+          <span className="bn-nav__account-handle">@{accountHandle}</span>
         </span>
       </Link>
     </nav>

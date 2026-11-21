@@ -138,5 +138,59 @@
     "path": "/screen/25",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W026-1440",
+    "path": "/screen/26",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W026-1280",
+    "path": "/screen/26",
+    "width": 1280,
+    "height": 832
+  },
+  {
+    "id": "W026-1024",
+    "path": "/screen/26",
+    "width": 1024,
+    "height": 768
+  },
+  {
+    "id": "W026C-1440",
+    "path": "/screen/26?etat=saisie",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W027-1440",
+    "path": "/screen/27",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W028-1440",
+    "path": "/screen/28",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W029-1440",
+    "path": "/screen/29",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W030-1440",
+    "path": "/screen/30",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W031-1440",
+    "path": "/screen/31",
+    "width": 1440,
+    "height": 1024
   }
 ]

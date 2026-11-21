@@ -1,9 +1,10 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { screens } from './registry'
 
 /** Aperçu d’un écran par son numéro Figma (/screen/13), utilisé pour la recette visuelle. */
 export function ScreenPreview() {
   const id = Number(useParams().id)
+  const [params] = useSearchParams()
   const entry = screens[id]
   if (!entry) {
     return (
@@ -15,7 +16,8 @@ export function ScreenPreview() {
       </main>
     )
   }
-  const Screen = entry.component
+  const state = params.get('etat')
+  const Screen = (state && entry.states?.[state]) || entry.component
   return <Screen />
 }
 

@@ -304,3 +304,76 @@
     padding-bottom: 88px;
   }
 }
+
+/* ── Variante « surface » (Explorer) : contenu de la navigation au bord droit, marges 32 px ── */
+.bn-app--surface .bn-main {
+  width: auto;
+  min-height: 100vh;
+  margin-left: var(--nav-large);
+  padding: 28px 32px 24px;
+}
+
+@media (max-width: 1439px) {
+  .bn-app--surface .bn-main {
+    margin-left: var(--nav-rail);
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-app--surface .bn-main {
+    margin-left: 0;
+    padding: 20px 16px calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Rail des écrans « surface » (W-026A 1280 / W-026F 1024) : padding 24 × 12, destinations 56 × 48
+ * espacées de 12 px, icônes calées à 12 px à gauche, logo 48 × 36 — différent du rail du fil. */
+@media (max-width: 1439px) and (min-width: 820px) {
+  .bn-app--surface .bn-nav {
+    gap: 22px;
+    padding: 24px 12px;
+  }
+
+  .bn-app--surface .bn-nav__identity {
+    height: 64px;
+  }
+
+  .bn-app--surface .bn-nav__logo {
+    width: 48px;
+    height: 36px;
+  }
+
+  .bn-app--surface .bn-nav__primary {
+    gap: 12px;
+  }
+
+  .bn-app--surface .bn-nav__item {
+    justify-content: flex-start;
+    height: 48px;
+    padding: 0 12px;
+  }
+
+  .bn-app--surface .bn-nav__item--small {
+    height: 44px;
+  }
+
+  .bn-app--surface .bn-nav__account {
+    justify-content: flex-start;
+  }
+}
+
+/* Navigation « explore » (W-026 → W-028) : libellés en texte principal, poids normal. */
+.bn-nav--explore .bn-nav__item,
+.bn-nav--explore .bn-nav__account-handle {
+  color: var(--texte-principal);
+}
+
+.bn-nav--explore .bn-nav__item.is-active,
+.bn-nav--explore .bn-nav__wordmark,
+.bn-nav--explore .bn-nav__account-name {
+  font-weight: 400;
+}
+
+.bn-nav--public .bn-nav__item.is-active {
+  font-weight: 400;
+}

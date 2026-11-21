@@ -14,13 +14,19 @@ export type Person = {
 }
 
 export const people = {
-  camille: { id: 'camille', name: 'Camille Laurent', firstName: 'Camille', handle: 'camille.l', verified: true, sizes: [36, 52] },
-  ama: { id: 'ama', name: 'Ama Mensah', firstName: 'Ama', handle: 'amam', verified: true, sizes: [32, 42, 52] },
+  camille: { id: 'camille', name: 'Camille Laurent', firstName: 'Camille', handle: 'camille.l', verified: true, sizes: [36, 48, 52] },
+  ama: { id: 'ama', name: 'Ama Mensah', firstName: 'Ama', handle: 'amam', verified: true, sizes: [32, 42, 52, 88] },
   lea: { id: 'lea', name: 'Léa Martin', firstName: 'Léa', handle: 'lea.m', sizes: [32, 36, 38, 42, 52] },
   malik: { id: 'malik', name: 'Malik Diallo', firstName: 'Malik', handle: 'malik.d', sizes: [32, 36, 38, 52] },
   sofia: { id: 'sofia', name: 'Sofia Rossi', firstName: 'Sofia', handle: 'sofia.r', sizes: [32, 36, 52] },
   noah: { id: 'noah', name: 'Noah Santos', firstName: 'Noah', handle: 'noah.s', sizes: [52] },
   ines: { id: 'ines', name: 'Inès Dumont', firstName: 'Inès', handle: 'ines.d', sizes: [52] },
+  nora: { id: 'nora', name: 'Nora Legrand', firstName: 'Nora', handle: 'nora.ocean', sizes: [36, 48] },
+  amine: { id: 'amine', name: 'Amine Diallo', firstName: 'Amine', handle: 'amine.voyage', verified: true, sizes: [36, 48] },
+  louise: { id: 'louise', name: 'Louise Martin', firstName: 'Louise', handle: 'louise.m', sizes: [36, 48] },
+  julien: { id: 'julien', name: 'Julien Moreau', firstName: 'Julien', handle: 'julien.mer', sizes: [48] },
+  sarah: { id: 'sarah', name: 'Sarah Benali', firstName: 'Sarah', handle: 'sarah.b', sizes: [48] },
+  emile: { id: 'emile', name: 'Émile Laurent', firstName: 'Émile', handle: 'emile.l', sizes: [48] },
   /** Groupe privé (avatar de groupe). */
   'voyage-ghana': { id: 'voyage-ghana', name: 'Voyage au Ghana', firstName: 'Voyage au Ghana', handle: 'voyage-ghana', sizes: [38] },
 } satisfies Record<string, Person>

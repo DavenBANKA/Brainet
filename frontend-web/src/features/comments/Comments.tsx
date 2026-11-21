@@ -25,8 +25,17 @@ export function CommentItem({ comment }: { comment: Comment }) {
  * « Brainet Social / Champ de rédaction » : Entrée envoie, Maj+Entrée saute une ligne,
  * un seul envoi tant que la requête est en cours (Fondations › Clavier & lecture).
  */
-export function CommentComposer({ onSend }: { onSend?: (text: string) => Promise<void> | void }) {
-  const [value, setValue] = useState('')
+type ComposerProps = {
+  onSend?: (text: string) => Promise<void> | void
+  /** États : brouillon conservé après échec, chargement de la liste. */
+  draft?: string
+  error?: boolean
+  loading?: boolean
+  hint?: string
+}
+
+export function CommentComposer({ onSend, draft, error, loading, hint }: ComposerProps) {
+  const [value, setValue] = useState(draft ?? '')
   const [sending, setSending] = useState(false)
 
   const send = async () => {
@@ -55,20 +64,22 @@ export function CommentComposer({ onSend }: { onSend?: (text: string) => Promise
         <label className="bn-composer__field">
           <span className="bn-composer__label">Commentaire</span>
           <textarea
-            className="bn-composer__input"
+            className={'bn-composer__input' + (error ? ' is-error' : '')}
             rows={1}
-            placeholder="Ajouter un commentaire…"
+            placeholder={loading ? 'Chargement en cours…' : 'Ajouter un commentaire…'}
+            disabled={loading}
+            aria-invalid={error || undefined}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
           />
         </label>
         <IconButton icon={Smile} label="Emoji" />
-        <button type="button" className="bn-button-primary bn-composer__send" onClick={() => void send()} disabled={sending}>
-          Envoyer
+        <button type="button" className="bn-button-primary bn-composer__send" onClick={() => void send()} disabled={sending || loading}>
+          {error ? 'Réessayer' : 'Envoyer'}
         </button>
       </div>
-      <p className="bn-composer__hint">Entrée pour envoyer · Shift+Entrée pour un saut de ligne</p>
+      <p className={'bn-composer__hint' + (error ? ' is-error' : '')}>{hint ?? 'Entrée pour envoyer · Shift+Entrée pour un saut de ligne'}</p>
     </div>
   )
 }

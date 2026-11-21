@@ -5,29 +5,41 @@ import { Avatar } from '../../ui/Avatar'
 import { Dialog } from '../../ui/Dialog'
 import { Icon } from '../../ui/Icon'
 import { IconButton } from '../../ui/IconButton'
+import { useFeedState } from './feedState'
 import './dialogs.css'
 
 /** W-022 — Modifier une publication (média conservé, texte, localisation, commentaires). */
 export function EditPostDialog({ onClose }: { onClose: () => void }) {
+  const st = useFeedState()
+  const failed = st === 'echec'
+  const noMedia = st === 'media-indisponible'
   const initial = { text: 'Un matin calme à Cape Coast.', place: 'Cape Coast, Ghana', comments: true }
-  const [text, setText] = useState(initial.text)
+  const [text, setText] = useState(failed || noMedia ? 'Un matin à Cape Coast avec @lea. #Ghana #Voyage' : initial.text)
   const [place, setPlace] = useState(initial.place)
   const [comments, setComments] = useState(initial.comments)
   const dirty = text !== initial.text || place !== initial.place || comments !== initial.comments
   return (
-    <Dialog label="Modifier la publication" width={1080} onClose={onClose} className="bn-edit">
+    <Dialog label="Modifier la publication" width={1080} onClose={onClose} className={'bn-edit' + (failed ? ' is-failed' : noMedia ? ' is-no-media' : '')}>
       <header className="bn-edit__header">
         <button type="button" className="bn-button-secondary bn-edit__cancel" onClick={onClose}>
           Annuler
         </button>
         <h2 className="bn-edit__title">Modifier la publication</h2>
-        <button type="button" className="bn-button-primary bn-edit__save" disabled={!dirty}>
-          Enregistrer
+        <button type="button" className="bn-button-primary bn-edit__save" disabled={failed || noMedia || !dirty}>
+          {failed ? 'Réessayer' : 'Enregistrer'}
         </button>
       </header>
       <div className="bn-edit__body">
         <div className="bn-edit__media">
-          <img src="/media/photos/cape-coast-edit.png" alt="Village côtier au Ghana" width={462} height={388} />
+          {noMedia ? (
+            <p className="bn-edit__media-missing" role="status">
+              Média indisponible
+              <br />
+              Votre texte et vos options restent modifiables.
+            </p>
+          ) : (
+            <img src="/media/photos/cape-coast-edit.png" alt="Village côtier au Ghana" width={462} height={388} />
+          )}
           <p className="bn-edit__media-count">Photo · 1 / 1</p>
           <p className="bn-edit__media-note">Les médias ne peuvent pas être remplacés ou réorganisés.</p>
         </div>
@@ -51,19 +63,27 @@ export function EditPostDialog({ onClose }: { onClose: () => void }) {
           </button>
         </div>
       </div>
+      {failed ? (
+        <p className="bn-edit__error" role="alert">
+          La publication n’a pas pu être modifiée. Vos changements sont conservés.
+        </p>
+      ) : null}
     </Dialog>
   )
 }
 
 /** W-023 — Confirmation de suppression (focus initial sur Annuler). */
 export function DeletePostDialog({ onClose, onConfirm }: { onClose: () => void; onConfirm?: () => void }) {
+  const failed = useFeedState() === 'echec'
   return (
     <Dialog label="Supprimer cette publication ?" width={620} onClose={onClose} className="bn-confirm">
       <header className="bn-confirm__header">
         <h2 className="bn-confirm__title">Supprimer cette publication ?</h2>
         <IconButton icon={X} label="Fermer" onClick={onClose} />
       </header>
-      <p className="bn-confirm__text">Elle ne sera plus visible sur votre profil ni dans le fil.</p>
+      <p className={'bn-confirm__text' + (failed ? ' is-error' : '')} role={failed ? 'alert' : undefined}>
+        {failed ? 'La publication n’a pas pu être supprimée. Réessayez.' : 'Elle ne sera plus visible sur votre profil ni dans le fil.'}
+      </p>
       <div className="bn-confirm__actions">
         <span className="bn-button-focus-ring">
           <button type="button" className="bn-button-secondary bn-confirm__cancel" data-autofocus onClick={onClose}>
@@ -78,7 +98,7 @@ export function DeletePostDialog({ onClose, onConfirm }: { onClose: () => void; 
             onClose()
           }}
         >
-          Supprimer
+          {failed ? 'Réessayer' : 'Supprimer'}
         </button>
       </div>
     </Dialog>
@@ -111,7 +131,42 @@ export function ReportDialog({
   onSubmit?: (reason: string) => void
 }) {
   const [reason, setReason] = useState<string | null>(null)
+  const st = useFeedState()
   const title = `Pourquoi signalez-vous ${subject} ?`
+  if (variant === 'feed' && st === 'echec') {
+    return (
+      <Dialog label="Précisions du signalement" width={620} onClose={onClose} className="bn-report bn-report--details">
+        <header className="bn-report__header">
+          <h2 className="bn-report__title">Précisions du signalement</h2>
+          <IconButton icon={X} label="Fermer" onClick={onClose} />
+        </header>
+        <div className="bn-report__preview">
+          <img src="/media/photos/report-thumb.jpg" alt="" width={88} height={66} />
+          <div>
+            <p className="bn-report__who">Ama Mensah · @amam</p>
+            <p className="bn-report__excerpt">Il y a des endroits qui nous apprennent à ralentir.</p>
+          </div>
+        </div>
+        <p className="bn-report__reason">Motif choisi : Spam ou arnaque</p>
+        <label className="bn-field bn-report__field">
+          <span className="bn-report__label">Précisions (facultatif)</span>
+          <textarea className="bn-field__input bn-report__textarea" defaultValue="Ce compte publie des liens trompeurs de façon répétée." />
+        </label>
+        <p className="bn-report__note">Ne partagez pas d’informations personnelles sensibles.</p>
+        <p className="bn-report__error" role="alert">
+          Le signalement n’a pas pu être envoyé. Vos précisions sont conservées.
+        </p>
+        <div className="bn-report__actions">
+          <button type="button" className="bn-button-secondary bn-report__back">
+            Modifier le motif
+          </button>
+          <button type="button" className="bn-button-primary bn-report__retry">
+            Réessayer
+          </button>
+        </div>
+      </Dialog>
+    )
+  }
   return (
     <Dialog label={title} width={620} onClose={onClose} className={'bn-report' + (variant === 'reels' ? ' bn-report--reels' : '')}>
       <header className="bn-report__header">

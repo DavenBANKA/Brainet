@@ -21,8 +21,17 @@
 
 .bn-edit__save:disabled {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.11);
-  color: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--texte-principal) 11%, transparent);
+  color: color-mix(in srgb, var(--texte-principal) 20%, transparent);
+}
+
+.bn-edit.is-failed .bn-edit__save:disabled {
+  background: color-mix(in srgb, var(--texte-principal) 40%, transparent);
+  color: var(--surface-fond);
+}
+
+.bn-edit.is-failed .bn-edit__textarea {
+  border-color: var(--etat-erreur);
 }
 
 .bn-edit__title {
@@ -215,4 +224,121 @@
 
 .bn-report .bn-radio:focus-visible .bn-radio__mark {
   border: 2px solid var(--texte-principal);
+}
+
+/* ── États (W-022 → W-024) ── */
+.bn-edit.is-failed {
+  height: 650px;
+}
+
+.bn-edit.is-no-media {
+  height: 606px;
+}
+
+.bn-edit__media-missing {
+  height: 90px;
+  color: var(--texte-secondaire);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.bn-edit.is-no-media .bn-edit__media-count {
+  margin-top: 16px;
+}
+
+.bn-edit__error {
+  color: var(--etat-erreur);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-confirm__text.is-error {
+  color: var(--etat-erreur);
+}
+
+.bn-report--details {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bn-report__title {
+  flex: 1 0 0;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 33px;
+}
+
+.bn-report__preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.bn-report__preview img {
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.bn-report__who {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.bn-report__excerpt,
+.bn-report__note {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bn-report__reason {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 23px;
+}
+
+.bn-report__label {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bn-report .bn-report__textarea {
+  height: 88px;
+  padding: 35px 13px;
+  border-color: var(--action-fond);
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  line-height: 17px;
+  resize: none;
+  overflow: hidden;
+}
+
+.bn-report__error {
+  height: 45px;
+  color: var(--etat-erreur);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.bn-report__actions {
+  display: flex;
+  gap: 16px;
+}
+
+.bn-report__back {
+  width: 151px;
+}
+
+.bn-report__retry {
+  width: 116px;
+}
+
+.bn-report--details .bn-report__header {
+  height: 44px;
+}
+
+.bn-report__field {
+  gap: 6px;
 }

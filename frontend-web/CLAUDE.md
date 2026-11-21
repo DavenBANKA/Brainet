@@ -9,6 +9,7 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 ## Fait (W-001 → W-073)
 - W-001 → W-012 : authentification refaite au pixel (`src/pages/AuthPages.tsx`, `src/components/AuthShell.tsx`, `Form.tsx`, `src/styles/auth.css` réécrit, assets `public/brand/auth`). Aperçus figés : `/?fige`, `/verify-email/result?fige`.
 - W-013 → W-025 : Accueil & publications (`src/screens/home`, `src/features/feed`, `src/features/comments`) ; toutes sous 1 % (W-013 1280 : 1,00 %, limite).
+- W-013 → W-025 états : 28 états cœur sous 1 % en sombre et en clair. `?etat=<slug>` transmis par `FeedStateContext` (`src/features/feed/feedState.ts`, `feedStates()` dans le registre) et lu par `HomeFeed`, `MediaViewer`, `PostDetail`, `CommentsSheet`, `ShareSheet`, `PostDialogs`, `MomentsViewer`. Nouveaux : `VideoControls` (« Lecteur vidéo », couleurs immersives), `.bn-spinner`, étape « Précisions du signalement » (W-024). Les états des panneaux reprennent le `only` de l'écran de base.
 - W-026 → W-031 : Explorer & Recherche (`src/screens/explore`, `src/features/explore`).
 - W-032 → W-036 : Reels (`src/screens/reels`, `src/features/reels`).
 - W-037 → W-044 : Messages (`src/screens/messages`, `src/features/messages`) ; 59 états cœur sous 1 % en sombre et en clair : `src/features/messages/messageStates.ts` (`msgStates[view][slug]`, `viewerStates` pour la visionneuse W-043, vue `received` = média reçu dans Messages). Composants : `StateBlock` (« État vide / Chargement / Erreur / UI » 604×180, alerte = contour erreur + circle-help 20), `Skeleton`, `Progress` (4 px, `--etat-selection`), `Waveform` (48 barres 3 px), `DangerDialog` (W-044).
@@ -17,11 +18,12 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - W-060 → W-073 : Création de contenu (`src/screens/create/Create.tsx`, `src/features/create/` : `CreateShell` (en-tête 88 px plein écran, sans navigation), `CreateOption`, `CreateToolbar`, `CreateField`, `Glyph` = Lucide trait absolu 1,6) ; routes `/creer/*` ; 14 écrans + 34 états cœur (chargement, erreur, vide, hors connexion) sous 1 % en sombre et en clair : `?etat=<slug>` (`src/features/create/createStatus.ts`), bandeau `CreateStatusBanner` (sm p16/gap8/barre 240×3 · md p20/gap12/piste 4 px), panneau `CreateStatePanel` (W-072/073). Autres variantes (survol, focus, sélection…) à compléter.
 
 ## États (chargement, erreur, vide, hors ligne)
-- Inventaire : 630 états sombres 1440 sur W-013 → W-073, dont 215 « cœur ». Ordre : Création ✔ · Messages ✔ · Groupes ✔ · Communautés ✔ · Accueil · Explorer · Reels · puis Combiné avec ses états.
+- Inventaire : 630 états sombres 1440 sur W-013 → W-073, dont 215 « cœur ». Ordre : Création ✔ · Messages ✔ · Groupes ✔ · Communautés ✔ · Accueil ✔ · Explorer · Reels · puis Combiné avec ses états.
 - Les textes des instances (Chargement, Erreur…) ne sont pas dans `get_metadata` : lire la référence (rognure zoomée) ou `get_design_context` sur le composant.
 - Méthode : frames d'état listées depuis `get_metadata` (nom contient Chargement/Erreur/Échec/Hors/vide/Aucun/indisponible) ; références `W0XX-<slug>-1440` et `W0XX-<slug>L-1440` (jumelle claire = même nom avec « Clair ») ; `?etat=<slug>`.
 
 ## Thème clair
+- `--etat-erreur` clair = #b42318 (Figma), sombre = #ff8a8a.
 - Jetons `[data-theme='light']` (`src/styles/tokens.css`), activés par `?theme=light` (aperçus) ou `saveThemePreference`.
 - Écrans clairs comparés : `W0XXL-<largeur>` dans `screens.json` (frame « Clair » jumelle de la frame sombre). W-013 → W-073 : 76/76 sous 1 %. W-001 → W-012 : pas de version claire dans le Figma.
 - Reels : en clair, la scène (`.bn-reels__stage`) reste noire → jetons sombres redéclarés sur la scène ; états W-036 : scène noire, carte d'état claire ; téléphone : tout le module reste sombre.

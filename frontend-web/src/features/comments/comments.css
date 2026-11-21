@@ -118,3 +118,15 @@
 .bn-composer__send {
   width: 116px;
 }
+
+.bn-composer__input.is-error {
+  border-color: var(--etat-erreur);
+}
+
+.bn-composer__input:disabled {
+  border-color: var(--contour-18);
+}
+
+.bn-composer__hint.is-error {
+  color: var(--etat-erreur);
+}

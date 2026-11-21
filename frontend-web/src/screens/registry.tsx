@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { FeedStateContext } from '../features/feed/feedState'
 import { HomeFeed } from './home/HomeFeed'
 import { PostDetail } from './home/PostDetail'
 import { Explore } from './explore/Explore'
@@ -28,19 +29,19 @@ export type ScreenEntry = {
 }
 
 export const screens: Record<number, ScreenEntry> = {
-  13: { title: 'Fil d’actualité', component: HomeFeed },
+  13: { title: 'Fil d’actualité', component: HomeFeed, states: feedStates(["chargement", "vide", "erreur", "hors-connexion", "publication-indisponible"], HomeFeed) },
   14: { title: 'Menu du logo', component: () => <HomeFeed overlay="logo-menu" /> },
-  15: { title: 'Lecture du fil', component: () => <HomeFeed variant="reading" /> },
-  16: { title: 'Visionneuse photo et vidéo', component: () => <HomeFeed overlay="viewer" /> },
-  17: { title: 'Détail d’une publication', component: PostDetail },
-  18: { title: 'Commentaires', component: () => <HomeFeed overlay="comments" /> },
-  19: { title: 'Réponses aux commentaires', component: () => <HomeFeed overlay="thread" /> },
-  20: { title: 'Partager une publication', component: () => <HomeFeed overlay="share" /> },
+  15: { title: 'Lecture du fil', component: () => <HomeFeed variant="reading" />, states: feedStates(["video-chargement", "video-indisponible"], () => <HomeFeed variant="reading" />) },
+  16: { title: 'Visionneuse photo et vidéo', component: () => <HomeFeed overlay="viewer" />, states: feedStates(["chargement", "erreur", "indisponible"], () => <HomeFeed overlay="viewer" />) },
+  17: { title: 'Détail d’une publication', component: PostDetail, states: feedStates(["chargement", "erreur"], PostDetail) },
+  18: { title: 'Commentaires', component: () => <HomeFeed overlay="comments" />, states: feedStates(["echec", "aucun-commentaire", "chargement"], () => <HomeFeed overlay="comments" />) },
+  19: { title: 'Réponses aux commentaires', component: () => <HomeFeed overlay="thread" />, states: feedStates(["chargement", "aucune-reponse", "echec"], () => <HomeFeed overlay="thread" />) },
+  20: { title: 'Partager une publication', component: () => <HomeFeed overlay="share" />, states: feedStates(["aucun-resultat", "echec"], () => <HomeFeed overlay="share" />) },
   21: { title: 'Menu d’une publication', component: () => <HomeFeed overlay="post-menu" /> },
-  22: { title: 'Modifier une publication', component: () => <HomeFeed overlay="edit" /> },
-  23: { title: 'Supprimer une publication', component: () => <HomeFeed overlay="delete" /> },
-  24: { title: 'Signaler un contenu', component: () => <HomeFeed overlay="report" /> },
-  25: { title: 'Moments', component: () => <HomeFeed overlay="moments" /> },
+  22: { title: 'Modifier une publication', component: () => <HomeFeed overlay="edit" />, states: feedStates(["echec", "media-indisponible"], () => <HomeFeed overlay="edit" />) },
+  23: { title: 'Supprimer une publication', component: () => <HomeFeed overlay="delete" />, states: feedStates(["echec"], () => <HomeFeed overlay="delete" />) },
+  24: { title: 'Signaler un contenu', component: () => <HomeFeed overlay="report" />, states: feedStates(["echec"], () => <HomeFeed overlay="report" />) },
+  25: { title: 'Moments', component: () => <HomeFeed overlay="moments" />, states: feedStates(["photo-chargement", "photo-indisponible", "photo-erreur", "photo-echec-reponse"], () => <HomeFeed overlay="moments" />) },
   26: {
     title: 'Explorer',
     component: Explore,
@@ -147,4 +148,17 @@ function grpScreenStates(view: GroupsView) {
 
 function comScreenStates(view: CommunitiesView) {
   return Object.fromEntries(Object.keys(comStates[view] ?? {}).map((s) => [s, () => <Communities view={view} state={s} />]))
+}
+
+function feedStates(slugs: string[], Screen: ComponentType) {
+  return Object.fromEntries(
+    slugs.map((s) => [
+      s,
+      () => (
+        <FeedStateContext.Provider value={s}>
+          <Screen />
+        </FeedStateContext.Provider>
+      ),
+    ]),
+  )
 }

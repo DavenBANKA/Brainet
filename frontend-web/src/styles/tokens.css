@@ -38,6 +38,7 @@
   --contour-18: rgba(17, 17, 17, 0.18);
   --contour-36: rgba(17, 17, 17, 0.36);
   --opacite-18: rgba(17, 17, 17, 0.18);
+  --etat-erreur: #b42318;
   --logo: url('/brand/logo-noir.png');
 }
 

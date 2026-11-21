@@ -199,3 +199,131 @@
     right: 8px;
   }
 }
+
+/* ── États W-025 ── */
+.bn-moment-card__state {
+  position: absolute;
+  top: 93px;
+  left: 0;
+  width: 477px;
+  height: 671px;
+  background: #000;
+}
+
+.bn-moment-card__state > * {
+  position: absolute;
+  left: 24px;
+  width: 429px;
+  text-align: center;
+}
+
+.bn-moment-card__state-title {
+  top: 283.5px;
+  font-size: 22px;
+  line-height: 32px;
+}
+
+.bn-moment-card__loader {
+  top: 351.5px;
+  left: 224.5px;
+  width: 28px;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.bn-moment-card__state-action {
+  top: 371.5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.bn-moment-card.is-reply-failed .bn-moment-card__photo {
+  clip-path: inset(0 0 90px 0);
+}
+
+.bn-moment-card__paused {
+  position: absolute;
+  top: 48px;
+  left: 365px;
+  width: 24px;
+  height: 29px;
+  color: #fff;
+  font-size: 20px;
+  line-height: 29px;
+  text-align: center;
+}
+
+.bn-moment-card__footer--failed {
+  display: block;
+  height: 174px;
+  padding: 0;
+}
+
+.bn-moment-card__footer--failed > * {
+  position: absolute;
+  left: 16px;
+}
+
+.bn-moment-card__reply-label {
+  top: 16px;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bn-moment-card__reply.is-draft {
+  top: 58px;
+  height: 48px;
+  padding: 11px 11px 0;
+  border: 2px solid #fff;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  color: #fff;
+  font-size: 13px;
+  line-height: 16px;
+  resize: none;
+}
+
+.bn-moment-card__retry {
+  top: 58px;
+  left: 369px;
+  width: 76px;
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.bn-moment-card__reply-error {
+  top: 142px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+@media (max-width: 819px) {
+  .bn-moment-card__state {
+    width: 100%;
+    height: calc(100% - 177px);
+  }
+
+  .bn-moment-card__state > * {
+    left: 16px;
+    width: calc(100% - 32px);
+  }
+
+  .bn-moment-card__loader {
+    left: calc(50% - 14px);
+    width: 28px;
+  }
+}

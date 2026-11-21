@@ -3059,5 +3059,509 @@
     "path": "/screen/59?etat=erreur-sur-demande-echec&theme=light",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W013-chargement-1440",
+    "path": "/screen/13?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-vide-1440",
+    "path": "/screen/13?etat=vide",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-erreur-1440",
+    "path": "/screen/13?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-hors-connexion-1440",
+    "path": "/screen/13?etat=hors-connexion",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-publication-indisponible-1440",
+    "path": "/screen/13?etat=publication-indisponible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W015-video-chargement-1440",
+    "path": "/screen/15?etat=video-chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W015-video-indisponible-1440",
+    "path": "/screen/15?etat=video-indisponible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W016-chargement-1440",
+    "path": "/screen/16?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W016-erreur-1440",
+    "path": "/screen/16?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W016-indisponible-1440",
+    "path": "/screen/16?etat=indisponible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W017-chargement-1440",
+    "path": "/screen/17?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W017-erreur-1440",
+    "path": "/screen/17?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W018-echec-1440",
+    "path": "/screen/18?etat=echec",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W018-aucun-commentaire-1440",
+    "path": "/screen/18?etat=aucun-commentaire",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W018-chargement-1440",
+    "path": "/screen/18?etat=chargement",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W019-chargement-1440",
+    "path": "/screen/19?etat=chargement",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W019-aucune-reponse-1440",
+    "path": "/screen/19?etat=aucune-reponse",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W019-echec-1440",
+    "path": "/screen/19?etat=echec",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W020-aucun-resultat-1440",
+    "path": "/screen/20?etat=aucun-resultat",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 123,
+      "w": 840,
+      "h": 901,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W020-echec-1440",
+    "path": "/screen/20?etat=echec",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 123,
+      "w": 840,
+      "h": 901,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W022-echec-1440",
+    "path": "/screen/22?etat=echec",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 180,
+      "y": 215,
+      "w": 1080,
+      "h": 594,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W022-media-indisponible-1440",
+    "path": "/screen/22?etat=media-indisponible",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 180,
+      "y": 215,
+      "w": 1080,
+      "h": 594,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W023-echec-1440",
+    "path": "/screen/23?etat=echec",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 410,
+      "y": 386,
+      "w": 620,
+      "h": 253,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W024-echec-1440",
+    "path": "/screen/24?etat=echec",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 410,
+      "y": 226,
+      "w": 620,
+      "h": 572,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W025-photo-chargement-1440",
+    "path": "/screen/25?etat=photo-chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W025-photo-indisponible-1440",
+    "path": "/screen/25?etat=photo-indisponible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W025-photo-erreur-1440",
+    "path": "/screen/25?etat=photo-erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W025-photo-echec-reponse-1440",
+    "path": "/screen/25?etat=photo-echec-reponse",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-chargementL-1440",
+    "path": "/screen/13?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-videL-1440",
+    "path": "/screen/13?etat=vide&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-erreurL-1440",
+    "path": "/screen/13?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-hors-connexionL-1440",
+    "path": "/screen/13?etat=hors-connexion&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-publication-indisponibleL-1440",
+    "path": "/screen/13?etat=publication-indisponible&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W015-video-chargementL-1440",
+    "path": "/screen/15?etat=video-chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W015-video-indisponibleL-1440",
+    "path": "/screen/15?etat=video-indisponible&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W016-chargementL-1440",
+    "path": "/screen/16?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W016-erreurL-1440",
+    "path": "/screen/16?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W016-indisponibleL-1440",
+    "path": "/screen/16?etat=indisponible&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W017-chargementL-1440",
+    "path": "/screen/17?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W017-erreurL-1440",
+    "path": "/screen/17?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W018-echecL-1440",
+    "path": "/screen/18?etat=echec&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W018-aucun-commentaireL-1440",
+    "path": "/screen/18?etat=aucun-commentaire&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W018-chargementL-1440",
+    "path": "/screen/18?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W019-chargementL-1440",
+    "path": "/screen/19?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W019-aucune-reponseL-1440",
+    "path": "/screen/19?etat=aucune-reponse&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W019-echecL-1440",
+    "path": "/screen/19?etat=echec&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W020-aucun-resultatL-1440",
+    "path": "/screen/20?etat=aucun-resultat&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 123,
+      "w": 840,
+      "h": 901,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W020-echecL-1440",
+    "path": "/screen/20?etat=echec&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 123,
+      "w": 840,
+      "h": 901,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W022-echecL-1440",
+    "path": "/screen/22?etat=echec&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 180,
+      "y": 215,
+      "w": 1080,
+      "h": 594,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W022-media-indisponibleL-1440",
+    "path": "/screen/22?etat=media-indisponible&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 180,
+      "y": 215,
+      "w": 1080,
+      "h": 594,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W023-echecL-1440",
+    "path": "/screen/23?etat=echec&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 410,
+      "y": 386,
+      "w": 620,
+      "h": 253,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W024-echecL-1440",
+    "path": "/screen/24?etat=echec&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 410,
+      "y": 226,
+      "w": 620,
+      "h": 572,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W025-photo-chargementL-1440",
+    "path": "/screen/25?etat=photo-chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W025-photo-indisponibleL-1440",
+    "path": "/screen/25?etat=photo-indisponible&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W025-photo-erreurL-1440",
+    "path": "/screen/25?etat=photo-erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W025-photo-echec-reponseL-1440",
+    "path": "/screen/25?etat=photo-echec-reponse&theme=light",
+    "width": 1440,
+    "height": 1024
   }
 ]

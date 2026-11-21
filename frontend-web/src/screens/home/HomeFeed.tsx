@@ -8,8 +8,26 @@ import { MomentsViewer } from '../../features/feed/MomentsViewer'
 import { DeletePostDialog, EditPostDialog, ReportDialog } from '../../features/feed/PostDialogs'
 import { FeedAside } from '../../features/feed/FeedAside'
 import { FeedHeader, FeedTabs, MomentsRow, PostCard } from '../../features/feed/FeedParts'
+import { useFeedState } from '../../features/feed/feedState'
 import { AppLayout } from '../../layout/AppLayout'
 import { Menu } from '../../ui/Menu'
+
+type FeedPanel = { title: string; text: string; actions?: { label: string; w: number; to?: string }[] }
+
+/** W-013 : états du fil (chargement, vide, erreur, publication indisponible). */
+const feedPanels: Record<string, FeedPanel> = {
+  chargement: { title: 'Chargement du fil', text: 'Nous récupérons vos publications.' },
+  vide: {
+    title: 'Votre fil est prêt à prendre vie',
+    text: 'Suivez des personnes et rejoignez des communautés pour découvrir leurs publications.',
+    actions: [
+      { label: 'Explorer', w: 132, to: '/explore' },
+      { label: 'Trouver des personnes', w: 202, to: '/search' },
+    ],
+  },
+  erreur: { title: 'Le fil n’a pas pu être chargé', text: 'Une erreur est survenue. Vous pouvez réessayer.', actions: [{ label: 'Réessayer', w: 132 }] },
+  'publication-indisponible': { title: 'Cette publication n’est plus disponible', text: 'Elle a peut-être été supprimée ou son accès a changé.', actions: [{ label: 'Retour au fil', w: 132, to: '/home' }] },
+}
 
 export type HomeOverlay = 'none' | 'logo-menu' | 'viewer' | 'comments' | 'thread' | 'share' | 'post-menu' | 'edit' | 'delete' | 'report' | 'moments'
 
@@ -22,6 +40,10 @@ type HomeFeedProps = {
 /** W-013 Fil · W-014 Menu du logo · W-015 Lecture du fil · W-016 Visionneuse. */
 export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default' }: HomeFeedProps) {
   const navigate = useNavigate()
+  const st = useFeedState()
+  const onFeed = initialOverlay === 'none' && variant === 'default'
+  const panel = st && onFeed ? feedPanels[st] : undefined
+  const video = st === 'video-chargement' ? 'loading' : st === 'video-indisponible' ? 'unavailable' : undefined
   const [tab, setTab] = useState<FeedTab>('Pour vous')
   const [overlay, setOverlay] = useState<HomeOverlay>(initialOverlay)
   const close = useCallback(() => {
@@ -47,8 +69,31 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
       ) : null}
       <MomentsRow moments={moments} onOpen={() => setOverlay('moments')} />
       <FeedTabs active={tab} onChange={setTab} />
-      <div className="bn-post-list" role="feed" aria-label="Publications">
-        {(variant === 'reading' ? readingPosts : feedPosts).map((post) => (
+      {panel ? (
+        <section className="bn-feed-state" aria-labelledby="feed-state-title" aria-busy={st === 'chargement' || undefined}>
+          <h2 id="feed-state-title" className="bn-feed-state__title">
+            {panel.title}
+          </h2>
+          <p className="bn-feed-state__text">{panel.text}</p>
+          {panel.actions ? (
+            <div className="bn-feed-state__actions">
+              {panel.actions.map((a) => (
+                <button key={a.label} type="button" className="bn-feed-state__btn" style={{ width: a.w }} onClick={() => (a.to ? navigate(a.to) : window.location.reload())}>
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+      {onFeed && st === 'chargement' ? <span className="bn-spinner bn-feed-state__spinner" role="status" aria-label="Chargement" /> : null}
+      {onFeed && st === 'hors-connexion' ? (
+        <p className="bn-feed-offline" role="status">
+          Hors connexion · Les publications déjà chargées restent visibles.
+        </p>
+      ) : null}
+      <div className="bn-post-list" role="feed" aria-label="Publications" hidden={!!panel}>
+        {(variant === 'reading' && !video ? readingPosts : feedPosts).map((post, i) => (
           <PostCard
             key={post.id}
             post={post}
@@ -58,10 +103,12 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
             menuOpen={overlay === 'post-menu' && post.id === feedPosts[0].id}
             onMenu={(open) => setOverlay(open ? 'post-menu' : 'none')}
             onAction={(a) => setOverlay(a === 'share' ? 'share' : a === 'report' ? 'report' : a === 'edit' ? 'edit' : a === 'delete' ? 'delete' : 'none')}
+            video={i === 0 ? video : undefined}
+            onBack={() => navigate('/home')}
           />
         ))}
       </div>
-      {overlay === 'viewer' ? <MediaViewer author={feedPosts[0].author} meta={feedPosts[0].meta} media={viewerMedia} onClose={close} /> : null}
+      {overlay === 'viewer' ? <MediaViewer author={feedPosts[0].author} meta={feedPosts[0].meta} media={viewerMedia} onClose={close} state={initialOverlay === 'viewer' ? st : undefined} /> : null}
     </AppLayout>
     {overlay === 'comments' || overlay === 'thread' ? <CommentsSheet thread={overlay === 'thread'} onClose={() => setOverlay('none')} /> : null}
     {overlay === 'share' ? <ShareSheet onClose={() => setOverlay('none')} /> : null}

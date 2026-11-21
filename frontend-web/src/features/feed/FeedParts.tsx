@@ -1,4 +1,4 @@
-import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus } from 'lucide-react'
+import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, Captions, Maximize, Play, Volume2 } from 'lucide-react'
 import { Menu } from '../../ui/Menu'
 import { Bell, Bookmark, ChevronDown, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
 import { useState } from 'react'
@@ -113,11 +113,14 @@ type PostCardProps = {
   menuOpen?: boolean
   onMenu?: (open: boolean) => void
   onAction?: (action: PostAction) => void
+  /** W-015 : vidéo en chargement ou indisponible. */
+  video?: 'loading' | 'unavailable'
+  onBack?: () => void
 }
 
 export type PostAction = 'favorite' | 'copy-link' | 'share' | 'repost' | 'hide' | 'unfollow' | 'report' | 'edit' | 'delete'
 
-export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen = false, onMenu, onAction, variant = 'feed' }: PostCardProps) {
+export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen = false, onMenu, onAction, variant = 'feed', video, onBack }: PostCardProps) {
   const [expanded, setExpanded] = useState(false)
   return (
     <article className={'bn-post' + (variant === 'detail' ? ' bn-post--detail' : '')}>
@@ -163,7 +166,21 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen = fa
             plus
           </button>
         ) : null}
-        {post.media ? (
+        {video ? (
+          <>
+            <div className="bn-post__video" role="status">
+              <p className="bn-post__video-title">{video === 'loading' ? 'Chargement de la vidéo…' : 'Cette vidéo n’est plus disponible'}</p>
+              {video === 'loading' ? (
+                <span className="bn-spinner bn-spinner--32" aria-hidden="true" />
+              ) : (
+                <button type="button" className="bn-post__video-back" onClick={onBack}>
+                  Retour au fil
+                </button>
+              )}
+            </div>
+            <VideoControls elapsed={146} time="00:18 / 01:24" />
+          </>
+        ) : post.media ? (
           <button type="button" className="bn-post__media" onClick={onOpenMedia} aria-label={`Ouvrir la photo : ${post.media.alt}`}>
             <img src={post.media.src} alt={post.media.alt} loading="lazy" decoding="async" />
           </button>
@@ -186,5 +203,37 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen = fa
         <p className="bn-post__date">{post.date}</p>
       </div>
     </article>
+  )
+}
+
+/** « Brainet Social / Lecteur vidéo » : progression 4 px + commandes (lecture, durée, son, vitesse, sous-titres, plein écran). */
+export function VideoControls({ elapsed, time, paused = true, className }: { elapsed: number; time: string; paused?: boolean; className?: string }) {
+  return (
+    <div className={'bn-video' + (className ? ' ' + className : '')}>
+      <div className="bn-video__track">
+        <span style={{ width: elapsed }} />
+      </div>
+      <div className="bn-video__controls">
+        <div className="bn-video__group">
+          <button type="button" className="bn-video__btn" aria-label={paused ? 'Lire' : 'Mettre en pause'}>
+            {paused ? <Icon icon={Play} size={22} /> : <span className="bn-video__pause" aria-hidden="true" />}
+          </button>
+          <span className="bn-video__time">{time}</span>
+          <button type="button" className="bn-video__btn" aria-label="Son">
+            <Icon icon={Volume2} size={22} />
+          </button>
+          <span className="bn-video__volume" aria-hidden="true" />
+        </div>
+        <div className="bn-video__group bn-video__group--end">
+          <span className="bn-video__time">1×</span>
+          <button type="button" className="bn-video__btn" aria-label="Sous-titres">
+            <Icon icon={Captions} size={22} />
+          </button>
+          <button type="button" className="bn-video__btn" aria-label="Plein écran">
+            <Icon icon={Maximize} size={22} />
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }

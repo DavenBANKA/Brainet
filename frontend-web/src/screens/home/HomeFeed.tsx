@@ -3,12 +3,13 @@ import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { feedPosts, moments, readingPosts, viewerMedia, type FeedTab } from '../../data/feed'
 import { MediaViewer } from '../../features/feed/MediaViewer'
+import { CommentsSheet, ShareSheet } from '../../features/feed/FeedSheets'
 import { FeedAside } from '../../features/feed/FeedAside'
 import { FeedHeader, FeedTabs, MomentsRow, PostCard } from '../../features/feed/FeedParts'
 import { AppLayout } from '../../layout/AppLayout'
 import { Menu } from '../../ui/Menu'
 
-export type HomeOverlay = 'none' | 'logo-menu' | 'viewer'
+export type HomeOverlay = 'none' | 'logo-menu' | 'viewer' | 'comments' | 'thread' | 'share'
 
 type HomeFeedProps = {
   overlay?: HomeOverlay
@@ -26,8 +27,10 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
     document.querySelector<HTMLButtonElement>('.bn-feed-header__brand')?.focus()
   }, [])
 
+  const sheetOpen = overlay === 'comments' || overlay === 'thread' || overlay === 'share'
   return (
-    <AppLayout section="home" aside={<FeedAside />}>
+    <>
+    <AppLayout section="home" aside={<FeedAside />} dimmed={sheetOpen}>
       <FeedHeader logoMenuOpen={overlay === 'logo-menu'} onLogoMenu={() => setOverlay((o) => (o === 'logo-menu' ? 'none' : 'logo-menu'))} />
       {overlay === 'logo-menu' ? (
         <Menu
@@ -44,10 +47,13 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
       <FeedTabs active={tab} onChange={setTab} />
       <div className="bn-post-list" role="feed" aria-label="Publications">
         {(variant === 'reading' ? readingPosts : feedPosts).map((post) => (
-          <PostCard key={post.id} post={post} onOpenMedia={() => setOverlay('viewer')} />
+          <PostCard key={post.id} post={post} onOpenMedia={() => setOverlay('viewer')} onComments={() => setOverlay('comments')} onShare={() => setOverlay('share')} />
         ))}
       </div>
       {overlay === 'viewer' ? <MediaViewer author={feedPosts[0].author} meta={feedPosts[0].meta} media={viewerMedia} onClose={close} /> : null}
     </AppLayout>
+    {overlay === 'comments' || overlay === 'thread' ? <CommentsSheet thread={overlay === 'thread'} onClose={() => setOverlay('none')} /> : null}
+    {overlay === 'share' ? <ShareSheet onClose={() => setOverlay('none')} /> : null}
+    </>
   )
 }

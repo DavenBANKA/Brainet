@@ -111,7 +111,7 @@
 }
 
 .bn-button-primary:disabled {
-  background: var(--etat-desactive);
+  opacity: 0.28;
   cursor: default;
 }
 

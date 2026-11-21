@@ -87,14 +87,14 @@ export function FeedTabs({ active, onChange }: { active: FeedTab; onChange?: (ta
 }
 
 /** « Brainet Social / Barre d’actions ». */
-export function ActionBar() {
+export function ActionBar({ onComments, onShare }: { onComments?: () => void; onShare?: () => void }) {
   return (
     <div className="bn-actions">
       <div className="bn-actions__group">
         <IconButton icon={Heart} label="J’aime" />
-        <IconButton icon={MessageCircle} label="Commentaires" />
+        <IconButton icon={MessageCircle} label="Commentaires" onClick={onComments} />
         <IconButton icon={Repeat2} label="Republier" />
-        <IconButton icon={Send} label="Partager" />
+        <IconButton icon={Send} label="Partager" onClick={onShare} />
       </div>
       <IconButton icon={Bookmark} label="Ajouter aux favoris" />
     </div>
@@ -102,7 +102,15 @@ export function ActionBar() {
 }
 
 /** « Brainet Social / Publication ». */
-export function PostCard({ post, onOpenMedia, variant = 'feed' }: { post: Post; onOpenMedia?: () => void; variant?: 'feed' | 'detail' }) {
+type PostCardProps = {
+  post: Post
+  variant?: 'feed' | 'detail'
+  onOpenMedia?: () => void
+  onComments?: () => void
+  onShare?: () => void
+}
+
+export function PostCard({ post, onOpenMedia, onComments, onShare, variant = 'feed' }: PostCardProps) {
   const [expanded, setExpanded] = useState(false)
   return (
     <article className={'bn-post' + (variant === 'detail' ? ' bn-post--detail' : '')}>
@@ -136,7 +144,7 @@ export function PostCard({ post, onOpenMedia, variant = 'feed' }: { post: Post; 
             <img src={post.media.src} alt={post.media.alt} loading="lazy" decoding="async" />
           </button>
         ) : null}
-        <ActionBar />
+        <ActionBar onComments={onComments} onShare={onShare} />
         <p className="bn-post__likes">{post.likedBy}</p>
         <p className="bn-post__caption">{post.caption}</p>
         {post.topComments.map((c) => (
@@ -147,7 +155,7 @@ export function PostCard({ post, onOpenMedia, variant = 'feed' }: { post: Post; 
           </p>
         ))}
         {variant === 'feed' ? (
-          <button type="button" className="bn-post__all-comments">
+          <button type="button" className="bn-post__all-comments" onClick={onComments}>
             Voir tous les commentaires ({post.commentCount})
           </button>
         ) : null}

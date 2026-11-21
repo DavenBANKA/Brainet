@@ -119,3 +119,27 @@ export const detailPost: Post = {
 }
 
 export const detailFooter = 'Avec Léa Martin · Cape Coast, Ghana · Abonnement payant'
+
+const commentMeta = 'Il y a 12 min    J’aime 4    Répondre'
+
+/** W-018 — panneau des commentaires. */
+export const sheetComments: Comment[] = [
+  { id: 's1', author: people.lea, text: 'Cette lumière est incroyable. Merci pour ce regard.', meta: commentMeta },
+  { id: 's2', author: people.malik, text: 'On entend presque la mer. Où as-tu pris cette photo ?', meta: commentMeta },
+  { id: 's3', author: people.sofia, text: 'Cette couleur du ciel. Une vraie respiration.', meta: commentMeta },
+]
+
+/** W-019 — réponses ouvertes sous le commentaire de Malik. */
+export const threadParent: Comment = sheetComments[1]
+export const threadReplies: Comment[] = [
+  { id: 'r1', author: people.ama, text: 'À Cape Coast, tout près du port. Il faut y aller tôt !', meta: commentMeta, reply: true },
+  { id: 'r2', author: people.lea, text: 'Je note l’adresse pour mon prochain voyage.', meta: commentMeta, reply: true },
+  { id: 'r3', author: people.sofia, text: 'La côte est magnifique à cette heure.', meta: commentMeta, reply: true },
+]
+
+/** W-020 — partage. */
+export const shareRecipients = [
+  { id: 'lea', avatar: people.lea, name: 'Léa Martin', sub: '@lea.m · Conversation privée' },
+  { id: 'malik', avatar: people.malik, name: 'Malik Diallo', sub: '@malik.d · Photographie' },
+  { id: 'ghana', avatar: people['voyage-ghana'], name: 'Voyage au Ghana', sub: 'Groupe privé · 6 personnes' },
+]

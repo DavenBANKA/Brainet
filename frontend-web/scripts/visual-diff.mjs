@@ -45,6 +45,12 @@ function resize(png, w, h) {
   return out
 }
 
+function crop(png, { x, y, w, h }) {
+  const out = new PNG({ width: w, height: h })
+  PNG.bitblt(png, out, x, y, w, h, 0, 0)
+  return out
+}
+
 const rows = []
 for (const s of screens) {
   const refPath = join(root, 'visual-tests/figma', `${s.id}.png`)
@@ -74,11 +80,18 @@ for (const s of screens) {
   let app = PNG.sync.read(readFileSync(appPath))
   const ref = PNG.sync.read(readFileSync(refPath))
   if (app.width !== ref.width || app.height !== ref.height) app = resize(app, ref.width, ref.height)
-  const diff = new PNG({ width: ref.width, height: ref.height })
-  const changed = pixelmatch(ref.data, app.data, diff.data, ref.width, ref.height, { threshold: 0.1, includeAA: false })
+  let a = app
+  let r = ref
+  // « only » : ne compare qu'une zone (ex. un panneau posé sur un contexte différent), raison documentée dans screens.json.
+  if (s.only) {
+    a = crop(app, s.only)
+    r = crop(ref, s.only)
+  }
+  const diff = new PNG({ width: r.width, height: r.height })
+  const changed = pixelmatch(r.data, a.data, diff.data, r.width, r.height, { threshold: 0.1, includeAA: false })
   writeFileSync(join(outDir, `${s.id}-diff.png`), PNG.sync.write(diff))
-  const pct = (100 * changed) / (ref.width * ref.height)
-  rows.push({ id: s.id, status: pct < 1 ? 'OK' : 'ÉCART', ecart: `${pct.toFixed(2)} %`, pixels: changed })
+  const pct = (100 * changed) / (r.width * r.height)
+  rows.push({ id: s.id, status: pct < 1 ? 'OK' : 'ÉCART', ecart: `${pct.toFixed(2)} %`, pixels: changed, zone: s.only ? 'panneau' : 'écran' })
 }
 console.table(rows)
 writeFileSync(join(outDir, 'report.json'), JSON.stringify(rows, null, 2))

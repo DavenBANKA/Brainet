@@ -13,4 +13,7 @@ export const screens: Record<number, { title: string; component: ComponentType }
   15: { title: 'Lecture du fil', component: () => <HomeFeed variant="reading" /> },
   16: { title: 'Visionneuse photo et vidéo', component: () => <HomeFeed overlay="viewer" /> },
   17: { title: 'Détail d’une publication', component: PostDetail },
+  18: { title: 'Commentaires', component: () => <HomeFeed overlay="comments" /> },
+  19: { title: 'Réponses aux commentaires', component: () => <HomeFeed overlay="thread" /> },
+  20: { title: 'Partager une publication', component: () => <HomeFeed overlay="share" /> },
 }

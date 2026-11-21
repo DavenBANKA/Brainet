@@ -40,5 +40,44 @@
     "path": "/screen/17",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W018-1440",
+    "path": "/screen/18",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W019-1440",
+    "path": "/screen/19",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 389,
+      "w": 840,
+      "h": 635,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W020-1440",
+    "path": "/screen/20",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 300,
+      "y": 123,
+      "w": 840,
+      "h": 901,
+      "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
   }
 ]

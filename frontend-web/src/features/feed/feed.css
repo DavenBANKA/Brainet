@@ -514,3 +514,147 @@
   flex: 1 0 0;
   min-height: 1px;
 }
+
+/* ───────── Panneaux du fil (W-018 → W-020) ───────── */
+.bn-thread-toggle {
+  flex-shrink: 0;
+  height: 32px;
+  padding-left: 44px;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+}
+
+.bn-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bn-sheet .bn-comment {
+  flex-shrink: 0;
+}
+
+.bn-share__preview {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+}
+
+.bn-share__preview img {
+  object-fit: cover;
+}
+
+.bn-share__preview-id {
+  display: flex;
+  flex-direction: column;
+}
+
+.bn-share__name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.bn-share__excerpt {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bn-sheet .bn-field {
+  flex-shrink: 0;
+  height: 76px;
+}
+
+.bn-share__section {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.bn-recipient {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 8px;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.bn-recipient:hover {
+  background: var(--etat-survol);
+}
+
+.bn-recipient__id {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  min-width: 1px;
+}
+
+.bn-recipient__name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.bn-recipient__sub {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.bn-recipient__check {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--contour-18);
+  border-radius: 50%;
+}
+
+.bn-recipient.is-selected .bn-recipient__check {
+  border: 6px solid var(--action-fond);
+}
+
+.bn-share__options {
+  display: flex;
+  flex-shrink: 0;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.bn-share__option {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-share__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 89px;
+}
+
+.bn-share__send {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bn-share__status {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bn-share__button {
+  width: 116px;
+}

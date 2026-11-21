@@ -84,4 +84,7 @@
   ensemble (écart 0 %). Écrans d’accès à l’échelle 1:1 (plus de réduction ; colonne centrée +109/+16 par padding, `margin:auto`
   pour défiler si l’écran est court). Modération/Gestion : aucune maquette (A015D/E vides, recherche faite) ; barre de défilement discrète.
   Pour mesurer A002B/A002D, reconstruire avec l’empreinte de test (sinon la connexion démo réussit).
+- 2026-11-21 (15h) bis — décisions de Daven : page de garde = symbole seul 1 s puis « Admin » seul 3 s (32/500) avant l’entrée
+  (n’affiche plus les deux ensemble). Panneau de détail Modération/Gestion collé en bas (bottom 0, sans contour bas),
+  défilement invisible. Textes agrandis (12→13, 13→14, 14→16, 15→17, 16→18) dans pages.css et live.css ; lignes 80 px, avatar 44.
 - À faire si Daven le demande : états de l’accueil A033–A035 ; A002B (indice Verr Maj non simulable en test).

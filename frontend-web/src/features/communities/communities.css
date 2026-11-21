@@ -1,0 +1,623 @@
+/* ───────── Communautés (W-053 → W-059) ─────────
+ * Auto-layouts du Figma : espaces 220 (p 32 × 18, gap 16) · contenu 980 (p 24 × 32, gap 14 puis 12).
+ * Interlignage 1,4 partout, contours 18 %, rayon 6. */
+.bn-com {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  }
+
+.bn-com * {
+  box-sizing: border-box;
+}
+
+.bn-com p,
+.bn-com h1,
+.bn-com h2,
+.bn-com ol {
+  margin: 0;
+}
+
+.bn-com-spaces {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 16px;
+  width: 220px;
+  padding: 32px 18px 0;
+}
+
+.bn-com-spaces__title {
+  font-size: 25px;
+  line-height: 35px;
+  font-weight: 500;
+  }
+
+.bn-com-menu {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+    text-align: left;
+  cursor: pointer;
+}
+
+.bn-com-menu:hover {
+  background: var(--etat-survol);
+}
+
+.bn-com-menu.is-selected {
+  background: var(--etat-selection);
+}
+
+.bn-com-small {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-com-meta {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.bn-com-content {
+  display: flex;
+  flex: 1 1 980px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-width: 980px;
+  padding: 24px 32px;
+}
+
+.bn-com-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bn-com-title {
+  flex: 1 0 0;
+  font-size: 28px;
+  line-height: 39px;
+  font-weight: 500;
+  }
+
+.bn-com-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bn-com-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bn-com-row--16 {
+  gap: 16px;
+}
+
+.bn-com-row--24 {
+  gap: 24px;
+}
+
+.bn-com-row--28 {
+  gap: 28px;
+}
+
+.bn-com-row--top {
+  align-items: flex-start;
+}
+
+.bn-com-col {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.bn-com-grow {
+  flex: 1 0 0;
+  min-width: 0;
+}
+
+.bn-com-h {
+  font-weight: 400;
+  }
+
+.bn-com-lead {
+  color: var(--texte-secondaire);
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.bn-com-desc {
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* « Entrée Communauté » : 44 px, p 10 × 12, contour 18 %, rayon 6, texte à gauche */
+.bn-com-btn {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--contour-18);
+  border-radius: 6px;
+  background: none;
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+    text-align: left;
+  cursor: pointer;
+}
+
+.bn-com-btn:hover:not(:disabled) {
+  background: var(--etat-survol);
+}
+
+.bn-com-btn.is-danger {
+  color: var(--etat-erreur);
+}
+
+.bn-com-btn.is-focus {
+  padding: 8px 10px;
+  border: 2px solid var(--texte-principal);
+}
+
+.bn-com-btn.is-focus:focus-visible {
+  outline: none;
+}
+
+.bn-com-btn--center {
+  justify-content: center;
+  cursor: default;
+}
+
+.bn-com-btn--square {
+  width: 44px;
+}
+
+.bn-com-btn:disabled {
+  color: var(--etat-desactive);
+  cursor: default;
+}
+
+/* Champ : libellé 13 secondaire + saisie 44 px (70 px pour la description), gap 6 */
+.bn-com-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bn-com-label {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.bn-com-input {
+  width: 100%;
+  height: 44px;
+  padding: 9px 11px 13px;
+  border: 1px solid var(--contour-18);
+  border-radius: 6px;
+  background: var(--surface-fond);
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+    appearance: none;
+  resize: none;
+}
+
+.bn-com-input--tall {
+  height: 70px;
+  padding-bottom: 9px;
+}
+
+.bn-com-input::placeholder {
+  color: var(--texte-principal);
+  opacity: 1;
+}
+
+.bn-com-input:focus-visible {
+  border-color: var(--texte-principal);
+  outline: none;
+}
+
+.bn-com-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.bn-com-thumb {
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.bn-com-cover {
+  width: 100%;
+  height: 140px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.bn-com-avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+/* Ligne de communauté 144 px */
+.bn-com-entry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 144px;
+  padding: 16px 0;
+}
+
+.bn-com-entry__text {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bn-com-entry__name {
+  font-size: 22px;
+  line-height: 31px;
+}
+
+.bn-com-entry__desc {
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-com-entry__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 208px;
+}
+
+.bn-com-entry__link {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Identité publique */
+.bn-com-identity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.bn-com-identity__text {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bn-com-identity__name {
+  font-weight: 500;
+}
+
+/* Ligne de membre 68 px */
+.bn-com-member {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 68px;
+  padding: 10px 0;
+}
+
+.bn-com-member__id {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bn-com-member__name {
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.bn-com-member__role {
+  flex-shrink: 0;
+  width: 170px;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.bn-com-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bn-com-rule__title {
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.bn-com-rule__line {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Étapes (W-054) */
+.bn-com-steps {
+  display: flex;
+  gap: 12px;
+  padding: 0;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 18px;
+  list-style: none;
+}
+
+.bn-com-steps li {
+  width: 220px;
+}
+
+.bn-com-steps .is-current {
+  color: var(--texte-principal);
+}
+
+/* Fil (W-056) : publications 720 px */
+.bn-com-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 720px;
+  max-width: 100%;
+}
+
+.bn-com-post {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.bn-com-post__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+}
+
+.bn-com-post__handle {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-com-post__more {
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 20px;
+  line-height: 28px;
+    cursor: pointer;
+}
+
+.bn-com-post__text {
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.bn-com-post__memo {
+  font-size: 19px;
+  line-height: 27px;
+}
+
+.bn-com-post__media {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+}
+
+.bn-com-post__media.is-video {
+  height: 140px;
+}
+
+.bn-com-post__caption {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-com-post__play {
+  font-size: 13px;
+  line-height: 18px;
+  white-space: pre;
+}
+
+.bn-com-post__actions {
+  display: flex;
+  gap: 16px;
+  height: 44px;
+  overflow: hidden;
+}
+
+.bn-com-post__actions button {
+  height: 17px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte-secondaire);
+  font: inherit;
+  font-size: 12px;
+  line-height: 17px;
+    text-align: left;
+  cursor: pointer;
+}
+
+/* Dialogue (W-059) : 540 × 269, p 28, gap 18, à 210 × 317 */
+.bn-com-dialog {
+  position: absolute;
+  z-index: 40;
+  top: 317px;
+  left: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 540px;
+  padding: 27px;
+  border: 1px solid var(--contour-18);
+  border-radius: 8px;
+  background: var(--surface-fond);
+  outline: none;
+}
+
+.bn-com-dialog__title {
+  padding: 10px 12px;
+  font-size: 22px;
+  line-height: 31px;
+  font-weight: 500;
+}
+
+.bn-com-dialog__text {
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.bn-com-dialog__note {
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (max-width: 1439px) {
+  .bn-com-spaces {
+    display: none;
+  }
+
+  .bn-com-dialog {
+    left: calc(50% - 270px);
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-com {
+    display: block;
+    padding-bottom: 88px;
+  }
+
+  .bn-com-content {
+    padding: 16px;
+  }
+
+  .bn-com-title {
+    font-size: 22px;
+  line-height: 31px;
+  }
+
+  .bn-com-header {
+    flex-wrap: wrap;
+  }
+
+  .bn-com-row {
+    flex-wrap: wrap;
+  }
+
+  .bn-com-row--top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bn-com-col {
+    flex: none;
+  }
+
+  .bn-com-entry {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  .bn-com-entry__side {
+    width: 100%;
+  }
+
+  .bn-com-entry__side .bn-com-btn {
+    width: 100% !important;
+  }
+
+  .bn-com-steps {
+    flex-wrap: wrap;
+  }
+
+  .bn-com-steps li {
+    width: auto;
+  }
+
+  .bn-com-member__role {
+    width: auto;
+  }
+
+  .bn-com-dialog {
+    position: fixed;
+    top: auto;
+    right: 8px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    left: 8px;
+    width: auto;
+  }
+
+  .bn-com-btn[style] {
+    max-width: 100%;
+  }
+
+  .bn-com-post__text {
+    white-space: normal;
+  }
+
+  .bn-com-row[role='tablist'] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bn-com-row[role='tablist'] .bn-com-menu {
+    width: auto !important;
+    white-space: nowrap;
+  }
+
+  .bn-com-post__actions {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    height: auto;
+  }
+}

@@ -569,3 +569,67 @@
 .bn-nav--groups .bn-nav__primary li:first-child .bn-nav__item {
   color: var(--texte-principal);
 }
+
+/* ── Navigation « communities » (W-053 → W-059, 1440) : auto-layout p 20 × 24, gap 8 ; destinations 48 px
+ * sans marge interne (icône collée au bord), libellés 15 en texte principal ; secondaires 44 px, 14 secondaire. */
+@media (min-width: 1440px) {
+  .bn-nav--communities {
+    gap: 8px;
+    padding: 20px 24px;
+  }
+
+  .bn-nav--communities .bn-nav__identity {
+    gap: 8px;
+    height: 48px;
+  }
+
+  .bn-nav--communities .bn-nav__wordmark {
+    font-size: 23px;
+    line-height: 32px;
+  }
+
+  .bn-nav--communities .bn-nav__primary,
+  .bn-nav--communities .bn-nav__secondary {
+    gap: 8px;
+  }
+
+  .bn-nav--communities .bn-nav__item {
+    gap: 12px;
+    height: 48px;
+    padding: 0;
+    border-radius: 6px;
+    color: var(--texte-principal);
+    font-size: 15px;
+    line-height: 21px;
+  }
+
+  .bn-nav--communities .bn-nav__item.is-active {
+    font-weight: 400;
+  }
+
+  .bn-nav--communities .bn-nav__item--small {
+    height: 44px;
+    color: var(--texte-secondaire);
+    font-size: 14px;
+  }
+
+  .bn-nav--communities .bn-nav__item--small svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .bn-nav--communities .bn-nav__account {
+    gap: 10px;
+  }
+
+  .bn-nav--communities .bn-nav__account-name {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .bn-nav--communities .bn-nav__account-handle {
+    font-size: 11px;
+    line-height: 15px;
+  }
+}

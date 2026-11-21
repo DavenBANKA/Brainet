@@ -378,5 +378,47 @@
     "path": "/screen/52",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W053-1440",
+    "path": "/screen/53",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W054-1440",
+    "path": "/screen/54",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W055-1440",
+    "path": "/screen/55",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W056-1440",
+    "path": "/screen/56",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W057-1440",
+    "path": "/screen/57",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W058-1440",
+    "path": "/screen/58",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W059-1440",
+    "path": "/screen/59",
+    "width": 1440,
+    "height": 1024
   }
 ]

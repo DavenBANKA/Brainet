@@ -43,7 +43,7 @@ const secondaryDestinations: Destination[] = [
 ]
 
 /** Navigation Web : barre de 240 px (≥ 1440) ou rail de 80 px (1024–1439), d’après « Brainet Social / Navigation Web ». */
-export type NavTone = 'default' | 'explore' | 'public' | 'reels' | 'messages' | 'groups'
+export type NavTone = 'default' | 'explore' | 'public' | 'reels' | 'messages' | 'groups' | 'communities'
 
 /**
  * tone « explore » : variante des frames W-026 → W-028 (libellés en texte principal, poids normal,

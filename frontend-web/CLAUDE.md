@@ -6,27 +6,29 @@ Répondre en français, court et technique. Demander avant toute modification ma
 Reproduire le Figma au pixel près, module par module, sur la branche `Daven-frontend`.
 Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). Web 1440 / 1280 / 1024 + version téléphone (< 820 px) dessinée dans le même style (pas de maquette mobile dans le Figma).
 
-## Fait (W-001 → W-052)
+## Fait (W-001 → W-059)
 - W-001 → W-012 : authentification (code d'origine conservé).
 - W-013 → W-025 : Accueil & publications (`src/screens/home`, `src/features/feed`, `src/features/comments`).
 - W-026 → W-031 : Explorer & Recherche (`src/screens/explore`, `src/features/explore`).
 - W-032 → W-036 : Reels (`src/screens/reels`, `src/features/reels`).
 - W-037 → W-044 : Messages, écrans principaux (`src/screens/messages`, `src/features/messages`) ; variantes d'état (chargement, erreur, hors ligne, vocal en cours…) à compléter.
 - W-045 → W-052 : Groupes privés (`src/screens/groups`, `src/features/groups`) ; écrans « Normal » faits, variantes d'état à compléter.
+- W-053 → W-059 : Communautés (`src/screens/communities`, `src/features/communities`), en flex (auto-layout Figma) ; écrans « Normal » faits, variantes (Découverte, Visibilité, Règles, Aperçu, Sur demande…) à compléter.
 
 ## À faire, dans l'ordre
-Communautés W-053–059 · Création W-060–073 · Combiné W-074–087 · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
+Création W-060–073 · Combiné W-074–087 · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
 Un module = un commit + push sur `Daven-frontend`, avec les écarts dans le message.
 
 ## Stack et conventions
 Vite 7, React 19, TypeScript, React Router 7, lucide-react, @fontsource/inter. **Pas de Tailwind** : CSS simple + jetons (`src/styles/tokens.css`).
-- Coque : `src/layout/AppLayout.tsx` (variants `feed`, `detail`, `surface`, `immersive`, `messages`), navigation `src/layout/Navigation.tsx` (tons `explore`, `public`, `reels`, `messages`, `groups`).
+- Coque : `src/layout/AppLayout.tsx` (variants `feed`, `detail`, `surface`, `immersive`, `messages`), navigation `src/layout/Navigation.tsx` (tons `explore`, `public`, `reels`, `messages`, `groups`, `communities`).
 - UI partagée : `src/ui` (Avatar, Icon (`tight` = tracé plein cadre), IconButton, Menu, BottomSheet, Dialog, useFocusTrap).
 - Données de démo : `src/data/*.ts` (pas d'appel API simulé ; `src/lib/api.ts` = vrai client).
 - Chaque écran est enregistré dans `src/screens/registry.tsx` (états : `/screen/32?etat=pause`).
 
 ## Règles de fidélité Figma (apprises)
 - Contours Figma = intérieurs : padding − 1 px + border, ou `box-shadow: inset`. Exception : enfants positionnés en absolu dans un cadre à contour → reprendre les coordonnées Figma telles quelles.
+- Interlignage « 1,4 » du Figma : il l'arrondit au pixel (13 → 18, 14 → 20, 28 → 39) ; écrire la valeur arrondie en px, sinon dérive verticale cumulée.
 - Hauteurs de ligne arrondies : 11→17, 12→18 (ou 17), 13→19/20, 14→20/21, 15→23, 16→23/24, 20→30, 22→27/32.
 - Ne jamais placer une image à une position fractionnaire (utiliser `round()`), sinon rééchantillonnage.
 - Les icônes « Icône … » des Reels occupent tout le cadre : `<Icon tight />` (viewBox 2 2 20 20, trait 1,4).

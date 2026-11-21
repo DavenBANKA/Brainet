@@ -24,6 +24,7 @@ import { Reels } from './screens/reels/Reels'
 import { Messages } from './screens/messages/Messages'
 import { MessageViewer } from './screens/messages/MessageViewer'
 import { Groups } from './screens/groups/Groups'
+import { Communities } from './screens/communities/Communities'
 import { ScreenIndex, ScreenPreview } from './screens/ScreenPreview'
 
 /** Aperçu par numéro d’écran : en développement, ou si VITE_SCREEN_PREVIEW=true (recette). */
@@ -77,6 +78,13 @@ export default function App() {
       <Route path="/messages/groupes/:id/inviter" element={<Private><Groups view="invite" /></Private>} />
       <Route path="/messages/groupes/:id/parametres" element={<Private><Groups view="settings" /></Private>} />
       <Route path="/messages/groupes/:id/quitter" element={<Private><Groups view="leave" /></Private>} />
+      <Route path="/messages/communautes" element={<Private><Communities /></Private>} />
+      <Route path="/messages/communautes/nouvelle" element={<Private><Communities view="create" /></Private>} />
+      <Route path="/messages/communautes/:id" element={<Private><Communities view="feed" /></Private>} />
+      <Route path="/messages/communautes/:id/decouvrir" element={<Private><Communities view="discover" /></Private>} />
+      <Route path="/messages/communautes/:id/infos" element={<Private><Communities view="info" /></Private>} />
+      <Route path="/messages/communautes/:id/parametres" element={<Private><Communities view="settings" /></Private>} />
+      <Route path="/messages/communautes/:id/quitter" element={<Private><Communities view="leave" /></Private>} />
 
       {/* 3. Recette visuelle : /screen/13 affiche W-013 (développement ou VITE_SCREEN_PREVIEW=true) */}
       {screenPreviewEnabled ? <Route path="/screens" element={<ScreenIndex />} /> : null}

@@ -8,6 +8,7 @@ import { Reels } from './reels/Reels'
 import { Messages } from './messages/Messages'
 import { MessageViewer } from './messages/MessageViewer'
 import { Groups } from './groups/Groups'
+import { Communities } from './communities/Communities'
 
 /**
  * Registre des écrans du Figma (W-001 → W-125).
@@ -96,4 +97,11 @@ export const screens: Record<number, ScreenEntry> = {
   50: { title: 'Inviter par e-mail', component: () => <Groups view="invite" /> },
   51: { title: 'Paramètres du groupe', component: () => <Groups view="settings" /> },
   52: { title: 'Quitter le groupe', component: () => <Groups view="leave" /> },
+  53: { title: 'Communautés', component: () => <Communities /> },
+  54: { title: 'Créer une communauté', component: () => <Communities view="create" /> },
+  55: { title: 'Découvrir la communauté', component: () => <Communities view="discover" /> },
+  56: { title: 'Fil de communauté', component: () => <Communities view="feed" /> },
+  57: { title: 'Informations et membres', component: () => <Communities view="info" /> },
+  58: { title: 'Paramètres de communauté', component: () => <Communities view="settings" /> },
+  59: { title: 'Quitter la communauté', component: () => <Communities view="leave" /> },
 }

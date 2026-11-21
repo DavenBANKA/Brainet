@@ -14,7 +14,7 @@ import './feed.css'
 export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => void; logoMenuOpen?: boolean }) {
   return (
     <header className="bn-feed-header">
-      <Link to="/create" className="bn-icon-button" aria-label="Créer" title="Créer">
+      <Link to="/creer" className="bn-icon-button" aria-label="Créer" title="Créer">
         <Icon icon={Plus} />
       </Link>
       <button

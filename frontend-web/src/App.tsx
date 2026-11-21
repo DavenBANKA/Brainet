@@ -23,6 +23,7 @@ import { ExploreProfileRoute, ExploreSearchRoute } from './screens/explore/route
 import { Reels } from './screens/reels/Reels'
 import { Messages } from './screens/messages/Messages'
 import { MessageViewer } from './screens/messages/MessageViewer'
+import { Create } from './screens/create/Create'
 import { Groups } from './screens/groups/Groups'
 import { Communities } from './screens/communities/Communities'
 import { ScreenIndex, ScreenPreview } from './screens/ScreenPreview'
@@ -79,6 +80,20 @@ export default function App() {
       <Route path="/messages/groupes/:id/parametres" element={<Private><Groups view="settings" /></Private>} />
       <Route path="/messages/groupes/:id/quitter" element={<Private><Groups view="leave" /></Private>} />
       <Route path="/messages/communautes" element={<Private><Communities /></Private>} />
+      <Route path="/creer" element={<Private><Create /></Private>} />
+      <Route path="/creer/publication" element={<Private><Create view="gallery" /></Private>} />
+      <Route path="/creer/cadrage" element={<Private><Create view="crop" /></Private>} />
+      <Route path="/creer/redaction" element={<Private><Create view="compose" /></Private>} />
+      <Route path="/creer/mentions" element={<Private><Create view="mentions" /></Private>} />
+      <Route path="/creer/hashtags" element={<Private><Create view="hashtags" /></Private>} />
+      <Route path="/creer/localisation" element={<Private><Create view="location" /></Private>} />
+      <Route path="/creer/collaborateurs" element={<Private><Create view="collaborators" /></Private>} />
+      <Route path="/creer/aide" element={<Private><Create view="assist" /></Private>} />
+      <Route path="/creer/memo" element={<Private><Create view="memo" /></Private>} />
+      <Route path="/creer/reel" element={<Private><Create view="reel" /></Private>} />
+      <Route path="/creer/moment" element={<Private><Create view="moment" /></Private>} />
+      <Route path="/creer/envoi" element={<Private><Create view="sending" /></Private>} />
+      <Route path="/creer/abandon" element={<Private><Create view="abandon" /></Private>} />
       <Route path="/messages/communautes/nouvelle" element={<Private><Communities view="create" /></Private>} />
       <Route path="/messages/communautes/:id" element={<Private><Communities view="feed" /></Private>} />
       <Route path="/messages/communautes/:id/decouvrir" element={<Private><Communities view="discover" /></Private>} />

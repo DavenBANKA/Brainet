@@ -492,5 +492,89 @@
     "path": "/screen/59",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W060-1440",
+    "path": "/screen/60",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W061-1440",
+    "path": "/screen/61",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W062-1440",
+    "path": "/screen/62",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W063-1440",
+    "path": "/screen/63",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W064-1440",
+    "path": "/screen/64",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W065-1440",
+    "path": "/screen/65",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W066-1440",
+    "path": "/screen/66",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W067-1440",
+    "path": "/screen/67",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W068-1440",
+    "path": "/screen/68",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W069-1440",
+    "path": "/screen/69",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W070-1440",
+    "path": "/screen/70",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W071-1440",
+    "path": "/screen/71",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W072-1440",
+    "path": "/screen/72",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W073-1440",
+    "path": "/screen/73",
+    "width": 1440,
+    "height": 1024
   }
 ]

@@ -188,7 +188,7 @@ export function Reels({
           </div>
           {status === 'ready' ? (
             <Link
-              to="/create?format=reel"
+              to="/creer/reel"
               className="bn-reel-btn bn-reel-btn--icon bn-reels__create"
             >
               <span className="bn-reel-btn__icon">

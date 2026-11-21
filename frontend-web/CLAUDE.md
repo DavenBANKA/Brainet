@@ -6,7 +6,7 @@ Répondre en français, court et technique. Demander avant toute modification ma
 Reproduire le Figma au pixel près, module par module, sur la branche `Daven-frontend`.
 Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). Web 1440 / 1280 / 1024 + version téléphone (< 820 px) dessinée dans le même style (pas de maquette mobile dans le Figma).
 
-## Fait (W-001 → W-059)
+## Fait (W-001 → W-073)
 - W-001 → W-012 : authentification refaite au pixel (`src/pages/AuthPages.tsx`, `src/components/AuthShell.tsx`, `Form.tsx`, `src/styles/auth.css` réécrit, assets `public/brand/auth`). Aperçus figés : `/?fige`, `/verify-email/result?fige`.
 - W-013 → W-025 : Accueil & publications (`src/screens/home`, `src/features/feed`, `src/features/comments`) ; toutes sous 1 % (W-013 1280 : 1,00 %, limite).
 - W-026 → W-031 : Explorer & Recherche (`src/screens/explore`, `src/features/explore`).
@@ -14,9 +14,10 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - W-037 → W-044 : Messages, écrans principaux (`src/screens/messages`, `src/features/messages`) ; variantes d'état (chargement, erreur, hors ligne, vocal en cours…) à compléter.
 - W-045 → W-052 : Groupes privés (`src/screens/groups`, `src/features/groups`) ; écrans « Normal » faits, variantes d'état à compléter.
 - W-053 → W-059 : Communautés (`src/screens/communities`, `src/features/communities`), en flex (auto-layout Figma) ; écrans « Normal » faits, variantes (Découverte, Visibilité, Règles, Aperçu, Sur demande…) à compléter.
+- W-060 → W-073 : Création de contenu (`src/screens/create/Create.tsx`, `src/features/create/` : `CreateShell` (en-tête 88 px plein écran, sans navigation), `CreateOption`, `CreateToolbar`, `CreateField`, `Glyph` = Lucide trait absolu 1,6) ; routes `/creer/*` ; 14 écrans « Normal · Sombre » sous 1 % ; variantes Clair / Chargement / Erreur à compléter.
 
 ## À faire, dans l'ordre
-Création W-060–073 · Combiné W-074–087 · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
+Combiné W-074–087 (réutiliser `CreateShell` : mêmes composants « Brainet / Création & Combiné ») · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
 Un module = un commit + push sur `Daven-frontend`, avec les écarts dans le message.
 
 ## Stack et conventions
@@ -52,3 +53,6 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - Paragraphes Inter 400 du fil (13–15 px) : ~0,5 % plus étroits dans le Figma → `letter-spacing: -0.04px` (citation 20 px : -0.02px). Ne pas l'étendre au rail de droite (testé : pire).
 - `only` dans screens.json (panneaux posés sur un contexte simplifié dans le Figma) : le panneau de l'app est collé sur la référence et l'écart est mesuré sur l'écran entier. Un panneau de texte mesuré seul donne 1 à 4 % de plancher (rendu des polices) : ne pas comparer de rognures seules.
 - Rail 1024–1439 : logo 32 × 24 centré (pas 44 × 33).
+- Icônes Lucide du module Création : trait 1,6 px quelle que soit la taille → `absoluteStrokeWidth` (`Glyph`).
+- Bordure « dashed » du Figma = tirets 6 / 6 ; Chrome dessine 3 / 3 → SVG `rect` avec `stroke-dasharray: 6 6` (`.bn-create-drop__frame`).
+- `:where(.bn-create) button { font: inherit }` : sans `:where`, la règle écrase la taille des classes de boutons (spécificité 0,1,1).

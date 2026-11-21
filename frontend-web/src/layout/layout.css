@@ -486,3 +486,81 @@
     padding: 0;
   }
 }
+
+/* ── Navigation « messages » (W-037 → W-044, 1440) : logo 64 × 48 sans mot-symbole, destinations 208 × 44
+ * espacées de 10 px, icône à 12 px, libellé à 44 px ; secondaires espacées de 2 px ; avatar 32 px. */
+@media (min-width: 1440px) {
+  .bn-nav--messages {
+    gap: 0;
+    padding: 20px 16px 33px;
+  }
+
+  .bn-nav--messages .bn-nav__identity {
+    height: 48px;
+    margin: 0 0 34px 8px;
+  }
+
+  .bn-nav--messages .bn-nav__wordmark {
+    display: none;
+  }
+
+  .bn-nav--messages .bn-nav__primary {
+    gap: 10px;
+  }
+
+  .bn-nav--messages .bn-nav__item {
+    gap: 10px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 0;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .bn-nav--messages .bn-nav__item.is-active {
+    font-weight: 400;
+  }
+
+  .bn-nav--messages .bn-nav__secondary {
+    gap: 2px;
+  }
+
+  .bn-nav--messages .bn-nav__account {
+    gap: 10px;
+    margin: 25px 0 0 8px;
+  }
+
+  .bn-nav--messages .bn-nav__account .bn-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .bn-nav--messages .bn-nav__account-name {
+    font-size: 13px;
+    font-weight: 400;
+  }
+}
+
+/* ── Variante « messages » : colonnes absolues à droite de la navigation ── */
+.bn-app--messages .bn-main {
+  position: relative;
+  width: auto;
+  height: 100vh;
+  min-height: 900px;
+  margin-left: var(--nav-large);
+  padding: 0;
+}
+
+@media (max-width: 1439px) {
+  .bn-app--messages .bn-main {
+    margin-left: var(--nav-rail);
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-app--messages .bn-main {
+    height: auto;
+    min-height: 100dvh;
+    margin-left: 0;
+  }
+}

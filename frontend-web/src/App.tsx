@@ -21,6 +21,8 @@ import { HomeFeed } from './screens/home/HomeFeed'
 import { Explore } from './screens/explore/Explore'
 import { ExploreProfileRoute, ExploreSearchRoute } from './screens/explore/routes'
 import { Reels } from './screens/reels/Reels'
+import { Messages } from './screens/messages/Messages'
+import { MessageViewer } from './screens/messages/MessageViewer'
 import { ScreenIndex, ScreenPreview } from './screens/ScreenPreview'
 
 /** Aperçu par numéro d’écran : en développement, ou si VITE_SCREEN_PREVIEW=true (recette). */
@@ -59,6 +61,13 @@ export default function App() {
       <Route path="/explore/recherche" element={<Private><ExploreSearchRoute /></Private>} />
       <Route path="/u/:handle" element={<Private><ExploreProfileRoute /></Private>} />
       <Route path="/reels" element={<Private><Reels /></Private>} />
+      <Route path="/messages" element={<Private><Messages /></Private>} />
+      <Route path="/messages/conversations" element={<Private><Messages view="list" /></Private>} />
+      <Route path="/messages/nouveau" element={<Private><Messages view="new" /></Private>} />
+      <Route path="/messages/conversations/:id" element={<Private><Messages view="chat" /></Private>} />
+      <Route path="/messages/conversations/:id/piece-jointe" element={<Private><Messages view="attachment" /></Private>} />
+      <Route path="/messages/conversations/:id/vocal" element={<Private><Messages view="voice" /></Private>} />
+      <Route path="/messages/conversations/:id/media" element={<Private><MessageViewer /></Private>} />
 
       {/* 3. Recette visuelle : /screen/13 affiche W-013 (développement ou VITE_SCREEN_PREVIEW=true) */}
       {screenPreviewEnabled ? <Route path="/screens" element={<ScreenIndex />} /> : null}

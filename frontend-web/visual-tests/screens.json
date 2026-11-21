@@ -282,5 +282,53 @@
     "path": "/screen/36?etat=horsligne",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W037-1440",
+    "path": "/screen/37",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W038-1440",
+    "path": "/screen/38",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W039-1440",
+    "path": "/screen/39",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W040-1440",
+    "path": "/screen/40",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W041-1440",
+    "path": "/screen/41",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W042-1440",
+    "path": "/screen/42",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W043-1440",
+    "path": "/screen/43",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W044-1440",
+    "path": "/screen/44",
+    "width": 1440,
+    "height": 1024
   }
 ]

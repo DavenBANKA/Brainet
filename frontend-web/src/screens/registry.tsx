@@ -5,6 +5,8 @@ import { Explore } from './explore/Explore'
 import { ExploreProfile } from './explore/ExploreProfile'
 import { ExploreResults } from './explore/ExploreResults'
 import { Reels } from './reels/Reels'
+import { Messages } from './messages/Messages'
+import { MessageViewer } from './messages/MessageViewer'
 
 /**
  * Registre des écrans du Figma (W-001 → W-125).
@@ -77,4 +79,12 @@ export const screens: Record<number, ScreenEntry> = {
       horsligne: () => <Reels status="offline" />,
     },
   },
+  37: { title: 'Messages · accueil', component: () => <Messages /> },
+  38: { title: 'Conversations', component: () => <Messages view="list" /> },
+  39: { title: 'Nouvelle conversation', component: () => <Messages view="new" /> },
+  40: { title: 'Conversation privée', component: () => <Messages view="chat" /> },
+  41: { title: 'Pièce jointe', component: () => <Messages view="attachment" /> },
+  42: { title: 'Message vocal', component: () => <Messages view="voice" /> },
+  43: { title: 'Visionneuse de médias', component: MessageViewer },
+  44: { title: 'Menu de conversation', component: () => <Messages view="menu" /> },
 }

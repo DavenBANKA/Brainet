@@ -43,7 +43,7 @@ const secondaryDestinations: Destination[] = [
 ]
 
 /** Navigation Web : barre de 240 px (≥ 1440) ou rail de 80 px (1024–1439), d’après « Brainet Social / Navigation Web ». */
-export type NavTone = 'default' | 'explore' | 'public' | 'reels'
+export type NavTone = 'default' | 'explore' | 'public' | 'reels' | 'messages'
 
 /**
  * tone « explore » : variante des frames W-026 → W-028 (libellés en texte principal, poids normal,
@@ -51,7 +51,7 @@ export type NavTone = 'default' | 'explore' | 'public' | 'reels'
  */
 export function Navigation({ active, tone = 'default' }: { active: Section; tone?: NavTone }) {
   const accountName = tone === 'explore' ? currentUser.firstName : currentUser.name
-  const accountHandle = tone === 'explore' ? currentUser.firstName.toLowerCase() : currentUser.handle
+  const accountHandle = tone === 'explore' || tone === 'messages' ? currentUser.firstName.toLowerCase() : currentUser.handle
   return (
     <nav className={'bn-nav' + (tone !== 'default' ? ` bn-nav--${tone}` : '')} aria-label="Navigation principale">
       <Link to="/home" className="bn-nav__identity" aria-label="Brainet — Accueil">

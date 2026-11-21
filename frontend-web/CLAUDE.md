@@ -11,9 +11,10 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - W-013 → W-025 : Accueil & publications (`src/screens/home`, `src/features/feed`, `src/features/comments`).
 - W-026 → W-031 : Explorer & Recherche (`src/screens/explore`, `src/features/explore`).
 - W-032 → W-036 : Reels (`src/screens/reels`, `src/features/reels`).
+- W-037 → W-044 : Messages, écrans principaux (`src/screens/messages`, `src/features/messages`) ; variantes d'état (chargement, erreur, hors ligne, vocal en cours…) à compléter.
 
 ## À faire, dans l'ordre
-Messages W-037–044 · Groupes privés W-045–052 · Communautés W-053–059 · Création W-060–073 · Combiné W-074–087 · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
+Groupes privés W-045–052 · Communautés W-053–059 · Création W-060–073 · Combiné W-074–087 · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
 Un module = un commit + push sur `Daven-frontend`, avec les écarts dans le message.
 
 ## Stack et conventions
@@ -24,7 +25,7 @@ Vite 7, React 19, TypeScript, React Router 7, lucide-react, @fontsource/inter. *
 - Chaque écran est enregistré dans `src/screens/registry.tsx` (états : `/screen/32?etat=pause`).
 
 ## Règles de fidélité Figma (apprises)
-- Contours Figma = intérieurs : padding − 1 px + border, ou `box-shadow: inset`.
+- Contours Figma = intérieurs : padding − 1 px + border, ou `box-shadow: inset`. Exception : enfants positionnés en absolu dans un cadre à contour → reprendre les coordonnées Figma telles quelles.
 - Hauteurs de ligne arrondies : 11→17, 12→18 (ou 17), 13→19/20, 14→20/21, 15→23, 16→23/24, 20→30, 22→27/32.
 - Ne jamais placer une image à une position fractionnaire (utiliser `round()`), sinon rééchantillonnage.
 - Les icônes « Icône … » des Reels occupent tout le cadre : `<Icon tight />` (viewBox 2 2 20 20, trait 1,4).

@@ -95,3 +95,8 @@
 .row__text strong { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row__meta { display: flex; gap: 0 16px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
 .panel__body > * { flex: none; }
+/* Barre de défilement discrète (le panneau ne montre plus la barre système). */
+.panel__body, .list-area { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+.panel__body::-webkit-scrollbar, .list-area::-webkit-scrollbar { width: 6px; }
+.panel__body::-webkit-scrollbar-thumb, .list-area::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 3px; }
+.panel__body::-webkit-scrollbar-button, .list-area::-webkit-scrollbar-button { display: none; }

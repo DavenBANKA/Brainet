@@ -1,11 +1,12 @@
 /* Écrans d'accès A001–A012 : colonne de 440 px, centre de l'écran + 109 px, centrée verticalement + 16 px. */
-.access { position: relative; height: 100vh; background: var(--bg); overflow: auto; }
+.access { position: relative; height: 100vh; box-sizing: border-box; display: flex; padding: 32px 0 0 218px; background: var(--bg); overflow: auto; }
 .access__brand { position: absolute; left: 48px; top: 40px; display: flex; gap: 12px; align-items: flex-start; }
 .access__brand img { width: 36px; height: 36px; object-fit: contain; }
 .access__brand p { margin: -2px 0 0; font-size: 16px; font-weight: 500; line-height: 1.5; }
 .access__brand small { display: block; font-size: 12px; font-weight: 400; color: var(--text-2); line-height: 1.5; }
 .access__column {
-  position: absolute; left: calc(50% + 109px); top: calc(50% + 16px); transform: translate(-50%, -50%);
+  /* Échelle 1:1 : centrée (+109, +16) par le padding ; « margin: auto » garde le haut visible si l’écran est court. */
+  position: relative; margin: auto; flex: none;
   width: 440px; display: flex; flex-direction: column; gap: 24px;
 }
 .access__icon { width: 32px; height: 32px; color: #fff; }
@@ -71,8 +72,7 @@
 
 /* Lancement A001 */
 .launch { position: relative; height: 100vh; }
-/* A001A : symbole seul, centré (627, 456) ; A001B : « Admin » apparaît 10 px sous le symbole, qui ne bouge pas. */
+/* A001B : symbole 112 px centré (627, 456) et « Admin » 10 px dessous, affichés ensemble comme la maquette. */
 .launch img { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%); object-fit: contain; }
-.launch span { position: absolute; left: 50%; top: calc(50% + 66px); transform: translateX(-50%); font-size: 16px; line-height: 24px; color: var(--text-2); animation: launch-admin 0.3s ease 0.25s both; }
-@keyframes launch-admin { from { opacity: 0; } to { opacity: 1; } }
+.launch span { position: absolute; left: 50%; top: calc(50% + 66px); transform: translateX(-50%); font-size: 16px; line-height: 24px; color: var(--text-2); }
 .space:disabled { opacity: 0.42; cursor: default; }

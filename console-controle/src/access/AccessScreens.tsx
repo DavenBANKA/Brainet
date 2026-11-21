@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 're
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Check, CircleAlert, CircleCheck, Folder, Link2, LockKeyhole, Mail, MessagesSquare, Shield, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { api, authToken, clearToken, login, logout, verifyCode, type Admin, type ApiError } from '../lib/api'
-import { Button, Checkbox, CodeInput, Field, LinkButton, Lucide, PasswordField, Spinner, useCountdown, useCanvasScale } from '../components/ui'
+import { Button, Checkbox, CodeInput, Field, LinkButton, Lucide, PasswordField, Spinner, useCountdown } from '../components/ui'
 
 const LAST_EMAIL = 'brainet_admin_email'
 const SUPPORT_MAIL = 'mailto:support@brainet.com'
@@ -16,9 +16,9 @@ export const lastEmail = () => localStorage.getItem(LAST_EMAIL) || ''
 
 /* ------------------------------------------------------------------ */
 export function AccessLayout({ children, subtitle = 'Administration · Accès sécurisé' }: { children: ReactNode; subtitle?: string }) {
-  const scaleStyle = useCanvasScale()
+  // Écrans d’accès à l’échelle 1:1 du Figma (pas de réduction) : logo, textes et champs gardent leurs tailles exactes.
   return (
-    <main className="access" style={scaleStyle}>
+    <main className="access">
       <div className="access__brand">
         <img src={`${import.meta.env.BASE_URL}brand/figma/logo-officiel.png`} alt="" />
         <p>Brainet Admin<small>{subtitle}</small></p>

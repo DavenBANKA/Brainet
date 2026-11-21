@@ -8,7 +8,8 @@ import { Reels } from './reels/Reels'
 import { Messages, type MessagesView } from './messages/Messages'
 import { msgStates, viewerStates } from '../features/messages/messageStates'
 import { MessageViewer } from './messages/MessageViewer'
-import { Groups } from './groups/Groups'
+import { Groups, type GroupsView } from './groups/Groups'
+import { grpStates } from '../features/groups/groupStates'
 import { Communities } from './communities/Communities'
 import { Create, type CreateView } from './create/Create'
 import { createStates } from '../features/create/createStatus'
@@ -99,14 +100,14 @@ export const screens: Record<number, ScreenEntry> = {
     },
   },
   44: { title: 'Menu de conversation', component: () => <Messages view="menu" />, states: msgScreenStates('menu') },
-  45: { title: 'Groupes privés', component: () => <Groups /> },
-  46: { title: 'Créer un groupe', component: () => <Groups view="create" /> },
-  47: { title: 'Discussion de groupe', component: () => <Groups view="chat" /> },
-  48: { title: 'Informations du groupe', component: () => <Groups view="info" /> },
-  49: { title: 'Ajouter des membres', component: () => <Groups view="add" /> },
-  50: { title: 'Inviter par e-mail', component: () => <Groups view="invite" /> },
-  51: { title: 'Paramètres du groupe', component: () => <Groups view="settings" /> },
-  52: { title: 'Quitter le groupe', component: () => <Groups view="leave" /> },
+  45: { title: 'Groupes privés', component: () => <Groups />, states: grpScreenStates('empty') },
+  46: { title: 'Créer un groupe', component: () => <Groups view="create" />, states: grpScreenStates('create') },
+  47: { title: 'Discussion de groupe', component: () => <Groups view="chat" />, states: grpScreenStates('chat') },
+  48: { title: 'Informations du groupe', component: () => <Groups view="info" />, states: grpScreenStates('info') },
+  49: { title: 'Ajouter des membres', component: () => <Groups view="add" />, states: grpScreenStates('add') },
+  50: { title: 'Inviter par e-mail', component: () => <Groups view="invite" />, states: grpScreenStates('invite') },
+  51: { title: 'Paramètres du groupe', component: () => <Groups view="settings" />, states: grpScreenStates('settings') },
+  52: { title: 'Quitter le groupe', component: () => <Groups view="leave" />, states: grpScreenStates('leave') },
   53: { title: 'Communautés', component: () => <Communities /> },
   54: { title: 'Créer une communauté', component: () => <Communities view="create" /> },
   55: { title: 'Découvrir la communauté', component: () => <Communities view="discover" /> },
@@ -137,4 +138,8 @@ function createScreenStates(view: CreateView): Record<string, ComponentType> {
 
 function msgScreenStates(view: MessagesView) {
   return Object.fromEntries(Object.keys(msgStates[view] ?? {}).map((s) => [s, () => <Messages view={view} state={s} />]))
+}
+
+function grpScreenStates(view: GroupsView) {
+  return Object.fromEntries(Object.keys(grpStates[view] ?? {}).map((s) => [s, () => <Groups view={view} state={s} />]))
 }

@@ -1502,3 +1502,411 @@
     padding-bottom: 72px;
   }
 }
+
+/* ── États (chargement, erreur, vide) ── */
+.bn-grp [hidden] {
+  display: none !important;
+}
+
+fieldset.bn-grp-composer {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bn-grp-composer.is-disabled .bn-grp-icon,
+.bn-grp-composer.is-disabled input::placeholder {
+  color: var(--etat-desactive);
+}
+
+.bn-grp-glyph {
+  display: block;
+  color: var(--texte-secondaire);
+}
+
+.bn-grp-glyph--error {
+  color: var(--etat-erreur);
+}
+
+.bn-grp-state {
+  position: absolute;
+  width: 420px;
+  height: 160px;
+}
+
+.bn-grp-state > * {
+  position: absolute;
+}
+
+.bn-grp-state > .bn-grp-glyph {
+  top: 20px;
+  left: 198px;
+}
+
+.bn-grp-state__title {
+  top: 60px;
+  left: 16px;
+  width: 388px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 28px;
+  text-align: center;
+}
+
+.bn-grp-state__text {
+  top: 98px;
+  left: 20px;
+  width: 380px;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 19px;
+  text-align: center;
+}
+
+.bn-grp-list-state {
+  top: 228px;
+  left: 220px;
+}
+
+.bn-grp-list-retry {
+  position: absolute;
+  top: 400px;
+  left: 240px;
+  width: 300px;
+}
+
+.bn-grp-denied__state {
+  top: 182px;
+  left: 500px;
+}
+
+.bn-grp-denied__back {
+  position: absolute;
+  top: 382px;
+  left: 600px;
+  width: 220px;
+}
+
+.bn-grp-chat__state {
+  top: 180px;
+  left: 0;
+}
+
+.bn-grp-chat__readonly {
+  top: 846px;
+  left: 0;
+  width: 632px;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bn-grp-info__state {
+  top: 640px;
+  left: 24px;
+}
+
+/* W-046 — étape 2 · Membres */
+.bn-grp-step2__search {
+  top: 150px;
+  left: 24px;
+  width: 584px;
+}
+
+.bn-grp-step2__chips {
+  top: 228px;
+  left: 24px;
+}
+
+.bn-grp-step2__count {
+  top: 284px;
+  left: 24px;
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-grp-step2.is-none .bn-grp-step2__count {
+  top: 228px;
+}
+
+.bn-grp-step2__list,
+.bn-grp-add__list--picked {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 584px;
+}
+
+.bn-grp-step2__list {
+  top: 312px;
+  left: 24px;
+}
+
+.bn-grp-step2.is-none .bn-grp-step2__list {
+  top: 272px;
+}
+
+.bn-grp-step2__back,
+.bn-grp-step2__submit {
+  top: 636px;
+}
+
+.bn-grp-step2__back {
+  left: 24px;
+  width: 100px;
+}
+
+.bn-grp-step2__submit {
+  left: 140px;
+  width: 468px;
+}
+
+.bn-grp-step2.is-error .bn-grp-step2__search {
+  top: 340px;
+}
+
+.bn-grp-step2.is-error .bn-grp-step2__chips {
+  top: 420px;
+}
+
+.bn-grp-step2.is-error .bn-grp-step2__count {
+  top: 476px;
+}
+
+.bn-grp-step2.is-error .bn-grp-step2__list {
+  top: 504px;
+}
+
+.bn-grp-step2.is-error .bn-grp-step2__back,
+.bn-grp-step2.is-error .bn-grp-step2__submit {
+  top: 796px;
+}
+
+.bn-grp-step2__error {
+  top: 752px;
+  left: 24px;
+  width: 584px;
+  color: var(--etat-erreur);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-grp-kept {
+  left: 24px;
+  width: 584px;
+  border: 1px solid var(--contour-18);
+  border-radius: 8px;
+}
+
+.bn-grp-kept > * {
+  position: absolute;
+  left: 13px;
+  width: 556px;
+}
+
+.bn-grp-kept span {
+  top: 6px;
+  color: var(--texte-secondaire);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.bn-grp-kept strong {
+  top: 27px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.bn-grp-step2__name {
+  top: 150px;
+  height: 56px;
+}
+
+.bn-grp-step2__desc {
+  top: 226px;
+  height: 88px;
+}
+
+.bn-grp-chips {
+  width: 584px;
+  height: 44px;
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  white-space: pre;
+}
+
+.bn-grp-chips button {
+  margin: 0 14px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bn-grp-pick.is-on {
+  background: var(--etat-selection);
+}
+
+.bn-grp-pick__mark {
+  position: absolute;
+  top: 26px;
+  left: 288px;
+  display: flex;
+}
+
+/* W-049 — ajout */
+.bn-grp-add__state {
+  top: 231px;
+  left: 23px;
+}
+
+.bn-grp-add__chips {
+  top: 193px;
+  left: 23px;
+  width: 512px;
+}
+
+.bn-grp-add__list--picked {
+  top: 257px;
+  width: 512px;
+  gap: 12px;
+}
+
+.bn-grp-add__list--picked ~ .bn-grp-add__note {
+  top: 441px;
+}
+
+.bn-grp-feedback {
+  top: 543px;
+  left: 23px;
+  width: 512px;
+  padding-left: 32px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-grp-feedback .bn-grp-glyph {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  color: var(--texte-principal);
+}
+
+.bn-grp-add__done {
+  top: 601px;
+  left: 23px;
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-grp-invite__error {
+  top: 255px;
+  left: 23px;
+  width: 512px;
+  color: var(--etat-erreur);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bn-grp-leave__status {
+  top: 215px;
+  left: 23px;
+  width: 512px;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bn-grp-leave__status.is-error {
+  color: var(--etat-erreur);
+}
+
+.bn-grp-settings__error {
+  top: 830px;
+  left: 24px;
+  width: 584px;
+  color: var(--etat-erreur);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-grp-action--focus:disabled {
+  border-width: 1px;
+}
+
+/* États — téléphone : blocs en flux, pleine largeur */
+@media (max-width: 819px) {
+  .bn-grp-state {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    padding: 20px 16px;
+  }
+
+  .bn-grp-state > *,
+  .bn-grp-kept > *,
+  .bn-grp-pick__mark {
+    position: static;
+    width: auto;
+  }
+
+  .bn-grp-list-retry,
+  .bn-grp-denied__back,
+  .bn-grp-step2__search,
+  .bn-grp-step2__chips,
+  .bn-grp-step2__list,
+  .bn-grp-step2__back,
+  .bn-grp-step2__submit,
+  .bn-grp-kept,
+  .bn-grp-chips,
+  .bn-grp-add__list--picked {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+
+  .bn-grp-kept {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 13px 12px;
+  }
+
+  .bn-grp-pick {
+    display: grid;
+    grid-template-columns: 40px 1fr 20px;
+    align-items: center;
+    gap: 0 12px;
+    padding: 14px 8px;
+  }
+
+  .bn-grp-pick .bn-grp-member__role {
+    display: none;
+  }
+
+  .bn-grp-denied {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .bn-grp-list-retry,
+  .bn-grp-denied__back,
+  .bn-grp-step2__back,
+  .bn-grp-step2__submit {
+    height: 44px;
+  }
+}

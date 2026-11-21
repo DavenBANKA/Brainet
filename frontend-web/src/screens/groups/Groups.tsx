@@ -1,10 +1,11 @@
-import { ArrowRight, Bell, Ellipsis, Info, Lock, Mic, Paperclip, Plus, Search, Smile, X } from 'lucide-react'
+import { ArrowRight, Bell, Check, Ellipsis, Info, Lock, Mic, Paperclip, Plus, Search, Smile, X } from 'lucide-react'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { AppLayout } from '../../layout/AppLayout'
 import { Icon } from '../../ui/Icon'
 import { useFocusTrap } from '../../ui/useFocusTrap'
 import { eligiblePeople, groupMembers, groups, permissionChoices, permissionQuestions } from '../../data/groups'
+import { grpStates, type GrpBlock, type GrpIcon, type GrpState } from '../../features/groups/groupStates'
 import '../../features/groups/groups.css'
 
 export type GroupsView = 'empty' | 'create' | 'chat' | 'info' | 'add' | 'invite' | 'settings' | 'leave'
@@ -32,8 +33,8 @@ function Spaces() {
   )
 }
 
-function GroupList() {
-  const [q, setQ] = useState('')
+function GroupList({ query, hideRows }: { query?: string; hideRows?: boolean }) {
+  const [q, setQ] = useState(query ?? '')
   const list = groups.filter((g) => g.name.toLocaleLowerCase('fr').includes(q.trim().toLocaleLowerCase('fr')))
   return (
     <section className="bn-grp-list" aria-label="Groupes privés">
@@ -45,8 +46,8 @@ function GroupList() {
         <Icon icon={Search} size={20} />
         <input type="search" placeholder="Rechercher un groupe" aria-label="Rechercher un groupe" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
-      <ul className="bn-grp-list__rows">
-        {list.map((g, i) => (
+      <ul className="bn-grp-list__rows" hidden={hideRows}>
+        {(hideRows ? [] : list).map((g, i) => (
           <li key={g.id}>
             <Link to={`/messages/groupes/${g.id}`} className={'bn-grp-row' + (i === 0 ? ' is-selected' : '')} aria-current={i === 0 ? 'page' : undefined}>
               <span className="bn-grp-avatar" aria-hidden="true">
@@ -103,14 +104,126 @@ function Modal({ title, height, onClose, children }: { title: string; height: nu
   )
 }
 
+const GLYPHS: Record<GrpIcon, string> = {
+  lock: 'M5.55 10.8145V4.62097C10.35 -0.540323 15.15 -0.540323 19.95 4.62097V10.8145M0.75 10.8145H24.75V24.75H0.75V10.8145Z',
+  info: 'M12.75 11.25V18.75M12.75 5.25V6.75M12.75 0.75a12 12 0 1 1 0 24a12 12 0 1 1 0 -24Z',
+  error: 'M12.75 8.25V14.25M12.75 18.75V20.25M12.75 0.75L24.75 24.75H0.750001L12.75 0.75Z',
+}
+
+/** Icônes « Icône / lock · info · error » du Figma (24 px, trait 1,5). */
+function Glyph24({ icon, size = 24 }: { icon: GrpIcon; size?: number }) {
+  return (
+    <svg className={'bn-grp-glyph bn-grp-glyph--' + icon} width={size} height={size} viewBox="0.75 0.75 24 24" fill="none" overflow="visible" aria-hidden="true">
+      <path d={GLYPHS[icon]} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** Composants « État vide / Chargement / Erreur — Default » (420 × 160, contenu centré sur 210). */
+function StateBlock({ b, className }: { b: GrpBlock; className: string }) {
+  return (
+    <div className={'bn-grp-state ' + className} role={b.icon === 'error' ? 'alert' : 'status'}>
+      <Glyph24 icon={b.icon} />
+      <p className="bn-grp-state__title">{b.title}</p>
+      <p className="bn-grp-state__text">{b.text}</p>
+    </div>
+  )
+}
+
+function Chips({ names, className }: { names: string[]; className: string }) {
+  return (
+    <p className={'bn-grp-chips ' + className}>
+      {names.map((n) => (
+        <button key={n} type="button" aria-label={`Retirer ${n}`}>
+          {n}
+          {'  ×'}
+        </button>
+      ))}
+    </p>
+  )
+}
+
+function PickRow({ initials, name, handle, on, role, className }: { initials: string; name: string; handle: string; on: boolean; role?: string; className?: string }) {
+  return (
+    <li className={'bn-grp-member bn-grp-pick' + (on ? ' is-on' : '') + (className ? ' ' + className : '')}>
+      <span className="bn-grp-avatar" aria-hidden="true">
+        {initials}
+      </span>
+      <span className="bn-grp-member__name">{name}</span>
+      <span className="bn-grp-member__handle">@{handle}</span>
+      <span className="bn-grp-pick__mark" aria-hidden="true">
+        <Icon icon={on ? Check : Plus} size={20} tight />
+      </span>
+      {role ? <span className="bn-grp-member__role">{role}</span> : null}
+    </li>
+  )
+}
+
+/** W-046 — étape 2 · Membres (états). */
+function CreateMembers({ mode, onBack }: { mode: 'none' | 'loading' | 'error'; onBack: () => void }) {
+  const picked = mode !== 'none'
+  const rows = [
+    { initials: 'A', name: 'Ama', handle: 'amam', on: picked },
+    { initials: 'K', name: 'Koffi', handle: 'koffi', on: picked },
+    { initials: 'S', name: 'Sena', handle: 'sena', on: false },
+  ]
+  return (
+    <div className={'bn-grp-form bn-grp-step2 is-' + mode}>
+      <h2 id="grp-title" className="bn-grp-h1">
+        Créer un groupe
+      </h2>
+      <p className="bn-grp-create__step">2 · Membres</p>
+      <p className="bn-grp-create__owner">Camille Laurent · @camille.laurent · Responsable</p>
+      {mode === 'error' ? (
+        <>
+          <div className="bn-grp-kept bn-grp-step2__name">
+            <span>Nom du groupe</span>
+            <strong>Atelier créatif</strong>
+          </div>
+          <div className="bn-grp-kept bn-grp-step2__desc">
+            <span>Description (facultative)</span>
+            <strong>Un espace privé pour partager nos idées et références.</strong>
+          </div>
+        </>
+      ) : null}
+      <label className="bn-grp-search bn-grp-step2__search">
+        <Icon icon={Search} size={20} />
+        <input type="search" placeholder="Rechercher une personne" aria-label="Rechercher une personne" />
+      </label>
+      {picked ? <Chips names={['Ama', 'Koffi']} className="bn-grp-step2__chips" /> : null}
+      <p className="bn-grp-step2__count" aria-live="polite">
+        {picked ? '2 membres sélectionnés' : 'Aucun membre sélectionné'}
+      </p>
+      <ul className="bn-grp-step2__list">
+        {rows.map((r) => (
+          <PickRow key={r.name} {...r} role="Membre" />
+        ))}
+      </ul>
+      {mode === 'error' ? (
+        <p className="bn-grp-step2__error" role="alert">
+          Création impossible. Atelier créatif, description et 2 sélections conservés.
+        </p>
+      ) : null}
+      <button type="button" className="bn-grp-action bn-grp-action--focus bn-grp-step2__back" onClick={onBack}>
+        Retour
+      </button>
+      <button type="button" className={'bn-grp-action bn-grp-step2__submit' + (mode === 'error' ? ' bn-grp-action--primary' : '')} disabled={mode !== 'error'}>
+        {mode === 'error' ? 'Réessayer' : mode === 'loading' ? 'Création en cours…' : 'Créer le groupe'}
+      </button>
+    </div>
+  )
+}
+
 /** Groupes privés (W-045 → W-052). */
-export function Groups({ view = 'empty' }: { view?: GroupsView }) {
+export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: string }) {
+  const st: GrpState = (state && grpStates[view]?.[state]) || {}
   const navigate = useNavigate()
   const back = useCallback(() => navigate('/messages/groupes/atelier-creatif/infos'), [navigate])
   const [added, setAdded] = useState<string[]>([])
   const [email, setEmail] = useState('contact@example.com')
-  const [perms, setPerms] = useState<Record<string, string>>(Object.fromEntries(permissionQuestions.map((p) => [p.id, p.value])))
+  const [perms, setPerms] = useState<Record<string, string>>(Object.fromEntries(permissionQuestions.map((p) => [p.id, st.pending && view === 'settings' && p.id === 'send' ? 'admins' : p.value])))
   const [dirty, setDirty] = useState(false)
+  const toGroups = useCallback(() => navigate('/messages/groupes'), [navigate])
   const [status, setStatus] = useState('')
 
   const wideList = view === 'empty'
@@ -118,7 +231,27 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
     <AppLayout section="messages" variant="messages" navTone="groups">
       <div className={'bn-grp' + (wideList ? ' bn-grp--wide' : '')}>
         <Spaces />
-        {view !== 'leave' ? <GroupList /> : null}
+        {view !== 'leave' && !st.denied ? <GroupList query={view === 'empty' ? st.query : undefined} hideRows={view === 'empty' && !!state} /> : null}
+
+        {st.denied && st.block ? (
+          <section className="bn-grp-denied" aria-label="Accès refusé">
+            <StateBlock b={st.block} className="bn-grp-denied__state" />
+            <button type="button" className="bn-grp-action bn-grp-action--primary bn-grp-denied__back" onClick={toGroups}>
+              {st.action}
+            </button>
+          </section>
+        ) : null}
+
+        {view === 'empty' && st.block ? (
+          <>
+            <StateBlock b={st.block} className="bn-grp-list-state" />
+            {st.action ? (
+              <button type="button" className="bn-grp-action bn-grp-action--primary bn-grp-list-retry" onClick={() => window.location.reload()}>
+                {st.action}
+              </button>
+            ) : null}
+          </>
+        ) : null}
 
         {view === 'empty' ? (
           <div className="bn-grp-empty">
@@ -128,7 +261,13 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
           </div>
         ) : null}
 
-        {view === 'create' ? (
+        {view === 'create' && st.members ? (
+          <section className="bn-grp-main" aria-labelledby="grp-title">
+            <CreateMembers mode={st.members} onBack={() => navigate('/messages/groupes/nouveau')} />
+          </section>
+        ) : null}
+
+        {view === 'create' && !st.members ? (
           <section className="bn-grp-main" aria-labelledby="grp-title">
             <div className="bn-grp-form">
               <h2 id="grp-title" className="bn-grp-h1">
@@ -157,7 +296,7 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
           </section>
         ) : null}
 
-        {view === 'chat' || view === 'add' || view === 'invite' ? (
+        {(view === 'chat' || view === 'add' || view === 'invite') && !st.denied ? (
           <section className="bn-grp-main" aria-labelledby="grp-title">
             <div className="bn-grp-chat">
               <span className="bn-grp-avatar" aria-hidden="true">
@@ -173,9 +312,10 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
               <button type="button" className="bn-grp-icon bn-grp-chat__menu" aria-label="Options du groupe">
                 <Icon icon={Ellipsis} size={20} />
               </button>
+              {view === 'chat' && st.block ? <StateBlock b={st.block} className="bn-grp-chat__state" /> : null}
               {view === 'chat' ? (
                 <>
-                  <div className="bn-grp-history" role="log" aria-label="Historique du groupe">
+                  <div className="bn-grp-history" role="log" aria-label="Historique du groupe" hidden={!!st.block}>
                     <div className="bn-grp-msg">
                       <span className="bn-grp-avatar bn-grp-avatar--32" aria-hidden="true">
                         A
@@ -216,11 +356,16 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
                     <img className="bn-grp-media" src="/media/groupes/references.jpg" width={180} height={72} alt="Références partagées par Ama" />
                     <p className="bn-grp-media__caption">Références.jpg · partagé par Ama</p>
                   </div>
-                  <div className="bn-grp-composer">
+                  {st.readOnly ? (
+                    <p className="bn-grp-chat__readonly" role="status">
+                      Votre rôle Membre ne permet pas d’envoyer des messages.
+                    </p>
+                  ) : null}
+                  <fieldset className={'bn-grp-composer' + (st.readOnly ? ' is-disabled' : '')} disabled={st.readOnly}>
                     <button type="button" className="bn-grp-icon bn-grp-composer__attach" aria-label="Joindre un fichier">
                       <Icon icon={Paperclip} size={20} />
                     </button>
-                    <input placeholder="Écrivez un message…" aria-label="Écrivez un message" />
+                    <input placeholder={st.readOnly ? 'Envoi désactivé pour votre rôle' : 'Écrivez un message…'} aria-label="Écrivez un message" />
                     <button type="button" className="bn-grp-icon bn-grp-composer__emoji" aria-label="Émoji">
                       <Icon icon={Smile} size={20} />
                     </button>
@@ -230,14 +375,14 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
                     <button type="button" className="bn-grp-icon bn-grp-composer__send" aria-label="Envoyer">
                       <Icon icon={ArrowRight} size={20} />
                     </button>
-                  </div>
+                  </fieldset>
                 </>
               ) : null}
             </div>
           </section>
         ) : null}
 
-        {view === 'info' ? (
+        {view === 'info' && !st.denied ? (
           <section className="bn-grp-main" aria-labelledby="grp-title">
             <div className="bn-grp-form">
               <h2 id="grp-title" className="bn-grp-h1">
@@ -268,9 +413,10 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
                 </label>
                 <label className="bn-grp-search bn-grp-info__search2">
                   <Icon icon={Search} size={20} />
-                  <input type="search" placeholder="Rechercher un membre" aria-label="Rechercher un membre" />
+                  <input type="search" placeholder="Rechercher un membre" aria-label="Rechercher un membre" defaultValue={st.query} />
                 </label>
-                <ul className="bn-grp-members">
+                {st.block ? <StateBlock b={st.block} className="bn-grp-info__state" /> : null}
+                <ul className="bn-grp-members" hidden={!!st.block}>
                   {groupMembers.map((m) => (
                     <li key={m.id} className="bn-grp-member">
                       <span className="bn-grp-avatar" aria-hidden="true">
@@ -295,7 +441,7 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
           </section>
         ) : null}
 
-        {view === 'settings' ? (
+        {view === 'settings' && !st.denied ? (
           <section className="bn-grp-main" aria-labelledby="grp-title">
             <div className="bn-grp-form">
               <h2 id="grp-title" className="bn-grp-h1">
@@ -311,7 +457,7 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
                   <input type="file" accept="image/*" className="sr-only" />
                 </label>
                 <div className="bn-grp-settings__name">
-                  <Field label="Nom du groupe" value="Atelier créatif" />
+                  <Field label="Nom du groupe" value={st.pending ? 'Atelier créatif — Références' : 'Atelier créatif'} />
                 </div>
                 <div className="bn-grp-settings__desc">
                   <Field label="Description (facultative)" value="Un espace privé pour partager nos idées et références." tall />
@@ -343,11 +489,21 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
                 </button>
                 <p className="bn-grp-settings__note">Actions réservées au Responsable.</p>
               </div>
+              {st.pending === 'error' ? (
+                <p className="bn-grp-settings__error" role="alert">
+                  Enregistrement impossible. Vos modifications sont conservées.
+                </p>
+              ) : null}
               <button type="button" className="bn-grp-action bn-grp-settings__cancel" onClick={back}>
                 Annuler
               </button>
-              <button type="button" className="bn-grp-action bn-grp-settings__save" disabled={!dirty} onClick={() => setStatus('Paramètres enregistrés.')}>
-                Enregistrer
+              <button
+                type="button"
+                className={'bn-grp-action bn-grp-settings__save' + (st.pending === 'error' ? ' bn-grp-action--primary' : '')}
+                disabled={st.pending === 'loading' || (!st.pending && !dirty)}
+                onClick={() => setStatus('Paramètres enregistrés.')}
+              >
+                {st.pending === 'loading' ? 'Enregistrement…' : st.pending === 'error' ? 'Réessayer' : 'Enregistrer'}
               </button>
             </div>
           </section>
@@ -357,40 +513,78 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
           <Modal title="Ajouter des membres" height={690} onClose={back}>
             <label className="bn-grp-search bn-grp-add__search">
               <Icon icon={Search} size={20} />
-              <input type="search" placeholder="Rechercher une personne" aria-label="Rechercher une personne" />
+              <input type="search" placeholder="Rechercher une personne" aria-label="Rechercher une personne" defaultValue={st.query} />
             </label>
             <p className="bn-grp-add__count" aria-live="polite">
-              {added.length ? `${added.length} personne${added.length > 1 ? 's' : ''} sélectionnée${added.length > 1 ? 's' : ''}` : 'Aucune personne sélectionnée'}
+              {st.adding === 'loading'
+                ? '2 personnes sélectionnées'
+                : st.adding === 'partial'
+                  ? '1 personne sélectionnée · Malik ajouté'
+                  : added.length
+                    ? `${added.length} personne${added.length > 1 ? 's' : ''} sélectionnée${added.length > 1 ? 's' : ''}`
+                    : 'Aucune personne sélectionnée'}
             </p>
-            <ul className="bn-grp-add__list">
-              {eligiblePeople.map((p) => {
-                const on = added.includes(p.id)
-                return (
-                  <li key={p.id} className="bn-grp-member">
-                    <span className="bn-grp-avatar" aria-hidden="true">
-                      {p.initials}
-                    </span>
-                    <span className="bn-grp-member__name">{p.name}</span>
-                    <span className="bn-grp-member__handle">@{p.handle}</span>
-                    <button
-                      type="button"
-                      className="bn-grp-icon bn-grp-add__toggle"
-                      aria-pressed={on}
-                      aria-label={on ? `Retirer ${p.name}` : `Ajouter ${p.name}`}
-                      onClick={() => setAdded((a) => (on ? a.filter((x) => x !== p.id) : [...a, p.id]))}
-                    >
-                      <Icon icon={on ? X : Plus} size={20} />
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-            <p className="bn-grp-add__note">Personnes connues ne faisant pas partie de ce groupe.</p>
+            {st.block ? <StateBlock b={st.block} className="bn-grp-add__state" /> : null}
+            {st.adding ? (
+              <>
+                <Chips names={st.adding === 'loading' ? ['Malik', 'Inès'] : ['Inès']} className="bn-grp-add__chips" />
+                <ul className="bn-grp-add__list bn-grp-add__list--picked">
+                  {eligiblePeople
+                    .filter((p) => st.adding === 'loading' || p.id === 'ines')
+                    .map((p) => (
+                      <PickRow key={p.id} initials={p.initials} name={p.name} handle={p.handle} on />
+                    ))}
+                </ul>
+                <p className="bn-grp-add__note">Personnes connues ne faisant pas partie de ce groupe.</p>
+              </>
+            ) : null}
+            {!state ? (
+              <>
+                <ul className="bn-grp-add__list">
+                  {eligiblePeople.map((p) => {
+                    const on = added.includes(p.id)
+                    return (
+                      <li key={p.id} className="bn-grp-member">
+                        <span className="bn-grp-avatar" aria-hidden="true">
+                          {p.initials}
+                        </span>
+                        <span className="bn-grp-member__name">{p.name}</span>
+                        <span className="bn-grp-member__handle">@{p.handle}</span>
+                        <button
+                          type="button"
+                          className="bn-grp-icon bn-grp-add__toggle"
+                          aria-pressed={on}
+                          aria-label={on ? `Retirer ${p.name}` : `Ajouter ${p.name}`}
+                          onClick={() => setAdded((a) => (on ? a.filter((x) => x !== p.id) : [...a, p.id]))}
+                        >
+                          <Icon icon={on ? X : Plus} size={20} />
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+                <p className="bn-grp-add__note">Personnes connues ne faisant pas partie de ce groupe.</p>
+              </>
+            ) : null}
+            {st.adding === 'partial' ? (
+              <>
+                <p className="bn-grp-feedback" role="alert">
+                  <Glyph24 icon="error" size={20} />
+                  Inès n’a pas été ajoutée. Réessayez plus tard.
+                </p>
+                <p className="bn-grp-add__done">Malik ajouté. Inès reste sélectionnée pour réessayer.</p>
+              </>
+            ) : null}
             <button type="button" className="bn-grp-action bn-grp-action--focus bn-grp-modal__cancel" data-autofocus onClick={back}>
               Annuler
             </button>
-            <button type="button" className="bn-grp-action bn-grp-add__submit" disabled={!added.length} onClick={back}>
-              Ajouter
+            <button
+              type="button"
+              className={'bn-grp-action bn-grp-add__submit' + (st.adding === 'partial' ? ' bn-grp-action--primary' : '')}
+              disabled={st.adding !== 'partial' && (!!state || !added.length)}
+              onClick={back}
+            >
+              {st.adding === 'loading' ? 'Ajout en cours…' : st.adding === 'partial' ? 'Réessayer pour Inès' : 'Ajouter'}
             </button>
           </Modal>
         ) : null}
@@ -405,20 +599,45 @@ export function Groups({ view = 'empty' }: { view?: GroupsView }) {
             <button type="button" className="bn-grp-action bn-grp-action--focus bn-grp-invite__cancel" data-autofocus onClick={back}>
               Annuler
             </button>
-            <button type="button" className="bn-grp-action bn-grp-action--primary bn-grp-invite__send" disabled={!/^\S+@\S+\.\S+$/.test(email)} onClick={back}>
-              Envoyer l’invitation
+            {st.pending === 'error' ? (
+              <p className="bn-grp-invite__error" role="alert">
+                L’invitation n’a pas été envoyée. L’adresse est conservée.
+              </p>
+            ) : null}
+            <button
+              type="button"
+              className="bn-grp-action bn-grp-action--primary bn-grp-invite__send"
+              disabled={st.pending === 'loading' || !/^\S+@\S+\.\S+$/.test(email)}
+              onClick={back}
+            >
+              {st.pending === 'loading' ? 'Envoi en cours…' : st.pending === 'error' ? 'Réessayer' : 'Envoyer l’invitation'}
             </button>
           </Modal>
         ) : null}
 
         {view === 'leave' ? (
-          <Modal title="Quitter ce groupe ?" height={420} onClose={() => navigate('/messages/groupes/atelier-creatif')}>
-            <p className="bn-grp-leave__text">Vous ne pourrez plus consulter ni envoyer de nouveaux messages, sauf si vous êtes invité de nouveau.</p>
-            <button type="button" className="bn-grp-action bn-grp-action--focus bn-grp-modal__cancel bn-grp-leave__cancel" data-autofocus onClick={() => navigate('/messages/groupes/atelier-creatif')}>
+          <Modal title={st.remove ? 'Retirer @koffi du groupe ?' : 'Quitter ce groupe ?'} height={420} onClose={() => navigate('/messages/groupes/atelier-creatif')}>
+            <p className="bn-grp-leave__text">
+              {st.remove
+                ? 'Cette personne perdra l’accès aux nouveaux messages du groupe.'
+                : 'Vous ne pourrez plus consulter ni envoyer de nouveaux messages, sauf si vous êtes invité de nouveau.'}
+            </p>
+            {st.pending ? (
+              <p className={'bn-grp-leave__status' + (st.pending === 'error' ? ' is-error' : '')} role={st.pending === 'error' ? 'alert' : 'status'}>
+                {st.pending === 'loading' ? 'Action en cours…' : st.remove ? 'Le retrait n’a pas abouti. Réessayez.' : 'Vous n’avez pas quitté le groupe. Réessayez.'}
+              </p>
+            ) : null}
+            <button
+              type="button"
+              className="bn-grp-action bn-grp-action--focus bn-grp-modal__cancel bn-grp-leave__cancel"
+              data-autofocus
+              disabled={st.pending === 'loading'}
+              onClick={() => navigate('/messages/groupes/atelier-creatif')}
+            >
               Annuler
             </button>
-            <button type="button" className="bn-grp-action bn-grp-action--danger bn-grp-leave__confirm" onClick={() => navigate('/messages/groupes')}>
-              Quitter
+            <button type="button" className="bn-grp-action bn-grp-action--danger bn-grp-leave__confirm" disabled={st.pending === 'loading'} onClick={() => navigate('/messages/groupes')}>
+              {st.pending === 'loading' ? 'En cours…' : st.remove ? 'Retirer' : 'Quitter'}
             </button>
           </Modal>
         ) : null}

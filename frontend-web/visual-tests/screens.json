@@ -2333,5 +2333,323 @@
     "path": "/screen/44?etat=erreur-supprimer-echec&theme=light",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W045-etat-vide-aucun-resultat-1440",
+    "path": "/screen/45?etat=etat-vide-aucun-resultat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W045-etat-vide-aucun-groupe-1440",
+    "path": "/screen/45?etat=etat-vide-aucun-groupe",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W045-chargement-1440",
+    "path": "/screen/45?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W045-erreur-1440",
+    "path": "/screen/45?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W046-etat-vide-aucun-membre-1440",
+    "path": "/screen/46?etat=etat-vide-aucun-membre",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W046-chargement-creation-en-cours-1440",
+    "path": "/screen/46?etat=chargement-creation-en-cours",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W046-erreur-echec-1440",
+    "path": "/screen/46?etat=erreur-echec",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W047-etat-vide-aucun-message-1440",
+    "path": "/screen/47?etat=etat-vide-aucun-message",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W047-etat-vide-aucun-droit-decriture-1440",
+    "path": "/screen/47?etat=etat-vide-aucun-droit-decriture",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W047-erreur-groupe-inaccessible-1440",
+    "path": "/screen/47?etat=erreur-groupe-inaccessible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W048-etat-vide-aucun-resultat-1440",
+    "path": "/screen/48?etat=etat-vide-aucun-resultat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W048-chargement-1440",
+    "path": "/screen/48?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W048-erreur-groupe-inaccessible-1440",
+    "path": "/screen/48?etat=erreur-groupe-inaccessible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W049-etat-vide-aucun-resultat-1440",
+    "path": "/screen/49?etat=etat-vide-aucun-resultat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W049-chargement-ajout-en-cours-1440",
+    "path": "/screen/49?etat=chargement-ajout-en-cours",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W049-erreur-echec-partiel-1440",
+    "path": "/screen/49?etat=erreur-echec-partiel",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W050-chargement-envoi-1440",
+    "path": "/screen/50?etat=chargement-envoi",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W050-erreur-echec-1440",
+    "path": "/screen/50?etat=erreur-echec",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W051-chargement-enregistrement-1440",
+    "path": "/screen/51?etat=chargement-enregistrement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W051-erreur-echec-1440",
+    "path": "/screen/51?etat=erreur-echec",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W051-erreur-permissions-insuffisantes-1440",
+    "path": "/screen/51?etat=erreur-permissions-insuffisantes",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W052-chargement-action-en-cours-quitter-1440",
+    "path": "/screen/52?etat=chargement-action-en-cours-quitter",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W052-chargement-action-en-cours-retirer-1440",
+    "path": "/screen/52?etat=chargement-action-en-cours-retirer",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W052-erreur-quitter-1440",
+    "path": "/screen/52?etat=erreur-quitter",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W052-erreur-retirer-1440",
+    "path": "/screen/52?etat=erreur-retirer",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W045-etat-vide-aucun-resultatL-1440",
+    "path": "/screen/45?etat=etat-vide-aucun-resultat&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W045-etat-vide-aucun-groupeL-1440",
+    "path": "/screen/45?etat=etat-vide-aucun-groupe&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W045-chargementL-1440",
+    "path": "/screen/45?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W045-erreurL-1440",
+    "path": "/screen/45?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W046-etat-vide-aucun-membreL-1440",
+    "path": "/screen/46?etat=etat-vide-aucun-membre&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W046-chargement-creation-en-coursL-1440",
+    "path": "/screen/46?etat=chargement-creation-en-cours&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W046-erreur-echecL-1440",
+    "path": "/screen/46?etat=erreur-echec&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W047-etat-vide-aucun-messageL-1440",
+    "path": "/screen/47?etat=etat-vide-aucun-message&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W047-etat-vide-aucun-droit-decritureL-1440",
+    "path": "/screen/47?etat=etat-vide-aucun-droit-decriture&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W047-erreur-groupe-inaccessibleL-1440",
+    "path": "/screen/47?etat=erreur-groupe-inaccessible&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W048-etat-vide-aucun-resultatL-1440",
+    "path": "/screen/48?etat=etat-vide-aucun-resultat&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W048-chargementL-1440",
+    "path": "/screen/48?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W048-erreur-groupe-inaccessibleL-1440",
+    "path": "/screen/48?etat=erreur-groupe-inaccessible&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W049-etat-vide-aucun-resultatL-1440",
+    "path": "/screen/49?etat=etat-vide-aucun-resultat&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W049-chargement-ajout-en-coursL-1440",
+    "path": "/screen/49?etat=chargement-ajout-en-cours&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W049-erreur-echec-partielL-1440",
+    "path": "/screen/49?etat=erreur-echec-partiel&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W050-chargement-envoiL-1440",
+    "path": "/screen/50?etat=chargement-envoi&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W050-erreur-echecL-1440",
+    "path": "/screen/50?etat=erreur-echec&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W051-chargement-enregistrementL-1440",
+    "path": "/screen/51?etat=chargement-enregistrement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W051-erreur-echecL-1440",
+    "path": "/screen/51?etat=erreur-echec&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W051-erreur-permissions-insuffisantesL-1440",
+    "path": "/screen/51?etat=erreur-permissions-insuffisantes&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W052-chargement-action-en-cours-quitterL-1440",
+    "path": "/screen/52?etat=chargement-action-en-cours-quitter&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 826,
+        "y": 642,
+        "w": 380,
+        "h": 44,
+        "why": "Figma : « Action / Disabled » resté en thème Sombre (fond noir) dans la frame Clair"
+      }
+    ]
+  },
+  {
+    "id": "W052-chargement-action-en-cours-retirerL-1440",
+    "path": "/screen/52?etat=chargement-action-en-cours-retirer&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 826,
+        "y": 642,
+        "w": 380,
+        "h": 44,
+        "why": "Figma : « Action / Disabled » resté en thème Sombre (fond noir) dans la frame Clair"
+      }
+    ]
+  },
+  {
+    "id": "W052-erreur-quitterL-1440",
+    "path": "/screen/52?etat=erreur-quitter&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W052-erreur-retirerL-1440",
+    "path": "/screen/52?etat=erreur-retirer&theme=light",
+    "width": 1440,
+    "height": 1024
   }
 ]

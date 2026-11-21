@@ -564,3 +564,8 @@
     margin-left: 0;
   }
 }
+
+/* Navigation « groups » (W-045 → W-052) : navigation par défaut, Accueil en texte principal. */
+.bn-nav--groups .bn-nav__primary li:first-child .bn-nav__item {
+  color: var(--texte-principal);
+}

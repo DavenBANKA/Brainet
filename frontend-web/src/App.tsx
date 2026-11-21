@@ -23,6 +23,7 @@ import { ExploreProfileRoute, ExploreSearchRoute } from './screens/explore/route
 import { Reels } from './screens/reels/Reels'
 import { Messages } from './screens/messages/Messages'
 import { MessageViewer } from './screens/messages/MessageViewer'
+import { Groups } from './screens/groups/Groups'
 import { ScreenIndex, ScreenPreview } from './screens/ScreenPreview'
 
 /** Aperçu par numéro d’écran : en développement, ou si VITE_SCREEN_PREVIEW=true (recette). */
@@ -68,6 +69,14 @@ export default function App() {
       <Route path="/messages/conversations/:id/piece-jointe" element={<Private><Messages view="attachment" /></Private>} />
       <Route path="/messages/conversations/:id/vocal" element={<Private><Messages view="voice" /></Private>} />
       <Route path="/messages/conversations/:id/media" element={<Private><MessageViewer /></Private>} />
+      <Route path="/messages/groupes" element={<Private><Groups /></Private>} />
+      <Route path="/messages/groupes/nouveau" element={<Private><Groups view="create" /></Private>} />
+      <Route path="/messages/groupes/:id" element={<Private><Groups view="chat" /></Private>} />
+      <Route path="/messages/groupes/:id/infos" element={<Private><Groups view="info" /></Private>} />
+      <Route path="/messages/groupes/:id/membres" element={<Private><Groups view="add" /></Private>} />
+      <Route path="/messages/groupes/:id/inviter" element={<Private><Groups view="invite" /></Private>} />
+      <Route path="/messages/groupes/:id/parametres" element={<Private><Groups view="settings" /></Private>} />
+      <Route path="/messages/groupes/:id/quitter" element={<Private><Groups view="leave" /></Private>} />
 
       {/* 3. Recette visuelle : /screen/13 affiche W-013 (développement ou VITE_SCREEN_PREVIEW=true) */}
       {screenPreviewEnabled ? <Route path="/screens" element={<ScreenIndex />} /> : null}

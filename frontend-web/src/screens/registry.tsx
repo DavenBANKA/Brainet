@@ -7,6 +7,7 @@ import { ExploreResults } from './explore/ExploreResults'
 import { Reels } from './reels/Reels'
 import { Messages } from './messages/Messages'
 import { MessageViewer } from './messages/MessageViewer'
+import { Groups } from './groups/Groups'
 
 /**
  * Registre des écrans du Figma (W-001 → W-125).
@@ -87,4 +88,12 @@ export const screens: Record<number, ScreenEntry> = {
   42: { title: 'Message vocal', component: () => <Messages view="voice" /> },
   43: { title: 'Visionneuse de médias', component: MessageViewer },
   44: { title: 'Menu de conversation', component: () => <Messages view="menu" /> },
+  45: { title: 'Groupes privés', component: () => <Groups /> },
+  46: { title: 'Créer un groupe', component: () => <Groups view="create" /> },
+  47: { title: 'Discussion de groupe', component: () => <Groups view="chat" /> },
+  48: { title: 'Informations du groupe', component: () => <Groups view="info" /> },
+  49: { title: 'Ajouter des membres', component: () => <Groups view="add" /> },
+  50: { title: 'Inviter par e-mail', component: () => <Groups view="invite" /> },
+  51: { title: 'Paramètres du groupe', component: () => <Groups view="settings" /> },
+  52: { title: 'Quitter le groupe', component: () => <Groups view="leave" /> },
 }

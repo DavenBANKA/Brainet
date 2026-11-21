@@ -73,7 +73,7 @@
   du Figma, carrousel du flux centré). Contrôles en verre alignés : barre du bas large .03 sans contour, rail du flux
   rayon 19 (variante `live`), rail des analyses rond .05 / sélection 58×52 .14, bouton agrandir .03 sans contour.
   Écarts restants mesurés à 1366 : accueil 1 %, analyses 0,4–2,5 % (données de démo), flux 19 % (photos absentes en démo).
-- Artefact démo : dernière version `1795272601-62e0`.
+- Artefact démo : dernière version `1795272948-d972`.
 - 2026-11-21 (14h30) : rail/barre du bas uniformes partout, raccourcis de l’accueil toujours visibles. Accès vérifiés : première connexion 0,7 %, espaces 6 % (5 espaces en démo contre 3 dans la maquette).
 - 2026-11-21 (14h45) : Modération/Gestion — seules A015D/A015E existent (cadre vide) ; contenu harmonisé : grille des
   analyses (titre 59, onglets 100, indicateurs 190, liste 300), lignes au gabarit A018 (72 px, avatar 40, 15/500 + 14/500 .66),

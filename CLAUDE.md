@@ -38,7 +38,9 @@
   A071 `191:12294`, A072 `191:12523`. Accès (page 2:4) : A002A `14:18`, A003A `14:259`, A005A `14:568`,
   A006A `14:685`, A007B `14:798`, A008A `14:1009`. Recherche A017A `83:1401`, hors ligne A022A `83:3708`, identité A023A `83:4018`.
 - Les frames A013–A023 sont un ancien gabarit (rail sans squircles) : n’en reprendre que les fenêtres (recherche, hors ligne, identité).
-- Incohérences connues de la maquette (ne pas copier) : rail large sur A058, rail décalé sur A061/A066.
+- Incohérences connues de la maquette (ne pas copier) : rail décalé sur A061/A066.
+- **Décision de Daven (21/11)** : même rail (tuiles 84, icônes 36, variante `home`) et même barre du bas (64) sur toutes
+  les pages, et navigation contextuelle de l’accueil toujours visible — même si certains écrans Figma montrent un rail réduit.
 
 ## Conventions UI (issues du Figma)
 - Texte blanc ; secondaire `.66`, tertiaire `.42`. Vert `#a8dfc0`, rouge `#ff9b9b`, bleu `#8cb9ea`, violet `#b6a1db`, or `#d8bd85`.
@@ -71,5 +73,6 @@
   du Figma, carrousel du flux centré). Contrôles en verre alignés : barre du bas large .03 sans contour, rail du flux
   rayon 19 (variante `live`), rail des analyses rond .05 / sélection 58×52 .14, bouton agrandir .03 sans contour.
   Écarts restants mesurés à 1366 : accueil 1 %, analyses 0,4–2,5 % (données de démo), flux 19 % (photos absentes en démo).
-- Artefact démo : dernière version `1795270199-9d6e`.
+- Artefact démo : dernière version `1795271206-a5f4`.
+- 2026-11-21 (14h30) : rail/barre du bas uniformes partout, raccourcis de l’accueil toujours visibles. Accès vérifiés : première connexion 0,7 %, espaces 6 % (5 espaces en démo contre 3 dans la maquette).
 - À faire si Daven le demande : vérifier les écrans d’accès en largeur > 1366, états de l’accueil A033–A035.

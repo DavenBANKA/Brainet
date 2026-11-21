@@ -16,8 +16,6 @@
 
 .symbol { position: absolute; left: calc(50% + 16px); top: 50%; width: 500px; height: 500px; padding: 0; transform: translate(-50%, -50%); background: none; border: 0; cursor: default; }
 .symbol img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.context-zone { position: absolute; right: 0; top: 0; bottom: 0; width: 120px; z-index: 14; }
-.context:not(.is-shown) { opacity: 0; }
 .context { transition: opacity 0.2s ease; }
 .home .updated { bottom: 96px; }
 

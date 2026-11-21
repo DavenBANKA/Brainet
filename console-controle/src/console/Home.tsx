@@ -89,7 +89,6 @@ export function HomePage() {
       )}
       {active && !metricError && <Focus k={active} d={d} metric={metric} mode={mode} setMode={(m) => { setMode(m); loadMetric('account_creations', m) }} />}
 
-      {!expanded && <div className="context-zone" onPointerEnter={() => setRevealed(true)} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setRevealed(false) }} />}
       {!expanded && <Context active={active} shown={revealed || Boolean(active)} onReveal={setRevealed} onSelect={select} />}
       <time className="updated">{loading ? '' : `Actualisé à ${time(d!.updatedAt)}`}</time>
     </div>

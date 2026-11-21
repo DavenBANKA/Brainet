@@ -166,9 +166,11 @@
     height: 48px;
   }
 
+  /* Logo 32 × 24 centré dans le rail (W-013A 1280 / 1024). */
   .bn-nav__logo {
-    width: 44px;
-    height: 33px;
+    width: 32px;
+    height: 24px;
+    margin-inline: 6px;
     background-size: contain;
   }
 

@@ -83,9 +83,13 @@ for (const s of screens) {
   let a = app
   let r = ref
   // « only » : ne compare qu'une zone (ex. un panneau posé sur un contexte différent), raison documentée dans screens.json.
+  // Le panneau de l'app est collé sur la référence : seul lui peut produire un écart, mesuré sur
+  // l'écran entier (même seuil, même plancher de rendu des polices que les autres écrans).
   if (s.only) {
-    a = crop(app, { ...s.only, x: s.only.x + (s.only.appDx || 0), y: s.only.y + (s.only.appDy || 0) })
-    r = crop(ref, s.only)
+    const panel = crop(app, { ...s.only, x: s.only.x + (s.only.appDx || 0), y: s.only.y + (s.only.appDy || 0) })
+    a = new PNG({ width: ref.width, height: ref.height })
+    ref.data.copy(a.data)
+    PNG.bitblt(panel, a, 0, 0, s.only.w, s.only.h, s.only.x, s.only.y)
   }
   const diff = new PNG({ width: r.width, height: r.height })
   const changed = pixelmatch(r.data, a.data, diff.data, r.width, r.height, { threshold: 0.1, includeAA: false })

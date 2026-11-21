@@ -669,3 +669,15 @@
 .bn-menu__item.is-danger .lucide {
   color: var(--etat-erreur);
 }
+
+/* Inter 400 du Figma ≈ 0,5 % plus étroit que @fontsource/inter : resserrement mesuré (W-013, W-015). */
+.bn-post__text,
+.bn-post__excerpt,
+.bn-post__caption,
+.bn-post__comment {
+  letter-spacing: -0.04px;
+}
+
+.bn-post__quote {
+  letter-spacing: -0.02px;
+}

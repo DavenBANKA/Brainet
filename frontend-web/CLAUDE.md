@@ -8,7 +8,7 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 
 ## Fait (W-001 → W-059)
 - W-001 → W-012 : authentification refaite au pixel (`src/pages/AuthPages.tsx`, `src/components/AuthShell.tsx`, `Form.tsx`, `src/styles/auth.css` réécrit, assets `public/brand/auth`). Aperçus figés : `/?fige`, `/verify-email/result?fige`.
-- W-013 → W-025 : Accueil & publications (`src/screens/home`, `src/features/feed`, `src/features/comments`).
+- W-013 → W-025 : Accueil & publications (`src/screens/home`, `src/features/feed`, `src/features/comments`) ; toutes sous 1 % (W-013 1280 : 1,00 %, limite).
 - W-026 → W-031 : Explorer & Recherche (`src/screens/explore`, `src/features/explore`).
 - W-032 → W-036 : Reels (`src/screens/reels`, `src/features/reels`).
 - W-037 → W-044 : Messages, écrans principaux (`src/screens/messages`, `src/features/messages`) ; variantes d'état (chargement, erreur, hors ligne, vocal en cours…) à compléter.
@@ -49,3 +49,6 @@ Trailer des commits :
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 - Titres Inter ≥ 27 px : le Figma les rend ~0,6 % plus étroits → `letter-spacing: -0.1px` (sinon retour à la ligne parasite).
+- Paragraphes Inter 400 du fil (13–15 px) : ~0,5 % plus étroits dans le Figma → `letter-spacing: -0.04px` (citation 20 px : -0.02px). Ne pas l'étendre au rail de droite (testé : pire).
+- `only` dans screens.json (panneaux posés sur un contexte simplifié dans le Figma) : le panneau de l'app est collé sur la référence et l'écart est mesuré sur l'écran entier. Un panneau de texte mesuré seul donne 1 à 4 % de plancher (rendu des polices) : ne pas comparer de rognures seules.
+- Rail 1024–1439 : logo 32 × 24 centré (pas 44 × 33).

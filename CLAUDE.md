@@ -73,6 +73,9 @@
   Fichier retenu : `deploy/hostinger-compose.yml` (2,4 Ko) — service `build` (node:22, clone la branche avec `GH_TOKEN`
   en lecture seule, construit la démo avec `DEMO_SHA256`) puis `web` (Caddy, HTTPS auto). Variables saisies dans le projet, jamais dans le dépôt.
   Gist, secrets GitHub Actions et clé SSH sont bloqués depuis la session.
+- **En ligne depuis le 21/11 15h42** : projet Docker `brainet-admin` sur le VPS (créé via l’API Hostinger `vps_docker_create`,
+  variables GH_TOKEN + DEMO_SHA256 dans le projet). Certificat Let’s Encrypt OK. Mise à jour : pousser sur `Daven-admin`
+  puis `vps_docker_update` (projet `brainet-admin`) — reconstruit depuis la branche. `package-lock.json` désormais suivi (forcé).
 
 ## Variables d’environnement
 - Backend : `ADMIN_CONSOLE_URL`, `ADMIN_MFA_REQUIRED`, `RESEND_API_KEY`, `MAIL_FROM`. Premier compte :

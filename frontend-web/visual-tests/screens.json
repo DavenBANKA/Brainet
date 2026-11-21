@@ -1,9 +1,81 @@
 [
   {
-    "id": "W013-1440",
-    "path": "/screen/13",
+    "id": "W001-1440",
+    "path": "/",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W002-1440",
+    "path": "/welcome",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W003-1440",
+    "path": "/login",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W004-1440",
+    "path": "/register",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W005-1440",
+    "path": "/onboarding",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W006-1440",
+    "path": "/terms",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W007-1440",
+    "path": "/username",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W008-1440",
+    "path": "/welcome-final",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W009-1440",
+    "path": "/referral",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W010-1440",
+    "path": "/verify-email",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W011-1440",
+    "path": "/verify-email/result",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W012-1440",
+    "path": "/forgot-password",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W013-1024",
+    "path": "/screen/13",
+    "width": 1024,
+    "height": 768
   },
   {
     "id": "W013-1280",
@@ -12,10 +84,10 @@
     "height": 832
   },
   {
-    "id": "W013-1024",
+    "id": "W013-1440",
     "path": "/screen/13",
-    "width": 1024,
-    "height": 768
+    "width": 1440,
+    "height": 1024
   },
   {
     "id": "W014-1440",
@@ -140,10 +212,10 @@
     "height": 1024
   },
   {
-    "id": "W026-1440",
+    "id": "W026-1024",
     "path": "/screen/26",
-    "width": 1440,
-    "height": 1024
+    "width": 1024,
+    "height": 768
   },
   {
     "id": "W026-1280",
@@ -152,10 +224,10 @@
     "height": 832
   },
   {
-    "id": "W026-1024",
+    "id": "W026-1440",
     "path": "/screen/26",
-    "width": 1024,
-    "height": 768
+    "width": 1440,
+    "height": 1024
   },
   {
     "id": "W026C-1440",
@@ -194,10 +266,10 @@
     "height": 1024
   },
   {
-    "id": "W032-1440",
+    "id": "W032-1024",
     "path": "/screen/32",
-    "width": 1440,
-    "height": 1024
+    "width": 1024,
+    "height": 768
   },
   {
     "id": "W032-1280",
@@ -206,10 +278,10 @@
     "height": 832
   },
   {
-    "id": "W032-1024",
+    "id": "W032-1440",
     "path": "/screen/32",
-    "width": 1024,
-    "height": 768
+    "width": 1440,
+    "height": 1024
   },
   {
     "id": "W033-1440",

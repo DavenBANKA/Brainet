@@ -922,6 +922,30 @@
     "height": 1024
   },
   {
+    "id": "W060-chargement-1440",
+    "path": "/screen/60?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W060-chargementL-1440",
+    "path": "/screen/60?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W060-erreur-1440",
+    "path": "/screen/60?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W060-erreurL-1440",
+    "path": "/screen/60?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W060L-1440",
     "path": "/screen/60?theme=light",
     "width": 1440,
@@ -930,6 +954,42 @@
   {
     "id": "W061-1440",
     "path": "/screen/61",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W061-aucun-media-1440",
+    "path": "/screen/61?etat=aucun-media",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W061-aucun-mediaL-1440",
+    "path": "/screen/61?etat=aucun-media&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W061-chargement-1440",
+    "path": "/screen/61?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W061-chargementL-1440",
+    "path": "/screen/61?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W061-galerie-vide-1440",
+    "path": "/screen/61?etat=galerie-vide",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W061-galerie-videL-1440",
+    "path": "/screen/61?etat=galerie-vide&theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -946,6 +1006,18 @@
     "height": 1024
   },
   {
+    "id": "W062-erreur-de-lecture-1440",
+    "path": "/screen/62?etat=erreur-de-lecture",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W062-erreur-de-lectureL-1440",
+    "path": "/screen/62?etat=erreur-de-lecture&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W062L-1440",
     "path": "/screen/62?theme=light",
     "width": 1440,
@@ -954,6 +1026,42 @@
   {
     "id": "W063-1440",
     "path": "/screen/63",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W063-chargement-enregistrement-1440",
+    "path": "/screen/63?etat=chargement-enregistrement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W063-chargement-enregistrementL-1440",
+    "path": "/screen/63?etat=chargement-enregistrement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W063-erreur-de-sauvegarde-1440",
+    "path": "/screen/63?etat=erreur-de-sauvegarde",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W063-erreur-de-sauvegardeL-1440",
+    "path": "/screen/63?etat=erreur-de-sauvegarde&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W063-legende-vide-1440",
+    "path": "/screen/63?etat=legende-vide",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W063-legende-videL-1440",
+    "path": "/screen/63?etat=legende-vide&theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -968,6 +1076,69 @@
     "path": "/screen/64",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W064-aucun-resultat-1440",
+    "path": "/screen/64?etat=aucun-resultat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W064-aucun-resultatL-1440",
+    "path": "/screen/64?etat=aucun-resultat&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 306,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W064-chargement-1440",
+    "path": "/screen/64?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W064-chargementL-1440",
+    "path": "/screen/64?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 317,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W064-erreur-1440",
+    "path": "/screen/64?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W064-erreurL-1440",
+    "path": "/screen/64?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 334,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
   },
   {
     "id": "W064L-1440",
@@ -991,6 +1162,48 @@
     "height": 1024
   },
   {
+    "id": "W065-aucun-resultat-1440",
+    "path": "/screen/65?etat=aucun-resultat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W065-aucun-resultatL-1440",
+    "path": "/screen/65?etat=aucun-resultat&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 306,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W065-chargement-1440",
+    "path": "/screen/65?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W065-chargementL-1440",
+    "path": "/screen/65?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 317,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
     "id": "W065L-1440",
     "path": "/screen/65?theme=light",
     "width": 1440,
@@ -1010,6 +1223,69 @@
     "path": "/screen/66",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W066-aucun-resultat-1440",
+    "path": "/screen/66?etat=aucun-resultat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W066-aucun-resultatL-1440",
+    "path": "/screen/66?etat=aucun-resultat&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 306,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W066-chargement-1440",
+    "path": "/screen/66?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W066-chargementL-1440",
+    "path": "/screen/66?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 317,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W066-erreur-1440",
+    "path": "/screen/66?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W066-erreurL-1440",
+    "path": "/screen/66?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 334,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
   },
   {
     "id": "W066L-1440",
@@ -1033,6 +1309,69 @@
     "height": 1024
   },
   {
+    "id": "W067-aucun-collaborateur-1440",
+    "path": "/screen/67?etat=aucun-collaborateur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W067-aucun-collaborateurL-1440",
+    "path": "/screen/67?etat=aucun-collaborateur&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 365,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W067-chargement-1440",
+    "path": "/screen/67?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W067-chargementL-1440",
+    "path": "/screen/67?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 381,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W067-erreur-1440",
+    "path": "/screen/67?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W067-erreurL-1440",
+    "path": "/screen/67?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 400,
+        "y": 397,
+        "w": 640,
+        "h": 76,
+        "why": "Maquette : le composant « Champ » de la frame claire est resté en thème Sombre (fond noir, libellé blanc invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
     "id": "W067L-1440",
     "path": "/screen/67?theme=light",
     "width": 1440,
@@ -1054,6 +1393,42 @@
     "height": 1024
   },
   {
+    "id": "W068-aucun-texte-1440",
+    "path": "/screen/68?etat=aucun-texte",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W068-aucun-texteL-1440",
+    "path": "/screen/68?etat=aucun-texte&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W068-erreur-1440",
+    "path": "/screen/68?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W068-erreurL-1440",
+    "path": "/screen/68?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W068-service-indisponible-1440",
+    "path": "/screen/68?etat=service-indisponible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W068-service-indisponibleL-1440",
+    "path": "/screen/68?etat=service-indisponible&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W068L-1440",
     "path": "/screen/68?theme=light",
     "width": 1440,
@@ -1062,6 +1437,30 @@
   {
     "id": "W069-1440",
     "path": "/screen/69",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W069-chargement-1440",
+    "path": "/screen/69?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W069-chargementL-1440",
+    "path": "/screen/69?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W069-erreur-1440",
+    "path": "/screen/69?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W069-erreurL-1440",
+    "path": "/screen/69?etat=erreur&theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -1078,6 +1477,18 @@
     "height": 1024
   },
   {
+    "id": "W070-erreur-1440",
+    "path": "/screen/70?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W070-erreurL-1440",
+    "path": "/screen/70?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W070L-1440",
     "path": "/screen/70?theme=light",
     "width": 1440,
@@ -1086,6 +1497,18 @@
   {
     "id": "W071-1440",
     "path": "/screen/71",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W071-erreur-1440",
+    "path": "/screen/71?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W071-erreurL-1440",
+    "path": "/screen/71?etat=erreur&theme=light",
     "width": 1440,
     "height": 1024
   },
@@ -1102,6 +1525,54 @@
     "height": 1024
   },
   {
+    "id": "W072-72d-echec-1440",
+    "path": "/screen/72?etat=72d-echec",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W072-72d-echecL-1440",
+    "path": "/screen/72?etat=72d-echec&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W072-72e-echec-partiel-du-carrousel-1440",
+    "path": "/screen/72?etat=72e-echec-partiel-du-carrousel",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W072-72e-echec-partiel-du-carrouselL-1440",
+    "path": "/screen/72?etat=72e-echec-partiel-du-carrousel&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W072-72f-hors-connexion-1440",
+    "path": "/screen/72?etat=72f-hors-connexion",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W072-72f-hors-connexionL-1440",
+    "path": "/screen/72?etat=72f-hors-connexion&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W072-chargement-1440",
+    "path": "/screen/72?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W072-chargementL-1440",
+    "path": "/screen/72?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
     "id": "W072L-1440",
     "path": "/screen/72?theme=light",
     "width": 1440,
@@ -1110,6 +1581,42 @@
   {
     "id": "W073-1440",
     "path": "/screen/73",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W073-aucun-changement-1440",
+    "path": "/screen/73?etat=aucun-changement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W073-aucun-changementL-1440",
+    "path": "/screen/73?etat=aucun-changement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W073-chargement-1440",
+    "path": "/screen/73?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W073-chargementL-1440",
+    "path": "/screen/73?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W073-echec-de-sauvegarde-1440",
+    "path": "/screen/73?etat=echec-de-sauvegarde",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W073-echec-de-sauvegardeL-1440",
+    "path": "/screen/73?etat=echec-de-sauvegarde&theme=light",
     "width": 1440,
     "height": 1024
   },

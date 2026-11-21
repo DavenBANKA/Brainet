@@ -9,7 +9,8 @@ import { Messages } from './messages/Messages'
 import { MessageViewer } from './messages/MessageViewer'
 import { Groups } from './groups/Groups'
 import { Communities } from './communities/Communities'
-import { Create } from './create/Create'
+import { Create, type CreateView } from './create/Create'
+import { createStates } from '../features/create/createStatus'
 
 /**
  * Registre des écrans du Figma (W-001 → W-125).
@@ -105,18 +106,23 @@ export const screens: Record<number, ScreenEntry> = {
   57: { title: 'Informations et membres', component: () => <Communities view="info" /> },
   58: { title: 'Paramètres de communauté', component: () => <Communities view="settings" /> },
   59: { title: 'Quitter la communauté', component: () => <Communities view="leave" /> },
-  60: { title: 'Sélecteur de format', component: () => <Create view="format" /> },
-  61: { title: 'Galerie', component: () => <Create view="gallery" /> },
-  62: { title: 'Aperçu et cadrage', component: () => <Create view="crop" /> },
-  63: { title: 'Rédaction', component: () => <Create view="compose" /> },
-  64: { title: 'Mentionner', component: () => <Create view="mentions" /> },
-  65: { title: 'Hashtags', component: () => <Create view="hashtags" /> },
-  66: { title: 'Localisation', component: () => <Create view="location" /> },
-  67: { title: 'Collaborateurs', component: () => <Create view="collaborators" /> },
-  68: { title: 'Aide à la rédaction', component: () => <Create view="assist" /> },
-  69: { title: 'Mémo sans média', component: () => <Create view="memo" /> },
-  70: { title: 'Reel', component: () => <Create view="reel" /> },
-  71: { title: 'Moment', component: () => <Create view="moment" /> },
-  72: { title: 'Envoi et résultat commun', component: () => <Create view="sending" /> },
-  73: { title: 'Abandon', component: () => <Create view="abandon" /> },
+  60: { title: 'Sélecteur de format', component: () => <Create view="format" />, states: createScreenStates('format') },
+  61: { title: 'Galerie', component: () => <Create view="gallery" />, states: createScreenStates('gallery') },
+  62: { title: 'Aperçu et cadrage', component: () => <Create view="crop" />, states: createScreenStates('crop') },
+  63: { title: 'Rédaction', component: () => <Create view="compose" />, states: createScreenStates('compose') },
+  64: { title: 'Mentionner', component: () => <Create view="mentions" />, states: createScreenStates('mentions') },
+  65: { title: 'Hashtags', component: () => <Create view="hashtags" />, states: createScreenStates('hashtags') },
+  66: { title: 'Localisation', component: () => <Create view="location" />, states: createScreenStates('location') },
+  67: { title: 'Collaborateurs', component: () => <Create view="collaborators" />, states: createScreenStates('collaborators') },
+  68: { title: 'Aide à la rédaction', component: () => <Create view="assist" />, states: createScreenStates('assist') },
+  69: { title: 'Mémo sans média', component: () => <Create view="memo" />, states: createScreenStates('memo') },
+  70: { title: 'Reel', component: () => <Create view="reel" />, states: createScreenStates('reel') },
+  71: { title: 'Moment', component: () => <Create view="moment" />, states: createScreenStates('moment') },
+  72: { title: 'Envoi et résultat commun', component: () => <Create view="sending" />, states: createScreenStates('sending') },
+  73: { title: 'Abandon', component: () => <Create view="abandon" />, states: createScreenStates('abandon') },
+}
+
+/** États `?etat=` des écrans de création (W-060 → W-073). */
+function createScreenStates(view: CreateView): Record<string, ComponentType> {
+  return Object.fromEntries((createStates[view] ?? []).map((s) => [s, () => <Create view={view} state={s} />]))
 }

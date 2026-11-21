@@ -20,13 +20,72 @@ type ShellProps = {
   saved?: string
   children: ReactNode
   bodyClassName?: string
+  /** Bandeau d’état sous l’en-tête (chargement, erreur, vide). */
+  status?: CreateStatus
+}
+
+export type CreateStatus = {
+  kind: 'loading' | 'error' | 'info'
+  title: string
+  text?: string
+  /** sm : p 16 × 48, écart 8, barre 240 × 3 · md : p 20 × 48, écart 12, piste 4 px (180 remplis). */
+  size?: 'sm' | 'md'
+  onRetry?: () => void
+}
+
+/** Texte d’état de l’en-tête selon le bandeau. */
+function savedLabel(status?: CreateStatus) {
+  if (status?.kind === 'loading') return 'Traitement en cours…'
+  if (status?.kind === 'error') return 'Création conservée · Action requise'
+  return undefined
+}
+
+/** « État · … » : bandeau sous l’en-tête de création. */
+export function CreateStatusBanner({ status }: { status: CreateStatus }) {
+  const size = status.size ?? 'sm'
+  return (
+    <section className={`bn-create-status-bar bn-create-status-bar--${size} is-${status.kind}`} role={status.kind === 'error' ? 'alert' : 'status'} aria-live="polite">
+      <p className="bn-create-status-bar__title">{status.title}</p>
+      {status.text ? <p className="bn-create-status-bar__text">{status.text}</p> : null}
+      {status.kind === 'loading' ? (
+        size === 'sm' ? <span className="bn-create-status-bar__bar" /> : <span className="bn-create-status-bar__track"><span /></span>
+      ) : null}
+      {status.kind === 'error' ? (
+        <p className="bn-create-status-bar__actions">
+          <button type="button" onClick={status.onRetry}>Réessayer</button>
+          <span aria-hidden="true">{'   ·   '}</span>
+          <button type="button">Modifier</button>
+          <span aria-hidden="true">{'   ·   '}</span>
+          <button type="button">Enregistrer comme brouillon</button>
+        </p>
+      ) : null}
+    </section>
+  )
+}
+
+type PanelAction = { label: string; primary?: boolean; onClick?: () => void }
+
+/** Panneau d’état centré 720 px (W-072, W-073) : titre 28, texte 15, miniature, progression, actions 44 px. */
+export function CreateStatePanel({ kind, title, text, thumb, progress, actions }: { kind: 'loading' | 'error' | 'info'; title: string; text?: string; thumb?: string; progress?: boolean; actions: PanelAction[] }) {
+  return (
+    <section className={`bn-create-panel is-${kind}`} role={kind === 'error' ? 'alert' : 'status'} aria-live="polite">
+      <h2 className="bn-create-panel__title">{title}</h2>
+      {thumb ? <img className="bn-create-panel__thumb" src={thumb} alt="" width={160} height={100} /> : null}
+      {text ? <p className="bn-create-panel__text">{text}</p> : null}
+      {progress ? <span className="bn-create-status-bar__track"><span /></span> : null}
+      {actions.map((a) => (
+        <button key={a.label} type="button" className={'bn-create-panel__action' + (a.primary ? ' is-primary' : '')} onClick={a.onClick}>{a.label}</button>
+      ))}
+    </section>
+  )
 }
 
 /**
  * « En-tête de création » (88 px, p 0 48, gap 28) + « Espace de création » (p 32 × 48),
  * commun aux écrans W-060 → W-073. Plein écran, sans la navigation principale.
  */
-export function CreateShell({ title, leading = 'back', action, onAction, actionDisabled, saved = 'Brouillon enregistré · 11:42', children, bodyClassName = '' }: ShellProps) {
+export function CreateShell({ title, leading = 'back', action, onAction, actionDisabled, saved, children, bodyClassName = '', status }: ShellProps) {
+  const savedText = saved ?? savedLabel(status) ?? 'Brouillon enregistré · 11:42'
   const navigate = useNavigate()
   return (
     <div className="bn-create">
@@ -36,7 +95,7 @@ export function CreateShell({ title, leading = 'back', action, onAction, actionD
           {leading === 'close' ? 'Fermer' : 'Retour'}
         </button>
         <h1 className="bn-create__title">{title}</h1>
-        <p className="bn-create__saved" role="status">{saved}</p>
+        <p className="bn-create__saved" role="status">{savedText}</p>
         {action ? (
           <button type="button" className="bn-create-btn bn-create-btn--primary bn-create__action" onClick={onAction} disabled={actionDisabled}>
             {action}
@@ -44,6 +103,7 @@ export function CreateShell({ title, leading = 'back', action, onAction, actionD
         ) : null}
         <Link to="/home" className="bn-create__logo" aria-label="Brainet — accueil" />
       </header>
+      {status ? <CreateStatusBanner status={status} /> : null}
       <main className={`bn-create__body ${bodyClassName}`}>{children}</main>
     </div>
   )

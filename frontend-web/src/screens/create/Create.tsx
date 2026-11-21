@@ -1,33 +1,35 @@
 import { useState } from 'react'
 import { AtSign, BadgeCheck, Heart, MessageCircle, Share2, Upload, UserMinus, Blocks, CircleDashed, Clapperboard, GripVertical, Hash, Image, ImagePlus, Locate, MapPin, Move, Play, SlidersHorizontal, Sparkles, Users, X, ZoomIn } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { CreateField, CreateOption, CreateShell, CreateToolbar, Glyph } from '../../features/create/CreateShell'
+import { CreateField, CreateOption, CreateShell, CreateStatePanel, CreateToolbar, Glyph, type CreateStatus } from '../../features/create/CreateShell'
+import { statusOf } from '../../features/create/createStatus'
 import { hashtagSuggestions, people, places, recentMedia } from '../../data/creation'
 
 export type CreateView = 'format' | 'gallery' | 'crop' | 'compose' | 'mentions' | 'hashtags' | 'location' | 'collaborators' | 'assist' | 'memo' | 'reel' | 'moment' | 'sending' | 'abandon'
 
+
 /** Module Création (W-060 → W-073). */
-export function Create({ view = 'format' }: { view?: CreateView }) {
-  if (view === 'gallery') return <Gallery />
-  if (view === 'crop') return <Crop />
-  if (view === 'compose') return <Compose />
-  if (view === 'mentions') return <Mentions />
-  if (view === 'hashtags') return <Hashtags />
-  if (view === 'location') return <Location />
-  if (view === 'collaborators') return <Collaborators />
-  if (view === 'assist') return <Assist />
-  if (view === 'memo') return <Memo />
-  if (view === 'reel') return <ReelEditor />
-  if (view === 'moment') return <MomentEditor />
-  if (view === 'sending') return <Sending />
-  if (view === 'abandon') return <Abandon />
-  return <FormatPicker />
+export function Create({ view = 'format', state }: { view?: CreateView; state?: string }) {
+  if (view === 'gallery') return <Gallery state={state} />
+  if (view === 'crop') return <Crop state={state} />
+  if (view === 'compose') return <Compose state={state} />
+  if (view === 'mentions') return <Mentions state={state} />
+  if (view === 'hashtags') return <Hashtags state={state} />
+  if (view === 'location') return <Location state={state} />
+  if (view === 'collaborators') return <Collaborators state={state} />
+  if (view === 'assist') return <Assist state={state} />
+  if (view === 'memo') return <Memo state={state} />
+  if (view === 'reel') return <ReelEditor state={state} />
+  if (view === 'moment') return <MomentEditor state={state} />
+  if (view === 'sending') return <Sending state={state} />
+  if (view === 'abandon') return <Abandon state={state} />
+  return <FormatPicker state={state} />
 }
 
 /** W-060 — Sélecteur de format. */
-function FormatPicker() {
+function FormatPicker({ state }: { state?: string }) {
   return (
-    <CreateShell title="Créer" bodyClassName="bn-create-start">
+    <CreateShell status={statusOf.format[state ?? '']} title="Créer" bodyClassName="bn-create-start">
       <div className="bn-create-start__main">
         <h2>Qu’avez-vous envie de partager ?</h2>
         <p className="bn-create-lead">Une image, une idée, un récit. Choisissez le format qui lui ressemble.</p>
@@ -48,15 +50,16 @@ function FormatPicker() {
 }
 
 /** W-061 — Galerie (dépôt + médias récents, sélection multiple ordonnée). */
-function Gallery() {
+function Gallery({ state }: { state?: string }) {
   const navigate = useNavigate()
   const [filter, setFilter] = useState('Sélection multiple')
-  const [selected, setSelected] = useState<string[]>(recentMedia.slice(0, 3).map((m) => m.id))
+  const empty = state === 'aucun-media' || state === 'galerie-vide'
+  const [selected, setSelected] = useState<string[]>(empty ? [] : recentMedia.slice(0, 3).map((m) => m.id))
   const [over, setOver] = useState(false)
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
   const visible = recentMedia.filter((m) => filter === 'Photos' ? m.kind === 'image' : filter === 'Vidéos' ? m.kind === 'video' : true)
   return (
-    <CreateShell title="Nouvelle publication" leading="close" action="Suivant" actionDisabled={!selected.length} onAction={() => navigate('/creer/cadrage')}>
+    <CreateShell status={statusOf.gallery[state ?? '']} title="Nouvelle publication" leading="close" action="Suivant" actionDisabled={!selected.length} onAction={() => navigate('/creer/cadrage')}>
       <div
         className={'bn-create-drop' + (over ? ' is-over' : '')}
         onDragOver={(e) => { e.preventDefault(); setOver(true) }}
@@ -77,7 +80,7 @@ function Gallery() {
           <h2>Médias récents</h2>
           <CreateToolbar items={['Tous les fichiers', 'Photos', 'Vidéos', 'Sélection multiple']} active={filter} onChange={setFilter} />
         </div>
-        <div className="bn-create-grid">
+        {empty ? null : <div className="bn-create-grid">
           {visible.map((m) => {
             const order = selected.indexOf(m.id)
             return (
@@ -92,8 +95,8 @@ function Gallery() {
               </button>
             )
           })}
-        </div>
-        <div className="bn-create-strip">
+        </div>}
+        {empty ? null : <div className="bn-create-strip">
           <p className="bn-create-strip__count">{selected.length} médias sélectionnés</p>
           {selected.map((id, i) => {
             const m = recentMedia.find((x) => x.id === id)!
@@ -105,20 +108,20 @@ function Gallery() {
             )
           })}
           <p className="bn-create-strip__hint">Glissez pour réordonner. Au clavier : Monter / Descendre.</p>
-        </div>
+        </div>}
       </section>
     </CreateShell>
   )
 }
 
 /** W-062 — Aperçu et cadrage. */
-function Crop() {
+function Crop({ state }: { state?: string }) {
   const navigate = useNavigate()
   const [ratio, setRatio] = useState('Original')
   const [active, setActive] = useState(1)
   const fits: Record<string, string> = { Original: 'cover', '1:1': 'contain', '4:5': 'contain', '16:9': 'cover' }
   return (
-    <CreateShell title="Aperçu et cadrage" action="Suivant" onAction={() => navigate('/creer/redaction')}>
+    <CreateShell status={statusOf.crop[state ?? '']} title="Aperçu et cadrage" action="Suivant" onAction={() => navigate('/creer/redaction')}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <div className="bn-create-media"><img src="/media/creation/rivage.jpg" alt="Média actif" style={{ objectFit: fits[ratio] as 'cover' }} /></div>
@@ -161,11 +164,11 @@ function Author() {
 }
 
 /** W-063 — Rédaction. */
-function Compose() {
-  const [text, setText] = useState('La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
+function Compose({ state }: { state?: string }) {
+  const [text, setText] = useState(state === 'legende-vide' ? '' : 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
   const [index, setIndex] = useState(1)
   return (
-    <CreateShell title="Nouvelle publication" action="Publier" onAction={() => undefined}>
+    <CreateShell status={statusOf.compose[state ?? '']} saved={state === 'chargement-enregistrement' ? 'Enregistrement du brouillon…' : undefined} title="Nouvelle publication" action="Publier" onAction={() => undefined}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <div className="bn-create-media bn-create-media--tall"><img src="/media/creation/rivage.jpg" alt={`Média ${index + 1} sur 5`} /></div>
@@ -179,8 +182,8 @@ function Compose() {
           <Author />
           <label className="bn-create-compose">
             <span className="bn-create-compose__label">Légende</span>
-            <textarea className="bn-create-text" value={text} maxLength={2200} onChange={(e) => setText(e.target.value)} />
-            <span className="bn-create-count">{text.length} caractères</span>
+            <textarea className="bn-create-text bn-create-text--memo" placeholder="Écrivez une légende…" value={text} maxLength={2200} onChange={(e) => setText(e.target.value)} />
+            <span className="bn-create-count">{text.length} {text.length > 1 ? 'caractères' : 'caractère'}</span>
           </label>
           <nav className="bn-create-options" aria-label="Options de publication">
             <CreateOption icon={AtSign} title="Mentionner une personne" to="/creer/mentions" />
@@ -196,10 +199,10 @@ function Compose() {
   )
 }
 
-function Centered({ title, children }: { title: string; children: React.ReactNode }) {
+function Centered({ title, children, status }: { title: string; children: React.ReactNode; status?: CreateStatus }) {
   const navigate = useNavigate()
   return (
-    <CreateShell title={title} action="Terminer" onAction={() => navigate(-1)} bodyClassName="bn-create-centered">
+    <CreateShell title={title} action="Terminer" onAction={() => navigate(-1)} bodyClassName="bn-create-centered" status={status}>
       <div className="bn-create-centered__main">
         <h2>{title}</h2>
         {children}
@@ -214,13 +217,14 @@ function useToggle(initial: string[]) {
 }
 
 /** W-064 — Mentionner des personnes. */
-function Mentions() {
+function Mentions({ state }: { state?: string }) {
   const [query, setQuery] = useState('')
-  const [picked, toggle, setPicked] = useToggle(['nora'])
-  const list = people.filter((p) => !query || (p.name + p.handle).toLowerCase().includes(query.toLowerCase()))
+  const [picked, toggle, setPicked] = useToggle(state === 'aucun-resultat' ? [] : ['nora'])
+  const hideList = state === 'aucun-resultat' || state === 'chargement'
+  const list = hideList ? [] : people.filter((p) => !query || (p.name + p.handle).toLowerCase().includes(query.toLowerCase()))
   const names = people.filter((p) => picked.includes(p.id)).map((p) => `${p.name} · ${p.handle}`).join(', ')
   return (
-    <Centered title="Mentionner des personnes">
+    <Centered title="Mentionner des personnes" status={statusOf.mentions[state ?? '']}>
       <CreateField label="Rechercher une personne" placeholder="Nom ou @pseudo" value={query} onChange={setQuery} />
       <p className="bn-create-note">Personnes récentes</p>
       {list.map((p) => <CreateOption key={p.id} avatar={p.avatar} title={p.name} detail={p.handle} selected={picked.includes(p.id)} onClick={() => toggle(p.id)} />)}
@@ -235,14 +239,14 @@ function Mentions() {
 }
 
 /** W-065 — Hashtags. */
-function Hashtags() {
+function Hashtags({ state }: { state?: string }) {
   const [query, setQuery] = useState('')
   const [picked, toggle] = useToggle(['#photographie', '#lomé'])
   return (
-    <Centered title="Ajouter des hashtags">
+    <Centered title="Ajouter des hashtags" status={statusOf.hashtags[state ?? '']}>
       <CreateField label="Rechercher ou créer un hashtag" placeholder="Rechercher ou créer un hashtag" value={query} onChange={setQuery} />
       <p className="bn-create-note">Récents et suggestions</p>
-      {hashtagSuggestions.filter((h) => !query || h.includes(query.replace(/^#?/, '#').toLowerCase())).map((h) => <CreateOption key={h} icon={Hash} title={h} selected={picked.includes(h)} onClick={() => toggle(h)} />)}
+      {(state === 'aucun-resultat' || state === 'chargement' ? [] : hashtagSuggestions).filter((h) => !query || h.includes(query.replace(/^#?/, '#').toLowerCase())).map((h) => <CreateOption key={h} icon={Hash} title={h} selected={picked.includes(h)} onClick={() => toggle(h)} />)}
       <div className="bn-create-tools" aria-label="Hashtags sélectionnés">
         {picked.map((h, i) => <button key={h} type="button" className={'bn-create-tool' + (i === 0 ? ' is-active' : '')} onClick={() => toggle(h)} aria-label={`Retirer ${h}`}>{h} ×</button>)}
       </div>
@@ -252,15 +256,16 @@ function Hashtags() {
 }
 
 /** W-066 — Localisation. */
-function Location() {
+function Location({ state }: { state?: string }) {
   const [query, setQuery] = useState('')
   const [place, setPlace] = useState<string | null>('plage')
+  const searching = state === 'aucun-resultat' || state === 'chargement'
   return (
-    <Centered title="Ajouter une localisation">
+    <Centered title="Ajouter une localisation" status={statusOf.location[state ?? '']}>
       <CreateField label="Rechercher un lieu" placeholder="Ville, lieu ou région" value={query} onChange={setQuery} />
-      <CreateOption icon={Locate} title="Utiliser ma position actuelle" detail="Votre autorisation sera demandée avant toute recherche." onClick={() => navigator.geolocation?.getCurrentPosition(() => undefined)} />
+      {searching ? null : <CreateOption icon={Locate} title="Utiliser ma position actuelle" detail="Votre autorisation sera demandée avant toute recherche." onClick={() => navigator.geolocation?.getCurrentPosition(() => undefined)} />}
       <p className="bn-create-note">Lieux récents</p>
-      {places.map((p) => <CreateOption key={p.id} icon={MapPin} title={p.name} detail={p.region} selected={place === p.id} onClick={() => setPlace(p.id)} />)}
+      {(searching ? [] : places).map((p) => <CreateOption key={p.id} icon={MapPin} title={p.name} detail={p.region} selected={place === p.id} onClick={() => setPlace(p.id)} />)}
       <button type="button" className="bn-create-btn bn-create-btn--secondary bn-create-btn--216" onClick={() => setPlace(null)}>Retirer la localisation</button>
       <Link className="bn-create-link" to="/creer/redaction">Continuer sans localisation →</Link>
     </Centered>
@@ -268,15 +273,16 @@ function Location() {
 }
 
 /** W-067 — Collaborateurs. */
-function Collaborators() {
+function Collaborators({ state }: { state?: string }) {
   const [query, setQuery] = useState('')
-  const [picked, toggle, setPicked] = useToggle(['nora'])
+  const none = state === 'aucun-collaborateur'
+  const [picked, toggle, setPicked] = useToggle(none ? [] : ['nora'])
   const first = people.find((p) => p.id === picked[0])
   return (
-    <Centered title="Inviter des collaborateurs">
+    <Centered title="Inviter des collaborateurs" status={statusOf.collaborators[state ?? '']}>
       <p className="bn-create-lead">Les collaborateurs apparaîtront comme coauteurs après avoir accepté l’invitation.</p>
       <CreateField label="Rechercher un collaborateur" placeholder="Nom ou @pseudo" value={query} onChange={setQuery} />
-      {people.map((p) => <CreateOption key={p.id} avatar={p.avatar} title={p.name} detail={p.handle} note={picked.includes(p.id) ? 'Sera invité' : undefined} selected={picked.includes(p.id)} onClick={() => toggle(p.id)} />)}
+      {(none ? [] : people).map((p) => <CreateOption key={p.id} avatar={p.avatar} title={p.name} detail={p.handle} note={picked.includes(p.id) ? 'Sera invité' : undefined} selected={picked.includes(p.id)} onClick={() => toggle(p.id)} />)}
       {first ? <CreateOption icon={X} title="Retirer la sélection" detail={`${first.name} · ${first.handle}`} onClick={() => setPicked([])} /> : null}
     </Centered>
   )
@@ -294,14 +300,14 @@ const publishOptions = (
 )
 
 /** W-068 — Aide à la rédaction (IA). */
-function Assist() {
+function Assist({ state }: { state?: string }) {
   const [goal, setGoal] = useState('Rendre plus clair')
   const [tone, setTone] = useState('Naturel')
-  const [text, setText] = useState('Je veux raconter ce matin sur la côte, les pirogues et cette lumière qui change notre regard.')
-  const proposal = 'Ce matin sur la côte, les pirogues prennent la lumière. Un instant simple qui invite à regarder autrement.'
+  const [text, setText] = useState(state === 'aucun-texte' ? '' : 'Je veux raconter ce matin sur la côte, les pirogues et cette lumière qui change notre regard.')
+  const proposal = state ? 'Aucune proposition disponible' : 'Ce matin sur la côte, les pirogues prennent la lumière. Un instant simple qui invite à regarder autrement.'
   const navigate = useNavigate()
   return (
-    <CreateShell title="Aide à la rédaction">
+    <CreateShell status={statusOf.assist[state ?? '']} title="Aide à la rédaction">
       <div className="bn-create-editor">
         <nav className="bn-create-assist__goals" aria-label="Amélioration">
           <p className="bn-create-assist__question">Que souhaitez-vous améliorer ?</p>
@@ -313,8 +319,8 @@ function Assist() {
           <p className="bn-create-note">ORIGINAL</p>
           <label className="bn-create-compose">
             <span className="bn-create-compose__label">Votre texte</span>
-            <textarea className="bn-create-text" style={{ height: 240 }} value={text} onChange={(e) => setText(e.target.value)} />
-            <span className="bn-create-count">{text.length} caractères</span>
+            <textarea className="bn-create-text bn-create-text--memo" style={{ height: 240 }} placeholder="Écrivez votre texte pour commencer…" value={text} onChange={(e) => setText(e.target.value)} />
+            <span className="bn-create-count">{text.length} {text.length > 1 ? 'caractères' : 'caractère'}</span>
           </label>
           <p className="bn-create-note">TON DE LA PROPOSITION</p>
           <CreateToolbar items={['Naturel', 'Professionnel', 'Chaleureux', 'Inspirant', 'Humoristique']} active={tone} onChange={setTone} />
@@ -339,10 +345,10 @@ function Assist() {
 }
 
 /** W-069 — Mémo sans média. */
-function Memo() {
-  const [text, setText] = useState('')
+function Memo({ state }: { state?: string }) {
+  const [text, setText] = useState(state ? 'Prendre le temps de regarder, c’est déjà changer ce que l’on voit.' : '')
   return (
-    <CreateShell title="Nouveau Mémo" leading="close" action="Publier" actionDisabled={false}>
+    <CreateShell status={statusOf.memo[state ?? '']} title="Nouveau Mémo" leading="close" action="Publier" actionDisabled={false}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <Author />
@@ -364,11 +370,11 @@ function Memo() {
 }
 
 /** W-070 — Reel. */
-function ReelEditor() {
+function ReelEditor({ state }: { state?: string }) {
   const [tool, setTool] = useState('Couverture')
   const [text, setText] = useState('La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
   return (
-    <CreateShell title="Nouveau Reel" leading="close" action="Suivant">
+    <CreateShell status={statusOf.reel[state ?? '']} title="Nouveau Reel" leading="close" action="Suivant">
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <div className="bn-create-reel">
@@ -398,10 +404,10 @@ function ReelEditor() {
 }
 
 /** W-071 — Moment. */
-function MomentEditor() {
+function MomentEditor({ state }: { state?: string }) {
   const [audience, setAudience] = useState<'abonnes' | 'proches'>('abonnes')
   return (
-    <CreateShell title="Nouveau Moment" leading="close" action="Partager">
+    <CreateShell status={statusOf.moment[state ?? '']} title="Nouveau Moment" leading="close" action="Partager">
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <CreateToolbar items={['Texte', 'Dessiner', 'Sticker', 'Mention', 'Localisation', 'Son', 'Annuler', 'Rétablir']} />
@@ -424,9 +430,31 @@ function MomentEditor() {
   )
 }
 
+type Panel = Parameters<typeof CreateStatePanel>[0]
+const thumb = '/media/creation/miniature.png'
+const sendingPanels: Record<string, Panel> = {
+  '72d-echec': { kind: 'error', title: 'Votre contenu n’a pas pu être publié.', text: 'Connexion interrompue. Texte et tous les médias conservés.', actions: [{ label: 'Réessayer', primary: true }, { label: 'Enregistrer comme brouillon' }, { label: 'Modifier' }] },
+  '72e-echec-partiel-du-carrousel': { kind: 'error', title: 'Un média n’a pas pu être envoyé', thumb, text: 'Média 3 · rivage.mov · Format incompatible. Autres médias et texte conservés.', actions: [{ label: 'Réessayer', primary: true }, { label: 'Retirer le média 3' }, { label: 'Modifier' }] },
+  '72f-hors-connexion': { kind: 'error', title: 'Vous êtes hors connexion', text: 'Enregistrez votre création comme brouillon pour la reprendre plus tard.', actions: [{ label: 'Enregistrer comme brouillon', primary: true }, { label: 'Réessayer plus tard' }] },
+  chargement: { kind: 'loading', title: 'Préparation de votre publication…', thumb, text: 'Optimisation des médias…', progress: true, actions: [{ label: 'Annuler si encore possible', primary: true }] },
+}
+const abandonPanels: Record<string, Panel> = {
+  'echec-de-sauvegarde': { kind: 'error', title: 'Le brouillon n’a pas pu être enregistré', text: 'Restez dans l’éditeur pour conserver vos modifications.', actions: [{ label: 'Réessayer', primary: true }, { label: 'Enregistrer comme brouillon' }, { label: 'Modifier' }] },
+  'aucun-changement': { kind: 'info', title: 'Aucune modification à enregistrer', text: 'La création peut être fermée directement.', actions: [{ label: 'Fermer', primary: true }] },
+  chargement: { kind: 'loading', title: 'Enregistrement du brouillon…', text: 'Votre création reste dans l’éditeur.', progress: true, actions: [{ label: 'Annuler si encore possible', primary: true }] },
+}
+
 /** W-072 — Envoi et résultat commun. */
-function Sending() {
+function Sending({ state }: { state?: string }) {
   const navigate = useNavigate()
+  const panel = sendingPanels[state ?? '']
+  if (panel) {
+    return (
+      <CreateShell title="Publication" saved={panel.kind === 'loading' ? 'Traitement en cours…' : 'Création conservée · Action requise'} bodyClassName="bn-create-paneled">
+        <CreateStatePanel {...panel} />
+      </CreateShell>
+    )
+  }
   return (
     <CreateShell title="Publication" bodyClassName="bn-create-centered">
       <div className="bn-create-centered__main" aria-live="polite">
@@ -443,8 +471,17 @@ function Sending() {
 }
 
 /** W-073 — Abandon. */
-function Abandon() {
+function Abandon({ state }: { state?: string }) {
   const navigate = useNavigate()
+  const panel = abandonPanels[state ?? '']
+  if (panel) {
+    const saved = panel.kind === 'loading' ? 'Traitement en cours…' : panel.kind === 'error' ? 'Création conservée · Action requise' : undefined
+    return (
+      <CreateShell title="Création en cours" leading="close" saved={saved} bodyClassName="bn-create-paneled">
+        <CreateStatePanel {...panel} />
+      </CreateShell>
+    )
+  }
   return (
     <CreateShell title="Création en cours" leading="close" bodyClassName="bn-create-centered">
       <div className="bn-create-abandon" role="alertdialog" aria-labelledby="bn-abandon-titre" aria-describedby="bn-abandon-texte">

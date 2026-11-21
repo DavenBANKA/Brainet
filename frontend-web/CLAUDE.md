@@ -14,7 +14,11 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - W-037 → W-044 : Messages, écrans principaux (`src/screens/messages`, `src/features/messages`) ; variantes d'état (chargement, erreur, hors ligne, vocal en cours…) à compléter.
 - W-045 → W-052 : Groupes privés (`src/screens/groups`, `src/features/groups`) ; écrans « Normal » faits, variantes d'état à compléter.
 - W-053 → W-059 : Communautés (`src/screens/communities`, `src/features/communities`), en flex (auto-layout Figma) ; écrans « Normal » faits, variantes (Découverte, Visibilité, Règles, Aperçu, Sur demande…) à compléter.
-- W-060 → W-073 : Création de contenu (`src/screens/create/Create.tsx`, `src/features/create/` : `CreateShell` (en-tête 88 px plein écran, sans navigation), `CreateOption`, `CreateToolbar`, `CreateField`, `Glyph` = Lucide trait absolu 1,6) ; routes `/creer/*` ; 14 écrans sous 1 % en sombre et en clair ; variantes Chargement / Erreur à compléter.
+- W-060 → W-073 : Création de contenu (`src/screens/create/Create.tsx`, `src/features/create/` : `CreateShell` (en-tête 88 px plein écran, sans navigation), `CreateOption`, `CreateToolbar`, `CreateField`, `Glyph` = Lucide trait absolu 1,6) ; routes `/creer/*` ; 14 écrans + 34 états cœur (chargement, erreur, vide, hors connexion) sous 1 % en sombre et en clair : `?etat=<slug>` (`src/features/create/createStatus.ts`), bandeau `CreateStatusBanner` (sm p16/gap8/barre 240×3 · md p20/gap12/piste 4 px), panneau `CreateStatePanel` (W-072/073). Autres variantes (survol, focus, sélection…) à compléter.
+
+## États (chargement, erreur, vide, hors ligne)
+- Inventaire : 630 états sombres 1440 sur W-013 → W-073, dont 215 « cœur ». Ordre : Création ✔ · Messages · Groupes · Communautés · Accueil · Explorer · Reels · puis Combiné avec ses états.
+- Méthode : frames d'état listées depuis `get_metadata` (nom contient Chargement/Erreur/Échec/Hors/vide/Aucun/indisponible) ; références `W0XX-<slug>-1440` et `W0XX-<slug>L-1440` (jumelle claire = même nom avec « Clair ») ; `?etat=<slug>`.
 
 ## Thème clair
 - Jetons `[data-theme='light']` (`src/styles/tokens.css`), activés par `?theme=light` (aperçus) ou `saveThemePreference`.

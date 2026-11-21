@@ -79,5 +79,64 @@
       "h": 901,
       "why": "Seul le panneau est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
     }
+  },
+  {
+    "id": "W021-1440",
+    "path": "/screen/21",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 674,
+      "y": 296,
+      "w": 326,
+      "h": 376,
+      "appDy": 36,
+      "why": "Seul le menu est comparé (contexte simplifié dans le Figma, décalé de 36 px)."
+    }
+  },
+  {
+    "id": "W022-1440",
+    "path": "/screen/22",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 180,
+      "y": 215,
+      "w": 1080,
+      "h": 594,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W023-1440",
+    "path": "/screen/23",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 410,
+      "y": 386,
+      "w": 620,
+      "h": 253,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W024-1440",
+    "path": "/screen/24",
+    "width": 1440,
+    "height": 1024,
+    "only": {
+      "x": 410,
+      "y": 226,
+      "w": 620,
+      "h": 572,
+      "why": "Seul le dialogue est comparé : derrière, l’app affiche le vrai fil assombri, le Figma un contexte simplifié."
+    }
+  },
+  {
+    "id": "W025-1440",
+    "path": "/screen/25",
+    "width": 1440,
+    "height": 1024
   }
 ]

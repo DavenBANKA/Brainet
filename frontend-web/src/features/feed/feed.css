@@ -658,3 +658,14 @@
 .bn-share__button {
   width: 116px;
 }
+
+/* W-021 — menu de publication : 326 px, aligné à droite, 8 px sous l’en-tête */
+.bn-post__menu {
+  top: 52px;
+  right: 0;
+  width: 326px;
+}
+
+.bn-menu__item.is-danger .lucide {
+  color: var(--etat-erreur);
+}

@@ -16,4 +16,9 @@ export const screens: Record<number, { title: string; component: ComponentType }
   18: { title: 'Commentaires', component: () => <HomeFeed overlay="comments" /> },
   19: { title: 'Réponses aux commentaires', component: () => <HomeFeed overlay="thread" /> },
   20: { title: 'Partager une publication', component: () => <HomeFeed overlay="share" /> },
+  21: { title: 'Menu d’une publication', component: () => <HomeFeed overlay="post-menu" /> },
+  22: { title: 'Modifier une publication', component: () => <HomeFeed overlay="edit" /> },
+  23: { title: 'Supprimer une publication', component: () => <HomeFeed overlay="delete" /> },
+  24: { title: 'Signaler un contenu', component: () => <HomeFeed overlay="report" /> },
+  25: { title: 'Moments', component: () => <HomeFeed overlay="moments" /> },
 }

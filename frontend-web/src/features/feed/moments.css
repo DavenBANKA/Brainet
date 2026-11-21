@@ -1,0 +1,201 @@
+/* W-025 — Lecteur de Moments (toujours noir) */
+.bn-moments-viewer {
+  --texte-principal: #fff;
+  --texte-secondaire: rgba(255, 255, 255, 0.66);
+  --etat-survol: rgba(255, 255, 255, 0.06);
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: #000;
+  color: #fff;
+  outline: none;
+}
+
+.bn-moments-viewer__logo {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  width: 60px;
+  height: 45px;
+  background: url('/brand/logo-blanc.png') center / cover no-repeat;
+}
+
+.bn-moments-viewer__close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+}
+
+.bn-moments-viewer__side {
+  position: absolute;
+  top: 266px;
+  width: 277px;
+  height: 492px;
+  overflow: hidden;
+}
+
+.bn-moments-viewer__side img {
+  width: 100%;
+  height: 100%;
+}
+
+.bn-moments-viewer__side.is-prev {
+  left: calc(50% - 639px);
+}
+
+.bn-moments-viewer__side.is-next {
+  left: calc(50% + 363px);
+}
+
+.bn-moments-viewer__nav {
+  position: absolute;
+  top: 490px;
+}
+
+.bn-moments-viewer__nav.is-prev {
+  left: calc(50% - 322px);
+}
+
+.bn-moments-viewer__nav.is-next {
+  left: calc(50% + 278px);
+}
+
+.bn-moment-card {
+  position: absolute;
+  top: 88px;
+  left: calc(50% - 238px);
+  width: 477px;
+  height: 848px;
+}
+
+.bn-moment-card__photo {
+  position: absolute;
+  top: 93px;
+  left: 0;
+  width: 477px;
+  height: 671px;
+  object-fit: cover;
+}
+
+.bn-moment-card__header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 93px;
+  padding: 16px 16px 0;
+}
+
+.bn-moment-card__progress {
+  display: flex;
+  gap: 4px;
+  height: 3px;
+}
+
+.bn-moment-card__progress > span {
+  flex: 1 0 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.bn-moment-card__progress > span > span {
+  display: block;
+  height: 100%;
+  background: #fff;
+}
+
+.bn-moment-card__author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin-top: 14px;
+}
+
+.bn-moment-card__id {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 1px;
+}
+
+.bn-moment-card__name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.bn-moment-card__meta {
+  color: var(--texte-secondaire);
+  font-size: 11px;
+  line-height: 13px;
+}
+
+.bn-moment-card__footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 84px;
+  padding: 16px;
+}
+
+.bn-moment-card__reply {
+  width: 341px;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--contour-18);
+  border-radius: 8px;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.bn-moment-card__reply::placeholder {
+  color: var(--texte-secondaire);
+}
+
+@media (max-width: 1100px) {
+  .bn-moments-viewer__side {
+    display: none;
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-moment-card {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bn-moment-card__photo {
+    width: 100%;
+    height: calc(100% - 177px);
+  }
+
+  .bn-moment-card__reply {
+    flex: 1 0 0;
+    width: auto;
+  }
+
+  .bn-moments-viewer__nav,
+  .bn-moments-viewer__logo {
+    display: none;
+  }
+
+  .bn-moments-viewer__close {
+    z-index: 2;
+    top: 60px;
+    right: 8px;
+  }
+}

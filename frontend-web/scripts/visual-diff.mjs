@@ -84,7 +84,7 @@ for (const s of screens) {
   let r = ref
   // « only » : ne compare qu'une zone (ex. un panneau posé sur un contexte différent), raison documentée dans screens.json.
   if (s.only) {
-    a = crop(app, s.only)
+    a = crop(app, { ...s.only, x: s.only.x + (s.only.appDx || 0), y: s.only.y + (s.only.appDy || 0) })
     r = crop(ref, s.only)
   }
   const diff = new PNG({ width: r.width, height: r.height })

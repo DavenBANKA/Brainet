@@ -1,0 +1,218 @@
+/* W-022 — Modifier une publication (dialogue 1080 × 594) */
+.bn-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 594px;
+}
+
+.bn-edit__header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 50px;
+}
+
+.bn-edit__cancel,
+.bn-edit__save {
+  width: 116px;
+}
+
+.bn-edit__save:disabled {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.11);
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.bn-edit__title {
+  position: absolute;
+  left: 50%;
+  font-size: 20px;
+  line-height: 30px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.bn-edit__body {
+  display: flex;
+  gap: 32px;
+}
+
+.bn-edit__media {
+  display: flex;
+  flex: 0 0 462px;
+  flex-direction: column;
+}
+
+.bn-edit__media img {
+  width: 462px;
+  height: 388px;
+  object-fit: cover;
+}
+
+.bn-edit__media-count {
+  margin-top: 18px;
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.bn-edit__media-note {
+  margin-top: 16px;
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.bn-edit__form {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.bn-edit__author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.bn-edit .bn-edit__textarea {
+  height: 96px;
+  padding: 30px 14px;
+  resize: none;
+}
+
+.bn-edit__hint {
+  margin-top: 0;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bn-edit__check {
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  line-height: normal;
+}
+
+.bn-edit__check-mark {
+  display: flex;
+  width: 20px;
+  height: 20px;
+}
+
+/* W-023 — Confirmation (620 × 253) */
+.bn-confirm__header,
+.bn-report__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bn-confirm__header {
+  height: 60px;
+}
+
+.bn-confirm__header .bn-icon-button {
+  margin-top: 8px;
+}
+
+.bn-confirm__title {
+  font-size: 22px;
+  line-height: 33px;
+}
+
+.bn-confirm {
+  padding-bottom: 32px;
+}
+
+.bn-confirm__text {
+  margin-top: 24px;
+  color: var(--texte-secondaire);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.bn-confirm__actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 23px;
+}
+
+.bn-confirm__cancel,
+.bn-confirm__delete {
+  width: 116px;
+}
+
+.bn-confirm__actions .bn-button-focus-ring {
+  padding: 2px;
+}
+
+/* W-024 — Signalement (620 × 572) */
+.bn-report__header {
+  align-items: center;
+  height: 66px;
+}
+
+.bn-report__reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.bn-report__continue {
+  width: 116px;
+  margin-top: 24px;
+}
+
+@media (max-width: 819px) {
+  .bn-edit__body {
+    flex-direction: column;
+  }
+
+  .bn-edit__media {
+    flex-basis: auto;
+  }
+
+  .bn-edit__media img {
+    width: 100%;
+    height: auto;
+  }
+
+  .bn-edit__title {
+    position: static;
+    font-size: 17px;
+    transform: none;
+  }
+}
+
+.bn-edit .bn-field__input {
+  color: var(--texte-secondaire);
+}
+
+.bn-edit__field {
+  gap: 6px;
+}
+
+.bn-confirm__delete {
+  font-size: 15px;
+}
+
+.bn-report .bn-radio:focus-visible {
+  outline: none;
+}
+
+.bn-report .bn-radio:focus-visible .bn-radio__mark {
+  border: 2px solid var(--texte-principal);
+}

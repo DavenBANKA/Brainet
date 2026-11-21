@@ -1,3 +1,5 @@
+import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus } from 'lucide-react'
+import { Menu } from '../../ui/Menu'
 import { Bell, Bookmark, ChevronDown, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -42,11 +44,11 @@ export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => vo
 }
 
 /** « Brainet Social / Ligne des Moments ». */
-export function MomentsRow({ moments }: { moments: Moment[] }) {
+export function MomentsRow({ moments, onOpen }: { moments: Moment[]; onOpen?: (m: Moment) => void }) {
   return (
     <section className="bn-moments" aria-label="Moments">
       {moments.map((m) => (
-        <button key={m.person.id} type="button" className="bn-moment" aria-label={m.own ? 'Ajouter un Moment' : `Moment de ${m.person.name}`}>
+        <button key={m.person.id} type="button" className="bn-moment" onClick={() => onOpen?.(m)} aria-label={m.own ? 'Ajouter un Moment' : `Moment de ${m.person.name}`}>
           <span className={'bn-moment__ring' + (m.unseen ? ' is-unseen' : '')}>
             <span className="bn-moment__inner">
               <Avatar person={m.person} size={52} />
@@ -108,9 +110,14 @@ type PostCardProps = {
   onOpenMedia?: () => void
   onComments?: () => void
   onShare?: () => void
+  menuOpen?: boolean
+  onMenu?: (open: boolean) => void
+  onAction?: (action: PostAction) => void
 }
 
-export function PostCard({ post, onOpenMedia, onComments, onShare, variant = 'feed' }: PostCardProps) {
+export type PostAction = 'favorite' | 'copy-link' | 'share' | 'repost' | 'hide' | 'unfollow' | 'report' | 'edit' | 'delete'
+
+export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen = false, onMenu, onAction, variant = 'feed' }: PostCardProps) {
   const [expanded, setExpanded] = useState(false)
   return (
     <article className={'bn-post' + (variant === 'detail' ? ' bn-post--detail' : '')}>
@@ -127,8 +134,25 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, variant = 'fe
           </div>
           <p className="bn-post__meta">{post.meta}</p>
         </div>
-        <IconButton icon={Ellipsis} label="Menu de la publication" />
+        <IconButton icon={Ellipsis} label="Menu de la publication" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => onMenu?.(!menuOpen)} />
       </header>
+      {menuOpen ? (
+        <Menu
+          compact
+          label="Menu de la publication"
+          className="bn-post__menu"
+          onClose={() => onMenu?.(false)}
+          entries={[
+            { label: 'Ajouter aux favoris', icon: Bookmark, onSelect: () => onAction?.('favorite') },
+            { label: 'Copier le lien', icon: LinkIcon, onSelect: () => onAction?.('copy-link') },
+            { label: 'Partager via…', icon: Share, onSelect: () => onAction?.('share') },
+            { label: 'Republier', icon: Repeat2, onSelect: () => onAction?.('repost') },
+            { label: 'Masquer cette publication', icon: EyeOff, onSelect: () => onAction?.('hide') },
+            { label: `Ne plus suivre @${post.author.handle}`, icon: UserMinus, onSelect: () => onAction?.('unfollow') },
+            { label: 'Signaler', icon: Flag, danger: true, onSelect: () => onAction?.('report') },
+          ]}
+        />
+      ) : null}
       <span className="bn-post__rail" aria-hidden="true" />
       <div className="bn-post__content">
         {post.text ? <p className="bn-post__text">{post.text}</p> : null}

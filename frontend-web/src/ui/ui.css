@@ -26,7 +26,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 8px;
+  padding: 7px;
   overflow: hidden;
   border: 1px solid var(--contour-18);
   border-radius: 14px;
@@ -164,4 +164,102 @@
   .bn-sheet {
     padding: 10px 16px 16px;
   }
+}
+
+.bn-menu--compact .bn-menu__item {
+  height: 48px;
+}
+
+/* Dialogue */
+.bn-dialog-layer {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.bn-dialog {
+  position: relative;
+  max-width: 100%;
+  max-height: calc(100vh - 32px);
+  padding: 31px;
+  overflow: auto;
+  border: 1px solid var(--contour-18);
+  border-radius: 20px;
+  background: var(--surface-fond);
+  outline: none;
+}
+
+/* Boutons (Design System › Bouton secondaire / principal / danger) */
+.bn-button-secondary {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 16px;
+  border: 1px solid var(--texte-principal);
+  border-radius: var(--rayon-controle);
+  color: var(--texte-principal);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-button-danger {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 16px;
+  border-radius: var(--rayon-controle);
+  background: var(--etat-erreur);
+  color: #000;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.bn-button-focus-ring {
+  padding: 4px;
+  border: 2px solid var(--texte-principal);
+  border-radius: 16px;
+}
+
+/* Choix unique (radio) */
+.bn-radio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  font-size: 14px;
+  line-height: normal;
+  text-align: left;
+}
+
+.bn-radio__mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--contour-36);
+  border-radius: 50%;
+}
+
+.bn-radio.is-focus .bn-radio__mark {
+  border: 2px solid var(--texte-principal);
+}
+
+.bn-radio__mark span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--texte-principal);
 }

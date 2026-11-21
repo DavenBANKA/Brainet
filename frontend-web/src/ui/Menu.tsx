@@ -10,13 +10,15 @@ type MenuProps = {
   onClose: () => void
   style?: CSSProperties
   className?: string
+  /** Hauteur des entrées : 52 px (menu du logo) ou 48 px (menu de publication). */
+  compact?: boolean
 }
 
 /**
  * « Brainet Social / Menu contextuel » : fond surface, contour 18 %, rayon 14, p 8, entrées 52 px.
  * Clavier : flèches, Entrée ; Échap et clic extérieur ferment (annotation Figma).
  */
-export function Menu({ entries, label, onClose, style, className }: MenuProps) {
+export function Menu({ entries, label, onClose, style, className, compact = false }: MenuProps) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export function Menu({ entries, label, onClose, style, className }: MenuProps) {
   }
 
   return (
-    <div ref={ref} role="menu" tabIndex={-1} aria-label={label} className={['bn-menu', className].filter(Boolean).join(' ')} style={style} onKeyDown={onKeyDown}>
+    <div ref={ref} role="menu" tabIndex={-1} aria-label={label} className={['bn-menu', compact ? 'bn-menu--compact' : '', className].filter(Boolean).join(' ')} style={style} onKeyDown={onKeyDown}>
       {entries.map((entry) => (
         <button
           key={entry.label}

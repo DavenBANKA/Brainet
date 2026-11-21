@@ -61,6 +61,14 @@
 - Version autonome (artefact) : `VITE_DEMO=1 VITE_HASH_ROUTER=1 VITE_DEMO_CREDENTIALS_SHA256=<sha256("email:mdp")> npx vite build`.
   Artefact publié : slug `8e7c938b-a92d-40ed-9e9a-c35d82963eda` (republier avec `publish_files` + `base_version`).
 
+## Hébergement test : control.horyzonshq.tech
+- Compte Hostinger : domaine `horyzonshq.tech` (A → VPS 93.188.165.202, AAAA 2a02:4780:10:f2f::1). Pas d’hébergement
+  mutualisé : un **VPS KVM 2** `srv2159704` (id 2159704, Ubuntu 26.04), abonnement **non renouvelé, expire le 13/12/2026**.
+- Paquet : `console-controle/scripts/build-hostinger.sh demo|api` → `dist-hostinger/` + zip (`.htaccess` inclus si hébergement Apache).
+- VPS : `deploy/Dockerfile` (build + nginx:alpine, port 8080), `deploy/docker-compose.yml` (127.0.0.1:8081),
+  `deploy/nginx.conf` (SPA, en-têtes, noindex), `deploy/control.horyzonshq.tech.nginx` (proxy hôte + certbot).
+- Reste : enregistrement DNS `control` (A/AAAA vers le VPS) et déploiement — à faire seulement avec l’accord de Daven.
+
 ## Variables d’environnement
 - Backend : `ADMIN_CONSOLE_URL`, `ADMIN_MFA_REQUIRED`, `RESEND_API_KEY`, `MAIL_FROM`. Premier compte :
   `ADMIN_EMAIL=… ADMIN_PASSWORD=… npm run admin:create`.
@@ -87,4 +95,5 @@
 - 2026-11-21 (15h) bis — décisions de Daven : page de garde = symbole seul (A001A) pendant 3 s, puis ouverture — jamais « Admin »
   Panneau de détail Modération/Gestion collé en bas (bottom 0, sans contour bas),
   défilement invisible. Textes agrandis (12→13, 13→14, 14→16, 15→17, 16→18) dans pages.css et live.css ; lignes 80 px, avatar 44.
+- 2026-11-21 (15h15) : préparation de l’hébergement de test (voir section dédiée). Pas de fusion dans `console-control` (décision de Daven).
 - À faire si Daven le demande : états de l’accueil A033–A035 ; A002B (indice Verr Maj non simulable en test).

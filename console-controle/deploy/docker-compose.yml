@@ -1,0 +1,16 @@
+# VPS Hostinger (srv2159704) : la console écoute sur 127.0.0.1:8081, le proxy de l'hôte sert control.horyzonshq.tech en HTTPS.
+services:
+  brainet-admin:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        MODE: ${MODE:-demo}
+        DEMO_SHA256: ${DEMO_SHA256:-}
+        API_URL: ${API_URL:-}
+    image: brainet-admin:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8080"
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]

@@ -377,3 +377,112 @@
 .bn-nav--public .bn-nav__item.is-active {
   font-weight: 400;
 }
+
+/* ── Navigation « reels » (W-032 → W-036) ──
+ * 1440 : destinations en texte secondaire (Accueil en texte principal), destination active en poids moyen.
+ * 1024–1439 : rail légendé de 88 px — destinations 64 × 52 espacées de 6 px, icône 22 px à 7 px du haut,
+ * libellé 9 px ; navigation secondaire 64 × 48 espacée de 6 px ; logo 56 × 42 à 16 × 20 ; avatar 36 px à 26 px. */
+.bn-nav__rail {
+  display: none;
+}
+
+.bn-nav--reels .bn-nav__primary li:first-child .bn-nav__item {
+  color: var(--texte-principal);
+}
+
+.bn-nav--reels .bn-nav__item.is-active {
+  color: var(--texte-secondaire);
+}
+
+@media (max-width: 1439px) and (min-width: 820px) {
+  .bn-app--immersive {
+    --nav-rail: 88px;
+  }
+
+  .bn-nav--reels {
+    gap: 0;
+    width: 88px;
+    padding: 20px 12px 0;
+  }
+
+  .bn-nav--reels .bn-nav__identity {
+    height: 42px;
+    margin: 0 4px 28px;
+  }
+
+  .bn-nav--reels .bn-nav__logo {
+    width: 56px;
+    height: 42px;
+    background-size: contain;
+  }
+
+  .bn-nav--reels .bn-nav__primary,
+  .bn-nav--reels .bn-nav__secondary {
+    gap: 6px;
+  }
+
+  .bn-nav--reels .bn-nav__item {
+    position: relative;
+    display: block;
+    width: 64px;
+    height: 52px;
+    padding: 0;
+    border-radius: 10px;
+  }
+
+  .bn-nav--reels .bn-nav__item--small {
+    height: 48px;
+  }
+
+  .bn-nav--reels .bn-nav__icon {
+    display: none;
+  }
+
+  .bn-nav--reels .bn-nav__rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 7px;
+    color: var(--texte-principal);
+  }
+
+  .bn-nav--reels .bn-nav__item--small .bn-nav__rail {
+    padding-top: 3px;
+  }
+
+  .bn-nav--reels .bn-nav__rail-label {
+    margin-top: 3px;
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 13px;
+  }
+
+  .bn-nav--reels .bn-nav__account {
+    margin: 18px 0 16px;
+  }
+}
+
+/* ── Variante « immersive » (Reels) : contenu pleine hauteur à droite de la navigation, sans marges ── */
+.bn-app--immersive .bn-main {
+  position: relative;
+  width: auto;
+  height: 100vh;
+  min-height: 600px;
+  margin-left: var(--nav-large);
+  padding: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 1439px) {
+  .bn-app--immersive .bn-main {
+    margin-left: var(--nav-rail);
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-app--immersive .bn-main {
+    height: 100dvh;
+    margin-left: 0;
+    padding: 0;
+  }
+}

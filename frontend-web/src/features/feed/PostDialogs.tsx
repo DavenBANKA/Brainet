@@ -95,13 +95,27 @@ const reasons = [
   'Autre',
 ]
 
-/** W-024 — Signaler un contenu : choix unique, « Continuer » actif après sélection. */
-export function ReportDialog({ onClose }: { onClose: () => void }) {
+/** W-024 — Signaler un contenu : choix unique, « Continuer » actif après sélection.
+ *  Réutilisé par W-035C (Reels) : titre « ce Reel », bouton « Suivant », contour plein, focus sur la fenêtre. */
+export function ReportDialog({
+  onClose,
+  subject = 'cette publication',
+  actionLabel = 'Continuer',
+  variant = 'feed',
+  onSubmit,
+}: {
+  onClose: () => void
+  subject?: string
+  actionLabel?: string
+  variant?: 'feed' | 'reels'
+  onSubmit?: (reason: string) => void
+}) {
   const [reason, setReason] = useState<string | null>(null)
+  const title = `Pourquoi signalez-vous ${subject} ?`
   return (
-    <Dialog label="Pourquoi signalez-vous cette publication ?" width={620} onClose={onClose} className="bn-report">
+    <Dialog label={title} width={620} onClose={onClose} className={'bn-report' + (variant === 'reels' ? ' bn-report--reels' : '')}>
       <header className="bn-report__header">
-        <h2 className="bn-confirm__title">Pourquoi signalez-vous cette publication ?</h2>
+        <h2 className="bn-confirm__title">{title}</h2>
         <IconButton icon={X} label="Fermer" onClick={onClose} />
       </header>
       <div className="bn-report__reasons" role="radiogroup" aria-label="Motif du signalement">
@@ -112,7 +126,7 @@ export function ReportDialog({ onClose }: { onClose: () => void }) {
             role="radio"
             aria-checked={reason === r}
             className="bn-radio"
-            data-autofocus={i === 0 ? true : undefined}
+            data-autofocus={i === 0 && variant === 'feed' ? true : undefined}
             onClick={() => setReason(r)}
           >
             <span className="bn-radio__mark">{reason === r ? <span /> : null}</span>
@@ -120,8 +134,8 @@ export function ReportDialog({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
-      <button type="button" className="bn-button-primary bn-report__continue" disabled={!reason}>
-        Continuer
+      <button type="button" className="bn-button-primary bn-report__continue" disabled={!reason} onClick={() => reason && onSubmit?.(reason)}>
+        {actionLabel}
       </button>
     </Dialog>
   )

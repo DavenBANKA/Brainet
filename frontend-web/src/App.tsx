@@ -20,6 +20,7 @@ import { authToken } from './lib/api'
 import { HomeFeed } from './screens/home/HomeFeed'
 import { Explore } from './screens/explore/Explore'
 import { ExploreProfileRoute, ExploreSearchRoute } from './screens/explore/routes'
+import { Reels } from './screens/reels/Reels'
 import { ScreenIndex, ScreenPreview } from './screens/ScreenPreview'
 
 /** Aperçu par numéro d’écran : en développement, ou si VITE_SCREEN_PREVIEW=true (recette). */
@@ -57,6 +58,7 @@ export default function App() {
       <Route path="/explore" element={<Private><Explore /></Private>} />
       <Route path="/explore/recherche" element={<Private><ExploreSearchRoute /></Private>} />
       <Route path="/u/:handle" element={<Private><ExploreProfileRoute /></Private>} />
+      <Route path="/reels" element={<Private><Reels /></Private>} />
 
       {/* 3. Recette visuelle : /screen/13 affiche W-013 (développement ou VITE_SCREEN_PREVIEW=true) */}
       {screenPreviewEnabled ? <Route path="/screens" element={<ScreenIndex />} /> : null}

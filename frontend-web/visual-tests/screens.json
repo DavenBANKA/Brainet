@@ -192,5 +192,95 @@
     "path": "/screen/31",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W032-1440",
+    "path": "/screen/32",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W032-1280",
+    "path": "/screen/32",
+    "width": 1280,
+    "height": 832
+  },
+  {
+    "id": "W032-1024",
+    "path": "/screen/32",
+    "width": 1024,
+    "height": 768
+  },
+  {
+    "id": "W033-1440",
+    "path": "/screen/33",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W034-1440",
+    "path": "/screen/34",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035A-1440",
+    "path": "/screen/35",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035B-1440",
+    "path": "/screen/35?etat=propre",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035C-1440",
+    "path": "/screen/35?etat=motif",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W036A-1440",
+    "path": "/screen/36",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W036B-1440",
+    "path": "/screen/36?etat=tampon",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W036C-1440",
+    "path": "/screen/36?etat=vide",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W036D-1440",
+    "path": "/screen/36?etat=ajour",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W036E-1440",
+    "path": "/screen/36?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W036F-1440",
+    "path": "/screen/36?etat=indisponible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W036G-1440",
+    "path": "/screen/36?etat=horsligne",
+    "width": 1440,
+    "height": 1024
   }
 ]

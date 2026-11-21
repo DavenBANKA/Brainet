@@ -9,7 +9,7 @@ type AppLayoutProps = {
   aside?: ReactNode
   /** detail : colonne 680 px à 264 px + panneau de 472 px à droite (W-017).
    *  surface : zone de contenu pleine largeur à droite de la navigation (Explorer, W-026 → W-031). */
-  variant?: 'feed' | 'detail' | 'surface'
+  variant?: 'feed' | 'detail' | 'surface' | 'immersive'
   /** Contexte assombri pendant qu’un panneau est ouvert. */
   dimmed?: boolean
   navTone?: NavTone

@@ -1,4 +1,5 @@
-import { Bell, Bookmark, CircleHelp, Clapperboard, Compass, House, MessageCircle, Plus, Settings, UserRound, type LucideIcon } from 'lucide-react'
+import { Bell, Bookmark, CircleHelp, Clapperboard, Compass, House, MessageCircle, Play, Plus, Search, Settings, User, UserRound, type LucideIcon } from 'lucide-react'
+import { HelpGlyph, HexSettingsGlyph } from './RailGlyphs'
 import { Link } from 'react-router-dom'
 import { currentUser } from '../data/people'
 import { Avatar } from '../ui/Avatar'
@@ -16,26 +17,33 @@ export type Section =
   | 'settings'
   | 'help'
 
-type Destination = { id: Section; label: string; to: string; icon: LucideIcon }
+type Destination = {
+  id: Section
+  label: string
+  to: string
+  icon: LucideIcon
+  /** Rail légendé des Reels (88 px) : icône et libellé court propres au rail. */
+  rail: { label: string; icon: LucideIcon | 'hex' | 'help' }
+}
 
 const primaryDestinations: Destination[] = [
-  { id: 'home', label: 'Accueil', to: '/home', icon: House },
-  { id: 'explore', label: 'Explorer', to: '/explore', icon: Compass },
-  { id: 'reels', label: 'Reels', to: '/reels', icon: Clapperboard },
-  { id: 'messages', label: 'Messages', to: '/messages', icon: MessageCircle },
-  { id: 'notifications', label: 'Notifications', to: '/notifications', icon: Bell },
-  { id: 'create', label: 'Créer', to: '/create', icon: Plus },
-  { id: 'profile', label: 'Profil', to: '/profile', icon: UserRound },
+  { id: 'home', label: 'Accueil', to: '/home', icon: House, rail: { label: 'Accueil', icon: House } },
+  { id: 'explore', label: 'Explorer', to: '/explore', icon: Compass, rail: { label: 'Explorer', icon: Search } },
+  { id: 'reels', label: 'Reels', to: '/reels', icon: Clapperboard, rail: { label: 'Reels', icon: Play } },
+  { id: 'messages', label: 'Messages', to: '/messages', icon: MessageCircle, rail: { label: 'Messages', icon: MessageCircle } },
+  { id: 'notifications', label: 'Notifications', to: '/notifications', icon: Bell, rail: { label: 'Notifs', icon: Bell } },
+  { id: 'create', label: 'Créer', to: '/create', icon: Plus, rail: { label: 'Créer', icon: Plus } },
+  { id: 'profile', label: 'Profil', to: '/profile', icon: UserRound, rail: { label: 'Profil', icon: User } },
 ]
 
 const secondaryDestinations: Destination[] = [
-  { id: 'favorites', label: 'Favoris', to: '/favorites', icon: Bookmark },
-  { id: 'settings', label: 'Paramètres', to: '/settings', icon: Settings },
-  { id: 'help', label: 'Aide', to: '/help', icon: CircleHelp },
+  { id: 'favorites', label: 'Favoris', to: '/favorites', icon: Bookmark, rail: { label: 'Favoris', icon: Bookmark } },
+  { id: 'settings', label: 'Paramètres', to: '/settings', icon: Settings, rail: { label: 'Paramètres', icon: 'hex' } },
+  { id: 'help', label: 'Aide', to: '/help', icon: CircleHelp, rail: { label: 'Aide', icon: 'help' } },
 ]
 
 /** Navigation Web : barre de 240 px (≥ 1440) ou rail de 80 px (1024–1439), d’après « Brainet Social / Navigation Web ». */
-export type NavTone = 'default' | 'explore' | 'public'
+export type NavTone = 'default' | 'explore' | 'public' | 'reels'
 
 /**
  * tone « explore » : variante des frames W-026 → W-028 (libellés en texte principal, poids normal,
@@ -60,7 +68,8 @@ export function Navigation({ active, tone = 'default' }: { active: Section; tone
               aria-current={d.id === active ? 'page' : undefined}
               title={d.label}
             >
-              <Icon icon={d.icon} size={22} />
+              <Icon icon={d.icon} size={22} className="bn-nav__icon" />
+              {tone === 'reels' ? <RailExtra d={d} /> : null}
               <span className="bn-nav__label">{d.label}</span>
             </Link>
           </li>
@@ -78,7 +87,8 @@ export function Navigation({ active, tone = 'default' }: { active: Section; tone
               aria-current={d.id === active ? 'page' : undefined}
               title={d.label}
             >
-              <Icon icon={d.icon} size={20} />
+              <Icon icon={d.icon} size={20} className="bn-nav__icon" />
+              {tone === 'reels' ? <RailExtra d={d} /> : null}
               <span className="bn-nav__label">{d.label}</span>
             </Link>
           </li>
@@ -114,5 +124,16 @@ export function MobileTabBar({ active }: { active: Section }) {
         </Link>
       ))}
     </nav>
+  )
+}
+
+/** Icône + libellé court du rail légendé (Reels, 1024–1439 px) ; masqués au-dessus de 1440 px. */
+function RailExtra({ d }: { d: Destination }) {
+  const glyph = d.rail.icon === 'hex' ? <HexSettingsGlyph /> : d.rail.icon === 'help' ? <HelpGlyph /> : <Icon icon={d.rail.icon} size={22} tight />
+  return (
+    <span className="bn-nav__rail" aria-hidden="true">
+      {glyph}
+      <span className="bn-nav__rail-label">{d.rail.label}</span>
+    </span>
   )
 }

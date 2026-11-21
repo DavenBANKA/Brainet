@@ -4,6 +4,7 @@ import { PostDetail } from './home/PostDetail'
 import { Explore } from './explore/Explore'
 import { ExploreProfile } from './explore/ExploreProfile'
 import { ExploreResults } from './explore/ExploreResults'
+import { Reels } from './reels/Reels'
 
 /**
  * Registre des écrans du Figma (W-001 → W-125).
@@ -41,4 +42,39 @@ export const screens: Record<number, ScreenEntry> = {
   29: { title: 'Résultats · Communautés publiques', component: () => <ExploreResults query="océan" tab="communautes" /> },
   30: { title: 'Recherche sans résultat', component: () => <ExploreResults query="océan" tab="publications" empty /> },
   31: { title: 'Accès à un profil depuis la recherche', component: ExploreProfile },
+  32: {
+    title: 'Lecteur vertical de Reels',
+    component: Reels,
+    states: {
+      suivi: () => <Reels initial={{ following: true }} />,
+      pause: () => <Reels initial={{ playing: false }} />,
+      muet: () => <Reels initial={{ muted: true }} />,
+      legende: () => <Reels initial={{ expanded: true }} />,
+      aime: () => <Reels initial={{ liked: true }} />,
+      republie: () => <Reels initial={{ reposted: true }} />,
+      favori: () => <Reels initial={{ saved: true }} />,
+    },
+  },
+  33: { title: 'Commentaires du Reel', component: () => <Reels overlay="comments" /> },
+  34: { title: 'Partage du Reel', component: () => <Reels overlay="share" /> },
+  35: {
+    title: 'Menu du Reel',
+    component: () => <Reels overlay="menu" initial={{ following: true }} />,
+    states: {
+      propre: () => <Reels overlay="menu" own />,
+      motif: () => <Reels overlay="report" />,
+    },
+  },
+  36: {
+    title: 'Chargement, liste vide et erreurs',
+    component: () => <Reels status="loading" />,
+    states: {
+      tampon: () => <Reels buffering />,
+      vide: () => <Reels status="empty" />,
+      ajour: () => <Reels status="uptodate" />,
+      erreur: () => <Reels status="error" />,
+      indisponible: () => <Reels status="unavailable" />,
+      horsligne: () => <Reels status="offline" />,
+    },
+  },
 }

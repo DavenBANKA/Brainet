@@ -1,25 +1,43 @@
+import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { authToken } from './lib/api'
-import { AccessPage, ConsolePage, IdentityPage, LaunchPage, NoticePage, PasswordPage, SpacePage } from './pages'
+import { AccountPage, FirstLoginPage, ForgotPage, LaunchPage, LoginPage, MailSentPage, PermissionPage, ResetPasswordPage, SessionPage, SpacePage, VerifyPage } from './access/AccessScreens'
+import { Shell } from './console/Shell'
+import { HomePage } from './console/Home'
+import { LivePage } from './console/Live'
+import { AnalyticsPage } from './console/Analytics'
+import { AdminAccountsPage, AuditPage, DocumentPage, ManagementPage, ModerationPage, ProfilePage, SettingsPage } from './console/Pages'
 
-function Private() { return authToken() ? <ConsolePage /> : <Navigate to="/connexion" replace /> }
+function Private({ variant = 'standard', dock = 'small', children }: { variant?: 'home' | 'standard' | 'compact'; dock?: 'large' | 'small'; children: ReactNode }) {
+  if (!authToken()) return <Navigate to="/connexion" replace />
+  return <Shell variant={variant} dock={dock}>{children}</Shell>
+}
 
 export default function App() {
-  return <Routes>
-    <Route path="/" element={<LaunchPage />} />
-    <Route path="/lancement" element={<LaunchPage />} />
-    <Route path="/connexion" element={<AccessPage mode="login" />} />
-    <Route path="/recuperation" element={<AccessPage mode="recovery" />} />
-    <Route path="/reinitialisation" element={<AccessPage mode="reset" />} />
-    <Route path="/identite" element={<IdentityPage />} />
-    <Route path="/code" element={<IdentityPage state="invalid" />} />
-    <Route path="/reauthentification" element={<IdentityPage state="reauth" />} />
-    <Route path="/lien-envoye" element={<NoticePage kind="mail" />} />
-    <Route path="/mot-de-passe" element={<PasswordPage />} />
-    <Route path="/espace" element={<SpacePage />} />
-    <Route path="/premiere-connexion" element={<NoticePage kind="rules" />} />
-    <Route path="/compte-indisponible" element={<NoticePage kind="account" />} />
-    <Route path="/acces-refuse" element={<AccessPage mode="denied" />} />
-    <Route path="/*" element={<Private />} />
-  </Routes>
+  return (
+    <Routes>
+      <Route path="/" element={<LaunchPage />} />
+      <Route path="/connexion" element={<LoginPage />} />
+      <Route path="/identite" element={<VerifyPage />} />
+      <Route path="/recuperation" element={<ForgotPage />} />
+      <Route path="/lien-envoye" element={<MailSentPage />} />
+      <Route path="/mot-de-passe" element={<ResetPasswordPage />} />
+      <Route path="/session" element={<SessionPage />} />
+      <Route path="/acces-refuse" element={<PermissionPage />} />
+      <Route path="/compte-indisponible" element={<AccountPage />} />
+      <Route path="/espace" element={<SpacePage />} />
+      <Route path="/premiere-connexion" element={<FirstLoginPage />} />
+      <Route path="/documents/:id" element={<DocumentPage />} />
+      <Route path="/accueil" element={<Private variant="home" dock="large"><HomePage /></Private>} />
+      <Route path="/flux" element={<Private variant="compact"><LivePage /></Private>} />
+      <Route path="/analyses/:domain?" element={<Private><AnalyticsPage /></Private>} />
+      <Route path="/moderation" element={<Private><ModerationPage /></Private>} />
+      <Route path="/gestion" element={<Private><ManagementPage /></Private>} />
+      <Route path="/acces" element={<Private><AdminAccountsPage /></Private>} />
+      <Route path="/audit" element={<Private><AuditPage /></Private>} />
+      <Route path="/parametres" element={<Private><SettingsPage /></Private>} />
+      <Route path="/profil" element={<Private><ProfilePage /></Private>} />
+      <Route path="*" element={<Navigate to={authToken() ? '/accueil' : '/'} replace />} />
+    </Routes>
+  )
 }

@@ -69,7 +69,7 @@
   Commande sur le VPS : `DEMO_SHA256=… docker compose -f console-controle/deploy/docker-compose.yml up -d --build`.
   Variante sans dépôt : `python3 deploy/vps-compose.py dist-hostinger` → compose autonome (site embarqué) pour le Docker Manager.
 - DNS `control` A/AAAA → VPS créé le 21/11 (TTL 300). Déploiement non fait : le VPS ne peut pas lire le dépôt privé, le
-  bac à sable n’atteint pas le VPS en SSH et la publication du compose sur un gist a été refusée.
+  bac à sable n’atteint pas le VPS en SSH la publication sur un gist (proxy) et les secrets GitHub Actions + clé SSH sont bloqués depuis la session. Voie restante : coller `brainet-admin-compose-autonome.yml` dans hPanel > VPS > Docker Manager.
 
 ## Variables d’environnement
 - Backend : `ADMIN_CONSOLE_URL`, `ADMIN_MFA_REQUIRED`, `RESEND_API_KEY`, `MAIL_FROM`. Premier compte :

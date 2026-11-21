@@ -65,9 +65,11 @@
 - Compte Hostinger : domaine `horyzonshq.tech` (A → VPS 93.188.165.202, AAAA 2a02:4780:10:f2f::1). Pas d’hébergement
   mutualisé : un **VPS KVM 2** `srv2159704` (id 2159704, Ubuntu 26.04), abonnement **non renouvelé, expire le 13/12/2026**.
 - Paquet : `console-controle/scripts/build-hostinger.sh demo|api` → `dist-hostinger/` + zip (`.htaccess` inclus si hébergement Apache).
-- VPS : `deploy/Dockerfile` (build + nginx:alpine, port 8080), `deploy/docker-compose.yml` (127.0.0.1:8081),
-  `deploy/nginx.conf` (SPA, en-têtes, noindex), `deploy/control.horyzonshq.tech.nginx` (proxy hôte + certbot).
-- Reste : enregistrement DNS `control` (A/AAAA vers le VPS) et déploiement — à faire seulement avec l’accord de Daven.
+- VPS : `deploy/Dockerfile` (build + Caddy, HTTPS auto) + `deploy/docker-compose.yml` (ports 80/443) + `deploy/Caddyfile`.
+  Commande sur le VPS : `DEMO_SHA256=… docker compose -f console-controle/deploy/docker-compose.yml up -d --build`.
+  Variante sans dépôt : `python3 deploy/vps-compose.py dist-hostinger` → compose autonome (site embarqué) pour le Docker Manager.
+- DNS `control` A/AAAA → VPS créé le 21/11 (TTL 300). Déploiement non fait : le VPS ne peut pas lire le dépôt privé, le
+  bac à sable n’atteint pas le VPS en SSH et la publication du compose sur un gist a été refusée.
 
 ## Variables d’environnement
 - Backend : `ADMIN_CONSOLE_URL`, `ADMIN_MFA_REQUIRED`, `RESEND_API_KEY`, `MAIL_FROM`. Premier compte :

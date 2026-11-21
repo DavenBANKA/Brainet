@@ -11,8 +11,8 @@ ARG DEMO_SHA256=""
 ARG API_URL=""
 RUN DEMO_SHA256="$DEMO_SHA256" API_URL="$API_URL" ./scripts/build-hostinger.sh "$MODE"
 
-FROM nginx:1.27-alpine
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist-hostinger /usr/share/nginx/html
-RUN rm -f /usr/share/nginx/html/.htaccess
-EXPOSE 8080
+FROM caddy:2-alpine
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/dist-hostinger /srv
+RUN rm -f /srv/.htaccess
+EXPOSE 80 443

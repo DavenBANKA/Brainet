@@ -1,4 +1,8 @@
-# VPS Hostinger (srv2159704) : la console écoute sur 127.0.0.1:8081, le proxy de l'hôte sert control.horyzonshq.tech en HTTPS.
+# VPS Hostinger srv2159704 — control.horyzonshq.tech (HTTPS automatique par Caddy).
+# Sur le VPS, depuis la racine du dépôt (branche Daven-admin) :
+#   DEMO_SHA256=<empreinte> docker compose -f console-controle/deploy/docker-compose.yml up -d --build
+# Quand l'API sera prête : MODE=api API_URL=https://…/api docker compose -f … up -d --build
+# Caddy occupe les ports 80/443 : le backend pourra être servi par ce même Caddy (ajouter un bloc au Caddyfile).
 services:
   brainet-admin:
     build:
@@ -11,6 +15,12 @@ services:
     image: brainet-admin:latest
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8081:8080"
-    read_only: true
-    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:

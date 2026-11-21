@@ -68,8 +68,11 @@
 - VPS : `deploy/Dockerfile` (build + Caddy, HTTPS auto) + `deploy/docker-compose.yml` (ports 80/443) + `deploy/Caddyfile`.
   Commande sur le VPS : `DEMO_SHA256=… docker compose -f console-controle/deploy/docker-compose.yml up -d --build`.
   Variante sans dépôt : `python3 deploy/vps-compose.py dist-hostinger` → compose autonome (site embarqué) pour le Docker Manager.
-- DNS `control` A/AAAA → VPS créé le 21/11 (TTL 300). Déploiement non fait : le VPS ne peut pas lire le dépôt privé, le
-  bac à sable n’atteint pas le VPS en SSH la publication sur un gist (proxy) et les secrets GitHub Actions + clé SSH sont bloqués depuis la session. Voie restante : coller `brainet-admin-compose-autonome.yml` dans hPanel > VPS > Docker Manager.
+- DNS `control` A/AAAA → VPS créé le 21/11 (TTL 300).
+- Docker Manager de Hostinger : compose limité à **32 768 caractères** (le compose autonome de 480 Ko est refusé).
+  Fichier retenu : `deploy/hostinger-compose.yml` (2,4 Ko) — service `build` (node:22, clone la branche avec `GH_TOKEN`
+  en lecture seule, construit la démo avec `DEMO_SHA256`) puis `web` (Caddy, HTTPS auto). Variables saisies dans le projet, jamais dans le dépôt.
+  Gist, secrets GitHub Actions et clé SSH sont bloqués depuis la session.
 
 ## Variables d’environnement
 - Backend : `ADMIN_CONSOLE_URL`, `ADMIN_MFA_REQUIRED`, `RESEND_API_KEY`, `MAIL_FROM`. Premier compte :

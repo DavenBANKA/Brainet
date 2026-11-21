@@ -1,0 +1,62 @@
+# Brainet Admin - control.horyzonshq.tech (Hostinger Docker Manager)
+# Variables a renseigner dans le projet : GH_TOKEN (jeton GitHub en lecture seule) et DEMO_SHA256.
+# Redeployer le projet = reconstruire depuis la branche Daven-admin.
+services:
+  build:
+    image: node:22-alpine
+    restart: "no"
+    environment:
+      GH_TOKEN: ${GH_TOKEN}
+      DEMO_SHA256: ${DEMO_SHA256}
+    volumes:
+      - site:/out
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        apk add --no-cache git bash zip >/dev/null && rm -rf /w && git clone --depth 1 -b Daven-admin https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Brainet.git /w && cd /w/console-controle && npm ci --no-audit --no-fund && DEMO_SHA256=$${DEMO_SHA256} ./scripts/build-hostinger.sh demo && rm -rf /out/* && cp -r dist-hostinger/. /out/ && rm -f /out/.htaccess && rm -rf /w && echo SITE_OK
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      build:
+        condition: service_completed_successfully
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - site:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      CADDYFILE: |
+        control.horyzonshq.tech {
+          root * /srv
+          encode zstd gzip
+          header {
+            -Server
+            Strict-Transport-Security "max-age=31536000"
+            X-Content-Type-Options "nosniff"
+            X-Frame-Options "DENY"
+            Referrer-Policy "no-referrer"
+            Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+            X-Robots-Tag "noindex, nofollow, noarchive"
+            Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          }
+          @assets path /assets/*
+          header @assets Cache-Control "public, max-age=31536000, immutable"
+          @pages not path /assets/*
+          header @pages Cache-Control "no-cache"
+          try_files {path} /index.html
+          file_server
+        }
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        printf '%s\n' "$$CADDYFILE" > /etc/caddy/Caddyfile && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+volumes:
+  site:
+  caddy_data:
+  caddy_config:

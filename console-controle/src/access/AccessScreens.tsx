@@ -57,15 +57,11 @@ export function LaunchPage() {
         const err = e as ApiError
         navigate(err.network ? '/accueil' : '/connexion', { replace: true })
       }
-    }, 4000)
+    }, 3000)
     return () => clearTimeout(timer)
   }, [navigate])
-  // Symbole seul (A001A) pendant 1 s, puis « Admin » seul pendant 3 s avant l’entrée.
-  const [admin, setAdmin] = useState(false)
-  useEffect(() => { const t = setTimeout(() => setAdmin(true), 1000); return () => clearTimeout(t) }, [])
-  return <main className="launch">{admin
-    ? <span key="admin">Admin</span>
-    : <img key="logo" src={`${import.meta.env.BASE_URL}brand/figma/logo-officiel.png`} alt="Brainet" />}</main>
+  // Page de garde : symbole seul (A001A) pendant 3 s avant l’ouverture.
+  return <main className="launch"><img src={`${import.meta.env.BASE_URL}brand/figma/logo-officiel.png`} alt="Brainet" /></main>
 }
 
 /* A002 — Connexion -------------------------------------------------- */

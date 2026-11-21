@@ -183,6 +183,7 @@
 
 .bn-com-btn.is-focus:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 .bn-com-btn--center {
@@ -620,4 +621,78 @@
     gap: 8px 16px;
     height: auto;
   }
+}
+
+/* ── États (chargement, erreur, vide) ── */
+.bn-com [hidden] {
+  display: none !important;
+}
+
+.bn-com-btn:disabled {
+  color: var(--etat-desactive);
+  cursor: default;
+}
+
+/* « État vide » / « Erreur » : 40 px, texte 14 */
+.bn-com-state {
+  padding: 10px 12px 10px 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-com-error {
+  color: var(--etat-erreur);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.bn-com-input.is-focus {
+  padding: 8px 10px 12px;
+  border: 2px solid var(--texte-principal);
+}
+
+.bn-com-preview__desc {
+  color: var(--texte-secondaire);
+  font-size: 15px;
+  line-height: 21px;
+}
+
+/* « Chargement » : barres 12 px, rayon 4, écart 4 */
+.bn-com-skel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+}
+
+.bn-com-skel span {
+  display: block;
+  max-width: 100%;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--etat-selection);
+}
+
+.bn-com-skel__thumb {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  background: var(--etat-selection);
+}
+
+.bn-com-dialog:focus,
+.bn-com-dialog:focus-visible {
+  outline: none;
+}
+
+.bn-com-btn.is-focus:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.bn-com-dialog {
+  padding: 28px;
 }

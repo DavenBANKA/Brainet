@@ -10,7 +10,8 @@ import { msgStates, viewerStates } from '../features/messages/messageStates'
 import { MessageViewer } from './messages/MessageViewer'
 import { Groups, type GroupsView } from './groups/Groups'
 import { grpStates } from '../features/groups/groupStates'
-import { Communities } from './communities/Communities'
+import { Communities, type CommunitiesView } from './communities/Communities'
+import { comStates } from '../features/communities/communityStates'
 import { Create, type CreateView } from './create/Create'
 import { createStates } from '../features/create/createStatus'
 
@@ -108,13 +109,13 @@ export const screens: Record<number, ScreenEntry> = {
   50: { title: 'Inviter par e-mail', component: () => <Groups view="invite" />, states: grpScreenStates('invite') },
   51: { title: 'Paramètres du groupe', component: () => <Groups view="settings" />, states: grpScreenStates('settings') },
   52: { title: 'Quitter le groupe', component: () => <Groups view="leave" />, states: grpScreenStates('leave') },
-  53: { title: 'Communautés', component: () => <Communities /> },
-  54: { title: 'Créer une communauté', component: () => <Communities view="create" /> },
-  55: { title: 'Découvrir la communauté', component: () => <Communities view="discover" /> },
-  56: { title: 'Fil de communauté', component: () => <Communities view="feed" /> },
-  57: { title: 'Informations et membres', component: () => <Communities view="info" /> },
-  58: { title: 'Paramètres de communauté', component: () => <Communities view="settings" /> },
-  59: { title: 'Quitter la communauté', component: () => <Communities view="leave" /> },
+  53: { title: 'Communautés', component: () => <Communities />, states: comScreenStates('mine') },
+  54: { title: 'Créer une communauté', component: () => <Communities view="create" />, states: comScreenStates('create') },
+  55: { title: 'Découvrir la communauté', component: () => <Communities view="discover" />, states: comScreenStates('discover') },
+  56: { title: 'Fil de communauté', component: () => <Communities view="feed" />, states: comScreenStates('feed') },
+  57: { title: 'Informations et membres', component: () => <Communities view="info" />, states: comScreenStates('info') },
+  58: { title: 'Paramètres de communauté', component: () => <Communities view="settings" />, states: comScreenStates('settings') },
+  59: { title: 'Quitter la communauté', component: () => <Communities view="leave" />, states: comScreenStates('leave') },
   60: { title: 'Sélecteur de format', component: () => <Create view="format" />, states: createScreenStates('format') },
   61: { title: 'Galerie', component: () => <Create view="gallery" />, states: createScreenStates('gallery') },
   62: { title: 'Aperçu et cadrage', component: () => <Create view="crop" />, states: createScreenStates('crop') },
@@ -142,4 +143,8 @@ function msgScreenStates(view: MessagesView) {
 
 function grpScreenStates(view: GroupsView) {
   return Object.fromEntries(Object.keys(grpStates[view] ?? {}).map((s) => [s, () => <Groups view={view} state={s} />]))
+}
+
+function comScreenStates(view: CommunitiesView) {
+  return Object.fromEntries(Object.keys(comStates[view] ?? {}).map((s) => [s, () => <Communities view={view} state={s} />]))
 }

@@ -2,6 +2,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { AppLayout } from '../../layout/AppLayout'
 import { useFocusTrap } from '../../ui/useFocusTrap'
+import { comStates, type ComMessage, type ComState } from '../../features/communities/communityStates'
 import '../../features/communities/communities.css'
 
 export type CommunitiesView = 'mine' | 'create' | 'discover' | 'feed' | 'info' | 'settings' | 'leave'
@@ -47,7 +48,7 @@ function Spaces() {
 }
 
 /** « Brainet Communautés / Entrée Communauté » : 44 px, contour 18 %, rayon 6, texte 14 à gauche. */
-function Btn({ children, w, danger, focus, onClick, to }: { children: ReactNode; w?: number | string; danger?: boolean; focus?: boolean; onClick?: () => void; to?: string }) {
+function Btn({ children, w, danger, focus, disabled, onClick, to }: { children: ReactNode; w?: number | string; danger?: boolean; focus?: boolean; disabled?: boolean; onClick?: () => void; to?: string }) {
   const cls = 'bn-com-btn' + (danger ? ' is-danger' : '') + (focus ? ' is-focus' : '')
   const style = { width: w }
   return to ? (
@@ -55,13 +56,13 @@ function Btn({ children, w, danger, focus, onClick, to }: { children: ReactNode;
       {children}
     </Link>
   ) : (
-    <button type="button" className={cls} style={style} onClick={onClick} data-autofocus={focus || undefined}>
+    <button type="button" className={cls} style={style} onClick={onClick} disabled={disabled} data-autofocus={focus || undefined}>
       {children}
     </button>
   )
 }
 
-function Field({ label, value, tall, select }: { label: string; value: string; tall?: boolean; select?: boolean }) {
+function Field({ label, value, tall, select, focus }: { label: string; value: string; tall?: boolean; select?: boolean; focus?: boolean }) {
   const [v, setV] = useState(value)
   return (
     <label className="bn-com-field">
@@ -73,7 +74,7 @@ function Field({ label, value, tall, select }: { label: string; value: string; t
           <option>{value}</option>
         </select>
       ) : (
-        <input className="bn-com-input" value={v} onChange={(e) => setV(e.target.value)} />
+        <input className={'bn-com-input' + (focus ? ' is-focus' : '')} value={v} onChange={(e) => setV(e.target.value)} aria-invalid={focus || undefined} />
       )}
     </label>
   )
@@ -94,7 +95,7 @@ function Identity({ size, title }: { size: 56 | 80; title: number }) {
   )
 }
 
-function MemberRow({ m }: { m: (typeof members)[number] }) {
+function MemberRow({ m, role }: { m: (typeof members)[number]; role?: string }) {
   return (
     <div className="bn-com-member">
       <img className="bn-com-avatar" src={m.photo} width={40} height={40} alt="" />
@@ -102,7 +103,7 @@ function MemberRow({ m }: { m: (typeof members)[number] }) {
         <p className="bn-com-member__name">{m.name}</p>
         <p className="bn-com-meta">{m.handle}</p>
       </div>
-      <p className="bn-com-member__role">{m.role}</p>
+      <p className="bn-com-member__role">{role ?? m.role}</p>
     </div>
   )
 }
@@ -169,32 +170,97 @@ function Post({ kind, author, handle, photo, text }: { kind: 'photo' | 'memo' | 
   )
 }
 
-function LeaveDialog({ onClose }: { onClose: () => void }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useFocusTrap(ref, onClose)
+/** « Brainet Communautés / Chargement » : trois barres 280 / 235 / 190. */
+function Bars() {
   return (
-    <div ref={ref} className="bn-com-dialog" role="dialog" aria-modal="true" aria-labelledby="com-leave-title" tabIndex={-1}>
-      <p id="com-leave-title" className="bn-com-dialog__title">
-        Quitter cette communauté ?
-      </p>
-      <p className="bn-com-dialog__text">Vous ne verrez plus les contenus réservés aux membres et vous ne pourrez plus y publier.</p>
-      <p className="bn-com-dialog__note">Vous pourrez la rejoindre de nouveau.</p>
-      <div className="bn-com-row">
-        <Btn w={180} focus onClick={onClose}>
-          Annuler
-        </Btn>
-        <Btn w={240} danger onClick={onClose}>
-          Quitter
-        </Btn>
-      </div>
+    <div className="bn-com-skel" role="status" aria-label="Chargement">
+      <span style={{ width: 280 }} />
+      <span style={{ width: 235 }} />
+      <span style={{ width: 190 }} />
     </div>
   )
 }
 
+function SkelRows({ n }: { n: number }) {
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => (
+        <div key={i} className="bn-com-row bn-com-row--16" aria-hidden={i > 0 || undefined}>
+          <span className="bn-com-skel__thumb" />
+          <Bars />
+        </div>
+      ))}
+    </>
+  )
+}
+
+/** « État vide » / « Erreur » : ligne 14 px + action. */
+function Line({ m, onAction }: { m: ComMessage; onAction?: () => void }) {
+  return (
+    <>
+      <p className="bn-com-state" role="status">
+        {m.text}
+      </p>
+      {m.action ? (
+        <Btn w={m.w} onClick={onAction}>
+          {m.action}
+        </Btn>
+      ) : null}
+    </>
+  )
+}
+
+const dangerTexts = {
+  transfer: { title: 'Transférer la responsabilité ?', text: 'Vous allez confier la responsabilité de Regards du monde à Léa Martin (@lea.m).', note: 'Membre autorisé sélectionné : Léa Martin · @lea.m', confirm: 'Transférer' },
+  archive: { title: 'Archiver cette communauté ?', text: 'Confirmez cette action sur Regards du monde.', note: 'Cette action requiert une confirmation.', confirm: 'Archiver' },
+  delete: { title: 'Supprimer cette communauté ?', text: 'Confirmez cette action sur Regards du monde.', note: 'Cette action requiert une confirmation.', confirm: 'Supprimer' },
+}
+
+function ComDialog({ title, text, note, confirm, busy, pending, error, extra, onClose }: { title: string; text: string; note: string; confirm: string; busy: string; pending?: boolean; error?: ReactNode; extra?: ReactNode; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useFocusTrap(ref, onClose)
+  return (
+    <div ref={ref} className="bn-com-dialog" role="dialog" aria-modal="true" aria-labelledby="com-dialog-title" aria-busy={pending || undefined} tabIndex={-1}>
+      <p id="com-dialog-title" className="bn-com-dialog__title">
+        {title}
+      </p>
+      <p className="bn-com-dialog__text">{text}</p>
+      <p className="bn-com-dialog__note">{note}</p>
+      <div className="bn-com-row">
+        <Btn w={180} focus={!pending} disabled={pending} onClick={onClose}>
+          Annuler
+        </Btn>
+        <Btn w={240} danger onClick={pending ? undefined : onClose}>
+          {pending ? busy : confirm}
+        </Btn>
+      </div>
+      {extra}
+      {error}
+    </div>
+  )
+}
+
+function LeaveDialog({ st, onClose }: { st: ComState; onClose: () => void }) {
+  return (
+    <ComDialog
+      title="Quitter cette communauté ?"
+      text="Vous ne verrez plus les contenus réservés aux membres et vous ne pourrez plus y publier."
+      note={st.onRequest ? 'Une nouvelle demande d’adhésion pourra être nécessaire.' : 'Vous pourrez la rejoindre de nouveau.'}
+      confirm="Quitter"
+      busy="Départ en cours…"
+      pending={st.leave === 'loading'}
+      extra={st.leave === 'loading' ? <Bars /> : null}
+      error={st.leave === 'error' ? <p className="bn-com-state" role="alert">Impossible de quitter. Vous êtes toujours membre. Réessayez.</p> : null}
+      onClose={onClose}
+    />
+  )
+}
+
 /** Communautés (W-053 → W-059). */
-export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
+export function Communities({ view = 'mine', state }: { view?: CommunitiesView; state?: string }) {
+  const st: ComState = (state && comStates[view]?.[state]) || {}
   const navigate = useNavigate()
-  const [tab, setTab] = useState<'Mes communautés' | 'Découvrir' | 'Invitations'>('Mes communautés')
+  const [tab, setTab] = useState<'Mes communautés' | 'Découvrir' | 'Invitations'>(st.tab ?? 'Mes communautés')
   const [order, setOrder] = useState<'Épinglées' | 'Récentes' | 'Populaires'>('Récentes')
   const [joined, setJoined] = useState(false)
   const closeLeave = useCallback(() => navigate('/messages/communautes/regards-du-monde/infos'), [navigate])
@@ -225,11 +291,17 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
             ) : null}
           </header>
 
+          {st.only ? (
+            <div className="bn-com-body">
+              {st.only === 'loading' ? <SkelRows n={4} /> : <Line m={st.only} onAction={() => navigate('/messages/communautes')} />}
+            </div>
+          ) : null}
+
           {view === 'mine' ? (
             <div className="bn-com-body">
               <label className="bn-com-field">
                 <span className="bn-com-label">Rechercher une communauté</span>
-                <input className="bn-com-input" type="search" placeholder="Nom, sujet ou catégorie" />
+                <input className="bn-com-input" type="search" placeholder="Nom, sujet ou catégorie" defaultValue={st.query} />
               </label>
               <div className="bn-com-row" role="tablist" aria-label="Communautés">
                 {(['Mes communautés', 'Découvrir', 'Invitations'] as const).map((t) => (
@@ -238,6 +310,10 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
                   </button>
                 ))}
               </div>
+              {st.message ? <Line m={st.message} /> : null}
+              {st.skeleton ? <SkelRows n={st.skeleton} /> : null}
+              {state ? null : (
+                <>
               <p className="bn-com-h" style={{ fontSize: 20, lineHeight: '28px' }}>
                 Vos communautés
               </p>
@@ -261,10 +337,12 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
                 </div>
               ))}
               <p className="bn-com-small">Seules les communautés publiques sont proposées à la découverte.</p>
+                </>
+              )}
             </div>
           ) : null}
 
-          {view === 'create' ? (
+          {view === 'create' && !st.preview ? (
             <div className="bn-com-body">
               <p className="bn-com-meta">Étape 1 sur 4</p>
               <ol className="bn-com-steps">
@@ -283,7 +361,12 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
                 </p>
               </div>
               <Field label="Nom" value="Regards du monde" />
-              <Field label="Identifiant unique" value="regards-du-monde" />
+              <Field label="Identifiant unique" value="regards-du-monde" focus={st.idTaken} />
+              {st.idTaken ? (
+                <p className="bn-com-error" role="alert">
+                  ! Cet identifiant n’est pas disponible. Choisissez-en un autre.
+                </p>
+              ) : null}
               <Field label="Description" value="Photographier les rivages et raconter le monde." tall />
               <Field label="Catégorie" value="Photographie" select />
               <MemberRow m={members[0]} />
@@ -291,12 +374,37 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
                 <Btn w={140} to="/messages/communautes">
                   Annuler
                 </Btn>
-                <Btn w={240}>Suivant</Btn>
+                <Btn w={240} disabled={st.idTaken}>
+                  Suivant
+                </Btn>
               </div>
             </div>
           ) : null}
 
-          {view === 'discover' ? (
+          {view === 'create' && st.preview ? (
+            <div className="bn-com-body">
+              <p className="bn-com-meta">Étape 4 sur 4</p>
+              <ol className="bn-com-steps">
+                {['1 · Identité', '2 · Visibilité', '3 · Règles', '4 · Aperçu'].map((s, i) => (
+                  <li key={s} aria-current={i === 3 ? 'step' : undefined} className={i === 3 ? 'is-current' : undefined}>
+                    {s}
+                  </li>
+                ))}
+              </ol>
+              <Identity size={56} title={23} />
+              <p className="bn-com-meta">Communauté publique · Adhésion ouverte</p>
+              <p className="bn-com-preview__desc">Photographier les rivages et raconter le monde.</p>
+              <MemberRow m={members[0]} />
+              <Rules />
+              {st.preview === 'loading' ? <Bars /> : <p className="bn-com-state" role="alert">La création a échoué. Vos informations et règles sont conservées.</p>}
+              <div className="bn-com-row">
+                <Btn w={140}>Précédent</Btn>
+                <Btn w={240}>Créer la communauté</Btn>
+              </div>
+            </div>
+          ) : null}
+
+          {view === 'discover' && !st.only ? (
             <div className="bn-com-body">
               <img className="bn-com-cover" src={thumb} alt={thumbAlt} />
               <div className="bn-com-identity" style={{ gap: 20 }}>
@@ -336,7 +444,7 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
             </div>
           ) : null}
 
-          {view === 'feed' ? (
+          {view === 'feed' && !st.only ? (
             <div className="bn-com-body">
               <Identity size={56} title={23} />
               <p className="bn-com-meta">Communauté publique · Adhésion ouverte</p>
@@ -344,7 +452,7 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
                 <Btn w={150} to="/messages/communautes/regards-du-monde/infos">
                   Informations
                 </Btn>
-                <Btn w={140}>Publier</Btn>
+                {st.noPublish ? null : <Btn w={140}>Publier</Btn>}
               </div>
               <label className="bn-com-field">
                 <span className="bn-com-label">Rechercher dans la communauté</span>
@@ -357,7 +465,10 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
                   </button>
                 ))}
               </div>
-              <div className="bn-com-feed">
+              {st.noPublish ? <p className="bn-com-meta">La publication est réservée aux membres autorisés.</p> : null}
+              {st.message ? <Line m={st.message} /> : null}
+              {st.skeleton ? <SkelRows n={st.skeleton} /> : null}
+              <div className="bn-com-feed" hidden={!!st.message || !!st.skeleton}>
                 <Post kind="photo" author="Ama Mensah" handle="@amam · il y a 24 min" photo="/media/communautes/ama-36.png" text="Il y a des endroits qui nous apprennent à ralentir. Ce matin, j’ai laissé la ville derrière moi pour écouter la côte." />
                 <Post kind="memo" author="Léa Martin" handle="@lea.m · il y a 1 h" photo="/media/communautes/ama-36.png" text="« Regarder autrement, c’est parfois simplement prendre le temps de rester. »" />
                 <Post kind="video" author="Ama Mensah" handle="@amam · il y a 2 h" photo="/media/communautes/ama-36.png" text="Un autre regard sur le littoral." />
@@ -365,7 +476,7 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
             </div>
           ) : null}
 
-          {view === 'info' ? (
+          {view === 'info' && !st.only ? (
             <div className="bn-com-body">
               <Identity size={56} title={23} />
               <p className="bn-com-meta">Communauté publique · Adhésion ouverte</p>
@@ -384,21 +495,46 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
                 <Btn w={230}>Demandes d’adhésion</Btn>
                 <Btn w={180}>Signalements</Btn>
               </div>
-              <label className="bn-com-field">
-                <span className="bn-com-label">Rechercher un membre</span>
-                <input className="bn-com-input" type="search" placeholder="Nom ou pseudo" />
-              </label>
-              <p className="bn-com-h" style={{ fontSize: 20, lineHeight: '28px' }}>
-                Membres visibles · 2,4 k
-              </p>
-              {members.map((m) => (
-                <MemberRow key={m.handle} m={m} />
-              ))}
-              <Rules />
+              {st.request ? (
+                <>
+                  <p className="bn-com-h" style={{ fontSize: 23, lineHeight: '32px' }}>
+                    Demandes d’adhésion
+                  </p>
+                  <MemberRow m={members[2]} role="Demande en attente" />
+                  <p className="bn-com-desc">Souhaite rejoindre Regards du monde.</p>
+                  <div className="bn-com-row">
+                    <Btn w={160}>{st.request === 'loading' ? 'Traitement…' : 'Accepter'}</Btn>
+                    <Btn w={160} danger disabled={st.request === 'loading'}>
+                      Refuser
+                    </Btn>
+                  </div>
+                  {st.request === 'loading' ? <Bars /> : <p className="bn-com-state" role="alert">La réponse n’a pas été enregistrée. La demande reste en attente.</p>}
+                </>
+              ) : (
+                <>
+                  <label className="bn-com-field">
+                    <span className="bn-com-label">Rechercher un membre</span>
+                    <input className="bn-com-input" type="search" placeholder="Nom ou pseudo" defaultValue={st.query} />
+                  </label>
+                  {st.message ? (
+                    <Line m={st.message} />
+                  ) : (
+                    <>
+                      <p className="bn-com-h" style={{ fontSize: 20, lineHeight: '28px' }}>
+                        Membres visibles · 2,4 k
+                      </p>
+                      {members.map((m) => (
+                        <MemberRow key={m.handle} m={m} />
+                      ))}
+                      <Rules />
+                    </>
+                  )}
+                </>
+              )}
             </div>
           ) : null}
 
-          {view === 'settings' ? (
+          {view === 'settings' && !st.only ? (
             <div className="bn-com-body">
               <div className="bn-com-row bn-com-row--28 bn-com-row--top">
                 <div className="bn-com-col">
@@ -468,8 +604,16 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
                 <Btn w={140} to="/messages/communautes/regards-du-monde/infos">
                   Annuler
                 </Btn>
-                <Btn w={180}>Enregistrer</Btn>
+                <Btn w={180} disabled={st.save === 'idle' || st.save === 'loading'}>
+                  {st.save === 'loading' ? 'Enregistrement…' : 'Enregistrer'}
+                </Btn>
               </div>
+              {st.save === 'loading' ? <Bars /> : null}
+              {st.save === 'error' ? (
+                <p className="bn-com-state" role="alert">
+                  Enregistrement impossible. Vos modifications restent visibles.
+                </p>
+              ) : null}
               <div className="bn-com-row">
                 <Btn w={280} danger>
                   Transférer la responsabilité
@@ -487,13 +631,23 @@ export function Communities({ view = 'mine' }: { view?: CommunitiesView }) {
           {view === 'leave' ? (
             <div className="bn-com-body">
               <Identity size={56} title={23} />
-              <p className="bn-com-meta">Communauté publique · Adhésion ouverte</p>
+              <p className="bn-com-meta">{st.onRequest ? 'Adhésion sur demande · Validation requise' : 'Communauté publique · Adhésion ouverte'}</p>
               <p className="bn-com-desc">Camille Laurent · Membre</p>
               <p className="bn-com-desc">Votre adhésion est active.</p>
             </div>
           ) : null}
         </section>
-        {view === 'leave' ? <LeaveDialog onClose={closeLeave} /> : null}
+        {view === 'leave' ? <LeaveDialog st={st} onClose={closeLeave} /> : null}
+        {st.danger ? (
+          <ComDialog
+            {...dangerTexts[st.danger.kind]}
+            note={st.danger.status === 'error' ? 'Action impossible. Aucun changement confirmé. Réessayez.' : dangerTexts[st.danger.kind].note}
+            busy="Traitement…"
+            pending={st.danger.status === 'loading'}
+            extra={st.danger.kind === 'transfer' ? <MemberRow m={members[2]} /> : null}
+            onClose={() => navigate('/messages/communautes/regards-du-monde/parametres')}
+          />
+        ) : null}
       </div>
     </AppLayout>
   )

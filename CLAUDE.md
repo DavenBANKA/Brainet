@@ -73,6 +73,11 @@
   du Figma, carrousel du flux centré). Contrôles en verre alignés : barre du bas large .03 sans contour, rail du flux
   rayon 19 (variante `live`), rail des analyses rond .05 / sélection 58×52 .14, bouton agrandir .03 sans contour.
   Écarts restants mesurés à 1366 : accueil 1 %, analyses 0,4–2,5 % (données de démo), flux 19 % (photos absentes en démo).
-- Artefact démo : dernière version `1795271206-a5f4`.
+- Artefact démo : dernière version `1795272109-80ad`.
 - 2026-11-21 (14h30) : rail/barre du bas uniformes partout, raccourcis de l’accueil toujours visibles. Accès vérifiés : première connexion 0,7 %, espaces 6 % (5 espaces en démo contre 3 dans la maquette).
-- À faire si Daven le demande : vérifier les écrans d’accès en largeur > 1366, états de l’accueil A033–A035.
+- 2026-11-21 (14h45) : Modération/Gestion — seules A015D/A015E existent (cadre vide) ; contenu harmonisé : grille des
+  analyses (titre 59, onglets 100, indicateurs 190, liste 300), lignes au gabarit A018 (72 px, avatar 40, 15/500 + 14/500 .66),
+  panneau de détail 440 px rayon 16, boutons 56/18. Page de garde A001 : symbole centré fixe, « Admin » apparaît dessous.
+  Accès mesurés : A001 0 %, A002D 0,8 %, A005B 0,4 %, A007D 1 % (non-correspondance en direct), A008D 0,4 %, A009A 0,5 %,
+  A010A 0,7 %, A012B 1,3 %. Script `tools/figma/acces.py` (build démo avec empreinte de test admin@brainet.com:Essai-12345678).
+- À faire si Daven le demande : états de l’accueil A033–A035 ; A002B (indice Verr Maj non simulable en test).

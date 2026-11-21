@@ -65,13 +65,14 @@
 .space__body { flex: 1; display: flex; flex-direction: column; }
 .space__body strong { font-size: 15px; font-weight: 500; line-height: 1.5; }
 .space__body small { font-size: 13px; line-height: 1.5; color: var(--text-2); }
-.rules { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.rules strong { display: block; font-size: 14px; font-weight: 500; line-height: 1.5; }
-.rules span { font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.rules { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.rules strong { display: block; font-size: 14px; font-weight: 500; line-height: 1.6; }
+.rules span { display: block; font-size: 14px; line-height: 1.6; color: var(--text-2); }
 
 /* Lancement A001 */
-.launch { display: grid; place-items: center; height: 100vh; }
-.launch div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.launch img { width: 112px; height: 112px; object-fit: contain; }
-.launch span { font-size: 16px; line-height: 1.5; color: var(--text-2); }
+.launch { position: relative; height: 100vh; }
+/* A001A : symbole seul, centré (627, 456) ; A001B : « Admin » apparaît 10 px sous le symbole, qui ne bouge pas. */
+.launch img { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%); object-fit: contain; }
+.launch span { position: absolute; left: 50%; top: calc(50% + 66px); transform: translateX(-50%); font-size: 16px; line-height: 24px; color: var(--text-2); animation: launch-admin 0.3s ease 0.25s both; }
+@keyframes launch-admin { from { opacity: 0; } to { opacity: 1; } }
 .space:disabled { opacity: 0.42; cursor: default; }

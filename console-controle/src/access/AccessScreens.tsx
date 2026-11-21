@@ -358,6 +358,8 @@ export function ResetPasswordPage() {
     </AccessLayout>
   )
   const saving = phase === 'saving'
+  // A007D : la non-correspondance s’affiche dès la saisie de la confirmation.
+  const mismatch = phase === 'mismatch' || (phase === 'input' && confirmation.length > 0 && confirmation.length >= password.length && confirmation !== password)
   return (
     <AccessLayout subtitle="Accès sécurisé">
       <Title>Choisissez un nouveau mot de passe</Title>
@@ -367,12 +369,12 @@ export function ResetPasswordPage() {
       {saving && <Status tone="success">Les mots de passe correspondent. Les exigences de sécurité sont remplies.</Status>}
       <form id="reset" className="access__form" onSubmit={submit} noValidate>
         <PasswordField label="Nouveau mot de passe" autoComplete="new-password" placeholder="Mot de passe" value={password} onChange={(e) => { setPassword(e.target.value); if (phase !== 'input') setPhase('input') }} invalid={phase === 'policy'} hint={phase === 'policy' ? 'Ce mot de passe ne respecte pas les exigences de sécurité.' : undefined} disabled={saving} />
-        <PasswordField label="Confirmer le mot de passe" autoComplete="new-password" placeholder="Mot de passe" value={confirmation} onChange={(e) => { setConfirmation(e.target.value); if (phase !== 'input') setPhase('input') }} invalid={phase === 'mismatch'} hint={phase === 'mismatch' ? 'Les mots de passe ne correspondent pas.' : undefined} disabled={saving} />
+        <PasswordField label="Confirmer le mot de passe" autoComplete="new-password" placeholder="Mot de passe" value={confirmation} onChange={(e) => { setConfirmation(e.target.value); if (phase !== 'input') setPhase('input') }} invalid={mismatch} hint={mismatch ? 'Les mots de passe ne correspondent pas.' : undefined} disabled={saving} />
       </form>
-      {phase === 'input' && <p className="access__note">Les exigences de mot de passe seront affichées selon la politique de sécurité de votre accès.</p>}
+      {phase === 'input' && !mismatch && <p className="access__note">Les exigences de mot de passe seront affichées selon la politique de sécurité de votre accès.</p>}
       <div className="access__actions">
-        <Button form="reset" type="submit" disabled={!ok && phase === 'input'} loading={saving} loadingLabel="Enregistrement en cours…">Enregistrer le mot de passe</Button>
-        {phase === 'input' && toLogin}
+        <Button form="reset" type="submit" disabled={(!ok && phase === 'input') || mismatch} loading={saving} loadingLabel="Enregistrement en cours…">Enregistrer le mot de passe</Button>
+        {phase === 'input' && !mismatch && toLogin}
       </div>
     </AccessLayout>
   )

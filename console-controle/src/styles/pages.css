@@ -1,26 +1,25 @@
 /* Écrans harmonisés : même grille que les Analyses (marge 172, titre 16 px à y=59, onglets 13 px à y=120). */
-.ph { position: absolute; left: 172px; right: 140px; top: 52px; display: flex; align-items: center; justify-content: space-between; height: 36px; z-index: 1; }
+.ph { position: absolute; left: 172px; right: 116px; top: 40px; display: flex; align-items: center; justify-content: space-between; height: 56px; z-index: 1; }
 .ph h1 { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.5; }
 .ph__tools { display: flex; gap: 12px; align-items: center; }
-.ph__search { width: 280px; height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--fill-control); color: #fff; font: inherit; font-size: 14px; }
+.ph__search { width: 320px; height: 48px; padding: 0 16px; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); background: transparent; color: #fff; font: inherit; font-size: 14px; }
 .ph__search::placeholder { color: var(--text-3); }
-.ph__search:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ph__search:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72); }
 .page--scroll .ph, .page--form .ph { position: static; margin-bottom: 40px; }
 
-.tabs { position: absolute; left: 172px; right: 140px; top: 112px; display: flex; flex-wrap: wrap; }
-.tabs button { height: 32px; margin-right: 32px; font-size: 13px; color: var(--text-2); }
+.tabs { position: absolute; left: 172px; right: 116px; top: 100px; display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: none; min-width: 48px; height: 56px; text-align: left; font-size: 13px; line-height: 1.2; color: #fff; white-space: nowrap; }
 .tabs button.is-on { color: #fff; font-weight: 500; }
-.tabs button:hover { color: #fff; }
+.tabs button:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-.summary { position: absolute; left: 172px; top: 170px; margin: 0; display: grid; grid-template-columns: repeat(4, 220px); column-gap: 24px; }
-.summary dt { font-size: 14px; line-height: 1.5; }
-.summary dd { margin: 2px 0 0; font-size: 28px; line-height: 1.2; }
-.page--list:has(.summary) .tabs { top: 270px; }
-.page--list:has(.summary) .list-area { top: 322px; }
+.summary { position: absolute; left: 172px; right: 116px; top: 190px; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
+.summary dt { font-size: 14px; line-height: 1.21; }
+.summary dd { margin: 6px 0 0; font-size: 28px; line-height: 1.21; }
+.page--list:has(.summary) .list-area { top: 300px; }
 
-.list-area { position: absolute; left: 172px; right: 140px; top: 168px; bottom: 140px; overflow: auto; }
-.list-area--top { top: 112px; }
-.has-panel .list-area, .has-panel .ph, .has-panel .tabs { right: 560px; }
+.list-area { position: absolute; left: 160px; right: 104px; top: 172px; bottom: 120px; overflow: auto; }
+.list-area--top { top: 120px; }
+.has-panel .list-area, .has-panel .ph, .has-panel .tabs, .has-panel .summary { right: 580px; }
 .list-area .state { position: static; height: 100%; }
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th { position: sticky; top: 0; background: #000; text-align: left; font-weight: 400; font-size: 12px; color: var(--text-3); padding: 0 16px 12px 0; border-bottom: 1px solid var(--line-soft); }
@@ -34,12 +33,14 @@
 .pager span { flex: 1; }
 .pager .pill:disabled { opacity: 0.4; cursor: default; }
 
-.panel { position: absolute; top: 32px; right: 116px; bottom: 120px; width: 420px; display: flex; flex-direction: column; border: 1px solid var(--line-soft); border-radius: 24px; background: #000; z-index: 3; }
-.panel > header { display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px 24px; }
+.panel { position: absolute; top: 40px; right: 116px; bottom: 120px; width: 440px; display: flex; flex-direction: column; border: 1px solid var(--line-soft); border-radius: 16px; background: #000; z-index: 3; }
+.panel > header { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 8px 32px; }
 .panel h2 { margin: 0; font-size: 16px; font-weight: 400; }
 .panel h3 { margin: 28px 0 12px; font-size: 13px; font-weight: 500; color: var(--text-2); }
-.panel__body { flex: 1; overflow: auto; padding: 0 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+.panel__body { flex: 1; overflow: auto; padding: 0 32px 32px; display: flex; flex-direction: column; gap: 12px; }
+.panel__body > .btn, .panel__body .chips .btn { height: 56px; padding: 0 24px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); box-shadow: none; color: #fff; font-size: 14px; }
 .panel__body > .btn { align-self: flex-start; }
+.panel__body > .btn:hover:not(:disabled) { background: var(--fill-hover); box-shadow: none; }
 .panel__error { color: var(--error); font-size: 14px; }
 .facts { margin: 0; display: grid; gap: 12px; }
 .facts div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; font-size: 14px; line-height: 1.5; }
@@ -82,3 +83,15 @@
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 
 
+
+/* Lignes de liste au gabarit des résultats du Figma (A018G / A018J) */
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 72px; padding: 12px; border-radius: 12px; text-align: left; }
+.row:hover:not(:disabled), .row.is-selected { background: var(--fill-faint); }
+.row.is-selected { background: var(--fill-hover); }
+.row:disabled { cursor: default; opacity: 1; }
+.row__avatar { display: grid; place-items: center; width: 40px; height: 40px; flex: none; color: var(--text-2); }
+.row__text { display: flex; flex-direction: column; min-width: 0; font-weight: 500; line-height: 22px; }
+.row__text strong { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row__meta { display: flex; gap: 0 16px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
+.panel__body > * { flex: none; }

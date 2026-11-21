@@ -1,7 +1,7 @@
 /** Écrans sans maquette dédiée, harmonisés sur le langage du Figma : Modération, Gestion, Comptes administrateurs, Journal, Paramètres, Profil, Documents. */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { CircleAlert, FileText, Inbox, X } from 'lucide-react'
+import { CircleAlert, FileText, Inbox, UserRound, X } from 'lucide-react'
 import { api, type ApiError } from '../lib/api'
 import { n, shortDateTime, time } from '../lib/format'
 import { Button, Checkbox, Field, LinkButton, Lucide, Spinner } from '../components/ui'
@@ -9,7 +9,7 @@ import { Dialog, FullState, ROLE_LABELS, useShell } from './Shell'
 
 type Row = Record<string, unknown> & { id: string }
 type ListResult = { items: Row[]; total: number; limit: number; offset: number }
-type Column = { key: string; label: string; render?: (row: Row) => ReactNode }
+type Column = { key: string; label: string; render?: (row: Row) => ReactNode; primary?: boolean }
 
 const LABELS: Record<string, string> = {
   pending: 'En attente', reviewing: 'En cours d’examen', decision_pending: 'Décision en attente', resolved: 'Traité', rejected: 'Rejeté',
@@ -51,23 +51,31 @@ function Tabs<T extends string>({ value, options, onChange, label: aria }: { val
   )
 }
 
-function Table({ list, columns, onOpen, selected, empty }: { list: ReturnType<typeof useList>; columns: Column[]; onOpen?: (row: Row) => void; selected?: string | null; empty: string }) {
+/** Liste au gabarit des lignes de résultat du Figma (A018) : 72 px, avatar 40, titre 15/500, détails 14/500 à .66. */
+function Table({ list, columns, onOpen, selected, empty, avatar }: { list: ReturnType<typeof useList>; columns: Column[]; onOpen?: (row: Row) => void; selected?: string | null; empty: string; avatar?: boolean }) {
   const { data, error, offset, setOffset, refresh } = list
   if (error) return <FullState icon={<Lucide icon={CircleAlert} size={32} />} title="Les données n’ont pas pu être chargées" text={error.status === 403 ? 'Votre rôle ne permet pas de consulter cette liste.' : 'Le service est momentanément indisponible.'} actions={error.status !== 403 && <LinkButton onClick={refresh}>Réessayer</LinkButton>} />
   if (!data) return <div className="table-loading" role="status" aria-label="Chargement"><Spinner size={32} /></div>
   if (!data.items.length) return <FullState icon={<Lucide icon={Inbox} size={32} />} title={empty} />
   return (
     <>
-      <table className="table">
-        <thead><tr>{columns.map((c) => <th key={c.key} scope="col">{c.label}</th>)}</tr></thead>
-        <tbody>
-          {data.items.map((row) => (
-            <tr key={row.id} className={selected === row.id ? 'is-selected' : ''} tabIndex={onOpen ? 0 : undefined} onClick={() => onOpen?.(row)} onKeyDown={(e) => { if (onOpen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen(row) } }}>
-              {columns.map((c) => <td key={c.key}>{c.render ? c.render(row) : label(row[c.key])}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ul className="rows" aria-label={columns.map((c) => c.label).join(', ')}>
+        {data.items.map((row) => {
+          const main = columns.find((c) => c.primary) || columns[0]
+          const cell = (c: Column) => (c.render ? c.render(row) : label(row[c.key]))
+          return (
+            <li key={row.id}>
+              <button type="button" className={`row${selected === row.id ? ' is-selected' : ''}`} disabled={!onOpen} onClick={() => onOpen?.(row)}>
+                {avatar && <span className="row__avatar" aria-hidden="true"><Lucide icon={UserRound} size={24} /></span>}
+                <span className="row__text">
+                  <strong>{cell(main)}</strong>
+                  <span className="row__meta">{columns.filter((c) => c !== main).map((c) => <span key={c.key} title={c.label}>{cell(c)}</span>)}</span>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
       <nav className="pager" aria-label="Pagination">
         <span>{n(offset + 1)}–{n(Math.min(offset + data.items.length, data.total))} sur {n(data.total)}</span>
         <button type="button" className="pill" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 25))}>Précédent</button>
@@ -154,8 +162,8 @@ export function ModerationPage() {
   useEffect(() => { api<Record<string, number>>('/admin/moderation/summary').then(setSummary).catch(() => setSummary(null)) }, [list.data])
   const open = (rowId: string | null) => { const p = new URLSearchParams(params); if (rowId) p.set('id', rowId); else p.delete('id'); setParams(p) }
   const columns: Column[] = tab === 'appeals'
-    ? [{ key: 'created_at', label: 'Reçue', render: (r) => shortDateTime(r.created_at) }, { key: 'reason', label: 'Motif', render: (r) => String(r.reason || r.message || '—') }, { key: 'status', label: 'État' }]
-    : [{ key: 'created_at', label: 'Reçu', render: (r) => shortDateTime(r.created_at) }, { key: 'target_type', label: 'Contenu' }, { key: 'reason', label: 'Motif', render: (r) => String(r.reason || '—') }, { key: 'priority', label: 'Priorité' }, { key: 'status', label: 'État' }]
+    ? [{ key: 'created_at', label: 'Reçue', render: (r) => shortDateTime(r.created_at) }, { key: 'reason', label: 'Motif', primary: true, render: (r) => String(r.reason || r.message || '—') }, { key: 'status', label: 'État' }]
+    : [{ key: 'created_at', label: 'Reçu', render: (r) => shortDateTime(r.created_at) }, { key: 'target_type', label: 'Contenu' }, { key: 'reason', label: 'Motif', primary: true, render: (r) => String(r.reason || '—') }, { key: 'priority', label: 'Priorité' }, { key: 'status', label: 'État' }]
   return (
     <div className={`page page--list${id ? ' has-panel' : ''}`}>
       <PageHeader title="Modération" />
@@ -264,7 +272,7 @@ export function ManagementPage() {
         {tab === 'users' && <input className="ph__search" type="search" placeholder="Rechercher un membre" aria-label="Rechercher un membre" value={q} onChange={(e) => setQ(e.target.value)} />}
       </PageHeader>
       <Tabs label="Rubriques" value={tab} options={tabs.map(([k, l]) => [k, l] as const)} onChange={(v) => { setQ(''); setParams({ onglet: v }) }} />
-      <div className="list-area"><Table list={list} columns={MGMT_COLUMNS[tab]} selected={id} onOpen={(r) => open(r.id)} empty={term ? 'Aucun résultat pour cette recherche' : 'Aucun élément pour le moment'} /></div>
+      <div className="list-area"><Table list={list} avatar={tab === 'users'} columns={MGMT_COLUMNS[tab]} selected={id} onOpen={(r) => open(r.id)} empty={term ? 'Aucun résultat pour cette recherche' : 'Aucun élément pour le moment'} /></div>
       {id && <ManagementPanel tab={tab} id={id} onClose={() => open(null)} onDone={list.refresh} />}
     </div>
   )
@@ -334,7 +342,7 @@ export function AdminAccountsPage() {
   return (
     <div className={`page page--list${id ? ' has-panel' : ''}`}>
       <PageHeader title="Comptes administrateurs"><button type="button" className="pill" onClick={() => setCreating(true)}>Ajouter un administrateur</button></PageHeader>
-      <div className="list-area list-area--top"><Table list={list} selected={id} onOpen={(r) => setParams({ id: r.id })} empty="Aucun administrateur"
+      <div className="list-area list-area--top"><Table list={list} avatar selected={id} onOpen={(r) => setParams({ id: r.id })} empty="Aucun administrateur"
         columns={[{ key: 'name', label: 'Nom', render: name }, { key: 'email', label: 'E-mail', render: (r) => String(r.email) }, { key: 'role', label: 'Rôle', render: (r) => ROLE_LABELS[String(r.role)] || String(r.role) }, { key: 'status', label: 'État' }]} /></div>
       {id && <AdminPanel id={id} self={admin?.id === id} onClose={() => setParams({})} onDone={list.refresh} />}
       {creating && <CreateAdminDialog onClose={() => setCreating(false)} onDone={list.refresh} />}
@@ -416,7 +424,7 @@ export function AuditPage() {
       <PageHeader title="Journal d’audit" />
       <Tabs label="Catégories" value={prefix} options={AUDIT_FILTERS} onChange={setPrefix} />
       <div className="list-area"><Table list={list} empty="Aucune action enregistrée"
-        columns={[{ key: 'created_at', label: 'Date', render: (r) => shortDateTime(r.created_at) }, { key: 'action', label: 'Action', render: (r) => ACTION_LABELS[String(r.action)] || String(r.action) }, { key: 'target_type', label: 'Cible', render: (r) => label(r.target_type) }, { key: 'reason', label: 'Motif', render: (r) => String(r.reason || '—') }, { key: 'result', label: 'Résultat' }]} /></div>
+        columns={[{ key: 'created_at', label: 'Date', render: (r) => shortDateTime(r.created_at) }, { key: 'action', label: 'Action', primary: true, render: (r) => ACTION_LABELS[String(r.action)] || String(r.action) }, { key: 'target_type', label: 'Cible', render: (r) => label(r.target_type) }, { key: 'reason', label: 'Motif', render: (r) => String(r.reason || '—') }, { key: 'result', label: 'Résultat' }]} /></div>
     </div>
   )
 }

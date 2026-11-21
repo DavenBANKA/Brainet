@@ -1,3 +1,4 @@
+import type { ApiError } from './api'
 /**
  * Données de démonstration, identiques aux exemples de la maquette Figma.
  * Chargées uniquement quand VITE_DEMO=1 (revue visuelle, captures). Jamais en production :
@@ -50,6 +51,19 @@ const events = [
 /** Période précédente de démonstration : mêmes courbes, valeurs réduites. */
 const scaled = (v: unknown, f: number): unknown => typeof v === 'number' ? (Number.isInteger(v) ? Math.round(v * f) : Math.round(v * f * 100) / 100) : Array.isArray(v) ? v.map((x) => scaled(x, f)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'day' ? x : scaled(x, f)])) : v
 
+/**
+ * Accès de démonstration restreint à un seul compte, fourni au moment du build et jamais dans le dépôt :
+ * VITE_DEMO_CREDENTIALS_SHA256 = sha256(« e-mail en minuscules:mot de passe »). Ni l’e-mail ni le mot de passe
+ * ne figurent en clair. Sans cette variable, la démo accepte n’importe quels identifiants.
+ */
+const DEMO_CREDENTIALS_SHA256 = import.meta.env.VITE_DEMO_CREDENTIALS_SHA256 as string | undefined
+let demoEmail = ''
+async function demoCredentialsMatch(email: string, password: string) {
+  if (!DEMO_CREDENTIALS_SHA256) return true
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${email.trim().toLowerCase()}:${password}`))
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('') === DEMO_CREDENTIALS_SHA256
+}
+
 export async function demoResponse<T>(path: string, init: RequestInit = {}): Promise<T> {
   await new Promise((resolve) => setTimeout(resolve, 120))
   // Revue visuelle de l’état de chargement : ?attente laisse les analyses en suspens.
@@ -58,11 +72,20 @@ export async function demoResponse<T>(path: string, init: RequestInit = {}): Pro
   const p = url.pathname.replace(/^\/admin/, '')
   const method = (init.method || 'GET').toUpperCase()
   let body: unknown = {}
-  if (p === '/auth/login') body = { token: 'demo', admin, needsRules: false }
-  else if (p === '/auth/verify' || p === '/auth/reauthenticate') body = { token: 'demo', admin, needsRules: false, expiresInSeconds: 300 }
+  if (p === '/auth/login' || p === '/auth/reauthenticate') {
+    const sent = JSON.parse(String(init.body || '{}')) as { email?: string; password?: string }
+    const email = p === '/auth/login' ? sent.email || '' : demoEmail || sessionStorage.getItem('brainet_demo_email') || ''
+    if (!(await demoCredentialsMatch(email, sent.password || ''))) {
+      const error: ApiError = Object.assign(new Error('Les informations saisies ne permettent pas de vous connecter.'), { status: 401, code: p === '/auth/login' ? 'ADMIN_LOGIN_INVALID' : 'REAUTH_INVALID' })
+      throw error
+    }
+    if (p === '/auth/login') { demoEmail = email.trim().toLowerCase(); sessionStorage.setItem('brainet_demo_email', demoEmail) }
+    body = { token: 'demo', admin: { ...admin, email: demoEmail || admin.email }, needsRules: false, expiresInSeconds: 300 }
+  }
+  else if (p === '/auth/verify') body = { token: 'demo', admin, needsRules: false, expiresInSeconds: 300 }
   else if (p.startsWith('/auth/password/reset/')) body = { state: 'valid' }
   else if (p.startsWith('/auth/')) body = { sent: true, destination: 'a•••@brainet.com', updated: true, closed: true }
-  else if (p === '/me') body = { admin, permissions: ['*'] }
+  else if (p === '/me') body = { admin: { ...admin, email: demoEmail || sessionStorage.getItem('brainet_demo_email') || admin.email }, permissions: ['*'] }
   else if (p === '/dashboard') body = { updatedAt: now(), members: { total: 248760, newToday: 1284 }, presence: { recent: 18492, windowMinutes: 15 }, accounts: { dailyAverage30d: 1106, changeVsPrevious30d: 8.4, newThisMonth: 31842 }, publications: { today: 9706, thisMonth: 286430 } }
   else if (p.startsWith('/dashboard/')) {
     const metric = p.split('/')[2]

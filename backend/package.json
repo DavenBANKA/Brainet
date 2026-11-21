@@ -10,6 +10,7 @@
     "dev:utf8": "node --watch src/server.js",
     "start:utf8": "node src/server.js",
     "test": "node --test src/platform/auth.test.js src/services/referralService.test.js src/modules/admin/admin.test.js src/modules/admin/schema.test.js src/modules/admin/analytics.test.js src/server.test.js",
+    "admin:create": "node scripts/create-admin.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"src/**/*.js\""

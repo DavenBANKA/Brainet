@@ -8,7 +8,7 @@ export function Lucide({ icon: Icon, size = 20, color, className }: { icon: type
 
 /** Icône exportée du Figma (public/brand/figma). */
 export function FigmaIcon({ name, size = 24, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
-  return <img src={`/brand/figma/${name}.svg`} width={size} height={size} alt="" className={className} style={style} draggable={false} />
+  return <img src={`${import.meta.env.BASE_URL}brand/figma/${name}.svg`} width={size} height={size} alt="" className={className} style={style} draggable={false} />
 }
 
 export function Spinner({ size = 20, color = 'currentColor' }: { size?: number; color?: string }) {

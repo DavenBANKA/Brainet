@@ -20,7 +20,7 @@ export function AccessLayout({ children, subtitle = 'Administration · Accès s�
   return (
     <main className="access" style={scaleStyle}>
       <div className="access__brand">
-        <img src="/brand/figma/logo-officiel.png" alt="" />
+        <img src={`${import.meta.env.BASE_URL}brand/figma/logo-officiel.png`} alt="" />
         <p>Brainet Admin<small>{subtitle}</small></p>
       </div>
       <section className="access__column">{children}</section>
@@ -60,7 +60,7 @@ export function LaunchPage() {
     }, 600)
     return () => clearTimeout(timer)
   }, [navigate])
-  return <main className="launch"><div><img src="/brand/figma/logo-officiel.png" alt="Brainet" /><span>Admin</span></div></main>
+  return <main className="launch"><div><img src={`${import.meta.env.BASE_URL}brand/figma/logo-officiel.png`} alt="Brainet" /><span>Admin</span></div></main>
 }
 
 /* A002 — Connexion -------------------------------------------------- */
@@ -525,7 +525,7 @@ export function SpacePage() {
   const [selected, setSelected] = useState<string>('')
   const [query, setQuery] = useState('')
   // A011D : espace momentanément indisponible (?indisponible=<espace>).
-  const unavailable = new URLSearchParams(location.search).get('indisponible')
+  const unavailable = new URLSearchParams(useLocation().search).get('indisponible')
   const opened = useMemo(() => JSON.parse(localStorage.getItem('brainet_admin_spaces') || '[]') as string[], [])
   const load = () => {
     setError(false)

@@ -1218,3 +1218,607 @@
     bottom: 12px;
   }
 }
+
+/* ── États (chargement, erreur, vide, hors ligne) ── */
+.bn-msg-state {
+  width: 604px;
+  height: 180px;
+}
+
+.bn-msg-state > * {
+  position: absolute;
+}
+
+.bn-msg-state__icon {
+  top: 18px;
+  left: 20px;
+}
+
+.bn-msg-state__title {
+  top: 56px;
+  left: 20px;
+  right: 20px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 29px;
+}
+
+.bn-msg-state__text {
+  top: 91px;
+  left: 20px;
+  right: 20px;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-msg-state--alert {
+  border: 1px solid var(--etat-erreur);
+  border-radius: 8px;
+}
+
+.bn-msg-state--alert .bn-msg-state__icon {
+  top: 17px;
+  left: 19px;
+  color: var(--etat-erreur);
+}
+
+.bn-msg-state--alert .bn-msg-state__title {
+  top: 55px;
+  left: 19px;
+}
+
+.bn-msg-state--alert .bn-msg-state__text {
+  top: 90px;
+  left: 19px;
+}
+
+.bn-msg-hub__state {
+  top: 685px;
+  left: 28px;
+}
+
+.bn-msg-hub__retry {
+  top: 875px;
+  left: 48px;
+  width: 160px;
+}
+
+.bn-msg-list__note {
+  position: absolute;
+  top: 210px;
+  left: 20px;
+  width: 272px;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-msg-main__state {
+  top: 294px;
+  left: 28px;
+}
+
+.bn-msg-main__retry {
+  top: 480px;
+  left: 48px;
+  width: 180px;
+}
+
+.bn-msg-skeleton {
+  top: 242px;
+  left: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 54px;
+}
+
+.bn-msg-skeleton li {
+  position: relative;
+  width: 574px;
+  height: 40px;
+}
+
+.bn-msg-skeleton img {
+  display: block;
+  border-radius: 50%;
+}
+
+.bn-msg-skeleton span {
+  position: absolute;
+  top: 5px;
+  left: 62px;
+  width: 512px;
+  height: 14px;
+  background: var(--etat-selection);
+}
+
+.bn-msg-skeleton span + span {
+  top: 31px;
+  width: 472px;
+  height: 10px;
+}
+
+.bn-msg-new__state {
+  top: 158px;
+  left: 20px;
+  width: 564px;
+}
+
+.bn-msg-new__retry {
+  top: 352px;
+  left: 40px;
+  width: 180px;
+}
+
+.bn-msg-chat__state {
+  top: 250px;
+  left: 28px;
+}
+
+.bn-msg-chat__denied {
+  top: 200px;
+  left: 28px;
+}
+
+.bn-msg-chat__retry {
+  top: 810px;
+  left: 493px;
+  width: 138px;
+}
+
+.bn-msg-chat__notice {
+  top: 858px;
+  left: 28px;
+  width: 604px;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bn-msg-chat__notice.is-error {
+  color: var(--etat-erreur);
+}
+
+.bn-msg-composer__thumb {
+  top: 46px;
+  left: 64px;
+  object-fit: cover;
+}
+
+.bn-msg-composer__file {
+  top: 60px;
+  left: 105px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte-secondaire);
+  font: inherit;
+  font-size: 10px;
+  line-height: 15px;
+  cursor: pointer;
+}
+
+.bn-msg-composer__send {
+  top: 50px;
+  left: 491px;
+  width: 116px;
+}
+
+.bn-msg-btn--primary:disabled {
+  background: none;
+  color: var(--etat-desactive);
+}
+
+.bn-msg-progress {
+  display: block;
+  height: 4px;
+  background: var(--etat-selection);
+}
+
+.bn-msg-progress > span {
+  display: block;
+  height: 4px;
+  background: var(--texte-principal);
+}
+
+/* W-041 — états de la pièce jointe */
+.bn-msg-attach__note {
+  top: 107px;
+  left: 19px;
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-msg-attach__note.is-error {
+  color: var(--etat-erreur);
+}
+
+.bn-msg-attach__progress {
+  top: 647px;
+  left: 19px;
+  width: 564px;
+}
+
+.bn-msg-attach__side {
+  top: 773px;
+  left: 443px;
+  width: 140px;
+}
+
+.bn-msg-attach__state {
+  top: 144px;
+  left: 19px;
+  width: 564px;
+}
+
+.bn-msg-attach__place {
+  top: 349px;
+  left: 19px;
+  width: 200px;
+}
+
+.bn-msg-attach__cancel {
+  top: 405px;
+  left: 19px;
+  width: 160px;
+}
+
+.bn-msg-card--video {
+  top: 140px;
+  height: 700px;
+}
+
+.bn-msg-video__title {
+  top: 29px;
+  left: 23px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 35px;
+}
+
+.bn-msg-video__media {
+  top: 146px;
+  left: 39px;
+}
+
+.bn-msg-video__file {
+  top: 432px;
+  left: 23px;
+  font-size: 16px;
+  line-height: 23px;
+}
+
+.bn-msg-video__progress {
+  top: 499px;
+  left: 23px;
+  width: 556px;
+}
+
+.bn-msg-video__status {
+  top: 533px;
+  left: 23px;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-msg-video__cancel {
+  top: 619px;
+  left: 23px;
+  width: 180px;
+}
+
+/* W-042 — états du message vocal */
+.bn-msg-voice__state {
+  top: 279px;
+  left: 23px;
+  width: 556px;
+}
+
+.bn-msg-send__title {
+  top: 39px;
+  left: 23px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 33px;
+}
+
+.bn-msg-send__time {
+  top: 114px;
+  left: 23px;
+  font-size: 38px;
+  line-height: 55px;
+}
+
+.bn-msg-wave {
+  position: absolute;
+  top: 214px;
+  left: 23px;
+}
+
+.bn-msg-wave rect {
+  fill: var(--texte-discret);
+}
+
+.bn-msg-wave rect.is-played {
+  fill: var(--texte-principal);
+}
+
+.bn-msg-send__progress {
+  top: 364px;
+  left: 23px;
+  width: 556px;
+}
+
+.bn-msg-send__status {
+  top: 408px;
+  left: 23px;
+  font-size: 16px;
+  line-height: 23px;
+}
+
+.bn-msg-send__status.is-error {
+  color: var(--etat-erreur);
+}
+
+/* W-044 — dialogue dangereux 604 × 420 */
+.bn-msg-danger {
+  top: 220px;
+  left: 28px;
+  width: 604px;
+  height: 420px;
+  border: 1px solid var(--contour-18);
+  border-radius: 8px;
+  background: var(--surface-fond);
+}
+
+.bn-msg-danger > * {
+  position: absolute;
+  left: 23px;
+}
+
+.bn-msg-danger__title {
+  top: 29px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 35px;
+}
+
+.bn-msg-danger__text {
+  top: 110px;
+  width: 556px;
+  color: var(--texte-secondaire);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.bn-msg-danger__status {
+  top: 269px;
+  width: 556px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-msg-danger__status.is-error {
+  color: var(--etat-erreur);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bn-msg-danger__cancel,
+.bn-msg-danger__confirm {
+  top: 339px;
+  width: 144px;
+}
+
+.bn-msg-danger__confirm {
+  left: 433px;
+}
+
+.bn-msg-danger__cancel.is-outlined {
+  border: 2px solid var(--texte-principal);
+}
+
+.bn-msg-danger__confirm.is-danger {
+  color: var(--etat-erreur);
+}
+
+.bn-msg-danger__confirm:disabled {
+  color: var(--texte-principal);
+}
+
+/* W-043 — états d’un média reçu */
+.bn-msg-received__state {
+  top: 220px;
+  left: 28px;
+}
+
+.bn-msg-received__progress {
+  top: 420px;
+  left: 48px;
+  width: 564px;
+}
+
+.bn-msg-received__back {
+  top: 428px;
+  left: 28px;
+  width: 260px;
+  text-decoration: none;
+}
+
+.bn-msg-card--file {
+  top: 160px;
+  height: 460px;
+}
+
+.bn-msg-file__icon {
+  top: 31px;
+  left: 23px;
+}
+
+.bn-msg-file__name {
+  top: 102px;
+  left: 23px;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 35px;
+}
+
+.bn-msg-file__meta {
+  top: 153px;
+  left: 23px;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-msg-file__note {
+  top: 219px;
+  left: 23px;
+  width: 556px;
+  color: var(--etat-erreur);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.bn-msg-file__open {
+  top: 309px;
+  left: 23px;
+  width: 180px;
+  text-decoration: none;
+}
+
+.bn-msg-file__download {
+  top: 374px;
+  left: 23px;
+  width: 210px;
+  text-decoration: none;
+}
+
+/* W-043 — états de la visionneuse */
+.bn-msg-viewer__state {
+  top: 512px;
+  left: 480px;
+  width: 480px;
+  font-size: 24px;
+  line-height: 35px;
+  text-align: center;
+}
+
+.bn-msg-viewer__progress {
+  top: 582px;
+  left: 480px;
+  width: 480px;
+}
+
+.bn-msg-viewer .bn-msg-viewer__back {
+  top: 642px;
+  left: 540px;
+  width: 360px;
+  height: 20px;
+  padding: 0;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* États — téléphone : blocs en flux, pleine largeur */
+@media (max-width: 819px) {
+  .bn-msg-state,
+  .bn-msg-danger,
+  .bn-msg-card--video,
+  .bn-msg-card--file,
+  .bn-msg-wave {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .bn-msg-state,
+  .bn-msg-danger {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 20px 24px;
+  }
+
+  .bn-msg-state > *,
+  .bn-msg-danger > *,
+  .bn-msg-skeleton li > * {
+    position: static;
+  }
+
+  .bn-msg-danger {
+    gap: 16px;
+  }
+
+  .bn-msg-state__icon {
+    margin-bottom: 14px;
+  }
+
+  .bn-msg-progress,
+  .bn-msg-skeleton li,
+  .bn-msg-wave,
+  .bn-msg-video__media {
+    width: 100% !important;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .bn-msg-progress {
+    height: 4px;
+  }
+
+  .bn-msg-skeleton {
+    position: static;
+    gap: 24px;
+  }
+
+  .bn-msg-skeleton li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 6px 14px;
+  }
+
+  .bn-msg-skeleton img {
+    grid-row: span 2;
+  }
+
+  .bn-msg-skeleton span,
+  .bn-msg-skeleton span + span {
+    width: 100%;
+  }
+
+  .bn-msg-hub__retry,
+  .bn-msg-main__retry,
+  .bn-msg-new__retry,
+  .bn-msg-chat__retry,
+  .bn-msg-attach__side,
+  .bn-msg-attach__place,
+  .bn-msg-attach__cancel,
+  .bn-msg-received__back,
+  .bn-msg-video__cancel,
+  .bn-msg-file__open,
+  .bn-msg-file__download,
+  .bn-msg-danger__cancel,
+  .bn-msg-danger__confirm {
+    position: static;
+    width: auto;
+  }
+
+  .bn-msg-chat__notice {
+    position: static;
+    width: auto;
+  }
+
+  .bn-msg-viewer__state,
+  .bn-msg-viewer__progress,
+  .bn-msg .bn-msg-viewer__back,
+  .bn-msg-viewer .bn-msg-viewer__back {
+    left: 16px;
+    width: calc(100% - 32px);
+  }
+}

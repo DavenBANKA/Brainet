@@ -5,7 +5,8 @@ import { Explore } from './explore/Explore'
 import { ExploreProfile } from './explore/ExploreProfile'
 import { ExploreResults } from './explore/ExploreResults'
 import { Reels } from './reels/Reels'
-import { Messages } from './messages/Messages'
+import { Messages, type MessagesView } from './messages/Messages'
+import { msgStates, viewerStates } from '../features/messages/messageStates'
 import { MessageViewer } from './messages/MessageViewer'
 import { Groups } from './groups/Groups'
 import { Communities } from './communities/Communities'
@@ -83,14 +84,21 @@ export const screens: Record<number, ScreenEntry> = {
       horsligne: () => <Reels status="offline" />,
     },
   },
-  37: { title: 'Messages · accueil', component: () => <Messages /> },
-  38: { title: 'Conversations', component: () => <Messages view="list" /> },
-  39: { title: 'Nouvelle conversation', component: () => <Messages view="new" /> },
-  40: { title: 'Conversation privée', component: () => <Messages view="chat" /> },
-  41: { title: 'Pièce jointe', component: () => <Messages view="attachment" /> },
-  42: { title: 'Message vocal', component: () => <Messages view="voice" /> },
-  43: { title: 'Visionneuse de médias', component: MessageViewer },
-  44: { title: 'Menu de conversation', component: () => <Messages view="menu" /> },
+  37: { title: 'Messages · accueil', component: () => <Messages />, states: msgScreenStates('hub') },
+  38: { title: 'Conversations', component: () => <Messages view="list" />, states: msgScreenStates('list') },
+  39: { title: 'Nouvelle conversation', component: () => <Messages view="new" />, states: msgScreenStates('new') },
+  40: { title: 'Conversation privée', component: () => <Messages view="chat" />, states: msgScreenStates('chat') },
+  41: { title: 'Pièce jointe', component: () => <Messages view="attachment" />, states: msgScreenStates('attachment') },
+  42: { title: 'Message vocal', component: () => <Messages view="voice" />, states: msgScreenStates('voice') },
+  43: {
+    title: 'Visionneuse de médias',
+    component: MessageViewer,
+    states: {
+      ...Object.fromEntries(Object.keys(viewerStates).map((s) => [s, () => <MessageViewer state={s} />])),
+      ...msgScreenStates('received'),
+    },
+  },
+  44: { title: 'Menu de conversation', component: () => <Messages view="menu" />, states: msgScreenStates('menu') },
   45: { title: 'Groupes privés', component: () => <Groups /> },
   46: { title: 'Créer un groupe', component: () => <Groups view="create" /> },
   47: { title: 'Discussion de groupe', component: () => <Groups view="chat" /> },
@@ -125,4 +133,8 @@ export const screens: Record<number, ScreenEntry> = {
 /** États `?etat=` des écrans de création (W-060 → W-073). */
 function createScreenStates(view: CreateView): Record<string, ComponentType> {
   return Object.fromEntries((createStates[view] ?? []).map((s) => [s, () => <Create view={view} state={s} />]))
+}
+
+function msgScreenStates(view: MessagesView) {
+  return Object.fromEntries(Object.keys(msgStates[view] ?? {}).map((s) => [s, () => <Messages view={view} state={s} />]))
 }

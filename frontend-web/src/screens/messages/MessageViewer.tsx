@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { viewerStates } from '../../features/messages/messageStates'
 import '../../features/messages/messages.css'
 
 const media = [
@@ -9,7 +10,8 @@ const media = [
 ]
 
 /** W-043 — Visionneuse des médias d’une conversation : plein écran noir, zoom, déplacement, téléchargement. */
-export function MessageViewer() {
+export function MessageViewer({ state }: { state?: string }) {
+  const vs = state ? viewerStates[state] : undefined
   const navigate = useNavigate()
   const [i, setI] = useState(0)
   const [zoom, setZoom] = useState(100)
@@ -42,6 +44,22 @@ export function MessageViewer() {
       <p className="bn-msg-viewer__pos" aria-live="polite">
         {i + 1} / {media.length}
       </p>
+      {vs ? (
+        <>
+          <p className="bn-msg-viewer__state" role="status">
+            {vs.title}
+          </p>
+          {vs.progress ? (
+            <span className="bn-msg-progress bn-msg-viewer__progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={42}>
+              <span style={{ width: 202 }} />
+            </span>
+          ) : null}
+          <button type="button" className="bn-msg-viewer__ctl bn-msg-viewer__back" onClick={vs.retry ? () => window.location.reload() : close}>
+            {vs.retry ? 'Réessayer' : 'Retour à la conversation'}
+          </button>
+        </>
+      ) : (
+      <>
       <div className={'bn-msg-viewer__stage' + (pan ? ' is-pan' : '')}>
         <img src={m.src} alt={m.alt} style={{ transform: `scale(${zoom / 100})` }} />
       </div>
@@ -68,6 +86,8 @@ export function MessageViewer() {
       <a className="bn-msg-viewer__ctl bn-msg-viewer__download" href={m.src} download="accra-photo.jpg">
         Télécharger
       </a>
+      </>
+      )}
     </div>
   )
 }

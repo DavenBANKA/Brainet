@@ -80,3 +80,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - Icônes Lucide du module Création : trait 1,6 px quelle que soit la taille → `absoluteStrokeWidth` (`Glyph`).
 - Bordure « dashed » du Figma = tirets 6 / 6 ; Chrome dessine 3 / 3 → SVG `rect` avec `stroke-dasharray: 6 6` (`.bn-create-drop__frame`).
 - `:where(.bn-create) button { font: inherit }` : sans `:where`, la règle écrase la taille des classes de boutons (spécificité 0,1,1).
+
+## Hébergement de test — yann.horyzonshq.tech
+- Mode démo : `src/lib/demo.ts` — actif si `VITE_DEMO_SHA256` est défini au build (SHA-256 de « e-mail en minuscules:mot de passe ») ; la connexion W-003 compare l’empreinte, aucun identifiant en clair dans le dépôt ; jeton `demo-session`, le lancement redirige vers /home.
+- Servi par le projet Docker `brainet-admin` du VPS Hostinger (id 2159704) : service `build-yann` (clone `Daven-frontend`, `frontend-web`, `npm ci && npm run build`) + même Caddy que control.horyzonshq.tech (2e bloc de site, HTTPS auto). Variables GH_TOKEN / DEMO_SHA256 du projet, jamais dans le dépôt.
+- Mise à jour : pousser sur `Daven-frontend` puis `vps_docker_update` du projet `brainet-admin`.

@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthShell } from '../components/AuthShell'
 import { Check, Field, PasswordField, PrimaryButton, SecondaryButton, TextButton } from '../components/Form'
 import { api, clearSession, persistSession } from '../lib/api'
+import { DEMO_TOKEN, demoLogin, demoMode } from '../lib/demo'
 import { signInWithGoogle } from '../lib/firebase'
 
 type AsyncState = 'idle' | 'loading' | 'success' | 'error'
@@ -30,7 +31,9 @@ export function LaunchPage() {
     }, 2200)
     const requestTimer = window.setTimeout(() => controller.abort(), 1700)
 
-    if (token && navigator.onLine) {
+    if (demoMode) {
+      if (token === DEMO_TOKEN) nextPage = '/home'
+    } else if (token && navigator.onLine) {
       api('/auth/me', { token, signal: controller.signal, suppressAuthEvent: true })
         .then(() => { nextPage = '/home' })
         .catch((error) => {
@@ -76,6 +79,12 @@ export function LoginPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setStatus('loading'); setError('')
     const data = new FormData(event.currentTarget)
+    if (demoMode) {
+      if (await demoLogin(String(data.get('email') || ''), String(data.get('password') || ''))) {
+        persistSession(DEMO_TOKEN, { id: 'demo', firstName: 'Camille', lastName: 'Laurent', email: String(data.get('email')) }); setStatus('success'); navigate('/home')
+      } else { setStatus('error'); setError('E-mail ou mot de passe incorrect.') }
+      return
+    }
     try {
       const result = await api<{ token: string; student: { id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/login', { method: 'POST', body: JSON.stringify({ email: data.get('email'), password: data.get('password') }) })
       persistSession(result.token, result.student); setStatus('success'); navigate('/home')

@@ -230,7 +230,7 @@
 }
 .bn-combine-organize > .bn-combine-organize__text {
   margin-bottom: -1px;
-  letter-spacing: -0.02px;
+  letter-spacing: -0.03px;
 }
 
 /* W-080 */
@@ -477,4 +477,10 @@
 }
 .bn-combine-link:hover {
   text-decoration: underline;
+}
+
+/* Bandeau d’état du Combiné : titre 18 / 27 (interligne 1,5 du Figma) → 1 px plus bas. */
+.bn-create--combine .bn-create-status-bar__title {
+  position: relative;
+  top: 1px;
 }

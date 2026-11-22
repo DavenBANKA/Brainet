@@ -20,9 +20,10 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - W-074 → W-087 : Combiné (`src/screens/combine/Combine.tsx`, routes `/combine/*`, `src/features/combine/` : `CombineSymbol` (tracé Figma, currentColor), `CompactPart` (« Partie compacte » : rail 22, miniature 32×40, poignée 16), `CombineCentered` ; données `src/data/combine.ts`) ; réutilise `CreateShell` (+ `leadingLabel`), `CreateOption`, `CreateToolbar`, `Author` (exporté de Create). 14 écrans sous 1 % en sombre et en clair. W-077L / W-083L : « Champ avec label permanent » resté sombre dans le Figma → `ignore`.
 
 ## États (chargement, erreur, vide, hors ligne)
-- Inventaire : 630 états sombres 1440 sur W-013 → W-073, dont 215 « cœur ». Ordre : Création ✔ · Messages ✔ · Groupes ✔ · Communautés ✔ · Accueil ✔ · Explorer ✔ · Reels ✔ · puis Combiné avec ses états.
+- Inventaire : 630 états sombres 1440 sur W-013 → W-073, dont 215 « cœur ». Ordre : Création ✔ · Messages ✔ · Groupes ✔ · Communautés ✔ · Accueil ✔ · Explorer ✔ · Reels ✔ · Combiné ✔ (35 états cœur).
 - Explorer (états) : `state` sur `Explore`/`ExploreResults`, `ExploreTile` (loading/unavailable, `fullSource` = image source entière `*-src.jpg` quand la hauteur de rangée change), `ExploreMessage`/`ExploreToast` dans `SearchParts`.
 - Reels (états W-033 → W-035) : prop `panelState` sur `Reels` → `ReelCommentsPanel state` (echec/vide/chargement), `ReelSharePanel state` (aucun-resultat/echec), `ReelEditDialog`/`ReelDeleteDialog` (`src/features/reels/ReelDialogs.tsx`, menu « Propre Reel »), `ReportDialog failed` (W-035C, décalé de 21 px comme le Figma). Jeton `--etat-danger` (#ff4f4f / clair #bd1414) — ne pas utiliser `--danger`, écrasé par auth.css.
+- Combiné (états) : `src/features/combine/combineStates.ts` — `combineStatus[view][slug]` (bandeau md : `bar` 220 × 3 ou `track`, `third` = « Retour »), `combinePanels` (panneau centré W-078/082/085/086, `bordered`, `fill`), `combineSaved()` (« Sauvegarde en cours… » / « Brouillon conservé · Action requise » / date en lecture), `combineDisabled` (bouton d’en-tête à 45 % d’opacité, `fadeDisabled`). `Shell` dans Combine.tsx lit l’état via contexte.
 - Les textes des instances (Chargement, Erreur…) ne sont pas dans `get_metadata` : lire la référence (rognure zoomée) ou `get_design_context` sur le composant.
 - Méthode : frames d'état listées depuis `get_metadata` (nom contient Chargement/Erreur/Échec/Hors/vide/Aucun/indisponible) ; références `W0XX-<slug>-1440` et `W0XX-<slug>L-1440` (jumelle claire = même nom avec « Clair ») ; `?etat=<slug>`.
 
@@ -35,7 +36,7 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - Pour chaque nouveau module : télécharger aussi la frame « B — Clair · Normal » et ajouter l'entrée `W0XXL-1440` (`path` + `?theme=light`). Ne jamais coder de couleur en dur : toujours les jetons.
 
 ## À faire, dans l'ordre
-États du Combiné W-074–087 · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
+Autres variantes du Combiné (exemples, succès…) · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
 Un module = un commit + push sur `Daven-frontend`, avec les écarts dans le message.
 
 ## Stack et conventions

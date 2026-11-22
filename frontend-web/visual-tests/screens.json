@@ -4109,5 +4109,470 @@
     "path": "/screen/87?theme=light",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W074-chargement-1440",
+    "path": "/screen/74?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W074-chargementL-1440",
+    "path": "/screen/74?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W074-erreur-1440",
+    "path": "/screen/74?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W074-erreurL-1440",
+    "path": "/screen/74?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W075-chargement-1440",
+    "path": "/screen/75?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W075-chargementL-1440",
+    "path": "/screen/75?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W075-erreur-1440",
+    "path": "/screen/75?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W075-erreurL-1440",
+    "path": "/screen/75?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-preparation-1440",
+    "path": "/screen/76?etat=preparation",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-preparationL-1440",
+    "path": "/screen/76?etat=preparation&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-erreur-1440",
+    "path": "/screen/76?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-erreurL-1440",
+    "path": "/screen/76?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-limite-atteinte-1440",
+    "path": "/screen/76?etat=limite-atteinte",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-limite-atteinteL-1440",
+    "path": "/screen/76?etat=limite-atteinte&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-limite-atteinte-1440",
+    "path": "/screen/77?etat=limite-atteinte",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-limite-atteinteL-1440",
+    "path": "/screen/77?etat=limite-atteinte&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 293,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W077-erreur-1440",
+    "path": "/screen/77?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-erreurL-1440",
+    "path": "/screen/77?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 293,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W077-chargement-1440",
+    "path": "/screen/77?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-chargementL-1440",
+    "path": "/screen/77?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 276,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W078-sauvegarde-1440",
+    "path": "/screen/78?etat=sauvegarde",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W078-sauvegardeL-1440",
+    "path": "/screen/78?etat=sauvegarde&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W078-echec-1440",
+    "path": "/screen/78?etat=echec",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W078-echecL-1440",
+    "path": "/screen/78?etat=echec&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-limite-atteinte-1440",
+    "path": "/screen/79?etat=limite-atteinte",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-limite-atteinteL-1440",
+    "path": "/screen/79?etat=limite-atteinte&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-sauvegarde-1440",
+    "path": "/screen/79?etat=sauvegarde",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-sauvegardeL-1440",
+    "path": "/screen/79?etat=sauvegarde&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-erreur-1440",
+    "path": "/screen/79?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-erreurL-1440",
+    "path": "/screen/79?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-enregistrement-1440",
+    "path": "/screen/80?etat=enregistrement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-enregistrementL-1440",
+    "path": "/screen/80?etat=enregistrement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-echec-1440",
+    "path": "/screen/80?etat=echec",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-echecL-1440",
+    "path": "/screen/80?etat=echec&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-sauvegarde-1440",
+    "path": "/screen/81?etat=sauvegarde",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-sauvegardeL-1440",
+    "path": "/screen/81?etat=sauvegarde&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-echec-avec-restauration-1440",
+    "path": "/screen/81?etat=echec-avec-restauration",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-echec-avec-restaurationL-1440",
+    "path": "/screen/81?etat=echec-avec-restauration&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-action-en-cours-1440",
+    "path": "/screen/82?etat=action-en-cours",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-action-en-coursL-1440",
+    "path": "/screen/82?etat=action-en-cours&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-echec-1440",
+    "path": "/screen/82?etat=echec",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-echecL-1440",
+    "path": "/screen/82?etat=echec&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-erreur-de-media-1440",
+    "path": "/screen/83?etat=erreur-de-media",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-erreur-de-mediaL-1440",
+    "path": "/screen/83?etat=erreur-de-media&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 1032,
+        "y": 253,
+        "w": 360,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W083-chargement-1440",
+    "path": "/screen/83?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-chargementL-1440",
+    "path": "/screen/83?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 1032,
+        "y": 237,
+        "w": 360,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W084-media-en-preparation-1440",
+    "path": "/screen/84?etat=media-en-preparation",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W084-media-en-preparationL-1440",
+    "path": "/screen/84?etat=media-en-preparation&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W084-erreur-dans-une-partie-1440",
+    "path": "/screen/84?etat=erreur-dans-une-partie",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W084-erreur-dans-une-partieL-1440",
+    "path": "/screen/84?etat=erreur-dans-une-partie&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W085-preparation-1440",
+    "path": "/screen/85?etat=preparation",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W085-preparationL-1440",
+    "path": "/screen/85?etat=preparation&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W085-televersement-1440",
+    "path": "/screen/85?etat=televersement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W085-televersementL-1440",
+    "path": "/screen/85?etat=televersement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W085-echec-1440",
+    "path": "/screen/85?etat=echec",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W085-echecL-1440",
+    "path": "/screen/85?etat=echec&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-partie-indisponible-1440",
+    "path": "/screen/86?etat=partie-indisponible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-partie-indisponibleL-1440",
+    "path": "/screen/86?etat=partie-indisponible&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-combine-indisponible-1440",
+    "path": "/screen/86?etat=combine-indisponible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-combine-indisponibleL-1440",
+    "path": "/screen/86?etat=combine-indisponible&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-chargement-1440",
+    "path": "/screen/86?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-chargementL-1440",
+    "path": "/screen/86?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-erreur-1440",
+    "path": "/screen/86?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-erreurL-1440",
+    "path": "/screen/86?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-partie-indisponible-1440",
+    "path": "/screen/87?etat=partie-indisponible",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-partie-indisponibleL-1440",
+    "path": "/screen/87?etat=partie-indisponible&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-chargement-1440",
+    "path": "/screen/87?etat=chargement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-chargementL-1440",
+    "path": "/screen/87?etat=chargement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-erreur-1440",
+    "path": "/screen/87?etat=erreur",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-erreurL-1440",
+    "path": "/screen/87?etat=erreur&theme=light",
+    "width": 1440,
+    "height": 1024
   }
 ]

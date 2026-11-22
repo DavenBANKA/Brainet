@@ -944,3 +944,19 @@
 .bn-create-btn--216 {
   width: 216px;
 }
+
+/* Variantes Combiné (W-074 → W-087) */
+.bn-create-status-bar__bar--220 {
+  width: 220px;
+}
+.bn-create-panel__text {
+  white-space: pre-line;
+}
+.bn-create-panel.is-bordered {
+  border: 1px solid var(--contour-18);
+  border-radius: 12px;
+}
+.bn-create-btn--primary.is-fade:disabled {
+  background: var(--action-fond);
+  opacity: 0.45;
+}

@@ -1,7 +1,8 @@
 import { AtSign, Bookmark, Heart, Repeat2, Blocks, Check, Circle, Loader, Globe, MessageCircle, Share2, SlidersHorizontal, Users, Eye, GripVertical, Hash, Image as ImageIcon, Layers, MapPin, Accessibility, Move, Pencil, Sparkles, Square, Text, X } from 'lucide-react'
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CreateOption, CreateShell, CreateToolbar } from '../../features/create/CreateShell'
+import { CreateOption, CreateShell, CreateStatePanel, CreateToolbar } from '../../features/create/CreateShell'
+import { combineDisabled, combinePanels, combineSaved, combineStatus } from '../../features/combine/combineStates'
 import { CombineCentered, CompactPart } from '../../features/combine/CombineParts'
 import { coastImage, coastParts } from '../../data/combine'
 import { CombineSymbol } from '../../features/combine/CombineSymbol'
@@ -9,7 +10,41 @@ import { Author } from '../create/Create'
 
 export type CombineView = 'intro' | 'add' | 'post' | 'memo' | 'added' | 'organize' | 'edit' | 'reorder' | 'remove' | 'cover' | 'preview' | 'publish' | 'read' | 'part'
 
-export function Combine({ view = 'intro' }: { view?: CombineView; state?: string }) {
+export function Combine({ view = 'intro', state }: { view?: CombineView; state?: string }) {
+  const panel = state ? combinePanels[view]?.[state] : undefined
+  if (panel) {
+    return (
+      <CreateShell title={panelTitle[view] ?? 'Combiné'} saved={combineSaved(view, state)} bodyClassName="bn-create-paneled">
+        <CreateStatePanel {...panel} />
+      </CreateShell>
+    )
+  }
+  return (
+    <CombineStateContext.Provider value={{ view, state }}>
+      <CombineView view={view} />
+    </CombineStateContext.Provider>
+  )
+}
+
+const panelTitle: Partial<Record<CombineView, string>> = { publish: 'Publication du Combiné' }
+
+/** Shell du Combiné : ajoute le bandeau, le libellé d’état et l’action désactivée de l’état courant. */
+function Shell(props: Parameters<typeof CreateShell>[0]) {
+  const { view, state } = useContext(CombineStateContext)
+  return (
+    <CreateShell
+      fadeDisabled
+      {...props}
+      status={state ? combineStatus[view]?.[state] : undefined}
+      saved={combineSaved(view, state) ?? props.saved}
+      actionDisabled={state ? combineDisabled.has(`${view}:${state}`) : props.actionDisabled}
+    />
+  )
+}
+
+const CombineStateContext = createContext<{ view: CombineView; state?: string }>({ view: 'intro' })
+
+function CombineView({ view }: { view: CombineView }) {
   switch (view) {
     case 'add':
       return <AddPart />
@@ -46,7 +81,7 @@ export function Combine({ view = 'intro' }: { view?: CombineView; state?: string
 function Intro() {
   const navigate = useNavigate()
   return (
-    <CreateShell title="Combiné">
+    <Shell title="Combiné">
       <div className="bn-create-editor">
         <div className="bn-create-editor__media bn-combine-intro">
           <CombineSymbol />
@@ -79,7 +114,7 @@ function Intro() {
           <p className="bn-create-note">Partie 1 · Post / Partie 2 · Mémo / Partie 3 · Post</p>
         </aside>
       </div>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -87,7 +122,7 @@ function Intro() {
 function AddPart() {
   const navigate = useNavigate()
   return (
-    <CreateShell title="Ajouter une partie" bodyClassName="bn-combine-body--centered">
+    <Shell title="Ajouter une partie" bodyClassName="bn-combine-body--centered">
       <CombineCentered width={720} symbol={36} title="Ajouter une partie" titleSize={36}>
         <p className="bn-create-lead">Votre Combiné contient 3 parties. Continuez le récit.</p>
         <CreateOption icon={ImageIcon} title="POST" detail="Ajoutez une photo, une vidéo ou plusieurs médias avec une légende." to="/combine/post" />
@@ -96,7 +131,7 @@ function AddPart() {
           Retour à l’assemblage
         </button>
       </CombineCentered>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -108,7 +143,7 @@ function PostPart() {
   const [ratio, setRatio] = useState('Original')
   const [text, setText] = useState(caption)
   return (
-    <CreateShell title="Nouvelle partie · Post" action="Ajouter la partie" onAction={() => navigate('/combine/ajoutee')}>
+    <Shell title="Nouvelle partie · Post" action="Ajouter la partie" actionWidth={168} onAction={() => navigate('/combine/ajoutee')}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <div className="bn-create-media">
@@ -131,7 +166,7 @@ function PostPart() {
           <p className="bn-create-note">Cette légende appartient à la partie. Le titre général sera ajouté plus tard.</p>
         </aside>
       </div>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -143,7 +178,7 @@ function MemoPart() {
   const [title, setTitle] = useState('Prendre le temps de regarder')
   const [text, setText] = useState(memoText)
   return (
-    <CreateShell title="Nouvelle partie · Mémo" action="Ajouter la partie" onAction={() => navigate('/combine/ajoutee')}>
+    <Shell title="Nouvelle partie · Mémo" action="Ajouter la partie" actionWidth={168} onAction={() => navigate('/combine/ajoutee')}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <p className="bn-create-note">PARTIE MÉMO</p>
@@ -168,7 +203,7 @@ function MemoPart() {
           <p className="bn-create-note">Le titre de cette partie est distinct du titre général de votre Combiné.</p>
         </aside>
       </div>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -176,7 +211,7 @@ function MemoPart() {
 function PartAdded() {
   const navigate = useNavigate()
   return (
-    <CreateShell title="Combiné" bodyClassName="bn-combine-body--centered">
+    <Shell title="Combiné" bodyClassName="bn-combine-body--centered">
       <CombineCentered width={640} title="Partie ajoutée à votre Combiné" titleSize={32}>
         <p className="bn-create-note">Partie 3 · Post · Arriver avant le bruit</p>
         <div className="bn-create-media bn-combine-added__media">
@@ -194,7 +229,7 @@ function PartAdded() {
         </button>
         <p className="bn-create-note">Terminer plus tard · Retrouver dans Brouillons</p>
       </CombineCentered>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -203,7 +238,7 @@ function Organize() {
   const navigate = useNavigate()
   const [active, setActive] = useState(1)
   return (
-    <CreateShell title="Organiser le Combiné" leading="close" action="Suivant" onAction={() => navigate('/combine/couverture')}>
+    <Shell title="Organiser le Combiné" leading="close" action="Suivant" onAction={() => navigate('/combine/couverture')}>
       <div className="bn-create-editor">
         <div className="bn-combine-rail">
           <p className="bn-create-note">PARTIES · {coastParts.length}</p>
@@ -239,7 +274,7 @@ function Organize() {
           <p className="bn-create-note">Un Combiné contient au moins deux parties. Toutes les parties seront publiées ensemble.</p>
         </aside>
       </div>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -249,7 +284,7 @@ function EditPart() {
   const [ratio, setRatio] = useState('Original')
   const [text, setText] = useState(caption)
   return (
-    <CreateShell title="Modifier la partie 2 · Post" action="Enregistrer" onAction={() => navigate('/combine/organiser')}>
+    <Shell title="Modifier la partie 2 · Post" action="Enregistrer" onAction={() => navigate('/combine/organiser')}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <div className="bn-create-media bn-combine-edit__media">
@@ -270,7 +305,7 @@ function EditPart() {
           <CreateOption icon={MapPin} title="Localisation" />
         </aside>
       </div>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -288,7 +323,7 @@ function Reorder() {
     setActive(j)
   }
   return (
-    <CreateShell title="Réordonner les parties" action="Terminer" onAction={() => navigate('/combine/organiser')} bodyClassName="bn-combine-body--centered">
+    <Shell title="Réordonner les parties" action="Terminer" onAction={() => navigate('/combine/organiser')} bodyClassName="bn-combine-body--centered">
       <div className="bn-combine-centered" style={{ width: 720 }}>
         <h2 className="bn-combine-reorder__title">Un récit, dans le bon ordre.</h2>
         <p className="bn-create-lead">Glissez les parties pour les déplacer. Au clavier, utilisez Monter ou Descendre.</p>
@@ -317,7 +352,7 @@ function Reorder() {
           </button>
         </div>
       </div>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -325,7 +360,7 @@ function Reorder() {
 function RemovePart() {
   const navigate = useNavigate()
   return (
-    <CreateShell title="Combiné" bodyClassName="bn-combine-body--centered">
+    <Shell title="Combiné" bodyClassName="bn-combine-body--centered">
       <section className="bn-combine-confirm" role="alertdialog" aria-labelledby="combine-remove-title">
         <h2 id="combine-remove-title" className="bn-combine-reorder__title">Retirer cette partie ?</h2>
         <p className="bn-create-note">Partie 3 · Post · Les voix du rivage</p>
@@ -340,7 +375,7 @@ function RemovePart() {
           Retirer
         </button>
       </section>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -354,7 +389,7 @@ function Cover() {
   const [title, setTitle] = useState(coastTitle)
   const [pitch, setPitch] = useState(coastPitch)
   return (
-    <CreateShell title="Couverture et présentation" action="Suivant" onAction={() => navigate('/combine/apercu')}>
+    <Shell title="Couverture et présentation" action="Suivant" onAction={() => navigate('/combine/apercu')}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <div className="bn-create-media is-selected bn-combine-cover-edit">
@@ -390,7 +425,7 @@ function Cover() {
           <p className="bn-create-note">Commentaires · Republication · Partage : autorisés</p>
         </aside>
       </div>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -399,7 +434,7 @@ function FinalPreview() {
   const navigate = useNavigate()
   const [active, setActive] = useState(1)
   return (
-    <CreateShell title="Aperçu final du Combiné" action="Publier" onAction={() => navigate('/combine/publication')}>
+    <Shell title="Aperçu final du Combiné" action="Publier" onAction={() => navigate('/combine/publication')}>
       <div className="bn-create-editor">
         <div className="bn-combine-rail">
           <p className="bn-create-note">SOMMAIRE · {coastParts.length} PARTIES</p>
@@ -443,7 +478,7 @@ function FinalPreview() {
           <p className="bn-create-note">Toutes les parties seront publiées ensemble. Aucune publication partielle.</p>
         </aside>
       </div>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -460,7 +495,7 @@ const publishSteps: Step[] = [
 function Publish() {
   const navigate = useNavigate()
   return (
-    <CreateShell title="Publication du Combiné" bodyClassName="bn-combine-body--centered">
+    <Shell title="Publication du Combiné" bodyClassName="bn-combine-body--centered">
       <CombineCentered width={640} title="Préparation du Combiné…" titleSize={32}>
         <p className="bn-combine-side-title">Partie 3 sur 6</p>
         <div className="bn-combine-progress" role="progressbar" aria-valuemin={0} aria-valuemax={6} aria-valuenow={3} aria-label="Progression de la publication">
@@ -474,7 +509,7 @@ function Publish() {
           Annuler et conserver le brouillon
         </button>
       </CombineCentered>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -497,7 +532,7 @@ function Read() {
   const navigate = useNavigate()
   const [tool, setTool] = useState<string>()
   return (
-    <CreateShell title="Combiné" saved="5 octobre 2026">
+    <Shell title="Combiné" saved="5 octobre 2026">
       <div className="bn-combine-read">
         <nav className="bn-combine-read__toc" aria-label="Sommaire du Combiné">
           <CombineSymbol size={28} />
@@ -553,7 +588,7 @@ function Read() {
           <CreateOption icon={MessageCircle} title="Écrire un commentaire…" onClick={() => navigate('/combine/partie')} />
         </aside>
       </div>
-    </CreateShell>
+    </Shell>
   )
 }
 
@@ -562,7 +597,7 @@ function ReadPart() {
   const navigate = useNavigate()
   const [tool, setTool] = useState<string>()
   return (
-    <CreateShell title="Partie 3 sur 7" leadingLabel="Retour au Combiné" saved="5 octobre 2026">
+    <Shell title="Partie 3 sur 7" leadingLabel="Retour au Combiné" saved="5 octobre 2026">
       <div className="bn-create-editor">
         <article className="bn-create-editor__media">
           <header className="bn-combine-part-head">
@@ -599,6 +634,6 @@ function ReadPart() {
           </a>
         </aside>
       </div>
-    </CreateShell>
+    </Shell>
   )
 }

@@ -19,6 +19,10 @@ type ShellProps = {
   action?: string
   onAction?: () => void
   actionDisabled?: boolean
+  /** Largeur Figma du bouton d’en-tête (défaut 120). */
+  actionWidth?: number
+  /** Bouton désactivé en opacité 45 % (composants « Création & Combiné »). */
+  fadeDisabled?: boolean
   saved?: string
   children: ReactNode
   bodyClassName?: string
@@ -33,6 +37,10 @@ export type CreateStatus = {
   /** sm : p 16 × 48, écart 8, barre 240 × 3 · md : p 20 × 48, écart 12, piste 4 px (180 remplis). */
   size?: 'sm' | 'md'
   onRetry?: () => void
+  /** Chargement : « bar » = barre 220 × 3 seule (Combiné), sinon défaut de la taille. */
+  bar?: 'bar' | 'track'
+  /** Erreur : troisième action (« Retour » au lieu de « Enregistrer comme brouillon »). */
+  third?: string
 }
 
 /** Texte d’état de l’en-tête selon le bandeau. */
@@ -50,7 +58,11 @@ export function CreateStatusBanner({ status }: { status: CreateStatus }) {
       <p className="bn-create-status-bar__title">{status.title}</p>
       {status.text ? <p className="bn-create-status-bar__text">{status.text}</p> : null}
       {status.kind === 'loading' ? (
-        size === 'sm' ? <span className="bn-create-status-bar__bar" /> : <span className="bn-create-status-bar__track"><span /></span>
+        (status.bar ?? (size === 'sm' ? 'bar' : 'track')) === 'bar' ? (
+          <span className={'bn-create-status-bar__bar' + (status.bar ? ' bn-create-status-bar__bar--220' : '')} />
+        ) : (
+          <span className="bn-create-status-bar__track"><span /></span>
+        )
       ) : null}
       {status.kind === 'error' ? (
         <p className="bn-create-status-bar__actions">
@@ -58,7 +70,7 @@ export function CreateStatusBanner({ status }: { status: CreateStatus }) {
           <span aria-hidden="true">{'   ·   '}</span>
           <button type="button">Modifier</button>
           <span aria-hidden="true">{'   ·   '}</span>
-          <button type="button">Enregistrer comme brouillon</button>
+          <button type="button">{status.third ?? 'Enregistrer comme brouillon'}</button>
         </p>
       ) : null}
     </section>
@@ -68,13 +80,14 @@ export function CreateStatusBanner({ status }: { status: CreateStatus }) {
 type PanelAction = { label: string; primary?: boolean; onClick?: () => void }
 
 /** Panneau d’état centré 720 px (W-072, W-073) : titre 28, texte 15, miniature, progression, actions 44 px. */
-export function CreateStatePanel({ kind, title, text, thumb, progress, actions }: { kind: 'loading' | 'error' | 'info'; title: string; text?: string; thumb?: string; progress?: boolean; actions: PanelAction[] }) {
+export function CreateStatePanel({ kind, title, text, thumb, progress, bar, fill, bordered, actions }: { kind: 'loading' | 'error' | 'info'; title: string; text?: string; thumb?: string; progress?: boolean; bar?: boolean; fill?: number; bordered?: boolean; actions: PanelAction[] }) {
   return (
-    <section className={`bn-create-panel is-${kind}`} role={kind === 'error' ? 'alert' : 'status'} aria-live="polite">
+    <section className={`bn-create-panel is-${kind}` + (bordered ? ' is-bordered' : '')} role={kind === 'error' ? 'alert' : 'status'} aria-live="polite">
       <h2 className="bn-create-panel__title">{title}</h2>
       {thumb ? <img className="bn-create-panel__thumb" src={thumb} alt="" width={160} height={100} /> : null}
       {text ? <p className="bn-create-panel__text">{text}</p> : null}
-      {progress ? <span className="bn-create-status-bar__track"><span /></span> : null}
+      {bar ? <span className="bn-create-status-bar__bar bn-create-status-bar__bar--220" /> : null}
+      {progress ? <span className="bn-create-status-bar__track"><span style={fill ? { width: fill } : undefined} /></span> : null}
       {actions.map((a) => (
         <button key={a.label} type="button" className={'bn-create-panel__action' + (a.primary ? ' is-primary' : '')} onClick={a.onClick}>{a.label}</button>
       ))}
@@ -86,11 +99,11 @@ export function CreateStatePanel({ kind, title, text, thumb, progress, actions }
  * « En-tête de création » (88 px, p 0 48, gap 28) + « Espace de création » (p 32 × 48),
  * commun aux écrans W-060 → W-073. Plein écran, sans la navigation principale.
  */
-export function CreateShell({ title, leading = 'back', leadingLabel, action, onAction, actionDisabled, saved, children, bodyClassName = '', status }: ShellProps) {
+export function CreateShell({ title, leading = 'back', leadingLabel, action, onAction, actionDisabled, actionWidth, fadeDisabled, saved, children, bodyClassName = '', status }: ShellProps) {
   const savedText = saved ?? savedLabel(status) ?? 'Brouillon enregistré · 11:42'
   const navigate = useNavigate()
   return (
-    <div className="bn-create">
+    <div className={'bn-create' + (fadeDisabled ? ' bn-create--combine' : '')}>
       <header className="bn-create__header">
         <button type="button" className="bn-create__leading" onClick={() => (leading === 'close' ? navigate('/home') : navigate(-1))}>
           <Glyph icon={leading === 'close' ? X : ArrowLeft} />
@@ -99,7 +112,13 @@ export function CreateShell({ title, leading = 'back', leadingLabel, action, onA
         <h1 className="bn-create__title">{title}</h1>
         <p className="bn-create__saved" role="status">{savedText}</p>
         {action ? (
-          <button type="button" className="bn-create-btn bn-create-btn--primary bn-create__action" onClick={onAction} disabled={actionDisabled}>
+          <button
+            type="button"
+            className={'bn-create-btn bn-create-btn--primary bn-create__action' + (fadeDisabled ? ' is-fade' : '')}
+            style={actionWidth ? { width: actionWidth } : undefined}
+            onClick={onAction}
+            disabled={actionDisabled}
+          >
             {action}
           </button>
         ) : null}

@@ -17,6 +17,7 @@ import { Combine, type CombineView } from './combine/Combine'
 import { profileStates } from '../data/profile'
 import { variants } from '../data/variants'
 import { Favorites } from './favorites/Favorites'
+import { favStates, type FavoritesView } from '../data/favorites'
 import { Profile, type ProfileView } from './profile/Profile'
 import { Settings } from './settings/Settings'
 import type { SettingsView } from '../data/settings'
@@ -203,9 +204,9 @@ export const screens: Record<number, ScreenEntry> = {
   102: { title: 'Comptes bloqués', component: () => <Settings view="blocked" />, states: setStates('blocked') },
   103: { title: 'Apparence', component: () => <Settings view="appearance" theme="dark" />, states: setStates('appearance') },
   104: { title: 'Langue', component: () => <Settings view="language" />, states: setStates('language') },
-  105: { title: 'Favoris', component: () => <Favorites view="all" /> },
-  106: { title: 'Favoris vidéo', component: () => <Favorites view="video" /> },
-  107: { title: 'Détail favori', component: () => <Favorites view="detail" /> },
+  105: { title: 'Favoris', component: () => <Favorites view="all" />, states: favScreenStates('all') },
+  106: { title: 'Favoris vidéo', component: () => <Favorites view="video" />, states: favScreenStates('video') },
+  107: { title: 'Détail favori', component: () => <Favorites view="detail" />, states: favScreenStates('detail') },
   96: { title: 'Activité', component: () => <Profile view="activity" />, states: proStates('activity') },
 }
 
@@ -245,6 +246,21 @@ function exploreStates(map: Record<string, string>, render: (state: string) => R
 
 function combineScreenStates(view: CombineView) {
   return Object.fromEntries((combineStates[view] ?? []).map((st) => [st, () => <Combine view={view} state={st} />]))
+}
+
+/** États Favoris ; H01 → H04 = écrans de lecture d’origine (17, 32, 86, 87). */
+function favScreenStates(view: FavoritesView) {
+  return Object.fromEntries(
+    Object.entries(favStates[view]).map(([k, st]) => [
+      k,
+      st.screen
+        ? () => {
+            const C = screens[st.screen as number].component
+            return <C />
+          }
+        : () => <Favorites view={view} state={k} />,
+    ]),
+  )
 }
 
 function proN(v: ProfileView) {

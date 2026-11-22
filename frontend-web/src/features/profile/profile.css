@@ -710,16 +710,16 @@
   color: var(--etat-erreur);
 }
 
-.bn-pro-state.is-large {
+.bn-pro-state.is-large:has(.is-plain) {
   gap: 8px;
   padding: 13px 0 14px;
 }
 
-.bn-pro-state.is-large .bn-pro-state__title {
+.bn-pro-state.is-large:has(.is-plain) .bn-pro-state__title {
   margin-bottom: -1px;
 }
 
-.bn-pro-state.is-large .bn-pro-state__action {
+.bn-pro-state.is-large .bn-pro-state__action.is-plain {
   margin-top: 1px;
 }
 

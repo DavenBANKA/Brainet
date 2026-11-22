@@ -16,6 +16,8 @@ import { comStates } from '../features/communities/communityStates'
 import { Combine, type CombineView } from './combine/Combine'
 import { profileStates } from '../data/profile'
 import { Profile, type ProfileView } from './profile/Profile'
+import { Settings } from './settings/Settings'
+import type { SettingsView } from '../data/settings'
 import { combineStates } from '../features/combine/combineStates'
 import { Create, type CreateView } from './create/Create'
 import { createStates } from '../features/create/createStatus'
@@ -191,6 +193,14 @@ export const screens: Record<number, ScreenEntry> = {
   93: { title: 'Modifier le profil', component: () => <Profile view="edit" />, states: proStates('edit') },
   94: { title: 'Options du profil', component: () => <Profile view="options" />, states: proStates('options') },
   95: { title: 'Accès aux paramètres', component: () => <Profile view="hint" />, states: proStates('hint') },
+  97: { title: 'Paramètres', component: () => <Settings view="home" />, states: setStates('home') },
+  98: { title: 'Informations personnelles', component: () => <Settings view="personal" />, states: setStates('personal') },
+  99: { title: 'Sécurité', component: () => <Settings view="security" />, states: setStates('security') },
+  100: { title: 'Notifications', component: () => <Settings view="notifications" />, states: setStates('notifications') },
+  101: { title: 'Confidentialité', component: () => <Settings view="privacy" />, states: setStates('privacy') },
+  102: { title: 'Comptes bloqués', component: () => <Settings view="blocked" />, states: setStates('blocked') },
+  103: { title: 'Apparence', component: () => <Settings view="appearance" />, states: setStates('appearance') },
+  104: { title: 'Langue', component: () => <Settings view="language" />, states: setStates('language') },
   96: { title: 'Activité', component: () => <Profile view="activity" />, states: proStates('activity') },
 }
 
@@ -234,4 +244,8 @@ function combineScreenStates(view: CombineView) {
 
 function proStates(view: ProfileView) {
   return Object.fromEntries(profileStates.map((s) => [s, () => <Profile view={view} state={s} />]))
+}
+
+function setStates(view: SettingsView) {
+  return Object.fromEntries(profileStates.map((s) => [s, () => <Settings view={view} state={s} />]))
 }

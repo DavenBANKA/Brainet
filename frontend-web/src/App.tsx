@@ -25,6 +25,7 @@ import { Messages } from './screens/messages/Messages'
 import { MessageViewer } from './screens/messages/MessageViewer'
 import { Combine } from './screens/combine/Combine'
 import { Profile } from './screens/profile/Profile'
+import { Settings } from './screens/settings/Settings'
 import { Create } from './screens/create/Create'
 import { Groups } from './screens/groups/Groups'
 import { Communities } from './screens/communities/Communities'
@@ -89,6 +90,14 @@ export default function App() {
       <Route path="/profile/modifier" element={<Private><Profile view="edit" /></Private>} />
       <Route path="/profile/amam" element={<Private><Profile view="other" /></Private>} />
       <Route path="/profile/amam/options" element={<Private><Profile view="options" /></Private>} />
+      <Route path="/settings" element={<Private><Settings view="home" /></Private>} />
+      <Route path="/settings/informations" element={<Private><Settings view="personal" /></Private>} />
+      <Route path="/settings/securite" element={<Private><Settings view="security" /></Private>} />
+      <Route path="/settings/notifications" element={<Private><Settings view="notifications" /></Private>} />
+      <Route path="/settings/confidentialite" element={<Private><Settings view="privacy" /></Private>} />
+      <Route path="/settings/bloques" element={<Private><Settings view="blocked" /></Private>} />
+      <Route path="/settings/apparence" element={<Private><Settings view="appearance" /></Private>} />
+      <Route path="/settings/langue" element={<Private><Settings view="language" /></Private>} />
       <Route path="/notifications" element={<Private><Profile view="activity" /></Private>} />
       <Route path="/combine" element={<Private><Combine view="intro" /></Private>} />
       <Route path="/combine/ajouter" element={<Private><Combine view="add" /></Private>} />

@@ -32,10 +32,26 @@ type ExploreTileProps = {
   /** aside : tuile de 256 px de la colonne « Combinés populaires » ;
    *  results : rangées de 243 px des résultats (W-027), cadrage « r » à 1440. */
   variant?: 'grid' | 'results' | 'aside'
+  /** États « Loading » / « Unavailable » de la tuile (W-026 → W-027). */
+  state?: 'loading' | 'unavailable'
+  /** Image source entière (object-fit: cover) quand la hauteur de rangée change (états). */
+  fullSource?: boolean
 }
 
 /** Tuile éditoriale « Brainet Explorer / Tuile » (photo, vidéo, reel, carrousel, mémo, combiné). */
-export function ExploreTile({ tile, variant = 'grid' }: ExploreTileProps) {
+export function ExploreTile({ tile, variant = 'grid', state, fullSource }: ExploreTileProps) {
+  if (state) {
+    const loading = state === 'loading'
+    return (
+      <span className={'bn-tile bn-tile--' + state} aria-busy={loading || undefined}>
+        <span className="bn-tile__preview">
+          <span className="bn-tile__state">{loading ? 'Chargement…' : 'Contenu indisponible'}</span>
+        </span>
+        <span className="bn-tile__title">{loading ? 'Chargement…' : 'Contenu indisponible'}</span>
+        <span className="bn-tile__details">{loading ? 'Le contenu arrive…' : 'Ce contenu n’est plus accessible.'}</span>
+      </span>
+    )
+  }
   return (
     <Link to={`/p/${tile.id}`} className={'bn-tile' + (variant === 'aside' ? ' bn-tile--aside' : '')}>
       {tile.memo ? (
@@ -51,7 +67,9 @@ export function ExploreTile({ tile, variant = 'grid' }: ExploreTileProps) {
         </span>
       ) : (
         <span className="bn-tile__preview">
-          {variant === 'aside' ? (
+          {fullSource ? (
+            <img src={`/media/explore/${tile.media}-src.jpg`} alt="" loading="lazy" decoding="async" />
+          ) : variant === 'aside' ? (
             <img src={`/media/explore/${tile.media}-aside.png`} alt="" loading="lazy" decoding="async" />
           ) : (
             <picture>

@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactElement } from 'react'
 import { FeedStateContext } from '../features/feed/feedState'
 import { HomeFeed } from './home/HomeFeed'
 import { PostDetail } from './home/PostDetail'
@@ -45,12 +45,28 @@ export const screens: Record<number, ScreenEntry> = {
   26: {
     title: 'Explorer',
     component: Explore,
-    states: { saisie: () => <Explore initialMode="typing" initialQuery="océan" /> },
+    states: {
+      saisie: () => <Explore initialMode="typing" initialQuery="océan" />,
+      'chargement-chargement-progressif': () => <Explore state="chargement" />,
+      'erreur-erreur': () => <Explore state="erreur" />,
+      'erreur-hors-connexion': () => <Explore state="hors-connexion" />,
+      'explorer-contenu-devenu-indisponible': () => <Explore state="indisponible" />,
+      'recherche-active-recherche-vide': () => <Explore initialMode="typing" state="recherche-vide" />,
+      'recherche-active-chargement': () => <Explore initialMode="typing" initialQuery="océan" state="chargement-recherche" />,
+      'recherche-active-historique-vide': () => <Explore initialMode="typing" state="historique-vide" />,
+      'recherche-active-erreur': () => <Explore initialMode="typing" initialQuery="océan" state="erreur-recherche" />,
+    },
   },
-  27: { title: 'Résultats · Publications', component: () => <ExploreResults query="océan" tab="publications" /> },
-  28: { title: 'Résultats · Personnes', component: () => <ExploreResults query="océan" tab="personnes" /> },
-  29: { title: 'Résultats · Communautés publiques', component: () => <ExploreResults query="océan" tab="communautes" /> },
-  30: { title: 'Recherche sans résultat', component: () => <ExploreResults query="océan" tab="publications" empty /> },
+  27: { title: 'Résultats · Publications', component: () => <ExploreResults query="océan" tab="publications" />, states: exploreStates({ 'chargement-chargement-initial': 'chargement', 'chargement-chargement-supplementaire': 'plus', 'erreur-erreur': 'erreur', 'resultats-publications-contenu-devenu-indisponible': 'indisponible' }, (st) => <ExploreResults query="océan" tab="publications" state={st} />) },
+  28: { title: 'Résultats · Personnes', component: () => <ExploreResults query="océan" tab="personnes" />, states: exploreStates({ 'chargement-chargement': 'chargement', 'erreur-echec-du-suivi': 'echec-suivi' }, (st) => <ExploreResults query="océan" tab="personnes" state={st} />) },
+  29: { title: 'Résultats · Communautés publiques', component: () => <ExploreResults query="océan" tab="communautes" />, states: exploreStates({ chargement: 'chargement', erreur: 'erreur', indisponible: 'indisponible' }, (st) => <ExploreResults query="océan" tab="communautes" state={st} />) },
+  30: { title: 'Recherche sans résultat', component: () => <ExploreResults query="océan" tab="publications" empty />, states: {
+      'personnes-vide': () => <ExploreResults query="océan" tab="personnes" empty />,
+      'communautes-vide': () => <ExploreResults query="océan" tab="communautes" empty />,
+      'publications-erreur-reseau': () => <ExploreResults query="océan" tab="publications" empty state="erreur-reseau" />,
+      'personnes-erreur-reseau': () => <ExploreResults query="océan" tab="personnes" empty state="erreur-reseau" />,
+      'communautes-erreur-reseau': () => <ExploreResults query="océan" tab="communautes" empty state="erreur-reseau" />,
+    } },
   31: { title: 'Accès à un profil depuis la recherche', component: ExploreProfile },
   32: {
     title: 'Lecteur vertical de Reels',
@@ -161,4 +177,8 @@ function feedStates(slugs: string[], Screen: ComponentType) {
       ),
     ]),
   )
+}
+
+function exploreStates(map: Record<string, string>, render: (state: string) => ReactElement) {
+  return Object.fromEntries(Object.entries(map).map(([slug, st]) => [slug, () => render(st)]))
 }

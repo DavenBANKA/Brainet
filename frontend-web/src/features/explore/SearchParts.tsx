@@ -135,3 +135,28 @@ export function HistoryRow({ query, onPick, onRemove }: { query: string; onPick:
     </li>
   )
 }
+
+/** « Message » d’état Explorer : titre 22, détail 15, action « Réessayer » (pastille 44). */
+export function ExploreMessage({ title, text, action, actionWidth = 160, keys, className }: { title: string; text: string; action?: string; actionWidth?: number; keys?: string; className?: string }) {
+  return (
+    <div className={'bn-explore-msg' + (className ? ' ' + className : '')} role="status">
+      <h2 className="bn-explore-msg__title">{title}</h2>
+      <p className="bn-explore-msg__text">{text}</p>
+      {keys ? <p className="bn-explore__keys">{keys}</p> : null}
+      {action ? (
+        <button type="button" className="bn-explore-msg__action" style={{ width: actionWidth }} onClick={() => window.location.reload()}>
+          {action}
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+/** « Toast accessible » (W-027, W-028). */
+export function ExploreToast({ children }: { children: string }) {
+  return (
+    <p className="bn-explore-toast" role="status">
+      {children}
+    </p>
+  )
+}

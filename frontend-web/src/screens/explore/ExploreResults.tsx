@@ -14,7 +14,7 @@ import {
   type SearchTab,
 } from '../../data/explore'
 import { ExploreTile } from '../../features/explore/ExploreTile'
-import { SearchField, SearchTabs } from '../../features/explore/SearchParts'
+import { ExploreMessage, ExploreToast, SearchField, SearchTabs } from '../../features/explore/SearchParts'
 import '../../features/explore/explore.css'
 import { AppLayout } from '../../layout/AppLayout'
 import { Avatar } from '../../ui/Avatar'
@@ -56,28 +56,47 @@ function FilterButton<T extends string>({ options, value, onChange }: { options:
 }
 
 /* ── W-027 ── */
-function PublicationResults({ query, onSearch }: { query: string; onSearch: (q: string) => void }) {
+function PublicationResults({ query, onSearch, state }: { query: string; onSearch: (q: string) => void; state?: string }) {
   const [filter, setFilter] = useState<FormatFilter>('Tous les formats')
   const formats = formatsByFilter[filter]
   const tiles = formats ? publicationResults.filter((t) => formats.includes(t.format)) : publicationResults
   return (
     <>
       <div className="bn-explore__summary">
-        <h2 className="bn-explore__summary-title">Publications autour de « {query} »</h2>
+        <h2 className="bn-explore__summary-title">{state === 'chargement' ? `Recherche de « ${query} » · chargement…` : `Publications autour de « ${query} »`}</h2>
         <FilterButton options={formatFilters} value={filter} onChange={setFilter} />
       </div>
       <div className="bn-explore__body">
-        <ul className="bn-explore__grid bn-explore__grid--results" aria-label={`Publications autour de ${query}`}>
-          {tiles.map((t) => (
-            <li key={t.id}>
-              <ExploreTile tile={t} variant="results" />
-            </li>
-          ))}
-        </ul>
+        {state === 'erreur' ? (
+          <ExploreMessage
+            className="bn-explore-msg--results"
+            title="Impossible d’afficher les résultats"
+            text={`La recherche « ${query} » et le filtre « ${filter} » sont conservés.`}
+            action="Réessayer"
+            actionWidth={118}
+          />
+        ) : (
+          <div className="bn-explore__main">
+            <ul className={'bn-explore__grid bn-explore__grid--results' + (state === 'plus' ? ' bn-explore__grid--more' : '')} aria-label={`Publications autour de ${query}`}>
+              {tiles.map((t, i) => (
+                <li key={t.id}>
+                  <ExploreTile
+                    tile={t}
+                    variant="results"
+                    fullSource={state === 'plus'}
+                    state={state === 'chargement' || (state === 'plus' && i === 6) ? 'loading' : state === 'indisponible' && i === 0 ? 'unavailable' : undefined}
+                  />
+                </li>
+              ))}
+            </ul>
+            {state === 'plus' ? <p className="bn-explore__pagination">Chargement de nouvelles publications…</p> : null}
+          </div>
+        )}
         <aside className="bn-explore__aside" aria-label="Découvertes">
           <DiscoverColumn onSearch={onSearch} />
         </aside>
       </div>
+      {state === 'indisponible' ? <ExploreToast>Un contenu n’est plus accessible. Les autres résultats restent disponibles.</ExploreToast> : null}
     </>
   )
 }
@@ -97,9 +116,25 @@ const nextRelation: Record<Exclude<Relation, 'soi'>, Relation> = {
   demande: 'demander',
 }
 
-function PersonRow({ result }: { result: PersonResult }) {
+function PersonRow({ result, loading }: { result: PersonResult; loading?: boolean }) {
   const [relation, setRelation] = useState(result.relation)
   const { person } = result
+  if (loading) {
+    return (
+      <li className="bn-person bn-person--loading" aria-busy="true">
+        <span className="bn-person__avatar bn-person__avatar--loading" />
+        <span className="bn-person__identity">
+          <span className="bn-person__name">Chargement…</span>
+          <span className="bn-person__handle">{'\u200b'}</span>
+          <span className="bn-person__bio">{'\u200b'}</span>
+          <span className="bn-person__note">{'\u200b'}</span>
+        </span>
+        {result.relation !== 'soi' ? (
+          <span className={'bn-person__action' + (result.relation === 'suivre' ? ' is-primary' : '')}>En cours…</span>
+        ) : null}
+      </li>
+    )
+  }
   return (
     <li className="bn-person">
       <Link to={`/u/${person.handle}`} className="bn-person__link">
@@ -132,27 +167,30 @@ function PersonRow({ result }: { result: PersonResult }) {
   )
 }
 
-function PeopleResults({ query, onSearch }: { query: string; onSearch: (q: string) => void }) {
+function PeopleResults({ query, onSearch, state }: { query: string; onSearch: (q: string) => void; state?: string }) {
   const [filter, setFilter] = useState<(typeof accountFilters)[number]>('Tous les comptes')
   const list = personResults.filter((r) =>
     filter === 'Comptes suivis' ? r.relation === 'abonne' : filter === 'Comptes avec badge' ? Boolean(r.badge) : true,
   )
+  // Échec du suivi : la demande refusée (compte privé) remonte en tête (Figma W-028).
+  if (state === 'echec-suivi') list.sort((x, y) => Number(y.relation === 'demander') - Number(x.relation === 'demander'))
   return (
     <>
       <div className="bn-explore__summary">
-        <h2 className="bn-explore__summary-title">Personnes autour de « {query} »</h2>
+        <h2 className="bn-explore__summary-title">{state === 'chargement' ? 'Recherche de personnes en cours…' : `Personnes autour de « ${query} »`}</h2>
         <FilterButton options={accountFilters} value={filter} onChange={setFilter} />
       </div>
       <div className="bn-explore__body">
         <ul className="bn-people" aria-label={`Personnes autour de ${query}`}>
           {list.map((r) => (
-            <PersonRow key={r.person.id} result={r} />
+            <PersonRow key={r.person.id} result={r} loading={state === 'chargement'} />
           ))}
         </ul>
         <aside className="bn-explore__aside" aria-label="Découvertes">
           <DiscoverColumn onSearch={onSearch} />
         </aside>
       </div>
+      {state === 'echec-suivi' ? <ExploreToast>La demande n’a pas été envoyée. Réessayez.</ExploreToast> : null}
     </>
   )
 }
@@ -164,7 +202,7 @@ const accessNote: Record<CommunityAccess, string> = {
   membre: 'Accès ouvert',
 }
 
-function CommunityRow({ community }: { community: (typeof communityResults)[number] }) {
+function CommunityRow({ community, failed, unavailable }: { community: (typeof communityResults)[number]; failed?: boolean; unavailable?: boolean }) {
   const [access, setAccess] = useState<CommunityAccess | 'demande'>(community.access)
   const label = access === 'ouverte' ? 'Rejoindre' : access === 'sur-demande' ? 'Demander à rejoindre' : access === 'demande' ? 'Demande envoyée' : 'Membre'
   return (
@@ -173,23 +211,32 @@ function CommunityRow({ community }: { community: (typeof communityResults)[numb
       <div className="bn-community__identity">
         <h3 className="bn-community__name">{community.name}</h3>
         <p className="bn-community__meta">{community.meta}</p>
-        {community.description ? <p className="bn-community__description">{community.description}</p> : null}
-        <p className="bn-community__access">{accessNote[community.access]}</p>
+        {unavailable ? (
+          <p className="bn-community__description">Cette communauté n’est plus disponible.</p>
+        ) : (
+          <>
+            {community.description ? <p className="bn-community__description">{community.description}</p> : null}
+            <p className="bn-community__access">{accessNote[community.access]}</p>
+          </>
+        )}
       </div>
       <div className="bn-community__actions">
         <button
           type="button"
-          className={'bn-community__join' + (access === 'membre' || access === 'demande' ? ' is-member' : '')}
+          disabled={unavailable}
+          className={'bn-community__join' + (access === 'membre' || access === 'demande' ? ' is-member' : '') + (failed ? ' is-failed' : '') + (unavailable ? ' is-unavailable' : '')}
           aria-pressed={access === 'membre' || access === 'demande'}
           onClick={() =>
             setAccess((a) => (a === 'ouverte' ? 'membre' : a === 'sur-demande' ? 'demande' : a === 'demande' ? 'sur-demande' : community.access === 'membre' ? 'membre' : 'ouverte'))
           }
         >
-          {label}
+          {failed ? 'Réessayer' : unavailable ? 'Indisponible' : label}
         </button>
-        <Link to={`/c/${community.id}`} className="bn-community__view">
-          Voir
-        </Link>
+        {unavailable ? null : (
+          <Link to={`/c/${community.id}`} className="bn-community__view">
+            Voir
+          </Link>
+        )}
       </div>
     </li>
   )
@@ -215,15 +262,30 @@ function PublicContext({ title, intro, items, subtitle, note }: { title: string;
   )
 }
 
-function CommunityResults({ query }: { query: string }) {
+function CommunityResults({ query, state }: { query: string; state?: string }) {
   return (
     <div className="bn-results-split bn-results-split--communities">
       <div className="bn-results-split__main">
-        <p className="bn-results-split__label">Communautés publiques · “{query}”</p>
-        <ul className="bn-communities" aria-label={`Communautés publiques autour de ${query}`}>
-          {communityResults.map((c) => (
-            <CommunityRow key={c.id} community={c} />
-          ))}
+        <p className="bn-results-split__label">{state === 'chargement' ? 'Recherche des communautés…' : `Communautés publiques · “${query}”`}</p>
+        {state === 'erreur' ? (
+          <p className="bn-results-split__label bn-results-split__label--error" role="alert">
+            ! L’adhésion a échoué. Votre recherche est conservée.
+          </p>
+        ) : null}
+        <ul className="bn-communities" aria-label={`Communautés publiques autour de ${query}`} aria-busy={state === 'chargement' || undefined}>
+          {state === 'chargement'
+            ? communityResults.map((c) => (
+                <li key={c.id} className="bn-community bn-community--loading">
+                  <span className="bn-community__thumb bn-community__thumb--loading" />
+                  <span className="bn-community__skeleton">
+                    <span style={{ width: 220 }} />
+                    <span style={{ width: 340 }} />
+                    <span style={{ width: 180 }} />
+                  </span>
+                  <span className="bn-community__loading">Chargement…</span>
+                </li>
+              ))
+            : communityResults.map((c, i) => <CommunityRow key={c.id} community={c} failed={state === 'erreur' && i === 0} unavailable={state === 'indisponible' && i === 0} />)}
         </ul>
       </div>
       <PublicContext
@@ -238,24 +300,37 @@ function CommunityResults({ query }: { query: string }) {
 }
 
 /* ── W-030 ── */
-function NoResults({ query, tab, onEdit }: { query: string; tab: SearchTab; onEdit: () => void }) {
+function NoResults({ query, tab, onEdit, network }: { query: string; tab: SearchTab; onEdit: () => void; network?: boolean }) {
   const noun = tabNoun[tab]
+  const title = tab === 'personnes' ? 'Aucun compte trouvé' : `Aucune ${noun} trouvée`
+  const text = tab === 'personnes' ? `Aucun compte ne correspond à “${query}”.` : tab === 'communautes' ? `Aucune communauté publique ne correspond à “${query}”.` : `Aucune ${noun} ne correspond à “${query}”.`
   return (
     <div className="bn-results-split bn-results-split--empty">
       <div className="bn-results-split__main">
-        <div className="bn-empty" role="status">
-          <span className="bn-empty__icon" aria-hidden="true">
-            ?
-          </span>
-          <h2 className="bn-empty__title">Aucune {noun} trouvée</h2>
-          <p className="bn-empty__text">
-            Aucune {noun} ne correspond à “{query}”.
-          </p>
-          <p className="bn-empty__text">Essayez un autre mot ou vérifiez l’orthographe.</p>
-          <button type="button" className="bn-empty__action" onClick={onEdit}>
-            Modifier la recherche
-          </button>
-        </div>
+        {network ? (
+          <div className="bn-empty bn-empty--network" role="alert">
+            <span className="bn-empty__icon bn-empty__icon--error" aria-hidden="true">
+              !
+            </span>
+            <h2 className="bn-empty__title">Impossible de charger les résultats</h2>
+            <p className="bn-empty__text">La connexion a été interrompue. Votre recherche est conservée.</p>
+            <button type="button" className="bn-empty__action bn-empty__action--primary" onClick={() => window.location.reload()}>
+              Réessayer
+            </button>
+          </div>
+        ) : (
+          <div className="bn-empty" role="status">
+            <span className="bn-empty__icon" aria-hidden="true">
+              ?
+            </span>
+            <h2 className="bn-empty__title">{title}</h2>
+            <p className="bn-empty__text">{text}</p>
+            <p className="bn-empty__text">Essayez un autre mot ou vérifiez l’orthographe.</p>
+            <button type="button" className="bn-empty__action" onClick={onEdit}>
+              Modifier la recherche
+            </button>
+          </div>
+        )}
       </div>
       <PublicContext
         title="Recherche sur Brainet"
@@ -273,10 +348,12 @@ type ExploreResultsProps = {
   tab: SearchTab
   /** Forcer l’état « sans résultat » (W-030) ; sinon déduit des données. */
   empty?: boolean
+  /** États (W-027 → W-030). */
+  state?: string
 }
 
 /** W-027 → W-030 — Résultats de recherche (Publications, Personnes, Communautés, aucun résultat). */
-export function ExploreResults({ query, tab, empty }: ExploreResultsProps) {
+export function ExploreResults({ query, tab, empty, state }: ExploreResultsProps) {
   const navigate = useNavigate()
   const input = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState(query)
@@ -307,13 +384,13 @@ export function ExploreResults({ query, tab, empty }: ExploreResultsProps) {
         />
         <SearchTabs value={tab} onChange={(t) => go(query, t)} />
         {isEmpty ? (
-          <NoResults query={query} tab={tab} onEdit={() => input.current?.focus()} />
+          <NoResults query={query} tab={tab} onEdit={() => input.current?.focus()} network={state === 'erreur-reseau'} />
         ) : tab === 'publications' ? (
-          <PublicationResults query={query} onSearch={go} />
+          <PublicationResults query={query} onSearch={go} state={state} />
         ) : tab === 'personnes' ? (
-          <PeopleResults query={query} onSearch={go} />
+          <PeopleResults query={query} onSearch={go} state={state} />
         ) : (
-          <CommunityResults query={query} />
+          <CommunityResults query={query} state={state} />
         )}
       </div>
     </AppLayout>

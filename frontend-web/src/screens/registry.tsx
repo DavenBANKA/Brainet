@@ -14,7 +14,7 @@ import { grpStates } from '../features/groups/groupStates'
 import { Communities, type CommunitiesView } from './communities/Communities'
 import { comStates } from '../features/communities/communityStates'
 import { Combine, type CombineView } from './combine/Combine'
-import { Profile } from './profile/Profile'
+import { Profile, profileStates, type ProfileView } from './profile/Profile'
 import { combineStates } from '../features/combine/combineStates'
 import { Create, type CreateView } from './create/Create'
 import { createStates } from '../features/create/createStatus'
@@ -182,15 +182,15 @@ export const screens: Record<number, ScreenEntry> = {
   85: { title: 'Publication du Combiné', component: () => <Combine view="publish" />, states: combineScreenStates('publish') },
   86: { title: 'Lecture du Combiné', component: () => <Combine view="read" />, states: combineScreenStates('read') },
   87: { title: 'Partie consultée seule', component: () => <Combine view="part" />, states: combineScreenStates('part') },
-  88: { title: 'Mon profil', component: () => <Profile view="me" /> },
-  89: { title: 'Profil d’une autre personne', component: () => <Profile view="other" /> },
-  90: { title: 'Contenus du profil', component: () => <Profile view="contents" /> },
-  91: { title: 'Abonnés', component: () => <Profile view="followers" /> },
-  92: { title: 'Abonnements', component: () => <Profile view="following" /> },
-  93: { title: 'Modifier le profil', component: () => <Profile view="edit" /> },
-  94: { title: 'Options du profil', component: () => <Profile view="options" /> },
-  95: { title: 'Accès aux paramètres', component: () => <Profile view="hint" /> },
-  96: { title: 'Activité', component: () => <Profile view="activity" /> },
+  88: { title: 'Mon profil', component: () => <Profile view="me" />, states: proStates('me') },
+  89: { title: 'Profil d’une autre personne', component: () => <Profile view="other" />, states: proStates('other') },
+  90: { title: 'Contenus du profil', component: () => <Profile view="contents" />, states: proStates('contents') },
+  91: { title: 'Abonnés', component: () => <Profile view="followers" />, states: proStates('followers') },
+  92: { title: 'Abonnements', component: () => <Profile view="following" />, states: proStates('following') },
+  93: { title: 'Modifier le profil', component: () => <Profile view="edit" />, states: proStates('edit') },
+  94: { title: 'Options du profil', component: () => <Profile view="options" />, states: proStates('options') },
+  95: { title: 'Accès aux paramètres', component: () => <Profile view="hint" />, states: proStates('hint') },
+  96: { title: 'Activité', component: () => <Profile view="activity" />, states: proStates('activity') },
 }
 
 /** États `?etat=` des écrans de création (W-060 → W-073). */
@@ -229,4 +229,8 @@ function exploreStates(map: Record<string, string>, render: (state: string) => R
 
 function combineScreenStates(view: CombineView) {
   return Object.fromEntries((combineStates[view] ?? []).map((st) => [st, () => <Combine view={view} state={st} />]))
+}
+
+function proStates(view: ProfileView) {
+  return Object.fromEntries(profileStates.map((s) => [s, () => <Profile view={view} state={s} />]))
 }

@@ -141,3 +141,17 @@ export function Btn({ children, primary, width }: { children: ReactNode; primary
     </button>
   )
 }
+
+export type ProfileState = 'chargement' | 'vide' | 'erreur'
+
+/** « État · Chargement / Vide / Erreur » (py 16, gap 12) en tête du « Corps défilant ». */
+export function StateBlock({ kind, title, text, action, plain, large }: { kind: ProfileState; title: string; text: string; action?: string; plain?: boolean; large?: boolean }) {
+  return (
+    <section className={'bn-pro-state is-' + kind + (large ? ' is-large' : '')} role={kind === 'erreur' ? 'alert' : 'status'} aria-live="polite">
+      <p className="bn-pro-state__title">{title}</p>
+      <p className="bn-pro-state__text">{text}</p>
+      {kind === 'chargement' ? <span className="bn-pro-state__bar" /> : null}
+      {action ? <button type="button" className={'bn-pro-state__action' + (plain ? ' is-plain' : '')}>{action}</button> : null}
+    </section>
+  )
+}

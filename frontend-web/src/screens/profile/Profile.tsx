@@ -2,7 +2,7 @@ import { Ban, Bell, Ellipsis, Flag, Link2, Plus, Settings, Share2, UserRoundMinu
 import { Link } from 'react-router-dom'
 import { people } from '../../data/people'
 import { activity, activityTabs, profileTabs, profileTiles, relations } from '../../data/profile'
-import { BackButton, Btn, ContentGrid, Field, HeaderButton, MemberRow, SettingRow, Tabs, Title, Workspace } from '../../features/profile/ProfileParts'
+import { BackButton, Btn, ContentGrid, Field, HeaderButton, MemberRow, SettingRow, StateBlock, Tabs, Title, Workspace, type ProfileState } from '../../features/profile/ProfileParts'
 import '../../features/profile/profile.css'
 import { AppLayout } from '../../layout/AppLayout'
 import { Avatar } from '../../ui/Avatar'
@@ -224,12 +224,37 @@ function Header({ view }: { view: ProfileView }) {
   }
 }
 
-/** Profils & activité (W-088 → W-096). */
-export function Profile({ view }: { view: ProfileView }) {
+/** Blocs d’état : Chargement / Vide remplacent le contenu ; Erreur se place au-dessus du contenu. */
+function State({ view, state }: { view: ProfileView; state: ProfileState }) {
+  const activity = view === 'activity'
+  if (state === 'chargement')
+    return activity ? (
+      <StateBlock kind="chargement" title="Chargement de l’activité…" text="Les notifications déjà reçues restent conservées." />
+    ) : (
+      <StateBlock kind="chargement" title="Chargement…" text="Préparation des informations du profil." />
+    )
+  if (state === 'vide')
+    return activity ? (
+      <StateBlock kind="vide" title="Aucune nouvelle activité" text="Les nouvelles interactions apparaîtront ici." />
+    ) : (
+      <StateBlock kind="vide" title="Aucun résultat" text="Aucune information à afficher dans cette vue." action={view === 'contents' ? 'Créer un contenu' : 'Retour'} />
+    )
+  return activity ? (
+    <StateBlock kind="erreur" title="L’activité n’a pas pu être chargée" text="Réessayez sans perdre votre position." action="Réessayer" plain large />
+  ) : (
+    <StateBlock kind="erreur" title="Cette vue n’a pas pu être chargée" text="Réessayez sans perdre votre position." action="Réessayer" />
+  )
+}
+
+export const profileStates: ProfileState[] = ['chargement', 'vide', 'erreur']
+
+/** Profils & activité (W-088 → W-096) ; `state` = états cœur (C / D / E). */
+export function Profile({ view, state }: { view: ProfileView; state?: ProfileState }) {
   return (
     <AppLayout section={view === 'activity' ? 'notifications' : 'profile'} variant="surface">
       <Workspace header={<Header view={view} />} aside={{ title: view === 'activity' ? 'À savoir' : undefined, text: asideText[view] }}>
-        <Body view={view} />
+        {state ? <State view={view} state={state} /> : null}
+        {state === 'chargement' || state === 'vide' ? null : <Body view={view} />}
       </Workspace>
     </AppLayout>
   )

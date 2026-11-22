@@ -7859,5 +7859,41 @@
     "path": "/screen/104?etat=langue-indisponible&theme=light",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W105-1440",
+    "path": "/screen/105",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W105L-1440",
+    "path": "/screen/105?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W106-1440",
+    "path": "/screen/106",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W106L-1440",
+    "path": "/screen/106?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W107-1440",
+    "path": "/screen/107",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W107L-1440",
+    "path": "/screen/107?theme=light",
+    "width": 1440,
+    "height": 1024
   }
 ]

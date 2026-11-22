@@ -16,6 +16,7 @@ import { comStates } from '../features/communities/communityStates'
 import { Combine, type CombineView } from './combine/Combine'
 import { profileStates } from '../data/profile'
 import { variants } from '../data/variants'
+import { Favorites } from './favorites/Favorites'
 import { Profile, type ProfileView } from './profile/Profile'
 import { Settings } from './settings/Settings'
 import type { SettingsView } from '../data/settings'
@@ -202,6 +203,9 @@ export const screens: Record<number, ScreenEntry> = {
   102: { title: 'Comptes bloqués', component: () => <Settings view="blocked" />, states: setStates('blocked') },
   103: { title: 'Apparence', component: () => <Settings view="appearance" theme="dark" />, states: setStates('appearance') },
   104: { title: 'Langue', component: () => <Settings view="language" />, states: setStates('language') },
+  105: { title: 'Favoris', component: () => <Favorites view="all" /> },
+  106: { title: 'Favoris vidéo', component: () => <Favorites view="video" /> },
+  107: { title: 'Détail favori', component: () => <Favorites view="detail" /> },
   96: { title: 'Activité', component: () => <Profile view="activity" />, states: proStates('activity') },
 }
 

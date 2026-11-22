@@ -1110,3 +1110,28 @@
   background: var(--etat-erreur);
   border-color: transparent;
 }
+
+.bn-pro-tile.is-saved {
+  height: auto;
+}
+
+.bn-pro-tile__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 220px;
+}
+
+.bn-pro-tile__duration {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 54px;
+  height: 24px;
+  padding: 3px 0 0 9px;
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--immersif-texte);
+  background: var(--immersif-fond);
+}

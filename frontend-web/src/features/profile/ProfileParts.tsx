@@ -60,13 +60,16 @@ const PhotoGlyph = () => (
 const CarouselGlyph = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.29412 1H15V11.7059M1 4.29412H11.7059V15H1V4.29412Z" stroke="currentColor" strokeWidth="1.6" /></svg>
 )
+const PlayGlyph = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" overflow="visible" aria-hidden="true"><path d="M1 1L15 8L1 15V1Z" stroke="currentColor" strokeWidth="1.6" /></svg>
+)
 const MemoGlyph = () => (
   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M5.28571 6.55556H16.7143M5.28571 11H16.7143M5.28571 15.4444H12.4286M1 1H21V21H1V1Z" stroke="currentColor" strokeWidth="1.6" /></svg>
 )
 
-export function ContentTile({ tile, label }: { tile: Tile; label?: string }) {
-  return (
-    <article className="bn-pro-tile">
+export function ContentTile({ tile, label, footer }: { tile: Tile; label?: string; footer?: ReactNode }) {
+  const body = (
+    <>
       {tile.kind === 'memo' ? (
         <div className="bn-pro-tile__memo">
           <span className="bn-pro-tile__type">{label ?? 'MÉMO'}</span>
@@ -76,17 +79,26 @@ export function ContentTile({ tile, label }: { tile: Tile; label?: string }) {
         </div>
       ) : (
         <div className="bn-pro-tile__media">
-          <img src={tileImage} alt="" />
+          <img src={tile.src ?? tileImage} alt="" />
           <span className="bn-pro-tile__badge">
-            {tile.kind === 'photo' ? <PhotoGlyph /> : <CarouselGlyph />}
-            {label ?? (tile.kind === 'photo' ? 'PHOTO' : 'CARROUSEL')}
+            {tile.kind === 'photo' ? <PhotoGlyph /> : tile.kind === 'video' ? <PlayGlyph /> : <CarouselGlyph />}
+            {label ?? (tile.kind === 'photo' ? 'PHOTO' : tile.kind === 'video' ? 'VIDEO' : 'CARROUSEL')}
           </span>
+          {tile.duration ? <span className="bn-pro-tile__duration">{tile.duration}</span> : null}
         </div>
       )}
       <h3 className="bn-pro-tile__title">{tile.title}</h3>
       <p className="bn-pro-tile__detail">{tile.detail}</p>
-    </article>
+    </>
   )
+  if (footer)
+    return (
+      <article className="bn-pro-tile is-saved">
+        <div className="bn-pro-tile__card">{body}</div>
+        {footer}
+      </article>
+    )
+  return <article className="bn-pro-tile">{body}</article>
 }
 
 export function ContentGrid({ rows, label }: { rows: Tile[][]; label?: string }) {

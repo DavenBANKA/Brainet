@@ -26,6 +26,7 @@ import { MessageViewer } from './screens/messages/MessageViewer'
 import { Combine } from './screens/combine/Combine'
 import { Profile } from './screens/profile/Profile'
 import { Settings } from './screens/settings/Settings'
+import { Favorites } from './screens/favorites/Favorites'
 import { Create } from './screens/create/Create'
 import { Groups } from './screens/groups/Groups'
 import { Communities } from './screens/communities/Communities'
@@ -90,6 +91,9 @@ export default function App() {
       <Route path="/profile/modifier" element={<Private><Profile view="edit" /></Private>} />
       <Route path="/profile/amam" element={<Private><Profile view="other" /></Private>} />
       <Route path="/profile/amam/options" element={<Private><Profile view="options" /></Private>} />
+      <Route path="/favorites" element={<Private><Favorites view="all" /></Private>} />
+      <Route path="/favorites/videos" element={<Private><Favorites view="video" /></Private>} />
+      <Route path="/favorites/detail" element={<Private><Favorites view="detail" /></Private>} />
       <Route path="/settings" element={<Private><Settings view="home" /></Private>} />
       <Route path="/settings/informations" element={<Private><Settings view="personal" /></Private>} />
       <Route path="/settings/securite" element={<Private><Settings view="security" /></Private>} />

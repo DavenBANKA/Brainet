@@ -2,7 +2,7 @@
 export const tileImage = '/media/messages/chemin-cotier.jpg'
 export const rowAvatar = '/media/profile/row-avatar.jpg'
 
-export type Tile = { kind: 'photo' | 'carousel' | 'memo'; title: string; detail: string }
+export type Tile = { kind: 'photo' | 'carousel' | 'memo' | 'video'; title: string; detail: string; src?: string; duration?: string }
 
 const row = (t1: string, t2: string, t3: string): Tile[] => [
   { kind: 'photo', title: t1, detail: 'Camille Laurent' },

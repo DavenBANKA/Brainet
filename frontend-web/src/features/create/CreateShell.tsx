@@ -13,6 +13,8 @@ type ShellProps = {
   title: string
   /** « Retour » (flèche) ou « Fermer » (croix). */
   leading?: 'back' | 'close'
+  /** Libellé du bouton de tête (« Retour au Combiné »). */
+  leadingLabel?: string
   /** Bouton principal de l’en-tête (Suivant, Publier, Terminer…). */
   action?: string
   onAction?: () => void
@@ -84,7 +86,7 @@ export function CreateStatePanel({ kind, title, text, thumb, progress, actions }
  * « En-tête de création » (88 px, p 0 48, gap 28) + « Espace de création » (p 32 × 48),
  * commun aux écrans W-060 → W-073. Plein écran, sans la navigation principale.
  */
-export function CreateShell({ title, leading = 'back', action, onAction, actionDisabled, saved, children, bodyClassName = '', status }: ShellProps) {
+export function CreateShell({ title, leading = 'back', leadingLabel, action, onAction, actionDisabled, saved, children, bodyClassName = '', status }: ShellProps) {
   const savedText = saved ?? savedLabel(status) ?? 'Brouillon enregistré · 11:42'
   const navigate = useNavigate()
   return (
@@ -92,7 +94,7 @@ export function CreateShell({ title, leading = 'back', action, onAction, actionD
       <header className="bn-create__header">
         <button type="button" className="bn-create__leading" onClick={() => (leading === 'close' ? navigate('/home') : navigate(-1))}>
           <Glyph icon={leading === 'close' ? X : ArrowLeft} />
-          {leading === 'close' ? 'Fermer' : 'Retour'}
+          {leadingLabel ?? (leading === 'close' ? 'Fermer' : 'Retour')}
         </button>
         <h1 className="bn-create__title">{title}</h1>
         <p className="bn-create__saved" role="status">{savedText}</p>

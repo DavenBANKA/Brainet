@@ -3923,5 +3923,191 @@
     "path": "/screen/35?etat=echec-etat&theme=light",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W074-1440",
+    "path": "/screen/74",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W074L-1440",
+    "path": "/screen/74?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W075-1440",
+    "path": "/screen/75",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W075L-1440",
+    "path": "/screen/75?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-1440",
+    "path": "/screen/76",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076L-1440",
+    "path": "/screen/76?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-1440",
+    "path": "/screen/77",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077L-1440",
+    "path": "/screen/77?theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 160,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W078-1440",
+    "path": "/screen/78",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W078L-1440",
+    "path": "/screen/78?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-1440",
+    "path": "/screen/79",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079L-1440",
+    "path": "/screen/79?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-1440",
+    "path": "/screen/80",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080L-1440",
+    "path": "/screen/80?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-1440",
+    "path": "/screen/81",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081L-1440",
+    "path": "/screen/81?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-1440",
+    "path": "/screen/82",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082L-1440",
+    "path": "/screen/82?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-1440",
+    "path": "/screen/83",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083L-1440",
+    "path": "/screen/83?theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 1032,
+        "y": 120,
+        "w": 360,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W084-1440",
+    "path": "/screen/84",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W084L-1440",
+    "path": "/screen/84?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W085-1440",
+    "path": "/screen/85",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W085L-1440",
+    "path": "/screen/85?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-1440",
+    "path": "/screen/86",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086L-1440",
+    "path": "/screen/86?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-1440",
+    "path": "/screen/87",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087L-1440",
+    "path": "/screen/87?theme=light",
+    "width": 1440,
+    "height": 1024
   }
 ]

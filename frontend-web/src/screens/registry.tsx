@@ -13,6 +13,7 @@ import { Groups, type GroupsView } from './groups/Groups'
 import { grpStates } from '../features/groups/groupStates'
 import { Communities, type CommunitiesView } from './communities/Communities'
 import { comStates } from '../features/communities/communityStates'
+import { Combine } from './combine/Combine'
 import { Create, type CreateView } from './create/Create'
 import { createStates } from '../features/create/createStatus'
 
@@ -165,6 +166,20 @@ export const screens: Record<number, ScreenEntry> = {
   71: { title: 'Moment', component: () => <Create view="moment" />, states: createScreenStates('moment') },
   72: { title: 'Envoi et résultat commun', component: () => <Create view="sending" />, states: createScreenStates('sending') },
   73: { title: 'Abandon', component: () => <Create view="abandon" />, states: createScreenStates('abandon') },
+  74: { title: 'Découverte du Combiné', component: () => <Combine view="intro" /> },
+  75: { title: 'Ajouter une partie', component: () => <Combine view="add" /> },
+  76: { title: 'Nouvelle partie · Post', component: () => <Combine view="post" /> },
+  77: { title: 'Nouvelle partie · Mémo', component: () => <Combine view="memo" /> },
+  78: { title: 'Partie ajoutée', component: () => <Combine view="added" /> },
+  79: { title: 'Organiser le Combiné', component: () => <Combine view="organize" /> },
+  80: { title: 'Modifier une partie', component: () => <Combine view="edit" /> },
+  81: { title: 'Réordonner les parties', component: () => <Combine view="reorder" /> },
+  82: { title: 'Retirer une partie', component: () => <Combine view="remove" /> },
+  83: { title: 'Couverture et présentation', component: () => <Combine view="cover" /> },
+  84: { title: 'Aperçu final', component: () => <Combine view="preview" /> },
+  85: { title: 'Publication du Combiné', component: () => <Combine view="publish" /> },
+  86: { title: 'Lecture du Combiné', component: () => <Combine view="read" /> },
+  87: { title: 'Partie consultée seule', component: () => <Combine view="part" /> },
 }
 
 /** États `?etat=` des écrans de création (W-060 → W-073). */

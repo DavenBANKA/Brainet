@@ -23,6 +23,7 @@ import { ExploreProfileRoute, ExploreSearchRoute } from './screens/explore/route
 import { Reels } from './screens/reels/Reels'
 import { Messages } from './screens/messages/Messages'
 import { MessageViewer } from './screens/messages/MessageViewer'
+import { Combine } from './screens/combine/Combine'
 import { Create } from './screens/create/Create'
 import { Groups } from './screens/groups/Groups'
 import { Communities } from './screens/communities/Communities'
@@ -80,6 +81,20 @@ export default function App() {
       <Route path="/messages/groupes/:id/parametres" element={<Private><Groups view="settings" /></Private>} />
       <Route path="/messages/groupes/:id/quitter" element={<Private><Groups view="leave" /></Private>} />
       <Route path="/messages/communautes" element={<Private><Communities /></Private>} />
+      <Route path="/combine" element={<Private><Combine view="intro" /></Private>} />
+      <Route path="/combine/ajouter" element={<Private><Combine view="add" /></Private>} />
+      <Route path="/combine/post" element={<Private><Combine view="post" /></Private>} />
+      <Route path="/combine/memo" element={<Private><Combine view="memo" /></Private>} />
+      <Route path="/combine/ajoutee" element={<Private><Combine view="added" /></Private>} />
+      <Route path="/combine/organiser" element={<Private><Combine view="organize" /></Private>} />
+      <Route path="/combine/modifier" element={<Private><Combine view="edit" /></Private>} />
+      <Route path="/combine/reordonner" element={<Private><Combine view="reorder" /></Private>} />
+      <Route path="/combine/retirer" element={<Private><Combine view="remove" /></Private>} />
+      <Route path="/combine/couverture" element={<Private><Combine view="cover" /></Private>} />
+      <Route path="/combine/apercu" element={<Private><Combine view="preview" /></Private>} />
+      <Route path="/combine/publication" element={<Private><Combine view="publish" /></Private>} />
+      <Route path="/combine/lecture" element={<Private><Combine view="read" /></Private>} />
+      <Route path="/combine/partie" element={<Private><Combine view="part" /></Private>} />
       <Route path="/creer" element={<Private><Create /></Private>} />
       <Route path="/creer/publication" element={<Private><Create view="gallery" /></Private>} />
       <Route path="/creer/cadrage" element={<Private><Create view="crop" /></Private>} />

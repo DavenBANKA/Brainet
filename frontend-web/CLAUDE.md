@@ -17,6 +17,8 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - W-053 → W-059 : Communautés (`src/screens/communities`, `src/features/communities`), en flex (auto-layout Figma) ; 34 états cœur sous 1 % en sombre et en clair : `src/features/communities/communityStates.ts` (`comStates[view][slug]`). Composants : `Line` (« État vide / Erreur » 40 px), `Bars` (« Chargement » 280/235/190 × 12), `SkelRows`, `ComDialog` (transfert, archivage, suppression, départ ; padding 28). Autres variantes (Visibilité, Règles…) à compléter.
 - W-060 → W-073 : Création de contenu (`src/screens/create/Create.tsx`, `src/features/create/` : `CreateShell` (en-tête 88 px plein écran, sans navigation), `CreateOption`, `CreateToolbar`, `CreateField`, `Glyph` = Lucide trait absolu 1,6) ; routes `/creer/*` ; 14 écrans + 34 états cœur (chargement, erreur, vide, hors connexion) sous 1 % en sombre et en clair : `?etat=<slug>` (`src/features/create/createStatus.ts`), bandeau `CreateStatusBanner` (sm p16/gap8/barre 240×3 · md p20/gap12/piste 4 px), panneau `CreateStatePanel` (W-072/073). Autres variantes (survol, focus, sélection…) à compléter.
 
+- W-074 → W-087 : Combiné (`src/screens/combine/Combine.tsx`, routes `/combine/*`, `src/features/combine/` : `CombineSymbol` (tracé Figma, currentColor), `CompactPart` (« Partie compacte » : rail 22, miniature 32×40, poignée 16), `CombineCentered` ; données `src/data/combine.ts`) ; réutilise `CreateShell` (+ `leadingLabel`), `CreateOption`, `CreateToolbar`, `Author` (exporté de Create). 14 écrans sous 1 % en sombre et en clair. W-077L / W-083L : « Champ avec label permanent » resté sombre dans le Figma → `ignore`.
+
 ## États (chargement, erreur, vide, hors ligne)
 - Inventaire : 630 états sombres 1440 sur W-013 → W-073, dont 215 « cœur ». Ordre : Création ✔ · Messages ✔ · Groupes ✔ · Communautés ✔ · Accueil ✔ · Explorer ✔ · Reels ✔ · puis Combiné avec ses états.
 - Explorer (états) : `state` sur `Explore`/`ExploreResults`, `ExploreTile` (loading/unavailable, `fullSource` = image source entière `*-src.jpg` quand la hauteur de rangée change), `ExploreMessage`/`ExploreToast` dans `SearchParts`.
@@ -33,7 +35,7 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - Pour chaque nouveau module : télécharger aussi la frame « B — Clair · Normal » et ajouter l'entrée `W0XXL-1440` (`path` + `?theme=light`). Ne jamais coder de couleur en dur : toujours les jetons.
 
 ## À faire, dans l'ordre
-Combiné W-074–087 (réutiliser `CreateShell` : mêmes composants « Brainet / Création & Combiné ») · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
+États du Combiné W-074–087 · Profils & activité W-088–096 · Paramètres W-097–104 (W-103 Apparence → `saveThemePreference`) · Favoris W-105–107 · Parrainage W-108–110 · Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
 Un module = un commit + push sur `Daven-frontend`, avec les écarts dans le message.
 
 ## Stack et conventions

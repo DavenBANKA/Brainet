@@ -1,0 +1,480 @@
+/* ───────── Combiné (W-074 → W-087) — reprend « Brainet / Création & Combiné » ───────── */
+.bn-combine-symbol {
+  display: block;
+  flex: none;
+  color: var(--texte-principal);
+}
+
+/* W-074 */
+.bn-combine-intro {
+  height: 864px;
+}
+.bn-combine-intro__title {
+  font-size: 44px;
+  line-height: 66px;
+  font-weight: 500;
+}
+.bn-combine-intro__lead {
+  font-size: 20px;
+  line-height: 30px;
+  color: var(--texte-secondaire);
+}
+.bn-combine-actions {
+  display: flex;
+  gap: 16px;
+}
+.bn-create-editor__side > .bn-combine-cover {
+  height: 240px;
+  flex: none;
+}
+.bn-combine-kicker {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+.bn-combine-sample-title {
+  font-size: 28px;
+  line-height: 42px;
+}
+
+/* « Partie compacte » */
+.bn-combine-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bn-combine-part {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 8px;
+}
+.bn-combine-part.is-selected {
+  background: var(--etat-selection);
+}
+.bn-combine-part__rail {
+  width: 22px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.bn-combine-part__line {
+  width: 1px;
+  height: 30px;
+  background: var(--contour-18);
+}
+.bn-combine-part__id {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bn-combine-part__type {
+  font-size: 11px;
+  line-height: 17px;
+  color: var(--texte-secondaire);
+}
+.bn-combine-part__title {
+  font-size: 13px;
+  line-height: 20px;
+}
+.bn-combine-part.is-selected .bn-combine-part__title {
+  font-weight: 500;
+}
+
+/* Composition centrée (W-075, W-078) : p 32 dans l’espace de création (p 32 × 48). */
+.bn-combine-body--centered {
+  align-items: center;
+  padding-top: 64px;
+}
+.bn-combine-centered {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.bn-combine-centered__title {
+  font-weight: 500;
+}
+.bn-combine-centered > .bn-create-btn {
+  flex: none;
+}
+
+/* W-076 / W-077 */
+.bn-create-text.bn-combine-caption {
+  height: 180px;
+  padding: 11px;
+  white-space: pre-wrap;
+}
+.bn-create-text.bn-combine-memo {
+  height: 360px;
+  white-space: pre-wrap;
+}
+.bn-combine-side-title {
+  font-size: 20px;
+  line-height: 30px;
+}
+
+/* W-078 */
+.bn-combine-added__media {
+  height: 260px;
+  flex: none;
+}
+.bn-combine-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 4px;
+  background: var(--etat-survol);
+}
+.bn-combine-info__title {
+  font-size: 14px;
+  line-height: 21px;
+}
+.bn-combine-info__text {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+
+@media (max-width: 819px) {
+  .bn-combine-intro {
+    height: auto;
+  }
+  .bn-combine-intro__title {
+    font-size: 30px;
+    line-height: 40px;
+  }
+  .bn-combine-intro__lead {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .bn-combine-body--centered {
+    padding-top: 24px;
+  }
+}
+
+/* W-079 */
+.bn-combine-rail {
+  width: 220px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.bn-combine-part {
+  position: relative;
+}
+.bn-combine-part__thumb {
+  flex: none;
+  width: 32px;
+  height: 40px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+.bn-combine-part > svg {
+  flex: none;
+}
+.bn-combine-part__hit {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.bn-combine-organize__title {
+  font-size: 32px;
+  line-height: 48px;
+  font-weight: 500;
+}
+.bn-combine-organize__text {
+  font-size: 20px;
+  line-height: 30px;
+  white-space: pre-wrap;
+}
+.bn-create-editor__side.bn-combine-summary {
+  width: 280px;
+}
+.bn-combine-summary__title {
+  font-size: 24px;
+  line-height: 36px;
+}
+.bn-create-editor__side > .bn-combine-summary__media {
+  height: 150px;
+  flex: none;
+}
+@media (max-width: 819px) {
+  .bn-combine-rail,
+  .bn-create-editor__side.bn-combine-summary {
+    width: auto;
+  }
+}
+/* Rendu Figma : texte de la colonne « Parties » décalé d’1 px (interlignes 1,5 fractionnaires). */
+.bn-combine-rail .bn-combine-part__type,
+.bn-combine-summary__title {
+  position: relative;
+  top: 1px;
+}
+.bn-combine-organize > .bn-combine-organize__title {
+  position: relative;
+  top: 2px;
+}
+.bn-combine-organize > .bn-combine-organize__text {
+  margin-bottom: -1px;
+  letter-spacing: -0.02px;
+}
+
+/* W-080 */
+.bn-create-editor__media > .bn-combine-edit__media {
+  height: 480px;
+}
+
+/* W-081 */
+.bn-combine-reorder__title {
+  font-size: 28px;
+  line-height: 42px;
+  font-weight: 500;
+}
+.bn-combine-parts--wide:focus-visible {
+  outline: 2px solid var(--texte-principal);
+  outline-offset: 4px;
+}
+
+/* W-082 — « Confirmation de retrait » 560 px (contour 18 %, rayon 8, p 32, gap 24) */
+.bn-combine-confirm {
+  width: 560px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 31px;
+  border: 1px solid var(--contour-18);
+  border-radius: 8px;
+}
+.bn-combine-confirm__media {
+  height: 180px;
+  flex: none;
+}
+.bn-combine-confirm__text {
+  font-size: 15px;
+  line-height: 23px;
+}
+.bn-combine-confirm > .bn-create-btn {
+  flex: none;
+}
+.bn-combine-confirm__danger {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--etat-erreur);
+  font: inherit;
+  font-size: 14px;
+  line-height: 17px;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* W-083 */
+.bn-create-editor__media > .bn-combine-cover-edit {
+  height: 340px;
+}
+.bn-combine-feed-title {
+  font-weight: 400;
+}
+.bn-create-text.bn-combine-pitch {
+  height: 120px;
+}
+
+/* W-084 */
+.bn-combine-preview {
+  height: 864px;
+  overflow: hidden;
+}
+.bn-create-editor__media > .bn-combine-preview__cover {
+  height: 280px;
+  flex: none;
+}
+.bn-create-editor__media > .bn-combine-preview__part {
+  height: 220px;
+  flex: none;
+}
+.bn-combine-preview__title {
+  font-size: 36px;
+  line-height: 54px;
+  font-weight: 500;
+}
+.bn-combine-preview__pitch {
+  font-size: 18px;
+  line-height: 27px;
+}
+.bn-combine-rail > .bn-create-btn,
+.bn-combine-summary > .bn-create-btn {
+  flex: none;
+}
+
+/* W-085 — « Progression globale » 4 px */
+.bn-combine-progress {
+  height: 4px;
+  flex: none;
+  display: flex;
+  background: var(--etat-selection);
+}
+.bn-combine-progress > span {
+  background: var(--texte-principal);
+}
+
+/* W-086 — « Lecture signature — trois espaces » (224 / récit / 256, gap 48) */
+.bn-combine-read {
+  display: flex;
+  gap: 48px;
+}
+.bn-combine-read__toc {
+  width: 224px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.bn-combine-progress--read {
+  height: 3px;
+}
+.bn-combine-read__story {
+  flex: 1;
+  min-width: 0;
+  height: 864px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.bn-combine-read__format {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 17px;
+  color: var(--texte-secondaire);
+}
+.bn-combine-read__cover {
+  height: 320px;
+  flex: none;
+}
+.bn-combine-read__pitch {
+  font-size: 18px;
+  line-height: 27px;
+  color: var(--texte-secondaire);
+}
+.bn-combine-read__side {
+  width: 256px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.bn-combine-read__side > .bn-create-btn {
+  flex: none;
+}
+.bn-combine-read__with {
+  font-size: 13px;
+  line-height: 20px;
+}
+.bn-combine-story {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 0 24px 28px;
+}
+.bn-combine-story::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: var(--contour-18);
+}
+.bn-combine-story__anchor {
+  position: absolute;
+  top: 30px;
+  left: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--texte-principal);
+}
+.bn-combine-story__media {
+  height: 380px;
+  flex: none;
+}
+.bn-combine-story__text {
+  font-size: 16px;
+  line-height: 24px;
+}
+.bn-combine-story__title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 45px;
+  font-weight: 500;
+}
+.bn-combine-story__memo {
+  font-size: 18px;
+  line-height: 27px;
+  white-space: pre-wrap;
+}
+.bn-combine-story__link {
+  color: var(--texte-secondaire);
+  text-decoration: none;
+}
+@media (max-width: 1100px) {
+  .bn-combine-read__side {
+    display: none;
+  }
+}
+@media (max-width: 819px) {
+  .bn-combine-read {
+    flex-direction: column;
+    gap: 24px;
+  }
+  .bn-combine-read__toc,
+  .bn-combine-read__story {
+    width: auto;
+    height: auto;
+  }
+}
+
+/* W-087 */
+.bn-combine-part-head {
+  display: flex;
+  justify-content: space-between;
+}
+.bn-combine-part-head__menu {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.bn-create-editor__media > .bn-combine-single__media {
+  height: 460px;
+}
+.bn-combine-link {
+  color: var(--texte-principal);
+  text-decoration: none;
+}
+.bn-combine-link:hover {
+  text-decoration: underline;
+}

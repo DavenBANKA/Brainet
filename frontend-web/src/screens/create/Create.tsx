@@ -151,7 +151,7 @@ function Crop({ state }: { state?: string }) {
 }
 
 /** Auteur (avatar 42, nom + badge, pseudo). */
-function Author() {
+export function Author() {
   return (
     <div className="bn-create-author">
       <img src="/media/creation/camille.png" alt="" />

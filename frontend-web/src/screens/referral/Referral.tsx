@@ -1,7 +1,8 @@
 import { Fragment } from 'react'
-import { howItWorks, referralAside, referrals, referralTabs, referralTitles, rewards, rewardTabs, type Referral as ReferralItem, type ReferralView, type Reward } from '../../data/referral'
+import { howItWorks, refStates, type RefBlock, type RefState, referralAside, referrals, referralTabs, referralTitles, rewards, rewardTabs, type Referral as ReferralItem, type ReferralView, type Reward } from '../../data/referral'
 import '../../features/profile/profile.css'
 import { Btn, Field, SettingRow, Tabs } from '../../features/profile/ProfileParts'
+import '../../features/favorites/favorites.css'
 import '../../features/referral/referral.css'
 import '../../features/settings/settings.css'
 import { Group, SettingsShell } from '../settings/Settings'
@@ -35,11 +36,25 @@ function RewardGroup({ r }: { r: Reward }) {
   )
 }
 
-function Body({ view }: { view: ReferralView }) {
+/** Bloc d’état (C / D / E / G). */
+function Block({ b }: { b: RefBlock }) {
+  return (
+    <section className={'bn-fav-state' + (b.error ? ' is-error' : '')} role={b.error ? 'alert' : 'status'}>
+      <p className="bn-fav-state__title">{b.t}</p>
+      <p className="bn-fav-state__text">{b.d}</p>
+      {b.extra ? <p className="bn-ref-extra">{b.extra.map((l, i) => <span key={i}>{l}</span>)}</p> : null}
+      {b.bar ? <span className="bn-fav-state__bar" aria-hidden="true" /> : null}
+      {b.retry ? <button type="button" className="bn-ref-retry">Réessayer</button> : null}
+      {b.actions?.map((a) => <button key={a} type="button" className="bn-fav-state__action">{a}</button>)}
+    </section>
+  )
+}
+
+function Body({ view, st }: { view: ReferralView; st?: RefState }) {
   if (view === 'referrals')
     return (
       <>
-        <Tabs items={referralTabs} />
+        <Tabs items={referralTabs} active={st?.tab ?? 0} />
         <p className="bn-pro-note">5 invitations · exemples fictifs</p>
         <ul className="bn-ref-list">{referrals.map((r) => <ReferralRow key={r.name} r={r} />)}</ul>
       </>
@@ -47,9 +62,9 @@ function Body({ view }: { view: ReferralView }) {
   if (view === 'rewards')
     return (
       <>
-        <Tabs items={rewardTabs} />
+        <Tabs items={rewardTabs} active={st?.tab ?? 0} />
         <p className="bn-ref-lead">Une seule remise de 10 % peut être appliquée à un paiement.</p>
-        {rewards.map((r, i) => <RewardGroup key={i} r={r} />)}
+        {rewards.map((r, i) => <RewardGroup key={i} r={st?.reward ? { ...r, ...st.reward, action: st.reward.action } : r} />)}
         <SettingRow label="Voir les filleuls" />
       </>
     )
@@ -74,12 +89,14 @@ function Body({ view }: { view: ReferralView }) {
   )
 }
 
-/** Parrainage (W-108 → W-110). */
-export function Referral({ view }: { view: ReferralView }) {
+/** Parrainage (W-108 → W-110) ; `state` = états C / D / E et variantes G (`data/referral`). */
+export function Referral({ view, state }: { view: ReferralView; state?: string }) {
+  const st = state ? refStates[view][state] : undefined
   return (
     <SettingsShell category="Parrainage" title={referralTitles[view]} aside={referralAside[view]}>
       <Fragment>
-        <Body view={view} />
+        {st ? <Block b={st.b} /> : null}
+        {st?.only ? null : <Body view={view} st={st} />}
       </Fragment>
     </SettingsShell>
   )

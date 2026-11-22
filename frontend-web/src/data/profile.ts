@@ -35,3 +35,6 @@ export const profileTabs = ['Publications', 'Reels', 'Combinés', 'Identificatio
 
 /** États cœur des écrans W-088 → W-096 (`?etat=`). */
 export const profileStates = ['chargement', 'vide', 'erreur'] as const
+
+/** Titres des Combinés (W-090 G03). */
+export const combineTitles = [['Ce que la côte nous raconte', 'Le temps des rencontres', 'Prendre le temps de regarder'], ['Les voix du rivage', 'Un matin dehors', 'Ce que je garde']]

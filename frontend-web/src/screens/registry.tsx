@@ -15,6 +15,7 @@ import { Communities, type CommunitiesView } from './communities/Communities'
 import { comStates } from '../features/communities/communityStates'
 import { Combine, type CombineView } from './combine/Combine'
 import { profileStates } from '../data/profile'
+import { variants } from '../data/variants'
 import { Profile, type ProfileView } from './profile/Profile'
 import { Settings } from './settings/Settings'
 import type { SettingsView } from '../data/settings'
@@ -199,7 +200,7 @@ export const screens: Record<number, ScreenEntry> = {
   100: { title: 'Notifications', component: () => <Settings view="notifications" />, states: setStates('notifications') },
   101: { title: 'Confidentialité', component: () => <Settings view="privacy" />, states: setStates('privacy') },
   102: { title: 'Comptes bloqués', component: () => <Settings view="blocked" />, states: setStates('blocked') },
-  103: { title: 'Apparence', component: () => <Settings view="appearance" />, states: setStates('appearance') },
+  103: { title: 'Apparence', component: () => <Settings view="appearance" theme="dark" />, states: setStates('appearance') },
   104: { title: 'Langue', component: () => <Settings view="language" />, states: setStates('language') },
   96: { title: 'Activité', component: () => <Profile view="activity" />, states: proStates('activity') },
 }
@@ -242,10 +243,23 @@ function combineScreenStates(view: CombineView) {
   return Object.fromEntries((combineStates[view] ?? []).map((st) => [st, () => <Combine view={view} state={st} />]))
 }
 
+function proN(v: ProfileView) {
+  return ({ me: 88, other: 89, contents: 90, followers: 91, following: 92, edit: 93, options: 94, hint: 95, activity: 96 } as Record<ProfileView, number>)[v]
+}
+function setN(v: SettingsView) {
+  return ({ home: 97, personal: 98, security: 99, notifications: 100, privacy: 101, blocked: 102, appearance: 103, language: 104 } as Record<SettingsView, number>)[v]
+}
+
 function proStates(view: ProfileView) {
-  return Object.fromEntries(profileStates.map((s) => [s, () => <Profile view={view} state={s} />]))
+  return {
+    ...Object.fromEntries(profileStates.map((s) => [s, () => <Profile view={view} state={s} />])),
+    ...Object.fromEntries(Object.keys(variants[proN(view)] ?? {}).map((v) => [v, () => <Profile view={view} variant={v} />])),
+  }
 }
 
 function setStates(view: SettingsView) {
-  return Object.fromEntries(profileStates.map((s) => [s, () => <Settings view={view} state={s} />]))
+  return {
+    ...Object.fromEntries(profileStates.map((s) => [s, () => <Settings view={view} state={s} theme="dark" />])),
+    ...Object.fromEntries(Object.keys(variants[setN(view)] ?? {}).map((v) => [v, () => <Settings view={view} variant={v} theme="dark" />])),
+  }
 }

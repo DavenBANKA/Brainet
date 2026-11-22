@@ -865,3 +865,248 @@
 .bn-app:has(.bn-pro) .bn-nav__logo {
   background-size: 47px auto;
 }
+
+/* Variantes G / étapes (W-088 → W-104) */
+.bn-vb {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0;
+  flex-shrink: 0;
+}
+
+.bn-vb__title {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 35px;
+  color: var(--texte-principal);
+}
+
+.bn-vb__text {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--texte-secondaire);
+}
+
+.bn-vb.is-sm .bn-vb__title {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.bn-vb.is-xs .bn-vb__title {
+  line-height: 29px;
+}
+
+.bn-vb.is-xs .bn-vb__text {
+  line-height: 18px;
+}
+
+.bn-vb.is-error .bn-vb__title {
+  color: var(--etat-erreur);
+}
+
+.bn-vb.is-confirm {
+  padding: 16px 28px;
+  border: 1px solid var(--contour-18);
+  border-radius: 12px;
+}
+
+:where(.bn-vb) button,
+:where(.bn-vb) input {
+  font: inherit;
+}
+
+.bn-vb__action,
+.bn-vb__opt {
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--action-texte);
+  text-align: left;
+  background: var(--action-fond);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.bn-vb.is-danger .bn-vb__action {
+  background: var(--etat-erreur);
+}
+
+.bn-vb__opt {
+  color: var(--texte-principal);
+  background: none;
+  border: 1px solid var(--contour-18);
+}
+
+.bn-vb__opt.is-selected {
+  color: var(--action-texte);
+  background: var(--action-fond);
+  border: 0;
+}
+
+.bn-vb__field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--texte-secondaire);
+}
+
+.bn-vb__input {
+  padding: 12px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--texte-principal);
+  background: none;
+  border: 1px solid var(--contour-18);
+  border-radius: 8px;
+  outline: 0;
+}
+
+.bn-vb.is-notif {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+.bn-vb__glyph {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--texte-principal);
+  background: var(--etat-selection);
+  border-radius: 24px;
+}
+
+.bn-vb__body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bn-vb.is-notif .bn-vb__title {
+  font-size: 15px;
+  line-height: 18px;
+}
+
+.bn-vb.is-notif .bn-vb__text {
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.bn-vb__quick {
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 17px;
+  color: var(--texte-principal);
+  text-align: left;
+  background: none;
+  border: 1px solid var(--contour-18);
+  cursor: pointer;
+}
+
+.bn-vb__time {
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-combine {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bn-pro-combine img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+.bn-pro-combine__title {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  height: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+  color: var(--texte-principal);
+}
+
+.bn-pro-combine__title svg {
+  flex-shrink: 0;
+}
+
+.bn-pro-combine .bn-pro-tile__detail {
+  line-height: 15px;
+}
+
+.bn-pro-path {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 40px 0;
+  color: var(--texte-principal);
+}
+
+.bn-pro-path__title {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 42px;
+}
+
+.bn-pro-path__text {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 28px;
+  color: var(--texte-principal);
+  border: 1px solid var(--contour-18);
+  border-radius: 12px;
+}
+
+.bn-pro-dialog__title {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 36px;
+}
+
+.bn-pro-dialog__actions {
+  display: flex;
+  gap: 12px;
+}
+
+.bn-pro-avatar-ring {
+  box-shadow: 0 0 0 2px var(--surface-fond), 0 0 0 4px var(--texte-principal);
+}
+
+.bn-pro-head-avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.bn-pro-btn.is-danger {
+  color: var(--action-texte);
+  background: var(--etat-erreur);
+  border-color: transparent;
+}

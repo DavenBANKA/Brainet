@@ -1,8 +1,9 @@
-import { Ban, Bell, Ellipsis, Flag, Link2, Plus, Settings, Share2, UserRoundMinus, VolumeX } from 'lucide-react'
+import { Ban, Bell, Clock, Ellipsis, FilePenLine, Flag, Link2, Lock, Plus, Settings, Share2, TriangleAlert, UserRoundMinus, UserRoundX, VolumeX } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { people } from '../../data/people'
-import { activity, activityTabs, profileTabs, profileTiles, relations } from '../../data/profile'
-import { BackButton, Btn, VerifiedBadge, ContentGrid, Field, HeaderButton, MemberRow, SettingRow, StateBlock, Tabs, Title, Workspace, type ProfileState } from '../../features/profile/ProfileParts'
+import { activity, activityTabs, combineTitles, profileTabs, profileTiles, relations } from '../../data/profile'
+import { variants, type Variant } from '../../data/variants'
+import { BackButton, Btn, CombineGrid, PathState, VariantBlock, VerifiedBadge, ContentGrid, Field, HeaderButton, MemberRow, SettingRow, StateBlock, Tabs, Title, Workspace, type ProfileState } from '../../features/profile/ProfileParts'
 import '../../features/profile/profile.css'
 import { AppLayout } from '../../layout/AppLayout'
 import { Avatar } from '../../ui/Avatar'
@@ -12,34 +13,43 @@ const camille48 = '/media/profile/camille-48.png'
 
 export type ProfileView = 'me' | 'other' | 'contents' | 'followers' | 'following' | 'edit' | 'options' | 'hint' | 'activity'
 
-function Identity({ own, moment = own }: { own: boolean; moment?: boolean }) {
+type Mods = Set<string>
+
+function Identity({ own, moment = own, m = new Set() }: { own: boolean; moment?: boolean; m?: Mods }) {
   const p = own ? people.camille : people.ama
+  const priv = m.has('private')
   return (
     <section className="bn-pro-id">
       <div className="bn-pro-id__official">
         <div className="bn-pro-id__row">
-          <Avatar person={p} size={120} className="bn-pro-id__avatar" />
-          <div className="bn-pro-id__names">
-            <p className="bn-pro-id__name">{p.name}<span className="bn-pro-id__badge"><VerifiedBadge /></span></p>
-            <p className="bn-pro-id__handle">@{p.handle}</p>
-          </div>
-          {moment ? (
+          <Avatar person={p} size={120} className={'bn-pro-id__avatar' + (m.has('noMoment') ? ' bn-pro-avatar-ring' : '')} />
+          {m.has('noNames') ? null : (
+            <div className="bn-pro-id__names">
+              <p className="bn-pro-id__name">{p.name}<span className="bn-pro-id__badge"><VerifiedBadge /></span></p>
+              <p className="bn-pro-id__handle">@{p.handle}</p>
+            </div>
+          )}
+          {moment && !m.has('noMoment') ? (
             <button type="button" className="bn-pro-id__moment" aria-label="Ajouter un Moment">
               <span aria-hidden="true">+</span>
             </button>
           ) : null}
         </div>
-        <p className="bn-pro-id__bio">{own ? 'Designer & photographe. Des images, des idées, et le temps de regarder.' : 'Photographe à Cape Coast. Les couleurs d’un matin calme.'}</p>
-        <p className="bn-pro-id__stats">{'48 Publications     2,4 k Abonnés     318 Abonnements'}</p>
+        <p className="bn-pro-id__bio">{m.has('noBio') ? 'Ajouter une biographie' : own ? 'Designer & photographe. Des images, des idées, et le temps de regarder.' : 'Photographe à Cape Coast. Les couleurs d’un matin calme.'}</p>
+        <p className="bn-pro-id__stats">{priv ? '\u200b' : '48 Publications     2,4 k Abonnés     318 Abonnements'}</p>
         <div className="bn-pro-id__actions">
-          <button type="button" className="bn-pro-id__main">{own ? 'Modifier le profil' : 'Suivre'}</button>
+          <button type="button" className="bn-pro-id__main">{own ? 'Modifier le profil' : priv ? (m.has('requested') ? 'Demandé' : 'Demander') : m.has('subscribed') ? 'Abonné' : 'Suivre'}</button>
         </div>
-        <p className="bn-pro-id__links">{'Portfolio  ↗   et 2 autres'}</p>
+        <p className="bn-pro-id__links">{priv ? 'Profil privé' : 'Portfolio  ↗   et 2 autres'}</p>
       </div>
+      {priv ? null : (
+        <>
       <p className="bn-pro-id__desc">{own ? 'elle / she · Paris, France' : 'Cape Coast · Photographie'}</p>
       <div className="bn-pro-id__more">
         <Btn primary width={own ? 171 : 120}>{own ? 'Partager le profil' : 'Message'}</Btn>
       </div>
+        </>
+      )}
     </section>
   )
 }
@@ -56,9 +66,10 @@ const asideText: Record<ProfileView, string> = {
   activity: 'Les interactions similaires peuvent être regroupées. Les décisions de sécurité et de modération restent individuelles.',
 }
 
-function OwnHeader({ hint }: { hint?: boolean }) {
+function OwnHeader({ hint, compact }: { hint?: boolean; compact?: boolean }) {
   return (
     <>
+      {compact ? <Avatar person={people.camille} size={32} className="bn-pro-head-avatar" /> : null}
       <Title>@camille.l</Title>
       <HeaderButton icon={Plus} label="Créer" />
       <HeaderButton icon={Bell} label="Notifications" />
@@ -86,24 +97,81 @@ function Relations({ following }: { following?: boolean }) {
   )
 }
 
-function Body({ view }: { view: ProfileView }) {
+const contentTab: Record<string, number> = { reels: 1, combines: 2, identifications: 3 }
+
+function Path({ m }: { m: Mods }) {
+  if (m.has('pathBlocked')) return <PathState icon={UserRoundX} title="Vous avez bloqué ce compte." text="Son contenu et les interactions directes ne sont pas accessibles." action="Débloquer" />
+  if (m.has('pathClock')) return <PathState icon={Clock} title="Demandé" text="Votre demande de suivi est en attente d’approbation." />
+  return <PathState icon={Lock} title="Ce compte est privé" text="Demandez à suivre ce compte pour accéder à ses contenus privés." />
+}
+
+function OwnMenu() {
+  return (
+    <section className="bn-pro-section">
+      <h2 className="bn-pro-section__title">Votre profil</h2>
+      <SettingRow icon={Share2} label="Partager le profil" />
+      <SettingRow icon={Link2} label="Copier le lien" />
+      <SettingRow icon={FilePenLine} label="Brouillons" />
+      <SettingRow icon={Settings} label="Paramètres" />
+    </section>
+  )
+}
+
+const reasons = ['Faux compte', 'Usurpation', 'Spam ou arnaque', 'Harcèlement', 'Contenu inapproprié', 'Autre']
+
+function Report() {
+  return (
+    <section className="bn-pro-section">
+      <h2 className="bn-pro-section__title">Pourquoi signalez-vous ce compte ?</h2>
+      <p className="bn-pro-section__lead">Choisissez le motif qui décrit votre situation.</p>
+      {reasons.map((r) => <SettingRow key={r} label={r} />)}
+      <div className="bn-pro-dialog__actions">
+        <Btn width={120}>Annuler</Btn>
+        <Btn primary width={120}>Continuer</Btn>
+      </div>
+    </section>
+  )
+}
+
+function BlockDialog() {
+  return (
+    <section className="bn-pro-dialog" role="alertdialog" aria-label="Bloquer @amam ?">
+      <TriangleAlert size={28} strokeWidth={1.6} absoluteStrokeWidth aria-hidden="true" />
+      <p className="bn-pro-dialog__title">Bloquer @amam ?</p>
+      <p className="bn-pro-path__text">Cette personne ne pourra plus vous contacter directement ni interagir normalement avec votre profil.</p>
+      <div className="bn-pro-dialog__actions">
+        <Btn width={120}>Annuler</Btn>
+        <Btn danger width={120}>Bloquer</Btn>
+      </div>
+    </section>
+  )
+}
+
+function Body({ view, slug = '', m = new Set() }: { view: ProfileView; slug?: string; m?: Mods }) {
   switch (view) {
     case 'me':
     case 'hint':
     case 'other':
+      if (m.has('noBody'))
+        return (
+          <>
+            {m.has('noIdentity') ? null : <Identity own={false} m={m} />}
+            <Path m={m} />
+          </>
+        )
       return (
         <>
-          <Identity own={view !== 'other'} moment={view === 'me'} />
+          {m.has('compact') ? null : <Identity own={view !== 'other'} moment={view === 'me'} m={m} />}
           <Tabs items={profileTabs} />
-          <ContentGrid rows={profileTiles} />
+          {m.has('noGrid') ? null : <ContentGrid rows={profileTiles} />}
         </>
       )
     case 'contents':
       return (
         <>
-          <Tabs items={profileTabs} />
+          <Tabs items={profileTabs} active={contentTab[slug] ?? 0} />
           <p className="bn-pro-note">48 publications · exemples de contenus</p>
-          <ContentGrid rows={profileTiles} />
+          {m.has('noGrid') ? null : m.has('combines') ? <CombineGrid rows={combineTitles} /> : <ContentGrid rows={profileTiles} label={m.has('reels') ? 'REEL' : undefined} />}
           <Link to="/profile" className="bn-pro-more">Afficher plus</Link>
         </>
       )
@@ -154,6 +222,9 @@ function Body({ view }: { view: ProfileView }) {
         </>
       )
     case 'options':
+      if (m.has('ownMenu')) return <OwnMenu />
+      if (m.has('blockDialog')) return <BlockDialog />
+      if (m.has('report')) return <Report />
       return (
         <section className="bn-pro-section">
           <h2 className="bn-pro-section__title">Profil d’Ama</h2>
@@ -180,7 +251,7 @@ function Body({ view }: { view: ProfileView }) {
                   <p>{a.text}</p>
                   <p className="bn-pro-notif__time">{a.time}</p>
                 </div>
-                {a.unread ? <span className="bn-pro-notif__dot" aria-label="Non lu" /> : null}
+                {a.unread && !m.has('allRead') ? <span className="bn-pro-notif__dot" aria-label="Non lu" /> : null}
                 <Btn width={a.width}>{a.action}</Btn>
               </div>
             ))}
@@ -190,10 +261,10 @@ function Body({ view }: { view: ProfileView }) {
   }
 }
 
-function Header({ view }: { view: ProfileView }) {
+function Header({ view, m }: { view: ProfileView; m: Mods }) {
   switch (view) {
     case 'me':
-      return <OwnHeader />
+      return <OwnHeader compact={m.has('compact')} />
     case 'hint':
       return <OwnHeader hint />
     case 'other':
@@ -207,7 +278,7 @@ function Header({ view }: { view: ProfileView }) {
     case 'edit':
       return <Title>Modifier le profil</Title>
     case 'options':
-      return <Title>Options · @amam</Title>
+      return <Title>{m.has('ownMenu') ? 'Options · @camille.l' : 'Options · @amam'}</Title>
     case 'activity':
       return (<><Title>Activité</Title><HeaderButton icon={Settings} label="Réglages des notifications" /></>)
   }
@@ -235,13 +306,45 @@ function State({ view, state }: { view: ProfileView; state: ProfileState }) {
   )
 }
 
-/** Profils & activité (W-088 → W-096) ; `state` = états cœur (C / D / E). */
-export function Profile({ view, state }: { view: ProfileView; state?: ProfileState }) {
+const profileScreens: Record<ProfileView, number> = { me: 88, other: 89, contents: 90, followers: 91, following: 92, edit: 93, options: 94, hint: 95, activity: 96 }
+
+/** Onglet actif des variantes W-096 G05 → G14 (-1 : aucun). */
+const activityTab = (slug: string) => activityTabs.findIndex((t) => t.toLowerCase().replace(/é/g, 'e').replace(/ /g, '-') === slug)
+
+function VariantBody({ view, slug, v }: { view: ProfileView; slug: string; v: Variant }) {
+  const m: Mods = new Set(v.mods)
+  const block = v.b ? <VariantBlock b={v.b} /> : null
+  if (v.only) return block
+  if (m.has('tabs'))
+    return (
+      <>
+        <Tabs items={activityTabs} active={activityTab(slug)} />
+        {block}
+      </>
+    )
+  return (
+    <>
+      {block}
+      <Body view={view} slug={slug} m={m} />
+    </>
+  )
+}
+
+/** Profils & activité (W-088 → W-096) ; `state` = états cœur (C / D / E) ; `variant` = variantes G / étapes (`data/variants`). */
+export function Profile({ view, state, variant }: { view: ProfileView; state?: ProfileState; variant?: string }) {
+  const v = variant ? variants[profileScreens[view]][variant] : undefined
+  const m: Mods = new Set(v?.mods)
   return (
     <AppLayout section={view === 'activity' ? 'notifications' : 'profile'} variant="surface">
-      <Workspace header={<Header view={view} />} aside={{ title: view === 'activity' ? 'À savoir' : undefined, text: asideText[view] }}>
-        {state ? <State view={view} state={state} /> : null}
-        {state === 'chargement' || state === 'vide' ? null : <Body view={view} />}
+      <Workspace header={<Header view={view} m={m} />} aside={{ title: view === 'activity' ? 'À savoir' : undefined, text: asideText[view] }}>
+        {v && variant ? (
+          <VariantBody view={view} slug={variant} v={v} />
+        ) : (
+          <>
+            {state ? <State view={view} state={state} /> : null}
+            {state === 'chargement' || state === 'vide' ? null : <Body view={view} />}
+          </>
+        )}
       </Workspace>
     </AppLayout>
   )

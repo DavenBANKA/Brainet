@@ -1,8 +1,10 @@
 import { Check, CircleCheck, Laptop, Smartphone } from 'lucide-react'
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { relations } from '../../data/profile'
 import { settingsAside, settingsCategories, toggleGroups, type SettingsView } from '../../data/settings'
-import { BackButton, Btn, VerifiedBadge, Field, MemberRow, SettingRow, StateBlock, Tabs, Title, Workspace, type ProfileState } from '../../features/profile/ProfileParts'
+import { variants } from '../../data/variants'
+import { readThemePreference, saveThemePreference, type ThemePreference } from '../../lib/theme'
+import { BackButton, Btn, VariantBlock, VerifiedBadge, Field, MemberRow, SettingRow, StateBlock, Tabs, Title, Workspace, type ProfileState } from '../../features/profile/ProfileParts'
 import '../../features/profile/profile.css'
 import '../../features/settings/settings.css'
 import { AppLayout } from '../../layout/AppLayout'
@@ -50,7 +52,43 @@ function Rubric({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function Body({ view }: { view: SettingsView }) {
+const themes: [ThemePreference, string, string][] = [['dark', 'Sombre', 'dark'], ['light', 'Clair', 'light'], ['system', 'Système', 'system']]
+
+/** Choix d’apparence : sélection = préférence enregistrée (ou `theme` imposé par l’aperçu) ; clic → `saveThemePreference`. */
+function ThemeChoice({ initial }: { initial?: ThemePreference }) {
+  const [pref, setPref] = useState<ThemePreference>(() => initial ?? readThemePreference())
+  const label = themes.find(([k]) => k === pref)?.[1]
+  return (
+    <>
+      <div className="bn-set-themes" role="radiogroup" aria-label="Thème">
+        {themes.map(([k, t, cls]) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={k === pref}
+            className={'bn-set-theme' + (k === pref ? ' is-selected' : '')}
+            onClick={() => {
+              setPref(k)
+              saveThemePreference(k)
+            }}
+          >
+            <span className={'bn-set-preview is-' + (k === 'system' && pref === 'light' ? 'light' : cls)}>
+              <span className="bn-set-preview__nav">{[0, 1, 2, 3].map((i) => <i key={i} />)}</span>
+              <span className="bn-set-preview__body"><b /><em /><s /></span>
+            </span>
+            <span className="bn-set-theme__label">{t}</span>
+            {k === pref && k === 'dark' ? <Icon icon={CircleCheck} size={22} /> : null}
+          </button>
+        ))}
+      </div>
+      <p className="bn-pro-note">{label} sélectionné · aperçu statique</p>
+    </>
+  )
+}
+
+function Body({ view, mods = [], theme }: { view: SettingsView; mods?: string[]; theme?: ThemePreference }) {
+  const m = new Set(mods)
   switch (view) {
     case 'home':
       return (
@@ -148,7 +186,7 @@ function Body({ view }: { view: SettingsView }) {
             <div className="bn-set-toggles">
               {toggleGroups.map((g, i) => (
                 <div key={i} className="bn-set-toggles__col">
-                  {g.map(([label, on]) => <Toggle key={label} label={label} on={on} />)}
+                  {g.map(([label, on]) => <Toggle key={label} label={label} on={on || m.has('allOn')} />)}
                 </div>
               ))}
             </div>
@@ -161,7 +199,7 @@ function Body({ view }: { view: SettingsView }) {
       return (
         <>
           <Group title="Visibilité du compte">
-            <Tabs items={['Public', 'Privé']} />
+            <Tabs items={['Public', 'Privé']} active={m.has('private') ? 1 : 0} />
             <p className="bn-pro-note">Votre compte est actuellement public.</p>
           </Group>
           <Group title="Qui peut…">
@@ -195,19 +233,7 @@ function Body({ view }: { view: SettingsView }) {
         <>
           <h2 className="bn-set-group__title">Choisissez votre thème</h2>
           <p className="bn-set-lead">Le même espace, selon votre préférence.</p>
-          <div className="bn-set-themes" role="radiogroup" aria-label="Thème">
-            {(['Sombre', 'Clair', 'Système'] as const).map((t) => (
-              <button key={t} type="button" role="radio" aria-checked={t === 'Sombre'} className={'bn-set-theme' + (t === 'Sombre' ? ' is-selected' : '')}>
-                <span className={'bn-set-preview is-' + (t === 'Sombre' ? 'dark' : t === 'Clair' ? 'light' : 'system')}>
-                  <span className="bn-set-preview__nav">{[0, 1, 2, 3].map((i) => <i key={i} />)}</span>
-                  <span className="bn-set-preview__body"><b /><em /><s /></span>
-                </span>
-                <span className="bn-set-theme__label">{t}</span>
-                {t === 'Sombre' ? <Icon icon={CircleCheck} size={22} /> : null}
-              </button>
-            ))}
-          </div>
-          <p className="bn-pro-note">Sombre sélectionné · aperçu statique</p>
+          <ThemeChoice initial={m.has('light') ? 'light' : m.has('system') ? 'system' : theme} />
         </>
       )
     case 'language':
@@ -226,6 +252,8 @@ function Body({ view }: { view: SettingsView }) {
   }
 }
 
+const screenOf: Record<SettingsView, number> = { home: 97, personal: 98, security: 99, notifications: 100, privacy: 101, blocked: 102, appearance: 103, language: 104 }
+
 const titles: Record<SettingsView, [string, string | undefined]> = {
   home: ['Paramètres', undefined],
   personal: ['Informations personnelles', 'Informations personnelles'],
@@ -238,8 +266,9 @@ const titles: Record<SettingsView, [string, string | undefined]> = {
 }
 
 /** Paramètres (W-097 → W-104) ; `state` = états cœur (C / D / E). */
-export function Settings({ view, state }: { view: SettingsView; state?: ProfileState }) {
+export function Settings({ view, state, variant, theme }: { view: SettingsView; state?: ProfileState; variant?: string; theme?: ThemePreference }) {
   const [title, category] = titles[view]
+  const v = variant ? variants[screenOf[view]][variant] : undefined
   return (
     <AppLayout section="settings" variant="surface">
       <Workspace
@@ -247,10 +276,11 @@ export function Settings({ view, state }: { view: SettingsView; state?: ProfileS
         header={<Fragment><BackButton /><Title>{title}</Title></Fragment>}
         aside={{ title: 'À savoir', text: settingsAside[view] }}
       >
+        {v?.b ? <VariantBlock b={v.b} /> : null}
         {state === 'chargement' ? <StateBlock kind="chargement" title="Chargement des paramètres…" text="Vos préférences sont conservées." /> : null}
         {state === 'vide' ? <StateBlock kind="vide" title="Aucun résultat" text="Essayez un autre mot-clé ou revenez aux paramètres." /> : null}
         {state === 'erreur' ? <StateBlock kind="erreur" title="Cette section n’a pas pu être chargée" text="Les informations et préférences restent conservées." action="Réessayer" large /> : null}
-        {state === 'chargement' || state === 'vide' ? null : <Body view={view} />}
+        {state === 'chargement' || state === 'vide' || v?.only ? null : <Body view={view} mods={v?.mods} theme={theme} />}
       </Workspace>
     </AppLayout>
   )

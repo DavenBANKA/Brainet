@@ -1,9 +1,11 @@
+import type { VBlock } from '../../data/variants'
 import type { LucideIcon } from 'lucide-react'
 import { ArrowLeft as ArrowLeftIcon, ChevronRight, CircleHelp, Ellipsis as EllipsisIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { profileStates, rowAvatar, tileImage, type Tile } from '../../data/profile'
 import { Icon } from '../../ui/Icon'
+import { CombineSymbol } from '../combine/CombineSymbol'
 
 /** « Espace de travail — grille 12 colonnes » : contenu principal + colonne « Contexte et aide » (220 px). */
 export function Workspace({ header, aside, children, section }: { header: ReactNode; aside: { title?: string; text: string }; children: ReactNode; section?: ReactNode }) {
@@ -62,12 +64,12 @@ const MemoGlyph = () => (
   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M5.28571 6.55556H16.7143M5.28571 11H16.7143M5.28571 15.4444H12.4286M1 1H21V21H1V1Z" stroke="currentColor" strokeWidth="1.6" /></svg>
 )
 
-export function ContentTile({ tile }: { tile: Tile }) {
+export function ContentTile({ tile, label }: { tile: Tile; label?: string }) {
   return (
     <article className="bn-pro-tile">
       {tile.kind === 'memo' ? (
         <div className="bn-pro-tile__memo">
-          <span className="bn-pro-tile__type">MÉMO</span>
+          <span className="bn-pro-tile__type">{label ?? 'MÉMO'}</span>
           <MemoGlyph />
           <p className="bn-pro-tile__excerpt">Ce que l’océan<br />nous apprend.</p>
           <span className="bn-pro-tile__read">3 min de lecture</span>
@@ -77,7 +79,7 @@ export function ContentTile({ tile }: { tile: Tile }) {
           <img src={tileImage} alt="" />
           <span className="bn-pro-tile__badge">
             {tile.kind === 'photo' ? <PhotoGlyph /> : <CarouselGlyph />}
-            {tile.kind === 'photo' ? 'PHOTO' : 'CARROUSEL'}
+            {label ?? (tile.kind === 'photo' ? 'PHOTO' : 'CARROUSEL')}
           </span>
         </div>
       )}
@@ -87,12 +89,12 @@ export function ContentTile({ tile }: { tile: Tile }) {
   )
 }
 
-export function ContentGrid({ rows }: { rows: Tile[][] }) {
+export function ContentGrid({ rows, label }: { rows: Tile[][]; label?: string }) {
   return (
     <div className="bn-pro-grid">
       {rows.map((r, i) => (
         <div key={i} className="bn-pro-grid__row">
-          {r.map((t) => <ContentTile key={t.title} tile={t} />)}
+          {r.map((t) => <ContentTile key={t.title} tile={t} label={label} />)}
         </div>
       ))}
     </div>
@@ -143,9 +145,9 @@ export function MemberRow({ name, handle, sub, relation, relationSecondary }: { 
     </div>
   )
 }
-export function Btn({ children, primary, width }: { children: ReactNode; primary?: boolean; width: number }) {
+export function Btn({ children, primary, danger, width }: { children: ReactNode; primary?: boolean; danger?: boolean; width: number }) {
   return (
-    <button type="button" className={'bn-pro-btn' + (primary ? ' is-primary' : '')} style={{ width }}>
+    <button type="button" className={'bn-pro-btn' + (primary ? ' is-primary' : '') + (danger ? ' is-danger' : '')} style={{ width }}>
       {children}
     </button>
   )
@@ -161,6 +163,72 @@ export function StateBlock({ kind, title, text, action, plain, large }: { kind: 
       <p className="bn-pro-state__text">{text}</p>
       {kind === 'chargement' ? <span className="bn-pro-state__bar" /> : null}
       {action ? <button type="button" className={'bn-pro-state__action' + (plain ? ' is-plain' : '')}>{action}</button> : null}
+    </section>
+  )
+}
+
+/** Grille de Combinés (W-090 G03) : couverture 150, symbole 20 + titre 14, détails 12. */
+export function CombineGrid({ rows }: { rows: string[][] }) {
+  return (
+    <div className="bn-pro-grid">
+      {rows.map((r, i) => (
+        <div key={i} className="bn-pro-grid__row">
+          {r.map((t) => (
+            <article key={t} className="bn-pro-combine">
+              <img src={tileImage} alt="" />
+              <h3 className="bn-pro-combine__title"><CombineSymbol size={20} />{t}</h3>
+              <p className="bn-pro-tile__detail">5 parties · Posts et Mémos</p>
+              <p className="bn-pro-tile__detail">Camille Laurent</p>
+            </article>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** « État de parcours » (W-089 étapes) : icône 40, titre 28, texte 15, action 120. */
+export function PathState({ icon: Glyph, title, text, action }: { icon: LucideIcon; title: string; text: string; action?: string }) {
+  return (
+    <section className="bn-pro-path" role="status">
+      <Glyph size={40} strokeWidth={1.6} absoluteStrokeWidth aria-hidden="true" />
+      <p className="bn-pro-path__title">{title}</p>
+      <p className="bn-pro-path__text">{text}</p>
+      {action ? <Btn primary width={120}>{action}</Btn> : null}
+    </section>
+  )
+}
+
+/** Bloc de variante (G / étapes) : info, action, confirmation encadrée, choix, formulaire, notification. */
+export function VariantBlock({ b }: { b: VBlock }) {
+  const cls = 'bn-vb is-' + b.k + (b.size ? ' is-' + b.size : '') + (b.tone ? ' is-' + b.tone : '')
+  if (b.k === 'notif')
+    return (
+      <section className={cls}>
+        <span className="bn-vb__glyph" aria-hidden="true">{b.g}</span>
+        <div className="bn-vb__body">
+          <p className="bn-vb__title">{b.t}</p>
+          <p className="bn-vb__text">{b.d}</p>
+          <button type="button" className="bn-vb__quick">{b.a}</button>
+          <p className="bn-vb__time">[HEURE_DE_NOTIFICATION]</p>
+        </div>
+      </section>
+    )
+  return (
+    <section className={cls} role={b.tone === 'error' ? 'alert' : 'status'}>
+      <p className="bn-vb__title">{b.t}</p>
+      <p className="bn-vb__text">{b.d}</p>
+      {b.k === 'form' ? (
+        <label className="bn-vb__field">
+          <span>{b.label}</span>
+          <input className="bn-vb__input" defaultValue={b.value} type={b.value?.startsWith('•') ? 'password' : 'text'} />
+        </label>
+      ) : null}
+      {b.k === 'choice' ? b.opts?.map((o) => (
+        <button key={o} type="button" role="radio" aria-checked={o === 'Abonnés'} className={'bn-vb__opt' + (o === 'Abonnés' ? ' is-selected' : '')}>{o}</button>
+      )) : null}
+      {b.k === 'confirm' ? <button type="button" className="bn-vb__opt">Annuler</button> : null}
+      {b.a && b.k !== 'choice' ? <button type="button" className="bn-vb__action">{b.a}</button> : null}
     </section>
   )
 }

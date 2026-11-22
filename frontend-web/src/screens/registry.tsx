@@ -81,14 +81,32 @@ export const screens: Record<number, ScreenEntry> = {
       favori: () => <Reels initial={{ saved: true }} />,
     },
   },
-  33: { title: 'Commentaires du Reel', component: () => <Reels overlay="comments" /> },
-  34: { title: 'Partage du Reel', component: () => <Reels overlay="share" /> },
+  33: {
+    title: 'Commentaires du Reel',
+    component: () => <Reels overlay="comments" />,
+    states: {
+      'echec-etat': () => <Reels overlay="comments" panelState="echec" />,
+      'aucun-commentaire-etat': () => <Reels overlay="comments" panelState="vide" />,
+      'chargement-etat': () => <Reels overlay="comments" panelState="chargement" />,
+    },
+  },
+  34: {
+    title: 'Partage du Reel',
+    component: () => <Reels overlay="share" />,
+    states: {
+      'aucun-resultat-etat': () => <Reels overlay="share" panelState="aucun-resultat" />,
+      'echec-etat': () => <Reels overlay="share" panelState="echec" />,
+    },
+  },
   35: {
     title: 'Menu du Reel',
     component: () => <Reels overlay="menu" initial={{ following: true }} />,
     states: {
       propre: () => <Reels overlay="menu" own />,
       motif: () => <Reels overlay="report" />,
+      'edition-echec-etat': () => <Reels overlay="edit" own panelState="echec" initial={{ playing: false }} />,
+      'suppression-echec-etat': () => <Reels overlay="delete" own panelState="echec" initial={{ playing: false }} />,
+      'echec-etat': () => <Reels overlay="report" panelState="echec" />,
     },
   },
   36: {

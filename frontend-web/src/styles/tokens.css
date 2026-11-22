@@ -19,6 +19,7 @@
   --contour-36: rgba(255, 255, 255, 0.36);
   --opacite-18: rgba(255, 255, 255, 0.18);
   --etat-erreur: #ff8a8a;
+  --etat-danger: #ff4f4f;
   --etat-succes: #8ce0b0;
   --etat-avertissement: #f4ca7a;
   --logo: url('/brand/logo-blanc.png');
@@ -39,6 +40,7 @@
   --contour-36: rgba(17, 17, 17, 0.36);
   --opacite-18: rgba(17, 17, 17, 0.18);
   --etat-erreur: #b42318;
+  --etat-danger: #bd1414;
   --logo: url('/brand/logo-noir.png');
 }
 

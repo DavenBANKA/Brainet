@@ -18,11 +18,12 @@ import {
 import { ReelCommentsPanel } from '../../features/reels/ReelComments';
 import { ReelSharePanel } from '../../features/reels/ReelShare';
 import { ReportDialog } from '../../features/feed/PostDialogs';
+import { ReelDeleteDialog, ReelEditDialog } from '../../features/reels/ReelDialogs';
 import { ReelsStateBlock, type ReelsStatus } from '../../features/reels/ReelStates';
 import { Menu, type MenuEntry } from '../../ui/Menu';
 import '../../features/reels/reels.css';
 
-export type ReelOverlay = 'none' | 'comments' | 'share' | 'menu' | 'report';
+export type ReelOverlay = 'none' | 'comments' | 'share' | 'menu' | 'report' | 'edit' | 'delete';
 
 export type ReelsProps = {
   reel?: Reel;
@@ -35,6 +36,8 @@ export type ReelsProps = {
   buffering?: boolean;
   /** États du lecteur (frames d’état W-032). */
   initial?: Partial<PlayerState>;
+  /** États des panneaux et fenêtres (W-033 → W-035) : échec, vide, chargement, aucun résultat. */
+  panelState?: string;
 };
 
 export type PlayerState = {
@@ -75,6 +78,7 @@ export function Reels({
   own = false,
   status: initialStatus = 'ready',
   buffering = false,
+  panelState,
 }: ReelsProps) {
   const [status, setStatus] = useState<ReelsStatus>(initialStatus);
   const [tab, setTab] = useState<ReelTab>('Pour vous');
@@ -158,12 +162,12 @@ export function Reels({
     { label: 'Signaler', danger: true, onSelect: () => setTimeout(() => open('report'), 0) },
   ];
   const ownMenu: MenuEntry[] = [
-    { label: 'Modifier la légende', onSelect: () => setAnnounce('Modification de la légende.') },
+    { label: 'Modifier la légende', onSelect: () => setTimeout(() => open('edit'), 0) },
     { label: 'Copier le lien', onSelect: copyLink },
     { label: 'Partager via…', onSelect: () => setTimeout(() => open('share'), 0) },
     { label: 'Voir l’activité', onSelect: () => setAnnounce('Activité du Reel.') },
     { label: 'Gérer les commentaires', onSelect: () => setAnnounce('Gestion des commentaires.') },
-    { label: 'Supprimer', danger: true, onSelect: () => setAnnounce('Suppression demandée.') },
+    { label: 'Supprimer', danger: true, onSelect: () => setTimeout(() => open('delete'), 0) },
   ];
   const followLabel = s.following ? 'Abonné' : 'Suivre';
 
@@ -394,7 +398,7 @@ export function Reels({
         )}
 
         {overlay === 'comments' ? (
-          <ReelCommentsPanel onClose={closeOverlay} count={reel.counts.comments} />
+          <ReelCommentsPanel onClose={closeOverlay} count={reel.counts.comments} state={panelState as 'echec' | 'vide' | 'chargement' | undefined} />
         ) : null}
         {overlay === 'menu' ? (
           <Menu
@@ -409,6 +413,7 @@ export function Reels({
             subject="ce Reel"
             actionLabel="Suivant"
             variant="reels"
+            failed={panelState === 'echec'}
             onClose={closeOverlay}
             onSubmit={(r) => {
               setAnnounce(`Signalement envoyé : ${r}.`);
@@ -422,6 +427,24 @@ export function Reels({
             onClose={closeOverlay}
             reposted={s.reposted}
             onRepost={() => toggle('reposted')}
+            state={panelState as 'aucun-resultat' | 'echec' | undefined}
+          />
+        ) : null}
+        {overlay === 'edit' ? (
+          <ReelEditDialog
+            onClose={closeOverlay}
+            initial="Cape Coast, un matin calme. Une promenade entre architecture et océan. #RegardsDuMonde"
+            failed={panelState === 'echec'}
+          />
+        ) : null}
+        {overlay === 'delete' ? (
+          <ReelDeleteDialog
+            onClose={closeOverlay}
+            failed={panelState === 'echec'}
+            onDelete={() => {
+              setAnnounce('Reel supprimé.');
+              closeOverlay();
+            }}
           />
         ) : null}
 

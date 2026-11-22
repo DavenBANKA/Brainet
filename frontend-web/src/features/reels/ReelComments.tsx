@@ -34,11 +34,11 @@ function CommentRow({ c, onReply, reply = false }: { c: ReelComment; onReply: (c
 }
 
 /** W-033 — Commentaires du Reel (panneau partiel 840 × 635). */
-export function ReelCommentsPanel({ onClose, count = 18 }: { onClose: () => void; count?: number }) {
+export function ReelCommentsPanel({ onClose, count = 18, state }: { onClose: () => void; count?: number; state?: 'echec' | 'vide' | 'chargement' }) {
   const [expanded, setExpanded] = useState(false)
   const [repliesOpen, setRepliesOpen] = useState(false)
   const [comments, setComments] = useState(reelComments)
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(state === 'echec' ? 'Cette lumière est magnifique !' : '')
   const [sending, setSending] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
 
@@ -63,7 +63,7 @@ export function ReelCommentsPanel({ onClose, count = 18 }: { onClose: () => void
 
   return (
     <ReelPanel
-      title={`Commentaires · ${count + comments.length - reelComments.length}`}
+      title={state === 'vide' ? 'Commentaires' : `Commentaires · ${count + comments.length - reelComments.length}`}
       height={635}
       expanded={expanded}
       onToggleExpand={() => setExpanded((x) => !x)}
@@ -77,7 +77,8 @@ export function ReelCommentsPanel({ onClose, count = 18 }: { onClose: () => void
           <textarea
             id="reel-comment"
             ref={field}
-            className="bn-reel-composer__field"
+            className={'bn-reel-composer__field' + (state === 'echec' ? ' is-error' : '')}
+            aria-invalid={state === 'echec' || undefined}
             placeholder="Ajouter un commentaire…"
             rows={1}
             value={draft}
@@ -90,10 +91,31 @@ export function ReelCommentsPanel({ onClose, count = 18 }: { onClose: () => void
           <button type="button" className="bn-reel-text-btn bn-reel-composer__send" disabled={!draft.trim() || sending} onClick={send}>
             Envoyer
           </button>
-          <p className="bn-reel-composer__hint">Entrée pour envoyer · Maj + Entrée pour un retour à la ligne</p>
+          {state === 'echec' ? (
+            <p className="bn-reel-composer__hint is-error" role="alert">
+              Échec de l’envoi. Votre brouillon est conservé. Réessayer.
+            </p>
+          ) : (
+            <p className="bn-reel-composer__hint">Entrée pour envoyer · Maj + Entrée pour un retour à la ligne</p>
+          )}
         </div>
       }
     >
+      {state === 'vide' ? (
+        <p className="bn-reel-comments__empty">Soyez la première personne à commenter.</p>
+      ) : state === 'chargement' ? (
+        <div className="bn-reel-comments__loading" aria-busy="true">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="bn-reel-comments__skel">
+              <span />
+              <span />
+              <span />
+            </span>
+          ))}
+          <p role="status">Chargement des commentaires…</p>
+        </div>
+      ) : (
+        <>
       <ul className="bn-reel-comments">
         {comments.map((c) => (
           <CommentRow key={c.id} c={c} onReply={reply} />
@@ -109,6 +131,8 @@ export function ReelCommentsPanel({ onClose, count = 18 }: { onClose: () => void
           ))}
         </ul>
       ) : null}
+        </>
+      )}
     </ReelPanel>
   )
 }

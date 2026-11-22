@@ -1682,3 +1682,233 @@
     color: var(--texte-principal);
   }
 }
+
+/* ───────── États W-033 → W-035 ───────── */
+.bn-reel-composer__field.is-error {
+  padding: 15px 10px;
+  border: 2px solid var(--etat-danger);
+  color: var(--texte-principal);
+}
+
+.bn-reel-composer__hint.is-error {
+  color: var(--etat-danger);
+}
+
+.bn-reel-comments__empty {
+  position: absolute;
+  top: 90px;
+  left: 20px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 26px;
+}
+
+.bn-reel-comments__loading {
+  position: relative;
+  height: 395px;
+}
+
+.bn-reel-comments__skel {
+  position: absolute;
+  left: 8px;
+  display: block;
+  width: 500px;
+  height: 40px;
+}
+
+.bn-reel-comments__skel:nth-child(1) { top: 16px; }
+.bn-reel-comments__skel:nth-child(2) { top: 120px; }
+.bn-reel-comments__skel:nth-child(3) { top: 224px; }
+
+.bn-reel-comments__skel > span {
+  position: absolute;
+  background: var(--etat-selection);
+}
+
+.bn-reel-comments__skel > span:nth-child(1) { top: 0; left: 0; width: 36px; height: 36px; border-radius: 18px; }
+.bn-reel-comments__skel > span:nth-child(2) { top: 2px; left: 52px; width: 280px; height: 14px; border-radius: 4px; }
+.bn-reel-comments__skel > span:nth-child(3) { top: 28px; left: 52px; width: 440px; height: 12px; border-radius: 4px; }
+
+.bn-reel-comments__loading > p {
+  position: absolute;
+  top: 328px;
+  left: 60px;
+  margin: 0;
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bn-share-reel__empty {
+  position: relative;
+  height: 108px;
+  padding: 0;
+}
+
+.bn-share-reel__empty-title {
+  position: absolute;
+  top: 30px;
+  left: 8px;
+  color: var(--texte-principal);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 26px;
+}
+
+.bn-share-reel__empty-text {
+  position: absolute;
+  top: 68px;
+  left: 8px;
+}
+
+.bn-share-reel__status.is-error {
+  color: var(--etat-danger);
+}
+
+.bn-dialog.bn-report--reels-failed {
+  top: 21px;
+  border-color: var(--texte-principal);
+}
+
+.bn-report__error--reels {
+  height: auto;
+  margin-top: 0;
+  color: var(--etat-danger);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bn-report--reels-failed .bn-report__retry {
+  width: 186px;
+  border-color: transparent;
+  background: var(--surface-fond);
+  color: var(--texte-principal);
+}
+
+/* Fenêtres Reels (Édition légende, Suppression) : coordonnées Figma, contour 1 px (enfants absolus). */
+.bn-dialog.bn-reel-dialog {
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--texte-principal);
+  border-radius: 16px;
+}
+
+.bn-reel-dialog--edit { height: 454px; }
+.bn-reel-dialog--delete { height: 334px; }
+
+.bn-reel-dialog > * {
+  position: absolute;
+  margin: 0;
+}
+
+.bn-reel-dialog__close {
+  top: 17px;
+  left: 499px;
+  width: 96px;
+  height: 44px;
+}
+
+.bn-reel-dialog__title {
+  top: 69px;
+  left: 27px;
+  width: 540px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+.bn-reel-dialog__title--delete { top: 67px; }
+
+.bn-reel-dialog__field {
+  top: 135px;
+  left: 27px;
+  width: 564px;
+  height: 140px;
+  padding: 14px;
+  border: 1px solid var(--contour-18);
+  border-radius: 8px;
+  background: none;
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 16px;
+  line-height: 23px;
+  resize: none;
+}
+
+.bn-reel-dialog__field.is-error { border-color: var(--etat-danger); }
+
+.bn-reel-dialog__text {
+  top: 125px;
+  left: 27px;
+  width: 540px;
+  font-size: 16px;
+  line-height: 23px;
+}
+
+.bn-reel-dialog__error {
+  left: 27px;
+  width: 564px;
+  color: var(--etat-danger);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-reel-dialog__error--edit { top: 301px; }
+.bn-reel-dialog__error--delete { top: 193px; }
+
+.bn-reel-dialog__btn {
+  height: 44px;
+  border: 1px solid var(--texte-principal);
+  border-radius: 8px;
+  background: none;
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+  cursor: pointer;
+}
+
+.bn-reel-dialog__cancel { left: 259px; width: 150px; }
+.bn-reel-dialog--edit .bn-reel-dialog__btn { top: 381px; }
+.bn-reel-dialog--delete .bn-reel-dialog__btn { top: 257px; }
+.bn-reel-dialog__cancel.is-focus { border-width: 2px; }
+
+.bn-reel-dialog__primary {
+  left: 423px;
+  width: 168px;
+  border-color: transparent;
+  background: var(--action-fond);
+  color: var(--action-texte);
+}
+
+.bn-reel-dialog__danger {
+  left: 423px;
+  width: 166px;
+  border-color: var(--etat-danger);
+  color: var(--etat-danger);
+}
+
+@media (max-width: 819px) {
+  .bn-reel-dialog {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100% !important;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .bn-reel-dialog__close { left: auto; right: 12px; }
+  .bn-reel-dialog__title,
+  .bn-reel-dialog__text,
+  .bn-reel-dialog__error,
+  .bn-reel-dialog__field { right: 20px; left: 20px; width: auto; }
+  .bn-reel-dialog__cancel { left: 20px; width: calc(50% - 26px); }
+  .bn-reel-dialog__primary,
+  .bn-reel-dialog__danger { left: auto; right: 20px; width: calc(50% - 26px); }
+}
+
+/* Figma : « Action » (rayon 16, contenu rogné) autour du bouton secondaire de rayon 12. */
+.bn-report--reels-failed .bn-report__back {
+  clip-path: inset(0 round 16px);
+}

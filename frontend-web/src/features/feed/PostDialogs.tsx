@@ -123,19 +123,23 @@ export function ReportDialog({
   actionLabel = 'Continuer',
   variant = 'feed',
   onSubmit,
+  failed = false,
 }: {
   onClose: () => void
   subject?: string
   actionLabel?: string
   variant?: 'feed' | 'reels'
   onSubmit?: (reason: string) => void
+  /** W-035C : étape « Précisions » après un échec d’envoi (Reels). */
+  failed?: boolean
 }) {
   const [reason, setReason] = useState<string | null>(null)
   const st = useFeedState()
   const title = `Pourquoi signalez-vous ${subject} ?`
-  if (variant === 'feed' && st === 'echec') {
+  const reelsFailed = variant === 'reels' && failed
+  if ((variant === 'feed' && st === 'echec') || reelsFailed) {
     return (
-      <Dialog label="Précisions du signalement" width={620} onClose={onClose} className="bn-report bn-report--details">
+      <Dialog label="Précisions du signalement" width={620} onClose={onClose} className={'bn-report bn-report--details' + (reelsFailed ? ' bn-report--reels-failed' : '')}>
         <header className="bn-report__header">
           <h2 className="bn-report__title">Précisions du signalement</h2>
           <IconButton icon={X} label="Fermer" onClick={onClose} />
@@ -153,9 +157,11 @@ export function ReportDialog({
           <textarea className="bn-field__input bn-report__textarea" defaultValue="Ce compte publie des liens trompeurs de façon répétée." />
         </label>
         <p className="bn-report__note">Ne partagez pas d’informations personnelles sensibles.</p>
-        <p className="bn-report__error" role="alert">
-          Le signalement n’a pas pu être envoyé. Vos précisions sont conservées.
-        </p>
+        {reelsFailed ? null : (
+          <p className="bn-report__error" role="alert">
+            Le signalement n’a pas pu être envoyé. Vos précisions sont conservées.
+          </p>
+        )}
         <div className="bn-report__actions">
           <button type="button" className="bn-button-secondary bn-report__back">
             Modifier le motif
@@ -164,6 +170,11 @@ export function ReportDialog({
             Réessayer
           </button>
         </div>
+        {reelsFailed ? (
+          <p className="bn-report__error bn-report__error--reels" role="alert">
+            Échec de l’envoi. Motif et précisions conservés.
+          </p>
+        ) : null}
       </Dialog>
     )
   }

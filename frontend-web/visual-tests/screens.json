@@ -3827,5 +3827,101 @@
     "path": "/screen/30?etat=communautes-erreur-reseau&theme=light",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W033-echec-etat-1440",
+    "path": "/screen/33?etat=echec-etat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W033-echec-etatL-1440",
+    "path": "/screen/33?etat=echec-etat&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W033-aucun-commentaire-etat-1440",
+    "path": "/screen/33?etat=aucun-commentaire-etat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W033-aucun-commentaire-etatL-1440",
+    "path": "/screen/33?etat=aucun-commentaire-etat&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W033-chargement-etat-1440",
+    "path": "/screen/33?etat=chargement-etat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W033-chargement-etatL-1440",
+    "path": "/screen/33?etat=chargement-etat&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W034-aucun-resultat-etat-1440",
+    "path": "/screen/34?etat=aucun-resultat-etat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W034-aucun-resultat-etatL-1440",
+    "path": "/screen/34?etat=aucun-resultat-etat&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W034-echec-etat-1440",
+    "path": "/screen/34?etat=echec-etat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W034-echec-etatL-1440",
+    "path": "/screen/34?etat=echec-etat&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035-edition-echec-etat-1440",
+    "path": "/screen/35?etat=edition-echec-etat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035-edition-echec-etatL-1440",
+    "path": "/screen/35?etat=edition-echec-etat&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035-suppression-echec-etat-1440",
+    "path": "/screen/35?etat=suppression-echec-etat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035-suppression-echec-etatL-1440",
+    "path": "/screen/35?etat=suppression-echec-etat&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035-echec-etat-1440",
+    "path": "/screen/35?etat=echec-etat",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W035-echec-etatL-1440",
+    "path": "/screen/35?etat=echec-etat&theme=light",
+    "width": 1440,
+    "height": 1024
   }
 ]

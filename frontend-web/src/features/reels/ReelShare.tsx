@@ -10,13 +10,15 @@ type ShareProps = {
   onClose: () => void
   reposted: boolean
   onRepost: () => void
+  /** États W-034 : aucun résultat (« zzzz »), échec d’envoi. */
+  state?: 'aucun-resultat' | 'echec'
 }
 
 /** W-034 — Partage du Reel (panneau 840 × 880) : conversations privées, message facultatif, lien, republication. */
-export function ReelSharePanel({ reel, onClose, reposted, onRepost }: ShareProps) {
-  const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState<string[]>([])
-  const [message, setMessage] = useState('')
+export function ReelSharePanel({ reel, onClose, reposted, onRepost, state }: ShareProps) {
+  const [query, setQuery] = useState(state === 'aucun-resultat' ? 'zzzz' : '')
+  const [selected, setSelected] = useState<string[]>(state === 'echec' ? ['lea', 'malik'] : [])
+  const [message, setMessage] = useState(state === 'echec' ? 'Regarde cette lumière !' : '')
   const [status, setStatus] = useState('')
   const list = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('fr')
@@ -52,7 +54,9 @@ export function ReelSharePanel({ reel, onClose, reposted, onRepost }: ShareProps
     }
   }
 
-  const hint = selected.length
+  const hint = state === 'echec'
+    ? 'Envoyé séparément à chaque conversation.'
+    : selected.length
     ? `${selected.length} destinataire${selected.length > 1 ? 's' : ''} sélectionné${selected.length > 1 ? 's' : ''}`
     : 'Conversations récentes · sélectionnez des destinataires'
 
@@ -86,7 +90,12 @@ export function ReelSharePanel({ reel, onClose, reposted, onRepost }: ShareProps
             </li>
           )
         })}
-        {!list.length ? <li className="bn-share-reel__empty">Aucune conversation ne correspond à « {query.trim()} ».</li> : null}
+        {!list.length ? (
+          <li className="bn-share-reel__empty">
+            <span className="bn-share-reel__empty-title">Aucun résultat</span>
+            <span className="bn-share-reel__empty-text">Essayez un autre nom de conversation.</span>
+          </li>
+        ) : null}
       </ul>
 
       <p className="bn-share-reel__hint">{hint}</p>
@@ -104,9 +113,15 @@ export function ReelSharePanel({ reel, onClose, reposted, onRepost }: ShareProps
       <button type="button" className="bn-share-reel__send" disabled={!selected.length} onClick={send}>
         Envoyer
       </button>
-      <p className="bn-share-reel__status" role="status" aria-live="polite">
-        {status}
-      </p>
+      {state === 'echec' && !status ? (
+        <p className="bn-share-reel__status is-error" role="alert">
+          Échec de l’envoi. Sélection et message conservés. Réessayer.
+        </p>
+      ) : (
+        <p className="bn-share-reel__status" role="status" aria-live="polite">
+          {status}
+        </p>
+      )}
       <div className="bn-share-reel__actions">
         <button type="button" className="bn-share-reel__outline" onClick={copy}>
           Copier le lien

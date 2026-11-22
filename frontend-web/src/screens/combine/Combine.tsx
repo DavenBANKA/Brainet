@@ -2,7 +2,7 @@ import { AtSign, Bookmark, Heart, Repeat2, Blocks, Check, Circle, Loader, Globe,
 import { createContext, useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CreateOption, CreateShell, CreateStatePanel, CreateToolbar } from '../../features/create/CreateShell'
-import { combineDisabled, combinePanels, combineSaved, combineStatus } from '../../features/combine/combineStates'
+import { combineDisabled, combineInfo, combinePanels, combineSaved, combineStatus } from '../../features/combine/combineStates'
 import { CombineCentered, CompactPart } from '../../features/combine/CombineParts'
 import { coastImage, coastParts } from '../../data/combine'
 import { CombineSymbol } from '../../features/combine/CombineSymbol'
@@ -14,7 +14,7 @@ export function Combine({ view = 'intro', state }: { view?: CombineView; state?:
   const panel = state ? combinePanels[view]?.[state] : undefined
   if (panel) {
     return (
-      <CreateShell title={panelTitle[view] ?? 'Combiné'} saved={combineSaved(view, state)} bodyClassName="bn-create-paneled">
+      <CreateShell title={panelTitle[view] ?? 'Combiné'} action={panelAction[view]} saved={combineSaved(view, state)} bodyClassName="bn-create-paneled">
         <CreateStatePanel {...panel} />
       </CreateShell>
     )
@@ -26,7 +26,8 @@ export function Combine({ view = 'intro', state }: { view?: CombineView; state?:
   )
 }
 
-const panelTitle: Partial<Record<CombineView, string>> = { publish: 'Publication du Combiné' }
+const panelTitle: Partial<Record<CombineView, string>> = { publish: 'Publication du Combiné', edit: 'Modifier la partie 2 · Post' }
+const panelAction: Partial<Record<CombineView, string>> = { edit: 'Enregistrer' }
 
 /** Shell du Combiné : ajoute le bandeau, le libellé d’état et l’action désactivée de l’état courant. */
 function Shell(props: Parameters<typeof CreateShell>[0]) {
@@ -35,7 +36,7 @@ function Shell(props: Parameters<typeof CreateShell>[0]) {
     <CreateShell
       fadeDisabled
       {...props}
-      status={state ? combineStatus[view]?.[state] : undefined}
+      status={state ? (combineStatus[view]?.[state] ?? combineInfo[view]?.[state]) : undefined}
       saved={combineSaved(view, state) ?? props.saved}
       actionDisabled={state ? combineDisabled.has(`${view}:${state}`) : props.actionDisabled}
     />
@@ -43,6 +44,7 @@ function Shell(props: Parameters<typeof CreateShell>[0]) {
 }
 
 const CombineStateContext = createContext<{ view: CombineView; state?: string }>({ view: 'intro' })
+const useCombineState = () => useContext(CombineStateContext).state
 
 function CombineView({ view }: { view: CombineView }) {
   switch (view) {
@@ -139,6 +141,7 @@ const caption = 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le 
 
 /** W-076 — Nouvelle partie · Post. */
 function PostPart() {
+  const state = useCombineState()
   const navigate = useNavigate()
   const [ratio, setRatio] = useState('Original')
   const [text, setText] = useState(caption)
@@ -151,6 +154,15 @@ function PostPart() {
           </div>
           <CreateToolbar items={['Original', '1:1', '4:5', '16:9', 'Rotation', 'Réinitialiser']} active={ratio} onChange={setRatio} />
           <p className="bn-create-note">Aperçu non destructif du média</p>
+          {state === 'carrousel' ? (
+            <div className="bn-create-thumbs bn-combine-thumbs">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="bn-create-media">
+                  <img src={coastImage} alt={`Média ${i} sur 3`} />
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
         <aside className="bn-create-editor__side">
           <p className="bn-create-note">PARTIE POST</p>
@@ -236,14 +248,17 @@ function PartAdded() {
 /** W-079 — Organiser le Combiné. */
 function Organize() {
   const navigate = useNavigate()
+  const st = useCombineState()
+  const postsOnly = st === 'posts-uniquement'
+  const parts = postsOnly ? coastParts.map((p) => ({ ...p, type: 'POST' as const })) : st === 'deux-parties' ? coastParts.slice(0, 2) : coastParts
   const [active, setActive] = useState(1)
   return (
     <Shell title="Organiser le Combiné" leading="close" action="Suivant" onAction={() => navigate('/combine/couverture')}>
       <div className="bn-create-editor">
         <div className="bn-combine-rail">
-          <p className="bn-create-note">PARTIES · {coastParts.length}</p>
+          <p className="bn-create-note">PARTIES · {parts.length}</p>
           <ol className="bn-combine-parts">
-            {coastParts.map((p, i) => (
+            {parts.map((p, i) => (
               <CompactPart key={p.title} index={i} part={p} selected={i === active} thumb hint="Monter · Descendre" grip>
                 <button type="button" className="bn-combine-part__hit" aria-label={`Partie ${i + 1} · ${p.title}`} onClick={() => setActive(i)} />
               </CompactPart>
@@ -255,7 +270,12 @@ function Organize() {
           <p className="bn-create-count">Déplacer par glisser-déposer ou avec Monter / Descendre.</p>
         </div>
         <div className="bn-create-editor__media bn-combine-organize">
-          <p className="bn-create-note">PARTIE 2 · MÉMO</p>
+          <p className="bn-create-note">PARTIE 2 · {postsOnly ? 'POST' : 'MÉMO'}</p>
+          {postsOnly ? (
+            <div className="bn-create-media bn-combine-organize__media">
+              <img src={coastImage} alt="" />
+            </div>
+          ) : null}
           <h2 className="bn-combine-organize__title">Prendre le temps de regarder</h2>
           <p className="bn-combine-organize__text">{memoText}</p>
           <CreateOption icon={Pencil} title="Modifier cette partie" to="/combine/modifier" />
@@ -265,7 +285,7 @@ function Organize() {
         <aside className="bn-create-editor__side bn-combine-summary">
           <CombineSymbol size={28} />
           <p className="bn-combine-summary__title">Votre Combiné</p>
-          <p className="bn-create-lead">5 parties · Brouillon</p>
+          <p className="bn-create-lead">{parts.length} parties · Brouillon</p>
           <div className="bn-create-media bn-combine-summary__media">
             <img src={coastImage} alt="" />
           </div>
@@ -283,6 +303,7 @@ function EditPart() {
   const navigate = useNavigate()
   const [ratio, setRatio] = useState('Original')
   const [text, setText] = useState(caption)
+  if (useCombineState() === 'modification-memo') return <EditMemo />
   return (
     <Shell title="Modifier la partie 2 · Post" action="Enregistrer" onAction={() => navigate('/combine/organiser')}>
       <div className="bn-create-editor">
@@ -386,7 +407,7 @@ const coastPitch = 'Un lieu, une rencontre, une idée. Un récit en plusieurs te
 function Cover() {
   const navigate = useNavigate()
   const [tool, setTool] = useState('Recadrer')
-  const [title, setTitle] = useState(coastTitle)
+  const [title, setTitle] = useState(useCombineState() === 'titre-vide' ? '' : coastTitle)
   const [pitch, setPitch] = useState(coastPitch)
   return (
     <Shell title="Couverture et présentation" action="Suivant" onAction={() => navigate('/combine/apercu')}>
@@ -406,7 +427,7 @@ function Cover() {
         <aside className="bn-create-editor__side">
           <label className="bn-create-field">
             <span className="bn-create-field__label">Titre du Combiné · obligatoire</span>
-            <input className="bn-create-field__control" value={title} required onChange={(e) => setTitle(e.target.value)} />
+            <input className="bn-create-field__control" value={title} placeholder="Titre du Combiné" required onChange={(e) => setTitle(e.target.value)} />
           </label>
           <p className="bn-create-count">{title.length} caractères</p>
           <label className="bn-create-compose">
@@ -418,7 +439,11 @@ function Cover() {
             <CreateOption icon={AtSign} title="Mentionner une personne" />
             <CreateOption icon={Hash} title="Ajouter des hashtags" />
             <CreateOption icon={MapPin} title="Ajouter une localisation" />
-            <CreateOption icon={Users} title="Inviter des collaborateurs" />
+            {useCombineState() === 'collaborateurs' ? (
+              <CreateOption icon={Users} title={'Ama Mensah · Confirmé\nNora Legrand · En attente'} />
+            ) : (
+              <CreateOption icon={Users} title="Inviter des collaborateurs" />
+            )}
             <CreateOption icon={Sparkles} title="Assistance IA" />
             <CreateOption icon={SlidersHorizontal} title="Paramètres avancés" />
           </nav>
@@ -432,6 +457,7 @@ function Cover() {
 /** W-084 — Aperçu final du Combiné. */
 function FinalPreview() {
   const navigate = useNavigate()
+  const st = useCombineState()
   const [active, setActive] = useState(1)
   return (
     <Shell title="Aperçu final du Combiné" action="Publier" onAction={() => navigate('/combine/publication')}>
@@ -454,7 +480,7 @@ function FinalPreview() {
             <img src={coastImage} alt="Couverture du Combiné" />
           </div>
           <CombineSymbol size={24} />
-          <h2 className="bn-combine-preview__title">{coastTitle}</h2>
+          <h2 className="bn-combine-preview__title">{st === 'information-manquante' ? 'Titre à compléter' : coastTitle}</h2>
           <p className="bn-combine-preview__pitch">{coastPitch}</p>
           <Author />
           <p className="bn-create-note">Avec Ama Mensah · Coauteur confirmé</p>
@@ -471,7 +497,11 @@ function FinalPreview() {
           <CreateOption icon={MessageCircle} title="Commentaires" detail="Autorisés" />
           <CreateOption icon={Share2} title="Partage et republication" detail="Autorisés" />
           <CreateOption icon={MapPin} title="Localisation" detail="Lomé · Région maritime" />
-          <CreateOption icon={Users} title="Collaborateurs confirmés" detail="Ama Mensah · @amam" />
+          {st === 'collaborateur-en-attente' ? (
+            <CreateOption icon={Users} title={'Collaborateur confirmé\nAma Mensah · @amam\nInvitation en attente\nNora Legrand · @nora.ocean'} />
+          ) : (
+            <CreateOption icon={Users} title="Collaborateurs confirmés" detail="Ama Mensah · @amam" />
+          )}
           <button type="button" className="bn-create-btn bn-create-btn--secondary" onClick={() => navigate('/combine/couverture')}>
             Modifier la couverture
           </button>
@@ -531,6 +561,7 @@ function StoryPart({ label, children }: { label: string; children: React.ReactNo
 function Read() {
   const navigate = useNavigate()
   const [tool, setTool] = useState<string>()
+  const long = useCombineState() === 'long-combine'
   return (
     <Shell title="Combiné" saved="5 octobre 2026">
       <div className="bn-combine-read">
@@ -539,23 +570,27 @@ function Read() {
           <p className="bn-create-note">CE QUE LA CÔTE NOUS RACONTE</p>
           <ol className="bn-combine-parts">
             {coastParts.slice(0, 3).map((p, i) => (
-              <CompactPart key={p.title} index={i} part={p} selected={i === 0} />
+              <CompactPart key={p.title} index={i} part={p} selected={i === (long ? 1 : 0)} />
             ))}
           </ol>
-          <p className="bn-create-count">Partie 1 sur 3</p>
+          <p className="bn-create-count">Partie {long ? 2 : 1} sur 3</p>
           <div className="bn-combine-progress bn-combine-progress--read" aria-hidden="true">
             <span style={{ width: 50 }} />
           </div>
           <p className="bn-create-note">Favoris · Menu</p>
         </nav>
         <article className="bn-combine-read__story">
-          <p className="bn-combine-read__format">
-            <CombineSymbol size={24} />
-            <span>COMBINÉ · 3 PARTIES</span>
-          </p>
-          <div className="bn-create-media bn-combine-read__cover">
-            <img src={coastImage} alt="Couverture : pirogues sur le rivage" />
-          </div>
+          {long ? null : (
+            <>
+              <p className="bn-combine-read__format">
+                <CombineSymbol size={24} />
+                <span>COMBINÉ · 3 PARTIES</span>
+              </p>
+              <div className="bn-create-media bn-combine-read__cover">
+                <img src={coastImage} alt="Couverture : pirogues sur le rivage" />
+              </div>
+            </>
+          )}
           <h2 className="bn-combine-intro__title">{coastTitle}</h2>
           <p className="bn-combine-read__pitch">Un lieu, une rencontre, une idée. Un récit en trois temps pour regarder le rivage autrement.</p>
           <Author />
@@ -596,12 +631,13 @@ function Read() {
 function ReadPart() {
   const navigate = useNavigate()
   const [tool, setTool] = useState<string>()
+  const st = useCombineState()
   return (
     <Shell title="Partie 3 sur 7" leadingLabel="Retour au Combiné" saved="5 octobre 2026">
       <div className="bn-create-editor">
         <article className="bn-create-editor__media">
           <header className="bn-combine-part-head">
-            <p className="bn-create-count">POST · PARTIE 3 SUR 7</p>
+            <p className="bn-create-count">{st === 'memo' ? 'MÉMO' : 'POST'} · PARTIE 3 SUR 7</p>
             <button type="button" className="bn-combine-part-head__menu" aria-haspopup="menu">
               Menu ···
             </button>
@@ -610,7 +646,27 @@ function ReadPart() {
           <p className="bn-create-count">5 octobre 2026 · Lomé</p>
           <div className="bn-create-media bn-combine-single__media">
             <img src={coastImage} alt="Pirogues et pêcheurs sur le rivage" />
+            {st === 'memo' ? (
+              <div className="bn-combine-memo-overlay">
+                <p className="bn-combine-memo-overlay__title">Prendre le temps de regarder</p>
+                <p className="bn-combine-memo-overlay__text">{'Prendre le temps de regarder, c’est déjà changer ce que l’on voit.\n\nSur le rivage, les gestes se répondent. Un Mémo relie les idées aux images du récit.'}</p>
+                <ul className="bn-combine-memo-overlay__list">
+                  <li>Préparer les filets</li>
+                  <li>Attendre la lumière</li>
+                  <li>Garder une trace des rencontres</li>
+                </ul>
+              </div>
+            ) : null}
           </div>
+          {st === 'carrousel' ? (
+            <div className="bn-create-thumbs bn-combine-thumbs bn-combine-thumbs--sm">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className={'bn-create-media'}>
+                  <img src={coastImage} alt={`Média ${i} sur 5`} />
+                </div>
+              ))}
+            </div>
+          ) : null}
           <p className="bn-combine-confirm__text">Les voix du rivage. Je garde de cette rencontre la simplicité des gestes et le temps partagé.</p>
           <p className="bn-create-note">@nora.ocean · #photographie #lomé · Plage de Lomé</p>
           <button type="button" className="bn-create-btn bn-create-btn--secondary" style={{ width: 216 }} onClick={() => navigate('/combine/lecture')}>
@@ -632,6 +688,36 @@ function ReadPart() {
           <a className="bn-combine-read__with bn-combine-link" href="#commentaires">
             Voir les commentaires généraux →
           </a>
+        </aside>
+      </div>
+    </Shell>
+  )
+}
+
+const editMemoText = 'Prendre le temps de regarder, c’est déjà changer ce que l’on voit.\n\nSur le rivage, les gestes se répondent.'
+
+/** W-080 — Modifier une partie Mémo. */
+function EditMemo() {
+  const navigate = useNavigate()
+  const [text, setText] = useState(editMemoText)
+  return (
+    <Shell title="Modifier la partie 2 · Mémo" action="Enregistrer" onAction={() => navigate('/combine/organiser')}>
+      <div className="bn-create-editor">
+        <div className="bn-create-editor__media bn-combine-organize">
+          <p className="bn-create-note">PARTIE 2 · MÉMO</p>
+          <h2 className="bn-combine-organize__title">Prendre le temps de regarder</h2>
+          <p className="bn-combine-organize__text">{'Prendre le temps de regarder, c’est déjà changer ce que l’on voit.\n\nSur le rivage, les gestes se répondent. Un Mémo permet de relier les idées aux images du récit.'}</p>
+        </div>
+        <aside className="bn-create-editor__side">
+          <p className="bn-create-note">PARTIE 2 · POSITION CONSERVÉE</p>
+          <label className="bn-create-compose">
+            <span className="bn-create-compose__label">Texte du Mémo</span>
+            <textarea className="bn-create-text bn-combine-caption" value={text} onChange={(e) => setText(e.target.value)} />
+            <span className="bn-create-count">130 caractères</span>
+          </label>
+          <CreateOption icon={AtSign} title="Mentions" />
+          <CreateOption icon={Hash} title="Hashtags" />
+          <CreateOption icon={MapPin} title="Localisation" />
         </aside>
       </div>
     </Shell>

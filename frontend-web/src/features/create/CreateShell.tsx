@@ -77,19 +77,19 @@ export function CreateStatusBanner({ status }: { status: CreateStatus }) {
   )
 }
 
-type PanelAction = { label: string; primary?: boolean; onClick?: () => void }
+type PanelAction = { label: string; primary?: boolean; danger?: boolean; onClick?: () => void }
 
 /** Panneau d’état centré 720 px (W-072, W-073) : titre 28, texte 15, miniature, progression, actions 44 px. */
-export function CreateStatePanel({ kind, title, text, thumb, progress, bar, fill, bordered, actions }: { kind: 'loading' | 'error' | 'info'; title: string; text?: string; thumb?: string; progress?: boolean; bar?: boolean; fill?: number; bordered?: boolean; actions: PanelAction[] }) {
+export function CreateStatePanel({ kind, title, text, thumb, progress, bar, fill, bordered, largeThumb, actions }: { kind: 'loading' | 'error' | 'info'; title: string; text?: string; thumb?: string; progress?: boolean; bar?: boolean; fill?: number; bordered?: boolean; largeThumb?: boolean; actions: PanelAction[] }) {
   return (
     <section className={`bn-create-panel is-${kind}` + (bordered ? ' is-bordered' : '')} role={kind === 'error' ? 'alert' : 'status'} aria-live="polite">
       <h2 className="bn-create-panel__title">{title}</h2>
-      {thumb ? <img className="bn-create-panel__thumb" src={thumb} alt="" width={160} height={100} /> : null}
+      {thumb ? <img className={'bn-create-panel__thumb' + (largeThumb ? ' is-large' : '')} src={thumb} alt="" width={largeThumb ? 180 : 160} height={largeThumb ? 112 : 100} /> : null}
       {text ? <p className="bn-create-panel__text">{text}</p> : null}
       {bar ? <span className="bn-create-status-bar__bar bn-create-status-bar__bar--220" /> : null}
       {progress ? <span className="bn-create-status-bar__track"><span style={fill ? { width: fill } : undefined} /></span> : null}
       {actions.map((a) => (
-        <button key={a.label} type="button" className={'bn-create-panel__action' + (a.primary ? ' is-primary' : '')} onClick={a.onClick}>{a.label}</button>
+        <button key={a.label} type="button" className={'bn-create-panel__action' + (a.primary ? ' is-primary' : '') + (a.danger ? ' is-danger' : '')} onClick={a.onClick}>{a.label}</button>
       ))}
     </section>
   )

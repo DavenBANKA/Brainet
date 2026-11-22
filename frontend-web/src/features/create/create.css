@@ -960,3 +960,10 @@
   background: var(--action-fond);
   opacity: 0.45;
 }
+.bn-create-panel__thumb.is-large {
+  width: 180px;
+  height: 112px;
+}
+.bn-create-panel__action.is-danger {
+  color: var(--etat-erreur) !important;
+}

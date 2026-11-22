@@ -4574,5 +4574,842 @@
     "path": "/screen/87?etat=erreur&theme=light",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W074-premiere-creation-1440",
+    "path": "/screen/74?etat=premiere-creation",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W074-premiere-creationL-1440",
+    "path": "/screen/74?etat=premiere-creation&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W074-exemple-1440",
+    "path": "/screen/74?etat=exemple",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W074-exempleL-1440",
+    "path": "/screen/74?etat=exemple&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W075-premiere-partie-1440",
+    "path": "/screen/75?etat=premiere-partie",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W075-premiere-partieL-1440",
+    "path": "/screen/75?etat=premiere-partie&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W075-parties-existantes-1440",
+    "path": "/screen/75?etat=parties-existantes",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W075-parties-existantesL-1440",
+    "path": "/screen/75?etat=parties-existantes&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-photo-1440",
+    "path": "/screen/76?etat=photo",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-photoL-1440",
+    "path": "/screen/76?etat=photo&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-video-1440",
+    "path": "/screen/76?etat=video",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-videoL-1440",
+    "path": "/screen/76?etat=video&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-carrousel-1440",
+    "path": "/screen/76?etat=carrousel",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-carrouselL-1440",
+    "path": "/screen/76?etat=carrousel&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-sans-legende-1440",
+    "path": "/screen/76?etat=sans-legende",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-sans-legendeL-1440",
+    "path": "/screen/76?etat=sans-legende&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-avec-legende-1440",
+    "path": "/screen/76?etat=avec-legende",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W076-avec-legendeL-1440",
+    "path": "/screen/76?etat=avec-legende&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-court-1440",
+    "path": "/screen/77?etat=court",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-courtL-1440",
+    "path": "/screen/77?etat=court&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 260,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W077-long-1440",
+    "path": "/screen/77?etat=long",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-longL-1440",
+    "path": "/screen/77?etat=long&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 260,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W077-avec-titre-1440",
+    "path": "/screen/77?etat=avec-titre",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-avec-titreL-1440",
+    "path": "/screen/77?etat=avec-titre&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 260,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W077-sans-titre-1440",
+    "path": "/screen/77?etat=sans-titre",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-sans-titreL-1440",
+    "path": "/screen/77?etat=sans-titre&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 260,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W077-citation-1440",
+    "path": "/screen/77?etat=citation",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-citationL-1440",
+    "path": "/screen/77?etat=citation&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 260,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W077-liste-1440",
+    "path": "/screen/77?etat=liste",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-listeL-1440",
+    "path": "/screen/77?etat=liste&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 260,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W077-brouillon-1440",
+    "path": "/screen/77?etat=brouillon",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W077-brouillonL-1440",
+    "path": "/screen/77?etat=brouillon&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 48,
+        "y": 260,
+        "w": 944,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W078-premiere-partie-1440",
+    "path": "/screen/78?etat=premiere-partie",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W078-premiere-partieL-1440",
+    "path": "/screen/78?etat=premiere-partie&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W078-plusieurs-parties-1440",
+    "path": "/screen/78?etat=plusieurs-parties",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W078-plusieurs-partiesL-1440",
+    "path": "/screen/78?etat=plusieurs-parties&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W078-succes-1440",
+    "path": "/screen/78?etat=succes",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W078-succesL-1440",
+    "path": "/screen/78?etat=succes&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-deux-parties-1440",
+    "path": "/screen/79?etat=deux-parties",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-deux-partiesL-1440",
+    "path": "/screen/79?etat=deux-parties&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-plusieurs-parties-1440",
+    "path": "/screen/79?etat=plusieurs-parties",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-plusieurs-partiesL-1440",
+    "path": "/screen/79?etat=plusieurs-parties&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-posts-et-memos-1440",
+    "path": "/screen/79?etat=posts-et-memos",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-posts-et-memosL-1440",
+    "path": "/screen/79?etat=posts-et-memos&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-posts-uniquement-1440",
+    "path": "/screen/79?etat=posts-uniquement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-posts-uniquementL-1440",
+    "path": "/screen/79?etat=posts-uniquement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-memos-uniquement-1440",
+    "path": "/screen/79?etat=memos-uniquement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W079-memos-uniquementL-1440",
+    "path": "/screen/79?etat=memos-uniquement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-aucun-changement-1440",
+    "path": "/screen/80?etat=aucun-changement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-aucun-changementL-1440",
+    "path": "/screen/80?etat=aucun-changement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-modification-post-1440",
+    "path": "/screen/80?etat=modification-post",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-modification-postL-1440",
+    "path": "/screen/80?etat=modification-post&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-modification-memo-1440",
+    "path": "/screen/80?etat=modification-memo",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-modification-memoL-1440",
+    "path": "/screen/80?etat=modification-memo&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-succes-1440",
+    "path": "/screen/80?etat=succes",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-succesL-1440",
+    "path": "/screen/80?etat=succes&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-quitter-avec-modifications-1440",
+    "path": "/screen/80?etat=quitter-avec-modifications",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W080-quitter-avec-modificationsL-1440",
+    "path": "/screen/80?etat=quitter-avec-modifications&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-avant-1440",
+    "path": "/screen/81?etat=avant",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-avantL-1440",
+    "path": "/screen/81?etat=avant&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-deplacement-1440",
+    "path": "/screen/81?etat=deplacement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-deplacementL-1440",
+    "path": "/screen/81?etat=deplacement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-nouvel-ordre-1440",
+    "path": "/screen/81?etat=nouvel-ordre",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W081-nouvel-ordreL-1440",
+    "path": "/screen/81?etat=nouvel-ordre&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-confirmation-1440",
+    "path": "/screen/82?etat=confirmation",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-confirmationL-1440",
+    "path": "/screen/82?etat=confirmation&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-une-seule-partie-restante-1440",
+    "path": "/screen/82?etat=une-seule-partie-restante",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-une-seule-partie-restanteL-1440",
+    "path": "/screen/82?etat=une-seule-partie-restante&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-succes-1440",
+    "path": "/screen/82?etat=succes",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W082-succesL-1440",
+    "path": "/screen/82?etat=succes&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-sans-couverture-1440",
+    "path": "/screen/83?etat=sans-couverture",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-sans-couvertureL-1440",
+    "path": "/screen/83?etat=sans-couverture&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 1032,
+        "y": 220,
+        "w": 360,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W083-couverture-choisie-1440",
+    "path": "/screen/83?etat=couverture-choisie",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-couverture-choisieL-1440",
+    "path": "/screen/83?etat=couverture-choisie&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 1032,
+        "y": 220,
+        "w": 360,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W083-titre-vide-1440",
+    "path": "/screen/83?etat=titre-vide",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-titre-videL-1440",
+    "path": "/screen/83?etat=titre-vide&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 1032,
+        "y": 220,
+        "w": 360,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W083-titre-trop-long-1440",
+    "path": "/screen/83?etat=titre-trop-long",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-titre-trop-longL-1440",
+    "path": "/screen/83?etat=titre-trop-long&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 1032,
+        "y": 252,
+        "w": 360,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W083-presentation-1440",
+    "path": "/screen/83?etat=presentation",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-presentationL-1440",
+    "path": "/screen/83?etat=presentation&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 1032,
+        "y": 220,
+        "w": 360,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W083-collaborateurs-1440",
+    "path": "/screen/83?etat=collaborateurs",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W083-collaborateursL-1440",
+    "path": "/screen/83?etat=collaborateurs&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 1032,
+        "y": 242,
+        "w": 360,
+        "h": 76,
+        "why": "Maquette : le composant « Champ avec label permanent » de la frame claire est resté en thème Sombre (fond noir, libellé invisible). On garde le champ clair."
+      }
+    ]
+  },
+  {
+    "id": "W084-complet-1440",
+    "path": "/screen/84?etat=complet",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W084-completL-1440",
+    "path": "/screen/84?etat=complet&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W084-information-manquante-1440",
+    "path": "/screen/84?etat=information-manquante",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W084-information-manquanteL-1440",
+    "path": "/screen/84?etat=information-manquante&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W084-collaborateur-en-attente-1440",
+    "path": "/screen/84?etat=collaborateur-en-attente",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W084-collaborateur-en-attenteL-1440",
+    "path": "/screen/84?etat=collaborateur-en-attente&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W085-succes-1440",
+    "path": "/screen/85?etat=succes",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W085-succesL-1440",
+    "path": "/screen/85?etat=succes&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-posts-et-memos-1440",
+    "path": "/screen/86?etat=posts-et-memos",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-posts-et-memosL-1440",
+    "path": "/screen/86?etat=posts-et-memos&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-posts-uniquement-1440",
+    "path": "/screen/86?etat=posts-uniquement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-posts-uniquementL-1440",
+    "path": "/screen/86?etat=posts-uniquement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-memos-uniquement-1440",
+    "path": "/screen/86?etat=memos-uniquement",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-memos-uniquementL-1440",
+    "path": "/screen/86?etat=memos-uniquement&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-video-1440",
+    "path": "/screen/86?etat=video",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-videoL-1440",
+    "path": "/screen/86?etat=video&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-long-combine-1440",
+    "path": "/screen/86?etat=long-combine",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-long-combineL-1440",
+    "path": "/screen/86?etat=long-combine&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-commentaires-desactives-1440",
+    "path": "/screen/86?etat=commentaires-desactives",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W086-commentaires-desactivesL-1440",
+    "path": "/screen/86?etat=commentaires-desactives&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-photo-1440",
+    "path": "/screen/87?etat=photo",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-photoL-1440",
+    "path": "/screen/87?etat=photo&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-video-1440",
+    "path": "/screen/87?etat=video",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-videoL-1440",
+    "path": "/screen/87?etat=video&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-carrousel-1440",
+    "path": "/screen/87?etat=carrousel",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-carrouselL-1440",
+    "path": "/screen/87?etat=carrousel&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-memo-1440",
+    "path": "/screen/87?etat=memo",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-memoL-1440",
+    "path": "/screen/87?etat=memo&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-commentaires-1440",
+    "path": "/screen/87?etat=commentaires",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-commentairesL-1440",
+    "path": "/screen/87?etat=commentaires&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-partage-1440",
+    "path": "/screen/87?etat=partage",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-partageL-1440",
+    "path": "/screen/87?etat=partage&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-favori-1440",
+    "path": "/screen/87?etat=favori",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-favoriL-1440",
+    "path": "/screen/87?etat=favori&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-premiere-partie-1440",
+    "path": "/screen/87?etat=premiere-partie",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-premiere-partieL-1440",
+    "path": "/screen/87?etat=premiere-partie&theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-derniere-partie-1440",
+    "path": "/screen/87?etat=derniere-partie",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W087-derniere-partieL-1440",
+    "path": "/screen/87?etat=derniere-partie&theme=light",
+    "width": 1440,
+    "height": 1024
   }
 ]

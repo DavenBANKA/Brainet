@@ -484,3 +484,67 @@
   position: relative;
   top: 1px;
 }
+
+/* Variantes */
+.bn-combine-thumbs .bn-create-media {
+  flex: none;
+  width: 100px;
+  height: 72px;
+}
+.bn-combine-organize {
+  height: 864px;
+  overflow: hidden;
+}
+.bn-create-editor__media > .bn-combine-organize__media {
+  height: 320px;
+  flex: none;
+}
+.bn-create--combine .bn-create-status-bar__text,
+.bn-create--combine .bn-create-option__title {
+  white-space: pre-line;
+}
+.bn-combine-thumbs--sm .bn-create-media {
+  width: 88px;
+  height: 64px;
+}
+.bn-combine-thumbs--sm {
+  gap: 8px;
+}
+.bn-combine-memo-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 117px 24px 24px;
+  color: var(--texte-principal);
+}
+.bn-combine-memo-overlay__title {
+  font-size: 32px;
+  line-height: 48px;
+  font-weight: 500;
+}
+.bn-combine-memo-overlay__text {
+  position: relative;
+  top: -1px;
+  left: -0.5px;
+  letter-spacing: 0.05px;
+  font-size: 20px;
+  line-height: 29px;
+  white-space: pre-line;
+}
+
+
+.bn-combine-memo-overlay__list {
+  margin: 29px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 20px;
+  line-height: 29px;
+  font-weight: 500;
+}
+.bn-combine-memo-overlay__list li::before {
+  content: '• ';
+  position: relative;
+  top: -1px;
+}

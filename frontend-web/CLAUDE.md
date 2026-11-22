@@ -84,4 +84,5 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ## Hébergement de test — yann.horyzonshq.tech
 - Mode démo : `src/lib/demo.ts` — actif si `VITE_DEMO_SHA256` est défini au build (SHA-256 de « e-mail en minuscules:mot de passe ») ; la connexion W-003 compare l’empreinte, aucun identifiant en clair dans le dépôt ; jeton `demo-session`, le lancement redirige vers /home.
 - Servi par le projet Docker `brainet-admin` du VPS Hostinger (id 2159704) : service `build-yann` (clone `Daven-frontend`, `frontend-web`, `npm ci && npm run build`) + même Caddy que control.horyzonshq.tech (2e bloc de site, HTTPS auto). Variables GH_TOKEN / DEMO_SHA256 du projet, jamais dans le dépôt.
-- Mise à jour : pousser sur `Daven-frontend` puis `vps_docker_update` du projet `brainet-admin`.
+- **En ligne depuis le 22/11 13h33** (certificat Let’s Encrypt OK, DNS `yann` A/AAAA → VPS, TTL 300). Le projet Traefik `traefik-wrcm` installé d’office par Hostinger (en échec en boucle, il prenait les ports 80/443) a été **arrêté** avec l’accord de Daven — ne pas le relancer, sinon control et yann tombent.
+- Mise à jour : pousser sur `Daven-frontend` puis `vps_docker_update` du projet `brainet-admin` (reconstruit aussi la console admin, ~2 min de coupure).

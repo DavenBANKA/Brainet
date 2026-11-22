@@ -27,6 +27,7 @@ import { Combine } from './screens/combine/Combine'
 import { Profile } from './screens/profile/Profile'
 import { Settings } from './screens/settings/Settings'
 import { Favorites } from './screens/favorites/Favorites'
+import { Referral } from './screens/referral/Referral'
 import { Create } from './screens/create/Create'
 import { Groups } from './screens/groups/Groups'
 import { Communities } from './screens/communities/Communities'
@@ -91,6 +92,9 @@ export default function App() {
       <Route path="/profile/modifier" element={<Private><Profile view="edit" /></Private>} />
       <Route path="/profile/amam" element={<Private><Profile view="other" /></Private>} />
       <Route path="/profile/amam/options" element={<Private><Profile view="options" /></Private>} />
+      <Route path="/settings/parrainage" element={<Private><Referral view="invite" /></Private>} />
+      <Route path="/settings/parrainage/filleuls" element={<Private><Referral view="referrals" /></Private>} />
+      <Route path="/settings/parrainage/remises" element={<Private><Referral view="rewards" /></Private>} />
       <Route path="/favorites" element={<Private><Favorites view="all" /></Private>} />
       <Route path="/favorites/videos" element={<Private><Favorites view="video" /></Private>} />
       <Route path="/favorites/detail" element={<Private><Favorites view="detail" /></Private>} />

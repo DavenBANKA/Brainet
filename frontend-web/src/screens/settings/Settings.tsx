@@ -24,7 +24,7 @@ function SectionNav({ active }: { active?: string }) {
   )
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+export function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="bn-set-group">
       <h2 className="bn-set-group__title">{title}</h2>
@@ -281,6 +281,17 @@ export function Settings({ view, state, variant, theme }: { view: SettingsView; 
         {state === 'vide' ? <StateBlock kind="vide" title="Aucun résultat" text="Essayez un autre mot-clé ou revenez aux paramètres." /> : null}
         {state === 'erreur' ? <StateBlock kind="erreur" title="Cette section n’a pas pu être chargée" text="Les informations et préférences restent conservées." action="Réessayer" large /> : null}
         {state === 'chargement' || state === 'vide' || v?.only ? null : <Body view={view} mods={v?.mods} theme={theme} />}
+      </Workspace>
+    </AppLayout>
+  )
+}
+
+/** Coque des écrans rattachés aux Paramètres (Parrainage, Badge…) : rubriques à gauche, retour + titre, « À savoir ». */
+export function SettingsShell({ category, title, aside, children }: { category: string; title: string; aside: string; children: ReactNode }) {
+  return (
+    <AppLayout section="settings" variant="surface">
+      <Workspace section={<SectionNav active={category} />} header={<Fragment><BackButton /><Title>{title}</Title></Fragment>} aside={{ title: 'À savoir', text: aside }}>
+        {children}
       </Workspace>
     </AppLayout>
   )

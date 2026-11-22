@@ -8267,5 +8267,41 @@
     "path": "/screen/107?etat=lecture-partie&theme=light",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W108-1440",
+    "path": "/screen/108",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W108L-1440",
+    "path": "/screen/108?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W109-1440",
+    "path": "/screen/109",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W109L-1440",
+    "path": "/screen/109?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W110-1440",
+    "path": "/screen/110",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W110L-1440",
+    "path": "/screen/110?theme=light",
+    "width": 1440,
+    "height": 1024
   }
 ]

@@ -17,6 +17,7 @@ import { Combine, type CombineView } from './combine/Combine'
 import { profileStates } from '../data/profile'
 import { variants } from '../data/variants'
 import { Favorites } from './favorites/Favorites'
+import { Referral } from './referral/Referral'
 import { favStates, type FavoritesView } from '../data/favorites'
 import { Profile, type ProfileView } from './profile/Profile'
 import { Settings } from './settings/Settings'
@@ -207,6 +208,9 @@ export const screens: Record<number, ScreenEntry> = {
   105: { title: 'Favoris', component: () => <Favorites view="all" />, states: favScreenStates('all') },
   106: { title: 'Favoris vidéo', component: () => <Favorites view="video" />, states: favScreenStates('video') },
   107: { title: 'Détail favori', component: () => <Favorites view="detail" />, states: favScreenStates('detail') },
+  108: { title: 'Parrainage', component: () => <Referral view="invite" /> },
+  109: { title: 'Vos filleuls', component: () => <Referral view="referrals" /> },
+  110: { title: 'Vos remises', component: () => <Referral view="rewards" /> },
   96: { title: 'Activité', component: () => <Profile view="activity" />, states: proStates('activity') },
 }
 

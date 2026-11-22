@@ -14,8 +14,8 @@ export type Person = {
 }
 
 export const people = {
-  camille: { id: 'camille', name: 'Camille Laurent', firstName: 'Camille', handle: 'camille.l', verified: true, sizes: [36, 48, 52] },
-  ama: { id: 'ama', name: 'Ama Mensah', firstName: 'Ama', handle: 'amam', verified: true, sizes: [32, 36, 42, 44, 52, 88] },
+  camille: { id: 'camille', name: 'Camille Laurent', firstName: 'Camille', handle: 'camille.l', verified: true, sizes: [36, 48, 52, 120] },
+  ama: { id: 'ama', name: 'Ama Mensah', firstName: 'Ama', handle: 'amam', verified: true, sizes: [32, 36, 42, 44, 52, 88, 120] },
   lea: { id: 'lea', name: 'Léa Martin', firstName: 'Léa', handle: 'lea.m', sizes: [32, 36, 38, 42, 52] },
   malik: { id: 'malik', name: 'Malik Diallo', firstName: 'Malik', handle: 'malik.d', sizes: [32, 36, 38, 52] },
   sofia: { id: 'sofia', name: 'Sofia Rossi', firstName: 'Sofia', handle: 'sofia.r', sizes: [32, 36, 52] },

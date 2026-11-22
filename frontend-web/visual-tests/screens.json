@@ -5411,5 +5411,113 @@
     "path": "/screen/87?etat=derniere-partie&theme=light",
     "width": 1440,
     "height": 1024
+  },
+  {
+    "id": "W088-1440",
+    "path": "/screen/88",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W088L-1440",
+    "path": "/screen/88?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W089-1440",
+    "path": "/screen/89",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W089L-1440",
+    "path": "/screen/89?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W090-1440",
+    "path": "/screen/90",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W090L-1440",
+    "path": "/screen/90?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W091-1440",
+    "path": "/screen/91",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W091L-1440",
+    "path": "/screen/91?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W092-1440",
+    "path": "/screen/92",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W092L-1440",
+    "path": "/screen/92?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W093-1440",
+    "path": "/screen/93",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W093L-1440",
+    "path": "/screen/93?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W094-1440",
+    "path": "/screen/94",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W094L-1440",
+    "path": "/screen/94?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W095-1440",
+    "path": "/screen/95",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W095L-1440",
+    "path": "/screen/95?theme=light",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W096-1440",
+    "path": "/screen/96",
+    "width": 1440,
+    "height": 1024
+  },
+  {
+    "id": "W096L-1440",
+    "path": "/screen/96?theme=light",
+    "width": 1440,
+    "height": 1024
   }
 ]

@@ -1,0 +1,795 @@
+/* ───────── Profils & activité (W-088 → W-096) ─────────
+ * « Espace de travail — grille 12 colonnes » : p 32 × 24, gap 32 ;
+ * contenu principal (flex 1, gap 28) + « Contexte et aide » 220 px (pt 80, gap 24). */
+.bn-app--surface .bn-main:has(.bn-pro) {
+  padding: 32px 24px;
+}
+
+.bn-pro {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  height: calc(100vh - 64px);
+}
+
+.bn-pro p,
+.bn-pro h1,
+.bn-pro h2,
+.bn-pro h3 {
+  margin: 0;
+}
+
+:where(.bn-pro) button {
+  font: inherit;
+  color: inherit;
+}
+
+.bn-pro__main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  height: 100%;
+}
+
+.bn-pro__header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.bn-pro__title {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  color: var(--texte-principal);
+}
+
+.bn-pro__body {
+  /* « Corps défilant » : défile sous l’en-tête, sans barre visible (comme le Figma). */
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.bn-pro__body > * {
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.bn-pro__body > .bn-pro-btn {
+  align-self: flex-start;
+}
+
+.bn-pro-hbtn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--texte-principal);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Colonne « Contexte et aide » */
+.bn-pro__aside {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 24px;
+  width: 220px;
+  padding-top: 80px;
+}
+
+.bn-pro__aside-title,
+.bn-pro__aside-text {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bn-pro__aside-title {
+  font-weight: 500;
+  color: var(--texte-principal);
+}
+
+.bn-pro__aside-text,
+.bn-pro__aside-foot {
+  color: var(--texte-secondaire);
+}
+
+.bn-pro__aside-foot {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* « Ligne de réglage » : min 52, py 8, gap 16 ; libellé 15 / 1,4 ; chevron 16 */
+.bn-pro-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 0;
+  color: var(--texte-principal);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.bn-pro-row svg {
+  flex-shrink: 0;
+}
+
+.bn-pro-row__label {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.bn-pro-row.is-danger .bn-pro-row__label {
+  color: var(--etat-erreur);
+}
+
+/* Onglets et filtres */
+.bn-pro-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bn-pro-tab {
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--texte-secondaire);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.bn-pro-tab.is-active {
+  font-weight: 500;
+  color: var(--texte-principal);
+  background: var(--etat-selection);
+}
+
+/* Grille de contenus : rangées de 3 tuiles (gap 16), rangées espacées de 24 */
+.bn-pro-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bn-pro-grid__row {
+  display: flex;
+  gap: 16px;
+}
+
+.bn-pro-tile {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  height: 220px;
+}
+
+.bn-pro-tile__media,
+.bn-pro-tile__memo {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.bn-pro-tile__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bn-pro-tile__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 28px;
+  padding-left: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+  color: var(--immersif-texte);
+  background: var(--immersif-fond);
+}
+
+.bn-pro-tile__memo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0 0 14px;
+  color: var(--texte-principal);
+  background: var(--surface-fond);
+}
+
+.bn-pro-tile__type {
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-tile__excerpt {
+  width: 240px;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.bn-pro-tile__read,
+.bn-pro-tile__detail {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-tile__title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--texte-principal);
+}
+
+/* Identité publique */
+.bn-pro-id {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bn-pro-id__official {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+}
+
+.bn-pro-id__row {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  height: 128px;
+}
+
+.bn-pro-id__avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.bn-pro-id__names {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 70px;
+}
+
+.bn-pro-id__name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 32px;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 32px;
+  color: var(--texte-principal);
+}
+
+.bn-pro-id__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--texte-principal);
+}
+
+.bn-pro-id__handle {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-id__moment {
+  position: absolute;
+  top: 92px;
+  left: 88px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.bn-pro-id__moment span {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding-top: 1px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--texte-principal);
+  text-align: center;
+  background: var(--surface-fond);
+  border: 1px solid var(--contour-18);
+  border-radius: 50%;
+}
+
+.bn-pro-id__bio {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-id__stats {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--texte-principal);
+  white-space: pre-wrap;
+}
+
+.bn-pro-id__actions {
+  display: flex;
+  height: 44px;
+}
+
+.bn-pro-id__main {
+  width: 140px;
+  height: 44px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--action-texte);
+  background: var(--action-fond);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.bn-pro-id__links {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--texte-secondaire);
+  white-space: pre-wrap;
+}
+
+.bn-pro-id__desc,
+.bn-pro-note {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-id__more {
+  display: flex;
+}
+
+/* Boutons principal / secondaire (h 44, r 12, 14 medium) */
+.bn-pro-btn {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+  color: var(--texte-principal);
+  white-space: nowrap;
+  background: none;
+  border: 1px solid var(--contour-18);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.bn-pro-btn.is-primary {
+  color: var(--action-texte);
+  background: var(--action-fond);
+  border: 0;
+}
+
+.bn-pro-more {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--texte-secondaire);
+  text-decoration: none;
+}
+
+/* Champ à label permanent */
+.bn-pro-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bn-pro-field__label {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-field__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  padding: 11px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--texte-principal);
+  resize: none;
+  background: var(--surface-fond);
+  border: 1px solid var(--contour-18);
+  border-radius: 8px;
+  outline: none;
+}
+
+.bn-pro-field__input.is-tall {
+  height: 130px;
+}
+
+.bn-pro-field__help {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--texte-secondaire);
+}
+
+/* Liste des membres */
+.bn-pro-members {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bn-pro-member {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  height: 92px;
+}
+
+.bn-pro-member__avatar {
+  flex-shrink: 0;
+  margin-right: 4px;
+  object-fit: cover;
+  border-radius: 24px;
+}
+
+.bn-pro-member__id {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin-right: 4px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-member__name {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--texte-principal);
+}
+
+.bn-pro-member__handle {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.bn-pro-member__sub {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bn-pro-member__void {
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-pro-pill {
+  flex-shrink: 0;
+  width: 118px;
+  height: 44px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--action-texte);
+  background: var(--action-fond);
+  border: 0;
+  border-radius: 22px;
+  cursor: pointer;
+}
+
+/* Sections à lignes de réglage */
+.bn-pro-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bn-pro-section__title {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+  color: var(--texte-principal);
+}
+
+/* Modifier le profil */
+.bn-pro-account {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.bn-pro-account img {
+  border-radius: 50%;
+}
+
+.bn-pro-account__name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--texte-principal);
+}
+
+.bn-pro-account__handle {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-form {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.bn-pro-preview {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 12px;
+  width: 180px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-preview__name {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--texte-principal);
+}
+
+.bn-pro-preview__bio {
+  color: var(--texte-principal);
+}
+
+.bn-pro-preview__note {
+  font-size: 12px;
+}
+
+.bn-pro-fields {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.bn-pro-form__actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* « Accès paramètres et infobulle » (W-095) : colonne de 110 px, gap 8 ; infobulle p 8, r 6, 12 px. */
+.bn-pro-hint-wrap {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+  width: 110px;
+}
+
+.bn-pro-hbtn.is-focus {
+  box-shadow: inset 0 0 0 2px var(--texte-principal);
+}
+
+.bn-pro-hint {
+  padding: 7px;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--texte-principal);
+  white-space: nowrap;
+  background: var(--surface-fond);
+  border: 1px solid var(--contour-18);
+  border-radius: 6px;
+}
+
+/* Activité */
+.bn-pro-notifs {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bn-pro-notif {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.bn-pro-notif img {
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.bn-pro-notif__text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--texte-principal);
+}
+
+.bn-pro-notif__time {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-notif__dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--texte-principal);
+  border-radius: 50%;
+}
+
+/* Sous 1148 px : colonne d’aide masquée ; téléphone : une colonne. */
+@media (max-width: 1147px) {
+  .bn-pro__aside {
+    display: none;
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-pro {
+    height: auto;
+  }
+
+  .bn-pro__body {
+    overflow: visible;
+  }
+
+  .bn-app--surface .bn-main:has(.bn-pro) {
+    padding: 20px 16px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .bn-pro-grid__row {
+    flex-wrap: wrap;
+  }
+
+  .bn-pro-tile {
+    flex-basis: calc(50% - 8px);
+  }
+
+  .bn-pro-form {
+    flex-direction: column;
+  }
+
+  .bn-pro-fields,
+  .bn-pro-preview {
+    flex: none;
+    width: 100%;
+  }
+
+  .bn-pro-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bn-pro-id__row {
+    gap: 16px;
+    height: 96px;
+  }
+
+  .bn-pro-id__avatar {
+    width: 88px;
+    height: 88px;
+  }
+
+  .bn-pro-id__moment {
+    top: 60px;
+    left: 56px;
+  }
+
+  .bn-pro-id__names {
+    min-width: 0;
+    height: auto;
+  }
+
+  .bn-pro-id__name {
+    height: auto;
+    font-size: 22px;
+    line-height: 27px;
+  }
+
+  .bn-pro-notif {
+    flex-wrap: wrap;
+  }
+
+  .bn-pro-notif__text {
+    flex-basis: calc(100% - 86px);
+  }
+
+  .bn-pro-notif .bn-pro-btn {
+    margin-left: 64px;
+  }
+
+  .bn-pro-notif {
+    position: relative;
+  }
+
+  .bn-pro-notif__dot {
+    position: absolute;
+    top: 21px;
+    left: -11px;
+  }
+
+  .bn-pro-member .bn-pro-pill:first-of-type {
+    display: none;
+  }
+}
+
+.bn-pro-tile__memo svg {
+  color: var(--texte-secondaire);
+}
+
+/* Navigation des frames W-088 → W-096 : « Logo officiel intact » (carré, object-contain) : marque à 47 px de large. */
+.bn-app:has(.bn-pro) .bn-nav__logo {
+  background-size: 47px auto;
+}

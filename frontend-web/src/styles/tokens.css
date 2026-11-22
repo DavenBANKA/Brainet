@@ -23,6 +23,9 @@
   --etat-succes: #8ce0b0;
   --etat-avertissement: #f4ca7a;
   --logo: url('/brand/logo-blanc.png');
+  /* Couleurs immersives : identiques dans les deux thèmes (pastilles sur média). */
+  --immersif-fond: #000000;
+  --immersif-texte: #ffffff;
 }
 
 [data-theme='light'] {

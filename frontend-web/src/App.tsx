@@ -24,6 +24,7 @@ import { Reels } from './screens/reels/Reels'
 import { Messages } from './screens/messages/Messages'
 import { MessageViewer } from './screens/messages/MessageViewer'
 import { Combine } from './screens/combine/Combine'
+import { Profile } from './screens/profile/Profile'
 import { Create } from './screens/create/Create'
 import { Groups } from './screens/groups/Groups'
 import { Communities } from './screens/communities/Communities'
@@ -81,6 +82,14 @@ export default function App() {
       <Route path="/messages/groupes/:id/parametres" element={<Private><Groups view="settings" /></Private>} />
       <Route path="/messages/groupes/:id/quitter" element={<Private><Groups view="leave" /></Private>} />
       <Route path="/messages/communautes" element={<Private><Communities /></Private>} />
+      <Route path="/profile" element={<Private><Profile view="me" /></Private>} />
+      <Route path="/profile/contenus" element={<Private><Profile view="contents" /></Private>} />
+      <Route path="/profile/abonnes" element={<Private><Profile view="followers" /></Private>} />
+      <Route path="/profile/abonnements" element={<Private><Profile view="following" /></Private>} />
+      <Route path="/profile/modifier" element={<Private><Profile view="edit" /></Private>} />
+      <Route path="/profile/amam" element={<Private><Profile view="other" /></Private>} />
+      <Route path="/profile/amam/options" element={<Private><Profile view="options" /></Private>} />
+      <Route path="/notifications" element={<Private><Profile view="activity" /></Private>} />
       <Route path="/combine" element={<Private><Combine view="intro" /></Private>} />
       <Route path="/combine/ajouter" element={<Private><Combine view="add" /></Private>} />
       <Route path="/combine/post" element={<Private><Combine view="post" /></Private>} />

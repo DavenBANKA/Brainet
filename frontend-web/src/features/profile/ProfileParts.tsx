@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import { ArrowLeft as ArrowLeftIcon, ChevronRight, CircleHelp, Ellipsis as EllipsisIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { rowAvatar, tileImage, type Tile } from '../../data/profile'
+import { profileStates, rowAvatar, tileImage, type Tile } from '../../data/profile'
 import { Icon } from '../../ui/Icon'
 
 /** « Espace de travail — grille 12 colonnes » : contenu principal + colonne « Contexte et aide » (220 px). */
@@ -142,7 +142,7 @@ export function Btn({ children, primary, width }: { children: ReactNode; primary
   )
 }
 
-export type ProfileState = 'chargement' | 'vide' | 'erreur'
+export type ProfileState = (typeof profileStates)[number]
 
 /** « État · Chargement / Vide / Erreur » (py 16, gap 12) en tête du « Corps défilant ». */
 export function StateBlock({ kind, title, text, action, plain, large }: { kind: ProfileState; title: string; text: string; action?: string; plain?: boolean; large?: boolean }) {

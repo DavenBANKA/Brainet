@@ -246,8 +246,6 @@ function State({ view, state }: { view: ProfileView; state: ProfileState }) {
   )
 }
 
-export const profileStates: ProfileState[] = ['chargement', 'vide', 'erreur']
-
 /** Profils & activité (W-088 → W-096) ; `state` = états cœur (C / D / E). */
 export function Profile({ view, state }: { view: ProfileView; state?: ProfileState }) {
   return (

@@ -32,3 +32,6 @@ export const activity = [
 
 export const activityTabs = ['Tout', 'Interactions', 'Abonnements', 'Mentions', 'Messages', 'Groupes', 'Communautés', 'Parrainage et badge', 'Sécurité']
 export const profileTabs = ['Publications', 'Reels', 'Combinés', 'Identifications']
+
+/** États cœur des écrans W-088 → W-096 (`?etat=`). */
+export const profileStates = ['chargement', 'vide', 'erreur'] as const

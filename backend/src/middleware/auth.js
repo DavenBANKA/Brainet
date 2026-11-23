@@ -26,10 +26,20 @@ function extractToken(req) {
 /** Vérifie le token et pose req.user, ou renvoie null si invalide. */
 async function resolveUser(token) {
   // 1. JWT interne (org / admin / étudiant email-mot de passe).
+  let internal = null;
   try {
-    return jwt.verify(token, JWT_SECRET);
+    internal = jwt.verify(token, JWT_SECRET);
   } catch {
     /* pas un JWT interne valide → on tente Firebase */
+  }
+  if (internal) {
+    // Session membre révoquée (appareil déconnecté, mot de passe réinitialisé…).
+    // (les tokens admin portent aussi un `sid`, vérifié par le module admin)
+    if (internal.sid && internal.role === 'student' && !internal.admin) {
+      const { isSessionActive } = await import('../modules/member/sessions.js');
+      if (!(await isSessionActive(internal.sid))) throw Object.assign(new Error('Session révoquée'), { code: 'session-revoked' });
+    }
+    return internal;
   }
   // 2. ID token Firebase (vérifié via le SDK admin).
   const decoded = await verifyFirebaseToken(token);

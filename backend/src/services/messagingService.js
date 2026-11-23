@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { shouldNotify } from '../modules/member/policy.js';
 import { notifyStudentPush } from './pushNotificationService.js';
 
 /** Colonnes réelles de `students` (pas de colonne `name` en base). */
@@ -260,7 +261,9 @@ export const messagingService = {
 
             const recipient = participants?.find(p => String(p.user_id) !== String(senderId));
 
-            if (recipient && recipient.user_type === 'student') {
+            const notify = recipient && recipient.user_type === 'student'
+                && (await shouldNotify(recipient.user_id, 'direct_message', { actorId: senderId, conversationId }));
+            if (notify) {
                 const senderProf =
                     senderType === 'organization'
                         ? await resolveOrganizationProfile(senderId)

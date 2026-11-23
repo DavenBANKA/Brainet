@@ -2,6 +2,9 @@ import { supabase } from '../config/supabase.js';
 import { studentService } from './studentService.js';
 import { notifyStudentPush } from './pushNotificationService.js';
 import { moderateContent, analyzeSentiment } from './ollamaService.js';
+import { filterPostsForViewer, shouldNotify, postAlertSubscribers } from '../modules/member/policy.js';
+import { gateNewFollow } from '../modules/member/follow.js';
+import { groupPostStatus } from '../modules/member/groups.js';
 
 export const socialService = {
     // === READ ===
@@ -20,6 +23,13 @@ export const socialService = {
             const isGlobalDiscovery = !profileUserId && !groupId && Number(offset) === 0;
             const fetchLimit = limit; // exact — pas de pool élargi
 
+            // Ordre du fil choisi par les responsables du groupe (« Ordre du fil »).
+            let popularFirst = false;
+            if (groupId) {
+                const { data: grp } = await supabase.from('organization_groups').select('feed_order').eq('id', groupId).maybeSingle();
+                popularFirst = grp?.feed_order === 'popular';
+            }
+
             // Requête de base
             let query = supabase
                 .from('social_posts')
@@ -34,7 +44,9 @@ export const socialService = {
                 `)
                 .is('deleted_at', null)
                 .not('media_url', 'ilike', '%parentAlbumId%')
-                .not('media_url', 'ilike', '%frontendAlbumId%')
+                .not('media_url', 'ilike', '%frontendAlbumId%');
+            if (popularFirst) query = query.order('likes_count', { ascending: false }).order('comments_count', { ascending: false });
+            query = query
                 .order('created_at', { ascending: false })
                 .range(offset, offset + fetchLimit - 1);
 
@@ -95,7 +107,7 @@ export const socialService = {
             // Pas de shuffle — ordre chronologique pour garantir que tous les posts sont vus
             posts = posts.slice(0, limit);
 
-            return this._enrichPosts(posts, viewerId, viewerType, { feedGroupId: groupId || null });
+            return this._enrichPosts(posts, viewerId, viewerType, { feedGroupId: groupId || null, profileView: Boolean(profileUserId) });
         } catch (err) {
             console.error("Internal socialService error:", err);
             return [];
@@ -136,7 +148,10 @@ export const socialService = {
     },
 
     async _enrichPosts(posts, viewerId, viewerType, enrichOptions = {}) {
-        const { feedGroupId = null, skipGroupFilter = false } = enrichOptions;
+        const { feedGroupId = null, skipGroupFilter = false, profileView = false } = enrichOptions;
+
+        // 0. Blocages, comptes privés, publications masquées, sourdines, posts en attente.
+        posts = await filterPostsForViewer(posts, viewerId, { profileView });
 
         // 1. Fetch all likes, favorites, and group memberships for this viewer
         let likedPostIds = new Set();
@@ -432,6 +447,9 @@ export const socialService = {
                 }
             }
             insertData.group_id = groupId;
+            // Groupe archivé : refus ; validation des publications : statut « pending ».
+            const status = await groupPostStatus(groupId, authorId);
+            if (status !== 'published') insertData.moderation_status = status;
         }
 
         // Ajouter la localisation si présente
@@ -493,6 +511,18 @@ export const socialService = {
             .single();
 
         if (error) throw error;
+
+        // Alertes « Notifications » activées sur le profil de l'auteur (hors posts en attente).
+        if (authorType === 'student' && (data.moderation_status || 'published') === 'published') {
+            postAlertSubscribers(authorId).then(async (subscribers) => {
+                if (!subscribers.length) return;
+                const author = await this._fetchAuthorProfile(authorId, 'student').catch(() => null);
+                const label = mediaType === 'reel' ? 'un Reel' : mediaType === 'moment' ? 'un Moment' : 'une publication';
+                for (const memberId of subscribers) {
+                    await this._createNotification(memberId, 'new_post', 'Nouvelle publication', `${author?.name || 'Un compte que vous suivez'} a partagé ${label}.`, authorId, data.id, 'post');
+                }
+            }).catch((err) => console.warn('[alertes de publication]', err.message));
+        }
 
         // Enrichir le post avec les données de l'auteur avant de le retourner
         const enrichedPosts = await this._enrichPosts([data], authorId, authorType);
@@ -848,6 +878,19 @@ export const socialService = {
             return { followed: false, ...(await statsPayload()) };
         }
 
+        // Blocages, « Qui peut vous suivre » et comptes privés (demande à approuver).
+        if (ftype === 'student' && ttype === 'student') {
+            const gate = await gateNewFollow(fid, tid);
+            if (gate) {
+                if (gate.status === 'requested') {
+                    const followerName = [gate.follower.first_name, gate.follower.last_name].filter(Boolean).join(' ') || 'Un membre';
+                    await this._createNotification(gate.target.id, 'follow_request', 'Demande d’abonnement', `${followerName} souhaite vous suivre.`, String(gate.follower.id), gate.requestId, 'follow_request');
+                }
+                const { followed, requested, status, requestId } = gate;
+                return { followed, requested, status, requestId, ...(await statsPayload()) };
+            }
+        }
+
         const { error: insErr } = await supabase.from('social_follows').insert({
             follower_id: fid,
             follower_type: ftype,
@@ -972,6 +1015,9 @@ export const socialService = {
     // Helper technique pour crÉ©er une notification
     async _createNotification(recipientId, type, title, message, actorId = null, resourceId = null, resourceType = null) {
         try {
+            // Réglages de notification du destinataire, blocages, sourdine de groupe.
+            const groupId = resourceType === 'group' ? resourceId : null;
+            if (!(await shouldNotify(recipientId, type, { actorId, groupId }))) return false;
             const { error } = await supabase
                 .from('student_notifications')
                 .insert({

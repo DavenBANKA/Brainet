@@ -1,4 +1,5 @@
 import { supabase } from '../../config/supabase.js';
+import { revokeSessions, deviceLabel } from '../member/sessions.js';
 import { parsePeriod } from './validation.js';
 
 function fail(error) {
@@ -353,7 +354,38 @@ export const adminService = {
     const { data, error } = await supabase.from('students').update({ status, restriction_until: until }).eq('id', id).select('id,status,restriction_until').single();
     fail(error);
     await audit({ adminId, action: `user.${status}`, targetType: 'user', targetId: id, reason, metadata: { durationHours } });
+    // Compte suspendu : tous ses appareils sont déconnectés.
+    if (status === 'suspended') await revokeSessions(id, { reason: 'admin_suspension' }).catch(() => 0);
     return data;
+  },
+
+  /** Sécurité et relations d'un membre (vue support / modération). */
+  async userSafety(id) {
+    const count = async (table, column, value, extra = (q) => q) => {
+      const { count: n, error } = await extra(supabase.from(table).select('*', { count: 'exact', head: true }).eq(column, value));
+      return error ? null : n || 0;
+    };
+    const { data: student, error } = await supabase.from('students').select('id, is_private, deletion_requested_at, deletion_scheduled_for').eq('id', id).maybeSingle();
+    fail(error);
+    if (!student) { const e = new Error('Membre introuvable'); e.status = 404; throw e; }
+    const { data: sessions } = await supabase.from('member_sessions').select('id, user_agent, ip, created_at, last_seen_at').eq('member_id', id).is('revoked_at', null).order('last_seen_at', { ascending: false });
+    return {
+      isPrivate: Boolean(student.is_private),
+      deletion: student.deletion_scheduled_for ? { requestedAt: student.deletion_requested_at, scheduledFor: student.deletion_scheduled_for } : null,
+      sessions: (sessions || []).map((s) => ({ id: s.id, device: deviceLabel(s.user_agent), ip: s.ip, createdAt: s.created_at, lastSeenAt: s.last_seen_at })),
+      blocksMade: await count('member_blocks', 'member_id', id),
+      blockedBy: await count('member_blocks', 'blocked_id', id),
+      reportsMade: await count('moderation_reports', 'reporter_id', id),
+      reportsReceived: await count('moderation_reports', 'target_id', id, (q) => q.eq('target_type', 'profile')),
+      pendingFollowRequests: await count('social_follow_requests', 'target_id', id, (q) => q.eq('status', 'pending')),
+    };
+  },
+
+  /** Déconnecte tous les appareils d'un membre. */
+  async revokeUserSessions({ id, reason, adminId }) {
+    const revoked = await revokeSessions(id, { reason: 'admin' });
+    await audit({ adminId, action: 'user.sessions.revoke', targetType: 'user', targetId: id, reason, metadata: { revoked } });
+    return { revoked };
   },
 
   groups(pagination) { return page('organization_groups', pagination, (q) => q.in('type', ['private', 'closed'])); },

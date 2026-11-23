@@ -4,6 +4,7 @@ import { supabase } from '../../config/supabase.js';
 import { generateToken, authenticateToken } from '../../middleware/auth.js';
 import { accessCodeService } from '../../services/accessCodeService.js';
 import { verifyFirebaseToken } from '../../platform/firebaseAdmin.js';
+import { issueMemberToken, revokeSessions } from '../member/sessions.js';
 
 const router = express.Router();
 
@@ -40,10 +41,9 @@ router.post('/google', async (req, res) => {
     }
 
     const studentId = student.uid || student.id;
-    const token = generateToken(studentId, student.email, 'student', {
-      emailVerified: firebaseUser.email_verified === true,
-      authProvider: 'google',
-      firebaseUid: firebaseUser.uid,
+    const token = await issueMemberToken(req, student, {
+      userId: studentId,
+      claims: { emailVerified: firebaseUser.email_verified === true, authProvider: 'google', firebaseUid: firebaseUser.uid },
     });
     return res.json({
       token,
@@ -160,7 +160,7 @@ router.post('/register', async (req, res) => {
     if (error) throw error;
 
     // GÉ©nÉ©rer un token JWT
-    const token = generateToken(student.id, student.email, 'student');
+    const token = await issueMemberToken(req, student);
 
     res.status(201).json({
       message: 'Compte crÉ©É© avec succÉ¨s',
@@ -204,7 +204,7 @@ router.post('/unified-login', async (req, res) => {
       const isPasswordValid = await bcrypt.compare(password, student.password_hash);
 
       if (isPasswordValid) {
-        const token = generateToken(student.id, student.email, 'student');
+        const token = await issueMemberToken(req, student);
 
         return res.json({
           userType: 'student',
@@ -336,7 +336,7 @@ router.post('/login', async (req, res) => {
     }
 
     // GÉ©nÉ©rer un token JWT
-    const token = generateToken(student.id, student.email, 'student');
+    const token = await issueMemberToken(req, student);
 
     res.json({
       message: 'Connexion rÉ©ussie',
@@ -403,8 +403,12 @@ router.post('/change-password', authenticateToken, async (req, res) => {
       return res.status(400).json({ error: 'Mot de passe actuel et nouveau mot de passe requis' });
     }
 
-    if (newPassword.length < 6) {
-      return res.status(400).json({ error: 'Le nouveau mot de passe doit contenir au moins 6 caractères' });
+    const minLength = userType === 'organization' ? 6 : 8;
+    if (newPassword.length < minLength) {
+      return res.status(400).json({ error: `Le nouveau mot de passe doit contenir au moins ${minLength} caractères` });
+    }
+    if (newPassword === currentPassword) {
+      return res.status(400).json({ error: 'Choisissez un mot de passe différent de l’actuel' });
     }
 
     const table = userType === 'organization' ? 'organizations' : 'students';
@@ -435,7 +439,11 @@ router.post('/change-password', authenticateToken, async (req, res) => {
 
     if (updateError) throw updateError;
 
-    res.json({ message: 'Mot de passe mis à jour avec succès' });
+    // Par sécurité, les autres appareils du membre sont déconnectés.
+    let otherSessionsRevoked = 0;
+    if (table === 'students') otherSessionsRevoked = await revokeSessions(userId, { except: req.user.sid || null, reason: 'password_change' }).catch(() => 0);
+
+    res.json({ message: 'Mot de passe mis à jour avec succès', otherSessionsRevoked });
   } catch (error) {
     console.error('Change password error:', error);
     res.status(500).json({ error: error.message });

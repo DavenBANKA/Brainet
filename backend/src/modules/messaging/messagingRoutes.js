@@ -2,6 +2,8 @@ import express from 'express';
 import { messagingService } from '../../services/messagingService.js';
 import { authenticateToken } from '../../middleware/auth.js';
 import { resolveCallerIds } from '../../platform/identity.js';
+import { assertAudience, assertNotBlocked } from '../member/policy.js';
+import { otherParticipants, findConversationBetween, assertMomentReply } from '../member/messagesRoutes.js';
 
 const router = express.Router();
 
@@ -63,17 +65,22 @@ router.get('/messages/:conversationId', async (req, res) => {
 // Envoyer un message
 router.post('/messages', async (req, res) => {
     try {
-        const { conversationId, senderId, senderType, content, mediaType, mediaUrl } = req.body;
+        const { conversationId, senderId, senderType, content, mediaType, mediaUrl, replyToMomentId } = req.body;
         const callerIds = await resolveCallerIds(req);
         if (!callerIds.has(String(senderId))) {
             return res.status(403).json({ error: 'Vous ne pouvez pas envoyer un message sous une autre identité.' });
         }
         const memberId = await requireConversationMember(req, res, conversationId, senderId);
         if (!memberId) return;
+        // Blocage entre les deux membres (réglage « Comptes bloqués »).
+        const others = await otherParticipants(conversationId, senderId);
+        for (const other of others) await assertNotBlocked(senderId, other, 'Vous ne pouvez pas écrire à ce membre.');
+        // Réponse à un Moment : « Qui peut répondre à vos Moments ».
+        if (replyToMomentId) await assertMomentReply(replyToMomentId, senderId);
         const message = await messagingService.sendMessage(conversationId, senderId, senderType, content, mediaType, mediaUrl);
         res.status(201).json(message);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message, ...(error.code && { code: error.code }) });
     }
 });
 
@@ -103,10 +110,16 @@ router.post('/conversations/init', async (req, res) => {
         if (!callerIds.has(String(userId1))) {
             return res.status(403).json({ error: 'Vous ne pouvez pas créer une conversation sous une autre identité.' });
         }
+        if ((type2 || 'student') === 'student' && (type1 || 'student') === 'student') {
+            await assertNotBlocked(userId1, userId2, 'Vous ne pouvez pas écrire à ce membre.');
+            // « Qui peut vous envoyer un message » — sauf conversation déjà existante.
+            const existing = await findConversationBetween(userId1, userId2);
+            if (!existing) await assertAudience(userId2, userId1, 'message', 'Ce membre ne reçoit pas de messages de votre part.');
+        }
         const conversationId = await messagingService.getOrCreateConversation(userId1, type1, userId2, type2);
         res.json({ conversationId });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message, ...(error.code && { code: error.code }) });
     }
 });
 

@@ -57,6 +57,7 @@ import { registerSocialRoutes } from './modules/social/index.js';
 import { registerMessagingRoutes } from './modules/messaging/index.js';
 import { registerSeoRoutes } from './modules/seo/index.js';
 import { registerAdminRoutes } from './modules/admin/index.js';
+import { registerMemberRoutes } from './modules/member/index.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
 import pushRoutes from './routes/pushRoutes.js';
@@ -72,6 +73,7 @@ app.get('/api', (req, res) => {
   res.json({ status: 'OK', message: 'Brainet API', version: '1.0.0' });
 });
 
+registerMemberRoutes(app);
 registerIdentityRoutes(app);
 registerAiRoutes(app);
 registerSocialRoutes(app);

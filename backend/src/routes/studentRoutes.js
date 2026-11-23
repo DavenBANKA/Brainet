@@ -5,7 +5,9 @@ import { organizationService } from '../services/organizationService.js';
 import { supabase } from '../config/supabase.js';
 import { localPartFromEmail } from '../utils/nameFromEmail.js';
 import { protectMutations, assertSelf } from '../platform/identity.js';
-import { authenticateToken } from '../middleware/auth.js';
+import { authenticateToken, optionalAuth } from '../middleware/auth.js';
+import { assertAudience, assertNotBlocked } from '../modules/member/policy.js';
+import { purgeStudent } from '../modules/member/account.js';
 
 const router = express.Router();
 
@@ -441,11 +443,21 @@ router.post('/:studentId/groups/:groupId/members', async (req, res) => {
     const { studentId, groupId } = req.params;
     await assertSelf(req, studentId);
     const { email, studentUid } = req.body || {};
+    // « Qui peut vous ajouter à un groupe » et blocages.
+    let target = studentUid || null;
+    if (!target && email) {
+      const { data: byEmail } = await supabase.from('students').select('id').eq('email', String(email).trim().toLowerCase()).maybeSingle();
+      target = byEmail?.id || null;
+    }
+    if (target) {
+      await assertNotBlocked(studentId, target, 'Vous ne pouvez pas ajouter ce membre.');
+      await assertAudience(target, studentId, 'group_add', 'Ce membre n’accepte pas d’être ajouté à un groupe par vous.');
+    }
     const result = await studentService.addClosedGroupMember(studentId, groupId, { email, studentUid });
     res.status(201).json(result);
   } catch (error) {
-    const status = /Seul l’administrateur|uniquement les groupes privés/.test(error.message) ? 403 : 400;
-    res.status(status).json({ error: error.message });
+    const status = error.status || (/Seul l’administrateur|uniquement les groupes privés/.test(error.message) ? 403 : 400);
+    res.status(status).json({ error: error.message, ...(error.code && { code: error.code }) });
   }
 });
 
@@ -650,7 +662,7 @@ router.delete('/:studentId/notifications/:notificationId', async (req, res) => {
 // --- SEARCH ---
 
 // Simple user search (for @mentions)
-router.get('/search', async (req, res) => {
+router.get('/search', optionalAuth, async (req, res) => {
   try {
     const { q } = req.query;
 
@@ -658,17 +670,29 @@ router.get('/search', async (req, res) => {
       return res.json([]);
     }
 
-    const searchTerm = q.trim().toLowerCase();
+    // Pas de recherche ni d'affichage par e-mail (donnée privée) ; caractères de filtre neutralisés.
+    const searchTerm = q.trim().toLowerCase().replace(/[%,()*\\]/g, '').slice(0, 60);
+    if (!searchTerm) return res.json([]);
 
     const { data, error } = await supabase
       .from('students')
-      .select('id, first_name, last_name, email, avatar_url')
-      .or(`first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`)
-      .limit(10);
+      .select('id, uid, first_name, last_name, avatar_url, settings')
+      .or(`first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%`)
+      .limit(20);
 
     if (error) throw error;
 
-    res.json(data || []);
+    // « Qui peut vous mentionner » et blocages, pour le membre connecté.
+    const viewerId = req.user?.userId || null;
+    const allowed = [];
+    for (const s of data || []) {
+      try {
+        await assertAudience(s.id, viewerId, 'mention');
+        allowed.push({ id: s.id, first_name: s.first_name, last_name: s.last_name, avatar_url: s.avatar_url, username: s.settings?.username || null });
+      } catch { /* masqué */ }
+      if (allowed.length >= 10) break;
+    }
+    res.json(allowed);
   } catch (error) {
     console.error('Error searching students:', error);
     res.status(500).json({ error: error.message });
@@ -827,7 +851,7 @@ router.delete('/:uid/account', async (req, res) => {
     const { data: student, error: findErr } = await supabase
       .from('students')
       .select('uid, id, email')
-      .eq('uid', uid)
+      .or(`uid.eq.${uid}${/^[0-9a-f-]{36}$/i.test(uid) ? `,id.eq.${uid}` : ''}`)
       .maybeSingle();
 
     if (findErr || !student) {
@@ -835,43 +859,8 @@ router.delete('/:uid/account', async (req, res) => {
     }
 
 
-    // 1. Supprimer les notifications
-    await supabase.from('student_notifications').delete().eq('student_id', uid);
-
-    // 2. Supprimer les favoris
-    await supabase.from('user_favorites').delete().eq('user_id', uid);
-
-    // 3. Supprimer les abonnements (follows)
-    await supabase.from('social_follows').delete().or(`follower_id.eq.${uid},following_id.eq.${uid}`);
-
-    // 4. Supprimer les likes
-    await supabase.from('social_likes').delete().eq('user_id', uid);
-
-    // 5. Supprimer les commentaires
-    await supabase.from('social_comments').delete().eq('author_id', uid);
-
-    // 6. Supprimer les posts (soft delete)
-    await supabase
-      .from('social_posts')
-      .update({ deleted_at: new Date().toISOString() })
-      .eq('author_id', uid);
-
-    // 7. Supprimer les participations aux conversations
-    await supabase.from('conversation_participants').delete().eq('user_id', uid);
-
-    // 8. Supprimer les messages directs envoyés
-    await supabase.from('direct_messages').delete().eq('sender_id', uid);
-
-    // 9. Résilier les abonnements au badge avant la suppression du profil
-    await supabase.from('badge_subscriptions').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('member_id', uid).in('status', ['pending', 'active', 'past_due']);
-
-    // 10. Supprimer le profil étudiant
-    const { error: deleteErr } = await supabase
-      .from('students')
-      .delete()
-      .eq('uid', uid);
-
-    if (deleteErr) throw deleteErr;
+    // Toutes les données du membre (identifiants id ET uid, réglages, blocages, brouillons…).
+    await purgeStudent(student);
 
     console.log(`🗑️ Compte supprimé: ${uid} (${student.email})`);
     res.json({ success: true, message: 'Compte supprimé avec succès' });

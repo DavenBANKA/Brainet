@@ -2,6 +2,8 @@ import express from 'express';
 import { socialService } from '../../services/socialService.js';
 import { supabase } from '../../config/supabase.js';
 import { protectMutations, assertSelf } from '../../platform/identity.js';
+import { assertAudience, assertNotBlocked } from '../member/policy.js';
+import { optionalAuth } from '../../middleware/auth.js';
 
 const router = express.Router();
 
@@ -47,8 +49,10 @@ router.get('/posts/:id', async (req, res) => {
             return res.status(404).json({ error: 'Post non trouvé' });
         }
 
-        const enriched = await socialService._enrichPosts([post], userId, userType, { skipGroupFilter: true });
-        res.json(enriched[0] || post);
+        const enriched = await socialService._enrichPosts([post], userId, userType, { skipGroupFilter: true, profileView: true });
+        // Retiré par les règles de confidentialité (compte privé, blocage, masquage…).
+        if (!enriched.length) return res.status(404).json({ error: 'Post non trouvé' });
+        res.json(enriched[0]);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -185,6 +189,14 @@ router.post('/posts/:id/comments', async (req, res) => {
     try {
         const { authorId, authorType, content } = req.body;
         await assertSelf(req, authorId);
+        // « Qui peut commenter vos publications » et blocages de l'auteur du post.
+        if ((authorType || 'student') === 'student') {
+            const { data: target } = await supabase.from('social_posts').select('author_id, author_type').eq('id', req.params.id).maybeSingle();
+            if (target && (target.author_type || 'student') === 'student') {
+                await assertNotBlocked(authorId, target.author_id, 'Vous ne pouvez pas commenter cette publication.');
+                await assertAudience(target.author_id, authorId, 'comment', 'L’auteur limite les commentaires sur ses publications.');
+            }
+        }
         const comment = await socialService.addComment(req.params.id, authorId, authorType, content);
         res.status(201).json(comment);
     } catch (error) {
@@ -322,43 +334,47 @@ router.get('/profile/:id', async (req, res) => {
 });
 
 // Get Following
-router.get('/profile/:id/following', async (req, res) => {
+router.get('/profile/:id/following', optionalAuth, async (req, res) => {
     try {
+        await assertAudience(req.params.id, req.user?.userId || null, 'see_connections', 'Ce membre a choisi de ne pas afficher cette liste.');
         const list = await socialService.getFollowing(req.params.id);
         res.json(list);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message, ...(error.code && { code: error.code }) });
     }
 });
 
 // Get Followers
-router.get('/profile/:id/followers', async (req, res) => {
+router.get('/profile/:id/followers', optionalAuth, async (req, res) => {
     try {
+        await assertAudience(req.params.id, req.user?.userId || null, 'see_connections', 'Ce membre a choisi de ne pas afficher cette liste.');
         const list = await socialService.getFollowers(req.params.id);
         res.json(list);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message, ...(error.code && { code: error.code }) });
     }
 });
 
 // Alternative routes with userType parameter
-router.get('/followers/:userId/:userType', async (req, res) => {
+router.get('/followers/:userId/:userType', optionalAuth, async (req, res) => {
     try {
         const viewerId = req.query.viewerId || null;
+        if (req.params.userType === 'student') await assertAudience(req.params.userId, req.user?.userId || null, 'see_connections', 'Ce membre a choisi de ne pas afficher cette liste.');
         const list = await socialService.getFollowers(req.params.userId, viewerId);
         res.json(list);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message, ...(error.code && { code: error.code }) });
     }
 });
 
-router.get('/following/:userId/:userType', async (req, res) => {
+router.get('/following/:userId/:userType', optionalAuth, async (req, res) => {
     try {
         const viewerId = req.query.viewerId || null;
+        if (req.params.userType === 'student') await assertAudience(req.params.userId, req.user?.userId || null, 'see_connections', 'Ce membre a choisi de ne pas afficher cette liste.');
         const list = await socialService.getFollowing(req.params.userId, viewerId);
         res.json(list);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message, ...(error.code && { code: error.code }) });
     }
 });
 
@@ -476,6 +492,10 @@ router.post('/collab', async (req, res) => {
         }
 
         // Enrichir les collaborateurs avec leur profil
+        await assertSelf(req, authorId);
+        for (const c of collaborators) {
+            if ((c.type || 'student') === 'student') await assertAudience(c.id, authorId, 'collab', 'Un des membres invités n’accepte pas les collaborations de votre part.');
+        }
         const enrichedCollabs = await Promise.all(collaborators.map(async (c) => {
             const profile = await _getStudentProfile(c.id);
             return {
@@ -536,7 +556,7 @@ router.post('/collab', async (req, res) => {
         res.status(201).json({ ...post, collabData: collabPayload });
     } catch (error) {
         console.error('Collab create error:', error);
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message, ...(error.code && { code: error.code }) });
     }
 });
 

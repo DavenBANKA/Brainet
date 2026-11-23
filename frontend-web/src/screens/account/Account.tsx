@@ -42,7 +42,7 @@ function Logout() {
     <>
       <AccountId />
       <section className="bn-acc-card" role="alertdialog" aria-labelledby="acc-logout-title">
-        <CircleHelp size={24} strokeWidth={1.6} absoluteStrokeWidth aria-hidden="true" />
+        <CircleHelp size={28} strokeWidth={1.6} absoluteStrokeWidth aria-hidden="true" />
         <h2 id="acc-logout-title" className="bn-acc-card__title">Se déconnecter ?</h2>
         <p className="bn-acc-card__text">Vous devrez vous reconnecter pour accéder à votre compte.</p>
         <p className="bn-acc-card__note">Certains brouillons enregistrés uniquement sur cet appareil pourraient ne pas être disponibles ailleurs.</p>

@@ -767,6 +767,14 @@
   }
 }
 
+/* 1024 (frames « Responsive 1024 ») : espace de travail à 88 px (rail du Figma), marges 32. */
+@media (max-width: 1147px) and (min-width: 820px) {
+  .bn-app--surface .bn-main:has(.bn-pro) {
+    margin-left: 88px;
+    padding: 32px;
+  }
+}
+
 @media (max-width: 819px) {
   .bn-pro {
     height: auto;

@@ -11,7 +11,9 @@ export function watchImages() {
   if (location.pathname.startsWith('/screen')) return
   const root = document.documentElement
   root.classList.add('bn-imgfx')
-  const mark = (img: HTMLImageElement) => img.classList.add('is-loaded')
+  const mark = (img: HTMLImageElement) => {
+    if (!img.classList.contains('is-loaded')) img.classList.add('is-loaded')
+  }
   const onDone = (e: Event) => {
     if (e.target instanceof HTMLImageElement) mark(e.target)
   }
@@ -35,10 +37,13 @@ export function watchImages() {
   new MutationObserver((list) => {
     for (const m of list) {
       if (m.type === 'attributes' && m.target instanceof HTMLImageElement) {
+        // `class` réécrit par React : la marque saute alors que l’image est prête → on la remet.
+        if (m.attributeName === 'class') {
+          if (m.target.complete && m.target.naturalWidth) mark(m.target)
+        } else if (!m.target.complete) m.target.classList.remove('is-loaded')
         // Nouvelle source : on réaffiche le squelette jusqu’au chargement.
-        if (!m.target.complete) m.target.classList.remove('is-loaded')
         else mark(m.target)
       } else m.addedNodes.forEach(scan)
     }
-  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] })
+  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'class'] })
 }

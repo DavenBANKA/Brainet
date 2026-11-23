@@ -81,14 +81,11 @@ img {
   }
 }
 
-/* ── Chargement des images (lib/imageFx) : cadre « squelette » pulsé, puis la photo en fondu ── */
+/* ── Chargement des images (lib/imageFx) : cadre « squelette » pulsé tant que la photo n’est pas prête.
+   Pas de fondu : une animation d’opacité gelée (onglet en arrière-plan) laissait les photos invisibles. ── */
 html.bn-imgfx img:not(.is-loaded):not([src^='data:']) {
   background-color: var(--etat-selection);
   animation: bn-skel 1.2s ease-in-out infinite;
-}
-
-html.bn-imgfx img.is-loaded {
-  animation: bn-img-in 0.22s ease-out;
 }
 
 /* Indicateur de chargement : la maquette dessine un cercle ; dans l’app il tourne. */
@@ -121,10 +118,6 @@ html.bn-imgfx .bn-spinner {
   filter: invert(1);
 }
 
-@keyframes bn-img-in {
-  from { opacity: 0; }
-}
-
 @keyframes bn-skel {
   50% { background-color: var(--etat-survol); }
 }
@@ -134,7 +127,6 @@ html.bn-imgfx .bn-spinner {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.bn-imgfx img.is-loaded,
   html.bn-imgfx img:not(.is-loaded),
   html.bn-imgfx .bn-spinner {
     animation: none;

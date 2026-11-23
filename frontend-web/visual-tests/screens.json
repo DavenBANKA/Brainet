@@ -13854,13 +13854,15 @@
     "id": "W117-1280",
     "path": "/screen/117",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W117L-1280",
     "path": "/screen/117?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W117-1024",
@@ -13896,13 +13898,15 @@
     "id": "W118-1280",
     "path": "/screen/118",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W118L-1280",
     "path": "/screen/118?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W118-1024",
@@ -13938,13 +13942,15 @@
     "id": "W119-1280",
     "path": "/screen/119",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W119L-1280",
     "path": "/screen/119?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W119-1024",
@@ -13980,13 +13986,15 @@
     "id": "W120-1280",
     "path": "/screen/120",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W120L-1280",
     "path": "/screen/120?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W120-1024",
@@ -14022,13 +14030,15 @@
     "id": "W121-1280",
     "path": "/screen/121",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W121L-1280",
     "path": "/screen/121?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W121-1024",
@@ -14064,13 +14074,15 @@
     "id": "W122-1280",
     "path": "/screen/122",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W122L-1280",
     "path": "/screen/122?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W122-1024",
@@ -14106,13 +14118,15 @@
     "id": "W123-1280",
     "path": "/screen/123",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W123L-1280",
     "path": "/screen/123?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W123-1024",
@@ -14148,13 +14162,15 @@
     "id": "W124-1280",
     "path": "/screen/124",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W124L-1280",
     "path": "/screen/124?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W124-1024",
@@ -14190,13 +14206,15 @@
     "id": "W125-1280",
     "path": "/screen/125",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W125L-1280",
     "path": "/screen/125?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W125-1024",
@@ -14232,13 +14250,15 @@
     "id": "W111-1280",
     "path": "/screen/111",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W111L-1280",
     "path": "/screen/111?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W111-1024",
@@ -14274,13 +14294,15 @@
     "id": "W112-1280",
     "path": "/screen/112",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W112L-1280",
     "path": "/screen/112?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W112-1024",
@@ -14316,13 +14338,15 @@
     "id": "W113-1280",
     "path": "/screen/113",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W113L-1280",
     "path": "/screen/113?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W113-1024",
@@ -14358,13 +14382,15 @@
     "id": "W114-1280",
     "path": "/screen/114",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W114L-1280",
     "path": "/screen/114?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W114-1024",
@@ -14400,13 +14426,15 @@
     "id": "W115-1280",
     "path": "/screen/115",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W115L-1280",
     "path": "/screen/115?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W115-1024",
@@ -14442,13 +14470,15 @@
     "id": "W116-1280",
     "path": "/screen/116",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W116L-1280",
     "path": "/screen/116?theme=light",
     "width": 1280,
-    "height": 832
+    "height": 832,
+    "skip": "Rail 80 px retenu en 1280 sur toutes les pages (décision Daven 23/11) ; le Figma dessine ici une navigation de 216 px."
   },
   {
     "id": "W116-1024",

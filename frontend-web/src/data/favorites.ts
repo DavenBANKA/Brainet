@@ -20,7 +20,7 @@ export const coverTiles = [
 ]
 
 /** Rognure de la référence (289 × 167) : même rééchantillonnage que le Figma. */
-const videoSrc = '/media/favorites/video-tile.png'
+const videoSrc = '/media/favorites/video-tile.webp'
 const v = (title: string): Tile => ({ kind: 'video', title, detail: 'Nora Legrand · 00:42', src: videoSrc, duration: '2:34' })
 export const videoTiles: Tile[][] = [
   [v('Arriver avant le bruit'), v('Ce que la lumière laisse'), v('Prendre le temps de regarder')],

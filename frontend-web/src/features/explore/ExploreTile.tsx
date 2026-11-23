@@ -68,15 +68,15 @@ export function ExploreTile({ tile, variant = 'grid', state, fullSource }: Explo
       ) : (
         <span className="bn-tile__preview">
           {fullSource ? (
-            <img src={`/media/explore/${tile.media}-src.jpg`} alt="" loading="lazy" decoding="async" />
+            <img src={`/media/explore/${tile.media}-src.webp`} alt="" loading="lazy" decoding="async" />
           ) : variant === 'aside' ? (
-            <img src={`/media/explore/${tile.media}-aside.png`} alt="" loading="lazy" decoding="async" />
+            <img src={`/media/explore/${tile.media}-aside.webp`} alt="" loading="lazy" decoding="async" />
           ) : (
             <picture>
-              <source media="(max-width: 819px)" srcSet={`/media/explore/${tile.media}-p.png`} />
-              <source media="(min-width: 1440px)" srcSet={`/media/explore/${tile.media}-${variant === 'results' ? 'r' : 'p'}.png`} />
-              <source media="(min-width: 1148px)" srcSet={`/media/explore/${tile.media}-l.png`} />
-              <img src={`/media/explore/${tile.media}-m.png`} alt="" loading="lazy" decoding="async" />
+              <source media="(max-width: 819px)" srcSet={`/media/explore/${tile.media}-p.webp`} />
+              <source media="(min-width: 1440px)" srcSet={`/media/explore/${tile.media}-${variant === 'results' ? 'r' : 'p'}.webp`} />
+              <source media="(min-width: 1148px)" srcSet={`/media/explore/${tile.media}-l.webp`} />
+              <img src={`/media/explore/${tile.media}-m.webp`} alt="" loading="lazy" decoding="async" />
             </picture>
           )}
           <span className="bn-tile__format">

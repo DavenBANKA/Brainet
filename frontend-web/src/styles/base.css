@@ -80,3 +80,63 @@ img {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Chargement des images (lib/imageFx) : cadre « squelette » pulsé, puis la photo en fondu ── */
+html.bn-imgfx img:not(.is-loaded):not([src^='data:']) {
+  background-color: var(--etat-selection);
+  animation: bn-skel 1.2s ease-in-out infinite;
+}
+
+html.bn-imgfx img.is-loaded {
+  animation: bn-img-in 0.22s ease-out;
+}
+
+/* Indicateur de chargement : la maquette dessine un cercle ; dans l’app il tourne. */
+html.bn-imgfx .bn-spinner {
+  border-right-color: var(--contour-18);
+  animation: bn-spin 0.9s linear infinite;
+}
+
+.bn-route-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.bn-route-loading img {
+  width: 148px;
+  height: 111px;
+  object-fit: cover;
+}
+
+[data-theme='light'] .bn-route-loading {
+  background: #fafafa;
+}
+
+[data-theme='light'] .bn-route-loading img {
+  filter: invert(1);
+}
+
+@keyframes bn-img-in {
+  from { opacity: 0; }
+}
+
+@keyframes bn-skel {
+  50% { background-color: var(--etat-survol); }
+}
+
+@keyframes bn-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.bn-imgfx img.is-loaded,
+  html.bn-imgfx img:not(.is-loaded),
+  html.bn-imgfx .bn-spinner {
+    animation: none;
+  }
+}

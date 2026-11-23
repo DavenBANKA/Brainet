@@ -869,11 +869,6 @@
   color: var(--texte-secondaire);
 }
 
-/* Navigation des frames W-088 → W-096 : « Logo officiel intact » (carré, object-contain) : marque à 47 px de large. */
-.bn-app:has(.bn-pro) .bn-nav__logo {
-  background-size: 47px auto;
-}
-
 /* Variantes G / étapes (W-088 → W-104) */
 .bn-vb {
   display: flex;

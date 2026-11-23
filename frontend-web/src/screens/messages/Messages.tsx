@@ -144,7 +144,7 @@ function Composer({ onVoice, onAttach, kept, onSend }: { onVoice: () => void; on
       </button>
       {photo ? (
         <>
-          <img className="bn-msg-composer__thumb" src="/media/messages/brouillon-photo.png" width={25} height={44} alt="" />
+          <img className="bn-msg-composer__thumb" src="/media/messages/brouillon-photo.webp" width={25} height={44} alt="" />
           <button type="button" className="bn-msg-composer__file" onClick={() => setPhoto(false)}>
             accra-photo.jpg · Retirer ×
           </button>
@@ -266,7 +266,7 @@ function Skeleton() {
     <ul className="bn-msg-skeleton" aria-hidden="true">
       {Array.from({ length: 7 }, (_, i) => (
         <li key={i}>
-          <img src={`/media/messages/${photos[i % 3]}.png`} width={40} height={40} alt="" />
+          <img src={`/media/messages/${photos[i % 3]}.webp`} width={40} height={40} alt="" />
           <span />
           <span />
         </li>
@@ -447,7 +447,7 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
             {st.listNote || st.dialog ? null : (
               <>
                 <p className="bn-msg-main__subtitle">@amam</p>
-                <img className="bn-msg-main__avatar" src="/media/messages/ama-32.png" width={32} height={32} alt="" />
+                <img className="bn-msg-main__avatar" src="/media/messages/ama-32.webp" width={32} height={32} alt="" />
               </>
             )}
             <button type="button" className="bn-msg-main__more" aria-label="Options de la conversation" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
@@ -501,7 +501,7 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
             {st.attach?.video ? (
               <div className="bn-msg-card bn-msg-card--video" role="status">
                 <h3 className="bn-msg-video__title">Préparation de votre vidéo</h3>
-                <img className="bn-msg-video__media" src="/media/messages/video-apercu.png" width={524} height={222} alt="Aperçu de la vidéo : une plage avec des pirogues." />
+                <img className="bn-msg-video__media" src="/media/messages/video-apercu.webp" width={524} height={222} alt="Aperçu de la vidéo : une plage avec des pirogues." />
                 <p className="bn-msg-video__file">accra-video.mp4 · 0:18</p>
                 <Progress className="bn-msg-video__progress" fill={200} />
                 <p className="bn-msg-video__status">Préparation en cours…</p>
@@ -544,7 +544,7 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
                         {st.attach.note}
                       </p>
                     ) : null}
-                    <img className="bn-msg-attach__photo" src="/media/messages/chemin-cotier.jpg" width={191} height={340} alt="Une personne sur un chemin côtier bordé de palmiers." />
+                    <img className="bn-msg-attach__photo" src="/media/messages/chemin-cotier.webp" width={191} height={340} alt="Une personne sur un chemin côtier bordé de palmiers." />
                     <p className="bn-msg-attach__file">accra-photo.jpg · Retirer ×</p>
                     {st.attach?.progress ? <Progress className="bn-msg-attach__progress" fill={st.attach.progress} /> : null}
                     <input ref={caption} className="bn-msg-search bn-msg-attach__caption" placeholder="Ajouter un message (facultatif)" aria-label="Ajouter un message (facultatif)" />
@@ -587,10 +587,10 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
                 <p className="bn-msg-file__note" role="status">
                   ! Aperçu non pris en charge · ouvrez le fichier dans une application compatible.
                 </p>
-                <a className="bn-msg-btn bn-msg-btn--primary bn-msg-file__open" href="/media/messages/accra-photo.jpg" target="_blank" rel="noreferrer">
+                <a className="bn-msg-btn bn-msg-btn--primary bn-msg-file__open" href="/media/messages/accra-photo.webp" target="_blank" rel="noreferrer">
                   Ouvrir
                 </a>
-                <a className="bn-msg-btn bn-msg-file__download" href="/media/messages/accra-photo.jpg" download="Carnet-Accra.pdf">
+                <a className="bn-msg-btn bn-msg-file__download" href="/media/messages/accra-photo.webp" download="Carnet-Accra.pdf">
                   Télécharger
                 </a>
               </div>

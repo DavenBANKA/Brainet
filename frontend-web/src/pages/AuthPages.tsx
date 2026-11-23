@@ -5,7 +5,7 @@ import { AuthShell } from '../components/AuthShell'
 import { Check, Field, PasswordField, PrimaryButton, SecondaryButton, TextButton } from '../components/Form'
 import { api, clearSession, persistSession } from '../lib/api'
 import { DEMO_TOKEN, demoLogin, demoMode } from '../lib/demo'
-import { signInWithGoogle } from '../lib/firebase'
+import { logoOfficiel } from '../lib/brandAssets'
 
 type AsyncState = 'idle' | 'loading' | 'success' | 'error'
 
@@ -51,7 +51,7 @@ export function LaunchPage() {
 
   return (
     <main className="launch" aria-busy="true" aria-label="Chargement de Brainet">
-      <img className="launch__logo" src="/brand/auth/logo-officiel.png" alt="Brainet" />
+      <img className="launch__logo" src={logoOfficiel} alt="Brainet" />
       <span className="sr-only">Vérification de la connexion</span>
     </main>
   )
@@ -326,7 +326,7 @@ export function VerificationResultPage() {
 export function WelcomeFinalPage() {
   return (
     <AuthShell step={4} back={false} center>
-      <img className="auth-final-logo" src="/brand/auth/logo-officiel.png" alt="" width={72} height={54} />
+      <img className="auth-final-logo" src={logoOfficiel} alt="" width={72} height={54} />
       <div className="auth-preview auth-preview--center"><div className="auth-avatar">CL</div><div><p className="auth-preview__name">Camille Laurent</p><p className="auth-preview__handle">@camille.laurent</p></div></div>
       <Title subtitle="Votre profil est prêt. Place aux rencontres et aux découvertes.">Bienvenue sur Brainet, Camille</Title>
       <div className="auth-group auth-group--10">
@@ -374,7 +374,7 @@ function GoogleButton({ onError }: { onError: (message: string) => void }) {
   const navigate = useNavigate()
   async function connect() {
     try {
-      const { idToken } = await signInWithGoogle()
+      const { idToken } = await (await import('../lib/firebase')).signInWithGoogle()
       const result = await api<{ token:string; student:{ id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/google', { method:'POST', body:JSON.stringify({ idToken }) })
       persistSession(result.token, result.student)
       navigate('/home')

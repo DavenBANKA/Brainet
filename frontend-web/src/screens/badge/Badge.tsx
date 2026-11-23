@@ -36,7 +36,7 @@ type Offer = 'mensuelle' | 'annuelle'
 function AccountId() {
   return (
     <div className="bn-pro-account">
-      <img src="/media/profile/camille-48.png" alt="" width={48} height={48} />
+      <img src="/media/profile/camille-48.webp" alt="" width={48} height={48} />
       <div>
         <p className="bn-pro-account__name">Camille Laurent<span className="bn-pro-id__badge"><VerifiedBadge /></span></p>
         <p className="bn-pro-account__handle">@camille.l</p>

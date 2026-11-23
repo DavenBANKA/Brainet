@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { logoOfficiel } from '../lib/brandAssets'
 
 type Props = {
   children: ReactNode
@@ -26,7 +27,7 @@ export function AuthShell({ children, step, totalSteps = 4, back = true, narrow 
   return (
     <main className="auth-page">
       <aside className="auth-universe" aria-label="Univers Brainet">
-        <img className="auth-universe__logo" src="/brand/auth/logo-officiel.png" alt="Brainet" width={100} height={75} />
+        <img className="auth-universe__logo" src={logoOfficiel} alt="Brainet" width={100} height={75} />
         <div className="auth-universe__story">
           <p className="auth-universe__quote">Les belles idées commencent par un échange.</p>
           <p className="auth-universe__author">Léa Martin</p>

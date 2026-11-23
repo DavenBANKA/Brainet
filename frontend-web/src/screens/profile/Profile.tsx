@@ -11,7 +11,7 @@ import { AppLayout } from '../../layout/AppLayout'
 import { Avatar } from '../../ui/Avatar'
 
 /** Portrait 48 px des frames W-093 / W-096 (différent du portrait 48 du fil). */
-const camille48 = '/media/profile/camille-48.png'
+const camille48 = '/media/profile/camille-48.webp'
 
 export type ProfileView = 'me' | 'other' | 'contents' | 'followers' | 'following' | 'edit' | 'options' | 'hint' | 'activity'
 

@@ -40,9 +40,9 @@ export const currentReel: Reel = {
 export type ReelComment = { id: string; author: Person; text: string; meta: string; likes: number; verified?: boolean; photo?: string }
 
 export const reelComments: ReelComment[] = [
-  { id: 'c1', author: people.lea, photo: '/media/reels/lea-36.png', text: 'Cette lumière est incroyable. Merci pour ce regard.', meta: 'Il y a 12 min', likes: 4, verified: true },
-  { id: 'c2', author: people.malik, photo: '/media/reels/malik-36.png', text: 'On entend presque la mer. Où as-tu filmé ce matin ?', meta: 'Il y a 12 min', likes: 4 },
-  { id: 'c3', author: people.sofia, photo: '/media/reels/sofia-36.png', text: 'Ces couleurs du ciel. Une vraie respiration.', meta: 'Il y a 12 min', likes: 4 },
+  { id: 'c1', author: people.lea, photo: '/media/reels/lea-36.webp', text: 'Cette lumière est incroyable. Merci pour ce regard.', meta: 'Il y a 12 min', likes: 4, verified: true },
+  { id: 'c2', author: people.malik, photo: '/media/reels/malik-36.webp', text: 'On entend presque la mer. Où as-tu filmé ce matin ?', meta: 'Il y a 12 min', likes: 4 },
+  { id: 'c3', author: people.sofia, photo: '/media/reels/sofia-36.webp', text: 'Ces couleurs du ciel. Une vraie respiration.', meta: 'Il y a 12 min', likes: 4 },
 ]
 
 export const reelReplies: ReelComment[] = [
@@ -53,7 +53,7 @@ export const reelReplies: ReelComment[] = [
 export type ShareRecipient = { id: string; name: string; meta: string; photo: string }
 
 export const shareRecipients: ShareRecipient[] = [
-  { id: 'lea', name: 'Léa Martin', meta: 'Conversation privée', photo: '/media/reels/lea-36.png' },
-  { id: 'malik', name: 'Malik Diallo', meta: 'Conversation privée', photo: '/media/reels/malik-36.png' },
-  { id: 'atelier', name: 'Atelier photo · groupe privé', meta: 'Conversation privée', photo: '/media/reels/atelier-36.png' },
+  { id: 'lea', name: 'Léa Martin', meta: 'Conversation privée', photo: '/media/reels/lea-36.webp' },
+  { id: 'malik', name: 'Malik Diallo', meta: 'Conversation privée', photo: '/media/reels/malik-36.webp' },
+  { id: 'atelier', name: 'Atelier photo · groupe privé', meta: 'Conversation privée', photo: '/media/reels/atelier-36.webp' },
 ]

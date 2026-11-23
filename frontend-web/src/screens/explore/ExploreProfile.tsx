@@ -72,7 +72,7 @@ export function ExploreProfile({ query = 'océan' }: ExploreProfileProps) {
         </div>
 
         <article className="bn-public-profile__post">
-          <img src="/media/photos/cape-coast-profile.png" alt="Pirogues sur la plage de Cape Coast, Ghana" width={331} height={214} loading="lazy" />
+          <img src="/media/photos/cape-coast-profile.webp" alt="Pirogues sur la plage de Cape Coast, Ghana" width={331} height={214} loading="lazy" />
           <div className="bn-public-profile__post-text">
             <h3 className="bn-public-profile__post-title">Les couleurs d’un matin calme.</h3>
             <p className="bn-public-profile__post-caption">Cape Coast, Ghana · Les couleurs d’un matin calme. #RegardsDuMonde</p>

@@ -25,9 +25,9 @@ export function MomentsViewer({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   const slides: { person: Person; src: string; side: string }[] = [
-    { person: people.lea, src: '/media/photos/moment-prev-lea.png', side: '/media/photos/moment-prev-lea.png' },
-    { person: people.ama, src: '/media/photos/moment-ama.png', side: '/media/photos/moment-ama.png' },
-    { person: people.malik, src: '/media/photos/moment-next-malik.png', side: '/media/photos/moment-next-malik.png' },
+    { person: people.lea, src: '/media/photos/moment-prev-lea.webp', side: '/media/photos/moment-prev-lea.webp' },
+    { person: people.ama, src: '/media/photos/moment-ama.webp', side: '/media/photos/moment-ama.webp' },
+    { person: people.malik, src: '/media/photos/moment-next-malik.webp', side: '/media/photos/moment-next-malik.webp' },
   ]
   const [index, setIndex] = useState(1)
   const slide = slides[index]

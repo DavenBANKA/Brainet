@@ -129,12 +129,12 @@ function Crop({ state }: { state?: string }) {
     <CreateShell status={statusOf.crop[state ?? '']} title="Aperçu et cadrage" action="Suivant" onAction={() => navigate('/creer/redaction')}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
-          <div className="bn-create-media"><img src="/media/creation/rivage.jpg" alt="Média actif" style={{ objectFit: fits[ratio] as 'cover', transform: zoom !== 100 || rotate ? `scale(${zoom / 100}) rotate(${rotate}deg)` : undefined }} /></div>
+          <div className="bn-create-media"><img src="/media/creation/rivage.webp" alt="Média actif" style={{ objectFit: fits[ratio] as 'cover', transform: zoom !== 100 || rotate ? `scale(${zoom / 100}) rotate(${rotate}deg)` : undefined }} /></div>
           <CreateToolbar items={['Original', '1:1', '4:5', '16:9']} active={ratio} onChange={setRatio} />
           <div className="bn-create-thumbs">
             {Array.from({ length: count }, (_, i) => i).map((i) => (
               <button key={i} type="button" className={'bn-create-media' + (i === active ? ' is-selected' : '')} aria-pressed={i === active} aria-label={`Média ${i + 1}`} onClick={() => setActive(i)}>
-                <img src="/media/creation/rivage.jpg" alt="" />
+                <img src="/media/creation/rivage.webp" alt="" />
                 <span className="bn-create-order">{i + 1}</span>
               </button>
             ))}
@@ -168,7 +168,7 @@ function Crop({ state }: { state?: string }) {
 export function Author() {
   return (
     <div className="bn-create-author">
-      <img src="/media/creation/camille.png" alt="" />
+      <img src="/media/creation/camille.webp" alt="" />
       <div className="bn-create-author__id">
         <span className="bn-create-author__name">Camille Laurent<span className="bn-create-author__badge" aria-label="Badge Brainet"><Glyph icon={BadgeCheck} size={17} /></span></span>
         <span className="bn-create-author__handle">@camille.l</span>
@@ -183,10 +183,10 @@ function Compose({ state }: { state?: string }) {
   const [text, setText] = useState(state === 'legende-vide' ? '' : 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
   const [index, setIndex] = useState(1)
   return (
-    <CreateShell status={statusOf.compose[state ?? '']} saved={state === 'chargement-enregistrement' ? 'Enregistrement du brouillon…' : undefined} title="Nouvelle publication" action="Publier" onAction={() => (setPending({ kind: 'publication', text, media: '/media/creation/rivage.jpg' }), navigate('/creer/envoi'))}>
+    <CreateShell status={statusOf.compose[state ?? '']} saved={state === 'chargement-enregistrement' ? 'Enregistrement du brouillon…' : undefined} title="Nouvelle publication" action="Publier" onAction={() => (setPending({ kind: 'publication', text, media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
-          <div className="bn-create-media bn-create-media--tall"><img src="/media/creation/rivage.jpg" alt={`Média ${index + 1} sur 5`} /></div>
+          <div className="bn-create-media bn-create-media--tall"><img src="/media/creation/rivage.webp" alt={`Média ${index + 1} sur 5`} /></div>
           <div className="bn-create-pager">
             <button type="button" onClick={() => setIndex((i) => Math.max(0, i - 1))}>← Précédent</button>
             <span aria-live="polite">{index + 1} sur 5</span>
@@ -412,12 +412,12 @@ function ReelEditor({ state }: { state?: string }) {
   const [playing, setPlaying] = useState(false)
   const navigate = useNavigate()
   return (
-    <CreateShell status={statusOf.reel[state ?? '']} title="Nouveau Reel" leading="close" action="Suivant" onAction={() => (setPending({ kind: 'reel', text, media: '/media/creation/rivage.jpg' }), navigate('/creer/envoi'))}>
+    <CreateShell status={statusOf.reel[state ?? '']} title="Nouveau Reel" leading="close" action="Suivant" onAction={() => (setPending({ kind: 'reel', text, media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <div className="bn-create-reel">
             <div className="bn-create-media bn-create-reel__video">
-              <img src="/media/creation/rivage.jpg" alt="Aperçu du Reel" />
+              <img src="/media/creation/rivage.webp" alt="Aperçu du Reel" />
               <button type="button" className="bn-create-play" aria-label={playing ? 'Mettre en pause' : 'Lire la vidéo'} aria-pressed={playing} onClick={() => setPlaying((p) => !p)}>{playing ? <span aria-hidden="true">Ⅱ</span> : <Glyph icon={Play} size={24} />}</button>
               <span className="bn-create-duration bn-create-duration--reel">00:18 · MP4</span>
             </div>
@@ -434,7 +434,7 @@ function ReelEditor({ state }: { state?: string }) {
           </label>
           <nav className="bn-create-options" aria-label="Options du Reel">{publishOptions}</nav>
           <CreateOption icon={Share2} title="Partage" detail="Autorisé" />
-          <CreateOption avatar="/media/creation/camille-36.png" title="Afficher sur le profil" detail="Activé" />
+          <CreateOption avatar="/media/creation/camille-36.webp" title="Afficher sur le profil" detail="Activé" />
         </aside>
       </div>
     </CreateShell>
@@ -464,13 +464,13 @@ function MomentEditor({ state }: { state?: string }) {
     setUndone([])
   }
   return (
-    <CreateShell status={statusOf.moment[state ?? '']} title="Nouveau Moment" leading="close" action="Partager" onAction={() => (setPending({ kind: 'moment', text: layers.join(' · '), media: '/media/creation/rivage.jpg' }), navigate('/creer/envoi'))}>
+    <CreateShell status={statusOf.moment[state ?? '']} title="Nouveau Moment" leading="close" action="Partager" onAction={() => (setPending({ kind: 'moment', text: layers.join(' · '), media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <CreateToolbar items={['Texte', 'Dessiner', 'Sticker', 'Mention', 'Localisation', 'Son', 'Annuler', 'Rétablir']} onChange={tool} />
           <div className="bn-create-moment">
             <div className="bn-create-media bn-create-moment__media">
-              <img src="/media/creation/rivage.jpg" alt="Composition du Moment" />
+              <img src="/media/creation/rivage.webp" alt="Composition du Moment" />
               {layers.length ? (
                 <div className="bn-create-moment__layers">
                   {layers.map((l, i) => (
@@ -497,7 +497,7 @@ function MomentEditor({ state }: { state?: string }) {
 }
 
 type Panel = Parameters<typeof CreateStatePanel>[0]
-const thumb = '/media/creation/miniature.png'
+const thumb = '/media/creation/miniature.webp'
 const sendingPanels: Record<string, Panel> = {
   '72d-echec': { kind: 'error', title: 'Votre contenu n’a pas pu être publié.', text: 'Connexion interrompue. Texte et tous les médias conservés.', actions: [{ label: 'Réessayer', primary: true }, { label: 'Enregistrer comme brouillon' }, { label: 'Modifier' }] },
   '72e-echec-partiel-du-carrousel': { kind: 'error', title: 'Un média n’a pas pu être envoyé', thumb, text: 'Média 3 · rivage.mov · Format incompatible. Autres médias et texte conservés.', actions: [{ label: 'Réessayer', primary: true }, { label: 'Retirer le média 3' }, { label: 'Modifier' }] },
@@ -540,7 +540,7 @@ function Sending({ state }: { state?: string }) {
       <div className="bn-create-centered__main" aria-live="polite">
         <Glyph icon={Upload} size={44} />
         <h2 className="bn-create-sending__title">Préparation de votre publication…</h2>
-        <div className="bn-create-media bn-create-sending__media"><img src="/media/creation/rivage.jpg" alt="" /></div>
+        <div className="bn-create-media bn-create-sending__media"><img src="/media/creation/rivage.webp" alt="" /></div>
         <p className="bn-create-sending__step">Optimisation des médias · Création de la miniature</p>
         <div className="bn-create-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Progression de l’envoi"><span style={{ width: Math.round((180 / 28) * progress) }} /></div>
         <p className="bn-create-note">Votre texte et vos médias restent conservés.</p>

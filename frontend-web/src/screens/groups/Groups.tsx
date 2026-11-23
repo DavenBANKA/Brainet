@@ -419,7 +419,7 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
                     <p className="bn-grp-event" style={{ top: 478 }}>
                       Sena a quitté le groupe.
                     </p>
-                    <img className="bn-grp-media" src="/media/groupes/references.jpg" width={180} height={72} alt="Références partagées par Ama" />
+                    <img className="bn-grp-media" src="/media/groupes/references.webp" width={180} height={72} alt="Références partagées par Ama" />
                     <p className="bn-grp-media__caption">Références.jpg · partagé par Ama</p>
                     {msgs.items.length ? (
                       <div className="bn-grp-sent">

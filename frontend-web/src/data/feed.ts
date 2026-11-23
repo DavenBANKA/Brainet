@@ -61,7 +61,7 @@ export const feedPosts: Post[] = [
     author: people.ama,
     meta: '@amam · il y a 24 min',
     text: 'Il y a des endroits qui nous apprennent à ralentir. Ce matin, j’ai laissé la ville derrière moi pour écouter la côte.',
-    media: { src: '/media/photos/cape-coast-feed.png', alt: 'Pirogues colorées sur la plage de Cape Coast au lever du jour' },
+    media: { src: '/media/photos/cape-coast-feed.webp', alt: 'Pirogues colorées sur la plage de Cape Coast au lever du jour' },
     ...sharedEngagement,
   },
   {
@@ -79,7 +79,7 @@ export const feedPosts: Post[] = [
 export const readingPosts: Post[] = [{ ...feedPosts[1], expandable: true }]
 
 export const viewerMedia = {
-  src: '/media/photos/cape-coast-full.png',
+  src: '/media/photos/cape-coast-full.webp',
   alt: 'Pirogues et village côtier à Cape Coast',
   caption: 'Cape Coast, Ghana · Photo par Ama Mensah',
   position: '1 / 4',
@@ -92,7 +92,7 @@ export const suggestedAccounts = [
 ]
 
 export const combinedHighlight = {
-  cover: '/media/photos/carnets-littoral-cover.png',
+  cover: '/media/photos/carnets-littoral-cover.webp',
   title: 'Carnets du littoral',
   meta: 'Par Ama Mensah · 3 parties · Post / Mémo / Post',
 }
@@ -114,7 +114,7 @@ export const postComments: Comment[] = [
 
 export const detailPost: Post = {
   ...feedPosts[0],
-  media: { src: '/media/photos/cape-coast-detail.png', alt: 'Pirogues alignées sur la plage de Cape Coast' },
+  media: { src: '/media/photos/cape-coast-detail.webp', alt: 'Pirogues alignées sur la plage de Cape Coast' },
   topComments: [],
 }
 

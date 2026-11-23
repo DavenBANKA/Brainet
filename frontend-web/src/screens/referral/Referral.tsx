@@ -9,7 +9,7 @@ import '../../features/referral/referral.css'
 import '../../features/settings/settings.css'
 import { Group, SettingsShell } from '../settings/Settings'
 
-const avatar = '/media/profile/camille-48.png'
+const avatar = '/media/profile/camille-48.webp'
 
 /** Filleul : avatar 48, identité 15 / 12 / 13 (interligne 1,5), statut 13 medium. */
 function ReferralRow({ r }: { r: ReferralItem }) {

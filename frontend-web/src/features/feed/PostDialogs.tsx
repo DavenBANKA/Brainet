@@ -39,7 +39,7 @@ export function EditPostDialog({ onClose }: { onClose: () => void }) {
               Votre texte et vos options restent modifiables.
             </p>
           ) : (
-            <img src="/media/photos/cape-coast-edit.png" alt="Village côtier au Ghana" width={462} height={388} />
+            <img src="/media/photos/cape-coast-edit.webp" alt="Village côtier au Ghana" width={462} height={388} />
           )}
           <p className="bn-edit__media-count">Photo · 1 / 1</p>
           <p className="bn-edit__media-note">Les médias ne peuvent pas être remplacés ou réorganisés.</p>
@@ -146,7 +146,7 @@ export function ReportDialog({
           <IconButton icon={X} label="Fermer" onClick={onClose} />
         </header>
         <div className="bn-report__preview">
-          <img src="/media/photos/report-thumb.jpg" alt="" width={88} height={66} />
+          <img src="/media/photos/report-thumb.webp" alt="" width={88} height={66} />
           <div>
             <p className="bn-report__who">Ama Mensah · @amam</p>
             <p className="bn-report__excerpt">Il y a des endroits qui nous apprennent à ralentir.</p>

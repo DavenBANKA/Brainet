@@ -207,7 +207,7 @@ function CommunityRow({ community, failed, unavailable }: { community: (typeof c
   const label = access === 'ouverte' ? 'Rejoindre' : access === 'sur-demande' ? 'Demander à rejoindre' : access === 'demande' ? 'Demande envoyée' : 'Membre'
   return (
     <li className="bn-community">
-      <img className="bn-community__thumb" src="/media/photos/community-cape-coast.png" width={72} height={72} alt="" loading="lazy" />
+      <img className="bn-community__thumb" src="/media/photos/community-cape-coast.webp" width={72} height={72} alt="" loading="lazy" />
       <div className="bn-community__identity">
         <h3 className="bn-community__name">{community.name}</h3>
         <p className="bn-community__meta">{community.meta}</p>

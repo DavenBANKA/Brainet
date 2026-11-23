@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
+import { lazyRoute, preloadRoutes } from './lib/lazyRoute'
+import { logoOfficiel } from './lib/brandAssets'
 import {
   AuthCallbackPage,
   ForgotPasswordPage,
@@ -18,24 +20,28 @@ import {
 } from './pages/AuthPages'
 import { authToken } from './lib/api'
 import { HomeFeed } from './screens/home/HomeFeed'
-import { PostDetail } from './screens/home/PostDetail'
-import { Help } from './screens/help/Help'
-import { Account } from './screens/account/Account'
-import { Badge } from './screens/badge/Badge'
-import { Explore } from './screens/explore/Explore'
-import { ExploreProfileRoute, ExploreSearchRoute } from './screens/explore/routes'
-import { Reels } from './screens/reels/Reels'
-import { Messages } from './screens/messages/Messages'
-import { MessageViewer } from './screens/messages/MessageViewer'
-import { Combine } from './screens/combine/Combine'
-import { Profile } from './screens/profile/Profile'
-import { Settings } from './screens/settings/Settings'
-import { Favorites } from './screens/favorites/Favorites'
-import { Referral } from './screens/referral/Referral'
-import { Create } from './screens/create/Create'
-import { Groups } from './screens/groups/Groups'
-import { Communities } from './screens/communities/Communities'
-import { ScreenIndex, ScreenPreview } from './screens/ScreenPreview'
+
+// Écrans chargés à la demande, puis préchargés en arrière-plan dès que l’accueil est affiché.
+const PostDetail = lazyRoute(() => import('./screens/home/PostDetail').then((m) => ({ default: m.PostDetail })))
+const Help = lazyRoute(() => import('./screens/help/Help').then((m) => ({ default: m.Help })))
+const Account = lazyRoute(() => import('./screens/account/Account').then((m) => ({ default: m.Account })))
+const Badge = lazyRoute(() => import('./screens/badge/Badge').then((m) => ({ default: m.Badge })))
+const Explore = lazyRoute(() => import('./screens/explore/Explore').then((m) => ({ default: m.Explore })))
+const Reels = lazyRoute(() => import('./screens/reels/Reels').then((m) => ({ default: m.Reels })))
+const Messages = lazyRoute(() => import('./screens/messages/Messages').then((m) => ({ default: m.Messages })))
+const MessageViewer = lazyRoute(() => import('./screens/messages/MessageViewer').then((m) => ({ default: m.MessageViewer })))
+const Combine = lazyRoute(() => import('./screens/combine/Combine').then((m) => ({ default: m.Combine })))
+const Profile = lazyRoute(() => import('./screens/profile/Profile').then((m) => ({ default: m.Profile })))
+const Settings = lazyRoute(() => import('./screens/settings/Settings').then((m) => ({ default: m.Settings })))
+const Favorites = lazyRoute(() => import('./screens/favorites/Favorites').then((m) => ({ default: m.Favorites })))
+const Referral = lazyRoute(() => import('./screens/referral/Referral').then((m) => ({ default: m.Referral })))
+const Create = lazyRoute(() => import('./screens/create/Create').then((m) => ({ default: m.Create })))
+const Groups = lazyRoute(() => import('./screens/groups/Groups').then((m) => ({ default: m.Groups })))
+const Communities = lazyRoute(() => import('./screens/communities/Communities').then((m) => ({ default: m.Communities })))
+const ExploreProfileRoute = lazyRoute(() => import('./screens/explore/routes').then((m) => ({ default: m.ExploreProfileRoute })))
+const ExploreSearchRoute = lazyRoute(() => import('./screens/explore/routes').then((m) => ({ default: m.ExploreSearchRoute })))
+const ScreenIndex = lazyRoute(() => import('./screens/ScreenPreview').then((m) => ({ default: m.ScreenIndex })), false)
+const ScreenPreview = lazyRoute(() => import('./screens/ScreenPreview').then((m) => ({ default: m.ScreenPreview })), false)
 
 /** Aperçu par numéro d’écran : en développement, ou si VITE_SCREEN_PREVIEW=true (recette). */
 const screenPreviewEnabled = import.meta.env.DEV || import.meta.env.VITE_SCREEN_PREVIEW === 'true'
@@ -49,7 +55,9 @@ function Private({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  preloadRoutes()
   return (
+    <Suspense fallback={<div className="bn-route-loading" role="status" aria-label="Chargement"><img src={logoOfficiel} alt="" width={148} height={111} /></div>}>
     <Routes>
       {/* 1. Connexion et démarrage (W-001 → W-012) */}
       <Route path="/" element={<LaunchPage />} />
@@ -171,5 +179,6 @@ export default function App() {
       {/* 4. Fallback */}
       <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>
+    </Suspense>
   )
 }

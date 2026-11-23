@@ -1,7 +1,7 @@
 /** Données de démonstration du module Création (W-060 → W-073). */
 export type RecentMedia = { id: string; name: string; kind: 'image' | 'video'; src: string; duration?: string }
 
-const rivage = '/media/creation/rivage.jpg'
+const rivage = '/media/creation/rivage.webp'
 
 export const recentMedia: RecentMedia[] = [
   { id: 'r1', name: 'rivage-1.jpg · JPEG', kind: 'image', src: rivage },
@@ -13,9 +13,9 @@ export const recentMedia: RecentMedia[] = [
 ]
 
 export const people = [
-  { id: 'nora', name: 'Nora Legrand', handle: '@nora.ocean', avatar: '/media/creation/nora.png' },
-  { id: 'ama', name: 'Ama Mensah', handle: '@amam', avatar: '/media/creation/ama.png' },
-  { id: 'eli', name: 'Éli Martin', handle: '@eli.regards', avatar: '/media/creation/eli.png' },
+  { id: 'nora', name: 'Nora Legrand', handle: '@nora.ocean', avatar: '/media/creation/nora.webp' },
+  { id: 'ama', name: 'Ama Mensah', handle: '@amam', avatar: '/media/creation/ama.webp' },
+  { id: 'eli', name: 'Éli Martin', handle: '@eli.regards', avatar: '/media/creation/eli.webp' },
 ]
 
 export const hashtagSuggestions = ['#photographie', '#lomé', '#création', '#voyage', '#brainet']

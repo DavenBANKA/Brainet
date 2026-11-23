@@ -145,7 +145,7 @@ export function ShareSheet({ onClose }: { onClose: () => void }) {
       }
     >
       <div className="bn-share__preview">
-        <img src="/media/photos/cape-coast-thumb.png" alt="" width={72} height={54} />
+        <img src="/media/photos/cape-coast-thumb.webp" alt="" width={72} height={54} />
         <div className="bn-share__preview-id">
           <p className="bn-share__name">{post.author.name}</p>
           <p className="bn-share__excerpt">Il y a des endroits qui nous apprennent à ralentir.</p>

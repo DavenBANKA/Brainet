@@ -1,6 +1,6 @@
 /** Données de démonstration du module Profils & activité (W-088 → W-096), reprises du Figma. */
-export const tileImage = '/media/messages/chemin-cotier.jpg'
-export const rowAvatar = '/media/profile/row-avatar.jpg'
+export const tileImage = '/media/messages/chemin-cotier.webp'
+export const rowAvatar = '/media/profile/row-avatar.webp'
 
 export type Tile = { kind: 'photo' | 'carousel' | 'memo' | 'video'; title: string; detail: string; src?: string; duration?: string }
 

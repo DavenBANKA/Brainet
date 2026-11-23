@@ -1,6 +1,6 @@
 import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, Captions, Maximize, Play, Volume2, VolumeX } from 'lucide-react'
 import { Menu } from '../../ui/Menu'
-import { Bell, Bookmark, ChevronDown, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
+import { Bell, Bookmark, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { appUrl, copyText, toast, useFlag, useFollow, useHidden } from '../../lib/store'
@@ -30,9 +30,6 @@ export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => vo
         onClick={onLogoMenu ?? (() => setOwnMenu((o) => !o))}
       >
         <span className="bn-feed-header__logo" aria-hidden="true" />
-        <span className="bn-feed-header__chevron" aria-hidden="true">
-          <Icon icon={ChevronDown} size={16} />
-        </span>
       </button>
       <div className="bn-feed-header__actions">
         <Link to="/notifications" className="bn-icon-button" aria-label="Notifications" title="Notifications">

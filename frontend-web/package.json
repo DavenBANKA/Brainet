@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint src --max-warnings 0",
     "build:preview": "VITE_SCREEN_PREVIEW=true vite build",
-    "visual": "node scripts/visual-diff.mjs"
+    "visual": "node --expose-gc scripts/visual-diff.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

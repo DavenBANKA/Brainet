@@ -1,7 +1,7 @@
 /**
  * Personnes de démonstration — noms, pseudos et portraits repris du Figma.
  * Les portraits sont extraits des maquettes à leur taille d’affichage
- * (fichiers /media/avatars/<id>-<taille>.png).
+ * (fichiers /media/avatars/<id>-<taille>.webp).
  */
 export type Person = {
   id: string
@@ -37,7 +37,7 @@ export type PersonId = keyof typeof people
 export function avatarSrc(person: Person, size: number) {
   const sorted = [...person.sizes].sort((a, b) => a - b)
   const best = sorted.find((s) => s >= size) ?? sorted[sorted.length - 1]
-  return `/media/avatars/${person.id}-${best}.png`
+  return `/media/avatars/${person.id}-${best}.webp`
 }
 
 export const currentUser = people.camille

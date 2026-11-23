@@ -9,5 +9,5 @@ export const coastParts: CombinePart[] = [
   { type: 'POST', title: 'Ce que je garde', thumb: true },
 ]
 
-export const coastImage = '/media/creation/rivage.jpg'
+export const coastImage = '/media/creation/rivage.webp'
 

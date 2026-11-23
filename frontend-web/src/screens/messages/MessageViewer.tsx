@@ -4,9 +4,9 @@ import { viewerStates } from '../../features/messages/messageStates'
 import '../../features/messages/messages.css'
 
 const media = [
-  { src: '/media/messages/chemin-cotier.jpg', alt: 'Une personne sur un chemin côtier bordé de palmiers.' },
-  { src: '/media/messages/accra-photo.jpg', alt: 'Vue d’une ville côtière, d’une plage et de la mer.' },
-  { src: '/media/messages/chemin-cotier.jpg', alt: 'Chemin côtier au lever du jour.' },
+  { src: '/media/messages/chemin-cotier.webp', alt: 'Une personne sur un chemin côtier bordé de palmiers.' },
+  { src: '/media/messages/accra-photo.webp', alt: 'Vue d’une ville côtière, d’une plage et de la mer.' },
+  { src: '/media/messages/chemin-cotier.webp', alt: 'Chemin côtier au lever du jour.' },
 ]
 
 /** W-043 — Visionneuse des médias d’une conversation : plein écran noir, zoom, déplacement, téléchargement. */

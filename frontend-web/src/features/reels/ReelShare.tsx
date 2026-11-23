@@ -62,7 +62,7 @@ export function ReelSharePanel({ reel, onClose, reposted, onRepost, state }: Sha
 
   return (
     <ReelPanel title="Partager" height={880} onClose={onClose} className="bn-reel-panel--share" bare>
-      <img className="bn-share-reel__preview" src="/media/reels/share-preview.png" width={54} height={96} alt="" />
+      <img className="bn-share-reel__preview" src="/media/reels/share-preview.webp" width={54} height={96} alt="" />
       <p className="bn-share-reel__author">
         {reel.author.name} {reel.badge ? '✓ ' : ''}· @{reel.author.handle}
       </p>

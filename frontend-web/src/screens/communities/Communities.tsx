@@ -10,7 +10,7 @@ import { Flag, Link as LinkIcon } from 'lucide-react'
 
 export type CommunitiesView = 'mine' | 'create' | 'discover' | 'feed' | 'info' | 'settings' | 'leave'
 
-const thumb = '/media/communautes/vignette.jpg'
+const thumb = '/media/communautes/vignette.webp'
 const thumbAlt = 'Village côtier, pirogues et plage de Cape Coast, Ghana.'
 
 const myCommunities = [
@@ -20,9 +20,9 @@ const myCommunities = [
 ]
 
 const members = [
-  { name: 'Camille Laurent', handle: '@camille.l', role: 'Responsable', photo: '/media/communautes/camille-40.png' },
-  { name: 'Malik Diallo', handle: '@malik.d', role: 'Modérateur', photo: '/media/communautes/malik-40.png' },
-  { name: 'Léa Martin', handle: '@lea.m', role: 'Membre', photo: '/media/communautes/lea-40.png' },
+  { name: 'Camille Laurent', handle: '@camille.l', role: 'Responsable', photo: '/media/communautes/camille-40.webp' },
+  { name: 'Malik Diallo', handle: '@malik.d', role: 'Modérateur', photo: '/media/communautes/malik-40.webp' },
+  { name: 'Léa Martin', handle: '@lea.m', role: 'Membre', photo: '/media/communautes/lea-40.webp' },
 ]
 
 const rules = [
@@ -168,7 +168,7 @@ function Post({ kind, author, handle, photo, text }: { kind: 'photo' | 'memo' | 
       ) : (
         <>
           <p className="bn-com-post__text">{text}</p>
-          <img className={'bn-com-post__media' + (kind === 'video' ? ' is-video' : '')} src="/media/communautes/village.png" alt="Village côtier au Ghana, photographie." />
+          <img className={'bn-com-post__media' + (kind === 'video' ? ' is-video' : '')} src="/media/communautes/village.webp" alt="Village côtier au Ghana, photographie." />
           {kind === 'video' ? (
             <button type="button" className="bn-com-post__play" onClick={() => setPlaying((p) => !p)} aria-pressed={playing}>
               {playing ? 'Ⅱ  Pause · 00:32' : '▷  Lire la vidéo · 00:32'}
@@ -572,9 +572,9 @@ export function Communities({ view = 'mine', state }: { view?: CommunitiesView; 
                 {postQuery.trim() && !'Il y a des endroits qui nous apprennent à ralentir regarder autrement littoral ama léa'.includes(postQuery.trim().toLocaleLowerCase('fr')) ? (
                   <p className="bn-com-state" role="status">Aucune publication ne correspond à « {postQuery.trim()} ».</p>
                 ) : null}
-                <Post kind="photo" author="Ama Mensah" handle="@amam · il y a 24 min" photo="/media/communautes/ama-36.png" text="Il y a des endroits qui nous apprennent à ralentir. Ce matin, j’ai laissé la ville derrière moi pour écouter la côte." />
-                <Post kind="memo" author="Léa Martin" handle="@lea.m · il y a 1 h" photo="/media/communautes/ama-36.png" text="« Regarder autrement, c’est parfois simplement prendre le temps de rester. »" />
-                <Post kind="video" author="Ama Mensah" handle="@amam · il y a 2 h" photo="/media/communautes/ama-36.png" text="Un autre regard sur le littoral." />
+                <Post kind="photo" author="Ama Mensah" handle="@amam · il y a 24 min" photo="/media/communautes/ama-36.webp" text="Il y a des endroits qui nous apprennent à ralentir. Ce matin, j’ai laissé la ville derrière moi pour écouter la côte." />
+                <Post kind="memo" author="Léa Martin" handle="@lea.m · il y a 1 h" photo="/media/communautes/ama-36.webp" text="« Regarder autrement, c’est parfois simplement prendre le temps de rester. »" />
+                <Post kind="video" author="Ama Mensah" handle="@amam · il y a 2 h" photo="/media/communautes/ama-36.webp" text="Un autre regard sur le littoral." />
               </div>
             </div>
           ) : null}

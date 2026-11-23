@@ -1,8 +1,23 @@
 import { Bell, Bookmark, CircleHelp, Clapperboard, Compass, House, MessageCircle, Play, Plus, Search, Settings, User, UserRound, type LucideIcon } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { currentUser } from '../data/people'
 import { Avatar } from '../ui/Avatar'
 import { Icon } from '../ui/Icon'
+import { useStored } from '../lib/store'
+
+const WIDE = '(min-width: 1440px)'
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = matchMedia(WIDE)
+      m.addEventListener('change', cb)
+      return () => m.removeEventListener('change', cb)
+    },
+    () => matchMedia(WIDE).matches,
+    () => true,
+  )
+}
 
 export type Section =
   | 'home'
@@ -52,12 +67,30 @@ export function Navigation({ active }: { active: Section; tone?: NavTone }) {
   // Navigation unifiée (demande de Daven, 23/11) : identique à l’accueil sur toutes les pages.
   const accountName = currentUser.name
   const accountHandle = currentUser.handle
+  // Clic sur le logo : réduit la navigation en rail (≥ 1440, mémorisé) ou l’ouvre par-dessus la page (rail 820–1439).
+  const wide = useWide()
+  const [reduced, setReduced] = useStored('nav-reduite', false)
+  const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => setOpen(false), [pathname, wide])
+  const expanded = wide ? !reduced : open
+  const toggle = () => (wide ? setReduced((r) => !r) : setOpen((o) => !o))
+  const mode = wide ? (reduced ? ' is-collapsed' : '') : open ? ' is-open' : ''
   return (
-    <nav className="bn-nav" aria-label="Navigation principale">
-      <Link to="/home" className="bn-nav__identity" aria-label="Brainet — Accueil">
+    <>
+    {open && !wide ? <div className="bn-nav-backdrop" onClick={() => setOpen(false)} aria-hidden="true" /> : null}
+    <nav className={'bn-nav' + mode} aria-label="Navigation principale">
+      <button
+        type="button"
+        className="bn-nav__identity"
+        aria-label={expanded ? 'Réduire la navigation' : 'Ouvrir la navigation'}
+        aria-expanded={expanded}
+        title={expanded ? 'Réduire la navigation' : 'Ouvrir la navigation'}
+        onClick={toggle}
+      >
         <span className="bn-nav__logo" aria-hidden="true" />
         <span className="bn-nav__wordmark">brainet</span>
-      </Link>
+      </button>
 
       <ul className="bn-nav__primary">
         {primaryDestinations.map((d) => (
@@ -101,6 +134,7 @@ export function Navigation({ active }: { active: Section; tone?: NavTone }) {
         </span>
       </Link>
     </nav>
+    </>
   )
 }
 

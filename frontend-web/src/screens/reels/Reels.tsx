@@ -54,8 +54,8 @@ export type PlayerState = {
 /** Largeur du média = (hauteur d’écran − 244 px) × 9/16 : le navigateur choisit le rendu le plus proche. */
 const mediaSizes = 'calc((100vh - 244px) * 0.5625)';
 const sized = (base: string) => ({
-  src: `${base}-439.png`,
-  srcSet: `${base}-295.png 295w, ${base}-331.png 331w, ${base}-439.png 439w`,
+  src: `${base}-439.webp`,
+  srcSet: `${base}-295.webp 295w, ${base}-331.webp 331w, ${base}-439.webp 439w`,
   sizes: mediaSizes,
 });
 

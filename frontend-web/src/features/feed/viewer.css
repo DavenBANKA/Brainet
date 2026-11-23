@@ -47,7 +47,7 @@
   left: calc(50% - 32px);
   width: 64px;
   height: 48px;
-  background: url('/brand/logo-blanc.png') center / contain no-repeat;
+  background: var(--logo-blanc) center / contain no-repeat;
 }
 
 .bn-viewer__position {

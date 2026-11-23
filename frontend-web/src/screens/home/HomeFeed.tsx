@@ -1,5 +1,5 @@
 import { BadgeCheck, Bookmark } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { feedPosts, moments, readingPosts, viewerMedia, type FeedTab } from '../../data/feed'
 import { MediaViewer } from '../../features/feed/MediaViewer'
@@ -31,6 +31,44 @@ const feedPanels: Record<string, FeedPanel> = {
   'publication-indisponible': { title: 'Cette publication n’est plus disponible', text: 'Elle a peut-être été supprimée ou son accès a changé.', actions: [{ label: 'Retour au fil', w: 132, to: '/home' }] },
 }
 
+const feedImages = feedPosts.flatMap((p) => (p.media ? [p.media.src] : [])).slice(0, 2)
+
+/**
+ * Premier affichage réel du fil (hors recette /screen) : état « Chargement du fil » du Figma tant que
+ * les premières photos ne sont pas téléchargées (4 s au plus), puis le fil apparaît d’un bloc.
+ */
+function useFirstImages(urls: string[]) {
+  const [waiting, setWaiting] = useState(() => {
+    if (!urls.length || location.pathname.startsWith('/screen')) return false
+    return urls.some((u) => {
+      const img = new Image()
+      img.src = u
+      return !img.complete
+    })
+  })
+  useEffect(() => {
+    if (!waiting) return
+    let left = urls.length
+    const done = () => setWaiting(false)
+    const timer = window.setTimeout(done, 4000)
+    const imgs = urls.map((u) => {
+      const img = new Image()
+      img.onload = img.onerror = () => {
+        left -= 1
+        if (left <= 0) img.decode().catch(() => undefined).finally(done)
+      }
+      img.src = u
+      return img
+    })
+    return () => {
+      window.clearTimeout(timer)
+      imgs.forEach((i) => (i.onload = i.onerror = null))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting])
+  return waiting
+}
+
 export type HomeOverlay = 'none' | 'logo-menu' | 'viewer' | 'comments' | 'thread' | 'share' | 'post-menu' | 'edit' | 'delete' | 'report' | 'moments'
 
 type HomeFeedProps = {
@@ -42,7 +80,9 @@ type HomeFeedProps = {
 /** W-013 Fil · W-014 Menu du logo · W-015 Lecture du fil · W-016 Visionneuse. */
 export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default' }: HomeFeedProps) {
   const navigate = useNavigate()
-  const st = useFeedState()
+  const declared = useFeedState()
+  const booting = useFirstImages(declared ? [] : feedImages)
+  const st = declared ?? (booting ? 'chargement' : undefined)
   const onFeed = initialOverlay === 'none' && variant === 'default'
   const panel = st && onFeed ? feedPanels[st] : undefined
   const video = st === 'video-chargement' ? 'loading' : st === 'video-indisponible' ? 'unavailable' : undefined

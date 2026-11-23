@@ -10,6 +10,20 @@ const router = express.Router();
 // et messages de n'importe qui étaient lisibles en fournissant un id.)
 router.use(authenticateToken);
 
+async function requireConversationMember(req, res, conversationId, claimedId) {
+    const ids = await resolveCallerIds(req);
+    if (claimedId && !ids.has(String(claimedId))) {
+        res.status(403).json({ error: 'Identité non autorisée.' });
+        return null;
+    }
+    const memberId = await messagingService.findAuthorizedMember(conversationId, ids);
+    if (!memberId) {
+        res.status(403).json({ error: 'Vous ne participez pas à cette conversation.' });
+        return null;
+    }
+    return memberId;
+}
+
 // La liste des conversations d'un :userId n'est accessible qu'à ce compte.
 router.param('userId', async (req, res, next, userId) => {
     try {
@@ -36,7 +50,10 @@ router.get('/conversations/:userId', async (req, res) => {
 // Récupérer les messages d'une conversation
 router.get('/messages/:conversationId', async (req, res) => {
     try {
+        const memberId = await requireConversationMember(req, res, req.params.conversationId);
+        if (!memberId) return;
         const messages = await messagingService.getMessages(req.params.conversationId);
+        await messagingService.markConversationRead(req.params.conversationId, memberId);
         res.json(messages);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -46,8 +63,14 @@ router.get('/messages/:conversationId', async (req, res) => {
 // Envoyer un message
 router.post('/messages', async (req, res) => {
     try {
-        const { conversationId, senderId, senderType, content, mediaType } = req.body;
-        const message = await messagingService.sendMessage(conversationId, senderId, senderType, content, mediaType);
+        const { conversationId, senderId, senderType, content, mediaType, mediaUrl } = req.body;
+        const callerIds = await resolveCallerIds(req);
+        if (!callerIds.has(String(senderId))) {
+            return res.status(403).json({ error: 'Vous ne pouvez pas envoyer un message sous une autre identité.' });
+        }
+        const memberId = await requireConversationMember(req, res, conversationId, senderId);
+        if (!memberId) return;
+        const message = await messagingService.sendMessage(conversationId, senderId, senderType, content, mediaType, mediaUrl);
         res.status(201).json(message);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -62,6 +85,8 @@ router.delete('/message/:messageId', async (req, res) => {
         if (!userId) {
             return res.status(400).json({ error: 'userId requis' });
         }
+        const callerIds = await resolveCallerIds(req);
+        if (!callerIds.has(String(userId))) return res.status(403).json({ error: 'Identité non autorisée.' });
         await messagingService.deleteMessage(messageId, userId);
         res.json({ success: true });
     } catch (error) {
@@ -74,6 +99,10 @@ router.delete('/message/:messageId', async (req, res) => {
 router.post('/conversations/init', async (req, res) => {
     try {
         const { userId1, type1, userId2, type2 } = req.body;
+        const callerIds = await resolveCallerIds(req);
+        if (!callerIds.has(String(userId1))) {
+            return res.status(403).json({ error: 'Vous ne pouvez pas créer une conversation sous une autre identité.' });
+        }
         const conversationId = await messagingService.getOrCreateConversation(userId1, type1, userId2, type2);
         res.json({ conversationId });
     } catch (error) {
@@ -87,6 +116,7 @@ router.post('/conversations/:conversationId/block', async (req, res) => {
         const { conversationId } = req.params;
         const { userId } = req.body;
         if (!userId) return res.status(400).json({ error: 'userId requis' });
+        if (!await requireConversationMember(req, res, conversationId, userId)) return;
         await messagingService.blockConversation(conversationId, userId);
         res.json({ success: true });
     } catch (error) {
@@ -100,6 +130,7 @@ router.post('/conversations/:conversationId/unblock', async (req, res) => {
         const { conversationId } = req.params;
         const { userId } = req.body;
         if (!userId) return res.status(400).json({ error: 'userId requis' });
+        if (!await requireConversationMember(req, res, conversationId, userId)) return;
         await messagingService.unblockConversation(conversationId, userId);
         res.json({ success: true });
     } catch (error) {
@@ -113,6 +144,7 @@ router.delete('/conversations/:conversationId', async (req, res) => {
         const { conversationId } = req.params;
         const userId = req.query.userId || req.body?.userId;
         if (!userId) return res.status(400).json({ error: 'userId requis' });
+        if (!await requireConversationMember(req, res, conversationId, userId)) return;
         await messagingService.deleteConversationForUser(conversationId, userId);
         res.json({ success: true });
     } catch (error) {
@@ -126,6 +158,7 @@ router.get('/conversations/:conversationId/block-status', async (req, res) => {
         const { conversationId } = req.params;
         const { userId } = req.query;
         if (!userId) return res.status(400).json({ error: 'userId requis' });
+        if (!await requireConversationMember(req, res, conversationId, userId)) return;
         const status = await messagingService.getBlockStatus(conversationId, userId);
         res.json(status);
     } catch (error) {

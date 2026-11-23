@@ -85,6 +85,18 @@ async function resolveOrganizationProfile(userId) {
 }
 
 export const messagingService = {
+    async findAuthorizedMember(conversationId, callerIds) {
+        const { data, error } = await supabase.from('conversation_participants')
+            .select('user_id').eq('conversation_id', conversationId);
+        if (error) throw error;
+        return data?.find((row) => callerIds.has(String(row.user_id)))?.user_id || null;
+    },
+
+    async markConversationRead(conversationId, userId) {
+        const { error } = await supabase.from('direct_messages').update({ read: true })
+            .eq('conversation_id', conversationId).neq('sender_id', userId).eq('read', false);
+        if (error) throw error;
+    },
     // Récupérer toutes les conversations d'un utilisateur
     async getConversations(userId) {
         try {
@@ -216,7 +228,7 @@ export const messagingService = {
     },
 
     // Envoyer un message
-    async sendMessage(conversationId, senderId, senderType, content, mediaType = 'text') {
+    async sendMessage(conversationId, senderId, senderType, content, mediaType = 'text', mediaUrl = null) {
         // 1. Insérer le message
         const { data: message, error: mError } = await supabase
             .from('direct_messages')
@@ -225,7 +237,8 @@ export const messagingService = {
                 sender_id: senderId,
                 sender_type: senderType,
                 content,
-                media_type: mediaType
+                media_type: mediaType,
+                media_url: mediaUrl || null
             })
             .select()
             .single();

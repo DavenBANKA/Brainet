@@ -82,10 +82,12 @@ router.post('/posts', async (req, res) => {
 router.patch('/posts/:id', async (req, res) => {
     try {
         const { id } = req.params;
-        const { mediaUrl, authorId } = req.body;
+        const { mediaUrl, content, location, authorId } = req.body;
         await assertSelf(req, authorId);
         const updateData = {};
         if (mediaUrl !== undefined) updateData.media_url = mediaUrl;
+        if (content !== undefined) updateData.content = String(content).trim().slice(0, 10000);
+        if (location !== undefined) updateData.location = location ? String(location).trim().slice(0, 180) : null;
 
         if (Object.keys(updateData).length === 0) {
             return res.status(400).json({ error: 'Aucun champ à mettre à jour.' });
@@ -112,6 +114,43 @@ router.patch('/posts/:id', async (req, res) => {
             .single();
         if (error) throw error;
         res.json(data);
+    } catch (error) {
+        res.status(error.status || 500).json({ error: error.message });
+    }
+});
+
+// Signaler un contenu public et l'envoyer dans la file de modération admin.
+router.post('/posts/:id/report', async (req, res) => {
+    try {
+        const { reporterId, reason, description } = req.body;
+        await assertSelf(req, reporterId);
+        const { data: post, error: postError } = await supabase
+            .from('social_posts')
+            .select('id, media_type, content, author_id, created_at')
+            .eq('id', req.params.id)
+            .is('deleted_at', null)
+            .maybeSingle();
+        if (postError) throw postError;
+        if (!post) return res.status(404).json({ error: 'Publication introuvable.' });
+        const targetType = ['reel', 'moment', 'combined'].includes(post.media_type) ? post.media_type : 'post';
+        const { data: existing } = await supabase.from('moderation_reports')
+            .select('*')
+            .eq('reporter_id', reporterId)
+            .eq('target_type', targetType)
+            .eq('target_id', post.id)
+            .in('status', ['pending', 'reviewing', 'decision_pending'])
+            .maybeSingle();
+        if (existing) return res.json(existing);
+        const { data, error } = await supabase.from('moderation_reports').insert({
+            reporter_id: reporterId,
+            target_type: targetType,
+            target_id: post.id,
+            reason: String(reason || 'Autre motif').trim().slice(0, 240),
+            description: description ? String(description).trim().slice(0, 2000) : null,
+            metadata: { authorId: post.author_id, createdAt: post.created_at, excerpt: String(post.content || '').slice(0, 500) }
+        }).select().single();
+        if (error) throw error;
+        res.status(201).json(data);
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message });
     }
@@ -326,7 +365,7 @@ router.get('/following/:userId/:userType', async (req, res) => {
 // Update Profile Info
 router.post('/profile/update', async (req, res) => {
     try {
-        const { userId, userType, bio, headline, location, first_name, last_name, name, email } = req.body;
+        const { userId, userType, bio, headline, location, first_name, last_name, name, email, avatar_url } = req.body;
         await assertSelf(req, userId);
 
         const updateData = {};
@@ -334,6 +373,7 @@ router.post('/profile/update', async (req, res) => {
         if (headline !== undefined) updateData.headline = headline;
         if (location !== undefined) updateData.location = location;
         if (email !== undefined) updateData.email = email;
+        if (avatar_url !== undefined) updateData.avatar_url = avatar_url;
 
         if (userType === 'student') {
             if (first_name !== undefined) updateData.first_name = first_name;

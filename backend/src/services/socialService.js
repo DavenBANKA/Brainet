@@ -81,6 +81,17 @@ export const socialService = {
             }
 
             let posts = rawPosts || [];
+            if (mediaType === 'moment') {
+                const now = Date.now();
+                posts = posts.filter((post) => {
+                    try {
+                        const extra = typeof post.extra === 'string' ? JSON.parse(post.extra) : (post.extra || {});
+                        return !extra.expiresAt || new Date(extra.expiresAt).getTime() > now;
+                    } catch {
+                        return true;
+                    }
+                });
+            }
             // Pas de shuffle — ordre chronologique pour garantir que tous les posts sont vus
             posts = posts.slice(0, limit);
 

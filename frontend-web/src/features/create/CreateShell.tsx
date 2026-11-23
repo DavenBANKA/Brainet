@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { toast } from '../../lib/store'
 import type { LucideIcon } from 'lucide-react'
 import { ArrowLeft, Check, ChevronRight, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -68,13 +69,22 @@ export function CreateStatusBanner({ status }: { status: CreateStatus }) {
         <p className="bn-create-status-bar__actions">
           <button type="button" onClick={status.onRetry}>Réessayer</button>
           <span aria-hidden="true">{'   ·   '}</span>
-          <button type="button">Modifier</button>
+          <button type="button" onClick={() => window.history.back()}>Modifier</button>
           <span aria-hidden="true">{'   ·   '}</span>
-          <button type="button">{status.third ?? 'Enregistrer comme brouillon'}</button>
+          <button type="button" onClick={() => (status.third === 'Retour' ? window.history.back() : (toast('Brouillon enregistré'), window.location.assign('/home')))}>{status.third ?? 'Enregistrer comme brouillon'}</button>
         </p>
       ) : null}
     </section>
   )
+}
+
+/** Action par défaut des panneaux d’état (Réessayer, brouillon, Modifier, Fermer…). */
+function panelDefault(label: string) {
+  if (label === 'Réessayer' || label.startsWith('Réessayer')) return window.location.assign(window.location.pathname)
+  if (label.includes('brouillon')) return (toast('Brouillon enregistré'), window.location.assign('/home'))
+  if (label === 'Fermer' || label.startsWith('Annuler')) return window.location.assign('/home')
+  if (label.startsWith('Retirer')) return toast('Média retiré · les autres médias sont conservés')
+  window.history.back()
 }
 
 type PanelAction = { label: string; primary?: boolean; danger?: boolean; onClick?: () => void }
@@ -89,7 +99,7 @@ export function CreateStatePanel({ kind, title, text, thumb, progress, bar, fill
       {bar ? <span className="bn-create-status-bar__bar bn-create-status-bar__bar--220" /> : null}
       {progress ? <span className="bn-create-status-bar__track"><span style={fill ? { width: fill } : undefined} /></span> : null}
       {actions.map((a) => (
-        <button key={a.label} type="button" className={'bn-create-panel__action' + (a.primary ? ' is-primary' : '') + (a.danger ? ' is-danger' : '')} onClick={a.onClick}>{a.label}</button>
+        <button key={a.label} type="button" className={'bn-create-panel__action' + (a.primary ? ' is-primary' : '') + (a.danger ? ' is-danger' : '')} onClick={a.onClick ?? (() => panelDefault(a.label))}>{a.label}</button>
       ))}
     </section>
   )
@@ -145,7 +155,20 @@ type OptionProps = {
 }
 
 /** « Option » : icône 20, titre 15 medium + détail 13 secondaire, chevron 16 (p 14 × 12, gap 16). */
-export function CreateOption({ icon, avatar, title, detail, note, to, onClick, selected, trailing }: OptionProps) {
+const flips: Record<string, string> = { Autorisé: 'Désactivé', Autorisés: 'Désactivés', Autorisées: 'Désactivées', Activé: 'Désactivé', Activée: 'Désactivée' }
+
+export function CreateOption({ icon, avatar, title, detail: detailProp, note, to, onClick: onClickProp, selected: selectedProp, trailing }: OptionProps) {
+  /** Sans action fournie : l’option bascule (Autorisé ↔ Désactivé) ou se coche. */
+  const [on, setOn] = useState(false)
+  const flip = detailProp ? Object.keys(flips).find((k) => detailProp.endsWith(k)) : undefined
+  const detail = flip && on ? detailProp!.replace(new RegExp(flip + '$'), flips[flip]) : detailProp
+  const selected = selectedProp ?? (!flip && on ? true : undefined)
+  const onClick =
+    onClickProp ??
+    (() => {
+      setOn((v) => !v)
+      toast(flip ? `${title} : ${on ? flip : flips[flip]}` : `${title} : ${on ? 'désactivé' : 'activé'}`)
+    })
   const content = (
     <>
       {avatar ? <img className="bn-create-option__avatar" src={avatar} alt="" width={36} height={36} /> : icon ? <Glyph icon={icon} /> : null}
@@ -166,11 +189,13 @@ export function CreateOption({ icon, avatar, title, detail, note, to, onClick, s
 }
 
 /** « Barre d’outils » : boutons texte 13 px (p 10 × 12, rayon 4), l’actif sur fond sélection. */
-export function CreateToolbar({ items, active, onChange, className = '' }: { items: string[]; active?: string; onChange?: (v: string) => void; className?: string }) {
+export function CreateToolbar({ items, active: activeProp, onChange, className = '' }: { items: string[]; active?: string; onChange?: (v: string) => void; className?: string }) {
+  const [own, setOwn] = useState<string | undefined>(undefined)
+  const active = activeProp ?? own
   return (
     <div className={`bn-create-tools ${className}`} role="toolbar">
       {items.map((item) => (
-        <button key={item} type="button" className={'bn-create-tool' + (item === active ? ' is-active' : '')} aria-pressed={item === active} onClick={() => onChange?.(item)}>
+        <button key={item} type="button" className={'bn-create-tool' + (item === active ? ' is-active' : '')} aria-pressed={item === active} onClick={() => (onChange ? onChange(item) : setOwn((o) => (o === item ? undefined : item)))}>
           {item}
         </button>
       ))}

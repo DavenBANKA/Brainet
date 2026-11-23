@@ -1,3 +1,6 @@
+import { appUrl, copyText, toast, useFlag, useList } from '../../lib/store'
+import { currentUser } from '../../data/people'
+import type { Comment } from '../../data/feed'
 import { Link as LinkIcon, Repeat2, Share } from 'lucide-react'
 import { useState } from 'react'
 import { feedPosts, sheetComments, shareRecipients, threadParent, threadReplies } from '../../data/feed'
@@ -14,9 +17,15 @@ export function CommentsSheet({ onClose, thread = false }: { onClose: () => void
   const st = useFeedState()
   const failed = !thread && st === 'echec'
   const loading = !thread && st === 'chargement'
+  const mine = useList<Comment>(thread ? 'reponses:c2' : `commentaires:${feedPosts[0].id}`)
+  const send = (text: string) => {
+    mine.add({ id: `moi-${Date.now()}`, author: currentUser, text, meta: 'À l’instant    J’aime 0    Répondre', reply: thread || undefined })
+    toast(thread ? 'Réponse publiée' : 'Commentaire publié')
+  }
+  const own = mine.items.map((c) => <CommentItem key={c.id} comment={c} onDelete={() => mine.remove((x) => x.id === c.id)} />)
   return (
     <BottomSheet
-      title={!thread && st === 'aucun-commentaire' ? 'Commentaires · 0' : 'Commentaires · 18'}
+      title={!thread && st === 'aucun-commentaire' ? 'Commentaires · 0' : `Commentaires · ${18 + (thread ? 0 : mine.items.length)}`}
       height={635}
       expanded={expanded}
       onToggleExpand={() => setExpanded((e) => !e)}
@@ -24,6 +33,7 @@ export function CommentsSheet({ onClose, thread = false }: { onClose: () => void
       footer={
         <CommentComposer
           key={st}
+          onSend={send}
           draft={failed ? 'Cette lumière me rappelle mon voyage à Cape Coast.' : undefined}
           error={failed}
           loading={loading}
@@ -72,6 +82,7 @@ export function CommentsSheet({ onClose, thread = false }: { onClose: () => void
               {threadReplies.map((c) => (
                 <CommentItem key={c.id} comment={c} />
               ))}
+              {own}
             </div>
           ) : null}
         </>
@@ -80,6 +91,7 @@ export function CommentsSheet({ onClose, thread = false }: { onClose: () => void
           {sheetComments.map((c) => (
             <CommentItem key={c.id} comment={c} />
           ))}
+          {own}
           {failed ? (
             <p className="bn-sheet-state__error" role="alert">
               ⚠ Le commentaire n’a pas été envoyé. Réessayez sans ressaisir votre message.
@@ -99,6 +111,16 @@ export function ShareSheet({ onClose }: { onClose: () => void }) {
   const failed = st === 'echec'
   const [selected, setSelected] = useState<string[]>(failed ? ['lea', 'ghana'] : [])
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
+  const [query, setQuery] = useState(none ? '@inconnu' : '')
+  const [, , setReposted] = useFlag(`republie:${post.id}`)
+  const link = appUrl(`/publication/${post.id}`)
+  const q = query.trim().toLocaleLowerCase('fr')
+  const matches = shareRecipients.filter((r) => !q || r.name.toLocaleLowerCase('fr').includes(q) || r.sub.toLocaleLowerCase('fr').includes(q))
+  const noMatch = none || (q !== '' && matches.length === 0)
+  const send = () => {
+    toast(selected.length > 1 ? `Envoyé à ${selected.length} conversations` : 'Publication envoyée')
+    onClose()
+  }
   return (
     <BottomSheet
       title="Partager"
@@ -115,7 +137,7 @@ export function ShareSheet({ onClose }: { onClose: () => void }) {
             <p className={'bn-share__status' + (failed ? ' is-error' : '')}>
               {failed ? '⚠ Envoi échoué · Sélection et message conservés' : selected.length ? `${selected.length} conversation(s) sélectionnée(s)` : 'Sélectionnez une conversation'}
             </p>
-            <button type="button" className="bn-button-primary bn-share__button" disabled={!selected.length}>
+            <button type="button" className="bn-button-primary bn-share__button" disabled={!selected.length} onClick={send}>
               {failed ? 'Réessayer' : 'Envoyer'}
             </button>
           </div>
@@ -131,10 +153,10 @@ export function ShareSheet({ onClose }: { onClose: () => void }) {
       </div>
       <label className="bn-field">
         <span className="bn-field__label">Rechercher une personne ou un groupe</span>
-        <input className="bn-field__input" placeholder="Rechercher un destinataire…" defaultValue={none ? '@inconnu' : undefined} />
+        <input className="bn-field__input" placeholder="Rechercher un destinataire…" value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
-      <p className="bn-share__section">{none ? 'Résultats' : 'Conversations récentes'}</p>
-      {(none ? [] : shareRecipients).map((r) => (
+      <p className="bn-share__section">{noMatch || q ? 'Résultats' : 'Conversations récentes'}</p>
+      {(noMatch ? [] : matches).map((r) => (
         <button
           key={r.id}
           type="button"
@@ -154,22 +176,37 @@ export function ShareSheet({ onClose }: { onClose: () => void }) {
         </button>
       ))}
       <div className="bn-share__options">
-        <button type="button" className="bn-share__option">
+        <button type="button" className="bn-share__option" onClick={() => void copyText(link)}>
           <Icon icon={LinkIcon} />
           Copier le lien
         </button>
-        <button type="button" className="bn-share__option">
+        <button
+          type="button"
+          className="bn-share__option"
+          onClick={() => {
+            if (navigator.share) void navigator.share({ title: 'Brainet', url: link }).catch(() => undefined)
+            else void copyText(link)
+          }}
+        >
           <Icon icon={Share} />
           Partager via…
         </button>
-        <button type="button" className="bn-share__option">
+        <button
+          type="button"
+          className="bn-share__option"
+          onClick={() => {
+            setReposted(true)
+            toast('Publication republiée')
+            onClose()
+          }}
+        >
           <Icon icon={Repeat2} />
           Republier sur Brainet
         </button>
       </div>
-      {none ? (
+      {noMatch ? (
         <div className="bn-sheet-state" role="status">
-          <p className="bn-sheet-state__title">Aucun résultat pour « @inconnu »</p>
+          <p className="bn-sheet-state__title">Aucun résultat pour « {query.trim()} »</p>
           <p className="bn-sheet-state__text">Vérifiez le pseudo ou recherchez un autre nom.</p>
         </div>
       ) : null}

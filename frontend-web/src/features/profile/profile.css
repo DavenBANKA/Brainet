@@ -1135,3 +1135,9 @@
   color: var(--immersif-texte);
   background: var(--immersif-fond);
 }
+
+/* ── Interactions ── */
+.bn-pro-member__menu { position: absolute; z-index: 30; top: 44px; right: 0; min-width: 240px; }
+.bn-pro-btn:disabled { opacity: 0.45; cursor: default; }
+.bn-pro-link { color: inherit; text-decoration: none; }
+.bn-pro-link:hover { text-decoration: underline; }

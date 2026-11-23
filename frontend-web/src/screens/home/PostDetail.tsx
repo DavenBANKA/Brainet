@@ -5,12 +5,16 @@ import { CommentComposer, CommentItem } from '../../features/comments/Comments'
 import { FeedHeader, PostCard } from '../../features/feed/FeedParts'
 import { useFeedState } from '../../features/feed/feedState'
 import { AppLayout } from '../../layout/AppLayout'
+import { toast, useList } from '../../lib/store'
+import { currentUser } from '../../data/people'
+import type { Comment } from '../../data/feed'
 import { IconButton } from '../../ui/IconButton'
 
 /** W-017 — Détail d’une publication avec la discussion à droite. */
 export function PostDetail() {
   const navigate = useNavigate()
   const st = useFeedState()
+  const mine = useList<Comment>(`commentaires:${detailPost.id}`)
   return (
     <AppLayout
       section="home"
@@ -25,13 +29,21 @@ export function PostDetail() {
         ) : (
         <section className="bn-discussion" aria-labelledby="discussion-title">
           <h2 id="discussion-title" className="bn-discussion__title">
-            Commentaires · {detailPost.commentCount}
+            Commentaires · {detailPost.commentCount + mine.items.length}
           </h2>
           {postComments.map((c) => (
             <CommentItem key={c.id} comment={c} />
           ))}
+          {mine.items.map((c) => (
+            <CommentItem key={c.id} comment={c} onDelete={() => mine.remove((x) => x.id === c.id)} />
+          ))}
           <div className="bn-discussion__spacer" />
-          <CommentComposer />
+          <CommentComposer
+            onSend={(text) => {
+              mine.add({ id: `moi-${Date.now()}`, author: currentUser, text, meta: 'À l’instant    J’aime 0    Répondre' })
+              toast('Commentaire publié')
+            }}
+          />
         </section>
         )
       }

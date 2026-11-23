@@ -1,4 +1,5 @@
-import { Bookmark, CircleHelp, Compass, Ellipsis, MessageCircle, Plus, UserRound } from 'lucide-react'
+import { Bell, Bookmark, CheckCheck, CircleHelp, Compass, Ellipsis, MessageCircle, PenSquare, Plus, UserRound, Users } from 'lucide-react'
+import { toast, useFlag, useList } from '../../lib/store'
 import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { AppLayout } from '../../layout/AppLayout'
@@ -117,13 +118,19 @@ function Bubble({ m, actions = true }: { m: ChatMessage; actions?: boolean }) {
   )
 }
 
-function Composer({ onVoice, onAttach, kept }: { onVoice: () => void; onAttach: () => void; kept?: boolean }) {
+function Composer({ onVoice, onAttach, kept, onSend }: { onVoice: () => void; onAttach: () => void; kept?: boolean; onSend?: (text: string) => void }) {
   const [draft, setDraft] = useState(kept ? 'À tout à l’heure, je garde la photo.' : '')
   const [photo, setPhoto] = useState(!!kept)
+  const send = () => {
+    const text = [photo ? '📷 accra-photo.jpg' : '', draft.trim()].filter(Boolean).join(' · ')
+    if (text) onSend?.(text)
+    setDraft('')
+    setPhoto(false)
+  }
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
-      setDraft('')
+      send()
     }
   }
   return (
@@ -144,7 +151,7 @@ function Composer({ onVoice, onAttach, kept }: { onVoice: () => void; onAttach: 
         </>
       ) : null}
       {draft || photo ? (
-        <button type="button" className="bn-msg-btn bn-msg-composer__send" onClick={() => (setDraft(''), setPhoto(false))}>
+        <button type="button" className="bn-msg-btn bn-msg-composer__send" onClick={send}>
           Envoyer
         </button>
       ) : (
@@ -195,6 +202,33 @@ function Waveform() {
         <rect key={i} x={WAVE_X[i]} y={55 - h / 2} width={3} height={h} className={i < 21 ? 'is-played' : undefined} />
       ))}
     </svg>
+  )
+}
+
+/** Menu « ··· » des vues Messages : raccourcis vers les espaces et réglages. */
+function MoreMenu() {
+  const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
+  return (
+    <>
+      <button type="button" className="bn-msg-main__more" aria-label="Options" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Icon icon={Ellipsis} size={22} />
+      </button>
+      {open ? (
+        <Menu
+          compact
+          label="Options des messages"
+          className="bn-msg-more"
+          onClose={() => setOpen(false)}
+          entries={[
+            { label: 'Nouveau message', icon: PenSquare, onSelect: () => navigate('/messages/nouveau') },
+            { label: 'Créer un groupe', icon: Users, onSelect: () => navigate('/messages/groupes/nouveau') },
+            { label: 'Tout marquer comme lu', icon: CheckCheck, onSelect: () => (setOpen(false), toast('Toutes les conversations sont lues')) },
+            { label: 'Réglages des notifications', icon: Bell, onSelect: () => navigate('/settings/notifications') },
+          ]}
+        />
+      ) : null}
+    </>
   )
 }
 
@@ -249,15 +283,41 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
   const closeMenu = useCallback(() => setMenu(false), [])
   const [picked, setPicked] = useState<string | null>(null)
   const [status, setStatus] = useState('')
+  const sent = useList<{ id: number; text: string; meta: string }>('conversation:amam')
+  const [chatMuted, toggleChatMuted] = useFlag('sourdine:conversation-amam')
+  const sendMessage = (text: string) => {
+    sent.add({ id: Date.now(), text, meta: `${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · Envoyé` })
+    window.setTimeout(() => document.querySelector('.bn-msg-thread')?.scrollTo({ top: 1e6, behavior: 'smooth' }), 50)
+  }
   const caption = useRef<HTMLInputElement>(null)
 
   const chatMenu: MenuEntry[] = [
     { label: 'Voir le profil', onSelect: () => navigate('/u/amam') },
-    { label: 'Rechercher dans la conversation', onSelect: () => setStatus('Recherche dans la conversation.') },
-    { label: 'Couper les notifications', onSelect: () => setStatus('Notifications coupées.') },
-    { label: 'Médias, liens et documents', onSelect: () => setStatus('Médias, liens et documents.') },
-    { label: 'Bloquer @amam', onSelect: () => setStatus('@amam est bloqué.') },
-    { label: 'Supprimer la conversation', danger: true, onSelect: () => setStatus('Conversation supprimée.') },
+    {
+      label: 'Rechercher dans la conversation',
+      onSelect: () => {
+        closeMenu()
+        const q = window.prompt('Rechercher dans la conversation')
+        if (!q?.trim()) return
+        const all = [...amaThread.map((m) => (m.kind === 'text' ? m.text : m.alt)), ...sent.items.map((m) => m.text)]
+        const n = all.filter((t) => t.toLowerCase().includes(q.trim().toLowerCase())).length
+        toast(n ? `${n} message${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''} pour « ${q.trim()} »` : `Aucun message pour « ${q.trim()} »`)
+      },
+    },
+    { label: chatMuted ? 'Réactiver les notifications' : 'Couper les notifications', onSelect: () => (closeMenu(), toggleChatMuted(), toast(chatMuted ? 'Notifications réactivées' : 'Notifications coupées pour cette conversation')) },
+    { label: 'Médias, liens et documents', onSelect: () => navigate('/messages/conversations/amam/media') },
+    { label: 'Bloquer @amam', onSelect: () => (closeMenu(), window.confirm('Bloquer @amam ? Cette personne ne pourra plus vous écrire.') && toast('@amam est bloqué')) },
+    {
+      label: 'Supprimer la conversation',
+      danger: true,
+      onSelect: () => {
+        closeMenu()
+        if (!window.confirm('Supprimer cette conversation ? Les messages seront effacés de votre côté.')) return
+        sent.set([])
+        toast('Conversation supprimée')
+        navigate('/messages/conversations')
+      },
+    },
   ]
 
   const withList = view !== 'hub'
@@ -274,9 +334,7 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
               Messages
             </h2>
             <p className="bn-msg-main__subtitle">Vos échanges, vos groupes, vos communautés{state ? '' : ' · 5 activités non lues'}</p>
-            <button type="button" className="bn-msg-main__more" aria-label="Options">
-              <Icon icon={Ellipsis} size={22} />
-            </button>
+            <MoreMenu />
             <Link to="/messages/nouveau" className="bn-msg-btn bn-msg-btn--primary bn-msg-hub__new">
               Nouvelle conversation
             </Link>
@@ -319,9 +377,7 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
             <h2 id="msg-main-title" className="bn-msg-main__title">
               Conversations
             </h2>
-            <button type="button" className="bn-msg-main__more" aria-label="Options">
-              <Icon icon={Ellipsis} size={22} />
-            </button>
+            <MoreMenu />
             <Link to="/messages/nouveau" className="bn-msg-btn bn-msg-btn--primary bn-msg-main__new">
               Nouvelle conversation
             </Link>
@@ -344,9 +400,7 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
             <h2 id="msg-main-title" className="bn-msg-main__title">
               Nouveau message
             </h2>
-            <button type="button" className="bn-msg-main__more" aria-label="Options">
-              <Icon icon={Ellipsis} size={22} />
-            </button>
+            <MoreMenu />
             <Link to="/messages/conversations" className="bn-msg-main__close">
               Fermer ×
             </Link>
@@ -410,13 +464,23 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
                   {amaThread.map((m) => (
                     <Bubble key={m.id} m={m} actions={!state} />
                   ))}
+                  {!state && sent.items.length ? (
+                    <div className="bn-msg-sent">
+                      {sent.items.map((m) => (
+                        <div key={m.id} className="bn-msg-sent__bubble">
+                          <p className="bn-msg-bubble__text">{m.text}</p>
+                          <p className="bn-msg-bubble__meta">{m.meta}</p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               </>
             )}
             {st.retry ? <RetryButton className="bn-msg-chat__retry" /> : null}
             {st.notice ? <p className={'bn-msg-chat__notice' + (st.notice.error ? ' is-error' : '')} role="status">{st.notice.text}</p> : null}
             {st.listNote || st.dialog ? null : (
-              <Composer key={state} kept={st.draft} onVoice={() => navigate('/messages/conversations/amam/vocal')} onAttach={() => navigate('/messages/conversations/amam/piece-jointe')} />
+              <Composer key={state} kept={st.draft} onSend={sendMessage} onVoice={() => navigate('/messages/conversations/amam/vocal')} onAttach={() => navigate('/messages/conversations/amam/piece-jointe')} />
             )}
             {menu && !st.dialog ? (
               <div className="bn-msg-menu">
@@ -433,9 +497,7 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
               Pièce jointe
             </h2>
             <p className="bn-msg-main__subtitle">Conversation avec Ama Mensah</p>
-            <button type="button" className="bn-msg-main__more" aria-label="Options">
-              <Icon icon={Ellipsis} size={22} />
-            </button>
+            <MoreMenu />
             {st.attach?.video ? (
               <div className="bn-msg-card bn-msg-card--video" role="status">
                 <h3 className="bn-msg-video__title">Préparation de votre vidéo</h3>
@@ -457,7 +519,17 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
                   <>
                     <h3 className="bn-msg-attach__title">Localisation</h3>
                     {st.block ? <StateBlock b={st.block} className="bn-msg-attach__state" /> : null}
-                    <button type="button" className="bn-msg-btn bn-msg-btn--primary bn-msg-attach__place">
+                    <button
+                      type="button"
+                      className="bn-msg-btn bn-msg-btn--primary bn-msg-attach__place"
+                      onClick={() => {
+                        if (!navigator.geolocation) return toast('La localisation n’est pas disponible sur cet appareil')
+                        navigator.geolocation.getCurrentPosition(
+                          () => (toast('Position partagée'), navigate('/messages/conversations/amam')),
+                          () => toast('Autorisation de localisation refusée'),
+                        )
+                      }}
+                    >
                       Rechercher un lieu
                     </button>
                     <button type="button" className="bn-msg-btn bn-msg-attach__cancel" onClick={() => navigate('/messages/conversations/amam')}>
@@ -482,7 +554,7 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
                       </button>
                     ) : null}
                     {st.attach?.side ? (
-                      <button type="button" className="bn-msg-btn bn-msg-attach__side">
+                      <button type="button" className="bn-msg-btn bn-msg-attach__side" onClick={() => navigate('/messages/conversations/amam')}>
                         {st.attach.side}
                       </button>
                     ) : null}
@@ -499,9 +571,7 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
               {st.received.title}
             </h2>
             <p className="bn-msg-main__subtitle">{st.received.subtitle}</p>
-            <button type="button" className="bn-msg-main__more" aria-label="Options">
-              <Icon icon={Ellipsis} size={22} />
-            </button>
+            <MoreMenu />
             {st.block ? <StateBlock b={st.block} className="bn-msg-received__state" /> : null}
             {st.received.progress ? <Progress className="bn-msg-received__progress" fill={226} /> : null}
             {st.received.back ? (
@@ -534,9 +604,7 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
               Message vocal
             </h2>
             <p className="bn-msg-main__subtitle">Conversation avec Ama Mensah</p>
-            <button type="button" className="bn-msg-main__more" aria-label="Options">
-              <Icon icon={Ellipsis} size={22} />
-            </button>
+            <MoreMenu />
             {st.sending ? (
               <div className="bn-msg-card bn-msg-card--voice" role="dialog" aria-labelledby="mic-title">
                 <h3 id="mic-title" className="bn-msg-send__title">

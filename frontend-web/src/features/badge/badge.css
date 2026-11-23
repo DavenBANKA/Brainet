@@ -1,0 +1,212 @@
+/* ── Badge & paiement (W-111 → W-116) ── */
+.bn-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+}
+
+.bn-badge-hero {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.bn-badge-hero__name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 39px;
+  color: var(--texte-principal);
+}
+
+.bn-badge-xl {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 48px;
+  letter-spacing: -0.1px;
+  color: var(--texte-principal);
+}
+
+.bn-badge-lg {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 36px;
+  color: var(--texte-principal);
+}
+
+.bn-badge-lg--xl {
+  font-size: 28px;
+  line-height: 42px;
+  letter-spacing: -0.1px;
+}
+
+.bn-badge-sub {
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--texte-secondaire);
+}
+
+.bn-badge-list,
+.bn-badge-history {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bn-badge-success {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 43px 0 40px;
+}
+
+.bn-badge-offers {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bn-badge-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 23px;
+  border: 1px solid var(--contour-18);
+  border-radius: 12px;
+}
+
+.bn-badge-offer.is-selected {
+  border-color: var(--texte-principal);
+}
+
+.bn-badge-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.bn-badge-radio {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 20px;
+  border-radius: 12px;
+  color: var(--texte-principal);
+  text-align: left;
+}
+
+.bn-badge-radio.is-selected {
+  background: var(--etat-selection);
+}
+
+.bn-badge-radio__text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bn-badge-radio__title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 23px;
+}
+
+.bn-badge-radio__sub {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+
+.bn-badge-radio__state {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--texte-secondaire);
+}
+
+.bn-badge-recap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bn-badge-amount {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 23px;
+  color: var(--texte-principal);
+}
+
+.bn-badge-total {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+  color: var(--texte-principal);
+}
+
+.bn-badge-secure {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 19px;
+  border: 1px solid var(--contour-18);
+  border-radius: 8px;
+  color: var(--texte-principal);
+}
+
+.bn-badge-secure__title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 23px;
+}
+
+.bn-badge-secure__text {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+
+.bn-badge-secure__note {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--texte-secondaire);
+}
+
+.bn-badge-consent {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-principal);
+}
+
+.bn-badge-links button {
+  color: inherit;
+}
+
+.bn-badge-links button:hover {
+  text-decoration: underline;
+}
+
+.bn-badge-status {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+  color: var(--texte-principal);
+}
+
+.bn-badge-history__line {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-principal);
+}
+
+@media (max-width: 819px) {
+  .bn-badge-hero .bn-avatar { width: 88px; height: 88px; }
+  .bn-badge-hero__name { font-size: 22px; line-height: 30px; }
+  .bn-badge-xl { font-size: 26px; line-height: 36px; }
+  .bn-badge-success { padding: 16px 0; }
+}

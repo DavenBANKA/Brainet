@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import { currentUser } from '../../data/people'
+import { toast } from '../../lib/store'
 import { Avatar } from '../../ui/Avatar'
 import { Dialog } from '../../ui/Dialog'
 import { Icon } from '../../ui/Icon'
@@ -25,7 +26,7 @@ export function EditPostDialog({ onClose }: { onClose: () => void }) {
           Annuler
         </button>
         <h2 className="bn-edit__title">Modifier la publication</h2>
-        <button type="button" className="bn-button-primary bn-edit__save" disabled={failed || noMedia || !dirty}>
+        <button type="button" className="bn-button-primary bn-edit__save" disabled={(noMedia || !dirty) && !failed} onClick={() => (toast('Publication modifiée'), onClose())}>
           {failed ? 'Réessayer' : 'Enregistrer'}
         </button>
       </header>
@@ -163,10 +164,10 @@ export function ReportDialog({
           </p>
         )}
         <div className="bn-report__actions">
-          <button type="button" className="bn-button-secondary bn-report__back">
+          <button type="button" className="bn-button-secondary bn-report__back" onClick={onClose}>
             Modifier le motif
           </button>
-          <button type="button" className="bn-button-primary bn-report__retry">
+          <button type="button" className="bn-button-primary bn-report__retry" onClick={() => (toast('Signalement envoyé. Merci, nous allons l’examiner.'), onClose())}>
             Réessayer
           </button>
         </div>
@@ -200,7 +201,14 @@ export function ReportDialog({
           </button>
         ))}
       </div>
-      <button type="button" className="bn-button-primary bn-report__continue" disabled={!reason} onClick={() => reason && onSubmit?.(reason)}>
+      <button type="button" className="bn-button-primary bn-report__continue" disabled={!reason} onClick={() => {
+          if (!reason) return
+          if (onSubmit) onSubmit(reason)
+          else {
+            toast('Signalement envoyé. Merci, nous allons l’examiner.')
+            onClose()
+          }
+        }}>
         {actionLabel}
       </button>
     </Dialog>

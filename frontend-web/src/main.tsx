@@ -6,6 +6,7 @@ import { AppErrorBoundary, SystemStatus } from './components/SystemStatus'
 import './styles/base.css'
 import './styles/auth.css'
 import './ui/ui.css'
+import { Toaster } from './ui/Toaster'
 import { applyTheme, readThemePreference } from './lib/theme'
 
 applyTheme(readThemePreference())
@@ -16,6 +17,7 @@ createRoot(document.getElementById('root')!).render(
       <AppErrorBoundary>
         <SystemStatus />
         <App />
+        <Toaster />
       </AppErrorBoundary>
     </BrowserRouter>
   </StrictMode>,

@@ -327,3 +327,6 @@
     width: 28px;
   }
 }
+
+.bn-moment-card__menu { position: absolute; z-index: 5; top: 64px; right: 12px; min-width: 240px; }
+.bn-moment-card .bn-icon-button.is-liked { color: #ff4f4f; }

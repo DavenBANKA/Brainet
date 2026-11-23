@@ -6,7 +6,7 @@ Répondre en français, court et technique. Demander avant toute modification ma
 Reproduire le Figma au pixel près, module par module, sur la branche `Daven-frontend`.
 Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). Web 1440 / 1280 / 1024 + version téléphone (< 820 px) dessinée dans le même style (pas de maquette mobile dans le Figma).
 
-## Fait (W-001 → W-073)
+## Fait (W-001 → W-125)
 - W-001 → W-012 : authentification refaite au pixel (`src/pages/AuthPages.tsx`, `src/components/AuthShell.tsx`, `Form.tsx`, `src/styles/auth.css` réécrit, assets `public/brand/auth`). Aperçus figés : `/?fige`, `/verify-email/result?fige`.
 - W-013 → W-025 : Accueil & publications (`src/screens/home`, `src/features/feed`, `src/features/comments`) ; toutes sous 1 % (W-013 1280 : 1,00 %, limite).
 - W-013 → W-025 états : 28 états cœur sous 1 % en sombre et en clair. `?etat=<slug>` transmis par `FeedStateContext` (`src/features/feed/feedState.ts`, `feedStates()` dans le registre) et lu par `HomeFeed`, `MediaViewer`, `PostDetail`, `CommentsSheet`, `ShareSheet`, `PostDialogs`, `MomentsViewer`. Nouveaux : `VideoControls` (« Lecteur vidéo », couleurs immersives), `.bn-spinner`, étape « Précisions du signalement » (W-024). Les états des panneaux reprennent le `only` de l'écran de base.
@@ -23,6 +23,20 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - Variantes W-088 → W-104 (137 × sombre/clair, toutes sous 1 %) : `src/data/variants.ts` généré du Figma — `b` (bloc `VariantBlock` : info sm 18/26 · xs 24 normal · lg 24/35 ; act (action pleine largeur, `tone` error = titre rouge) ; confirm encadré px 28 (Annuler contour + action, `danger` = `--etat-erreur`) ; choice (5 options, « Abonnés » plein) ; form ; notif W-096), `only` (le bloc remplace le corps), `mods` (noBio, noGrid, noMoment = anneau, noNames, compact = avatar 32 en tête, private/requested/subscribed, pathLock/pathClock/pathBlocked = `PathState`, reels, combines = `CombineGrid`, ownMenu, blockDialog, report, tabs, allRead, allOn, light/system). `?etat=<slug>` ; W-104 « erreur » = variante G (remplace l’état cœur). W-103 : `ThemeChoice` lit `readThemePreference()` et appelle `saveThemePreference` (aperçus figés avec `theme="dark"`) ; coche seulement sur « Sombre » et miniaperçu Système clair quand Clair est choisi (comme le Figma).
 - Favoris W-105 → W-107 (`screens/favorites/Favorites.tsx`, vues all / video / detail, routes `/favorites`, `/favorites/videos`, `/favorites/detail`) : réutilise Workspace, Field, Tabs, ContentTile (`footer` « Favori enregistré », tuile `video` = badge VIDEO + durée 2:34, miniature = rognure 289 × 167 `media/favorites/video-tile.png`), PostCard (W-107). États + variantes dans `data/favorites.ts` (`favStates` : bloc 24 / 15 interlignes normaux, action contour pleine largeur, barre 220 × 3 ; `only`, `tab`, `label`, `memos`, `combines`) ; H01 → H04 = écrans 17 / 32 / 86 / 87 via le registre. 6 + 62 captures sous 1 % (sombre + clair).
 - Parrainage W-108 → W-110 (`screens/referral/Referral.tsx`, vues invite / referrals / rewards, routes `/settings/parrainage`, `/filleuls`, `/remises`) : `SettingsShell` + `Group` exportés de `Settings.tsx` ; filleul = avatar 48 + 15/23 · 12/18 · 13/20 + statut 13 medium ; remise = Group + statut 13 + dates 12 + Btn 194. États dans `data/referral.ts` (`refStates` : bloc Favoris `bn-fav-state`, `extra` lignes 14 principal, `retry` texte seul, `actions` contour ; `only`, `tab`, `reward`). 6 + 54 captures sous 1 %.
+
+- Badge & paiement W-111 → W-116 (`screens/badge/Badge.tsx`, routes `/settings/badge`, `/offres`, `/remise`, `/paiement`, `/resultat`, `/gerer` ; `features/badge/badge.css`) : `SettingsShell` « Badge Brainet ». Paiement = démonstration (aucun débit, aucune donnée bancaire) : « Payer » → badge actif (`badge-actif`) → résultat. 6 écrans sous 1 % (sombre 1440 uniquement).
+- Aide & légal W-117 → W-122 (`screens/help/Help.tsx`, routes `/help`, `/help/feedback`, `/help/assistance`, `/help/a-propos`, `/help/conditions` (+ `/help/regles`), `/help/confidentialite` ; `features/help/help.css`) : `Workspace` sans navigation de section, nav active « Aide ». 6 écrans sous 1 % (sombre 1440).
+- Gestion du compte W-123 → W-125 (`screens/account/Account.tsx`, routes `/settings/compte` (avant suppression), `/settings/compte/deconnexion`, `/settings/compte/suppression` ; `features/account/account.css`). 3 écrans sous 1 % (sombre 1440).
+- Reste pour W-111 → W-125 : états (chargement, erreur…), thème clair, 1280 / 1024.
+- Références W-111 → W-125 : `get_screenshot` avec `enableBase64Response: true` quand figma.com est bloqué au téléchargement (le fichier est enregistré sous /tmp/claude-tool-results, à copier dans `visual-tests/figma`).
+
+## Interactions (23/11, demande de Daven : « rien ne fonctionne »)
+- **Navigation unifiée** : identique à l’accueil sur toutes les pages (tons explore/reels/messages/groups/communities supprimés de `Navigation.tsx` et `layout.css`). Écart assumé avec le Figma sur la zone de navigation de ces modules.
+- `src/lib/store.ts` : état local persistant (localStorage `brainet-etat-v1`) — `useStored`, `useFlag`, `useList`, `useFollow(id)`, `useHidden()`, `toast()`, `copyText()`. Clés : `suivi:<personne>`, `aime:<post>`, `favori:<post>`, `republie:<post>`, `commentaires:<post>`, `conversation:amam`, `groupe-msgs:…`, `notif:<libellé>`, `audience:<libellé>`, `info:<champ>`… À remplacer par l’API quand le backend sera branché.
+- `src/lib/publish.ts` : brouillon en attente → `/creer/envoi` (≈ 2 s) → publication en tête du fil (`mes-publications`). Désactivé sous `/screen/*` (recette).
+- Composants partagés à comportement par défaut : `PostCard` (menu local, détail `/publication/:id`, partage = copie du lien), `Tabs` (onglet local), `SettingRow` (`to` / `onClick`), `Btn` (`to` / `onClick` / `disabled`), `MemberRow` (Suivre/Suivi, menu), `CreateOption` (Autorisé ↔ Désactivé), `CreateToolbar` (outil actif).
+- Recette fonctionnelle : `node scripts/click-check.mjs [/route…]` (build + `vite preview --port 4173`) clique chaque bouton de chaque page et liste ceux sans effet (onglet déjà actif, envoi vide, `prompt`/`confirm` et sélecteur de fichier sont des faux positifs connus).
+- Liens réparés : « Créer » → `/creer`, « Aide » → `/help`, nouvelle route `/publication/:id` (W-017).
 
 ## États (chargement, erreur, vide, hors ligne)
 - Inventaire : 630 états sombres 1440 sur W-013 → W-073, dont 215 « cœur ». Ordre : Création ✔ · Messages ✔ · Groupes ✔ · Communautés ✔ · Accueil ✔ · Explorer ✔ · Reels ✔ · Combiné ✔ (35 états cœur + 60 variantes exemple/succès, sombre et clair).
@@ -41,12 +55,12 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - Pour chaque nouveau module : télécharger aussi la frame « B — Clair · Normal » et ajouter l'entrée `W0XXL-1440` (`path` + `?theme=light`). Ne jamais coder de couleur en dur : toujours les jetons.
 
 ## À faire, dans l'ordre
-Badge & paiement W-111–116 · Aide & légal W-117–122 · Gestion du compte W-123–125.
+États + thème clair + 1280/1024 de W-111 → W-125 · brancher le backend (remplacer `lib/store` par `lib/api`).
 Un module = un commit + push sur `Daven-frontend`, avec les écarts dans le message.
 
 ## Stack et conventions
 Vite 7, React 19, TypeScript, React Router 7, lucide-react, @fontsource/inter. **Pas de Tailwind** : CSS simple + jetons (`src/styles/tokens.css`).
-- Coque : `src/layout/AppLayout.tsx` (variants `feed`, `detail`, `surface`, `immersive`, `messages`), navigation `src/layout/Navigation.tsx` (tons `explore`, `public`, `reels`, `messages`, `groups`, `communities`).
+- Coque : `src/layout/AppLayout.tsx` (variants `feed`, `detail`, `surface`, `immersive`, `messages`), navigation `src/layout/Navigation.tsx` (une seule navigation, identique partout ; prop `navTone` ignorée).
 - UI partagée : `src/ui` (Avatar, Icon (`tight` = tracé plein cadre), IconButton, Menu, BottomSheet, Dialog, useFocusTrap).
 - Données de démo : `src/data/*.ts` (pas d'appel API simulé ; `src/lib/api.ts` = vrai client).
 - Chaque écran est enregistré dans `src/screens/registry.tsx` (états : `/screen/32?etat=pause`).

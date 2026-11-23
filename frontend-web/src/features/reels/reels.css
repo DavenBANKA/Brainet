@@ -1912,3 +1912,4 @@
 .bn-report--reels-failed .bn-report__back {
   clip-path: inset(0 round 16px);
 }
+.bn-reel-comment__options { position: absolute; z-index: 30; top: 28px; right: 0; min-width: 220px; }

@@ -18,6 +18,10 @@ import {
 } from './pages/AuthPages'
 import { authToken } from './lib/api'
 import { HomeFeed } from './screens/home/HomeFeed'
+import { PostDetail } from './screens/home/PostDetail'
+import { Help } from './screens/help/Help'
+import { Account } from './screens/account/Account'
+import { Badge } from './screens/badge/Badge'
 import { Explore } from './screens/explore/Explore'
 import { ExploreProfileRoute, ExploreSearchRoute } from './screens/explore/routes'
 import { Reels } from './screens/reels/Reels'
@@ -65,6 +69,7 @@ export default function App() {
 
       {/* 2. Application connectée — un écran Figma par route */}
       <Route path="/home" element={<Private><HomeFeed /></Private>} />
+      <Route path="/publication/:id" element={<Private><PostDetail /></Private>} />
       <Route path="/explore" element={<Private><Explore /></Private>} />
       <Route path="/explore/recherche" element={<Private><ExploreSearchRoute /></Private>} />
       <Route path="/u/:handle" element={<Private><ExploreProfileRoute /></Private>} />
@@ -141,6 +146,23 @@ export default function App() {
       <Route path="/messages/communautes/:id/infos" element={<Private><Communities view="info" /></Private>} />
       <Route path="/messages/communautes/:id/parametres" element={<Private><Communities view="settings" /></Private>} />
       <Route path="/messages/communautes/:id/quitter" element={<Private><Communities view="leave" /></Private>} />
+
+      <Route path="/settings/badge" element={<Private><Badge view="home" /></Private>} />
+      <Route path="/settings/badge/offres" element={<Private><Badge view="offers" /></Private>} />
+      <Route path="/settings/badge/remise" element={<Private><Badge view="discount" /></Private>} />
+      <Route path="/settings/badge/paiement" element={<Private><Badge view="payment" /></Private>} />
+      <Route path="/settings/badge/resultat" element={<Private><Badge view="result" /></Private>} />
+      <Route path="/settings/badge/gerer" element={<Private><Badge view="manage" /></Private>} />
+      <Route path="/settings/compte" element={<Private><Account view="before-delete" /></Private>} />
+      <Route path="/settings/compte/deconnexion" element={<Private><Account view="logout" /></Private>} />
+      <Route path="/settings/compte/suppression" element={<Private><Account view="delete" /></Private>} />
+      <Route path="/help" element={<Private><Help /></Private>} />
+      <Route path="/help/feedback" element={<Private><Help view="feedback" /></Private>} />
+      <Route path="/help/assistance" element={<Private><Help view="assist" /></Private>} />
+      <Route path="/help/a-propos" element={<Private><Help view="about" /></Private>} />
+      <Route path="/help/conditions" element={<Private><Help view="terms" /></Private>} />
+      <Route path="/help/regles" element={<Private><Help view="terms" /></Private>} />
+      <Route path="/help/confidentialite" element={<Private><Help view="privacy" /></Private>} />
 
       {/* 3. Recette visuelle : /screen/13 affiche W-013 (développement ou VITE_SCREEN_PREVIEW=true) */}
       {screenPreviewEnabled ? <Route path="/screens" element={<ScreenIndex />} /> : null}

@@ -1,4 +1,6 @@
-import { ArrowRight, Bell, Check, Ellipsis, Info, Lock, Mic, Paperclip, Plus, Search, Smile, X } from 'lucide-react'
+import { ArrowRight, Bell, BellOff, Check, Ellipsis, Info, Lock, LogOut, MessageCircle, Mic, Paperclip, Plus, Search, Settings as SettingsIcon, Shield, Smile, UserMinus, X } from 'lucide-react'
+import { toast, useFlag, useList } from '../../lib/store'
+import { Menu } from '../../ui/Menu'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { AppLayout } from '../../layout/AppLayout'
@@ -130,11 +132,11 @@ function StateBlock({ b, className }: { b: GrpBlock; className: string }) {
   )
 }
 
-function Chips({ names, className }: { names: string[]; className: string }) {
+function Chips({ names, className, onRemove }: { names: string[]; className: string; onRemove?: (n: string) => void }) {
   return (
     <p className={'bn-grp-chips ' + className}>
       {names.map((n) => (
-        <button key={n} type="button" aria-label={`Retirer ${n}`}>
+        <button key={n} type="button" aria-label={`Retirer ${n}`} onClick={() => onRemove?.(n)}>
           {n}
           {'  ×'}
         </button>
@@ -143,9 +145,17 @@ function Chips({ names, className }: { names: string[]; className: string }) {
   )
 }
 
-function PickRow({ initials, name, handle, on, role, className }: { initials: string; name: string; handle: string; on: boolean; role?: string; className?: string }) {
+function PickRow({ initials, name, handle, on, role, className, onToggle }: { initials: string; name: string; handle: string; on: boolean; role?: string; className?: string; onToggle?: () => void }) {
   return (
-    <li className={'bn-grp-member bn-grp-pick' + (on ? ' is-on' : '') + (className ? ' ' + className : '')}>
+    <li
+      className={'bn-grp-member bn-grp-pick' + (on ? ' is-on' : '') + (className ? ' ' + className : '')}
+      role={onToggle ? 'checkbox' : undefined}
+      aria-checked={onToggle ? on : undefined}
+      tabIndex={onToggle ? 0 : undefined}
+      style={onToggle ? { cursor: 'pointer' } : undefined}
+      onClick={onToggle}
+      onKeyDown={onToggle ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onToggle()) : undefined}
+    >
       <span className="bn-grp-avatar" aria-hidden="true">
         {initials}
       </span>
@@ -160,13 +170,18 @@ function PickRow({ initials, name, handle, on, role, className }: { initials: st
 }
 
 /** W-046 — étape 2 · Membres (états). */
-function CreateMembers({ mode, onBack }: { mode: 'none' | 'loading' | 'error'; onBack: () => void }) {
-  const picked = mode !== 'none'
+function CreateMembers({ mode, onBack, onCreate }: { mode: 'none' | 'loading' | 'error'; onBack: () => void; onCreate?: () => void }) {
+  const [sel, setSel] = useState<string[]>(mode !== 'none' ? ['Ama', 'Koffi'] : [])
+  const [q, setQ] = useState('')
+  const picked = sel.length > 0
+  const toggle = (n: string) => setSel((l) => (l.includes(n) ? l.filter((x) => x !== n) : [...l, n]))
   const rows = [
-    { initials: 'A', name: 'Ama', handle: 'amam', on: picked },
-    { initials: 'K', name: 'Koffi', handle: 'koffi', on: picked },
-    { initials: 'S', name: 'Sena', handle: 'sena', on: false },
+    { initials: 'A', name: 'Ama', handle: 'amam' },
+    { initials: 'K', name: 'Koffi', handle: 'koffi' },
+    { initials: 'S', name: 'Sena', handle: 'sena' },
   ]
+    .filter((r) => !q.trim() || `${r.name} ${r.handle}`.toLowerCase().includes(q.trim().toLowerCase()))
+    .map((r) => ({ ...r, on: sel.includes(r.name) }))
   return (
     <div className={'bn-grp-form bn-grp-step2 is-' + mode}>
       <h2 id="grp-title" className="bn-grp-h1">
@@ -188,15 +203,15 @@ function CreateMembers({ mode, onBack }: { mode: 'none' | 'loading' | 'error'; o
       ) : null}
       <label className="bn-grp-search bn-grp-step2__search">
         <Icon icon={Search} size={20} />
-        <input type="search" placeholder="Rechercher une personne" aria-label="Rechercher une personne" />
+        <input type="search" placeholder="Rechercher une personne" aria-label="Rechercher une personne" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
-      {picked ? <Chips names={['Ama', 'Koffi']} className="bn-grp-step2__chips" /> : null}
+      {picked ? <Chips names={sel} className="bn-grp-step2__chips" onRemove={toggle} /> : null}
       <p className="bn-grp-step2__count" aria-live="polite">
-        {picked ? '2 membres sélectionnés' : 'Aucun membre sélectionné'}
+        {picked ? `${sel.length} membre${sel.length > 1 ? 's' : ''} sélectionné${sel.length > 1 ? 's' : ''}` : 'Aucun membre sélectionné'}
       </p>
       <ul className="bn-grp-step2__list">
         {rows.map((r) => (
-          <PickRow key={r.name} {...r} role="Membre" />
+          <PickRow key={r.name} {...r} role="Membre" onToggle={() => toggle(r.name)} />
         ))}
       </ul>
       {mode === 'error' ? (
@@ -207,7 +222,12 @@ function CreateMembers({ mode, onBack }: { mode: 'none' | 'loading' | 'error'; o
       <button type="button" className="bn-grp-action bn-grp-action--focus bn-grp-step2__back" onClick={onBack}>
         Retour
       </button>
-      <button type="button" className={'bn-grp-action bn-grp-step2__submit' + (mode === 'error' ? ' bn-grp-action--primary' : '')} disabled={mode !== 'error'}>
+      <button
+        type="button"
+        className={'bn-grp-action bn-grp-step2__submit' + (mode === 'error' || (mode === 'none' && picked) ? ' bn-grp-action--primary' : '')}
+        disabled={mode === 'loading' || (mode === 'none' && !picked)}
+        onClick={onCreate}
+      >
         {mode === 'error' ? 'Réessayer' : mode === 'loading' ? 'Création en cours…' : 'Créer le groupe'}
       </button>
     </div>
@@ -225,6 +245,32 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
   const [dirty, setDirty] = useState(false)
   const toGroups = useCallback(() => navigate('/messages/groupes'), [navigate])
   const [status, setStatus] = useState('')
+  const [step2, setStep2] = useState(false)
+  const msgs = useList<{ id: number; text: string; time: string }>('groupe-msgs:atelier-creatif')
+  const [draft, setDraft] = useState('')
+  const [recording, setRecording] = useState(false)
+  const [reacted, toggleReacted] = useFlag('groupe-reaction:atelier-creatif')
+  const [menu, setMenu] = useState(false)
+  const [muted, toggleMuted] = useFlag('groupe-sourdine:atelier-creatif')
+  const [memberMenu, setMemberMenu] = useState<string | null>(null)
+  const [groupQuery, setGroupQuery] = useState('')
+  const [memberQuery, setMemberQuery] = useState(st.query ?? '')
+  const now = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  const sendText = (text: string) => {
+    if (!text.trim()) return
+    msgs.add({ id: Date.now(), text: text.trim(), time: now() })
+    setDraft('')
+  }
+  const attach = () => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.onchange = () => input.files?.[0] && sendText(`📎 ${input.files[0].name}`)
+    input.click()
+  }
+  const createGroup = () => {
+    toast('Groupe « Atelier créatif » créé')
+    navigate('/messages/groupes/atelier-creatif')
+  }
 
   const wideList = view === 'empty'
   return (
@@ -263,11 +309,17 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
 
         {view === 'create' && st.members ? (
           <section className="bn-grp-main" aria-labelledby="grp-title">
-            <CreateMembers mode={st.members} onBack={() => navigate('/messages/groupes/nouveau')} />
+            <CreateMembers mode={st.members} onBack={() => navigate('/messages/groupes/nouveau')} onCreate={createGroup} />
           </section>
         ) : null}
 
-        {view === 'create' && !st.members ? (
+        {view === 'create' && !st.members && step2 ? (
+          <section className="bn-grp-main" aria-labelledby="grp-title">
+            <CreateMembers mode="none" onBack={() => setStep2(false)} onCreate={createGroup} />
+          </section>
+        ) : null}
+
+        {view === 'create' && !st.members && !step2 ? (
           <section className="bn-grp-main" aria-labelledby="grp-title">
             <div className="bn-grp-form">
               <h2 id="grp-title" className="bn-grp-h1">
@@ -289,7 +341,7 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
                 <Field label="Description (facultative)" value="Un espace privé pour partager nos idées et références." tall />
               </div>
               <p className="bn-grp-create__hint">Image facultative · Choisir un fichier</p>
-              <button type="button" className="bn-grp-action bn-grp-action--primary bn-grp-create__next" onClick={() => navigate('/messages/groupes/atelier-creatif/membres')}>
+              <button type="button" className="bn-grp-action bn-grp-action--primary bn-grp-create__next" onClick={() => setStep2(true)}>
                 Suivant
               </button>
             </div>
@@ -309,9 +361,23 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
               <Link to="/messages/groupes/atelier-creatif/infos" className="bn-grp-icon bn-grp-chat__info" aria-label="Informations du groupe">
                 <Icon icon={Info} size={20} />
               </Link>
-              <button type="button" className="bn-grp-icon bn-grp-chat__menu" aria-label="Options du groupe">
+              <button type="button" className="bn-grp-icon bn-grp-chat__menu" aria-label="Options du groupe" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
                 <Icon icon={Ellipsis} size={20} />
               </button>
+              {menu ? (
+                <Menu
+                  compact
+                  label="Options du groupe"
+                  className="bn-grp-chat__options"
+                  onClose={() => setMenu(false)}
+                  entries={[
+                    { label: 'Informations du groupe', icon: Info, onSelect: () => navigate('/messages/groupes/atelier-creatif/infos') },
+                    { label: muted ? 'Réactiver les notifications' : 'Couper les notifications', icon: BellOff, onSelect: () => (setMenu(false), toggleMuted(), toast(muted ? 'Notifications réactivées' : 'Notifications du groupe coupées')) },
+                    { label: 'Paramètres du groupe', icon: SettingsIcon, onSelect: () => navigate('/messages/groupes/atelier-creatif/parametres') },
+                    { label: 'Quitter le groupe', icon: LogOut, danger: true, onSelect: () => navigate('/messages/groupes/atelier-creatif/quitter') },
+                  ]}
+                />
+              ) : null}
               {view === 'chat' && st.block ? <StateBlock b={st.block} className="bn-grp-chat__state" /> : null}
               {view === 'chat' ? (
                 <>
@@ -335,9 +401,9 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
                       <p className="bn-grp-msg__text">Oui, je prépare une sélection pour demain.</p>
                       <p className="bn-grp-msg__time">14:34</p>
                     </div>
-                    <button type="button" className="bn-grp-reaction" aria-label="Réactions : 2">
+                    <button type="button" className={'bn-grp-reaction' + (reacted ? ' is-on' : '')} aria-label={`Réactions : ${reacted ? 3 : 2}`} aria-pressed={reacted} onClick={toggleReacted}>
                       <Icon icon={Smile} size={16} />
-                      <span>2</span>
+                      <span>{reacted ? 3 : 2}</span>
                     </button>
                     <p className="bn-grp-event" style={{ top: 316 }}>
                       Koffi a modifié le nom.
@@ -355,6 +421,16 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
                     </p>
                     <img className="bn-grp-media" src="/media/groupes/references.jpg" width={180} height={72} alt="Références partagées par Ama" />
                     <p className="bn-grp-media__caption">Références.jpg · partagé par Ama</p>
+                    {msgs.items.length ? (
+                      <div className="bn-grp-sent">
+                        {msgs.items.map((m) => (
+                          <div key={m.id} className="bn-grp-sent__msg">
+                            <p className="bn-grp-msg__text">{m.text}</p>
+                            <p className="bn-grp-msg__time">{m.time} · Envoyé</p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                   {st.readOnly ? (
                     <p className="bn-grp-chat__readonly" role="status">
@@ -362,17 +438,32 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
                     </p>
                   ) : null}
                   <fieldset className={'bn-grp-composer' + (st.readOnly ? ' is-disabled' : '')} disabled={st.readOnly}>
-                    <button type="button" className="bn-grp-icon bn-grp-composer__attach" aria-label="Joindre un fichier">
+                    <button type="button" className="bn-grp-icon bn-grp-composer__attach" aria-label="Joindre un fichier" onClick={attach}>
                       <Icon icon={Paperclip} size={20} />
                     </button>
-                    <input placeholder={st.readOnly ? 'Envoi désactivé pour votre rôle' : 'Écrivez un message…'} aria-label="Écrivez un message" />
-                    <button type="button" className="bn-grp-icon bn-grp-composer__emoji" aria-label="Émoji">
+                    <input
+                      placeholder={st.readOnly ? 'Envoi désactivé pour votre rôle' : recording ? 'Enregistrement en cours… cliquez sur le micro pour envoyer' : 'Écrivez un message…'}
+                      aria-label="Écrivez un message"
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && sendText(draft)}
+                    />
+                    <button type="button" className="bn-grp-icon bn-grp-composer__emoji" aria-label="Émoji" onClick={() => setDraft((d) => d + '😊')}>
                       <Icon icon={Smile} size={20} />
                     </button>
-                    <button type="button" className="bn-grp-icon bn-grp-composer__mic" aria-label="Message vocal">
+                    <button
+                      type="button"
+                      className={'bn-grp-icon bn-grp-composer__mic' + (recording ? ' is-recording' : '')}
+                      aria-label={recording ? 'Envoyer le message vocal' : 'Message vocal'}
+                      aria-pressed={recording}
+                      onClick={() => {
+                        if (recording) sendText('🎤 Message vocal · 0:05')
+                        setRecording((r) => !r)
+                      }}
+                    >
                       <Icon icon={Mic} size={20} />
                     </button>
-                    <button type="button" className="bn-grp-icon bn-grp-composer__send" aria-label="Envoyer">
+                    <button type="button" className="bn-grp-icon bn-grp-composer__send" aria-label="Envoyer" onClick={() => sendText(draft)}>
                       <Icon icon={ArrowRight} size={20} />
                     </button>
                   </fieldset>
@@ -409,15 +500,15 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
                 <p className="bn-grp-info__notif">Notifications{'   '}Activées</p>
                 <label className="bn-grp-search bn-grp-info__search1">
                   <Icon icon={Search} size={20} />
-                  <input type="search" placeholder="Rechercher dans le groupe" aria-label="Rechercher dans le groupe" />
+                  <input type="search" placeholder="Rechercher dans le groupe" aria-label="Rechercher dans le groupe" value={groupQuery} onChange={(e) => setGroupQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && groupQuery.trim() && toast(`Recherche de « ${groupQuery.trim()} » : 1 résultat (Références.jpg)`)} />
                 </label>
                 <label className="bn-grp-search bn-grp-info__search2">
                   <Icon icon={Search} size={20} />
-                  <input type="search" placeholder="Rechercher un membre" aria-label="Rechercher un membre" defaultValue={st.query} />
+                  <input type="search" placeholder="Rechercher un membre" aria-label="Rechercher un membre" value={memberQuery} onChange={(e) => setMemberQuery(e.target.value)} />
                 </label>
                 {st.block ? <StateBlock b={st.block} className="bn-grp-info__state" /> : null}
                 <ul className="bn-grp-members" hidden={!!st.block}>
-                  {groupMembers.map((m) => (
+                  {groupMembers.filter((m) => !memberQuery.trim() || `${m.name} ${m.handle}`.toLowerCase().includes(memberQuery.trim().toLowerCase())).map((m) => (
                     <li key={m.id} className="bn-grp-member">
                       <span className="bn-grp-avatar" aria-hidden="true">
                         {m.initials}
@@ -426,9 +517,22 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
                       <span className="bn-grp-member__handle">@{m.handle}</span>
                       <span className="bn-grp-member__role">{m.role}</span>
                       {m.role !== 'Responsable' ? (
-                        <button type="button" className="bn-grp-icon bn-grp-member__menu" aria-label={`Gérer ${m.name}`}>
+                        <button type="button" className="bn-grp-icon bn-grp-member__menu" aria-label={`Gérer ${m.name}`} aria-haspopup="menu" aria-expanded={memberMenu === m.id} onClick={() => setMemberMenu((x) => (x === m.id ? null : m.id))}>
                           <Icon icon={Ellipsis} size={20} />
                         </button>
+                      ) : null}
+                      {memberMenu === m.id ? (
+                        <Menu
+                          compact
+                          label={`Gérer ${m.name}`}
+                          className="bn-grp-member__options"
+                          onClose={() => setMemberMenu(null)}
+                          entries={[
+                            { label: 'Envoyer un message', icon: MessageCircle, onSelect: () => navigate(`/messages/conversations/${m.handle}`) },
+                            { label: m.role === 'Administrateur' ? 'Retirer le rôle d’administrateur' : 'Nommer administrateur', icon: Shield, onSelect: () => (setMemberMenu(null), toast(m.role === 'Administrateur' ? `${m.name} est maintenant Membre` : `${m.name} est maintenant Administrateur`)) },
+                            { label: 'Retirer du groupe', icon: UserMinus, danger: true, onSelect: () => (setMemberMenu(null), toast(`${m.name} a été retiré du groupe`)) },
+                          ]}
+                        />
                       ) : null}
                     </li>
                   ))}
@@ -481,10 +585,18 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
                 ))}
                 <p className="bn-grp-settings__pending-title">Invitations en attente</p>
                 <p className="bn-grp-settings__pending">Invitation en attente · Annuler l’invitation</p>
-                <button type="button" className="bn-grp-action bn-grp-settings__transfer">
+                <button type="button" className="bn-grp-action bn-grp-settings__transfer" onClick={() => window.confirm('Transférer la responsabilité du groupe à Koffi ?') && toast('Koffi est maintenant Responsable du groupe')}>
                   Transférer la responsabilité
                 </button>
-                <button type="button" className="bn-grp-action bn-grp-action--danger bn-grp-settings__delete">
+                <button
+                  type="button"
+                  className="bn-grp-action bn-grp-action--danger bn-grp-settings__delete"
+                  onClick={() => {
+                    if (!window.confirm('Supprimer définitivement le groupe « Atelier créatif » ?')) return
+                    toast('Groupe supprimé')
+                    navigate('/messages/groupes')
+                  }}
+                >
                   Supprimer le groupe
                 </button>
                 <p className="bn-grp-settings__note">Actions réservées au Responsable.</p>

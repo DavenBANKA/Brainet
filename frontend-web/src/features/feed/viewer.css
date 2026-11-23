@@ -195,3 +195,5 @@
   bottom: 28px;
   left: 32px;
 }
+
+.bn-viewer__menu { position: absolute; z-index: 5; top: 64px; left: 260px; min-width: 240px; }

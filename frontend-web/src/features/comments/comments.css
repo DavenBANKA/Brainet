@@ -130,3 +130,5 @@
 .bn-composer__hint.is-error {
   color: var(--etat-erreur);
 }
+
+.bn-comment__menu { position: absolute; z-index: 30; top: 40px; right: 0; min-width: 220px; }

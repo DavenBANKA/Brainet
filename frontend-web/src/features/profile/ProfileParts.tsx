@@ -1,8 +1,11 @@
 import type { VBlock } from '../../data/variants'
 import type { LucideIcon } from 'lucide-react'
 import { ArrowLeft as ArrowLeftIcon, ChevronRight, CircleHelp, Ellipsis as EllipsisIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Ban, Flag, Link as LinkIcon, UserRound } from 'lucide-react'
+import { appUrl, copyText, toast, useFlag, useFollow } from '../../lib/store'
+import { Menu } from '../../ui/Menu'
 import { profileStates, rowAvatar, tileImage, type Tile } from '../../data/profile'
 import { Icon } from '../../ui/Icon'
 import { CombineSymbol } from '../combine/CombineSymbol'
@@ -19,7 +22,7 @@ export function Workspace({ header, aside, children, section }: { header: ReactN
       <aside className="bn-pro__aside">
         <p className="bn-pro__aside-title">{aside.title ?? 'Votre espace'}</p>
         <p className="bn-pro__aside-text">{aside.text}</p>
-        <SettingRow icon={CircleHelp} label="Centre d’aide" small />
+        <SettingRow icon={CircleHelp} label="Centre d’aide" small to="/help" />
         <p className="bn-pro__aside-foot">Brainet · Web</p>
       </aside>
     </div>
@@ -42,11 +45,20 @@ export function Title({ children }: { children: ReactNode }) {
   return <h1 className="bn-pro__title">{children}</h1>
 }
 
-export function Tabs({ items, active = 0 }: { items: string[]; active?: number }) {
+export function Tabs({ items, active = 0, onChange }: { items: string[]; active?: number; onChange?: (i: number) => void }) {
+  const [current, setCurrent] = useState(active)
+  const sel = onChange ? active : current
   return (
     <div className="bn-pro-tabs" role="tablist">
       {items.map((t, i) => (
-        <button key={t} type="button" role="tab" aria-selected={i === active} className={'bn-pro-tab' + (i === active ? ' is-active' : '')}>
+        <button
+          key={t}
+          type="button"
+          role="tab"
+          aria-selected={i === sel}
+          className={'bn-pro-tab' + (i === sel ? ' is-active' : '')}
+          onClick={() => (onChange ? onChange(i) : setCurrent(i))}
+        >
           {t}
         </button>
       ))}
@@ -67,7 +79,7 @@ const MemoGlyph = () => (
   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M5.28571 6.55556H16.7143M5.28571 11H16.7143M5.28571 15.4444H12.4286M1 1H21V21H1V1Z" stroke="currentColor" strokeWidth="1.6" /></svg>
 )
 
-export function ContentTile({ tile, label, footer }: { tile: Tile; label?: string; footer?: ReactNode }) {
+export function ContentTile({ tile, label, footer, onOpen }: { tile: Tile; label?: string; footer?: ReactNode; onOpen?: () => void }) {
   const body = (
     <>
       {tile.kind === 'memo' ? (
@@ -94,11 +106,21 @@ export function ContentTile({ tile, label, footer }: { tile: Tile; label?: strin
   if (footer)
     return (
       <article className="bn-pro-tile is-saved">
-        <div className="bn-pro-tile__card">{body}</div>
+        <div className="bn-pro-tile__card" role={onOpen ? 'link' : undefined} tabIndex={onOpen ? 0 : undefined} style={onOpen ? { cursor: 'pointer' } : undefined} onClick={onOpen}>{body}</div>
         {footer}
       </article>
     )
-  return <article className="bn-pro-tile">{body}</article>
+  return (
+    <article className="bn-pro-tile" role={onOpen ? 'link' : undefined} tabIndex={onOpen ? 0 : undefined} style={onOpen ? { cursor: 'pointer' } : undefined} onClick={onOpen}>
+      {body}
+    </article>
+  )
+}
+
+function TileLink({ tile, label }: { tile: Tile; label?: string }) {
+  const navigate = useNavigate()
+  const to = tile.kind === 'memo' ? '/favorites/detail' : tile.kind === 'video' || label === 'REEL' ? '/reels' : '/publication/post-cape-coast'
+  return <ContentTile tile={tile} label={label} onOpen={() => navigate(to)} />
 }
 
 export function ContentGrid({ rows, label }: { rows: Tile[][]; label?: string }) {
@@ -106,16 +128,36 @@ export function ContentGrid({ rows, label }: { rows: Tile[][]; label?: string })
     <div className="bn-pro-grid">
       {rows.map((r, i) => (
         <div key={i} className="bn-pro-grid__row">
-          {r.map((t) => <ContentTile key={t.title} tile={t} label={label} />)}
+          {r.map((t) => <TileLink key={t.title} tile={t} label={label} />)}
         </div>
       ))}
     </div>
   )
 }
 
-export function SettingRow({ icon, label, small, danger, value, sub }: { icon?: LucideIcon; label: string; small?: boolean; danger?: boolean; value?: string; sub?: string }) {
+export function SettingRow({
+  icon,
+  label,
+  small,
+  danger,
+  value,
+  sub,
+  to,
+  onClick,
+}: {
+  icon?: LucideIcon
+  label: string
+  small?: boolean
+  danger?: boolean
+  value?: string
+  sub?: string
+  /** Destination de la ligne (sinon onClick). */
+  to?: string
+  onClick?: () => void
+}) {
+  const navigate = useNavigate()
   return (
-    <button type="button" className={'bn-pro-row' + (danger ? ' is-danger' : '')}>
+    <button type="button" className={'bn-pro-row' + (danger ? ' is-danger' : '')} onClick={() => (onClick ? onClick() : to ? navigate(to) : undefined)}>
       {icon ? <Icon icon={icon} size={20} /> : null}
       {sub ? (
         <span className="bn-pro-row__labels">
@@ -131,17 +173,40 @@ export function SettingRow({ icon, label, small, danger, value, sub }: { icon?: 
   )
 }
 
-export function Field({ label, value, help, tall, placeholder }: { label: string; value: string; help?: string; tall?: boolean; placeholder?: boolean }) {
+export function Field({ label, value, help, tall, placeholder, onChange }: { label: string; value: string; help?: string; tall?: boolean; placeholder?: boolean; onChange?: (v: string) => void }) {
+  const change = onChange ? (e: { target: { value: string } }) => onChange(e.target.value) : undefined
   return (
     <label className="bn-pro-field">
       <span className="bn-pro-field__label">{label}</span>
-      {tall ? <textarea className="bn-pro-field__input is-tall" defaultValue={value} /> : placeholder ? <input className="bn-pro-field__input" placeholder={value} /> : <input className="bn-pro-field__input" defaultValue={value} />}
+      {tall ? <textarea className="bn-pro-field__input is-tall" defaultValue={placeholder ? undefined : value} placeholder={placeholder ? value : undefined} onChange={change} /> : placeholder ? <input className="bn-pro-field__input" placeholder={value} onChange={change} /> : <input className="bn-pro-field__input" defaultValue={value} onChange={change} />}
       {help ? <span className="bn-pro-field__help">{help}</span> : null}
     </label>
   )
 }
 
-export function MemberRow({ name, handle, sub, relation, relationSecondary }: { name: string; handle: string; sub: string; relation: string; relationSecondary?: boolean }) {
+export function MemberRow({
+  name,
+  handle,
+  sub,
+  relation,
+  relationSecondary,
+  onRelation,
+}: {
+  name: string
+  handle: string
+  sub: string
+  relation: string
+  relationSecondary?: boolean
+  /** Action du 2e bouton ; par défaut il bascule entre son libellé et l’action inverse. */
+  onRelation?: () => void
+}) {
+  const id = handle.replace(/^@/, '')
+  const navigate = useNavigate()
+  const [following, toggleFollow] = useFollow(id)
+  const inverse: Record<string, string> = { Suivre: 'Retirer', Abonné: 'Suivre', Débloquer: 'Bloquer', Retirer: 'Retiré', Accepter: 'Accepté' }
+  const [flipped, toggleFlip] = useFlag(`relation:${relation}:${id}`)
+  const [menu, setMenu] = useState(false)
+  const relationLabel = flipped ? inverse[relation] ?? relation : relation
   return (
     <div className="bn-pro-member">
       <img className="bn-pro-member__avatar" src={rowAvatar} alt="" width={48} height={48} />
@@ -151,15 +216,81 @@ export function MemberRow({ name, handle, sub, relation, relationSecondary }: { 
         <span className="bn-pro-member__sub">{sub}</span>
         <span className="bn-pro-member__void">{'​'}</span>
       </div>
-      <button type="button" className="bn-pro-pill">Suivre</button>
-      <button type="button" className={'bn-pro-pill' + (relationSecondary ? ' is-secondary' : '')}>{relation}</button>
-      <HeaderButton icon={EllipsisIcon} label={`Options pour ${name}`} />
+      <button
+        type="button"
+        className={'bn-pro-pill' + (following ? ' is-secondary' : '')}
+        aria-pressed={following}
+        onClick={() => {
+          toggleFollow()
+          toast(following ? `Vous ne suivez plus ${name}` : `Vous suivez ${name}`)
+        }}
+      >
+        {following ? 'Suivi' : 'Suivre'}
+      </button>
+      <button
+        type="button"
+        className={'bn-pro-pill' + (relationSecondary ? ' is-secondary' : '')}
+        onClick={() => {
+          if (onRelation) return onRelation()
+          toggleFlip()
+          const msgs: Record<string, [string, string]> = {
+            Abonné: [`Vous ne suivez plus ${name}`, `Vous suivez de nouveau ${name}`],
+            Débloquer: [`${name} est débloqué`, `${name} est de nouveau bloqué`],
+            Retirer: [`${name} a été retiré de vos abonnés`, `${name} est de nouveau abonné`],
+            Suivre: [`Vous suivez ${name} en retour`, `${name} n’est plus suivi`],
+          }
+          const m = msgs[relation]
+          toast(m ? m[flipped ? 1 : 0] : relation)
+        }}
+      >
+        {relationLabel}
+      </button>
+      <span style={{ position: 'relative' }}>
+        <HeaderButton icon={EllipsisIcon} label={`Options pour ${name}`} onClick={() => setMenu((o) => !o)} />
+        {menu ? (
+          <Menu
+            compact
+            label={`Options pour ${name}`}
+            className="bn-pro-member__menu"
+            onClose={() => setMenu(false)}
+            entries={[
+              { label: 'Voir le profil', icon: UserRound, onSelect: () => navigate(`/u/${id}`) },
+              { label: 'Copier le lien du profil', icon: LinkIcon, onSelect: () => (setMenu(false), void copyText(appUrl(`/u/${id}`))) },
+              { label: 'Bloquer', icon: Ban, onSelect: () => (setMenu(false), toast(`${name} est bloqué`)) },
+              { label: 'Signaler', icon: Flag, danger: true, onSelect: () => (setMenu(false), toast('Profil signalé. Merci.')) },
+            ]}
+          />
+        ) : null}
+      </span>
     </div>
   )
 }
-export function Btn({ children, primary, danger, width }: { children: ReactNode; primary?: boolean; danger?: boolean; width: number }) {
+export function Btn({
+  children,
+  primary,
+  danger,
+  width,
+  onClick,
+  to,
+  disabled,
+}: {
+  children: ReactNode
+  primary?: boolean
+  danger?: boolean
+  width: number
+  onClick?: () => void
+  to?: string
+  disabled?: boolean
+}) {
+  const navigate = useNavigate()
   return (
-    <button type="button" className={'bn-pro-btn' + (primary ? ' is-primary' : '') + (danger ? ' is-danger' : '')} style={{ width }}>
+    <button
+      type="button"
+      className={'bn-pro-btn' + (primary ? ' is-primary' : '') + (danger ? ' is-danger' : '')}
+      style={{ width }}
+      disabled={disabled}
+      onClick={() => (onClick ? onClick() : to ? navigate(to) : undefined)}
+    >
       {children}
     </button>
   )
@@ -174,7 +305,7 @@ export function StateBlock({ kind, title, text, action, plain, large }: { kind: 
       <p className="bn-pro-state__title">{title}</p>
       <p className="bn-pro-state__text">{text}</p>
       {kind === 'chargement' ? <span className="bn-pro-state__bar" /> : null}
-      {action ? <button type="button" className={'bn-pro-state__action' + (plain ? ' is-plain' : '')}>{action}</button> : null}
+      {action ? <button type="button" className={'bn-pro-state__action' + (plain ? ' is-plain' : '')} onClick={() => window.location.assign(window.location.pathname)}>{action}</button> : null}
     </section>
   )
 }
@@ -206,13 +337,15 @@ export function PathState({ icon: Glyph, title, text, action }: { icon: LucideIc
       <Glyph size={40} strokeWidth={1.6} absoluteStrokeWidth aria-hidden="true" />
       <p className="bn-pro-path__title">{title}</p>
       <p className="bn-pro-path__text">{text}</p>
-      {action ? <Btn primary width={120}>{action}</Btn> : null}
+      {action ? <Btn primary width={120} onClick={() => toast(`${action} : c’est fait`)}>{action}</Btn> : null}
     </section>
   )
 }
 
 /** Bloc de variante (G / étapes) : info, action, confirmation encadrée, choix, formulaire, notification. */
 export function VariantBlock({ b }: { b: VBlock }) {
+  const [choice, setChoice] = useState('Abonnés')
+  const leave = () => window.location.assign(window.location.pathname)
   const cls = 'bn-vb is-' + b.k + (b.size ? ' is-' + b.size : '') + (b.tone ? ' is-' + b.tone : '')
   if (b.k === 'notif')
     return (
@@ -221,7 +354,7 @@ export function VariantBlock({ b }: { b: VBlock }) {
         <div className="bn-vb__body">
           <p className="bn-vb__title">{b.t}</p>
           <p className="bn-vb__text">{b.d}</p>
-          <button type="button" className="bn-vb__quick">{b.a}</button>
+          <button type="button" className="bn-vb__quick" onClick={() => toast(`${b.a} : c’est fait`)}>{b.a}</button>
           <p className="bn-vb__time">[HEURE_DE_NOTIFICATION]</p>
         </div>
       </section>
@@ -237,10 +370,10 @@ export function VariantBlock({ b }: { b: VBlock }) {
         </label>
       ) : null}
       {b.k === 'choice' ? b.opts?.map((o) => (
-        <button key={o} type="button" role="radio" aria-checked={o === 'Abonnés'} className={'bn-vb__opt' + (o === 'Abonnés' ? ' is-selected' : '')}>{o}</button>
+        <button key={o} type="button" role="radio" aria-checked={o === choice} className={'bn-vb__opt' + (o === choice ? ' is-selected' : '')} onClick={() => (setChoice(o), toast(`Réglage enregistré : ${o}`))}>{o}</button>
       )) : null}
-      {b.k === 'confirm' ? <button type="button" className="bn-vb__opt">Annuler</button> : null}
-      {b.a && b.k !== 'choice' ? <button type="button" className="bn-vb__action">{b.a}</button> : null}
+      {b.k === 'confirm' ? <button type="button" className="bn-vb__opt" onClick={leave}>Annuler</button> : null}
+      {b.a && b.k !== 'choice' ? <button type="button" className="bn-vb__action" onClick={() => (toast(`${b.a} : c’est fait`), b.k === 'confirm' ? leave() : undefined)}>{b.a}</button> : null}
     </section>
   )
 }

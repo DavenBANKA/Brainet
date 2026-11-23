@@ -1910,3 +1910,14 @@ fieldset.bn-grp-composer {
     height: 44px;
   }
 }
+
+/* ── Interactions ── */
+.bn-grp-sent { top: 650px; left: 0; width: 632px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; padding-bottom: 16px; }
+.bn-grp-sent__msg { max-width: 400px; padding: 10px 14px; border-radius: 12px; background: var(--etat-selection); }
+.bn-grp-sent__msg .bn-grp-msg__text, .bn-grp-sent__msg .bn-grp-msg__time { position: static; }
+.bn-grp-chat__options { position: absolute; z-index: 30; top: 56px; right: 0; min-width: 260px; }
+.bn-grp-member { position: relative; }
+.bn-grp-member__options { position: absolute; z-index: 30; top: 44px; right: 0; min-width: 280px; }
+.bn-grp-reaction.is-on { color: var(--texte-principal); box-shadow: inset 0 0 0 1px var(--texte-principal); }
+.bn-grp-composer__mic.is-recording { color: var(--etat-danger); }
+@media (max-width: 819px) { .bn-grp-sent { position: static; width: auto; } }

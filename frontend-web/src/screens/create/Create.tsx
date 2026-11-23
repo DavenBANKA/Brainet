@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { finalizePending, setPending } from '../../lib/publish'
+import { toast } from '../../lib/store'
 import { AtSign, BadgeCheck, Heart, MessageCircle, Share2, Upload, UserMinus, Blocks, CircleDashed, Clapperboard, GripVertical, Hash, Image, ImagePlus, Locate, MapPin, Move, Play, SlidersHorizontal, Sparkles, Users, X, ZoomIn } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CreateField, CreateOption, CreateShell, CreateStatePanel, CreateToolbar, Glyph, type CreateStatus } from '../../features/create/CreateShell'
@@ -120,14 +122,17 @@ function Crop({ state }: { state?: string }) {
   const [ratio, setRatio] = useState('Original')
   const [active, setActive] = useState(1)
   const fits: Record<string, string> = { Original: 'cover', '1:1': 'contain', '4:5': 'contain', '16:9': 'cover' }
+  const [zoom, setZoom] = useState(100)
+  const [rotate, setRotate] = useState(0)
+  const [count, setCount] = useState(5)
   return (
     <CreateShell status={statusOf.crop[state ?? '']} title="Aperçu et cadrage" action="Suivant" onAction={() => navigate('/creer/redaction')}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
-          <div className="bn-create-media"><img src="/media/creation/rivage.jpg" alt="Média actif" style={{ objectFit: fits[ratio] as 'cover' }} /></div>
+          <div className="bn-create-media"><img src="/media/creation/rivage.jpg" alt="Média actif" style={{ objectFit: fits[ratio] as 'cover', transform: zoom !== 100 || rotate ? `scale(${zoom / 100}) rotate(${rotate}deg)` : undefined }} /></div>
           <CreateToolbar items={['Original', '1:1', '4:5', '16:9']} active={ratio} onChange={setRatio} />
           <div className="bn-create-thumbs">
-            {[0, 1, 2, 3, 4].map((i) => (
+            {Array.from({ length: count }, (_, i) => i).map((i) => (
               <button key={i} type="button" className={'bn-create-media' + (i === active ? ' is-selected' : '')} aria-pressed={i === active} aria-label={`Média ${i + 1}`} onClick={() => setActive(i)}>
                 <img src="/media/creation/rivage.jpg" alt="" />
                 <span className="bn-create-order">{i + 1}</span>
@@ -137,12 +142,21 @@ function Crop({ state }: { state?: string }) {
         </div>
         <aside className="bn-create-editor__side">
           <h2>Trouver le bon cadre</h2>
-          <p className="bn-create-lead">Média actif · {active + 1} sur 5</p>
-          <CreateOption icon={ZoomIn} title="Zoom" detail="100 %   − ━━━━━━━ +" />
-          <CreateOption icon={Move} title="Déplacement" detail="Glissez la photo dans le cadre" />
-          <CreateToolbar items={['Rotation 90°', 'Réinitialiser']} />
-          <CreateOption icon={GripVertical} title="Réordonner les médias" />
-          <CreateOption icon={X} title="Retirer ce média" />
+          <p className="bn-create-lead">Média actif · {active + 1} sur {count}</p>
+          <CreateOption icon={ZoomIn} title="Zoom" detail={`${zoom} %   − ━━━━━━━ +`} onClick={() => setZoom((z) => (z >= 200 ? 100 : z + 25))} />
+          <CreateOption icon={Move} title="Déplacement" detail="Glissez la photo dans le cadre" onClick={() => toast('Faites glisser la photo dans le cadre pour la repositionner')} />
+          <CreateToolbar items={['Rotation 90°', 'Réinitialiser']} onChange={(t) => (t === 'Réinitialiser' ? (setRotate(0), setZoom(100), setRatio('Original')) : setRotate((r) => (r + 90) % 360))} />
+          <CreateOption icon={GripVertical} title="Réordonner les médias" onClick={() => navigate('/creer/publication')} />
+          <CreateOption
+            icon={X}
+            title="Retirer ce média"
+            onClick={() => {
+              if (count <= 1) return toast('Une publication doit contenir au moins un média')
+              setCount((c) => c - 1)
+              setActive((a) => Math.max(0, Math.min(a, count - 2)))
+              toast('Média retiré')
+            }}
+          />
           <p className="bn-create-note">Le cadrage s’applique uniquement au média actif. Vérifiez l’aperçu avant de continuer.</p>
         </aside>
       </div>
@@ -165,10 +179,11 @@ export function Author() {
 
 /** W-063 — Rédaction. */
 function Compose({ state }: { state?: string }) {
+  const navigate = useNavigate()
   const [text, setText] = useState(state === 'legende-vide' ? '' : 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
   const [index, setIndex] = useState(1)
   return (
-    <CreateShell status={statusOf.compose[state ?? '']} saved={state === 'chargement-enregistrement' ? 'Enregistrement du brouillon…' : undefined} title="Nouvelle publication" action="Publier" onAction={() => undefined}>
+    <CreateShell status={statusOf.compose[state ?? '']} saved={state === 'chargement-enregistrement' ? 'Enregistrement du brouillon…' : undefined} title="Nouvelle publication" action="Publier" onAction={() => (setPending({ kind: 'publication', text, media: '/media/creation/rivage.jpg' }), navigate('/creer/envoi'))}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <div className="bn-create-media bn-create-media--tall"><img src="/media/creation/rivage.jpg" alt={`Média ${index + 1} sur 5`} /></div>
@@ -335,7 +350,7 @@ function Assist({ state }: { state?: string }) {
           </div>
           <button type="button" className="bn-create-btn bn-create-btn--primary" onClick={() => setText(proposal)}>Remplacer mon texte</button>
           <button type="button" className="bn-create-btn bn-create-btn--secondary" onClick={() => setText(`${text} ${proposal}`)}>Insérer à la suite</button>
-          <button type="button" className="bn-create-btn bn-create-btn--secondary">Réessayer</button>
+          <button type="button" className="bn-create-btn bn-create-btn--secondary" onClick={() => toast(`Nouvelle proposition (${goal.toLowerCase()}, ton ${tone.toLowerCase()})`)}>Réessayer</button>
           <p className="bn-create-note">Vérifiez la proposition avant de l’utiliser.</p>
           <button type="button" className="bn-create-link" onClick={() => navigate(-1)}>Annuler</button>
         </aside>
@@ -347,15 +362,36 @@ function Assist({ state }: { state?: string }) {
 /** W-069 — Mémo sans média. */
 function Memo({ state }: { state?: string }) {
   const [text, setText] = useState(state ? 'Prendre le temps de regarder, c’est déjà changer ce que l’on voit.' : '')
+  const navigate = useNavigate()
+  const area = useRef<HTMLTextAreaElement>(null)
+  /** Mise en forme de la sélection : **gras**, _italique_, « citation », • liste. */
+  const format = (tool: string) => {
+    const el = area.current
+    if (!el) return
+    const a = el.selectionStart
+    const b = el.selectionEnd
+    const sel = text.slice(a, b) || (tool === 'Liste' ? 'élément' : 'texte')
+    const wrapped = tool === 'Gras' ? `**${sel}**` : tool === 'Italique' ? `_${sel}_` : tool === 'Citation' ? `« ${sel} »` : sel.split('\n').map((l) => `• ${l}`).join('\n')
+    setText(text.slice(0, a) + wrapped + text.slice(b))
+    requestAnimationFrame(() => {
+      el.focus()
+      el.setSelectionRange(a, a + wrapped.length)
+    })
+  }
+  const publish = () => {
+    if (!text.trim()) return toast('Écrivez votre Mémo avant de publier')
+    setPending({ kind: 'memo', text: text.trim() })
+    navigate('/creer/envoi')
+  }
   return (
-    <CreateShell status={statusOf.memo[state ?? '']} title="Nouveau Mémo" leading="close" action="Publier" actionDisabled={false}>
+    <CreateShell status={statusOf.memo[state ?? '']} title="Nouveau Mémo" leading="close" action="Publier" actionDisabled={false} onAction={publish}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <Author />
-          <CreateToolbar items={['Gras', 'Italique', 'Citation', 'Liste']} />
+          <CreateToolbar items={['Gras', 'Italique', 'Citation', 'Liste']} onChange={format} />
           <label className="bn-create-compose">
             <span className="bn-create-compose__label">Votre Mémo</span>
-            <textarea className="bn-create-text bn-create-text--memo" style={{ height: 400 }} placeholder="Partagez une idée…" value={text} onChange={(e) => setText(e.target.value)} />
+            <textarea ref={area} className="bn-create-text bn-create-text--memo" style={{ height: 400 }} placeholder="Partagez une idée…" value={text} onChange={(e) => setText(e.target.value)} />
             <span className="bn-create-count">{text.length || 18} caractères</span>
           </label>
         </div>
@@ -373,14 +409,16 @@ function Memo({ state }: { state?: string }) {
 function ReelEditor({ state }: { state?: string }) {
   const [tool, setTool] = useState('Couverture')
   const [text, setText] = useState('La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
+  const [playing, setPlaying] = useState(false)
+  const navigate = useNavigate()
   return (
-    <CreateShell status={statusOf.reel[state ?? '']} title="Nouveau Reel" leading="close" action="Suivant">
+    <CreateShell status={statusOf.reel[state ?? '']} title="Nouveau Reel" leading="close" action="Suivant" onAction={() => (setPending({ kind: 'reel', text, media: '/media/creation/rivage.jpg' }), navigate('/creer/envoi'))}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <div className="bn-create-reel">
             <div className="bn-create-media bn-create-reel__video">
               <img src="/media/creation/rivage.jpg" alt="Aperçu du Reel" />
-              <button type="button" className="bn-create-play" aria-label="Lire la vidéo"><Glyph icon={Play} size={24} /></button>
+              <button type="button" className="bn-create-play" aria-label={playing ? 'Mettre en pause' : 'Lire la vidéo'} aria-pressed={playing} onClick={() => setPlaying((p) => !p)}>{playing ? <span aria-hidden="true">Ⅱ</span> : <Glyph icon={Play} size={24} />}</button>
               <span className="bn-create-duration bn-create-duration--reel">00:18 · MP4</span>
             </div>
           </div>
@@ -406,13 +444,41 @@ function ReelEditor({ state }: { state?: string }) {
 /** W-071 — Moment. */
 function MomentEditor({ state }: { state?: string }) {
   const [audience, setAudience] = useState<'abonnes' | 'proches'>('abonnes')
+  const navigate = useNavigate()
+  const [layers, setLayers] = useState<string[]>([])
+  const [undone, setUndone] = useState<string[]>([])
+  const tool = (t: string) => {
+    if (t === 'Annuler') {
+      if (!layers.length) return toast('Rien à annuler')
+      setUndone((u) => [...u, layers[layers.length - 1]])
+      return setLayers((l) => l.slice(0, -1))
+    }
+    if (t === 'Rétablir') {
+      if (!undone.length) return toast('Rien à rétablir')
+      setLayers((l) => [...l, undone[undone.length - 1]])
+      return setUndone((u) => u.slice(0, -1))
+    }
+    const value = t === 'Texte' ? window.prompt('Texte du Moment') : t === 'Mention' ? window.prompt('Mentionner (@pseudo)', '@') : t === 'Localisation' ? 'Lomé, Togo' : t === 'Sticker' ? '☀️' : t === 'Son' ? '♪ Son original' : '✏️ Dessin'
+    if (!value) return
+    setLayers((l) => [...l, value])
+    setUndone([])
+  }
   return (
-    <CreateShell status={statusOf.moment[state ?? '']} title="Nouveau Moment" leading="close" action="Partager">
+    <CreateShell status={statusOf.moment[state ?? '']} title="Nouveau Moment" leading="close" action="Partager" onAction={() => (setPending({ kind: 'moment', text: layers.join(' · '), media: '/media/creation/rivage.jpg' }), navigate('/creer/envoi'))}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
-          <CreateToolbar items={['Texte', 'Dessiner', 'Sticker', 'Mention', 'Localisation', 'Son', 'Annuler', 'Rétablir']} />
+          <CreateToolbar items={['Texte', 'Dessiner', 'Sticker', 'Mention', 'Localisation', 'Son', 'Annuler', 'Rétablir']} onChange={tool} />
           <div className="bn-create-moment">
-            <div className="bn-create-media bn-create-moment__media"><img src="/media/creation/rivage.jpg" alt="Composition du Moment" /></div>
+            <div className="bn-create-media bn-create-moment__media">
+              <img src="/media/creation/rivage.jpg" alt="Composition du Moment" />
+              {layers.length ? (
+                <div className="bn-create-moment__layers">
+                  {layers.map((l, i) => (
+                    <span key={i}>{l}</span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
         <aside className="bn-create-editor__side">
@@ -448,6 +514,20 @@ const abandonPanels: Record<string, Panel> = {
 function Sending({ state }: { state?: string }) {
   const navigate = useNavigate()
   const panel = sendingPanels[state ?? '']
+  const [progress, setProgress] = useState(28)
+  useEffect(() => {
+    if (state || window.location.pathname.startsWith('/screen')) return
+    const tick = window.setInterval(() => setProgress((p) => Math.min(100, p + 12)), 250)
+    const done = window.setTimeout(() => {
+      const d = finalizePending()
+      toast(d ? (d.kind === 'memo' ? 'Votre Mémo est publié' : d.kind === 'reel' ? 'Votre Reel est publié' : d.kind === 'moment' ? 'Votre Moment est partagé' : 'Votre publication est en ligne') : 'Publication terminée')
+      navigate('/home')
+    }, 2200)
+    return () => {
+      window.clearInterval(tick)
+      window.clearTimeout(done)
+    }
+  }, [state, navigate])
   if (panel) {
     return (
       <CreateShell title="Publication" saved={panel.kind === 'loading' ? 'Traitement en cours…' : 'Création conservée · Action requise'} bodyClassName="bn-create-paneled">
@@ -462,7 +542,7 @@ function Sending({ state }: { state?: string }) {
         <h2 className="bn-create-sending__title">Préparation de votre publication…</h2>
         <div className="bn-create-media bn-create-sending__media"><img src="/media/creation/rivage.jpg" alt="" /></div>
         <p className="bn-create-sending__step">Optimisation des médias · Création de la miniature</p>
-        <div className="bn-create-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={28} aria-label="Progression de l’envoi"><span style={{ width: 180 }} /></div>
+        <div className="bn-create-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Progression de l’envoi"><span style={{ width: Math.round((180 / 28) * progress) }} /></div>
         <p className="bn-create-note">Votre texte et vos médias restent conservés.</p>
         <button type="button" className="bn-create-btn bn-create-btn--secondary bn-create-btn--152" onClick={() => navigate(-1)}>Annuler l’envoi</button>
       </div>
@@ -488,7 +568,7 @@ function Abandon({ state }: { state?: string }) {
         <h2 id="bn-abandon-titre">Abandonner cette création ?</h2>
         <p id="bn-abandon-texte" className="bn-create-lead">Vos modifications non enregistrées seront perdues.</p>
         <button type="button" className="bn-create-btn bn-create-btn--primary" autoFocus onClick={() => navigate(-1)}>Continuer à modifier</button>
-        <button type="button" className="bn-create-btn bn-create-btn--secondary" onClick={() => navigate('/home')}>Enregistrer comme brouillon</button>
+        <button type="button" className="bn-create-btn bn-create-btn--secondary" onClick={() => (toast('Brouillon enregistré'), navigate('/home'))}>Enregistrer comme brouillon</button>
         <button type="button" className="bn-create-abandon__danger" onClick={() => navigate('/home')}>Abandonner</button>
       </div>
     </CreateShell>

@@ -696,3 +696,9 @@
 .bn-com-dialog {
   padding: 28px;
 }
+
+/* ── Interactions ── */
+.bn-com-post__menu { position: absolute; z-index: 30; top: 32px; right: 0; min-width: 240px; }
+.bn-com-post__actions button.is-on,
+.bn-com-post__actions button[aria-pressed='true'] { color: var(--texte-principal); font-weight: 500; }
+button.bn-com-post__play { display: block; text-align: left; }

@@ -967,3 +967,9 @@
 .bn-create-panel__action.is-danger {
   color: var(--etat-erreur) !important;
 }
+
+/* ── Interactions ── */
+.bn-create-moment__media { position: relative; }
+.bn-create-moment__layers { position: absolute; inset: auto 16px 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.bn-create-moment__layers span { padding: 6px 10px; border-radius: 6px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 14px; }
+.bn-combine-part-head__options { position: absolute; z-index: 30; top: 36px; right: 0; min-width: 260px; }

@@ -1,5 +1,10 @@
 import { AtSign, Bookmark, Heart, Repeat2, Blocks, Check, Circle, Loader, Globe, MessageCircle, Share2, SlidersHorizontal, Users, Eye, GripVertical, Hash, Image as ImageIcon, Layers, MapPin, Accessibility, Move, Pencil, Sparkles, Square, Text, X } from 'lucide-react'
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { toast, useFollow, appUrl, copyText } from '../../lib/store'
+import { setPending, finalizePending } from '../../lib/publish'
+import { Menu } from '../../ui/Menu'
+import { Flag, Link as LinkIcon } from 'lucide-react'
+import { people } from '../../data/people'
 import { useNavigate } from 'react-router-dom'
 import { CreateOption, CreateShell, CreateStatePanel, CreateToolbar } from '../../features/create/CreateShell'
 import { combineDisabled, combineInfo, combinePanels, combineSaved, combineStatus } from '../../features/combine/combineStates'
@@ -89,14 +94,14 @@ function Intro() {
           <CombineSymbol />
           <h2 className="bn-combine-intro__title">Créez votre premier Combiné</h2>
           <p className="bn-combine-intro__lead">Rassemblez plusieurs Posts et Mémos dans une seule publication pour raconter, expliquer ou partager une idée en profondeur.</p>
-          <CreateOption icon={Blocks} title="Mélangez médias et textes" />
-          <CreateOption icon={GripVertical} title="Organisez les parties" />
-          <CreateOption icon={Layers} title="Publiez l’ensemble comme un contenu unique" />
+          <CreateOption icon={Blocks} title="Mélangez médias et textes" onClick={() => navigate('/combine/ajouter')} />
+          <CreateOption icon={GripVertical} title="Organisez les parties" onClick={() => navigate('/combine/organiser')} />
+          <CreateOption icon={Layers} title="Publiez l’ensemble comme un contenu unique" onClick={() => navigate('/combine/apercu')} />
           <div className="bn-combine-actions">
             <button type="button" className="bn-create-btn bn-create-btn--primary" style={{ width: 160 }} onClick={() => navigate('/combine/ajouter')}>
               Créer un Combiné
             </button>
-            <button type="button" className="bn-create-btn bn-create-btn--secondary" style={{ width: 152 }}>
+            <button type="button" className="bn-create-btn bn-create-btn--secondary" style={{ width: 152 }} onClick={() => navigate('/combine/lecture')}>
               Voir un exemple
             </button>
           </div>
@@ -524,6 +529,16 @@ const publishSteps: Step[] = [
 /** W-085 — Publication du Combiné. */
 function Publish() {
   const navigate = useNavigate()
+  useEffect(() => {
+    if (window.location.pathname.startsWith('/screen')) return
+    setPending({ kind: 'combine', text: 'Ce que la côte nous raconte', media: coastImage })
+    const t = window.setTimeout(() => {
+      finalizePending()
+      toast('Votre Combiné est publié')
+      navigate('/combine/lecture')
+    }, 2500)
+    return () => window.clearTimeout(t)
+  }, [navigate])
   return (
     <Shell title="Publication du Combiné" bodyClassName="bn-combine-body--centered">
       <CombineCentered width={640} title="Préparation du Combiné…" titleSize={32}>
@@ -610,7 +625,7 @@ function Read() {
         </article>
         <aside className="bn-combine-read__side">
           <Author />
-          <button type="button" className="bn-create-btn bn-create-btn--secondary">Suivre</button>
+          <FollowAuthor />
           <p className="bn-create-note">Auteur du Combiné · Lomé</p>
           <p className="bn-combine-read__with">Avec Ama Mensah</p>
           <CreateOption icon={Heart} title="J’aime" />
@@ -627,10 +642,20 @@ function Read() {
   )
 }
 
+function FollowAuthor() {
+  const [following, toggle] = useFollow(people.camille.id)
+  return (
+    <button type="button" className="bn-create-btn bn-create-btn--secondary" aria-pressed={following} onClick={() => (toggle(), toast(following ? 'Vous ne suivez plus Camille Laurent' : 'Vous suivez Camille Laurent'))}>
+      {following ? 'Suivi' : 'Suivre'}
+    </button>
+  )
+}
+
 /** W-087 — Partie consultée seule. */
 function ReadPart() {
   const navigate = useNavigate()
   const [tool, setTool] = useState<string>()
+  const [partMenu, setPartMenu] = useState(false)
   const st = useCombineState()
   return (
     <Shell title="Partie 3 sur 7" leadingLabel="Retour au Combiné" saved="5 octobre 2026">
@@ -638,9 +663,23 @@ function ReadPart() {
         <article className="bn-create-editor__media">
           <header className="bn-combine-part-head">
             <p className="bn-create-count">{st === 'memo' ? 'MÉMO' : 'POST'} · PARTIE 3 SUR 7</p>
-            <button type="button" className="bn-combine-part-head__menu" aria-haspopup="menu">
-              Menu ···
-            </button>
+            <span style={{ position: 'relative' }}>
+              <button type="button" className="bn-combine-part-head__menu" aria-haspopup="menu" aria-expanded={partMenu} onClick={() => setPartMenu((m) => !m)}>
+                Menu ···
+              </button>
+              {partMenu ? (
+                <Menu
+                  compact
+                  label="Menu de la partie"
+                  className="bn-combine-part-head__options"
+                  onClose={() => setPartMenu(false)}
+                  entries={[
+                    { label: 'Copier le lien de la partie', icon: LinkIcon, onSelect: () => (setPartMenu(false), void copyText(appUrl('/combine/partie'))) },
+                    { label: 'Signaler', icon: Flag, danger: true, onSelect: () => (setPartMenu(false), toast('Partie signalée. Merci.')) },
+                  ]}
+                />
+              ) : null}
+            </span>
           </header>
           <Author />
           <p className="bn-create-count">5 octobre 2026 · Lomé</p>
@@ -672,7 +711,7 @@ function ReadPart() {
           <button type="button" className="bn-create-btn bn-create-btn--secondary" style={{ width: 216 }} onClick={() => navigate('/combine/lecture')}>
             Voir le Combiné complet
           </button>
-          <CreateToolbar items={['← Précédente', 'Sommaire', 'Suivante →']} />
+          <CreateToolbar items={['← Précédente', 'Sommaire', 'Suivante →']} onChange={(t) => (t === 'Sommaire' ? navigate('/combine/lecture') : toast(t === '← Précédente' ? 'Partie 2 sur 7' : 'Partie 4 sur 7'))} />
         </article>
         <aside className="bn-create-editor__side">
           <CombineSymbol size={24} />

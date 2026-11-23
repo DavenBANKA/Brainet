@@ -1,5 +1,7 @@
-import { Ellipsis, Smile } from 'lucide-react'
+import { Copy, Ellipsis, Flag, Smile, Trash2 } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
+import { copyText, toast } from '../../lib/store'
+import { Menu } from '../../ui/Menu'
 import type { Comment } from '../../data/feed'
 import { currentUser } from '../../data/people'
 import { Avatar } from '../../ui/Avatar'
@@ -7,16 +9,32 @@ import { IconButton } from '../../ui/IconButton'
 import './comments.css'
 
 /** « Brainet Social / Commentaire » et « Réponse » (retrait de 40 px). */
-export function CommentItem({ comment }: { comment: Comment }) {
+export function CommentItem({ comment, onDelete }: { comment: Comment; onDelete?: () => void }) {
+  const [menu, setMenu] = useState(false)
+  const own = comment.author.id === currentUser.id
   return (
-    <div className={'bn-comment' + (comment.reply ? ' is-reply' : '')}>
+    <div className={'bn-comment' + (comment.reply ? ' is-reply' : '')} style={{ position: 'relative' }}>
       <Avatar person={comment.author} size={32} />
       <div className="bn-comment__content">
         <p className="bn-comment__author">{comment.author.name}</p>
         <p className="bn-comment__text">{comment.text}</p>
         <p className="bn-comment__meta">{comment.meta}</p>
       </div>
-      <IconButton icon={Ellipsis} label="Menu du commentaire" />
+      <IconButton icon={Ellipsis} label="Menu du commentaire" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)} />
+      {menu ? (
+        <Menu
+          compact
+          label="Menu du commentaire"
+          className="bn-comment__menu"
+          onClose={() => setMenu(false)}
+          entries={[
+            { label: 'Copier le texte', icon: Copy, onSelect: () => (setMenu(false), void copyText(comment.text, 'Texte copié')) },
+            own && onDelete
+              ? { label: 'Supprimer', icon: Trash2, danger: true, onSelect: () => (setMenu(false), onDelete(), toast('Commentaire supprimé')) }
+              : { label: 'Signaler', icon: Flag, danger: true, onSelect: () => (setMenu(false), toast('Commentaire signalé. Merci, nous allons l’examiner.')) },
+          ]}
+        />
+      ) : null}
     </div>
   )
 }
@@ -74,7 +92,7 @@ export function CommentComposer({ onSend, draft, error, loading, hint }: Compose
             onKeyDown={onKeyDown}
           />
         </label>
-        <IconButton icon={Smile} label="Emoji" />
+        <IconButton icon={Smile} label="Emoji" onClick={() => setValue((v) => v + '😊')} />
         <button type="button" className="bn-button-primary bn-composer__send" onClick={() => void send()} disabled={sending || loading}>
           {error ? 'Réessayer' : 'Envoyer'}
         </button>

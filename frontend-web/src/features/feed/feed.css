@@ -1017,3 +1017,20 @@
     padding: 24px 0 0;
   }
 }
+
+/* ── Interactions (j’aime, republier, favori, texte déplié) ── */
+.bn-icon-button.is-liked { color: var(--etat-danger, #ff4f4f); }
+.bn-icon-button.is-liked svg { fill: currentColor; }
+.bn-icon-button.is-saved svg,
+.bn-icon-button.is-on svg { fill: currentColor; }
+.bn-icon-button.is-on { color: var(--texte-principal); }
+.bn-video__btn.is-on { color: var(--texte-principal); opacity: 1; }
+.bn-video__speed { border: 0; background: none; cursor: pointer; }
+.bn-post.is-expanded .bn-post__text,
+.bn-post.is-expanded .bn-post__excerpt { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; max-height: none; }
+.bn-post__author-link { color: inherit; text-decoration: none; }
+.bn-post__author-link:hover { text-decoration: underline; }
+.bn-rail__follow.is-following { color: var(--texte-secondaire); font-weight: 400; }
+.bn-rail__link { color: inherit; text-decoration: none; }
+.bn-rail__link:hover { text-decoration: underline; }
+a.bn-rail__name, a.bn-rail__muted, a.bn-rail__account-name { display: block; }

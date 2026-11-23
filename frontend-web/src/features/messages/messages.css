@@ -1822,3 +1822,9 @@
     width: calc(100% - 32px);
   }
 }
+.bn-msg-more { position: absolute; z-index: 40; top: 64px; right: 24px; min-width: 260px; }
+
+.bn-msg-thread { overflow-y: auto; overflow-x: hidden; }
+.bn-msg-sent { top: 530px; left: 0; right: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 16px; padding: 0 28px 24px; }
+.bn-msg-sent__bubble { max-width: 340px; }
+@media (max-width: 819px) { .bn-msg-sent { position: static; padding: 0; } }

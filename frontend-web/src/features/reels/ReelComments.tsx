@@ -3,9 +3,13 @@ import { currentUser } from '../../data/people'
 import { reelComments, reelReplies, type ReelComment } from '../../data/reels'
 import { Avatar } from '../../ui/Avatar'
 import { ReelPanel } from './ReelPanel'
+import { Menu } from '../../ui/Menu'
+import { copyText, toast } from '../../lib/store'
+import { Copy, Flag } from 'lucide-react'
 
 function CommentRow({ c, onReply, reply = false }: { c: ReelComment; onReply: (c: ReelComment) => void; reply?: boolean }) {
   const [liked, setLiked] = useState(false)
+  const [menu, setMenu] = useState(false)
   const likes = c.likes + (liked ? 1 : 0)
   return (
     <li className={'bn-reel-comment' + (reply ? ' is-reply' : '')}>
@@ -20,9 +24,21 @@ function CommentRow({ c, onReply, reply = false }: { c: ReelComment; onReply: (c
       </p>
       <p className="bn-reel-comment__text">{c.text}</p>
       <p className="bn-reel-comment__meta">{c.meta}</p>
-      <button type="button" className="bn-reel-text-btn bn-reel-comment__menu" aria-haspopup="menu" aria-label={`Options du commentaire de ${c.author.name}`}>
+      <button type="button" className="bn-reel-text-btn bn-reel-comment__menu" aria-haspopup="menu" aria-expanded={menu} aria-label={`Options du commentaire de ${c.author.name}`} onClick={() => setMenu((m) => !m)}>
         Menu
       </button>
+      {menu ? (
+        <Menu
+          compact
+          label="Options du commentaire"
+          className="bn-reel-comment__options"
+          onClose={() => setMenu(false)}
+          entries={[
+            { label: 'Copier le texte', icon: Copy, onSelect: () => (setMenu(false), void copyText(c.text, 'Texte copié')) },
+            { label: 'Signaler', icon: Flag, danger: true, onSelect: () => (setMenu(false), toast('Commentaire signalé. Merci.')) },
+          ]}
+        />
+      ) : null}
       <button type="button" className="bn-reel-text-btn bn-reel-comment__like" aria-pressed={liked} onClick={() => setLiked((l) => !l)}>
         J’aime · {likes}
       </button>

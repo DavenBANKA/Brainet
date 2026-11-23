@@ -1,5 +1,4 @@
 import { Bell, Bookmark, CircleHelp, Clapperboard, Compass, House, MessageCircle, Play, Plus, Search, Settings, User, UserRound, type LucideIcon } from 'lucide-react'
-import { HelpGlyph, HexSettingsGlyph } from './RailGlyphs'
 import { Link } from 'react-router-dom'
 import { currentUser } from '../data/people'
 import { Avatar } from '../ui/Avatar'
@@ -32,7 +31,7 @@ const primaryDestinations: Destination[] = [
   { id: 'reels', label: 'Reels', to: '/reels', icon: Clapperboard, rail: { label: 'Reels', icon: Play } },
   { id: 'messages', label: 'Messages', to: '/messages', icon: MessageCircle, rail: { label: 'Messages', icon: MessageCircle } },
   { id: 'notifications', label: 'Notifications', to: '/notifications', icon: Bell, rail: { label: 'Notifs', icon: Bell } },
-  { id: 'create', label: 'Créer', to: '/create', icon: Plus, rail: { label: 'Créer', icon: Plus } },
+  { id: 'create', label: 'Créer', to: '/creer', icon: Plus, rail: { label: 'Créer', icon: Plus } },
   { id: 'profile', label: 'Profil', to: '/profile', icon: UserRound, rail: { label: 'Profil', icon: User } },
 ]
 
@@ -49,12 +48,12 @@ export type NavTone = 'default' | 'explore' | 'public' | 'reels' | 'messages' | 
  * tone « explore » : variante des frames W-026 → W-028 (libellés en texte principal, poids normal,
  * compte affiché « Camille · @camille »). tone « public » : W-029 → W-031 (destination active en poids normal).
  */
-export function Navigation({ active, tone = 'default' }: { active: Section; tone?: NavTone }) {
-  const accountName = tone === 'explore' ? currentUser.firstName : currentUser.name
-  const accountHandle =
-    tone === 'explore' || tone === 'messages' ? currentUser.firstName.toLowerCase() : tone === 'groups' ? 'camille.laurent' : currentUser.handle
+export function Navigation({ active }: { active: Section; tone?: NavTone }) {
+  // Navigation unifiée (demande de Daven, 23/11) : identique à l’accueil sur toutes les pages.
+  const accountName = currentUser.name
+  const accountHandle = currentUser.handle
   return (
-    <nav className={'bn-nav' + (tone !== 'default' ? ` bn-nav--${tone}` : '')} aria-label="Navigation principale">
+    <nav className="bn-nav" aria-label="Navigation principale">
       <Link to="/home" className="bn-nav__identity" aria-label="Brainet — Accueil">
         <span className="bn-nav__logo" aria-hidden="true" />
         <span className="bn-nav__wordmark">brainet</span>
@@ -70,7 +69,6 @@ export function Navigation({ active, tone = 'default' }: { active: Section; tone
               title={d.label}
             >
               <Icon icon={d.icon} size={22} className="bn-nav__icon" />
-              {tone === 'reels' ? <RailExtra d={d} /> : null}
               <span className="bn-nav__label">{d.label}</span>
             </Link>
           </li>
@@ -89,7 +87,6 @@ export function Navigation({ active, tone = 'default' }: { active: Section; tone
               title={d.label}
             >
               <Icon icon={d.icon} size={20} className="bn-nav__icon" />
-              {tone === 'reels' ? <RailExtra d={d} /> : null}
               <span className="bn-nav__label">{d.label}</span>
             </Link>
           </li>
@@ -125,16 +122,5 @@ export function MobileTabBar({ active }: { active: Section }) {
         </Link>
       ))}
     </nav>
-  )
-}
-
-/** Icône + libellé court du rail légendé (Reels, 1024–1439 px) ; masqués au-dessus de 1440 px. */
-function RailExtra({ d }: { d: Destination }) {
-  const glyph = d.rail.icon === 'hex' ? <HexSettingsGlyph /> : d.rail.icon === 'help' ? <HelpGlyph /> : <Icon icon={d.rail.icon} size={22} tight />
-  return (
-    <span className="bn-nav__rail" aria-hidden="true">
-      {glyph}
-      <span className="bn-nav__rail-label">{d.rail.label}</span>
-    </span>
   )
 }

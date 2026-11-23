@@ -33,3 +33,26 @@ export const toggleGroups: [string, boolean][][] = [
 ]
 
 export const settingsViews: [number, SettingsView][] = [[97, 'home'], [98, 'personal'], [99, 'security'], [100, 'notifications'], [101, 'privacy'], [102, 'blocked'], [103, 'appearance'], [104, 'language']]
+
+/** Adresse de chaque rubrique des paramètres. */
+export const settingsRoutes: Record<string, string> = {
+  'Informations personnelles': '/settings/informations',
+  Sécurité: '/settings/securite',
+  Confidentialité: '/settings/confidentialite',
+  'Comptes bloqués': '/settings/bloques',
+  Notifications: '/settings/notifications',
+  Apparence: '/settings/apparence',
+  Langue: '/settings/langue',
+  Favoris: '/favorites',
+  Parrainage: '/settings/parrainage',
+  'Badge Brainet': '/settings/badge',
+  'Centre d’aide': '/help',
+  'Gestion du compte': '/settings/compte',
+  'Envoyer un feedback': '/help/feedback',
+  Assistance: '/help/assistance',
+  'À propos': '/help/a-propos',
+  'Conditions d’utilisation': '/help/conditions',
+  'Politique de confidentialité': '/help/confidentialite',
+  'Voir le profil': '/profile',
+}
+

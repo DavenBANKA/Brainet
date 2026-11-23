@@ -263,3 +263,36 @@
   border-radius: 50%;
   background: var(--texte-principal);
 }
+
+/* ── Confirmations éphémères (toasts) ── */
+.bn-toaster {
+  position: fixed;
+  z-index: 1000;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.bn-toaster__item {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--texte-principal);
+  color: var(--surface-fond);
+  font-size: 14px;
+  line-height: 20px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+  animation: bn-toast-in 0.18s ease-out;
+}
+
+@keyframes bn-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (max-width: 819px) {
+  .bn-toaster { bottom: calc(88px + env(safe-area-inset-bottom)); }
+}

@@ -11,6 +11,8 @@ import { FeedHeader, FeedTabs, MomentsRow, PostCard } from '../../features/feed/
 import { useFeedState } from '../../features/feed/feedState'
 import { AppLayout } from '../../layout/AppLayout'
 import { Menu } from '../../ui/Menu'
+import { toast, useHidden } from '../../lib/store'
+import { toPost, useMyPosts } from '../../lib/publish'
 
 type FeedPanel = { title: string; text: string; actions?: { label: string; w: number; to?: string }[] }
 
@@ -22,7 +24,7 @@ const feedPanels: Record<string, FeedPanel> = {
     text: 'Suivez des personnes et rejoignez des communautés pour découvrir leurs publications.',
     actions: [
       { label: 'Explorer', w: 132, to: '/explore' },
-      { label: 'Trouver des personnes', w: 202, to: '/search' },
+      { label: 'Trouver des personnes', w: 202, to: '/explore' },
     ],
   },
   erreur: { title: 'Le fil n’a pas pu être chargé', text: 'Une erreur est survenue. Vous pouvez réessayer.', actions: [{ label: 'Réessayer', w: 132 }] },
@@ -46,6 +48,10 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
   const video = st === 'video-chargement' ? 'loading' : st === 'video-indisponible' ? 'unavailable' : undefined
   const [tab, setTab] = useState<FeedTab>('Pour vous')
   const [overlay, setOverlay] = useState<HomeOverlay>(initialOverlay)
+  const [menuPost, setMenuPost] = useState(feedPosts[0].id)
+  const hiddenList = useHidden()
+  const [myPosts] = useMyPosts()
+  const hidden = hiddenList.items
   const close = useCallback(() => {
     setOverlay('none')
     document.querySelector<HTMLButtonElement>('.bn-feed-header__brand')?.focus()
@@ -67,7 +73,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
           ]}
         />
       ) : null}
-      <MomentsRow moments={moments} onOpen={() => setOverlay('moments')} />
+      <MomentsRow moments={moments} onOpen={(m) => (m.own ? navigate('/creer/moment') : setOverlay('moments'))} />
       <FeedTabs active={tab} onChange={setTab} />
       {panel ? (
         <section className="bn-feed-state" aria-labelledby="feed-state-title" aria-busy={st === 'chargement' || undefined}>
@@ -93,15 +99,18 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
         </p>
       ) : null}
       <div className="bn-post-list" role="feed" aria-label="Publications" hidden={!!panel}>
-        {(variant === 'reading' && !video ? readingPosts : feedPosts).map((post, i) => (
+        {(variant === 'reading' && !video ? readingPosts : [...(st ? [] : myPosts.map(toPost)), ...feedPosts]).filter((p) => !hidden.includes(p.id)).map((post, i) => (
           <PostCard
             key={post.id}
             post={post}
             onOpenMedia={() => setOverlay('viewer')}
             onComments={() => setOverlay('comments')}
             onShare={() => setOverlay('share')}
-            menuOpen={overlay === 'post-menu' && post.id === feedPosts[0].id}
-            onMenu={(open) => setOverlay(open ? 'post-menu' : 'none')}
+            menuOpen={overlay === 'post-menu' && post.id === menuPost}
+            onMenu={(open) => {
+              setMenuPost(post.id)
+              setOverlay(open ? 'post-menu' : 'none')
+            }}
             onAction={(a) => setOverlay(a === 'share' ? 'share' : a === 'report' ? 'report' : a === 'edit' ? 'edit' : a === 'delete' ? 'delete' : 'none')}
             video={i === 0 ? video : undefined}
             onBack={() => navigate('/home')}
@@ -113,7 +122,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
     {overlay === 'comments' || overlay === 'thread' ? <CommentsSheet thread={overlay === 'thread'} onClose={() => setOverlay('none')} /> : null}
     {overlay === 'share' ? <ShareSheet onClose={() => setOverlay('none')} /> : null}
     {overlay === 'edit' ? <EditPostDialog onClose={() => setOverlay('none')} /> : null}
-    {overlay === 'delete' ? <DeletePostDialog onClose={() => setOverlay('none')} /> : null}
+    {overlay === 'delete' ? <DeletePostDialog onClose={() => setOverlay('none')} onConfirm={() => (hiddenList.add(menuPost), toast('Publication supprimée'))} /> : null}
     {overlay === 'report' ? <ReportDialog onClose={() => setOverlay('none')} /> : null}
     {overlay === 'moments' ? <MomentsViewer onClose={() => setOverlay('none')} /> : null}
     </>

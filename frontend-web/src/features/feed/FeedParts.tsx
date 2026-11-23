@@ -1,8 +1,9 @@
-import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, Captions, Maximize, Play, Volume2 } from 'lucide-react'
+import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, Captions, Maximize, Play, Volume2, VolumeX } from 'lucide-react'
 import { Menu } from '../../ui/Menu'
 import { Bell, Bookmark, ChevronDown, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { appUrl, copyText, toast, useFlag, useFollow, useHidden } from '../../lib/store'
 import type { FeedTab, Moment, Post } from '../../data/feed'
 import { feedTabs } from '../../data/feed'
 import { Avatar } from '../../ui/Avatar'
@@ -12,6 +13,9 @@ import './feed.css'
 
 /** « Brainet Social / En-tête du fil » : Créer · logo centré (menu Brainet) · notifications, paramètres, informations. */
 export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => void; logoMenuOpen?: boolean }) {
+  const navigate = useNavigate()
+  const [ownMenu, setOwnMenu] = useState(false)
+  const open = logoMenuOpen ?? ownMenu
   return (
     <header className="bn-feed-header">
       <Link to="/creer" className="bn-icon-button" aria-label="Créer" title="Créer">
@@ -22,8 +26,8 @@ export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => vo
         className="bn-feed-header__brand"
         aria-label="Menu Brainet"
         aria-haspopup="menu"
-        aria-expanded={logoMenuOpen ?? false}
-        onClick={onLogoMenu}
+        aria-expanded={open}
+        onClick={onLogoMenu ?? (() => setOwnMenu((o) => !o))}
       >
         <span className="bn-feed-header__logo" aria-hidden="true" />
         <span className="bn-feed-header__chevron" aria-hidden="true">
@@ -37,8 +41,21 @@ export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => vo
         <Link to="/settings" className="bn-icon-button" aria-label="Paramètres" title="Paramètres">
           <Icon icon={Settings} />
         </Link>
-        <IconButton icon={Info} label="Informations" />
+        <Link to="/help" className="bn-icon-button" aria-label="Informations" title="Informations">
+          <Icon icon={Info} />
+        </Link>
       </div>
+      {!onLogoMenu && ownMenu ? (
+        <Menu
+          label="Menu Brainet"
+          className="bn-logo-menu"
+          onClose={() => setOwnMenu(false)}
+          entries={[
+            { label: 'Favoris', icon: Bookmark, onSelect: () => navigate('/favorites') },
+            { label: 'S’abonner au badge', icon: BadgeCheck, onSelect: () => navigate('/settings/badge') },
+          ]}
+        />
+      ) : null}
     </header>
   )
 }
@@ -89,16 +106,37 @@ export function FeedTabs({ active, onChange }: { active: FeedTab; onChange?: (ta
 }
 
 /** « Brainet Social / Barre d’actions ». */
-export function ActionBar({ onComments, onShare }: { onComments?: () => void; onShare?: () => void }) {
+export function ActionBar({ postId = 'post', onComments, onShare }: { postId?: string; onComments?: () => void; onShare?: () => void }) {
+  const [liked, toggleLike] = useFlag(`aime:${postId}`)
+  const [reposted, toggleRepost] = useFlag(`republie:${postId}`)
+  const [saved, toggleSaved] = useFlag(`favori:${postId}`)
   return (
     <div className="bn-actions">
       <div className="bn-actions__group">
-        <IconButton icon={Heart} label="J’aime" />
+        <IconButton icon={Heart} label={liked ? 'Je n’aime plus' : 'J’aime'} aria-pressed={liked} className={liked ? 'is-liked' : undefined} onClick={toggleLike} />
         <IconButton icon={MessageCircle} label="Commentaires" onClick={onComments} />
-        <IconButton icon={Repeat2} label="Republier" />
+        <IconButton
+          icon={Repeat2}
+          label={reposted ? 'Annuler la republication' : 'Republier'}
+          aria-pressed={reposted}
+          className={reposted ? 'is-on' : undefined}
+          onClick={() => {
+            toggleRepost()
+            toast(reposted ? 'Republication annulée' : 'Publication republiée')
+          }}
+        />
         <IconButton icon={Send} label="Partager" onClick={onShare} />
       </div>
-      <IconButton icon={Bookmark} label="Ajouter aux favoris" />
+      <IconButton
+        icon={Bookmark}
+        label={saved ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+        aria-pressed={saved}
+        className={saved ? 'is-saved' : undefined}
+        onClick={() => {
+          toggleSaved()
+          toast(saved ? 'Retiré des favoris' : 'Ajouté aux favoris')
+        }}
+      />
     </div>
   )
 }
@@ -120,15 +158,64 @@ type PostCardProps = {
 
 export type PostAction = 'favorite' | 'copy-link' | 'share' | 'repost' | 'hide' | 'unfollow' | 'report' | 'edit' | 'delete'
 
-export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen = false, onMenu, onAction, variant = 'feed', video, onBack }: PostCardProps) {
+export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: menuOpenProp, onMenu: onMenuProp, onAction, variant = 'feed', video, onBack }: PostCardProps) {
   const [expanded, setExpanded] = useState(false)
+  /** Sans gestionnaire fourni (Favoris, détail…) : menu local, commentaires et photo ouvrent le détail, partage = copie du lien. */
+  const [ownMenu, setOwnMenu] = useState(false)
+  const menuOpen = menuOpenProp ?? ownMenu
+  const onMenu = onMenuProp ?? setOwnMenu
+  const detail = `/publication/${post.id}`
+  const [, , setSaved] = useFlag(`favori:${post.id}`)
+  const [, , setReposted] = useFlag(`republie:${post.id}`)
+  const [following, , setFollowing] = useFollow(post.author.id, true)
+  const hidden = useHidden()
+  const navigate = useNavigate()
+  const openDetail = () => navigate(detail)
+  const comments = onComments ?? (variant === 'detail' ? () => document.querySelector<HTMLTextAreaElement>('.bn-composer__input')?.focus() : openDetail)
+  const share = onShare ?? (() => void copyText(appUrl(detail)))
+  /** Actions traitées sur place ; partage, signalement, modification et suppression ouvrent leur panneau. */
+  const act = (action: PostAction) => {
+    onMenu?.(false)
+    switch (action) {
+      case 'favorite':
+        setSaved(true)
+        toast('Ajouté aux favoris')
+        return
+      case 'copy-link':
+        void copyText(appUrl(`/publication/${post.id}`))
+        return
+      case 'repost':
+        setReposted(true)
+        toast('Publication republiée')
+        return
+      case 'hide':
+        hidden.add(post.id)
+        toast('Publication masquée')
+        if (variant === 'detail') navigate('/home')
+        return
+      case 'unfollow':
+        setFollowing(false)
+        toast(following ? `Vous ne suivez plus @${post.author.handle}` : `Vous ne suivez pas @${post.author.handle}`)
+        return
+      case 'share':
+        if (onAction) onAction(action)
+        else share()
+        return
+      case 'report':
+        if (onAction) onAction(action)
+        else toast('Publication signalée. Merci, nous allons l’examiner.')
+        return
+      default:
+        onAction?.(action)
+    }
+  }
   return (
-    <article className={'bn-post' + (variant === 'detail' ? ' bn-post--detail' : '')}>
+    <article className={'bn-post' + (variant === 'detail' ? ' bn-post--detail' : '') + (expanded ? ' is-expanded' : '')}>
       <header className="bn-post__header">
         <Avatar person={post.author} size={42} />
         <div className="bn-post__identity">
           <div className="bn-post__name">
-            <span>{post.author.name}</span>
+            <Link to={`/u/${post.author.handle}`} className="bn-post__author-link">{post.author.name}</Link>
             {post.author.verified ? (
               <span className="bn-post__badge" title="Badge Brainet">
                 <Icon icon={BadgeCheck} size={17} />
@@ -146,13 +233,13 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen = fa
           className="bn-post__menu"
           onClose={() => onMenu?.(false)}
           entries={[
-            { label: 'Ajouter aux favoris', icon: Bookmark, onSelect: () => onAction?.('favorite') },
-            { label: 'Copier le lien', icon: LinkIcon, onSelect: () => onAction?.('copy-link') },
-            { label: 'Partager via…', icon: Share, onSelect: () => onAction?.('share') },
-            { label: 'Republier', icon: Repeat2, onSelect: () => onAction?.('repost') },
-            { label: 'Masquer cette publication', icon: EyeOff, onSelect: () => onAction?.('hide') },
-            { label: `Ne plus suivre @${post.author.handle}`, icon: UserMinus, onSelect: () => onAction?.('unfollow') },
-            { label: 'Signaler', icon: Flag, danger: true, onSelect: () => onAction?.('report') },
+            { label: 'Ajouter aux favoris', icon: Bookmark, onSelect: () => act('favorite') },
+            { label: 'Copier le lien', icon: LinkIcon, onSelect: () => act('copy-link') },
+            { label: 'Partager via…', icon: Share, onSelect: () => act('share') },
+            { label: 'Republier', icon: Repeat2, onSelect: () => act('repost') },
+            { label: 'Masquer cette publication', icon: EyeOff, onSelect: () => act('hide') },
+            { label: `Ne plus suivre @${post.author.handle}`, icon: UserMinus, onSelect: () => act('unfollow') },
+            { label: 'Signaler', icon: Flag, danger: true, onSelect: () => act('report') },
           ]}
         />
       ) : null}
@@ -181,11 +268,11 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen = fa
             <VideoControls elapsed={146} time="00:18 / 01:24" />
           </>
         ) : post.media ? (
-          <button type="button" className="bn-post__media" onClick={onOpenMedia} aria-label={`Ouvrir la photo : ${post.media.alt}`}>
+          <button type="button" className="bn-post__media" onClick={onOpenMedia ?? openDetail} aria-label={`Ouvrir la photo : ${post.media.alt}`}>
             <img src={post.media.src} alt={post.media.alt} loading="lazy" decoding="async" />
           </button>
         ) : null}
-        <ActionBar onComments={onComments} onShare={onShare} />
+        <ActionBar postId={post.id} onComments={comments} onShare={share} />
         <p className="bn-post__likes">{post.likedBy}</p>
         <p className="bn-post__caption">{post.caption}</p>
         {post.topComments.map((c) => (
@@ -196,11 +283,13 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen = fa
           </p>
         ))}
         {variant === 'feed' ? (
-          <button type="button" className="bn-post__all-comments" onClick={onComments}>
+          <button type="button" className="bn-post__all-comments" onClick={comments}>
             Voir tous les commentaires ({post.commentCount})
           </button>
         ) : null}
-        <p className="bn-post__date">{post.date}</p>
+        <Link to={`/publication/${post.id}`} className="bn-post__date" style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
+          {post.date}
+        </Link>
       </div>
     </article>
   )
@@ -208,6 +297,15 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen = fa
 
 /** « Brainet Social / Lecteur vidéo » : progression 4 px + commandes (lecture, durée, son, vitesse, sous-titres, plein écran). */
 export function VideoControls({ elapsed, time, paused = true, className }: { elapsed: number; time: string; paused?: boolean; className?: string }) {
+  const [playing, setPlaying] = useState(!paused)
+  const [muted, setMuted] = useState(false)
+  const [captions, setCaptions] = useState(false)
+  const [speed, setSpeed] = useState(1)
+  const fullscreen = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const host = e.currentTarget.closest('.bn-post, .bn-viewer, .bn-video')?.parentElement
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else void host?.requestFullscreen?.()
+  }
   return (
     <div className={'bn-video' + (className ? ' ' + className : '')}>
       <div className="bn-video__track">
@@ -215,21 +313,23 @@ export function VideoControls({ elapsed, time, paused = true, className }: { ela
       </div>
       <div className="bn-video__controls">
         <div className="bn-video__group">
-          <button type="button" className="bn-video__btn" aria-label={paused ? 'Lire' : 'Mettre en pause'}>
-            {paused ? <Icon icon={Play} size={22} /> : <span className="bn-video__pause" aria-hidden="true" />}
+          <button type="button" className="bn-video__btn" aria-label={playing ? 'Mettre en pause' : 'Lire'} onClick={() => setPlaying((p) => !p)}>
+            {playing ? <span className="bn-video__pause" aria-hidden="true" /> : <Icon icon={Play} size={22} />}
           </button>
           <span className="bn-video__time">{time}</span>
-          <button type="button" className="bn-video__btn" aria-label="Son">
-            <Icon icon={Volume2} size={22} />
+          <button type="button" className="bn-video__btn" aria-label={muted ? 'Activer le son' : 'Couper le son'} aria-pressed={muted} onClick={() => setMuted((m) => !m)}>
+            <Icon icon={muted ? VolumeX : Volume2} size={22} />
           </button>
           <span className="bn-video__volume" aria-hidden="true" />
         </div>
         <div className="bn-video__group bn-video__group--end">
-          <span className="bn-video__time">1×</span>
-          <button type="button" className="bn-video__btn" aria-label="Sous-titres">
+          <button type="button" className="bn-video__time bn-video__speed" aria-label="Vitesse de lecture" onClick={() => setSpeed((v) => (v >= 2 ? 0.5 : v + 0.5))}>
+            {String(speed).replace('.', ',')}×
+          </button>
+          <button type="button" className={'bn-video__btn' + (captions ? ' is-on' : '')} aria-label="Sous-titres" aria-pressed={captions} onClick={() => setCaptions((c) => !c)}>
             <Icon icon={Captions} size={22} />
           </button>
-          <button type="button" className="bn-video__btn" aria-label="Plein écran">
+          <button type="button" className="bn-video__btn" aria-label="Plein écran" onClick={fullscreen}>
             <Icon icon={Maximize} size={22} />
           </button>
         </div>

@@ -18,6 +18,9 @@ import { profileStates } from '../data/profile'
 import { variants } from '../data/variants'
 import { Favorites } from './favorites/Favorites'
 import { Referral } from './referral/Referral'
+import { Help } from './help/Help'
+import { Account } from './account/Account'
+import { Badge } from './badge/Badge'
 import { refStates, type ReferralView } from '../data/referral'
 import { favStates, type FavoritesView } from '../data/favorites'
 import { Profile, type ProfileView } from './profile/Profile'
@@ -212,6 +215,21 @@ export const screens: Record<number, ScreenEntry> = {
   108: { title: 'Parrainage', component: () => <Referral view="invite" />, states: refScreenStates('invite') },
   109: { title: 'Vos filleuls', component: () => <Referral view="referrals" />, states: refScreenStates('referrals') },
   110: { title: 'Vos remises', component: () => <Referral view="rewards" />, states: refScreenStates('rewards') },
+  111: { title: 'Badge Brainet', component: () => <Badge view="home" /> },
+  112: { title: 'Choisir une offre', component: () => <Badge view="offers" /> },
+  113: { title: 'Utiliser une remise', component: () => <Badge view="discount" /> },
+  114: { title: 'Paiement', component: () => <Badge view="payment" /> },
+  115: { title: 'Résultat du paiement', component: () => <Badge view="result" /> },
+  116: { title: 'Gérer le badge', component: () => <Badge view="manage" /> },
+  117: { title: 'Centre d’aide', component: () => <Help /> },
+  118: { title: 'Envoyer un feedback', component: () => <Help view="feedback" /> },
+  119: { title: 'Contacter l’assistance', component: () => <Help view="assist" /> },
+  120: { title: 'À propos de Brainet', component: () => <Help view="about" /> },
+  121: { title: 'Conditions d’utilisation', component: () => <Help view="terms" /> },
+  122: { title: 'Politique de confidentialité', component: () => <Help view="privacy" /> },
+  123: { title: 'Déconnexion', component: () => <Account view="logout" /> },
+  124: { title: 'Avant de supprimer votre compte', component: () => <Account view="before-delete" /> },
+  125: { title: 'Suppression du compte', component: () => <Account view="delete" /> },
   96: { title: 'Activité', component: () => <Profile view="activity" />, states: proStates('activity') },
 }
 

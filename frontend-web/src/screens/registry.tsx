@@ -21,6 +21,7 @@ import { Referral } from './referral/Referral'
 import { Help } from './help/Help'
 import { Account } from './account/Account'
 import { Badge } from './badge/Badge'
+import { figStates } from '../data/figStates'
 import { refStates, type ReferralView } from '../data/referral'
 import { favStates, type FavoritesView } from '../data/favorites'
 import { Profile, type ProfileView } from './profile/Profile'
@@ -215,21 +216,21 @@ export const screens: Record<number, ScreenEntry> = {
   108: { title: 'Parrainage', component: () => <Referral view="invite" />, states: refScreenStates('invite') },
   109: { title: 'Vos filleuls', component: () => <Referral view="referrals" />, states: refScreenStates('referrals') },
   110: { title: 'Vos remises', component: () => <Referral view="rewards" />, states: refScreenStates('rewards') },
-  111: { title: 'Badge Brainet', component: () => <Badge view="home" /> },
-  112: { title: 'Choisir une offre', component: () => <Badge view="offers" /> },
-  113: { title: 'Utiliser une remise', component: () => <Badge view="discount" /> },
-  114: { title: 'Paiement', component: () => <Badge view="payment" /> },
-  115: { title: 'Résultat du paiement', component: () => <Badge view="result" /> },
-  116: { title: 'Gérer le badge', component: () => <Badge view="manage" /> },
-  117: { title: 'Centre d’aide', component: () => <Help /> },
-  118: { title: 'Envoyer un feedback', component: () => <Help view="feedback" /> },
-  119: { title: 'Contacter l’assistance', component: () => <Help view="assist" /> },
-  120: { title: 'À propos de Brainet', component: () => <Help view="about" /> },
-  121: { title: 'Conditions d’utilisation', component: () => <Help view="terms" /> },
-  122: { title: 'Politique de confidentialité', component: () => <Help view="privacy" /> },
-  123: { title: 'Déconnexion', component: () => <Account view="logout" /> },
-  124: { title: 'Avant de supprimer votre compte', component: () => <Account view="before-delete" /> },
-  125: { title: 'Suppression du compte', component: () => <Account view="delete" /> },
+  111: { title: 'Badge Brainet', component: () => <Badge view="home" />, states: figScreenStates(111, (st) => <Badge view="home" state={st} />) },
+  112: { title: 'Choisir une offre', component: () => <Badge view="offers" />, states: figScreenStates(112, (st) => <Badge view="offers" state={st} />) },
+  113: { title: 'Utiliser une remise', component: () => <Badge view="discount" />, states: figScreenStates(113, (st) => <Badge view="discount" state={st} />) },
+  114: { title: 'Paiement', component: () => <Badge view="payment" />, states: figScreenStates(114, (st) => <Badge view="payment" state={st} />) },
+  115: { title: 'Résultat du paiement', component: () => <Badge view="result" />, states: figScreenStates(115, (st) => <Badge view="result" state={st} />) },
+  116: { title: 'Gérer le badge', component: () => <Badge view="manage" />, states: figScreenStates(116, (st) => <Badge view="manage" state={st} />) },
+  117: { title: 'Centre d’aide', component: () => <Help />, states: figScreenStates(117, (st) => <Help view="home" state={st} />) },
+  118: { title: 'Envoyer un feedback', component: () => <Help view="feedback" />, states: figScreenStates(118, (st) => <Help view="feedback" state={st} />) },
+  119: { title: 'Contacter l’assistance', component: () => <Help view="assist" />, states: figScreenStates(119, (st) => <Help view="assist" state={st} />) },
+  120: { title: 'À propos de Brainet', component: () => <Help view="about" />, states: figScreenStates(120, (st) => <Help view="about" state={st} />) },
+  121: { title: 'Conditions d’utilisation', component: () => <Help view="terms" />, states: figScreenStates(121, (st) => <Help view="terms" state={st} />) },
+  122: { title: 'Politique de confidentialité', component: () => <Help view="privacy" />, states: figScreenStates(122, (st) => <Help view="privacy" state={st} />) },
+  123: { title: 'Déconnexion', component: () => <Account view="logout" />, states: figScreenStates(123, (st) => <Account view="logout" state={st} />) },
+  124: { title: 'Avant de supprimer votre compte', component: () => <Account view="before-delete" />, states: figScreenStates(124, (st) => <Account view="before-delete" state={st} />) },
+  125: { title: 'Suppression du compte', component: () => <Account view="delete" />, states: figScreenStates(125, (st) => <Account view="delete" state={st} />) },
   96: { title: 'Activité', component: () => <Profile view="activity" />, states: proStates('activity') },
 }
 
@@ -309,4 +310,8 @@ function setStates(view: SettingsView) {
     ...Object.fromEntries(profileStates.map((s) => [s, () => <Settings view={view} state={s} theme="dark" />])),
     ...Object.fromEntries(Object.keys(variants[setN(view)] ?? {}).map((v) => [v, () => <Settings view={view} variant={v} theme="dark" />])),
   }
+}
+
+function figScreenStates(n: number, render: (st: string) => ReactElement) {
+  return Object.fromEntries(Object.keys(figStates[n] ?? {}).map((k) => [k, () => render(k)]))
 }

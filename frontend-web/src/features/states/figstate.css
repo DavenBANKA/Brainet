@@ -1,0 +1,54 @@
+/* Blocs d’état générés (W-111 → W-125) : complète `.bn-vb` (profile.css). */
+.bn-fs {
+  width: 100%;
+}
+
+.bn-fs__h {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 29px;
+  color: var(--texte-principal);
+}
+
+.bn-fs__h18 {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 26px;
+  color: var(--texte-principal);
+}
+
+.bn-fs__p {
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: -0.04px;
+  color: var(--texte-principal);
+  white-space: pre-line;
+}
+
+.bn-fs__s {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+
+.bn-fs .bn-vb__action:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.bn-fs .bn-vb__action.is-danger {
+  color: var(--texte-principal);
+  background: var(--etat-erreur);
+}
+
+.bn-fs p {
+  white-space: pre-line;
+}
+
+.bn-fs .bn-vb__action.is-danger {
+  color: var(--action-texte);
+}
+
+.bn-fs .bn-vb__action.is-danger:disabled {
+  opacity: 0.28;
+}

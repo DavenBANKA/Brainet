@@ -6,6 +6,8 @@ import '../../features/settings/settings.css'
 import '../../features/help/help.css'
 import { AppLayout } from '../../layout/AppLayout'
 import { toast, useFlag } from '../../lib/store'
+import { figStates } from '../../data/figStates'
+import { FigStateBlock } from '../../features/states/FigState'
 
 export type HelpView = 'home' | 'feedback' | 'assist' | 'about' | 'terms' | 'privacy'
 
@@ -84,7 +86,7 @@ function HelpHome() {
 }
 
 /** Formulaire commun Feedback (W-118) / Assistance (W-119). */
-function RequestForm({ kind }: { kind: 'feedback' | 'assist' }) {
+function RequestForm({ kind, filled }: { kind: 'feedback' | 'assist'; filled?: boolean }) {
   const navigate = useNavigate()
   const feedback = kind === 'feedback'
   const types = feedback ? ['Idée', 'Problème', 'Expérience générale', 'Autre'] : ['Compte', 'Sécurité', 'Publication', 'Messagerie', 'Parrainage', 'Badge et paiement', 'Signalement', 'Autre']
@@ -126,8 +128,17 @@ function RequestForm({ kind }: { kind: 'feedback' | 'assist' }) {
       )}
       <Tabs items={types} active={type} onChange={setType} />
       <div key={formKey} className="bn-help-form">
-        <Field label="Sujet" value={feedback ? 'Ce que vous souhaitez partager' : 'Résumez votre demande'} placeholder onChange={setSubject} />
-        <Field label="Description" value={feedback ? 'Décrivez votre idée ou votre expérience…' : 'Précisez le problème et les étapes qui l’ont précédé…'} tall placeholder onChange={setText} />
+        {filled ? (
+          <>
+            <Field label="Sujet" value="Améliorer la navigation des favoris" onChange={setSubject} />
+            <Field label="Description" value="Je souhaiterais retrouver plus facilement le filtre actif après avoir ouvert un contenu." tall onChange={setText} />
+          </>
+        ) : (
+          <>
+            <Field label="Sujet" value={feedback ? 'Ce que vous souhaitez partager' : 'Résumez votre demande'} placeholder onChange={setSubject} />
+            <Field label="Description" value={feedback ? 'Décrivez votre idée ou votre expérience…' : 'Précisez le problème et les étapes qui l’ont précédé…'} tall placeholder onChange={setText} />
+          </>
+        )}
         {feedback ? null : <Field label="Référence de paiement · facultatif" value="[RÉFÉRENCE_OFFICIELLE]" placeholder />}
       </div>
       <div className="bn-set-actions">
@@ -148,7 +159,7 @@ function RequestForm({ kind }: { kind: 'feedback' | 'assist' }) {
       <p className={feedback ? 'bn-help-warn' : 'bn-pro-note'}>Ne partagez pas de mot de passe ni d’informations bancaires.</p>
       <div className="bn-set-actions">
         <Btn width={120} onClick={() => navigate('/help')}>Annuler</Btn>
-        <Btn primary width={feedback ? 120 : 171} onClick={send}>{feedback ? 'Envoyer' : 'Envoyer la demande'}</Btn>
+        <Btn primary width={feedback ? 120 : 171} disabled={filled} onClick={send}>{feedback ? 'Envoyer' : 'Envoyer la demande'}</Btn>
       </div>
     </>
   )
@@ -197,16 +208,20 @@ function Legal({ privacy }: { privacy?: boolean }) {
 }
 
 /** Aide & légal (W-117 → W-122). */
-export function Help({ view = 'home' }: { view?: HelpView }) {
+const helpScreen: Record<HelpView, number> = { home: 117, feedback: 118, assist: 119, about: 120, terms: 121, privacy: 122 }
+
+export function Help({ view = 'home', state }: { view?: HelpView; state?: string }) {
+  const fs = state ? figStates[helpScreen[view]]?.[state] : undefined
   return (
     <AppLayout section="help" variant="surface">
       <Workspace header={<Title>{titles[view]}</Title>} aside={{ title: 'À savoir', text: asides[view] }}>
-        <div className="bn-help">
+        {fs && state ? <FigStateBlock s={fs} slug={state} /> : null}
+        {fs?.only ? null : <div className="bn-help">
           {view === 'home' ? <HelpHome /> : null}
-          {view === 'feedback' || view === 'assist' ? <RequestForm kind={view} /> : null}
+          {view === 'feedback' || view === 'assist' ? <RequestForm kind={view} filled={view === 'feedback' && state === 'envoi'} /> : null}
           {view === 'about' ? <About /> : null}
           {view === 'terms' || view === 'privacy' ? <Legal privacy={view === 'privacy'} /> : null}
-        </div>
+        </div>}
       </Workspace>
     </AppLayout>
   )

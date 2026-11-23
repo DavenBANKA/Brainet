@@ -210,3 +210,6 @@
   .bn-badge-xl { font-size: 26px; line-height: 36px; }
   .bn-badge-success { padding: 16px 0; }
 }
+.bn-badge-radio__title, .bn-badge-radio__sub { letter-spacing: -0.04px; }
+.bn-badge-calc { font-size: 12px; line-height: 18px; color: var(--texte-secondaire); }
+.bn-badge.is-discount .bn-pro-btn:disabled { opacity: 0.28; }

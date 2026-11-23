@@ -82,3 +82,4 @@
   line-height: 36px;
   color: var(--texte-principal);
 }
+.bn-help .bn-pro-btn.is-primary:disabled { opacity: 0.28; }

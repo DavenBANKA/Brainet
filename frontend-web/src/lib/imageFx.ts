@@ -2,6 +2,11 @@
  * Chargement des images : tant qu’une photo n’est pas téléchargée, son cadre affiche un fond
  * « squelette » pulsé ; elle apparaît ensuite en fondu. Désactivé pour la recette visuelle (/screen).
  */
+/** `/media/…/x.png|jpg` → `/media/…/x.webp` (médias convertis en WebP le 23/11). */
+export function modernMedia(src: string) {
+  return src.startsWith('/media/') ? src.replace(/\.(png|jpe?g)$/i, '.webp') : src
+}
+
 export function watchImages() {
   if (location.pathname.startsWith('/screen')) return
   const root = document.documentElement
@@ -11,7 +16,15 @@ export function watchImages() {
     if (e.target instanceof HTMLImageElement) mark(e.target)
   }
   document.addEventListener('load', onDone, true)
-  document.addEventListener('error', onDone, true)
+  document.addEventListener('error', (e) => {
+    const img = e.target
+    if (!(img instanceof HTMLImageElement)) return
+    // Anciennes adresses (.png/.jpg) gardées dans le navigateur : les médias sont passés en WebP le 23/11.
+    const src = img.getAttribute('src') || ''
+    const webp = modernMedia(src)
+    if (webp !== src) img.setAttribute('src', webp)
+    else mark(img)
+  }, true)
   const scan = (node: Node) => {
     if (node instanceof HTMLImageElement) {
       if (node.complete) mark(node)

@@ -51,7 +51,7 @@ Figma : fichier `VmY75MoTSANg3cmM4mGKAI` (Brainet — Web App / Desktop App). We
 - `public/media` en WebP (photos q90, images à transparence sans perte) : 11 → 4,5 Mo. Références `.webp` partout.
 - `src/lib/imageFx.ts` : image en attente = squelette pulsé (`--etat-selection`), puis fondu ; spinner animé ; désactivé sous `/screen` (recette inchangée).
 - Premier affichage réel du fil : état « Chargement du fil » (W-013) tant que les 2 premières photos ne sont pas prêtes (4 s max).
-- Caddy (projet `brainet-admin`) : `/media/*` et `/brand/*` en cache 7 jours.
+- Caddy (projet `brainet-admin`) : `/assets/*` immuable, tout le reste `no-cache` ; un fichier absent renvoie index.html (200, HTML) → une image disparue apparaît cassée. Anciennes adresses `/media/…png|jpg` (publications de démo gardées dans le navigateur, ancien code en cache) : `modernMedia()` (`lib/imageFx.ts`) les réécrit en `.webp`, et toute image `/media` en erreur est rechargée en `.webp`.
 - Recette : construire avec `npm run build:preview` (sinon `/screen/*` renvoie vers la connexion). `scripts/visual-diff.mjs` : plus de `new PNG()` (fuite ~6 Mo/écran, tué vers 950 écrans), `RESUME=1 SINCE=<ms>` reprend une recette interrompue. Bilan 23/11 : 1 631 / 1 654 sous 1 % ; W-013 1280 à 1,02 % (point blanc du logo retiré exprès), le reste = plancher des textes denses (W-087 mémo, W-094, W-117, W-118, W-124).
 
 ## États (chargement, erreur, vide, hors ligne)

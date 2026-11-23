@@ -2,6 +2,7 @@
 import { currentUser } from '../data/people'
 import type { Post } from '../data/feed'
 import { readStored, useStored, writeStored } from './store'
+import { modernMedia } from './imageFx'
 
 export type Draft = { kind: 'publication' | 'memo' | 'reel' | 'moment' | 'combine'; text: string; media?: string }
 export type MyPost = Draft & { id: string; at: number }
@@ -35,7 +36,7 @@ export function toPost(p: MyPost): Post {
     meta: `${p.kind === 'memo' ? 'Mémo' : p.kind === 'reel' ? 'Reel' : p.kind === 'combine' ? 'Combiné' : 'Publication'} · à l’instant`,
     quote: p.kind === 'memo' ? p.text : undefined,
     text: p.kind === 'memo' ? undefined : p.text || undefined,
-    media: p.media ? { src: p.media, alt: 'Média de votre publication' } : undefined,
+    media: p.media ? { src: modernMedia(p.media), alt: 'Média de votre publication' } : undefined,
     likedBy: 'Soyez la première personne à aimer',
     caption: p.kind === 'memo' ? '' : p.text,
     topComments: [],

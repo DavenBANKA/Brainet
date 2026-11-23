@@ -663,7 +663,7 @@ function ReadPart() {
         <article className="bn-create-editor__media">
           <header className="bn-combine-part-head">
             <p className="bn-create-count">{st === 'memo' ? 'MÉMO' : 'POST'} · PARTIE 3 SUR 7</p>
-            <span style={{ position: 'relative' }}>
+            <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
               <button type="button" className="bn-combine-part-head__menu" aria-haspopup="menu" aria-expanded={partMenu} onClick={() => setPartMenu((m) => !m)}>
                 Menu ···
               </button>

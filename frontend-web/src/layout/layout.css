@@ -342,6 +342,17 @@
 
 
 
+/* Reels 1024–1439 : la scène garde sa position Figma (rail légendé 88 px) sous la navigation unifiée de 80 px. */
+@media (max-width: 1439px) and (min-width: 820px) {
+  .bn-app--immersive {
+    --nav-rail: 88px;
+  }
+
+  .bn-app--immersive .bn-nav {
+    width: 80px;
+  }
+}
+
 /* ── Variante « immersive » (Reels) : contenu pleine hauteur à droite de la navigation, sans marges ── */
 .bn-app--immersive .bn-main {
   position: relative;

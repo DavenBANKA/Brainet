@@ -245,7 +245,7 @@ export function MemberRow({
       >
         {relationLabel}
       </button>
-      <span style={{ position: 'relative' }}>
+      <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
         <HeaderButton icon={EllipsisIcon} label={`Options pour ${name}`} onClick={() => setMenu((o) => !o)} />
         {menu ? (
           <Menu

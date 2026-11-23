@@ -7,7 +7,7 @@
  * réduction de la capture à la même taille.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import pixelmatch from 'pixelmatch'
 import { PNG } from 'pngjs'
@@ -59,9 +59,15 @@ for (const s of screens) {
     continue
   }
   const appPath = join(outDir, `${s.id}-app.png`)
+  // NO_SHOT=1 : recalcule l’écart à partir de la capture existante (plus récente que SINCE, en ms, si fourni).
+  const reuse = process.env.NO_SHOT === '1' && existsSync(appPath) && statSync(appPath).mtimeMs > Number(process.env.SINCE || 0)
+  if (process.env.NO_SHOT === '1' && !reuse) {
+    rows.push({ id: s.id, status: 'capture manquante' })
+    continue
+  }
   const sep = s.path.includes('?') ? '&' : '?'
   const theme = s.theme ? `${sep}theme=${s.theme}` : ''
-  execFileSync(
+  if (!reuse) execFileSync(
     chrome,
     [
       '--headless=new',
@@ -77,6 +83,8 @@ for (const s of screens) {
     ],
     { stdio: 'ignore' },
   )
+  // Profil Chrome jetable : sans suppression, ~1 000 profils saturent /tmp.
+  if (!reuse) rmSync(`/tmp/bn-visual-${s.id}`, { recursive: true, force: true })
   let app = PNG.sync.read(readFileSync(appPath))
   const ref = PNG.sync.read(readFileSync(refPath))
   if (app.width !== ref.width || app.height !== ref.height) app = resize(app, ref.width, ref.height)

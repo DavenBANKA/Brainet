@@ -145,7 +145,7 @@ function Post({ kind, author, handle, photo, text }: { kind: 'photo' | 'memo' | 
           <p className="bn-com-member__name">{author}</p>
           <p className="bn-com-post__handle">{handle}</p>
         </div>
-        <span style={{ position: 'relative' }}>
+        <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
           <button type="button" className="bn-com-post__more" aria-label="Options de la publication" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             ···
           </button>

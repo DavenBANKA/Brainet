@@ -99,7 +99,10 @@ function Block({ b }: { b: FavBlock }) {
 
 function Body({ view, st }: { view: FavoritesView; st?: FavState }) {
   const navigate = useNavigate()
-  const [tab, setTab] = useState(st?.tab ?? 0)
+  const [tab, setTabState] = useState(st?.tab ?? 0)
+  /** Le filtre ne s’applique qu’après un choix d’onglet (les variantes Figma gardent toutes les tuiles). */
+  const [picked, setPicked] = useState(false)
+  const setTab = (i: number) => (setTabState(i), setPicked(true))
   const [q, setQ] = useState('')
   if (view === 'detail')
     return (
@@ -114,7 +117,7 @@ function Body({ view, st }: { view: FavoritesView; st?: FavState }) {
       </>
     )
   const video = view === 'video'
-  const kinds = (video ? videoKinds : favKinds)[tab]
+  const kinds = picked ? (video ? videoKinds : favKinds)[tab] : null
   const needle = q.trim().toLocaleLowerCase('fr')
   const filter = (t: Tile) => (!kinds || kinds.includes(t.kind)) && (!needle || t.title.toLocaleLowerCase('fr').includes(needle) || t.detail.toLocaleLowerCase('fr').includes(needle))
   const coverKind = (k: string) => (k.startsWith('Reel') ? 2 : k.startsWith('Combiné') ? 3 : k.startsWith('Vidéo') ? 1 : 0)
@@ -135,7 +138,7 @@ function Body({ view, st }: { view: FavoritesView; st?: FavState }) {
           <>
             <SavedRow tiles={savedTiles} filter={filter} />
             <div className="bn-pro-grid__row">
-              {coverTiles.filter((c) => (!tab || coverKind(c.kind) === tab) && (!needle || c.title.toLocaleLowerCase('fr').includes(needle))).map((c) => (
+              {coverTiles.filter((c) => (!picked || !tab || coverKind(c.kind) === tab) && (!needle || c.title.toLocaleLowerCase('fr').includes(needle))).map((c) => (
                 <article key={c.title} className="bn-fav-cover" role="link" tabIndex={0} style={{ cursor: 'pointer' }} onClick={() => navigate(c.combine ? '/combine/lecture' : '/reels')}>
                   <img src={tileImage} alt="" />
                   <h3 className="bn-fav-cover__title">{c.combine ? <CombineSymbol size={20} /> : null}{c.title}</h3>

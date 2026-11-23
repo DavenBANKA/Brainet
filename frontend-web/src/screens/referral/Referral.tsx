@@ -56,11 +56,12 @@ const referralFilter = [() => true, (r: ReferralItem) => r.status === 'En attent
 
 function ReferralList({ st }: { st?: RefState }) {
   const [tab, setTab] = useState(st?.tab ?? 0)
-  const list = referrals.filter(referralFilter[tab] ?? (() => true))
+  const [picked, setPicked] = useState(false)
+  const list = picked ? referrals.filter(referralFilter[tab] ?? (() => true)) : referrals
   return (
     <>
-      <Tabs items={referralTabs} active={tab} onChange={setTab} />
-      <p className="bn-pro-note">{tab === 0 ? '5 invitations · exemples fictifs' : `${list.length} invitation${list.length > 1 ? 's' : ''}`}</p>
+      <Tabs items={referralTabs} active={tab} onChange={(i) => (setTab(i), setPicked(true))} />
+      <p className="bn-pro-note">{!picked || tab === 0 ? '5 invitations · exemples fictifs' : `${list.length} invitation${list.length > 1 ? 's' : ''}`}</p>
       <ul className="bn-ref-list">{list.map((r) => <ReferralRow key={r.name} r={r} />)}</ul>
     </>
   )

@@ -9,25 +9,30 @@
 #                         └► media (Rust : WebP, vidéo, PDF, Office)
 #
 # Aucun port n'est publié sur l'hôte : seul Caddy, via le réseau partagé
-# « brainet-edge », joint la passerelle. Les secrets viennent de l'onglet
-# « Environnement » du projet (voir .env.example à côté de ce fichier).
+# « brainet-edge », joint la passerelle.
+#
+# Secrets internes (base, PostgREST, jetons) : générés sur le serveur au premier
+# démarrage par le service « secrets » dans le volume brainet-secrets — jamais
+# dans Git, le Docker Manager ni les journaux. À saisir dans l'onglet
+# Environnement : GH_TOKEN, ADMIN_BOOTSTRAP_PASSWORD et, au besoin, les clés
+# facultatives listées dans .env.example.
 # =============================================================================
 
 x-repo: &repo "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}"
+
+x-api-build: &api-build
+  context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:backend"
 
 x-api-env: &api-env
   NODE_ENV: production
   PORT: "5000"
   TRUST_PROXY_HOPS: "2"
   SUPABASE_URL: http://restproxy:8000
-  SUPABASE_KEY: ${SERVICE_ROLE_KEY}
-  SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
-  JWT_SECRET: ${JWT_SECRET}
   MEDIA_SERVICE_URL: http://media:8090
-  CORS_ORIGINS: ${CORS_ORIGINS}
-  PUBLIC_SITE_URL: ${PUBLIC_SITE_URL}
+  CORS_ORIGINS: ${CORS_ORIGINS:-https://yann.horyzonshq.tech,https://control.horyzonshq.tech}
+  PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://yann.horyzonshq.tech}
   PUBLIC_API_BASE: https://api.horyzonshq.tech
-  ADMIN_CONSOLE_URL: ${ADMIN_CONSOLE_URL}
+  ADMIN_CONSOLE_URL: ${ADMIN_CONSOLE_URL:-https://control.horyzonshq.tech}
   ADMIN_MFA_REQUIRED: ${ADMIN_MFA_REQUIRED:-false}
   RESEND_API_KEY: ${RESEND_API_KEY:-}
   MAIL_FROM: ${MAIL_FROM:-}
@@ -43,10 +48,18 @@ x-api-env: &api-env
   PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
   ACCOUNT_DELETION_GRACE_DAYS: ${ACCOUNT_DELETION_GRACE_DAYS:-30}
   ADMIN_BOOTSTRAP_NAME: ${ADMIN_BOOTSTRAP_NAME:-Administrateur Brainet}
-  ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL}
-  ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD}
+  ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@horyzonshq.tech}
+  ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
 
 services:
+  secrets:
+    build:
+      context: *repo
+      dockerfile: infra/secrets/Dockerfile
+    restart: "no"
+    volumes:
+      - secrets:/run/brainet
+
   db:
     build:
       context: *repo
@@ -55,10 +68,11 @@ services:
     environment:
       POSTGRES_DB: brainet
       POSTGRES_USER: brainet
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      AUTHENTICATOR_PASSWORD: ${AUTHENTICATOR_PASSWORD}
+      POSTGRES_PASSWORD_FILE: /run/brainet/postgres_password
+      AUTHENTICATOR_PASSWORD_FILE: /run/brainet/authenticator_password
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - secrets:/run/brainet:ro
     command: ["postgres", "-c", "shared_buffers=512MB", "-c", "effective_cache_size=2GB", "-c", "max_connections=100", "-c", "work_mem=8MB"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U brainet -d brainet"]
@@ -66,6 +80,9 @@ services:
       timeout: 5s
       retries: 10
     labels: [autoheal=true]
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
 
   # À chaque déploiement : réapplique les scripts de schéma (idempotents) sur la base existante.
   migrate:
@@ -75,24 +92,27 @@ services:
     restart: "no"
     environment:
       PGHOST: db
-      PGPASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_USER: brainet
       POSTGRES_DB: brainet
+    volumes:
+      - secrets:/run/brainet:ro
     entrypoint: ["brainet-migrate"]
     depends_on:
       db:
         condition: service_healthy
 
   rest:
-    image: postgrest/postgrest:v12.2.3
+    build:
+      context: *repo
+      dockerfile: infra/rest/Dockerfile
     restart: unless-stopped
     environment:
-      PGRST_DB_URI: postgres://authenticator:${AUTHENTICATOR_PASSWORD}@db:5432/brainet
       PGRST_DB_SCHEMAS: public
       PGRST_DB_ANON_ROLE: anon
-      PGRST_JWT_SECRET: ${PGRST_JWT_SECRET}
       PGRST_DB_POOL: "20"
       PGRST_DB_CHANNEL_ENABLED: "true"
+    volumes:
+      - secrets:/run/brainet:ro
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -126,16 +146,15 @@ services:
     tmpfs: [/tmp]
 
   api:
-    build:
-      context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:backend"
+    build: *api-build
     image: brainet-api:latest
     restart: unless-stopped
     environment: *api-env
     volumes:
       - uploads:/app/public/uploads
+      - secrets:/run/brainet:ro
+    command: ["node", "src/server.js"]
     depends_on:
-      db:
-        condition: service_healthy
       restproxy:
         condition: service_started
       media:
@@ -145,27 +164,29 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 20s
+      start_period: 30s
     labels: [autoheal=true]
 
-  # Crée / met à jour le premier super-administrateur, puis s'arrête.
+  # Crée / met à jour le premier super-administrateur (si ADMIN_BOOTSTRAP_PASSWORD est renseigné).
   seed-admin:
-    build:
-      context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:backend"
+    build: *api-build
     image: brainet-api:latest
     restart: "no"
     environment: *api-env
-    command: ["node", "seed-admin.js"]
+    volumes:
+      - secrets:/run/brainet:ro
+    command: ["sh", "-c", "if [ -n \"$$ADMIN_BOOTSTRAP_PASSWORD\" ]; then node seed-admin.js; else echo 'ADMIN_BOOTSTRAP_PASSWORD vide : aucun admin créé'; fi"]
     depends_on:
       api:
         condition: service_healthy
 
   maintenance:
-    build:
-      context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:backend"
+    build: *api-build
     image: brainet-api:latest
     restart: unless-stopped
     environment: *api-env
+    volumes:
+      - secrets:/run/brainet:ro
     command: ["node", "workers/memberMaintenanceWorker.js"]
     depends_on:
       api:
@@ -188,27 +209,27 @@ services:
         condition: service_healthy
     networks: [default, edge]
 
-  # Sauvegarde de la base chaque nuit (02:30), 14 jours conservés dans le volume « backups ».
+  # Sauvegarde chaque nuit (02:30 UTC) de la base et des fichiers, 14 jours conservés (volume « backups »).
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
       PGHOST: db
       PGUSER: brainet
-      PGPASSWORD: ${POSTGRES_PASSWORD}
       PGDATABASE: brainet
       KEEP_DAYS: "14"
     volumes:
       - backups:/backups
       - uploads:/uploads:ro
+      - secrets:/run/brainet:ro
     entrypoint:
       - /bin/sh
       - -c
       - |
+        export PGPASSWORD="$$(cat /run/brainet/postgres_password)"
         echo "Sauvegardes : tous les jours à 02:30 (UTC), conservation $$KEEP_DAYS jours"
         while true; do
-          now=$$(date +%H%M)
-          if [ "$$now" = "0230" ] || [ ! -f /backups/.premiere ]; then
+          if [ "$$(date +%H%M)" = "0230" ] || [ ! -f /backups/.premiere ]; then
             stamp=$$(date +%Y-%m-%d_%H%M)
             if pg_dump -Fc -f /backups/brainet_$$stamp.dump; then
               tar -czf /backups/uploads_$$stamp.tar.gz -C /uploads . 2>/dev/null || true
@@ -242,6 +263,8 @@ networks:
     name: brainet-edge
 
 volumes:
+  secrets:
+    name: brainet-secrets
   pgdata:
   uploads:
   backups:

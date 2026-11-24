@@ -2,10 +2,10 @@ import { combinedHighlight, recommendedCommunities, suggestedAccounts } from '..
 import { Link } from 'react-router-dom'
 import type { Person } from '../../data/people'
 import { toast, useFollow } from '../../lib/store'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { api } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
-import { fetchFeed, fetchNotifications, toggleFollow, toPerson, type ApiAuthor } from '../../lib/brainet'
+import { fetchFeed, fetchNotifications, setAuthorFollowing, toggleFollow, toPerson, unfollowedStore, type ApiAuthor } from '../../lib/brainet'
 import { parseCombined } from '../../lib/combined'
 import { Avatar } from '../../ui/Avatar'
 
@@ -34,7 +34,7 @@ function LiveFollow({ person }: { person: Person }) {
     <button type="button" className={'bn-rail__follow' + (on ? ' is-following' : '')} aria-pressed={on}
       onClick={async () => {
         setOn(!on)
-        try { await toggleFollow(person.id); toast(on ? `Vous ne suivez plus ${person.name}` : `Vous suivez ${person.name}`) }
+        try { const r = await toggleFollow(person.id); const now = Boolean(r.followed) || Boolean(r.requested); setOn(now); if (now) setAuthorFollowing(person, true); toast(now ? `Vous suivez ${person.name}` : `Vous ne suivez plus ${person.name}`) }
         catch (e) { setOn(on); toast(e instanceof Error ? e.message : 'Action impossible') }
       }}>
       {on ? 'Suivi' : 'Suivre'}
@@ -48,28 +48,30 @@ function LiveAside() {
   const groups = useApi('groups:public', () => api<{ id: string; name: string; member_count?: number; description?: string | null }[]>('/students/groups/public'), 120_000)
   const notifs = useApi('aside:notifs', fetchNotifications, 60_000)
   const last = (notifs.data || [])[0]
+  const unfollowed = useSyncExternalStore(unfollowedStore.subscribe, unfollowedStore.get)
+  const suggested = [
+    ...unfollowed.map((person) => ({ person, sub: 'Vous ne le suivez plus' })),
+    ...(people.data || []).map((a) => ({ person: toPerson(a, a.id), sub: a.bio || `@${toPerson(a, a.id).handle}` })),
+  ].filter((x, i, l) => l.findIndex((y) => y.person.id === x.person.id) === i).slice(0, 5)
   const combinedQ = useApi('aside:combined', () => fetchFeed({ mediaType: 'combined', limit: 6 }), 120_000)
   const combined = [...(combinedQ.data || [])].sort((a, b) => b.likes + b.commentCount - (a.likes + a.commentCount))[0]
   return (
     <div className="bn-rail">
-      {people.data?.length ? (
-        <section className="bn-rail__section bn-rail__section--people" aria-labelledby="rail-people">
-          <h2 id="rail-people" className="bn-rail__title">Des personnes à découvrir</h2>
-          {people.data.map((a) => {
-            const person = toPerson(a, a.id)
-            return (
-              <div key={person.id} className="bn-rail__account">
-                <Link to={`/u/${person.handle}`} className="bn-rail__link" aria-label={`Profil de ${person.name}`}><Avatar person={person} size={36} /></Link>
-                <div className="bn-rail__account-id">
-                  <Link to={`/u/${person.handle}`} className="bn-rail__account-name bn-rail__link">{person.name}</Link>
-                  <span className="bn-rail__account-sub">{a.bio || `@${person.handle}`}</span>
-                </div>
-                <LiveFollow person={person} />
-              </div>
-            )
-          })}
-        </section>
-      ) : null}
+      <section className="bn-rail__section bn-rail__section--people" aria-labelledby="rail-people">
+        <h2 id="rail-people" className="bn-rail__title">Des personnes à découvrir</h2>
+        {people.loading && !people.data && !suggested.length ? [0, 1, 2].map((k) => (
+          <div key={k} className="bn-rail__account" aria-hidden="true"><span className="bn-skel bn-skel--round" /><span className="bn-rail__account-id"><span className="bn-skel" style={{ width: '60%' }} /><span className="bn-skel" style={{ width: '40%', marginTop: 6 }} /></span></div>
+        )) : suggested.length ? suggested.map(({ person, sub }) => (
+          <div key={person.id} className="bn-rail__account">
+            <Link to={`/u/${person.handle}`} className="bn-rail__link" aria-label={`Profil de ${person.name}`}><Avatar person={person} size={36} /></Link>
+            <div className="bn-rail__account-id">
+              <Link to={`/u/${person.handle}`} className="bn-rail__account-name bn-rail__link">{person.name}</Link>
+              <span className="bn-rail__account-sub">{sub}</span>
+            </div>
+            <LiveFollow person={person} />
+          </div>
+        )) : <p className="bn-rail__meta">Aucune suggestion pour le moment.</p>}
+      </section>
       {combined ? (
         <section className="bn-rail__section" aria-labelledby="rail-combined">
           <h2 id="rail-combined" className="bn-rail__title">Combinés à découvrir</h2>

@@ -299,6 +299,24 @@ export function patchCachedPost(postId: string, patch: Partial<FeedPost>) {
   mutateMatching(['feed:', 'post:', 'profile:', 'explore:', 'reels:'], (data) => Array.isArray(data) ? data.map(fix) : fix(data))
 }
 
+/** Suivi d'un auteur mis à jour partout (fil, profils…) et proposé dans « Des personnes à découvrir » après un désabonnement. */
+export function setAuthorFollowing(author: Person, following: boolean) {
+  const fix = (p: unknown) => {
+    const f = p as FeedPost
+    return f && typeof f === 'object' && f.raw && (String(f.raw.author_id) === author.id || f.author?.id === author.id) ? { ...f, raw: { ...f.raw, is_following: following } } : p
+  }
+  mutateMatching(['feed:', 'post:', 'profile-posts:', 'reels:'], (data) => Array.isArray(data) ? data.map(fix) : fix(data))
+  unfollowedStore.set(following ? unfollowedStore.get().filter((x) => x.id !== author.id) : [author, ...unfollowedStore.get().filter((x) => x.id !== author.id)].slice(0, 5))
+}
+
+const unfollowedListeners = new Set<() => void>()
+let unfollowed: Person[] = []
+export const unfollowedStore = {
+  get: () => unfollowed,
+  set: (v: Person[]) => { unfollowed = v; unfollowedListeners.forEach((l) => l()) },
+  subscribe: (l: () => void) => { unfollowedListeners.add(l); return () => { unfollowedListeners.delete(l) } },
+}
+
 export async function toggleFavorite(postId: string): Promise<{ saved: boolean }> {
   const r = await api<{ status?: string }>('/favorites/toggle', { method: 'POST', body: JSON.stringify({ userId: myId(), userType: 'student', itemId: postId, itemType: 'post' }) })
   const saved = r.status === 'added'

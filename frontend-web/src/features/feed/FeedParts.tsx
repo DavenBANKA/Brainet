@@ -1,6 +1,6 @@
 import { QuotedCard } from './QuoteParts'
 import { openQuote } from './quote'
-import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, Pencil, Trash2, Captions, Maximize, Play, Volume2, VolumeX } from 'lucide-react'
+import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, UserPlus, Pencil, Trash2, Captions, Maximize, Play, Volume2, VolumeX } from 'lucide-react'
 import { Menu } from '../../ui/Menu'
 import { useUnread } from '../../lib/unread'
 import { FeedVideo } from './FeedVideo'
@@ -10,7 +10,7 @@ import { Bell, Bookmark, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Pe
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { appUrl, copyText, toast, useFlag, useFollow, useHidden } from '../../lib/store'
-import { deletePost, hidePost, reportContent, repostPost, toggleFavorite, toggleFollow, toggleLike as apiToggleLike, type FeedPost } from '../../lib/brainet'
+import { deletePost, hidePost, reportContent, repostPost, setAuthorFollowing, toggleFavorite, toggleFollow, toggleLike as apiToggleLike, type FeedPost } from '../../lib/brainet'
 import { invalidate } from '../../lib/useApi'
 import { DeletePostDialog, EditPostDialog, ReportDialog } from './PostDialogs'
 import { ShareSheet } from './FeedSheets'
@@ -228,6 +228,8 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
   const [, , setSaved] = useFlag(`favori:${post.id}`)
   const [, , setReposted] = useFlag(`republie:${post.id}`)
   const [following, , setFollowing] = useFollow(post.author.id, true)
+  const [followOverride, setFollowOverride] = useState<boolean | null>(null)
+  const liveFollowing = followOverride ?? Boolean((post as FeedPost).raw?.is_following)
   const hidden = useHidden()
   const live = 'raw' in post ? (post as FeedPost) : undefined
   const [likes, setLikes] = useState(live?.likes ?? 0)
@@ -262,7 +264,19 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
         if (variant === 'detail') navigate('/home')
         return
       case 'unfollow':
-        if (live) toggleFollow(live.raw.author_id).catch(() => undefined)
+        if (live) {
+          const was = liveFollowing
+          setFollowOverride(!was)
+          toggleFollow(String(live.raw.author_id || post.author.id))
+            .then((r) => {
+              const now = Boolean(r.followed) || Boolean(r.requested)
+              setFollowOverride(null)
+              setAuthorFollowing(post.author, now)
+              toast(now ? (r.requested ? `Demande envoyée à @${post.author.handle}` : `Vous suivez @${post.author.handle}`) : `Vous ne suivez plus @${post.author.handle}`)
+            })
+            .catch((e) => { setFollowOverride(null); toast(e?.message || 'Action impossible') })
+          return
+        }
         setFollowing(false)
         toast(following ? `Vous ne suivez plus @${post.author.handle}` : `Vous ne suivez pas @${post.author.handle}`)
         return
@@ -332,7 +346,9 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
                   { label: 'Supprimer', icon: Trash2, danger: true, onSelect: () => act('delete') },
                 ]
               : [
-                  { label: `Ne plus suivre @${post.author.handle}`, icon: UserMinus, onSelect: () => act('unfollow') },
+                  live && !liveFollowing
+                    ? { label: `Suivre @${post.author.handle}`, icon: UserPlus, onSelect: () => act('unfollow') }
+                    : { label: `Ne plus suivre @${post.author.handle}`, icon: UserMinus, onSelect: () => act('unfollow') },
                   { label: 'Signaler', icon: Flag, danger: true, onSelect: () => act('report') },
                 ]),
           ]}

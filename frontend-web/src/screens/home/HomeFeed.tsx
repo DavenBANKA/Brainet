@@ -1,6 +1,8 @@
+import { OfficialCard } from '../../features/feed/OfficialCard'
+import { fetchOfficial, type Official } from '../../lib/official'
 import { PageLoader } from '../../ui/PageLoader'
 import { BadgeCheck, Bookmark } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { feedPosts, moments, readingPosts, viewerMedia, type FeedTab } from '../../data/feed'
 import { MediaViewer } from '../../features/feed/MediaViewer'
@@ -95,6 +97,15 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
   })
   const feed = useApi<FeedPost[]>(preview ? null : `feed:${tab}`, () => fetchFeed(tab === 'Combinés' ? { mediaType: 'combined' } : tab === 'Abonnements' ? { scope: 'following' } : {}), 20_000)
   const livePosts = feed.data || []
+  const official = useApi<Official[]>(preview ? null : 'official:feed', fetchOfficial, 120_000)
+  /** Une annonce officielle après la 2e publication, puis toutes les N publications (N choisi dans la console). */
+  const officialAt = (i: number) => {
+    const ads = official.data || []
+    if (!ads.length || i === 0) return null
+    const every = Math.max(3, ads[0].frequency || 8)
+    if (i !== 2 && (i - 2) % every !== 0) return null
+    return ads[Math.floor((i - 2) / every) % ads.length]
+  }
   const liveState = preview ? undefined : feed.loading ? 'chargement' : feed.error ? (navigator.onLine ? 'erreur' : 'hors-connexion') : !livePosts.length ? 'vide' : undefined
   const st = declared ?? (booting ? 'chargement' : liveState)
   const onFeed = initialOverlay === 'none' && variant === 'default'
@@ -161,6 +172,8 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
       ) : null}
       <div className="bn-post-list" role="feed" aria-label="Publications" hidden={!!panel}>
         {(preview ? (variant === 'reading' && !video ? readingPosts : [...(st ? [] : myPosts.map(toPost)), ...feedPosts]) : livePosts).filter((p) => !hidden.includes(p.id)).map((post, i) => (
+          <Fragment key={(post as FeedPost).repost?.id ?? post.id}>
+          {!preview && officialAt(i) ? <OfficialCard ad={officialAt(i)!} /> : null}
           <PostCard
             key={(post as FeedPost).repost?.id ?? post.id}
             post={post}
@@ -176,6 +189,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
             video={i === 0 ? video : undefined}
             onBack={() => navigate('/home')}
           />
+          </Fragment>
         ))}
       </div>
       {overlay === 'viewer' ? (

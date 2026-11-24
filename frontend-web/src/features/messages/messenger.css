@@ -549,3 +549,117 @@
     max-width: 82%;
   }
 }
+
+/* Actions en tête de liste (créer / découvrir), comme « Nouvelle communauté » sur WhatsApp */
+.bn-wa-actions {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--contour-18);
+}
+.bn-wa-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.12s;
+}
+.bn-wa-action:hover {
+  background: var(--etat-survol);
+}
+.bn-wa-action__icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--etat-selection);
+  color: var(--texte-principal, inherit);
+}
+.bn-wa-action__icon.is-primary {
+  background: #25d366;
+  color: #fff;
+}
+.bn-wa-action__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.bn-wa-action__text strong {
+  font-weight: 600;
+  font-size: 15px;
+}
+.bn-wa-action__text small {
+  font-size: 13px;
+  color: var(--texte-secondaire);
+}
+
+/* Réglages d'un groupe / d'une communauté : choix exclusifs */
+.bn-grp-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 20px;
+}
+.bn-grp-choices__title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texte-secondaire);
+}
+.bn-grp-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--contour-18, rgba(127, 127, 127, 0.25));
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.bn-grp-choice:hover {
+  background: var(--etat-survol);
+}
+.bn-grp-choice.is-on {
+  border-color: #25d366;
+  background: rgba(37, 211, 102, 0.08);
+}
+.bn-grp-choice:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.bn-grp-choice__dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--contour-18, rgba(127, 127, 127, 0.4));
+}
+.bn-grp-choice.is-on .bn-grp-choice__dot {
+  border-color: #25d366;
+  box-shadow: inset 0 0 0 3px var(--surface-fond), inset 0 0 0 9px #25d366;
+}
+.bn-grp-choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bn-grp-choice__text strong {
+  font-weight: 600;
+}
+.bn-grp-choice__text small {
+  font-size: 13px;
+  color: var(--texte-secondaire);
+}

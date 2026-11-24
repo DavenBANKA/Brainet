@@ -9,6 +9,7 @@ import './ui/ui.css'
 import { Toaster } from './ui/Toaster'
 import { applyTheme, readThemePreference } from './lib/theme'
 import { watchImages } from './lib/imageFx'
+import { bootSafety, scheduleBootRelease } from './lib/boot'
 
 applyTheme(readThemePreference())
 watchImages()
@@ -25,8 +26,6 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Page de garde statique (index.html) : retirée dès que React a peint la sienne, au même endroit.
-requestAnimationFrame(() => {
-  document.documentElement.classList.remove('bn-booting')
-  document.getElementById('bn-boot')?.remove()
-})
+// Page de garde statique (index.html) : retirée quand la vraie page est peinte (lib/boot).
+requestAnimationFrame(() => scheduleBootRelease())
+bootSafety()

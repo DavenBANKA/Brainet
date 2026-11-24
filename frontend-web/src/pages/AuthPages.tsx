@@ -1,3 +1,4 @@
+import { holdBoot } from '../lib/boot'
 import { Check as CheckIcon, CircleAlert, KeyRound, LoaderCircle } from 'lucide-react'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -22,6 +23,7 @@ function Feedback({ tone, children }: { tone: 'error' | 'success'; children: Rea
 
 export function LaunchPage() {
   const navigate = useNavigate()
+  useEffect(() => holdBoot(), [])
   useEffect(() => {
     let cancelled = false
     const token = localStorage.getItem('brainet_token')
@@ -55,7 +57,7 @@ export function LaunchPage() {
 
   return (
     <main className="launch" aria-busy="true" aria-label="Chargement de Brainet">
-      <img className="launch__logo" src={logoOfficiel} alt="Brainet" />
+      <img className="launch__logo bn-logo-static" src={logoOfficiel} alt="Brainet" />
       <span className="sr-only">Vérification de la connexion</span>
     </main>
   )

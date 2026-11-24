@@ -1,4 +1,5 @@
 /** Moments réels (publications « moment » des dernières 24 h), regroupés par auteur, avec visionneuse. */
+import { MomentCaption } from './MomentCaption'
 import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import './moments.css'
 import { useEffect, useRef, useState } from 'react'
@@ -128,7 +129,7 @@ function Viewer({ stories, start, onClose }: { stories: Story[]; start: number; 
             {isVideo ? <button type="button" aria-label={muted ? 'Activer le son' : 'Couper le son'} title={muted ? 'Activer le son' : 'Couper le son'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setMuted((m) => !m)}>{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button> : null}
           </span>
         </header>
-        {item.media && momentText(item.text) ? <p className="bn-mv__caption">{momentText(item.text)}</p> : null}
+        {item.media && momentText(item.text) ? <MomentCaption key={item.id} text={momentText(item.text)} onToggle={setPaused} /> : null}
         <button type="button" className="bn-mv__tap is-left" aria-hidden="true" tabIndex={-1} onClick={() => go(-1)} />
         <button type="button" className="bn-mv__tap is-right" aria-hidden="true" tabIndex={-1} onClick={() => go(1)} />
       </div>

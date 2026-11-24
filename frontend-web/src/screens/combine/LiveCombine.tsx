@@ -95,7 +95,7 @@ export function LiveCombineStudio() {
     }
   }
   return (
-    <CreateShell title="Nouveau Combiné" leading="close" action={progress !== null ? `Publication ${progress} %` : 'Publier'} actionDisabled={!valid || progress !== null} onAction={() => void publish()}>
+    <CreateShell title="Nouveau Combiné" leading="close" action={progress !== null ? `Publication ${progress} %` : 'Publier'} actionDisabled={progress !== null} onAction={() => void publish()}>
       <div className="bn-cb-studio">
         {/* Aperçu de la partie en cours */}
         <section className="bn-cb-stage" aria-label={`Partie ${active + 1}`}>

@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { Suspense, type ReactNode } from 'react'
+import { Suspense, useEffect, type ReactNode } from 'react'
+import { holdBoot } from './lib/boot'
 import { lazyRoute, preloadRoutes } from './lib/lazyRoute'
 import { logoOfficiel } from './lib/brandAssets'
 import {
@@ -57,10 +58,19 @@ function InviteRedirect() {
   return <Navigate to={`/register${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`} replace />
 }
 
+function RouteLoading() {
+  useEffect(() => holdBoot(), [])
+  return (
+    <div className="bn-route-loading" role="status" aria-label="Chargement">
+      <img className="bn-logo-static" src={logoOfficiel} alt="" width={148} height={111} />
+    </div>
+  )
+}
+
 export default function App() {
   preloadRoutes()
   return (
-    <Suspense fallback={<div className="bn-route-loading" role="status" aria-label="Chargement"><img src={logoOfficiel} alt="" width={148} height={111} /></div>}>
+    <Suspense fallback={<RouteLoading />}>
     <Routes>
       {/* 1. Connexion et démarrage (W-001 → W-012) */}
       <Route path="/" element={<LaunchPage />} />
@@ -159,6 +169,7 @@ export default function App() {
       <Route path="/creer/reel" element={<Private><Create view="reel" /></Private>} />
       <Route path="/creer/moment" element={<Private><Create view="moment" /></Private>} />
       <Route path="/creer/envoi" element={<Private><Create view="sending" /></Private>} />
+      <Route path="/creer/combine" element={<Navigate to="/combine" replace />} />
       <Route path="/creer/abandon" element={<Private><Create view="abandon" /></Private>} />
 
       <Route path="/settings/badge" element={<Private><LiveBadge view="home" /></Private>} />

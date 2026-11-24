@@ -18,7 +18,7 @@ export type GroupKind = 'groups' | 'communities'
 export type GroupView = 'list' | 'discover' | 'create' | 'chat' | 'info' | 'leave' | 'invitation'
 
 type ApiGroup = { id: string; name: string; description?: string | null; type?: string; member_count?: number; avatar_url?: string | null; join_policy?: string; archived_at?: string | null }
-type Group = { id: string; name: string; description?: string | null; type: string; joinPolicy?: string; archived?: boolean; myRole?: string | null; myStatus?: string | null; membersCount?: number; pendingRequests?: number }
+type Group = { id: string; name: string; description?: string | null; type: string; joinPolicy?: string; whoCanPost?: string; postApproval?: boolean; archived?: boolean; myRole?: string | null; myStatus?: string | null; membersCount?: number; pendingRequests?: number }
 type GroupPost = { id: string; content: string; created_at: string; author_id: string; student_author?: ApiAuthor | null; org_author?: { name: string; logo_url?: string } | null }
 type Member = { member: ApiAuthor & { firstName?: string; lastName?: string }; role: string; joinedAt?: string }
 
@@ -33,6 +33,36 @@ function State({ title, text, retry }: { title: string; text?: string; retry?: (
       {text ? <p className="bn-pro-state__text">{text}</p> : null}
       {retry ? <Btn width={132} onClick={retry}>Réessayer</Btn> : null}
     </section>
+  )
+}
+
+type Choice = { value: string; title: string; text: string }
+const joinChoices = (kind: GroupKind): Choice[] => kind === 'communities'
+  ? [
+      { value: 'open', title: 'Entrée libre', text: 'Tout le monde peut rejoindre directement.' },
+      { value: 'approval', title: 'Sur validation', text: 'Chaque demande attend l’accord d’un administrateur.' },
+      { value: 'invite', title: 'Sur invitation', text: 'Seuls les membres ajoutés ou invités par lien peuvent entrer.' },
+    ]
+  : [
+      { value: 'open', title: 'Entrée directe par lien', text: 'Une personne qui ouvre le lien d’invitation devient membre.' },
+      { value: 'approval', title: 'Validation de l’administrateur', text: 'Le lien d’invitation crée une demande à accepter.' },
+    ]
+const postChoices: Choice[] = [
+  { value: 'all', title: 'Tous les membres', text: 'Chaque membre peut écrire dans la discussion.' },
+  { value: 'admin', title: 'Administrateurs uniquement', text: 'Les membres lisent ; seuls les administrateurs écrivent.' },
+]
+
+function Choices({ title, items, value, onChange, disabled }: { title: string; items: Choice[]; value: string; onChange: (v: string) => void; disabled?: boolean }) {
+  return (
+    <div className="bn-grp-choices" role="radiogroup" aria-label={title}>
+      <p className="bn-grp-choices__title">{title}</p>
+      {items.map((c) => (
+        <button key={c.value} type="button" role="radio" aria-checked={value === c.value} disabled={disabled} className={'bn-grp-choice' + (value === c.value ? ' is-on' : '')} onClick={() => onChange(c.value)}>
+          <span className="bn-grp-choice__dot" aria-hidden="true" />
+          <span className="bn-grp-choice__text"><strong>{c.title}</strong><small>{c.text}</small></span>
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -87,7 +117,9 @@ function Discover() {
       </label>
       {!list.length ? <State title="Aucune communauté publique" text={needle ? `Rien ne correspond à « ${q.trim()} ».` : 'Créez la première !'} /> : list.map((g) => (
         <GroupRow key={g.id} g={g} onOpen={() => navigate(`/messages/communautes/${g.id}`)} action={
-          joined.has(g.id) ? <span className="bn-pro-note" style={{ whiteSpace: 'nowrap' }}>Membre</span> : <Btn primary width={110} disabled={busy === g.id} onClick={() => void join(g)}>Rejoindre</Btn>
+          joined.has(g.id) ? <span className="bn-pro-note" style={{ whiteSpace: 'nowrap' }}>Membre</span>
+            : g.join_policy === 'invite' ? <span className="bn-pro-note" style={{ whiteSpace: 'nowrap' }}>Sur invitation</span>
+              : <Btn primary width={110} disabled={busy === g.id} onClick={() => void join(g)}>{g.join_policy === 'approval' ? 'Demander' : 'Rejoindre'}</Btn>
         } />
       ))}
     </>
@@ -98,12 +130,16 @@ function Create({ kind }: { kind: GroupKind }) {
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [joinPolicy, setJoinPolicy] = useState(kind === 'communities' ? 'open' : 'open')
+  const [whoCanPost, setWhoCanPost] = useState('all')
   const [busy, setBusy] = useState(false)
   const submit = async () => {
     if (name.trim().length < 2) return toast('Le nom doit contenir au moins 2 caractères')
     setBusy(true)
     try {
       const g = await api<{ id: string }>(`/students/${encodeURIComponent(myId())}/${kind === 'groups' ? 'private-groups' : 'communities'}`, { method: 'POST', body: JSON.stringify({ name: name.trim(), description: description.trim() }) })
+      try { await api(`/groups/${g.id}`, { method: 'PATCH', body: JSON.stringify({ joinPolicy, whoCanPost }) }) }
+      catch { toast('Créé, mais les réglages n’ont pas pu être appliqués : modifiez-les dans Paramètres') }
       invalidate('groups:')
       toast(kind === 'groups' ? 'Groupe créé' : 'Communauté créée')
       navigate(`${base(kind)}/${g.id}${kind === 'groups' ? '/infos' : ''}`, { replace: true })
@@ -119,7 +155,10 @@ function Create({ kind }: { kind: GroupKind }) {
         <span className="bn-pro-field__label">Description (facultatif)</span>
         <textarea className="bn-pro-field__input is-tall" value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} />
       </label>
-      <p className="bn-pro-note">{kind === 'groups' ? 'Un groupe privé n’est visible que par ses membres. Vous pourrez ajouter des membres juste après.' : 'Une communauté publique est visible par tous et peut être rejointe librement.'}</p>
+      <p className="bn-pro-note">{kind === 'groups' ? 'Un groupe privé n’est visible que par ses membres. Vous pourrez ajouter des membres juste après.' : 'Une communauté publique est visible par tous dans « Découvrir ».'}</p>
+      <Choices title="Adhésion" items={joinChoices(kind)} value={joinPolicy} onChange={setJoinPolicy} />
+      <Choices title="Qui peut écrire" items={postChoices} value={whoCanPost} onChange={setWhoCanPost} />
+      <p className="bn-pro-note">Vous pourrez changer ces réglages à tout moment dans Paramètres.</p>
       <div className="bn-set-actions">
         <Btn width={120} onClick={() => navigate(base(kind))}>Annuler</Btn>
         <Btn primary width={120} disabled={busy || name.trim().length < 2} onClick={() => void submit()}>Créer</Btn>
@@ -136,6 +175,8 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
   const navigate = useNavigate()
   const g = useGroup(id)
   const isMember = Boolean(g.data?.myRole)
+  const isAdmin = g.data?.myRole === 'owner' || g.data?.myRole === 'moderator'
+  const readOnly = isMember && !isAdmin && g.data?.whoCanPost === 'admin'
   const canRead = isMember || g.data?.type === 'public'
   const feed = useApi(canRead ? `groups:feed:${id}` : null, () => api<GroupPost[]>(`/students/${encodeURIComponent(myId())}/groups/${encodeURIComponent(id)}/feed`), 3_000)
   const refresh = feed.refresh
@@ -184,9 +225,11 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
       footer={!g.data ? <div className="bn-wa-footer" /> : g.data.archived ? <div className="bn-wa-footer">Ce groupe est archivé : lecture seule.</div> : !isMember ? (
         <div className="bn-wa-footer">
           {canRead ? null : 'Seuls les membres peuvent voir les messages.'}
-          <button type="button" className="bn-wa-pill" style={{ border: 0, cursor: 'pointer' }} disabled={g.data.myStatus === 'pending'} onClick={() => void join()}>{g.data.myStatus === 'pending' ? 'Demande envoyée' : 'Rejoindre'}</button>
+          {g.data.myStatus === 'pending' ? <span className="bn-wa-pill" aria-disabled="true">Demande envoyée</span>
+            : g.data.type === 'closed' || g.data.joinPolicy === 'invite' ? <span>Accès sur invitation d’un administrateur.</span>
+              : <button type="button" className="bn-wa-pill" style={{ border: 0, cursor: 'pointer' }} onClick={() => void join()}>{g.data.joinPolicy === 'approval' ? 'Demander à rejoindre' : 'Rejoindre'}</button>}
         </div>
-      ) : undefined}
+      ) : readOnly ? <div className="bn-wa-footer">Seuls les administrateurs peuvent écrire ici.</div> : undefined}
     />
   )
 }
@@ -239,11 +282,13 @@ function InfoView({ id, kind }: { id: string; kind: GroupKind }) {
       <h2 className="bn-set-group__title">{g.data.name}</h2>
       {g.data.description ? <p className="bn-set-lead">{g.data.description}</p> : null}
       <p className="bn-pro-note">{g.data.type === 'closed' ? 'Groupe privé' : 'Communauté publique'} · {g.data.membersCount ?? 0} membre(s){role ? ` · Vous : ${roleLabel[role] || role}` : ''}</p>
-      <Tabs items={manager ? ['Membres', 'Ajouter'] : ['Membres']} active={tab} onChange={setTab} />
-      {tab === 1 && manager ? (
+      <Tabs items={manager ? ['Membres', 'Ajouter', `Demandes${g.data.pendingRequests ? ` (${g.data.pendingRequests})` : ''}`, 'Paramètres'] : ['Membres']} active={tab} onChange={setTab} />
+      {tab === 3 && manager ? <GroupSettings group={g.data} kind={kind} onSaved={g.refresh} />
+      : tab === 2 && manager ? <Requests id={id} onDone={() => { g.refresh(); members.refresh() }} />
+      : tab === 1 && manager ? (
         <>
           <AddMember id={id} onAdded={() => { members.refresh(); g.refresh() }} />
-          <SettingRow icon={Link2} label="Copier un lien d’invitation" sub="Toute personne ayant le lien peut rejoindre pendant 7 jours." onClick={() => void invite()} />
+          <SettingRow icon={Link2} label="Copier un lien d’invitation" sub={g.data.joinPolicy === 'approval' ? 'Valable 7 jours ; chaque arrivée attend votre validation.' : 'Toute personne ayant le lien peut rejoindre pendant 7 jours.'} onClick={() => void invite()} />
         </>
       ) : members.loading ? <p className="bn-pro-note">Chargement des membres…</p> : (
         <div className="bn-pro-members">
@@ -277,6 +322,58 @@ function InfoView({ id, kind }: { id: string; kind: GroupKind }) {
   )
 }
 
+function GroupSettings({ group, kind, onSaved }: { group: Group; kind: GroupKind; onSaved: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const save = async (patch: Record<string, unknown>, done: string) => {
+    setBusy(true)
+    try { await api(`/groups/${group.id}`, { method: 'PATCH', body: JSON.stringify(patch) }); invalidate('groups:'); toast(done); onSaved() }
+    catch (e) { toast(err(e, 'Réglage non enregistré')) } finally { setBusy(false) }
+  }
+  const join = group.joinPolicy === 'invite' && kind === 'groups' ? 'open' : group.joinPolicy || 'open'
+  return (
+    <>
+      <Choices title="Adhésion" items={joinChoices(kind)} value={join} disabled={busy} onChange={(v) => void save({ joinPolicy: v }, 'Adhésion mise à jour')} />
+      <Choices title="Qui peut écrire" items={postChoices} value={group.whoCanPost || 'all'} disabled={busy} onChange={(v) => void save({ whoCanPost: v }, v === 'admin' ? 'Seuls les administrateurs écrivent désormais' : 'Tous les membres peuvent écrire')} />
+    </>
+  )
+}
+
+type JoinRequest = { member: ApiAuthor; message?: string | null; requestedAt?: string }
+
+function Requests({ id, onDone }: { id: string; onDone: () => void }) {
+  const reqs = useApi(`groups:requests:${id}`, () => api<JoinRequest[]>(`/groups/${id}/requests`), 10_000)
+  const [busy, setBusy] = useState('')
+  const act = async (memberId: string, action: 'approve' | 'decline', name: string) => {
+    setBusy(memberId)
+    try {
+      await api(`/groups/${id}/requests/${memberId}/${action}`, { method: 'POST', body: '{}' })
+      toast(action === 'approve' ? `${name} a rejoint` : 'Demande refusée')
+      reqs.refresh(); onDone()
+    } catch (e) { toast(err(e, 'Action impossible')) } finally { setBusy('') }
+  }
+  if (reqs.loading) return <p className="bn-pro-note">Chargement des demandes…</p>
+  if (reqs.error) return <State title="Les demandes n’ont pas pu être chargées" retry={reqs.refresh} />
+  if (!reqs.data?.length) return <State title="Aucune demande en attente" text="Les demandes d’adhésion apparaîtront ici." />
+  return (
+    <div className="bn-pro-members">
+      {reqs.data.map((r) => {
+        const p = toPerson(r.member, r.member.id)
+        return (
+          <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 0' }}>
+            <Avatar person={p} size={40} />
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', fontWeight: 600 }}>{p.name}</span>
+              {r.message ? <span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>{r.message}</span> : null}
+            </span>
+            <Btn width={96} disabled={busy === p.id} onClick={() => void act(p.id, 'decline', p.name)}>Refuser</Btn>
+            <Btn primary width={96} disabled={busy === p.id} onClick={() => void act(p.id, 'approve', p.name)}>Accepter</Btn>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function Leave({ id, kind }: { id: string; kind: GroupKind }) {
   const navigate = useNavigate()
   const g = useGroup(id)
@@ -307,7 +404,12 @@ function Invitation({ token }: { token: string }) {
       <div className="bn-set-actions">
         <Btn width={120} onClick={() => navigate('/home')}>Plus tard</Btn>
         <Btn primary width={160} onClick={async () => {
-          try { await api(`/groups/invite/${encodeURIComponent(token)}/join`, { method: 'POST', body: '{}' }); invalidate('groups:'); navigate(`${g.type === 'closed' ? '/messages/groupes' : '/messages/communautes'}/${g.id}`, { replace: true }) }
+          try {
+            const r = await api<{ status?: string }>(`/groups/invite/${encodeURIComponent(token)}/join`, { method: 'POST', body: '{}' })
+            invalidate('groups:')
+            if (r.status === 'pending') { toast('Demande envoyée : un administrateur doit la valider'); navigate('/messages', { replace: true }); return }
+            navigate(`${g.type === 'closed' ? '/messages/groupes' : '/messages/communautes'}/${g.id}`, { replace: true })
+          }
           catch (e) { toast(err(e, 'Impossible de rejoindre')) }
         }}>Rejoindre</Btn>
       </div>

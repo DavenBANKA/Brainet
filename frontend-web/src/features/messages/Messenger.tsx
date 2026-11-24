@@ -4,7 +4,7 @@
  * (seule la liste des messages défile, barre de saisie fixée en bas) ou autre panneau.
  * Téléphone : une colonne à la fois.
  */
-import { ArrowLeft, Check, CheckCheck, MessageSquarePlus, Paperclip, Search, SendHorizontal, Smile, X } from 'lucide-react'
+import { ArrowLeft, Check, CheckCheck, Compass, MessageSquarePlus, Paperclip, Plus, Search, SendHorizontal, Smile, Users, X } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { fetchMyGroups } from '../../lib/groups'
@@ -107,10 +107,24 @@ function ListPane({ tab, activeId }: { tab: MessengerTab; activeId?: string }) {
         {tabs.map((t) => <Link key={t.id} to={t.to} className={'bn-wa-tab' + (t.id === tab ? ' is-active' : '')} aria-current={t.id === tab ? 'page' : undefined}>{t.label}</Link>)}
       </nav>
       <div className="bn-wa-list__scroll">
+        {tab !== 'messages' && !needle ? (
+          <div className="bn-wa-actions">
+            <Link to={newTo} className="bn-wa-action">
+              <span className="bn-wa-action__icon is-primary" aria-hidden="true">{tab === 'groups' ? <Users size={20} /> : <Plus size={22} />}</span>
+              <span className="bn-wa-action__text"><strong>{tab === 'groups' ? 'Nouveau groupe privé' : 'Créer une communauté'}</strong><small>{tab === 'groups' ? 'Visible uniquement par ses membres' : 'Rassemblez des membres autour d’un sujet'}</small></span>
+            </Link>
+            {tab === 'communities' ? (
+              <Link to="/messages/communautes/decouvrir" className="bn-wa-action">
+                <span className="bn-wa-action__icon" aria-hidden="true"><Compass size={20} /></span>
+                <span className="bn-wa-action__text"><strong>Découvrir des communautés</strong><small>Rejoignez les communautés publiques</small></span>
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
         {loading ? <p className="bn-wa-empty">Chargement…</p> : error ? <p className="bn-wa-empty">La liste n’a pas pu être chargée.</p> : rows.length ? rows : (
           <div className="bn-wa-empty">
             <p>{needle ? 'Aucun résultat.' : tab === 'messages' ? 'Aucune discussion pour le moment.' : tab === 'groups' ? 'Aucun groupe privé.' : 'Aucune communauté rejointe.'}</p>
-            {!needle ? <Link to={tab === 'communities' ? '/messages/communautes/decouvrir' : newTo} className="bn-wa-pill">{tab === 'messages' ? 'Écrire à quelqu’un' : tab === 'groups' ? 'Créer un groupe' : 'Découvrir'}</Link> : null}
+            {!needle && tab === 'messages' ? <Link to={newTo} className="bn-wa-pill">Écrire à quelqu’un</Link> : null}
           </div>
         )}
       </div>

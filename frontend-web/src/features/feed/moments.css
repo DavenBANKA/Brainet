@@ -40,10 +40,12 @@
   place-items: center;
   padding: 40px 28px;
   background: linear-gradient(160deg, #1d2b4f, #4b1d3f);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 32px;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
   text-align: center;
+  white-space: pre-wrap;
 }
 .bn-mv__shade {
   position: absolute;

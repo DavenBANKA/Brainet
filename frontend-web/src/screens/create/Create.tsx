@@ -1,3 +1,4 @@
+import { MomentCaption } from '../../features/feed/MomentCaption'
 import { useEffect, useRef, useState } from 'react'
 import { finalizePending, setPending } from '../../lib/publish'
 import { addFiles, appendToDraftText, isLive, patchLiveDraft, publishLiveDraft, removePicked, setLiveDraft, usePicked, getLiveDraft, type LiveDraft, type Picked } from '../../lib/creation'
@@ -47,7 +48,7 @@ function FormatPicker({ state }: { state?: string }) {
           </div>
           <CreateOption icon={Clapperboard} title="REEL" detail="Créez une vidéo courte et immersive." to="/creer/reel" />
           <CreateOption icon={CircleDashed} title="MOMENT" detail="Partagez un contenu temporaire avec vos abonnés." to="/creer/moment" />
-          <CreateOption icon={Blocks} title="COMBINÉ" detail="Assemblez plusieurs Posts et Mémos dans un seul contenu." to="/creer/combine" />
+          <CreateOption icon={Blocks} title="COMBINÉ" detail="Assemblez plusieurs Posts et Mémos dans un seul contenu." to="/combine" />
         </nav>
         <p className="bn-create-note">Retrouvez vos créations inachevées dans Brouillons.</p>
       </div>
@@ -679,7 +680,7 @@ function LiveMomentEditor() {
               <span>Glissez un fichier ici ou cliquez pour parcourir</span>
             </button>
           )}
-          {item && text.trim() ? <p className="bn-moment-studio__caption">{text}</p> : null}
+          {item && text.trim() ? <MomentCaption text={text} /> : null}
           {item ? (
             <div className="bn-moment-studio__tools">
               <button type="button" aria-label="Changer le média" title="Changer le média" onClick={() => input.current?.click()}><ImagePlus size={18} aria-hidden="true" /></button>

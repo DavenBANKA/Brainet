@@ -83,7 +83,7 @@ img {
 
 /* ── Chargement des images (lib/imageFx) : cadre « squelette » pulsé tant que la photo n’est pas prête.
    Pas de fondu : une animation d’opacité gelée (onglet en arrière-plan) laissait les photos invisibles. ── */
-html.bn-imgfx img:not(.is-loaded):not([src^='data:']) {
+html.bn-imgfx img:not(.is-loaded):not([src^='data:']):not(.bn-logo-static) {
   background-color: var(--etat-selection);
   animation: bn-skel 1.2s ease-in-out infinite;
 }

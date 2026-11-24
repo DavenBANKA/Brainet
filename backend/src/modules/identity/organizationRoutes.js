@@ -24,6 +24,20 @@ router.param('orgId', (req, res, next, orgId) => {
   return res.status(403).json({ error: 'Accès réservé au propriétaire de cette organisation.' });
 });
 
+// Un :groupId doit appartenir à l'organisation :orgId (sinon une organisation
+// pourrait lire ou publier dans le groupe d'une autre en changeant l'identifiant).
+router.param('groupId', async (req, res, next, groupId) => {
+  try {
+    if (req.user?.role === 'super_admin') return next();
+    const { data } = await supabase.from('organization_groups').select('organization_id').eq('id', groupId).maybeSingle();
+    if (!data) return res.status(404).json({ error: 'Groupe introuvable.' });
+    if (String(data.organization_id) !== String(req.params.orgId)) return res.status(403).json({ error: 'Ce groupe n’appartient pas à votre organisation.' });
+    return next();
+  } catch (e) {
+    return res.status(500).json({ error: e.message });
+  }
+});
+
 // Inscription d'une entreprise
 router.post('/register', async (req, res) => {
   try {

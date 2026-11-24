@@ -9,6 +9,22 @@ import { publicProfile } from '../platform/publicProfile.js';
 import { authenticateToken, optionalAuth } from '../middleware/auth.js';
 import { assertAudience, assertNotBlocked } from '../modules/member/policy.js';
 import { purgeStudent } from '../modules/member/account.js';
+import { loadGroup, roleIn } from '../modules/member/groups.js';
+import { findStudent, keysOf } from '../modules/member/context.js';
+
+/**
+ * Accès au fil d'un groupe : lecture libre pour une communauté publique,
+ * réservée aux membres actifs sinon ; écriture toujours réservée aux membres.
+ */
+async function assertGroupFeedAccess(groupId, studentId, { write = false } = {}) {
+  const group = await loadGroup(groupId);
+  if (group.archived_at && write) { const e = new Error('Ce groupe est archivé : il n’accepte plus de publications.'); e.status = 409; throw e; }
+  if (!write && group.type === 'public') return group;
+  const student = await findStudent(studentId);
+  const { role } = await roleIn(group, student ? { id: String(student.id), keys: keysOf(student) } : null);
+  if (!role) { const e = new Error('Réservé aux membres du groupe.'); e.status = 403; throw e; }
+  return group;
+}
 
 const router = express.Router();
 
@@ -589,6 +605,7 @@ router.get('/:studentId/groups/:groupId/feed', authenticateToken, async (req, re
   try {
     const { groupId, studentId } = req.params;
     await assertSelf(req, studentId);
+    await assertGroupFeedAccess(groupId, studentId);
     const feed = await organizationService.getGroupFeed(groupId);
     res.json(feed);
   } catch (error) {
@@ -601,7 +618,9 @@ router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
   try {
     const { groupId, studentId } = req.params;
     await assertSelf(req, studentId);
-    const { content } = req.body;
+    await assertGroupFeedAccess(groupId, studentId, { write: true });
+    const content = String(req.body?.content || '').trim().slice(0, 5000);
+    if (!content) return res.status(400).json({ error: 'Message vide.' });
     const post = await organizationService.createGroupPost(groupId, studentId, 'student', content);
     res.status(201).json(post);
   } catch (error) {

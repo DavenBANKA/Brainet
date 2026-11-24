@@ -15,19 +15,19 @@ pub fn process_video(cfg: &Config, input: &[u8], watermark: bool) -> Result<Vec<
     let outp = temp_path("out.mp4");
     fs::write(&inp, input).map_err(|e| format!("écriture temp: {e}"))?;
 
-    let has_logo = watermark
-        && cfg.watermark_logo.as_ref().map(|p| Path::new(p).exists()).unwrap_or(false);
+    let logo = if watermark { pick_logo(cfg, &inp) } else { None };
 
     let mut args: Vec<String> = vec!["-y".into(), "-i".into(), inp.to_string_lossy().into()];
 
-    if has_logo {
+    if let Some(logo) = logo {
         args.push("-i".into());
-        args.push(cfg.watermark_logo.clone().unwrap());
+        args.push(logo);
         args.push("-filter_complex".into());
+        // Mise à l'échelle d'abord (≤ 720p) puis logo de 44 px de haut, à 20 px du coin bas-droit.
         args.push(
-            "[1:v]scale=iw*0.15:-1,format=rgba,colorchannelmixer=aa=0.9[wm];\
-             [0:v][wm]overlay=W-w-25:H-h-25[ov];\
-             [ov]scale=-2:'min(720,ih)'[v]"
+            "[0:v]scale=-2:'min(720,ih)'[b];\
+             [1:v]scale=-1:44,format=rgba,colorchannelmixer=aa=0.85[wm];\
+             [b][wm]overlay=W-w-20:H-h-20[v]"
                 .into(),
         );
         args.push("-map".into());
@@ -58,6 +58,35 @@ pub fn process_video(cfg: &Config, input: &[u8], watermark: bool) -> Result<Vec<
     let _ = fs::remove_file(&inp);
     let _ = fs::remove_file(&outp);
     out
+}
+
+/// Choisit le logo blanc (vidéo sombre) ou noir (vidéo claire) d'après la luminosité moyenne
+/// du coin bas-droit, mesurée sur une image à ~1 s. Variante noire : `<logo>_dark.png`
+/// (ou WATERMARK_LOGO_DARK_PATH). Sans mesure possible, le logo blanc.
+fn pick_logo(cfg: &Config, input: &Path) -> Option<String> {
+    let light = cfg.watermark_logo.clone().filter(|p| Path::new(p).exists())?;
+    let dark = cfg
+        .watermark_logo_dark
+        .clone()
+        .unwrap_or_else(|| light.trim_end_matches(".png").to_string() + "_dark.png");
+    if !Path::new(&dark).exists() {
+        return Some(light);
+    }
+    let out = Command::new(&cfg.ffmpeg_path)
+        .args([
+            "-v", "error", "-ss", "1", "-i",
+            &input.to_string_lossy(),
+            "-frames:v", "1",
+            "-vf", "crop=iw/4:ih/5:iw*3/4:ih*4/5,scale=1:1:flags=area,format=gray",
+            "-f", "rawvideo", "-",
+        ])
+        .output()
+        .ok();
+    let luma = out.and_then(|o| o.stdout.first().copied());
+    match luma {
+        Some(y) if y > 150 => Some(dark),
+        _ => Some(light),
+    }
 }
 
 /// Miniature JPEG (image à ~2 s, 640 px de large au plus, proportions conservées).

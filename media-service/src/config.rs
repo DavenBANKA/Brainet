@@ -12,6 +12,8 @@ pub struct Config {
     pub gs_path: String,
     /// Logo de watermark vidéo (optionnel) — WATERMARK_LOGO_PATH.
     pub watermark_logo: Option<String>,
+    /// Variante noire du logo pour les vidéos claires — WATERMARK_LOGO_DARK_PATH (sinon `<logo>_dark.png`).
+    pub watermark_logo_dark: Option<String>,
 }
 
 fn env_or(key: &str, default: &str) -> String {
@@ -35,6 +37,7 @@ impl Config {
             ffprobe_path: env_or("FFPROBE_PATH", "ffprobe"),
             gs_path: env_or("GS_PATH", "gs"),
             watermark_logo: std::env::var("WATERMARK_LOGO_PATH").ok().filter(|v| !v.is_empty()),
+            watermark_logo_dark: std::env::var("WATERMARK_LOGO_DARK_PATH").ok().filter(|v| !v.is_empty()),
         }
     }
 }

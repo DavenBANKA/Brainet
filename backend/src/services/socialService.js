@@ -13,7 +13,7 @@ export const socialService = {
     // === READ ===
 
     // Récupérer le fil d'actualité (global, groupe, ou profil spécifique)
-    async getGlobalFeed(limit = 20, offset = 0, viewerId = null, viewerType = 'student', groupId = null, profileUserId = null, mediaType = null) {
+    async getGlobalFeed(limit = 20, offset = 0, viewerId = null, viewerType = 'student', groupId = null, profileUserId = null, mediaType = null, scope = null) {
         // Safeguard for API clients passing literal "undefined" or "null" strings
         if (viewerId === 'undefined' || viewerId === 'null') viewerId = null;
         if (profileUserId === 'undefined' || profileUserId === 'null' || profileUserId === '') profileUserId = null;
@@ -65,6 +65,8 @@ export const socialService = {
                 query = query.eq('media_type', 'moment');
             } else if (mediaType === 'live') {
                 query = query.eq('media_type', 'live');
+            } else if (mediaType === 'combined') {
+                query = query.eq('media_type', 'combined');
             } else {
                 query = query.neq('media_type', 'reel').neq('media_type', 'moment').neq('media_type', 'live');
             }
@@ -76,6 +78,15 @@ export const socialService = {
                 } else {
                     query = query.eq('author_id', keys[0] ?? profileUserId);
                 }
+            } else if (scope === 'following') {
+                // Onglet « Abonnements » : publications des comptes suivis (et les siennes).
+                if (!viewerId) return [];
+                const mine = await this._resolveIdentityKeys(viewerId, viewerType);
+                const { data: follows } = await supabase.from('social_follows').select('following_id').in('follower_id', mine);
+                const followed = (follows || []).map((f) => String(f.following_id));
+                const expanded = new Set(mine.map(String));
+                for (const k of followed) for (const x of await this._resolveIdentityKeys(k, null)) expanded.add(String(x));
+                query = query.in('author_id', [...expanded]);
             } else if (groupId && groupId !== 'null') {
                 const { data: grp } = await supabase
                     .from('organization_groups')

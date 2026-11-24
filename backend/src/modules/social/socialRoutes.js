@@ -15,10 +15,10 @@ router.use(protectMutations);
 // Get Global Feed
 router.get('/feed', async (req, res) => {
     try {
-        const { userId, userType, groupId, profileUserId, mediaType, limit = 50, offset = 0 } = req.query;
+        const { userId, userType, groupId, profileUserId, mediaType, scope, limit = 50, offset = 0 } = req.query;
         const posts = await socialService.getGlobalFeed(
             Number(limit), Number(offset),
-            userId, userType, groupId, profileUserId, mediaType
+            userId, userType, groupId, profileUserId, mediaType, scope
         );
         res.json(posts);
     } catch (error) {

@@ -25,16 +25,18 @@ router.get('/public', async (req, res) => {
  */
 router.post('/', authenticateToken, async (req, res) => {
     try {
-        const { content, rating, is_public } = req.body;
-
-        if (!content || !rating) {
-            return res.status(400).json({ error: 'Contenu et note requis' });
+        const content = String(req.body?.content || '').trim().slice(0, 10000);
+        const raw = req.body?.rating;
+        const rating = raw == null || raw === '' ? null : Number(raw);
+        if (!content) return res.status(400).json({ error: 'Contenu requis' });
+        if (rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
+            return res.status(400).json({ error: 'La note doit être comprise entre 1 et 5.' });
         }
-
+        // Privé par défaut : un retour n'est publié que si le membre l'accepte explicitement.
         const feedback = await feedbackService.createFeedback(req.user.userId, {
             content,
             rating,
-            is_public
+            is_public: req.body?.is_public === true && rating !== null
         });
 
         res.status(201).json(feedback);

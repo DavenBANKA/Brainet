@@ -3,6 +3,7 @@ import { openQuote } from './quote'
 import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, UserPlus, Pencil, Trash2, Captions, Maximize, Play, Volume2, VolumeX } from 'lucide-react'
 import { Menu } from '../../ui/Menu'
 import { useUnread } from '../../lib/unread'
+import { UnreadBadge } from '../../ui/UnreadBadge'
 import { FeedVideo } from './FeedVideo'
 import { parseCombined } from '../../lib/combined'
 import '../../screens/combine/live-combine.css'
@@ -45,7 +46,7 @@ export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => vo
       <div className="bn-feed-header__actions">
         <Link to="/notifications" className="bn-icon-button" aria-label={unread.notifications ? `Notifications, ${unread.notifications} non lue(s)` : 'Notifications'} title="Notifications" style={{ position: 'relative' }}>
           <Icon icon={Bell} />
-          {unread.notifications ? <span className="bn-unread-dot" aria-hidden="true" /> : null}
+          <UnreadBadge count={unread.notifications} />
         </Link>
         <Link to="/settings" className="bn-icon-button" aria-label="Paramètres" title="Paramètres">
           <Icon icon={Settings} />

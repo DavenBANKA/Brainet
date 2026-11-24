@@ -1,9 +1,10 @@
 /** Notifications réelles : regroupées par période, filtres, lecture au clic, suppression, « suivre en retour ». */
 import { AtSign, Bell, CheckCheck, Heart, MessageCircle, Repeat2, Trash2, UserPlus, Users } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
-import { fetchNotifications, markAllNotificationsRead, myId, relativeTime, toggleFollow, toPerson, type ApiNotification } from '../../lib/brainet'
+import { logoOfficiel } from '../../lib/brandAssets'
+import { fetchNotifications, markAllNotificationsRead, mediaUrl, myId, relativeTime, toggleFollow, toPerson, type ApiNotification } from '../../lib/brainet'
 import { toast } from '../../lib/store'
 import { useApi } from '../../lib/useApi'
 import { Avatar } from '../../ui/Avatar'
@@ -33,6 +34,16 @@ export function LiveNotifications() {
   const q = useApi('aside:notifs', fetchNotifications, 15_000)
   const [filter, setFilter] = useState<Filter>('all')
   const [followed, setFollowed] = useState<Set<string>>(new Set())
+  // À l'ouverture, tout est marqué lu (la pastille rouge disparaît), mais les nouveautés restent surlignées.
+  const [fresh, setFresh] = useState<Set<string> | null>(null)
+  useEffect(() => {
+    if (fresh || !q.data) return
+    const ids = new Set(q.data.filter((n) => !(n.is_read ?? n.read)).map((n) => n.id))
+    setFresh(ids)
+    if (ids.size) {
+      markAllNotificationsRead().then(() => q.setData((l) => (l || []).map((n) => ({ ...n, is_read: true, read: true }))), () => undefined)
+    }
+  }, [q, fresh])
   const items = useMemo(() => (q.data || []).filter((n) => filter === 'all' || kindOf(n.type) === filter), [q.data, filter])
   const unread = (q.data || []).filter((n) => !(n.is_read ?? n.read)).length
   const groups = useMemo(() => {
@@ -85,17 +96,18 @@ export function LiveNotifications() {
           {list.map((n) => {
             const actor = n.actor ? toPerson(n.actor, n.actor.id) : null
             const Icon = iconFor(n.type)
-            const isRead = Boolean(n.is_read ?? n.read)
+            const isRead = Boolean(n.is_read ?? n.read) && !fresh?.has(n.id)
             const isFollow = /follow/.test(n.type || '') && actor
             return (
               <article key={n.id} className={'bn-notif' + (isRead ? '' : ' is-unread')}>
                 <button type="button" className="bn-notif__main" onClick={() => open(n)}>
                   <span className="bn-notif__avatar">
-                    {actor ? <Avatar person={actor} size={44} /> : <span className="bn-notif__glyph"><Bell size={20} /></span>}
+                    {actor ? <Avatar person={actor} size={44} /> : (n.data as { official?: boolean } | null)?.official ? <span className="bn-notif__glyph bn-notif__glyph--brand"><img src={logoOfficiel} alt="Brainet" /></span> : <span className="bn-notif__glyph"><Bell size={20} /></span>}
                     <span className="bn-notif__type" aria-hidden="true"><Icon size={11} strokeWidth={2.4} /></span>
                   </span>
                   <span className="bn-notif__text">
                     <span className="bn-notif__msg">{actor ? <strong>{actor.name} </strong> : null}{(n.message || n.body || n.title || '').replace(actor ? new RegExp(`^${actor.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*`) : /$^/, '')}</span>
+                    {typeof (n.data as { media?: string } | null)?.media === 'string' ? (/\.(mp4|mov|webm|m4v)(\?|$)/i.test(String((n.data as { media?: string }).media)) ? <video className="bn-notif__media" src={mediaUrl(String((n.data as { media?: string }).media))} controls muted playsInline /> : <img className="bn-notif__media" src={mediaUrl(String((n.data as { media?: string }).media))} alt="" loading="lazy" />) : null}
                     <span className="bn-notif__time">{n.title && n.message ? `${n.title} · ` : ''}{relativeTime(n.created_at)}</span>
                   </span>
                 </button>

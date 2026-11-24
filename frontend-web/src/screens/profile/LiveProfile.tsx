@@ -3,6 +3,7 @@
  * abonnements, modification du profil, options d'un profil, activité.
  * Réutilise les composants du module Profils (mise en page Figma W-088 → W-096).
  */
+import { useUnread } from '../../lib/unread'
 import { LiveNotifications } from '../../features/notifications/LiveNotifications'
 import { PageLoader } from '../../ui/PageLoader'
 import { shareVia } from '../../features/share/share'
@@ -364,13 +365,14 @@ const asideText: Record<View, string> = {
 
 export function LiveProfile({ view }: { view: View }) {
   const navigate = useNavigate()
+  const unread = useUnread()
   const { id, me, handle, lookupError, lookupLoading } = useSubject(view)
   const own = view === 'me' || isMe(id) || (Boolean(me?.username) && handle === me?.username)
   const shownHandle = own ? me?.username || '' : handle || ''
   const header = useMemo(() => {
     switch (view) {
       case 'me':
-        return (<><Title>Profil</Title><HeaderButton icon={Plus} label="Créer" onClick={() => navigate('/creer')} /><HeaderButton icon={Bell} label="Notifications" onClick={() => navigate('/notifications')} /><HeaderButton icon={Settings} label="Paramètres" onClick={() => navigate('/settings')} /></>)
+        return (<><Title>Profil</Title><HeaderButton icon={Plus} label="Créer" onClick={() => navigate('/creer')} /><HeaderButton icon={Bell} label="Notifications" badge={unread.notifications} onClick={() => navigate('/notifications')} /><HeaderButton icon={Settings} label="Paramètres" onClick={() => navigate('/settings')} /></>)
       case 'other':
         return (<><BackButton /><Title>@{shownHandle}</Title>{own ? null : <HeaderButton icon={Ellipsis} label="Options du profil" onClick={() => navigate(`/u/${shownHandle}/options`)} />}</>)
       case 'followers':
@@ -384,7 +386,7 @@ export function LiveProfile({ view }: { view: View }) {
       case 'activity':
         return (<><Title>Activité</Title><HeaderButton icon={Settings} label="Réglages des notifications" onClick={() => navigate('/settings/notifications')} /></>)
     }
-  }, [view, shownHandle, own, navigate])
+  }, [view, shownHandle, own, navigate, unread.notifications])
 
   let body: ReactNode
   if (view === 'edit') body = <EditBody />

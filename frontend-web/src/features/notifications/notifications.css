@@ -126,3 +126,9 @@
   text-align: center;
 }
 .bn-notifs__empty strong { color: var(--texte-principal); font-size: 16px; }
+
+.bn-notif__glyph--brand { overflow: hidden; background: #000; }
+.bn-notif__glyph--brand img { width: 32px; height: auto; }
+[data-theme='light'] .bn-notif__glyph--brand { background: #fff; }
+[data-theme='light'] .bn-notif__glyph--brand img { filter: invert(1); }
+.bn-notif__media { display: block; width: 100%; max-width: 360px; max-height: 240px; margin-top: 6px; border-radius: 12px; object-fit: cover; }

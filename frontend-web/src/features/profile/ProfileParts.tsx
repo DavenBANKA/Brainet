@@ -1,3 +1,4 @@
+import { UnreadBadge } from '../../ui/UnreadBadge'
 import type { VBlock } from '../../data/variants'
 import type { LucideIcon } from 'lucide-react'
 import { ArrowLeft as ArrowLeftIcon, ChevronRight, CircleHelp, Ellipsis as EllipsisIcon } from 'lucide-react'
@@ -29,10 +30,11 @@ export function Workspace({ header, aside, children, section }: { header: ReactN
   )
 }
 
-export function HeaderButton({ icon, label, onClick, className }: { icon: LucideIcon; label: string; onClick?: () => void; className?: string }) {
+export function HeaderButton({ icon, label, onClick, className, badge = 0 }: { icon: LucideIcon; label: string; onClick?: () => void; className?: string; badge?: number }) {
   return (
-    <button type="button" className={'bn-pro-hbtn' + (className ? ' ' + className : '')} aria-label={label} onClick={onClick}>
+    <button type="button" className={'bn-pro-hbtn' + (className ? ' ' + className : '')} aria-label={label} onClick={onClick} style={badge ? { position: 'relative' } : undefined}>
       <Icon icon={icon} size={22} />
+      <UnreadBadge count={badge} />
     </button>
   )
 }

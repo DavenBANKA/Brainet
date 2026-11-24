@@ -1,11 +1,12 @@
 /** Moments réels (publications « moment » des dernières 24 h), regroupés par auteur, avec visionneuse. */
 import { MomentCaption } from './MomentCaption'
-import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Pause, Play, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import './moments.css'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useApi } from '../../lib/useApi'
-import { fetchFeed, relativeTime, type FeedPost } from '../../lib/brainet'
+import { invalidate, useApi } from '../../lib/useApi'
+import { toast } from '../../lib/store'
+import { deletePost, fetchFeed, relativeTime, type FeedPost } from '../../lib/brainet'
 import { useMe } from '../../lib/session'
 import type { Person } from '../../data/people'
 import { Avatar } from '../../ui/Avatar'
@@ -37,7 +38,9 @@ function momentText(t?: string) {
   return kept.join(' · ')
 }
 
-function Viewer({ stories, start, onClose }: { stories: Story[]; start: number; onClose: () => void }) {
+function Viewer({ stories, start, onClose, onDelete }: { stories: Story[]; start: number; onClose: () => void; onDelete: (id: string) => Promise<void> }) {
+  const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [s, setS] = useState(start)
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -126,10 +129,20 @@ function Viewer({ stories, start, onClose }: { stories: Story[]; start: number; 
           <span className="bn-mv__time">{relativeTime(item.raw.created_at)}</span>
           <span className="bn-mv__ctrls">
             <button type="button" aria-label={paused ? 'Lire' : 'Pause'} title={paused ? 'Lire' : 'Pause'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setPaused((p) => !p)}>{paused ? <Play size={18} /> : <Pause size={18} />}</button>
+            {story.mine ? <button type="button" aria-label="Supprimer ce Moment" title="Supprimer ce Moment" onPointerDown={(e) => e.stopPropagation()} onClick={() => { setPaused(true); setConfirming(true) }}><Trash2 size={18} /></button> : null}
             {isVideo ? <button type="button" aria-label={muted ? 'Activer le son' : 'Couper le son'} title={muted ? 'Activer le son' : 'Couper le son'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setMuted((m) => !m)}>{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button> : null}
           </span>
         </header>
         {item.media && momentText(item.text) ? <MomentCaption key={item.id} text={momentText(item.text)} onToggle={setPaused} /> : null}
+        {confirming ? (
+          <div className="bn-mv__confirm" role="alertdialog" aria-label="Supprimer ce Moment ?" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+            <p><strong>Supprimer ce Moment ?</strong><span>Il disparaîtra pour tout le monde. Cette action est définitive.</span></p>
+            <div>
+              <button type="button" onClick={() => { setConfirming(false); setPaused(false) }}>Annuler</button>
+              <button type="button" className="is-danger" disabled={deleting} onClick={() => { setDeleting(true); onDelete(item.id).finally(() => setDeleting(false)) }}>{deleting ? 'Suppression…' : 'Supprimer'}</button>
+            </div>
+          </div>
+        ) : null}
         <button type="button" className="bn-mv__tap is-left" aria-hidden="true" tabIndex={-1} onClick={() => go(-1)} />
         <button type="button" className="bn-mv__tap is-right" aria-hidden="true" tabIndex={-1} onClick={() => go(1)} />
       </div>
@@ -173,7 +186,16 @@ export function LiveMoments() {
         const idx = viewerList.findIndex((s) => s.person.id === m.person.id || (s.mine && m.person.id === me.id))
         if (idx >= 0) setOpen(idx)
       }} />
-      {open !== null ? <Viewer stories={viewerList} start={open} onClose={() => { setOpen(null); q.setData((d) => (d ? [...d] : d)) }} /> : null}
+      {open !== null ? <Viewer stories={viewerList} start={open} onClose={() => { setOpen(null); q.setData((d) => (d ? [...d] : d)) }}
+        onDelete={async (id) => {
+          try {
+            await deletePost(id)
+            setOpen(null)
+            q.setData((d) => (d || []).filter((p) => p.id !== id))
+            invalidate('profile-posts:')
+            toast('Moment supprimé')
+          } catch (e) { toast(e instanceof Error ? e.message : 'Suppression impossible') }
+        }} /> : null}
     </>
   )
 }

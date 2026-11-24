@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { currentUser } from '../data/people'
 import { useUnread } from '../lib/unread'
+import { UnreadBadge } from '../ui/UnreadBadge'
 import { Avatar } from '../ui/Avatar'
 import { Icon } from '../ui/Icon'
 import { useStored } from '../lib/store'
@@ -105,7 +106,7 @@ export function Navigation({ active }: { active: Section; tone?: NavTone }) {
             >
               <span style={{ position: 'relative', display: 'inline-flex' }}>
                 <Icon icon={d.icon} size={22} className="bn-nav__icon" />
-                {(d.id === 'messages' && unread.messages) || (d.id === 'notifications' && unread.notifications) ? <span className="bn-unread-dot" aria-label="Non lu" /> : null}
+                <UnreadBadge count={d.id === 'messages' ? unread.messages : d.id === 'notifications' ? unread.notifications : 0} />
               </span>
               <span className="bn-nav__label">{d.label}</span>
             </Link>
@@ -160,7 +161,7 @@ export function MobileTabBar({ active }: { active: Section }) {
         >
           <span style={{ position: 'relative', display: 'inline-flex' }}>
             <Icon icon={d.icon} size={24} />
-            {d.id === 'messages' && unread.messages ? <span className="bn-unread-dot" aria-label="Non lu" /> : null}
+            <UnreadBadge count={d.id === 'messages' ? unread.messages : d.id === 'notifications' ? unread.notifications : 0} />
           </span>
         </Link>
       ))}

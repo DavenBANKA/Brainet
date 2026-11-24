@@ -10,7 +10,7 @@ import { currentUser } from '../../data/people'
 import type { Comment } from '../../data/feed'
 import { IconButton } from '../../ui/IconButton'
 import { useApi } from '../../lib/useApi'
-import { addComment, deleteComment, fetchComments, fetchPost, myId } from '../../lib/brainet'
+import { isMe, addComment, deleteComment, fetchComments, fetchPost } from '../../lib/brainet'
 
 /** W-017 — Détail d’une publication avec la discussion à droite. */
 export function PostDetail() {
@@ -44,7 +44,7 @@ function LivePostDetail({ id }: { id: string }) {
             <CommentItem
               key={c.id}
               comment={c}
-              onDelete={c.author.id === myId() ? () => void deleteComment(id, c.id).then(() => comments.setData((l) => (l || []).filter((x) => x.id !== c.id))).catch((e) => toast(e?.message || 'Suppression impossible')) : undefined}
+              onDelete={isMe(c.author.id) ? () => void deleteComment(id, c.id).then(() => comments.setData((l) => (l || []).filter((x) => x.id !== c.id))).catch((e) => toast(e?.message || 'Suppression impossible')) : undefined}
             />
           ))}
           <div className="bn-discussion__spacer" />

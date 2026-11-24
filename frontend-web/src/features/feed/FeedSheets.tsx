@@ -10,7 +10,7 @@ import { Icon } from '../../ui/Icon'
 import { CommentComposer, CommentItem } from '../comments/Comments'
 import { useFeedState } from './feedState'
 import { useApi } from '../../lib/useApi'
-import { addComment, deleteComment, fetchComments, myId } from '../../lib/brainet'
+import { isMe, addComment, deleteComment, fetchComments } from '../../lib/brainet'
 
 /** W-018 Commentaires · W-019 Réponses (thread ouvert). */
 /** Commentaires réels d'une publication (API). */
@@ -45,7 +45,7 @@ function LiveCommentsSheet({ postId, onClose, onCount }: { postId: string; onClo
       ) : !list.length ? (
         <div className="bn-sheet-state" role="status"><p className="bn-sheet-state__title">Aucun commentaire pour le moment</p><p className="bn-sheet-state__text">Soyez la première personne à réagir.</p></div>
       ) : (
-        list.map((c) => <CommentItem key={c.id} comment={c} onDelete={c.author.id === myId() ? () => void remove(c.id) : undefined} />)
+        list.map((c) => <CommentItem key={c.id} comment={c} onDelete={isMe(c.author.id) ? () => void remove(c.id) : undefined} />)
       )}
     </BottomSheet>
   )

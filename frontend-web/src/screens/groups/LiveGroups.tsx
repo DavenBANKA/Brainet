@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useApi, invalidate } from '../../lib/useApi'
-import { myId, relativeTime, searchUsers, toPerson, type ApiAuthor } from '../../lib/brainet'
+import { isMe, myId, relativeTime, searchUsers, toPerson, type ApiAuthor } from '../../lib/brainet'
 import { copyText, toast } from '../../lib/store'
 import { Btn, HeaderButton, SettingRow, Tabs, Title, Workspace } from '../../features/profile/ProfileParts'
 import '../../features/profile/profile.css'
@@ -188,7 +188,6 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
   }
   if (g.loading) return <State title="Chargement…" />
   if (g.error || !g.data) return <State title="Ce groupe est introuvable ou privé" text={err(g.error, '')} retry={g.refresh} />
-  const me = myId()
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 220px)' }}>
       <button type="button" style={{ ...rowStyle, borderBottom: '1px solid var(--etat-selection)', borderRadius: 0 }} onClick={() => navigate(`${base(kind)}/${id}/infos`)}>
@@ -200,7 +199,7 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
             : feed.error ? <State title="Les messages n’ont pas pu être chargés" retry={feed.refresh} />
               : !posts.length ? <p className="bn-pro-note">Aucun message pour l’instant. Lancez la discussion.</p>
                 : posts.map((p) => {
-                  const mine = String(p.author_id) === me || String(p.student_author?.id) === me
+                  const mine = isMe(p.author_id) || isMe(p.student_author?.id)
                   const author = p.student_author ? toPerson(p.student_author, p.author_id) : toPerson({ name: p.org_author?.name || 'Organisation', avatar_url: p.org_author?.logo_url } as ApiAuthor, p.author_id)
                   return (
                     <div key={p.id} style={{ display: 'flex', gap: 8, justifyContent: mine ? 'flex-end' : 'flex-start', margin: '6px 0' }}>
@@ -239,7 +238,7 @@ function AddMember({ id, onAdded }: { id: string; onAdded: () => void }) {
         <span className="bn-pro-field__label">Ajouter un membre</span>
         <input className="bn-pro-field__input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom d’un membre" />
       </label>
-      {term.length >= 2 && people.data ? people.data.filter((p) => p.id !== myId()).slice(0, 6).map((p) => (
+      {term.length >= 2 && people.data ? people.data.filter((p) => !isMe(p.id)).slice(0, 6).map((p) => (
         <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 0' }}>
           <Avatar person={p} size={36} />
           <span style={{ flex: 1 }}>{p.name} <span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>@{p.handle}</span></span>
@@ -286,7 +285,7 @@ function InfoView({ id, kind }: { id: string; kind: GroupKind }) {
         <div className="bn-pro-members">
           {(members.data || []).map((m) => {
             const p = toPerson(m.member, m.member.id)
-            const canRemove = manager && m.role !== 'owner' && p.id !== myId()
+            const canRemove = manager && m.role !== 'owner' && !isMe(p.id)
             return (
               <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 0' }}>
                 <button type="button" style={{ ...rowStyle, padding: 0 }} onClick={() => navigate(`/u/${p.handle}`)}>

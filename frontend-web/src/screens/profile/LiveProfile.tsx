@@ -10,7 +10,7 @@ import { appUrl, copyText, toast } from '../../lib/store'
 import { useApi, invalidate } from '../../lib/useApi'
 import { useMe, refreshMe } from '../../lib/session'
 import { api } from '../../lib/api'
-import {
+import { isMe,
   blockUser, fetchFeed, fetchFollowers, fetchFollowing, fetchNotifications, fetchProfile, fetchRelationship, markAllNotificationsRead,
   openConversation, relativeTime, reportContent, toPerson, toggleFollow, unblockUser, updateProfile, uploadFile, type FeedPost, type Relationship,
 } from '../../lib/brainet'
@@ -203,7 +203,7 @@ function Relations({ userId, following, own }: { userId: string; following?: boo
 export function PersonRow({ person, initiallyFollowing, onOpen, extra, sub }: { person: Person; initiallyFollowing?: boolean; onOpen?: () => void; extra?: { label: string; run: () => Promise<void> }; sub?: string }) {
   const { me } = useMe()
   const [following, setFollowing] = useState(Boolean(initiallyFollowing))
-  const self = me?.id === person.id
+  const self = isMe(person.id) || (Boolean(me?.id) && me?.id === person.id)
   return (
     <div className="bn-pro-member">
       <button type="button" onClick={onOpen} style={{ all: 'unset', cursor: 'pointer', display: 'contents' }} aria-label={`Voir le profil de ${person.name}`}>
@@ -401,7 +401,7 @@ const asideText: Record<View, string> = {
 export function LiveProfile({ view }: { view: View }) {
   const navigate = useNavigate()
   const { id, me, handle, lookupError, lookupLoading } = useSubject(view)
-  const own = view === 'me' || (Boolean(me?.id) && id === me?.id)
+  const own = view === 'me' || isMe(id) || (Boolean(me?.username) && handle === me?.username)
   const shownHandle = own ? me?.username || '' : handle || ''
   const header = useMemo(() => {
     switch (view) {

@@ -77,6 +77,17 @@ export function myId(): string {
   return String(u?.id || '')
 }
 
+/**
+ * Vrai si `id` désigne le membre connecté. Un membre Google est identifié par son uid Firebase
+ * dans la session, mais par son uuid dans `students.id` (profils, auteurs, abonnés…).
+ */
+export function isMe(id: unknown): boolean {
+  if (id == null || id === '') return false
+  const k = String(id)
+  const me = cachedMe() as (Me & { uid?: string | null }) | null
+  return k === myId() || (Boolean(me?.id) && k === String(me!.id)) || (Boolean(me?.uid) && k === String(me!.uid))
+}
+
 export async function fetchMe(): Promise<Me> {
   const me = await api<Me>('/me')
   const stored = getSessionUser()
@@ -180,7 +191,7 @@ export function toPost(p: ApiPost): FeedPost {
     likes,
     bookmarked: Boolean(p.is_bookmarked),
     mediaKind: kind,
-    mine: Boolean(me) && (p.author_id === me || p.author?.id === me || p.author?.uid === me),
+    mine: Boolean(me) && (isMe(p.author_id) || isMe(p.author?.id) || isMe(p.author?.uid)),
   }
 }
 

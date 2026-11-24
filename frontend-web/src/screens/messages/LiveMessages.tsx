@@ -3,8 +3,8 @@ import { ArrowLeft, Paperclip, Plus, Send, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
-import {
-  fetchConversations, fetchMessages, mediaUrl, myId, openConversation, relativeTime, searchUsers, sendMessage, toPerson,
+import { isMe,
+  fetchConversations, fetchMessages, mediaUrl, openConversation, relativeTime, searchUsers, sendMessage, toPerson,
   uploadFile, type ApiConversation, type ApiMessage,
 } from '../../lib/brainet'
 import { toast } from '../../lib/store'
@@ -65,7 +65,7 @@ function ConversationRow({ c, onOpen }: { c: ApiConversation; onOpen: () => void
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontWeight: unread ? 700 : 600 }}>{person.name}</span>
         <span style={{ display: 'block', color: 'var(--texte-secondaire)', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {last?.sender_id === myId() ? 'Vous : ' : ''}{preview}
+          {isMe(last?.sender_id) ? 'Vous : ' : ''}{preview}
         </span>
       </span>
       <span style={{ color: 'var(--texte-discret)', fontSize: 12 }}>{last?.created_at || c.last_message_at ? relativeTime((last?.created_at || c.last_message_at)!) : ''}</span>
@@ -94,7 +94,7 @@ function NewMessage() {
         <input className="bn-pro-field__input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom d’un membre" />
       </label>
       {term.length < 2 ? <p className="bn-pro-note">Saisissez au moins 2 lettres.</p> : people.loading ? <p className="bn-pro-note">Recherche…</p> : !people.data?.length ? <p className="bn-pro-note">Aucun membre trouvé.</p> : (
-        people.data.filter((p) => p.id !== myId()).map((p) => (
+        people.data.filter((p) => !isMe(p.id)).map((p) => (
           <button key={p.id} type="button" style={rowStyle} onClick={() => void start(p.id)}>
             <Avatar person={p} size={40} />
             <span><span style={{ display: 'block', fontWeight: 600 }}>{p.name}</span><span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>@{p.handle}</span></span>
@@ -172,7 +172,7 @@ function Chat({ id }: { id: string }) {
       <div style={{ flex: 1, padding: '12px 0' }} aria-live="polite">
         {msgs.loading ? <State title="Chargement des messages…" /> : msgs.error ? <State title="Les messages n’ont pas pu être chargés" retry={msgs.refresh} /> : !msgs.data?.length ? (
           <p className="bn-pro-note">Aucun message pour l’instant. Dites bonjour 👋</p>
-        ) : msgs.data.map((m) => <Bubble key={m.id} m={m} mine={m.sender_id === myId()} />)}
+        ) : msgs.data.map((m) => <Bubble key={m.id} m={m} mine={isMe(m.sender_id)} />)}
         <div ref={end} />
       </div>
       {conv?.blockedByMe ? <p className="bn-pro-note">Vous avez bloqué cette conversation.</p> : (

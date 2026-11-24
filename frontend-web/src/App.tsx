@@ -26,10 +26,9 @@ const PostDetail = lazyRoute(() => import('./screens/home/PostDetail').then((m) 
 const Help = lazyRoute(() => import('./screens/help/Help').then((m) => ({ default: m.Help })))
 const Account = lazyRoute(() => import('./screens/account/Account').then((m) => ({ default: m.Account })))
 const Badge = lazyRoute(() => import('./screens/badge/Badge').then((m) => ({ default: m.Badge })))
-const Explore = lazyRoute(() => import('./screens/explore/Explore').then((m) => ({ default: m.Explore })))
+const LiveExplore = lazyRoute(() => import('./screens/explore/LiveExplore').then((m) => ({ default: m.LiveExplore })))
 const Reels = lazyRoute(() => import('./screens/reels/Reels').then((m) => ({ default: m.Reels })))
-const Messages = lazyRoute(() => import('./screens/messages/Messages').then((m) => ({ default: m.Messages })))
-const MessageViewer = lazyRoute(() => import('./screens/messages/MessageViewer').then((m) => ({ default: m.MessageViewer })))
+const LiveMessages = lazyRoute(() => import('./screens/messages/LiveMessages').then((m) => ({ default: m.LiveMessages })))
 const Combine = lazyRoute(() => import('./screens/combine/Combine').then((m) => ({ default: m.Combine })))
 const LiveProfile = lazyRoute(() => import('./screens/profile/LiveProfile').then((m) => ({ default: m.LiveProfile })))
 const Settings = lazyRoute(() => import('./screens/settings/Settings').then((m) => ({ default: m.Settings })))
@@ -38,7 +37,6 @@ const Referral = lazyRoute(() => import('./screens/referral/Referral').then((m) 
 const Create = lazyRoute(() => import('./screens/create/Create').then((m) => ({ default: m.Create })))
 const Groups = lazyRoute(() => import('./screens/groups/Groups').then((m) => ({ default: m.Groups })))
 const Communities = lazyRoute(() => import('./screens/communities/Communities').then((m) => ({ default: m.Communities })))
-const ExploreSearchRoute = lazyRoute(() => import('./screens/explore/routes').then((m) => ({ default: m.ExploreSearchRoute })))
 const ScreenIndex = lazyRoute(() => import('./screens/ScreenPreview').then((m) => ({ default: m.ScreenIndex })), false)
 const ScreenPreview = lazyRoute(() => import('./screens/ScreenPreview').then((m) => ({ default: m.ScreenPreview })), false)
 
@@ -77,21 +75,20 @@ export default function App() {
       {/* 2. Application connectée — un écran Figma par route */}
       <Route path="/home" element={<Private><HomeFeed /></Private>} />
       <Route path="/publication/:id" element={<Private><PostDetail /></Private>} />
-      <Route path="/explore" element={<Private><Explore /></Private>} />
-      <Route path="/explore/recherche" element={<Private><ExploreSearchRoute /></Private>} />
+      <Route path="/explore" element={<Private><LiveExplore /></Private>} />
+      <Route path="/explore/recherche" element={<Private><LiveExplore /></Private>} />
       <Route path="/u/:handle" element={<Private><LiveProfile view="other" /></Private>} />
       <Route path="/u/:handle/abonnes" element={<Private><LiveProfile view="followers" /></Private>} />
       <Route path="/u/:handle/abonnements" element={<Private><LiveProfile view="following" /></Private>} />
       <Route path="/u/:handle/options" element={<Private><LiveProfile view="options" /></Private>} />
       <Route path="/reels" element={<Private><Reels /></Private>} />
-      <Route path="/messages" element={<Private><Messages /></Private>} />
-      <Route path="/messages/conversations" element={<Private><Messages view="list" /></Private>} />
-      <Route path="/messages/nouveau" element={<Private><Messages view="new" /></Private>} />
-      <Route path="/messages/conversations/:id" element={<Private><Messages view="chat" /></Private>} />
-      <Route path="/messages/conversations/:id/piece-jointe" element={<Private><Messages view="attachment" /></Private>} />
-      <Route path="/messages/conversations/:id/vocal" element={<Private><Messages view="voice" /></Private>} />
-      <Route path="/messages/conversations/:id/media" element={<Private><MessageViewer /></Private>} />
-      <Route path="/messages/groupes" element={<Private><Groups /></Private>} />
+      <Route path="/messages" element={<Private><LiveMessages view="list" /></Private>} />
+      <Route path="/messages/conversations" element={<Private><LiveMessages view="list" /></Private>} />
+      <Route path="/messages/nouveau" element={<Private><LiveMessages view="new" /></Private>} />
+      <Route path="/messages/conversations/:id" element={<Private><LiveMessages view="chat" /></Private>} />
+      <Route path="/messages/conversations/:id/piece-jointe" element={<Private><LiveMessages view="chat" /></Private>} />
+      <Route path="/messages/conversations/:id/vocal" element={<Private><LiveMessages view="chat" /></Private>} />
+            <Route path="/messages/groupes" element={<Private><Groups /></Private>} />
       <Route path="/messages/groupes/nouveau" element={<Private><Groups view="create" /></Private>} />
       <Route path="/messages/groupes/:id" element={<Private><Groups view="chat" /></Private>} />
       <Route path="/messages/groupes/:id/infos" element={<Private><Groups view="info" /></Private>} />

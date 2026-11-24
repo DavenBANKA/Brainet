@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { byStudentKey } from '../platform/identity.js';
 import { getPgPool } from '../config/dbPool.js';
 import { normalizeUuid } from '../config/brainetOrg.js';
 
@@ -622,181 +623,100 @@ export const studentService = {
   // --- GESTION DES GROUPES & NOTIFICATIONS ---
 
   // Récupérer les notifications d'un étudiant
+  /** Toutes les clés d'un membre (id interne et uid Firebase) : les notifications peuvent être rangées sous l'une ou l'autre. */
+  async _notifKeys(studentId) {
+    const keys = new Set([String(studentId)]);
+    try {
+      const { data } = await byStudentKey(supabase.from('students').select('id, uid'), studentId).maybeSingle();
+      if (data?.id) keys.add(String(data.id));
+      if (data?.uid) keys.add(String(data.uid));
+    } catch { /* clé seule */ }
+    return [...keys];
+  },
+
   async getNotifications(studentId) {
     try {
+      const keys = await this._notifKeys(studentId);
       const { data: notifications, error } = await supabase
         .from('student_notifications')
         .select('*')
-        .eq('student_id', studentId)
-        .order('created_at', { ascending: false });
-
+        .in('student_id', keys)
+        .order('created_at', { ascending: false })
+        .limit(150);
       if (error) {
         if (error.code === 'PGRST204') return [];
         throw error;
       }
+      if (!notifications?.length) return [];
 
-      if (!notifications || notifications.length === 0) return [];
-
-      const orgIds = [...new Set(notifications.map(n => n.organization_id).filter(Boolean))];
-      const groupIds = [...new Set(notifications.map(n => n.group_id).filter(Boolean))];
-      // Récupérer les avatars des expéditeurs
-      const senderIds = [...new Set(notifications.map(n => n.sender_id).filter(Boolean))];
-
-      let orgs = [], groups = [], senders = [];
-
-      if (orgIds.length > 0) {
-        const { data } = await supabase.from('organizations').select('id, name, avatar_url').in('id', orgIds);
-        if (data) orgs = data;
-      }
-
-      if (groupIds.length > 0) {
-        const { data } = await supabase.from('organization_groups').select('id, name').in('id', groupIds);
-        if (data) groups = data;
-      }
-
-      // Enrichir avec les avatars des expéditeurs (étudiants)
-      if (senderIds.length > 0) {
-        const { data: byUid } = await supabase
-          .from('students')
-          .select('uid, id, first_name, last_name, avatar_url')
-          .in('uid', senderIds);
-        if (byUid) senders.push(...byUid);
-
-        // Aussi chercher par id pour les anciens enregistrements
-        const missingIds = senderIds.filter(sid => !senders.find(s => s.uid === sid));
-        if (missingIds.length > 0) {
-          const { data: byId } = await supabase
-            .from('students')
-            .select('uid, id, first_name, last_name, avatar_url')
-            .in('id', missingIds);
-          if (byId) senders.push(...byId);
+      // Auteurs des actions (actor_id = id interne ou uid).
+      const actorIds = [...new Set(notifications.map((n) => n.actor_id).filter(Boolean).map(String))];
+      const actors = new Map();
+      if (actorIds.length) {
+        const uuids = actorIds.filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+        const rows = [];
+        const { data: byUid } = await supabase.from('students').select('id, uid, first_name, last_name, username, avatar_url, is_verified').in('uid', actorIds);
+        rows.push(...(byUid || []));
+        if (uuids.length) {
+          const { data: byId } = await supabase.from('students').select('id, uid, first_name, last_name, username, avatar_url, is_verified').in('id', uuids);
+          rows.push(...(byId || []));
+        }
+        for (const r of rows) {
+          const actor = { id: r.id, uid: r.uid, first_name: r.first_name, last_name: r.last_name, username: r.username, avatar_url: r.avatar_url, is_verified: r.is_verified, name: `${r.first_name || ''} ${r.last_name || ''}`.trim() };
+          actors.set(String(r.id), actor);
+          if (r.uid) actors.set(String(r.uid), actor);
         }
       }
+      const groupIds = [...new Set(notifications.map((n) => n.group_id || (n.resource_type === 'group' ? n.resource_id : null)).filter(Boolean))];
+      const groups = new Map();
+      if (groupIds.length) {
+        const { data } = await supabase.from('organization_groups').select('id, name, type').in('id', groupIds);
+        for (const g of data || []) groups.set(String(g.id), g);
+      }
 
-      return notifications.map(n => {
-        const sender = senders.find(s => s.uid === n.sender_id || s.id === n.sender_id);
-        return {
-          ...n,
-          organization: orgs.find(o => String(o.id) === String(n.organization_id)) || null,
-          group: groups.find(g => String(g.id) === String(n.group_id)) || null,
-          sender_name: sender ? `${sender.first_name || ''} ${sender.last_name || ''}`.trim() : (n.sender_name || null),
-          sender_avatar: sender?.avatar_url || null
-        };
+      return notifications.map((n) => {
+        const actor = n.actor_id ? actors.get(String(n.actor_id)) || null : null;
+        const gid = n.group_id || (n.resource_type === 'group' ? n.resource_id : null);
+        const group = gid ? groups.get(String(gid)) || null : null;
+        const data = {};
+        let link = null;
+        if (n.resource_type === 'post' && n.resource_id) { data.postId = n.resource_id; link = `/publication/${n.resource_id}`; }
+        else if (n.resource_type === 'conversation' && n.resource_id) { data.conversationId = n.resource_id; link = `/messages/conversations/${n.resource_id}`; }
+        else if (group) link = `${group.type === 'closed' ? '/messages/groupes' : '/messages/communautes'}/${group.id}`;
+        else if (actor && /follow/.test(n.type || '')) link = actor.username ? `/u/${actor.username}` : null;
+        return { ...n, is_read: Boolean(n.read), actor, group, data, link };
       });
     } catch (e) {
-      console.warn("Notifications table could not be fetched (maybe missing):", e.message);
+      console.warn('Notifications could not be fetched:', e.message);
       return [];
     }
   },
 
-  // Marquer une notification comme lue
   async markNotificationRead(studentId, notificationId) {
-    try {
-      if (!studentId || !notificationId) return true;
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
-      let targetId = studentId;
-
-      if (!isUuid) {
-        const { data: student } = await supabase
-          .from('students')
-          .select('id')
-          .eq('uid', studentId)
-          .maybeSingle();
-
-        if (student?.id) {
-          targetId = student.id;
-        } else {
-          return true;
-        }
-      }
-
-      await supabase
-        .from('student_notifications')
-        .update({ read: true })
-        .eq('id', notificationId)
-        .eq('student_id', targetId);
-
-      return true;
-    } catch (e) {
-      console.error('[Notifications] markRead Error:', e.message);
-      return true;
-    }
+    const keys = await this._notifKeys(studentId);
+    await supabase.from('student_notifications').update({ read: true }).eq('id', notificationId).in('student_id', keys);
+    return true;
   },
 
   async markAllNotificationsRead(studentId) {
-    try {
-      if (!studentId) return true;
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
-      let targetId = studentId;
-
-      if (!isUuid) {
-        const { data: student } = await supabase
-          .from('students')
-          .select('id')
-          .eq('uid', studentId)
-          .maybeSingle();
-
-        if (student?.id) {
-          targetId = student.id;
-        } else {
-          return true;
-        }
-      }
-
-      await supabase
-        .from('student_notifications')
-        .update({ read: true })
-        .eq('student_id', targetId)
-        .eq('read', false);
-
-      return true;
-    } catch (e) {
-      console.error('[Notifications] markAllRead Error:', e.message);
-      return true;
-    }
+    if (!studentId) return true;
+    const keys = await this._notifKeys(studentId);
+    await supabase.from('student_notifications').update({ read: true }).in('student_id', keys).eq('read', false);
+    return true;
   },
 
   async deleteNotification(studentId, notificationId) {
-    const { error } = await supabase
-      .from('student_notifications')
-      .delete()
-      .eq('id', notificationId)
-      .eq('student_id', studentId);
-
+    const keys = await this._notifKeys(studentId);
+    const { error } = await supabase.from('student_notifications').delete().eq('id', notificationId).in('student_id', keys);
     if (error) throw error;
     return true;
   },
 
   async deleteAllNotifications(studentId) {
-    try {
-      if (!studentId) return true;
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
-      let targetId = studentId;
-
-      if (!isUuid) {
-        const { data: student } = await supabase
-          .from('students')
-          .select('id')
-          .eq('uid', studentId)
-          .maybeSingle();
-
-        if (student?.id) {
-          targetId = student.id;
-        } else {
-          return true;
-        }
-      }
-
-      await supabase
-        .from('student_notifications')
-        .delete()
-        .eq('student_id', targetId);
-
-      return true;
-    } catch (e) {
-      console.error('[Notifications] deleteAll Error:', e.message);
-      return true;
-    }
+    if (!studentId) return true;
+    const keys = await this._notifKeys(studentId);
+    await supabase.from('student_notifications').delete().in('student_id', keys);
+    return true;
   },
 
   // Rejoindre une organisation via code d'accès

@@ -55,8 +55,9 @@ router.post('/invite/:token/join', handler(async (req) => {
   if (g.archived_at) throw httpError(410, 'Ce groupe est archivé.');
   const { role, status } = await roleIn(g, req.member);
   if (role) return { joined: true, status: 'active', group: groupOut(g, { myRole: role }) };
-  // Adhésion « sur validation » : le lien crée une demande que l'administrateur accepte.
-  if (g.join_policy === 'approval') {
+  // Groupe privé « sur validation » : le lien crée une demande que l'administrateur accepte.
+  // (Communauté : un lien d'invitation vaut accord des responsables, l'entrée est directe.)
+  if (g.type === 'closed' && g.join_policy === 'approval') {
     if (status !== 'pending') await addMember(g.id, req.member.id, 'member', 'pending');
     return { joined: false, status: 'pending', group: groupOut(g, { myStatus: 'pending' }) };
   }

@@ -1,3 +1,4 @@
+import { myId } from '../../lib/brainet'
 import { Copy, Ellipsis, Flag, Smile, Trash2 } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { copyText, toast } from '../../lib/store'
@@ -11,7 +12,7 @@ import './comments.css'
 /** « Brainet Social / Commentaire » et « Réponse » (retrait de 40 px). */
 export function CommentItem({ comment, onDelete }: { comment: Comment; onDelete?: () => void }) {
   const [menu, setMenu] = useState(false)
-  const own = comment.author.id === currentUser.id
+  const own = comment.author.id === myId() || comment.author.id === currentUser.id
   return (
     <div className={'bn-comment' + (comment.reply ? ' is-reply' : '')} style={{ position: 'relative' }}>
       <Avatar person={comment.author} size={32} />

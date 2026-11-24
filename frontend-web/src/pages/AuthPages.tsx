@@ -4,7 +4,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthShell } from '../components/AuthShell'
 import { Check, Field, PasswordField, PrimaryButton, SecondaryButton, TextButton } from '../components/Form'
 import { api, clearSession, persistSession } from '../lib/api'
-import { DEMO_TOKEN, demoLogin, demoMode } from '../lib/demo'
+import { useMe } from '../lib/session'
+import { fetchMe, savePersonal, updateProfile } from '../lib/brainet'
+import { TurnstileBox } from '../components/Turnstile'
+import { turnstileHeader } from '../lib/turnstile'
 import { logoOfficiel } from '../lib/brandAssets'
 
 type AsyncState = 'idle' | 'loading' | 'success' | 'error'
@@ -31,9 +34,7 @@ export function LaunchPage() {
     }, 2200)
     const requestTimer = window.setTimeout(() => controller.abort(), 1700)
 
-    if (demoMode) {
-      if (token === DEMO_TOKEN) nextPage = '/home'
-    } else if (token && navigator.onLine) {
+    if (token && navigator.onLine) {
       api('/auth/me', { token, signal: controller.signal, suppressAuthEvent: true })
         .then(() => { nextPage = '/home' })
         .catch((error) => {
@@ -79,16 +80,11 @@ export function LoginPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setStatus('loading'); setError('')
     const data = new FormData(event.currentTarget)
-    if (demoMode) {
-      if (await demoLogin(String(data.get('email') || ''), String(data.get('password') || ''))) {
-        persistSession(DEMO_TOKEN, { id: 'demo', firstName: 'Camille', lastName: 'Laurent', email: String(data.get('email')) }); setStatus('success'); navigate('/home')
-      } else { setStatus('error'); setError('E-mail ou mot de passe incorrect.') }
-      return
-    }
     try {
-      const result = await api<{ token: string; student: { id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/login', { method: 'POST', body: JSON.stringify({ email: data.get('email'), password: data.get('password') }) })
-      persistSession(result.token, result.student); setStatus('success'); navigate('/home')
-    } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Connexion impossible.') }
+      const result = await api<{ token: string; student: { id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/login', { method: 'POST', headers: turnstileHeader(), body: JSON.stringify({ email: data.get('email'), password: data.get('password') }) })
+      persistSession(result.token, result.student); await fetchMe().catch(() => undefined); setStatus('success')
+      navigate(new URLSearchParams(window.location.search).get('returnTo') || '/home')
+    } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Connexion impossible.'); window.turnstile?.reset?.() }
   }
   return (
     <AuthShell narrow tight>
@@ -100,6 +96,7 @@ export function LoginPage() {
         </div>
         <Check checked={remember} onChange={setRemember}>Rester connecté sur cet appareil</Check>
         <Link className="auth-link" to="/forgot-password">Mot de passe oublié ?</Link>
+        <TurnstileBox />
         {error && <Feedback tone="error">{error}</Feedback>}
         <PrimaryButton disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Se connecter</PrimaryButton>
         <p className="auth-or">ou</p>
@@ -142,6 +139,7 @@ export function RegisterPage() {
           <PasswordField label="Confirmer le mot de passe" name="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="Saisissez-le à nouveau" required />
         </div>
         <details className="auth-referral"><summary>J’ai un code de parrainage</summary><Field label="Code de parrainage" name="referralCode" placeholder="Saisissez votre code" /></details>
+        <TurnstileBox field="turnstileToken" />
         <Check checked={accepted} onChange={setAccepted}>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</Check>
         {error && <Feedback tone="error">{error}</Feedback>}
         <PrimaryButton disabled={loading || !canSubmit}>Créer mon compte</PrimaryButton>
@@ -176,9 +174,13 @@ export function OnboardingPage() {
     try {
       const result = await api<{ token: string; student: { id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ ...registration, ...profile }),
+        headers: turnstileHeader(registration.turnstileToken),
+        body: JSON.stringify({ email: registration.email, password: registration.password, referralCode: registration.referralCode || undefined, ...profile }),
       })
       persistSession(result.token, result.student)
+      sessionStorage.removeItem('brainet_registration')
+      await savePersonal({ birthDate }).catch(() => undefined)
+      await fetchMe().catch(() => undefined)
       sessionStorage.setItem('brainet_profile', JSON.stringify(profile))
       setStatus('success')
       navigate('/terms')
@@ -224,7 +226,10 @@ export function TermsPage() {
   )
 }
 
+const initialsOf = (name?: string | null) => (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')
+
 export function UsernamePage() {
+  const { me } = useMe()
   const navigate = useNavigate(); const [username, setUsername] = useState(''); const formatValid = /^[a-z0-9._]{3,24}$/i.test(username)
   const [availability, setAvailability] = useState<'idle' | 'checking' | 'available' | 'taken' | 'error'>('idle')
   useEffect(() => {
@@ -244,9 +249,13 @@ export function UsernamePage() {
   return (
     <AuthShell step={3}>
       <Title subtitle="Choisissez un pseudo unique pour votre profil Brainet.">Comment vous retrouver ?</Title>
-      <form onSubmit={(event) => { event.preventDefault(); if (valid) { sessionStorage.setItem('brainet_username', username); navigate('/welcome-final') } }}>
+      <form onSubmit={async (event) => {
+        event.preventDefault(); if (!valid) return
+        try { await updateProfile({ username }); await fetchMe(); navigate('/welcome-final') }
+        catch (reason) { setAvailability(reason instanceof Error && /existe/.test(reason.message) ? 'taken' : 'error') }
+      }}>
         <Field label="Pseudo" name="username" prefix="@" value={username} onChange={(event) => setUsername(event.target.value.replace(/\s/g, '').toLowerCase())} placeholder="votre.pseudo" error={usernameError} hint={usernameHint} required />
-        <div className="auth-preview"><div className="auth-avatar">CL</div><div><p className="auth-preview__name">Camille Laurent</p><p className="auth-preview__handle">@{username || 'votre.pseudo'}</p></div></div>
+        <div className="auth-preview"><div className="auth-avatar">{initialsOf(me?.name)}</div><div><p className="auth-preview__name">{me?.name || 'Votre nom'}</p><p className="auth-preview__handle">@{username || 'votre.pseudo'}</p></div></div>
         <PrimaryButton disabled={!valid}>Continuer</PrimaryButton>
       </form>
     </AuthShell>
@@ -281,25 +290,25 @@ export function VerificationPage() {
   async function sendVerification() {
     setStatus('loading'); setError('')
     try {
-      await api('/referrals/email-verification/request', { method: 'POST', token: localStorage.getItem('brainet_token') || '' })
+      await api('/auth/email/verify/send', { method: 'POST', body: '{}' })
       setSent(true); setStatus('success')
     } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Envoi impossible.') }
   }
   return (
     <AuthShell>
       <Title subtitle="Nous vous enverrons un lien pour confirmer votre adresse.">Vérifiez votre adresse e-mail</Title>
-      <p className="auth-email">{user.email || 'camille.laurent@example.com'}</p>
+      <p className="auth-email">{user.email || ''}</p>
       {sent && <Feedback tone="success">E-mail envoyé. Consultez votre boîte de réception.</Feedback>}
       <div className="auth-group auth-group--12">
         {sent ? (
           <>
-            <PrimaryButton onClick={() => navigate('/verify-email/result?status=success')}>J’ai vérifié mon adresse</PrimaryButton>
+            <PrimaryButton onClick={() => navigate('/home')}>Continuer vers Brainet</PrimaryButton>
             <SecondaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Renvoyer l’e-mail</SecondaryButton>
           </>
         ) : (
           <>
             <PrimaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Envoyer le lien de vérification</PrimaryButton>
-            <TextButton>Modifier mon adresse e-mail</TextButton>
+            <TextButton onClick={() => navigate('/home')}>Plus tard</TextButton>
           </>
         )}
       </div>
@@ -309,10 +318,20 @@ export function VerificationPage() {
 }
 
 export function VerificationResultPage() {
-  const [params] = useSearchParams(); const status = params.get('status') || 'success'; const success = status === 'success'
-  const [checking, setChecking] = useState(true)
+  const [params] = useSearchParams()
+  const token = params.get('token')
   const frozen = params.has('fige')
-  useEffect(() => { if (frozen) return; const timer = window.setTimeout(() => setChecking(false), 900); return () => window.clearTimeout(timer) }, [frozen])
+  const [status, setStatusValue] = useState(params.get('status') || (token ? 'pending' : 'success'))
+  const success = status === 'success'
+  const [checking, setChecking] = useState(!frozen)
+  useEffect(() => {
+    if (frozen) return
+    if (!token) { setChecking(false); return }
+    api('/auth/email/verify', { method: 'POST', body: JSON.stringify({ token }), suppressAuthEvent: true })
+      .then(() => setStatusValue('success'))
+      .catch((e) => setStatusValue(/expir/i.test(e?.message || '') ? 'expired' : 'invalid'))
+      .finally(() => setChecking(false))
+  }, [frozen, token])
   if (checking) return <AuthShell center><StatusIcon><img className="spin" src="/brand/auth/loader-circle.svg" alt="" /></StatusIcon><Title subtitle="Nous confirmons la validité de votre lien. Un instant, s’il vous plaît.">Vérification de votre adresse…</Title></AuthShell>
   return (
     <AuthShell center>
@@ -324,28 +343,37 @@ export function VerificationResultPage() {
 }
 
 export function WelcomeFinalPage() {
+  const { me } = useMe(); const navigate = useNavigate()
   return (
     <AuthShell step={4} back={false} center>
       <img className="auth-final-logo" src={logoOfficiel} alt="" width={72} height={54} />
-      <div className="auth-preview auth-preview--center"><div className="auth-avatar">CL</div><div><p className="auth-preview__name">Camille Laurent</p><p className="auth-preview__handle">@camille.laurent</p></div></div>
-      <Title subtitle="Votre profil est prêt. Place aux rencontres et aux découvertes.">Bienvenue sur Brainet, Camille</Title>
+      <div className="auth-preview auth-preview--center"><div className="auth-avatar">{initialsOf(me?.name)}</div><div><p className="auth-preview__name">{me?.name}</p><p className="auth-preview__handle">@{me?.username || ''}</p></div></div>
+      <Title subtitle="Votre profil est prêt. Place aux rencontres et aux découvertes.">{`Bienvenue sur Brainet${me?.firstName ? `, ${me.firstName}` : ''}`}</Title>
       <div className="auth-group auth-group--10">
         <Link className="auth-btn auth-btn--primary" to="/referral">Continuer</Link>
-        <TextButton>Voir mon profil</TextButton>
+        <TextButton onClick={() => navigate('/profile')}>Voir mon profil</TextButton>
       </div>
     </AuthShell>
   )
 }
 
 export function ForgotPasswordPage() {
-  const [sent, setSent] = useState(false); const [email, setEmail] = useState('')
+  const [sent, setSent] = useState(false); const [email, setEmail] = useState(''); const [error, setError] = useState(''); const [loading, setLoading] = useState(false)
+  async function submit(e: FormEvent) {
+    e.preventDefault(); setLoading(true); setError('')
+    try { await api('/auth/password/forgot', { method: 'POST', headers: turnstileHeader(), body: JSON.stringify({ email: email.trim() }), suppressAuthEvent: true }); setSent(true) }
+    catch (reason) { setError(reason instanceof Error ? reason.message : 'Envoi impossible.'); window.turnstile?.reset?.() }
+    finally { setLoading(false) }
+  }
   return (
     <AuthShell>
       <Title subtitle="Saisissez votre adresse e-mail pour recevoir un lien de récupération.">Mot de passe oublié ?</Title>
       {!sent ? (
-        <form onSubmit={(e) => { e.preventDefault(); setSent(true) }}>
+        <form onSubmit={submit}>
           <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@exemple.com" required />
-          <PrimaryButton disabled={!email.trim()}>Envoyer le lien</PrimaryButton>
+          <TurnstileBox />
+          {error && <Feedback tone="error">{error}</Feedback>}
+          <PrimaryButton disabled={!email.trim() || loading}>Envoyer le lien</PrimaryButton>
           <Link className="auth-btn auth-btn--text" to="/login">Retour à la connexion</Link>
         </form>
       ) : (
@@ -359,11 +387,21 @@ export function ForgotPasswordPage() {
 }
 
 export function ResetPasswordPage() {
+  const [params] = useSearchParams(); const token = params.get('token') || ''; const navigate = useNavigate()
   const [password, setPassword] = useState(''); const [confirm, setConfirm] = useState(''); const valid = useMemo(() => password.length >= 12 && password === confirm, [password, confirm])
+  const [error, setError] = useState(''); const [done, setDone] = useState(false)
+  async function submit(e: FormEvent) {
+    e.preventDefault(); setError('')
+    try { await api('/auth/password/reset', { method: 'POST', body: JSON.stringify({ token, password }), suppressAuthEvent: true }); setDone(true); window.setTimeout(() => navigate('/login'), 1500) }
+    catch (reason) { setError(reason instanceof Error ? reason.message : 'Lien invalide ou expiré.') }
+  }
   return (
     <AuthShell>
       <StatusIcon><KeyRound /></StatusIcon><Title subtitle="Choisissez un mot de passe que vous n’utilisez sur aucun autre service.">Sécurisez votre compte</Title>
-      <form onSubmit={(e) => e.preventDefault()}><PasswordField label="Nouveau mot de passe" name="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={12} required hint="Au moins 12 caractères." /><PasswordField label="Confirmer" name="confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={confirm && confirm !== password ? 'Les mots de passe sont différents.' : undefined} required /><PrimaryButton disabled={!valid}>Enregistrer le mot de passe</PrimaryButton></form>
+      {done && <Feedback tone="success">Mot de passe enregistré. Vous pouvez vous connecter.</Feedback>}
+      {error && <Feedback tone="error">{error}</Feedback>}
+      {!token && <Feedback tone="error">Ce lien est incomplet. Demandez un nouvel e-mail depuis « Mot de passe oublié ».</Feedback>}
+      <form onSubmit={submit}><PasswordField label="Nouveau mot de passe" name="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={12} required hint="Au moins 12 caractères." /><PasswordField label="Confirmer" name="confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={confirm && confirm !== password ? 'Les mots de passe sont différents.' : undefined} required /><PrimaryButton disabled={!valid}>Enregistrer le mot de passe</PrimaryButton></form>
     </AuthShell>
   )
 }
@@ -374,10 +412,12 @@ function GoogleButton({ onError }: { onError: (message: string) => void }) {
   const navigate = useNavigate()
   async function connect() {
     try {
-      const { idToken } = await (await import('../lib/firebase')).signInWithGoogle()
-      const result = await api<{ token:string; student:{ id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/google', { method:'POST', body:JSON.stringify({ idToken }) })
+      const { idToken, user } = await (await import('../lib/firebase')).signInWithGoogle()
+      const [firstName, ...rest] = (user.displayName || '').split(' ')
+      const result = await api<{ token:string; created?: boolean; student:{ id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/firebase', { method:'POST', body:JSON.stringify({ idToken, firstName: firstName || undefined, lastName: rest.join(' ') || undefined }) })
       persistSession(result.token, result.student)
-      navigate('/home')
+      const me = await fetchMe().catch(() => null)
+      navigate(me && !me.username ? '/username' : '/home')
     } catch (reason) { onError(reason instanceof Error ? reason.message : 'Connexion Google impossible.') }
   }
   return <SecondaryButton type="button" onClick={connect}>Continuer avec Google</SecondaryButton>

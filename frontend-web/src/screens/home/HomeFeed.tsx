@@ -13,6 +13,9 @@ import { AppLayout } from '../../layout/AppLayout'
 import { Menu } from '../../ui/Menu'
 import { toast, useHidden } from '../../lib/store'
 import { toPost, useMyPosts } from '../../lib/publish'
+import { useApi, invalidate } from '../../lib/useApi'
+import { deletePost, fetchFeed, reportContent, type FeedPost } from '../../lib/brainet'
+import { useMe } from '../../lib/session'
 
 type FeedPanel = { title: string; text: string; actions?: { label: string; w: number; to?: string }[] }
 
@@ -81,14 +84,22 @@ type HomeFeedProps = {
 export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default' }: HomeFeedProps) {
   const navigate = useNavigate()
   const declared = useFeedState()
-  const booting = useFirstImages(declared ? [] : feedImages)
-  const st = declared ?? (booting ? 'chargement' : undefined)
+  /** Recette visuelle (/screen/*) : données de maquette ; sinon : API de production. */
+  const preview = location.pathname.startsWith('/screen')
+  const booting = useFirstImages(declared || !preview ? [] : feedImages)
+  const [tab, setTab] = useState<FeedTab>('Pour vous')
+  const feed = useApi<FeedPost[]>(preview ? null : `feed:${tab}`, () => fetchFeed({ mediaType: tab === 'Combinés' ? 'combined' : undefined }), 20_000)
+  const { person: me } = useMe()
+  const livePosts = (feed.data || []).filter((p) => tab !== 'Abonnements' || p.raw.is_following || p.mine)
+  const liveState = preview ? undefined : feed.loading ? 'chargement' : feed.error ? (navigator.onLine ? 'erreur' : 'hors-connexion') : !livePosts.length ? 'vide' : undefined
+  const st = declared ?? (booting ? 'chargement' : liveState)
   const onFeed = initialOverlay === 'none' && variant === 'default'
   const panel = st && onFeed ? feedPanels[st] : undefined
   const video = st === 'video-chargement' ? 'loading' : st === 'video-indisponible' ? 'unavailable' : undefined
-  const [tab, setTab] = useState<FeedTab>('Pour vous')
   const [overlay, setOverlay] = useState<HomeOverlay>(initialOverlay)
-  const [menuPost, setMenuPost] = useState(feedPosts[0].id)
+  const [menuPost, setMenuPost] = useState(preview ? feedPosts[0].id : '')
+  const [viewerPost, setViewerPost] = useState<FeedPost | null>(null)
+  const activePost = livePosts.find((p) => p.id === menuPost)
   const hiddenList = useHidden()
   const [myPosts] = useMyPosts()
   const hidden = hiddenList.items
@@ -113,7 +124,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
           ]}
         />
       ) : null}
-      <MomentsRow moments={moments} onOpen={(m) => (m.own ? navigate('/creer/moment') : setOverlay('moments'))} />
+      <MomentsRow moments={preview ? moments : [{ person: me, label: 'Votre Moment', unseen: false, own: true }]} onOpen={(m) => (m.own ? navigate('/creer/moment') : setOverlay('moments'))} />
       <FeedTabs active={tab} onChange={setTab} />
       {panel ? (
         <section className="bn-feed-state" aria-labelledby="feed-state-title" aria-busy={st === 'chargement' || undefined}>
@@ -124,7 +135,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
           {panel.actions ? (
             <div className="bn-feed-state__actions">
               {panel.actions.map((a) => (
-                <button key={a.label} type="button" className="bn-feed-state__btn" style={{ width: a.w }} onClick={() => (a.to ? navigate(a.to) : window.location.reload())}>
+                <button key={a.label} type="button" className="bn-feed-state__btn" style={{ width: a.w }} onClick={() => (a.to ? navigate(a.to) : preview ? window.location.reload() : feed.refresh())}>
                   {a.label}
                 </button>
               ))}
@@ -139,13 +150,13 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
         </p>
       ) : null}
       <div className="bn-post-list" role="feed" aria-label="Publications" hidden={!!panel}>
-        {(variant === 'reading' && !video ? readingPosts : [...(st ? [] : myPosts.map(toPost)), ...feedPosts]).filter((p) => !hidden.includes(p.id)).map((post, i) => (
+        {(preview ? (variant === 'reading' && !video ? readingPosts : [...(st ? [] : myPosts.map(toPost)), ...feedPosts]) : livePosts).filter((p) => !hidden.includes(p.id)).map((post, i) => (
           <PostCard
             key={post.id}
             post={post}
-            onOpenMedia={() => setOverlay('viewer')}
-            onComments={() => setOverlay('comments')}
-            onShare={() => setOverlay('share')}
+            onOpenMedia={() => { if (!preview) setViewerPost(post as FeedPost); setOverlay('viewer') }}
+            onComments={() => { setMenuPost(post.id); setOverlay('comments') }}
+            onShare={() => { setMenuPost(post.id); setOverlay('share') }}
             menuOpen={overlay === 'post-menu' && post.id === menuPost}
             onMenu={(open) => {
               setMenuPost(post.id)
@@ -157,13 +168,27 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
           />
         ))}
       </div>
-      {overlay === 'viewer' ? <MediaViewer author={feedPosts[0].author} meta={feedPosts[0].meta} media={viewerMedia} onClose={close} state={initialOverlay === 'viewer' ? st : undefined} /> : null}
+      {overlay === 'viewer' ? (
+        viewerPost?.media ? (
+          <MediaViewer author={viewerPost.author} meta={viewerPost.meta} media={{ src: viewerPost.media.src, alt: viewerPost.media.alt, caption: viewerPost.caption || `Photo par ${viewerPost.author.name}`, position: '1 / 1' }} onClose={close} />
+        ) : (
+          <MediaViewer author={feedPosts[0].author} meta={feedPosts[0].meta} media={viewerMedia} onClose={close} state={initialOverlay === 'viewer' ? st : undefined} />
+        )
+      ) : null}
     </AppLayout>
-    {overlay === 'comments' || overlay === 'thread' ? <CommentsSheet thread={overlay === 'thread'} onClose={() => setOverlay('none')} /> : null}
+    {overlay === 'comments' || overlay === 'thread' ? <CommentsSheet thread={overlay === 'thread'} postId={preview ? undefined : menuPost} onClose={() => setOverlay('none')} /> : null}
     {overlay === 'share' ? <ShareSheet onClose={() => setOverlay('none')} /> : null}
-    {overlay === 'edit' ? <EditPostDialog onClose={() => setOverlay('none')} /> : null}
-    {overlay === 'delete' ? <DeletePostDialog onClose={() => setOverlay('none')} onConfirm={() => (hiddenList.add(menuPost), toast('Publication supprimée'))} /> : null}
-    {overlay === 'report' ? <ReportDialog onClose={() => setOverlay('none')} /> : null}
+    {overlay === 'edit' ? <EditPostDialog post={activePost} onSaved={() => invalidate('feed:')} onClose={() => setOverlay('none')} /> : null}
+    {overlay === 'delete' ? (
+      <DeletePostDialog
+        onClose={() => setOverlay('none')}
+        onConfirm={() => {
+          if (preview) { hiddenList.add(menuPost); toast('Publication supprimée'); return }
+          deletePost(menuPost).then(() => { feed.setData((l) => (l || []).filter((p) => p.id !== menuPost)); toast('Publication supprimée') }).catch((e) => toast(e?.message || 'Suppression impossible'))
+        }}
+      />
+    ) : null}
+    {overlay === 'report' ? <ReportDialog onClose={() => setOverlay('none')} onSubmit={preview ? undefined : (reason) => void reportContent('post', menuPost, reason).then(() => toast('Signalement envoyé. Merci.')).catch((e) => toast(e?.message || 'Signalement impossible'))} /> : null}
     {overlay === 'moments' ? <MomentsViewer onClose={() => setOverlay('none')} /> : null}
     </>
   )

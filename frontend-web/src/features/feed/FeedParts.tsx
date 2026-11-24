@@ -1,9 +1,10 @@
-import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, Captions, Maximize, Play, Volume2, VolumeX } from 'lucide-react'
+import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, Pencil, Trash2, Captions, Maximize, Play, Volume2, VolumeX } from 'lucide-react'
 import { Menu } from '../../ui/Menu'
 import { Bell, Bookmark, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { appUrl, copyText, toast, useFlag, useFollow, useHidden } from '../../lib/store'
+import { hidePost, repostPost, toggleFavorite, toggleFollow, toggleLike as apiToggleLike, type FeedPost } from '../../lib/brainet'
 import type { FeedTab, Moment, Post } from '../../data/feed'
 import { feedTabs } from '../../data/feed'
 import { Avatar } from '../../ui/Avatar'
@@ -103,10 +104,33 @@ export function FeedTabs({ active, onChange }: { active: FeedTab; onChange?: (ta
 }
 
 /** « Brainet Social / Barre d’actions ». */
-export function ActionBar({ postId = 'post', onComments, onShare }: { postId?: string; onComments?: () => void; onShare?: () => void }) {
-  const [liked, toggleLike] = useFlag(`aime:${postId}`)
-  const [reposted, toggleRepost] = useFlag(`republie:${postId}`)
-  const [saved, toggleSaved] = useFlag(`favori:${postId}`)
+export function ActionBar({ postId = 'post', onComments, onShare, live, onLikes }: { postId?: string; onComments?: () => void; onShare?: () => void; live?: FeedPost; onLikes?: (likes: number, liked: boolean) => void }) {
+  const [likedLocal, toggleLikeLocal] = useFlag(`aime:${postId}`)
+  const [repostedLocal, toggleRepostLocal] = useFlag(`republie:${postId}`)
+  const [savedLocal, toggleSavedLocal] = useFlag(`favori:${postId}`)
+  const [state, setState] = useState(() => ({ liked: live?.liked ?? false, saved: live?.bookmarked ?? false, reposted: false, likes: live?.likes ?? 0 }))
+  const liked = live ? state.liked : likedLocal
+  const saved = live ? state.saved : savedLocal
+  const reposted = live ? state.reposted : repostedLocal
+  const toggleLike = () => {
+    if (!live) return toggleLikeLocal()
+    const next = { ...state, liked: !state.liked, likes: Math.max(0, state.likes + (state.liked ? -1 : 1)) }
+    setState(next)
+    onLikes?.(next.likes, next.liked)
+    apiToggleLike(postId)
+      .then((r) => { const likes = r.likes ?? next.likes; setState((s) => ({ ...s, liked: r.liked, likes })); onLikes?.(likes, r.liked) })
+      .catch((e) => { setState(state); onLikes?.(state.likes, state.liked); toast(e?.message || 'Action impossible') })
+  }
+  const toggleRepost = () => {
+    if (!live) return toggleRepostLocal()
+    setState((s) => ({ ...s, reposted: !s.reposted }))
+    repostPost(postId).catch((e) => { setState((s) => ({ ...s, reposted: !s.reposted })); toast(e?.message || 'Republication impossible') })
+  }
+  const toggleSaved = () => {
+    if (!live) return toggleSavedLocal()
+    setState((s) => ({ ...s, saved: !s.saved }))
+    toggleFavorite(postId).catch((e) => { setState((s) => ({ ...s, saved: !s.saved })); toast(e?.message || 'Action impossible') })
+  }
   return (
     <div className="bn-actions">
       <div className="bn-actions__group">
@@ -153,6 +177,12 @@ type PostCardProps = {
   onBack?: () => void
 }
 
+/** URL de la vidéo d'une publication de l'API. */
+function mediaUrlOf(p: FeedPost) {
+  const u = p.raw.media_url || ''
+  return u.startsWith('http') ? u : `${import.meta.env.VITE_MEDIA_BASE || ''}${u}`
+}
+
 export type PostAction = 'favorite' | 'copy-link' | 'share' | 'repost' | 'hide' | 'unfollow' | 'report' | 'edit' | 'delete'
 
 export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: menuOpenProp, onMenu: onMenuProp, onAction, variant = 'feed', video, onBack }: PostCardProps) {
@@ -166,6 +196,9 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
   const [, , setReposted] = useFlag(`republie:${post.id}`)
   const [following, , setFollowing] = useFollow(post.author.id, true)
   const hidden = useHidden()
+  const live = 'raw' in post ? (post as FeedPost) : undefined
+  const [likes, setLikes] = useState(live?.likes ?? 0)
+  const [liked, setLiked] = useState(live?.liked ?? false)
   const navigate = useNavigate()
   const openDetail = () => navigate(detail)
   const comments = onComments ?? (variant === 'detail' ? () => document.querySelector<HTMLTextAreaElement>('.bn-composer__input')?.focus() : openDetail)
@@ -175,22 +208,24 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
     onMenu?.(false)
     switch (action) {
       case 'favorite':
-        setSaved(true)
-        toast('Ajouté aux favoris')
+        if (live) toggleFavorite(post.id).then(() => toast('Favoris mis à jour')).catch((e) => toast(e?.message || 'Action impossible'))
+        else { setSaved(true); toast('Ajouté aux favoris') }
         return
       case 'copy-link':
         void copyText(appUrl(`/publication/${post.id}`))
         return
       case 'repost':
-        setReposted(true)
-        toast('Publication republiée')
+        if (live) repostPost(post.id).then(() => toast('Publication republiée')).catch((e) => toast(e?.message || 'Republication impossible'))
+        else { setReposted(true); toast('Publication republiée') }
         return
       case 'hide':
+        if (live) hidePost(post.id).catch(() => undefined)
         hidden.add(post.id)
         toast('Publication masquée')
         if (variant === 'detail') navigate('/home')
         return
       case 'unfollow':
+        if (live) toggleFollow(live.raw.author_id).catch(() => undefined)
         setFollowing(false)
         toast(following ? `Vous ne suivez plus @${post.author.handle}` : `Vous ne suivez pas @${post.author.handle}`)
         return
@@ -235,8 +270,15 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
             { label: 'Partager via…', icon: Share, onSelect: () => act('share') },
             { label: 'Republier', icon: Repeat2, onSelect: () => act('repost') },
             { label: 'Masquer cette publication', icon: EyeOff, onSelect: () => act('hide') },
-            { label: `Ne plus suivre @${post.author.handle}`, icon: UserMinus, onSelect: () => act('unfollow') },
-            { label: 'Signaler', icon: Flag, danger: true, onSelect: () => act('report') },
+            ...(live?.mine
+              ? [
+                  { label: 'Modifier', icon: Pencil, onSelect: () => act('edit') },
+                  { label: 'Supprimer', icon: Trash2, danger: true, onSelect: () => act('delete') },
+                ]
+              : [
+                  { label: `Ne plus suivre @${post.author.handle}`, icon: UserMinus, onSelect: () => act('unfollow') },
+                  { label: 'Signaler', icon: Flag, danger: true, onSelect: () => act('report') },
+                ]),
           ]}
         />
       ) : null}
@@ -264,14 +306,18 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
             </div>
             <VideoControls elapsed={146} time="00:18 / 01:24" />
           </>
+        ) : post.media && live?.mediaKind === 'video' ? (
+          <div className="bn-post__media">
+            <video src={mediaUrlOf(live)} poster={live.raw.cover_url || undefined} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', background: '#000' }} />
+          </div>
         ) : post.media ? (
           <button type="button" className="bn-post__media" onClick={onOpenMedia ?? openDetail} aria-label={`Ouvrir la photo : ${post.media.alt}`}>
             <img src={post.media.src} alt={post.media.alt} loading="lazy" decoding="async" />
           </button>
         ) : null}
-        <ActionBar postId={post.id} onComments={comments} onShare={share} />
-        <p className="bn-post__likes">{post.likedBy}</p>
-        <p className="bn-post__caption">{post.caption}</p>
+        <ActionBar postId={post.id} onComments={comments} onShare={share} live={live} onLikes={(n, l) => { setLikes(n); setLiked(l) }} />
+        <p className="bn-post__likes">{live ? (likes ? `${likes} mention${likes > 1 ? 's' : ''} J’aime${liked ? ' · dont vous' : ''}` : 'Soyez le premier à aimer') : post.likedBy}</p>
+        {post.caption ? <p className="bn-post__caption">{post.caption}</p> : null}
         {post.topComments.map((c) => (
           <p key={c.author} className="bn-post__comment">
             {c.author}

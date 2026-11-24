@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { finalizePending, setPending } from '../../lib/publish'
+import { addFiles, isLive, publishLiveDraft, removePicked, setLiveDraft, usePicked, getLiveDraft, type Picked } from '../../lib/creation'
+import { currentUser, avatarSrc } from '../../data/people'
 import { toast } from '../../lib/store'
 import { AtSign, BadgeCheck, Heart, MessageCircle, Share2, Upload, UserMinus, Blocks, CircleDashed, Clapperboard, GripVertical, Hash, Image, ImagePlus, Locate, MapPin, Move, Play, SlidersHorizontal, Sparkles, Users, X, ZoomIn } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -53,6 +55,52 @@ function FormatPicker({ state }: { state?: string }) {
 
 /** W-061 — Galerie (dépôt + médias récents, sélection multiple ordonnée). */
 function Gallery({ state }: { state?: string }) {
+  if (isLive() && !state) return <LiveGallery />
+  return <DemoGallery state={state} />
+}
+
+/** Galerie réelle : fichiers de l'appareil (dépôt ou sélecteur). */
+function LiveGallery() {
+  const navigate = useNavigate()
+  const picked = usePicked()
+  const [over, setOver] = useState(false)
+  const pour = new URLSearchParams(window.location.search).get('pour')
+  const next = pour === 'reel' ? '/creer/reel' : pour === 'moment' ? '/creer/moment' : '/creer/redaction'
+  return (
+    <CreateShell title={pour === 'reel' ? 'Nouveau Reel' : pour === 'moment' ? 'Nouveau Moment' : 'Nouvelle publication'} leading="close" action="Suivant" actionDisabled={!picked.length} onAction={() => navigate(next)}>
+      <div className={'bn-create-drop' + (over ? ' is-over' : '')} onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files) }}>
+        <svg className="bn-create-drop__frame" aria-hidden="true"><rect /></svg>
+        <Glyph icon={ImagePlus} size={36} />
+        <p className="bn-create-drop__title">{pour === 'reel' ? 'Déposez votre vidéo ici' : 'Déposez vos photos ou vidéos ici'}</p>
+        <label className="bn-create-btn bn-create-btn--secondary">
+          Parcourir les fichiers
+          <input type="file" accept={pour === 'reel' ? 'video/*' : 'image/*,video/*'} multiple={pour !== 'reel' && pour !== 'moment'} hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = '' }} />
+        </label>
+        <p className="bn-create-drop__hint">Photos JPG, PNG, WebP · vidéos MP4, MOV · 10 fichiers au plus</p>
+      </div>
+      {picked.length ? (
+        <section className="bn-create-gallery" aria-label="Médias sélectionnés">
+          <div className="bn-create-strip">
+            <p className="bn-create-strip__count">{picked.length} média{picked.length > 1 ? 's' : ''} sélectionné{picked.length > 1 ? 's' : ''}</p>
+            {picked.map((m, i) => (
+              <div className="bn-create-strip__item" key={m.id}>
+                <span className="bn-create-media">{m.kind === 'video' ? <video src={m.url} muted /> : <img src={m.url} alt="" />}<span className="bn-create-order">{i + 1}</span></span>
+                <button type="button" className="bn-create-caption" onClick={() => removePicked(m.id)}>Retirer</button>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </CreateShell>
+  )
+}
+
+function PickedPreview({ item, alt, className }: { item?: Picked; alt: string; className?: string }) {
+  if (!item) return <img src="/media/creation/rivage.webp" alt={alt} className={className} />
+  return item.kind === 'video' ? <video src={item.url} controls playsInline className={className} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <img src={item.url} alt={alt} className={className} />
+}
+
+function DemoGallery({ state }: { state?: string }) {
   const navigate = useNavigate()
   const [filter, setFilter] = useState('Sélection multiple')
   const empty = state === 'aucun-media' || state === 'galerie-vide'
@@ -166,12 +214,13 @@ function Crop({ state }: { state?: string }) {
 
 /** Auteur (avatar 42, nom + badge, pseudo). */
 export function Author() {
+  const live = isLive()
   return (
     <div className="bn-create-author">
-      <img src="/media/creation/camille.webp" alt="" />
+      <img src={live ? avatarSrc(currentUser, 48) : '/media/creation/camille.webp'} alt="" />
       <div className="bn-create-author__id">
-        <span className="bn-create-author__name">Camille Laurent<span className="bn-create-author__badge" aria-label="Badge Brainet"><Glyph icon={BadgeCheck} size={17} /></span></span>
-        <span className="bn-create-author__handle">@camille.l</span>
+        <span className="bn-create-author__name">{live ? currentUser.name : 'Camille Laurent'}{!live || currentUser.verified ? <span className="bn-create-author__badge" aria-label="Badge Brainet"><Glyph icon={BadgeCheck} size={17} /></span> : null}</span>
+        <span className="bn-create-author__handle">@{live ? currentUser.handle : 'camille.l'}</span>
       </div>
     </div>
   )
@@ -180,18 +229,33 @@ export function Author() {
 /** W-063 — Rédaction. */
 function Compose({ state }: { state?: string }) {
   const navigate = useNavigate()
-  const [text, setText] = useState(state === 'legende-vide' ? '' : 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
-  const [index, setIndex] = useState(1)
+  const live = isLive() && !state
+  const picked = usePicked()
+  const [text, setText] = useState(live ? getLiveDraft()?.text || '' : state === 'legende-vide' ? '' : 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
+  const [index, setIndex] = useState(live ? 0 : 1)
+  const total = live ? picked.length : 5
+  const publish = () => {
+    if (!live) return (setPending({ kind: 'publication', text, media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))
+    if (!text.trim() && !picked.length) return toast('Ajoutez un texte ou un média')
+    setLiveDraft({ kind: 'publication', text: text.trim(), location: getLiveDraft()?.location })
+    navigate('/creer/envoi')
+  }
   return (
-    <CreateShell status={statusOf.compose[state ?? '']} saved={state === 'chargement-enregistrement' ? 'Enregistrement du brouillon…' : undefined} title="Nouvelle publication" action="Publier" onAction={() => (setPending({ kind: 'publication', text, media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))}>
+    <CreateShell status={statusOf.compose[state ?? '']} saved={state === 'chargement-enregistrement' ? 'Enregistrement du brouillon…' : undefined} title="Nouvelle publication" action="Publier" onAction={publish}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
-          <div className="bn-create-media bn-create-media--tall"><img src="/media/creation/rivage.webp" alt={`Média ${index + 1} sur 5`} /></div>
-          <div className="bn-create-pager">
-            <button type="button" onClick={() => setIndex((i) => Math.max(0, i - 1))}>← Précédent</button>
-            <span aria-live="polite">{index + 1} sur 5</span>
-            <button type="button" onClick={() => setIndex((i) => Math.min(4, i + 1))}>Suivant →</button>
-          </div>
+          {live && !picked.length ? (
+            <Link to="/creer/publication" className="bn-create-btn bn-create-btn--secondary">Ajouter des photos ou vidéos</Link>
+          ) : (
+            <div className="bn-create-media bn-create-media--tall">{live ? <PickedPreview item={picked[index]} alt={`Média ${index + 1} sur ${total}`} /> : <img src="/media/creation/rivage.webp" alt={`Média ${index + 1} sur 5`} />}</div>
+          )}
+          {total > 1 || !live ? (
+            <div className="bn-create-pager">
+              <button type="button" onClick={() => setIndex((i) => Math.max(0, i - 1))}>← Précédent</button>
+              <span aria-live="polite">{index + 1} sur {total}</span>
+              <button type="button" onClick={() => setIndex((i) => Math.min(total - 1, i + 1))}>Suivant →</button>
+            </div>
+          ) : null}
         </div>
         <aside className="bn-create-editor__side">
           <Author />
@@ -380,7 +444,8 @@ function Memo({ state }: { state?: string }) {
   }
   const publish = () => {
     if (!text.trim()) return toast('Écrivez votre Mémo avant de publier')
-    setPending({ kind: 'memo', text: text.trim() })
+    if (isLive() && !state) setLiveDraft({ kind: 'memo', text: text.trim() })
+    else setPending({ kind: 'memo', text: text.trim() })
     navigate('/creer/envoi')
   }
   return (
@@ -392,7 +457,7 @@ function Memo({ state }: { state?: string }) {
           <label className="bn-create-compose">
             <span className="bn-create-compose__label">Votre Mémo</span>
             <textarea ref={area} className="bn-create-text bn-create-text--memo" style={{ height: 400 }} placeholder="Partagez une idée…" value={text} onChange={(e) => setText(e.target.value)} />
-            <span className="bn-create-count">{text.length || 18} caractères</span>
+            <span className="bn-create-count">{text.length} caractère{text.length > 1 ? 's' : ''}</span>
           </label>
         </div>
         <aside className="bn-create-editor__side">
@@ -408,16 +473,25 @@ function Memo({ state }: { state?: string }) {
 /** W-070 — Reel. */
 function ReelEditor({ state }: { state?: string }) {
   const [tool, setTool] = useState('Couverture')
-  const [text, setText] = useState('La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
+  const live = isLive() && !state
+  const picked = usePicked()
+  const video = picked.find((p) => p.kind === 'video')
+  const [text, setText] = useState(live ? '' : 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
   const [playing, setPlaying] = useState(false)
   const navigate = useNavigate()
+  useEffect(() => { if (live && !video) navigate('/creer/publication?pour=reel', { replace: true }) }, [live, video, navigate])
+  const next = () => {
+    if (!live) return (setPending({ kind: 'reel', text, media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))
+    setLiveDraft({ kind: 'reel', text: text.trim() })
+    navigate('/creer/envoi')
+  }
   return (
-    <CreateShell status={statusOf.reel[state ?? '']} title="Nouveau Reel" leading="close" action="Suivant" onAction={() => (setPending({ kind: 'reel', text, media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))}>
+    <CreateShell status={statusOf.reel[state ?? '']} title="Nouveau Reel" leading="close" action="Publier" onAction={next}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <div className="bn-create-reel">
             <div className="bn-create-media bn-create-reel__video">
-              <img src="/media/creation/rivage.webp" alt="Aperçu du Reel" />
+              {live ? <PickedPreview item={video} alt="Aperçu du Reel" /> : <img src="/media/creation/rivage.webp" alt="Aperçu du Reel" />}
               <button type="button" className="bn-create-play" aria-label={playing ? 'Mettre en pause' : 'Lire la vidéo'} aria-pressed={playing} onClick={() => setPlaying((p) => !p)}>{playing ? <span aria-hidden="true">Ⅱ</span> : <Glyph icon={Play} size={24} />}</button>
               <span className="bn-create-duration bn-create-duration--reel">00:18 · MP4</span>
             </div>
@@ -445,6 +519,7 @@ function ReelEditor({ state }: { state?: string }) {
 function MomentEditor({ state }: { state?: string }) {
   const [audience, setAudience] = useState<'abonnes' | 'proches'>('abonnes')
   const navigate = useNavigate()
+  const picked = usePicked()
   const [layers, setLayers] = useState<string[]>([])
   const [undone, setUndone] = useState<string[]>([])
   const tool = (t: string) => {
@@ -464,13 +539,18 @@ function MomentEditor({ state }: { state?: string }) {
     setUndone([])
   }
   return (
-    <CreateShell status={statusOf.moment[state ?? '']} title="Nouveau Moment" leading="close" action="Partager" onAction={() => (setPending({ kind: 'moment', text: layers.join(' · '), media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))}>
+    <CreateShell status={statusOf.moment[state ?? '']} title="Nouveau Moment" leading="close" action="Partager" onAction={() => {
+      if (!(isLive() && !state)) return (setPending({ kind: 'moment', text: layers.join(' · '), media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))
+      if (!picked.length) return navigate('/creer/publication?pour=moment')
+      setLiveDraft({ kind: 'moment', text: layers.join(' · ') })
+      navigate('/creer/envoi')
+    }}>
       <div className="bn-create-editor">
         <div className="bn-create-editor__media">
           <CreateToolbar items={['Texte', 'Dessiner', 'Sticker', 'Mention', 'Localisation', 'Son', 'Annuler', 'Rétablir']} onChange={tool} />
           <div className="bn-create-moment">
             <div className="bn-create-media bn-create-moment__media">
-              <img src="/media/creation/rivage.webp" alt="Composition du Moment" />
+              {isLive() && !state ? (picked.length ? <PickedPreview item={picked[0]} alt="Composition du Moment" /> : <Link to="/creer/publication?pour=moment" className="bn-create-btn bn-create-btn--secondary">Choisir une photo ou une vidéo</Link>) : <img src="/media/creation/rivage.webp" alt="Composition du Moment" />}
               {layers.length ? (
                 <div className="bn-create-moment__layers">
                   {layers.map((l, i) => (
@@ -515,8 +595,27 @@ function Sending({ state }: { state?: string }) {
   const navigate = useNavigate()
   const panel = sendingPanels[state ?? '']
   const [progress, setProgress] = useState(28)
+  const [step, setStep] = useState('Optimisation des médias · Création de la miniature')
+  const [error, setError] = useState('')
+  const live = isLive() && !state && Boolean(getLiveDraft())
+  const picked = usePicked()
+  const run = () => {
+    setError('')
+    setProgress(5)
+    const d = getLiveDraft()
+    publishLiveDraft((p, label) => { setProgress(p); setStep(label) })
+      .then(() => {
+        toast(d?.kind === 'memo' ? 'Votre Mémo est publié' : d?.kind === 'reel' ? 'Votre Reel est publié' : d?.kind === 'moment' ? 'Votre Moment est partagé' : 'Votre publication est en ligne')
+        navigate(d?.kind === 'reel' ? '/reels' : '/home')
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : 'Votre contenu n’a pas pu être publié.'))
+  }
   useEffect(() => {
-    if (state || window.location.pathname.startsWith('/screen')) return
+    if (live) run()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    if (live || state || window.location.pathname.startsWith('/screen')) return
     const tick = window.setInterval(() => setProgress((p) => Math.min(100, p + 12)), 250)
     const done = window.setTimeout(() => {
       const d = finalizePending()
@@ -527,7 +626,14 @@ function Sending({ state }: { state?: string }) {
       window.clearInterval(tick)
       window.clearTimeout(done)
     }
-  }, [state, navigate])
+  }, [state, navigate, live])
+  if (live && error) {
+    return (
+      <CreateShell title="Publication" saved="Création conservée · Action requise" bodyClassName="bn-create-paneled">
+        <CreateStatePanel kind="error" title="Votre contenu n’a pas pu être publié." text={`${error} Texte et médias conservés.`} actions={[{ label: 'Réessayer', primary: true, onClick: run }, { label: 'Modifier', onClick: () => navigate(-1) }]} />
+      </CreateShell>
+    )
+  }
   if (panel) {
     return (
       <CreateShell title="Publication" saved={panel.kind === 'loading' ? 'Traitement en cours…' : 'Création conservée · Action requise'} bodyClassName="bn-create-paneled">
@@ -540,8 +646,8 @@ function Sending({ state }: { state?: string }) {
       <div className="bn-create-centered__main" aria-live="polite">
         <Glyph icon={Upload} size={44} />
         <h2 className="bn-create-sending__title">Préparation de votre publication…</h2>
-        <div className="bn-create-media bn-create-sending__media"><img src="/media/creation/rivage.webp" alt="" /></div>
-        <p className="bn-create-sending__step">Optimisation des médias · Création de la miniature</p>
+        <div className="bn-create-media bn-create-sending__media">{live ? (picked[0] ? <PickedPreview item={picked[0]} alt="" /> : null) : <img src="/media/creation/rivage.webp" alt="" />}</div>
+        <p className="bn-create-sending__step">{step}</p>
         <div className="bn-create-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Progression de l’envoi"><span style={{ width: Math.round((180 / 28) * progress) }} /></div>
         <p className="bn-create-note">Votre texte et vos médias restent conservés.</p>
         <button type="button" className="bn-create-btn bn-create-btn--secondary bn-create-btn--152" onClick={() => navigate(-1)}>Annuler l’envoi</button>

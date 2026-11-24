@@ -9,9 +9,54 @@ import { BottomSheet } from '../../ui/BottomSheet'
 import { Icon } from '../../ui/Icon'
 import { CommentComposer, CommentItem } from '../comments/Comments'
 import { useFeedState } from './feedState'
+import { useApi } from '../../lib/useApi'
+import { addComment, deleteComment, fetchComments, myId } from '../../lib/brainet'
 
 /** W-018 Commentaires · W-019 Réponses (thread ouvert). */
-export function CommentsSheet({ onClose, thread = false }: { onClose: () => void; thread?: boolean }) {
+/** Commentaires réels d'une publication (API). */
+function LiveCommentsSheet({ postId, onClose, onCount }: { postId: string; onClose: () => void; onCount?: (n: number) => void }) {
+  const [expanded, setExpanded] = useState(false)
+  const { data, error, loading, refresh, setData } = useApi(`comments:${postId}`, () => fetchComments(postId), 10_000)
+  const [sendError, setSendError] = useState('')
+  const list = data || []
+  const send = async (text: string) => {
+    setSendError('')
+    try {
+      const c = await addComment(postId, text)
+      setData((prev) => [...(prev || []), c])
+      onCount?.(list.length + 1)
+      toast('Commentaire publié')
+    } catch (e) {
+      setSendError(e instanceof Error ? e.message : 'Le commentaire n’a pas été envoyé.')
+      throw e
+    }
+  }
+  const remove = async (id: string) => {
+    try { await deleteComment(postId, id); setData((prev) => (prev || []).filter((c) => c.id !== id)); onCount?.(list.length - 1) }
+    catch (e) { toast(e instanceof Error ? e.message : 'Suppression impossible') }
+  }
+  return (
+    <BottomSheet title={`Commentaires · ${list.length}`} height={635} expanded={expanded} onToggleExpand={() => setExpanded((e) => !e)} onClose={onClose}
+      footer={<CommentComposer onSend={send} error={Boolean(sendError)} hint={sendError ? `⚠ ${sendError}` : undefined} />}>
+      {loading ? (
+        <div className="bn-sheet-state" role="status"><p className="bn-sheet-state__title">◌ Chargement des commentaires</p><p className="bn-sheet-state__text">La liste sera disponible dans un instant.</p></div>
+      ) : error ? (
+        <div className="bn-sheet-state" role="alert"><p className="bn-sheet-state__lead is-error">⚠ Impossible de charger les commentaires.</p><button type="button" className="bn-sheet-state__retry" onClick={refresh}>Réessayer</button></div>
+      ) : !list.length ? (
+        <div className="bn-sheet-state" role="status"><p className="bn-sheet-state__title">Aucun commentaire pour le moment</p><p className="bn-sheet-state__text">Soyez la première personne à réagir.</p></div>
+      ) : (
+        list.map((c) => <CommentItem key={c.id} comment={c} onDelete={c.author.id === myId() ? () => void remove(c.id) : undefined} />)
+      )}
+    </BottomSheet>
+  )
+}
+
+export function CommentsSheet({ onClose, thread = false, postId, onCount }: { onClose: () => void; thread?: boolean; postId?: string; onCount?: (n: number) => void }) {
+  if (postId) return <LiveCommentsSheet postId={postId} onClose={onClose} onCount={onCount} />
+  return <DemoCommentsSheet onClose={onClose} thread={thread} />
+}
+
+function DemoCommentsSheet({ onClose, thread = false }: { onClose: () => void; thread?: boolean }) {
   const [expanded, setExpanded] = useState(false)
   const [repliesOpen, setRepliesOpen] = useState(true)
   const st = useFeedState()

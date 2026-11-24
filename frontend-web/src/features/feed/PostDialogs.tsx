@@ -7,15 +7,23 @@ import { Dialog } from '../../ui/Dialog'
 import { Icon } from '../../ui/Icon'
 import { IconButton } from '../../ui/IconButton'
 import { useFeedState } from './feedState'
+import { updatePost, type FeedPost } from '../../lib/brainet'
 import './dialogs.css'
 
 /** W-022 — Modifier une publication (média conservé, texte, localisation, commentaires). */
-export function EditPostDialog({ onClose }: { onClose: () => void }) {
+export function EditPostDialog({ onClose, post, onSaved }: { onClose: () => void; post?: FeedPost; onSaved?: (text: string) => void }) {
   const st = useFeedState()
-  const failed = st === 'echec'
-  const noMedia = st === 'media-indisponible'
-  const initial = { text: 'Un matin calme à Cape Coast.', place: 'Cape Coast, Ghana', comments: true }
-  const [text, setText] = useState(failed || noMedia ? 'Un matin à Cape Coast avec @lea. #Ghana #Voyage' : initial.text)
+  const [saveError, setSaveError] = useState(false)
+  const failed = st === 'echec' || saveError
+  const noMedia = st === 'media-indisponible' || (post ? !post.media : false)
+  const initial = post ? { text: post.raw.content || '', place: post.raw.location || '', comments: true } : { text: 'Un matin calme à Cape Coast.', place: 'Cape Coast, Ghana', comments: true }
+  const [text, setText] = useState(post ? initial.text : failed || noMedia ? 'Un matin à Cape Coast avec @lea. #Ghana #Voyage' : initial.text)
+  const author = post?.author ?? currentUser
+  const save = async () => {
+    if (!post) { toast('Publication modifiée'); onClose(); return }
+    try { await updatePost(post.id, text); onSaved?.(text); toast('Publication modifiée'); onClose() }
+    catch { setSaveError(true) }
+  }
   const [place, setPlace] = useState(initial.place)
   const [comments, setComments] = useState(initial.comments)
   const dirty = text !== initial.text || place !== initial.place || comments !== initial.comments
@@ -26,7 +34,7 @@ export function EditPostDialog({ onClose }: { onClose: () => void }) {
           Annuler
         </button>
         <h2 className="bn-edit__title">Modifier la publication</h2>
-        <button type="button" className="bn-button-primary bn-edit__save" disabled={(noMedia || !dirty) && !failed} onClick={() => (toast('Publication modifiée'), onClose())}>
+        <button type="button" className="bn-button-primary bn-edit__save" disabled={post ? !dirty && !failed : (noMedia || !dirty) && !failed} onClick={() => void save()}>
           {failed ? 'Réessayer' : 'Enregistrer'}
         </button>
       </header>
@@ -39,15 +47,15 @@ export function EditPostDialog({ onClose }: { onClose: () => void }) {
               Votre texte et vos options restent modifiables.
             </p>
           ) : (
-            <img src="/media/photos/cape-coast-edit.webp" alt="Village côtier au Ghana" width={462} height={388} />
+            <img src={post?.media?.src || '/media/photos/cape-coast-edit.webp'} alt={post?.media?.alt || 'Village côtier au Ghana'} width={462} height={388} style={{ objectFit: 'cover' }} />
           )}
           <p className="bn-edit__media-count">Photo · 1 / 1</p>
           <p className="bn-edit__media-note">Les médias ne peuvent pas être remplacés ou réorganisés.</p>
         </div>
         <div className="bn-edit__form">
           <div className="bn-edit__author">
-            <Avatar person={currentUser} size={40} />
-            <span>{currentUser.name}</span>
+            <Avatar person={author} size={40} />
+            <span>{author.name}</span>
           </div>
           <label className="bn-field bn-edit__field">
             <span className="bn-field__label">Texte et légende</span>

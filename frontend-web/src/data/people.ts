@@ -9,8 +9,10 @@ export type Person = {
   firstName: string
   handle: string
   verified?: boolean
-  /** Tailles de portrait disponibles (px). */
+  /** Tailles de portrait disponibles (px) — portraits de maquette uniquement. */
   sizes: number[]
+  /** Photo de profil réelle (API). */
+  avatarUrl?: string | null
 }
 
 export const people = {
@@ -35,9 +37,38 @@ export type PersonId = keyof typeof people
 
 /** Choisit le portrait dont la taille est la plus proche (au-dessus de préférence). */
 export function avatarSrc(person: Person, size: number) {
+  if (person.avatarUrl) return person.avatarUrl
+  if (!person.sizes?.length) return initialsAvatar(person.name || person.handle || '?')
   const sorted = [...person.sizes].sort((a, b) => a - b)
   const best = sorted.find((s) => s >= size) ?? sorted[sorted.length - 1]
   return `/media/avatars/${person.id}-${best}.webp`
 }
 
-export const currentUser = people.camille
+/** Pastille aux initiales quand le membre n’a pas de photo. */
+export function initialsAvatar(name: string) {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || '?'
+  const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0)
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="hsl(${hue} 35% 32%)"/><text x="50%" y="50%" dy=".35em" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="600" fill="#fff">${initials}</text></svg>`
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+/** Membre connecté (profil réel enregistré après la connexion) ; Camille en recette /screen. */
+function livePerson(): Person | null {
+  if (typeof window === 'undefined' || window.location.pathname.startsWith('/screen')) return null
+  try {
+    const me = JSON.parse(localStorage.getItem('brainet_me') || 'null') as { id: string; name: string; firstName: string; username: string | null; avatarUrl: string | null } | null
+    if (!me) return null
+    const base = import.meta.env.VITE_MEDIA_BASE || ''
+    const avatar = me.avatarUrl ? (/^(https?:|data:)/.test(me.avatarUrl) ? me.avatarUrl : `${base}${me.avatarUrl}`) : null
+    return { id: me.id, name: me.name, firstName: me.firstName || me.name.split(' ')[0], handle: me.username || me.name.toLowerCase().replace(/\s+/g, '.'), sizes: [], avatarUrl: avatar }
+  } catch {
+    return null
+  }
+}
+
+export const currentUser: Person = new Proxy(people.camille as Person, {
+  get(target, prop) {
+    const live = livePerson()
+    return Reflect.get(live ?? target, prop)
+  },
+})

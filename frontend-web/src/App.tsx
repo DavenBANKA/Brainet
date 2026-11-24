@@ -31,14 +31,13 @@ const Reels = lazyRoute(() => import('./screens/reels/Reels').then((m) => ({ def
 const Messages = lazyRoute(() => import('./screens/messages/Messages').then((m) => ({ default: m.Messages })))
 const MessageViewer = lazyRoute(() => import('./screens/messages/MessageViewer').then((m) => ({ default: m.MessageViewer })))
 const Combine = lazyRoute(() => import('./screens/combine/Combine').then((m) => ({ default: m.Combine })))
-const Profile = lazyRoute(() => import('./screens/profile/Profile').then((m) => ({ default: m.Profile })))
+const LiveProfile = lazyRoute(() => import('./screens/profile/LiveProfile').then((m) => ({ default: m.LiveProfile })))
 const Settings = lazyRoute(() => import('./screens/settings/Settings').then((m) => ({ default: m.Settings })))
 const Favorites = lazyRoute(() => import('./screens/favorites/Favorites').then((m) => ({ default: m.Favorites })))
 const Referral = lazyRoute(() => import('./screens/referral/Referral').then((m) => ({ default: m.Referral })))
 const Create = lazyRoute(() => import('./screens/create/Create').then((m) => ({ default: m.Create })))
 const Groups = lazyRoute(() => import('./screens/groups/Groups').then((m) => ({ default: m.Groups })))
 const Communities = lazyRoute(() => import('./screens/communities/Communities').then((m) => ({ default: m.Communities })))
-const ExploreProfileRoute = lazyRoute(() => import('./screens/explore/routes').then((m) => ({ default: m.ExploreProfileRoute })))
 const ExploreSearchRoute = lazyRoute(() => import('./screens/explore/routes').then((m) => ({ default: m.ExploreSearchRoute })))
 const ScreenIndex = lazyRoute(() => import('./screens/ScreenPreview').then((m) => ({ default: m.ScreenIndex })), false)
 const ScreenPreview = lazyRoute(() => import('./screens/ScreenPreview').then((m) => ({ default: m.ScreenPreview })), false)
@@ -80,7 +79,10 @@ export default function App() {
       <Route path="/publication/:id" element={<Private><PostDetail /></Private>} />
       <Route path="/explore" element={<Private><Explore /></Private>} />
       <Route path="/explore/recherche" element={<Private><ExploreSearchRoute /></Private>} />
-      <Route path="/u/:handle" element={<Private><ExploreProfileRoute /></Private>} />
+      <Route path="/u/:handle" element={<Private><LiveProfile view="other" /></Private>} />
+      <Route path="/u/:handle/abonnes" element={<Private><LiveProfile view="followers" /></Private>} />
+      <Route path="/u/:handle/abonnements" element={<Private><LiveProfile view="following" /></Private>} />
+      <Route path="/u/:handle/options" element={<Private><LiveProfile view="options" /></Private>} />
       <Route path="/reels" element={<Private><Reels /></Private>} />
       <Route path="/messages" element={<Private><Messages /></Private>} />
       <Route path="/messages/conversations" element={<Private><Messages view="list" /></Private>} />
@@ -98,13 +100,11 @@ export default function App() {
       <Route path="/messages/groupes/:id/parametres" element={<Private><Groups view="settings" /></Private>} />
       <Route path="/messages/groupes/:id/quitter" element={<Private><Groups view="leave" /></Private>} />
       <Route path="/messages/communautes" element={<Private><Communities /></Private>} />
-      <Route path="/profile" element={<Private><Profile view="me" /></Private>} />
-      <Route path="/profile/contenus" element={<Private><Profile view="contents" /></Private>} />
-      <Route path="/profile/abonnes" element={<Private><Profile view="followers" /></Private>} />
-      <Route path="/profile/abonnements" element={<Private><Profile view="following" /></Private>} />
-      <Route path="/profile/modifier" element={<Private><Profile view="edit" /></Private>} />
-      <Route path="/profile/amam" element={<Private><Profile view="other" /></Private>} />
-      <Route path="/profile/amam/options" element={<Private><Profile view="options" /></Private>} />
+      <Route path="/profile" element={<Private><LiveProfile view="me" /></Private>} />
+      <Route path="/profile/contenus" element={<Private><LiveProfile view="me" /></Private>} />
+      <Route path="/profile/abonnes" element={<Private><LiveProfile view="followers" /></Private>} />
+      <Route path="/profile/abonnements" element={<Private><LiveProfile view="following" /></Private>} />
+      <Route path="/profile/modifier" element={<Private><LiveProfile view="edit" /></Private>} />
       <Route path="/settings/parrainage" element={<Private><Referral view="invite" /></Private>} />
       <Route path="/settings/parrainage/filleuls" element={<Private><Referral view="referrals" /></Private>} />
       <Route path="/settings/parrainage/remises" element={<Private><Referral view="rewards" /></Private>} />
@@ -119,7 +119,7 @@ export default function App() {
       <Route path="/settings/bloques" element={<Private><Settings view="blocked" /></Private>} />
       <Route path="/settings/apparence" element={<Private><Settings view="appearance" /></Private>} />
       <Route path="/settings/langue" element={<Private><Settings view="language" /></Private>} />
-      <Route path="/notifications" element={<Private><Profile view="activity" /></Private>} />
+      <Route path="/notifications" element={<Private><LiveProfile view="activity" /></Private>} />
       <Route path="/combine" element={<Private><Combine view="intro" /></Private>} />
       <Route path="/combine/ajouter" element={<Private><Combine view="add" /></Private>} />
       <Route path="/combine/post" element={<Private><Combine view="post" /></Private>} />

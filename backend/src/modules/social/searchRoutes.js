@@ -2,6 +2,7 @@ import express from 'express';
 import { optionalAuth, authenticateToken } from '../../middleware/auth.js';
 import { studentService } from '../../services/studentService.js';
 import { supabase } from '../../config/supabase.js';
+import { blockedPeers } from '../member/policy.js';
 
 const router = express.Router();
 
@@ -9,6 +10,33 @@ router.get('/', authenticateToken, async (req, res, next) => {
   try {
     const q = safeSearchTerm(req.query.q);
     res.json(await studentService.globalSearch(req.user.userId, q));
+  } catch (error) { next(error); }
+});
+
+// Personnes à découvrir (colonne de l'accueil) : membres que je ne suis pas encore,
+// hors moi-même et comptes bloqués dans un sens ou dans l'autre.
+router.get('/suggestions', authenticateToken, async (req, res, next) => {
+  try {
+    const me = String(req.user.userId);
+    const limit = Math.min(10, Math.max(1, parseInt(req.query.limit, 10) || 4));
+    const [{ data: follows }, blocked] = await Promise.all([
+      supabase.from('social_follows').select('following_id').eq('follower_id', me),
+      blockedPeers(me).catch(() => []),
+    ]);
+    const exclude = new Set([me, ...(follows || []).map((f) => String(f.following_id)), ...[...(blocked || [])].map(String)]);
+    const { data, error } = await supabase
+      .from('students')
+      .select('id, first_name, last_name, avatar_url, settings, is_premium, bio')
+      .not('first_name', 'is', null)
+      .order('is_premium', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(60);
+    if (error) throw error;
+    const out = (data || [])
+      .filter((s) => !exclude.has(String(s.id)) && s.settings?.username)
+      .slice(0, limit)
+      .map((s) => ({ id: s.id, first_name: s.first_name, last_name: s.last_name, avatar_url: s.avatar_url, username: s.settings.username, is_verified: Boolean(s.is_premium), bio: s.bio ? String(s.bio).slice(0, 80) : null }));
+    res.json(out);
   } catch (error) { next(error); }
 });
 

@@ -14,6 +14,7 @@
 import express from 'express';
 import { supabase } from '../../config/supabase.js';
 import { byStudentKey } from '../../platform/identity.js';
+import { mediaServiceClient } from '../../services/mediaServiceClient.js';
 
 const router = express.Router();
 
@@ -42,10 +43,16 @@ function postImage(post, extra) {
   if (typeof url === 'string' && url.trim().startsWith('[')) {
     try { const l = JSON.parse(url); url = typeof l[0] === 'string' ? l[0] : l[0]?.url; } catch { /* tel quel */ }
   }
-  if (url && !VIDEO.test(url) && !String(post.media_type || '').includes('video')) return abs(url);
-  const part = extra?.parts?.find?.((p) => p.kind === 'image' && p.url);
+  if (url) return abs(url); // vidéo comprise : /api/og/img en extrait une image
+  const part = extra?.parts?.find?.((p) => (p.kind === 'image' || p.kind === 'video') && p.url);
   return part ? abs(part.url) : null;
 }
+
+/**
+ * Image d'aperçu toujours en JPEG (WhatsApp et d'autres lisent mal le WebP) ; pour une vidéo,
+ * une image extraite de la vidéo. Servie par /api/og/img.
+ */
+const ogImg = (url) => (url ? `${API()}/api/og/img?src=${encodeURIComponent(url)}` : null);
 
 function page({ title, description, image, url, type = 'article', imageAlt }) {
   const img = image || BRAND_IMAGE();
@@ -112,7 +119,7 @@ async function postPage(id, url) {
   const kind = isCombined ? 'Combiné' : post.media_type === 'reel' ? 'Reel' : VIDEO.test(post.media_url || '') || String(post.media_type || '').includes('video') ? 'Vidéo' : 'Publication';
   const title = isCombined && extra?.title ? `${clip(extra.title, 80)} · Combiné de ${name}` : `${name}${handle} sur Brainet`;
   const description = clip(post.content, 200) || `${kind} de ${name} sur Brainet.`;
-  const image = postImage(post, extra) || abs(author.avatar_url);
+  const image = ogImg(postImage(post, extra) || abs(author.avatar_url));
   return page({ title, description, image, url, imageAlt: description });
 }
 
@@ -123,8 +130,44 @@ async function profilePage(handle, url) {
   if (!data || data.status === 'banned') return generic(url);
   const name = fullName(data);
   const description = data.is_private ? `Compte privé sur Brainet.` : clip(data.bio, 200) || `Découvrez les publications de ${name} sur Brainet.`;
-  return page({ title: `${name} (@${h}) · Brainet`, description, image: abs(data.avatar_url), url, type: 'profile', imageAlt: name });
+  return page({ title: `${name} (@${h}) · Brainet`, description, image: ogImg(abs(data.avatar_url)), url, type: 'profile', imageAlt: name });
 }
+
+/* ───────── /api/og/img : conversion JPEG (ou image extraite d'une vidéo) ───────── */
+
+const imgCache = new Map(); // src → { buf, at }
+const IMG_TTL = 6 * 3600 * 1000;
+function allowedHost(u) {
+  const hosts = new Set(['media.horyzonshq.tech', new URL(API()).host]);
+  try { if (process.env.CLOUDFLARE_R2_PUBLIC_URL) hosts.add(new URL(process.env.CLOUDFLARE_R2_PUBLIC_URL).host); } catch { /* rien */ }
+  return u.protocol === 'https:' && (hosts.has(u.host) || /^pub-[a-z0-9]+\.r2\.dev$/i.test(u.host));
+}
+router.get('/img', async (req, res) => {
+  let u;
+  try { u = new URL(String(req.query.src || '')); } catch { return res.status(400).end(); }
+  if (!allowedHost(u)) return res.status(400).end();
+  const key = u.toString();
+  const hit = imgCache.get(key);
+  const sendJpeg = (buf) => res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' }).send(buf);
+  if (hit && Date.now() - hit.at < IMG_TTL) return sendJpeg(hit.buf);
+  try {
+    const isVideo = VIDEO.test(u.pathname);
+    const limit = (isVideo ? 120 : 20) * 1024 * 1024;
+    const r = await fetch(key, { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) return res.status(404).end();
+    if (Number(r.headers.get('content-length') || 0) > limit) return res.status(413).end();
+    const bytes = Buffer.from(await r.arrayBuffer());
+    if (bytes.length > limit) return res.status(413).end();
+    const buf = isVideo || String(r.headers.get('content-type') || '').startsWith('video/')
+      ? await mediaServiceClient.videoThumbnail(bytes)
+      : await mediaServiceClient.compressImage(bytes, 'post');
+    imgCache.set(key, { buf, at: Date.now() });
+    if (imgCache.size > 300) imgCache.delete(imgCache.keys().next().value);
+    return sendJpeg(buf);
+  } catch {
+    return res.redirect(302, BRAND_IMAGE());
+  }
+});
 
 router.get('/publication/:id', async (req, res) => {
   const url = `${SITE()}/publication/${encodeURIComponent(req.params.id)}`;

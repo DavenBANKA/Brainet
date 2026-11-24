@@ -123,6 +123,12 @@ export const socialService = {
                     }
                 });
             }
+            // « Pour vous » (fil principal sans filtre) : classement par intérêt, pas seulement chronologique,
+            // avec une place pour les comptes que l'on ne suit pas encore — l'onglet « Abonnements » reste chronologique.
+            if (!profileUserId && !groupId && scope !== 'following' && !mediaType && viewerId) {
+                posts = await this._rankForYou(posts, viewerId, viewerType);
+                return this._enrichPosts(posts.slice(Number(offset) || 0, (Number(offset) || 0) + Number(limit)), viewerId, viewerType, { feedGroupId: null, profileView: false });
+            }
             // Pas de shuffle — ordre chronologique pour garantir que tous les posts sont vus
             posts = posts.slice(0, limit);
 
@@ -131,6 +137,43 @@ export const socialService = {
             console.error("Internal socialService error:", err);
             return [];
         }
+    },
+
+    /**
+     * Classement « Pour vous » : engagement (j'aime, commentaires, republications, vues) amorti par l'âge,
+     * découverte favorisée (comptes non suivis), ses propres publications en retrait,
+     * et pas plus de deux publications d'un même auteur à la suite.
+     */
+    async _rankForYou(posts, viewerId, viewerType) {
+        const mine = new Set((await this._resolveIdentityKeys(viewerId, viewerType)).map(String));
+        let followed = new Set();
+        try {
+            const { data: follows } = await supabase.from('social_follows').select('following_id').in('follower_id', [...mine]);
+            followed = new Set((follows || []).map((f) => String(f.following_id)));
+        } catch { /* sans abonnements : tout est découverte */ }
+        const now = Date.now();
+        const scored = posts
+            .filter((p) => p.media_type !== 'repost' || String(p.content || '').trim())
+            .map((p) => {
+                const hours = Math.max(0, (now - new Date(p.created_at).getTime()) / 36e5);
+                const engagement = 1 + (p.likes_count || 0) * 2 + (p.comments_count || 0) * 3 + (p.reposts_count || 0) * 4 + (p.views_count || 0) * 0.05;
+                let score = engagement / Math.pow(hours + 2, 1.25);
+                const author = String(p.author_id);
+                if (mine.has(author)) score *= 0.35;
+                else if (!followed.has(author)) score *= 1.5;
+                if (p.media_type === 'combined') score *= 1.2;
+                return { p, score, author };
+            })
+            .sort((a, b) => b.score - a.score);
+        const out = [];
+        const pending = [...scored];
+        while (pending.length) {
+            const last = out.slice(-2).map((x) => x.author);
+            let i = pending.findIndex((x) => !(last.length === 2 && last[0] === x.author && last[1] === x.author));
+            if (i < 0) i = 0;
+            out.push(pending.splice(i, 1)[0]);
+        }
+        return out.map((x) => x.p);
     },
 
     // Récupérer les posts "Trending" (Virole / TikTok style)
@@ -569,10 +612,13 @@ export const socialService = {
             if (!originalPost) throw new Error('Post original introuvable');
         }
         const keys = await this._resolveIdentityKeys(authorId, authorType);
-        if (keys.map(String).includes(String(originalPost.author_id))) {
+        content = String(content || '').trim().slice(0, 2000);
+        const quote = Boolean(content);
+        // Citation (republication avec un texte, comme sur X) : permise même sur ses propres publications et plusieurs fois.
+        if (!quote && keys.map(String).includes(String(originalPost.author_id))) {
             const e = new Error('Vous ne pouvez pas republier votre propre publication.'); e.status = 400; throw e;
         }
-        const { data: already } = await supabase.from('social_posts').select('id').eq('original_post_id', originalPostId).eq('media_type', 'repost').in('author_id', keys).is('deleted_at', null).limit(1);
+        const { data: already } = quote ? { data: [] } : await supabase.from('social_posts').select('id').eq('original_post_id', originalPostId).eq('media_type', 'repost').in('author_id', keys).is('deleted_at', null).or('content.is.null,content.eq.').limit(1);
         if (already?.length) {
             const e = new Error('Vous avez déjà republié cette publication.'); e.status = 409; throw e;
         }
@@ -777,7 +823,9 @@ export const socialService = {
             console.warn('Notification error on comment:', err);
         }
 
-        return data;
+        // Renvoyer l'auteur avec le commentaire : l'affichage immédiat montre le vrai nom.
+        const author = await this._fetchAuthorProfile(authorId, authorType).catch(() => null);
+        return { ...data, likes_count: data.likes_count || 0, is_liked: false, author };
     },
 
     // Liker/Unliker un commentaire
@@ -1151,6 +1199,8 @@ export const socialService = {
                 .select('*', { count: 'exact', head: true })
                 .in('author_id', keys)
                 .is('deleted_at', null)
+                // Les Moments (24 h), les republications et les directs ne sont pas des publications du profil.
+                .not('media_type', 'in', '(moment,repost,live)')
                 .or('media_url.is.null,and(media_url.not.ilike.*parentAlbumId*,media_url.not.ilike.*frontendAlbumId*)');
 
             const { count: followersCount } = await supabase

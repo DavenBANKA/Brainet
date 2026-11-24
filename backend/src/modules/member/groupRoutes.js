@@ -262,16 +262,16 @@ router.delete('/:id/invite-link', handler(async (req) => {
 // --- Publications en attente de validation ---
 router.get('/:id/pending-posts', handler(async (req) => {
   const { group } = await requireRole(req.params.id, req.member, 'moderator');
-  const posts = must(await db().from('social_posts').select('*').eq('group_id', group.id).eq('moderation_status', 'pending').is('deleted_at', null).order('created_at', { ascending: true })) || [];
+  const posts = must(await db().from('social_posts').select('*').eq('group_id', group.id).eq('approval_status', 'pending').is('deleted_at', null).order('created_at', { ascending: true })) || [];
   const people = await studentsByIds(posts.map((p) => p.author_id));
   return posts.map((p) => ({ id: p.id, content: p.content, mediaType: p.media_type, mediaUrl: p.media_url, createdAt: p.created_at, author: publicMember(people.get(String(p.author_id)) || { id: p.author_id }) }));
 }));
 
-for (const [action, status] of [['approve', 'published'], ['reject', 'rejected']]) {
+for (const [action, status] of [['approve', 'approved'], ['reject', 'rejected']]) {
   router.post(`/:id/pending-posts/:postId/${action}`, handler(async (req) => {
     const { group } = await requireRole(req.params.id, req.member, 'moderator');
     if (!isUuid(req.params.postId)) throw httpError(404, 'Publication introuvable.');
-    const updated = must(await db().from('social_posts').update({ moderation_status: status }).eq('id', req.params.postId).eq('group_id', group.id).eq('moderation_status', 'pending').select('id'));
+    const updated = must(await db().from('social_posts').update({ approval_status: status }).eq('id', req.params.postId).eq('group_id', group.id).eq('approval_status', 'pending').select('id'));
     if (!updated?.length) throw httpError(404, 'Publication introuvable ou déjà traitée.');
     return { postId: req.params.postId, status };
   }));
@@ -284,7 +284,7 @@ router.get('/:id/search', handler(async (req) => {
   if (g.type === 'closed' && !role) throw httpError(403, 'Ce groupe est privé.');
   const q = String(req.query.q || '').trim().replace(/[%_\\]/g, '');
   if (q.length < 2) throw httpError(400, 'Saisissez au moins 2 caractères.');
-  const posts = must(await db().from('social_posts').select('id, author_id, content, media_type, media_url, created_at').eq('group_id', g.id).eq('moderation_status', 'published').is('deleted_at', null).ilike('content', `%${q}%`).order('created_at', { ascending: false }).limit(50)) || [];
+  const posts = must(await db().from('social_posts').select('id, author_id, content, media_type, media_url, created_at').eq('group_id', g.id).eq('approval_status', 'approved').is('deleted_at', null).ilike('content', `%${q}%`).order('created_at', { ascending: false }).limit(50)) || [];
   const people = await studentsByIds(posts.map((p) => p.author_id));
   return posts.map((p) => ({ id: p.id, content: p.content, mediaType: p.media_type, mediaUrl: p.media_url, createdAt: p.created_at, author: publicMember(people.get(String(p.author_id)) || { id: p.author_id }) }));
 }));

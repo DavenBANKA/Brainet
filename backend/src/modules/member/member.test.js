@@ -200,12 +200,14 @@ test('fil : blocages, comptes privés, masquage, sourdine, publications en atten
     { id: crypto.randomUUID(), author_id: muted.id, media_type: 'text' },
     { id: crypto.randomUUID(), author_id: muted.id, media_type: 'moment' },
     { id: crypto.randomUUID(), author_id: friend.id, media_type: 'text' },
-    { id: crypto.randomUUID(), author_id: friend.id, media_type: 'text', moderation_status: 'pending' },
-    { id: crypto.randomUUID(), author_id: viewer.id, media_type: 'text', moderation_status: 'pending' },
+    { id: crypto.randomUUID(), author_id: friend.id, media_type: 'text', approval_status: 'pending' },
+    { id: crypto.randomUUID(), author_id: viewer.id, media_type: 'text', approval_status: 'pending' },
   ];
+  posts.push({ id: crypto.randomUUID(), author_id: friend.id, media_type: 'text', moderation_status: 'hidden' });
+  posts.push({ id: crypto.randomUUID(), author_id: friend.id, media_type: 'text', moderation_status: 'visible' });
   await q('INSERT INTO member_hidden_posts(member_id, post_id) VALUES ($1,$2)', [viewer.id, posts[4].id]);
   const feed = await filterPostsForViewer(posts, viewer.id);
-  assert.deepEqual(feed.map((p) => p.id), [posts[3].id, posts[6].id]);
+  assert.deepEqual(feed.map((p) => p.id), [posts[3].id, posts[6].id, posts[8].id]);
   const profile = await filterPostsForViewer(posts, viewer.id, { profileView: true });
   assert.ok(profile.some((p) => p.id === posts[2].id), 'la sourdine ne s’applique pas sur le profil');
   assert.ok(profile.some((p) => p.id === posts[4].id), 'une publication masquée reste visible en détail');
@@ -288,10 +290,10 @@ test('groupes : adhésion sur demande, rôles, transfert, invitation, validation
   assert.equal((await call(fan.token, 'POST', `/api/groups/invite/${link.body.link.token}/join`)).status, 200);
   assert.equal((await call(fan.token, 'GET', `/api/groups/${g.id}`)).body.myRole, 'member');
 
-  const [pending] = await q("INSERT INTO social_posts(author_id, content, group_id, moderation_status) VALUES ($1,'En attente',$2,'pending') RETURNING id", [fan.id, g.id]);
+  const [pending] = await q("INSERT INTO social_posts(author_id, content, group_id, approval_status) VALUES ($1,'En attente',$2,'pending') RETURNING id", [fan.id, g.id]);
   assert.equal((await call(fan.token, 'GET', `/api/groups/${g.id}/pending-posts`)).status, 403);
   assert.equal((await call(mod.token, 'GET', `/api/groups/${g.id}/pending-posts`)).body.length, 1);
-  assert.equal((await call(mod.token, 'POST', `/api/groups/${g.id}/pending-posts/${pending.id}/approve`)).body.status, 'published');
+  assert.equal((await call(mod.token, 'POST', `/api/groups/${g.id}/pending-posts/${pending.id}/approve`)).body.status, 'approved');
   assert.equal((await call(fan.token, 'GET', `/api/groups/${g.id}/search?q=attente`)).body.length, 1);
 
   assert.equal((await call(mod.token, 'DELETE', `/api/groups/${g.id}/members/${owner.id}`)).status, 403);

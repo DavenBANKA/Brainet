@@ -138,8 +138,9 @@ CREATE TABLE IF NOT EXISTS public.member_drafts (
 CREATE INDEX IF NOT EXISTS idx_member_drafts_member ON public.member_drafts (member_id, updated_at DESC);
 
 ALTER TABLE public.social_posts ADD COLUMN IF NOT EXISTS cover_url text;
-ALTER TABLE public.social_posts ADD COLUMN IF NOT EXISTS moderation_status text NOT NULL DEFAULT 'published'
-  CHECK (moderation_status IN ('published','pending','rejected'));
+-- Validation des publications de groupe (distinct de moderation_status, réservé à la modération admin).
+ALTER TABLE public.social_posts ADD COLUMN IF NOT EXISTS approval_status text NOT NULL DEFAULT 'approved'
+  CHECK (approval_status IN ('approved','pending','rejected'));
 
 CREATE TABLE IF NOT EXISTS public.combined_parts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

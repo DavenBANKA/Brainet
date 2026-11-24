@@ -43,8 +43,9 @@ export const socialService = {
                     )
                 `)
                 .is('deleted_at', null)
-                .not('media_url', 'ilike', '%parentAlbumId%')
-                .not('media_url', 'ilike', '%frontendAlbumId%');
+                // NOT ILIKE exclut aussi les media_url NULL (publications texte) : on les garde explicitement.
+                .or('media_url.is.null,media_url.not.ilike.*parentAlbumId*')
+                .or('media_url.is.null,media_url.not.ilike.*frontendAlbumId*');
             if (popularFirst) query = query.order('likes_count', { ascending: false }).order('comments_count', { ascending: false });
             query = query
                 .order('created_at', { ascending: false })
@@ -449,7 +450,7 @@ export const socialService = {
             insertData.group_id = groupId;
             // Groupe archivé : refus ; validation des publications : statut « pending ».
             const status = await groupPostStatus(groupId, authorId);
-            if (status !== 'published') insertData.moderation_status = status;
+            if (status !== 'approved') insertData.approval_status = status;
         }
 
         // Ajouter la localisation si présente
@@ -513,7 +514,7 @@ export const socialService = {
         if (error) throw error;
 
         // Alertes « Notifications » activées sur le profil de l'auteur (hors posts en attente).
-        if (authorType === 'student' && (data.moderation_status || 'published') === 'published') {
+        if (authorType === 'student' && (data.approval_status || 'approved') === 'approved') {
             postAlertSubscribers(authorId).then(async (subscribers) => {
                 if (!subscribers.length) return;
                 const author = await this._fetchAuthorProfile(authorId, 'student').catch(() => null);

@@ -207,7 +207,10 @@ export async function filterPostsForViewer(posts, viewerAnyId, { profileView = f
       const author = authorStudent.get(String(post.author_id));
       const authorId = author ? String(author.id) : String(post.author_id);
       const isOwn = viewer && keysOf(author || { id: post.author_id }).some((k) => viewerKeys.includes(k));
-      if (post.moderation_status && post.moderation_status !== 'published' && !isOwn) return false;
+      // Publication de groupe en attente de validation, ou masquée / retirée par la modération.
+      if (post.approval_status && post.approval_status !== 'approved' && !isOwn) return false;
+      const hiddenByModeration = ['hidden', 'removed'].includes(post.moderation_status) && (!post.hidden_until || new Date(post.hidden_until) > new Date());
+      if (hiddenByModeration && !isOwn) return false;
       if (isOwn) return true;
       if (blocked.has(authorId)) return false;
       if (author?.is_private && !keysOf(author).some((k) => followed.has(k))) return false;

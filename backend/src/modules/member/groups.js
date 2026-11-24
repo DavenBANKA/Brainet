@@ -44,13 +44,13 @@ export async function requireRole(groupId, member, min) {
  * Refuse la publication dans un groupe archivé.
  */
 export async function groupPostStatus(groupId, authorAnyId) {
-  if (!groupId || !isUuid(groupId)) return 'published';
+  if (!groupId || !isUuid(groupId)) return 'approved';
   const group = must(await db().from('organization_groups').select('*').eq('id', groupId).maybeSingle());
-  if (!group) return 'published';
+  if (!group) return 'approved';
   if (group.archived_at) throw httpError(409, 'Ce groupe est archivé : il n’accepte plus de publications.');
-  if (!group.post_approval) return 'published';
+  if (!group.post_approval) return 'approved';
   const author = await findStudent(authorAnyId);
-  if (!author) return 'published';
+  if (!author) return 'approved';
   const { role } = await roleIn(group, { id: String(author.id), keys: keysOf(author) });
-  return role && ROLE_RANK[role] >= ROLE_RANK.moderator ? 'published' : 'pending';
+  return role && ROLE_RANK[role] >= ROLE_RANK.moderator ? 'approved' : 'pending';
 }

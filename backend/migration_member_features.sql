@@ -246,3 +246,56 @@ CREATE TABLE IF NOT EXISTS security_events (
 CREATE INDEX IF NOT EXISTS idx_security_events_created ON security_events (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_security_events_member ON security_events (member_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_security_events_ip ON security_events (ip, created_at DESC);
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- 11. Console d'administration : espaces de travail (modération, bureau,
+--     plateforme). Chaque outil range ses fiches dans une « collection ».
+-- ─────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS admin_records (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace text NOT NULL,
+  collection text NOT NULL,
+  title text NOT NULL DEFAULT '',
+  status text NOT NULL DEFAULT 'open',
+  data jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_by text,
+  updated_by text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_admin_records_ws ON admin_records (workspace, collection, updated_at DESC);
+
+-- Badges attribués par l'administration (sans paiement).
+CREATE TABLE IF NOT EXISTS admin_badge_grants (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  member_id text NOT NULL,
+  reason text,
+  granted_by text,
+  expires_at timestamptz,
+  revoked_at timestamptz,
+  revoked_by text,
+  revoke_reason text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_admin_badge_grants_member ON admin_badge_grants (member_id, created_at DESC);
+
+-- Annonces officielles (« messages publicitaires » de Brainet) affichées dans le fil.
+CREATE TABLE IF NOT EXISTS official_announcements (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  body text NOT NULL DEFAULT '',
+  media_url text,
+  cta_label text,
+  cta_url text,
+  placement text NOT NULL DEFAULT 'feed',
+  status text NOT NULL DEFAULT 'draft',
+  starts_at timestamptz,
+  ends_at timestamptz,
+  frequency integer NOT NULL DEFAULT 8,
+  impressions integer NOT NULL DEFAULT 0,
+  clicks integer NOT NULL DEFAULT 0,
+  created_by text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_official_announcements_live ON official_announcements (status, placement);

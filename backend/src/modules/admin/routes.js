@@ -5,6 +5,7 @@ import { createAdminAuthRouter, registerSessionRoutes, requireAdminSession } fro
 import { forgetSessionsOf, store } from './security.js';
 import { adminService } from './service.js';
 import { parseDuration, parsePagination, parsePeriod, requireText } from './validation.js';
+import { registerWorkspaceRoutes } from './workspaces.js';
 import { ROLE_CATALOG, ROLE_PERMISSIONS, SENSITIVE_ACCESS_ACTIONS, assertProvisionalPassword, isAdminRole } from './roles.js';
 
 const router = express.Router();
@@ -70,6 +71,8 @@ router.get('/access/roles', handler(() => ({
   roles: ROLE_CATALOG,
   sensitiveActions: SENSITIVE_ACCESS_ACTIONS,
 })));
+
+registerWorkspaceRoutes(router, { can, handler, permissionsOf: (req) => ROLE_PERMISSIONS[req.user?.role] || [] });
 
 router.get('/search', can('users.read'), handler((req) => adminService.search(req.query.q || '', parsePagination(req.query))));
 

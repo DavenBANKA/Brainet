@@ -86,7 +86,7 @@ export const ROLE_CATALOG = Object.freeze([
       'Lecture de l’accueil, du flux, des analyses, de la modération, des membres, des paiements, du parrainage, de l’assistance, de l’audit et de la santé.',
       'Aucune permission d’écriture, y compris l’export d’analyses.',
     ],
-    permissions: ['dashboard.read', 'live.read', 'analytics.read', 'moderation.read', 'users.read', 'payments.read', 'referrals.read', 'support.read', 'audit.read', 'health.read'],
+    permissions: ['dashboard.read', 'live.read', 'analytics.read', 'moderation.read', 'users.read', 'payments.read', 'referrals.read', 'support.read', 'audit.read', 'health.read', 'office.read', 'platform.read'],
   },
 ])
 

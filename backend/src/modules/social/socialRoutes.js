@@ -4,6 +4,7 @@ import { supabase } from '../../config/supabase.js';
 import { protectMutations, assertSelf, resolveCallerIds, byStudentKey } from '../../platform/identity.js';
 import { assertAudience, assertNotBlocked } from '../member/policy.js';
 import { optionalAuth, authenticateToken } from '../../middleware/auth.js';
+import { countAnnouncement, liveAnnouncements } from '../admin/workspaces.js';
 
 const router = express.Router();
 
@@ -182,6 +183,16 @@ router.post('/posts/:id/like', async (req, res) => {
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message });
     }
+});
+
+// Annonces officielles de Brainet affichées dans le fil.
+router.get('/official', optionalAuth, async (req, res) => {
+    try { res.json(await liveAnnouncements(String(req.query.placement || 'feed'))); }
+    catch { res.json([]); }
+});
+router.post('/official/:id/event', optionalAuth, async (req, res) => {
+    await countAnnouncement(req.params.id, req.body?.type === 'click' ? 'clicks' : 'impressions').catch(() => null);
+    res.json({ ok: true });
 });
 
 // Add Comment

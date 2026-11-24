@@ -108,6 +108,8 @@ export function LoginPage() {
 }
 
 export function RegisterPage() {
+  const [refParams] = useSearchParams()
+  const invitedBy = (refParams.get('ref') || refParams.get('parrain') || (() => { try { return sessionStorage.getItem('brainet_ref') || '' } catch { return '' } })()).toUpperCase()
   const navigate = useNavigate(); const [error, setError] = useState(''); const [loading, setLoading] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -138,7 +140,7 @@ export function RegisterPage() {
           <div className="auth-criteria" aria-live="polite">{criterion(criteria.length, 'Au moins 12 caractères')}{criterion(criteria.letters, 'Une majuscule et une minuscule')}{criterion(criteria.complexity, 'Un chiffre et un caractère spécial')}</div>
           <PasswordField label="Confirmer le mot de passe" name="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="Saisissez-le à nouveau" required />
         </div>
-        <details className="auth-referral"><summary>J’ai un code de parrainage</summary><Field label="Code de parrainage" name="referralCode" placeholder="Saisissez votre code" /></details>
+        <details className="auth-referral" open={Boolean(invitedBy) || undefined}><summary>J’ai un code de parrainage</summary><Field label="Code de parrainage" name="referralCode" placeholder="Saisissez votre code" defaultValue={invitedBy} /></details>
         <TurnstileBox field="turnstileToken" />
         <Check checked={accepted} onChange={setAccepted}>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</Check>
         {error && <Feedback tone="error">{error}</Feedback>}

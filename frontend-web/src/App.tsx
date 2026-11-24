@@ -25,7 +25,7 @@ import { HomeFeed } from './screens/home/HomeFeed'
 const PostDetail = lazyRoute(() => import('./screens/home/PostDetail').then((m) => ({ default: m.PostDetail })))
 const Help = lazyRoute(() => import('./screens/help/Help').then((m) => ({ default: m.Help })))
 const Account = lazyRoute(() => import('./screens/account/Account').then((m) => ({ default: m.Account })))
-const Badge = lazyRoute(() => import('./screens/badge/Badge').then((m) => ({ default: m.Badge })))
+const LiveBadge = lazyRoute(() => import('./screens/badge/LiveBadge').then((m) => ({ default: m.LiveBadge })))
 const LiveExplore = lazyRoute(() => import('./screens/explore/LiveExplore').then((m) => ({ default: m.LiveExplore })))
 const LiveReels = lazyRoute(() => import('./screens/reels/LiveReels').then((m) => ({ default: m.LiveReels })))
 const LiveMessages = lazyRoute(() => import('./screens/messages/LiveMessages').then((m) => ({ default: m.LiveMessages })))
@@ -50,6 +50,13 @@ function Private({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
+/** Lien de parrainage /invite?ref=CODE → inscription avec le code prérempli. */
+function InviteRedirect() {
+  const ref = new URLSearchParams(window.location.search).get('ref') || ''
+  try { if (ref) sessionStorage.setItem('brainet_ref', ref) } catch { /* stockage indisponible */ }
+  return <Navigate to={`/register${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`} replace />
+}
+
 export default function App() {
   preloadRoutes()
   return (
@@ -60,6 +67,7 @@ export default function App() {
       <Route path="/welcome" element={<WelcomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/invite" element={<InviteRedirect />} />
       <Route path="/onboarding" element={<OnboardingPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/username" element={<UsernamePage />} />
@@ -153,12 +161,12 @@ export default function App() {
       <Route path="/creer/envoi" element={<Private><Create view="sending" /></Private>} />
       <Route path="/creer/abandon" element={<Private><Create view="abandon" /></Private>} />
 
-      <Route path="/settings/badge" element={<Private><Badge view="home" /></Private>} />
-      <Route path="/settings/badge/offres" element={<Private><Badge view="offers" /></Private>} />
-      <Route path="/settings/badge/remise" element={<Private><Badge view="discount" /></Private>} />
-      <Route path="/settings/badge/paiement" element={<Private><Badge view="payment" /></Private>} />
-      <Route path="/settings/badge/resultat" element={<Private><Badge view="result" /></Private>} />
-      <Route path="/settings/badge/gerer" element={<Private><Badge view="manage" /></Private>} />
+      <Route path="/settings/badge" element={<Private><LiveBadge view="home" /></Private>} />
+      <Route path="/settings/badge/offres" element={<Private><LiveBadge view="offers" /></Private>} />
+      <Route path="/settings/badge/remise" element={<Private><LiveBadge view="discount" /></Private>} />
+      <Route path="/settings/badge/paiement" element={<Private><LiveBadge view="payment" /></Private>} />
+      <Route path="/settings/badge/resultat" element={<Private><LiveBadge view="result" /></Private>} />
+      <Route path="/settings/badge/gerer" element={<Private><LiveBadge view="manage" /></Private>} />
       <Route path="/settings/compte" element={<Private><Account view="before-delete" /></Private>} />
       <Route path="/settings/compte/deconnexion" element={<Private><Account view="logout" /></Private>} />
       <Route path="/settings/compte/suppression" element={<Private><Account view="delete" /></Private>} />

@@ -145,3 +145,17 @@ Les 56 appels de la console `Daven-admin` existent tous dans cette branche (back
 ## Hors backend (assumé)
 
 Copier un lien ou un code, partager, aperçus de thème, pages légales et « À propos » (contenu statique), recherche de lieu (fournisseur de cartes côté client).
+
+## Anti-robot (Cloudflare Turnstile)
+
+Les formulaires d'inscription, de connexion et de « mot de passe oublié » (membres, organisations, console admin) doivent afficher le widget Turnstile et envoyer son jeton à l'API.
+
+- Clé publique du widget (à mettre dans le frontend) : `0x4AAAAAAGQDCffbio8bmEuB` — valable pour horyzonshq.tech et ses sous-domaines.
+- Script : `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>`, puis `<div class="cf-turnstile" data-sitekey="0x4AAAAAAGQDCffbio8bmEuB"></div>` (ou `turnstile.render(...)` en React).
+- Envoi du jeton : en-tête `CF-Turnstile-Response: <jeton>` **ou** champ `turnstileToken` du corps JSON, sur :
+  `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/password/forgot`, `POST /api/organization/register`, `POST /api/organization/login`, `POST /api/admin/auth/login`, `POST /api/admin/auth/password/forgot`.
+- Un jeton ne sert qu'une fois : après une erreur, appeler `turnstile.reset()` avant de réessayer.
+- Réponse en cas d'échec (une fois le mode strict activé) : `403 { code: "TURNSTILE_FAILED" }` → afficher « Vérification anti-robot échouée, réessayez » et réinitialiser le widget.
+- En développement local, utiliser la clé de test Cloudflare `1x00000000000000000000AA` (toujours valide).
+
+Côté serveur : `TURNSTILE_SECRET_KEY` (secret) et `TURNSTILE_MODE` = `monitor` (journalise sans bloquer, le temps de brancher le frontend) puis `enforce`.

@@ -1,27 +1,23 @@
 # =============================================================================
 # Brainet — API de production sur le VPS Hostinger (api.horyzonshq.tech)
 # =============================================================================
-# Projet Docker « brainet-api » (Docker Manager Hostinger). Les images sont
-# construites directement depuis la branche du dépôt GitHub.
+# Projet Docker « brainet-api » (Docker Manager Hostinger). Comme pour
+# control et yann, le code est cloné depuis GitHub par un conteneur « src »,
+# puis chaque service tourne sur une image officielle (aucune image à
+# construire : le Docker Manager ne sait pas construire depuis un dépôt privé).
 #
 #   Internet ─► Caddy (projet brainet-admin, HTTPS) ─► gateway (anti-abus)
 #            ─► api (Node) ─► rest (PostgREST) ─► db (PostgreSQL 16)
 #                         └► media (Rust : WebP, vidéo, PDF, Office)
 #
-# Aucun port n'est publié sur l'hôte : seul Caddy, via le réseau partagé
-# « brainet-edge », joint la passerelle.
-#
+# Aucun port publié sur l'hôte : Caddy joint la passerelle par le réseau
+# partagé « brainet-edge ».
 # Secrets internes (base, PostgREST, jetons) : générés sur le serveur au premier
-# démarrage par le service « secrets » dans le volume brainet-secrets — jamais
-# dans Git, le Docker Manager ni les journaux. À saisir dans l'onglet
-# Environnement : GH_TOKEN, ADMIN_BOOTSTRAP_PASSWORD et, au besoin, les clés
-# facultatives listées dans .env.example.
+# démarrage (volume brainet-secrets), jamais dans Git ni le Docker Manager.
+# À saisir dans l'onglet Environnement : GH_TOKEN, ADMIN_BOOTSTRAP_PASSWORD
+# et, au besoin, les clés facultatives listées dans .env.example.
+# Mettre à jour : « Mettre à jour » le projet (re-clone la branche BRANCH).
 # =============================================================================
-
-x-repo: &repo "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}"
-
-x-api-build: &api-build
-  context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:backend"
 
 x-api-env: &api-env
   NODE_ENV: production
@@ -52,18 +48,51 @@ x-api-env: &api-env
   ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
 
 services:
+  # Clone la branche, prépare les scripts d'initialisation de la base.
+  src:
+    image: alpine/git:latest
+    restart: "no"
+    environment:
+      GH_TOKEN: ${GH_TOKEN}
+      BRANCH: ${BRANCH:-Daven-backend}
+    volumes:
+      - src:/src
+      - dbinit:/dbinit
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        rm -rf /src/new
+        git clone --depth 1 -b "$$BRANCH" "https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Brainet.git" /src/new
+        rm -rf /src/new/.git /src/old
+        [ -d /src/repo ] && mv /src/repo /src/old
+        mv /src/new /src/repo && rm -rf /src/old
+        R=/src/repo
+        rm -f /dbinit/*
+        cp $$R/infra/db/init/00_roles.sql /dbinit/00_roles.sql
+        cp $$R/infra/db/init/01_authenticator.sh /dbinit/01_authenticator.sh
+        cp $$R/infra/db/init/10_base.sql /dbinit/10_base.sql
+        cp $$R/backend/src/config/referral_system.sql /dbinit/20_referral.sql
+        cp $$R/backend/supabase_schema.sql /dbinit/30_admin.sql
+        cp $$R/backend/migration_member_features.sql /dbinit/40_member.sql
+        cp $$R/infra/db/init/90_grants.sql /dbinit/90_grants.sql
+        chmod 755 /dbinit/01_authenticator.sh
+        echo "SOURCE_OK $$(date -u +%FT%TZ)"
+
   secrets:
-    build:
-      context: *repo
-      dockerfile: infra/secrets/Dockerfile
+    image: alpine:3.20
     restart: "no"
     volumes:
+      - src:/src:ro
       - secrets:/run/brainet
+    entrypoint: ["/bin/sh", "-c", "apk add --no-cache openssl >/dev/null && sh /src/repo/infra/secrets/init.sh"]
+    depends_on:
+      src:
+        condition: service_completed_successfully
 
   db:
-    build:
-      context: *repo
-      dockerfile: infra/db/Dockerfile
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: brainet
@@ -72,13 +101,14 @@ services:
       AUTHENTICATOR_PASSWORD_FILE: /run/brainet/authenticator_password
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - dbinit:/docker-entrypoint-initdb.d:ro
       - secrets:/run/brainet:ro
     command: ["postgres", "-c", "shared_buffers=512MB", "-c", "effective_cache_size=2GB", "-c", "max_connections=100", "-c", "work_mem=8MB"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U brainet -d brainet"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 30
     labels: [autoheal=true]
     depends_on:
       secrets:
@@ -86,33 +116,47 @@ services:
 
   # À chaque déploiement : réapplique les scripts de schéma (idempotents) sur la base existante.
   migrate:
-    build:
-      context: *repo
-      dockerfile: infra/db/Dockerfile
+    image: postgres:16-alpine
     restart: "no"
     environment:
       PGHOST: db
       POSTGRES_USER: brainet
       POSTGRES_DB: brainet
     volumes:
+      - dbinit:/docker-entrypoint-initdb.d:ro
+      - src:/src:ro
       - secrets:/run/brainet:ro
-    entrypoint: ["brainet-migrate"]
+    entrypoint: ["/bin/sh", "/src/repo/infra/db/migrate.sh"]
     depends_on:
       db:
         condition: service_healthy
 
+  # PostgREST (binaire officiel téléchargé une fois depuis GitHub, conservé dans un volume).
   rest:
-    build:
-      context: *repo
-      dockerfile: infra/rest/Dockerfile
+    image: alpine:3.20
     restart: unless-stopped
     environment:
       PGRST_DB_SCHEMAS: public
       PGRST_DB_ANON_ROLE: anon
       PGRST_DB_POOL: "20"
       PGRST_DB_CHANNEL_ENABLED: "true"
+      PGRST_VERSION: v12.2.3
     volumes:
+      - src:/src:ro
       - secrets:/run/brainet:ro
+      - pgrstbin:/opt/postgrest
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        if [ ! -x /opt/postgrest/$$PGRST_VERSION/postgrest ]; then
+          mkdir -p /opt/postgrest/$$PGRST_VERSION && cd /opt/postgrest/$$PGRST_VERSION
+          wget -q "https://github.com/PostgREST/postgrest/releases/download/$$PGRST_VERSION/postgrest-$$PGRST_VERSION-linux-static-x64.tar.xz" -O p.tar.xz
+          tar -xJf p.tar.xz && rm p.tar.xz
+        fi
+        export PATH="/opt/postgrest/$$PGRST_VERSION:$$PATH"
+        exec sh /src/repo/infra/rest/start.sh
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -136,24 +180,51 @@ services:
     entrypoint: ["/bin/sh", "-c", "printf '%s\\n' \"$$CADDYFILE\" > /etc/caddy/Caddyfile && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"]
     depends_on: [rest]
 
+  # media-service Rust : compilé au premier démarrage (cache dans un volume), puis lancé.
   media:
-    build:
-      context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:media-service"
+    image: rust:1-slim-bookworm
     restart: unless-stopped
     environment:
       PORT: "8090"
       MAX_BODY_MB: "200"
+      CARGO_TARGET_DIR: /cache/target
+      CARGO_HOME: /cache/cargo
+      WATERMARK_LOGO_PATH: /src/repo/media-service/assets/logo_new.png
+    volumes:
+      - src:/src:ro
+      - mediacache:/cache
     tmpfs: [/tmp]
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        if ! command -v ffmpeg >/dev/null; then
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends ffmpeg ghostscript fonts-dejavu-core ca-certificates >/dev/null
+        fi
+        cd /src/repo/media-service
+        cargo build --release --locked 2>&1 | tail -n 3
+        exec /cache/target/release/media-service
+    depends_on:
+      src:
+        condition: service_completed_successfully
 
   api:
-    build: *api-build
-    image: brainet-api:latest
+    image: node:22-slim
     restart: unless-stopped
+    working_dir: /src/repo/backend
     environment: *api-env
     volumes:
-      - uploads:/app/public/uploads
+      - src:/src
+      - uploads:/src/repo/backend/public/uploads
       - secrets:/run/brainet:ro
-    command: ["node", "src/server.js"]
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        npm install --omit=dev --no-audit --no-fund --loglevel=error
+        exec sh docker-entrypoint.sh node src/server.js
     depends_on:
       restproxy:
         condition: service_started
@@ -163,39 +234,41 @@ services:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
-      retries: 3
-      start_period: 30s
+      retries: 5
+      start_period: 180s
     labels: [autoheal=true]
 
   # Crée / met à jour le premier super-administrateur (si ADMIN_BOOTSTRAP_PASSWORD est renseigné).
   seed-admin:
-    build: *api-build
-    image: brainet-api:latest
+    image: node:22-slim
     restart: "no"
+    working_dir: /src/repo/backend
     environment: *api-env
     volumes:
+      - src:/src:ro
       - secrets:/run/brainet:ro
-    command: ["sh", "-c", "if [ -n \"$$ADMIN_BOOTSTRAP_PASSWORD\" ]; then node seed-admin.js; else echo 'ADMIN_BOOTSTRAP_PASSWORD vide : aucun admin créé'; fi"]
+    entrypoint: ["/bin/sh", "-c", "if [ -n \"$$ADMIN_BOOTSTRAP_PASSWORD\" ]; then exec sh docker-entrypoint.sh node seed-admin.js; else echo 'ADMIN_BOOTSTRAP_PASSWORD vide : aucun admin créé'; fi"]
     depends_on:
       api:
         condition: service_healthy
 
   maintenance:
-    build: *api-build
-    image: brainet-api:latest
+    image: node:22-slim
     restart: unless-stopped
+    working_dir: /src/repo/backend
     environment: *api-env
     volumes:
+      - src:/src:ro
       - secrets:/run/brainet:ro
-    command: ["node", "workers/memberMaintenanceWorker.js"]
+    entrypoint: ["/bin/sh", "-c", "exec sh docker-entrypoint.sh node workers/memberMaintenanceWorker.js"]
     depends_on:
       api:
         condition: service_healthy
 
   gateway:
-    build:
-      context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:gateway"
+    image: golang:1.23-alpine
     restart: unless-stopped
+    working_dir: /src/repo/gateway
     environment:
       PORT: "8080"
       CORE_API_URL: http://api:5000
@@ -204,6 +277,13 @@ services:
       SIGNUPS_POLL_MS: "2000"
       RATE_LIMIT_RPS: ${RATE_LIMIT_RPS:-20}
       RATE_LIMIT_BURST: ${RATE_LIMIT_BURST:-60}
+      CGO_ENABLED: "0"
+      GOCACHE: /cache/go-build
+      GOFLAGS: -buildvcs=false
+    volumes:
+      - src:/src:ro
+      - gocache:/cache
+    entrypoint: ["/bin/sh", "-c", "go build -o /tmp/gateway ./cmd/gateway && exec /tmp/gateway"]
     depends_on:
       api:
         condition: service_healthy
@@ -263,8 +343,13 @@ networks:
     name: brainet-edge
 
 volumes:
+  src:
+  dbinit:
   secrets:
     name: brainet-secrets
   pgdata:
   uploads:
   backups:
+  pgrstbin:
+  mediacache:
+  gocache:

@@ -1,5 +1,9 @@
 import { publicProfile } from '../platform/publicProfile.js';
 import { byStudentKey } from '../platform/identity.js';
+/** Appel RPC sans exception (supabase-js renvoie { data, error }). */
+async function rpcSafe(name, args) {
+    try { return await supabase.rpc(name, args); } catch (error) { return { data: null, error }; }
+}
 const UUID_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 import { supabase } from '../config/supabase.js';
 import { studentService } from './studentService.js';
@@ -549,14 +553,28 @@ export const socialService = {
         await this._checkBanStatus(authorId, authorType, 'partager');
 
         // Vérifier que le post original existe et n'est pas supprimé
-        const { data: originalPost, error: checkError } = await supabase
+        let { data: originalPost, error: checkError } = await supabase
             .from('social_posts')
-            .select('author_id, author_type, deleted_at')
+            .select('id, author_id, author_type, deleted_at, media_type, original_post_id')
             .eq('id', originalPostId)
             .single();
 
         if (checkError || !originalPost) {
             throw new Error('Post original introuvable');
+        }
+        // Republier une republication = republier l'original.
+        if (originalPost.media_type === 'repost' && originalPost.original_post_id) {
+            originalPostId = originalPost.original_post_id;
+            ({ data: originalPost } = await supabase.from('social_posts').select('id, author_id, author_type, deleted_at').eq('id', originalPostId).single());
+            if (!originalPost) throw new Error('Post original introuvable');
+        }
+        const keys = await this._resolveIdentityKeys(authorId, authorType);
+        if (keys.map(String).includes(String(originalPost.author_id))) {
+            const e = new Error('Vous ne pouvez pas republier votre propre publication.'); e.status = 400; throw e;
+        }
+        const { data: already } = await supabase.from('social_posts').select('id').eq('original_post_id', originalPostId).eq('media_type', 'repost').in('author_id', keys).is('deleted_at', null).limit(1);
+        if (already?.length) {
+            const e = new Error('Vous avez déjà republié cette publication.'); e.status = 409; throw e;
         }
 
         if (originalPost.deleted_at) {
@@ -579,10 +597,13 @@ export const socialService = {
 
 
         // Incrémenter reposts_count sur le post original
-        await supabase.rpc('increment_reposts_count', { p_post_id: originalPostId }).catch(async () => {
+        // supabase-js : rpc() renvoie { error } (pas de .catch) — l'ancien `.catch` faisait planter la republication
+        // APRÈS l'insertion, d'où une erreur affichée puis une publication vide dans le fil.
+        const inc = await rpcSafe('increment_reposts_count', { p_post_id: originalPostId });
+        if (inc.error) {
             const { data: current } = await supabase.from('social_posts').select('reposts_count').eq('id', originalPostId).single();
             await supabase.from('social_posts').update({ reposts_count: (current?.reposts_count || 0) + 1 }).eq('id', originalPostId);
-        });
+        }
 
         // Trigger notification for the original author
         try {
@@ -770,7 +791,7 @@ export const socialService = {
         if (existing) {
             await supabase.from('social_comment_likes').delete().eq('id', existing.id);
             // Décrémenter
-            await supabase.rpc('decrement_comment_likes', { p_comment_id: commentId }).catch(() => {});
+            await rpcSafe('decrement_comment_likes', { p_comment_id: commentId });
             const { data: row } = await supabase.from('social_comments').select('likes_count').eq('id', commentId).maybeSingle();
             return { liked: false, likes_count: Math.max(0, row?.likes_count ?? 0) };
         }
@@ -781,7 +802,7 @@ export const socialService = {
             user_id: userId,
             user_type: userType
         });
-        await supabase.rpc('increment_comment_likes', { p_comment_id: commentId }).catch(() => {});
+        await rpcSafe('increment_comment_likes', { p_comment_id: commentId });
         const { data: row } = await supabase.from('social_comments').select('likes_count').eq('id', commentId).maybeSingle();
         return { liked: true, likes_count: row?.likes_count ?? 1 };
     },
@@ -809,7 +830,7 @@ export const socialService = {
         if (error) throw error;
 
         // Décrémenter le compteur (le trigger DB s'en charge normalement, sinon manuellement)
-        await supabase.rpc('decrement_comments_count', { p_post_id: postId }).catch(() => {});
+        await rpcSafe('decrement_comments_count', { p_post_id: postId });
 
         return { success: true };
     },

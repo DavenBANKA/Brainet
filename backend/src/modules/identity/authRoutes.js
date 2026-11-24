@@ -1,4 +1,5 @@
 import express from 'express';
+import { byStudentKey } from '../../platform/identity.js';
 import bcrypt from 'bcrypt';
 import { supabase } from '../../config/supabase.js';
 import { generateToken, authenticateToken } from '../../middleware/auth.js';
@@ -313,11 +314,9 @@ router.get('/me', authenticateToken, async (req, res) => {
     const { userId, role } = req.user;
     const table = role === 'student' ? 'students' : 'organizations';
 
-    const { data, error } = await supabase
-      .from(table)
-      .select('*')
-      .eq('id', userId)
-      .single();
+    // Membre Google : le jeton porte son uid Firebase, pas l'uuid de `students.id`.
+    const base = supabase.from(table).select('*');
+    const { data, error } = await (role === 'student' ? byStudentKey(base, userId) : base.eq('id', userId)).maybeSingle();
 
     if (error || !data) {
       return res.status(404).json({ error: 'Utilisateur non trouvé' });
@@ -368,11 +367,8 @@ router.post('/change-password', authenticateToken, async (req, res) => {
     const table = userType === 'organization' ? 'organizations' : 'students';
 
     // 1. Récupérer l'utilisateur pour vérifier l'ancien mot de passe
-    const { data: user, error: fetchError } = await supabase
-      .from(table)
-      .select(table === 'students' ? 'password_hash, email, first_name' : 'password_hash, email')
-      .eq('id', userId)
-      .single();
+    const sel = supabase.from(table).select(table === 'students' ? 'id, password_hash, email, first_name' : 'id, password_hash, email');
+    const { data: user, error: fetchError } = await (table === 'students' ? byStudentKey(sel, userId) : sel.eq('id', userId)).maybeSingle();
 
     if (fetchError || !user || !user.password_hash) {
       return res.status(404).json({ error: 'Utilisateur non trouvé ou compte externe' });
@@ -389,7 +385,7 @@ router.post('/change-password', authenticateToken, async (req, res) => {
     const { error: updateError } = await supabase
       .from(table)
       .update({ password_hash: newHash })
-      .eq('id', userId);
+      .eq('id', user.id);
 
     if (updateError) throw updateError;
 

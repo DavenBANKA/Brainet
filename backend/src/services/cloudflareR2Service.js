@@ -34,6 +34,24 @@ class CloudflareR2Service {
         this.bucketName = process.env.CLOUDFLARE_R2_BUCKET_NAME;
     }
 
+    /**
+     * Contrôle de bout en bout : écrit puis relit un petit objet.
+     * Renvoie { ok, storage, missing?, error? } sans jamais exposer les clés.
+     */
+    async selfCheck() {
+        const required = ['CLOUDFLARE_R2_ENDPOINT', 'CLOUDFLARE_R2_ACCESS_KEY_ID', 'CLOUDFLARE_R2_SECRET_ACCESS_KEY', 'CLOUDFLARE_R2_BUCKET_NAME', 'CLOUDFLARE_R2_PUBLIC_URL'];
+        const missing = required.filter((k) => !process.env[k]);
+        if (missing.length) return { ok: false, storage: 'local', missing };
+        const key = 'healthcheck/api.txt';
+        try {
+            await this.client.send(new PutObjectCommand({ Bucket: this.bucketName, Key: key, Body: `ok ${new Date().toISOString()}`, ContentType: 'text/plain' }));
+            await this.client.send(new HeadObjectCommand({ Bucket: this.bucketName, Key: key }));
+            return { ok: true, storage: 'cloudflare-r2', bucket: this.bucketName };
+        } catch (err) {
+            return { ok: false, storage: 'local', error: err?.name || err?.Code || 'R2Error', message: String(err?.message || '').slice(0, 200) };
+        }
+    }
+
     /** true si toutes les variables R2 nécessaires sont présentes. */
     isConfigured() {
         return Boolean(

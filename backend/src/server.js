@@ -109,6 +109,10 @@ export { app };
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
     logger.info({ port: PORT }, 'Brainet API démarré');
+    import('./services/cloudflareR2Service.js')
+      .then(({ cloudflareR2 }) => cloudflareR2.selfCheck())
+      .then((r) => (r.ok ? logger.info(r, '[r2] stockage Cloudflare R2 opérationnel') : logger.warn(r, '[r2] R2 indisponible — fichiers gardés sur le disque du serveur')))
+      .catch((err) => logger.warn({ err }, '[r2] contrôle impossible'));
   });
 }
 

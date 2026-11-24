@@ -1,6 +1,10 @@
 import { CircleCheck, CircleHelp, CircleX, LoaderCircle, Square, SquareCheck, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { api } from '../../lib/api'
+import { logout } from '../../lib/brainet'
+import { useMe } from '../../lib/session'
+import { Avatar } from '../../ui/Avatar'
 import { BackButton, Btn, SettingRow, Title, VerifiedBadge } from '../../features/profile/ProfileParts'
 import '../../features/account/account.css'
 import { clearSession } from '../../lib/api'
@@ -23,7 +27,22 @@ const asides: Record<AccountView, string> = {
   delete: 'Le compte reste connecté tant que la demande n’est pas confirmée par Brainet. Aucun succès n’est affiché sans confirmation du service.',
 }
 
+const isPreview = () => window.location.pathname.startsWith('/screen')
+const longFr = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—')
+type Deletion = { pending: boolean; scheduledFor?: string | null; graceDays?: number }
+
 function AccountId() {
+  const { person } = useMe()
+  if (!isPreview())
+    return (
+      <div className="bn-pro-account">
+        <Avatar person={person} size={48} />
+        <div>
+          <p className="bn-pro-account__name">{person.name}{person.verified ? <span className="bn-pro-id__badge"><VerifiedBadge /></span> : null}</p>
+          <p className="bn-pro-account__handle">@{person.handle}</p>
+        </div>
+      </div>
+    )
   return (
     <div className="bn-pro-account">
       <img src="/media/profile/camille-48.webp" alt="" width={48} height={48} />
@@ -51,9 +70,10 @@ function Logout() {
           <Btn
             primary
             width={141}
-            onClick={() => {
+            onClick={async () => {
+              if (!isPreview()) await logout()
               clearSession()
-              navigate('/login')
+              navigate('/login', { replace: true })
             }}
           >
             Se déconnecter
@@ -78,8 +98,8 @@ function BeforeDelete({ accepted = false, dim }: { accepted?: boolean; dim?: boo
         <p>Vérifiez votre badge et son renouvellement avant de continuer. Certaines données peuvent être conservées selon les obligations officielles.</p>
       </div>
       <div className="bn-acc-delays">
-        <p>Suppression : [DÉLAI OFFICIEL DE SUPPRESSION]</p>
-        <p>Rétractation : [DÉLAI OFFICIEL DE RÉTRACTATION]</p>
+        <p>Suppression : {isPreview() ? '[DÉLAI OFFICIEL DE SUPPRESSION]' : '30 jours après la demande'}</p>
+        <p>Rétractation : {isPreview() ? '[DÉLAI OFFICIEL DE RÉTRACTATION]' : 'possible pendant ces 30 jours, depuis Paramètres › Supprimer le compte'}</p>
       </div>
       </div>
       <div className="bn-acc-links">
@@ -102,7 +122,7 @@ function BeforeDelete({ accepted = false, dim }: { accepted?: boolean; dim?: boo
 export type DeleteStep = 'verify' | 'confirm' | 'typed' | 'processing' | 'done' | 'failed'
 
 /** Étape métier B — confirmation explicite (saisie exacte de SUPPRIMER). */
-function ConfirmDelete({ initial = '', onCancel, onConfirm }: { initial?: string; onCancel: () => void; onConfirm: () => void }) {
+function ConfirmDelete({ initial = '', onCancel, onConfirm, effect }: { initial?: string; onCancel: () => void; onConfirm: () => void; effect?: string }) {
   const [text, setText] = useState(initial)
   const ok = text === 'SUPPRIMER'
   return (
@@ -117,7 +137,7 @@ function ConfirmDelete({ initial = '', onCancel, onConfirm }: { initial?: string
         <input className="bn-pro-field__input" placeholder="Saisir SUPPRIMER" value={text} onChange={(e) => setText(e.target.value)} aria-describedby="acc-final-help" />
         <span id="acc-final-help" className="bn-pro-field__help">{ok ? 'Texte exact confirmé.' : 'L’action reste désactivée tant que le texte exact n’est pas saisi.'}</span>
       </label>
-      <p className="bn-acc-card__note">Date d’effet : [DATE_OFFICIELLE]</p>
+      <p className="bn-acc-card__note">Date d’effet : {effect ?? '[DATE_OFFICIELLE]'}</p>
       <div className="bn-set-actions">
         <Btn width={120} onClick={onCancel}>Annuler</Btn>
         <button type="button" className="bn-acc-danger" disabled={!ok} onClick={onConfirm}>
@@ -145,18 +165,43 @@ function Delete({ step: initialStep = 'verify' }: { step?: DeleteStep }) {
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [step, setStep] = useState<DeleteStep>(initialStep)
+  const [info, setInfo] = useState<Deletion | null>(null)
+  const [error, setError] = useState('')
+  const live = !isPreview()
+  useEffect(() => {
+    if (!live) return
+    api<Deletion>('/me/account/deletion').then((d) => { setInfo(d); if (d.pending) setStep('done') }).catch(() => undefined)
+  }, [live])
+  const effect = live ? longFr(new Date(Date.now() + (info?.graceDays ?? 30) * 864e5).toISOString()) : undefined
+  const submit = async () => {
+    if (!live) {
+      setStep('processing')
+      window.setTimeout(() => { setStep('done'); toast('Demande de suppression enregistrée') }, 1500)
+      return
+    }
+    setStep('processing')
+    try {
+      const d = await api<Deletion>('/me/account/deletion', { method: 'POST', body: JSON.stringify({ confirmation: 'SUPPRIMER', password }) })
+      setInfo(d)
+      setStep('done')
+      toast('Demande de suppression enregistrée')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '')
+      setStep('failed')
+    }
+  }
+  const cancelDeletion = async () => {
+    if (!live) return (toast('Demande de suppression annulée'), navigate('/settings'))
+    try { await api('/me/account/deletion', { method: 'DELETE' }); toast('Demande de suppression annulée'); navigate('/settings') }
+    catch (e) { toast(e instanceof Error ? e.message : 'Annulation impossible') }
+  }
   if (step === 'confirm' || step === 'typed')
     return (
       <ConfirmDelete
         initial={step === 'typed' ? 'SUPPRIMER' : ''}
         onCancel={() => navigate('/settings')}
-        onConfirm={() => {
-          setStep('processing')
-          window.setTimeout(() => {
-            setStep('done')
-            toast('Demande de suppression enregistrée')
-          }, 1500)
-        }}
+        effect={effect}
+        onConfirm={() => void submit()}
       />
     )
   if (step === 'processing')
@@ -172,16 +217,16 @@ function Delete({ step: initialStep = 'verify' }: { step?: DeleteStep }) {
     return (
       <>
         <PathStep icon={CircleCheck} title="Votre demande a été enregistrée" text="La confirmation du service a été reçue." />
-        <p className="bn-acc-lead">Date d’effet : [DATE_OFFICIELLE]</p>
-        <p className="bn-acc-card__text">Rétractation : [DÉLAI OFFICIEL DE RÉTRACTATION]</p>
-        <SettingRow label="[ANNULATION_SI_AUTORISÉE_OFFICIELLEMENT]" onClick={() => (toast('Demande de suppression annulée'), navigate('/settings'))} />
+        <p className="bn-acc-lead">Date d’effet : {live ? longFr(info?.scheduledFor) : '[DATE_OFFICIELLE]'}</p>
+        <p className="bn-acc-card__text">Rétractation : {live ? 'vous pouvez annuler jusqu’à cette date.' : '[DÉLAI OFFICIEL DE RÉTRACTATION]'}</p>
+        <SettingRow label={live ? 'Annuler la demande de suppression' : '[ANNULATION_SI_AUTORISÉE_OFFICIELLEMENT]'} onClick={() => void cancelDeletion()} />
         <SettingRow label="Assistance" to="/help/assistance" />
       </>
     )
   if (step === 'failed')
     return (
       <>
-        <PathStep icon={CircleX} title="Le compte n’a pas pu être supprimé" text="La demande n’a pas été confirmée. Votre compte n’est pas supprimé et votre session est conservée." />
+        <PathStep icon={CircleX} title="Le compte n’a pas pu être supprimé" text={error || 'La demande n’a pas été confirmée. Votre compte n’est pas supprimé et votre session est conservée.'} />
         <div className="bn-set-actions">
           <Btn width={120} to="/help/assistance">Assistance</Btn>
           <Btn primary width={120} onClick={() => setStep('confirm')}>Réessayer</Btn>
@@ -194,7 +239,7 @@ function Delete({ step: initialStep = 'verify' }: { step?: DeleteStep }) {
       <AccountId />
       <div className="bn-acc-verify">
         <h2 className="bn-acc-h">Vérifiez votre identité</h2>
-        <p className="bn-acc-lead">Pour continuer, confirmez votre identité avec votre méthode de connexion.</p>
+        <p className="bn-acc-lead">Pour continuer, confirmez votre identité avec votre mot de passe{live ? ' (laissez vide si vous vous connectez avec Google)' : ''}.</p>
         <label className="bn-pro-field">
           <span className="bn-pro-field__label">Mot de passe</span>
           <input className="bn-pro-field__input" type={show ? 'text' : 'password'} placeholder="••••••••••••" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
@@ -206,7 +251,7 @@ function Delete({ step: initialStep = 'verify' }: { step?: DeleteStep }) {
             primary
             width={194}
             onClick={() => {
-              if (password.length < 6) return toast('Saisissez votre mot de passe actuel')
+              if (password.length < 6 && !live) return toast('Saisissez votre mot de passe actuel')
               setStep('confirm')
             }}
           >

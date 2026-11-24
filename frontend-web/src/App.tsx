@@ -32,7 +32,7 @@ const LiveMessages = lazyRoute(() => import('./screens/messages/LiveMessages').t
 const Combine = lazyRoute(() => import('./screens/combine/Combine').then((m) => ({ default: m.Combine })))
 const LiveProfile = lazyRoute(() => import('./screens/profile/LiveProfile').then((m) => ({ default: m.LiveProfile })))
 const LiveSettings = lazyRoute(() => import('./screens/settings/LiveSettings').then((m) => ({ default: m.LiveSettings })))
-const Favorites = lazyRoute(() => import('./screens/favorites/Favorites').then((m) => ({ default: m.Favorites })))
+const LiveFavorites = lazyRoute(() => import('./screens/favorites/LiveFavorites').then((m) => ({ default: m.LiveFavorites })))
 const Referral = lazyRoute(() => import('./screens/referral/Referral').then((m) => ({ default: m.Referral })))
 const Create = lazyRoute(() => import('./screens/create/Create').then((m) => ({ default: m.Create })))
 const Groups = lazyRoute(() => import('./screens/groups/Groups').then((m) => ({ default: m.Groups })))
@@ -105,10 +105,9 @@ export default function App() {
       <Route path="/settings/parrainage" element={<Private><Referral view="invite" /></Private>} />
       <Route path="/settings/parrainage/filleuls" element={<Private><Referral view="referrals" /></Private>} />
       <Route path="/settings/parrainage/remises" element={<Private><Referral view="rewards" /></Private>} />
-      <Route path="/favorites" element={<Private><Favorites view="all" /></Private>} />
-      <Route path="/favorites/videos" element={<Private><Favorites view="video" /></Private>} />
-      <Route path="/favorites/detail" element={<Private><Favorites view="detail" /></Private>} />
-      <Route path="/settings" element={<Private><LiveSettings view="home" /></Private>} />
+      <Route path="/favorites" element={<Private><LiveFavorites view="all" /></Private>} />
+      <Route path="/favorites/videos" element={<Private><LiveFavorites view="video" /></Private>} />
+            <Route path="/settings" element={<Private><LiveSettings view="home" /></Private>} />
       <Route path="/settings/informations" element={<Private><LiveSettings view="personal" /></Private>} />
       <Route path="/settings/securite" element={<Private><LiveSettings view="security" /></Private>} />
       <Route path="/settings/notifications" element={<Private><LiveSettings view="notifications" /></Private>} />

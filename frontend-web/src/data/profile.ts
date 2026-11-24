@@ -2,7 +2,7 @@
 export const tileImage = '/media/messages/chemin-cotier.webp'
 export const rowAvatar = '/media/profile/row-avatar.webp'
 
-export type Tile = { kind: 'photo' | 'carousel' | 'memo' | 'video'; title: string; detail: string; src?: string; duration?: string }
+export type Tile = { kind: 'photo' | 'carousel' | 'memo' | 'video'; title: string; detail: string; src?: string; duration?: string; excerpt?: string; reading?: string }
 
 const row = (t1: string, t2: string, t3: string): Tile[] => [
   { kind: 'photo', title: t1, detail: 'Camille Laurent' },

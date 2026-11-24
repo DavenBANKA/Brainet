@@ -86,8 +86,8 @@ export function ContentTile({ tile, label, footer, onOpen }: { tile: Tile; label
         <div className="bn-pro-tile__memo">
           <span className="bn-pro-tile__type">{label ?? 'MÉMO'}</span>
           <MemoGlyph />
-          <p className="bn-pro-tile__excerpt">Ce que l’océan<br />nous apprend.</p>
-          <span className="bn-pro-tile__read">3 min de lecture</span>
+          {tile.excerpt ? <p className="bn-pro-tile__excerpt">{tile.excerpt}</p> : <p className="bn-pro-tile__excerpt">Ce que l’océan<br />nous apprend.</p>}
+          <span className="bn-pro-tile__read">{tile.reading ?? '3 min de lecture'}</span>
         </div>
       ) : (
         <div className="bn-pro-tile__media">

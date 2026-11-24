@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
 import { fetchFeed, globalSearch, searchUsers, toPost, type ApiPost, type FeedPost } from '../../lib/brainet'
 import { Btn, ContentTile, Tabs, Title, Workspace } from '../../features/profile/ProfileParts'
-import type { Tile } from '../../data/profile'
+import { postTile } from '../../lib/tiles'
 import { PersonRow } from '../profile/LiveProfile'
 import '../../features/profile/profile.css'
 import { AppLayout } from '../../layout/AppLayout'
@@ -13,14 +13,10 @@ import { AppLayout } from '../../layout/AppLayout'
 const tabs = ['Publications', 'Personnes', 'Communautés'] as const
 const tabSlug = ['publications', 'personnes', 'communautes']
 
-function tileOf(p: FeedPost): Tile & { id: string } {
-  const kind: Tile['kind'] = !p.media ? 'memo' : p.mediaKind === 'video' ? 'video' : p.raw.media_url?.trim().startsWith('[') ? 'carousel' : 'photo'
-  return { id: p.id, kind, title: (p.text || 'Publication').slice(0, 60), detail: `${p.author.name} · @${p.author.handle}`, src: p.media?.src }
-}
 
 function Grid({ posts }: { posts: FeedPost[] }) {
   const navigate = useNavigate()
-  const tiles = posts.map(tileOf)
+  const tiles = posts.map(postTile)
   const rows: (typeof tiles)[] = []
   for (let i = 0; i < tiles.length; i += 3) rows.push(tiles.slice(i, i + 3))
   return (

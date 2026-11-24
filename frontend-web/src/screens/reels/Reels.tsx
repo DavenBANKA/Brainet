@@ -22,6 +22,23 @@ import { ReelDeleteDialog, ReelEditDialog } from '../../features/reels/ReelDialo
 import { ReelsStateBlock, type ReelsStatus } from '../../features/reels/ReelStates';
 import { Menu, type MenuEntry } from '../../ui/Menu';
 import '../../features/reels/reels.css';
+import { CommentsSheet } from '../../features/feed/FeedSheets';
+import { deletePost, hidePost, repostPost, reportContent, toggleFavorite, toggleFollow, toggleLike, updatePost, type FeedPost } from '../../lib/brainet';
+import { toast } from '../../lib/store';
+
+/** Reel réel (API) : navigation, onglets et actions branchées. */
+export type LiveReel = {
+  post: FeedPost;
+  following: boolean;
+  hasPrev: boolean;
+  hasNext: boolean;
+  onPrev: () => void;
+  onNext: () => void;
+  tab: ReelTab;
+  onTab: (t: ReelTab) => void;
+  onRemoved: () => void;
+  onChanged: (patch: Partial<FeedPost>) => void;
+};
 
 export type ReelOverlay = 'none' | 'comments' | 'share' | 'menu' | 'report' | 'edit' | 'delete';
 
@@ -38,6 +55,9 @@ export type ReelsProps = {
   initial?: Partial<PlayerState>;
   /** États des panneaux et fenêtres (W-033 → W-035) : échec, vide, chargement, aucun résultat. */
   panelState?: string;
+  live?: LiveReel;
+  /** Fil réel : relance le chargement depuis l’état d’erreur. */
+  onRetry?: () => void;
 };
 
 export type PlayerState = {
@@ -79,15 +99,28 @@ export function Reels({
   status: initialStatus = 'ready',
   buffering = false,
   panelState,
+  live,
+  onRetry,
 }: ReelsProps) {
   const [status, setStatus] = useState<ReelsStatus>(initialStatus);
-  const [tab, setTab] = useState<ReelTab>('Pour vous');
+  const [localTab, setLocalTab] = useState<ReelTab>('Pour vous');
+  const tab = live ? live.tab : localTab;
+  const setTab = live ? live.onTab : setLocalTab;
+  if (live) own = live.post.mine;
   const [overlay, setOverlay] = useState<ReelOverlay>(initialOverlay);
   const [s, setS] = useState<PlayerState>({
     ...defaults,
     ...initial,
     ...(initialOverlay !== 'none' ? { playing: false } : {}),
+    ...(live ? { liked: live.post.liked, saved: live.post.bookmarked, following: live.following, muted: true } : {}),
   });
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (s.playing) v.play().catch(() => undefined);
+    else v.pause();
+  }, [s.playing]);
   /** Ouvrir un panneau met la lecture en pause ; le fermer ne relance pas (choix explicite du membre). */
   const open = (o: ReelOverlay) => {
     setOverlay(o);
@@ -96,9 +129,24 @@ export function Reels({
   const closeOverlay = useCallback(() => setOverlay('none'), []);
   const [announce, setAnnounce] = useState('');
   const stage = useRef<HTMLDivElement>(null);
-  const toggle = (k: keyof PlayerState) => setS((p) => ({ ...p, [k]: !p[k] }));
-  const likes = reel.counts.likes + (s.liked ? 1 : 0);
+  const flip = (k: keyof PlayerState) => setS((p) => ({ ...p, [k]: !p[k] }));
+  const toggle = (k: keyof PlayerState) => {
+    flip(k);
+    if (!live) return;
+    const id = live.post.id;
+    const call =
+      k === 'liked' ? toggleLike(id) :
+      k === 'saved' ? toggleFavorite(id).then(() => toast(s.saved ? 'Retiré des favoris' : 'Ajouté aux favoris')) :
+      k === 'reposted' ? (s.reposted ? null : repostPost(id).then(() => toast('Reel republié'))) :
+      k === 'following' ? toggleFollow(live.post.author.id) : null;
+    call?.catch((e: unknown) => { flip(k); toast(e instanceof Error ? e.message : 'Action impossible'); });
+  };
+  const likes = live ? Math.max(0, live.post.likes + (s.liked ? 1 : 0) - (live.post.liked ? 1 : 0)) : reel.counts.likes + (s.liked ? 1 : 0);
   const reposts = reel.counts.reposts + (s.reposted ? 1 : 0);
+  const prev = () => (live ? (live.hasPrev ? live.onPrev() : setAnnounce('Premier Reel')) : setAnnounce('Reel précédent'));
+  const next = () => (live ? (live.hasNext ? live.onNext() : setAnnounce('Dernier Reel')) : setAnnounce('Reel suivant'));
+  const nav = useRef({ prev, next });
+  nav.current = { prev, next };
 
   // Raccourcis : Espace = lecture/pause, M = son, ↑/↓ = Reel précédent/suivant (hors champs de saisie).
   useEffect(() => {
@@ -120,7 +168,8 @@ export function Reels({
         setS((p) => ({ ...p, muted: !p.muted }));
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         e.preventDefault();
-        setAnnounce(e.key === 'ArrowUp' ? 'Reel précédent' : 'Reel suivant');
+        if (e.key === 'ArrowUp') nav.current.prev();
+        else nav.current.next();
       }
     };
     document.addEventListener('keydown', onKey);
@@ -129,7 +178,7 @@ export function Reels({
 
   const navigate = useNavigate();
   const author = reel.author;
-  const reelUrl = () => `${window.location.origin}/reels/${reel.id}`;
+  const reelUrl = () => (live ? `${window.location.origin}/publication/${live.post.id}` : `${window.location.origin}/reels/${reel.id}`);
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(reelUrl());
@@ -138,13 +187,17 @@ export function Reels({
       setAnnounce(`Lien : ${reelUrl()}`);
     }
   };
+  const share = () => {
+    if (!live) return open('share');
+    void copyLink().then(() => toast('Lien du Reel copié'));
+  };
   const memberMenu: MenuEntry[] = [
     {
       label: s.saved ? 'Retirer des favoris' : 'Ajouter aux favoris',
       onSelect: () => toggle('saved'),
     },
     { label: 'Copier le lien', onSelect: copyLink },
-    { label: 'Partager via…', onSelect: () => setTimeout(() => open('share'), 0) },
+    { label: 'Partager via…', onSelect: () => setTimeout(share, 0) },
     {
       label: s.reposted ? 'Annuler la republication' : 'Republier',
       onSelect: () => toggle('reposted'),
@@ -153,20 +206,25 @@ export function Reels({
     { label: s.following ? 'Ne plus suivre' : 'Suivre', onSelect: () => toggle('following') },
     {
       label: 'Masquer ce Reel',
-      onSelect: () => setAnnounce('Reel masqué. Il ne vous sera plus proposé.'),
+      onSelect: () => {
+        setAnnounce('Reel masqué. Il ne vous sera plus proposé.');
+        if (live) hidePost(live.post.id).then(() => { toast('Reel masqué'); live.onRemoved(); }, () => toast('Masquage impossible'));
+      },
     },
-    {
+    ...(live ? [] : [{
       label: 'Pourquoi je vois ce Reel ?',
       onSelect: () => setAnnounce('Proposé car vous suivez des comptes de voyage au Ghana.'),
-    },
+    }]),
     { label: 'Signaler', danger: true, onSelect: () => setTimeout(() => open('report'), 0) },
   ];
   const ownMenu: MenuEntry[] = [
     { label: 'Modifier la légende', onSelect: () => setTimeout(() => open('edit'), 0) },
     { label: 'Copier le lien', onSelect: copyLink },
-    { label: 'Partager via…', onSelect: () => setTimeout(() => open('share'), 0) },
-    { label: 'Voir l’activité', onSelect: () => setAnnounce('Activité du Reel.') },
-    { label: 'Gérer les commentaires', onSelect: () => setAnnounce('Gestion des commentaires.') },
+    { label: 'Partager via…', onSelect: () => setTimeout(share, 0) },
+    ...(live ? [] : [
+      { label: 'Voir l’activité', onSelect: () => setAnnounce('Activité du Reel.') },
+      { label: 'Gérer les commentaires', onSelect: () => setAnnounce('Gestion des commentaires.') },
+    ]),
     { label: 'Supprimer', danger: true, onSelect: () => setTimeout(() => open('delete'), 0) },
   ];
   const followLabel = s.following ? 'Abonné' : 'Suivre';
@@ -206,7 +264,7 @@ export function Reels({
         {status !== 'ready' ? (
           <ReelsStateBlock
             status={status}
-            onRetry={() => setStatus('loading')}
+            onRetry={() => { setStatus('loading'); onRetry?.() }}
             onNext={() => setStatus('ready')}
             onReplay={() => setStatus('ready')}
           />
@@ -218,24 +276,44 @@ export function Reels({
                 aria-roledescription="Reel"
                 aria-label={`Reel de ${author.name} : ${reel.title}`}
               >
-                <div className="bn-reel__peek bn-reel__peek--prev" aria-hidden="true">
-                  <img {...sized('/media/reels/prev-strip')} alt="" />
-                </div>
+                {live ? null : (
+                  <div className="bn-reel__peek bn-reel__peek--prev" aria-hidden="true">
+                    <img {...sized('/media/reels/prev-strip')} alt="" />
+                  </div>
+                )}
                 <ReelButton
                   icon={<UpGlyph />}
                   className="bn-reel__nav bn-reel__nav--prev"
-                  onClick={() => setAnnounce('Reel précédent')}
+                  onClick={prev}
                 >
                   Précédent
                 </ReelButton>
 
-                {!s.playing ? (
+                {!s.playing && !live ? (
                   <p className="bn-reel__status" aria-hidden="true">
                     Lecture en pause · 00:12 / 00:28
                   </p>
                 ) : null}
                 <div className="bn-reel__media">
-                  <img {...sized(reel.cover)} alt={reel.coverAlt} />
+                  {live ? (
+                    live.post.mediaKind === 'video' ? (
+                      <video
+                        key={live.post.id}
+                        ref={video}
+                        src={live.post.media?.src}
+                        autoPlay
+                        loop
+                        playsInline
+                        muted={s.muted}
+                        onClick={() => flip('playing')}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', background: '#000' }}
+                      />
+                    ) : (
+                      <img src={live.post.media?.src} alt={live.post.text || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    )
+                  ) : (
+                    <img {...sized(reel.cover)} alt={reel.coverAlt} />
+                  )}
                   {buffering ? (
                     <>
                       <p className="bn-reel__buffer" role="status">
@@ -244,7 +322,7 @@ export function Reels({
                       <p className="bn-reel__position">00:12 / 00:28 · position conservée</p>
                     </>
                   ) : null}
-                  {s.captions ? (
+                  {s.captions && !live ? (
                     <p className="bn-reel__subtitles">
                       Ce matin, j’ai laissé la ville derrière moi.
                     </p>
@@ -301,7 +379,7 @@ export function Reels({
                     ariaLabel={`Partager, ${reel.counts.shares}`}
                     hasDialog
                     expanded={overlay === 'share'}
-                    onClick={() => open('share')}
+                    onClick={share}
                   />
                   <ReelAction
                     label="Favoris"
@@ -319,13 +397,15 @@ export function Reels({
                   />
                 </div>
 
-                <div className="bn-reel__peek bn-reel__peek--next" aria-hidden="true">
-                  <img {...sized('/media/reels/next-strip')} alt="" />
-                </div>
+                {live ? null : (
+                  <div className="bn-reel__peek bn-reel__peek--next" aria-hidden="true">
+                    <img {...sized('/media/reels/next-strip')} alt="" />
+                  </div>
+                )}
                 <ReelButton
                   icon={<DownGlyph />}
                   className="bn-reel__nav bn-reel__nav--next"
-                  onClick={() => setAnnounce('Reel suivant')}
+                  onClick={next}
                 >
                   Suivant
                 </ReelButton>
@@ -363,14 +443,14 @@ export function Reels({
               <p className="bn-reel-author__name">{author.name}</p>
               <p className="bn-reel-author__handle">@{author.handle}</p>
               {reel.badge ? <p className="bn-reel-author__badge">✓ Badge Brainet</p> : null}
-              <button
+              {own ? null : <button
                 type="button"
                 className={'bn-reel-follow bn-reel-author__follow' + (s.following ? ' is-on' : '')}
                 aria-pressed={s.following}
                 onClick={() => toggle('following')}
               >
                 {followLabel}
-              </button>
+              </button>}
               <h2 className="bn-reel-author__title">{reel.title}</h2>
               <p className={'bn-reel-author__caption' + (s.expanded ? ' is-expanded' : '')}>
                 {s.expanded ? reel.caption : reel.excerpt}
@@ -385,20 +465,24 @@ export function Reels({
                 </span>
                 <span className="bn-reel-author__date">{reel.publishedAt}</span>
               </div>
-              <ReelButton
+              {live ? null : <ReelButton
                 icon={<CaptionsGlyph />}
                 className="bn-reel-author__captions"
                 pressed={s.captions}
                 onClick={() => toggle('captions')}
               >
                 Sous-titres
-              </ReelButton>
+              </ReelButton>}
             </aside>
           </>
         )}
 
         {overlay === 'comments' ? (
-          <ReelCommentsPanel onClose={closeOverlay} count={reel.counts.comments} state={panelState as 'echec' | 'vide' | 'chargement' | undefined} />
+          live ? (
+            <CommentsSheet postId={live.post.id} onClose={closeOverlay} onCount={(n) => live.onChanged({ commentCount: n })} />
+          ) : (
+            <ReelCommentsPanel onClose={closeOverlay} count={reel.counts.comments} state={panelState as 'echec' | 'vide' | 'chargement' | undefined} />
+          )
         ) : null}
         {overlay === 'menu' ? (
           <Menu
@@ -418,6 +502,7 @@ export function Reels({
             onSubmit={(r) => {
               setAnnounce(`Signalement envoyé : ${r}.`);
               closeOverlay();
+              if (live) reportContent('post', live.post.id, r).then(() => toast('Signalement envoyé'), () => toast('Signalement non envoyé'));
             }}
           />
         ) : null}
@@ -433,8 +518,11 @@ export function Reels({
         {overlay === 'edit' ? (
           <ReelEditDialog
             onClose={closeOverlay}
-            initial="Cape Coast, un matin calme. Une promenade entre architecture et océan. #RegardsDuMonde"
+            initial={live ? live.post.text || '' : 'Cape Coast, un matin calme. Une promenade entre architecture et océan. #RegardsDuMonde'}
             failed={panelState === 'echec'}
+            onSave={live ? (text) => {
+              updatePost(live.post.id, text).then(() => { live.onChanged({ text }); toast('Légende enregistrée'); closeOverlay(); }, (e: unknown) => toast(e instanceof Error ? e.message : 'Enregistrement impossible'));
+            } : undefined}
           />
         ) : null}
         {overlay === 'delete' ? (
@@ -444,6 +532,7 @@ export function Reels({
             onDelete={() => {
               setAnnounce('Reel supprimé.');
               closeOverlay();
+              if (live) deletePost(live.post.id).then(() => { toast('Reel supprimé'); live.onRemoved(); }, (e: unknown) => toast(e instanceof Error ? e.message : 'Suppression impossible'));
             }}
           />
         ) : null}

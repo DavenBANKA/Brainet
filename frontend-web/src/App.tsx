@@ -27,7 +27,7 @@ const Help = lazyRoute(() => import('./screens/help/Help').then((m) => ({ defaul
 const Account = lazyRoute(() => import('./screens/account/Account').then((m) => ({ default: m.Account })))
 const Badge = lazyRoute(() => import('./screens/badge/Badge').then((m) => ({ default: m.Badge })))
 const LiveExplore = lazyRoute(() => import('./screens/explore/LiveExplore').then((m) => ({ default: m.LiveExplore })))
-const Reels = lazyRoute(() => import('./screens/reels/Reels').then((m) => ({ default: m.Reels })))
+const LiveReels = lazyRoute(() => import('./screens/reels/LiveReels').then((m) => ({ default: m.LiveReels })))
 const LiveMessages = lazyRoute(() => import('./screens/messages/LiveMessages').then((m) => ({ default: m.LiveMessages })))
 const Combine = lazyRoute(() => import('./screens/combine/Combine').then((m) => ({ default: m.Combine })))
 const LiveProfile = lazyRoute(() => import('./screens/profile/LiveProfile').then((m) => ({ default: m.LiveProfile })))
@@ -81,7 +81,7 @@ export default function App() {
       <Route path="/u/:handle/abonnes" element={<Private><LiveProfile view="followers" /></Private>} />
       <Route path="/u/:handle/abonnements" element={<Private><LiveProfile view="following" /></Private>} />
       <Route path="/u/:handle/options" element={<Private><LiveProfile view="options" /></Private>} />
-      <Route path="/reels" element={<Private><Reels /></Private>} />
+      <Route path="/reels" element={<Private><LiveReels /></Private>} />
       <Route path="/messages" element={<Private><LiveMessages view="list" /></Private>} />
       <Route path="/messages/conversations" element={<Private><LiveMessages view="list" /></Private>} />
       <Route path="/messages/nouveau" element={<Private><LiveMessages view="new" /></Private>} />

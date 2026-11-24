@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Dialog } from '../../ui/Dialog'
 
 /** « Brainet Reels / Édition légende » 620 × 454 (W-035B). */
-export function ReelEditDialog({ onClose, initial, failed = false }: { onClose: () => void; initial: string; failed?: boolean }) {
+export function ReelEditDialog({ onClose, initial, failed = false, onSave }: { onClose: () => void; initial: string; failed?: boolean; onSave?: (text: string) => void }) {
   const [text, setText] = useState(initial)
   return (
     <Dialog label="Modifier la légende" width={620} onClose={onClose} className="bn-reel-dialog bn-reel-dialog--edit">
@@ -28,7 +28,7 @@ export function ReelEditDialog({ onClose, initial, failed = false }: { onClose: 
       <button type="button" className="bn-reel-dialog__btn bn-reel-dialog__cancel" onClick={onClose}>
         Annuler
       </button>
-      <button type="button" className="bn-reel-dialog__btn bn-reel-dialog__primary" onClick={onClose}>
+      <button type="button" className="bn-reel-dialog__btn bn-reel-dialog__primary" onClick={() => (onSave ? onSave(text) : onClose())}>
         Enregistrer
       </button>
     </Dialog>

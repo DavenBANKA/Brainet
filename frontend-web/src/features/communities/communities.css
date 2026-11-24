@@ -702,3 +702,105 @@
 .bn-com-post__actions button.is-on,
 .bn-com-post__actions button[aria-pressed='true'] { color: var(--texte-principal); font-weight: 500; }
 button.bn-com-post__play { display: block; text-align: left; }
+
+/* ── États d’interaction (planches « Brainet Communautés / Widgets natifs W053–W059 ») ──
+   Survol : fond 6 % · Focus : contour 2 px texte · Actif / Sélectionné : fond 10 % (contour 1 px conservé)
+   Désactivé : texte 28 % · Erreur : contour + texte erreur. Le focus 2 px garde la taille (padding − 1). */
+.bn-com-btn:is(a, button):hover:not(:disabled) {
+  background: var(--etat-survol);
+}
+
+.bn-com-btn:is(a, button):active:not(:disabled),
+.bn-com-btn.is-selected {
+  background: var(--etat-selection);
+}
+
+.bn-com-btn:focus-visible {
+  padding: 8px 10px;
+  border: 2px solid var(--texte-principal);
+  outline: none;
+  box-shadow: none;
+}
+
+.bn-com-btn.bn-com-btn--square:focus-visible {
+  padding: 8px 10px;
+}
+
+.bn-com-btn.is-danger:disabled {
+  color: var(--etat-desactive);
+}
+
+.bn-com-btn.is-error {
+  border-color: var(--etat-erreur);
+  color: var(--etat-erreur);
+}
+
+.bn-com-menu:active,
+.bn-com-menu[aria-checked='true'],
+.bn-com-menu[aria-selected='true'] {
+  background: var(--etat-selection);
+}
+
+.bn-com-menu:disabled {
+  background: none;
+  color: var(--etat-desactive);
+  cursor: default;
+}
+
+.bn-com-menu:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--texte-principal);
+}
+
+.bn-com-input:hover:not(:focus, :disabled) {
+  background: var(--etat-survol);
+}
+
+.bn-com-input:focus-visible,
+.bn-com-input.is-focus {
+  padding: 8px 10px 12px;
+  border: 2px solid var(--texte-principal);
+  outline: none;
+}
+
+.bn-com-input--tall:focus-visible {
+  padding-bottom: 8px;
+}
+
+.bn-com-input:disabled {
+  color: var(--etat-desactive);
+}
+
+.bn-com-input[aria-invalid='true']:not(.is-focus) {
+  border-color: var(--etat-erreur);
+  color: var(--etat-erreur);
+}
+
+.bn-com-dialog__note.is-error {
+  color: var(--etat-erreur);
+}
+
+/* Choix d’accès (W-054 Visibilité) : « Sélection multiple » 44 px, sélection = fond 10 % */
+.bn-com-choice {
+  width: 100%;
+}
+
+.bn-com-meta--main {
+  color: var(--texte-principal);
+}
+
+/* Éditeur de règles : texte 596 px (titre 15/21 + description 12/18, décalé de 1 px), boutons 44 */
+.bn-com-rulerow {
+  align-items: flex-start;
+}
+
+.bn-com-rulerow__text {
+  flex: 0 1 596px;
+  min-width: 0;
+  margin-right: auto;
+  padding-top: 1px;
+}
+
+.bn-com-contents {
+  display: contents;
+}

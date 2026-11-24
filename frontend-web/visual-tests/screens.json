@@ -14509,5 +14509,1205 @@
         "why": "Navigation unifiée (rail de l’accueil, 80 px) au lieu du rail de 88 px de ces frames."
       }
     ]
+  },
+  {
+    "id": "W053-decouverte-1440",
+    "path": "/screen/53?etat=decouverte",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W053-decouverteL-1440",
+    "path": "/screen/53?etat=decouverte&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W053-g-mes-communautes-1440",
+    "path": "/screen/53?etat=g-mes-communautes",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W053-g-mes-communautesL-1440",
+    "path": "/screen/53?etat=g-mes-communautes&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W053-g-decouverte-1440",
+    "path": "/screen/53?etat=g-decouverte",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W053-g-decouverteL-1440",
+    "path": "/screen/53?etat=g-decouverte&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W053-decouverte-recherche-1440",
+    "path": "/screen/53?etat=decouverte-recherche",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W053-decouverte-rechercheL-1440",
+    "path": "/screen/53?etat=decouverte-recherche&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-visibilite-1440",
+    "path": "/screen/54?etat=visibilite",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-visibiliteL-1440",
+    "path": "/screen/54?etat=visibilite&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-regles-1440",
+    "path": "/screen/54?etat=regles",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-reglesL-1440",
+    "path": "/screen/54?etat=regles&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-apercu-1440",
+    "path": "/screen/54?etat=apercu",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-apercuL-1440",
+    "path": "/screen/54?etat=apercu&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-identite-identifiant-disponible-1440",
+    "path": "/screen/54?etat=identite-identifiant-disponible",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-identite-identifiant-disponibleL-1440",
+    "path": "/screen/54?etat=identite-identifiant-disponible&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-identite-validation-1440",
+    "path": "/screen/54?etat=identite-validation",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-identite-validationL-1440",
+    "path": "/screen/54?etat=identite-validation&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-apercu-succes-1440",
+    "path": "/screen/54?etat=apercu-succes",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-apercu-succesL-1440",
+    "path": "/screen/54?etat=apercu-succes&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-identite-modifications-non-enregistrees-1440",
+    "path": "/screen/54?etat=identite-modifications-non-enregistrees",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W054-identite-modifications-non-enregistreesL-1440",
+    "path": "/screen/54?etat=identite-modifications-non-enregistrees&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W055-sur-demande-1440",
+    "path": "/screen/55?etat=sur-demande",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W055-sur-demandeL-1440",
+    "path": "/screen/55?etat=sur-demande&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W055-demande-en-attente-1440",
+    "path": "/screen/55?etat=demande-en-attente",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W055-demande-en-attenteL-1440",
+    "path": "/screen/55?etat=demande-en-attente&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W055-invitation-1440",
+    "path": "/screen/55?etat=invitation",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W055-invitationL-1440",
+    "path": "/screen/55?etat=invitation&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W056-fil-publication-epinglee-1440",
+    "path": "/screen/56?etat=fil-publication-epinglee",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W056-fil-publication-epingleeL-1440",
+    "path": "/screen/56?etat=fil-publication-epinglee&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W056-fil-lecture-seule-1440",
+    "path": "/screen/56?etat=fil-lecture-seule",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W056-fil-lecture-seuleL-1440",
+    "path": "/screen/56?etat=fil-lecture-seule&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-moderateur-1440",
+    "path": "/screen/57?etat=responsable-moderateur",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-moderateurL-1440",
+    "path": "/screen/57?etat=responsable-moderateur&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-moderateurs-1440",
+    "path": "/screen/57?etat=responsable-moderateurs",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-moderateursL-1440",
+    "path": "/screen/57?etat=responsable-moderateurs&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-membre-1440",
+    "path": "/screen/57?etat=responsable-membre",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-membreL-1440",
+    "path": "/screen/57?etat=responsable-membre&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-demandes-dadhesion-1440",
+    "path": "/screen/57?etat=responsable-demandes-dadhesion",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-demandes-dadhesionL-1440",
+    "path": "/screen/57?etat=responsable-demandes-dadhesion&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-adhesion-acceptee-1440",
+    "path": "/screen/57?etat=responsable-adhesion-acceptee",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-adhesion-accepteeL-1440",
+    "path": "/screen/57?etat=responsable-adhesion-acceptee&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-demande-refusee-1440",
+    "path": "/screen/57?etat=responsable-demande-refusee",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-demande-refuseeL-1440",
+    "path": "/screen/57?etat=responsable-demande-refusee&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-recherche-de-membres-1440",
+    "path": "/screen/57?etat=responsable-recherche-de-membres",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-recherche-de-membresL-1440",
+    "path": "/screen/57?etat=responsable-recherche-de-membres&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-signalements-1440",
+    "path": "/screen/57?etat=responsable-signalements",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-signalementsL-1440",
+    "path": "/screen/57?etat=responsable-signalements&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-confirmation-de-lexclusion-1440",
+    "path": "/screen/57?etat=responsable-confirmation-de-lexclusion",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W057-responsable-confirmation-de-lexclusionL-1440",
+    "path": "/screen/57?etat=responsable-confirmation-de-lexclusion&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-succes-1440",
+    "path": "/screen/58?etat=modifications-succes",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-succesL-1440",
+    "path": "/screen/58?etat=modifications-succes&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-modifications-non-enregistrees-1440",
+    "path": "/screen/58?etat=modifications-modifications-non-enregistrees",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-modifications-non-enregistreesL-1440",
+    "path": "/screen/58?etat=modifications-modifications-non-enregistrees&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-regles-1440",
+    "path": "/screen/58?etat=modifications-regles",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-reglesL-1440",
+    "path": "/screen/58?etat=modifications-regles&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-roles-1440",
+    "path": "/screen/58?etat=modifications-roles",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-rolesL-1440",
+    "path": "/screen/58?etat=modifications-roles&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-confirmer-le-transfert-1440",
+    "path": "/screen/58?etat=modifications-confirmer-le-transfert",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-confirmer-le-transfertL-1440",
+    "path": "/screen/58?etat=modifications-confirmer-le-transfert&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-responsabilite-transferee-1440",
+    "path": "/screen/58?etat=modifications-responsabilite-transferee",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-responsabilite-transfereeL-1440",
+    "path": "/screen/58?etat=modifications-responsabilite-transferee&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-confirmer-larchivage-1440",
+    "path": "/screen/58?etat=modifications-confirmer-larchivage",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-confirmer-larchivageL-1440",
+    "path": "/screen/58?etat=modifications-confirmer-larchivage&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-communaute-archivee-1440",
+    "path": "/screen/58?etat=modifications-communaute-archivee",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-communaute-archiveeL-1440",
+    "path": "/screen/58?etat=modifications-communaute-archivee&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-confirmer-la-suppression-1440",
+    "path": "/screen/58?etat=modifications-confirmer-la-suppression",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-confirmer-la-suppressionL-1440",
+    "path": "/screen/58?etat=modifications-confirmer-la-suppression&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-communaute-supprimee-1440",
+    "path": "/screen/58?etat=modifications-communaute-supprimee",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W058-modifications-communaute-supprimeeL-1440",
+    "path": "/screen/58?etat=modifications-communaute-supprimee&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W059-sur-demande-1440",
+    "path": "/screen/59?etat=sur-demande",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W059-sur-demandeL-1440",
+    "path": "/screen/59?etat=sur-demande&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W059-ouverte-depart-du-responsable-impossible-1440",
+    "path": "/screen/59?etat=ouverte-depart-du-responsable-impossible",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W059-ouverte-depart-du-responsable-impossibleL-1440",
+    "path": "/screen/59?etat=ouverte-depart-du-responsable-impossible&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W059-ouverte-succes-1440",
+    "path": "/screen/59?etat=ouverte-succes",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W059-ouverte-succesL-1440",
+    "path": "/screen/59?etat=ouverte-succes&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W059-sur-demande-depart-du-responsable-impossible-1440",
+    "path": "/screen/59?etat=sur-demande-depart-du-responsable-impossible",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W059-sur-demande-depart-du-responsable-impossibleL-1440",
+    "path": "/screen/59?etat=sur-demande-depart-du-responsable-impossible&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W059-sur-demande-succes-1440",
+    "path": "/screen/59?etat=sur-demande-succes",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
+  },
+  {
+    "id": "W059-sur-demande-succesL-1440",
+    "path": "/screen/59?etat=sur-demande-succes&theme=light",
+    "width": 1440,
+    "height": 1024,
+    "ignore": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 1024,
+        "why": "Navigation unifiée sur toutes les pages (demande de Daven, 23/11) : la variante de navigation du module n’est plus reproduite."
+      }
+    ]
   }
 ]

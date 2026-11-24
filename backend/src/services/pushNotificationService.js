@@ -1,6 +1,7 @@
 import { getMessaging } from 'firebase-admin/messaging';
 import { initFirebaseAdmin as initShared } from '../platform/firebaseAdmin.js';
 import { supabase } from '../config/supabase.js';
+import { byStudentKey } from '../platform/identity.js';
 
 let firebaseReady = false;
 
@@ -19,11 +20,7 @@ function initFirebaseAdmin() {
 export async function resolveStudentFirebaseUid(rawKey) {
   if (rawKey === undefined || rawKey === null) return null;
   const s = String(rawKey).trim();
-  const { data } = await supabase
-    .from('students')
-    .select('uid')
-    .or(`id.eq.${s},uid.eq.${s}`)
-    .maybeSingle();
+  const { data } = await byStudentKey(supabase.from('students').select('uid'), s).maybeSingle();
   return data?.uid || null;
 }
 

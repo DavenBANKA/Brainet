@@ -1,7 +1,7 @@
 import express from 'express';
 import { socialService } from '../../services/socialService.js';
 import { supabase } from '../../config/supabase.js';
-import { protectMutations, assertSelf } from '../../platform/identity.js';
+import { protectMutations, assertSelf, resolveCallerIds, byStudentKey } from '../../platform/identity.js';
 import { assertAudience, assertNotBlocked } from '../member/policy.js';
 import { optionalAuth, authenticateToken } from '../../middleware/auth.js';
 
@@ -255,6 +255,15 @@ router.post('/follow', async (req, res) => {
     try {
         const { followerId, followerType, followingId, followingType } = req.body;
         await assertSelf(req, followerId);
+        // On ne peut pas se suivre soi-même (quelle que soit la clé utilisée : uuid ou uid Firebase).
+        const mine = await resolveCallerIds(req);
+        if (mine.has(String(followingId))) return res.status(400).json({ error: 'Vous ne pouvez pas vous suivre vous-même.' });
+        if ((followingType || 'student') === 'student') {
+            const { data: target } = await byStudentKey(supabase.from('students').select('id, uid'), followingId).maybeSingle();
+            if (target && (mine.has(String(target.id)) || (target.uid && mine.has(String(target.uid))))) {
+                return res.status(400).json({ error: 'Vous ne pouvez pas vous suivre vous-même.' });
+            }
+        }
         const result = await socialService.toggleFollow(followerId, followerType, followingId, followingType);
         res.json(result);
     } catch (error) {

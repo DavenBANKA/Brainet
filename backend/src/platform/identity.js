@@ -17,6 +17,18 @@ import { authenticateToken } from '../middleware/auth.js';
  * (son `userId`/`studentId` de token + ses `id`/`uid` Supabase pour un étudiant).
  * @returns {Promise<Set<string>>}
  */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Filtre « étudiant par clé » : `students.id` est un uuid, `uid` un texte (uid Firebase).
+ * Un `.or(id.eq.X,uid.eq.X)` avec un X non-uuid fait échouer toute la requête PostgREST
+ * (« invalid input syntax for type uuid ») : on ne compare `id` que si X est un uuid.
+ */
+export function byStudentKey(query, key) {
+  const k = String(key ?? '').trim();
+  return UUID_RE.test(k) ? query.or(`id.eq.${k},uid.eq.${k}`) : query.eq('uid', k);
+}
+
 export async function resolveCallerIds(req) {
   const ids = new Set();
   const primary = req.user?.userId != null ? String(req.user.userId) : null;
@@ -29,11 +41,7 @@ export async function resolveCallerIds(req) {
   // Étudiant : réconcilier id <-> uid.
   if (primary) {
     try {
-      const { data } = await supabase
-        .from('students')
-        .select('id, uid')
-        .or(`id.eq.${primary},uid.eq.${primary}`)
-        .maybeSingle();
+      const { data } = await byStudentKey(supabase.from('students').select('id, uid'), primary).maybeSingle();
       if (data?.id) ids.add(String(data.id));
       if (data?.uid) ids.add(String(data.uid));
     } catch {

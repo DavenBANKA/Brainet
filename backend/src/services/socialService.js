@@ -1,4 +1,6 @@
 import { publicProfile } from '../platform/publicProfile.js';
+import { byStudentKey } from '../platform/identity.js';
+const UUID_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 import { supabase } from '../config/supabase.js';
 import { studentService } from './studentService.js';
 import { notifyStudentPush } from './pushNotificationService.js';
@@ -357,7 +359,7 @@ export const socialService = {
                 } else {
                 // Pour les étudiants, on cherche par ID ou par UID
                 // Depuis la migration, students.id est un VARCHAR, il peut donc contenir n'importe quelle chaîne
-                query = query.or(`id.eq.${id},uid.eq.${id}`);
+                query = byStudentKey(query, id);
             }
 
                 const { data } = await query.maybeSingle();
@@ -956,7 +958,7 @@ export const socialService = {
                 const { data: student } = await supabase
                     .from('students')
                     .select('id, uid')
-                    .or(`id.eq.${post.author_id},uid.eq.${post.author_id}`)
+                    .or(UUID_KEY.test(String(post.author_id)) ? `id.eq.${post.author_id},uid.eq.${post.author_id}` : `uid.eq.${post.author_id}`)
                     .maybeSingle();
                 if (student) {
                     canDelete = String(student.id) === String(userId) ||
@@ -1071,7 +1073,7 @@ export const socialService = {
             let query = supabase.from('students').select('id, uid');
 
             // Depuis la migration, students.id est un VARCHAR, il peut donc contenir n'importe quelle chaîne
-            query = query.or(`id.eq.${s},uid.eq.${s}`);
+            query = byStudentKey(query, s);
 
             const { data: row } = await query.maybeSingle();
             if (row) {

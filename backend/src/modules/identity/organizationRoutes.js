@@ -38,11 +38,11 @@ router.post('/register', async (req, res) => {
 
     if (password.length < 6) {
       return res.status(400).json({
-        error: 'Le mot de passe doit contenir au moins 6 caractÉ¨res'
+        error: 'Le mot de passe doit contenir au moins 6 caractères'
       });
     }
 
-    // CrÉ©er l'organisation
+    // Créer l'organisation
     const organization = await organizationService.createOrganization({
       name,
       email,
@@ -53,7 +53,7 @@ router.post('/register', async (req, res) => {
     });
 
     res.status(201).json({
-      message: 'Votre demande a É©tÉ© envoyÉ©e. Vous recevrez un email une fois votre compte approuvÉ©.',
+      message: 'Votre demande a été envoyée. Vous recevrez un email une fois votre compte approuvé.',
       organization: {
         id: organization.id,
         name: organization.name,
@@ -77,7 +77,7 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // RÉ©cupÉ©rer l'organisation
+    // Récupérer l'organisation
     const organization = await organizationService.getOrganizationByEmail(email);
 
     if (!organization) {
@@ -100,13 +100,13 @@ router.post('/login', async (req, res) => {
 
     if (organization.status === 'rejected') {
       return res.status(403).json({
-        error: 'Votre demande a É©tÉ© rejetÉ©e. Contactez le support pour plus d\'informations.'
+        error: 'Votre demande a été rejetée. Contactez le support pour plus d\'informations.'
       });
     }
 
     if (organization.status === 'suspended') {
       return res.status(403).json({
-        error: 'Votre compte a É©tÉ© suspendu. Contactez le support pour plus d\'informations.'
+        error: 'Votre compte a été suspendu. Contactez le support pour plus d\'informations.'
       });
     }
 
@@ -116,7 +116,7 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // VÉ©rifier le mot de passe
+    // Vérifier le mot de passe
     const isPasswordValid = await organizationService.verifyPassword(organization, password);
 
     if (!isPasswordValid) {
@@ -125,11 +125,11 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // GÉ©nÉ©rer un token JWT
+    // Générer un token JWT
     const token = generateToken(organization.id, organization.email, 'organization');
 
     res.json({
-      message: 'Connexion rÉ©ussie',
+      message: 'Connexion réussie',
       organization: {
         id: organization.id,
         name: organization.name,
@@ -145,7 +145,7 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// VÉ©rifier le statut d'une organisation par email (pour la page d'attente)
+// Vérifier le statut d'une organisation par email (pour la page d'attente)
 router.get('/status/:email', async (req, res) => {
   try {
     const { email } = req.params;
@@ -153,7 +153,7 @@ router.get('/status/:email', async (req, res) => {
 
     if (!organization) {
       return res.status(404).json({
-        error: 'Organisation non trouvÉ©e'
+        error: 'Organisation non trouvée'
       });
     }
 
@@ -167,7 +167,7 @@ router.get('/status/:email', async (req, res) => {
   }
 });
 
-// RÉ©cupÉ©rer les informations de l'organisation
+// Récupérer les informations de l'organisation
 router.get('/:orgId', async (req, res) => {
   try {
     const { orgId } = req.params;
@@ -189,7 +189,7 @@ router.get('/:orgId', async (req, res) => {
   }
 });
 
-// RÉ©cupÉ©rer les É©tudiants de l'organisation
+// Récupérer les étudiants de l'organisation
 router.get('/:orgId/students', async (req, res) => {
   try {
     const { orgId } = req.params;
@@ -204,7 +204,7 @@ router.get('/:orgId/students', async (req, res) => {
   }
 });
 
-// RÉ©cupÉ©rer les statistiques de l'organisation
+// Récupérer les statistiques de l'organisation
 router.get('/:orgId/stats', async (req, res) => {
   try {
     const { orgId } = req.params;
@@ -216,14 +216,14 @@ router.get('/:orgId/stats', async (req, res) => {
   }
 });
 
-// RÉ©gÉ©nÉ©rer le code d'accÉ¨s
+// Régénérer le code d'accès
 router.post('/:orgId/regenerate-code', async (req, res) => {
   try {
     const { orgId } = req.params;
     const organization = await organizationService.regenerateAccessCode(orgId);
 
     res.json({
-      message: 'Nouveau code d\'accÉ¨s gÉ©nÉ©rÉ©',
+      message: 'Nouveau code d\'accès généré',
       access_code: organization.access_code
     });
   } catch (error) {
@@ -231,7 +231,7 @@ router.post('/:orgId/regenerate-code', async (req, res) => {
   }
 });
 
-// Mettre É  jour le profil de l'organisation
+// Mettre à jour le profil de l'organisation
 router.put('/:orgId', async (req, res) => {
   try {
     const { orgId } = req.params;
@@ -247,7 +247,7 @@ router.put('/:orgId', async (req, res) => {
     const organization = await organizationService.updateOrganization(orgId, updates);
 
     res.json({
-      message: 'Profil mis É  jour',
+      message: 'Profil mis à jour',
       organization: {
         id: organization.id,
         name: organization.name,
@@ -262,12 +262,12 @@ router.put('/:orgId', async (req, res) => {
   }
 });
 
-// Supprimer un É©tudiant de l'organisation
+// Supprimer un étudiant de l'organisation
 router.delete('/:orgId/students/:studentId', async (req, res) => {
   try {
     const { orgId, studentId } = req.params;
 
-    // VÉ©rifier que l'É©tudiant appartient bien É  cette organisation
+    // Vérifier que l'étudiant appartient bien à cette organisation
     const { data: student, error: studentError } = await supabase
       .from('students')
       .select('*')
@@ -277,7 +277,7 @@ router.delete('/:orgId/students/:studentId', async (req, res) => {
 
     if (studentError || !student) {
       return res.status(404).json({
-        error: 'É‰tudiant non trouvÉ© ou n\'appartient pas É  cette organisation'
+        error: 'Étudiant non trouvé ou n\'appartient pas à cette organisation'
       });
     }
     const { error: deleteError } = await supabase
@@ -288,7 +288,7 @@ router.delete('/:orgId/students/:studentId', async (req, res) => {
     if (deleteError) throw deleteError;
 
     res.json({
-      message: 'É‰tudiant supprimÉ© avec succÉ¨s',
+      message: 'Étudiant supprimé avec succès',
       student: {
         id: student.id,
         first_name: student.first_name,
@@ -301,7 +301,7 @@ router.delete('/:orgId/students/:studentId', async (req, res) => {
   }
 });
 
-// RÉ©cupÉ©rer les notifications de l'organisation
+// Récupérer les notifications de l'organisation
 router.get('/:orgId/notifications', async (req, res) => {
   try {
     const { orgId } = req.params;
@@ -340,7 +340,7 @@ router.put('/:orgId/notifications/:notificationId/read', async (req, res) => {
     if (error) throw error;
 
     res.json({
-      message: 'Notification marquÉ©e comme lue',
+      message: 'Notification marquée comme lue',
       notification: data
     });
   } catch (error) {
@@ -362,7 +362,7 @@ router.put('/:orgId/notifications/read-all', async (req, res) => {
     if (error) throw error;
 
     res.json({
-      message: 'Toutes les notifications ont É©tÉ© marquÉ©es comme lues'
+      message: 'Toutes les notifications ont été marquées comme lues'
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -371,7 +371,7 @@ router.put('/:orgId/notifications/read-all', async (req, res) => {
 
 // --- ROUTES GESTION DES GROUPES ---
 
-// CrÉ©er un groupe
+// Créer un groupe
 router.post('/:orgId/groups', async (req, res) => {
   try {
     const { orgId } = req.params;
@@ -380,7 +380,7 @@ router.post('/:orgId/groups', async (req, res) => {
     if (!name) return res.status(400).json({ error: 'Le nom du groupe est requis' });
 
     const group = await organizationService.createGroup(orgId, { name, description });
-    res.status(201).json({ message: 'Groupe crÉ©É© avec succÉ¨s', group });
+    res.status(201).json({ message: 'Groupe créé avec succès', group });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -423,13 +423,13 @@ router.delete('/:orgId/groups/:groupId', async (req, res) => {
   try {
     const { orgId, groupId } = req.params;
     await organizationService.deleteGroup(orgId, groupId);
-    res.json({ message: 'Groupe supprimÉ© avec succÉ¨s' });
+    res.json({ message: 'Groupe supprimé avec succès' });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// Voir les É©tudiants d'un groupe
+// Voir les étudiants d'un groupe
 router.get('/:orgId/groups/:groupId/students', async (req, res) => {
   try {
     const { groupId } = req.params;
@@ -440,7 +440,7 @@ router.get('/:orgId/groups/:groupId/students', async (req, res) => {
   }
 });
 
-// RÉ©cupÉ©rer le flux (posts) d'un groupe
+// Récupérer le flux (posts) d'un groupe
 router.get('/:orgId/groups/:groupId/feed', async (req, res) => {
   try {
     const { groupId } = req.params;
@@ -451,7 +451,7 @@ router.get('/:orgId/groups/:groupId/feed', async (req, res) => {
   }
 });
 
-// CrÉ©er un post dans un groupe
+// Créer un post dans un groupe
 router.post('/:orgId/groups/:groupId/feed', async (req, res) => {
   try {
     const { groupId, orgId } = req.params;

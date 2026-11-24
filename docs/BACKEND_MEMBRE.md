@@ -7,6 +7,17 @@ Toutes les routes `/api/me`, `/api/groups`, `/api/reports` exigent un token memb
 
 L'API tourne sur le VPS Hostinger, sur **https://api.horyzonshq.tech**, avec PostgreSQL 16 + PostgREST (plus de Supabase). Le schéma complet (`infra/db/init` + `supabase_schema.sql` + `migration_member_features.sql`) est appliqué automatiquement à chaque déploiement. Exploitation, variables et sauvegardes : `infra/hostinger/README.md`.
 
+## Connexion et e-mails
+
+| Action | Route |
+|---|---|
+| Inscription / connexion e-mail + mot de passe Brainet | `POST /api/auth/register`, `POST /api/auth/login` |
+| Connexion Google, **Apple**, Microsoft, Facebook, GitHub, e-mail Firebase | `POST /api/auth/firebase` `{ idToken, firstName?, lastName? }` (alias `/api/auth/google`). Crée le compte, ou le relie à un compte existant si le fournisseur a vérifié l'e-mail. Codes d'erreur : `EMAIL_NOT_VERIFIED`, `ACCOUNT_EXISTS`, `EMAIL_REQUIRED` |
+| Moyens de connexion (lister, ajouter, retirer) | `GET /api/me/identities`, `POST /api/me/identities` `{ idToken }`, `DELETE /api/me/identities/:provider` |
+| Vérifier son adresse e-mail | `POST /api/auth/email/verify/send` (connecté), `POST /api/auth/email/verify` `{ token }` |
+
+**E-mails envoyés automatiquement** (HTML aux couleurs de Brainet + version texte) : bienvenue, vérification d'adresse, mot de passe oublié, mot de passe modifié, nouvelle connexion depuis un appareil inconnu, changement d'adresse (confirmation sur la nouvelle, alerte sur l'ancienne), nouveau moyen de connexion, suppression programmée ou annulée, badge activé, réponse de l'assistance. Pages du site attendues : `/verify-email?token=`, `/reset-password?token=`, `/settings/informations/confirmer?token=`.
+
 ## Paramètres
 
 | Écran / action | Route |

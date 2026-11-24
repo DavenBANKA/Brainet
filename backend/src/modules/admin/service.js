@@ -1,4 +1,5 @@
 import { supabase } from '../../config/supabase.js';
+import { emails } from '../../platform/emails.js';
 import { revokeSessions, deviceLabel } from '../member/sessions.js';
 import { parsePeriod } from './validation.js';
 
@@ -428,6 +429,12 @@ export const adminService = {
     fail(error);
     await supabase.from('admin_support_tickets').update({ status: 'waiting_member', updated_at: new Date().toISOString() }).eq('id', id);
     await audit({ adminId, action: 'support.reply', targetType: 'support_ticket', targetId: id });
+    // Prévenir le membre par e-mail.
+    const { data: ticket } = await supabase.from('admin_support_tickets').select('subject, member_id').eq('id', id).maybeSingle();
+    if (ticket?.member_id) {
+      const { data: member } = await supabase.from('students').select('email, first_name').or(`id.eq.${/^[0-9a-f-]{36}$/i.test(ticket.member_id) ? ticket.member_id : '00000000-0000-0000-0000-000000000000'},uid.eq.${ticket.member_id}`).maybeSingle();
+      if (member?.email) emails.supportReply({ to: member.email, firstName: member.first_name, subject: ticket.subject || 'Votre demande' }).catch(() => {});
+    }
     return data;
   },
 

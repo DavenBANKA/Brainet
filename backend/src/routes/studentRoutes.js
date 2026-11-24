@@ -394,7 +394,7 @@ router.put('/:uid/profile', async (req, res) => {
 
 // --- COMMUNITIES & GROUPS ---
 
-// Lister TOUTES les communautÉ©s publiques disponibles sur Brainet
+// Lister TOUTES les communautés publiques disponibles sur Brainet
 router.get('/groups/public', async (req, res) => {
   try {
     const publicGroups = await studentService.getPublicGroups();
@@ -404,7 +404,7 @@ router.get('/groups/public', async (req, res) => {
   }
 });
 
-// Lister les communautÉ©s "Trending"
+// Lister les communautés "Trending"
 router.get('/groups/trending', async (req, res) => {
   try {
     const trending = await studentService.getTrendingGroups(3);
@@ -414,7 +414,7 @@ router.get('/groups/trending', async (req, res) => {
   }
 });
 
-// CrÉ©er une nouvelle communautÉ© publique (par un É©tudiant)
+// Créer une nouvelle communauté publique (par un étudiant)
 router.post('/:studentId/communities', async (req, res) => {
   try {
     const { studentId } = req.params;
@@ -504,7 +504,7 @@ router.post('/:studentId/groups/:groupId/join', async (req, res) => {
     await assertSelf(req, studentId);
     const { accessCode } = req.body;
     const membership = await studentService.joinGroup(studentId, groupId, accessCode);
-    res.status(201).json({ message: 'CommunautÉ© rejointe !', membership });
+    res.status(201).json({ message: 'Communauté rejointe !', membership });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -516,7 +516,7 @@ router.delete('/:studentId/groups/:groupId/leave', async (req, res) => {
     const { studentId, groupId } = req.params;
     await assertSelf(req, studentId);
     await studentService.leaveGroup(studentId, groupId);
-    res.json({ message: 'Vous avez quittÉ© la communautÉ©' });
+    res.json({ message: 'Vous avez quitté la communauté' });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -534,7 +534,7 @@ router.post('/:studentId/join-organization', async (req, res) => {
   }
 });
 
-// RÉ©cupÉ©rer un groupe spÉ©cifique par ID (?viewer=uid pour groupes privés et métadonnées admin)
+// Récupérer un groupe spécifique par ID (?viewer=uid pour groupes privés et métadonnées admin)
 router.get('/groups/:groupId', authenticateToken, async (req, res) => {
   try {
     const viewer = req.query.viewer || null;
@@ -554,7 +554,7 @@ router.get('/groups/:groupId', authenticateToken, async (req, res) => {
   }
 });
 
-// Lister les groupes de l'É©tudiant
+// Lister les groupes de l'étudiant
 router.get('/:studentId/groups', authenticateToken, async (req, res) => {
   try {
     const { studentId } = req.params;
@@ -566,7 +566,7 @@ router.get('/:studentId/groups', authenticateToken, async (req, res) => {
   }
 });
 
-// RÉ©cupÉ©rer les groupes d'une organisation (pour les intranets)
+// Récupérer les groupes d'une organisation (pour les intranets)
 router.get('/organization/:orgId/groups', async (req, res) => {
   try {
     const { orgId } = req.params;
@@ -577,7 +577,7 @@ router.get('/organization/:orgId/groups', async (req, res) => {
   }
 });
 
-// RÉ©cupÉ©rer le flux d'un groupe
+// Récupérer le flux d'un groupe
 router.get('/:studentId/groups/:groupId/feed', authenticateToken, async (req, res) => {
   try {
     const { groupId, studentId } = req.params;
@@ -589,7 +589,7 @@ router.get('/:studentId/groups/:groupId/feed', authenticateToken, async (req, re
   }
 });
 
-// CrÉ©er un post dans un groupe
+// Créer un post dans un groupe
 router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
   try {
     const { groupId, studentId } = req.params;

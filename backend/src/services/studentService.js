@@ -306,7 +306,7 @@ function omitInviteCodeFromGroupRow(group) {
 }
 
 export const studentService = {
-  // CrÉ©er un É©tudiant
+  // Créer un étudiant
   async createStudent(studentData) {
     const { data, error } = await supabase
       .from('students')
@@ -321,7 +321,7 @@ export const studentService = {
     return data;
   },
 
-  // RÉ©cupÉ©rer un É©tudiant
+  // Récupérer un étudiant
   async getStudent(studentId) {
     const { data, error } = await supabase
       .from('students')
@@ -384,7 +384,7 @@ export const studentService = {
     return { admin, group };
   },
 
-  // RÉ©cupÉ©rer un groupe par son ID (les groupes « closed » exigent d’être membre)
+  // Récupérer un groupe par son ID (les groupes « closed » exigent d’être membre)
   async getGroupById(groupId, options = {}) {
     const viewerUserId = options.viewerUserId ?? null;
 
@@ -612,15 +612,15 @@ export const studentService = {
     return { success: true };
   },
 
-  // RÉ©cupÉ©rer les inscriptions d'un É©tudiant (avec mise à jour auto du jour actuel)
+  // Récupérer les inscriptions d'un étudiant (avec mise à jour auto du jour actuel)
 
-  // RÉ©cupÉ©rer une inscription spÉ©cifique par son ID
+  // Récupérer une inscription spécifique par son ID
 
-  // Mettre É  jour automatiquement le current_day basÉ© sur la date d'inscription
+  // Mettre à jour automatiquement le current_day basé sur la date d'inscription
 
   // --- GESTION DES GROUPES & NOTIFICATIONS ---
 
-  // RÉ©cupÉ©rer les notifications d'un É©tudiant
+  // Récupérer les notifications d'un étudiant
   async getNotifications(studentId) {
     try {
       const { data: notifications, error } = await supabase
@@ -923,7 +923,7 @@ export const studentService = {
         }
       }
 
-      // 4. InsÉ©rer dans student_groups (Polymorphique)
+      // 4. Insérer dans student_groups (Polymorphique)
       const insertData = {
         group_id: groupId,
         status: 'active'
@@ -958,7 +958,7 @@ export const studentService = {
     }
   },
 
-  // CrÉ©er une communautÉ© publique
+  // Créer une communauté publique
   async createCommunity(studentId, groupData) {
     try {
       return await createStudentGroupLikeCommunity(this, studentId, groupData);

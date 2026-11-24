@@ -10,7 +10,7 @@ const LEGACY = `
   CREATE TABLE super_admins(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),email text UNIQUE,name text,password_hash text,created_at timestamptz DEFAULT now());
   CREATE TABLE students(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),uid text UNIQUE,first_name text,last_name text,email text UNIQUE,password_hash text,
     avatar_url text,bio text,location text,headline text,created_at timestamptz DEFAULT now(),updated_at timestamptz,status text DEFAULT 'active',
-    settings jsonb DEFAULT '{}'::jsonb,is_premium boolean DEFAULT false,organization_id uuid);
+    settings jsonb DEFAULT '{}'::jsonb,is_premium boolean DEFAULT false,organization_id uuid,auth_provider text,email_verified_at timestamptz);
   CREATE TABLE social_posts(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),author_id text,author_type text DEFAULT 'student',content text,media_type text DEFAULT 'text',
     media_url text,group_id uuid,extra jsonb,location text,created_at timestamptz DEFAULT now(),deleted_at timestamptz,likes_count int DEFAULT 0,comments_count int DEFAULT 0);
   CREATE TABLE social_comments(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),post_id uuid,author_id text,author_type text,content text,created_at timestamptz DEFAULT now());

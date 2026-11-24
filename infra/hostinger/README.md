@@ -23,8 +23,10 @@ Internet ─► Caddy (projet brainet-admin : HTTPS pour control, yann et api)
 | `GH_TOKEN` | **Obligatoire.** Jeton GitHub en lecture du dépôt |
 | `BRANCH` | Branche déployée (défaut `Daven-backend`) |
 | `ADMIN_BOOTSTRAP_PASSWORD` | Mot de passe (12 caractères min.) du premier admin `admin@horyzonshq.tech` ; crée ou met à jour le compte à chaque déploiement |
-| `RESEND_API_KEY`, `MAIL_FROM` | E-mails (mot de passe oublié, vérification d'e-mail, MFA admin) |
-| `FIREBASE_SERVICE_ACCOUNT_JSON` | Connexion Google |
+| `SMTP_USER`, `SMTP_PASS` | E-mails via une boîte Hostinger (ex. `noreply@horyzonshq.tech`, serveur `smtp.hostinger.com:465` par défaut) : bienvenue, vérification d'adresse, mot de passe oublié, alertes de sécurité, badge, assistance, MFA admin |
+| `RESEND_API_KEY` | Alternative à SMTP (prioritaire si renseignée) |
+| `MAIL_FROM`, `MAIL_REPLY_TO`, `SUPPORT_EMAIL` | Expéditeur (défaut `Brainet <noreply@horyzonshq.tech>`), adresse de réponse, adresse d'aide affichée dans les e-mails |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | Connexion Google, Apple, Microsoft, e-mail Firebase… (`POST /api/auth/firebase`) et notifications push |
 | `CLOUDFLARE_R2_*` | Stockage des fichiers sur R2 (sinon : disque du VPS, volume `uploads`, servis sous `/uploads`) |
 | `PAYMENT_CHECKOUT_URL`, `PAYMENT_WEBHOOK_SECRET` | Badge payant |
 

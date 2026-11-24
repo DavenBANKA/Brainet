@@ -22,8 +22,16 @@ function clientInfo(req) {
 export async function issueMemberToken(req, student, { userId = student.id, claims = {} } = {}) {
   let sid = null;
   try {
-    const row = must(await db().from('member_sessions').insert({ member_id: String(student.id), ...clientInfo(req) }).select('id').single());
+    const info = clientInfo(req);
+    const previous = must(await db().from('member_sessions').select('user_agent').eq('member_id', String(student.id)).order('created_at', { ascending: false }).limit(50)) || [];
+    const row = must(await db().from('member_sessions').insert({ member_id: String(student.id), ...info }).select('id').single());
     sid = row.id;
+    // Alerte « nouvelle connexion » : appareil jamais vu (pas à la toute première connexion).
+    const device = deviceLabel(info.user_agent);
+    if (previous.length && !previous.some((p) => deviceLabel(p.user_agent) === device) && student.email) {
+      const { emails } = await import('../../platform/emails.js');
+      emails.newLogin({ to: student.email, firstName: student.first_name, device, ip: info.ip }).catch(() => {});
+    }
   } catch {
     // Table absente (migration non appliquée) : connexion sans session, comme avant.
   }

@@ -115,7 +115,7 @@ export const socialService = {
         }
     },
 
-    // RÉ©cupÉ©rer les posts "Trending" (Virole / TikTok style)
+    // Récupérer les posts "Trending" (Virole / TikTok style)
     async getTrendingFeed(limit = 10, offset = 0, viewerId = null, viewerType = 'student') {
         try {
             const { data: posts, error } = await supabase.rpc('get_trending_posts', {
@@ -388,9 +388,9 @@ export const socialService = {
         }
     },
 
-    // RÉ©cupÉ©rer la liste des abonnements (Following)
+    // Récupérer la liste des abonnements (Following)
 
-    // RÉ©cupÉ©rer la liste des abonnÉ©s (Followers)
+    // Récupérer la liste des abonnés (Followers)
 
     // === WRITE ===
 
@@ -408,7 +408,7 @@ export const socialService = {
         }
     },
 
-    // CrÉ©er un post
+    // Créer un post
     async createPost(authorId, authorType, content, mediaType = 'text', mediaUrl = null, groupId = null, location = null, filename = null, extra = null) {
         const insertData = {
             author_id: authorId,
@@ -800,7 +800,7 @@ export const socialService = {
         return { success: true };
     },
 
-    // RÉ©cupÉ©rer les commentaires
+    // Récupérer les commentaires
     async getComments(postId, viewerId = null, viewerType = null) {
         const { data: comments, error } = await supabase
             .from('social_comments')
@@ -990,16 +990,16 @@ export const socialService = {
         return { success: true, message: 'Post supprimé avec succès' };
     },
 
-    // É‰pingler / DÉ©sÉ©pingler un post
+    // Épingler / Désépingler un post
     async togglePin(postId, userId) {
-        // 1. RÉ©cupÉ©rer le post pour voir le groupe
+        // 1. Récupérer le post pour voir le groupe
         const { data: post } = await supabase.from('social_posts').select('group_id, is_pinned').eq('id', postId).single();
-        if (!post || !post.group_id) throw new Error("Post introuvable ou n'est pas dans une communautÉ©.");
+        if (!post || !post.group_id) throw new Error("Post introuvable ou n'est pas dans une communauté.");
 
-        // 2. VÉ©rifier si l'utilisateur est l'admin du groupe
+        // 2. Vérifier si l'utilisateur est l'admin du groupe
         const { data: group } = await supabase.from('organization_groups').select('created_by').eq('id', post.group_id).single();
         if (!group || String(group.created_by) !== String(userId)) {
-            throw new Error("Seul l'administrateur peut É©pingler des publications.");
+            throw new Error("Seul l'administrateur peut épingler des publications.");
         }
 
         // 3. Toogle
@@ -1013,7 +1013,7 @@ export const socialService = {
     },
 
 
-    // Helper technique pour crÉ©er une notification
+    // Helper technique pour créer une notification
     async _createNotification(recipientId, type, title, message, actorId = null, resourceId = null, resourceType = null) {
         try {
             // Réglages de notification du destinataire, blocages, sourdine de groupe.
@@ -1103,7 +1103,7 @@ export const socialService = {
         return [...keys];
     },
 
-    // RÉ©cupÉ©rer les statistiques de profil (posts, followers, following)
+    // Récupérer les statistiques de profil (posts, followers, following)
     async getProfileStats(userId, userType) {
         try {
             const keys = await this._resolveIdentityKeys(userId, userType);

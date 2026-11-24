@@ -198,3 +198,31 @@ CREATE INDEX IF NOT EXISTS idx_payments_member ON public.payments (member_id, cr
 -- 8. Badge : renouvellement automatique (« Annuler le renouvellement »)
 -- -----------------------------------------------------------------------------
 ALTER TABLE public.badge_subscriptions ADD COLUMN IF NOT EXISTS auto_renew boolean NOT NULL DEFAULT true;
+
+-- -----------------------------------------------------------------------------
+-- 9. Moyens de connexion (Firebase : Google, Apple, Microsoft, e-mail…) et
+--    vérification d'e-mail des comptes à mot de passe
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.member_identities (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  member_id text NOT NULL,
+  provider text NOT NULL,
+  provider_uid text NOT NULL,
+  email text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_used_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (provider, provider_uid)
+);
+CREATE INDEX IF NOT EXISTS idx_member_identities_member ON public.member_identities (member_id);
+
+CREATE TABLE IF NOT EXISTS public.member_email_verifications (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  member_id text NOT NULL,
+  email text NOT NULL,
+  token_hash text NOT NULL UNIQUE,
+  expires_at timestamptz NOT NULL,
+  used_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS email_verified_at timestamptz;
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS auth_provider text;

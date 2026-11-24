@@ -388,3 +388,68 @@ test('« Qui peut… » : abonnés, comptes suivis, mutuels, réponse aux Moment
   await assertMomentReply(moment.id, fan.id);
   await assert.rejects(assertMomentReply(moment.id, stranger.id), /Moments/);
 });
+
+test('Firebase : Google crée le compte, Apple se relie par e-mail vérifié, e-mails envoyés', async () => {
+  const { setFirebaseVerifier } = await import('./identityRoutes.js');
+  const outbox = captureMail();
+  const email = `fb.${Date.now()}@exemple.test`;
+  const tokens = {
+    google: { uid: 'g-uid-1', email, email_verified: true, name: 'Afi Kodjo', picture: 'https://img.test/a.png', firebase: { sign_in_provider: 'google.com' } },
+    apple: { uid: 'a-uid-1', email, email_verified: true, firebase: { sign_in_provider: 'apple.com' } },
+    pwdUnverified: { uid: 'p-uid-1', email: `p.${Date.now()}@exemple.test`, email_verified: false, firebase: { sign_in_provider: 'password' } },
+    stranger: { uid: 's-uid-1', email, email_verified: false, firebase: { sign_in_provider: 'github.com' } },
+  };
+  setFirebaseVerifier(async (t) => tokens[t] || null);
+  try {
+    assert.equal((await call(null, 'POST', '/api/auth/firebase', { idToken: 'inconnu' })).status, 401);
+    const g = await call(null, 'POST', '/api/auth/firebase', { idToken: 'google' });
+    assert.equal(g.status, 201);
+    assert.equal(g.body.created, true);
+    assert.equal(g.body.student.firstName, 'Afi');
+    assert.ok(outbox.some((m) => m.tag === 'welcome' && m.to === email && m.html.includes('Bienvenue')));
+
+    const again = await call(null, 'POST', '/api/auth/google', { idToken: 'google' });
+    assert.equal(again.status, 200);
+    assert.equal(again.body.student.id, g.body.student.id);
+
+    const a = await call(null, 'POST', '/api/auth/firebase', { idToken: 'apple' });
+    assert.equal(a.status, 200);
+    assert.equal(a.body.linked, true);
+    assert.ok(outbox.some((m) => m.tag === 'provider_linked'));
+
+    assert.equal((await call(null, 'POST', '/api/auth/firebase', { idToken: 'stranger' })).body.code, 'ACCOUNT_EXISTS');
+    assert.equal((await call(null, 'POST', '/api/auth/firebase', { idToken: 'pwdUnverified' })).body.code, 'EMAIL_NOT_VERIFIED');
+
+    const ids = await call(a.body.token, 'GET', '/api/me/identities');
+    assert.deepEqual(ids.body.map((i) => i.provider).sort(), ['apple.com', 'google.com']);
+    assert.equal((await call(a.body.token, 'DELETE', '/api/me/identities/apple.com')).body.length, 1);
+    assert.equal((await call(a.body.token, 'DELETE', '/api/me/identities/google.com')).status, 400);
+  } finally {
+    setFirebaseVerifier(null);
+  }
+});
+
+test('vérification d’e-mail et alerte de nouvel appareil', async () => {
+  const outbox = captureMail();
+  const email = `verif.${Date.now()}@exemple.test`;
+  const id = await addStudent(db, { email });
+  const first = await issueMemberToken(fakeReq('Mozilla/5.0 (Windows NT 10.0) Chrome/120.0'), { id, email, first_name: 'Ama' });
+  assert.ok(!outbox.some((m) => m.tag === 'new_login'), 'pas d’alerte à la première connexion');
+  await issueMemberToken(fakeReq('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1'), { id, email, first_name: 'Ama' });
+  assert.ok(outbox.some((m) => m.tag === 'new_login' && m.text.includes('Safari · iOS')));
+
+  assert.equal((await call(first, 'POST', '/api/auth/email/verify/send')).status, 200);
+  const token = outbox.filter((m) => m.tag === 'verify_email').at(-1).text.match(/token=([\w-]+)/)[1];
+  assert.equal((await call(first, 'POST', '/api/auth/email/verify/send')).status, 429);
+  assert.equal((await call(null, 'POST', '/api/auth/email/verify', { token })).body.verified, true);
+  assert.equal((await call(null, 'POST', '/api/auth/email/verify', { token })).status, 410);
+  assert.equal((await call(first, 'POST', '/api/auth/email/verify/send')).body.alreadyVerified, true);
+});
+
+test('gabarit e-mail : HTML échappé, version texte, lien d’action', async () => {
+  const { layout } = await import('../../platform/emails.js');
+  const { html, text } = layout({ title: 'Salut <b>toi</b>', paragraphs: ['Ligne 1'], action: { label: 'Ouvrir', url: 'https://x.test/?a=1&b=2' } });
+  assert.ok(html.includes('Salut &lt;b&gt;toi&lt;/b&gt;'));
+  assert.ok(html.includes('https://x.test/?a=1&amp;b=2'));
+  assert.ok(text.includes('Ouvrir : https://x.test/?a=1&b=2'));
+});

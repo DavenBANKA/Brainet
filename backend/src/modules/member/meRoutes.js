@@ -12,7 +12,7 @@ import { requireMember, requireTarget, keysOf, findStudent } from './context.js'
 import { AUDIENCES, LANGUAGES, NOTIFICATION_DEFAULTS, PRIVACY_DEFAULTS, THEMES, follows, getSettings } from './policy.js';
 import { acceptFollowRequest, removeFollowsBetween } from './follow.js';
 import { deviceLabel, revokeSessions } from './sessions.js';
-import { sendMail } from '../../platform/mailer.js';
+import { emails } from '../../platform/emails.js';
 
 const router = express.Router();
 
@@ -41,8 +41,11 @@ router.post('/email/confirm', handler(async (req) => {
   if (!change || change.confirmed_at || new Date(change.expires_at) < new Date()) throw httpError(410, 'Ce lien a expiré. Recommencez depuis vos paramètres.');
   const taken = must(await db().from('students').select('id').eq('email', change.new_email).neq('id', change.member_id).limit(1));
   if (taken?.length) throw httpError(409, 'Cette adresse est déjà utilisée par un autre compte.');
-  must(await db().from('students').update({ email: change.new_email }).eq('id', change.member_id).select('id'));
+  const before = must(await db().from('students').select('email').eq('id', change.member_id).single());
+  must(await db().from('students').update({ email: change.new_email, email_verified_at: nowIso() }).eq('id', change.member_id).select('id'));
   must(await db().from('member_email_changes').update({ confirmed_at: nowIso() }).eq('id', change.id).select('id'));
+  // Alerte de sécurité sur l'ancienne adresse.
+  if (before?.email) emails.emailChanged({ to: before.email, newEmail: change.new_email }).catch(() => {});
   return { email: change.new_email, confirmed: true };
 }));
 
@@ -149,8 +152,7 @@ router.post('/email', handler(async (req) => {
   if (taken?.length) throw httpError(409, 'Cette adresse est déjà utilisée par un autre compte.');
   const token = crypto.randomBytes(32).toString('base64url');
   must(await db().from('member_email_changes').insert({ member_id: req.member.id, new_email: email, token_hash: sha256(token), expires_at: new Date(Date.now() + 24 * 3600e3).toISOString() }).select('id'));
-  const site = (process.env.PUBLIC_SITE_URL || '').replace(/\/$/, '');
-  const sent = await sendMail({ to: email, subject: 'Confirmez votre nouvelle adresse Brainet', text: `Pour confirmer votre nouvelle adresse e-mail, ouvrez ce lien (valable 24 h) :\n${site}/settings/informations/confirmer?token=${token}\n\nSi vous n’êtes pas à l’origine de cette demande, ignorez ce message.` });
+  const sent = await emails.emailChange({ to: email, token });
   if (!sent) throw httpError(503, 'L’envoi d’e-mails est momentanément indisponible.');
   return { pendingEmail: email, expiresInHours: 24 };
 }));
@@ -428,6 +430,7 @@ router.post('/account/deletion', handler(async (req) => {
   // Abonnement badge : plus de renouvellement.
   await db().from('badge_subscriptions').update({ status: 'cancelled', updated_at: nowIso() }).eq('member_id', req.member.id).in('status', ['pending', 'active', 'past_due']);
   await revokeSessions(req.member.id, { except: req.user.sid || null, reason: 'account_deletion' });
+  emails.deletionScheduled({ to: req.member.student.email, firstName: req.member.student.first_name, scheduledFor }).catch(() => {});
   return { pending: true, scheduledFor, graceDays: DELETION_GRACE_DAYS };
 }));
 
@@ -435,6 +438,7 @@ router.delete('/account/deletion', handler(async (req) => {
   const s = must(await db().from('students').select('deletion_scheduled_for').eq('id', req.member.id).single());
   if (!s.deletion_scheduled_for) throw httpError(409, 'Aucune demande de suppression en cours.');
   must(await db().from('students').update({ deletion_requested_at: null, deletion_scheduled_for: null }).eq('id', req.member.id).select('id'));
+  emails.deletionCancelled({ to: req.member.student.email, firstName: req.member.student.first_name }).catch(() => {});
   return { pending: false };
 }));
 

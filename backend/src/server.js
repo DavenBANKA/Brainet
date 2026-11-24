@@ -100,6 +100,8 @@ app.use((err, req, res, next) => {
   if (res.headersSent) return;
   res.status(status).json({
     error: status >= 500 ? 'Erreur interne du serveur' : err.message,
+    // Code machine (ex. EMAIL_NOT_VERIFIED, BLOCKED) pour que les clients adaptent leur affichage.
+    ...(status < 500 && typeof err.code === 'string' && /^[A-Z_]+$/.test(err.code) && { code: err.code }),
   });
 });
 

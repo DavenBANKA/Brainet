@@ -7,6 +7,8 @@ export type Moment = {
   unseen: boolean
   own?: boolean
   active?: boolean
+  /** Aperçu du dernier Moment (image ou vidéo) affiché à la place de la photo de profil. */
+  thumb?: { src: string; video?: boolean }
 }
 
 export type PostMedia = {

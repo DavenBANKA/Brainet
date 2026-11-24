@@ -2,18 +2,17 @@
  * Groupes privés et communautés réels (API) : liste, découverte, création, fil de discussion,
  * informations, membres, ajout, lien d’invitation, départ, invitation par lien.
  */
-import { ArrowLeft, Info, Link2, Plus, Send } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Info, Link2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useApi, invalidate } from '../../lib/useApi'
-import { isMe, myId, relativeTime, searchUsers, toPerson, type ApiAuthor } from '../../lib/brainet'
+import { isMe, myId, searchUsers, toPerson, type ApiAuthor } from '../../lib/brainet'
 import { copyText, toast } from '../../lib/store'
-import { Btn, HeaderButton, SettingRow, Tabs, Title, Workspace } from '../../features/profile/ProfileParts'
+import { Btn, SettingRow, Tabs } from '../../features/profile/ProfileParts'
 import '../../features/profile/profile.css'
-import { AppLayout } from '../../layout/AppLayout'
+import { ChatPane, Messenger, PaneScroll, type ChatMessage } from '../../features/messages/Messenger'
 import { Avatar } from '../../ui/Avatar'
-import { IconButton } from '../../ui/IconButton'
 
 export type GroupKind = 'groups' | 'communities'
 export type GroupView = 'list' | 'discover' | 'create' | 'chat' | 'info' | 'leave' | 'invitation'
@@ -58,25 +57,6 @@ function GroupRow({ g, onOpen, action }: { g: ApiGroup; onOpen: () => void; acti
 const fetchMine = async () => {
   const rows = await api<{ status?: string; group?: ApiGroup }[]>(`/students/${encodeURIComponent(myId())}/groups`)
   return (rows || []).filter((r) => r.group?.id && (r.status || 'active') === 'active').map((r) => r.group as ApiGroup)
-}
-
-function List({ kind }: { kind: GroupKind }) {
-  const navigate = useNavigate()
-  const mine = useApi('groups:mine', fetchMine, 15_000)
-  if (mine.loading) return <State title="Chargement…" />
-  if (mine.error) return <State title="La liste n’a pas pu être chargée" text={err(mine.error, 'Vérifiez votre connexion.')} retry={mine.refresh} />
-  const list = (mine.data || []).filter((g) => (kind === 'groups' ? g.type === 'closed' : g.type !== 'closed') && !g.archived_at)
-  return (
-    <>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-        <Btn primary width={kind === 'groups' ? 200 : 230} to={`${base(kind)}/nouveau`}>{kind === 'groups' ? 'Nouveau groupe' : 'Créer une communauté'}</Btn>
-        {kind === 'communities' ? <Btn width={200} to="/messages/communautes/decouvrir">Découvrir</Btn> : null}
-      </div>
-      {!list.length ? (
-        <State title={kind === 'groups' ? 'Aucun groupe privé' : 'Vous n’avez rejoint aucune communauté'} text={kind === 'groups' ? 'Créez un groupe et ajoutez-y des membres.' : 'Découvrez les communautés publiques de Brainet.'} />
-      ) : list.map((g) => <GroupRow key={g.id} g={g} onOpen={() => navigate(`${base(kind)}/${g.id}`)} />)}
-    </>
-  )
 }
 
 function Discover() {
@@ -158,26 +138,12 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
   const isMember = Boolean(g.data?.myRole)
   const canRead = isMember || g.data?.type === 'public'
   const feed = useApi(canRead ? `groups:feed:${id}` : null, () => api<GroupPost[]>(`/students/${encodeURIComponent(myId())}/groups/${encodeURIComponent(id)}/feed`), 3_000)
-  const [text, setText] = useState('')
-  const [sending, setSending] = useState(false)
-  const end = useRef<HTMLDivElement>(null)
+  const refresh = feed.refresh
   useEffect(() => {
     if (!canRead) return
-    const t = window.setInterval(feed.refresh, 6_000)
+    const t = window.setInterval(refresh, 5_000)
     return () => window.clearInterval(t)
-  }, [canRead, feed.refresh])
-  const posts = [...(feed.data || [])].reverse()
-  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [posts.length])
-  const send = async () => {
-    const content = text.trim()
-    if (!content) return
-    setSending(true)
-    try {
-      const p = await api<GroupPost>(`/students/${encodeURIComponent(myId())}/groups/${encodeURIComponent(id)}/feed`, { method: 'POST', body: JSON.stringify({ content }) })
-      setText('')
-      feed.setData((l) => [p, ...(l || [])])
-    } catch (e) { toast(err(e, 'Message non envoyé')) } finally { setSending(false) }
-  }
+  }, [canRead, refresh])
   const join = async () => {
     try {
       const r = await api<{ status: string }>(`/groups/${id}/join`, { method: 'POST', body: '{}' })
@@ -186,44 +152,42 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
       g.refresh()
     } catch (e) { toast(err(e, 'Impossible de rejoindre')) }
   }
-  if (g.loading) return <State title="Chargement…" />
-  if (g.error || !g.data) return <State title="Ce groupe est introuvable ou privé" text={err(g.error, '')} retry={g.refresh} />
+  const info = () => navigate(`${base(kind)}/${id}/infos`)
+  const groupPerson = toPerson({ name: g.data?.name || '…' } as ApiAuthor, id)
+  if (g.error) return <PaneScroll title="Groupe" back={base(kind)}><State title="Ce groupe est introuvable ou privé" text={err(g.error, '')} retry={g.refresh} /></PaneScroll>
+  const messages: ChatMessage[] = [...(feed.data || [])].reverse().map((p) => ({
+    id: p.id,
+    mine: isMe(p.author_id) || isMe(p.student_author?.id),
+    text: p.content,
+    time: p.created_at,
+    author: p.student_author ? toPerson(p.student_author, p.author_id) : toPerson({ name: p.org_author?.name || 'Organisation', avatar_url: p.org_author?.logo_url } as ApiAuthor, p.author_id),
+  }))
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 220px)' }}>
-      <button type="button" style={{ ...rowStyle, borderBottom: '1px solid var(--etat-selection)', borderRadius: 0 }} onClick={() => navigate(`${base(kind)}/${id}/infos`)}>
-        <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 600 }}>{g.data.name}</span><span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>{g.data.membersCount ?? 0} membre(s) · Informations</span></span>
-      </button>
-      <div style={{ flex: 1, padding: '12px 0' }} aria-live="polite">
-        {!canRead ? <State title="Groupe privé" text="Seuls les membres peuvent voir les messages." />
-          : feed.loading ? <State title="Chargement des messages…" />
-            : feed.error ? <State title="Les messages n’ont pas pu être chargés" retry={feed.refresh} />
-              : !posts.length ? <p className="bn-pro-note">Aucun message pour l’instant. Lancez la discussion.</p>
-                : posts.map((p) => {
-                  const mine = isMe(p.author_id) || isMe(p.student_author?.id)
-                  const author = p.student_author ? toPerson(p.student_author, p.author_id) : toPerson({ name: p.org_author?.name || 'Organisation', avatar_url: p.org_author?.logo_url } as ApiAuthor, p.author_id)
-                  return (
-                    <div key={p.id} style={{ display: 'flex', gap: 8, justifyContent: mine ? 'flex-end' : 'flex-start', margin: '6px 0' }}>
-                      {mine ? null : <Avatar person={author} size={32} />}
-                      <div style={{ maxWidth: '72%', padding: '8px 12px', borderRadius: 16, background: mine ? 'var(--action-fond)' : 'var(--etat-selection)', color: mine ? 'var(--action-texte)' : 'var(--texte-principal)' }}>
-                        {mine ? null : <p style={{ margin: '0 0 2px', fontSize: 12, fontWeight: 600 }}>{author.name}</p>}
-                        <p style={{ margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{p.content}</p>
-                        <p style={{ margin: '2px 0 0', fontSize: 11, opacity: 0.7, textAlign: 'right' }}>{relativeTime(p.created_at)}</p>
-                      </div>
-                    </div>
-                  )
-                })}
-        <div ref={end} />
-      </div>
-      {g.data.archived ? <p className="bn-pro-note">Ce groupe est archivé : lecture seule.</p> : !isMember ? (
-        <div className="bn-set-actions"><Btn primary width={200} onClick={() => void join()}>{g.data.myStatus === 'pending' ? 'Demande envoyée' : 'Rejoindre'}</Btn></div>
-      ) : (
-        <form onSubmit={(e) => { e.preventDefault(); void send() }} style={{ display: 'flex', gap: 8, alignItems: 'flex-end', position: 'sticky', bottom: 0, padding: '8px 0', background: 'var(--surface-fond)' }}>
-          <textarea className="bn-pro-field__input" rows={1} value={text} placeholder="Votre message…" style={{ flex: 1, resize: 'none', minHeight: 44 }}
-            onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send() } }} />
-          <IconButton icon={Send} label="Envoyer" disabled={sending || !text.trim()} onClick={() => void send()} />
-        </form>
-      )}
-    </div>
+    <ChatPane
+      back={base(kind)}
+      person={groupPerson}
+      title={g.data?.name || 'Chargement…'}
+      subtitle={g.data ? `${g.data.membersCount ?? 0} membre(s) · ${g.data.type === 'closed' ? 'Groupe privé' : 'Communauté'}` : undefined}
+      onTitle={info}
+      actions={<button type="button" className="bn-wa-icon" aria-label="Informations" title="Informations" onClick={info}><Info size={20} /></button>}
+      group
+      messages={messages}
+      loading={g.loading || (canRead && feed.loading)}
+      error={Boolean(feed.error)}
+      onRetry={feed.refresh}
+      onSend={async (content) => {
+        try {
+          const p = await api<GroupPost>(`/students/${encodeURIComponent(myId())}/groups/${encodeURIComponent(id)}/feed`, { method: 'POST', body: JSON.stringify({ content }) })
+          feed.setData((l) => [p, ...(l || [])])
+        } catch (e) { toast(err(e, 'Message non envoyé')); throw e }
+      }}
+      footer={!g.data ? <div className="bn-wa-footer" /> : g.data.archived ? <div className="bn-wa-footer">Ce groupe est archivé : lecture seule.</div> : !isMember ? (
+        <div className="bn-wa-footer">
+          {canRead ? null : 'Seuls les membres peuvent voir les messages.'}
+          <button type="button" className="bn-wa-pill" style={{ border: 0, cursor: 'pointer' }} disabled={g.data.myStatus === 'pending'} onClick={() => void join()}>{g.data.myStatus === 'pending' ? 'Demande envoyée' : 'Rejoindre'}</button>
+        </div>
+      ) : undefined}
+    />
   )
 }
 
@@ -352,24 +316,19 @@ function Invitation({ token }: { token: string }) {
 }
 
 export function LiveGroups({ kind, view }: { kind: GroupKind; view: GroupView }) {
-  const navigate = useNavigate()
   const { id = '', token = '' } = useParams()
   const label = kind === 'groups' ? 'Groupes privés' : 'Communautés'
-  const back = (to: string) => <IconButton icon={ArrowLeft} label="Retour" onClick={() => navigate(to)} />
-  const header =
-    view === 'list' ? (<><Title>{label}</Title><HeaderButton icon={Plus} label={kind === 'groups' ? 'Nouveau groupe' : 'Créer une communauté'} onClick={() => navigate(`${base(kind)}/nouveau`)} /></>)
-      : view === 'chat' ? (<>{back(base(kind))}<Title>{label}</Title><HeaderButton icon={Info} label="Informations" onClick={() => navigate(`${base(kind)}/${id}/infos`)} /></>)
-        : view === 'info' ? (<>{back(`${base(kind)}/${id}`)}<Title>Informations</Title></>)
-          : (<>{back(base(kind))}<Title>{view === 'create' ? (kind === 'groups' ? 'Nouveau groupe' : 'Nouvelle communauté') : view === 'discover' ? 'Découvrir' : view === 'invitation' ? 'Invitation' : 'Quitter'}</Title></>)
-  const body =
-    view === 'list' ? <List kind={kind} /> : view === 'discover' ? <Discover /> : view === 'create' ? <Create kind={kind} />
-      : view === 'chat' ? <Chat key={id} id={id} kind={kind} /> : view === 'info' ? <InfoView key={id} id={id} kind={kind} />
-        : view === 'invitation' ? <Invitation token={token} /> : <Leave id={id} kind={kind} />
+  const pane =
+    view === 'list' ? undefined
+      : view === 'chat' ? <Chat key={id} id={id} kind={kind} />
+        : view === 'discover' ? <PaneScroll title="Découvrir des communautés" back={base(kind)}><Discover /></PaneScroll>
+          : view === 'create' ? <PaneScroll title={kind === 'groups' ? 'Nouveau groupe' : 'Nouvelle communauté'} back={base(kind)}><Create kind={kind} /></PaneScroll>
+            : view === 'info' ? <PaneScroll title="Informations" back={`${base(kind)}/${id}`}><InfoView key={id} id={id} kind={kind} /></PaneScroll>
+              : view === 'invitation' ? <PaneScroll title="Invitation" back="/messages"><Invitation token={token} /></PaneScroll>
+                : <PaneScroll title={`Quitter · ${label}`} back={`${base(kind)}/${id}`}><Leave id={id} kind={kind} /></PaneScroll>
   return (
-    <AppLayout section="messages" variant="surface">
-      <Workspace header={header} aside={{ title: label, text: kind === 'groups' ? 'Les groupes privés ne sont visibles que par leurs membres.' : 'Les communautés publiques sont ouvertes à tous les membres de Brainet.' }}>
-        {body}
-      </Workspace>
-    </AppLayout>
+    <Messenger tab={kind === 'groups' ? 'groups' : 'communities'} activeId={id || undefined}>
+      {pane}
+    </Messenger>
   )
 }

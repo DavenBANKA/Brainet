@@ -2,11 +2,16 @@ import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, Pencil, Trash2, Capti
 import { Menu } from '../../ui/Menu'
 import { useUnread } from '../../lib/unread'
 import { FeedVideo } from './FeedVideo'
+import { parseCombined } from '../../lib/combined'
+import '../../screens/combine/live-combine.css'
 import { Bell, Bookmark, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { appUrl, copyText, toast, useFlag, useFollow, useHidden } from '../../lib/store'
-import { hidePost, repostPost, toggleFavorite, toggleFollow, toggleLike as apiToggleLike, type FeedPost } from '../../lib/brainet'
+import { deletePost, hidePost, reportContent, repostPost, toggleFavorite, toggleFollow, toggleLike as apiToggleLike, type FeedPost } from '../../lib/brainet'
+import { invalidate } from '../../lib/useApi'
+import { DeletePostDialog, EditPostDialog, ReportDialog } from './PostDialogs'
+import { ShareSheet } from './FeedSheets'
 import type { FeedTab, Moment, Post } from '../../data/feed'
 import { feedTabs } from '../../data/feed'
 import { Avatar } from '../../ui/Avatar'
@@ -70,7 +75,12 @@ export function MomentsRow({ moments, onOpen }: { moments: Moment[]; onOpen?: (m
         <button key={m.person.id} type="button" className="bn-moment" onClick={() => onOpen?.(m)} aria-label={m.own ? 'Ajouter un Moment' : `Moment de ${m.person.name}`}>
           <span className={'bn-moment__ring' + (m.unseen ? ' is-unseen' : '')}>
             <span className="bn-moment__inner">
-              <Avatar person={m.person} size={52} />
+              {m.thumb ? (
+                m.thumb.video
+                  ? <video className="bn-moment__thumb" src={`${m.thumb.src}#t=0.5`} muted playsInline preload="metadata" aria-hidden="true" />
+                  : <img className="bn-moment__thumb" src={m.thumb.src} alt="" loading="lazy" />
+              ) : <Avatar person={m.person} size={52} />}
+              {m.thumb ? <span className="bn-moment__mini"><Avatar person={m.person} size={20} /></span> : null}
             </span>
             {m.own ? (
               <span className="bn-moment__add" aria-hidden="true">
@@ -183,6 +193,7 @@ type PostCardProps = {
 
 /** URL de la vidéo d'une publication de l'API. */
 function mediaUrlOf(p: FeedPost) {
+  if (p.videoSrc) return p.videoSrc
   const u = p.raw.media_url || ''
   return u.startsWith('http') ? u : `${import.meta.env.VITE_MEDIA_BASE || ''}${u}`
 }
@@ -204,6 +215,10 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
   const [likes, setLikes] = useState(live?.likes ?? 0)
   const [liked, setLiked] = useState(live?.liked ?? false)
   const navigate = useNavigate()
+  /** Panneaux gérés par la carte elle-même quand l’écran parent n’en fournit pas (détail, profil…). */
+  const [panel, setPanel] = useState<null | 'edit' | 'delete' | 'report' | 'share'>(null)
+  const [text, setText] = useState<string | null>(null)
+  const [gone, setGone] = useState(false)
   const openDetail = () => navigate(detail)
   const comments = onComments ?? (variant === 'detail' ? () => document.querySelector<HTMLTextAreaElement>('.bn-composer__input')?.focus() : openDetail)
   const share = onShare ?? (() => void copyText(appUrl(detail)))
@@ -235,17 +250,31 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
         return
       case 'share':
         if (onAction) onAction(action)
+        else if (live) setPanel('share')
         else share()
         return
       case 'report':
         if (onAction) onAction(action)
+        else if (live) setPanel('report')
         else toast('Publication signalée. Merci, nous allons l’examiner.')
         return
       default:
-        onAction?.(action)
+        if (onAction) onAction(action)
+        else if (live && (action === 'edit' || action === 'delete')) setPanel(action)
     }
   }
+  if (gone) return null
+  const panels = live ? (
+    <>
+      {panel === 'edit' ? <EditPostDialog post={live} onSaved={(t) => { setText(t); invalidate('feed:') }} onClose={() => setPanel(null)} /> : null}
+      {panel === 'delete' ? <DeletePostDialog onClose={() => setPanel(null)} onConfirm={() => { deletePost(post.id).then(() => { toast('Publication supprimée'); invalidate('feed:'); invalidate('profile-posts:'); setGone(true); if (variant === 'detail') navigate('/home') }, (e) => toast(e?.message || 'Suppression impossible')) }} /> : null}
+      {panel === 'report' ? <ReportDialog onClose={() => setPanel(null)} onSubmit={(reason) => void reportContent('post', post.id, reason).then(() => toast('Signalement envoyé. Merci.'), (e) => toast(e?.message || 'Signalement impossible'))} /> : null}
+      {panel === 'share' ? <ShareSheet post={live} onClose={() => setPanel(null)} /> : null}
+    </>
+  ) : null
   return (
+    <>
+    {panels}
     <article className={'bn-post' + (variant === 'detail' ? ' bn-post--detail' : '') + (expanded ? ' is-expanded' : '')}>
       <header className="bn-post__header">
         <Avatar person={post.author} size={42} />
@@ -288,7 +317,7 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
       ) : null}
       <span className="bn-post__rail" aria-hidden="true" />
       <div className="bn-post__content">
-        {post.text ? <p className="bn-post__text">{post.text}</p> : null}
+        {(text ?? post.text) && live?.raw.media_type !== 'combined' ? <p className="bn-post__text">{text ?? post.text}</p> : null}
         {post.quote ? <p className="bn-post__quote">{post.quote}</p> : null}
         {post.excerpt ? <p className="bn-post__excerpt">{post.excerpt}</p> : null}
         {post.expandable && !expanded ? (
@@ -310,6 +339,15 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
             </div>
             <VideoControls elapsed={146} time="00:18 / 01:24" />
           </>
+        ) : live && live.raw.media_type === 'combined' ? (
+          <Link to={`/combine/lecture?id=${live.id}`} className="bn-post-combined" aria-label={`Lire le Combiné ${parseCombined(live)?.title || ''}`}>
+            {live.media ? <img src={live.media.src} alt="" loading="lazy" /> : null}
+            <span className="bn-post-combined__text">
+              <p className="bn-post-combined__kicker">COMBINÉ · {parseCombined(live)?.parts.length ?? 0} PARTIES</p>
+              <p className="bn-post-combined__title">{parseCombined(live)?.title || live.text}</p>
+              <span className="bn-post-combined__cta">Lire le Combiné</span>
+            </span>
+          </Link>
         ) : post.media && live?.mediaKind === 'video' ? (
           <div className="bn-post__media">
             <FeedVideo src={mediaUrlOf(live)} poster={live.raw.cover_url || undefined} />
@@ -339,6 +377,7 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
         </Link>
       </div>
     </article>
+    </>
   )
 }
 

@@ -1034,3 +1034,24 @@
 .bn-rail__link { color: inherit; text-decoration: none; }
 .bn-rail__link:hover { text-decoration: underline; }
 a.bn-rail__name, a.bn-rail__muted, a.bn-rail__account-name { display: block; }
+
+/* Aperçu du contenu du Moment dans la rangée (au lieu de la photo de profil) */
+.bn-moment__inner {
+  position: relative;
+}
+.bn-moment__thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #111;
+}
+.bn-moment__mini {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: flex;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface-fond);
+}

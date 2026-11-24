@@ -54,8 +54,10 @@ export function Menu({ entries, label, onClose, style, className, compact = fals
           role="menuitem"
           className={'bn-menu__item' + (entry.danger ? ' is-danger' : '')}
           onClick={() => {
-            entry.onSelect?.()
+            // Fermer d’abord : l’action peut ouvrir un panneau (modifier, supprimer…) que la fermeture
+            // du menu ne doit pas écraser.
             onClose()
+            entry.onSelect?.()
           }}
         >
           {entry.icon ? <Icon icon={entry.icon} size={22} /> : null}

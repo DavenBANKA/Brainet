@@ -12,10 +12,17 @@ import { CombineCentered, CompactPart } from '../../features/combine/CombinePart
 import { coastImage, coastParts } from '../../data/combine'
 import { CombineSymbol } from '../../features/combine/CombineSymbol'
 import { Author } from '../create/Create'
+import { LiveCombineReader, LiveCombineStudio } from './LiveCombine'
 
 export type CombineView = 'intro' | 'add' | 'post' | 'memo' | 'added' | 'organize' | 'edit' | 'reorder' | 'remove' | 'cover' | 'preview' | 'publish' | 'read' | 'part'
 
 export function Combine({ view = 'intro', state }: { view?: CombineView; state?: string }) {
+  // Pages réelles (hors aperçus /screen) : studio unique et lecteur branchés sur l’API.
+  if (!window.location.pathname.startsWith('/screen') && !state) return view === 'read' || view === 'part' ? <LiveCombineReader /> : <LiveCombineStudio />
+  return <DemoCombine view={view} state={state} />
+}
+
+function DemoCombine({ view = 'intro', state }: { view?: CombineView; state?: string }) {
   const panel = state ? combinePanels[view]?.[state] : undefined
   if (panel) {
     return (

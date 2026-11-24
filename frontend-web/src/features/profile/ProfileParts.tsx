@@ -91,7 +91,7 @@ export function ContentTile({ tile, label, footer, onOpen }: { tile: Tile; label
         </div>
       ) : (
         <div className="bn-pro-tile__media">
-          <img src={tile.src ?? tileImage} alt="" />
+          {tile.src && /\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(tile.src) ? <video src={`${tile.src}#t=0.5`} muted playsInline preload="metadata" aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : <img src={tile.src ?? tileImage} alt="" />}
           <span className="bn-pro-tile__badge">
             {tile.kind === 'photo' ? <PhotoGlyph /> : tile.kind === 'video' ? <PlayGlyph /> : <CarouselGlyph />}
             {label ?? (tile.kind === 'photo' ? 'PHOTO' : tile.kind === 'video' ? 'VIDEO' : 'CARROUSEL')}

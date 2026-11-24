@@ -1,0 +1,286 @@
+/**
+ * Messagerie façon WhatsApp (pages réelles) : la page ne défile jamais.
+ * Colonne de gauche = discussions (Messages · Groupes · Communautés) ; à droite = discussion ouverte
+ * (seule la liste des messages défile, barre de saisie fixée en bas) ou autre panneau.
+ * Téléphone : une colonne à la fois.
+ */
+import { ArrowLeft, Check, CheckCheck, MessageSquarePlus, Paperclip, Search, SendHorizontal, Smile, X } from 'lucide-react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { fetchMyGroups } from '../../lib/groups'
+import { fetchConversations, isMe, toPerson, type ApiAuthor } from '../../lib/brainet'
+import { useApi } from '../../lib/useApi'
+import type { Person } from '../../data/people'
+import { AppLayout } from '../../layout/AppLayout'
+import { Avatar } from '../../ui/Avatar'
+import './messenger.css'
+
+export type MessengerTab = 'messages' | 'groups' | 'communities'
+
+
+const tabs: { id: MessengerTab; label: string; to: string }[] = [
+  { id: 'messages', label: 'Messages', to: '/messages' },
+  { id: 'groups', label: 'Groupes', to: '/messages/groupes' },
+  { id: 'communities', label: 'Communautés', to: '/messages/communautes' },
+]
+
+const shortTime = (iso?: string | null) => {
+  if (!iso) return ''
+  const d = new Date(iso)
+  const now = new Date()
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  const y = new Date(now); y.setDate(now.getDate() - 1)
+  if (d.toDateString() === y.toDateString()) return 'Hier'
+  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
+}
+
+function Row({ to, active, person, title, preview, time, unread }: { to: string; active: boolean; person: Person; title: string; preview: string; time?: string; unread?: number }) {
+  return (
+    <Link to={to} className={'bn-wa-row' + (active ? ' is-active' : '')} aria-current={active ? 'page' : undefined}>
+      <Avatar person={person} size={48} />
+      <span className="bn-wa-row__body">
+        <span className="bn-wa-row__top">
+          <span className="bn-wa-row__title">{title}</span>
+          <span className={'bn-wa-row__time' + (unread ? ' is-unread' : '')}>{time}</span>
+        </span>
+        <span className="bn-wa-row__bottom">
+          <span className="bn-wa-row__preview">{preview}</span>
+          {unread ? <span className="bn-wa-row__badge">{unread > 99 ? '99+' : unread}</span> : null}
+        </span>
+      </span>
+    </Link>
+  )
+}
+
+function ListPane({ tab, activeId }: { tab: MessengerTab; activeId?: string }) {
+  const navigate = useNavigate()
+  const [q, setQ] = useState('')
+  const convs = useApi(tab === 'messages' ? 'conversations' : null, fetchConversations, 10_000)
+  const groups = useApi(tab !== 'messages' ? 'groups:mine' : null, fetchMyGroups, 15_000)
+  const refreshConvs = convs.refresh
+  useEffect(() => {
+    if (tab !== 'messages') return
+    const t = window.setInterval(refreshConvs, 15_000)
+    return () => window.clearInterval(t)
+  }, [tab, refreshConvs])
+  const needle = q.trim().toLocaleLowerCase('fr')
+  const base = tabs.find((t) => t.id === tab)!.to
+  const newTo = tab === 'messages' ? '/messages/nouveau' : `${base}/nouveau`
+  const loading = tab === 'messages' ? convs.loading : groups.loading
+  const error = tab === 'messages' ? convs.error : groups.error
+  let rows: ReactNode[] = []
+  if (tab === 'messages') {
+    rows = (convs.data || [])
+      .filter((c) => !needle || toPerson(c.otherParticipant, c.otherParticipant?.id).name.toLocaleLowerCase('fr').includes(needle))
+      .map((c) => {
+        const p = toPerson(c.otherParticipant, c.otherParticipant?.id)
+        const last = c.lastMessage
+        const media = last?.media_type && last.media_type !== 'text'
+        const preview = last ? `${isMe(last.sender_id) ? 'Vous : ' : ''}${media ? '📎 ' : ''}${last.content || (media ? 'Pièce jointe' : '')}` : 'Nouvelle discussion'
+        return <Row key={c.id} to={`/messages/conversations/${c.id}`} active={c.id === activeId} person={p} title={p.name} preview={preview} time={shortTime(last?.created_at || c.last_message_at)} unread={Number(c.unread_count ?? c.unreadCount ?? 0)} />
+      })
+  } else {
+    rows = (groups.data || [])
+      .filter((g) => (tab === 'groups' ? g.type === 'closed' : g.type !== 'closed') && !g.archived_at)
+      .filter((g) => !needle || g.name.toLocaleLowerCase('fr').includes(needle))
+      .map((g) => (
+        <Row key={g.id} to={`${base}/${g.id}`} active={g.id === activeId} person={toPerson({ name: g.name, avatar_url: g.avatar_url || undefined } as ApiAuthor, g.id)} title={g.name} preview={`${g.member_count ?? 0} membre${(g.member_count ?? 0) > 1 ? 's' : ''}${g.description ? ` · ${g.description}` : ''}`} />
+      ))
+  }
+  return (
+    <section className="bn-wa-list" aria-label="Discussions">
+      <header className="bn-wa-list__head">
+        <h1>Discussions</h1>
+        <div className="bn-wa-list__actions">
+          {tab === 'communities' ? <Link to="/messages/communautes/decouvrir" className="bn-wa-icon" aria-label="Découvrir des communautés" title="Découvrir des communautés"><Search size={20} /></Link> : null}
+          <button type="button" className="bn-wa-icon" aria-label={tab === 'messages' ? 'Nouvelle discussion' : tab === 'groups' ? 'Nouveau groupe' : 'Créer une communauté'} title={tab === 'messages' ? 'Nouvelle discussion' : tab === 'groups' ? 'Nouveau groupe' : 'Créer une communauté'} onClick={() => navigate(newTo)}>
+            <MessageSquarePlus size={20} />
+          </button>
+        </div>
+      </header>
+      <label className="bn-wa-search">
+        <Search size={16} aria-hidden="true" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher" aria-label="Rechercher une discussion" />
+        {q ? <button type="button" aria-label="Effacer la recherche" onClick={() => setQ('')}><X size={14} /></button> : null}
+      </label>
+      <nav className="bn-wa-tabs" aria-label="Type de discussion">
+        {tabs.map((t) => <Link key={t.id} to={t.to} className={'bn-wa-tab' + (t.id === tab ? ' is-active' : '')} aria-current={t.id === tab ? 'page' : undefined}>{t.label}</Link>)}
+      </nav>
+      <div className="bn-wa-list__scroll">
+        {loading ? <p className="bn-wa-empty">Chargement…</p> : error ? <p className="bn-wa-empty">La liste n’a pas pu être chargée.</p> : rows.length ? rows : (
+          <div className="bn-wa-empty">
+            <p>{needle ? 'Aucun résultat.' : tab === 'messages' ? 'Aucune discussion pour le moment.' : tab === 'groups' ? 'Aucun groupe privé.' : 'Aucune communauté rejointe.'}</p>
+            {!needle ? <Link to={tab === 'communities' ? '/messages/communautes/decouvrir' : newTo} className="bn-wa-pill">{tab === 'messages' ? 'Écrire à quelqu’un' : tab === 'groups' ? 'Créer un groupe' : 'Découvrir'}</Link> : null}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** Coque : liste à gauche, panneau à droite (vide = invitation à choisir une discussion). */
+export function Messenger({ tab, activeId, children, showList }: { tab: MessengerTab; activeId?: string; children?: ReactNode; showList?: boolean }) {
+  const hasPane = Boolean(children)
+  return (
+    <AppLayout section="messages" variant="messages">
+      <div className={'bn-wa' + (hasPane && !showList ? ' has-pane' : '')}>
+        <ListPane tab={tab} activeId={activeId} />
+        <section className="bn-wa-pane">
+          {children ?? (
+            <div className="bn-wa-placeholder">
+              <MessageSquarePlus size={44} strokeWidth={1.2} aria-hidden="true" />
+              <h2>Vos discussions</h2>
+              <p>Choisissez une discussion à gauche ou commencez-en une nouvelle.</p>
+            </div>
+          )}
+        </section>
+      </div>
+    </AppLayout>
+  )
+}
+
+/** Panneau à défilement interne (création, informations…) avec en-tête et retour. */
+export function PaneScroll({ title, back, children, actions }: { title: string; back: string; children: ReactNode; actions?: ReactNode }) {
+  const navigate = useNavigate()
+  return (
+    <div className="bn-wa-panel">
+      <header className="bn-wa-chat__head">
+        <button type="button" className="bn-wa-icon" aria-label="Retour" title="Retour" onClick={() => navigate(back)}><ArrowLeft size={20} /></button>
+        <h2 className="bn-wa-panel__title">{title}</h2>
+        <div className="bn-wa-chat__actions">{actions}</div>
+      </header>
+      <div className="bn-wa-panel__scroll">{children}</div>
+    </div>
+  )
+}
+
+export type ChatMessage = { id: string; mine: boolean; text?: string | null; time: string; author?: Person; mediaUrl?: string | null; mediaType?: string | null; read?: boolean; pending?: boolean }
+
+function Media({ url, type }: { url: string; type: string }) {
+  if (type.includes('image')) return <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="" className="bn-wa-media" /></a>
+  if (type.includes('video')) return <video src={url} controls playsInline className="bn-wa-media" />
+  if (type.includes('audio')) return <audio src={url} controls className="bn-wa-audio" />
+  return <a href={url} target="_blank" rel="noopener noreferrer" className="bn-wa-file"><Paperclip size={16} aria-hidden="true" /> Pièce jointe</a>
+}
+
+const dayLabel = (iso: string) => {
+  const d = new Date(iso)
+  const now = new Date()
+  if (d.toDateString() === now.toDateString()) return 'Aujourd’hui'
+  const y = new Date(now); y.setDate(now.getDate() - 1)
+  if (d.toDateString() === y.toDateString()) return 'Hier'
+  return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+}
+
+/** Discussion : en-tête, messages (seule zone qui défile), barre de saisie. */
+export function ChatPane({
+  back, person, title, subtitle, onTitle, actions, messages, loading, error, onRetry, onSend, onAttach, footer, group,
+}: {
+  back: string
+  person: Person
+  title: string
+  subtitle?: string
+  onTitle?: () => void
+  actions?: ReactNode
+  messages: ChatMessage[]
+  loading?: boolean
+  error?: boolean
+  onRetry?: () => void
+  onSend?: (text: string) => Promise<void>
+  onAttach?: (file: File) => Promise<void>
+  /** Remplace la barre de saisie (rejoindre, bloqué, archivé…). */
+  footer?: ReactNode
+  /** Discussion de groupe : nom de l’auteur au-dessus des bulles reçues. */
+  group?: boolean
+}) {
+  const navigate = useNavigate()
+  const [text, setText] = useState('')
+  const [sending, setSending] = useState(false)
+  const scroller = useRef<HTMLDivElement>(null)
+  const area = useRef<HTMLTextAreaElement>(null)
+  const file = useRef<HTMLInputElement>(null)
+  const stick = useRef(true)
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (el && stick.current) el.scrollTop = el.scrollHeight
+  }, [messages.length])
+  useLayoutEffect(() => {
+    const el = area.current
+    if (!el) return
+    el.style.height = '0px'
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px'
+  }, [text])
+  const send = async () => {
+    const v = text.trim()
+    if (!v || !onSend) return
+    setSending(true)
+    stick.current = true
+    try { await onSend(v); setText('') } finally { setSending(false); area.current?.focus() }
+  }
+  const items = useMemo(() => {
+    const out: ReactNode[] = []
+    let lastDay = ''
+    messages.forEach((m, i) => {
+      const day = new Date(m.time).toDateString()
+      if (day !== lastDay) {
+        lastDay = day
+        out.push(<div key={`d-${m.id}`} className="bn-wa-day"><span>{dayLabel(m.time)}</span></div>)
+      }
+      const prev = messages[i - 1]
+      const first = !prev || prev.mine !== m.mine || prev.author?.id !== m.author?.id || new Date(prev.time).toDateString() !== day
+      out.push(
+        <div key={m.id} className={'bn-wa-msg' + (m.mine ? ' is-mine' : '') + (first ? ' is-first' : '')}>
+          {group && !m.mine && first && m.author ? <Avatar person={m.author} size={28} className="bn-wa-msg__avatar" /> : group && !m.mine ? <span className="bn-wa-msg__spacer" /> : null}
+          <div className={'bn-wa-bubble' + (m.pending ? ' is-pending' : '')}>
+            {group && !m.mine && first && m.author ? <p className="bn-wa-bubble__author">{m.author.name}</p> : null}
+            {m.mediaUrl ? <Media url={m.mediaUrl} type={(m.mediaType || '').toLowerCase()} /> : null}
+            {m.text ? <p className="bn-wa-bubble__text">{m.text}</p> : null}
+            <span className="bn-wa-bubble__meta">
+              {new Date(m.time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+              {m.mine ? (m.read ? <CheckCheck size={14} className="is-read" aria-label="Lu" /> : <Check size={14} aria-label="Envoyé" />) : null}
+            </span>
+          </div>
+        </div>,
+      )
+    })
+    return out
+  }, [messages, group])
+  return (
+    <div className="bn-wa-chat">
+      <header className="bn-wa-chat__head">
+        <button type="button" className="bn-wa-icon bn-wa-back" aria-label="Retour aux discussions" title="Retour" onClick={() => navigate(back)}><ArrowLeft size={20} /></button>
+        <button type="button" className="bn-wa-chat__who" onClick={onTitle} disabled={!onTitle}>
+          <Avatar person={person} size={40} />
+          <span>
+            <span className="bn-wa-chat__name">{title}</span>
+            {subtitle ? <span className="bn-wa-chat__sub">{subtitle}</span> : null}
+          </span>
+        </button>
+        <div className="bn-wa-chat__actions">{actions}</div>
+      </header>
+      <div ref={scroller} className="bn-wa-chat__scroll" aria-live="polite" onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80 }}>
+        {loading ? <p className="bn-wa-note">Chargement des messages…</p> : error ? (
+          <p className="bn-wa-note">Les messages n’ont pas pu être chargés. {onRetry ? <button type="button" className="bn-wa-link" onClick={onRetry}>Réessayer</button> : null}</p>
+        ) : !messages.length ? <p className="bn-wa-note">Aucun message pour l’instant. Dites bonjour 👋</p> : <Fragment>{items}</Fragment>}
+      </div>
+      {footer ?? (onSend ? (
+        <form className="bn-wa-compose" onSubmit={(e) => { e.preventDefault(); void send() }}>
+          <div className="bn-wa-compose__field">
+            <button type="button" className="bn-wa-icon" aria-label="Insérer un émoji" title="Émoji" onClick={() => { setText((t) => t + '🙂'); area.current?.focus() }}><Smile size={22} /></button>
+            <textarea ref={area} rows={1} value={text} placeholder="Écrire un message" aria-label="Écrire un message"
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send() } }} />
+            {onAttach ? (
+              <>
+                <button type="button" className="bn-wa-icon" aria-label="Joindre un fichier" title="Joindre un fichier" onClick={() => file.current?.click()}><Paperclip size={20} /></button>
+                <input ref={file} type="file" hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { stick.current = true; void onAttach(f) } }} />
+              </>
+            ) : null}
+          </div>
+          <button type="submit" className="bn-wa-send" aria-label="Envoyer" title="Envoyer" disabled={sending || !text.trim()}><SendHorizontal size={20} /></button>
+        </form>
+      ) : null)}
+    </div>
+  )
+}
+

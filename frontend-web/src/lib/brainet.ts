@@ -146,13 +146,15 @@ export const longDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR
 export type FeedPost = Post & {
   raw: ApiPost
   liked: boolean
+  /** Fichier vidéo à lire (la miniature reste dans media.src). */
+  videoSrc?: string
   likes: number
   bookmarked: boolean
   mediaKind?: 'image' | 'video' | 'audio'
   mine: boolean
 }
 
-function firstMedia(p: ApiPost): { src?: string; kind?: FeedPost['mediaKind'] } {
+function firstMedia(p: ApiPost): { src?: string; kind?: FeedPost['mediaKind']; file?: string } {
   let url = p.media_url || undefined
   // Albums : media_url peut contenir un tableau JSON.
   if (url && url.trim().startsWith('[')) {
@@ -163,13 +165,15 @@ function firstMedia(p: ApiPost): { src?: string; kind?: FeedPost['mediaKind'] } 
     } catch { /* garder tel quel */ }
   }
   const t = (p.media_type || '').toLowerCase()
-  const kind = t.includes('video') || t === 'reel' ? 'video' : t.includes('audio') ? 'audio' : url ? 'image' : undefined
-  return { src: mediaUrl(kind === 'video' ? p.cover_url || url : url), kind }
+  // Un Moment (ou une publication) peut être une vidéo sans que media_type le dise : on regarde aussi l’extension.
+  const isVideoFile = /\.(mp4|mov|webm|m4v|mkv)(\?|#|$)/i.test(url || '')
+  const kind = t.includes('video') || t === 'reel' || isVideoFile ? 'video' : t.includes('audio') ? 'audio' : url ? 'image' : undefined
+  return { src: mediaUrl(kind === 'video' ? p.cover_url || url : url), kind, file: url ? mediaUrl(url) : undefined }
 }
 
 export function toPost(p: ApiPost): FeedPost {
   const author = toPerson(p.author, p.author_id)
-  const { src, kind } = firstMedia(p)
+  const { src, kind, file } = firstMedia(p)
   const likes = Number(p.likes_count || 0)
   const comments = Number(p.comments_count || 0)
   const text = (p.content || '').trim()
@@ -187,6 +191,7 @@ export function toPost(p: ApiPost): FeedPost {
     commentCount: comments,
     date: longDate(p.created_at),
     raw: p,
+    videoSrc: kind === 'video' ? file : undefined,
     liked: Boolean(p.is_liked),
     likes,
     bookmarked: Boolean(p.is_bookmarked),

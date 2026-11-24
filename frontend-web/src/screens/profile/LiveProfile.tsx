@@ -7,6 +7,7 @@ import { Ban, Bell, Ellipsis, Flag, Link2, Lock, Plus, Settings, Share2, Triangl
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { appUrl, copyText, toast } from '../../lib/store'
+import { postTile } from '../../lib/tiles'
 import { useApi, invalidate } from '../../lib/useApi'
 import { useMe, refreshMe } from '../../lib/session'
 import { api } from '../../lib/api'
@@ -61,8 +62,7 @@ function shareProfile(handle: string) {
 }
 
 function postToTile(p: FeedPost): Tile & { id: string } {
-  const kind: Tile['kind'] = !p.media ? 'memo' : p.mediaKind === 'video' ? 'video' : p.raw.media_url?.trim().startsWith('[') ? 'carousel' : 'photo'
-  return { id: p.id, kind, title: (p.text || p.caption || 'Publication').slice(0, 60), detail: p.date, src: p.media?.src }
+  return { ...postTile(p), detail: p.date }
 }
 
 /** Grille de publications d'un membre. */
@@ -124,41 +124,36 @@ function Identity({ userId, own }: { userId: string; own: boolean }) {
   const website = p.website_url
   return (
     <>
-      <section className="bn-pro-id">
-        <div className="bn-pro-id__official">
-          <div className="bn-pro-id__row">
-            <Avatar person={person} size={120} className="bn-pro-id__avatar" />
-            <div className="bn-pro-id__names">
-              <p className="bn-pro-id__name">{person.name}{person.verified ? <span className="bn-pro-id__badge"><VerifiedBadge /></span> : null}</p>
-              <p className="bn-pro-id__handle">@{person.handle}</p>
-            </div>
-            {own ? (
-              <button type="button" className="bn-pro-id__moment" aria-label="Ajouter un Moment" onClick={() => navigate('/creer/moment')}><span aria-hidden="true">+</span></button>
-            ) : null}
+      <section className="bn-ig">
+        <div className="bn-ig__top">
+          <div className="bn-ig__avatar">
+            <Avatar person={person} size={112} />
+            {own ? <button type="button" className="bn-ig__moment" aria-label="Ajouter un Moment" title="Ajouter un Moment" onClick={() => navigate('/creer/moment')}><Plus size={16} strokeWidth={2.5} aria-hidden="true" /></button> : null}
           </div>
-          <p className="bn-pro-id__bio">{p.bio || (own ? 'Ajouter une biographie' : '​')}</p>
-          <p className="bn-pro-id__stats">
-            {priv ? '​' : (
-              <>
-                <span>{fmt(st.posts ?? st.postsCount)} Publications</span>{'     '}
-                <Link to={own ? '/profile/abonnes' : `/u/${person.handle}/abonnes`} className="bn-pro-link">{fmt(st.followers ?? st.followersCount)} Abonnés</Link>{'     '}
-                <Link to={own ? '/profile/abonnements' : `/u/${person.handle}/abonnements`} className="bn-pro-link">{fmt(st.following ?? st.followingCount)} Abonnements</Link>
-              </>
+          <div className="bn-ig__main">
+            <div className="bn-ig__head">
+              <h1 className="bn-ig__handle">{person.handle}{person.verified ? <span className="bn-pro-id__badge"><VerifiedBadge /></span> : null}</h1>
+              <div className="bn-ig__buttons">
+                <button type="button" className={'bn-ig__btn' + (!own && !rel.data?.following && !rel.data?.requested && !blocked ? ' is-primary' : '')} disabled={busy} onClick={() => void main()}>{label}</button>
+                <button type="button" className="bn-ig__btn" onClick={() => (own ? shareProfile(person.handle) : void message())}>{own ? 'Partager le profil' : 'Message'}</button>
+                {own ? <button type="button" className="bn-ig__icon" aria-label="Paramètres" title="Paramètres" onClick={() => navigate('/settings')}><Settings size={20} aria-hidden="true" /></button> : null}
+              </div>
+            </div>
+            {priv ? null : (
+              <ul className="bn-ig__stats">
+                <li><strong>{fmt(st.posts ?? st.postsCount)}</strong> publications</li>
+                <li><Link to={own ? '/profile/abonnes' : `/u/${person.handle}/abonnes`}><strong>{fmt(st.followers ?? st.followersCount)}</strong> abonnés</Link></li>
+                <li><Link to={own ? '/profile/abonnements' : `/u/${person.handle}/abonnements`}><strong>{fmt(st.following ?? st.followingCount)}</strong> abonnements</Link></li>
+              </ul>
             )}
-          </p>
-          <div className="bn-pro-id__actions">
-            <button type="button" className="bn-pro-id__main" disabled={busy} onClick={() => void main()}>{label}</button>
-          </div>
-          <p className="bn-pro-id__links">{priv ? 'Profil privé' : website ? <a href={website} target="_blank" rel="noopener noreferrer nofollow">{p.website_label || website.replace(/^https?:\/\//, '')} ↗</a> : '​'}</p>
-        </div>
-        {priv ? null : (
-          <>
-            <p className="bn-pro-id__desc">{[p.pronouns, p.location].filter(Boolean).join(' · ') || '​'}</p>
-            <div className="bn-pro-id__more">
-              <Btn primary width={own ? 171 : 120} onClick={() => (own ? shareProfile(person.handle) : void message())}>{own ? 'Partager le profil' : 'Message'}</Btn>
+            <div className="bn-ig__bio">
+              <p className="bn-ig__name">{person.name}</p>
+              {[p.pronouns, p.location].filter(Boolean).length ? <p className="bn-ig__meta">{[p.pronouns, p.location].filter(Boolean).join(' · ')}</p> : null}
+              {p.bio ? <p className="bn-ig__text">{p.bio}</p> : own ? <button type="button" className="bn-ig__add" onClick={() => navigate('/profile/modifier')}>Ajouter une biographie</button> : null}
+              {!priv && website ? <a className="bn-ig__link" href={website} target="_blank" rel="noopener noreferrer nofollow">{p.website_label || website.replace(/^https?:\/\//, '')}</a> : null}
             </div>
-          </>
-        )}
+          </div>
+        </div>
       </section>
       {blocked ? <PathState icon={UserRoundX} title="Vous avez bloqué ce compte." text="Son contenu et les interactions directes ne sont pas accessibles." /> : priv ? (
         rel.data?.requested ? <PathState icon={Lock} title="Demandé" text="Votre demande de suivi est en attente d’approbation." /> : <PathState icon={Lock} title="Ce compte est privé" text="Demandez à suivre ce compte pour accéder à ses contenus." />
@@ -406,7 +401,7 @@ export function LiveProfile({ view }: { view: View }) {
   const header = useMemo(() => {
     switch (view) {
       case 'me':
-        return (<><Title>@{me?.username || me?.name || ''}</Title><HeaderButton icon={Plus} label="Créer" onClick={() => navigate('/creer')} /><HeaderButton icon={Bell} label="Notifications" onClick={() => navigate('/notifications')} /><HeaderButton icon={Settings} label="Paramètres" onClick={() => navigate('/settings')} /></>)
+        return (<><Title>Profil</Title><HeaderButton icon={Plus} label="Créer" onClick={() => navigate('/creer')} /><HeaderButton icon={Bell} label="Notifications" onClick={() => navigate('/notifications')} /><HeaderButton icon={Settings} label="Paramètres" onClick={() => navigate('/settings')} /></>)
       case 'other':
         return (<><BackButton /><Title>@{shownHandle}</Title>{own ? null : <HeaderButton icon={Ellipsis} label="Options du profil" onClick={() => navigate(`/u/${shownHandle}/options`)} />}</>)
       case 'followers':
@@ -420,7 +415,7 @@ export function LiveProfile({ view }: { view: View }) {
       case 'activity':
         return (<><Title>Activité</Title><HeaderButton icon={Settings} label="Réglages des notifications" onClick={() => navigate('/settings/notifications')} /></>)
     }
-  }, [view, me, shownHandle, own, navigate])
+  }, [view, shownHandle, own, navigate])
 
   let body: ReactNode
   if (view === 'edit') body = <EditBody />

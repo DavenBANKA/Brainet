@@ -182,7 +182,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
       ) : null}
     </AppLayout>
     {overlay === 'comments' || overlay === 'thread' ? <CommentsSheet thread={overlay === 'thread'} postId={preview ? undefined : menuPost} onClose={() => setOverlay('none')} /> : null}
-    {overlay === 'share' ? <ShareSheet onClose={() => setOverlay('none')} /> : null}
+    {overlay === 'share' ? <ShareSheet post={preview ? undefined : activePost} onClose={() => setOverlay('none')} /> : null}
     {overlay === 'edit' ? <EditPostDialog post={activePost} onSaved={() => invalidate('feed:')} onClose={() => setOverlay('none')} /> : null}
     {overlay === 'delete' ? (
       <DeletePostDialog

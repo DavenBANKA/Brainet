@@ -10,7 +10,9 @@ import { Icon } from '../../ui/Icon'
 import { CommentComposer, CommentItem } from '../comments/Comments'
 import { useFeedState } from './feedState'
 import { useApi } from '../../lib/useApi'
-import { isMe, addComment, deleteComment, fetchComments } from '../../lib/brainet'
+import { isMe, addComment, deleteComment, fetchComments, fetchConversations, openConversation, repostPost, searchUsers, sendMessage, toPerson, type FeedPost } from '../../lib/brainet'
+import type { Person } from '../../data/people'
+import { useEffect } from 'react'
 
 /** W-018 Commentaires · W-019 Réponses (thread ouvert). */
 /** Commentaires réels d'une publication (API). */
@@ -149,7 +151,88 @@ function DemoCommentsSheet({ onClose, thread = false }: { onClose: () => void; t
 }
 
 /** W-020 — Partager une publication. */
-export function ShareSheet({ onClose }: { onClose: () => void }) {
+/** Partage réel : envoi en message privé (un ou plusieurs membres), lien, partage système, republication. */
+function LiveShareSheet({ post, onClose }: { post: FeedPost; onClose: () => void }) {
+  const [query, setQuery] = useState('')
+  const [term, setTerm] = useState('')
+  const [note, setNote] = useState('')
+  const [picked, setPicked] = useState<Person[]>([])
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { const t = window.setTimeout(() => setTerm(query.trim()), 300); return () => window.clearTimeout(t) }, [query])
+  const recent = useApi('conversations', fetchConversations, 30_000)
+  const found = useApi(term.length >= 2 ? `share-people:${term}` : null, () => searchUsers(term))
+  const candidates: Person[] = term.length >= 2
+    ? (found.data || []).filter((p) => !isMe(p.id))
+    : (recent.data || []).map((c) => toPerson(c.otherParticipant, c.otherParticipant?.id)).filter((p) => p.id && !isMe(p.id)).slice(0, 8)
+  const link = appUrl(`/publication/${post.id}`)
+  const toggle = (p: Person) => setPicked((l) => (l.some((x) => x.id === p.id) ? l.filter((x) => x.id !== p.id) : [...l, p]))
+  const send = async () => {
+    setBusy(true)
+    let ok = 0
+    for (const p of picked) {
+      try {
+        const { conversationId } = await openConversation(p.id)
+        await sendMessage(conversationId, `${note.trim() ? note.trim() + '\n' : ''}${link}`)
+        ok++
+      } catch { /* on continue avec les autres */ }
+    }
+    setBusy(false)
+    if (ok === picked.length) { toast(ok > 1 ? `Envoyé à ${ok} personnes` : `Envoyé à ${picked[0].name}`); onClose() }
+    else toast(`Envoyé à ${ok} sur ${picked.length}. Réessayez pour les autres.`)
+  }
+  return (
+    <BottomSheet title="Partager" height={760} expanded={false} onClose={onClose}
+      footer={
+        <div className="bn-share__footer">
+          <label className="bn-field">
+            <span className="bn-field__label">Message facultatif</span>
+            <input className="bn-field__input" placeholder="Ajouter un message…" value={note} onChange={(e) => setNote(e.target.value)} />
+          </label>
+          <div className="bn-share__send">
+            <p className="bn-share__status">{picked.length ? `${picked.length} destinataire(s)` : 'Sélectionnez une ou plusieurs personnes'}</p>
+            <button type="button" className="bn-button-primary bn-share__button" disabled={!picked.length || busy} onClick={() => void send()}>{busy ? 'Envoi…' : 'Envoyer'}</button>
+          </div>
+        </div>
+      }>
+      <div className="bn-share__preview">
+        {post.media && post.mediaKind !== 'video' ? <img src={post.media.src} alt="" width={72} height={54} style={{ objectFit: 'cover', borderRadius: 8 }} /> : null}
+        <div className="bn-share__preview-id">
+          <p className="bn-share__name">{post.author.name}</p>
+          <p className="bn-share__excerpt">{(post.text || '').slice(0, 90) || 'Publication'}</p>
+        </div>
+      </div>
+      <label className="bn-field">
+        <span className="bn-field__label">Rechercher une personne</span>
+        <input className="bn-field__input" placeholder="Nom ou @pseudo" value={query} onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      <p className="bn-share__section">{term.length >= 2 ? 'Résultats' : 'Conversations récentes'}</p>
+      {term.length >= 2 && found.loading ? <p className="bn-sheet-state__text">Recherche…</p> : null}
+      {candidates.map((r) => {
+        const on = picked.some((x) => x.id === r.id)
+        return (
+          <button key={r.id} type="button" role="checkbox" aria-checked={on} className={'bn-recipient' + (on ? ' is-selected' : '')} onClick={() => toggle(r)}>
+            <Avatar person={r} size={38} />
+            <span className="bn-recipient__id"><span className="bn-recipient__name">{r.name}</span><span className="bn-recipient__sub">@{r.handle}</span></span>
+            <span className="bn-recipient__check" aria-hidden="true">{on ? '✓' : null}</span>
+          </button>
+        )
+      })}
+      {term.length >= 2 && !found.loading && !candidates.length ? <p className="bn-sheet-state__text">Aucun résultat pour « {term} ».</p> : null}
+      <div className="bn-share__options">
+        <button type="button" className="bn-share__option" onClick={() => void copyText(link)}><Icon icon={LinkIcon} />Copier le lien</button>
+        <button type="button" className="bn-share__option" onClick={() => { if (navigator.share) void navigator.share({ title: 'Brainet', url: link }).catch(() => undefined); else void copyText(link) }}><Icon icon={Share} />Partager via…</button>
+        {post.mine ? null : <button type="button" className="bn-share__option" onClick={() => { repostPost(post.id).then(() => { toast('Publication republiée'); onClose() }, (e) => toast(e?.message || 'Republication impossible')) }}><Icon icon={Repeat2} />Republier sur Brainet</button>}
+      </div>
+    </BottomSheet>
+  )
+}
+
+export function ShareSheet({ onClose, post: livePost }: { onClose: () => void; post?: FeedPost }) {
+  if (livePost) return <LiveShareSheet post={livePost} onClose={onClose} />
+  return <DemoShareSheet onClose={onClose} />
+}
+
+function DemoShareSheet({ onClose }: { onClose: () => void }) {
   const post = feedPosts[0]
   const st = useFeedState()
   const none = st === 'aucun-resultat'

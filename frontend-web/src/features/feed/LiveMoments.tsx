@@ -1,6 +1,7 @@
 /** Moments réels (publications « moment » des dernières 24 h), regroupés par auteur, avec visionneuse. */
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
+import './moments.css'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
 import { fetchFeed, relativeTime, type FeedPost } from '../../lib/brainet'
@@ -25,13 +26,21 @@ const seenKey = 'brainet-moments-vus'
 const readSeen = (): string[] => { try { return JSON.parse(localStorage.getItem(seenKey) || '[]') } catch { return [] } }
 const markSeen = (id: string) => { try { localStorage.setItem(seenKey, JSON.stringify([...new Set([...readSeen(), id])].slice(-300))) } catch { /* indisponible */ } }
 
+const DURATION = 6000
+
 function Viewer({ stories, start, onClose }: { stories: Story[]; start: number; onClose: () => void }) {
   const [s, setS] = useState(start)
   const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [muted, setMuted] = useState(true)
+  const [progress, setProgress] = useState(0)
+  const video = useRef<HTMLVideoElement>(null)
   const story = stories[s]
   const item = story?.items[i]
+  const isVideo = item?.mediaKind === 'video'
   const go = (d: number) => {
     if (!story) return onClose()
+    setProgress(0)
     const ni = i + d
     if (ni >= 0 && ni < story.items.length) return setI(ni)
     const ns = s + d
@@ -39,43 +48,93 @@ function Viewer({ stories, start, onClose }: { stories: Story[]; start: number; 
     setS(ns)
     setI(d > 0 ? 0 : stories[ns].items.length - 1)
   }
+  const goRef = useRef(go)
+  goRef.current = go
   useEffect(() => { if (item) markSeen(item.id) }, [item])
+  // Page figée derrière la visionneuse.
   useEffect(() => {
-    if (!item || item.mediaKind === 'video') return
-    const t = window.setTimeout(() => go(1), 6000)
-    return () => window.clearTimeout(t)
-  })
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [])
+  // Progression des photos (6 s) ; les vidéos avancent avec leur lecture.
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }
+    if (!item || isVideo || paused) return
+    const startAt = performance.now() - progress * DURATION
+    let raf = 0
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - startAt) / DURATION)
+      setProgress(p)
+      if (p >= 1) goRef.current(1)
+      else raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item?.id, isVideo, paused])
+  useEffect(() => {
+    const v = video.current
+    if (!v) return
+    if (paused) v.pause()
+    else v.play().catch(() => undefined)
+  }, [paused, item?.id])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowRight') goRef.current(1)
+      if (e.key === 'ArrowLeft') goRef.current(-1)
+      if (e.key === ' ') { e.preventDefault(); setPaused((p) => !p) }
+    }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
-  })
+  }, [onClose])
   if (!story || !item) return null
+  const hasPrev = s > 0 || i > 0
+  const hasNext = s < stories.length - 1 || i < story.items.length - 1
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Moment de ${story.person.name}`} style={{ position: 'fixed', inset: 0, zIndex: 80, background: '#000', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ position: 'relative', width: 'min(420px, 100vw)', height: 'min(746px, 100vh)', background: '#111', borderRadius: 12, overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: 8, left: 8, right: 8, display: 'flex', gap: 4, zIndex: 2 }}>
-          {story.items.map((it, k) => <span key={it.id} style={{ flex: 1, height: 3, borderRadius: 2, background: k <= i ? '#fff' : 'rgba(255,255,255,.35)' }} />)}
-        </div>
-        <div style={{ position: 'absolute', top: 20, left: 12, right: 12, display: 'flex', alignItems: 'center', gap: 8, zIndex: 2 }}>
-          <Avatar person={story.person} size={32} />
-          <span style={{ fontWeight: 600 }}>{story.person.name}</span>
-          <span style={{ opacity: 0.7, fontSize: 13 }}>{relativeTime(item.raw.created_at)}</span>
-          <button type="button" aria-label="Fermer" onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 0, color: '#fff', cursor: 'pointer' }}><X size={24} /></button>
-        </div>
-        {item.mediaKind === 'video' ? (
-          <video key={item.id} src={item.media?.src} autoPlay playsInline onEnded={() => go(1)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+    <div className="bn-mv" role="dialog" aria-modal="true" aria-label={`Moment de ${story.person.name}`} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <button type="button" className="bn-mv__close" aria-label="Fermer" title="Fermer" onClick={onClose}><X size={26} /></button>
+      <button type="button" className="bn-mv__nav is-prev" aria-label="Moment précédent" title="Précédent" disabled={!hasPrev} onClick={() => go(-1)}><ChevronLeft size={34} strokeWidth={1.6} /></button>
+      <div className="bn-mv__card" onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerLeave={() => setPaused(false)}>
+        {isVideo ? (
+          <video key={item.id} ref={video} src={item.videoSrc || item.media?.src} autoPlay playsInline muted={muted}
+            onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration) setProgress(v.currentTime / v.duration) }}
+            onEnded={() => go(1)} />
         ) : item.media ? (
-          <img key={item.id} src={item.media.src} alt={item.text || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <img key={item.id} src={item.media.src} alt={item.text || ''} />
         ) : (
-          <div style={{ display: 'grid', placeItems: 'center', height: '100%', padding: 32, fontSize: 22, textAlign: 'center' }}>{item.text}</div>
+          <div className="bn-mv__textonly">{item.text}</div>
         )}
-        {item.media && item.text ? <p style={{ position: 'absolute', bottom: 16, left: 16, right: 16, margin: 0, textShadow: '0 1px 3px #000' }}>{item.text}</p> : null}
-        <button type="button" aria-label="Précédent" onClick={() => go(-1)} style={{ position: 'absolute', left: 0, top: 70, bottom: 0, width: '35%', background: 'none', border: 0, color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><ChevronLeft size={28} /></button>
-        <button type="button" aria-label="Suivant" onClick={() => go(1)} style={{ position: 'absolute', right: 0, top: 70, bottom: 0, width: '35%', background: 'none', border: 0, color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}><ChevronRight size={28} /></button>
+        <div className="bn-mv__shade" aria-hidden="true" />
+        <div className="bn-mv__bars" aria-hidden="true">
+          {story.items.map((it, k) => (
+            <span key={it.id}><i style={{ width: `${(k < i ? 1 : k === i ? progress : 0) * 100}%` }} /></span>
+          ))}
+        </div>
+        <header className="bn-mv__head">
+          <Avatar person={story.person} size={32} />
+          <span className="bn-mv__name">{story.person.name}</span>
+          <span className="bn-mv__time">{relativeTime(item.raw.created_at)}</span>
+          <span className="bn-mv__ctrls">
+            <button type="button" aria-label={paused ? 'Lire' : 'Pause'} title={paused ? 'Lire' : 'Pause'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setPaused((p) => !p)}>{paused ? <Play size={18} /> : <Pause size={18} />}</button>
+            {isVideo ? <button type="button" aria-label={muted ? 'Activer le son' : 'Couper le son'} title={muted ? 'Activer le son' : 'Couper le son'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setMuted((m) => !m)}>{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button> : null}
+          </span>
+        </header>
+        {item.media && item.text ? <p className="bn-mv__caption">{item.text}</p> : null}
+        <button type="button" className="bn-mv__tap is-left" aria-hidden="true" tabIndex={-1} onClick={() => go(-1)} />
+        <button type="button" className="bn-mv__tap is-right" aria-hidden="true" tabIndex={-1} onClick={() => go(1)} />
       </div>
+      <button type="button" className="bn-mv__nav is-next" aria-label="Moment suivant" title="Suivant" disabled={!hasNext} onClick={() => go(1)}><ChevronRight size={34} strokeWidth={1.6} /></button>
     </div>
   )
+}
+
+/** Aperçu du dernier Moment publié (image, miniature de vidéo, ou image de la vidéo elle-même). */
+function thumbOf(st: Story) {
+  const last = st.items[st.items.length - 1]
+  if (!last?.media) return undefined
+  if (last.mediaKind === 'video') return last.raw.cover_url ? { src: last.media.src } : { src: last.videoSrc || last.media.src, video: true }
+  return { src: last.media.src }
 }
 
 export function LiveMoments() {
@@ -95,8 +154,8 @@ export function LiveMoments() {
   const others = stories.filter((s) => !s.mine)
   const viewerList = mine ? [mine, ...others] : others
   const row = [
-    { person: me, label: 'Votre Moment', unseen: Boolean(mine && mine.items.some((it) => !seen.has(it.id))), own: !mine },
-    ...others.map((s) => ({ person: s.person, label: s.person.name.split(' ')[0], unseen: s.items.some((it) => !seen.has(it.id)) })),
+    { person: me, label: 'Votre Moment', unseen: Boolean(mine && mine.items.some((it) => !seen.has(it.id))), own: !mine, thumb: mine ? thumbOf(mine) : undefined },
+    ...others.map((s) => ({ person: s.person, label: s.person.name.split(' ')[0], unseen: s.items.some((it) => !seen.has(it.id)), thumb: thumbOf(s) })),
   ]
   return (
     <>

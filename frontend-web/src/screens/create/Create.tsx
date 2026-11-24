@@ -290,8 +290,8 @@ function Compose({ state }: { state?: string }) {
             <CreateOption icon={Hash} title="Ajouter des hashtags" to="/creer/hashtags" />
             <CreateOption icon={MapPin} title="Ajouter une localisation" to="/creer/localisation" />
             <CreateOption icon={Users} title="Inviter des collaborateurs" to="/creer/collaborateurs" />
-            <CreateOption icon={Sparkles} title="Assistance IA" to="/creer/aide" />
-            <CreateOption icon={SlidersHorizontal} title="Paramètres avancés" />
+            {live ? null : <CreateOption icon={Sparkles} title="Assistance IA" to="/creer/aide" />}
+            {live ? null : <CreateOption icon={SlidersHorizontal} title="Paramètres avancés" />}
           </nav>
         </aside>
       </div>
@@ -491,8 +491,8 @@ const publishOptions = (
     <CreateOption icon={Hash} title="Ajouter des hashtags" to="/creer/hashtags" />
     <CreateOption icon={MapPin} title="Ajouter une localisation" to="/creer/localisation" />
     <CreateOption icon={Users} title="Inviter des collaborateurs" to="/creer/collaborateurs" />
-    <CreateOption icon={Sparkles} title="Assistance IA" to="/creer/aide" />
-    <CreateOption icon={SlidersHorizontal} title="Paramètres avancés" />
+    {isLive() ? null : <CreateOption icon={Sparkles} title="Assistance IA" to="/creer/aide" />}
+    {isLive() ? null : <CreateOption icon={SlidersHorizontal} title="Paramètres avancés" />}
   </>
 )
 
@@ -635,6 +635,79 @@ function ReelEditor({ state }: { state?: string }) {
 
 /** W-071 — Moment. */
 function MomentEditor({ state }: { state?: string }) {
+  return isLive() && !state ? <LiveMomentEditor /> : <DemoMomentEditor state={state} />
+}
+
+/** Moment réel : une photo ou une vidéo (9:16), un texte posé dessus, partage pour 24 h. Tout tient sur un écran. */
+function LiveMomentEditor() {
+  const navigate = useNavigate()
+  const picked = usePicked()
+  const item = picked[0]
+  const [text, setText] = useDraftText('moment', true, '')
+  const [over, setOver] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const choose = (files: FileList | null) => {
+    if (!files?.length) return
+    const f = files[0]
+    if (!/^(image|video)\//.test(f.type)) return toast('Choisissez une photo ou une vidéo')
+    if (f.type.startsWith('video') && f.size > 200 * 1024 * 1024) return toast('Vidéo trop lourde (200 Mo maximum)')
+    picked.forEach((p) => removePicked(p.id))
+    addFiles([f])
+  }
+  const share = () => {
+    if (!item) return toast('Ajoutez d’abord une photo ou une vidéo')
+    patchLiveDraft({ kind: 'moment', text: text.trim() })
+    navigate('/creer/envoi')
+  }
+  return (
+    <CreateShell title="Nouveau Moment" leading="close" action="Partager" actionDisabled={!item} onAction={share}>
+      <div className="bn-moment-studio">
+        <div
+          className={'bn-moment-studio__stage' + (over ? ' is-over' : '') + (item ? ' has-media' : '')}
+          onDragOver={(e) => { e.preventDefault(); setOver(true) }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files) }}
+        >
+          {item ? (
+            item.kind === 'video'
+              ? <video key={item.id} src={item.url} autoPlay muted loop playsInline />
+              : <img key={item.id} src={item.url} alt="Aperçu du Moment" />
+          ) : (
+            <button type="button" className="bn-moment-studio__pick" onClick={() => input.current?.click()}>
+              <ImagePlus size={40} strokeWidth={1.4} aria-hidden="true" />
+              <strong>Ajouter une photo ou une vidéo</strong>
+              <span>Glissez un fichier ici ou cliquez pour parcourir</span>
+            </button>
+          )}
+          {item && text.trim() ? <p className="bn-moment-studio__caption">{text}</p> : null}
+          {item ? (
+            <div className="bn-moment-studio__tools">
+              <button type="button" aria-label="Changer le média" title="Changer le média" onClick={() => input.current?.click()}><ImagePlus size={18} aria-hidden="true" /></button>
+              <button type="button" aria-label="Retirer le média" title="Retirer le média" onClick={() => removePicked(item.id)}><X size={18} aria-hidden="true" /></button>
+            </div>
+          ) : null}
+          <input ref={input} type="file" accept="image/*,video/*" hidden onChange={(e) => { choose(e.target.files); e.target.value = '' }} />
+        </div>
+        <aside className="bn-moment-studio__side">
+          <Author />
+          <label className="bn-create-compose">
+            <span className="bn-create-compose__label">Texte sur le Moment</span>
+            <textarea className="bn-create-text" style={{ height: 96 }} maxLength={140} placeholder="Écrivez quelque chose (facultatif)…" value={text} onChange={(e) => setText(e.target.value)} />
+            <span className="bn-create-count">{text.length} / 140</span>
+          </label>
+          <ul className="bn-moment-studio__facts">
+            <li><CircleDashed size={18} aria-hidden="true" /> Visible 24 heures, puis disparaît du fil</li>
+            <li><Users size={18} aria-hidden="true" /> Vu par vos abonnés et les visiteurs de votre profil</li>
+            <li><Clapperboard size={18} aria-hidden="true" /> Photo ou vidéo · format vertical conseillé</li>
+          </ul>
+          <button type="button" className="bn-create-btn bn-create-btn--primary bn-moment-studio__share" disabled={!item} onClick={share}>Partager le Moment</button>
+        </aside>
+      </div>
+    </CreateShell>
+  )
+}
+
+function DemoMomentEditor({ state }: { state?: string }) {
   const [audience, setAudience] = useState<'abonnes' | 'proches'>('abonnes')
   const navigate = useNavigate()
   const picked = usePicked()

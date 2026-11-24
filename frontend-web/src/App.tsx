@@ -35,8 +35,7 @@ const LiveSettings = lazyRoute(() => import('./screens/settings/LiveSettings').t
 const LiveFavorites = lazyRoute(() => import('./screens/favorites/LiveFavorites').then((m) => ({ default: m.LiveFavorites })))
 const Referral = lazyRoute(() => import('./screens/referral/Referral').then((m) => ({ default: m.Referral })))
 const Create = lazyRoute(() => import('./screens/create/Create').then((m) => ({ default: m.Create })))
-const Groups = lazyRoute(() => import('./screens/groups/Groups').then((m) => ({ default: m.Groups })))
-const Communities = lazyRoute(() => import('./screens/communities/Communities').then((m) => ({ default: m.Communities })))
+const LiveGroups = lazyRoute(() => import('./screens/groups/LiveGroups').then((m) => ({ default: m.LiveGroups })))
 const ScreenIndex = lazyRoute(() => import('./screens/ScreenPreview').then((m) => ({ default: m.ScreenIndex })), false)
 const ScreenPreview = lazyRoute(() => import('./screens/ScreenPreview').then((m) => ({ default: m.ScreenPreview })), false)
 
@@ -88,15 +87,6 @@ export default function App() {
       <Route path="/messages/conversations/:id" element={<Private><LiveMessages view="chat" /></Private>} />
       <Route path="/messages/conversations/:id/piece-jointe" element={<Private><LiveMessages view="chat" /></Private>} />
       <Route path="/messages/conversations/:id/vocal" element={<Private><LiveMessages view="chat" /></Private>} />
-            <Route path="/messages/groupes" element={<Private><Groups /></Private>} />
-      <Route path="/messages/groupes/nouveau" element={<Private><Groups view="create" /></Private>} />
-      <Route path="/messages/groupes/:id" element={<Private><Groups view="chat" /></Private>} />
-      <Route path="/messages/groupes/:id/infos" element={<Private><Groups view="info" /></Private>} />
-      <Route path="/messages/groupes/:id/membres" element={<Private><Groups view="add" /></Private>} />
-      <Route path="/messages/groupes/:id/inviter" element={<Private><Groups view="invite" /></Private>} />
-      <Route path="/messages/groupes/:id/parametres" element={<Private><Groups view="settings" /></Private>} />
-      <Route path="/messages/groupes/:id/quitter" element={<Private><Groups view="leave" /></Private>} />
-      <Route path="/messages/communautes" element={<Private><Communities /></Private>} />
       <Route path="/profile" element={<Private><LiveProfile view="me" /></Private>} />
       <Route path="/profile/contenus" element={<Private><LiveProfile view="me" /></Private>} />
       <Route path="/profile/abonnes" element={<Private><LiveProfile view="followers" /></Private>} />
@@ -107,7 +97,25 @@ export default function App() {
       <Route path="/settings/parrainage/remises" element={<Private><Referral view="rewards" /></Private>} />
       <Route path="/favorites" element={<Private><LiveFavorites view="all" /></Private>} />
       <Route path="/favorites/videos" element={<Private><LiveFavorites view="video" /></Private>} />
-            <Route path="/settings" element={<Private><LiveSettings view="home" /></Private>} />
+            <Route path="/messages/groupes" element={<Private><LiveGroups kind="groups" view="list" /></Private>} />
+      <Route path="/messages/groupes/nouveau" element={<Private><LiveGroups kind="groups" view="create" /></Private>} />
+      <Route path="/messages/groupes/:id" element={<Private><LiveGroups kind="groups" view="chat" /></Private>} />
+      <Route path="/messages/groupes/:id/infos" element={<Private><LiveGroups kind="groups" view="info" /></Private>} />
+      <Route path="/messages/groupes/:id/membres" element={<Private><LiveGroups kind="groups" view="info" /></Private>} />
+      <Route path="/messages/groupes/:id/inviter" element={<Private><LiveGroups kind="groups" view="info" /></Private>} />
+      <Route path="/messages/groupes/:id/parametres" element={<Private><LiveGroups kind="groups" view="info" /></Private>} />
+      <Route path="/messages/groupes/:id/quitter" element={<Private><LiveGroups kind="groups" view="leave" /></Private>} />
+      <Route path="/messages/communautes" element={<Private><LiveGroups kind="communities" view="list" /></Private>} />
+      <Route path="/messages/communautes/decouvrir" element={<Private><LiveGroups kind="communities" view="discover" /></Private>} />
+      <Route path="/messages/communautes/nouveau" element={<Private><LiveGroups kind="communities" view="create" /></Private>} />
+      <Route path="/messages/communautes/nouvelle" element={<Private><LiveGroups kind="communities" view="create" /></Private>} />
+      <Route path="/messages/communautes/:id" element={<Private><LiveGroups kind="communities" view="chat" /></Private>} />
+      <Route path="/messages/communautes/:id/decouvrir" element={<Private><LiveGroups kind="communities" view="discover" /></Private>} />
+      <Route path="/messages/communautes/:id/infos" element={<Private><LiveGroups kind="communities" view="info" /></Private>} />
+      <Route path="/messages/communautes/:id/parametres" element={<Private><LiveGroups kind="communities" view="info" /></Private>} />
+      <Route path="/messages/communautes/:id/quitter" element={<Private><LiveGroups kind="communities" view="leave" /></Private>} />
+      <Route path="/invitation/:token" element={<Private><LiveGroups kind="groups" view="invitation" /></Private>} />
+      <Route path="/settings" element={<Private><LiveSettings view="home" /></Private>} />
       <Route path="/settings/informations" element={<Private><LiveSettings view="personal" /></Private>} />
       <Route path="/settings/securite" element={<Private><LiveSettings view="security" /></Private>} />
       <Route path="/settings/notifications" element={<Private><LiveSettings view="notifications" /></Private>} />
@@ -144,12 +152,6 @@ export default function App() {
       <Route path="/creer/moment" element={<Private><Create view="moment" /></Private>} />
       <Route path="/creer/envoi" element={<Private><Create view="sending" /></Private>} />
       <Route path="/creer/abandon" element={<Private><Create view="abandon" /></Private>} />
-      <Route path="/messages/communautes/nouvelle" element={<Private><Communities view="create" /></Private>} />
-      <Route path="/messages/communautes/:id" element={<Private><Communities view="feed" /></Private>} />
-      <Route path="/messages/communautes/:id/decouvrir" element={<Private><Communities view="discover" /></Private>} />
-      <Route path="/messages/communautes/:id/infos" element={<Private><Communities view="info" /></Private>} />
-      <Route path="/messages/communautes/:id/parametres" element={<Private><Communities view="settings" /></Private>} />
-      <Route path="/messages/communautes/:id/quitter" element={<Private><Communities view="leave" /></Private>} />
 
       <Route path="/settings/badge" element={<Private><Badge view="home" /></Private>} />
       <Route path="/settings/badge/offres" element={<Private><Badge view="offers" /></Private>} />

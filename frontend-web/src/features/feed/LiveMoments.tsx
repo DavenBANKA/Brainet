@@ -28,6 +28,14 @@ const markSeen = (id: string) => { try { localStorage.setItem(seenKey, JSON.stri
 
 const DURATION = 6000
 
+/** Anciens Moments : l’ancien éditeur écrivait ses outils (« ✏️ Dessin », « ☀️ »…) comme texte. On ne les affiche pas. */
+const TOOL_WORDS = /^(✏️ ?Dessin|☀️|♪ Son original|Lomé, Togo)$/u
+function momentText(t?: string) {
+  const parts = (t || '').split(' · ').map((x) => x.trim()).filter(Boolean)
+  const kept = parts.filter((x) => !TOOL_WORDS.test(x))
+  return kept.join(' · ')
+}
+
 function Viewer({ stories, start, onClose }: { stories: Story[]; start: number; onClose: () => void }) {
   const [s, setS] = useState(start)
   const [i, setI] = useState(0)
@@ -103,7 +111,7 @@ function Viewer({ stories, start, onClose }: { stories: Story[]; start: number; 
         ) : item.media ? (
           <img key={item.id} src={item.media.src} alt={item.text || ''} />
         ) : (
-          <div className="bn-mv__textonly">{item.text}</div>
+          <div className="bn-mv__textonly">{momentText(item.text)}</div>
         )}
         <div className="bn-mv__shade" aria-hidden="true" />
         <div className="bn-mv__bars" aria-hidden="true">
@@ -120,7 +128,7 @@ function Viewer({ stories, start, onClose }: { stories: Story[]; start: number; 
             {isVideo ? <button type="button" aria-label={muted ? 'Activer le son' : 'Couper le son'} title={muted ? 'Activer le son' : 'Couper le son'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setMuted((m) => !m)}>{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button> : null}
           </span>
         </header>
-        {item.media && item.text ? <p className="bn-mv__caption">{item.text}</p> : null}
+        {item.media && momentText(item.text) ? <p className="bn-mv__caption">{momentText(item.text)}</p> : null}
         <button type="button" className="bn-mv__tap is-left" aria-hidden="true" tabIndex={-1} onClick={() => go(-1)} />
         <button type="button" className="bn-mv__tap is-right" aria-hidden="true" tabIndex={-1} onClick={() => go(1)} />
       </div>

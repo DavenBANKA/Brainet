@@ -157,7 +157,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
       <div className="bn-post-list" role="feed" aria-label="Publications" hidden={!!panel}>
         {(preview ? (variant === 'reading' && !video ? readingPosts : [...(st ? [] : myPosts.map(toPost)), ...feedPosts]) : livePosts).filter((p) => !hidden.includes(p.id)).map((post, i) => (
           <PostCard
-            key={post.id}
+            key={(post as FeedPost).repost?.id ?? post.id}
             post={post}
             onOpenMedia={() => { if (!preview) setViewerPost(post as FeedPost); setOverlay('viewer') }}
             onComments={() => { setMenuPost(post.id); setOverlay('comments') }}

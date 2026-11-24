@@ -3,7 +3,7 @@ import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthShell } from '../components/AuthShell'
 import { Check, Field, PasswordField, PrimaryButton, SecondaryButton, TextButton } from '../components/Form'
-import { api, clearSession, persistSession } from '../lib/api'
+import { api, ApiError, clearSession, persistSession } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fetchMe, savePersonal, updateProfile } from '../lib/brainet'
 import { TurnstileBox } from '../components/Turnstile'
@@ -24,27 +24,30 @@ export function LaunchPage() {
   const navigate = useNavigate()
   useEffect(() => {
     let cancelled = false
-    let nextPage = '/welcome'
-    const controller = new AbortController()
     const token = localStorage.getItem('brainet_token')
+    // Une session enregistrée ouvre directement l’app : on ne la retire que si le serveur la refuse (401).
+    // Réseau lent ou hors ligne : on entre quand même, la session reste valable 30 jours.
+    let nextPage = token ? '/home' : '/welcome'
+    const controller = new AbortController()
     // `?fige` : aperçu figé (tests visuels), pas de redirection.
     const frozen = new URLSearchParams(window.location.search).has('fige')
     const redirectTimer = window.setTimeout(() => {
       if (!cancelled && !frozen) navigate(nextPage, { replace: true })
-    }, 2200)
-    const requestTimer = window.setTimeout(() => controller.abort(), 1700)
+    }, token ? 600 : 2200)
+    const requestTimer = window.setTimeout(() => controller.abort(), 4000)
 
     if (token && navigator.onLine) {
       api('/auth/me', { token, signal: controller.signal, suppressAuthEvent: true })
-        .then(() => { nextPage = '/home' })
         .catch((error) => {
-          if (error instanceof DOMException && error.name === 'AbortError') return
-          clearSession()
+          if (error instanceof ApiError && error.status === 401) {
+            clearSession()
+            nextPage = '/welcome'
+            if (!frozen) navigate('/login', { replace: true })
+          }
         })
     }
     return () => {
       cancelled = true
-      controller.abort()
       window.clearTimeout(redirectTimer)
       window.clearTimeout(requestTimer)
     }
@@ -59,6 +62,7 @@ export function LaunchPage() {
 }
 
 export function WelcomePage() {
+  useAlreadySignedIn()
   return (
     <AuthShell>
       <Title subtitle="Partagez vos idées, découvrez de nouveaux contenus et rejoignez des communautés qui vous ressemblent.">Votre monde. Vos connexions.</Title>
@@ -72,7 +76,16 @@ export function WelcomePage() {
   )
 }
 
+/** Déjà connecté (session enregistrée) : pas de nouvelle connexion, on entre directement. */
+function useAlreadySignedIn() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (localStorage.getItem('brainet_token')) navigate(new URLSearchParams(window.location.search).get('returnTo') || '/home', { replace: true })
+  }, [navigate])
+}
+
 export function LoginPage() {
+  useAlreadySignedIn()
   const navigate = useNavigate()
   const [status, setStatus] = useState<AsyncState>('idle')
   const [error, setError] = useState('')

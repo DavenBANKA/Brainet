@@ -80,7 +80,6 @@ export function MomentsRow({ moments, onOpen }: { moments: Moment[]; onOpen?: (m
                   ? <video className="bn-moment__thumb" src={`${m.thumb.src}#t=0.5`} muted playsInline preload="metadata" aria-hidden="true" />
                   : <img className="bn-moment__thumb" src={m.thumb.src} alt="" loading="lazy" />
               ) : <Avatar person={m.person} size={52} />}
-              {m.thumb ? <span className="bn-moment__mini"><Avatar person={m.person} size={20} /></span> : null}
             </span>
             {m.own ? (
               <span className="bn-moment__add" aria-hidden="true">
@@ -88,6 +87,7 @@ export function MomentsRow({ moments, onOpen }: { moments: Moment[]; onOpen?: (m
               </span>
             ) : null}
           </span>
+          {m.thumb && !m.own ? <span className="bn-moment__mini" aria-hidden="true"><Avatar person={m.person} size={22} /></span> : null}
           <span className="bn-moment__label">{m.label}</span>
           {m.active ? <span className="bn-moment__activity" aria-hidden="true" /> : null}
         </button>
@@ -122,7 +122,7 @@ export function ActionBar({ postId = 'post', onComments, onShare, live, onLikes 
   const [likedLocal, toggleLikeLocal] = useFlag(`aime:${postId}`)
   const [repostedLocal, toggleRepostLocal] = useFlag(`republie:${postId}`)
   const [savedLocal, toggleSavedLocal] = useFlag(`favori:${postId}`)
-  const [state, setState] = useState(() => ({ liked: live?.liked ?? false, saved: live?.bookmarked ?? false, reposted: false, likes: live?.likes ?? 0 }))
+  const [state, setState] = useState(() => ({ liked: live?.liked ?? false, saved: live?.bookmarked ?? false, reposted: Boolean(live?.repost?.mine), likes: live?.likes ?? 0 }))
   const liked = live ? state.liked : likedLocal
   const saved = live ? state.saved : savedLocal
   const reposted = live ? state.reposted : repostedLocal
@@ -137,8 +137,10 @@ export function ActionBar({ postId = 'post', onComments, onShare, live, onLikes 
   }
   const toggleRepost = () => {
     if (!live) return toggleRepostLocal()
-    setState((s) => ({ ...s, reposted: !s.reposted }))
-    repostPost(postId).catch((e) => { setState((s) => ({ ...s, reposted: !s.reposted })); toast(e?.message || 'Republication impossible') })
+    if (live.mine) return toast('Vous ne pouvez pas republier votre propre publication')
+    if (state.reposted) return toast('Pour annuler, utilisez « Annuler la republication » dans le menu ⋯')
+    setState((s) => ({ ...s, reposted: true }))
+    repostPost(postId).then(() => { toast('Publication republiée'); invalidate('feed:') }, (e) => { setState((s) => ({ ...s, reposted: false })); toast(e?.message || 'Republication impossible') })
   }
   const toggleSaved = () => {
     if (!live) return toggleSavedLocal()
@@ -157,7 +159,7 @@ export function ActionBar({ postId = 'post', onComments, onShare, live, onLikes 
           className={reposted ? 'is-on' : undefined}
           onClick={() => {
             toggleRepost()
-            toast(reposted ? 'Republication annulée' : 'Publication republiée')
+            if (!live) toast(reposted ? 'Republication annulée' : 'Publication republiée')
           }}
         />
         <IconButton icon={Send} label="Partager" onClick={onShare} />
@@ -276,6 +278,9 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
     <>
     {panels}
     <article className={'bn-post' + (variant === 'detail' ? ' bn-post--detail' : '') + (expanded ? ' is-expanded' : '')}>
+      {live?.repost ? (
+        <p className="bn-post__repost"><Repeat2 size={14} aria-hidden="true" /> {live.repost.mine ? 'Vous avez' : `${live.repost.by.name} a`} republié · {live.repost.at}</p>
+      ) : null}
       <header className="bn-post__header">
         <Avatar person={post.author} size={42} />
         <div className="bn-post__identity">
@@ -301,8 +306,9 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
             { label: 'Ajouter aux favoris', icon: Bookmark, onSelect: () => act('favorite') },
             { label: 'Copier le lien', icon: LinkIcon, onSelect: () => act('copy-link') },
             { label: 'Partager via…', icon: Share, onSelect: () => act('share') },
-            { label: 'Republier', icon: Repeat2, onSelect: () => act('repost') },
+            ...(live?.mine || live?.repost?.mine ? [] : [{ label: 'Republier', icon: Repeat2, onSelect: () => act('repost') }]),
             { label: 'Masquer cette publication', icon: EyeOff, onSelect: () => act('hide') },
+            ...(live?.repost?.mine ? [{ label: 'Annuler la republication', icon: Repeat2, onSelect: () => { deletePost(live.repost!.id).then(() => { toast('Republication annulée'); invalidate('feed:'); setGone(true) }, (e) => toast(e?.message || 'Action impossible')) } }] : []),
             ...(live?.mine
               ? [
                   { label: 'Modifier', icon: Pencil, onSelect: () => act('edit') },
@@ -317,6 +323,7 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
       ) : null}
       <span className="bn-post__rail" aria-hidden="true" />
       <div className="bn-post__content">
+        {live?.unavailable ? <p className="bn-post__text" style={{ opacity: 0.6 }}>Cette publication n’est plus disponible.</p> : null}
         {(text ?? post.text) && live?.raw.media_type !== 'combined' ? <p className="bn-post__text">{text ?? post.text}</p> : null}
         {post.quote ? <p className="bn-post__quote">{post.quote}</p> : null}
         {post.excerpt ? <p className="bn-post__excerpt">{post.excerpt}</p> : null}

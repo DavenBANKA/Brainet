@@ -148,6 +148,10 @@ export type FeedPost = Post & {
   liked: boolean
   /** Fichier vidéo à lire (la miniature reste dans media.src). */
   videoSrc?: string
+  /** Republication : la carte montre l’original ; `id` reste celui de l’original (J’aime, commentaires…). */
+  repost?: { id: string; by: Person; mine: boolean; at: string }
+  /** Original supprimé ou inaccessible. */
+  unavailable?: boolean
   likes: number
   bookmarked: boolean
   mediaKind?: 'image' | 'video' | 'audio'
@@ -172,6 +176,21 @@ function firstMedia(p: ApiPost): { src?: string; kind?: FeedPost['mediaKind']; f
 }
 
 export function toPost(p: ApiPost): FeedPost {
+  // Republication : on affiche la publication d’origine, avec « X a republié » au-dessus.
+  if ((p.media_type || '') === 'repost') {
+    const by = toPerson(p.author, p.author_id)
+    const orig = p.original_post && p.original_post.id ? p.original_post : null
+    if (orig) {
+      const inner = toPost(orig)
+      return { ...inner, repost: { id: p.id, by, mine: isMe(p.author_id) || isMe(p.author?.id), at: relativeTime(p.created_at) } }
+    }
+    const base = basePost(p)
+    return { ...base, text: undefined, unavailable: true, repost: { id: p.id, by, mine: base.mine, at: relativeTime(p.created_at) } }
+  }
+  return basePost(p)
+}
+
+function basePost(p: ApiPost): FeedPost {
   const author = toPerson(p.author, p.author_id)
   const { src, kind, file } = firstMedia(p)
   const likes = Number(p.likes_count || 0)

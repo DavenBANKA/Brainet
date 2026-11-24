@@ -3,6 +3,7 @@
  * Chaque fonction renvoie des objets prêts pour les composants (types de src/data/*),
  * convertis depuis les réponses de l'API par les adaptateurs ci-dessous.
  */
+import { locale } from './i18n'
 import { invalidate, mutateMatching } from './useApi'
 import { api, authToken, getSessionUser, persistSession, type BrainetUser } from './api'
 import type { Person } from '../data/people'
@@ -132,7 +133,7 @@ export function meToPerson(me: Me | null): Person {
   return toPerson(me ? { id: me.id, name: me.name, first_name: me.firstName, last_name: me.lastName, username: me.username, avatar_url: me.avatarUrl } : null)
 }
 
-const rtf = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' })
+const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' })
 export function relativeTime(iso: string): string {
   const diff = (new Date(iso).getTime() - Date.now()) / 1000
   const abs = Math.abs(diff)
@@ -140,9 +141,9 @@ export function relativeTime(iso: string): string {
   if (abs < 3600) return `il y a ${Math.round(abs / 60)} min`
   if (abs < 86400) return `il y a ${Math.round(abs / 3600)} h`
   if (abs < 86400 * 7) return rtf.format(Math.round(diff / 86400), 'day')
-  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
 }
-export const longDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+export const longDate = (iso: string) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
 
 export type FeedPost = Post & {
   raw: ApiPost

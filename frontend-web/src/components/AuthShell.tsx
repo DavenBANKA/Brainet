@@ -1,3 +1,4 @@
+import { getLang, setLang } from '../lib/i18n'
 import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -37,6 +38,7 @@ export function AuthShell({ children, step, totalSteps = 4, back = true, narrow 
           <p className="auth-universe__meta auth-universe__stats">12 réactions{'     '}3 réponses</p>
         </div>
         <p className="auth-universe__signature">Brainet · Des idées, des liens, votre monde.</p>
+        <button type="button" className="auth-lang" data-no-i18n onClick={() => setLang(getLang() === 'en' ? 'fr' : 'en')}>{getLang() === 'en' ? 'Français' : 'English'}</button>
       </aside>
       <section className={'auth-zone' + (narrow ? ' auth-zone--narrow' : '') + (tight ? ' auth-zone--tight' : '') + (center ? ' auth-zone--center' : '')}>
         {step ? (

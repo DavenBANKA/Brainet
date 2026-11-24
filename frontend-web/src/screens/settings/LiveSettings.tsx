@@ -1,4 +1,5 @@
 /** Paramètres réels : informations privées, sécurité (mot de passe, sessions), notifications, confidentialité, comptes bloqués, apparence, langue. */
+import { getLang, setLang, type Lang } from '../../lib/i18n'
 import { PageLoader } from '../../ui/PageLoader'
 import { Check, Laptop, Smartphone } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
@@ -279,10 +280,12 @@ function Privacy() {
         {privacyLabels.map(([k, l]) => {
           const v = p[k] || 'everyone'
           return (
-            <SettingRow key={k} label={l} value={audienceLabel[v] || v} onClick={() => {
-              const nextV = audienceOrder[(audienceOrder.indexOf(v) + 1) % audienceOrder.length]
-              void patch({ privacy: { [k]: nextV } }, `${l} : ${audienceLabel[nextV]}`)
-            }} />
+            <label key={k} className="bn-set-audience">
+              <span className="bn-set-audience__label">{l}</span>
+              <select className="bn-set-audience__select" value={v} aria-label={l} onChange={(e) => void patch({ privacy: { [k]: e.target.value } }, `${l} : ${audienceLabel[e.target.value]}`)}>
+                {audienceOrder.map((a) => <option key={a} value={a}>{audienceLabel[a]}</option>)}
+              </select>
+            </label>
           )
         })}
       </Group>
@@ -351,21 +354,20 @@ function Appearance() {
 }
 
 function Language() {
-  const { s, patch } = useSettings()
-  const current = s.data?.language || 'fr'
+  const { patch } = useSettings()
+  const current = getLang()
   const langs: [string, string][] = [['fr', 'Français'], ['en', 'English']]
   return (
     <>
       <h2 className="bn-set-group__title">Langue de l’application</h2>
       <p className="bn-set-lead">La langue utilisée pour les menus et les réglages de Brainet.</p>
       {langs.map(([k, l]) => (
-        <button key={k} type="button" className="bn-set-lang" aria-current={k === current} onClick={() => void patch({ language: k }, `Langue : ${l}`)} style={{ width: '100%', background: 'none', border: 0, color: 'inherit', font: 'inherit', cursor: 'pointer', opacity: k === current ? 1 : 0.7 }}>
+        <button key={k} type="button" className="bn-set-lang" aria-current={k === current} onClick={() => { if (k === current) return; void patch({ language: k }).then(() => setLang(k as Lang)) }} style={{ width: '100%', background: 'none', border: 0, color: 'inherit', font: 'inherit', cursor: 'pointer', opacity: k === current ? 1 : 0.7 }}>
           <span className="bn-set-lang__name">{l}</span>
           <span className="bn-set-lang__state">{k === current ? 'Sélectionné' : ''}</span>
           {k === current ? <Icon icon={Check} size={22} /> : null}
         </button>
       ))}
-      <p className="bn-pro-note">L’interface est actuellement traduite en français ; l’anglais est enregistré pour les e-mails et les prochaines versions.</p>
     </>
   )
 }

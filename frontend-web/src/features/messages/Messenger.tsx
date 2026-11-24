@@ -4,6 +4,7 @@
  * (seule la liste des messages défile, barre de saisie fixée en bas) ou autre panneau.
  * Téléphone : une colonne à la fois.
  */
+import { locale } from '../../lib/i18n'
 import { PageLoader } from '../../ui/PageLoader'
 import { ArrowLeft, Check, CheckCheck, Compass, MessageSquarePlus, Paperclip, Plus, Search, SendHorizontal, Smile, Users, X } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -29,10 +30,10 @@ const shortTime = (iso?: string | null) => {
   if (!iso) return ''
   const d = new Date(iso)
   const now = new Date()
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
   const y = new Date(now); y.setDate(now.getDate() - 1)
   if (d.toDateString() === y.toDateString()) return 'Hier'
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
+  return d.toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' })
 }
 
 function Row({ to, active, person, title, preview, time, unread }: { to: string; active: boolean; person: Person; title: string; preview: string; time?: string; unread?: number }) {
@@ -184,7 +185,7 @@ const dayLabel = (iso: string) => {
   if (d.toDateString() === now.toDateString()) return 'Aujourd’hui'
   const y = new Date(now); y.setDate(now.getDate() - 1)
   if (d.toDateString() === y.toDateString()) return 'Hier'
-  return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  return d.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
 /** Discussion : en-tête, messages (seule zone qui défile), barre de saisie. */
@@ -251,7 +252,7 @@ export function ChatPane({
             {m.mediaUrl ? <Media url={m.mediaUrl} type={(m.mediaType || '').toLowerCase()} /> : null}
             {m.text ? <p className="bn-wa-bubble__text">{m.text}</p> : null}
             <span className="bn-wa-bubble__meta">
-              {new Date(m.time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+              {new Date(m.time).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
               {m.mine ? (m.read ? <CheckCheck size={14} className="is-read" aria-label="Lu" /> : <Check size={14} aria-label="Envoyé" />) : null}
             </span>
           </div>

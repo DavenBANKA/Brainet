@@ -1,3 +1,4 @@
+import { locale } from '../../lib/i18n'
 import { CircleCheck, CircleHelp, CircleX, LoaderCircle, Square, SquareCheck, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -28,7 +29,7 @@ const asides: Record<AccountView, string> = {
 }
 
 const isPreview = () => window.location.pathname.startsWith('/screen')
-const longFr = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—')
+const longFr = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '—')
 type Deletion = { pending: boolean; scheduledFor?: string | null; graceDays?: number }
 
 function AccountId() {

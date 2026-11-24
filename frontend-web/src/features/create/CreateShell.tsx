@@ -1,3 +1,4 @@
+import { getLiveDraft, getPicked, isLive } from '../../lib/creation'
 import { useState, type ReactNode } from 'react'
 import { toast } from '../../lib/store'
 import type { LucideIcon } from 'lucide-react'
@@ -110,12 +111,12 @@ export function CreateStatePanel({ kind, title, text, thumb, progress, bar, fill
  * commun aux écrans W-060 → W-073. Plein écran, sans la navigation principale.
  */
 export function CreateShell({ title, leading = 'back', leadingLabel, action, onAction, actionDisabled, actionWidth, fadeDisabled, saved, children, bodyClassName = '', status }: ShellProps) {
-  const savedText = saved ?? savedLabel(status) ?? 'Brouillon enregistré · 11:42'
+  const savedText = saved ?? savedLabel(status) ?? (isLive() ? '' : 'Brouillon enregistré · 11:42')
   const navigate = useNavigate()
   return (
     <div className={'bn-create' + (fadeDisabled ? ' bn-create--combine' : '')}>
       <header className="bn-create__header">
-        <button type="button" className="bn-create__leading" onClick={() => (leading === 'close' ? navigate('/home') : navigate(-1))}>
+        <button type="button" className="bn-create__leading" onClick={() => (leading === 'close' ? navigate(isLive() && window.location.pathname !== '/creer/abandon' && (getLiveDraft()?.text?.trim() || getPicked().length) ? '/creer/abandon' : '/home') : navigate(-1))}>
           <Glyph icon={leading === 'close' ? X : ArrowLeft} />
           {leadingLabel ?? (leading === 'close' ? 'Fermer' : 'Retour')}
         </button>

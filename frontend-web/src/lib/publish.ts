@@ -1,4 +1,5 @@
 /** Publications créées depuis l’éditeur (mode démo) : brouillon en attente → envoi → fil d’accueil. */
+import { locale } from './i18n'
 import { currentUser } from '../data/people'
 import type { Post } from '../data/feed'
 import { readStored, useStored, writeStored } from './store'
@@ -29,7 +30,7 @@ export function useMyPosts() {
 
 /** Conversion en carte de publication du fil. */
 export function toPost(p: MyPost): Post {
-  const date = new Date(p.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  const date = new Date(p.at).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
   return {
     id: p.id,
     author: currentUser,

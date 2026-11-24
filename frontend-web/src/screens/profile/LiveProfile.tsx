@@ -3,6 +3,7 @@
  * abonnements, modification du profil, options d'un profil, activité.
  * Réutilise les composants du module Profils (mise en page Figma W-088 → W-096).
  */
+import { LiveNotifications } from '../../features/notifications/LiveNotifications'
 import { PageLoader } from '../../ui/PageLoader'
 import { shareVia } from '../../features/share/share'
 import { Ban, Bell, Ellipsis, Flag, Link2, Lock, Plus, Settings, Share2, TriangleAlert, UserRoundMinus, UserRoundX, VolumeX } from 'lucide-react'
@@ -14,8 +15,8 @@ import { useApi, invalidate } from '../../lib/useApi'
 import { useMe, refreshMe } from '../../lib/session'
 import { api } from '../../lib/api'
 import { isMe,
-  blockUser, fetchFeed, fetchFollowers, fetchFollowing, fetchNotifications, fetchProfile, fetchRelationship, markAllNotificationsRead,
-  openConversation, relativeTime, reportContent, toPerson, toggleFollow, unblockUser, updateProfile, uploadFile, type FeedPost, type Relationship,
+  blockUser, fetchFeed, fetchFollowers, fetchFollowing, fetchProfile, fetchRelationship,
+  openConversation, reportContent, toPerson, toggleFollow, unblockUser, updateProfile, uploadFile, type FeedPost, type Relationship,
 } from '../../lib/brainet'
 import { BackButton, Btn, ContentTile, Field, HeaderButton, PathState, SettingRow, Tabs, Title, VerifiedBadge, Workspace } from '../../features/profile/ProfileParts'
 import type { Tile } from '../../data/profile'
@@ -348,37 +349,7 @@ function OptionsBody({ userId }: { userId: string }) {
 }
 
 function ActivityBody() {
-  const navigate = useNavigate()
-  const list = useApi('notifications', fetchNotifications, 15_000)
-  const [allRead, setAllRead] = useState(false)
-  if (list.loading) return <Loading text="Chargement de l’activité…" />
-  if (list.error) return <Retry text="L’activité n’a pas pu être chargée" onRetry={list.refresh} />
-  const items = list.data || []
-  return (
-    <>
-      <Btn width={149} onClick={() => void markAllNotificationsRead().then(() => { setAllRead(true); toast('Toutes les notifications sont lues') }).catch(() => toast('Action impossible'))}>Tout marquer lu</Btn>
-      {!items.length ? <Empty title="Aucune nouvelle activité" text="Les nouvelles interactions apparaîtront ici." /> : (
-        <div className="bn-pro-notifs">
-          {items.map((n) => {
-            const data = (n.data || {}) as Record<string, string>
-            const to = data.postId ? `/publication/${data.postId}` : data.conversationId ? `/messages/conversations/${data.conversationId}` : n.link || undefined
-            const actor = toPerson(n.actor || (data.actorName ? { name: data.actorName, avatar_url: data.actorAvatar } : null))
-            return (
-              <div key={n.id} className="bn-pro-notif">
-                <Avatar person={actor} size={48} />
-                <div className="bn-pro-notif__text">
-                  <p>{n.message || n.body || n.title}</p>
-                  <p className="bn-pro-notif__time">{relativeTime(n.created_at)}</p>
-                </div>
-                {!(n.is_read ?? n.read) && !allRead ? <span className="bn-pro-notif__dot" aria-label="Non lu" /> : null}
-                {to ? <Btn width={120} onClick={() => navigate(to)}>Voir</Btn> : null}
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </>
-  )
+  return <LiveNotifications />
 }
 
 const asideText: Record<View, string> = {

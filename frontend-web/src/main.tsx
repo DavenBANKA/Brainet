@@ -8,6 +8,7 @@ import './styles/auth.css'
 import './ui/ui.css'
 import { Toaster } from './ui/Toaster'
 import { applyTheme, readThemePreference } from './lib/theme'
+import { startI18n } from './lib/i18n'
 import { watchImages } from './lib/imageFx'
 import { bootSafety, scheduleBootRelease } from './lib/boot'
 
@@ -28,4 +29,5 @@ createRoot(document.getElementById('root')!).render(
 
 // Page de garde statique (index.html) : retirée quand la vraie page est peinte (lib/boot).
 requestAnimationFrame(() => scheduleBootRelease())
+startI18n()
 bootSafety()

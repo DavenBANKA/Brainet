@@ -1,3 +1,4 @@
+import { publicProfile } from '../platform/publicProfile.js';
 import { supabase } from '../config/supabase.js';
 import { studentService } from './studentService.js';
 import { notifyStudentPush } from './pushNotificationService.js';
@@ -290,7 +291,7 @@ export const socialService = {
             const { data: students } = await supabase.from('students').select('*').or(`id.in.(${validIds.join(',')}),uid.in.(${validIds.join(',')})`);
             (students || []).forEach(s => {
                 const name = s.first_name ? `${s.first_name} ${s.last_name || ''}`.trim() : s.name;
-                const profile = { ...s, name: name || 'Utilisateur', displayName: name || 'Utilisateur' };
+                const profile = publicProfile({ ...s, name: name || 'Utilisateur', displayName: name || 'Utilisateur' }, 'student');
                 map.set(s.id, profile);
                 map.set(s.uid, profile);
             });
@@ -300,7 +301,7 @@ export const socialService = {
             if (missingIds.length) {
                 const { data: orgs } = await supabase.from('organizations').select('*').in('id', missingIds);
                 (orgs || []).forEach(o => {
-                    const profile = { ...o, displayName: o.name };
+                    const profile = publicProfile({ ...o, displayName: o.name }, 'organization');
                     map.set(o.id, profile);
                 });
             }
@@ -363,11 +364,11 @@ export const socialService = {
 
                 if (data) {
                     const fullName = isOrgField ? data.name : (data.first_name ? `${data.first_name} ${data.last_name || ''}`.trim() : data.name);
-                    return {
+                    return publicProfile({
                         ...data,
                         name: fullName || 'Utilisateur Brainet',
                         displayName: fullName || 'Utilisateur Brainet'
-                    };
+                    }, isOrgField ? 'organization' : 'student');
                 }
             } catch (e) {
                 console.warn(`[socialService._fetchAuthorProfile] Error in ${tbl}:`, e.message);

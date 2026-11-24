@@ -48,9 +48,9 @@ function guardLocalFallback(r2Error) {
 }
 
 if (process.env.NODE_ENV === 'production' && !cloudflareR2.isConfigured()) {
-    console.error(
-        '[upload] ⚠️ Cloudflare R2 non configuré en production — les uploads échoueront (repli local désactivé).'
-    );
+    console.error(ALLOW_LOCAL_FALLBACK
+        ? '[upload] Cloudflare R2 non configuré : les fichiers sont stockés sur le disque du serveur (public/uploads).'
+        : '[upload] ⚠️ Cloudflare R2 non configuré en production — les uploads échoueront (repli local désactivé).');
 }
 
 function safeUnlink(filePath) {

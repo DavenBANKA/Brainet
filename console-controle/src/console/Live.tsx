@@ -7,7 +7,7 @@ import { hm, initials, longDate, n, time } from '../lib/format'
 import { FigmaIcon, Lucide, Spinner } from '../components/ui'
 import { useShell } from './Shell'
 
-type Content = { id: string; author?: { id: string; name: string; avatarUrl?: string | null; handle?: string | null } | null; author_id?: string; media_type?: string; media_url?: string | null; content?: string; created_at: string; likes_count?: number; comments_count?: number }
+type Content = { id: string; author?: { id: string; name: string; avatarUrl?: string | null; handle?: string | null } | null; author_id?: string; media_type?: string; media_url?: string | null; media_kind?: 'image' | 'video' | null; cover_url?: string | null; title?: string | null; parts?: number | null; expires_at?: string | null; content?: string; created_at: string; likes_count?: number; comments_count?: number; views_count?: number }
 type LiveEvent = { id: string; event_type: string; target_type?: string | null; metadata?: { media_type?: string } | null; actor_name?: string | null; summary?: string; created_at: string }
 
 const FILTERS = [
@@ -15,7 +15,10 @@ const FILTERS = [
   ['combined', 'Combinés'], ['communities', 'Communautés'], ['reports', 'Signalements'],
 ] as const
 const EVENT_LABEL: Record<string, string> = { publication: 'Publication', reel: 'Reel', moment: 'Moment', memo: 'Mémo', combined: 'Combiné', community: 'Communauté', report: 'Signalement' }
-const KIND_LABEL: Record<string, string> = { image: 'Photo', video: 'Vidéo', text: 'Mémo', pdf: 'Document' }
+const KIND_LABEL: Record<string, string> = { image: 'Photo', video: 'Vidéo', text: 'Mémo', memo: 'Mémo', pdf: 'Document', audio: 'Audio', reel: 'Reel', moment: 'Moment', combined: 'Combiné' }
+const API_ORIGIN = String(import.meta.env.VITE_BRAINET_API_URL || '').replace(/\/api\/?$/, '')
+/** URL de média absolue (les fichiers locaux sont servis par l’API). */
+const src = (u?: string | null) => (!u ? '' : /^(https?:|data:|blob:)/.test(u) ? u : `${API_ORIGIN}${u.startsWith('/') ? '' : '/'}${u}`)
 /** Libellé sous l’événement (maquette : « Photo », « Combiné », « Reel »…). */
 const eventLabel = (e: LiveEvent) => {
   const t = (e.metadata?.media_type || e.target_type || '').toLowerCase()
@@ -158,7 +161,9 @@ export function LivePage() {
 function Side({ item, where }: { item: Content; where: 'prev' | 'next' }) {
   return (
     <>
-      <div className={`stage__side stage__side--${where}`} aria-hidden="true">{item.media_url && item.media_type === 'image' && <img src={item.media_url} alt="" />}</div>
+      <div className={`stage__side stage__side--${where}`} aria-hidden="true">
+        {item.media_url && item.media_kind === 'video' ? <video src={`${src(item.media_url)}#t=0.5`} muted playsInline preload="metadata" /> : item.media_url ? <img src={src(item.cover_url || item.media_url)} alt="" /> : null}
+      </div>
       <span className={`stage__side-name stage__side-name--${where}`}>{item.author?.name || 'Membre'}</span>
     </>
   )
@@ -166,23 +171,27 @@ function Side({ item, where }: { item: Content; where: 'prev' | 'next' }) {
 
 function Card({ item, opened, onAuthor, onUnavailable }: { item: Content; opened: boolean; onAuthor: () => void; onUnavailable: () => void }) {
   const setBroken = (v: boolean) => { if (v) onUnavailable() }
-  const kind = item.media_type || 'text'
-  const label = KIND_LABEL[kind] || 'Publication'
-  const when = opened ? `${label} · ${longDate(item.created_at)} · ${hm(item.created_at)}` : `${label} · ${hm(item.created_at)}`
+  const type = item.media_type || 'text'
+  const label = KIND_LABEL[type] || 'Publication'
+  const when = opened ? `${longDate(item.created_at)} · ${hm(item.created_at)}` : hm(item.created_at)
+  const expired = type === 'moment' && item.expires_at && new Date(item.expires_at) < new Date()
   return (
     <article className="card">
       <header className="card__head">
-        <span className="card__avatar" aria-hidden="true">{item.author?.avatarUrl ? <img src={item.author.avatarUrl} alt="" /> : initials(item.author?.name || '').slice(0, 2)}</span>
+        <span className="card__avatar" aria-hidden="true">{item.author?.avatarUrl ? <img src={src(item.author.avatarUrl)} alt="" /> : initials(item.author?.name || '').slice(0, 2)}</span>
         <button type="button" className="card__who" onClick={onAuthor}>
           <b>{item.author?.name || 'Membre'}{item.author?.handle && <small>@{item.author.handle}</small>}</b>
           <span>{when}</span>
         </button>
+        <span className={`card__type card__type--${type}`}>{label}{type === 'combined' && item.parts ? ` · ${item.parts} parties` : ''}{type === 'moment' ? (expired ? ' · expiré' : ' · 24 h') : ''}</span>
       </header>
-      {kind === 'image' && item.media_url && <div className="card__media"><img src={item.media_url} alt={item.content || 'Photo publiée'} onError={() => setBroken(true)} /></div>}
-      {kind === 'video' && item.media_url && <Video src={item.media_url} onError={() => setBroken(true)} />}
-      {kind === 'text' || !item.media_url
+      {type === 'combined' && item.title ? <p className="card__title">{item.title}</p> : null}
+      {item.media_url && item.media_kind === 'video' && <Video src={src(item.media_url)} onError={() => setBroken(true)} />}
+      {item.media_url && item.media_kind !== 'video' && <div className="card__media"><img src={src(item.media_url)} alt={item.content || `${label} publié`} onError={() => setBroken(true)} /></div>}
+      {!item.media_url
         ? <p className="card__memo">{item.content}</p>
         : item.content && <p className="card__text">{item.content}</p>}
+      <p className="card__stats">{n(item.likes_count)} j’aime · {n(item.comments_count)} commentaires{item.views_count ? ` · ${n(item.views_count)} vues` : ''}</p>
     </article>
   )
 }

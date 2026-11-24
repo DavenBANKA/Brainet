@@ -73,5 +73,5 @@
 /* Lancement A001 */
 .launch { position: relative; height: 100vh; }
 /* A001B : symbole 112 px centré (627, 456) et « Admin » 10 px dessous, affichés ensemble comme la maquette. */
-.launch img { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%); object-fit: contain; }
+.launch img { position: absolute; left: 50%; top: 50%; width: 148px; height: 111px; transform: translate(-50%, -50%); object-fit: cover; }
 .space:disabled { opacity: 0.42; cursor: default; }

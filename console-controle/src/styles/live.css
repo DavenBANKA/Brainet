@@ -101,3 +101,11 @@
 .silhouette--prev { left: calc(180px + (100% - 1366px) / 2); }
 .silhouette--next { left: calc(988px + (100% - 1366px) / 2); }
 .silhouette { position: absolute; top: 290px; width: 64px; height: 240px; background: rgba(255, 255, 255, 0.02); }
+
+/* Type de contenu signalé sur chaque carte */
+.card__head { position: relative; }
+.card__type { margin-left: auto; align-self: center; padding: 6px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.card__type--reel, .card__type--moment, .card__type--combined { background: #fff; color: #000; }
+.card__title { margin: 8px 0 0; font-size: 18px; font-weight: 500; }
+.card__stats { margin: 10px 0 0; color: var(--text-3); font-size: 12px; }
+.stage__side video { width: 100%; height: 100%; object-fit: cover; }

@@ -4,9 +4,9 @@
  * poste de travail : ajout, modification, suppression, recherche, filtres d'état.
  */
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link, NavLink, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ArrowRight, BadgeCheck, Building2, CircleAlert, Globe2, Inbox, Megaphone, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
-import { api, type ApiError } from '../lib/api'
+import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { ArrowRight, BadgeCheck, Building2, CircleAlert, Globe2, ImagePlus, Inbox, Megaphone, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
+import { api, uploadMedia, type ApiError } from '../lib/api'
 import { n, shortDateTime } from '../lib/format'
 import { Button, Lucide, Spinner } from '../components/ui'
 import { Dialog, FullState, useShell } from './Shell'
@@ -40,21 +40,33 @@ function useCounts(ws: Workspace['id']) {
   return { counts, refresh: useCallback(() => setTick((t) => t + 1), []) }
 }
 
-/* ───────── Vue d'ensemble d'un espace ───────── */
+/* ───────── Téléversement d’image ou de vidéo ───────── */
 
-function Overview({ ws, counts }: { ws: Workspace; counts?: Record<string, { open: number; total: number }> }) {
+const isVideo = (u: string) => /\.(mp4|mov|webm|m4v)(\?|$)/i.test(u)
+
+export function MediaPicker({ value, onChange, disabled }: { value: string; onChange: (url: string) => void; disabled?: boolean }) {
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const pick = async (file?: File | null) => {
+    if (!file) return
+    setBusy(true); setErr('')
+    try { onChange((await uploadMedia(file)).url) } catch (e) { setErr(errText(e, 'Envoi impossible')) } finally { setBusy(false) }
+  }
   return (
-    <div className="ws-page">
-      <header className="ws-head"><div><p className="ws-kicker">{ws.tools.length} outils</p><h1>{ws.title}</h1></div></header>
-      <div className="ws-grid">
-        {ws.tools.map((t) => (
-          <Link key={t.slug} to={t.special === 'link' && t.to ? t.to : `${ws.base}/${t.slug}`} className="ws-card">
-            <span className="ws-card__icon"><Lucide icon={t.icon} size={22} /></span>
-            <span className="ws-card__text"><strong>{t.label}</strong><small>{t.desc}</small></span>
-            <span className="ws-card__meta">{counts?.[t.slug] ? `${n(counts[t.slug].open)} en cours · ${n(counts[t.slug].total)} au total` : t.special ? 'Fonction de la plateforme' : 'Aucune fiche'}</span>
-          </Link>
-        ))}
-      </div>
+    <div className="ws-media">
+      {value ? (
+        <div className="ws-media__preview">
+          {isVideo(value) ? <video src={value} controls muted playsInline /> : <img src={value} alt="" />}
+          {!disabled && <button type="button" className="round" aria-label="Retirer le média" onClick={() => onChange('')}><Lucide icon={X} size={16} /></button>}
+        </div>
+      ) : (
+        <label className={`ws-media__drop${disabled ? ' is-disabled' : ''}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (!disabled) void pick(e.dataTransfer.files?.[0]) }}>
+          {busy ? <Spinner size={22} /> : <Lucide icon={ImagePlus} size={24} />}
+          <span>{busy ? 'Envoi en cours…' : 'Déposez une image ou une vidéo, ou cliquez pour choisir'}</span>
+          <input type="file" accept="image/*,video/*" hidden disabled={disabled || busy} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
+      )}
+      {err && <p className="ws-error">{err}</p>}
     </div>
   )
 }
@@ -89,7 +101,7 @@ function RecordTool({ ws, tool, onChanged }: { ws: Workspace; tool: ToolDef; onC
   }, [ws.id, tool.slug, term, status, tick])
   const reload = () => { setTick((t) => t + 1); onChanged() }
   const statusLabel = (s: string) => tool.statuses.find(([k]) => k === s)?.[1] || s
-  const shown = tool.fields.filter((f) => f.type !== 'textarea').slice(0, 3)
+  const shown = tool.fields.filter((f) => f.type !== 'textarea' && f.type !== 'media').slice(0, 3)
   const counts = useMemo(() => Object.fromEntries(tool.statuses.map(([k]) => [k, (items || []).filter((i) => i.status === k).length])), [items, tool.statuses])
   return (
     <div className="ws-page">
@@ -154,7 +166,19 @@ function RecordForm({ ws, tool, record, readOnly, onClose, onSaved }: { ws: Work
   const [status, setStatus] = useState(record?.status || tool.statuses[0]?.[0] || 'open')
   const [data, setData] = useState<Record<string, unknown>>(record?.data || {})
   const [busy, setBusy] = useState(false)
+  const [sending, setSending] = useState(false)
   const [err, setErr] = useState('')
+  const sendCampaign = async () => {
+    if (!record) return
+    if (!window.confirm(`Envoyer « ${title} » maintenant à : ${String(data.audience || 'Tous les membres')} ?`)) return
+    setSending(true); setErr('')
+    try {
+      await send(`/admin/workspaces/${ws.id}/${tool.slug}/${record.id}`, 'PATCH', { title: title.trim(), status, data })
+      const r = await send<{ sent: number }>(`/admin/platform/campaigns/${record.id}/send`, 'POST', {})
+      window.alert(`Campagne envoyée à ${r.sent} membre${r.sent > 1 ? 's' : ''}.`)
+      onSaved()
+    } catch (e2) { setErr(errText(e2, 'Envoi impossible')) } finally { setSending(false) }
+  }
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return setErr(`${tool.titleLabel || 'L’intitulé'} est requis.`)
@@ -171,6 +195,7 @@ function RecordForm({ ws, tool, record, readOnly, onClose, onSaved }: { ws: Work
   const input = (f: FieldDef) => {
     const v = (data[f.key] ?? '') as string | number
     const set = (val: string) => setData((d) => ({ ...d, [f.key]: f.type === 'number' || f.type === 'money' ? (val === '' ? '' : Number(val)) : val }))
+    if (f.type === 'media') return <MediaPicker value={String(v || '')} disabled={readOnly} onChange={set} />
     if (f.type === 'textarea') return <textarea rows={4} value={String(v)} disabled={readOnly} onChange={(e) => set(e.target.value)} />
     if (f.type === 'select') return <select value={String(v)} disabled={readOnly} onChange={(e) => set(e.target.value)}><option value="">—</option>{f.options?.map((o) => <option key={o}>{o}</option>)}</select>
     const type = f.type === 'money' ? 'number' : f.type || 'text'
@@ -189,7 +214,13 @@ function RecordForm({ ws, tool, record, readOnly, onClose, onSaved }: { ws: Work
           {record && <p className="ws-muted ws-field is-wide">Créé le {shortDateTime(record.created_at)} · modifié le {shortDateTime(record.updated_at)}</p>}
           {err && <p className="ws-error" role="alert">{err}</p>}
         </div>
-        {!readOnly && <footer><Button type="button" variant="secondary" onClick={onClose}>Annuler</Button><Button type="submit" loading={busy}>{record ? 'Enregistrer' : 'Ajouter'}</Button></footer>}
+        {!readOnly && (
+          <footer>
+            {tool.slug === 'campagnes' && record && record.status !== 'sent' ? <Button type="button" variant="secondary" loading={sending} onClick={() => void sendCampaign()}>Envoyer maintenant</Button> : null}
+            <Button type="button" variant="secondary" onClick={onClose}>Annuler</Button>
+            <Button type="submit" loading={busy}>{record ? 'Enregistrer' : 'Ajouter'}</Button>
+          </footer>
+        )}
       </form>
     </aside>
   )
@@ -339,7 +370,7 @@ function AnnouncementsTool() {
           <div className="ws-ann-grid">
             {items.map((a) => (
               <article key={a.id} className="ws-ann">
-                {a.media_url ? <img src={a.media_url} alt="" /> : <div className="ws-ann__ph">BRAINET</div>}
+                {a.media_url ? (isVideo(a.media_url) ? <video src={a.media_url} muted playsInline /> : <img src={a.media_url} alt="" />) : <div className="ws-ann__ph">BRAINET</div>}
                 <div className="ws-ann__body">
                   <span className={`ws-status ws-status--${a.status}`}>{ANN_STATUS.find(([k]) => k === a.status)?.[1]}</span>
                   <h3>{a.title}</h3>
@@ -380,7 +411,7 @@ function AnnouncementForm({ ann, onClose, onSaved }: { ann: Ann | null; onClose:
         <div className="ws-drawer__body">
           <label className="ws-field is-wide"><span>Titre *</span><input value={f.title} maxLength={140} onChange={set('title')} autoFocus /></label>
           <label className="ws-field is-wide"><span>Message</span><textarea rows={4} value={f.body} maxLength={2000} onChange={set('body')} /></label>
-          <label className="ws-field is-wide"><span>Image (lien https)</span><input type="url" value={f.mediaUrl} onChange={set('mediaUrl')} placeholder="https://…" /></label>
+          <div className="ws-field is-wide"><span>Image ou vidéo</span><MediaPicker value={f.mediaUrl} onChange={(url) => setF((x) => ({ ...x, mediaUrl: url }))} /></div>
           <label className="ws-field"><span>Bouton</span><input value={f.ctaLabel} maxLength={40} onChange={set('ctaLabel')} placeholder="Découvrir" /></label>
           <label className="ws-field"><span>Lien du bouton</span><input value={f.ctaUrl} onChange={set('ctaUrl')} placeholder="https://… ou /explore" /></label>
           <label className="ws-field"><span>Début</span><input type="date" value={f.startsAt} onChange={set('startsAt')} /></label>
@@ -390,7 +421,7 @@ function AnnouncementForm({ ann, onClose, onSaved }: { ann: Ann | null; onClose:
           <div className="ws-field is-wide"><span>Aperçu dans le fil</span>
             <div className="ws-preview">
               <div className="ws-preview__head"><span className="ws-preview__logo">b</span><b>Brainet</b><span className="ws-preview__tag">Officiel · Sponsorisé</span></div>
-              {f.mediaUrl ? <img src={f.mediaUrl} alt="" /> : null}
+              {f.mediaUrl ? (isVideo(f.mediaUrl) ? <video src={f.mediaUrl} muted playsInline controls /> : <img src={f.mediaUrl} alt="" />) : null}
               <strong>{f.title || 'Titre de l’annonce'}</strong>
               <p>{f.body || 'Votre message apparaîtra ici.'}</p>
               {f.ctaLabel ? <span className="ws-preview__cta">{f.ctaLabel}</span> : null}
@@ -412,7 +443,7 @@ function WorkspaceView({ ws }: { ws: Workspace }) {
   const tool = ws.tools.find((t) => t.slug === slug)
   if (slug && !tool) return <Navigate to={ws.base} replace />
   let body
-  if (!tool) body = ws.id === 'moderation' ? <ModerationPage /> : <Overview ws={ws} counts={counts} />
+  if (!tool) body = <div className="an-empty"><h1>{ws.title}</h1><p>Sélectionnez un outil</p></div>
   else if (tool.special === 'reports') body = <ModerationPage />
   else if (tool.special === 'badges') body = <BadgesTool />
   else if (tool.special === 'announcements') body = <AnnouncementsTool />

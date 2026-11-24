@@ -131,3 +131,18 @@ export async function logout() {
     clearToken()
   }
 }
+
+/** Téléverse une image ou une vidéo (campagnes, annonces) ; renvoie une URL absolue. */
+export async function uploadMedia(file: File): Promise<{ url: string; type: 'image' | 'video' }> {
+  const form = new FormData()
+  form.append('file', file)
+  const headers = new Headers()
+  const token = authToken()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  const response = await fetch(`${BASE_URL}/admin/uploads`, { method: 'POST', body: form, headers })
+  const body = await response.json().catch(() => ({}))
+  if (!response.ok) throw Object.assign(new Error(body.error || 'Le fichier n’a pas pu être envoyé.'), { status: response.status })
+  const url = String(body.url || '')
+  const origin = BASE_URL.replace(/\/api\/?$/, '')
+  return { url: url.startsWith('/') ? `${origin || window.location.origin}${url}` : url, type: body.type === 'video' ? 'video' : 'image' }
+}

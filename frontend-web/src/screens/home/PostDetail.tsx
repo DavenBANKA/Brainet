@@ -10,7 +10,10 @@ import { currentUser } from '../../data/people'
 import type { Comment } from '../../data/feed'
 import { IconButton } from '../../ui/IconButton'
 import { useApi } from '../../lib/useApi'
-import { isMe, addComment, deleteComment, fetchComments, fetchPost } from '../../lib/brainet'
+import { fetchPost } from '../../lib/brainet'
+import { useDiscussion } from '../../lib/discussion'
+import { LiveCommentList, LiveComposer } from '../../features/comments/LiveComments'
+import { PageLoader } from '../../ui/PageLoader'
 
 /** W-017 — Détail d’une publication avec la discussion à droite. */
 export function PostDetail() {
@@ -22,44 +25,17 @@ export function PostDetail() {
 function LivePostDetail({ id }: { id: string }) {
   const navigate = useNavigate()
   const post = useApi(`post:${id}`, () => fetchPost(id))
-  const comments = useApi(`comments:${id}`, () => fetchComments(id), 10_000)
-  const list = comments.data || []
+  const d = useDiscussion(id)
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate('/home'))
   return (
     <AppLayout
       section="home"
       variant="detail"
       aside={
-        <section className="bn-discussion" aria-labelledby="discussion-title">
-          <h2 id="discussion-title" className="bn-discussion__title">Commentaires · {list.length}</h2>
-          {comments.loading ? <p className="bn-discussion__loading" role="status">◌ Chargement des commentaires</p> : null}
-          {comments.error ? (
-            <p className="bn-detail-state__text" role="alert">
-              Les commentaires n’ont pas pu être chargés.{' '}
-              <button type="button" className="bn-detail-state__retry" onClick={comments.refresh}>Réessayer</button>
-            </p>
-          ) : null}
-          {!comments.loading && !comments.error && !list.length ? <p className="bn-detail-state__text">Aucun commentaire pour le moment. Soyez la première personne à réagir.</p> : null}
-          {list.map((c) => (
-            <CommentItem
-              key={c.id}
-              comment={c}
-              onDelete={isMe(c.author.id) ? () => void deleteComment(id, c.id).then(() => comments.setData((l) => (l || []).filter((x) => x.id !== c.id))).catch((e) => toast(e?.message || 'Suppression impossible')) : undefined}
-            />
-          ))}
-          <div className="bn-discussion__spacer" />
-          <CommentComposer
-            onSend={async (text) => {
-              try {
-                const c = await addComment(id, text)
-                comments.setData((l) => [...(l || []), c])
-                toast('Commentaire publié')
-              } catch (e) {
-                toast(e instanceof Error ? e.message : 'Le commentaire n’a pas été envoyé')
-                throw e
-              }
-            }}
-          />
+        <section className="bn-discussion is-live" aria-labelledby="discussion-title">
+          <h2 id="discussion-title" className="bn-discussion__title">Commentaires{d.data ? ` · ${d.list.length}` : ''}</h2>
+          <div className="bn-discussion__scroll"><LiveCommentList d={d} postId={id} canModerate={Boolean(post.data?.mine)} /></div>
+          <LiveComposer d={d} />
         </section>
       }
     >
@@ -69,14 +45,11 @@ function LivePostDetail({ id }: { id: string }) {
           <IconButton icon={ArrowLeft} label="Retour" onClick={back} />
           <h1 className="bn-detail__title">Publication</h1>
         </div>
-        {post.loading ? (
-          <section className="bn-detail-state" role="status">
-            <h2 className="bn-detail-state__title">◌ Chargement de la publication</h2>
-            <p className="bn-detail-state__text">La publication et la discussion sont en cours de chargement.</p>
-          </section>
+        {post.loading && !post.data ? (
+          <PageLoader label="Chargement de la publication" />
         ) : post.error || !post.data ? (
           <section className="bn-detail-state" role="alert">
-            <h2 className="bn-detail-state__title">{(post.error as { status?: number } | undefined)?.status === 404 ? 'Cette publication n’est plus disponible' : '⚠ Impossible de charger la publication'}</h2>
+            <h2 className="bn-detail-state__title">{(post.error as { status?: number } | undefined)?.status === 404 ? 'Cette publication n’est plus disponible' : 'Impossible de charger la publication'}</h2>
             <p className="bn-detail-state__text">Elle a peut-être été supprimée, ou son accès a changé.</p>
             <button type="button" className="bn-detail-state__retry" onClick={() => navigate('/home')}>Retour au fil</button>
           </section>

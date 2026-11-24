@@ -1180,3 +1180,18 @@
 .bn-moment-studio .bn-mcap {
   bottom: 56px;
 }
+
+/* Lien « Brouillons » de la page Créer */
+.bn-create-drafts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texte-principal);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  transition: opacity 0.12s;
+}
+.bn-create-drafts:hover {
+  opacity: 0.75;
+}

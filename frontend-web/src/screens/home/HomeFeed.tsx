@@ -1,3 +1,4 @@
+import { PageLoader } from '../../ui/PageLoader'
 import { BadgeCheck, Bookmark } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -87,7 +88,11 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
   /** Recette visuelle (/screen/*) : données de maquette ; sinon : API de production. */
   const preview = location.pathname.startsWith('/screen')
   const booting = useFirstImages(declared || !preview ? [] : feedImages)
-  const [tab, setTab] = useState<FeedTab>('Pour vous')
+  const [tab, setTab] = useState<FeedTab>(() => {
+    const t = sessionStorage.getItem('brainet_feed_tab') as FeedTab | null
+    sessionStorage.removeItem('brainet_feed_tab')
+    return t || 'Pour vous'
+  })
   const feed = useApi<FeedPost[]>(preview ? null : `feed:${tab}`, () => fetchFeed(tab === 'Combinés' ? { mediaType: 'combined' } : tab === 'Abonnements' ? { scope: 'following' } : {}), 20_000)
   const livePosts = feed.data || []
   const liveState = preview ? undefined : feed.loading ? 'chargement' : feed.error ? (navigator.onLine ? 'erreur' : 'hors-connexion') : !livePosts.length ? 'vide' : undefined
@@ -131,7 +136,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
       ) : null}
       {preview ? <MomentsRow moments={moments} onOpen={(m) => (m.own ? navigate('/creer/moment') : setOverlay('moments'))} /> : <LiveMoments />}
       <FeedTabs active={tab} onChange={setTab} />
-      {panel ? (
+      {!preview && onFeed && st === 'chargement' ? <PageLoader label="Chargement du fil…" /> : panel ? (
         <section className="bn-feed-state" aria-labelledby="feed-state-title" aria-busy={st === 'chargement' || undefined}>
           <h2 id="feed-state-title" className="bn-feed-state__title">
             {panel.title}
@@ -148,7 +153,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
           ) : null}
         </section>
       ) : null}
-      {onFeed && st === 'chargement' ? <span className="bn-spinner bn-feed-state__spinner" role="status" aria-label="Chargement" /> : null}
+      {preview && onFeed && st === 'chargement' ? <span className="bn-spinner bn-feed-state__spinner" role="status" aria-label="Chargement" /> : null}
       {onFeed && st === 'hors-connexion' ? (
         <p className="bn-feed-offline" role="status">
           Hors connexion · Les publications déjà chargées restent visibles.
@@ -181,7 +186,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
         )
       ) : null}
     </AppLayout>
-    {overlay === 'comments' || overlay === 'thread' ? <CommentsSheet thread={overlay === 'thread'} postId={preview ? undefined : menuPost} onClose={() => setOverlay('none')} /> : null}
+    {overlay === 'comments' || overlay === 'thread' ? <CommentsSheet thread={overlay === 'thread'} postId={preview ? undefined : menuPost} mine={activePost?.mine} onClose={() => setOverlay('none')} /> : null}
     {overlay === 'share' ? <ShareSheet post={preview ? undefined : activePost} onClose={() => setOverlay('none')} /> : null}
     {overlay === 'edit' ? <EditPostDialog post={activePost} onSaved={() => invalidate('feed:')} onClose={() => setOverlay('none')} /> : null}
     {overlay === 'delete' ? (

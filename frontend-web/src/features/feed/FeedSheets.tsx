@@ -1,3 +1,4 @@
+import { shareVia } from '../share/share'
 import { appUrl, copyText, toast, useFlag, useList } from '../../lib/store'
 import { currentUser } from '../../data/people'
 import type { Comment } from '../../data/feed'
@@ -8,53 +9,29 @@ import { Avatar } from '../../ui/Avatar'
 import { BottomSheet } from '../../ui/BottomSheet'
 import { Icon } from '../../ui/Icon'
 import { CommentComposer, CommentItem } from '../comments/Comments'
+import { LiveCommentList, LiveComposer } from '../comments/LiveComments'
+import { useDiscussion } from '../../lib/discussion'
 import { useFeedState } from './feedState'
 import { useApi } from '../../lib/useApi'
-import { isMe, addComment, deleteComment, fetchComments, fetchConversations, openConversation, repostPost, searchUsers, sendMessage, toPerson, type FeedPost } from '../../lib/brainet'
+import { isMe, fetchConversations, openConversation, repostPost, searchUsers, sendMessage, toPerson, type FeedPost } from '../../lib/brainet'
 import type { Person } from '../../data/people'
 import { useEffect } from 'react'
 
 /** W-018 Commentaires · W-019 Réponses (thread ouvert). */
 /** Commentaires réels d'une publication (API). */
-function LiveCommentsSheet({ postId, onClose, onCount }: { postId: string; onClose: () => void; onCount?: (n: number) => void }) {
+function LiveCommentsSheet({ postId, onClose, onCount, mine }: { postId: string; onClose: () => void; onCount?: (n: number) => void; mine?: boolean }) {
   const [expanded, setExpanded] = useState(false)
-  const { data, error, loading, refresh, setData } = useApi(`comments:${postId}`, () => fetchComments(postId), 10_000)
-  const [sendError, setSendError] = useState('')
-  const list = data || []
-  const send = async (text: string) => {
-    setSendError('')
-    try {
-      const c = await addComment(postId, text)
-      setData((prev) => [...(prev || []), c])
-      onCount?.(list.length + 1)
-      toast('Commentaire publié')
-    } catch (e) {
-      setSendError(e instanceof Error ? e.message : 'Le commentaire n’a pas été envoyé.')
-      throw e
-    }
-  }
-  const remove = async (id: string) => {
-    try { await deleteComment(postId, id); setData((prev) => (prev || []).filter((c) => c.id !== id)); onCount?.(list.length - 1) }
-    catch (e) { toast(e instanceof Error ? e.message : 'Suppression impossible') }
-  }
+  const d = useDiscussion(postId, onCount)
   return (
-    <BottomSheet title={`Commentaires · ${list.length}`} height={635} expanded={expanded} onToggleExpand={() => setExpanded((e) => !e)} onClose={onClose}
-      footer={<CommentComposer onSend={send} error={Boolean(sendError)} hint={sendError ? `⚠ ${sendError}` : undefined} />}>
-      {loading ? (
-        <div className="bn-sheet-state" role="status"><p className="bn-sheet-state__title">◌ Chargement des commentaires</p><p className="bn-sheet-state__text">La liste sera disponible dans un instant.</p></div>
-      ) : error ? (
-        <div className="bn-sheet-state" role="alert"><p className="bn-sheet-state__lead is-error">⚠ Impossible de charger les commentaires.</p><button type="button" className="bn-sheet-state__retry" onClick={refresh}>Réessayer</button></div>
-      ) : !list.length ? (
-        <div className="bn-sheet-state" role="status"><p className="bn-sheet-state__title">Aucun commentaire pour le moment</p><p className="bn-sheet-state__text">Soyez la première personne à réagir.</p></div>
-      ) : (
-        list.map((c) => <CommentItem key={c.id} comment={c} onDelete={isMe(c.author.id) ? () => void remove(c.id) : undefined} />)
-      )}
+    <BottomSheet title={`Commentaires${d.data ? ` · ${d.list.length}` : ''}`} height={635} expanded={expanded} onToggleExpand={() => setExpanded((e) => !e)} onClose={onClose}
+      footer={<LiveComposer d={d} />}>
+      <LiveCommentList d={d} postId={postId} canModerate={mine} />
     </BottomSheet>
   )
 }
 
-export function CommentsSheet({ onClose, thread = false, postId, onCount }: { onClose: () => void; thread?: boolean; postId?: string; onCount?: (n: number) => void }) {
-  if (postId) return <LiveCommentsSheet postId={postId} onClose={onClose} onCount={onCount} />
+export function CommentsSheet({ onClose, thread = false, postId, onCount, mine }: { onClose: () => void; thread?: boolean; postId?: string; onCount?: (n: number) => void; mine?: boolean }) {
+  if (postId) return <LiveCommentsSheet postId={postId} onClose={onClose} onCount={onCount} mine={mine} />
   return <DemoCommentsSheet onClose={onClose} thread={thread} />
 }
 
@@ -220,7 +197,7 @@ function LiveShareSheet({ post, onClose }: { post: FeedPost; onClose: () => void
       {term.length >= 2 && !found.loading && !candidates.length ? <p className="bn-sheet-state__text">Aucun résultat pour « {term} ».</p> : null}
       <div className="bn-share__options">
         <button type="button" className="bn-share__option" onClick={() => void copyText(link)}><Icon icon={LinkIcon} />Copier le lien</button>
-        <button type="button" className="bn-share__option" onClick={() => { if (navigator.share) void navigator.share({ title: 'Brainet', url: link }).catch(() => undefined); else void copyText(link) }}><Icon icon={Share} />Partager via…</button>
+        <button type="button" className="bn-share__option" onClick={() => { shareVia({ url: link, title: post.text?.slice(0, 80) || `Publication de ${post.author.name}` }); onClose() }}><Icon icon={Share} />Partager via…</button>
         {post.mine ? null : <button type="button" className="bn-share__option" onClick={() => { repostPost(post.id).then(() => { toast('Publication republiée'); onClose() }, (e) => toast(e?.message || 'Republication impossible')) }}><Icon icon={Repeat2} />Republier sur Brainet</button>}
       </div>
     </BottomSheet>

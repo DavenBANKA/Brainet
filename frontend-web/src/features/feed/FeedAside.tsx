@@ -5,7 +5,8 @@ import { toast, useFollow } from '../../lib/store'
 import { useState } from 'react'
 import { api } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
-import { fetchNotifications, toggleFollow, toPerson, type ApiAuthor } from '../../lib/brainet'
+import { fetchFeed, fetchNotifications, toggleFollow, toPerson, type ApiAuthor } from '../../lib/brainet'
+import { parseCombined } from '../../lib/combined'
 import { Avatar } from '../../ui/Avatar'
 
 /** Bouton « Suivre » / « Suivi » partagé (abonnement conservé dans le navigateur). */
@@ -43,10 +44,12 @@ function LiveFollow({ person }: { person: Person }) {
 
 /** Colonne de l’accueil branchée sur l’API : suggestions, communautés publiques, dernière activité. */
 function LiveAside() {
-  const people = useApi('aside:people', () => api<(ApiAuthor & { bio?: string | null })[]>('/social/search/suggestions?limit=4'), 120_000)
+  const people = useApi('aside:people', () => api<(ApiAuthor & { bio?: string | null })[]>('/social/search/suggestions?limit=5'), 120_000)
   const groups = useApi('groups:public', () => api<{ id: string; name: string; member_count?: number; description?: string | null }[]>('/students/groups/public'), 120_000)
   const notifs = useApi('aside:notifs', fetchNotifications, 60_000)
   const last = (notifs.data || [])[0]
+  const combinedQ = useApi('aside:combined', () => fetchFeed({ mediaType: 'combined', limit: 6 }), 120_000)
+  const combined = [...(combinedQ.data || [])].sort((a, b) => b.likes + b.commentCount - (a.likes + a.commentCount))[0]
   return (
     <div className="bn-rail">
       {people.data?.length ? (
@@ -65,6 +68,17 @@ function LiveAside() {
               </div>
             )
           })}
+        </section>
+      ) : null}
+      {combined ? (
+        <section className="bn-rail__section" aria-labelledby="rail-combined">
+          <h2 id="rail-combined" className="bn-rail__title">Combinés à découvrir</h2>
+          <Link to={`/combine/lecture?id=${combined.id}`} className="bn-rail__link bn-rail__combined">
+            {combined.media?.src ? <img className="bn-rail__cover" src={combined.media.src} alt={`Couverture du Combiné « ${parseCombined(combined)?.title || ''} »`} loading="lazy" /> : <span className="bn-rail__cover bn-rail__cover--empty" aria-hidden="true">COMBINÉ</span>}
+            <p className="bn-rail__body">{parseCombined(combined)?.title || combined.text || 'Combiné'}</p>
+          </Link>
+          <p className="bn-rail__meta">{combined.author.name} · {parseCombined(combined)?.parts.length ?? 0} partie{(parseCombined(combined)?.parts.length ?? 0) > 1 ? 's' : ''}</p>
+          <Link to="/home?onglet=combines" onClick={() => sessionStorage.setItem('brainet_feed_tab', 'Combinés')} className="bn-rail__muted bn-rail__link">Voir tous les Combinés</Link>
         </section>
       ) : null}
       {groups.data?.length ? (

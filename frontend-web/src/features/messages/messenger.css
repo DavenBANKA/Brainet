@@ -155,7 +155,7 @@
   color: var(--texte-discret);
 }
 .bn-wa-row__time.is-unread {
-  color: #25d366;
+  color: var(--texte-principal);
   font-weight: 600;
 }
 .bn-wa-row__preview {
@@ -174,8 +174,8 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: #25d366;
-  color: #0b141a;
+  background: var(--texte-principal);
+  color: var(--surface-fond);
   font-size: 11px;
   font-weight: 700;
 }
@@ -365,12 +365,12 @@
   box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
 }
 .bn-wa-msg.is-mine .bn-wa-bubble {
-  background: #005c4b;
-  color: #e9edef;
+  background: #2e2e2e;
+  color: #f2f2f2;
 }
 [data-theme='light'] .bn-wa-msg.is-mine .bn-wa-bubble {
-  background: #d9fdd3;
-  color: #111b21;
+  background: #e6e6e6;
+  color: #111;
 }
 .bn-wa-msg.is-first:not(.is-mine) .bn-wa-bubble {
   border-top-left-radius: 2px;
@@ -385,7 +385,7 @@
   margin: 0 0 2px;
   font-size: 12.5px;
   font-weight: 600;
-  color: #53bdeb;
+  color: var(--texte-secondaire);
 }
 .bn-wa-bubble__text {
   margin: 0;
@@ -410,7 +410,7 @@
   opacity: 0.7;
 }
 .bn-wa-bubble__meta .is-read {
-  color: #53bdeb;
+  color: var(--texte-principal);
   opacity: 1;
 }
 .bn-wa-media {
@@ -479,8 +479,8 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: #25d366;
-  color: #0b141a;
+  background: var(--texte-principal);
+  color: var(--surface-fond);
   cursor: pointer;
   transition: transform 0.12s, opacity 0.12s;
 }
@@ -580,8 +580,9 @@
   color: var(--texte-principal, inherit);
 }
 .bn-wa-action__icon.is-primary {
-  background: #25d366;
-  color: #fff;
+  border: 1.5px solid var(--texte-principal);
+  background: transparent;
+  color: var(--texte-principal);
 }
 .bn-wa-action__text {
   display: flex;
@@ -632,8 +633,8 @@
   background: var(--etat-survol);
 }
 .bn-grp-choice.is-on {
-  border-color: #25d366;
-  background: rgba(37, 211, 102, 0.08);
+  border-color: var(--texte-principal);
+  background: var(--etat-selection);
 }
 .bn-grp-choice:disabled {
   opacity: 0.5;
@@ -648,8 +649,8 @@
   border: 2px solid var(--contour-18, rgba(127, 127, 127, 0.4));
 }
 .bn-grp-choice.is-on .bn-grp-choice__dot {
-  border-color: #25d366;
-  box-shadow: inset 0 0 0 3px var(--surface-fond), inset 0 0 0 9px #25d366;
+  border-color: var(--texte-principal);
+  box-shadow: inset 0 0 0 3px var(--surface-fond), inset 0 0 0 9px var(--texte-principal);
 }
 .bn-grp-choice__text {
   display: flex;

@@ -14,8 +14,14 @@ export function readThemePreference(): ThemePreference {
   return fromUrl === 'light' ? 'light' : 'dark'
 }
 
-export function applyTheme(pref: ThemePreference) {
-  const resolved = pref === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref
+/** Pages d'accueil et de connexion : toujours en sombre, le thème clair ne touche que l'intérieur. */
+const PUBLIC = /^\/(?:$|welcome|login|register|invite|onboarding|terms|username|welcome-final|referral|verify-email|forgot-password|reset-password|auth\/)/
+export function isPublicPath(path = location.pathname) {
+  return PUBLIC.test(path)
+}
+
+export function applyTheme(pref: ThemePreference = readThemePreference(), path = location.pathname) {
+  const resolved = isPublicPath(path) ? 'dark' : pref === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref
   document.documentElement.dataset.theme = resolved
 }
 

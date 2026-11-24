@@ -1,4 +1,5 @@
 /** Favoris réels : publications enregistrées (toutes / vidéos), retrait d’un favori. */
+import { PageLoader } from '../../ui/PageLoader'
 import { BookmarkCheck, BookmarkX } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
@@ -34,7 +35,7 @@ export function LiveFavorites({ view }: { view: 'all' | 'video' }) {
       <Workspace header={<Title>Favoris</Title>} aside={{ title: 'À savoir', text: (favoritesAside as Record<string, string>)[view] ?? 'Seul vous voyez vos favoris.' }}>
         <Tabs items={['Tout', 'Vidéos']} active={view === 'video' ? 1 : 0} onChange={(i) => navigate(i ? '/favorites/videos' : '/favorites')} />
         {favs.loading ? (
-          <section className="bn-pro-state is-vide" role="status"><p className="bn-pro-state__title">Chargement des favoris…</p></section>
+          <PageLoader label="Chargement des favoris…" />
         ) : favs.error ? (
           <section className="bn-pro-state is-erreur" role="alert">
             <p className="bn-pro-state__title">Vos favoris n’ont pas pu être chargés</p>

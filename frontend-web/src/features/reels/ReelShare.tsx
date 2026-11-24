@@ -1,3 +1,4 @@
+import { shareVia as openShare } from '../share/share'
 import { Check, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { shareRecipients, type Reel } from '../../data/reels'
@@ -41,18 +42,7 @@ export function ReelSharePanel({ reel, onClose, reposted, onRepost, state }: Sha
       setStatus(`Copiez ce lien : ${url}`)
     }
   }
-  const shareVia = async () => {
-    const url = `${window.location.origin}/reels/${reel.id}`
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: reel.title, url })
-      } catch {
-        /* partage annulé par le membre */
-      }
-    } else {
-      void copy()
-    }
-  }
+  const shareVia = async () => openShare({ url: `${window.location.origin}/reels/${reel.id}`, title: reel.title })
 
   const hint = state === 'echec'
     ? 'Envoyé séparément à chaque conversation.'

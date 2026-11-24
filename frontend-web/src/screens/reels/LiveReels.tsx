@@ -1,14 +1,14 @@
-/** Reels réels : fil des publications « reel » (et vidéos), onglets Pour vous / Abonnements, lecture une par une. */
+/** Reels réels : fil des publications « reel », onglets Pour vous / Abonnements, lecture une par une. */
 import { useState } from 'react'
 import { useApi } from '../../lib/useApi'
 import { fetchFeed, relativeTime, type FeedPost } from '../../lib/brainet'
 import type { Reel, ReelTab } from '../../data/reels'
 import { Reels } from './Reels'
 
-async function fetchReels() {
-  const [reels, videos] = await Promise.all([fetchFeed({ mediaType: 'reel', limit: 40 }), fetchFeed({ mediaType: 'video', limit: 20 }).catch(() => [] as FeedPost[])])
-  const seen = new Set<string>()
-  return [...reels, ...videos].filter((p) => p.media && !seen.has(p.id) && (seen.add(p.id), true))
+/** Uniquement les vidéos publiées comme Reel : les publications et les Combinés restent dans le fil. */
+async function fetchReels(following: boolean) {
+  const reels = await fetchFeed({ mediaType: 'reel', limit: 40, scope: following ? 'following' : undefined })
+  return reels.filter((p) => p.media || p.videoSrc)
 }
 
 function toReel(p: FeedPost): Reel {
@@ -32,9 +32,8 @@ function toReel(p: FeedPost): Reel {
 export function LiveReels() {
   const [tab, setTab] = useState<ReelTab>('Pour vous')
   const [index, setIndex] = useState(0)
-  const feed = useApi('reels', fetchReels, 30_000)
-  const all = feed.data || []
-  const list = tab === 'Abonnements' ? all.filter((p) => p.raw.is_following || p.mine) : all
+  const feed = useApi(`reels:${tab}`, () => fetchReels(tab === 'Abonnements'), 30_000)
+  const list = feed.data || []
   const i = Math.min(index, Math.max(0, list.length - 1))
   const post = list[i]
   const status = feed.loading ? 'loading' : feed.error ? 'error' : !post ? 'empty' : 'ready'

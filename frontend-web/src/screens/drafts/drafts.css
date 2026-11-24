@@ -1,0 +1,107 @@
+.bn-drafts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bn-draft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--contour-18);
+  border-radius: 14px;
+  transition: background 0.12s;
+}
+.bn-draft:hover {
+  background: var(--etat-survol);
+}
+.bn-draft__open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bn-draft__thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--etat-selection);
+  color: var(--texte-secondaire);
+}
+.bn-draft__thumb img,
+.bn-draft__thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bn-draft__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.bn-draft__text strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bn-draft__kind {
+  color: var(--texte-secondaire);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.bn-draft__time {
+  color: var(--texte-secondaire);
+  font-size: 12.5px;
+}
+.bn-draft__resume {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--contour-18);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bn-draft__delete {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--texte-secondaire);
+  cursor: pointer;
+}
+.bn-draft__delete:hover {
+  background: var(--etat-survol);
+  color: var(--texte-principal);
+}
+@media (max-width: 600px) {
+  .bn-draft__resume { display: none; }
+}
+

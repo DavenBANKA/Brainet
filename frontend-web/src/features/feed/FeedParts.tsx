@@ -1,10 +1,12 @@
+import { QuotedCard } from './QuoteParts'
+import { openQuote } from './quote'
 import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, Pencil, Trash2, Captions, Maximize, Play, Volume2, VolumeX } from 'lucide-react'
 import { Menu } from '../../ui/Menu'
 import { useUnread } from '../../lib/unread'
 import { FeedVideo } from './FeedVideo'
 import { parseCombined } from '../../lib/combined'
 import '../../screens/combine/live-combine.css'
-import { Bell, Bookmark, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
+import { Bell, Bookmark, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, PencilLine, Send, Settings, BadgeCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { appUrl, copyText, toast, useFlag, useFollow, useHidden } from '../../lib/store'
@@ -122,9 +124,10 @@ export function ActionBar({ postId = 'post', onComments, onShare, live, onLikes 
   const [likedLocal, toggleLikeLocal] = useFlag(`aime:${postId}`)
   const [repostedLocal, toggleRepostLocal] = useFlag(`republie:${postId}`)
   const [savedLocal, toggleSavedLocal] = useFlag(`favori:${postId}`)
-  const [state, setState] = useState(() => ({ liked: live?.liked ?? false, saved: live?.bookmarked ?? false, reposted: Boolean(live?.repost?.mine), likes: live?.likes ?? 0 }))
+  const [repostMenu, setRepostMenu] = useState(false)
+  const [state, setState] = useState<{ liked: boolean; saved: boolean | null; reposted: boolean; likes: number }>(() => ({ liked: live?.liked ?? false, saved: null, reposted: Boolean(live?.repost?.mine), likes: live?.likes ?? 0 }))
   const liked = live ? state.liked : likedLocal
-  const saved = live ? state.saved : savedLocal
+  const saved = live ? (state.saved ?? Boolean(live.bookmarked)) : savedLocal
   const reposted = live ? state.reposted : repostedLocal
   const toggleLike = () => {
     if (!live) return toggleLikeLocal()
@@ -144,24 +147,37 @@ export function ActionBar({ postId = 'post', onComments, onShare, live, onLikes 
   }
   const toggleSaved = () => {
     if (!live) return toggleSavedLocal()
-    setState((s) => ({ ...s, saved: !s.saved }))
-    toggleFavorite(postId).catch((e) => { setState((s) => ({ ...s, saved: !s.saved })); toast(e?.message || 'Action impossible') })
+    const was = saved
+    setState((s) => ({ ...s, saved: !was }))
+    toggleFavorite(postId)
+      .then((r) => { setState((s) => ({ ...s, saved: null })); toast(r.saved ? 'Ajouté aux favoris' : 'Retiré des favoris') })
+      .catch((e) => { setState((s) => ({ ...s, saved: was })); toast(e?.message || 'Action impossible') })
   }
   return (
     <div className="bn-actions">
       <div className="bn-actions__group">
         <IconButton icon={Heart} label={liked ? 'Je n’aime plus' : 'J’aime'} aria-pressed={liked} className={liked ? 'is-liked' : undefined} onClick={toggleLike} />
         <IconButton icon={MessageCircle} label="Commentaires" onClick={onComments} />
-        <IconButton
-          icon={Repeat2}
-          label={reposted ? 'Annuler la republication' : 'Republier'}
-          aria-pressed={reposted}
-          className={reposted ? 'is-on' : undefined}
-          onClick={() => {
-            toggleRepost()
-            if (!live) toast(reposted ? 'Republication annulée' : 'Publication republiée')
-          }}
-        />
+        <span className="bn-actions__repost">
+          <IconButton
+            icon={Repeat2}
+            label={reposted ? 'Annuler la republication' : 'Republier ou citer'}
+            aria-pressed={reposted}
+            aria-haspopup={live ? 'menu' : undefined}
+            className={reposted ? 'is-on' : undefined}
+            onClick={() => {
+              if (live) return setRepostMenu((m) => !m)
+              toggleRepost()
+              toast(reposted ? 'Republication annulée' : 'Publication republiée')
+            }}
+          />
+          {live && repostMenu ? (
+            <Menu compact label="Republier" className="bn-actions__repost-menu" onClose={() => setRepostMenu(false)} entries={[
+              ...(live.mine ? [] : [{ label: reposted ? 'Déjà republiée' : 'Republier', icon: Repeat2, onSelect: toggleRepost }]),
+              { label: 'Citer', icon: PencilLine, onSelect: () => openQuote(live.quoted && !live.text ? live.quoted : live) },
+            ]} />
+          ) : null}
+        </span>
         <IconButton icon={Send} label="Partager" onClick={onShare} />
       </div>
       <IconButton
@@ -171,7 +187,7 @@ export function ActionBar({ postId = 'post', onComments, onShare, live, onLikes 
         className={saved ? 'is-saved' : undefined}
         onClick={() => {
           toggleSaved()
-          toast(saved ? 'Retiré des favoris' : 'Ajouté aux favoris')
+          if (!live) toast(saved ? 'Retiré des favoris' : 'Ajouté aux favoris')
         }}
       />
     </div>
@@ -229,7 +245,7 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
     onMenu?.(false)
     switch (action) {
       case 'favorite':
-        if (live) toggleFavorite(post.id).then(() => toast('Favoris mis à jour')).catch((e) => toast(e?.message || 'Action impossible'))
+        if (live) toggleFavorite(post.id).then((r) => toast(r.saved ? 'Ajouté aux favoris' : 'Retiré des favoris')).catch((e) => toast(e?.message || 'Action impossible'))
         else { setSaved(true); toast('Ajouté aux favoris') }
         return
       case 'copy-link':
@@ -303,10 +319,11 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
           className="bn-post__menu"
           onClose={() => onMenu?.(false)}
           entries={[
-            { label: 'Ajouter aux favoris', icon: Bookmark, onSelect: () => act('favorite') },
+            { label: live?.bookmarked ? 'Retirer des favoris' : 'Ajouter aux favoris', icon: Bookmark, onSelect: () => act('favorite') },
             { label: 'Copier le lien', icon: LinkIcon, onSelect: () => act('copy-link') },
             { label: 'Partager via…', icon: Share, onSelect: () => act('share') },
             ...(live?.mine || live?.repost?.mine ? [] : [{ label: 'Republier', icon: Repeat2, onSelect: () => act('repost') }]),
+            ...(live ? [{ label: 'Citer', icon: PencilLine, onSelect: () => openQuote(live) }] : []),
             { label: 'Masquer cette publication', icon: EyeOff, onSelect: () => act('hide') },
             ...(live?.repost?.mine ? [{ label: 'Annuler la republication', icon: Repeat2, onSelect: () => { deletePost(live.repost!.id).then(() => { toast('Republication annulée'); invalidate('feed:'); setGone(true) }, (e) => toast(e?.message || 'Action impossible')) } }] : []),
             ...(live?.mine
@@ -326,6 +343,7 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
         {live?.unavailable ? <p className="bn-post__text" style={{ opacity: 0.6 }}>Cette publication n’est plus disponible.</p> : null}
         {(text ?? post.text) && live?.raw.media_type !== 'combined' ? <p className="bn-post__text">{text ?? post.text}</p> : null}
         {post.quote ? <p className="bn-post__quote">{post.quote}</p> : null}
+        {live && 'quoted' in live ? <QuotedCard post={live.quoted} /> : null}
         {post.excerpt ? <p className="bn-post__excerpt">{post.excerpt}</p> : null}
         {post.expandable && !expanded ? (
           <button type="button" className="bn-post__more" onClick={() => setExpanded(true)} aria-expanded={false}>
@@ -357,7 +375,7 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
           </Link>
         ) : post.media && live?.mediaKind === 'video' ? (
           <div className="bn-post__media">
-            <FeedVideo src={mediaUrlOf(live)} poster={live.raw.cover_url || undefined} />
+            <FeedVideo src={mediaUrlOf(live)} poster={live.raw.cover_url || undefined} onExpand={variant === 'detail' ? undefined : openDetail} />
           </div>
         ) : post.media ? (
           <button type="button" className="bn-post__media" onClick={onOpenMedia ?? openDetail} aria-label={`Ouvrir la photo : ${post.media.alt}`}>

@@ -2,6 +2,9 @@
  * Groupes privés et communautés réels (API) : liste, découverte, création, fil de discussion,
  * informations, membres, ajout, lien d’invitation, départ, invitation par lien.
  */
+import { PageLoader } from '../../ui/PageLoader'
+import { Choices, GroupWizard } from '../../features/groups/GroupWizard'
+import { joinChoices, postChoices } from '../../features/groups/wizard'
 import { Info, Link2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -33,36 +36,6 @@ function State({ title, text, retry }: { title: string; text?: string; retry?: (
       {text ? <p className="bn-pro-state__text">{text}</p> : null}
       {retry ? <Btn width={132} onClick={retry}>Réessayer</Btn> : null}
     </section>
-  )
-}
-
-type Choice = { value: string; title: string; text: string }
-const joinChoices = (kind: GroupKind): Choice[] => kind === 'communities'
-  ? [
-      { value: 'open', title: 'Entrée libre', text: 'Tout le monde peut rejoindre directement.' },
-      { value: 'approval', title: 'Sur validation', text: 'Chaque demande attend l’accord d’un administrateur.' },
-      { value: 'invite', title: 'Sur invitation', text: 'Seuls les membres ajoutés ou invités par lien peuvent entrer.' },
-    ]
-  : [
-      { value: 'open', title: 'Entrée directe par lien', text: 'Une personne qui ouvre le lien d’invitation devient membre.' },
-      { value: 'approval', title: 'Validation de l’administrateur', text: 'Le lien d’invitation crée une demande à accepter.' },
-    ]
-const postChoices: Choice[] = [
-  { value: 'all', title: 'Tous les membres', text: 'Chaque membre peut écrire dans la discussion.' },
-  { value: 'admin', title: 'Administrateurs uniquement', text: 'Les membres lisent ; seuls les administrateurs écrivent.' },
-]
-
-function Choices({ title, items, value, onChange, disabled }: { title: string; items: Choice[]; value: string; onChange: (v: string) => void; disabled?: boolean }) {
-  return (
-    <div className="bn-grp-choices" role="radiogroup" aria-label={title}>
-      <p className="bn-grp-choices__title">{title}</p>
-      {items.map((c) => (
-        <button key={c.value} type="button" role="radio" aria-checked={value === c.value} disabled={disabled} className={'bn-grp-choice' + (value === c.value ? ' is-on' : '')} onClick={() => onChange(c.value)}>
-          <span className="bn-grp-choice__dot" aria-hidden="true" />
-          <span className="bn-grp-choice__text"><strong>{c.title}</strong><small>{c.text}</small></span>
-        </button>
-      ))}
-    </div>
   )
 }
 
@@ -105,7 +78,7 @@ function Discover() {
       else { toast(`Vous avez rejoint ${g.name}`); navigate(`/messages/communautes/${g.id}`) }
     } catch (e) { toast(err(e, 'Impossible de rejoindre')) } finally { setBusy('') }
   }
-  if (pub.loading) return <State title="Chargement des communautés…" />
+  if (pub.loading) return <PageLoader label="Chargement des communautés…" />
   if (pub.error) return <State title="Les communautés n’ont pas pu être chargées" retry={pub.refresh} />
   const needle = q.trim().toLowerCase()
   const list = (pub.data || []).filter((g) => !needle || g.name.toLowerCase().includes(needle) || (g.description || '').toLowerCase().includes(needle))
@@ -122,47 +95,6 @@ function Discover() {
               : <Btn primary width={110} disabled={busy === g.id} onClick={() => void join(g)}>{g.join_policy === 'approval' ? 'Demander' : 'Rejoindre'}</Btn>
         } />
       ))}
-    </>
-  )
-}
-
-function Create({ kind }: { kind: GroupKind }) {
-  const navigate = useNavigate()
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [joinPolicy, setJoinPolicy] = useState(kind === 'communities' ? 'open' : 'open')
-  const [whoCanPost, setWhoCanPost] = useState('all')
-  const [busy, setBusy] = useState(false)
-  const submit = async () => {
-    if (name.trim().length < 2) return toast('Le nom doit contenir au moins 2 caractères')
-    setBusy(true)
-    try {
-      const g = await api<{ id: string }>(`/students/${encodeURIComponent(myId())}/${kind === 'groups' ? 'private-groups' : 'communities'}`, { method: 'POST', body: JSON.stringify({ name: name.trim(), description: description.trim() }) })
-      try { await api(`/groups/${g.id}`, { method: 'PATCH', body: JSON.stringify({ joinPolicy, whoCanPost }) }) }
-      catch { toast('Créé, mais les réglages n’ont pas pu être appliqués : modifiez-les dans Paramètres') }
-      invalidate('groups:')
-      toast(kind === 'groups' ? 'Groupe créé' : 'Communauté créée')
-      navigate(`${base(kind)}/${g.id}${kind === 'groups' ? '/infos' : ''}`, { replace: true })
-    } catch (e) { toast(err(e, 'Création impossible')) } finally { setBusy(false) }
-  }
-  return (
-    <>
-      <label className="bn-pro-field">
-        <span className="bn-pro-field__label">Nom {kind === 'groups' ? 'du groupe' : 'de la communauté'}</span>
-        <input className="bn-pro-field__input" value={name} maxLength={80} autoFocus onChange={(e) => setName(e.target.value)} />
-      </label>
-      <label className="bn-pro-field">
-        <span className="bn-pro-field__label">Description (facultatif)</span>
-        <textarea className="bn-pro-field__input is-tall" value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} />
-      </label>
-      <p className="bn-pro-note">{kind === 'groups' ? 'Un groupe privé n’est visible que par ses membres. Vous pourrez ajouter des membres juste après.' : 'Une communauté publique est visible par tous dans « Découvrir ».'}</p>
-      <Choices title="Adhésion" items={joinChoices(kind)} value={joinPolicy} onChange={setJoinPolicy} />
-      <Choices title="Qui peut écrire" items={postChoices} value={whoCanPost} onChange={setWhoCanPost} />
-      <p className="bn-pro-note">Vous pourrez changer ces réglages à tout moment dans Paramètres.</p>
-      <div className="bn-set-actions">
-        <Btn width={120} onClick={() => navigate(base(kind))}>Annuler</Btn>
-        <Btn primary width={120} disabled={busy || name.trim().length < 2} onClick={() => void submit()}>Créer</Btn>
-      </div>
     </>
   )
 }
@@ -264,7 +196,7 @@ function InfoView({ id, kind }: { id: string; kind: GroupKind }) {
   const g = useGroup(id)
   const members = useApi(g.data && (g.data.myRole || g.data.type === 'public') ? `groups:members:${id}` : null, () => api<Member[]>(`/groups/${id}/members`))
   const [tab, setTab] = useState(0)
-  if (g.loading) return <State title="Chargement…" />
+  if (g.loading) return <PageLoader />
   if (g.error || !g.data) return <State title="Ce groupe est introuvable ou privé" retry={g.refresh} />
   const role = g.data.myRole
   const manager = role === 'owner' || role === 'moderator'
@@ -290,7 +222,7 @@ function InfoView({ id, kind }: { id: string; kind: GroupKind }) {
           <AddMember id={id} onAdded={() => { members.refresh(); g.refresh() }} />
           <SettingRow icon={Link2} label="Copier un lien d’invitation" sub={g.data.type === 'closed' && g.data.joinPolicy === 'approval' ? 'Valable 7 jours ; chaque arrivée attend votre validation.' : 'Toute personne ayant le lien peut rejoindre pendant 7 jours.'} onClick={() => void invite()} />
         </>
-      ) : members.loading ? <p className="bn-pro-note">Chargement des membres…</p> : (
+      ) : members.loading ? <PageLoader compact label="Chargement des membres…" /> : (
         <div className="bn-pro-members">
           {(members.data || []).map((m) => {
             const p = toPerson(m.member, m.member.id)
@@ -351,7 +283,7 @@ function Requests({ id, onDone }: { id: string; onDone: () => void }) {
       reqs.refresh(); onDone()
     } catch (e) { toast(err(e, 'Action impossible')) } finally { setBusy('') }
   }
-  if (reqs.loading) return <p className="bn-pro-note">Chargement des demandes…</p>
+  if (reqs.loading) return <PageLoader compact label="Chargement des demandes…" />
   if (reqs.error) return <State title="Les demandes n’ont pas pu être chargées" retry={reqs.refresh} />
   if (!reqs.data?.length) return <State title="Aucune demande en attente" text="Les demandes d’adhésion apparaîtront ici." />
   return (
@@ -393,7 +325,7 @@ function Leave({ id, kind }: { id: string; kind: GroupKind }) {
 function Invitation({ token }: { token: string }) {
   const navigate = useNavigate()
   const inv = useApi(`invite:${token}`, () => api<{ group: Group; membersCount: number }>(`/groups/invite/${encodeURIComponent(token)}`))
-  if (inv.loading) return <State title="Chargement de l’invitation…" />
+  if (inv.loading) return <PageLoader label="Chargement de l’invitation…" />
   if (inv.error || !inv.data) return <State title="Invitation indisponible" text={err(inv.error, 'Ce lien a expiré.')} />
   const g = inv.data.group
   return (
@@ -418,13 +350,14 @@ function Invitation({ token }: { token: string }) {
 }
 
 export function LiveGroups({ kind, view }: { kind: GroupKind; view: GroupView }) {
+  const navigate = useNavigate()
   const { id = '', token = '' } = useParams()
   const label = kind === 'groups' ? 'Groupes privés' : 'Communautés'
   const pane =
     view === 'list' ? undefined
       : view === 'chat' ? <Chat key={id} id={id} kind={kind} />
         : view === 'discover' ? <PaneScroll title="Découvrir des communautés" back={base(kind)}><Discover /></PaneScroll>
-          : view === 'create' ? <PaneScroll title={kind === 'groups' ? 'Nouveau groupe' : 'Nouvelle communauté'} back={base(kind)}><Create kind={kind} /></PaneScroll>
+          : view === 'create' ? <PaneScroll title={kind === 'groups' ? 'Nouveau groupe privé' : 'Nouvelle communauté'} back={base(kind)}><GroupWizard kind={kind} onCancel={() => navigate(base(kind))} onCreated={(id) => navigate(`${base(kind)}/${id}${kind === 'groups' ? '/infos' : ''}`, { replace: true })} /></PaneScroll>
             : view === 'info' ? <PaneScroll title="Informations" back={`${base(kind)}/${id}`}><InfoView key={id} id={id} kind={kind} /></PaneScroll>
               : view === 'invitation' ? <PaneScroll title="Invitation" back="/messages"><Invitation token={token} /></PaneScroll>
                 : <PaneScroll title={`Quitter · ${label}`} back={`${base(kind)}/${id}`}><Leave id={id} kind={kind} /></PaneScroll>

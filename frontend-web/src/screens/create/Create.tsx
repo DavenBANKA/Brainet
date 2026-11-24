@@ -1,12 +1,13 @@
+import { saveCurrentDraft } from '../../lib/drafts'
 import { MomentCaption } from '../../features/feed/MomentCaption'
 import { useEffect, useRef, useState } from 'react'
 import { finalizePending, setPending } from '../../lib/publish'
-import { addFiles, appendToDraftText, isLive, patchLiveDraft, publishLiveDraft, removePicked, setLiveDraft, usePicked, getLiveDraft, type LiveDraft, type Picked } from '../../lib/creation'
+import { addFiles, appendToDraftText, clearPicked, isLive, patchLiveDraft, publishLiveDraft, removePicked, setLiveDraft, usePicked, getLiveDraft, type LiveDraft, type Picked } from '../../lib/creation'
 import { searchUsers } from '../../lib/brainet'
 import { useApi } from '../../lib/useApi'
 import { currentUser, avatarSrc } from '../../data/people'
 import { toast } from '../../lib/store'
-import { ChevronLeft, ChevronRight, AtSign, BadgeCheck, Heart, MessageCircle, Share2, Upload, UserMinus, Blocks, CircleDashed, Clapperboard, GripVertical, Hash, Image, ImagePlus, Locate, MapPin, Move, Play, SlidersHorizontal, Sparkles, Users, X, ZoomIn } from 'lucide-react'
+import { ChevronLeft, ChevronRight, AtSign, BadgeCheck, Heart, MessageCircle, Share2, Upload, UserMinus, Blocks, CircleDashed, FileClock, Clapperboard, GripVertical, Hash, Image, ImagePlus, Locate, MapPin, Move, Play, SlidersHorizontal, Sparkles, Users, X, ZoomIn } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CreateField, CreateOption, CreateShell, CreateStatePanel, CreateToolbar, Glyph, type CreateStatus } from '../../features/create/CreateShell'
 import { statusOf } from '../../features/create/createStatus'
@@ -50,7 +51,7 @@ function FormatPicker({ state }: { state?: string }) {
           <CreateOption icon={CircleDashed} title="MOMENT" detail="Partagez un contenu temporaire avec vos abonnés." to="/creer/moment" />
           <CreateOption icon={Blocks} title="COMBINÉ" detail="Assemblez plusieurs Posts et Mémos dans un seul contenu." to="/combine" />
         </nav>
-        <p className="bn-create-note">Retrouvez vos créations inachevées dans Brouillons.</p>
+        <p className="bn-create-note">Retrouvez vos créations inachevées dans <Link to="/brouillons" className="bn-create-drafts"><FileClock size={14} aria-hidden="true" />Brouillons</Link>.</p>
       </div>
     </CreateShell>
   )
@@ -851,6 +852,7 @@ function Sending({ state }: { state?: string }) {
 /** W-073 — Abandon. */
 function Abandon({ state }: { state?: string }) {
   const navigate = useNavigate()
+  const [saving, setSaving] = useState(false)
   const panel = abandonPanels[state ?? '']
   if (panel) {
     const saved = panel.kind === 'loading' ? 'Traitement en cours…' : panel.kind === 'error' ? 'Création conservée · Action requise' : undefined
@@ -860,13 +862,20 @@ function Abandon({ state }: { state?: string }) {
       </CreateShell>
     )
   }
+  const saveDraft = async () => {
+    if (!isLive()) { toast('Brouillon enregistré'); navigate('/home'); return }
+    setSaving(true)
+    try { await saveCurrentDraft(); clearPicked(); toast('Brouillon enregistré'); navigate('/brouillons') }
+    catch (e) { toast(e instanceof Error ? e.message : 'Le brouillon n’a pas pu être enregistré') }
+    finally { setSaving(false) }
+  }
   return (
     <CreateShell title="Création en cours" leading="close" bodyClassName="bn-create-centered">
       <div className="bn-create-abandon" role="alertdialog" aria-labelledby="bn-abandon-titre" aria-describedby="bn-abandon-texte">
         <h2 id="bn-abandon-titre">Abandonner cette création ?</h2>
         <p id="bn-abandon-texte" className="bn-create-lead">Vos modifications non enregistrées seront perdues.</p>
         <button type="button" className="bn-create-btn bn-create-btn--primary" autoFocus onClick={() => navigate(-1)}>Continuer à modifier</button>
-        <button type="button" className="bn-create-btn bn-create-btn--secondary" onClick={() => (toast('Brouillon enregistré'), navigate('/home'))}>Enregistrer comme brouillon</button>
+        <button type="button" className="bn-create-btn bn-create-btn--secondary" disabled={saving} onClick={() => void saveDraft()}>{saving ? 'Enregistrement…' : 'Enregistrer comme brouillon'}</button>
         <button type="button" className="bn-create-abandon__danger" onClick={() => navigate('/home')}>Abandonner</button>
       </div>
     </CreateShell>

@@ -1,4 +1,5 @@
 /** Badge Brainet réel : statut, offres, remise de parrainage, paiement (prestataire externe), gestion du renouvellement. */
+import { PageLoader } from '../../ui/PageLoader'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api'
@@ -39,7 +40,7 @@ function Home() {
       </div>
       <h2 className="bn-badge-xl">Un badge près de votre nom.</h2>
       <p className="bn-acc-lead">Affichez le badge Brainet sur votre profil. Un repère visuel, simplement.</p>
-      {st.loading ? <p className="bn-pro-note">Chargement du statut…</p> : st.data?.active ? (
+      {st.loading ? <PageLoader compact label="Chargement du statut…" /> : st.data?.active ? (
         <>
           <p className="bn-acc-lead">Badge actif jusqu’au {st.data.endsAt ? longDate(st.data.endsAt) : '—'}{st.data.autoRenew ? ' · renouvellement automatique' : ' · sans renouvellement'}.</p>
           <div className="bn-set-actions"><Btn primary width={180} to="/settings/badge/gerer">Gérer le badge</Btn></div>
@@ -60,7 +61,7 @@ function Checkout() {
   const [code, setCode] = useState('')
   const [rewardId, setRewardId] = useState(params.get('remise') || '')
   const [busy, setBusy] = useState(false)
-  if (offers.loading) return <p className="bn-pro-note">Chargement des offres…</p>
+  if (offers.loading) return <PageLoader label="Chargement des offres…" />
   if (offers.error || !offers.data) return <p className="bn-pro-note">Les offres n’ont pas pu être chargées. <button type="button" className="bn-ref-retry" onClick={offers.refresh}>Réessayer</button></p>
   const now = Date.now()
   const usable = (rewards.data || []).filter((r) => new Date(r.expires_at).getTime() > now && (r.state === 'available' || r.state === 'reserved'))
@@ -130,7 +131,7 @@ function Result() {
 function Manage() {
   const st = useStatus()
   const [busy, setBusy] = useState(false)
-  if (st.loading) return <p className="bn-pro-note">Chargement…</p>
+  if (st.loading) return <PageLoader />
   const sub = st.data?.subscription
   if (!st.data?.active || !sub) return (<><p className="bn-acc-lead">Vous n’avez pas de badge actif.</p><div className="bn-set-actions"><Btn primary width={200} to="/settings/badge/offres">Obtenir le badge</Btn></div></>)
   const act = async (what: 'cancel' | 'reactivate') => {

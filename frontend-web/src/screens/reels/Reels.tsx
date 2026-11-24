@@ -1,3 +1,4 @@
+import { MomentCaption } from '../../features/feed/MomentCaption';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppLayout } from '../../layout/AppLayout';
@@ -316,6 +317,9 @@ export function Reels({
                       <p className="bn-reel__position">00:12 / 00:28 · position conservée</p>
                     </>
                   ) : null}
+                  {live && reel.caption.trim() ? (
+                    <MomentCaption key={reel.id} className="bn-mcap--reel" text={reel.caption.trim()} onToggle={(open) => setS((p) => ({ ...p, playing: !open }))} />
+                  ) : null}
                   {s.captions && !live ? (
                     <p className="bn-reel__subtitles">
                       Ce matin, j’ai laissé la ville derrière moi.
@@ -407,7 +411,7 @@ export function Reels({
                 <p className="bn-reel-compact__name">
                   {author.name} {reel.badge ? '✓ ' : ''}· @{author.handle}
                 </p>
-                <p className="bn-reel-compact__caption">
+                {live ? null : <p className="bn-reel-compact__caption">
                   {reel.title} ·{' '}
                   <button
                     type="button"
@@ -416,7 +420,7 @@ export function Reels({
                   >
                     {s.expanded ? 'Voir moins' : 'Voir plus'}
                   </button>
-                </p>
+                </p>}
                 <button
                   type="button"
                   className={'bn-reel-follow' + (s.following ? ' is-on' : '')}
@@ -441,6 +445,7 @@ export function Reels({
               >
                 {followLabel}
               </button>}
+              {live ? null : <>
               <h2 className="bn-reel-author__title">{reel.title}</h2>
               <p className={'bn-reel-author__caption' + (s.expanded ? ' is-expanded' : '')}>
                 {s.expanded ? reel.caption : reel.excerpt}
@@ -448,6 +453,7 @@ export function Reels({
               <ReelButton className="bn-reel-author__more" onClick={() => toggle('expanded')}>
                 {s.expanded ? 'Voir moins' : 'Voir plus'}
               </ReelButton>
+              </>}
               <div className="bn-reel-author__sound">
                 <span className="bn-reel-author__sound-line">
                   <SoundGlyph />

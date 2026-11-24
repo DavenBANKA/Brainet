@@ -1,4 +1,5 @@
 /** Paramètres réels : informations privées, sécurité (mot de passe, sessions), notifications, confidentialité, comptes bloqués, apparence, langue. */
+import { PageLoader } from '../../ui/PageLoader'
 import { Check, Laptop, Smartphone } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -12,7 +13,7 @@ import { useMe } from '../../lib/session'
 import { toast } from '../../lib/store'
 import { saveThemePreference, type ThemePreference } from '../../lib/theme'
 import { settingsAside, settingsRoutes, settingsTitles as titles, type SettingsView } from '../../data/settings'
-import { BackButton, Btn, SettingRow, StateBlock, Tabs, Title, VerifiedBadge, Workspace } from '../../features/profile/ProfileParts'
+import { BackButton, Btn, SettingRow, Tabs, Title, VerifiedBadge, Workspace } from '../../features/profile/ProfileParts'
 import '../../features/profile/profile.css'
 import '../../features/settings/settings.css'
 import { AppLayout } from '../../layout/AppLayout'
@@ -29,7 +30,7 @@ function Loading({ retry, error }: { retry: () => void; error?: unknown }) {
       <p className="bn-pro-state__text">{errMsg(error, 'Vérifiez votre connexion.')}</p>
       <Btn width={132} onClick={retry}>Réessayer</Btn>
     </section>
-  ) : <StateBlock kind="chargement" title="Chargement des paramètres…" text="Vos préférences sont conservées." />
+  ) : <PageLoader label="Chargement des paramètres…" />
 }
 
 /* ───────── Accueil ───────── */
@@ -187,7 +188,7 @@ function Security() {
         <div className="bn-set-actions"><Btn primary width={239} disabled={busy || !current || !next} onClick={() => void save()}>Enregistrer le mot de passe</Btn></div>
       </Group>
       <Group title="Sessions actives">
-        {sessions.loading ? <p className="bn-pro-note">Chargement des sessions…</p> : sessions.error ? <Loading retry={sessions.refresh} error={sessions.error} /> : (
+        {sessions.loading ? <PageLoader compact label="Chargement des sessions…" /> : sessions.error ? <Loading retry={sessions.refresh} error={sessions.error} /> : (
           list.map((s) => (
             <SettingRow
               key={s.id}
@@ -303,7 +304,7 @@ function Blocked() {
         <span className="bn-pro-field__label">Rechercher un compte bloqué</span>
         <input className="bn-pro-field__input" placeholder="Nom ou @pseudo" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
-      {list.loading ? <p className="bn-pro-note">Chargement…</p> : list.error ? <Loading retry={list.refresh} error={list.error} /> : !list.data?.length ? (
+      {list.loading ? <PageLoader compact /> : list.error ? <Loading retry={list.refresh} error={list.error} /> : !list.data?.length ? (
         <p className="bn-pro-note">{term ? `Aucun compte bloqué ne correspond à « ${term} ».` : 'Vous n’avez bloqué aucun compte.'}</p>
       ) : (
         <div className="bn-pro-members">

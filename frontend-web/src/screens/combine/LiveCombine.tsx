@@ -3,6 +3,7 @@
  * publiées comme une seule publication (media_type « combined », parties dans `extra`).
  * Studio sur un écran (aperçu à gauche, parties à droite) et lecteur partie par partie.
  */
+import { PageLoader } from '../../ui/PageLoader'
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ImagePlus, List, Plus, Trash2, Type, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -202,7 +203,7 @@ export function LiveCombineReader() {
           ) : null}
           <button type="button" className="bn-cb-read__nav" aria-label="Partie précédente" title="Précédente" disabled={i <= -1} onClick={() => setI((x) => x - 1)}><ChevronLeft size={32} strokeWidth={1.6} /></button>
           <article className="bn-cb-page">
-            {q.loading ? <p className="bn-cb-note">Chargement du Combiné…</p> : q.error || !post ? <p className="bn-cb-note">Ce Combiné est introuvable.</p> : !data ? (
+            {q.loading ? <PageLoader label="Chargement du Combiné…" /> : q.error || !post ? <p className="bn-cb-note">Ce Combiné est introuvable.</p> : !data ? (
               <p className="bn-cb-note">Ce contenu n’est pas un Combiné.</p>
             ) : i === -1 ? (
               <div className="bn-cb-coverpage">

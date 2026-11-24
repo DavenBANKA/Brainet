@@ -32,6 +32,9 @@ export function clearPicked() {
   picked = []
   emit()
 }
+export function getPicked() {
+  return picked
+}
 export function usePicked(): Picked[] {
   return useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => picked)
 }

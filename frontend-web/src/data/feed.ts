@@ -104,7 +104,7 @@ export const recommendedCommunities = [
   { name: 'Écriture & idées', meta: 'Création · 860 membres' },
 ]
 
-export type Comment = { id: string; author: Person; text: string; meta: string; reply?: boolean }
+export type Comment = { id: string; author: Person; text: string; meta: string; reply?: boolean; likes?: number; liked?: boolean; at?: string; postId?: string }
 
 /** W-017 — Discussion d’une publication. */
 export const postComments: Comment[] = [

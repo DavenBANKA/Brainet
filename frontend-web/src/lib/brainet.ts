@@ -3,6 +3,7 @@
  * Chaque fonction renvoie des objets prêts pour les composants (types de src/data/*),
  * convertis depuis les réponses de l'API par les adaptateurs ci-dessous.
  */
+import { invalidate, mutateMatching } from './useApi'
 import { api, authToken, getSessionUser, persistSession, type BrainetUser } from './api'
 import type { Person } from '../data/people'
 import type { Post, Comment } from '../data/feed'
@@ -150,6 +151,8 @@ export type FeedPost = Post & {
   videoSrc?: string
   /** Republication : la carte montre l’original ; `id` reste celui de l’original (J’aime, commentaires…). */
   repost?: { id: string; by: Person; mine: boolean; at: string }
+  /** Citation (republication avec un texte, comme sur X) : la publication citée. */
+  quoted?: FeedPost | null
   /** Original supprimé ou inaccessible. */
   unavailable?: boolean
   likes: number
@@ -177,6 +180,10 @@ function firstMedia(p: ApiPost): { src?: string; kind?: FeedPost['mediaKind']; f
 
 export function toPost(p: ApiPost): FeedPost {
   // Republication : on affiche la publication d’origine, avec « X a republié » au-dessus.
+  if ((p.media_type || '') === 'repost' && (p.content || '').trim()) {
+    const orig = p.original_post && p.original_post.id ? toPost(p.original_post) : null
+    return { ...basePost(p), mediaKind: undefined, media: undefined, videoSrc: undefined, quoted: orig }
+  }
   if ((p.media_type || '') === 'repost') {
     const by = toPerson(p.author, p.author_id)
     const orig = p.original_post && p.original_post.id ? p.original_post : null
@@ -219,9 +226,10 @@ function basePost(p: ApiPost): FeedPost {
   }
 }
 
-export function toComment(c: ApiComment): Comment {
-  const author = toPerson(c.author, c.author_id)
-  return { id: c.id, author, text: c.content, meta: relativeTime(c.created_at), reply: Boolean(c.parent_id) }
+export function toComment(c: ApiComment & { post_id?: string }): Comment {
+  // Mon propre commentaire sans auteur renvoyé : afficher mon profil plutôt qu'un nom générique.
+  const author = !c.author && isMe(c.author_id) ? meToPerson(cachedMe()) : toPerson(c.author, c.author_id)
+  return { id: c.id, author, text: c.content, meta: relativeTime(c.created_at), reply: Boolean(c.parent_id), likes: c.likes_count || 0, liked: Boolean(c.is_liked), at: c.created_at, postId: c.post_id }
 }
 
 /* ───────── Publications ───────── */
@@ -248,6 +256,11 @@ export async function fetchComments(postId: string) {
 
 export async function addComment(postId: string, content: string) {
   return toComment(await api<ApiComment>(`/social/posts/${encodeURIComponent(postId)}/comments`, { method: 'POST', body: JSON.stringify({ authorId: myId(), authorType: 'student', content }) }))
+}
+
+export async function toggleCommentLike(postId: string, commentId: string): Promise<{ liked: boolean; likes: number }> {
+  const r = await api<{ liked?: boolean; likes_count?: number }>(`/social/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}/like`, { method: 'POST', body: JSON.stringify({ userId: myId(), userType: 'student' }) })
+  return { liked: Boolean(r.liked), likes: r.likes_count ?? 0 }
 }
 
 export async function deleteComment(postId: string, commentId: string) {
@@ -279,8 +292,18 @@ export async function reportContent(targetType: string, targetId: string, reason
   await api('/reports', { method: 'POST', body: JSON.stringify({ targetType, targetId, reason, description }) })
 }
 
-export async function toggleFavorite(postId: string) {
-  return api<{ favorited?: boolean; isFavorite?: boolean; added?: boolean }>('/favorites/toggle', { method: 'POST', body: JSON.stringify({ userId: myId(), userType: 'student', itemId: postId, itemType: 'post' }) })
+/** Met à jour une publication dans tous les écrans en cache (fil, profil, détail…). */
+export function patchCachedPost(postId: string, patch: Partial<FeedPost>) {
+  const fix = (p: unknown) => (p && typeof p === 'object' && (p as FeedPost).id === postId ? { ...(p as FeedPost), ...patch } : p)
+  mutateMatching(['feed:', 'post:', 'profile:', 'explore:', 'reels:'], (data) => Array.isArray(data) ? data.map(fix) : fix(data))
+}
+
+export async function toggleFavorite(postId: string): Promise<{ saved: boolean }> {
+  const r = await api<{ status?: string }>('/favorites/toggle', { method: 'POST', body: JSON.stringify({ userId: myId(), userType: 'student', itemId: postId, itemType: 'post' }) })
+  const saved = r.status === 'added'
+  patchCachedPost(postId, { bookmarked: saved })
+  invalidate('favorites:')
+  return { saved }
 }
 
 /** Envoi d'un fichier (photo, vidéo, audio, document) → URL publique. */
@@ -393,6 +416,6 @@ export const blockUser = (userId: string) => api('/me/blocks', { method: 'POST',
 export const unblockUser = (userId: string) => api(`/me/blocks/${encodeURIComponent(userId)}`, { method: 'DELETE' })
 export const logout = () => api('/auth/logout', { method: 'POST', body: '{}', suppressAuthEvent: true }).catch(() => undefined)
 
-export async function repostPost(postId: string) {
-  return api(`/social/posts/${encodeURIComponent(postId)}/repost`, { method: 'POST', body: JSON.stringify({ authorId: myId(), authorType: 'student', content: '' }) })
+export async function repostPost(postId: string, content = '') {
+  return api(`/social/posts/${encodeURIComponent(postId)}/repost`, { method: 'POST', body: JSON.stringify({ authorId: myId(), authorType: 'student', content }) })
 }

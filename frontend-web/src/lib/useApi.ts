@@ -23,6 +23,15 @@ export function invalidate(prefix: string) {
   }
 }
 
+/** Applique une mise à jour à toutes les entrées dont la clé commence par l'un des préfixes. */
+export function mutateMatching(prefixes: string[], update: (data: unknown) => unknown) {
+  for (const [key, e] of cache) {
+    if (!prefixes.some((p) => key.startsWith(p)) || e.data === undefined) continue
+    cache.set(key, { ...e, data: update(e.data) })
+    emit(key)
+  }
+}
+
 /** Modifie une entrée en mémoire (mise à jour optimiste). */
 export function mutateCache<T>(key: string, update: (prev: T | undefined) => T | undefined) {
   const e = cache.get(key) || { at: Date.now() }

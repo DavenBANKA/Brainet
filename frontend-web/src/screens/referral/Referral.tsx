@@ -1,3 +1,5 @@
+import { PageLoader } from '../../ui/PageLoader'
+import { shareVia } from '../../features/share/share'
 import { Fragment, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { appUrl, copyText } from '../../lib/store'
@@ -104,7 +106,7 @@ function Body({ view, st }: { view: ReferralView; st?: RefState }) {
         <div className="bn-set-actions"><Btn primary width={141} onClick={() => void copyText('CAMILLE-EXEMPLE', 'Code copié')}>Copier le code</Btn></div>
         <Field label="Lien unique · exemple fictif" value="[LIEN_UNIQUE_DE_PARRAINAGE]" />
         <div className="bn-set-actions">
-          <Btn width={120} onClick={() => (navigator.share ? void navigator.share({ title: 'Rejoins-moi sur Brainet', url: link }).catch(() => undefined) : void copyText(link))}>Partager</Btn>
+          <Btn width={120} onClick={() => shareVia({ url: link, title: 'Rejoins-moi sur Brainet' })}>Partager</Btn>
           <Btn primary width={141} onClick={() => void copyText(link)}>Copier le lien</Btn>
         </div>
       </Group>
@@ -169,7 +171,7 @@ function LiveBody({ view }: { view: ReferralView }) {
       <>
         <Tabs items={rewardTabs} active={tab} onChange={setTab} />
         <p className="bn-ref-lead">Une seule remise peut être appliquée à un paiement du badge.</p>
-        {rewardsQ.loading ? <p className="bn-pro-note">Chargement…</p> : !items.length ? <p className="bn-pro-note">Aucune remise. Elle apparaît dès qu’un filleul est validé.</p> : items.map((r) => {
+        {rewardsQ.loading ? <PageLoader compact /> : !items.length ? <p className="bn-pro-note">Aucune remise. Elle apparaît dès qu’un filleul est validé.</p> : items.map((r) => {
           const st = rewardState(r)
           return (
             <section key={r.id} className="bn-set-group bn-ref-reward">
@@ -196,7 +198,7 @@ function LiveBody({ view }: { view: ReferralView }) {
         <div className="bn-set-actions"><Btn primary width={141} disabled={!me.data} onClick={() => void copyText(code, 'Code copié')}>Copier le code</Btn></div>
         <label className="bn-pro-field"><span className="bn-pro-field__label">Lien unique</span><input className="bn-pro-field__input" readOnly value={link} /></label>
         <div className="bn-set-actions">
-          <Btn width={120} disabled={!link} onClick={() => (navigator.share ? void navigator.share({ title: 'Rejoins-moi sur Brainet', url: link }).catch(() => undefined) : void copyText(link))}>Partager</Btn>
+          <Btn width={120} disabled={!link} onClick={() => shareVia({ url: link, title: 'Rejoins-moi sur Brainet' })}>Partager</Btn>
           <Btn primary width={141} disabled={!link} onClick={() => void copyText(link)}>Copier le lien</Btn>
         </div>
       </Group>

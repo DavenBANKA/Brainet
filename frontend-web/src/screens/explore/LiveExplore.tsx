@@ -1,4 +1,5 @@
 /** Explorer réel : découvertes (publications récentes et populaires) et recherche (publications, personnes, communautés). */
+import { PageLoader } from '../../ui/PageLoader'
 import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -42,7 +43,7 @@ function Message({ title, text, retry }: { title: string; text: string; retry?: 
 
 function Discover() {
   const feed = useApi('feed:Pour vous', () => fetchFeed({ limit: 30 }), 30_000)
-  if (feed.loading) return <Message title="Chargement des découvertes…" text="Les publications arrivent." />
+  if (feed.loading) return <PageLoader label="Chargement des découvertes…" />
   if (feed.error) return <Message title="Les découvertes n’ont pas pu être chargées" text="Vérifiez votre connexion." retry={feed.refresh} />
   const posts = (feed.data || []).filter((p) => p.media)
   if (!posts.length) return <Message title="Rien à découvrir pour le moment" text="Les nouvelles publications avec photo ou vidéo apparaîtront ici." />

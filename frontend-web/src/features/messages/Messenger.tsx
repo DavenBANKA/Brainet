@@ -4,6 +4,7 @@
  * (seule la liste des messages défile, barre de saisie fixée en bas) ou autre panneau.
  * Téléphone : une colonne à la fois.
  */
+import { PageLoader } from '../../ui/PageLoader'
 import { ArrowLeft, Check, CheckCheck, Compass, MessageSquarePlus, Paperclip, Plus, Search, SendHorizontal, Smile, Users, X } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -121,7 +122,7 @@ function ListPane({ tab, activeId }: { tab: MessengerTab; activeId?: string }) {
             ) : null}
           </div>
         ) : null}
-        {loading ? <p className="bn-wa-empty">Chargement…</p> : error ? <p className="bn-wa-empty">La liste n’a pas pu être chargée.</p> : rows.length ? rows : (
+        {loading ? <PageLoader compact label="Chargement des discussions…" /> : error ? <p className="bn-wa-empty">La liste n’a pas pu être chargée.</p> : rows.length ? rows : (
           <div className="bn-wa-empty">
             <p>{needle ? 'Aucun résultat.' : tab === 'messages' ? 'Aucune discussion pour le moment.' : tab === 'groups' ? 'Aucun groupe privé.' : 'Aucune communauté rejointe.'}</p>
             {!needle && tab === 'messages' ? <Link to={newTo} className="bn-wa-pill">Écrire à quelqu’un</Link> : null}
@@ -273,7 +274,7 @@ export function ChatPane({
         <div className="bn-wa-chat__actions">{actions}</div>
       </header>
       <div ref={scroller} className="bn-wa-chat__scroll" aria-live="polite" onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80 }}>
-        {loading ? <p className="bn-wa-note">Chargement des messages…</p> : error ? (
+        {loading ? <PageLoader compact label="Chargement des messages…" /> : error ? (
           <p className="bn-wa-note">Les messages n’ont pas pu être chargés. {onRetry ? <button type="button" className="bn-wa-link" onClick={onRetry}>Réessayer</button> : null}</p>
         ) : !messages.length ? <p className="bn-wa-note">Aucun message pour l’instant. Dites bonjour 👋</p> : <Fragment>{items}</Fragment>}
       </div>

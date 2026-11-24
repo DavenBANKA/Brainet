@@ -3,11 +3,12 @@
  * Le membre garde la main : s’il met en pause, elle ne redémarre pas toute seule ; il peut activer le son.
  * Une seule vidéo du fil joue à la fois.
  */
+import { Maximize2 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 let current: HTMLVideoElement | null = null
 
-export function FeedVideo({ src, poster }: { src: string; poster?: string }) {
+export function FeedVideo({ src, poster, onExpand }: { src: string; poster?: string; onExpand?: () => void }) {
   const ref = useRef<HTMLVideoElement>(null)
   const userPaused = useRef(false)
   useEffect(() => {
@@ -32,6 +33,7 @@ export function FeedVideo({ src, poster }: { src: string; poster?: string }) {
     return () => { io.disconnect(); if (current === v) current = null }
   }, [])
   return (
+    <div className="bn-feedvideo">
     <video
       ref={ref}
       src={src}
@@ -40,6 +42,10 @@ export function FeedVideo({ src, poster }: { src: string; poster?: string }) {
       loop
       playsInline
       controls
+      // Pas de téléchargement ni de plein écran natif : « Agrandir » ouvre la publication avec ses commentaires.
+      controlsList="nodownload nofullscreen noremoteplayback"
+      disablePictureInPicture
+      onContextMenu={(e) => e.preventDefault()}
       preload="metadata"
       onPlay={(e) => {
         userPaused.current = false
@@ -54,5 +60,11 @@ export function FeedVideo({ src, poster }: { src: string; poster?: string }) {
       }}
       style={{ width: '100%', display: 'block', background: '#000', maxHeight: '80vh' }}
     />
+    {onExpand ? (
+      <button type="button" className="bn-feedvideo__expand" aria-label="Agrandir : ouvrir la publication et ses commentaires" title="Agrandir" onClick={() => { ref.current?.pause(); onExpand() }}>
+        <Maximize2 size={18} />
+      </button>
+    ) : null}
+    </div>
   )
 }

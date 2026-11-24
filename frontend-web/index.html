@@ -11,7 +11,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/brand/icons/favicon-16.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/brand/icons/favicon-192.png" />
     <link rel="apple-touch-icon" href="/brand/icons/apple-touch-icon.png" />
-    <script>(function(){try{var t=localStorage.getItem('brainet_theme');if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';if(t!=='light'&&t!=='dark')t=new URLSearchParams(location.search).get('theme')==='light'?'light':'dark';document.documentElement.dataset.theme=t}catch(e){}if(location.pathname.indexOf('/screen')!==0)document.documentElement.classList.add('bn-booting')})()</script>
+    <script>(function(){try{var t=localStorage.getItem('brainet_theme');if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';if(t!=='light'&&t!=='dark')t=new URLSearchParams(location.search).get('theme')==='light'?'light':'dark';if(/^\/(?:$|welcome|login|register|invite|onboarding|terms|username|welcome-final|referral|verify-email|forgot-password|reset-password|auth\/)/.test(location.pathname))t='dark';document.documentElement.dataset.theme=t}catch(e){}if(location.pathname.indexOf('/screen')!==0)document.documentElement.classList.add('bn-booting')})()</script>
     <style>
       html, body { margin: 0; background: #000; }
       html[data-theme='light'], html[data-theme='light'] body { background: #fafafa; }

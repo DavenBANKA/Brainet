@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Suspense, useEffect, type ReactNode } from 'react'
 import { holdBoot } from './lib/boot'
+import { applyTheme } from './lib/theme'
+import { ShareHost } from './features/share/ShareHost'
+import { QuoteHost } from './features/feed/QuoteParts'
 import { lazyRoute, preloadRoutes } from './lib/lazyRoute'
 import { logoOfficiel } from './lib/brandAssets'
 import {
@@ -23,6 +26,7 @@ import { authToken } from './lib/api'
 import { HomeFeed } from './screens/home/HomeFeed'
 
 // Écrans chargés à la demande, puis préchargés en arrière-plan dès que l’accueil est affiché.
+const LiveDrafts = lazyRoute(() => import('./screens/drafts/LiveDrafts').then((m) => ({ default: m.LiveDrafts })))
 const PostDetail = lazyRoute(() => import('./screens/home/PostDetail').then((m) => ({ default: m.PostDetail })))
 const Help = lazyRoute(() => import('./screens/help/Help').then((m) => ({ default: m.Help })))
 const Account = lazyRoute(() => import('./screens/account/Account').then((m) => ({ default: m.Account })))
@@ -67,9 +71,20 @@ function RouteLoading() {
   )
 }
 
+/** Le thème suit la page : sombre sur l'accueil et la connexion, préférence à l'intérieur. */
+function ThemeByRoute() {
+  const { pathname } = useLocation()
+  useEffect(() => { applyTheme(undefined, pathname) }, [pathname])
+  return null
+}
+
 export default function App() {
   preloadRoutes()
   return (
+    <>
+    <ThemeByRoute />
+    <ShareHost />
+    <QuoteHost />
     <Suspense fallback={<RouteLoading />}>
     <Routes>
       {/* 1. Connexion et démarrage (W-001 → W-012) */}
@@ -113,6 +128,7 @@ export default function App() {
       <Route path="/settings/parrainage" element={<Private><Referral view="invite" /></Private>} />
       <Route path="/settings/parrainage/filleuls" element={<Private><Referral view="referrals" /></Private>} />
       <Route path="/settings/parrainage/remises" element={<Private><Referral view="rewards" /></Private>} />
+      <Route path="/brouillons" element={<Private><LiveDrafts /></Private>} />
       <Route path="/favorites" element={<Private><LiveFavorites view="all" /></Private>} />
       <Route path="/favorites/videos" element={<Private><LiveFavorites view="video" /></Private>} />
             <Route path="/messages/groupes" element={<Private><LiveGroups kind="groups" view="list" /></Private>} />
@@ -197,5 +213,6 @@ export default function App() {
       <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>
     </Suspense>
+    </>
   )
 }

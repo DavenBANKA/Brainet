@@ -3,6 +3,8 @@
  * abonnements, modification du profil, options d'un profil, activité.
  * Réutilise les composants du module Profils (mise en page Figma W-088 → W-096).
  */
+import { PageLoader } from '../../ui/PageLoader'
+import { shareVia } from '../../features/share/share'
 import { Ban, Bell, Ellipsis, Flag, Link2, Lock, Plus, Settings, Share2, TriangleAlert, UserRoundMinus, UserRoundX, VolumeX } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -38,10 +40,7 @@ function Retry({ text, onRetry }: { text: string; onRetry: () => void }) {
 
 function Loading({ text = 'Chargement…' }: { text?: string }) {
   return (
-    <section className="bn-pro-state is-chargement" role="status" aria-live="polite">
-      <p className="bn-pro-state__title">{text}</p>
-      <span className="bn-spinner" aria-hidden="true" />
-    </section>
+    <PageLoader label={text} />
   )
 }
 
@@ -57,8 +56,7 @@ function Empty({ title, text, action }: { title: string; text: string; action?: 
 
 function shareProfile(handle: string) {
   const url = appUrl(`/u/${handle}`)
-  if (navigator.share) void navigator.share({ title: `@${handle} sur Brainet`, url }).catch(() => undefined)
-  else void copyText(url, 'Lien du profil copié')
+  shareVia({ url, title: `@${handle} sur Brainet` })
 }
 
 function postToTile(p: FeedPost): Tile & { id: string } {

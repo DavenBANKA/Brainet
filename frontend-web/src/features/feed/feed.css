@@ -1067,3 +1067,53 @@ a.bn-rail__name, a.bn-rail__muted, a.bn-rail__account-name { display: block; }
   font-size: 12.5px;
   color: var(--texte-secondaire);
 }
+
+/* Vidéo du fil : bouton « Agrandir » (ouvre la publication + commentaires) */
+.bn-feedvideo {
+  position: relative;
+}
+.bn-feedvideo__expand {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.bn-feedvideo:hover .bn-feedvideo__expand,
+.bn-feedvideo__expand:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .bn-feedvideo__expand { opacity: 1; }
+}
+.bn-feedvideo video::-webkit-media-controls-fullscreen-button,
+.bn-feedvideo video::-internal-media-controls-download-button {
+  display: none;
+}
+
+.bn-rail__combined {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bn-rail__cover {
+  border-radius: 10px;
+}
+.bn-rail__cover--empty {
+  display: grid;
+  place-items: center;
+  background: var(--etat-selection);
+  color: var(--texte-secondaire);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}

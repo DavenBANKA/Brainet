@@ -6,6 +6,8 @@ import '../../features/settings/settings.css'
 import '../../features/help/help.css'
 import { AppLayout } from '../../layout/AppLayout'
 import { toast, useFlag } from '../../lib/store'
+import { api } from '../../lib/api'
+import { uploadFile } from '../../lib/brainet'
 import { figStates } from '../../data/figStates'
 import { FigStateBlock } from '../../features/states/FigState'
 
@@ -94,6 +96,9 @@ function RequestForm({ kind, filled }: { kind: 'feedback' | 'assist'; filled?: b
   const [subject, setSubject] = useState('')
   const [text, setText] = useState('')
   const [files, setFiles] = useState<string[]>([])
+  const [picked, setPicked] = useState<File[]>([])
+  const [busy, setBusy] = useState(false)
+  const [payRef, setPayRef] = useState('')
   const [tech, , setTech] = useFlag('feedback-infos-techniques', false)
   const [formKey, setFormKey] = useState(0)
   const pick = (accept?: string) => {
@@ -102,21 +107,50 @@ function RequestForm({ kind, filled }: { kind: 'feedback' | 'assist'; filled?: b
     input.multiple = true
     if (accept) input.accept = accept
     input.onchange = () => {
-      const names = Array.from(input.files ?? []).map((f) => f.name)
+      const list = Array.from(input.files ?? [])
+      const names = list.map((f) => f.name)
       if (names.length) {
         setFiles((l) => [...l, ...names])
+        setPicked((l) => [...l, ...list])
         toast(names.length > 1 ? `${names.length} fichiers ajoutés` : `« ${names[0]} » ajouté`)
       }
     }
     input.click()
   }
-  const send = () => {
+  const send = async () => {
     if (!subject.trim() || !text.trim()) return toast('Renseignez le sujet et la description')
-    const ref = `BRN-${Date.now().toString(36).toUpperCase().slice(-6)}`
-    toast(feedback ? 'Merci ! Votre feedback a été envoyé.' : `Demande envoyée · référence ${ref}`)
+    if (window.location.pathname.startsWith('/screen')) {
+      const ref = `BRN-${Date.now().toString(36).toUpperCase().slice(-6)}`
+      toast(feedback ? 'Merci ! Votre feedback a été envoyé.' : `Demande envoyée · référence ${ref}`)
+    } else {
+      setBusy(true)
+      try {
+        const links: string[] = []
+        for (const f of picked) links.push((await uploadFile(f, 'media')).url)
+        const extra = [
+          links.length ? `Pièces jointes :\n${links.join('\n')}` : '',
+          !feedback && payRef.trim() ? `Référence de paiement : ${payRef.trim()}` : '',
+          feedback && tech ? `Informations techniques : ${navigator.userAgent} · ${window.innerWidth}×${window.innerHeight} · ${window.location.href}` : '',
+        ].filter(Boolean).join('\n\n')
+        const body = `${text.trim()}${extra ? `\n\n${extra}` : ''}`
+        if (feedback) {
+          await api('/feedbacks', { method: 'POST', body: JSON.stringify({ content: `[${types[type]}] ${subject.trim()}\n\n${body}` }) })
+          toast('Merci ! Votre feedback a été envoyé.')
+        } else {
+          const t = await api<{ id: string }>('/member/support/tickets', { method: 'POST', body: JSON.stringify({ subject: subject.trim(), body, category: types[type] }) })
+          toast(`Demande envoyée · référence ${String(t.id).slice(0, 8).toUpperCase()}`)
+        }
+      } catch (e) {
+        setBusy(false)
+        return toast(e instanceof Error ? e.message : 'Envoi impossible')
+      }
+      setBusy(false)
+    }
     setSubject('')
     setText('')
     setFiles([])
+    setPicked([])
+    setPayRef('')
     setFormKey((k) => k + 1)
   }
   return (
@@ -139,7 +173,7 @@ function RequestForm({ kind, filled }: { kind: 'feedback' | 'assist'; filled?: b
             <Field label="Description" value={feedback ? 'Décrivez votre idée ou votre expérience…' : 'Précisez le problème et les étapes qui l’ont précédé…'} tall placeholder onChange={setText} />
           </>
         )}
-        {feedback ? null : <Field label="Référence de paiement · facultatif" value="[RÉFÉRENCE_OFFICIELLE]" placeholder />}
+        {feedback ? null : <Field label="Référence de paiement · facultatif" value="[RÉFÉRENCE_OFFICIELLE]" placeholder onChange={setPayRef} />}
       </div>
       <div className="bn-set-actions">
         <Btn width={feedback ? 201 : 120} onClick={() => pick()}>{feedback ? 'Parcourir les fichiers' : 'Parcourir'}</Btn>
@@ -159,7 +193,7 @@ function RequestForm({ kind, filled }: { kind: 'feedback' | 'assist'; filled?: b
       <p className={feedback ? 'bn-help-warn' : 'bn-pro-note'}>Ne partagez pas de mot de passe ni d’informations bancaires.</p>
       <div className="bn-set-actions">
         <Btn width={120} onClick={() => navigate('/help')}>Annuler</Btn>
-        <Btn primary width={feedback ? 120 : 171} disabled={filled} onClick={send}>{feedback ? 'Envoyer' : 'Envoyer la demande'}</Btn>
+        <Btn primary width={feedback ? 120 : 171} disabled={filled || busy} onClick={() => void send()}>{feedback ? 'Envoyer' : 'Envoyer la demande'}</Btn>
       </div>
     </>
   )

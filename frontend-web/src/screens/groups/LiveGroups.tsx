@@ -288,7 +288,7 @@ function InfoView({ id, kind }: { id: string; kind: GroupKind }) {
       : tab === 1 && manager ? (
         <>
           <AddMember id={id} onAdded={() => { members.refresh(); g.refresh() }} />
-          <SettingRow icon={Link2} label="Copier un lien d’invitation" sub={g.data.joinPolicy === 'approval' ? 'Valable 7 jours ; chaque arrivée attend votre validation.' : 'Toute personne ayant le lien peut rejoindre pendant 7 jours.'} onClick={() => void invite()} />
+          <SettingRow icon={Link2} label="Copier un lien d’invitation" sub={g.data.type === 'closed' && g.data.joinPolicy === 'approval' ? 'Valable 7 jours ; chaque arrivée attend votre validation.' : 'Toute personne ayant le lien peut rejoindre pendant 7 jours.'} onClick={() => void invite()} />
         </>
       ) : members.loading ? <p className="bn-pro-note">Chargement des membres…</p> : (
         <div className="bn-pro-members">

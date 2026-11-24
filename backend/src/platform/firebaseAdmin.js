@@ -10,7 +10,9 @@
  * on refuse d'authentifier un utilisateur Firebase dont on ne peut pas vérifier
  * cryptographiquement le token (fini le `jwt.decode` sans signature).
  */
-import admin from 'firebase-admin';
+// API modulaire : depuis firebase-admin 13/14, l'export par défaut n'a plus `apps`, `auth()`, `credential`…
+import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { logger } from './logger.js';
 
 let firebaseReady = false;
@@ -37,14 +39,14 @@ function loadServiceAccount() {
 /** Initialise (idempotent) le SDK admin. Renvoie true si prêt. */
 export function initFirebaseAdmin() {
   if (firebaseReady) return true;
-  if (admin.apps.length) {
+  if (getApps().length) {
     firebaseReady = true;
     return true;
   }
   const cred = loadServiceAccount();
   try {
     if (cred) {
-      admin.initializeApp({ credential: admin.credential.cert(cred) });
+      initializeApp({ credential: cert(cred) });
       logger.info('[firebase] SDK admin initialisé (compte de service)');
     } else {
       // Sans compte de service, la vérification des ID tokens reste possible et
@@ -52,7 +54,7 @@ export function initFirebaseAdmin() {
       // identifiant du projet. Seules les notifications push restent désactivées.
       const projectId = (process.env.FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID).trim();
       if (!projectId) return false;
-      admin.initializeApp({ projectId });
+      initializeApp({ projectId });
       logger.info({ projectId }, '[firebase] vérification des connexions active (sans compte de service : push désactivé)');
     }
     firebaseReady = true;
@@ -79,7 +81,5 @@ export async function verifyFirebaseToken(idToken) {
     err.code = 'firebase-not-configured';
     throw err;
   }
-  return admin.auth().verifyIdToken(idToken);
+  return getAuth().verifyIdToken(idToken);
 }
-
-export { admin };

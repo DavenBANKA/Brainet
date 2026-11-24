@@ -2,6 +2,7 @@ import { Bell, Bookmark, CircleHelp, Clapperboard, Compass, House, MessageCircle
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { currentUser } from '../data/people'
+import { useUnread } from '../lib/unread'
 import { Avatar } from '../ui/Avatar'
 import { Icon } from '../ui/Icon'
 import { useStored } from '../lib/store'
@@ -67,6 +68,7 @@ export function Navigation({ active }: { active: Section; tone?: NavTone }) {
   // Navigation unifiée (demande de Daven, 23/11) : identique à l’accueil sur toutes les pages.
   const accountName = currentUser.name
   const accountHandle = currentUser.handle
+  const unread = useUnread()
   // Clic sur le logo : réduit la navigation en rail (≥ 1440, mémorisé) ou l’ouvre par-dessus la page (rail 820–1439).
   const wide = useWide()
   const [reduced, setReduced] = useStored('nav-reduite', false)
@@ -101,7 +103,10 @@ export function Navigation({ active }: { active: Section; tone?: NavTone }) {
               aria-current={d.id === active ? 'page' : undefined}
               title={d.label}
             >
-              <Icon icon={d.icon} size={22} className="bn-nav__icon" />
+              <span style={{ position: 'relative', display: 'inline-flex' }}>
+                <Icon icon={d.icon} size={22} className="bn-nav__icon" />
+                {(d.id === 'messages' && unread.messages) || (d.id === 'notifications' && unread.notifications) ? <span className="bn-unread-dot" aria-label="Non lu" /> : null}
+              </span>
               <span className="bn-nav__label">{d.label}</span>
             </Link>
           </li>
@@ -142,6 +147,7 @@ const mobileDestinations = primaryDestinations.filter((d) => ['home', 'explore',
 
 /** Barre d’onglets mobile (< 820 px) — adaptation téléphone, sans maquette Figma dédiée. */
 export function MobileTabBar({ active }: { active: Section }) {
+  const unread = useUnread()
   return (
     <nav className="bn-tabbar" aria-label="Navigation principale">
       {mobileDestinations.map((d) => (
@@ -152,7 +158,10 @@ export function MobileTabBar({ active }: { active: Section }) {
           aria-current={d.id === active ? 'page' : undefined}
           aria-label={d.label}
         >
-          <Icon icon={d.icon} size={24} />
+          <span style={{ position: 'relative', display: 'inline-flex' }}>
+            <Icon icon={d.icon} size={24} />
+            {d.id === 'messages' && unread.messages ? <span className="bn-unread-dot" aria-label="Non lu" /> : null}
+          </span>
         </Link>
       ))}
     </nav>

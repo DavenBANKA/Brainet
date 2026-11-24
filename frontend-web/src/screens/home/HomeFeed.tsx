@@ -5,6 +5,7 @@ import { feedPosts, moments, readingPosts, viewerMedia, type FeedTab } from '../
 import { MediaViewer } from '../../features/feed/MediaViewer'
 import { CommentsSheet, ShareSheet } from '../../features/feed/FeedSheets'
 import { MomentsViewer } from '../../features/feed/MomentsViewer'
+import { LiveMoments } from '../../features/feed/LiveMoments'
 import { DeletePostDialog, EditPostDialog, ReportDialog } from '../../features/feed/PostDialogs'
 import { FeedAside } from '../../features/feed/FeedAside'
 import { FeedHeader, FeedTabs, MomentsRow, PostCard } from '../../features/feed/FeedParts'
@@ -15,7 +16,6 @@ import { toast, useHidden } from '../../lib/store'
 import { toPost, useMyPosts } from '../../lib/publish'
 import { useApi, invalidate } from '../../lib/useApi'
 import { deletePost, fetchFeed, reportContent, type FeedPost } from '../../lib/brainet'
-import { useMe } from '../../lib/session'
 
 type FeedPanel = { title: string; text: string; actions?: { label: string; w: number; to?: string }[] }
 
@@ -89,7 +89,6 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
   const booting = useFirstImages(declared || !preview ? [] : feedImages)
   const [tab, setTab] = useState<FeedTab>('Pour vous')
   const feed = useApi<FeedPost[]>(preview ? null : `feed:${tab}`, () => fetchFeed({ mediaType: tab === 'Combinés' ? 'combined' : undefined }), 20_000)
-  const { person: me } = useMe()
   const livePosts = (feed.data || []).filter((p) => tab !== 'Abonnements' || p.raw.is_following || p.mine)
   const liveState = preview ? undefined : feed.loading ? 'chargement' : feed.error ? (navigator.onLine ? 'erreur' : 'hors-connexion') : !livePosts.length ? 'vide' : undefined
   const st = declared ?? (booting ? 'chargement' : liveState)
@@ -124,7 +123,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
           ]}
         />
       ) : null}
-      <MomentsRow moments={preview ? moments : [{ person: me, label: 'Votre Moment', unseen: false, own: true }]} onOpen={(m) => (m.own ? navigate('/creer/moment') : setOverlay('moments'))} />
+      {preview ? <MomentsRow moments={moments} onOpen={(m) => (m.own ? navigate('/creer/moment') : setOverlay('moments'))} /> : <LiveMoments />}
       <FeedTabs active={tab} onChange={setTab} />
       {panel ? (
         <section className="bn-feed-state" aria-labelledby="feed-state-title" aria-busy={st === 'chargement' || undefined}>

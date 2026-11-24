@@ -5,8 +5,16 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/brand/brainet-mark-black.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Brainet — Console contrôle</title>
+    <link rel="preload" as="image" href="/brand/logo-officiel.png" />
+    <style>
+      html, body { margin: 0; background: #000; }
+      /* Page de garde statique : même logo, même place que l’écran de lancement, retirée une fois la console ouverte. */
+      #boot { position: fixed; inset: 0; z-index: 9999; background: #000; }
+      #boot img { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%); object-fit: contain; }
+    </style>
   </head>
   <body>
+    <div id="boot" aria-hidden="true"><img src="/brand/logo-officiel.png" alt="" /></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -6,7 +6,8 @@ import { Shell } from './console/Shell'
 import { HomePage } from './console/Home'
 import { LivePage } from './console/Live'
 import { AnalyticsPage } from './console/Analytics'
-import { AdminAccountsPage, AuditPage, DocumentPage, ManagementPage, ModerationPage, ProfilePage, SettingsPage } from './console/Pages'
+import { AdminAccountsPage, AuditPage, DocumentPage, ProfilePage, SettingsPage } from './console/Pages'
+import { GestionHome, MembersManagement, ModerationWorkspace, OfficeWorkspace, PlatformWorkspace } from './console/Workspaces'
 
 function Private({ variant = 'home', dock = 'large', children }: { variant?: 'home' | 'live' | 'standard' | 'compact'; dock?: 'large' | 'small'; children: ReactNode }) {
   if (!authToken()) return <Navigate to="/connexion" replace />
@@ -31,8 +32,11 @@ export default function App() {
       <Route path="/accueil" element={<Private><HomePage /></Private>} />
       <Route path="/flux" element={<Private><LivePage /></Private>} />
       <Route path="/analyses/:domain?" element={<Private><AnalyticsPage /></Private>} />
-      <Route path="/moderation" element={<Private><ModerationPage /></Private>} />
-      <Route path="/gestion" element={<Private><ManagementPage /></Private>} />
+      <Route path="/moderation/:tool?" element={<Private><ModerationWorkspace /></Private>} />
+      <Route path="/gestion" element={<Private><GestionHome /></Private>} />
+      <Route path="/gestion/membres" element={<Private><MembersManagement /></Private>} />
+      <Route path="/gestion/administrative/:tool?" element={<Private><OfficeWorkspace /></Private>} />
+      <Route path="/gestion/plateforme/:tool?" element={<Private><PlatformWorkspace /></Private>} />
       <Route path="/acces" element={<Private><AdminAccountsPage /></Private>} />
       <Route path="/audit" element={<Private><AuditPage /></Private>} />
       <Route path="/parametres" element={<Private><SettingsPage /></Private>} />

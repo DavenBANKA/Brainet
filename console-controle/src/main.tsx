@@ -17,5 +17,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// L’application a pris le relais : on retire l’écran de démarrage (même logo, même position, donc sans saut).
-requestAnimationFrame(() => document.getElementById('boot')?.remove())
+// L’écran de démarrage reste affiché tant que la page de lancement est visible (aucun second logo) ;
+// sur toute autre page, il est retiré dès le premier rendu.
+if (!/^\/?$/.test(window.location.pathname)) requestAnimationFrame(() => document.getElementById('boot')?.remove())
+window.setTimeout(() => document.getElementById('boot')?.remove(), 8000)

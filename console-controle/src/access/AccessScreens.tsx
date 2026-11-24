@@ -61,6 +61,8 @@ export function LaunchPage() {
     }, 3000)
     return () => clearTimeout(timer)
   }, [navigate])
+  // En quittant la page de garde, on retire l’écran de démarrage d’index.html (même logo, même place).
+  useEffect(() => () => { document.getElementById('boot')?.remove() }, [])
   // Page de garde : symbole seul (A001A) pendant 3 s avant l’ouverture.
   return <main className="launch"><img src={LOGO} alt="Brainet" /></main>
 }

@@ -34,7 +34,7 @@ const PRIMARY = [
   { to: '/moderation', icon: 'nav-moderation', label: 'Modération', permission: 'moderation.read' },
   { to: '/gestion', icon: 'nav-gestion', label: 'Gestion', permission: 'gestion' },
 ]
-const GESTION_PERMS = ['users.read', 'payments.read', 'referrals.read', 'support.read']
+const GESTION_PERMS = ['users.read', 'payments.read', 'referrals.read', 'support.read', 'office.read', 'platform.read']
 
 export function Shell({ variant, dock = 'large', children }: { variant: 'home' | 'live' | 'standard' | 'compact'; dock?: 'large' | 'small'; children: ReactNode }) {
   const navigate = useNavigate()

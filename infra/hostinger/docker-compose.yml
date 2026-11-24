@@ -1,25 +1,6 @@
-# =============================================================================
-# Brainet — API de production sur le VPS Hostinger (api.horyzonshq.tech)
-# =============================================================================
-# Projet Docker « brainet-api » (Docker Manager Hostinger). Comme pour
-# control et yann, le code est cloné depuis GitHub par un conteneur « src »,
-# puis chaque service tourne sur une image officielle (aucune image à
-# construire : le Docker Manager ne sait pas construire depuis un dépôt privé).
-#
-#   Internet ─► Caddy (projet brainet-admin, HTTPS) ─► gateway (anti-abus)
-#            ─► api (Node) ─► rest (PostgREST) ─► db (PostgreSQL 16)
-#                         └► media (Rust : WebP, vidéo, PDF, Office)
-#
-# Aucun port publié sur l'hôte : Caddy joint la passerelle par le réseau
-# partagé « brainet-edge ».
-# Secrets internes (base, PostgREST, jetons) : générés sur le serveur au premier
-# démarrage (volume brainet-secrets), jamais dans Git ni le Docker Manager.
-# À saisir dans l'onglet Environnement : GH_TOKEN, ADMIN_BOOTSTRAP_PASSWORD
-# et, au besoin, les clés facultatives listées dans .env.example.
-# Mettre à jour : « Mettre à jour » le projet (re-clone la branche BRANCH).
-# =============================================================================
-
-x-api-env: &api-env
+# Brainet API (api.horyzonshq.tech). Voir infra/hostinger/README.md.
+# Code cloné par « src » ; services sur images officielles ; scripts dans infra/hostinger/run.
+x-env: &env
   NODE_ENV: production
   PORT: "5000"
   TRUST_PROXY_HOPS: "2"
@@ -38,7 +19,6 @@ x-api-env: &api-env
   CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${CLOUDFLARE_R2_SECRET_ACCESS_KEY:-}
   CLOUDFLARE_R2_BUCKET_NAME: ${CLOUDFLARE_R2_BUCKET_NAME:-}
   CLOUDFLARE_R2_PUBLIC_URL: ${CLOUDFLARE_R2_PUBLIC_URL:-}
-  # Sans R2 : fichiers gardés sur le disque du VPS (volume « uploads »), servis par /uploads.
   ALLOW_LOCAL_UPLOAD_FALLBACK: ${ALLOW_LOCAL_UPLOAD_FALLBACK:-true}
   PAYMENT_CHECKOUT_URL: ${PAYMENT_CHECKOUT_URL:-}
   PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
@@ -47,49 +27,32 @@ x-api-env: &api-env
   ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@horyzonshq.tech}
   ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
 
+x-node: &node
+  image: node:22-slim
+  working_dir: /src/repo/backend
+  environment: *env
+
 services:
-  # Clone la branche, prépare les scripts d'initialisation de la base.
   src:
     image: alpine/git:latest
     restart: "no"
-    environment:
-      GH_TOKEN: ${GH_TOKEN}
-      BRANCH: ${BRANCH:-Daven-backend}
-    volumes:
-      - src:/src
-      - dbinit:/dbinit
+    environment: { GH_TOKEN: "${GH_TOKEN}", BRANCH: "${BRANCH:-Daven-backend}" }
+    volumes: [src:/src, dbinit:/dbinit]
     entrypoint:
       - /bin/sh
       - -c
       - |
-        set -e
-        rm -rf /src/new
-        git clone --depth 1 -b "$$BRANCH" "https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Brainet.git" /src/new
-        rm -rf /src/new/.git /src/old
-        [ -d /src/repo ] && mv /src/repo /src/old
-        mv /src/new /src/repo && rm -rf /src/old
-        R=/src/repo
-        rm -f /dbinit/*
-        cp $$R/infra/db/init/00_roles.sql /dbinit/00_roles.sql
-        cp $$R/infra/db/init/01_authenticator.sh /dbinit/01_authenticator.sh
-        cp $$R/infra/db/init/10_base.sql /dbinit/10_base.sql
-        cp $$R/backend/src/config/referral_system.sql /dbinit/20_referral.sql
-        cp $$R/backend/supabase_schema.sql /dbinit/30_admin.sql
-        cp $$R/backend/migration_member_features.sql /dbinit/40_member.sql
-        cp $$R/infra/db/init/90_grants.sql /dbinit/90_grants.sql
-        chmod 755 /dbinit/01_authenticator.sh
-        echo "SOURCE_OK $$(date -u +%FT%TZ)"
+        set -e; rm -rf /src/new /src/old
+        git clone -q --depth 1 -b "$$BRANCH" "https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Brainet.git" /src/new
+        rm -rf /src/new/.git; [ -d /src/repo ] && mv /src/repo /src/old; mv /src/new /src/repo; rm -rf /src/old
+        sh /src/repo/infra/hostinger/run/prepare.sh
 
   secrets:
     image: alpine:3.20
     restart: "no"
-    volumes:
-      - src:/src:ro
-      - secrets:/run/brainet
-    entrypoint: ["/bin/sh", "-c", "apk add --no-cache openssl >/dev/null && sh /src/repo/infra/secrets/init.sh"]
-    depends_on:
-      src:
-        condition: service_completed_successfully
+    volumes: [src:/src:ro, secrets:/run/brainet]
+    entrypoint: ["/bin/sh", "-c", "apk add -q --no-cache openssl && sh /src/repo/infra/secrets/init.sh"]
+    depends_on: { src: { condition: service_completed_successfully } }
 
   db:
     image: postgres:16-alpine
@@ -99,137 +62,50 @@ services:
       POSTGRES_USER: brainet
       POSTGRES_PASSWORD_FILE: /run/brainet/postgres_password
       AUTHENTICATOR_PASSWORD_FILE: /run/brainet/authenticator_password
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - dbinit:/docker-entrypoint-initdb.d:ro
-      - secrets:/run/brainet:ro
-    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "effective_cache_size=2GB", "-c", "max_connections=100", "-c", "work_mem=8MB"]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U brainet -d brainet"]
-      interval: 10s
-      timeout: 5s
-      retries: 30
+    volumes: [pgdata:/var/lib/postgresql/data, dbinit:/docker-entrypoint-initdb.d:ro, secrets:/run/brainet:ro]
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "effective_cache_size=2GB", "-c", "work_mem=8MB"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U brainet -d brainet"], interval: 10s, timeout: 5s, retries: 30 }
     labels: [autoheal=true]
-    depends_on:
-      secrets:
-        condition: service_completed_successfully
+    depends_on: { secrets: { condition: service_completed_successfully } }
 
-  # À chaque déploiement : réapplique les scripts de schéma (idempotents) sur la base existante.
   migrate:
     image: postgres:16-alpine
     restart: "no"
-    environment:
-      PGHOST: db
-      POSTGRES_USER: brainet
-      POSTGRES_DB: brainet
-    volumes:
-      - dbinit:/docker-entrypoint-initdb.d:ro
-      - src:/src:ro
-      - secrets:/run/brainet:ro
+    environment: { PGHOST: db, POSTGRES_USER: brainet, POSTGRES_DB: brainet }
+    volumes: [dbinit:/docker-entrypoint-initdb.d:ro, src:/src:ro, secrets:/run/brainet:ro]
     entrypoint: ["/bin/sh", "/src/repo/infra/db/migrate.sh"]
-    depends_on:
-      db:
-        condition: service_healthy
+    depends_on: { db: { condition: service_healthy } }
 
-  # PostgREST (binaire officiel téléchargé une fois depuis GitHub, conservé dans un volume).
   rest:
     image: alpine:3.20
     restart: unless-stopped
-    environment:
-      PGRST_DB_SCHEMAS: public
-      PGRST_DB_ANON_ROLE: anon
-      PGRST_DB_POOL: "20"
-      PGRST_DB_CHANNEL_ENABLED: "true"
-      PGRST_VERSION: v12.2.3
-    volumes:
-      - src:/src:ro
-      - secrets:/run/brainet:ro
-      - pgrstbin:/opt/postgrest
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        set -e
-        if [ ! -x /opt/postgrest/$$PGRST_VERSION/postgrest ]; then
-          mkdir -p /opt/postgrest/$$PGRST_VERSION && cd /opt/postgrest/$$PGRST_VERSION
-          wget -q "https://github.com/PostgREST/postgrest/releases/download/$$PGRST_VERSION/postgrest-$$PGRST_VERSION-linux-static-x64.tar.xz" -O p.tar.xz
-          tar -xJf p.tar.xz && rm p.tar.xz
-        fi
-        export PATH="/opt/postgrest/$$PGRST_VERSION:$$PATH"
-        exec sh /src/repo/infra/rest/start.sh
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
+    environment: { PGRST_DB_SCHEMAS: public, PGRST_DB_ANON_ROLE: anon, PGRST_DB_POOL: "20", PGRST_DB_CHANNEL_ENABLED: "true" }
+    volumes: [src:/src:ro, secrets:/run/brainet:ro, pgrstbin:/opt/postgrest]
+    entrypoint: ["/bin/sh", "/src/repo/infra/hostinger/run/rest.sh"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
 
-  # supabase-js appelle <url>/rest/v1/… : ce relais interne retire le préfixe.
   restproxy:
     image: caddy:2-alpine
     restart: unless-stopped
-    environment:
-      CADDYFILE: |
-        {
-          admin off
-          auto_https off
-        }
-        :8000 {
-          handle_path /rest/v1/* {
-            reverse_proxy rest:3000
-          }
-          respond 404
-        }
-    entrypoint: ["/bin/sh", "-c", "printf '%s\\n' \"$$CADDYFILE\" > /etc/caddy/Caddyfile && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"]
+    # supabase-js appelle /rest/v1/… : on retire le préfixe avant PostgREST.
+    entrypoint: ["/bin/sh", "-c", "printf ':8000 {\\n handle_path /rest/v1/* {\\n  reverse_proxy rest:3000\\n }\\n}\\n' > /tmp/C && exec caddy run --adapter caddyfile --config /tmp/C"]
     depends_on: [rest]
 
-  # media-service Rust : compilé au premier démarrage (cache dans un volume), puis lancé.
   media:
     image: rust:1-slim-bookworm
     restart: unless-stopped
-    environment:
-      PORT: "8090"
-      MAX_BODY_MB: "200"
-      CARGO_TARGET_DIR: /cache/target
-      CARGO_HOME: /cache/cargo
-      WATERMARK_LOGO_PATH: /src/repo/media-service/assets/logo_new.png
-    volumes:
-      - src:/src:ro
-      - mediacache:/cache
+    environment: { PORT: "8090", MAX_BODY_MB: "200", CARGO_TARGET_DIR: /cache/target, CARGO_HOME: /cache/cargo, WATERMARK_LOGO_PATH: /src/repo/media-service/assets/logo_new.png }
+    volumes: [src:/src:ro, mediacache:/cache]
     tmpfs: [/tmp]
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        set -e
-        if ! command -v ffmpeg >/dev/null; then
-          apt-get update -qq && apt-get install -y -qq --no-install-recommends ffmpeg ghostscript fonts-dejavu-core ca-certificates >/dev/null
-        fi
-        cd /src/repo/media-service
-        cargo build --release --locked 2>&1 | tail -n 3
-        exec /cache/target/release/media-service
-    depends_on:
-      src:
-        condition: service_completed_successfully
+    entrypoint: ["/bin/sh", "/src/repo/infra/hostinger/run/media.sh"]
+    depends_on: { src: { condition: service_completed_successfully } }
 
   api:
-    image: node:22-slim
+    <<: *node
     restart: unless-stopped
-    working_dir: /src/repo/backend
-    environment: *api-env
-    volumes:
-      - src:/src
-      - uploads:/src/repo/backend/public/uploads
-      - secrets:/run/brainet:ro
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        set -e
-        npm install --omit=dev --no-audit --no-fund --loglevel=error
-        exec sh docker-entrypoint.sh node src/server.js
-    depends_on:
-      restproxy:
-        condition: service_started
-      media:
-        condition: service_started
+    volumes: [src:/src, uploads:/src/repo/backend/public/uploads, secrets:/run/brainet:ro]
+    entrypoint: ["/bin/sh", "/src/repo/infra/hostinger/run/api.sh"]
+    depends_on: [restproxy, media]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
@@ -238,115 +114,51 @@ services:
       start_period: 180s
     labels: [autoheal=true]
 
-  # Crée / met à jour le premier super-administrateur (si ADMIN_BOOTSTRAP_PASSWORD est renseigné).
   seed-admin:
-    image: node:22-slim
+    <<: *node
     restart: "no"
-    working_dir: /src/repo/backend
-    environment: *api-env
-    volumes:
-      - src:/src:ro
-      - secrets:/run/brainet:ro
-    entrypoint: ["/bin/sh", "-c", "if [ -n \"$$ADMIN_BOOTSTRAP_PASSWORD\" ]; then exec sh docker-entrypoint.sh node seed-admin.js; else echo 'ADMIN_BOOTSTRAP_PASSWORD vide : aucun admin créé'; fi"]
-    depends_on:
-      api:
-        condition: service_healthy
+    volumes: [src:/src:ro, secrets:/run/brainet:ro]
+    entrypoint: ["/bin/sh", "-c", "[ -z \"$$ADMIN_BOOTSTRAP_PASSWORD\" ] && echo 'Pas de ADMIN_BOOTSTRAP_PASSWORD' || exec sh docker-entrypoint.sh node seed-admin.js"]
+    depends_on: { api: { condition: service_healthy } }
 
   maintenance:
-    image: node:22-slim
+    <<: *node
     restart: unless-stopped
-    working_dir: /src/repo/backend
-    environment: *api-env
-    volumes:
-      - src:/src:ro
-      - secrets:/run/brainet:ro
-    entrypoint: ["/bin/sh", "-c", "exec sh docker-entrypoint.sh node workers/memberMaintenanceWorker.js"]
-    depends_on:
-      api:
-        condition: service_healthy
+    volumes: [src:/src:ro, secrets:/run/brainet:ro]
+    entrypoint: ["sh", "docker-entrypoint.sh", "node", "workers/memberMaintenanceWorker.js"]
+    depends_on: { api: { condition: service_healthy } }
 
   gateway:
     image: golang:1.23-alpine
     restart: unless-stopped
     working_dir: /src/repo/gateway
-    environment:
-      PORT: "8080"
-      CORE_API_URL: http://api:5000
-      MEDIA_SERVICE_URL: http://media:8090
-      MEDIA_PUBLIC: "false"
-      SIGNUPS_POLL_MS: "2000"
-      RATE_LIMIT_RPS: ${RATE_LIMIT_RPS:-20}
-      RATE_LIMIT_BURST: ${RATE_LIMIT_BURST:-60}
-      CGO_ENABLED: "0"
-      GOCACHE: /cache/go-build
-      GOFLAGS: -buildvcs=false
-    volumes:
-      - src:/src:ro
-      - gocache:/cache
-    entrypoint: ["/bin/sh", "-c", "go build -o /tmp/gateway ./cmd/gateway && exec /tmp/gateway"]
-    depends_on:
-      api:
-        condition: service_healthy
+    environment: { PORT: "8080", CORE_API_URL: "http://api:5000", MEDIA_SERVICE_URL: "http://media:8090", MEDIA_PUBLIC: "false", RATE_LIMIT_RPS: "${RATE_LIMIT_RPS:-20}", RATE_LIMIT_BURST: "${RATE_LIMIT_BURST:-60}", CGO_ENABLED: "0", GOCACHE: /cache/b, GOFLAGS: -buildvcs=false }
+    volumes: [src:/src:ro, gocache:/cache]
+    entrypoint: ["/bin/sh", "-c", "go build -o /tmp/gw ./cmd/gateway && exec /tmp/gw"]
+    depends_on: { api: { condition: service_healthy } }
     networks: [default, edge]
 
-  # Sauvegarde chaque nuit (02:30 UTC) de la base et des fichiers, 14 jours conservés (volume « backups »).
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
-    environment:
-      PGHOST: db
-      PGUSER: brainet
-      PGDATABASE: brainet
-      KEEP_DAYS: "14"
-    volumes:
-      - backups:/backups
-      - uploads:/uploads:ro
-      - secrets:/run/brainet:ro
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        export PGPASSWORD="$$(cat /run/brainet/postgres_password)"
-        echo "Sauvegardes : tous les jours à 02:30 (UTC), conservation $$KEEP_DAYS jours"
-        while true; do
-          if [ "$$(date +%H%M)" = "0230" ] || [ ! -f /backups/.premiere ]; then
-            stamp=$$(date +%Y-%m-%d_%H%M)
-            if pg_dump -Fc -f /backups/brainet_$$stamp.dump; then
-              tar -czf /backups/uploads_$$stamp.tar.gz -C /uploads . 2>/dev/null || true
-              touch /backups/.premiere
-              echo "Sauvegarde OK : brainet_$$stamp.dump"
-            else
-              echo "ÉCHEC de la sauvegarde $$stamp"
-            fi
-            find /backups -name 'brainet_*.dump' -mtime +$$KEEP_DAYS -delete
-            find /backups -name 'uploads_*.tar.gz' -mtime +$$KEEP_DAYS -delete
-            sleep 61
-          fi
-          sleep 30
-        done
-    depends_on:
-      db:
-        condition: service_healthy
+    environment: { PGHOST: db, PGUSER: brainet, PGDATABASE: brainet, KEEP_DAYS: "14" }
+    volumes: [backups:/backups, uploads:/uploads:ro, secrets:/run/brainet:ro, src:/src:ro]
+    entrypoint: ["/bin/sh", "/src/repo/infra/hostinger/run/backup.sh"]
+    depends_on: { db: { condition: service_healthy } }
 
-  # Redémarre automatiquement un service devenu « unhealthy ».
   autoheal:
     image: willfarrell/autoheal:latest
     restart: unless-stopped
-    environment:
-      AUTOHEAL_CONTAINER_LABEL: autoheal
-      AUTOHEAL_INTERVAL: "30"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+    environment: { AUTOHEAL_CONTAINER_LABEL: autoheal, AUTOHEAL_INTERVAL: "30" }
+    volumes: [/var/run/docker.sock:/var/run/docker.sock]
 
 networks:
-  edge:
-    name: brainet-edge
+  edge: { name: brainet-edge }
 
 volumes:
   src:
   dbinit:
-  secrets:
-    name: brainet-secrets
+  secrets: { name: brainet-secrets }
   pgdata:
   uploads:
   backups:

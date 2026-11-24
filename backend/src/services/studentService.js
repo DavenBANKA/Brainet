@@ -560,7 +560,7 @@ export const studentService = {
 
     const { data: studs, error: se } = await supabase
       .from('students')
-      .select('id, uid, first_name, last_name, email, avatar_url')
+      .select('id, uid, first_name, last_name, avatar_url, settings, is_verified')
       .in('id', ids);
 
     if (se) throw se;
@@ -578,7 +578,8 @@ export const studentService = {
       student_pk: s.id,
       first_name: s.first_name,
       last_name: s.last_name,
-      email: s.email,
+      username: s.settings?.username || null,
+      is_verified: Boolean(s.is_verified),
       avatar_url: s.avatar_url,
       is_admin: !!(effectiveCreatorPk && String(effectiveCreatorPk) === String(s.id))
     }));

@@ -226,3 +226,23 @@ CREATE TABLE IF NOT EXISTS public.member_email_verifications (
 );
 ALTER TABLE public.students ADD COLUMN IF NOT EXISTS email_verified_at timestamptz;
 ALTER TABLE public.students ADD COLUMN IF NOT EXISTS auth_provider text;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- 10. Journal de sécurité (connexions, mots de passe, e-mail, sessions…)
+--     Conservation : 90 jours (purge par le worker de maintenance).
+-- ─────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS security_events (
+  id bigserial PRIMARY KEY,
+  event_type text NOT NULL,
+  success boolean NOT NULL,
+  status_code integer,
+  member_id text,
+  email text,
+  ip text,
+  user_agent text,
+  country text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_security_events_created ON security_events (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_security_events_member ON security_events (member_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_security_events_ip ON security_events (ip, created_at DESC);

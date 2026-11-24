@@ -15,6 +15,7 @@ x-env: &env
   MAIL_FROM: ${MAIL_FROM:-Brainet <noreply@horyzonshq.tech>}
   MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
   SUPPORT_EMAIL: ${SUPPORT_EMAIL:-support@horyzonshq.tech}
+  SECURITY_ALERT_EMAIL: ${SECURITY_ALERT_EMAIL:-}
   SMTP_HOST: ${SMTP_HOST:-smtp.hostinger.com}
   SMTP_PORT: ${SMTP_PORT:-465}
   SMTP_USER: ${SMTP_USER:-}
@@ -151,7 +152,7 @@ services:
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
-    environment: { PGHOST: db, PGUSER: brainet, PGDATABASE: brainet, KEEP_DAYS: "14" }
+    environment: { PGHOST: db, PGUSER: brainet, PGDATABASE: brainet, KEEP_DAYS: "14", CLOUDFLARE_R2_ENDPOINT: "${CLOUDFLARE_R2_ENDPOINT:-}", BACKUP_R2_BUCKET: "${BACKUP_R2_BUCKET:-}", BACKUP_R2_ACCESS_KEY_ID: "${BACKUP_R2_ACCESS_KEY_ID:-}", BACKUP_R2_SECRET_ACCESS_KEY: "${BACKUP_R2_SECRET_ACCESS_KEY:-}", BACKUP_ENCRYPTION_PASSPHRASE: "${BACKUP_ENCRYPTION_PASSPHRASE:-}", BACKUP_HEARTBEAT_URL: "${BACKUP_HEARTBEAT_URL:-}" }
     volumes: [backups:/backups, uploads:/uploads:ro, secrets:/run/brainet:ro, src:/src:ro]
     entrypoint: ["/bin/sh", "/src/repo/infra/hostinger/run/backup.sh"]
     depends_on: { db: { condition: service_healthy } }

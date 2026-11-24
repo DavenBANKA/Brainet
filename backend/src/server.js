@@ -56,7 +56,9 @@ app.use(express.urlencoded({ extended: true, limit: JSON_BODY_LIMIT }));
 import { cloudflareClientIp } from './platform/clientIp.js';
 import { turnstileGuard } from './platform/turnstile.js';
 import { attemptLimiter } from './platform/attemptLimiter.js';
+import { securityLog } from './platform/securityLog.js';
 app.use(cloudflareClientIp);
+app.use(securityLog);
 app.use(attemptLimiter);
 app.use(turnstileGuard);
 

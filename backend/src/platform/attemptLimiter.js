@@ -27,6 +27,8 @@ function count(key, windowMs) {
 /** Règles : [méthode+chemin] → limites. */
 const RULES = {
   'POST /api/auth/login': { windowMs: 15 * 60e3, perIp: 30, perAccount: 8 },
+  'POST /api/auth/unified-login': { windowMs: 15 * 60e3, perIp: 30, perAccount: 8 },
+  'POST /api/auth/validate-code': { windowMs: 15 * 60e3, perIp: 20 },
   'POST /api/organization/login': { windowMs: 15 * 60e3, perIp: 30, perAccount: 8 },
   'POST /api/auth/firebase': { windowMs: 15 * 60e3, perIp: 40 },
   'POST /api/auth/google': { windowMs: 15 * 60e3, perIp: 40 },

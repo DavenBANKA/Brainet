@@ -1,0 +1,247 @@
+# =============================================================================
+# Brainet — API de production sur le VPS Hostinger (api.horyzonshq.tech)
+# =============================================================================
+# Projet Docker « brainet-api » (Docker Manager Hostinger). Les images sont
+# construites directement depuis la branche du dépôt GitHub.
+#
+#   Internet ─► Caddy (projet brainet-admin, HTTPS) ─► gateway (anti-abus)
+#            ─► api (Node) ─► rest (PostgREST) ─► db (PostgreSQL 16)
+#                         └► media (Rust : WebP, vidéo, PDF, Office)
+#
+# Aucun port n'est publié sur l'hôte : seul Caddy, via le réseau partagé
+# « brainet-edge », joint la passerelle. Les secrets viennent de l'onglet
+# « Environnement » du projet (voir .env.example à côté de ce fichier).
+# =============================================================================
+
+x-repo: &repo "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}"
+
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: "5000"
+  TRUST_PROXY_HOPS: "2"
+  SUPABASE_URL: http://restproxy:8000
+  SUPABASE_KEY: ${SERVICE_ROLE_KEY}
+  SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+  JWT_SECRET: ${JWT_SECRET}
+  MEDIA_SERVICE_URL: http://media:8090
+  CORS_ORIGINS: ${CORS_ORIGINS}
+  PUBLIC_SITE_URL: ${PUBLIC_SITE_URL}
+  PUBLIC_API_BASE: https://api.horyzonshq.tech
+  ADMIN_CONSOLE_URL: ${ADMIN_CONSOLE_URL}
+  ADMIN_MFA_REQUIRED: ${ADMIN_MFA_REQUIRED:-false}
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
+  MAIL_FROM: ${MAIL_FROM:-}
+  FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
+  CLOUDFLARE_R2_ENDPOINT: ${CLOUDFLARE_R2_ENDPOINT:-}
+  CLOUDFLARE_R2_ACCESS_KEY_ID: ${CLOUDFLARE_R2_ACCESS_KEY_ID:-}
+  CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${CLOUDFLARE_R2_SECRET_ACCESS_KEY:-}
+  CLOUDFLARE_R2_BUCKET_NAME: ${CLOUDFLARE_R2_BUCKET_NAME:-}
+  CLOUDFLARE_R2_PUBLIC_URL: ${CLOUDFLARE_R2_PUBLIC_URL:-}
+  # Sans R2 : fichiers gardés sur le disque du VPS (volume « uploads »), servis par /uploads.
+  ALLOW_LOCAL_UPLOAD_FALLBACK: ${ALLOW_LOCAL_UPLOAD_FALLBACK:-true}
+  PAYMENT_CHECKOUT_URL: ${PAYMENT_CHECKOUT_URL:-}
+  PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+  ACCOUNT_DELETION_GRACE_DAYS: ${ACCOUNT_DELETION_GRACE_DAYS:-30}
+  ADMIN_BOOTSTRAP_NAME: ${ADMIN_BOOTSTRAP_NAME:-Administrateur Brainet}
+  ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL}
+  ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD}
+
+services:
+  db:
+    build:
+      context: *repo
+      dockerfile: infra/db/Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: brainet
+      POSTGRES_USER: brainet
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      AUTHENTICATOR_PASSWORD: ${AUTHENTICATOR_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "effective_cache_size=2GB", "-c", "max_connections=100", "-c", "work_mem=8MB"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brainet -d brainet"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    labels: [autoheal=true]
+
+  # À chaque déploiement : réapplique les scripts de schéma (idempotents) sur la base existante.
+  migrate:
+    build:
+      context: *repo
+      dockerfile: infra/db/Dockerfile
+    restart: "no"
+    environment:
+      PGHOST: db
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: brainet
+      POSTGRES_DB: brainet
+    entrypoint: ["brainet-migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  rest:
+    image: postgrest/postgrest:v12.2.3
+    restart: unless-stopped
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${AUTHENTICATOR_PASSWORD}@db:5432/brainet
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${PGRST_JWT_SECRET}
+      PGRST_DB_POOL: "20"
+      PGRST_DB_CHANNEL_ENABLED: "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # supabase-js appelle <url>/rest/v1/… : ce relais interne retire le préfixe.
+  restproxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      CADDYFILE: |
+        {
+          admin off
+          auto_https off
+        }
+        :8000 {
+          handle_path /rest/v1/* {
+            reverse_proxy rest:3000
+          }
+          respond 404
+        }
+    entrypoint: ["/bin/sh", "-c", "printf '%s\\n' \"$$CADDYFILE\" > /etc/caddy/Caddyfile && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"]
+    depends_on: [rest]
+
+  media:
+    build:
+      context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:media-service"
+    restart: unless-stopped
+    environment:
+      PORT: "8090"
+      MAX_BODY_MB: "200"
+    tmpfs: [/tmp]
+
+  api:
+    build:
+      context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:backend"
+    image: brainet-api:latest
+    restart: unless-stopped
+    environment: *api-env
+    volumes:
+      - uploads:/app/public/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      restproxy:
+        condition: service_started
+      media:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels: [autoheal=true]
+
+  # Crée / met à jour le premier super-administrateur, puis s'arrête.
+  seed-admin:
+    build:
+      context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:backend"
+    image: brainet-api:latest
+    restart: "no"
+    environment: *api-env
+    command: ["node", "seed-admin.js"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  maintenance:
+    build:
+      context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:backend"
+    image: brainet-api:latest
+    restart: unless-stopped
+    environment: *api-env
+    command: ["node", "workers/memberMaintenanceWorker.js"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: "https://x-access-token:${GH_TOKEN}@github.com/DavenBANKA/Brainet.git#${BRANCH:-Daven-backend}:gateway"
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      CORE_API_URL: http://api:5000
+      MEDIA_SERVICE_URL: http://media:8090
+      MEDIA_PUBLIC: "false"
+      SIGNUPS_POLL_MS: "2000"
+      RATE_LIMIT_RPS: ${RATE_LIMIT_RPS:-20}
+      RATE_LIMIT_BURST: ${RATE_LIMIT_BURST:-60}
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [default, edge]
+
+  # Sauvegarde de la base chaque nuit (02:30), 14 jours conservés dans le volume « backups ».
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: brainet
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: brainet
+      KEEP_DAYS: "14"
+    volumes:
+      - backups:/backups
+      - uploads:/uploads:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        echo "Sauvegardes : tous les jours à 02:30 (UTC), conservation $$KEEP_DAYS jours"
+        while true; do
+          now=$$(date +%H%M)
+          if [ "$$now" = "0230" ] || [ ! -f /backups/.premiere ]; then
+            stamp=$$(date +%Y-%m-%d_%H%M)
+            if pg_dump -Fc -f /backups/brainet_$$stamp.dump; then
+              tar -czf /backups/uploads_$$stamp.tar.gz -C /uploads . 2>/dev/null || true
+              touch /backups/.premiere
+              echo "Sauvegarde OK : brainet_$$stamp.dump"
+            else
+              echo "ÉCHEC de la sauvegarde $$stamp"
+            fi
+            find /backups -name 'brainet_*.dump' -mtime +$$KEEP_DAYS -delete
+            find /backups -name 'uploads_*.tar.gz' -mtime +$$KEEP_DAYS -delete
+            sleep 61
+          fi
+          sleep 30
+        done
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Redémarre automatiquement un service devenu « unhealthy ».
+  autoheal:
+    image: willfarrell/autoheal:latest
+    restart: unless-stopped
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: autoheal
+      AUTOHEAL_INTERVAL: "30"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+networks:
+  edge:
+    name: brainet-edge
+
+volumes:
+  pgdata:
+  uploads:
+  backups:

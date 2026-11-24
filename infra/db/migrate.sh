@@ -1,6 +1,6 @@
 #!/bin/sh
 # Réapplique les scripts idempotents sur une base existante (après une mise à jour du code).
-# Usage (dans le conteneur db) : brainet-migrate
+# Usage : brainet-migrate (dans le conteneur db, ou service « migrate » avec PGHOST=db)
 set -e
 for f in /docker-entrypoint-initdb.d/10_base.sql /docker-entrypoint-initdb.d/20_referral.sql \
          /docker-entrypoint-initdb.d/30_admin.sql /docker-entrypoint-initdb.d/40_member.sql \

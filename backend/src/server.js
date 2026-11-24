@@ -13,7 +13,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Derrière la passerelle Go : faire confiance au proxy pour l'IP réelle.
-app.set('trust proxy', 1);
+// Nombre de relais devant l'API (Caddy + passerelle Go en production = 2).
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
 
 // En-têtes de sécurité. CSP désactivée ici (API) ; ressources cross-origin
 // autorisées pour que les médias (/uploads) se chargent depuis d'autres origines.

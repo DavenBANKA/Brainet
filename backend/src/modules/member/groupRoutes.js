@@ -53,9 +53,15 @@ router.post('/invite/:token/join', handler(async (req) => {
   if (!link || (link.expires_at && new Date(link.expires_at) < new Date())) throw httpError(410, 'Ce lien d’invitation a expiré.');
   const g = await loadGroup(link.group_id);
   if (g.archived_at) throw httpError(410, 'Ce groupe est archivé.');
-  const { role } = await roleIn(g, req.member);
-  if (!role) await addMember(g.id, req.member.id);
-  return { joined: true, group: groupOut(g, { myRole: role || 'member' }) };
+  const { role, status } = await roleIn(g, req.member);
+  if (role) return { joined: true, status: 'active', group: groupOut(g, { myRole: role }) };
+  // Adhésion « sur validation » : le lien crée une demande que l'administrateur accepte.
+  if (g.join_policy === 'approval') {
+    if (status !== 'pending') await addMember(g.id, req.member.id, 'member', 'pending');
+    return { joined: false, status: 'pending', group: groupOut(g, { myStatus: 'pending' }) };
+  }
+  await addMember(g.id, req.member.id);
+  return { joined: true, status: 'active', group: groupOut(g, { myRole: 'member' }) };
 }));
 
 router.get('/:id', handler(async (req) => {

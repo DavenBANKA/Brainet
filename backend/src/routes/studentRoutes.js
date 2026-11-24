@@ -23,6 +23,10 @@ async function assertGroupFeedAccess(groupId, studentId, { write = false } = {})
   const student = await findStudent(studentId);
   const { role } = await roleIn(group, student ? { id: String(student.id), keys: keysOf(student) } : null);
   if (!role) { const e = new Error('Réservé aux membres du groupe.'); e.status = 403; throw e; }
+  // Réglage « seuls les administrateurs écrivent » (who_can_post = admin).
+  if (write && group.who_can_post === 'admin' && !['owner', 'moderator'].includes(role)) {
+    const e = new Error('Seuls les administrateurs peuvent écrire dans cet espace.'); e.status = 403; throw e;
+  }
   return group;
 }
 

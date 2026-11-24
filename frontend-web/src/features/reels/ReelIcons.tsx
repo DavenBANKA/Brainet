@@ -1,3 +1,4 @@
+import { Captions, Ellipsis, Pause, Play, Plus, Volume2, VolumeX } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 /** Glyphes des Reels (« Icône up / down / pause / sound / cc / menu / plus » du Figma) : trait fin, cadre 22 px. */
@@ -22,28 +23,12 @@ function Glyph({ children, size = 22 }: { children: ReactNode; size?: number }) 
 
 export const UpGlyph = () => <Glyph><path d="M1 21 11 1l10 20" /></Glyph>
 export const DownGlyph = () => <Glyph><path d="M1 1l10 20L21 1" /></Glyph>
-export const PauseGlyph = () => <Glyph><path d="M3 1v20M15 1v20" /></Glyph>
-export const PlayGlyph = () => <Glyph><path d="M3 1.5v19L20 11z" /></Glyph>
-export const PlusGlyph = () => <Glyph><path d="M11 0v22M0 11h22" /></Glyph>
-export const SoundGlyph = () => (
-  <Glyph>
-    <path d="M1 7.5h4.5L11 2.5v17l-5.5-5H1z" />
-    <path d="M15 6.5a6.4 6.4 0 0 1 0 9" />
-  </Glyph>
-)
-export const MutedGlyph = () => (
-  <Glyph>
-    <path d="M1 7.5h4.5L11 2.5v17l-5.5-5H1z" />
-    <path d="m15 8 6 6m0-6-6 6" />
-  </Glyph>
-)
-export const CaptionsGlyph = () => (
-  <Glyph>
-    <path d="M9 1.5C4 4 4 18 9 20.5M19 1.5c-5 2.5-5 16.5 0 19" />
-  </Glyph>
-)
-export const MenuGlyph = () => (
-  <Glyph>
-    <path d="M3 1h1M10.5 1h1M18 1h1" strokeWidth={1.6} strokeLinecap="butt" />
-  </Glyph>
-)
+// Icônes Lucide (trait 1,75) : plus lisibles et cohérentes avec le reste de l’app.
+const L = { size: 22, strokeWidth: 1.75, 'aria-hidden': true } as const
+export const PauseGlyph = () => <Pause {...L} />
+export const PlayGlyph = () => <Play {...L} />
+export const PlusGlyph = () => <Plus {...L} />
+export const SoundGlyph = () => <Volume2 {...L} />
+export const MutedGlyph = () => <VolumeX {...L} />
+export const CaptionsGlyph = () => <Captions {...L} />
+export const MenuGlyph = () => <Ellipsis {...L} />

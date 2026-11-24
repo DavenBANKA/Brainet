@@ -37,6 +37,7 @@ export function ReelAction({ label, icon, count, pressed, onClick, ariaLabel, ha
       className={'bn-reel-action' + (count === undefined ? ' bn-reel-action--plain' : '') + (pressed ? ' is-on' : '')}
       aria-pressed={pressed}
       aria-label={ariaLabel ?? label}
+      title={label}
       aria-haspopup={hasPopup ? 'menu' : hasDialog ? 'dialog' : undefined}
       aria-expanded={hasPopup || hasDialog ? !!expanded : undefined}
       onClick={onClick}
@@ -44,7 +45,7 @@ export function ReelAction({ label, icon, count, pressed, onClick, ariaLabel, ha
       <span className="bn-reel-action__icon">
         {Glyph ? <Glyph size={22} viewBox="2 2 20 20" strokeWidth={1.4} fill={pressed && icon !== Repeat2 ? 'currentColor' : 'none'} aria-hidden="true" /> : <MenuGlyph />}
       </span>
-      <span className="bn-reel-action__label">{label}</span>
+      <span className="sr-only">{label}</span>
       {count !== undefined ? <TabularCount value={count} /> : null}
     </button>
   )
@@ -62,9 +63,10 @@ type ButtonProps = {
 /** « Brainet Reels / Bouton » 44 px : icône à 12 px, libellé 12/18 moyen à 42 px. */
 export function ReelButton({ icon, children, className, onClick, pressed, ariaLabel }: ButtonProps) {
   return (
-    <button type="button" className={'bn-reel-btn' + (icon ? ' bn-reel-btn--icon' : '') + (className ? ` ${className}` : '')} onClick={onClick} aria-pressed={pressed} aria-label={ariaLabel}>
+    // Bouton à icône : l’icône seule est affichée, le libellé reste lu par les lecteurs d’écran et en info-bulle.
+    <button type="button" className={'bn-reel-btn' + (icon ? ' bn-reel-btn--icon bn-reel-btn--icon-only' : '') + (className ? ` ${className}` : '')} onClick={onClick} aria-pressed={pressed} aria-label={ariaLabel ?? (icon && typeof children === 'string' ? children : undefined)} title={icon && typeof children === 'string' ? children : undefined}>
       {icon ? <span className="bn-reel-btn__icon">{icon}</span> : null}
-      <span className="bn-reel-btn__label">{children}</span>
+      <span className={icon ? 'sr-only' : 'bn-reel-btn__label'}>{children}</span>
     </button>
   )
 }

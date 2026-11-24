@@ -3,17 +3,15 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AppLayout } from '../../layout/AppLayout';
 import { Avatar } from '../../ui/Avatar';
 import { currentReel, reelTabs, type Reel, type ReelTab } from '../../data/reels';
-import { Bookmark, Heart, MessageCircle, Repeat2, Send } from 'lucide-react'
+import { Bookmark, Heart, MessageCircle, Repeat2, Send, ChevronDown, ChevronUp } from 'lucide-react'
 import { ReelAction, ReelButton } from '../../features/reels/ReelParts';
 import {
   CaptionsGlyph,
-  DownGlyph,
   MutedGlyph,
   PauseGlyph,
   PlayGlyph,
   PlusGlyph,
   SoundGlyph,
-  UpGlyph,
 } from '../../features/reels/ReelIcons';
 import { ReelCommentsPanel } from '../../features/reels/ReelComments';
 import { ReelSharePanel } from '../../features/reels/ReelShare';
@@ -281,13 +279,9 @@ export function Reels({
                     <img {...sized('/media/reels/prev-strip')} alt="" />
                   </div>
                 )}
-                <ReelButton
-                  icon={<UpGlyph />}
-                  className="bn-reel__nav bn-reel__nav--prev"
-                  onClick={prev}
-                >
-                  Précédent
-                </ReelButton>
+                <button type="button" className="bn-reel__nav bn-reel__nav--prev" onClick={prev} aria-label="Reel précédent" title="Reel précédent">
+                  <ChevronUp size={22} strokeWidth={2} aria-hidden="true" />
+                </button>
 
                 {!s.playing && !live ? (
                   <p className="bn-reel__status" aria-hidden="true">
@@ -402,13 +396,9 @@ export function Reels({
                     <img {...sized('/media/reels/next-strip')} alt="" />
                   </div>
                 )}
-                <ReelButton
-                  icon={<DownGlyph />}
-                  className="bn-reel__nav bn-reel__nav--next"
-                  onClick={next}
-                >
-                  Suivant
-                </ReelButton>
+                <button type="button" className="bn-reel__nav bn-reel__nav--next" onClick={next} aria-label="Reel suivant" title="Reel suivant">
+                  <ChevronDown size={22} strokeWidth={2} aria-hidden="true" />
+                </button>
               </section>
 
               {/* 1024 : auteur compact à gauche du lecteur */}

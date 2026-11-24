@@ -208,8 +208,8 @@ const q = (o: Record<string, string | number | undefined | null>) =>
     .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
     .join('&')
 
-export async function fetchFeed(opts: { profileUserId?: string; mediaType?: string; groupId?: string; limit?: number; offset?: number } = {}) {
-  const rows = await api<ApiPost[]>(`/social/feed?${q({ userId: myId(), userType: 'student', limit: opts.limit ?? 30, offset: opts.offset ?? 0, profileUserId: opts.profileUserId, mediaType: opts.mediaType, groupId: opts.groupId })}`)
+export async function fetchFeed(opts: { profileUserId?: string; mediaType?: string; groupId?: string; scope?: 'following'; limit?: number; offset?: number } = {}) {
+  const rows = await api<ApiPost[]>(`/social/feed?${q({ userId: myId(), userType: 'student', limit: opts.limit ?? 30, offset: opts.offset ?? 0, profileUserId: opts.profileUserId, mediaType: opts.mediaType, groupId: opts.groupId, scope: opts.scope })}`)
   return (rows || []).map(toPost)
 }
 

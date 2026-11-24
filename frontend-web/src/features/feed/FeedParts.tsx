@@ -1,6 +1,7 @@
 import { EyeOff, Flag, Link as LinkIcon, Share, UserMinus, Pencil, Trash2, Captions, Maximize, Play, Volume2, VolumeX } from 'lucide-react'
 import { Menu } from '../../ui/Menu'
 import { useUnread } from '../../lib/unread'
+import { FeedVideo } from './FeedVideo'
 import { Bell, Bookmark, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Send, Settings, BadgeCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -311,7 +312,7 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
           </>
         ) : post.media && live?.mediaKind === 'video' ? (
           <div className="bn-post__media">
-            <video src={mediaUrlOf(live)} poster={live.raw.cover_url || undefined} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', background: '#000' }} />
+            <FeedVideo src={mediaUrlOf(live)} poster={live.raw.cover_url || undefined} />
           </div>
         ) : post.media ? (
           <button type="button" className="bn-post__media" onClick={onOpenMedia ?? openDetail} aria-label={`Ouvrir la photo : ${post.media.alt}`}>

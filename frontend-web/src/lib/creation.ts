@@ -7,7 +7,7 @@ import { createPost, uploadFile } from './brainet'
 import { invalidate } from './useApi'
 
 export type Picked = { id: string; file: File; url: string; kind: 'image' | 'video' }
-export type LiveDraft = { kind: 'publication' | 'memo' | 'reel' | 'moment'; text: string; location?: string }
+export type LiveDraft = { kind: 'publication' | 'memo' | 'reel' | 'moment'; text: string; location?: string; mentions?: string[]; hashtags?: string[]; collaborators?: { id: string; name: string; handle: string }[] }
 
 let picked: Picked[] = []
 let draft: LiveDraft | null = null
@@ -38,6 +38,19 @@ export function usePicked(): Picked[] {
 export function setLiveDraft(d: LiveDraft) {
   draft = d
 }
+
+/** Met à jour le brouillon en gardant le reste (texte, lieu, mentions…), même en changeant de page. */
+export function patchLiveDraft(p: Partial<LiveDraft>) {
+  draft = { kind: 'publication', text: '', ...(draft || {}), ...p }
+}
+
+/** Ajoute des mots (@pseudo, #hashtag) à la fin de la légende s'ils n'y sont pas déjà. */
+export function appendToDraftText(words: string[]) {
+  const text = draft?.text || ''
+  const add = words.filter((w) => w && !new RegExp(`(^|\\s)${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'i').test(text))
+  if (!add.length) return
+  patchLiveDraft({ text: (text.trimEnd() + (text.trim() ? ' ' : '') + add.join(' ')).slice(0, 2200) })
+}
 export function getLiveDraft() {
   return draft
 }
@@ -63,7 +76,10 @@ export async function publishLiveDraft(onProgress: (p: number, step: string) => 
     mediaType,
     mediaUrl: urls.length > 1 ? JSON.stringify(urls) : urls[0] || null,
     location: d.location,
-    extra: d.kind === 'moment' ? { expiresAt: new Date(Date.now() + 24 * 3600e3).toISOString() } : d.kind === 'memo' ? { memo: true } : undefined,
+    extra: {
+      ...(d.kind === 'moment' ? { expiresAt: new Date(Date.now() + 24 * 3600e3).toISOString() } : d.kind === 'memo' ? { memo: true } : {}),
+      ...(d.collaborators?.length ? { collaborators: d.collaborators.map((c) => c.id) } : {}),
+    },
   })
   onProgress(100, 'Terminé')
   draft = null

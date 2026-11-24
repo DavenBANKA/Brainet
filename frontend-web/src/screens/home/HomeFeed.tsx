@@ -88,12 +88,18 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
   const preview = location.pathname.startsWith('/screen')
   const booting = useFirstImages(declared || !preview ? [] : feedImages)
   const [tab, setTab] = useState<FeedTab>('Pour vous')
-  const feed = useApi<FeedPost[]>(preview ? null : `feed:${tab}`, () => fetchFeed({ mediaType: tab === 'Combinés' ? 'combined' : undefined }), 20_000)
-  const livePosts = (feed.data || []).filter((p) => tab !== 'Abonnements' || p.raw.is_following || p.mine)
+  const feed = useApi<FeedPost[]>(preview ? null : `feed:${tab}`, () => fetchFeed(tab === 'Combinés' ? { mediaType: 'combined' } : tab === 'Abonnements' ? { scope: 'following' } : {}), 20_000)
+  const livePosts = feed.data || []
   const liveState = preview ? undefined : feed.loading ? 'chargement' : feed.error ? (navigator.onLine ? 'erreur' : 'hors-connexion') : !livePosts.length ? 'vide' : undefined
   const st = declared ?? (booting ? 'chargement' : liveState)
   const onFeed = initialOverlay === 'none' && variant === 'default'
-  const panel = st && onFeed ? feedPanels[st] : undefined
+  const panel = st && onFeed
+    ? st === 'vide' && !preview && tab === 'Abonnements'
+      ? { title: 'Rien de nouveau chez vos abonnements', text: 'Les publications des comptes que vous suivez apparaîtront ici.', actions: [{ label: 'Trouver des personnes', w: 202, to: '/explore' }] }
+      : st === 'vide' && !preview && tab === 'Combinés'
+        ? { title: 'Aucun Combiné pour le moment', text: 'Les Combinés publiés par la communauté apparaîtront ici.', actions: [{ label: 'Créer un Combiné', w: 180, to: '/combine' }] }
+        : feedPanels[st]
+    : undefined
   const video = st === 'video-chargement' ? 'loading' : st === 'video-indisponible' ? 'unavailable' : undefined
   const [overlay, setOverlay] = useState<HomeOverlay>(initialOverlay)
   const [menuPost, setMenuPost] = useState(preview ? feedPosts[0].id : '')

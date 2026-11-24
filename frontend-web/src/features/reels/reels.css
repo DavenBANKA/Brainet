@@ -175,9 +175,28 @@
 
 .bn-reel__nav {
   position: absolute;
-  top: 12px;
-  left: -144px;
-  width: 144px;
+  top: calc(80px + var(--reel-h) / 2 - 52px);
+  left: -68px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--etat-selection);
+  border-radius: 50%;
+  background: var(--surface-fond);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.bn-reel__nav:hover {
+  background: var(--etat-selection);
+}
+.bn-reel__nav:active {
+  transform: scale(0.94);
+}
+.bn-reel__nav:focus-visible {
+  outline: 2px solid var(--texte-principal);
+  outline-offset: 2px;
 }
 
 .bn-reels .bn-reel__nav {
@@ -185,7 +204,7 @@
 }
 
 .bn-reel__nav--next {
-  top: calc(104px + var(--reel-h));
+  top: calc(80px + var(--reel-h) / 2 + 8px);
 }
 
 .bn-reel__media {
@@ -952,7 +971,7 @@
 }
 
 .bn-reel.has-panel .bn-reel__nav {
-  left: -120px;
+  left: -60px;
 }
 
 @media (max-width: 899px) {
@@ -1913,3 +1932,23 @@
   clip-path: inset(0 round 16px);
 }
 .bn-reel-comment__options { position: absolute; z-index: 30; top: 28px; right: 0; min-width: 220px; }
+
+/* Boutons à icône seule (lecture, son, sous-titres) */
+.bn-reel-btn--icon-only {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+/* Actions du Reel : icône + nombre, sans libellé (libellé en info-bulle et pour les lecteurs d’écran). */
+.bn-reel-action {
+  height: 60px;
+}
+.bn-reel-action .bn-reel-count {
+  top: 32px;
+}
+.bn-reel-action--plain {
+  height: 44px;
+}

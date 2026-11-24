@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { finalizePending, setPending } from '../../lib/publish'
-import { addFiles, isLive, publishLiveDraft, removePicked, setLiveDraft, usePicked, getLiveDraft, type Picked } from '../../lib/creation'
+import { addFiles, appendToDraftText, isLive, patchLiveDraft, publishLiveDraft, removePicked, setLiveDraft, usePicked, getLiveDraft, type LiveDraft, type Picked } from '../../lib/creation'
+import { searchUsers } from '../../lib/brainet'
+import { useApi } from '../../lib/useApi'
 import { currentUser, avatarSrc } from '../../data/people'
 import { toast } from '../../lib/store'
-import { AtSign, BadgeCheck, Heart, MessageCircle, Share2, Upload, UserMinus, Blocks, CircleDashed, Clapperboard, GripVertical, Hash, Image, ImagePlus, Locate, MapPin, Move, Play, SlidersHorizontal, Sparkles, Users, X, ZoomIn } from 'lucide-react'
+import { ChevronLeft, ChevronRight, AtSign, BadgeCheck, Heart, MessageCircle, Share2, Upload, UserMinus, Blocks, CircleDashed, Clapperboard, GripVertical, Hash, Image, ImagePlus, Locate, MapPin, Move, Play, SlidersHorizontal, Sparkles, Users, X, ZoomIn } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CreateField, CreateOption, CreateShell, CreateStatePanel, CreateToolbar, Glyph, type CreateStatus } from '../../features/create/CreateShell'
 import { statusOf } from '../../features/create/createStatus'
@@ -226,18 +228,37 @@ export function Author() {
   )
 }
 
+/** Texte de légende conservé dans le brouillon (survit aux pages Mentions, Hashtags, Lieu…). */
+function useDraftText(kind: LiveDraft['kind'], live: boolean, demo: string) {
+  const [text, setTextState] = useState(() => {
+    if (!live) return demo
+    const d = getLiveDraft()
+    return d && d.kind === kind ? d.text : ''
+  })
+  useEffect(() => {
+    if (!live) return
+    const d = getLiveDraft()
+    if (!d || d.kind !== kind) setLiveDraft({ kind, text: '' })
+  }, [live, kind])
+  const setText = (v: string) => {
+    setTextState(v)
+    if (live) patchLiveDraft({ kind, text: v })
+  }
+  return [text, setText] as const
+}
+
 /** W-063 — Rédaction. */
 function Compose({ state }: { state?: string }) {
   const navigate = useNavigate()
   const live = isLive() && !state
   const picked = usePicked()
-  const [text, setText] = useState(live ? getLiveDraft()?.text || '' : state === 'legende-vide' ? '' : 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
+  const [text, setText] = useDraftText('publication', live, state === 'legende-vide' ? '' : 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
   const [index, setIndex] = useState(live ? 0 : 1)
   const total = live ? picked.length : 5
   const publish = () => {
     if (!live) return (setPending({ kind: 'publication', text, media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))
     if (!text.trim() && !picked.length) return toast('Ajoutez un texte ou un média')
-    setLiveDraft({ kind: 'publication', text: text.trim(), location: getLiveDraft()?.location })
+    patchLiveDraft({ kind: 'publication', text: text.trim() })
     navigate('/creer/envoi')
   }
   return (
@@ -251,9 +272,9 @@ function Compose({ state }: { state?: string }) {
           )}
           {total > 1 || !live ? (
             <div className="bn-create-pager">
-              <button type="button" onClick={() => setIndex((i) => Math.max(0, i - 1))}>← Précédent</button>
+              <button type="button" className="bn-create-pager__nav" onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0} aria-label="Média précédent" title="Média précédent"><ChevronLeft size={20} aria-hidden="true" /></button>
               <span aria-live="polite">{index + 1} sur {total}</span>
-              <button type="button" onClick={() => setIndex((i) => Math.min(total - 1, i + 1))}>Suivant →</button>
+              <button type="button" className="bn-create-pager__nav" onClick={() => setIndex((i) => Math.min(total - 1, i + 1))} disabled={index >= total - 1} aria-label="Média suivant" title="Média suivant"><ChevronRight size={20} aria-hidden="true" /></button>
             </div>
           ) : null}
         </div>
@@ -295,8 +316,93 @@ function useToggle(initial: string[]) {
   return [picked, (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])), setPicked] as const
 }
 
+
+/* ───────── Options réelles (mentions, hashtags, lieu, collaborateurs) : écrivent dans le brouillon ───────── */
+
+function usePeopleSearch(query: string) {
+  const [term, setTerm] = useState('')
+  useEffect(() => { const t = window.setTimeout(() => setTerm(query.trim().replace(/^@/, '')), 300); return () => window.clearTimeout(t) }, [query])
+  return useApi(term.length >= 2 ? `create-people:${term}` : null, () => searchUsers(term))
+}
+
+function LiveDone({ title, children, onDone }: { title: string; children: React.ReactNode; onDone: () => void }) {
+  const navigate = useNavigate()
+  return (
+    <CreateShell title={title} action="Terminer" onAction={() => { onDone(); navigate(-1) }} bodyClassName="bn-create-centered">
+      <div className="bn-create-centered__main">
+        <h2>{title}</h2>
+        {children}
+      </div>
+    </CreateShell>
+  )
+}
+
+function LiveMentions() {
+  const [query, setQuery] = useState('')
+  const people = usePeopleSearch(query)
+  const [picked, setPicked] = useState<{ id: string; handle: string; name: string }[]>([])
+  const toggle = (p: { id: string; handle: string; name: string }) => setPicked((l) => (l.some((x) => x.id === p.id) ? l.filter((x) => x.id !== p.id) : [...l, p]))
+  return (
+    <LiveDone title="Mentionner des personnes" onDone={() => appendToDraftText(picked.map((p) => `@${p.handle}`))}>
+      <CreateField label="Rechercher une personne" placeholder="Nom ou @pseudo" value={query} onChange={setQuery} />
+      {query.trim().length < 2 ? <p className="bn-create-note">Saisissez au moins 2 lettres.</p> : people.loading ? <p className="bn-create-note">Recherche…</p> : !people.data?.length ? <p className="bn-create-note">Aucune personne trouvée.</p> : null}
+      {(people.data || []).map((p) => <CreateOption key={p.id} avatar={avatarSrc(p, 36)} title={p.name} detail={`@${p.handle}`} selected={picked.some((x) => x.id === p.id)} onClick={() => toggle(p)} />)}
+      {picked.length ? <p className="bn-create-note">Sera ajouté à la légende : {picked.map((p) => `@${p.handle}`).join(' ')}</p> : null}
+    </LiveDone>
+  )
+}
+
+function LiveHashtags() {
+  const [query, setQuery] = useState('')
+  const [picked, setPicked] = useState<string[]>([])
+  const tag = '#' + query.trim().replace(/^#+/, '').replace(/[^\p{L}\p{N}_]/gu, '')
+  const add = () => { if (tag.length > 1 && !picked.includes(tag)) setPicked((l) => [...l, tag]); setQuery('') }
+  return (
+    <LiveDone title="Ajouter des hashtags" onDone={() => appendToDraftText(picked)}>
+      <form onSubmit={(e) => { e.preventDefault(); add() }}>
+        <CreateField label="Créer un hashtag" placeholder="#photographie" value={query} onChange={setQuery} />
+      </form>
+      {tag.length > 1 ? <CreateOption icon={Hash} title={tag} detail="Ajouter" onClick={add} /> : null}
+      <div className="bn-create-tools" aria-label="Hashtags sélectionnés">
+        {picked.map((h) => <button key={h} type="button" className="bn-create-tool is-active" onClick={() => setPicked((l) => l.filter((x) => x !== h))} aria-label={`Retirer ${h}`}>{h} <X size={14} aria-hidden="true" /></button>)}
+      </div>
+      <p className="bn-create-note">Les hashtags sélectionnés seront ajoutés à la fin de votre légende.</p>
+    </LiveDone>
+  )
+}
+
+function LiveLocation() {
+  const [place, setPlace] = useState(getLiveDraft()?.location || '')
+  return (
+    <LiveDone title="Ajouter une localisation" onDone={() => patchLiveDraft({ location: place.trim() || undefined })}>
+      <CreateField label="Lieu" placeholder="Ville, lieu ou région" value={place} onChange={setPlace} />
+      {place ? <CreateOption icon={X} title="Retirer la localisation" onClick={() => setPlace('')} /> : null}
+      <p className="bn-create-note">Le lieu s’affichera au-dessus de votre publication.</p>
+    </LiveDone>
+  )
+}
+
+function LiveCollaborators() {
+  const [query, setQuery] = useState('')
+  const people = usePeopleSearch(query)
+  const [picked, setPicked] = useState(getLiveDraft()?.collaborators || [])
+  const toggle = (p: { id: string; handle: string; name: string }) => setPicked((l) => (l.some((x) => x.id === p.id) ? l.filter((x) => x.id !== p.id) : [...l, { id: p.id, handle: p.handle, name: p.name }]))
+  return (
+    <LiveDone title="Inviter des collaborateurs" onDone={() => patchLiveDraft({ collaborators: picked })}>
+      <p className="bn-create-lead">Les collaborateurs apparaîtront comme coauteurs après avoir accepté l’invitation.</p>
+      <CreateField label="Rechercher un collaborateur" placeholder="Nom ou @pseudo" value={query} onChange={setQuery} />
+      {(people.data || []).map((p) => <CreateOption key={p.id} avatar={avatarSrc(p, 36)} title={p.name} detail={`@${p.handle}`} note={picked.some((x) => x.id === p.id) ? 'Sera invité' : undefined} selected={picked.some((x) => x.id === p.id)} onClick={() => toggle(p)} />)}
+      {picked.length ? <p className="bn-create-note">Invités : {picked.map((p) => p.name).join(', ')}</p> : null}
+    </LiveDone>
+  )
+}
+
 /** W-064 — Mentionner des personnes. */
 function Mentions({ state }: { state?: string }) {
+  return isLive() && !state ? <LiveMentions /> : <DemoMentions state={state} />
+}
+
+function DemoMentions({ state }: { state?: string }) {
   const [query, setQuery] = useState('')
   const [picked, toggle, setPicked] = useToggle(state === 'aucun-resultat' ? [] : ['nora'])
   const hideList = state === 'aucun-resultat' || state === 'chargement'
@@ -319,6 +425,10 @@ function Mentions({ state }: { state?: string }) {
 
 /** W-065 — Hashtags. */
 function Hashtags({ state }: { state?: string }) {
+  return isLive() && !state ? <LiveHashtags /> : <DemoHashtags state={state} />
+}
+
+function DemoHashtags({ state }: { state?: string }) {
   const [query, setQuery] = useState('')
   const [picked, toggle] = useToggle(['#photographie', '#lomé'])
   return (
@@ -327,7 +437,7 @@ function Hashtags({ state }: { state?: string }) {
       <p className="bn-create-note">Récents et suggestions</p>
       {(state === 'aucun-resultat' || state === 'chargement' ? [] : hashtagSuggestions).filter((h) => !query || h.includes(query.replace(/^#?/, '#').toLowerCase())).map((h) => <CreateOption key={h} icon={Hash} title={h} selected={picked.includes(h)} onClick={() => toggle(h)} />)}
       <div className="bn-create-tools" aria-label="Hashtags sélectionnés">
-        {picked.map((h, i) => <button key={h} type="button" className={'bn-create-tool' + (i === 0 ? ' is-active' : '')} onClick={() => toggle(h)} aria-label={`Retirer ${h}`}>{h} ×</button>)}
+        {picked.map((h, i) => <button key={h} type="button" className={'bn-create-tool' + (i === 0 ? ' is-active' : '')} onClick={() => toggle(h)} aria-label={`Retirer ${h}`}>{h} <X size={14} aria-hidden="true" /></button>)}
       </div>
       <p className="bn-create-note">Les hashtags sélectionnés seront ajoutés à votre texte.</p>
     </Centered>
@@ -336,6 +446,10 @@ function Hashtags({ state }: { state?: string }) {
 
 /** W-066 — Localisation. */
 function Location({ state }: { state?: string }) {
+  return isLive() && !state ? <LiveLocation /> : <DemoLocation state={state} />
+}
+
+function DemoLocation({ state }: { state?: string }) {
   const [query, setQuery] = useState('')
   const [place, setPlace] = useState<string | null>('plage')
   const searching = state === 'aucun-resultat' || state === 'chargement'
@@ -353,6 +467,10 @@ function Location({ state }: { state?: string }) {
 
 /** W-067 — Collaborateurs. */
 function Collaborators({ state }: { state?: string }) {
+  return isLive() && !state ? <LiveCollaborators /> : <DemoCollaborators state={state} />
+}
+
+function DemoCollaborators({ state }: { state?: string }) {
   const [query, setQuery] = useState('')
   const none = state === 'aucun-collaborateur'
   const [picked, toggle, setPicked] = useToggle(none ? [] : ['nora'])
@@ -425,7 +543,7 @@ function Assist({ state }: { state?: string }) {
 
 /** W-069 — Mémo sans média. */
 function Memo({ state }: { state?: string }) {
-  const [text, setText] = useState(state ? 'Prendre le temps de regarder, c’est déjà changer ce que l’on voit.' : '')
+  const [text, setText] = useDraftText('memo', isLive() && !state, state ? 'Prendre le temps de regarder, c’est déjà changer ce que l’on voit.' : '')
   const navigate = useNavigate()
   const area = useRef<HTMLTextAreaElement>(null)
   /** Mise en forme de la sélection : **gras**, _italique_, « citation », • liste. */
@@ -444,7 +562,7 @@ function Memo({ state }: { state?: string }) {
   }
   const publish = () => {
     if (!text.trim()) return toast('Écrivez votre Mémo avant de publier')
-    if (isLive() && !state) setLiveDraft({ kind: 'memo', text: text.trim() })
+    if (isLive() && !state) patchLiveDraft({ kind: 'memo', text: text.trim() })
     else setPending({ kind: 'memo', text: text.trim() })
     navigate('/creer/envoi')
   }
@@ -476,13 +594,13 @@ function ReelEditor({ state }: { state?: string }) {
   const live = isLive() && !state
   const picked = usePicked()
   const video = picked.find((p) => p.kind === 'video')
-  const [text, setText] = useState(live ? '' : 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
+  const [text, setText] = useDraftText('reel', live, 'La lumière se pose sur les pirogues. Ce matin, j’ai pris le temps de regarder le rivage autrement. @nora.ocean #photographie #lomé')
   const [playing, setPlaying] = useState(false)
   const navigate = useNavigate()
   useEffect(() => { if (live && !video) navigate('/creer/publication?pour=reel', { replace: true }) }, [live, video, navigate])
   const next = () => {
     if (!live) return (setPending({ kind: 'reel', text, media: '/media/creation/rivage.webp' }), navigate('/creer/envoi'))
-    setLiveDraft({ kind: 'reel', text: text.trim() })
+    patchLiveDraft({ kind: 'reel', text: text.trim() })
     navigate('/creer/envoi')
   }
   return (

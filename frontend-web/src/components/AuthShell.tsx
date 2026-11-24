@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { logoOfficiel } from '../lib/brandAssets'
@@ -41,9 +42,12 @@ export function AuthShell({ children, step, totalSteps = 4, back = true, narrow 
         {step ? (
           <div className="auth-progress">
             {back && step < totalSteps ? (
-              <button type="button" className="auth-progress__label" onClick={() => navigate(-1)}>
-                {'← Retour     '}Étape {step} sur {totalSteps}
-              </button>
+              <span className="auth-progress__label" style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+                <button type="button" onClick={() => navigate(-1)} aria-label="Retour" title="Retour" style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, padding: 0, border: 0, borderRadius: '50%', background: 'transparent', color: 'inherit', cursor: 'pointer' }}>
+                  <ArrowLeft size={20} aria-hidden="true" />
+                </button>
+                Étape {step} sur {totalSteps}
+              </span>
             ) : (
               <span className="auth-progress__label">
                 Étape {step} sur {totalSteps}

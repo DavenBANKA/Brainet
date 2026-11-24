@@ -5,17 +5,7 @@ Toutes les routes `/api/me`, `/api/groups`, `/api/reports` exigent un token memb
 
 ## Mise en service
 
-1. **Base** : exécuter `backend/migration_member_features.sql` dans l'éditeur SQL Supabase, **après** `supabase_schema.sql`. Le script est idempotent (rejouable).
-2. **Variables d'environnement** (en plus de l'existant) :
-
-| Variable | Rôle |
-|---|---|
-| `PUBLIC_SITE_URL` | Adresse du site web, pour les liens envoyés par e-mail (mot de passe, e-mail, invitations) |
-| `RESEND_API_KEY`, `MAIL_FROM` | Envoi des e-mails (déjà utilisés par la console). Sans eux en production : 503 sur « mot de passe oublié » |
-| `ACCOUNT_DELETION_GRACE_DAYS` | Délai avant suppression définitive (30 par défaut) |
-| `PAYMENT_CHECKOUT_URL`, `PAYMENT_WEBHOOK_SECRET`, `BADGE_PRICE_XOF` | Badge payant (prestataire de paiement) |
-
-3. **Tâche de maintenance** : `npm run worker:maintenance` (ou PM2 : `Brainet-maintenance` dans `ecosystem.config.cjs`). Toutes les heures : suppression des comptes arrivés à échéance, expiration des badges.
+L'API tourne sur le VPS Hostinger, sur **https://api.horyzonshq.tech**, avec PostgreSQL 16 + PostgREST (plus de Supabase). Le schéma complet (`infra/db/init` + `supabase_schema.sql` + `migration_member_features.sql`) est appliqué automatiquement à chaque déploiement. Exploitation, variables et sauvegardes : `infra/hostinger/README.md`.
 
 ## Paramètres
 

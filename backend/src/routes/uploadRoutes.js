@@ -745,4 +745,17 @@ router.post('/community-avatar', uploadSmall.single('avatar'), async (req, res) 
     }
 });
 
+/** Téléversement depuis la console d'administration (images et vidéos des campagnes et annonces). */
+export const adminMediaUpload = [uploadMedia.single('file'), async (req, res) => {
+    try {
+        const file = req.file;
+        if (!file) return res.status(400).json({ error: 'Aucun fichier' });
+        if (!/^(image|video)\//.test(file.mimetype)) { safeUnlink(file.path); return res.status(400).json({ error: 'Image ou vidéo uniquement.' }); }
+        const result = await processAndCompress(file, 'post');
+        res.json({ url: result.url, type: file.mimetype.startsWith('video/') ? 'video' : 'image', filename: file.originalname });
+    } catch (error) {
+        res.status(error.status || 500).json({ error: error.message || 'Erreur upload média' });
+    }
+}];
+
 export default router;

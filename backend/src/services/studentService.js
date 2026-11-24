@@ -684,6 +684,8 @@ export const studentService = {
         else if (n.resource_type === 'conversation' && n.resource_id) { data.conversationId = n.resource_id; link = `/messages/conversations/${n.resource_id}`; }
         else if (group) link = `${group.type === 'closed' ? '/messages/groupes' : '/messages/communautes'}/${group.id}`;
         else if (actor && /follow/.test(n.type || '')) link = actor.username ? `/u/${actor.username}` : null;
+        if (n.resource_type === 'campaign_media' && n.resource_id) data.media = n.resource_id;
+        if (n.type === 'announcement' || n.type === 'badge') data.official = true;
         return { ...n, is_read: Boolean(n.read), actor, group, data, link };
       });
     } catch (e) {

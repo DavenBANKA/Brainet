@@ -141,18 +141,46 @@ export const adminService = {
 
   /** Contenus publics du flux (A036–A051), avec l'auteur public. */
   async liveFeed({ pagination, type }) {
-    const MEDIA = { publications: ['image', 'text', 'pdf'], reels: ['video'] };
+    // Tous les contenus publics, chacun avec son type : publications, Reels, Moments, Mémos, Combinés.
+    const MEDIA = { publications: ['image', 'video', 'pdf', 'audio'], reels: ['reel'], moments: ['moment'], memos: ['text', 'memo'], combined: ['combined'] };
     if (type && type !== 'all' && !MEDIA[type]) return { items: [], total: 0, ...pagination };
     const result = await page('social_posts', pagination, (query) => {
-      const q = query.is('deleted_at', null);
+      const q = query.is('deleted_at', null).neq('media_type', 'repost').is('group_id', null);
       return type && MEDIA[type] ? q.in('media_type', MEDIA[type]) : q;
-    }, 'id,author_id,author_type,content,media_type,media_url,created_at,likes_count,comments_count');
-    const ids = [...new Set(result.items.map((item) => item.author_id).filter(Boolean))];
-    const { data: authors } = ids.length ? await supabase.from('students').select('id,first_name,last_name,avatar_url,settings').in('id', ids) : { data: [] };
-    const byId = new Map((authors || []).map((a) => [a.id, a]));
+    }, 'id,author_id,author_type,content,media_type,media_url,cover_url,extra,created_at,likes_count,comments_count,views_count');
+    const ids = [...new Set(result.items.map((item) => String(item.author_id || '')).filter(Boolean))];
+    const uuids = ids.filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+    const rows = [];
+    if (ids.length) {
+      const { data: byUid } = await supabase.from('students').select('id,uid,first_name,last_name,avatar_url,settings').in('uid', ids);
+      rows.push(...(byUid || []));
+      if (uuids.length) { const { data: byId } = await supabase.from('students').select('id,uid,first_name,last_name,avatar_url,settings').in('id', uuids); rows.push(...(byId || [])); }
+    }
+    const byKey = new Map();
+    for (const a of rows) { byKey.set(String(a.id), a); if (a.uid) byKey.set(String(a.uid), a); }
+    const firstUrl = (raw) => {
+      let url = raw || null;
+      if (url && /^\s*[[{]/.test(url)) {
+        try { const v = JSON.parse(url); const f = Array.isArray(v) ? v[0] : v; url = typeof f === 'string' ? f : f?.url || null; } catch { /* tel quel */ }
+      }
+      return url;
+    };
     result.items = result.items.map((item) => {
-      const author = byId.get(item.author_id);
-      return { ...item, author: author ? { id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre', avatarUrl: author.avatar_url || null, handle: author.settings?.username || null } : null };
+      const author = byKey.get(String(item.author_id));
+      let extra = item.extra;
+      if (typeof extra === 'string') { try { extra = JSON.parse(extra); } catch { extra = null; } }
+      const url = firstUrl(item.media_url);
+      const isVideo = /\.(mp4|mov|webm|m4v|mkv)(\?|#|$)/i.test(url || '') || ['video', 'reel'].includes(item.media_type);
+      return {
+        ...item,
+        extra: undefined,
+        media_url: url,
+        media_kind: url ? (isVideo ? 'video' : 'image') : null,
+        title: item.media_type === 'combined' ? extra?.title || null : null,
+        parts: item.media_type === 'combined' && Array.isArray(extra?.parts) ? extra.parts.length : null,
+        expires_at: item.media_type === 'moment' ? extra?.expiresAt || null : null,
+        author: author ? { id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre', avatarUrl: author.avatar_url || null, handle: author.settings?.username || null } : null,
+      };
     });
     return result;
   },

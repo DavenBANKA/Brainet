@@ -96,6 +96,32 @@ export function registerWorkspaceRoutes(router, { can, handler, permissionsOf })
     return { deleted: true };
   }));
 
+  /* ── Campagnes de notifications : envoi réel aux membres ─────────────── */
+  router.post('/platform/campaigns/:id/send', can('platform.write'), handler(async (req) => {
+    if (!UUID.test(req.params.id)) throw fail(404, 'Campagne introuvable.');
+    const c = must(await supabase.from('admin_records').select('*').eq('id', req.params.id).eq('workspace', 'platform').eq('collection', 'campagnes').maybeSingle());
+    if (!c) throw fail(404, 'Campagne introuvable.');
+    if (c.status === 'sent') throw fail(409, 'Cette campagne a déjà été envoyée.');
+    const message = text(c.data?.message, 1000);
+    if (!message) throw fail(400, 'Ajoutez un message avant l’envoi.');
+    const audience = String(c.data?.audience || 'Tous les membres');
+    let q = supabase.from('students').select('id, uid, created_at, is_premium').is('deleted_at', null).limit(50000);
+    if (audience === 'Nouveaux membres') q = q.gte('created_at', new Date(Date.now() - 30 * 864e5).toISOString());
+    if (audience === 'Membres avec badge') q = q.eq('is_premium', true);
+    let members = must(await q) || [];
+    if (audience === 'Membres inactifs') {
+      const since = new Date(Date.now() - 30 * 864e5).toISOString();
+      const active = new Set((must(await supabase.from('social_posts').select('author_id').gte('created_at', since).limit(50000)) || []).map((r) => String(r.author_id)));
+      members = members.filter((m) => !active.has(String(m.id)) && !active.has(String(m.uid)));
+    }
+    const media = text(c.data?.media, 2000) || null;
+    const rows = members.map((m) => ({ student_id: m.uid || m.id, type: 'announcement', title: c.title, message, read: false, resource_id: media, resource_type: media ? 'campaign_media' : 'campaign' }));
+    for (let i = 0; i < rows.length; i += 500) must(await supabase.from('student_notifications').insert(rows.slice(i, i + 500)).select('id'));
+    const row = must(await supabase.from('admin_records').update({ status: 'sent', data: { ...c.data, sentAt: now(), sentCount: rows.length }, updated_at: now(), updated_by: req.user.userId }).eq('id', c.id).select('*').single());
+    await audit(req, 'platform.campaign.send', 'admin_record', c.id, { audience, recipients: rows.length });
+    return { sent: rows.length, record: row };
+  }));
+
   /* ── Badges attribués par l'administration ─────────────────────────── */
   const findMember = async (key) => {
     const k = text(key, 120);

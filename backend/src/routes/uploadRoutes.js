@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { verifyFileOnDisk } from '../platform/fileSniff.js';
 import path from 'path';
 import fs from 'fs';
 import { supabase } from '../config/supabase.js';
@@ -175,7 +176,8 @@ const storage = multer.diskStorage({
 const fileFilter = (req, file, cb) => {
         // Accepter images, vidéos, documents et audio
         const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|avi|mov|mkv|webm|pdf|doc|docx|xls|xlsx|ppt|pptx|txt|rtf|mp3|wav|ogg|m4a|aac/;
-        const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+        // Extension exacte (« photo.mp4html » ou « x.php.jpg.exe » refusés).
+        const extname = /^\.(jpe?g|png|gif|webp|mp4|m4v|avi|mov|mkv|webm|pdf|docx?|xlsx?|pptx?|txt|rtf|mp3|wav|ogg|oga|opus|m4a|aac)$/.test(path.extname(file.originalname).toLowerCase());
         const mimetype = allowedTypes.test(file.mimetype) || 
                         file.mimetype.includes('document') || 
                         file.mimetype.includes('spreadsheet') || 
@@ -191,19 +193,50 @@ const fileFilter = (req, file, cb) => {
         }
 };
 
+/**
+ * Après l'enregistrement par multer : contrôle du vrai contenu (signature) et
+ * remplacement du type annoncé par le type détecté. Fichier supprimé si refusé.
+ */
+function withContentCheck(instance) {
+    return {
+        single(field) {
+            const run = instance.single(field);
+            return (req, res, next) => run(req, res, async (err) => {
+                if (err) return next(err);
+                const file = req.file;
+                if (!file?.path) return next();
+                try {
+                    const check = await verifyFileOnDisk(file.path, file.originalname);
+                    if (!check.ok) {
+                        fs.promises.unlink(file.path).catch(() => {});
+                        return res.status(415).json({ error: 'Le contenu du fichier ne correspond pas à son type.', code: 'FILE_TYPE_MISMATCH' });
+                    }
+                    // Type audio/vidéo ambigu (webm) : on garde l'indication du client si cohérente.
+                    if (!(check.detected.kind === 'media' && /^(audio|video)\/webm/.test(file.mimetype || ''))) {
+                        if (check.detected.kind !== 'office') file.mimetype = check.detected.mime;
+                    }
+                    return next();
+                } catch (e) {
+                    return next(e);
+                }
+            });
+        },
+    };
+}
+
 /** Avatar, couvertures, audio : max 50 Mo */
-const uploadSmall = multer({
+const uploadSmall = withContentCheck(multer({
     storage,
     limits: { fileSize: MAX_SMALL_UPLOAD_BYTES },
     fileFilter
-});
+}));
 
 /** Posts / médias : vidéos jusqu’à 2 Go (contrôles supplémentaires dans enforceUploadLimits) */
-const uploadMedia = multer({
+const uploadMedia = withContentCheck(multer({
     storage,
     limits: { fileSize: MAX_VIDEO_BYTES },
     fileFilter
-});
+}));
 
 // Fonction helper pour traiter et compresser les fichiers
 async function processAndCompress(file, type = 'post') {

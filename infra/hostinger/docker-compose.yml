@@ -139,7 +139,7 @@ services:
     depends_on: { api: { condition: service_healthy } }
 
   gateway:
-    image: golang:1.23-alpine
+    image: golang:1.25-alpine
     restart: unless-stopped
     working_dir: /src/repo/gateway
     environment: { PORT: "8080", CORE_API_URL: "http://api:5000", MEDIA_SERVICE_URL: "http://media:8090", MEDIA_PUBLIC: "false", RATE_LIMIT_RPS: "${RATE_LIMIT_RPS:-20}", RATE_LIMIT_BURST: "${RATE_LIMIT_BURST:-60}", CGO_ENABLED: "0", GOCACHE: /cache/b, GOFLAGS: -buildvcs=false }

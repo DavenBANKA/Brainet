@@ -48,14 +48,16 @@ app.use(
   })
 );
 
-const JSON_BODY_LIMIT = process.env.JSON_BODY_LIMIT || '50mb';
+const JSON_BODY_LIMIT = process.env.JSON_BODY_LIMIT || '10mb';
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.use(express.urlencoded({ extended: true, limit: JSON_BODY_LIMIT }));
 
 // Sécurité : vraie IP derrière Cloudflare, puis anti-robot sur les formulaires sensibles.
 import { cloudflareClientIp } from './platform/clientIp.js';
 import { turnstileGuard } from './platform/turnstile.js';
+import { attemptLimiter } from './platform/attemptLimiter.js';
 app.use(cloudflareClientIp);
+app.use(attemptLimiter);
 app.use(turnstileGuard);
 
 import { registerIdentityRoutes } from './modules/identity/index.js';

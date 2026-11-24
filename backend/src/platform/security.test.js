@@ -82,3 +82,46 @@ test('Turnstile monitor : laisse passer mais vérifie ; panne Cloudflare = accep
     delete process.env.TURNSTILE_MODE;
   }
 });
+
+const { sniff, matchesExtension } = await import('./fileSniff.js');
+
+test('Fichiers : le vrai contenu doit correspondre à l’extension', () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]);
+  const pdf = Buffer.from('%PDF-1.7\n');
+  const html = Buffer.from('<!DOCTYPE html><script>alert(1)</script>');
+  const exe = Buffer.from([0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00]);
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom'), Buffer.alloc(8)]);
+  const docx = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0]);
+  assert.ok(matchesExtension('png', sniff(png)));
+  assert.ok(matchesExtension('jpg', sniff(jpg)));
+  assert.ok(matchesExtension('pdf', sniff(pdf)));
+  assert.ok(matchesExtension('mp4', sniff(mp4)));
+  assert.ok(matchesExtension('docx', sniff(docx)));
+  assert.ok(matchesExtension('txt', sniff(Buffer.from('bonjour'))));
+  assert.ok(!matchesExtension('jpg', sniff(html)), 'HTML déguisé en image refusé');
+  assert.ok(!matchesExtension('txt', sniff(html)), 'HTML déguisé en texte refusé');
+  assert.ok(!matchesExtension('pdf', sniff(exe)), 'exécutable refusé');
+  assert.ok(!matchesExtension('mp4', sniff(png)), 'image déguisée en vidéo refusée');
+});
+
+const { attemptLimiter, resetAttemptLimiter } = await import('./attemptLimiter.js');
+
+test('Tentatives : 8 mots de passe faux sur un compte → 429, même en changeant d’IP', async () => {
+  resetAttemptLimiter();
+  const a = express();
+  a.use(express.json());
+  a.use(cloudflareClientIp);
+  a.use(attemptLimiter);
+  a.post('/api/auth/login', (req, res) => (req.body.password === 'bon' ? res.json({ ok: true }) : res.status(401).json({ error: 'non' })));
+  for (let i = 0; i < 8; i++) {
+    const r = await call(a, 'POST', '/api/auth/login', { headers: { 'cf-connecting-ip': `198.51.100.${i}` }, body: { email: 'Cible@ex.com', password: 'faux' } });
+    assert.equal(r.status, 401);
+  }
+  const bloque = await call(a, 'POST', '/api/auth/login', { headers: { 'cf-connecting-ip': '203.0.113.50' }, body: { email: 'cible@ex.com', password: 'bon' } });
+  assert.equal(bloque.status, 429);
+  assert.equal(bloque.json.code, 'TOO_MANY_ATTEMPTS');
+  const autre = await call(a, 'POST', '/api/auth/login', { headers: { 'cf-connecting-ip': '203.0.113.50' }, body: { email: 'autre@ex.com', password: 'bon' } });
+  assert.equal(autre.status, 200, 'les autres comptes ne sont pas bloqués');
+  resetAttemptLimiter();
+});

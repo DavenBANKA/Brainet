@@ -3,7 +3,7 @@ import { socialService } from '../../services/socialService.js';
 import { supabase } from '../../config/supabase.js';
 import { protectMutations, assertSelf } from '../../platform/identity.js';
 import { assertAudience, assertNotBlocked } from '../member/policy.js';
-import { optionalAuth } from '../../middleware/auth.js';
+import { optionalAuth, authenticateToken } from '../../middleware/auth.js';
 
 const router = express.Router();
 
@@ -22,7 +22,7 @@ router.get('/feed', async (req, res) => {
         );
         res.json(posts);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -54,7 +54,7 @@ router.get('/posts/:id', async (req, res) => {
         if (!enriched.length) return res.status(404).json({ error: 'Post non trouvé' });
         res.json(enriched[0]);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -66,7 +66,7 @@ router.get('/trending', async (req, res) => {
         const posts = await socialService.getTrendingFeed(10, 0, userId, userType);
         res.json(posts);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -211,7 +211,7 @@ router.get('/posts/:id/comments', async (req, res) => {
         const comments = await socialService.getComments(req.params.id, userId, userType);
         res.json(comments);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -246,7 +246,7 @@ router.post('/posts/:id/view', async (req, res) => {
         const result = await socialService.incrementView(req.params.id, viewerId);
         res.json(result);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -329,7 +329,7 @@ router.get('/profile/:id', async (req, res) => {
             isFollowing
         });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -411,17 +411,18 @@ router.get('/groups/trending', async (req, res) => {
         const trending = await studentService.getTrendingGroups(3);
         res.json(trending);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 // Get Social Analytics
-router.get('/analytics/:userId', async (req, res) => {
+router.get('/analytics/:userId', authenticateToken, async (req, res) => {
     try {
+        await assertSelf(req, req.params.userId);
         const { period } = req.query; // 'day', 'week', 'month'
         const stats = await socialService.getSocialAnalytics(req.params.userId, period);
         res.json(stats);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -570,6 +571,7 @@ router.post('/posts/:id/collab/respond', async (req, res) => {
     try {
         const { id } = req.params;
         const { userId, userType, response } = req.body;
+        await assertSelf(req, userId);
 
         if (!['accepted', 'refused'].includes(response)) {
             return res.status(400).json({ error: "response doit être 'accepted' ou 'refused'." });
@@ -652,7 +654,7 @@ router.post('/posts/:id/collab/respond', async (req, res) => {
         res.json({ success: true, response, published, collabData });
     } catch (error) {
         console.error('Collab respond error:', error);
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -666,6 +668,7 @@ router.put('/posts/:id/collab/edit', async (req, res) => {
     try {
         const { id } = req.params;
         const { userId, content, mediaUrl, mediaType } = req.body;
+        await assertSelf(req, userId);
 
         const { data: post, error: fetchErr } = await supabase
             .from('social_posts')
@@ -708,7 +711,7 @@ router.put('/posts/:id/collab/edit', async (req, res) => {
         res.json({ success: true, message: 'Post collab mis à jour.' });
     } catch (error) {
         console.error('Collab edit error:', error);
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -722,6 +725,7 @@ router.delete('/posts/:id/collab/remove-collaborator', async (req, res) => {
     try {
         const { id } = req.params;
         const { authorId, collaboratorId } = req.body;
+        await assertSelf(req, authorId);
 
         const { data: post, error: fetchErr } = await supabase
             .from('social_posts')
@@ -751,7 +755,7 @@ router.delete('/posts/:id/collab/remove-collaborator', async (req, res) => {
         res.json({ success: true, published, collabData });
     } catch (error) {
         console.error('Collab remove-collaborator error:', error);
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -759,10 +763,11 @@ router.delete('/posts/:id/collab/remove-collaborator', async (req, res) => {
  * GET /social/collab/pending?userId=xxx
  * Récupérer les invitations collab en attente pour un utilisateur
  */
-router.get('/collab/pending', async (req, res) => {
+router.get('/collab/pending', authenticateToken, async (req, res) => {
     try {
         const { userId } = req.query;
         if (!userId) return res.status(400).json({ error: 'userId requis.' });
+        await assertSelf(req, userId);
 
         // Récupérer tous les posts collab non publiés
         const { data: posts, error } = await supabase
@@ -789,7 +794,7 @@ router.get('/collab/pending', async (req, res) => {
         res.json(pending);
     } catch (error) {
         console.error('Collab pending error:', error);
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
@@ -820,7 +825,7 @@ router.get('/reels', async (req, res) => {
         const enriched = await socialService._enrichPosts(reels, userId, userType, { skipGroupFilter: true });
         res.json(enriched);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 

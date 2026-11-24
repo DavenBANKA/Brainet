@@ -78,7 +78,7 @@ export async function requireAdminSession(req, res, next) {
   if (!token) return reply(res, 401, 'SESSION_EXPIRED', 'Session requise');
   let claims;
   try {
-    claims = jwt.verify(token, secret());
+    claims = jwt.verify(token, secret(), { algorithms: ['HS256'] });
   } catch {
     return reply(res, 401, 'SESSION_EXPIRED', 'Votre session a expiré');
   }

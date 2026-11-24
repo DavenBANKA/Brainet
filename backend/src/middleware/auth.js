@@ -28,7 +28,7 @@ async function resolveUser(token) {
   // 1. JWT interne (org / admin / étudiant email-mot de passe).
   let internal = null;
   try {
-    internal = jwt.verify(token, JWT_SECRET);
+    internal = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
   } catch {
     /* pas un JWT interne valide → on tente Firebase */
   }

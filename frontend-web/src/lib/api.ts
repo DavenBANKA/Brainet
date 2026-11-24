@@ -35,7 +35,9 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   }
 
   const payload = await response.json().catch(() => ({}))
-  if (response.status === 401 && !suppressAuthEvent) {
+  // « Session expirée » seulement si une session était réellement envoyée (pas sur la page de connexion,
+  // ni pour un mauvais mot de passe ou un appel public sans jeton).
+  if (response.status === 401 && !suppressAuthEvent && token && !path.startsWith('/auth/')) {
     window.dispatchEvent(new CustomEvent('brainet:session-expired'))
   }
   if (!response.ok) {

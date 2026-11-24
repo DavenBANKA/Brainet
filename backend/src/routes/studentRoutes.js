@@ -5,6 +5,7 @@ import { organizationService } from '../services/organizationService.js';
 import { supabase } from '../config/supabase.js';
 import { localPartFromEmail } from '../utils/nameFromEmail.js';
 import { protectMutations, assertSelf, resolveCallerIds } from '../platform/identity.js';
+import { publicProfile } from '../platform/publicProfile.js';
 import { authenticateToken, optionalAuth } from '../middleware/auth.js';
 import { assertAudience, assertNotBlocked } from '../modules/member/policy.js';
 import { purgeStudent } from '../modules/member/account.js';
@@ -725,6 +726,21 @@ router.get('/:studentId/search', authenticateToken, async (req, res) => {
 
 // Profil étudiant (Firebase UID ou id PK). Placé après /search pour ne pas intercepter GET /search.
 // .limit(1) évite l'erreur PostgREST « plusieurs lignes » sur doublons éventuels.
+// Profil public par pseudo (/u/:pseudo du site).
+router.get('/by-username/:username', async (req, res) => {
+  try {
+    const username = String(req.params.username || '').trim().toLowerCase().replace(/^@/, '');
+    if (!/^[a-z0-9._]{2,30}$/.test(username)) return res.status(400).json({ error: 'Pseudo invalide.' });
+    const { data, error } = await supabase.from('students').select('*').eq('settings->>username', username).limit(1);
+    if (error) throw error;
+    if (!data?.[0]) return res.status(404).json({ error: 'Profil introuvable.' });
+    const s = data[0];
+    res.json(publicProfile({ ...s, name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || s.name }, 'student'));
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
+  }
+});
+
 router.get('/:studentId', optionalAuth, async (req, res) => {
   try {
     const param = req.params.studentId;

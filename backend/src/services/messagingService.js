@@ -3,7 +3,7 @@ import { shouldNotify } from '../modules/member/policy.js';
 import { notifyStudentPush } from './pushNotificationService.js';
 
 /** Colonnes réelles de `students` (pas de colonne `name` en base). */
-const STUDENT_SEL = 'id, uid, first_name, last_name, avatar_url, email, headline';
+const STUDENT_SEL = 'id, uid, first_name, last_name, avatar_url, headline';
 
 /**
  * Aligné sur GET /api/students/:id — uid Firebase en premier, puis clé primaire id.

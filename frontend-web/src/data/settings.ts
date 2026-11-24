@@ -56,3 +56,15 @@ export const settingsRoutes: Record<string, string> = {
   'Voir le profil': '/profile',
 }
 
+
+/** Titre de chaque vue et rubrique active dans la navigation de section. */
+export const settingsTitles: Record<SettingsView, [string, string | undefined]> = {
+  home: ['Paramètres', undefined],
+  personal: ['Informations personnelles', 'Informations personnelles'],
+  security: ['Sécurité', 'Sécurité'],
+  notifications: ['Notifications', 'Notifications'],
+  privacy: ['Confidentialité', 'Confidentialité'],
+  blocked: ['Comptes bloqués', 'Comptes bloqués'],
+  appearance: ['Apparence', 'Apparence'],
+  language: ['Langue', 'Langue'],
+}

@@ -352,7 +352,7 @@ export type ApiSession = { id: string; device?: string; userAgent?: string; ip?:
 export const fetchSessions = () => api<ApiSession[] | { sessions: ApiSession[] }>('/me/sessions')
 export const revokeSession = (id: string) => api(`/me/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' })
 export const revokeOtherSessions = () => api<{ revoked: number }>('/me/sessions/revoke-others', { method: 'POST', body: '{}' })
-export type ApiBlock = { member?: ApiAuthor; userId?: string; blockedAt?: string }
+export type ApiBlock = ApiAuthor & { firstName?: string; lastName?: string; blockedAt?: string }
 export const fetchBlocks = (term = '') => api<ApiBlock[]>(`/me/blocks?${q({ q: term })}`)
 export const blockUser = (userId: string) => api('/me/blocks', { method: 'POST', body: JSON.stringify({ userId }) })
 export const unblockUser = (userId: string) => api(`/me/blocks/${encodeURIComponent(userId)}`, { method: 'DELETE' })

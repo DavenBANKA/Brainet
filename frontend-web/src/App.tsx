@@ -31,7 +31,7 @@ const Reels = lazyRoute(() => import('./screens/reels/Reels').then((m) => ({ def
 const LiveMessages = lazyRoute(() => import('./screens/messages/LiveMessages').then((m) => ({ default: m.LiveMessages })))
 const Combine = lazyRoute(() => import('./screens/combine/Combine').then((m) => ({ default: m.Combine })))
 const LiveProfile = lazyRoute(() => import('./screens/profile/LiveProfile').then((m) => ({ default: m.LiveProfile })))
-const Settings = lazyRoute(() => import('./screens/settings/Settings').then((m) => ({ default: m.Settings })))
+const LiveSettings = lazyRoute(() => import('./screens/settings/LiveSettings').then((m) => ({ default: m.LiveSettings })))
 const Favorites = lazyRoute(() => import('./screens/favorites/Favorites').then((m) => ({ default: m.Favorites })))
 const Referral = lazyRoute(() => import('./screens/referral/Referral').then((m) => ({ default: m.Referral })))
 const Create = lazyRoute(() => import('./screens/create/Create').then((m) => ({ default: m.Create })))
@@ -108,14 +108,14 @@ export default function App() {
       <Route path="/favorites" element={<Private><Favorites view="all" /></Private>} />
       <Route path="/favorites/videos" element={<Private><Favorites view="video" /></Private>} />
       <Route path="/favorites/detail" element={<Private><Favorites view="detail" /></Private>} />
-      <Route path="/settings" element={<Private><Settings view="home" /></Private>} />
-      <Route path="/settings/informations" element={<Private><Settings view="personal" /></Private>} />
-      <Route path="/settings/securite" element={<Private><Settings view="security" /></Private>} />
-      <Route path="/settings/notifications" element={<Private><Settings view="notifications" /></Private>} />
-      <Route path="/settings/confidentialite" element={<Private><Settings view="privacy" /></Private>} />
-      <Route path="/settings/bloques" element={<Private><Settings view="blocked" /></Private>} />
-      <Route path="/settings/apparence" element={<Private><Settings view="appearance" /></Private>} />
-      <Route path="/settings/langue" element={<Private><Settings view="language" /></Private>} />
+      <Route path="/settings" element={<Private><LiveSettings view="home" /></Private>} />
+      <Route path="/settings/informations" element={<Private><LiveSettings view="personal" /></Private>} />
+      <Route path="/settings/securite" element={<Private><LiveSettings view="security" /></Private>} />
+      <Route path="/settings/notifications" element={<Private><LiveSettings view="notifications" /></Private>} />
+      <Route path="/settings/confidentialite" element={<Private><LiveSettings view="privacy" /></Private>} />
+      <Route path="/settings/bloques" element={<Private><LiveSettings view="blocked" /></Private>} />
+      <Route path="/settings/apparence" element={<Private><LiveSettings view="appearance" /></Private>} />
+      <Route path="/settings/langue" element={<Private><LiveSettings view="language" /></Private>} />
       <Route path="/notifications" element={<Private><LiveProfile view="activity" /></Private>} />
       <Route path="/combine" element={<Private><Combine view="intro" /></Private>} />
       <Route path="/combine/ajouter" element={<Private><Combine view="add" /></Private>} />

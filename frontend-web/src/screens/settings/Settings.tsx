@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { clearSession } from '../../lib/api'
 import { toast, useFlag, useStored } from '../../lib/store'
 import { relations } from '../../data/profile'
-import { settingsAside, settingsCategories, settingsRoutes, toggleGroups, type SettingsView } from '../../data/settings'
+import { settingsAside, settingsCategories, settingsRoutes, settingsTitles as titles, toggleGroups, type SettingsView } from '../../data/settings'
 import { variants } from '../../data/variants'
 import { readThemePreference, saveThemePreference, type ThemePreference } from '../../lib/theme'
 import { BackButton, Btn, VariantBlock, VerifiedBadge, Field, MemberRow, SettingRow, StateBlock, Tabs, Title, Workspace, type ProfileState } from '../../features/profile/ProfileParts'
@@ -14,7 +14,7 @@ import { AppLayout } from '../../layout/AppLayout'
 import { Icon } from '../../ui/Icon'
 
 /** « Navigation de section » (180 px) : titre 20 + catégories p 10, r 6, gap 8. */
-function SectionNav({ active }: { active?: string }) {
+export function SectionNav({ active }: { active?: string }) {
   return (
     <nav className="bn-set-nav" aria-label="Rubriques des paramètres">
       <Link to="/settings" className="bn-set-nav__title" style={{ color: 'inherit', textDecoration: 'none' }}>Paramètres</Link>
@@ -292,7 +292,7 @@ function BlockedBody() {
   )
 }
 
-function Rubric({ title, children }: { title: string; children: ReactNode }) {
+export function Rubric({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="bn-set-rubric">
       <p className="bn-set-rubric__title">{title}</p>
@@ -304,7 +304,7 @@ function Rubric({ title, children }: { title: string; children: ReactNode }) {
 const themes: [ThemePreference, string, string][] = [['dark', 'Sombre', 'dark'], ['light', 'Clair', 'light'], ['system', 'Système', 'system']]
 
 /** Choix d’apparence : sélection = préférence enregistrée (ou `theme` imposé par l’aperçu) ; clic → `saveThemePreference`. */
-function ThemeChoice({ initial }: { initial?: ThemePreference }) {
+export function ThemeChoice({ initial }: { initial?: ThemePreference }) {
   const [pref, setPref] = useState<ThemePreference>(() => initial ?? readThemePreference())
   const label = themes.find(([k]) => k === pref)?.[1]
   return (
@@ -408,16 +408,6 @@ function Body({ view, mods = [], theme }: { view: SettingsView; mods?: string[];
 
 const screenOf: Record<SettingsView, number> = { home: 97, personal: 98, security: 99, notifications: 100, privacy: 101, blocked: 102, appearance: 103, language: 104 }
 
-const titles: Record<SettingsView, [string, string | undefined]> = {
-  home: ['Paramètres', undefined],
-  personal: ['Informations personnelles', 'Informations personnelles'],
-  security: ['Sécurité', 'Sécurité'],
-  notifications: ['Notifications', 'Notifications'],
-  privacy: ['Confidentialité', 'Confidentialité'],
-  blocked: ['Comptes bloqués', 'Comptes bloqués'],
-  appearance: ['Apparence', 'Apparence'],
-  language: ['Langue', 'Langue'],
-}
 
 /** Paramètres (W-097 → W-104) ; `state` = états cœur (C / D / E). */
 export function Settings({ view, state, variant, theme }: { view: SettingsView; state?: ProfileState; variant?: string; theme?: ThemePreference }) {

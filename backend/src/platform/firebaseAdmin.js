@@ -15,6 +15,9 @@ import { logger } from './logger.js';
 
 let firebaseReady = false;
 
+/** Projet Firebase de Brainet (identifiant public, pas un secret). */
+const DEFAULT_PROJECT_ID = 'brainet-de5f7';
+
 /** Parse le compte de service (JSON brut ou base64) ; renvoie null si absent/invalide. */
 function loadServiceAccount() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
@@ -39,11 +42,20 @@ export function initFirebaseAdmin() {
     return true;
   }
   const cred = loadServiceAccount();
-  if (!cred) return false;
   try {
-    admin.initializeApp({ credential: admin.credential.cert(cred) });
+    if (cred) {
+      admin.initializeApp({ credential: admin.credential.cert(cred) });
+      logger.info('[firebase] SDK admin initialisé (compte de service)');
+    } else {
+      // Sans compte de service, la vérification des ID tokens reste possible et
+      // sûre : signature contrôlée avec les clés publiques de Google, audience =
+      // identifiant du projet. Seules les notifications push restent désactivées.
+      const projectId = (process.env.FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID).trim();
+      if (!projectId) return false;
+      admin.initializeApp({ projectId });
+      logger.info({ projectId }, '[firebase] vérification des connexions active (sans compte de service : push désactivé)');
+    }
     firebaseReady = true;
-    logger.info('[firebase] SDK admin initialisé');
     return true;
   } catch (e) {
     logger.warn({ err: e.message }, '[firebase] initialisation admin échouée');

@@ -2,7 +2,7 @@
 name = "media-service"
 version = "0.1.0"
 edition = "2021"
-description = "Brainet media-service — pipeline média (Phase 2). Compression d'images en Rust pur."
+description = "Brainet media-service — compression des images (WebP), vidéos, audios, PDF et documents Office."
 
 [dependencies]
 axum = "0.7"
@@ -11,6 +11,10 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp"] }
 # Rasterisation SVG → PNG (OG images), Rust pur.
 resvg = "0.44"
+# Encodage WebP avec perte (libwebp, compilée depuis ses sources).
+webp = "0.3"
+# Documents Office (archives ZIP).
+zip = { version = "2", default-features = false, features = ["deflate"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

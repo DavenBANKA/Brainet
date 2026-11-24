@@ -1,7 +1,25 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
+import crypto from 'crypto';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import path from 'path';
 import fs from 'fs';
+
+/** Extension réelle d'après le type de contenu (les images sont désormais en WebP). */
+const EXT_BY_TYPE = {
+    'image/webp': '.webp', 'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif',
+    'video/mp4': '.mp4', 'audio/mpeg': '.mp3', 'application/pdf': '.pdf',
+};
+
+/**
+ * Clé « adressée par le contenu » : le même fichier envoyé deux fois (même
+ * photo partagée, même PDF dans plusieurs groupes) n'est stocké qu'une fois.
+ */
+export function contentAddressedKey(key, contentType, content) {
+    const sha = crypto.createHash('sha256').update(content).digest('hex');
+    const folder = String(key || 'files').split('/')[0] || 'files';
+    const ext = EXT_BY_TYPE[String(contentType || '').toLowerCase()] || path.extname(String(key || '')).toLowerCase();
+    return `${folder}/${sha.slice(0, 2)}/${sha}${ext}`;
+}
 
 class CloudflareR2Service {
     constructor() {
@@ -47,17 +65,31 @@ class CloudflareR2Service {
         return contentType || 'application/octet-stream';
     }
 
-    async uploadFile(filePath, key, contentType) {
+    async uploadFile(filePath, key, contentType, { dedupe = process.env.MEDIA_DEDUPE !== 'false', downloadName = null } = {}) {
         try {
             const fileContent = fs.readFileSync(filePath);
             const resolvedType = this.normalizeContentType(key, contentType);
+
+            // Dédoublonnage : si ce contenu exact est déjà stocké, on réutilise l'objet existant.
+            if (dedupe) {
+                key = contentAddressedKey(key, resolvedType, fileContent);
+                try {
+                    await this.client.send(new HeadObjectCommand({ Bucket: this.bucketName, Key: key }));
+                    const existingUrl = `${process.env.CLOUDFLARE_R2_PUBLIC_URL}/${key}`;
+                    console.log(`♻️ Fichier déjà présent sur R2 (dédoublonné): ${existingUrl}`);
+                    return { success: true, url: existingUrl, key, deduplicated: true };
+                } catch (headError) {
+                    if (headError?.$metadata?.httpStatusCode !== 404 && headError?.name !== 'NotFound') throw headError;
+                }
+            }
 
             const command = new PutObjectCommand({
                 Bucket: this.bucketName,
                 Key: key,
                 Body: fileContent,
                 ContentType: resolvedType,
-                CacheControl: 'public, max-age=31536000'
+                CacheControl: 'public, max-age=31536000, immutable',
+                ...(downloadName && { ContentDisposition: `inline; filename*=UTF-8''${encodeURIComponent(downloadName)}` }),
                 // Note: R2 ne supporte pas ACL, l'accès public se configure au niveau du bucket
             });
 

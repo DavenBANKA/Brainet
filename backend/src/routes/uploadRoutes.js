@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { supabase } from '../config/supabase.js';
 import { mediaCompression } from '../services/mediaCompression.js';
+import { mediaServiceClient } from '../services/mediaServiceClient.js';
 import { cloudflareR2 } from '../services/cloudflareR2Service.js';
 import { videoWatermarkService } from '../services/videoWatermarkService.js';
 import { protectMutations, assertSelf } from '../platform/identity.js';
@@ -247,6 +248,9 @@ async function processAndCompress(file, type = 'post') {
                 console.warn('[Watermark] Upload de la vidéo sans watermark');
             }
             
+            // Taille réelle après transcodage (720p H.264) + watermark.
+            const processedSize = fs.existsSync(videoToUpload) ? fs.statSync(videoToUpload).size : originalStats.size;
+
             // ÉTAPE 2: Upload vers Cloudflare R2
             try {
                 // Upload direct vers Cloudflare R2
@@ -265,8 +269,8 @@ async function processAndCompress(file, type = 'post') {
                     compressionStats: {
                         success: true,
                         originalSize: originalStats.size,
-                        compressedSize: fs.existsSync(videoToUpload) ? fs.statSync(videoToUpload).size : originalStats.size,
-                        compressionRatio: 0,
+                        compressedSize: processedSize,
+                        compressionRatio: Math.round((1 - processedSize / originalStats.size) * 1000) / 10,
                         message: watermarkAdded 
                             ? 'Vidéo uploadée avec watermark Brainet' 
                             : 'Vidéo uploadée sans watermark (FFmpeg non disponible)',
@@ -296,8 +300,8 @@ async function processAndCompress(file, type = 'post') {
                     compressionStats: {
                         success: true,
                         originalSize: originalStats.size,
-                        compressedSize: originalStats.size,
-                        compressionRatio: 0,
+                        compressedSize: processedSize,
+                        compressionRatio: Math.round((1 - processedSize / originalStats.size) * 1000) / 10,
                         message: watermarkAdded 
                             ? 'Vidéo stockée localement avec watermark' 
                             : 'Vidéo stockée localement sans watermark',
@@ -312,16 +316,30 @@ async function processAndCompress(file, type = 'post') {
         
         // Pour les audios, uploader directement vers Cloudflare R2 (sans compression)
         if (isAudio) {
-            console.log(`Upload audio vers R2 (sans compression): ${file.originalname}`);
+            console.log(`Upload audio vers R2: ${file.originalname}`);
             
             const originalStats = fs.statSync(file.path);
             
             try {
                 // Upload direct vers Cloudflare R2
-                const fileKey = cloudflareR2.generateFileKey(file.originalname, 'audio');
+                let fileKey = cloudflareR2.generateFileKey(file.originalname, 'audio');
                 let contentType = file.mimetype || 'audio/webm';
                 if (path.extname(file.originalname).toLowerCase() === '.webm' && !contentType.startsWith('audio/')) {
                     contentType = 'audio/webm';
+                }
+
+                // Compression (MP3 mono 64 kbit/s, idéal pour la voix) quand elle fait gagner de la place.
+                try {
+                    const input = fs.readFileSync(file.path);
+                    const mp3 = await mediaServiceClient.compressAudio(input);
+                    if (mp3.length > 0 && mp3.length < input.length) {
+                        fs.writeFileSync(file.path, mp3);
+                        contentType = 'audio/mpeg';
+                        fileKey = fileKey.replace(/\.[a-z0-9]+$/i, '') + '.mp3';
+                        console.log(`Compression audio: ${Math.round(input.length / 1024)}KB → ${Math.round(mp3.length / 1024)}KB`);
+                    }
+                } catch (audioError) {
+                    console.warn('[audio] compression impossible, envoi de l’original :', audioError.message);
                 }
 
                 const uploadResult = await cloudflareR2.uploadFile(file.path, fileKey, contentType);
@@ -388,8 +406,8 @@ async function processAndCompress(file, type = 'post') {
             throw new Error('Fichier compressé non trouvé');
         }
 
-        const compressedFile = compressedFiles[0];
-        const tempCompressedPath = path.join(tempDir, compressedFile);
+        const compressedFile = compressionResult.outputPath ? path.basename(compressionResult.outputPath) : compressedFiles[0];
+        const tempCompressedPath = compressionResult.outputPath || path.join(tempDir, compressedFile);
         
         // Pour les documents, uploader vers Cloudflare R2
         if (isDocument) {
@@ -397,7 +415,7 @@ async function processAndCompress(file, type = 'post') {
                 const fileKey = cloudflareR2.generateFileKey(file.originalname, 'documents');
                 const contentType = file.mimetype || 'application/octet-stream';
                 
-                const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType);
+                const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType, { downloadName: file.originalname });
                 
                 // Nettoyer le fichier temporaire
                 if (fs.existsSync(tempCompressedPath)) {
@@ -432,7 +450,7 @@ async function processAndCompress(file, type = 'post') {
             // Pour les images, uploader vers Cloudflare R2
             try {
                 const fileKey = cloudflareR2.generateFileKey(file.originalname, 'images');
-                const contentType = 'image/jpeg';
+                const contentType = compressionResult.contentType || 'image/webp';
                 
                 const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType);
                 

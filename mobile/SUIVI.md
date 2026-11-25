@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 08A Profil & activité — sections 88 à 92 faites (142/144 < 1 % ; 90.4 défectueux)
+- **Page en cours :** 08A Profil & activité — sections 88 à 93 faites (190/194 < 1 %)
 - **Dernière CI verte :** 45658656625 (25/11/2026)
-- **Prochaine action :** 08A section 93 « Modifier le profil » (50 cadres), puis 94 (menu du profil), 95, 96
+- **Prochaine action :** 08A section 94 et suivantes
 
 ## Pages
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
 | 03A Fil & interactions | 66 | ✅ terminée (65 rendus + 1 référence système) | 25/11/2026 | 57/66 < 1 % ; 5 références Figma défectueuses ; 3 à 1,0-1,1 % |
-| 08A Profil & activité | 300 | ⏳ 144/300 (sections 88 à 92) | | 142/144 < 1 % |
+| 08A Profil & activité | 300 | ⏳ 194/300 (sections 88 à 93) | | 190/194 < 1 % |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
 | 03B Explorer | 66 | à faire | | |
@@ -320,56 +320,56 @@ Méthode établie pour 03A (à réutiliser) :
 
 ### 93 — Modifier le profil (50)
 
-- [ ] `174:48249` — 93.1 — Aucun changement — Sombre
-- [ ] `174:48327` — 93.1 — Aucun changement — Clair
-- [ ] `268:84162` — 93.2 — Modifications actives — Sombre
-- [ ] `268:84206` — 93.2 — Modifications actives — Clair
-- [ ] `268:84250` — 93.3 — Clavier ouvert — Sombre
-- [ ] `268:84361` — 93.3 — Clavier ouvert — Clair
-- [ ] `268:84472` — 93.4 — Enregistrement en cours — Sombre
-- [ ] `268:84517` — 93.4 — Enregistrement en cours — Clair
-- [ ] `268:84562` — 93.5 — Succès — Sombre
-- [ ] `268:84611` — 93.5 — Succès — Clair
-- [ ] `268:84660` — 93.6 — Échec avec modifications conservées — Sombre
-- [ ] `268:84707` — 93.6 — Échec avec modifications conservées — Clair
-- [ ] `268:84754` — 93.7 — Avatar téléversement — Sombre
-- [ ] `268:84799` — 93.7 — Avatar téléversement — Clair
-- [ ] `268:84844` — 93.8 — Menu photo — Sombre
-- [ ] `268:84899` — 93.8 — Menu photo — Clair
-- [ ] `268:84954` — 93.9 — Permission appareil photo — Sombre
-- [ ] `268:85005` — 93.9 — Permission appareil photo — Clair
-- [ ] `268:85056` — 93.10 — Permission galerie — Sombre
-- [ ] `268:85107` — 93.10 — Permission galerie — Clair
-- [ ] `268:85158` — 93.11 — Permission refusée — Sombre
-- [ ] `268:85209` — 93.11 — Permission refusée — Clair
-- [ ] `268:85260` — 93.12 — Recadrage avatar — Sombre
-- [ ] `268:85313` — 93.12 — Recadrage avatar — Clair
-- [ ] `268:85366` — 93.13 — Photo agrandie — Sombre
-- [ ] `268:85415` — 93.13 — Photo agrandie — Clair
-- [ ] `268:85464` — 93.14 — Supprimer photo confirmation — Sombre
-- [ ] `268:85516` — 93.14 — Supprimer photo confirmation — Clair
-- [ ] `268:85568` — 93.15 — Pseudo disponible — Sombre
-- [ ] `268:85618` — 93.15 — Pseudo disponible — Clair
-- [ ] `268:85668` — 93.16 — Pseudo indisponible — Sombre
-- [ ] `268:85718` — 93.16 — Pseudo indisponible — Clair
-- [ ] `268:85768` — 93.17 — Pseudo vérification — Sombre
-- [ ] `268:85818` — 93.17 — Pseudo vérification — Clair
-- [ ] `268:85868` — 93.18 — Pseudo format invalide — Sombre
-- [ ] `268:85918` — 93.18 — Pseudo format invalide — Clair
-- [ ] `268:85968` — 93.19 — Information fréquence — Sombre
-- [ ] `268:86018` — 93.19 — Information fréquence — Clair
-- [ ] `268:86068` — 93.20 — Aperçu du profil — Sombre
-- [ ] `268:86137` — 93.20 — Aperçu du profil — Clair
-- [ ] `268:86206` — 93.21 — Liste liens — Sombre
-- [ ] `268:86263` — 93.21 — Liste liens — Clair
-- [ ] `268:86320` — 93.22 — Ajouter lien clavier — Sombre
-- [ ] `268:86443` — 93.22 — Ajouter lien clavier — Clair
-- [ ] `268:86566` — 93.23 — Réordonner liens — Sombre
-- [ ] `268:86623` — 93.23 — Réordonner liens — Clair
-- [ ] `268:86680` — 93.24 — URL invalide — Sombre
-- [ ] `268:86737` — 93.24 — URL invalide — Clair
-- [ ] `268:86794` — 93.25 — Confirmation abandon — Sombre
-- [ ] `268:86845` — 93.25 — Confirmation abandon — Clair
+- [x] `174:48249` — 93.1 — Aucun changement — Sombre
+- [x] `174:48327` — 93.1 — Aucun changement — Clair
+- [x] `268:84162` — 93.2 — Modifications actives — Sombre
+- [x] `268:84206` — 93.2 — Modifications actives — Clair
+- [x] `268:84250` — 93.3 — Clavier ouvert — Sombre
+- [x] `268:84361` — 93.3 — Clavier ouvert — Clair
+- [x] `268:84472` — 93.4 — Enregistrement en cours — Sombre
+- [x] `268:84517` — 93.4 — Enregistrement en cours — Clair
+- [x] `268:84562` — 93.5 — Succès — Sombre
+- [x] `268:84611` — 93.5 — Succès — Clair
+- [x] `268:84660` — 93.6 — Échec avec modifications conservées — Sombre
+- [x] `268:84707` — 93.6 — Échec avec modifications conservées — Clair
+- [x] `268:84754` — 93.7 — Avatar téléversement — Sombre
+- [x] `268:84799` — 93.7 — Avatar téléversement — Clair
+- [x] `268:84844` — 93.8 — Menu photo — Sombre
+- [x] `268:84899` — 93.8 — Menu photo — Clair
+- [x] `268:84954` — 93.9 — Permission appareil photo — Sombre
+- [x] `268:85005` — 93.9 — Permission appareil photo — Clair
+- [x] `268:85056` — 93.10 — Permission galerie — Sombre
+- [x] `268:85107` — 93.10 — Permission galerie — Clair
+- [x] `268:85158` — 93.11 — Permission refusée — Sombre
+- [x] `268:85209` — 93.11 — Permission refusée — Clair
+- [x] `268:85260` — 93.12 — Recadrage avatar — Sombre
+- [x] `268:85313` — 93.12 — Recadrage avatar — Clair
+- [x] `268:85366` — 93.13 — Photo agrandie — Sombre
+- [x] `268:85415` — 93.13 — Photo agrandie — Clair
+- [x] `268:85464` — 93.14 — Supprimer photo confirmation — Sombre
+- [x] `268:85516` — 93.14 — Supprimer photo confirmation — Clair
+- [x] `268:85568` — 93.15 — Pseudo disponible — Sombre
+- [x] `268:85618` — 93.15 — Pseudo disponible — Clair
+- [x] `268:85668` — 93.16 — Pseudo indisponible — Sombre
+- [x] `268:85718` — 93.16 — Pseudo indisponible — Clair
+- [x] `268:85768` — 93.17 — Pseudo vérification — Sombre
+- [x] `268:85818` — 93.17 — Pseudo vérification — Clair
+- [x] `268:85868` — 93.18 — Pseudo format invalide — Sombre
+- [x] `268:85918` — 93.18 — Pseudo format invalide — Clair
+- [x] `268:85968` — 93.19 — Information fréquence — Sombre
+- [x] `268:86018` — 93.19 — Information fréquence — Clair
+- [x] `268:86068` — 93.20 — Aperçu du profil — Sombre
+- [x] `268:86137` — 93.20 — Aperçu du profil — Clair
+- [x] `268:86206` — 93.21 — Liste liens — Sombre
+- [x] `268:86263` — 93.21 — Liste liens — Clair
+- [x] `268:86320` — 93.22 — Ajouter lien clavier — Sombre
+- [x] `268:86443` — 93.22 — Ajouter lien clavier — Clair
+- [x] `268:86566` — 93.23 — Réordonner liens — Sombre
+- [x] `268:86623` — 93.23 — Réordonner liens — Clair
+- [x] `268:86680` — 93.24 — URL invalide — Sombre
+- [x] `268:86737` — 93.24 — URL invalide — Clair
+- [x] `268:86794` — 93.25 — Confirmation abandon — Sombre
+- [x] `268:86845` — 93.25 — Confirmation abandon — Clair
 
 ### 94 — Menu du profil (42)
 
@@ -495,6 +495,8 @@ Méthode 08A :
 
 ## Points ouverts (à décider par Daven)
 
+- Modifier le profil : `POST /api/social/profile/update` n'enregistre ni `username`, ni `pronouns`, ni `links` (seulement nom, bio, localisation, avatar). L'app les envoie déjà → à ajouter côté serveur (et une route de disponibilité du pseudo ; l'app passe aujourd'hui par la recherche de membres).
+
 - « Retirer cet abonné » : aucune route côté serveur. L'app appelle `POST /api/social/followers/remove` (`followerId`) → à créer dans Daven-backend ; d'ici là l'app affiche « Le retrait a échoué ».
 
 - Réponses aux commentaires : le serveur (`POST /api/social/posts/:id/comments`) ignore `parentId` → l'app l'envoie déjà, il faut l'enregistrer côté backend (`parent_id`) pour que les réponses restent rattachées.
@@ -504,6 +506,8 @@ Méthode 08A :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 26/11/2026 — 08A section 93 (Modifier le profil) : 48/50 < 1 %, 93.6 « Échec » à 1,0-1,1 %.
 
 - 25/11/2026 — 08A : bouton de suivi « Abonné » / « Demandé » aligné sur le design system ; sections 91-92 (abonnés, abonnements) 50/50 < 1 % du premier coup ; nouveaux jetons `feuille` et `destructif`.
 

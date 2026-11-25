@@ -79,7 +79,6 @@ class _HomeScreenState extends State<HomeScreen> {
               onCreer: () => _ouvrir(const CreateScreen(), rafraichir: true),
               onNotifications: () => _ouvrir(const NotificationsScreen()),
               onParametres: () => _ouvrir(const SettingsScreen()),
-              onModifier: () => _ouvrir(const ProfileScreen(embedded: false)),
             ),
         },
       ),

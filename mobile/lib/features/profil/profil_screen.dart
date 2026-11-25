@@ -9,6 +9,7 @@ import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
+import 'modifier.dart';
 import 'personnes.dart';
 
 /// Profil tel qu'affiché.
@@ -271,7 +272,14 @@ class ProfilScreenState extends State<ProfilScreen> {
                 ? (p.momentActif ? ('Moment actif', true) : (widget.vousSuit ? (relation == Relation.suivi ? ('Vous vous suivez', false) : ('Vous suit', false)) : null))
                 : (p.momentActif ? ('Votre Moment est actif', false) : null),
             actions: membre ? _actionsMembre() : [
-              BoutonProfil('Modifier le profil', compact: true, onTap: widget.onModifier),
+              BoutonProfil(
+                'Modifier le profil',
+                compact: true,
+                onTap: widget.onModifier ??
+                    () => Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => Scaffold(body: ModifierProfil(profil: p))))
+                        .then((_) => widget.profil == null ? charger() : null),
+              ),
               BoutonProfil('Partager le profil', compact: true, onTap: widget.onPartager),
             ],
           ),

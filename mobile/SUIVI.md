@@ -6,7 +6,7 @@
 ## Où on en est
 
 - **Page en cours :** 03A Fil & interactions — sections 13, 14 et 15 faites
-- **Dernière CI verte :** 45644831264 (25/11/2026)
+- **Dernière CI verte :** 45647175115 (25/11/2026)
 - **Prochaine action :** section 16 « Visionneuse photo et lecteur vidéo » (9 cadres)
 
 ## Pages
@@ -14,7 +14,7 @@
 | Page | Écrans | État | Date | Écart moyen |
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
-| 03A Fil & interactions | 66 | ⏳ 29/66 (sections 13 à 15) | | 22/29 < 1 % |
+| 03A Fil & interactions | 66 | ⏳ 29/66 (sections 13 à 15) | | 23/29 < 1 % |
 | 08A Profil & activité | 300 | à faire | | |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
@@ -135,7 +135,7 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 
 - [x] 13 Fil d'actualité (15 cadres) — fil, chargement, vide, erreur, création ouverte, publication enregistrée, informations, republier, republiée, J'aime actif ; sombre + clair
 - [x] 14 Menu Brainet (2 cadres)
-- [x] 15 Formats de publication (12 cadres) — photo, texte, carrousel, vidéo (lecture, chargement, indisponible), Combiné, badge officiel, menu d'options ; liste sans Moments avec filets ; 11/12 < 1 %
+- [x] 15 Formats de publication (12 cadres) — photo, texte, carrousel, vidéo (lecture, chargement, indisponible), Combiné, badge officiel, menu d'options ; liste sans Moments avec filets ; 11/12 < 1 % (la 12e est la référence défectueuse 97-15372)
 - [ ] 16 Visionneuse photo et lecteur vidéo (9)
 - [ ] 17 Détail de publication (4)
 - [ ] 18 Commentaires (7)

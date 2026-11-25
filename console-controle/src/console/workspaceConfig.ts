@@ -1,7 +1,7 @@
 /** Outils des espaces de travail : modération, gestion administrative (bureau) et gestion de la plateforme. */
 import {
   AlarmClock, Award, BadgeCheck, Ban, Bell, BookOpen, Boxes, BriefcaseBusiness, Building2, CalendarDays, CalendarRange, ClipboardCheck,
-  Copyright, Eye, FileSignature, FileText, Flag, Gavel, GraduationCap, HandCoins, HeartHandshake, KeyRound, Laptop, LayoutGrid,
+  Cookie, Copyright, Eye, FileSignature, FileText, Flag, Gavel, GraduationCap, HandCoins, HeartHandshake, KeyRound, Laptop, LayoutGrid,
   ListChecks, Megaphone, MessageSquareQuote, MessageSquareWarning, Network, Newspaper, NotebookPen, Rocket, Scale, ServerCog,
   ShieldAlert, ShieldCheck, Siren, Sparkles, Tags, ToggleRight, Truck, UserCheck, UserPlus, Users, UsersRound, Wallet, Wrench,
   type LucideIcon,
@@ -18,7 +18,7 @@ export type ToolDef = {
   statuses: [string, string][]
   fields: FieldDef[]
   /** Outil spécial (fonction réelle de la plateforme) au lieu de la fiche générique. */
-  special?: 'reports' | 'badges' | 'announcements' | 'members' | 'link'
+  special?: 'reports' | 'badges' | 'announcements' | 'members' | 'link' | 'cookies'
   to?: string
 }
 export type Workspace = { id: 'moderation' | 'office' | 'platform'; title: string; base: string; tools: ToolDef[] }
@@ -75,6 +75,7 @@ export const PLATFORM: Workspace = {
   tools: [
     { slug: 'badges', label: 'Badges', icon: BadgeCheck, desc: 'Attribuer ou retirer le badge Brainet à un compte, sans paiement.', item: 'badge', statuses: [], fields: [], special: 'badges' },
     { slug: 'annonces', label: 'Annonces officielles', icon: Megaphone, desc: 'Messages sponsorisés de Brainet affichés dans le fil des membres.', item: 'annonce', statuses: [], fields: [], special: 'announcements' },
+    { slug: 'cookies', label: 'Cookies et consentements', icon: Cookie, desc: 'Taux d’acceptation et de refus des cookies, preuves de consentement.', item: 'consentement', statuses: [], fields: [], special: 'cookies' },
     { slug: 'membres', label: 'Membres et contenus', icon: Users, desc: 'Comptes, groupes, abonnements, paiements, parrainage et assistance.', item: 'membre', statuses: [], fields: [], special: 'link', to: '/gestion/membres' },
     { slug: 'fonctionnalites', label: 'Fonctionnalités', icon: ToggleRight, desc: 'Activation progressive des fonctionnalités.', item: 'fonctionnalité', titleLabel: 'Nom de la fonctionnalité', statuses: [['off', 'Désactivée'], ['beta', 'Bêta'], ['on', 'Activée']], fields: [{ key: 'key', label: 'Clé technique' }, { key: 'rollout', label: 'Déploiement (%)', type: 'number' }, OWNER, NOTES] },
     { slug: 'versions', label: 'Versions et mises à jour', icon: Rocket, desc: 'Calendrier de sortie et notes de version.', item: 'version', titleLabel: 'Version (ex. 2.4.0)', statuses: [['planned', 'Prévue'], ['released', 'Publiée'], ['rolled_back', 'Annulée']], fields: [{ key: 'platform', label: 'Plateforme', type: 'select', options: ['Web', 'iOS', 'Android', 'API', 'Console'] }, { key: 'date', label: 'Date', type: 'date' }, { key: 'notes', label: 'Notes de version', type: 'textarea', wide: true }] },

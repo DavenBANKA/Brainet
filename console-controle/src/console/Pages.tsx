@@ -7,6 +7,7 @@ import { api, type ApiError } from '../lib/api'
 import { n, shortDateTime, time } from '../lib/format'
 import { Button, Checkbox, Field, LinkButton, Lucide, Spinner } from '../components/ui'
 import { Dialog, FullState, ROLE_LABELS, useShell } from './Shell'
+import { VerifiedMark } from '../components/VerifiedMark'
 
 type Row = Record<string, unknown> & { id: string }
 type ListResult = { items: Row[]; total: number; limit: number; offset: number }
@@ -20,7 +21,8 @@ const LABELS: Record<string, string> = {
   publication: 'Publication', reel: 'Reel', moment: 'Moment', memo: 'Mémo', comment: 'Commentaire', user: 'Membre', community: 'Communauté', message: 'Message',
 }
 const label = (v: unknown) => (v === null || v === undefined || v === '' ? '—' : LABELS[String(v)] || String(v))
-const name = (r: Row) => [r.first_name, r.last_name].filter(Boolean).join(' ') || (r.name as string) || (r.email as string) || '—'
+const plainName = (r: Row) => [r.first_name, r.last_name].filter(Boolean).join(' ') || (r.name as string) || (r.email as string) || '—'
+const name = (r: Row): ReactNode => r.is_premium ? <>{plainName(r)}<VerifiedMark show /></> : plainName(r)
 
 /* ---------- Briques communes ---------- */
 

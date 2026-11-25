@@ -6,8 +6,9 @@ import { api, type ApiError } from '../lib/api'
 import { hm, initials, longDate, n, time } from '../lib/format'
 import { FigmaIcon, Lucide, Spinner } from '../components/ui'
 import { useShell } from './Shell'
+import { VerifiedMark } from '../components/VerifiedMark'
 
-type Content = { id: string; author?: { id: string; name: string; avatarUrl?: string | null; handle?: string | null } | null; author_id?: string; media_type?: string; media_url?: string | null; media_kind?: 'image' | 'video' | null; cover_url?: string | null; title?: string | null; parts?: number | null; expires_at?: string | null; content?: string; created_at: string; likes_count?: number; comments_count?: number; views_count?: number }
+type Content = { id: string; author?: { id: string; name: string; avatarUrl?: string | null; handle?: string | null; verified?: boolean } | null; author_id?: string; media_type?: string; media_url?: string | null; media_kind?: 'image' | 'video' | null; cover_url?: string | null; title?: string | null; parts?: number | null; expires_at?: string | null; content?: string; created_at: string; likes_count?: number; comments_count?: number; views_count?: number }
 type LiveEvent = { id: string; event_type: string; target_type?: string | null; metadata?: { media_type?: string } | null; actor_name?: string | null; summary?: string; created_at: string }
 
 const FILTERS = [
@@ -164,7 +165,7 @@ function Side({ item, where }: { item: Content; where: 'prev' | 'next' }) {
       <div className={`stage__side stage__side--${where}`} aria-hidden="true">
         {item.media_url && item.media_kind === 'video' ? <video src={`${src(item.media_url)}#t=0.5`} muted playsInline preload="metadata" /> : item.media_url ? <img src={src(item.cover_url || item.media_url)} alt="" /> : null}
       </div>
-      <span className={`stage__side-name stage__side-name--${where}`}>{item.author?.name || 'Membre'}</span>
+      <span className={`stage__side-name stage__side-name--${where}`}>{item.author?.name || 'Membre'}<VerifiedMark show={item.author?.verified} size={13} /></span>
     </>
   )
 }
@@ -180,7 +181,7 @@ function Card({ item, opened, onAuthor, onUnavailable }: { item: Content; opened
       <header className="card__head">
         <span className="card__avatar" aria-hidden="true">{item.author?.avatarUrl ? <img src={src(item.author.avatarUrl)} alt="" /> : initials(item.author?.name || '').slice(0, 2)}</span>
         <button type="button" className="card__who" onClick={onAuthor}>
-          <b>{item.author?.name || 'Membre'}{item.author?.handle && <small>@{item.author.handle}</small>}</b>
+          <b>{item.author?.name || 'Membre'}<VerifiedMark show={item.author?.verified} />{item.author?.handle && <small>@{item.author.handle}</small>}</b>
           <span>{when}</span>
         </button>
         <span className={`card__type card__type--${type}`}>{label}{type === 'combined' && item.parts ? ` · ${item.parts} parties` : ''}{type === 'moment' ? (expired ? ' · expiré' : ' · 24 h') : ''}</span>
@@ -222,7 +223,7 @@ function Video({ src, onError }: { src: string; onError: () => void }) {
   )
 }
 
-type Author = { id: string; name: string; avatarUrl?: string | null; handle?: string | null; bio?: string | null; counts?: { publications: number | null; followers: number | null; following: number | null } }
+type Author = { id: string; name: string; avatarUrl?: string | null; handle?: string | null; bio?: string | null; verified?: boolean; counts?: { publications: number | null; followers: number | null; following: number | null } }
 
 /** A047 : informations publiques de l’auteur, à la place de la carte. */
 function AuthorPanel({ author, onProfile }: { author: NonNullable<Content['author']>; onProfile: () => void }) {
@@ -233,7 +234,7 @@ function AuthorPanel({ author, onProfile }: { author: NonNullable<Content['autho
   return (
     <section className="author" aria-label={`Auteur : ${a.name}`}>
       <div className="author__initial">{a.avatarUrl ? <img src={a.avatarUrl} alt="" width={80} height={80} /> : initials(a.name).slice(0, 1)}</div>
-      <h2>{a.name}</h2>
+      <h2>{a.name}<VerifiedMark show={a.verified} size={18} /></h2>
       {a.handle && <p className="author__handle">@{a.handle}</p>}
       {a.bio && <p className="author__bio">{a.bio}</p>}
       <dl className="author__stats">

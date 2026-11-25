@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ArrowRight, BadgeCheck, Building2, CircleAlert, Globe2, ImagePlus, Inbox, Megaphone, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Building2, CircleAlert, Cookie, Globe2, ImagePlus, Inbox, Megaphone, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 import { api, uploadMedia, type ApiError } from '../lib/api'
 import { n, shortDateTime } from '../lib/format'
 import { Button, Lucide, Spinner } from '../components/ui'
@@ -435,6 +435,55 @@ function AnnouncementForm({ ann, onClose, onSaved }: { ann: Ann | null; onClose:
   )
 }
 
+
+type ConsentStats = { days: number; decisions: number; visitors: number; members: number; methods: Record<string, number>; rates: Record<'acceptAll' | 'rejectAll' | 'custom' | 'preferences' | 'analytics' | 'gpc', number>; series: { day: string; accept: number; reject: number; custom: number }[] }
+
+function CookiesTool() {
+  const [days, setDays] = useState(30)
+  const [data, setData] = useState<ConsentStats | null>(null)
+  const [error, setError] = useState<unknown>(null)
+  useEffect(() => { setData(null); setError(null); api<ConsentStats>(`/admin/platform/cookie-consents?days=${days}`).then(setData, setError) }, [days])
+  const max = Math.max(1, ...(data?.series || []).map((d) => d.accept + d.reject + d.custom))
+  const pct = (v?: number) => (v == null ? '—' : `${String(v).replace('.', ',')} %`)
+  return (
+    <div className="ws-page">
+      <header className="ws-head">
+        <div><p className="ws-kicker">Gestion de la plateforme</p><h1>Cookies et consentements</h1><p className="ws-desc">Choix des visiteurs sur le bandeau cookies du site (dernier choix de chaque navigateur). Les preuves sont conservées 13 mois, sans adresse IP en clair.</p></div>
+      </header>
+      <div className="ws-filters">{[7, 30, 90, 365].map((d) => <button key={d} type="button" className={days === d ? 'is-on' : ''} onClick={() => setDays(d)}>{d === 365 ? '12 mois' : `${d} jours`}</button>)}</div>
+      {error ? <FullState icon={<Lucide icon={CircleAlert} size={32} />} title="Les consentements n’ont pas pu être chargés" text={errText(error, 'Réessayez dans un instant.')} />
+        : !data ? <div className="table-loading"><Spinner size={32} /></div>
+        : !data.visitors ? <div className="ws-empty"><Lucide icon={Cookie} size={32} /><h2>Aucun choix enregistré sur la période</h2></div>
+        : (
+          <>
+            <dl className="ws-stats">
+              <div><dt>Visiteurs ayant choisi</dt><dd>{n(data.visitors)}</dd></div>
+              <div><dt>Tout accepté</dt><dd>{pct(data.rates.acceptAll)}</dd></div>
+              <div><dt>Tout refusé ou sans accepter</dt><dd>{pct(data.rates.rejectAll)}</dd></div>
+              <div><dt>Choix personnalisé</dt><dd>{pct(data.rates.custom)}</dd></div>
+              <div><dt>Préférences acceptées</dt><dd>{pct(data.rates.preferences)}</dd></div>
+              <div><dt>Signal GPC du navigateur</dt><dd>{pct(data.rates.gpc)}</dd></div>
+            </dl>
+            <h2 className="ws-subtitle">Décisions par jour</h2>
+            <div className="ck-chart" role="img" aria-label="Décisions par jour : acceptations, refus et choix personnalisés">
+              {data.series.map((d) => {
+                const t = d.accept + d.reject + d.custom
+                return (
+                  <div key={d.day} className="ck-chart__col" title={`${d.day} · ${d.accept} acceptés · ${d.reject} refusés · ${d.custom} personnalisés`}>
+                    <span style={{ height: `${(t / max) * 100}%` }}>
+                      <i className="is-accept" style={{ flexGrow: d.accept }} /><i className="is-custom" style={{ flexGrow: d.custom }} /><i className="is-reject" style={{ flexGrow: d.reject }} />
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+            <p className="ck-legend"><span className="is-accept" />Tout accepté <span className="is-custom" />Personnalisé <span className="is-reject" />Refusé · {n(data.decisions)} décisions au total, dont {n(data.members)} visiteurs connectés</p>
+          </>
+        )}
+    </div>
+  )
+}
+
 /* ───────── Pages ───────── */
 
 function WorkspaceView({ ws }: { ws: Workspace }) {
@@ -447,6 +496,7 @@ function WorkspaceView({ ws }: { ws: Workspace }) {
   else if (tool.special === 'reports') body = <ModerationPage />
   else if (tool.special === 'badges') body = <BadgesTool />
   else if (tool.special === 'announcements') body = <AnnouncementsTool />
+  else if (tool.special === 'cookies') body = <CookiesTool />
   else body = <RecordTool key={tool.slug} ws={ws} tool={tool} onChanged={refresh} />
   return <div className="page ws">{body}<ToolRail ws={ws} counts={counts} /></div>
 }

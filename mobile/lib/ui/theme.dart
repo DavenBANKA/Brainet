@@ -1,87 +1,77 @@
 import 'package:flutter/material.dart';
 
+import 'tokens.dart';
+
+/// Thème Material construit uniquement à partir des jetons du Figma (tokens.dart).
 ThemeData brainetTheme(Brightness brightness) {
-  final dark = brightness == Brightness.dark;
-  final fg = dark ? Colors.white : Colors.black;
-  final bg = dark ? Colors.black : Colors.white;
-  final surface = dark ? const Color(0xff111111) : const Color(0xfff5f5f5);
-  final border = dark ? const Color(0xff262626) : const Color(0xffdddddd);
+  final c = brightness == Brightness.dark ? BrainetColors.sombre : BrainetColors.clair;
+  OutlineInputBorder border(Color color) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(BrainetSize.rayonChamp),
+        borderSide: BorderSide(color: color),
+      );
   return ThemeData(
     brightness: brightness,
     useMaterial3: true,
     fontFamily: 'Inter',
-    scaffoldBackgroundColor: bg,
-    colorScheme: ColorScheme.fromSeed(seedColor: fg, brightness: brightness)
-        .copyWith(
-          primary: fg,
-          onPrimary: bg,
-          surface: surface,
-          onSurface: fg,
-          outline: border,
-          secondary: const Color(0xffa3a3a3),
-        ),
+    scaffoldBackgroundColor: c.fond,
+    extensions: [c],
+    colorScheme: ColorScheme(
+      brightness: brightness,
+      primary: c.actionFond,
+      onPrimary: c.actionTexte,
+      secondary: c.texteSecondaire,
+      onSecondary: c.fond,
+      error: c.erreur,
+      onError: c.fond,
+      surface: c.fond,
+      onSurface: c.texte,
+      outline: c.bordure,
+    ),
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: Colors.transparent,
     appBarTheme: AppBarTheme(
-      backgroundColor: bg,
-      foregroundColor: fg,
+      backgroundColor: c.fond,
+      foregroundColor: c.texte,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: fg,
-      ),
+      titleTextStyle: BrainetText.semi15.copyWith(fontSize: 16, color: c.texte),
     ),
-    dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
+    dividerTheme: DividerThemeData(color: c.bordure, thickness: 1, space: 1),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: surface,
-      hintStyle: const TextStyle(color: Color(0xffa3a3a3), fontSize: 15),
+      fillColor: c.surface,
+      hintStyle: BrainetText.regular15.copyWith(color: c.texteSecondaire),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: fg),
-      ),
+      border: border(c.bordure),
+      enabledBorder: border(c.bordure),
+      focusedBorder: border(c.texte),
+      errorBorder: border(c.erreur),
+      focusedErrorBorder: border(c.erreur),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: fg,
-        foregroundColor: bg,
-        minimumSize: const Size(double.infinity, 52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-        ),
+        backgroundColor: c.actionFond,
+        foregroundColor: c.actionTexte,
+        minimumSize: const Size(double.infinity, BrainetSize.bouton),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(BrainetSize.rayonChamp)),
+        textStyle: BrainetText.semi15,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: fg,
-        minimumSize: const Size(double.infinity, 52),
-        side: BorderSide(color: border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        foregroundColor: c.texte,
+        minimumSize: const Size(double.infinity, BrainetSize.bouton),
+        side: BorderSide(color: c.bordure),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(BrainetSize.rayonChamp)),
+        textStyle: BrainetText.semi15,
       ),
     ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: fg),
-    ),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: c.texte)),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: bg,
+      backgroundColor: c.fond,
       showDragHandle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     ),
   );
 }

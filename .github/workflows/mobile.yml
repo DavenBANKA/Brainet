@@ -14,6 +14,8 @@ on:
 concurrency:
   group: mobile-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: write
 jobs:
   flutter:
     runs-on: ubuntu-latest
@@ -38,6 +40,19 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 tool/figma_diff.py 02 --diffs test/figma/diffs/02 | tee -a "$GITHUB_STEP_SUMMARY"
+      # Copie des captures sur une branche dédiée (consultable sans artefact).
+      - name: Publier les captures (branche Daven-mobile-captures)
+        if: always()
+        run: |
+          set -e
+          dir=$(mktemp -d)
+          mkdir -p "$dir/figma" && cp -r test/figma/goldens test/figma/diffs "$dir/figma/" 2>/dev/null || true
+          cp test/figma/ecarts-*.json "$dir/figma/" 2>/dev/null || true
+          mkdir -p "$dir/legacy" && cp -r test/goldens/. "$dir/legacy/" 2>/dev/null || true
+          cd "$dir" && git init -q -b Daven-mobile-captures
+          git -c user.name=ci -c user.email=ci@brainet add -A
+          git -c user.name=ci -c user.email=ci@brainet commit -qm "Captures ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" Daven-mobile-captures
       - name: Captures produites
         if: always()
         uses: actions/upload-artifact@v4

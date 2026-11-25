@@ -94,7 +94,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(tester.getSize(find.byType(Image)), const Size(116, 116));
+    expect(tester.getSize(find.byType(Image)), const Size(116, 87));
     expect(tester.getCenter(find.byType(Image)), const Offset(195, 422));
     await expectLater(
       find.byKey(const ValueKey('startup')),

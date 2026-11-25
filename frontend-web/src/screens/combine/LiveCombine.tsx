@@ -267,9 +267,14 @@ function TextPart({ text, index, total, author }: { text: string; index: number;
       }
     }
     fit()
-    const ro = new ResizeObserver(fit)
-    if (box.current) ro.observe(box.current)
-    return () => ro.disconnect()
+    let raf = 0
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit) }
+    const ro = new ResizeObserver(later)
+    const host = box.current?.parentElement
+    if (host) ro.observe(host)
+    window.addEventListener('resize', later)
+    document.fonts?.ready.then(later).catch(() => undefined)
+    return () => { ro.disconnect(); window.removeEventListener('resize', later); cancelAnimationFrame(raf) }
   }, [text, short])
   return (
     <section className={'bn-cb-text' + (short ? ' is-statement' : '')}>
@@ -286,12 +291,6 @@ function TextPart({ text, index, total, author }: { text: string; index: number;
 function MediaPart({ part, index, total, label }: { part: CombinedPart; index: number; total: number; label: string }) {
   const video = useRef<HTMLVideoElement>(null)
   const [open, setOpen] = useState(false)
-  const caption = useRef<HTMLParagraphElement>(null)
-  const [long, setLong] = useState(false)
-  useLayoutEffect(() => {
-    const c = caption.current
-    setLong(Boolean(c && c.scrollHeight > c.clientHeight + 1))
-  }, [part.text])
   const show = () => { video.current?.pause(); setOpen(true) }
   return (
     <section className="bn-cb-media">
@@ -303,8 +302,8 @@ function MediaPart({ part, index, total, label }: { part: CombinedPart; index: n
         <p className="bn-cb-kicker">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} · {label}</p>
         {part.text ? (
           <div className="bn-cb-media__line">
-            <p ref={caption} className="bn-cb-media__text">{part.text}</p>
-            {long ? <button type="button" className="bn-cb-more" onPointerDown={(e) => e.stopPropagation()} onClick={show}>voir plus</button> : null}
+            <p className="bn-cb-media__text">{part.text}</p>
+            {part.text ? <button type="button" className="bn-cb-more" onPointerDown={(e) => e.stopPropagation()} onClick={show}>voir plus</button> : null}
           </div>
         ) : null}
       </div>

@@ -268,6 +268,7 @@
 
 /* Lecteur — sans cadre ni en-tête, une page à la fois, jamais de défilement */
 .bn-app--messages .bn-main:has(> .bn-cb-read) { height: 100dvh; min-height: 0; overflow: hidden; }
+.bn-cb-read, .bn-cb-read * { box-sizing: border-box; }
 .bn-cb-read { position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--surface-fond); color: var(--texte-principal); }
 
 /* Boutons flottants discrets (retour, sommaire, fermer) */
@@ -315,8 +316,8 @@
 .bn-cb-media__stage img, .bn-cb-media__stage video { max-width: 100%; max-height: 100%; border-radius: 4px; object-fit: contain; background: #000; }
 .bn-cb-media__caption { flex: none; width: min(760px, calc(100% - 160px)); margin: 0 auto; padding: 4px 0 8px; }
 .bn-cb-media__caption .bn-cb-kicker { margin-bottom: 8px; }
-.bn-cb-media__line { display: flex; align-items: flex-end; gap: 10px; }
-.bn-cb-media__text { flex: 1; min-width: 0; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 15px; line-height: 23px; color: var(--texte-principal); }
+.bn-cb-media__line { display: flex; align-items: baseline; gap: 10px; }
+.bn-cb-media__text { flex: 1; min-width: 0; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; font-size: 15px; line-height: 23px; color: var(--texte-principal); }
 .bn-cb-more { flex: none; padding: 0; border: 0; background: none; color: var(--texte-secondaire); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .bn-cb-more:hover { color: var(--texte-principal); text-decoration: underline; }
 /* Texte complet : recouvre le média, la vidéo est en pause */

@@ -18,6 +18,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     required this.erreur,
     required this.danger,
     required this.feuille,
+    required this.surfaceTertiaire,
   });
 
   /// fond/principal
@@ -44,6 +45,10 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
   final Color danger;
   /// Feuilles du profil (menus, confirmations) : #171717 / blanc.
   final Color feuille;
+  /// Boutons secondaires et champs des feuilles du menu du profil : #171717 / #F3F3F3.
+  final Color surfaceTertiaire;
+  /// Bouton destructeur plein (« Bloquer ») : #B42318.
+  static const dangerPlein = Color(0xFFB42318);
   /// Actions destructrices des feuilles (« Bloquer », « Retirer ») : #E35B5B.
   static const destructif = Color(0xFFE35B5B);
 
@@ -65,6 +70,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     erreur: Color(0xFFFF8A8A),
     danger: Color(0xFFF87171),
     feuille: Color(0xFF171717),
+    surfaceTertiaire: Color(0xFF171717),
   );
 
   static const clair = BrainetColors(
@@ -80,6 +86,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     erreur: Color(0xFFB42318),
     danger: Color(0xFFB42318),
     feuille: Color(0xFFFFFFFF),
+    surfaceTertiaire: Color(0xFFF3F3F3),
   );
 
   static BrainetColors of(BuildContext context) =>
@@ -99,6 +106,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     Color? erreur,
     Color? danger,
     Color? feuille,
+    Color? surfaceTertiaire,
   }) =>
       BrainetColors(
         fond: fond ?? this.fond,
@@ -113,6 +121,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
         erreur: erreur ?? this.erreur,
         danger: danger ?? this.danger,
         feuille: feuille ?? this.feuille,
+        surfaceTertiaire: surfaceTertiaire ?? this.surfaceTertiaire,
       );
 
   @override
@@ -132,6 +141,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
       erreur: l(erreur, other.erreur),
       danger: l(danger, other.danger),
       feuille: l(feuille, other.feuille),
+      surfaceTertiaire: l(surfaceTertiaire, other.surfaceTertiaire),
     );
   }
 }

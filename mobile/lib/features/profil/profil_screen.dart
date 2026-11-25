@@ -316,7 +316,7 @@ class ProfilScreenState extends State<ProfilScreen> {
     // Libellés et styles du design system (Brainet/Recherche/Résultat personne) :
     // Suivre / Demander en bouton plein ; Abonné / Demandé en bouton surface.
     final (libelle, principal) = switch (relation) {
-      Relation.suivi => ('Abonné', false),
+      Relation.suivi => ('Abonné  ⌄', false),
       Relation.demandeEnvoyee => ('Demandé', false),
       _ => (widget.prive ? 'Demander' : 'Suivre', true),
     };
@@ -407,7 +407,7 @@ class EnTeteProfil extends StatelessWidget {
             child: GestureDetector(
               onTap: onTap,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text('$v', style: BrainetText.compteur18.copyWith(color: c.texte)),
+                Text(milliers(v), style: BrainetText.compteur18.copyWith(color: c.texte)),
                 const SizedBox(height: 4),
                 Text(l, style: BrainetText.legende10.copyWith(color: c.texteSecondaire)),
               ]),
@@ -525,6 +525,9 @@ class EnTeteProfil extends StatelessWidget {
 }
 
 /// Ouvre un lien public dans le navigateur du système.
+/// 2416 → « 2 416 » (séparateur des milliers du Figma).
+String milliers(int v) => v.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ' ');
+
 Future<void> ouvrirLien(BuildContext context, String url) async {
   final u = Uri.tryParse(url.startsWith('http') ? url : 'https://$url');
   if (u != null) await launchUrl(u, mode: LaunchMode.externalApplication);

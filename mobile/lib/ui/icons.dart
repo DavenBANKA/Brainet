@@ -352,6 +352,10 @@ abstract final class BrainetIcons {
     'M18 6 6 18',
     'm6 6 12 12',
   ]);
+  /// lucide « bookmark »
+  static const favori = BrainetIconData(['m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z']);
+  /// lucide « repeat-2 »
+  static const republier = BrainetIconData(['m2 9 3-3 3 3', 'M13 18H7a2 2 0 0 1-2-2V6', 'm22 15-3 3-3-3', 'M11 6h6a2 2 0 0 1 2 2v10']);
   /// lucide « lock-keyhole »
   static const cadenas = BrainetIconData([
     'M13 16a1 1 0 1 1-2 0 1 1 0 0 1 2 0z',

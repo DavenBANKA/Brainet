@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/profil/contenus.dart';
+import 'package:brainet_app/features/profil/menu_profil.dart';
 import 'package:brainet_app/features/profil/modifier.dart';
 import 'package:brainet_app/features/profil/personnes.dart';
 import 'package:brainet_app/features/profil/profil_screen.dart';
@@ -335,6 +336,51 @@ final Map<(String, String), Widget Function(bool)> modifier = {
   ('268-86794', '268-86845'): (c) => _mod(c, modifie: true, feuille: FeuilleModif.abandon),
 };
 
+Widget _menu(bool c, EtapeMenu etape, {String fond = 'abonne', bool clavier = false, String precisions = ''}) {
+  final ProfilScreen derriere = switch (fond) {
+    'moi' => _p(_camille()),
+    'prive' => _m(c, prive: true),
+    'bloque' => _m(c, relation: Relation.bloque),
+    _ => _m(c, relation: Relation.suivi),
+  };
+  final menu = MenuProfil(pseudo: fond == 'moi' ? 'camille.martin' : 'claire.photo', etape: etape, precisions: precisions);
+  return Builder(
+    builder: (context) => Stack(children: [
+      derriere,
+      MediaQuery(
+        data: MediaQuery.of(context).copyWith(viewInsets: EdgeInsets.only(bottom: clavier ? 324 : 0)),
+        child: menu,
+      ),
+      if (clavier) Positioned(left: 0, right: 0, bottom: 0, child: Image(image: _f08('clavier_signalement', c), width: 390, height: 324)),
+    ]),
+  );
+}
+
+/// Section 94 — Menu du profil (profil d'arrière-plan sans barre du bas).
+final Map<(String, String), Widget Function(bool)> menus = {
+  ('174-48411', '174-48814'): (c) => _menu(c, EtapeMenu.compact, fond: 'abonne'),
+  ('328-12696', '328-12832'): (c) => _menu(c, EtapeMenu.moi, fond: 'moi'),
+  ('328-12968', '328-13104'): (c) => _menu(c, EtapeMenu.prive, fond: 'prive'),
+  ('328-13240', '328-13372'): (c) => _menu(c, EtapeMenu.confirmationBlocage, fond: 'abonne'),
+  ('328-13504', '328-13639'): (c) => _menu(c, EtapeMenu.bloque, fond: 'bloque'),
+  ('328-13774', '328-13906'): (c) => _menu(c, EtapeMenu.confirmationDeblocage, fond: 'abonne'),
+  ('328-14038', '328-14168'): (c) => _menu(c, EtapeMenu.lienCopie, fond: 'abonne'),
+  ('328-14298', '328-14435'): (c) => _menu(c, EtapeMenu.partage, fond: 'abonne'),
+  ('328-14572', '328-14707'): (c) => _menu(c, EtapeMenu.sourdinePublications, fond: 'abonne'),
+  ('328-14842', '328-14977'): (c) => _menu(c, EtapeMenu.sourdineMoments, fond: 'abonne'),
+  ('328-15112', '328-15240'): (c) => _menu(c, EtapeMenu.enCours, fond: 'abonne'),
+  ('328-15368', '328-15498'): (c) => _menu(c, EtapeMenu.confirme, fond: 'abonne'),
+  ('328-15628', '328-15760'): (c) => _menu(c, EtapeMenu.echec, fond: 'abonne'),
+  ('328-15892', '328-16034'): (c) => _menu(c, EtapeMenu.motifs, fond: 'abonne'),
+  ('328-16176', '328-16311'): (c) => _menu(c, EtapeMenu.precisions, fond: 'abonne'),
+  ('328-16446', '328-16646'): (c) => _menu(c, EtapeMenu.precisions, fond: 'abonne', clavier: true, precisions: 'Ce compte utilise mon nom et ma photo.'),
+  ('328-16846', '328-16974'): (c) => _menu(c, EtapeMenu.envoiSignalement, fond: 'abonne'),
+  ('328-17102', '328-17232'): (c) => _menu(c, EtapeMenu.signalementRecu, fond: 'abonne'),
+  ('328-17362', '328-17497'): (c) => _menu(c, EtapeMenu.echecSignalement, fond: 'abonne', precisions: 'Ce compte utilise mon nom et ma photo.'),
+  ('328-17632', '328-17764'): (c) => _menu(c, EtapeMenu.confirmationNePlusSuivre, fond: 'abonne'),
+  ('328-17896', '328-18026'): (c) => _menu(c, EtapeMenu.nePlusSuivreConfirme, fond: 'prive'),
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -342,7 +388,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...monProfil, ...membre, ...contenus, ...listes, ...modifier}.entries) {
+  for (final e in {...monProfil, ...membre, ...contenus, ...listes, ...modifier, ...menus}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 08A · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);
@@ -354,7 +400,7 @@ void main() {
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(
           key: const ValueKey('ecran'),
-          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.profil, navigation: !listes.containsKey(e.key) && !modifier.containsKey(e.key)),
+          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.profil, navigation: !listes.containsKey(e.key) && !modifier.containsKey(e.key) && !menus.containsKey(e.key)),
         ));
         await tester.runAsync(() async {
           final ctx = tester.element(find.byType(Scaffold).first);

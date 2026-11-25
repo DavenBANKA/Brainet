@@ -46,7 +46,10 @@ class TuileVue {
   final String extrait, auteur;
 }
 
-enum EtatProfil { charge, chargement, erreur }
+enum EtatProfil { charge, chargement, erreur, indisponible }
+
+/// Relation avec un membre (profil d'un membre).
+enum Relation { nonSuivi, suivi, demandeEnvoyee, bloque }
 
 enum VueProfil { normale, enteteReduit, avatarAgrandi, liens }
 
@@ -89,7 +92,20 @@ class ProfilScreen extends StatefulWidget {
     this.onModifier,
     this.onPartager,
     this.onTuile,
+    this.membreId,
+    this.relation = Relation.nonSuivi,
+    this.prive = false,
+    this.vousSuit = false,
+    this.messageAutorise = true,
+    this.onSuivre,
+    this.onMessage,
+    this.onOptions,
   });
+  /// Profil d'un membre (sinon : mon profil).
+  final String? membreId;
+  final Relation relation;
+  final bool prive, vousSuit, messageAutorise;
+  final VoidCallback? onSuivre, onMessage, onOptions;
   /// Captures : profil et tuiles imposés (sinon chargés).
   final ProfilVue? profil;
   final List<TuileVue>? tuiles;
@@ -108,6 +124,8 @@ class ProfilScreenState extends State<ProfilScreen> {
   late EtatProfil etat = widget.etat ?? (widget.profil == null ? EtatProfil.chargement : EtatProfil.charge);
   late VueProfil vue = widget.vue;
   OngletProfil onglet = OngletProfil.publications;
+  late Relation relation = widget.relation;
+  bool get membre => widget.membreId != null;
 
   @override
   void initState() {
@@ -120,10 +138,12 @@ class ProfilScreenState extends State<ProfilScreen> {
   Future<void> charger() async {
     setState(() => etat = EtatProfil.chargement);
     try {
-      final r = await _s.api.get('/api/social/profile/${_s.id}', {'userType': _s.identity['userType'], 'viewerId': _s.id});
+      final cible = widget.membreId ?? _s.id;
+      final r = await _s.api.get('/api/social/profile/$cible', {'userType': 'student', 'viewerId': _s.id});
       if (r is! Map) throw StateError('profil');
       final p = profilDepuisApi(Map<String, dynamic>.from(r), _s.api.mediaUrl);
-      final f = await _s.api.get('/api/social/feed', {..._s.identity, 'profileUserId': _s.id, 'limit': 60});
+      if (r['isFollowing'] == true) relation = Relation.suivi;
+      final f = await _s.api.get('/api/social/feed', {..._s.identity, 'profileUserId': cible, 'limit': 60});
       final lignes = f is List ? f : const [];
       if (!mounted) return;
       setState(() {
@@ -158,12 +178,15 @@ class ProfilScreenState extends State<ProfilScreen> {
       color: c.fond,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(height: MediaQuery.paddingOf(context).top),
-        _EnTete(
-          titre: p == null ? '@${_pseudoSession(context)}' : '@${p.pseudo}',
-          onCreer: widget.onCreer,
-          onNotifications: widget.onNotifications,
-          onParametres: widget.onParametres,
-        ),
+        if (membre)
+          _EnTeteMembre(titre: p == null ? '' : '@${p.pseudo}', onOptions: widget.onOptions)
+        else
+          _EnTete(
+            titre: p == null ? '@${_pseudoSession(context)}' : '@${p.pseudo}',
+            onCreer: widget.onCreer,
+            onNotifications: widget.onNotifications,
+            onParametres: widget.onParametres,
+          ),
         Expanded(child: _corps(c, p)),
       ]),
     );
@@ -184,10 +207,18 @@ class ProfilScreenState extends State<ProfilScreen> {
         ],
       ]);
     }
+    if (etat == EtatProfil.indisponible) {
+      return Align(
+        alignment: Alignment.topCenter,
+        child: EtatProfilVide(titre: 'Ce profil n’est pas disponible.', action: 'Retour', onAction: () => Navigator.maybePop(context)),
+      );
+    }
     if (etat == EtatProfil.erreur || p == null) {
       return Align(
         alignment: Alignment.topCenter,
-        child: EtatProfilVide(titre: 'Impossible de charger votre profil', texte: 'Vérifiez votre connexion et réessayez.', action: 'Réessayer', onAction: charger),
+        child: membre
+            ? EtatProfilVide(titre: 'Impossible de charger ce profil', texte: 'Réessayez dans un instant.', action: 'Réessayer', onAction: charger)
+            : EtatProfilVide(titre: 'Impossible de charger votre profil', texte: 'Vérifiez votre connexion et réessayez.', action: 'Réessayer', onAction: charger),
       );
     }
     switch (vue) {
@@ -227,24 +258,65 @@ class ProfilScreenState extends State<ProfilScreen> {
           GrilleProfil(tuiles: tuiles.take(6).toList(), onTuile: widget.onTuile),
         ]);
       case VueProfil.normale:
+        final cache = membre && (relation == Relation.bloque || (widget.prive && relation != Relation.suivi));
         return ListView(padding: EdgeInsets.zero, children: [
           EnTeteProfil(
             p: p,
             onAvatar: () => setState(() => vue = VueProfil.avatarAgrandi),
             onLiens: p.liens.length > 1 ? () => setState(() => vue = VueProfil.liens) : null,
-            actions: [
+            note: membre
+                ? (p.momentActif ? ('Moment actif', true) : (widget.vousSuit ? (relation == Relation.suivi ? ('Vous vous suivez', false) : ('Vous suit', false)) : null))
+                : (p.momentActif ? ('Votre Moment est actif', false) : null),
+            actions: membre ? _actionsMembre() : [
               BoutonProfil('Modifier le profil', compact: true, onTap: widget.onModifier),
               BoutonProfil('Partager le profil', compact: true, onTap: widget.onPartager),
             ],
           ),
-          OngletsProfil(actif: onglet, onChoisir: (o) => setState(() => onglet = o)),
-          if (p.restreint)
-            EtatProfilVide(titre: 'Compte temporairement restreint', texte: 'Certaines actions sont temporairement indisponibles.', action: 'Voir les informations', onAction: () {})
-          else if (tuiles.isEmpty)
-            EtatProfilVide(titre: 'Aucune publication pour le moment', texte: 'Partagez votre première publication.', action: 'Créer une publication', onAction: widget.onCreer)
-          else
-            GrilleProfil(tuiles: tuiles, onTuile: widget.onTuile),
+          if (relation == Relation.bloque && membre)
+            const EtatPrive(icone: BrainetIcons.utilisateurBloque, titre: 'Vous avez bloqué ce compte.')
+          else if (cache)
+            const EtatPrive(icone: BrainetIcons.cadenas, titre: 'Ce compte est privé', texte: 'Suivez ce compte pour voir ses publications et ses Reels.')
+          else ...[
+            OngletsProfil(actif: onglet, onChoisir: (o) => setState(() => onglet = o)),
+            if (p.restreint)
+              EtatProfilVide(titre: 'Compte temporairement restreint', texte: 'Certaines actions sont temporairement indisponibles.', action: 'Voir les informations', onAction: () {})
+            else if (tuiles.isEmpty)
+              membre
+                  ? const EtatProfilVide(titre: 'Aucune publication pour le moment', texte: 'Les publications publiques apparaîtront ici.')
+                  : EtatProfilVide(titre: 'Aucune publication pour le moment', texte: 'Partagez votre première publication.', action: 'Créer une publication', onAction: widget.onCreer)
+            else
+              GrilleProfil(tuiles: tuiles, onTuile: widget.onTuile),
+          ],
         ]);
+    }
+  }
+
+  List<Widget> _actionsMembre() {
+    if (relation == Relation.bloque) {
+      return [
+        BoutonProfil('Débloquer', compact: true, principal: true, onTap: widget.onSuivre),
+        BoutonProfil('Retour', compact: true, onTap: () => Navigator.maybePop(context)),
+      ];
+    }
+    final libelle = switch (relation) {
+      Relation.suivi => 'Suivi',
+      Relation.demandeEnvoyee => 'Demande envoyée',
+      _ => widget.prive ? 'Demander' : 'Suivre',
+    };
+    final suivre = BoutonProfil(libelle, compact: true, principal: true, onTap: _basculerSuivi);
+    final message = widget.messageAutorise && !(widget.prive && relation != Relation.suivi);
+    return [suivre, if (message) BoutonProfil('Message', compact: true, onTap: widget.onMessage)];
+  }
+
+  Future<void> _basculerSuivi() async {
+    widget.onSuivre?.call();
+    if (widget.membreId == null || widget.profil != null) return;
+    final avant = relation;
+    setState(() => relation = relation == Relation.nonSuivi ? (widget.prive ? Relation.demandeEnvoyee : Relation.suivi) : Relation.nonSuivi);
+    try {
+      await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': widget.membreId, 'followingType': 'student'});
+    } catch (_) {
+      if (mounted) setState(() => relation = avant);
     }
   }
 }
@@ -297,8 +369,10 @@ class _EnTete extends StatelessWidget {
 
 /// « En-tête de profil » : padding 16, intervalles 12.
 class EnTeteProfil extends StatelessWidget {
-  const EnTeteProfil({super.key, required this.p, this.actions = const [], this.onAvatar, this.onLiens, this.onAbonnes, this.onAbonnements});
+  const EnTeteProfil({super.key, required this.p, this.actions = const [], this.onAvatar, this.onLiens, this.onAbonnes, this.onAbonnements, this.note});
   final ProfilVue p;
+  /// Ligne sous les actions (texte, en couleur du texte ?).
+  final (String, bool)? note;
   final List<Widget> actions;
   final VoidCallback? onAvatar, onLiens, onAbonnes, onAbonnements;
   @override
@@ -418,7 +492,7 @@ class EnTeteProfil extends StatelessWidget {
             for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: actions[i])],
           ]),
         ),
-      if (p.momentActif) Text('Votre Moment est actif', style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
+      if (note != null) Text(note!.$1, style: BrainetText.meta12.copyWith(color: note!.$2 ? c.texte : c.texteSecondaire)),
     ];
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -437,10 +511,12 @@ Future<void> ouvrirLien(BuildContext context, String url) async {
 
 /// Bouton de profil : fond surface, rayon 8. [compact] : 13 Semi + bord (actions du profil).
 class BoutonProfil extends StatelessWidget {
-  const BoutonProfil(this.libelle, {super.key, this.onTap, this.compact = false, this.padding = 12});
+  const BoutonProfil(this.libelle, {super.key, this.onTap, this.compact = false, this.padding = 12, this.principal = false});
   final String libelle;
   final VoidCallback? onTap;
   final bool compact;
+  /// Fond action (blanc en sombre), texte action.
+  final bool principal;
   final double padding;
   @override
   Widget build(BuildContext context) {
@@ -456,8 +532,12 @@ class BoutonProfil extends StatelessWidget {
           height: 44,
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(horizontal: padding),
-          decoration: BoxDecoration(color: c.surface, border: compact ? Border.all(color: c.bordure) : null, borderRadius: BorderRadius.circular(8)),
-          child: Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: (compact ? BrainetText.semi13 : BrainetText.bouton14).copyWith(color: c.texte)),
+          decoration: BoxDecoration(
+            color: principal ? c.actionFond : c.surface,
+            border: compact ? Border.all(color: principal ? c.actionFond : c.bordure) : null,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: (compact ? BrainetText.semi13 : BrainetText.bouton14).copyWith(color: principal ? c.actionTexte : c.texte)),
         ),
       ),
     );
@@ -606,6 +686,52 @@ class TuileProfil extends StatelessWidget {
                     )),
         ),
       ),
+    );
+  }
+}
+
+/// En-tête d'un membre : retour (44), @pseudo 17 Semi, options (44).
+class _EnTeteMembre extends StatelessWidget {
+  const _EnTeteMembre({required this.titre, this.onOptions});
+  final String titre;
+  final VoidCallback? onOptions;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return SizedBox(
+      height: 56,
+      child: Row(children: [
+        const SizedBox(width: 8),
+        Touche(libelle: 'Retour', onTap: () => Navigator.maybePop(context), child: BrainetIcon(BrainetIcons.retour, taille: 22, epaisseur: 1.6, couleur: c.texte)),
+        const SizedBox(width: 4),
+        Expanded(child: Semantics(header: true, child: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.titre17.copyWith(height: 20.6 / 17, color: c.texte)))),
+        const SizedBox(width: 8),
+        Touche(libelle: 'Options du profil', onTap: onOptions, child: BrainetIcon(BrainetIcons.options, taille: 22, couleur: c.texte)),
+      ]),
+    );
+  }
+}
+
+/// État d'un compte privé ou bloqué : icône 22, titre 15 Semi, texte 15.
+class EtatPrive extends StatelessWidget {
+  const EtatPrive({super.key, required this.icone, required this.titre, this.texte});
+  final BrainetIconData icone;
+  final String titre;
+  final String? texte;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 48, 24, 48),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(height: 44, child: Center(child: BrainetIcon(icone, taille: 22, couleur: c.texte))),
+        const SizedBox(height: 16),
+        Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, style: BrainetText.semi15.copyWith(color: c.texte))),
+        if (texte != null) ...[
+          const SizedBox(height: 16),
+          Text(texte!, textAlign: TextAlign.center, style: BrainetText.regular15.copyWith(color: c.texteSecondaire)),
+        ],
+      ]),
     );
   }
 }

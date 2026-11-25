@@ -352,6 +352,19 @@ abstract final class BrainetIcons {
     'M18 6 6 18',
     'm6 6 12 12',
   ]);
+  /// lucide « lock-keyhole »
+  static const cadenas = BrainetIconData([
+    'M13 16a1 1 0 1 1-2 0 1 1 0 0 1 2 0z',
+    'M5 10h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z',
+    'M7 10V7a5 5 0 0 1 10 0v3',
+  ]);
+  /// lucide « user-x »
+  static const utilisateurBloque = BrainetIconData([
+    'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2',
+    'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
+    'm17 8 5 5',
+    'm22 8-5 5',
+  ]);
   /// lucide « ellipsis »
   static const options = BrainetIconData([
     'M11.0 12.0a1.0 1.0 0 1 0 2.0 0a1.0 1.0 0 1 0 -2.0 0',

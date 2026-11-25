@@ -7,6 +7,7 @@ import 'fil/fil_screen.dart';
 import 'fil/commentaires.dart';
 import 'fil/detail.dart';
 import 'fil/partage.dart';
+import 'profil/profil_screen.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'media.dart';
@@ -62,7 +63,12 @@ class _HomeScreenState extends State<HomeScreen> {
           1 => const SafeArea(bottom: false, child: ExploreScreen()),
           2 => const SafeArea(bottom: false, child: ReelsScreen()),
           3 => const SafeArea(bottom: false, child: MessagesScreen()),
-          _ => const SafeArea(bottom: false, child: ProfileScreen(embedded: true)),
+          _ => ProfilScreen(
+              onCreer: () => _ouvrir(const CreateScreen(), rafraichir: true),
+              onNotifications: () => _ouvrir(const NotificationsScreen()),
+              onParametres: () => _ouvrir(const SettingsScreen()),
+              onModifier: () => _ouvrir(const ProfileScreen(embedded: false)),
+            ),
         },
       ),
       bottomNavigationBar: NavigationInferieure(

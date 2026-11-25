@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 03A Fil & interactions terminée → suivante : 08A Profil & activité
+- **Page en cours :** 08A Profil & activité — section 88 faite (28/28 < 1 %)
 - **Dernière CI verte :** 45658656625 (25/11/2026)
-- **Prochaine action :** 08A Profil & activité : recenser les cadres depuis `figma-exports/08A*/index.json` dans ce fichier, puis section par section (plusieurs sections par envoi)
+- **Prochaine action :** 08A sections 89 (profil d'un membre) et 90 (contenus du profil)
 
 ## Pages
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
 | 03A Fil & interactions | 66 | ✅ terminée (65 rendus + 1 référence système) | 25/11/2026 | 57/66 < 1 % ; 5 références Figma défectueuses ; 3 à 1,0-1,1 % |
-| 08A Profil & activité | 300 | à faire | | |
+| 08A Profil & activité | 300 | ⏳ 28/300 (section 88) | | 28/28 < 1 % |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
 | 03B Explorer | 66 | à faire | | |
@@ -155,6 +155,340 @@ Méthode établie pour 03A (à réutiliser) :
 - Photos de démonstration des captures découpées dans les références : `test/figma/fixtures/<page>/`.
 - Écran = `FilScreen(etat:, superposition:, toast:, publications:, moments:, avecMoments:, separateurs:)` — toujours passer `etat:` dans les captures, sinon l'écran charge l'API et affiche « vide » ;
 - Formats : `PublicationVue(format: FormatPublication.x, etatVideo:, officiel:, titre:, medias:, surtitre:, sousTitre:, legende:)` rendus par `CartePublication` ; captures dans `test/figma/fil_figma_test.dart`.
+
+## 08A Profil & activité — détail
+
+
+### 88 — Mon profil (28)
+
+- [x] `174:44049` — 88.1 — Profil complet — Sombre
+- [x] `174:44453` — 88.1 — Profil complet — Clair
+- [x] `268:56226` — 88.2 — Sans biographie — Sombre
+- [x] `268:56349` — 88.2 — Sans biographie — Clair
+- [x] `268:56472` — 88.3 — Sans publication — Sombre
+- [x] `268:56600` — 88.3 — Sans publication — Clair
+- [x] `268:56728` — 88.4 — Moment actif — Sombre
+- [x] `268:56852` — 88.4 — Moment actif — Clair
+- [x] `268:56976` — 88.5 — Avec badge — Sombre
+- [x] `268:57101` — 88.5 — Avec badge — Clair
+- [x] `268:57226` — 88.6 — Sans badge — Sombre
+- [x] `268:57349` — 88.6 — Sans badge — Clair
+- [x] `268:57472` — 88.7 — Plusieurs liens — Sombre
+- [x] `268:57596` — 88.7 — Plusieurs liens — Clair
+- [x] `268:57720` — 88.8 — Chargement — Sombre
+- [x] `268:57850` — 88.8 — Chargement — Clair
+- [x] `268:57980` — 88.9 — Erreur — Sombre
+- [x] `268:58108` — 88.9 — Erreur — Clair
+- [x] `268:58236` — 88.10 — Compte temporairement restreint — Sombre
+- [x] `268:58364` — 88.10 — Compte temporairement restreint — Clair
+- [x] `268:58492` — 88.11 — Profil long — Sombre
+- [x] `268:58615` — 88.11 — Profil long — Clair
+- [x] `268:58738` — 88.12 — En-tête réduit — Sombre
+- [x] `268:58864` — 88.12 — En-tête réduit — Clair
+- [x] `268:58990` — 88.13 — Avatar agrandi — Sombre
+- [x] `268:59118` — 88.13 — Avatar agrandi — Clair
+- [x] `268:59246` — 88.14 — Liens ouverts — Sombre
+- [x] `268:59378` — 88.14 — Liens ouverts — Clair
+
+### 89 — Profil d’un membre (30)
+
+- [ ] `174:44863` — 89.1 — Public non suivi — Sombre
+- [ ] `174:45268` — 89.1 — Public non suivi — Clair
+- [ ] `174:45673` — 89.2 — Compte privé — Sombre
+- [ ] `174:45802` — 89.2 — Compte privé — Clair
+- [ ] `174:45931` — 89.3 — Compte bloqué par utilisateur — Sombre
+- [ ] `174:46061` — 89.3 — Compte bloqué par utilisateur — Clair
+- [ ] `268:59538` — 89.4 — Suivi — Sombre
+- [ ] `268:59643` — 89.4 — Suivi — Clair
+- [ ] `268:59748` — 89.5 — Demande en attente — Sombre
+- [ ] `268:59818` — 89.5 — Demande en attente — Clair
+- [ ] `268:59888` — 89.6 — Vous suit — Sombre
+- [ ] `268:59994` — 89.6 — Vous suit — Clair
+- [ ] `268:60100` — 89.7 — Suivi mutuel — Sombre
+- [ ] `268:60206` — 89.7 — Suivi mutuel — Clair
+- [ ] `268:60312` — 89.8 — Profil indisponible — Sombre
+- [ ] `268:60421` — 89.8 — Profil indisponible — Clair
+- [ ] `268:60530` — 89.9 — Moment actif — Sombre
+- [ ] `268:60636` — 89.9 — Moment actif — Clair
+- [ ] `268:60742` — 89.10 — Avec badge — Sombre
+- [ ] `268:60849` — 89.10 — Avec badge — Clair
+- [ ] `268:60956` — 89.11 — Sans badge — Sombre
+- [ ] `268:61061` — 89.11 — Sans badge — Clair
+- [ ] `268:61166` — 89.12 — Message non autorisé — Sombre
+- [ ] `268:61313` — 89.12 — Message non autorisé — Clair
+- [ ] `268:61460` — 89.13 — Chargement — Sombre
+- [ ] `268:61572` — 89.13 — Chargement — Clair
+- [ ] `268:61684` — 89.14 — Erreur — Sombre
+- [ ] `268:61794` — 89.14 — Erreur — Clair
+- [ ] `268:61904` — 89.15 — Sans contenu — Sombre
+- [ ] `268:62029` — 89.15 — Sans contenu — Clair
+
+### 90 — Contenus du profil (36)
+
+- [ ] `174:46197` — 90.1 — Publications — Sombre
+- [ ] `174:46878` — 90.1 — Publications — Clair
+- [ ] `268:62184` — 90.2 — Reels — Sombre
+- [ ] `268:62328` — 90.2 — Reels — Clair
+- [ ] `268:62472` — 90.3 — Combinés — Sombre
+- [ ] `268:62598` — 90.3 — Combinés — Clair
+- [ ] `268:62724` — 90.4 — Identifications — Sombre
+- [ ] `268:62839` — 90.4 — Identifications — Clair
+- [ ] `268:62954` — 90.5 — Gestion identification — Sombre
+- [ ] `268:63075` — 90.5 — Gestion identification — Clair
+- [ ] `268:63196` — 90.6 — Publications vides · Mon profil — Sombre
+- [ ] `268:63315` — 90.6 — Publications vides · Mon profil — Clair
+- [ ] `268:63434` — 90.7 — Reels vides · Mon profil — Sombre
+- [ ] `268:63553` — 90.7 — Reels vides · Mon profil — Clair
+- [ ] `268:63672` — 90.8 — Combinés vides · Mon profil — Sombre
+- [ ] `268:63791` — 90.8 — Combinés vides · Mon profil — Clair
+- [ ] `268:63910` — 90.9 — Identifications vides · Mon profil — Sombre
+- [ ] `268:64027` — 90.9 — Identifications vides · Mon profil — Clair
+- [ ] `268:64144` — 90.10 — Publications vides · Membre — Sombre
+- [ ] `268:64261` — 90.10 — Publications vides · Membre — Clair
+- [ ] `268:64378` — 90.11 — Reels vides · Membre — Sombre
+- [ ] `268:64495` — 90.11 — Reels vides · Membre — Clair
+- [ ] `268:64612` — 90.12 — Combinés vides · Membre — Sombre
+- [ ] `268:64729` — 90.12 — Combinés vides · Membre — Clair
+- [ ] `268:64846` — 90.13 — Identifications vides · Membre — Sombre
+- [ ] `268:64963` — 90.13 — Identifications vides · Membre — Clair
+- [ ] `268:65080` — 90.14 — Chargement — Sombre
+- [ ] `268:65200` — 90.14 — Chargement — Clair
+- [ ] `268:65320` — 90.15 — Pagination — Sombre
+- [ ] `268:65435` — 90.15 — Pagination — Clair
+- [ ] `268:65550` — 90.16 — Erreur — Sombre
+- [ ] `268:65669` — 90.16 — Erreur — Clair
+- [ ] `268:65788` — 90.17 — Contenu indisponible — Sombre
+- [ ] `268:65906` — 90.17 — Contenu indisponible — Clair
+- [ ] `268:66024` — 90.18 — Publication épinglée — Sombre
+- [ ] `268:66140` — 90.18 — Publication épinglée — Clair
+
+### 91 — Abonnés (26)
+
+- [ ] `174:47565` — 91.1 — Liste — Sombre
+- [ ] `174:47733` — 91.1 — Liste — Clair
+- [ ] `268:80480` — 91.2 — Recherche — Sombre
+- [ ] `268:80608` — 91.2 — Recherche — Clair
+- [ ] `268:80736` — 91.3 — Aucun résultat — Sombre
+- [ ] `268:80800` — 91.3 — Aucun résultat — Clair
+- [ ] `268:80864` — 91.4 — Aucun abonné — Sombre
+- [ ] `268:80927` — 91.4 — Aucun abonné — Clair
+- [ ] `268:80990` — 91.5 — Chargement — Sombre
+- [ ] `268:81058` — 91.5 — Chargement — Clair
+- [ ] `268:81126` — 91.6 — Pagination — Sombre
+- [ ] `268:81188` — 91.6 — Pagination — Clair
+- [ ] `268:81250` — 91.7 — Erreur — Sombre
+- [ ] `268:81316` — 91.7 — Erreur — Clair
+- [ ] `268:81382` — 91.8 — Compte inaccessible — Sombre
+- [ ] `268:81445` — 91.8 — Compte inaccessible — Clair
+- [ ] `268:81508` — 91.9 — Liste masquée — Sombre
+- [ ] `268:81572` — 91.9 — Liste masquée — Clair
+- [ ] `268:81636` — 91.10 — Menu abonné — Sombre
+- [ ] `268:81793` — 91.10 — Menu abonné — Clair
+- [ ] `268:81950` — 91.11 — Confirmation retrait — Sombre
+- [ ] `268:82019` — 91.11 — Confirmation retrait — Clair
+- [ ] `268:82088` — 91.12 — Retrait réussi — Sombre
+- [ ] `268:82150` — 91.12 — Retrait réussi — Clair
+- [ ] `268:82212` — 91.13 — Échec retrait — Sombre
+- [ ] `268:82281` — 91.13 — Échec retrait — Clair
+
+### 92 — Abonnements (24)
+
+- [ ] `174:47907` — 92.1 — Liste — Sombre
+- [ ] `174:48075` — 92.1 — Liste — Clair
+- [ ] `268:82376` — 92.2 — Recherche — Sombre
+- [ ] `268:82504` — 92.2 — Recherche — Clair
+- [ ] `268:82632` — 92.3 — Aucun résultat — Sombre
+- [ ] `268:82696` — 92.3 — Aucun résultat — Clair
+- [ ] `268:82760` — 92.4 — Aucun abonnement — Sombre
+- [ ] `268:82823` — 92.4 — Aucun abonnement — Clair
+- [ ] `268:82886` — 92.5 — Chargement — Sombre
+- [ ] `268:82954` — 92.5 — Chargement — Clair
+- [ ] `268:83022` — 92.6 — Pagination — Sombre
+- [ ] `268:83084` — 92.6 — Pagination — Clair
+- [ ] `268:83146` — 92.7 — Erreur — Sombre
+- [ ] `268:83212` — 92.7 — Erreur — Clair
+- [ ] `268:83278` — 92.8 — Menu de relation — Sombre
+- [ ] `268:83439` — 92.8 — Menu de relation — Clair
+- [ ] `268:83600` — 92.9 — Confirmation compte privé — Sombre
+- [ ] `268:83669` — 92.9 — Confirmation compte privé — Clair
+- [ ] `268:83738` — 92.10 — Ne plus suivre réussi — Sombre
+- [ ] `268:83800` — 92.10 — Ne plus suivre réussi — Clair
+- [ ] `268:83862` — 92.11 — Sourdine publications — Sombre
+- [ ] `268:83931` — 92.11 — Sourdine publications — Clair
+- [ ] `268:84000` — 92.12 — Sourdine Moments — Sombre
+- [ ] `268:84069` — 92.12 — Sourdine Moments — Clair
+
+### 93 — Modifier le profil (50)
+
+- [ ] `174:48249` — 93.1 — Aucun changement — Sombre
+- [ ] `174:48327` — 93.1 — Aucun changement — Clair
+- [ ] `268:84162` — 93.2 — Modifications actives — Sombre
+- [ ] `268:84206` — 93.2 — Modifications actives — Clair
+- [ ] `268:84250` — 93.3 — Clavier ouvert — Sombre
+- [ ] `268:84361` — 93.3 — Clavier ouvert — Clair
+- [ ] `268:84472` — 93.4 — Enregistrement en cours — Sombre
+- [ ] `268:84517` — 93.4 — Enregistrement en cours — Clair
+- [ ] `268:84562` — 93.5 — Succès — Sombre
+- [ ] `268:84611` — 93.5 — Succès — Clair
+- [ ] `268:84660` — 93.6 — Échec avec modifications conservées — Sombre
+- [ ] `268:84707` — 93.6 — Échec avec modifications conservées — Clair
+- [ ] `268:84754` — 93.7 — Avatar téléversement — Sombre
+- [ ] `268:84799` — 93.7 — Avatar téléversement — Clair
+- [ ] `268:84844` — 93.8 — Menu photo — Sombre
+- [ ] `268:84899` — 93.8 — Menu photo — Clair
+- [ ] `268:84954` — 93.9 — Permission appareil photo — Sombre
+- [ ] `268:85005` — 93.9 — Permission appareil photo — Clair
+- [ ] `268:85056` — 93.10 — Permission galerie — Sombre
+- [ ] `268:85107` — 93.10 — Permission galerie — Clair
+- [ ] `268:85158` — 93.11 — Permission refusée — Sombre
+- [ ] `268:85209` — 93.11 — Permission refusée — Clair
+- [ ] `268:85260` — 93.12 — Recadrage avatar — Sombre
+- [ ] `268:85313` — 93.12 — Recadrage avatar — Clair
+- [ ] `268:85366` — 93.13 — Photo agrandie — Sombre
+- [ ] `268:85415` — 93.13 — Photo agrandie — Clair
+- [ ] `268:85464` — 93.14 — Supprimer photo confirmation — Sombre
+- [ ] `268:85516` — 93.14 — Supprimer photo confirmation — Clair
+- [ ] `268:85568` — 93.15 — Pseudo disponible — Sombre
+- [ ] `268:85618` — 93.15 — Pseudo disponible — Clair
+- [ ] `268:85668` — 93.16 — Pseudo indisponible — Sombre
+- [ ] `268:85718` — 93.16 — Pseudo indisponible — Clair
+- [ ] `268:85768` — 93.17 — Pseudo vérification — Sombre
+- [ ] `268:85818` — 93.17 — Pseudo vérification — Clair
+- [ ] `268:85868` — 93.18 — Pseudo format invalide — Sombre
+- [ ] `268:85918` — 93.18 — Pseudo format invalide — Clair
+- [ ] `268:85968` — 93.19 — Information fréquence — Sombre
+- [ ] `268:86018` — 93.19 — Information fréquence — Clair
+- [ ] `268:86068` — 93.20 — Aperçu du profil — Sombre
+- [ ] `268:86137` — 93.20 — Aperçu du profil — Clair
+- [ ] `268:86206` — 93.21 — Liste liens — Sombre
+- [ ] `268:86263` — 93.21 — Liste liens — Clair
+- [ ] `268:86320` — 93.22 — Ajouter lien clavier — Sombre
+- [ ] `268:86443` — 93.22 — Ajouter lien clavier — Clair
+- [ ] `268:86566` — 93.23 — Réordonner liens — Sombre
+- [ ] `268:86623` — 93.23 — Réordonner liens — Clair
+- [ ] `268:86680` — 93.24 — URL invalide — Sombre
+- [ ] `268:86737` — 93.24 — URL invalide — Clair
+- [ ] `268:86794` — 93.25 — Confirmation abandon — Sombre
+- [ ] `268:86845` — 93.25 — Confirmation abandon — Clair
+
+### 94 — Menu du profil (42)
+
+- [ ] `174:48411` — 94.1 — Menu compact membre — Sombre
+- [ ] `174:48814` — 94.1 — Menu compact membre — Clair
+- [ ] `328:12696` — 94.2 — Menu de Mon profil — Sombre
+- [ ] `328:12832` — 94.2 — Menu de Mon profil — Clair
+- [ ] `328:12968` — 94.3 — Menu compte privé non suivi — Sombre
+- [ ] `328:13104` — 94.3 — Menu compte privé non suivi — Clair
+- [ ] `328:13240` — 94.4 — Confirmation blocage — Sombre
+- [ ] `328:13372` — 94.4 — Confirmation blocage — Clair
+- [ ] `328:13504` — 94.5 — Menu compte bloqué — Sombre
+- [ ] `328:13639` — 94.5 — Menu compte bloqué — Clair
+- [ ] `328:13774` — 94.6 — Confirmation déblocage — Sombre
+- [ ] `328:13906` — 94.6 — Confirmation déblocage — Clair
+- [ ] `328:14038` — 94.7 — Lien copié — Sombre
+- [ ] `328:14168` — 94.7 — Lien copié — Clair
+- [ ] `328:14298` — 94.8 — Partage système — Sombre
+- [ ] `328:14435` — 94.8 — Partage système — Clair
+- [ ] `328:14572` — 94.9 — Publications en sourdine — Sombre
+- [ ] `328:14707` — 94.9 — Publications en sourdine — Clair
+- [ ] `328:14842` — 94.10 — Moments en sourdine — Sombre
+- [ ] `328:14977` — 94.10 — Moments en sourdine — Clair
+- [ ] `328:15112` — 94.11 — Action en cours — Sombre
+- [ ] `328:15240` — 94.11 — Action en cours — Clair
+- [ ] `328:15368` — 94.12 — Action confirmée — Sombre
+- [ ] `328:15498` — 94.12 — Action confirmée — Clair
+- [ ] `328:15628` — 94.13 — Échec de l’action — Sombre
+- [ ] `328:15760` — 94.13 — Échec de l’action — Clair
+- [ ] `328:15892` — 94.14 — Signalement · motifs — Sombre
+- [ ] `328:16034` — 94.14 — Signalement · motifs — Clair
+- [ ] `328:16176` — 94.15 — Signalement · précisions — Sombre
+- [ ] `328:16311` — 94.15 — Signalement · précisions — Clair
+- [ ] `328:16446` — 94.16 — Signalement · clavier — Sombre
+- [ ] `328:16646` — 94.16 — Signalement · clavier — Clair
+- [ ] `328:16846` — 94.17 — Signalement · envoi — Sombre
+- [ ] `328:16974` — 94.17 — Signalement · envoi — Clair
+- [ ] `328:17102` — 94.18 — Signalement reçu — Sombre
+- [ ] `328:17232` — 94.18 — Signalement reçu — Clair
+- [ ] `328:17362` — 94.19 — Signalement · échec — Sombre
+- [ ] `328:17497` — 94.19 — Signalement · échec — Clair
+- [ ] `328:17632` — 94.20 — Confirmation ne plus suivre — Sombre
+- [ ] `328:17764` — 94.20 — Confirmation ne plus suivre — Clair
+- [ ] `328:17896` — 94.21 — Ne plus suivre confirmé — Sombre
+- [ ] `328:18026` — 94.21 — Ne plus suivre confirmé — Clair
+
+### 95 — Accès Paramètres (10)
+
+- [ ] `174:49223` — 95.1 — Accès depuis profil — Sombre
+- [ ] `174:49627` — 95.1 — Accès depuis profil — Clair
+- [ ] `174:50031` — 95.2 — Aperçu Paramètres — Sombre
+- [ ] `174:50113` — 95.2 — Aperçu Paramètres — Clair
+- [ ] `174:55236` — 95.3 — Retour profil défilé — Sombre
+- [ ] `174:55620` — 95.3 — Retour profil défilé — Clair
+- [ ] `174:56004` — 95.4 — Paramètres Chargement — Sombre
+- [ ] `174:56039` — 95.4 — Paramètres Chargement — Clair
+- [ ] `174:56074` — 95.5 — Paramètres Erreur — Sombre
+- [ ] `174:56107` — 95.5 — Paramètres Erreur — Clair
+
+### 96 — Activité et notifications (54)
+
+- [ ] `174:50201` — 96.1 — Activité récente Tout — Sombre
+- [ ] `174:50381` — 96.1 — Activité récente Tout — Clair
+- [ ] `174:50561` — 96.2 — Filtre Abonnements — Sombre
+- [ ] `174:50683` — 96.2 — Filtre Abonnements — Clair
+- [ ] `174:50805` — 96.3 — Filtre Mentions — Sombre
+- [ ] `174:50958` — 96.3 — Filtre Mentions — Clair
+- [ ] `174:51111` — 96.4 — Filtre Communautés — Sombre
+- [ ] `174:51206` — 96.4 — Filtre Communautés — Clair
+- [ ] `174:51301` — 96.5 — Badge et parrainage — Sombre
+- [ ] `174:51358` — 96.5 — Badge et parrainage — Clair
+- [ ] `174:51415` — 96.6 — Alertes sécurité — Sombre
+- [ ] `174:51472` — 96.6 — Alertes sécurité — Clair
+- [ ] `328:92586` — 96.7 — Notifications non lues — Sombre
+- [ ] `328:92754` — 96.7 — Notifications non lues — Clair
+- [ ] `328:92913` — 96.8 — Filtre Interactions — Sombre
+- [ ] `328:93070` — 96.8 — Filtre Interactions — Clair
+- [ ] `328:93227` — 96.9 — Tout lu — Sombre
+- [ ] `328:93357` — 96.9 — Tout lu — Clair
+- [ ] `328:93487` — 96.10 — Chargement — Sombre
+- [ ] `328:93591` — 96.10 — Chargement — Clair
+- [ ] `328:93695` — 96.11 — Pagination — Sombre
+- [ ] `328:93831` — 96.11 — Pagination — Clair
+- [ ] `328:93967` — 96.12 — Erreur avec Réessayer — Sombre
+- [ ] `328:94062` — 96.12 — Erreur avec Réessayer — Clair
+- [ ] `328:94157` — 96.13 — Liste vide — Sombre
+- [ ] `328:94251` — 96.13 — Liste vide — Clair
+- [ ] `328:94345` — 96.14 — Notifications regroupées — Sombre
+- [ ] `328:94480` — 96.14 — Notifications regroupées — Clair
+- [ ] `328:94615` — 96.15 — Contenu indisponible — Sombre
+- [ ] `328:94710` — 96.15 — Contenu indisponible — Clair
+- [ ] `328:94805` — 96.16 — Demande acceptée — Sombre
+- [ ] `328:94937` — 96.16 — Demande acceptée — Clair
+- [ ] `328:95069` — 96.17 — Demande refusée — Sombre
+- [ ] `328:95179` — 96.17 — Demande refusée — Clair
+- [ ] `328:95289` — 96.18 — Collaboration acceptée — Sombre
+- [ ] `328:95402` — 96.18 — Collaboration acceptée — Clair
+- [ ] `328:95515` — 96.19 — Collaboration refusée — Sombre
+- [ ] `328:95625` — 96.19 — Collaboration refusée — Clair
+- [ ] `328:95735` — 96.20 — Tout marquer comme lu · en cours — Sombre
+- [ ] `328:95846` — 96.20 — Tout marquer comme lu · en cours — Clair
+- [ ] `328:95957` — 96.21 — Échec de l’action — Sombre
+- [ ] `328:96074` — 96.21 — Échec de l’action — Clair
+- [ ] `328:96191` — 96.22 — Retour conservé · Mentions — Sombre
+- [ ] `328:96329` — 96.22 — Retour conservé · Mentions — Clair
+- [ ] `328:96467` — 96.23 — Suivi confirmé — Sombre
+- [ ] `328:96580` — 96.23 — Suivi confirmé — Clair
+- [ ] `328:96693` — 96.24 — Demande acceptation · en cours — Sombre
+- [ ] `328:96803` — 96.24 — Demande acceptation · en cours — Clair
+- [ ] `328:96913` — 96.25 — Collaboration · en cours — Sombre
+- [ ] `328:97023` — 96.25 — Collaboration · en cours — Clair
+- [ ] `328:97133` — 96.26 — Invitation groupe acceptée — Sombre
+- [ ] `328:97246` — 96.26 — Invitation groupe acceptée — Clair
+- [ ] `328:97359` — 96.27 — Invitation groupe refusée — Sombre
+- [ ] `328:97469` — 96.27 — Invitation groupe refusée — Clair
+
+Méthode 08A :
+- Grille de contenus : la « Tuile de publication » du Figma est une instance de publication écrasée (défaut) → l'app affiche une vraie tuile ; zones exclues de la mesure par `figma-exports/08A-profil/ref/masques.json`.
+- Captures : `test/figma/profil_figma_test.dart`, une entrée par paire (sombre, clair).
 
 ## Points ouverts (à décider par Daven)
 

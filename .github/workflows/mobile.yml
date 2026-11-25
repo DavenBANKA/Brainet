@@ -1,0 +1,43 @@
+# Application mobile Flutter (branche Daven-mobile) : analyse, tests et captures « golden »,
+# APK de test. Les captures produites sont publiées comme artefacts pour comparaison au Figma.
+name: mobile
+on:
+  push:
+    branches: [Daven-mobile]
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: Régénérer les captures de référence (goldens)
+        type: boolean
+        default: false
+concurrency: { group: mobile-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - name: Tests (+ captures)
+        run: flutter test ${{ inputs.update_goldens && '--update-goldens' || '' }} --reporter expanded
+      - name: Captures produites
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: |
+            mobile/test/goldens/**
+            mobile/test/failures/**
+            mobile/test/**/failures/**
+          if-no-files-found: ignore
+      - name: APK de test
+        if: success()
+        run: flutter build apk --debug --dart-define=BRAINET_API_URL=https://api.horyzonshq.tech
+      - if: success()
+        uses: actions/upload-artifact@v4
+        with: { name: apk-debug, path: mobile/build/app/outputs/flutter-apk/app-debug.apk }

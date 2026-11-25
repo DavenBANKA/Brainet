@@ -125,6 +125,8 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
 /// les métriques « win » du fichier ont été alignées sur celles-ci).
 abstract final class BrainetText {
   static const _f = 'Inter';
+  /// Interligne « auto » de Figma pour Inter (ascendante + descendante = 1,21).
+  static const auto = 1.2099609375;
   static TextStyle _s(double size, int weight, {double? height, double spacing = 0}) => TextStyle(
         fontFamily: _f,
         fontSize: size,
@@ -132,7 +134,7 @@ abstract final class BrainetText {
         // gras synthétique par-dessus la variation.
         fontWeight: FontWeight.w400,
         fontVariations: [FontVariation.weight(weight.toDouble())],
-        height: height,
+        height: height ?? auto,
         letterSpacing: spacing,
         leadingDistribution: TextLeadingDistribution.even,
       );

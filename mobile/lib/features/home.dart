@@ -5,6 +5,7 @@ import '../ui/social_kit.dart';
 import 'auth/auth_common.dart' show ouvrirDocument;
 import 'fil/fil_screen.dart';
 import 'fil/commentaires.dart';
+import 'fil/detail.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'media.dart';
@@ -47,10 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 aide: () => _ouvrir(const ContactScreen()),
                 regles: () => ouvrirDocument('/terms'),
                 conditions: () => ouvrirDocument('/terms'),
-                publication: (p) {
-                  final b = _brut(p);
-                  if (b != null) _ouvrir(PostScreen(post: b));
-                },
+                publication: (p) => DetailPublication.ouvrir(context, p),
                 commentaires: (p) => PanneauCommentaires.ouvrir(context, postId: p.id, total: p.commentaires),
                 profil: (p) {
                   final b = _brut(p);

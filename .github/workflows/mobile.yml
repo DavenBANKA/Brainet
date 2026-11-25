@@ -41,7 +41,9 @@ jobs:
         with:
           ref: figma-exports
           path: figma-mobile-reference
-          sparse-checkout: 03A-fil/ref
+          sparse-checkout: |
+            03A-fil/ref
+            03A-fil/ref-corrigees
           persist-credentials: false
       - name: Écart avec le Figma
         if: always()
@@ -51,6 +53,7 @@ jobs:
           python3 tool/figma_diff.py 02 --diffs test/figma/diffs/02 | tee -a "$GITHUB_STEP_SUMMARY"
           mkdir -p test/figma/ref/03A
           cp ../figma-mobile-reference/03A-fil/ref/*.png test/figma/ref/03A/
+          cp ../figma-mobile-reference/03A-fil/ref-corrigees/*.png test/figma/ref/03A/ 2>/dev/null || true
           python3 tool/figma_diff.py 03A --diffs test/figma/diffs/03A | tee -a "$GITHUB_STEP_SUMMARY"
       # Copie des captures sur une branche dédiée (consultable sans artefact).
       - name: Publier les captures (branche Daven-mobile-captures)

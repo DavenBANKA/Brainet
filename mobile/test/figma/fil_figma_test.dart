@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/fil/commentaires.dart';
+import 'package:brainet_app/features/fil/detail.dart';
 import 'package:brainet_app/features/fil/fil_screen.dart';
 import 'package:brainet_app/features/fil/visionneuse.dart';
 import 'package:brainet_app/ui/icons.dart' show BrainetPicto;
@@ -319,6 +320,44 @@ Widget _clavier(Widget panneau) => Builder(
       ]),
     );
 
+PublicationVue _claireDetail(bool clair, {bool combine = false}) => PublicationVue(
+      id: 'porto',
+      nom: 'Claire Martin',
+      pseudo: 'claire.photo',
+      date: 'Il y a 2 h',
+      dateLongue: '3 octobre',
+      avatar: _photo('avatar_claire', clair),
+      format: combine ? FormatPublication.combine : FormatPublication.photo,
+      texte: combine ? '' : 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Des pavés, des façades et le temps de regarder. Une ville qui se découvre à pied, sans itinéraire précis.',
+      titre: combine ? 'Porto, au fil des ruelles' : '',
+      surtitre: combine ? 'Combiné · 3 parties · Posts et Mémos' : '',
+      media: combine ? null : _photo('detail_porto', clair),
+      traduisible: true,
+      jaime: 128,
+      commentaires: 12,
+      republications: 24,
+    );
+
+/// Section 17 : détail (références corrigées : barre du bas remise en bas).
+final Map<String, (bool, Widget Function(bool))> details = {
+  '91-2701': (false, (c) => DetailPublication(id: 'porto', p: _claireDetail(c), apercu: _apercu)),
+  '93-6555': (true, (c) => DetailPublication(id: 'porto', p: _claireDetail(c), apercu: _apercu)),
+  '91-2782': (
+    false,
+    (c) => DetailPublication(id: 'porto', p: _claireDetail(c, combine: true), apercu: const [], parties: [
+          PartieCombine(type: 'Post', titre: 'La lumière des ruelles', image: _photo('combine_partie', c)),
+          const PartieCombine(type: 'Mémo', titre: 'Prendre le temps', texte: 'Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire : ne pas en avoir.'),
+          PartieCombine(type: 'Post', titre: 'Une pause à l’atelier', texte: 'Création et quotidien à Porto', image: _photo('combine_atelier', c), compacte: true),
+        ])
+  ),
+  '91-2867': (false, (c) => const DetailPublication(id: 'porto', indisponible: true)),
+};
+
+const _apercu = [
+  ApercuCommentaire('leo.vagabond', 'On dirait que la ville se réveille.', initiales: 'LV'),
+  ApercuCommentaire('ines.cree', 'Ces façades, quelle inspiration !', initiales: 'IC'),
+];
+
 /// Section 16 : plein écran (toujours sombre, sans barre du bas ni indicateur).
 final Map<String, (bool, Widget Function())> immersifs = {
   '91-2478': (false, () => VisionneusePhoto(p: _album(), lieu: 'Porto, Portugal')),
@@ -342,6 +381,7 @@ void main() {
   final tous = <String, (bool, Widget Function(bool), Widget Function()?)>{
     for (final e in etats.entries) e.key: (e.value.$1, e.value.$2, null),
     for (final e in panneaux.entries) e.key: (e.value.$1, _filDerriere, e.value.$2),
+    for (final e in details.entries) e.key: (e.value.$1, e.value.$2, null),
   };
   for (final e in tous.entries) {
     testWidgets('Figma 03A · ${e.key}', (tester) async {

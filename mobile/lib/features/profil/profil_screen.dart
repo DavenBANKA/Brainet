@@ -181,7 +181,7 @@ class ProfilScreenState extends State<ProfilScreen> {
         if (membre)
           _EnTeteMembre(titre: p == null ? '' : '@${p.pseudo}', onOptions: widget.onOptions)
         else
-          _EnTete(
+          EnTeteMonProfil(
             titre: p == null ? '@${_pseudoSession(context)}' : '@${p.pseudo}',
             onCreer: widget.onCreer,
             onNotifications: widget.onNotifications,
@@ -343,9 +343,11 @@ TuileVue tuileDepuisApi(Map<String, dynamic> p, String Function(String) absolue)
   );
 }
 
-class _EnTete extends StatelessWidget {
-  const _EnTete({required this.titre, this.onCreer, this.onNotifications, this.onParametres});
+class EnTeteMonProfil extends StatelessWidget {
+  const EnTeteMonProfil({super.key, required this.titre, this.onCreer, this.onNotifications, this.onParametres, this.creer = true});
   final String titre;
+  /// Bouton « Créer » (absent sur les contenus d'un membre).
+  final bool creer;
   final VoidCallback? onCreer, onNotifications, onParametres;
   @override
   Widget build(BuildContext context) {
@@ -356,8 +358,10 @@ class _EnTete extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(child: Semantics(header: true, child: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi16.copyWith(color: c.texte)))),
         const SizedBox(width: 4),
-        Touche(libelle: 'Créer', onTap: onCreer, child: const Pictogramme(picPlus)),
-        const SizedBox(width: 4),
+        if (creer) ...[
+          Touche(libelle: 'Créer', onTap: onCreer, child: const Pictogramme(picPlus)),
+          const SizedBox(width: 4),
+        ],
         Touche(libelle: 'Notifications', onTap: onNotifications, child: const Pictogramme(picCloche)),
         const SizedBox(width: 4),
         Touche(libelle: 'Paramètres', onTap: onParametres, child: const Pictogramme(picReglages)),
@@ -566,8 +570,11 @@ class EtatProfilVide extends StatelessWidget {
 
 /// « Onglets de contenus » : 4 × 97,5, icône 20, libellé 10 ; actif souligné de 2.
 class OngletsProfil extends StatelessWidget {
-  const OngletsProfil({super.key, required this.actif, required this.onChoisir});
+  const OngletsProfil({super.key, required this.actif, required this.onChoisir, this.encadre = false});
   final OngletProfil actif;
+  /// Variante « onglet encadré » (Figma, contenus) : actif 100,5 bordé de 2, autres 96,5 ;
+  /// « Publications » garde sa graisse 600.
+  final bool encadre;
   final ValueChanged<OngletProfil> onChoisir;
   @override
   Widget build(BuildContext context) {
@@ -579,7 +586,8 @@ class OngletsProfil extends StatelessWidget {
       foregroundDecoration: BoxDecoration(border: Border(top: BorderSide(color: c.bordure), bottom: BorderSide(color: c.bordure))),
       child: Row(children: [
         for (final o in OngletProfil.values)
-          Expanded(
+          SizedBox(
+            width: encadre ? (o == actif ? 100.5 : 96.5) : 97.5,
             child: Semantics(
               selected: o == actif,
               button: true,
@@ -589,7 +597,9 @@ class OngletsProfil extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onChoisir(o),
                 child: Container(
-                  foregroundDecoration: o == actif ? BoxDecoration(border: Border(bottom: BorderSide(color: c.texte, width: 2))) : null,
+                  foregroundDecoration: o != actif
+                      ? null
+                      : BoxDecoration(border: encadre ? Border.all(color: c.texte, width: 2) : Border(bottom: BorderSide(color: c.texte, width: 2))),
                   child: Column(children: [
                     const SizedBox(height: 12),
                     SizedBox(
@@ -604,7 +614,11 @@ class OngletsProfil extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(libelles[o.index], style: (o == actif ? BrainetText.legende10Actif : BrainetText.legende10).copyWith(color: o == actif ? c.texte : c.texteSecondaire)),
+                    Text(
+                      libelles[o.index],
+                      style: ((encadre ? o == OngletProfil.publications : o == actif) ? BrainetText.legende10Actif : BrainetText.legende10)
+                          .copyWith(color: o == actif ? c.texte : c.texteSecondaire),
+                    ),
                   ]),
                 ),
               ),

@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/profil/contenus.dart';
 import 'package:brainet_app/features/profil/profil_screen.dart';
 import 'package:brainet_app/ui/social_kit.dart';
 import 'package:flutter/material.dart';
@@ -124,6 +125,64 @@ final Map<(String, String), Widget Function(bool)> membre = {
   ('268-61904', '268-62029'): (c) => _m(c, tuiles: const []),
 };
 
+ImageProvider _f08(String nom, bool c) => MemoryImage(File('test/figma/fixtures/08A/${nom}_${c ? 'clair' : 'sombre'}.png').readAsBytesSync());
+
+List<TuileVue> _neuf() => [..._tuiles, TuileVue(id: '7', image: _img('atelier_sombre')), TuileVue(id: '8', image: _img('photo_porto_sombre')), TuileVue(id: '9', image: _img('lecteur_douro'), format: FormatTuile.carrousel)];
+
+ContenusProfil _c(
+  bool c, {
+  OngletProfil onglet = OngletProfil.publications,
+  bool encadre = false,
+  EtatContenus etat = EtatContenus.charge,
+  bool vide = false,
+  bool membre = false,
+  String? epingle,
+  bool neuf = false,
+}) {
+  const vues = ['1,2 k', '986', '24,8 k'];
+  final p = _camille();
+  return ContenusProfil(
+    profil: membre ? ProfilVue(id: 'claire', pseudo: 'claire.photo', nom: p.nom, initiales: 'CM', publications: 24, abonnes: 182) : p,
+    membre: membre,
+    onglet: onglet,
+    encadre: encadre,
+    etat: etat,
+    epingle: epingle,
+    tuiles: vide ? const [] : (neuf ? _neuf() : _tuiles),
+    identifications: vide ? const [] : _neuf(),
+    reels: vide ? const [] : [for (var i = 0; i < 9; i++) ReelTuileVue(id: 'r$i', image: _f08('reel$i', c), vues: vues[i % 3])],
+    combines: vide
+        ? const []
+        : [
+            CombineCarteVue(id: 'c0', titre: 'Porto, au fil des ruelles', parties: 3, couverture: _f08('combine0', c)),
+            CombineCarteVue(id: 'c1', titre: 'Carnet de lumière', parties: 4, couverture: _f08('combine1', c)),
+            CombineCarteVue(id: 'c2', titre: 'Un matin au bord du Douro', parties: 5, couverture: _f08('combine2', c)),
+          ],
+  );
+}
+
+/// Section 90 — Contenus du profil.
+final Map<(String, String), Widget Function(bool)> contenus = {
+  ('174-46197', '174-46878'): (c) => _c(c, neuf: true),
+  ('268-62184', '268-62328'): (c) => _c(c, onglet: OngletProfil.reels, encadre: true),
+  ('268-62472', '268-62598'): (c) => _c(c, onglet: OngletProfil.combines, encadre: true),
+  ('268-62724', '268-62839'): (c) => _c(c, onglet: OngletProfil.identifications, encadre: true),
+  ('268-62954', '268-63075'): (c) => _c(c, etat: EtatContenus.gestionIdentification),
+  ('268-63196', '268-63315'): (c) => _c(c, encadre: true, vide: true),
+  ('268-63434', '268-63553'): (c) => _c(c, onglet: OngletProfil.reels, encadre: true, vide: true),
+  ('268-63672', '268-63791'): (c) => _c(c, onglet: OngletProfil.combines, encadre: true, vide: true),
+  ('268-63910', '268-64027'): (c) => _c(c, onglet: OngletProfil.identifications, encadre: true, vide: true),
+  ('268-64144', '268-64261'): (c) => _c(c, encadre: true, vide: true, membre: true),
+  ('268-64378', '268-64495'): (c) => _c(c, onglet: OngletProfil.reels, encadre: true, vide: true, membre: true),
+  ('268-64612', '268-64729'): (c) => _c(c, onglet: OngletProfil.combines, encadre: true, vide: true, membre: true),
+  ('268-64846', '268-64963'): (c) => _c(c, onglet: OngletProfil.identifications, encadre: true, vide: true, membre: true),
+  ('268-65080', '268-65200'): (c) => _c(c, etat: EtatContenus.chargement),
+  ('268-65320', '268-65435'): (c) => _c(c, etat: EtatContenus.pagination, neuf: true),
+  ('268-65550', '268-65669'): (c) => _c(c, etat: EtatContenus.erreur),
+  ('268-65788', '268-65906'): (c) => _c(c, etat: EtatContenus.indisponible),
+  ('268-66024', '268-66140'): (c) => _c(c, epingle: '1', neuf: true),
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -131,7 +190,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...monProfil, ...membre}.entries) {
+  for (final e in {...monProfil, ...membre, ...contenus}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 08A · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

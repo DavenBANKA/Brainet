@@ -200,7 +200,7 @@ class BoutonBrainet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icone != null) ...[icone!, const SizedBox(width: 12)],
-          Text(enCours ?? libelle, style: BrainetText.semi15.copyWith(color: texte)),
+          Flexible(child: Text(enCours ?? libelle, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi15.copyWith(color: texte))),
         ],
       ),
     );

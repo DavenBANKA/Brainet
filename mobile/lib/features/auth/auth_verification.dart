@@ -109,7 +109,7 @@ class _VerificationEmailScreenState extends State<VerificationEmailScreen> with 
         ],
         actions: [
           BoutonBrainet('Ouvrir ma messagerie', onPressed: () async {
-            await ouvrirMessagerie();
+            unawaited(ouvrirMessagerie());
             await widget.onTermine?.call();
           }),
           LienAction(libelleRenvoi, attenue: secondes > 0, onTap: secondes > 0 ? null : envoyer),

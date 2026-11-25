@@ -68,6 +68,10 @@ function fail(error) {
 }
 
 const supabaseStore = {
+  async audit(entry) {
+    const { error } = await supabase.from('admin_audit_log').insert(entry);
+    if (error) throw error;
+  },
   async findAdminByEmail(email) {
     const { data, error } = await supabase.from('super_admins').select('*').eq('email', email).maybeSingle();
     fail(error);

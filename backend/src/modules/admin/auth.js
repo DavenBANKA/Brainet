@@ -24,6 +24,12 @@ import {
 const STATUS_CODES = { suspended: 'ACCOUNT_SUSPENDED', disabled: 'ACCOUNT_DISABLED', review: 'ACCOUNT_REVIEW' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Inscrit les connexions au journal d'audit (sans jamais bloquer la connexion). */
+const auditAuth = (adminId, action, result = 'success', metadata = {}) => {
+  if (!adminId || typeof store.audit !== 'function') return Promise.resolve();
+  return store.audit({ admin_id: adminId, action, target_type: 'admin', target_id: adminId, result, metadata }).catch(() => null);
+};
+
 const secret = () => config.auth.jwtSecret || process.env.JWT_SECRET;
 const mfaRequired = (admin) => admin.mfa_enabled === true || process.env.ADMIN_MFA_REQUIRED === 'true';
 const consoleUrl = () => (process.env.ADMIN_CONSOLE_URL || 'http://localhost:5173').replace(/\/$/, '');
@@ -56,6 +62,7 @@ async function openSession(req, admin, remember) {
     last_seen_at: new Date().toISOString(),
   });
   await store.updateAdmin(admin.id, { last_login_at: new Date().toISOString() });
+  await auditAuth(admin.id, 'auth.login', 'success', { remember: Boolean(remember) });
   return { token: signAdminToken(admin, sid, ttl), admin: publicAdmin(admin), needsRules: !admin.rules_accepted_at, expiresInSeconds: Math.floor(ttl / 1000) };
 }
 
@@ -111,6 +118,7 @@ export function createAdminAuthRouter() {
     const ok = admin?.password_hash ? await bcrypt.compare(password, admin.password_hash) : false;
     if (!ok) {
       loginLimiter.hit(keys);
+      if (admin) await auditAuth(admin.id, 'auth.login.failed', 'failed');
       return reply(res, 401, 'ADMIN_LOGIN_INVALID', 'Les informations saisies ne permettent pas de vous connecter.');
     }
     loginLimiter.reset([`email:${email}`]);
@@ -235,6 +243,7 @@ export function registerSessionRoutes(router, { audit }) {
   router.post('/auth/logout', wrap(async (req, res) => {
     await store.revokeSession(req.user.sessionId);
     forgetSession(req.user.sid);
+    await auditAuth(req.user.userId, 'auth.logout');
     return res.json({ closed: true });
   }));
 

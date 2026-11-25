@@ -219,7 +219,8 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
     const membershipData = {
       group_id: data.id,
       student_id: student.id,
-      status: 'active'
+      status: 'active',
+      role: 'owner'
     };
 
     const { error: memErr } = await supabase

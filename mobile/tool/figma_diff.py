@@ -21,6 +21,9 @@ diffs = sys.argv[sys.argv.index('--diffs') + 1] if '--diffs' in sys.argv else No
 if diffs: os.makedirs(diffs, exist_ok=True)
 lignes = []
 ref_dir = os.path.join(racine, 'ref', page)
+# Zones exclues (défauts du Figma documentés dans figma-exports/<page>/ref/LISEZMOI-masques.md).
+masques_p = os.path.join(ref_dir, 'masques.json')
+masques = json.load(open(masques_p)) if os.path.exists(masques_p) else {}
 for f in sorted(os.listdir(ref_dir)):
     if not f.endswith('.png'): continue
     ref = np.asarray(Image.open(os.path.join(ref_dir, f)).convert('RGB')).astype(int)
@@ -30,6 +33,10 @@ for f in sorted(os.listdir(ref_dir)):
     img = Image.open(cap_p).convert('RGB')
     if img.size != (ref.shape[1], ref.shape[0]): img = img.resize((ref.shape[1], ref.shape[0]))
     cap = np.asarray(img).astype(int)
+    for x, y, w, h in masques.get(f[:-4], []):
+        x0, y0 = max(0, int(x)), max(0, int(y))
+        x1, y1 = min(ref.shape[1], int(np.ceil(x + w))), min(ref.shape[0], int(np.ceil(y + h)))
+        cap[y0:y1, x0:x1] = ref[y0:y1, x0:x1]
     strict = np.abs(ref - cap).max(2) > SEUIL
     best = np.full(ref.shape[:2], 999)
     for dy in (-1, 0, 1):

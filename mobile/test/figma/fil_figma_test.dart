@@ -24,7 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'barre_systeme.dart';
 
-class _Jetons implements TokenStore {
+class JetonsTest implements TokenStore {
   String? v;
   @override
   Future<String?> read() async => v;
@@ -82,7 +82,7 @@ List<PublicationVue> publicationsDemo(bool clair, {bool aime = false, bool enreg
     ];
 
 /// Écran d'accueil (fil + barre du bas) dans le cadre iPhone du Figma.
-Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus}) => SessionScope(
+Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus, Destination actif = Destination.accueil}) => SessionScope(
       session: session,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -105,7 +105,7 @@ Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus
         ),
         home: Scaffold(
           body: fil,
-          bottomNavigationBar: NavigationInferieure(active: Destination.accueil, onChoisir: (_) {}, initiales: 'CM'),
+          bottomNavigationBar: NavigationInferieure(active: actif, onChoisir: (_) {}, initiales: 'CM'),
         ),
       ),
     );
@@ -439,7 +439,7 @@ void main() {
       final (clair, ecran, dessus) = e.value;
       final session = Session(
         BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
-        tokenStore: _Jetons(),
+        tokenStore: JetonsTest(),
       )..loading = false;
       await tester.pumpWidget(RepaintBoundary(key: const ValueKey('ecran'), child: cadreFil(session, ecran(clair), clair: clair, dessus: dessus?.call())));
       await tester.runAsync(() async {

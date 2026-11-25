@@ -167,6 +167,18 @@ abstract final class BrainetText {
   static final titre23 = _s(23, 600, height: 33.4 / 23);
   static final titre16 = _s(16, 600, height: 1.45);
   static final semi14 = _s(14, 600, height: 1.45);
+  /// Profil (08A).
+  static final semi16 = _s(16, 600);
+  static final compteur18 = _s(18, 600);
+  static final legende10 = _s(10, 400);
+  static final legende10Actif = _s(10, 600);
+  static final initiales24 = _s(24, 500);
+  static final titre18 = _s(18, 600, height: 24 / 18);
+  static final titre20Serre = _s(20, 600, height: 1.3);
+  static final texte14 = _s(14, 400, height: 20 / 14);
+  static final bouton14 = _s(14, 600, height: 20 / 14);
+  static final nom14Serre = _s(14, 500, height: 18 / 14);
+  static final pseudo12Serre = _s(12, 400, height: 16 / 12);
   /// 12/16,8 Semi Bold.
   static final semi12 = _s(12, 600, height: 1.4);
   /// 13 — Regular : aides, métadonnées

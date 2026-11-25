@@ -5,16 +5,16 @@
 
 ## Où on en est
 
-- **Page en cours :** 03A Fil & interactions — sections 13 à 18 faites
-- **Dernière CI verte :** 45653884069 (25/11/2026)
-- **Prochaine action :** sections 19 « Réponses aux commentaires » (6) et 20 « Partage de publication » (11), envoyées ensemble
+- **Page en cours :** 03A Fil & interactions terminée → suivante : 08A Profil & activité
+- **Dernière CI verte :** 45658656625 (25/11/2026)
+- **Prochaine action :** 08A Profil & activité : recenser les cadres depuis `figma-exports/08A*/index.json` dans ce fichier, puis section par section (plusieurs sections par envoi)
 
 ## Pages
 
 | Page | Écrans | État | Date | Écart moyen |
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
-| 03A Fil & interactions | 66 | ⏳ 49/66 (sections 13 à 18) | | 41/49 < 1 % |
+| 03A Fil & interactions | 66 | ✅ terminée (65 rendus + 1 référence système) | 25/11/2026 | 57/66 < 1 % ; 5 références Figma défectueuses ; 3 à 1,0-1,1 % |
 | 08A Profil & activité | 300 | à faire | | |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
@@ -110,26 +110,26 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 
 ### 19 — Réponses aux commentaires (6)
 
-- [ ] `91:3642` — Réponses aux commentaires
-- [ ] `91:3760` — Réponse en rédaction
-- [ ] `91:3934` — Chargement des réponses
-- [ ] `91:4025` — Aucune réponse
-- [ ] `91:4115` — Échec de chargement
-- [ ] `93:6734` — Réponses aux commentaires — Clair
+- [x] `91:3642` — Réponses aux commentaires
+- [x] `91:3760` — Réponse en rédaction
+- [x] `91:3934` — Chargement des réponses
+- [x] `91:4025` — Aucune réponse
+- [x] `91:4115` — Échec de chargement
+- [x] `93:6734` — Réponses aux commentaires — Clair
 
 ### 20 — Partage de publication (11)
 
-- [ ] `91:4207` — Partage — Aucun destinataire
-- [ ] `91:4315` — Partage — Plusieurs destinataires
-- [ ] `91:4426` — Partage — Recherche avec résultats
-- [ ] `91:4518` — Partage — Aucun résultat
-- [ ] `91:4604` — Partage — Envoi en cours
-- [ ] `91:4716` — Partage — Partage envoyé
-- [ ] `91:4829` — Partage — Échec d’envoi
-- [ ] `91:4942` — Partage — Lien copié
-- [ ] `91:5052` — Partage — Accès limité
-- [ ] `91:5159` — Feuille de partage native — Référence
-- [ ] `93:6842` — Partage — Aucun destinataire — Clair
+- [x] `91:4207` — Partage — Aucun destinataire
+- [x] `91:4315` — Partage — Plusieurs destinataires
+- [x] `91:4426` — Partage — Recherche avec résultats
+- [x] `91:4518` — Partage — Aucun résultat
+- [x] `91:4604` — Partage — Envoi en cours
+- [x] `91:4716` — Partage — Partage envoyé
+- [x] `91:4829` — Partage — Échec d’envoi
+- [x] `91:4942` — Partage — Lien copié
+- [x] `91:5052` — Partage — Accès limité
+- [—] `91:5159` — Feuille de partage native — Référence (feuille du système, ouverte par « Partager via… » avec `share_plus` : non dessinée par l'app)
+- [x] `93:6842` — Partage — Aucun destinataire — Clair
 
 ## 03A — avancement par section
 
@@ -139,8 +139,8 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 - [x] 16 Visionneuse photo et lecteur vidéo (9 cadres) — 9/9 < 1 % ; `lib/features/fil/visionneuse.dart`
 - [x] 17 Détail de publication (4 cadres) — `lib/features/fil/detail.dart` ; 2/4 < 1 %, 91-2701 et 91-2782 à 1,0-1,1 % (« Profil » actif dans la barre du Figma)
 - [x] 18 Commentaires (7 cadres) — 7/7 < 1 % ; `lib/features/fil/commentaires.dart`
-- [ ] 19 Réponses aux commentaires (6)
-- [ ] 20 Partage de publication (11)
+- [x] 19 Réponses aux commentaires (6 cadres) — 6/6 < 1 % ; mode « Réponses » de `PanneauCommentaires`
+- [x] 20 Partage de publication (11 cadres) — 10/10 < 1 % + 1 référence système ; `lib/features/fil/partage.dart`
 
 Écarts connus (erreurs du Figma, ne pas « corriger » le code pour les suivre) :
 - 97-14687, 97-14851, 97-15009, 97-15194 (« … — Clair ») : fond du cadre noir avec un contenu en thème clair dans le Figma → référence défectueuse ; le rendu clair correct est celui de 93-6276.
@@ -158,11 +158,15 @@ Méthode établie pour 03A (à réutiliser) :
 
 ## Points ouverts (à décider par Daven)
 
+- Réponses aux commentaires : le serveur (`POST /api/social/posts/:id/comments`) ignore `parentId` → l'app l'envoie déjà, il faut l'enregistrer côté backend (`parent_id`) pour que les réponses restent rattachées.
+
 - Turnstile en mode `enforce` bloquerait l'app → prévoir une exemption mobile avant.
 - Liens des e-mails → ouvrir l'app : configurer App Links / Universal Links.
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 25/11/2026 — 03A terminée : sections 19 (réponses) et 20 (partage) du premier coup.
 
 - 25/11/2026 — CI accélérée (APK en parallèle). 03A sections 16 (visionneuse, lecteur), 17 (détail, Combiné, indisponible) et 18 (commentaires : partiel, développé, clavier, envoi, échec, vide).
 

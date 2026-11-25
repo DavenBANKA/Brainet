@@ -1,0 +1,47 @@
+FRAM '73 — Moment — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Nouveau Moment» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 327.5,64 45x16 fill=#111111 «Publier» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x588 paddeft=16 paddTop=16 iteming=12
+      INST 'Identité' 16,116 358x64 paddeft=16 paddTop=12 iteming=12
+        FRAM 'Avatar' 32,128 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+        FRAM 'Identité' 84,127 274x42 iteming=4
+          FRAM 'Ligne nom' 84,127 274x20 iteming=6
+            TEXT 'Nom affiché' 84,127 274x20 fill=#111111 «Claire Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Pseudo · date' 84,151 274x18 iteming=6
+            TEXT 'Pseudo' 84,151 78x18 fill=#666666 «@claire.photo» Inter 400 12/18 ls=0 al=L
+            TEXT 'Point médian' 168,151 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+      FRAM 'Média photographique' 16,192 358x420 fill=IMAGE
+      FRAM 'Ligne d’option' 16,624 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'at-sign' 16,638 20x20
+          VECT 'Vector' 17.7,639.7 16.7x16.7 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,629.5 294x37 fill=#111111 «Mentions et hashtags
+@leo.vagabond · #photographie» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,638 20x20
+          VECT 'Vector' 361.9,643 5x10 stroke=#666666/1.4583333730697632
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4
+  FRAM 'Création atténuée' 0,0 390x844 fill=#000000@0.60 paddeft=16
+    FRAM 'Dialogue d’abandon' 16,524 358x272 fill=#FFFFFF stroke=#E7E7E7/1 r=8 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Titre' 32,540 326x29 fill=#111111 «Abandonner cette création ?» Inter 600 20/29 ls=0 al=L
+      TEXT 'Information' 32,581 326x19 fill=#666666 «Vos modifications non enregistrées seront perdues.» Inter 400 13/18.9 ls=0 al=L
+      INST 'Action principale' 32,612 326x48 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+        TEXT 'Libellé' 120.5,627 149x18 fill=#FFFFFF «Continuer à modifier» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 32,672 326x48 fill=#FFFFFF stroke=#E7E7E7/1 r=8 iteming=12
+        TEXT 'Libellé' 92.5,687 205x18 fill=#111111 «Enregistrer comme brouillon» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 32,732 326x48 fill=#FFFFFF stroke=#E7E7E7/1 r=8 iteming=12
+        TEXT 'Libellé' 150,747 90x18 fill=#E5484D «Abandonner» Inter 600 15/18.2 ls=0 al=L

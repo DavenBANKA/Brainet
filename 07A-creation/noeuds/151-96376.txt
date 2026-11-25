@@ -1,0 +1,41 @@
+FRAM '66 — Lieu choisi avant confirmation — Cl' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 60x56 paddeft=8 paddTop=8
+      FRAM 'Retour' 8,50 44x44
+        FRAM 'arrow-left' 19,61 22x22
+          VECT 'Vector' 23.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Ajouter une localisation» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 318,64 64x16 fill=#111111 «Confirmer» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x394 paddeft=16 paddTop=16 iteming=16
+      FRAM 'Champ' 16,116 358x76 iteming=8
+        INST 'Saisie' 16,116 358x76 iteming=8
+          TEXT 'Libellé' 16,116 116x16 fill=#666666 «Rechercher un lieu» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,140 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=8 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Texte indicatif' 28,152 334x18 fill=#111111 «Porto» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Information' 16,208 358x19 fill=#666666 «Le lieu confirmé sera visible publiquement.» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Information contextuelle' 16,243 358x43 fill=#FFFFFF stroke=#E7E7E7/1 r=8 paddeft=12 paddTop=12 iteming=4
+        TEXT 'Titre' 28,255 334x19 fill=#111111 «Lieu choisi · Pas encore ajouté» Inter 600 13/18.9 ls=0 al=L
+      FRAM 'Ligne d’option' 16,302 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'map-pin' 16,316 20x20
+          VECT 'Vector' 19.3,317.7 13.3x16.7 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,307.5 294x37 fill=#111111 «Ribeira
+Porto, Portugal · Lieu public» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'check' 354,316 20x20
+          VECT 'Vector' 357.3,321 13.3x9.2 stroke=#111111/1.600000023841858
+      INST 'Action principale' 16,366 358x48 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+        TEXT 'Libellé' 108.5,381 173x18 fill=#FFFFFF «Confirmer ce lieu public» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 16,430 358x48 fill=#FFFFFF stroke=#E7E7E7/1 r=8 iteming=12
+        TEXT 'Libellé' 119,445 152x18 fill=#111111 «Retirer la localisation» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

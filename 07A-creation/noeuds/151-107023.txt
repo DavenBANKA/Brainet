@@ -1,0 +1,62 @@
+FRAM '71 — Audience limitée — conditionnel — C' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Nouveau Moment» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 350,64 0x16 fill=#111111 «» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x588 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Titre' 16,116 358x29 fill=#111111 «Qui peut voir votre Moment ?» Inter 600 20/29 ls=0 al=L
+      TEXT 'Information' 16,157 358x19 fill=#666666 «Votre Moment est temporaire.» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Ligne d’option' 16,188 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'users' 16,202 20x20
+          VECT 'Vector' 17.7,204.5 16.7x15 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,193.5 294x37 fill=#111111 «Tous les abonnés autorisés
+Audience par défaut» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'circle' 354,202 20x20
+          VECT 'Vector' 355.7,203.7 16.7x16.7 stroke=#111111/1.600000023841858
+      FRAM 'Ligne d’option' 16,248 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'users' 16,262 20x20
+          VECT 'Vector' 17.7,264.5 16.7x15 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,253.5 294x37 fill=#111111 «Amis proches
+Audience choisie» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'check' 354,262 20x20
+          VECT 'Vector' 357.3,267 13.3x9.2 stroke=#111111/1.600000023841858
+      FRAM 'Ligne d’option' 16,308 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'eye-off' 16,322 20x20
+          VECT 'Vector' 17.7,323.7 16.7x16.7 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,322 294x20 fill=#111111 «Masquer à certaines personnes» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,322 20x20
+          VECT 'Vector' 361.9,327 5x10 stroke=#666666/1.4583333730697632
+      FRAM 'Ligne d’option' 16,368 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'message-circle' 16,382 20x20
+          VECT 'Vector' 17.7,383.7 16.7x16.7 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,382 294x20 fill=#111111 «Autoriser les réponses» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'toggle-right' 354,382 20x20
+          VECT 'Vector' 355.7,386.2 16.7x11.7 stroke=#111111/1.600000023841858
+      FRAM 'Ligne d’option' 16,428 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'send' 16,442 20x20
+          VECT 'Vector' 17.7,443.7 16.7x16.7 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,442 294x20 fill=#111111 «Autoriser le partage» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'toggle-right' 354,442 20x20
+          VECT 'Vector' 355.7,446.2 16.7x11.7 stroke=#111111/1.600000023841858
+      FRAM 'Information contextuelle' 16,488 358x64 fill=#FFFFFF stroke=#E7E7E7/1 r=8 paddeft=12 paddTop=12 iteming=4
+        TEXT 'Titre' 28,500 334x19 fill=#111111 «Audience choisie, pas encore publiée» Inter 600 13/18.9 ls=0 al=L
+        TEXT 'Information' 28,523 334x17 fill=#666666 «Confirmez vos paramètres puis partagez votre Moment.» Inter 400 12/17.4 ls=0 al=L
+      INST 'Action principale' 16,564 358x48 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+        TEXT 'Libellé' 120,579 150x18 fill=#FFFFFF «Confirmer l’audience» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 16,624 358x48 fill=#FFFFFF stroke=#E7E7E7/1 r=8 iteming=12
+        TEXT 'Libellé' 128,639 134x18 fill=#111111 «Retour au Moment» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

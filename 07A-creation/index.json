@@ -1,0 +1,2427 @@
+{
+ "page": "07A — Mobile · Création",
+ "ecrans": [
+  {
+   "id": "151:84992",
+   "nom": "60 — Principal — Sombre",
+   "section": "60 — Sélecteur de format",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:85079",
+   "nom": "60 — Raccourcis Publication — Sombre",
+   "section": "60 — Sélecteur de format",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:85866",
+   "nom": "60 — Créateur de Combiné — Sombre",
+   "section": "60 — Sélecteur de format",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:85967",
+   "nom": "60 — Brouillons — Sombre",
+   "section": "60 — Sélecteur de format",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86489",
+   "nom": "60 — Reprise après fermeture inattendue — Sombre",
+   "section": "60 — Sélecteur de format",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:85035",
+   "nom": "60 — Principal — Clair",
+   "section": "60 — Sélecteur de format",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:85126",
+   "nom": "60 — Raccourcis Publication — Clair",
+   "section": "60 — Sélecteur de format",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:85916",
+   "nom": "60 — Créateur de Combiné — Clair",
+   "section": "60 — Sélecteur de format",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86006",
+   "nom": "60 — Brouillons — Clair",
+   "section": "60 — Sélecteur de format",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86528",
+   "nom": "60 — Reprise après fermeture inattendue — Clair",
+   "section": "60 — Sélecteur de format",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86602",
+   "nom": "61 — Principal sans sélection — Sombre",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86719",
+   "nom": "61 — Autorisation non demandée — Sombre",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86832",
+   "nom": "61 — Permission limitée — Sombre",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86955",
+   "nom": "61 — Permission refusée — Sombre",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:87068",
+   "nom": "61 — Galerie vide — Sombre",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:87141",
+   "nom": "61 — Chargement — Sombre",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:87276",
+   "nom": "61 — Sélection simple — Sombre",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:87397",
+   "nom": "61 — Sélection multiple — Sombre",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:87979",
+   "nom": "61 — Limite maximale atteinte — Sombre",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88148",
+   "nom": "61 — Média non pris en charge — Sombre",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86660",
+   "nom": "61 — Principal sans sélection — Clair",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86755",
+   "nom": "61 — Autorisation non demandée — Clair",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86893",
+   "nom": "61 — Permission limitée — Clair",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:86991",
+   "nom": "61 — Permission refusée — Clair",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:87104",
+   "nom": "61 — Galerie vide — Clair",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:87188",
+   "nom": "61 — Chargement — Clair",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:87336",
+   "nom": "61 — Sélection simple — Clair",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:87478",
+   "nom": "61 — Sélection multiple — Clair",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88063",
+   "nom": "61 — Limite maximale atteinte — Clair",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88209",
+   "nom": "61 — Média non pris en charge — Clair",
+   "section": "61 — Galerie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88311",
+   "nom": "62 — Photo — Sombre",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88404",
+   "nom": "62 — Vidéo — Sombre",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88521",
+   "nom": "62 — Carrousel — Sombre",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88648",
+   "nom": "62 — Média horizontal — Sombre",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88745",
+   "nom": "62 — Média vertical — Sombre",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88838",
+   "nom": "62 — Préparation en cours — Sombre",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88917",
+   "nom": "62 — Erreur de lecture — Sombre",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88996",
+   "nom": "62 — Média incompatible — Sombre",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89079",
+   "nom": "62 — Découpage vidéo conditionnel — Sombre",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88357",
+   "nom": "62 — Photo — Clair",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88445",
+   "nom": "62 — Vidéo — Clair",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88584",
+   "nom": "62 — Carrousel — Clair",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88694",
+   "nom": "62 — Média horizontal — Clair",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88791",
+   "nom": "62 — Média vertical — Clair",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88875",
+   "nom": "62 — Préparation en cours — Clair",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:88956",
+   "nom": "62 — Erreur de lecture — Clair",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89035",
+   "nom": "62 — Média incompatible — Clair",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89126",
+   "nom": "62 — Découpage vidéo conditionnel — Clair",
+   "section": "62 — Cadrage des médias",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89208",
+   "nom": "63 — Légende vide — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89361",
+   "nom": "63 — Légende rédigée — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89662",
+   "nom": "63 — Clavier ouvert — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89915",
+   "nom": "63 — Mentions et hashtags dans texte — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:90156",
+   "nom": "63 — Publication en préparation — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:90315",
+   "nom": "63 — Limite caractères atteinte — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:90616",
+   "nom": "63 — Commentaires désactivés — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:90769",
+   "nom": "63 — Brouillon sauvegardé — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:91076",
+   "nom": "63 — Paramètres avancés ouverts — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:91215",
+   "nom": "63 — Confirmation avant publication — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:91536",
+   "nom": "63 — Droits et personnes à vérifier — Sombre",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89284",
+   "nom": "63 — Légende vide — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89437",
+   "nom": "63 — Légende rédigée — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89788",
+   "nom": "63 — Clavier ouvert — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:89991",
+   "nom": "63 — Mentions et hashtags dans texte — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:90235",
+   "nom": "63 — Publication en préparation — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:90391",
+   "nom": "63 — Limite caractères atteinte — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:90692",
+   "nom": "63 — Commentaires désactivés — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:90848",
+   "nom": "63 — Brouillon sauvegardé — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:91145",
+   "nom": "63 — Paramètres avancés ouverts — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:91307",
+   "nom": "63 — Confirmation avant publication — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:91628",
+   "nom": "63 — Droits et personnes à vérifier — Clair",
+   "section": "63 — Rédaction",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:91821",
+   "nom": "64 — Comptes récents — Sombre",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:92086",
+   "nom": "64 — Recherche avec clavier — Sombre",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:92449",
+   "nom": "64 — Aucun résultat — Sombre",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:92528",
+   "nom": "64 — Compte non mentionnable — Sombre",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:92803",
+   "nom": "64 — Limite atteinte — Sombre",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93074",
+   "nom": "64 — Chargement — Sombre",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93219",
+   "nom": "64 — Échec — Sombre",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93302",
+   "nom": "64 — Identification visuelle conditionnelle — Sombre",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:91953",
+   "nom": "64 — Comptes récents — Clair",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:92259",
+   "nom": "64 — Recherche avec clavier — Clair",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:92488",
+   "nom": "64 — Aucun résultat — Clair",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:92663",
+   "nom": "64 — Compte non mentionnable — Clair",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:92938",
+   "nom": "64 — Limite atteinte — Clair",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93144",
+   "nom": "64 — Chargement — Clair",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93260",
+   "nom": "64 — Échec — Clair",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93407",
+   "nom": "64 — Identification visuelle conditionnelle — Clair",
+   "section": "64 — Mentions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93517",
+   "nom": "65 — Suggestions — Sombre",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93632",
+   "nom": "65 — Recherche avec clavier — Sombre",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93967",
+   "nom": "65 — Aucun résultat — Sombre",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:94052",
+   "nom": "65 — Nouveau hashtag — Sombre",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:94993",
+   "nom": "65 — Limite atteinte — Sombre",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95114",
+   "nom": "65 — Chargement — Sombre",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95255",
+   "nom": "65 — Caractères incompatibles — Sombre",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93574",
+   "nom": "65 — Suggestions — Clair",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:93749",
+   "nom": "65 — Recherche avec clavier — Clair",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:94009",
+   "nom": "65 — Aucun résultat — Clair",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:94092",
+   "nom": "65 — Nouveau hashtag — Clair",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95053",
+   "nom": "65 — Limite atteinte — Clair",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95152",
+   "nom": "65 — Chargement — Clair",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95313",
+   "nom": "65 — Caractères incompatibles — Clair",
+   "section": "65 — Hashtags",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95436",
+   "nom": "66 — Lieux récents — Sombre",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95523",
+   "nom": "66 — Autorisation non demandée — Sombre",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95672",
+   "nom": "66 — Permission refusée — Sombre",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95747",
+   "nom": "66 — Localisation désactivée — Sombre",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95842",
+   "nom": "66 — Recherche avec clavier — Sombre",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96075",
+   "nom": "66 — Aucun résultat — Sombre",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96194",
+   "nom": "66 — Chargement — Sombre",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96261",
+   "nom": "66 — Erreur — Sombre",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96336",
+   "nom": "66 — Lieu choisi avant confirmation — Sombre",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96417",
+   "nom": "66 — Position actuelle autorisée — Sombre",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95479",
+   "nom": "66 — Lieux récents — Clair",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95565",
+   "nom": "66 — Autorisation non demandée — Clair",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95709",
+   "nom": "66 — Permission refusée — Clair",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95786",
+   "nom": "66 — Localisation désactivée — Clair",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:95958",
+   "nom": "66 — Recherche avec clavier — Clair",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96108",
+   "nom": "66 — Aucun résultat — Clair",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96227",
+   "nom": "66 — Chargement — Clair",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96296",
+   "nom": "66 — Erreur — Clair",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96376",
+   "nom": "66 — Lieu choisi avant confirmation — Clair",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96464",
+   "nom": "66 — Position actuelle autorisée — Clair",
+   "section": "66 — Localisation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96576",
+   "nom": "67 — Aucun collaborateur — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96769",
+   "nom": "67 — Un ou plusieurs collaborateurs — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96964",
+   "nom": "67 — Recherche sans résultat — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:97031",
+   "nom": "67 — Compte non éligible — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:98332",
+   "nom": "67 — Limite atteinte — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:98529",
+   "nom": "67 — Invitation en attente — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:98668",
+   "nom": "67 — Invitation acceptée — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:98803",
+   "nom": "67 — Invitation refusée — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:98942",
+   "nom": "67 — Recherche avec clavier — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99279",
+   "nom": "67 — Chargement — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99360",
+   "nom": "67 — Échec — Sombre",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96672",
+   "nom": "67 — Aucun collaborateur — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96864",
+   "nom": "67 — Un ou plusieurs collaborateurs — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:96997",
+   "nom": "67 — Recherche sans résultat — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:97129",
+   "nom": "67 — Compte non éligible — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:98430",
+   "nom": "67 — Limite atteinte — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:98596",
+   "nom": "67 — Invitation en attente — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:98735",
+   "nom": "67 — Invitation acceptée — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:98870",
+   "nom": "67 — Invitation refusée — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99110",
+   "nom": "67 — Recherche avec clavier — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99311",
+   "nom": "67 — Chargement — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99395",
+   "nom": "67 — Échec — Clair",
+   "section": "67 — Collaborateurs",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99435",
+   "nom": "68 — Actions de rédaction — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99542",
+   "nom": "68 — Aucune légende — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99697",
+   "nom": "68 — Génération en cours — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99764",
+   "nom": "68 — Suggestion disponible — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99867",
+   "nom": "68 — Sélecteur de ton — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99970",
+   "nom": "68 — Confirmation du remplacement — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101057",
+   "nom": "68 — Confirmation de l’insertion — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101142",
+   "nom": "68 — Erreur — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101229",
+   "nom": "68 — Service indisponible — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101300",
+   "nom": "68 — Texte trop long — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101387",
+   "nom": "68 — Clavier ouvert — Sombre",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99488",
+   "nom": "68 — Actions de rédaction — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99575",
+   "nom": "68 — Aucune légende — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99730",
+   "nom": "68 — Génération en cours — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99807",
+   "nom": "68 — Suggestion disponible — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:99918",
+   "nom": "68 — Sélecteur de ton — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:100012",
+   "nom": "68 — Confirmation du remplacement — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101099",
+   "nom": "68 — Confirmation de l’insertion — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101177",
+   "nom": "68 — Erreur — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101264",
+   "nom": "68 — Service indisponible — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101335",
+   "nom": "68 — Texte trop long — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101489",
+   "nom": "68 — Clavier ouvert — Clair",
+   "section": "68 — Assistance IA",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101614",
+   "nom": "69 — Texte court — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101749",
+   "nom": "69 — Texte long — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101984",
+   "nom": "69 — Citation — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:102141",
+   "nom": "69 — Clavier ouvert — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:102474",
+   "nom": "69 — Limite atteinte — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:102585",
+   "nom": "69 — Brouillon — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:103012",
+   "nom": "69 — Aperçu dans le fil — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:103261",
+   "nom": "69 — Vide — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:103484",
+   "nom": "69 — Erreur — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:103625",
+   "nom": "69 — Chargement — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:103926",
+   "nom": "69 — Mise en forme conditionnelle — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104083",
+   "nom": "69 — Confirmation avant publication — Sombre",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101681",
+   "nom": "69 — Texte court — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:101804",
+   "nom": "69 — Texte long — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:102062",
+   "nom": "69 — Citation — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:102257",
+   "nom": "69 — Clavier ouvert — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:102529",
+   "nom": "69 — Limite atteinte — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:102655",
+   "nom": "69 — Brouillon — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:103136",
+   "nom": "69 — Aperçu dans le fil — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:103328",
+   "nom": "69 — Vide — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:103554",
+   "nom": "69 — Erreur — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:103695",
+   "nom": "69 — Chargement — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104004",
+   "nom": "69 — Mise en forme conditionnelle — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104133",
+   "nom": "69 — Confirmation avant publication — Clair",
+   "section": "69 — Texte ou Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104272",
+   "nom": "70 — Vidéo verticale — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104351",
+   "nom": "70 — Vidéo horizontale avec cadrage — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104510",
+   "nom": "70 — Vidéo trop courte — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104595",
+   "nom": "70 — Vidéo trop longue — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104756",
+   "nom": "70 — Son activé — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104835",
+   "nom": "70 — Son désactivé — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104990",
+   "nom": "70 — Sous-titres en génération — conditionnel — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105075",
+   "nom": "70 — Préparation — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105234",
+   "nom": "70 — Erreur — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105323",
+   "nom": "70 — Brouillon — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105484",
+   "nom": "70 — Outils — conception conditionnelle — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105581",
+   "nom": "70 — Étape finale complète — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105870",
+   "nom": "70 — Clavier légende — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106119",
+   "nom": "70 — Confirmation avant publication — Sombre",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104311",
+   "nom": "70 — Vidéo verticale — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104392",
+   "nom": "70 — Vidéo horizontale avec cadrage — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104552",
+   "nom": "70 — Vidéo trop courte — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104637",
+   "nom": "70 — Vidéo trop longue — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104795",
+   "nom": "70 — Son activé — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:104874",
+   "nom": "70 — Son désactivé — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105032",
+   "nom": "70 — Sous-titres en génération — conditionnel — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105116",
+   "nom": "70 — Préparation — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105278",
+   "nom": "70 — Erreur — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105365",
+   "nom": "70 — Brouillon — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105532",
+   "nom": "70 — Outils — conception conditionnelle — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105663",
+   "nom": "70 — Étape finale complète — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:105994",
+   "nom": "70 — Clavier légende — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106176",
+   "nom": "70 — Confirmation avant publication — Clair",
+   "section": "70 — Création Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106274",
+   "nom": "71 — Photo — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106355",
+   "nom": "71 — Vidéo — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106488",
+   "nom": "71 — Texte — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106591",
+   "nom": "71 — Mention ajoutée — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106716",
+   "nom": "71 — Localisation ajoutée — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106801",
+   "nom": "71 — Audience ouverte — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106972",
+   "nom": "71 — Audience limitée — conditionnel — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107075",
+   "nom": "71 — Réponses désactivées — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107294",
+   "nom": "71 — Préparation — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107381",
+   "nom": "71 — Erreur — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107512",
+   "nom": "71 — Brouillon — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107599",
+   "nom": "71 — Clavier texte — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108189",
+   "nom": "71 — Paramètres audience développés — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108294",
+   "nom": "71 — Outils — conception conditionnelle — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108483",
+   "nom": "71 — Durée 24 heures — conditionnel — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108564",
+   "nom": "71 — Lien autorisé — conditionnel — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108689",
+   "nom": "71 — Confirmation avant partage — Sombre",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106314",
+   "nom": "71 — Photo — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106401",
+   "nom": "71 — Vidéo — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106539",
+   "nom": "71 — Texte — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106633",
+   "nom": "71 — Mention ajoutée — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106758",
+   "nom": "71 — Localisation ajoutée — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:106848",
+   "nom": "71 — Audience ouverte — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107023",
+   "nom": "71 — Audience limitée — conditionnel — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107122",
+   "nom": "71 — Réponses désactivées — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107337",
+   "nom": "71 — Préparation — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107426",
+   "nom": "71 — Erreur — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107555",
+   "nom": "71 — Brouillon — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:107715",
+   "nom": "71 — Clavier texte — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108241",
+   "nom": "71 — Paramètres audience développés — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108350",
+   "nom": "71 — Outils — conception conditionnelle — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108523",
+   "nom": "71 — Durée 24 heures — conditionnel — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108606",
+   "nom": "71 — Lien autorisé — conditionnel — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108736",
+   "nom": "71 — Confirmation avant partage — Clair",
+   "section": "71 — Création Moment",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108806",
+   "nom": "72 — 72A · Préparation · Publication — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108873",
+   "nom": "72 — 72A · Préparation · Reel — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108962",
+   "nom": "72 — 72A · Préparation · Moment — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109025",
+   "nom": "72 — 72A · Préparation · Combiné — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109252",
+   "nom": "72 — 72B · Téléversement · Publication — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109319",
+   "nom": "72 — 72B · Téléversement · Reel — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109408",
+   "nom": "72 — 72B · Téléversement · Moment — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109471",
+   "nom": "72 — 72B · Téléversement · Combiné — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109554",
+   "nom": "72 — 72B · Arrière-plan conditionnel · Publication — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109627",
+   "nom": "72 — 72B · Arrière-plan conditionnel · Reel — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109722",
+   "nom": "72 — 72B · Arrière-plan conditionnel · Moment — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109791",
+   "nom": "72 — 72B · Arrière-plan conditionnel · Combiné — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:110782",
+   "nom": "72 — 72C · Succès · Publication — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:110847",
+   "nom": "72 — 72C · Succès · Reel — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:110974",
+   "nom": "72 — 72C · Succès · Moment — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111035",
+   "nom": "72 — 72C · Succès · Combiné — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111116",
+   "nom": "72 — 72D · Connexion interrompue · Publication — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111191",
+   "nom": "72 — 72D · Média non pris en charge · Publication — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111282",
+   "nom": "72 — 72D · Fichier trop volumineux · Publication — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111357",
+   "nom": "72 — 72D · Session expirée · Publication — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111448",
+   "nom": "72 — 72D · Connexion interrompue · Reel — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111523",
+   "nom": "72 — 72D · Média non pris en charge · Reel — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111626",
+   "nom": "72 — 72D · Fichier trop volumineux · Reel — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111701",
+   "nom": "72 — 72D · Session expirée · Reel — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111804",
+   "nom": "72 — 72D · Connexion interrompue · Moment — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111875",
+   "nom": "72 — 72D · Média non pris en charge · Moment — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111962",
+   "nom": "72 — 72D · Fichier trop volumineux · Moment — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112033",
+   "nom": "72 — 72D · Session expirée · Moment — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112120",
+   "nom": "72 — 72D · Connexion interrompue · Combiné — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112195",
+   "nom": "72 — 72D · Média non pris en charge · Combiné — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112286",
+   "nom": "72 — 72D · Fichier trop volumineux · Combiné — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112361",
+   "nom": "72 — 72D · Session expirée · Combiné — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112452",
+   "nom": "72 — 72E · Partiel carrousel · Publication — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112535",
+   "nom": "72 — 72F · Hors connexion · Publication — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112618",
+   "nom": "72 — 72F · Hors connexion · Reel — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112685",
+   "nom": "72 — 72F · Hors connexion · Moment — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112770",
+   "nom": "72 — 72F · Hors connexion · Combiné — Sombre",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108839",
+   "nom": "72 — 72A · Préparation · Publication — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108906",
+   "nom": "72 — 72A · Préparation · Reel — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:108993",
+   "nom": "72 — 72A · Préparation · Moment — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109058",
+   "nom": "72 — 72A · Préparation · Combiné — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109285",
+   "nom": "72 — 72B · Téléversement · Publication — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109352",
+   "nom": "72 — 72B · Téléversement · Reel — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109439",
+   "nom": "72 — 72B · Téléversement · Moment — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109504",
+   "nom": "72 — 72B · Téléversement · Combiné — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109590",
+   "nom": "72 — 72B · Arrière-plan conditionnel · Publication — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109663",
+   "nom": "72 — 72B · Arrière-plan conditionnel · Reel — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109756",
+   "nom": "72 — 72B · Arrière-plan conditionnel · Moment — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:109827",
+   "nom": "72 — 72B · Arrière-plan conditionnel · Combiné — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:110814",
+   "nom": "72 — 72C · Succès · Publication — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:110879",
+   "nom": "72 — 72C · Succès · Reel — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111004",
+   "nom": "72 — 72C · Succès · Moment — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111067",
+   "nom": "72 — 72C · Succès · Combiné — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111153",
+   "nom": "72 — 72D · Connexion interrompue · Publication — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111228",
+   "nom": "72 — 72D · Média non pris en charge · Publication — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111319",
+   "nom": "72 — 72D · Fichier trop volumineux · Publication — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111394",
+   "nom": "72 — 72D · Session expirée · Publication — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111485",
+   "nom": "72 — 72D · Connexion interrompue · Reel — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111560",
+   "nom": "72 — 72D · Média non pris en charge · Reel — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111663",
+   "nom": "72 — 72D · Fichier trop volumineux · Reel — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111738",
+   "nom": "72 — 72D · Session expirée · Reel — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111839",
+   "nom": "72 — 72D · Connexion interrompue · Moment — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111910",
+   "nom": "72 — 72D · Média non pris en charge · Moment — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:111997",
+   "nom": "72 — 72D · Fichier trop volumineux · Moment — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112068",
+   "nom": "72 — 72D · Session expirée · Moment — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112157",
+   "nom": "72 — 72D · Connexion interrompue · Combiné — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112232",
+   "nom": "72 — 72D · Média non pris en charge · Combiné — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112323",
+   "nom": "72 — 72D · Fichier trop volumineux · Combiné — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112398",
+   "nom": "72 — 72D · Session expirée · Combiné — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112493",
+   "nom": "72 — 72E · Partiel carrousel · Publication — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112568",
+   "nom": "72 — 72F · Hors connexion · Publication — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112651",
+   "nom": "72 — 72F · Hors connexion · Reel — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112716",
+   "nom": "72 — 72F · Hors connexion · Moment — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112803",
+   "nom": "72 — 72F · Hors connexion · Combiné — Clair",
+   "section": "72 — Envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112847",
+   "nom": "73 — Publication texte — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112960",
+   "nom": "73 — Média unique — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113115",
+   "nom": "73 — Carrousel — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113234",
+   "nom": "73 — Reel — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113389",
+   "nom": "73 — Moment — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113494",
+   "nom": "73 — Combiné — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113689",
+   "nom": "73 — Brouillon enregistré — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113810",
+   "nom": "73 — Échec sauvegarde brouillon — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113971",
+   "nom": "73 — Téléversement commencé — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:114092",
+   "nom": "73 — Sauvegarde auto locale — conditionnelle — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:114235",
+   "nom": "73 — Reprise avec données conservées — Sombre",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:112903",
+   "nom": "73 — Publication texte — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113017",
+   "nom": "73 — Média unique — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113174",
+   "nom": "73 — Carrousel — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113288",
+   "nom": "73 — Reel — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113441",
+   "nom": "73 — Moment — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113559",
+   "nom": "73 — Combiné — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113749",
+   "nom": "73 — Brouillon enregistré — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:113870",
+   "nom": "73 — Échec sauvegarde brouillon — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:114031",
+   "nom": "73 — Téléversement commencé — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:114143",
+   "nom": "73 — Sauvegarde auto locale — conditionnelle — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "151:114287",
+   "nom": "73 — Reprise avec données conservées — Clair",
+   "section": "73 — Abandon",
+   "largeur": 390,
+   "hauteur": 844
+  }
+ ]
+}

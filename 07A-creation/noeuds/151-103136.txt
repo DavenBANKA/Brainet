@@ -1,0 +1,69 @@
+FRAM '69 — Aperçu dans le fil — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Aperçu dans le fil» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 329,64 42x16 fill=#111111 «Retour» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    INST 'Aperçu du Mémo' 0,100 390x401
+      INST 'Auteur' 0,100 390x72 paddeft=16 paddTop=12 iteming=12
+        FRAM 'Avatar' 16,116 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+        FRAM 'Identité' 68,115 250x42 iteming=4
+          FRAM 'Ligne nom' 68,115 250x20 iteming=6
+            TEXT 'Nom affiché' 68,115 250x20 fill=#111111 «Claire Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Pseudo · date' 68,139 250x18 iteming=6
+            TEXT 'Pseudo' 68,139 78x18 fill=#666666 «@claire.photo» Inter 400 12/18 ls=0 al=L
+            TEXT 'Point médian' 152,139 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+            TEXT 'Date de publication' 162,139 56x18 fill=#666666 «À l’instant» Inter 400 12/18 ls=0 al=L
+        FRAM 'Options de publication' 330,114 44x44
+          VECT 'Options de publication' 340.5,124.5 23x23 stroke=#111111/1.600000023841858
+      FRAM 'Contenu textuel' 0,172 390x235 paddeft=16 paddTop=20 iteming=14
+        TEXT 'Information' 16,192 358x29 fill=#111111 «Créer, c’est aussi prendre le temps.» Inter 600 20/29 ls=0 al=L
+        TEXT 'Information' 16,235 358x69 fill=#111111 «À l’atelier, je garde une place pour les essais. Une tasse un peu de travers, une couleur » Inter 400 15/22.5 ls=0 al=L
+        TEXT 'Information' 16,318 358x69 fill=#FFFFFF «Ce sont souvent ces détours qui font naître les choses que je préfère. Aujourd’hui, j’ai l» Inter 400 15/22.5 ls=0 al=L
+      INST 'Actions sociales' 0,407 390x44 paddeft=8
+        FRAM 'Échanges' 8,407 267x44 iteming=8
+          FRAM 'J’aime' 8,407 71x44 iteming=4
+            FRAM 'icône' 8,407 44x44
+              FRAM 'heart' 18,417 24x24
+                VECT 'J’aime — normal' 20.0,421.0 20.0x17.0 stroke=#111111/1.600000023841858
+                VECT 'J’aime — actif' 20.0,421.0 20.0x17.0 fill=#F0404A op=0.00
+            TEXT 'Compteur J’aime' 56,421 23x16 fill=#111111 «128» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Commenter' 87,407 63x44 iteming=4
+            FRAM 'icône' 87,407 44x44
+              FRAM 'message-circle' 97,417 24x24
+                VECT 'Vector' 99.0,419 20.0x20.0 stroke=#111111/1.600000023841858
+            TEXT 'Compteur Commentaires' 135,421 15x16 fill=#111111 «12» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Republier' 158,407 65x44 iteming=4
+            FRAM 'icône' 158,407 44x44
+              FRAM 'Republier — normal' 168.5,417.5 23x23
+                VECT 'Vector' 171.4,419.4 17.2x19.2 stroke=#111111/1.5333333015441895
+              FRAM 'Republier — actif' 168.5,417.5 23x23 op=0.00
+                VECT 'Vector' 171.4,419.4 17.2x19.2 stroke=#111111/2.1083333492279053
+            TEXT 'Compteur Republier' 206,421 17x16 fill=#111111 «24» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Partager' 231,407 44x44 iteming=4
+            FRAM 'icône' 231,407 44x44
+              FRAM 'send' 241,417 24x24
+                VECT 'Vector' 243.0,419.0 20.0x20.0 stroke=#111111/1.600000023841858
+        FRAM 'Enregistrer' 338,407 44x44
+          FRAM 'signet' 348,417 24x24
+            FRAM 'Favoris — normal' 350,419 20.0x20.0
+              VECT 'Vector' 354.2,421.5 11.7x15.0 stroke=#111111/1.600000023841858
+            FRAM 'Favoris — actif' 350,419 20.0x20.0 op=0.00
+              VECT 'Vector' 354.2,421.5 11.7x15.0 fill=#111111 stroke=#111111/1.600000023841858
+      FRAM 'Légende et informations' 0,451 390x50 paddeft=16 paddTop=2 iteming=6
+        TEXT 'Information' 16,453 358x16 fill=#666666 «Voir les 12 commentaires» Inter 400 13/15.7 ls=0 al=L
+        TEXT 'Information' 16,475 358x14 fill=#666666 «3 octobre · Voir la traduction» Inter 400 10/14 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

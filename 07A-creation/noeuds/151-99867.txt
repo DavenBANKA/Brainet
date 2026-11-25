@@ -1,0 +1,60 @@
+FRAM '68 — Sélecteur de ton — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#262626/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#FFFFFF «Aide à la rédaction» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 327.5,64 45x16 fill=#FFFFFF «Fermer» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x602 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Information' 16,116 358x19 fill=#A3A3A3 «À partir de vos mots, sans changer votre histoire.» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Champ' 16,147 358x148 iteming=8
+        INST 'Saisie' 16,147 358x148 iteming=8
+          TEXT 'Libellé' 16,147 118x16 fill=#A3A3A3 «Votre texte original» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,171 358x124 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Texte indicatif' 28,183 334x54 fill=#FFFFFF «Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Des pavés, des façades, et le p» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Titre' 16,307 358x19 fill=#FFFFFF «Changer le ton» Inter 600 13/18.9 ls=0 al=L
+      FRAM 'Ligne d’option' 16,338 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'type' 16,352 20x20
+          VECT 'Vector' 19.3,355.3 13.3x13.3 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,352 294x20 fill=#FFFFFF «Naturel» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'check' 354,352 20x20
+          VECT 'Vector' 357.3,357 13.3x9.2 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne d’option' 16,398 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'type' 16,412 20x20
+          VECT 'Vector' 19.3,415.3 13.3x13.3 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,412 294x20 fill=#FFFFFF «Professionnel» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'circle' 354,412 20x20
+          VECT 'Vector' 355.7,413.7 16.7x16.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne d’option' 16,458 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'type' 16,472 20x20
+          VECT 'Vector' 19.3,475.3 13.3x13.3 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,472 294x20 fill=#FFFFFF «Chaleureux» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'circle' 354,472 20x20
+          VECT 'Vector' 355.7,473.7 16.7x16.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne d’option' 16,518 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'type' 16,532 20x20
+          VECT 'Vector' 19.3,535.3 13.3x13.3 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,532 294x20 fill=#FFFFFF «Inspirant» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'circle' 354,532 20x20
+          VECT 'Vector' 355.7,533.7 16.7x16.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne d’option' 16,578 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'type' 16,592 20x20
+          VECT 'Vector' 19.3,595.3 13.3x13.3 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,592 294x20 fill=#FFFFFF «Humoristique» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'circle' 354,592 20x20
+          VECT 'Vector' 355.7,593.7 16.7x16.7 stroke=#FFFFFF/1.600000023841858
+      INST 'Action principale' 16,638 358x48 fill=#FFFFFF stroke=#FFFFFF/1 r=8 iteming=12
+        TEXT 'Libellé' 118.5,653 153x18 fill=#000000 «Proposer avec ce ton» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

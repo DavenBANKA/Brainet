@@ -1,0 +1,45 @@
+FRAM '60 — Reprise après fermeture inattendue ' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#262626/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#FFFFFF «Reprendre la création» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 350,64 0x16 fill=#FFFFFF «» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x668 paddeft=16 paddTop=16 iteming=16
+      TEXT 'Information' 16,116 358x19 fill=#A3A3A3 «Vos créations non publiées» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Média photographique' 16,151 358x240 fill=IMAGE
+      TEXT 'Titre' 16,407 358x19 fill=#FFFFFF «Les ruelles de Porto» Inter 600 13/18.9 ls=0 al=L
+      TEXT 'Information' 16,442 358x38 fill=#FFFFFF «Publication · 3 médias
+Votre légende et vos médias ont été retrouvés.» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Information contextuelle' 16,496 358x64 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=12 iteming=4
+        TEXT 'Titre' 28,508 334x19 fill=#FFFFFF «Brouillon enregistré» Inter 600 13/18.9 ls=0 al=L
+        TEXT 'Information' 28,531 334x17 fill=#A3A3A3 «Dernière sauvegarde il y a quelques secondes» Inter 400 12/17.4 ls=0 al=L
+      INST 'Action principale' 16,576 358x48 fill=#FFFFFF stroke=#FFFFFF/1 r=8 iteming=12
+        TEXT 'Libellé' 117,591 156x18 fill=#000000 «Reprendre la création» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Ligne d’option' 16,640 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'file-text' 16,654 20x20
+          VECT 'Vector' 19.3,655.7 13.3x16.7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,645.5 294x37 fill=#FFFFFF «Mémo · Prendre le temps
+Texte conservé» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,654 20x20
+          VECT 'Vector' 361.9,659 5x10 stroke=#A3A3A3/1.4583333730697632
+      FRAM 'Ligne d’option' 16,704 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'clapperboard' 16,718 20x20
+          VECT 'Vector' 17.7,719.7 15.8x15.8 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,709.5 294x37 fill=#FFFFFF «Reel · Le Douro au petit matin
+Vidéo et couverture conservées» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,718 20x20
+          VECT 'Vector' 361.9,723 5x10 stroke=#A3A3A3/1.4583333730697632
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

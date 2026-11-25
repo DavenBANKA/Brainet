@@ -1,0 +1,47 @@
+FRAM '60 — Créateur de Combiné — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Créateur de Combiné» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 350,64 0x16 fill=#111111 «» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x447 paddeft=16 paddTop=16 iteming=16
+      INST 'Identité' 16,116 358x64 paddeft=16 paddTop=12 iteming=12
+        FRAM 'Avatar' 32,128 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+        FRAM 'Identité' 84,127 274x42 iteming=4
+          FRAM 'Ligne nom' 84,127 274x20 iteming=6
+            TEXT 'Nom affiché' 84,127 274x20 fill=#111111 «Claire Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Pseudo · date' 84,151 274x18 iteming=6
+            TEXT 'Pseudo' 84,151 78x18 fill=#666666 «@claire.photo» Inter 400 12/18 ls=0 al=L
+            TEXT 'Point médian' 168,151 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+      TEXT 'Titre' 16,196 358x35 fill=#111111 «Une histoire, plusieurs parties.» Inter 600 24/34.8 ls=0 al=L
+      TEXT 'Information' 16,247 358x38 fill=#666666 «Assemblez des Posts et des Mémos dans un même contenu.» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Ligne d’option' 16,301 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'image' 16,315 20x20
+          VECT 'Vector' 18.5,317.5 15x15 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,306.5 294x37 fill=#111111 «Post · Les ruelles de Porto
+Partie conservée dans le brouillon» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,315 20x20
+          VECT 'Vector' 361.9,320 5x10 stroke=#666666/1.4583333730697632
+      FRAM 'Ligne d’option' 16,365 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'file-text' 16,379 20x20
+          VECT 'Vector' 19.3,380.7 13.3x16.7 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,379 294x20 fill=#111111 «Mémo · Prendre le temps» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,379 20x20
+          VECT 'Vector' 361.9,384 5x10 stroke=#666666/1.4583333730697632
+      TEXT 'Information' 16,429 358x38 fill=#666666 «Cette destination présente l’entrée du parcours. Le créateur complet sera conçu séparément» Inter 400 13/18.9 ls=0 al=L
+      INST 'Action secondaire' 16,483 358x48 fill=#FFFFFF stroke=#E7E7E7/1 r=8 iteming=12
+        TEXT 'Libellé' 125.5,498 139x18 fill=#111111 «Retour aux formats» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

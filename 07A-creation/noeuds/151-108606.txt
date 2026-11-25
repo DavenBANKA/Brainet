@@ -1,0 +1,44 @@
+FRAM '71 — Lien autorisé — conditionnel — Clai' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Nouveau Moment» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 350,64 0x16 fill=#111111 «» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Éditeur immersif' 0,100 390x710 fill=#FFFFFF paddeft=16 paddTop=16 iteming=16
+      RECT 'Média plein écran' 0,100 390x710 fill=IMAGE
+      FRAM 'Format du Moment' 16,116 358x60 fill=#FFFFFF paddeft=8 paddTop=8
+        FRAM 'Choix' 24,124 342x44 iteming=8
+          FRAM 'Pastille' 24,124 61x44 fill=#111111 stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+            TEXT 'Libellé' 36,138 37x16 fill=#FFFFFF «Photo» Inter 400 13/15.7 ls=0 al=L
+          FRAM 'Pastille' 93,124 60x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+            TEXT 'Libellé' 105,138 36x16 fill=#111111 «Vidéo» Inter 400 13/15.7 ls=0 al=L
+          FRAM 'Pastille' 161,124 58x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+            TEXT 'Libellé' 173,138 34x16 fill=#111111 «Texte» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Lien autorisé' 16,192 358x43 fill=#FFFFFF paddeft=12 paddTop=12
+        TEXT 'Information' 28,204 334x19 fill=#111111 «brainet.fr · Ouvrir le lien» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Zone d’édition' 16,251 358x374 iteming=16
+      FRAM 'Partage du Moment' 16,641 358x153 fill=#FFFFFF paddeft=12 paddTop=12 iteming=8
+        TEXT 'Information' 28,653 334x17 fill=#666666 «Moment temporaire» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'Ligne d’option' 28,678 334x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+          FRAM 'users' 28,692 20x20
+            VECT 'Vector' 29.7,694.5 16.7x15 stroke=#111111/1.600000023841858
+          TEXT 'Libellé et précision' 60,683.5 270x37 fill=#111111 «Audience
+Tous les abonnés autorisés» Inter 400 14/20.3 ls=0 al=L
+          FRAM 'chevron-right' 342,692 20x20
+            VECT 'Vector' 349.9,697 5x10 stroke=#666666/1.4583333730697632
+        INST 'Action principale' 28,734 334x48 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+          TEXT 'Libellé' 143.5,749 103x18 fill=#FFFFFF «Votre Moment» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

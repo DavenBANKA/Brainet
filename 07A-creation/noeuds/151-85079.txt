@@ -1,0 +1,64 @@
+FRAM '60 — Raccourcis Publication — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#262626/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#FFFFFF «Créer» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 350,64 0x16 fill=#FFFFFF «» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x509 paddeft=16 paddTop=16 iteming=16
+      TEXT 'Information' 16,116 358x19 fill=#A3A3A3 «Quel contenu souhaitez-vous partager ?» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Ligne d’option' 16,151 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'image' 16,165 20x20
+          VECT 'Vector' 18.5,167.5 15x15 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,156.5 294x37 fill=#FFFFFF «Publication
+Partagez du texte, des photos ou des vidéos.» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,165 20x20
+          VECT 'Vector' 361.9,170 5x10 stroke=#A3A3A3/1.4583333730697632
+      INST 'Action secondaire' 16,215 358x48 fill=#111111 stroke=#262626/1 r=8 iteming=12
+        TEXT 'Libellé' 133,230 124x18 fill=#FFFFFF «Ajouter un média» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 16,279 358x48 fill=#111111 stroke=#262626/1 r=8 iteming=12
+        TEXT 'Libellé' 107,294 176x18 fill=#FFFFFF «Écrire un texte ou Mémo» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Ligne d’option' 16,343 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'rectangle-vertical' 16,357 20x20
+          VECT 'Vector' 21,358.7 10x16.7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,348.5 294x37 fill=#FFFFFF «Reel
+Créez une vidéo courte et immersive.» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,357 20x20
+          VECT 'Vector' 361.9,362 5x10 stroke=#A3A3A3/1.4583333730697632
+      FRAM 'Ligne d’option' 16,407 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'circle' 16,421 20x20
+          VECT 'Vector' 17.7,422.7 16.7x16.7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,412.5 294x37 fill=#FFFFFF «Moment
+Partagez un contenu temporaire avec vos abonnés.» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,421 20x20
+          VECT 'Vector' 361.9,426 5x10 stroke=#A3A3A3/1.4583333730697632
+      FRAM 'Ligne d’option' 16,471 358x58 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'layers' 16,490 20x20
+          FRAM 'Frame' 16,490 20x20
+            VECT 'Vector' 20.2,491.7 11.7x5.8 stroke=#FFFFFF/1.600000023841858
+            VECT 'Vector' 26,497.5 0x5 stroke=#FFFFFF/1.600000023841858
+            VECT 'Vector' 20.2,502.5 11.7x5.8 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,473 294x54 fill=#FFFFFF «Combiné
+Assemblez plusieurs Posts et Mémos dans un seul contenu.» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,490 20x20
+          VECT 'Vector' 361.9,495 5x10 stroke=#A3A3A3/1.4583333730697632
+      FRAM 'Ligne d’option' 16,545 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'file-text' 16,559 20x20
+          VECT 'Vector' 19.3,560.7 13.3x16.7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,550.5 294x37 fill=#FFFFFF «Brouillons
+Reprendre une création» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,559 20x20
+          VECT 'Vector' 361.9,564 5x10 stroke=#A3A3A3/1.4583333730697632
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

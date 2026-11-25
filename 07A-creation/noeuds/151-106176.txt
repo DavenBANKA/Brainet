@@ -1,0 +1,50 @@
+FRAM '70 — Confirmation avant publication — Cl' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Nouveau Reel» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 327.5,64 45x16 fill=#111111 «Publier» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Étape' 0,100 390x24 paddeft=16 paddTop=4
+    TEXT 'Information' 16,104 358x16 fill=#666666 «2 · Légende et partage» Inter 400 11/16.0 ls=0 al=L
+  FRAM 'Contenu de création' 0,124 390x686
+    FRAM 'Corps' 0,124 390x421 paddeft=16 paddTop=16 iteming=4
+      INST 'Identité' 16,140 358x64 paddeft=16 paddTop=12 iteming=12
+        FRAM 'Avatar' 32,152 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+        FRAM 'Identité' 84,151 274x42 iteming=4
+          FRAM 'Ligne nom' 84,151 274x20 iteming=6
+            TEXT 'Nom affiché' 84,151 274x20 fill=#111111 «Claire Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Pseudo · date' 84,175 274x18 iteming=6
+            TEXT 'Pseudo' 84,175 78x18 fill=#666666 «@claire.photo» Inter 400 12/18 ls=0 al=L
+            TEXT 'Point médian' 168,175 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+      FRAM 'Vidéo et légende' 16,208 358x132 iteming=12
+        FRAM 'Média photographique' 16,208 80x112 fill=IMAGE
+          FRAM 'Lire le média' 32,240 48x48 fill=#000000@0.70 r=24
+            FRAM 'play' 46,254 20x20
+              VECT 'Vector' 50.2,256.5 13.3x15 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Texte du Reel' 108,208 266x132 iteming=4
+          FRAM 'Champ' 108,208 266x112 iteming=8
+            INST 'Saisie' 108,208 266x112 iteming=8
+              TEXT 'Libellé' 108,208 55x16 fill=#666666 «Légende» Inter 500 13/15.7 ls=0 al=L
+              FRAM 'Zone de saisie' 108,232 266x88 fill=#FFFFFF stroke=#E7E7E7/1 r=8 paddeft=12 paddTop=12 iteming=8
+                TEXT 'Texte indicatif' 120,244 242x36 fill=#111111 «Le Douro au petit matin. Une pause avant que la ville s’éveille.» Inter 400 15/18.2 ls=0 al=L
+          TEXT 'Information' 108,324 266x16 fill=#666666 «74 caractères» Inter 400 11/16.0 ls=0 al=L
+      FRAM 'Information contextuelle' 16,344 358x81 fill=#FFFFFF stroke=#E7E7E7/1 r=8 paddeft=12 paddTop=12 iteming=4
+        TEXT 'Titre' 28,356 334x19 fill=#111111 «Confirmer la publication de ce Reel ?» Inter 600 13/18.9 ls=0 al=L
+        TEXT 'Information' 28,379 334x34 fill=#666666 «Vérifiez vos droits sur la vidéo et le son, ainsi que les personnes mentionnées.» Inter 400 12/17.4 ls=0 al=L
+      INST 'Action principale' 16,429 358x48 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+        TEXT 'Libellé' 96,444 198x18 fill=#FFFFFF «Confirmer et publier le Reel» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 16,481 358x48 fill=#FFFFFF stroke=#E7E7E7/1 r=8 iteming=12
+        TEXT 'Libellé' 120.5,496 149x18 fill=#111111 «Continuer à modifier» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

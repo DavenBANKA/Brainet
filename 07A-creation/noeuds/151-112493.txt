@@ -1,0 +1,40 @@
+FRAM '72 — 72E · Partiel carrousel · Publicati' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Publication» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 350,64 0x16 fill=#111111 «» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x681 paddeft=16 paddTop=16 iteming=16
+      TEXT 'Information' 16,116 358x19 fill=#666666 «Publication · Claire Martin» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Média photographique' 16,151 358x200 fill=IMAGE
+        FRAM 'Ordre de sélection' 334,159 32x32 fill=#000000 r=16
+          TEXT 'Numéro' 340,167 20x16 fill=#FFFFFF «1/3» Inter 600 13/15.7 ls=0 al=L
+      TEXT 'Titre' 16,367 358x64 fill=#111111 «Certains médias n’ont pas pu être préparés.» Inter 600 22/31.9 ls=0 al=L
+      FRAM 'Médias concernés' 16,447 358x72 iteming=8
+        FRAM 'Média photographique' 16,447 96x72 fill=IMAGE
+          FRAM 'Ordre de sélection' 72,455 32x32 fill=#000000 r=16
+            TEXT 'Numéro' 83.5,463 9x16 fill=#FFFFFF «2» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Média photographique' 120,447 96x72 fill=IMAGE
+          FRAM 'Ordre de sélection' 176,455 32x32 fill=#000000 r=16
+            TEXT 'Numéro' 187.5,463 9x16 fill=#FFFFFF «3» Inter 600 13/15.7 ls=0 al=L
+      TEXT 'Information' 16,535 358x38 fill=#666666 «Médias 2 et 3 · Le premier média et la légende sont conservés.» Inter 400 13/18.9 ls=0 al=L
+      INST 'Action principale' 16,589 358x48 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+        TEXT 'Libellé' 157,604 76x18 fill=#FFFFFF «Réessayer» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 16,653 358x48 fill=#FFFFFF stroke=#E7E7E7/1 r=8 iteming=12
+        TEXT 'Libellé' 102,668 186x18 fill=#111111 «Retirer médias concernés» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 16,717 358x48 fill=#FFFFFF stroke=#E7E7E7/1 r=8 iteming=12
+        TEXT 'Libellé' 122.5,732 145x18 fill=#111111 «Retourner à l’édition» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

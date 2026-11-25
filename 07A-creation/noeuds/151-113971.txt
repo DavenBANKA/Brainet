@@ -1,0 +1,55 @@
+FRAM '73 — Téléversement commencé — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#262626/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#FFFFFF «Nouvelle publication» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 350,64 0x16 fill=#FFFFFF «» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x583 paddeft=16 paddTop=16 iteming=12
+      INST 'Identité' 16,116 358x64 paddeft=16 paddTop=12 iteming=12
+        FRAM 'Avatar' 32,128 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+        FRAM 'Identité' 84,127 274x42 iteming=4
+          FRAM 'Ligne nom' 84,127 274x20 iteming=6
+            TEXT 'Nom affiché' 84,127 274x20 fill=#FFFFFF «Claire Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Pseudo · date' 84,151 274x18 iteming=6
+            TEXT 'Pseudo' 84,151 78x18 fill=#A3A3A3 «@claire.photo» Inter 400 12/18 ls=0 al=L
+            TEXT 'Point médian' 168,151 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+      FRAM 'Média photographique' 16,192 358x220 fill=IMAGE
+      FRAM 'Champ' 16,424 358x136 iteming=8
+        INST 'Saisie' 16,424 358x136 iteming=8
+          TEXT 'Libellé' 16,424 55x16 fill=#A3A3A3 «Légende» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,448 358x112 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Texte indicatif' 28,460 334x54 fill=#FFFFFF «Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Des pavés, des façades, et le p» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Titre' 16,572 358x19 fill=#FFFFFF «Envoi de votre publication · 42 %» Inter 600 13/18.9 ls=0 al=L
+      FRAM 'Barre de progression' 16,603 358x4 fill=#262626 r=2
+        RECT 'Progression' 16,603 150x4 fill=#FFFFFF
+      FRAM 'Ligne d’option' 16,619 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'at-sign' 16,633 20x20
+          VECT 'Vector' 17.7,634.7 16.7x16.7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,624.5 294x37 fill=#FFFFFF «Mentions et hashtags
+@leo.vagabond · #photographie» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,633 20x20
+          VECT 'Vector' 361.9,638 5x10 stroke=#A3A3A3/1.4583333730697632
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4
+  FRAM 'Création atténuée' 0,0 390x844 fill=#000000@0.60 paddeft=16
+    FRAM 'Dialogue d’abandon' 16,524 358x272 fill=#111111 stroke=#262626/1 r=8 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Titre' 32,540 326x29 fill=#FFFFFF «Arrêter la publication ?» Inter 600 20/29 ls=0 al=L
+      TEXT 'Information' 32,581 326x19 fill=#A3A3A3 «L’envoi en cours sera annulé.» Inter 400 13/18.9 ls=0 al=L
+      INST 'Action principale' 32,612 326x48 fill=#FFFFFF stroke=#FFFFFF/1 r=8 iteming=12
+        TEXT 'Libellé' 134,627 122x18 fill=#000000 «Continuer l’envoi» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 32,672 326x48 fill=#111111 stroke=#262626/1 r=8 iteming=12
+        TEXT 'Libellé' 55.5,687 279x18 fill=#FFFFFF «Arrêter et enregistrer comme brouillon» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 32,732 326x48 fill=#111111 stroke=#262626/1 r=8 iteming=12
+        TEXT 'Libellé' 120.5,747 149x18 fill=#E5484D «Arrêter et supprimer» Inter 600 15/18.2 ls=0 al=L

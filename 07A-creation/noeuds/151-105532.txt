@@ -1,0 +1,48 @@
+FRAM '70 — Outils — conception conditionnelle ' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Nouveau Reel» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 326,64 48x16 fill=#111111 «Suivant» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Étape' 0,100 390x24 paddeft=16 paddTop=4
+    TEXT 'Information' 16,104 358x16 fill=#666666 «1 · Aperçu du Reel» Inter 400 11/16.0 ls=0 al=L
+  FRAM 'Contenu de création' 0,124 390x686
+    FRAM 'Corps' 0,124 390x568 paddeft=16 paddTop=16 iteming=12
+      FRAM 'Aperçu vertical 9:16' 16,140 358x384 fill=#000000
+        FRAM 'Média photographique' 87,140 216x384 fill=IMAGE
+          FRAM 'Lire le média' 171,308 48x48 fill=#000000@0.70 r=24
+            FRAM 'play' 185,322 20x20
+              VECT 'Vector' 189.2,324.5 13.3x15 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Barre de progression' 16,536 358x4 fill=#E7E7E7 r=2
+        RECT 'Progression' 16,536 115x4 fill=#111111
+      TEXT 'Information' 16,552 358x16 fill=#666666 «0:06 / 0:18 · Lecture en pause» Inter 400 11/16.0 ls=0 al=L
+      FRAM 'Choix' 16,580 358x96 iteming=8
+        FRAM 'Pastille' 16,580 113x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 28,594 89x16 fill=#111111 «Ajouter un son» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 137,580 58x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 149,594 34x16 fill=#111111 «Texte» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 203,580 92x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 215,594 68x16 fill=#111111 «Sous-titres» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 303,580 70x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 315,594 46x16 fill=#111111 «Vitesse» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 16,632 70x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 28,646 46x16 fill=#111111 «Couper» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 94,632 70x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 106,646 46x16 fill=#111111 «Volume» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 172,632 71x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 184,646 47x16 fill=#111111 «Voix off» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 251,632 103x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 263,646 79x16 fill=#111111 «Filtres légers» Inter 400 13/15.7 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

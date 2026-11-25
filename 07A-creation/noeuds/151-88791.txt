@@ -1,0 +1,44 @@
+FRAM '62 — Média vertical — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 60x56 paddeft=8 paddTop=8
+      FRAM 'Retour' 8,50 44x44
+        FRAM 'arrow-left' 19,61 22x22
+          VECT 'Vector' 23.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Cadrer les médias» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 326,64 48x16 fill=#111111 «Suivant» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Étape' 0,100 390x24 paddeft=16 paddTop=4
+    TEXT 'Information' 16,104 358x16 fill=#666666 «2 · Ajuster sans modifier l’original» Inter 400 11/16.0 ls=0 al=L
+  FRAM 'Contenu de création' 0,124 390x686
+    FRAM 'Corps' 0,124 390x585 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Information' 16,140 358x19 fill=#666666 «Pincez pour zoomer · Glissez pour repositionner» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Aperçu de cadrage' 16,171 358x358
+        FRAM 'Média photographique' 16,171 358x358 fill=IMAGE
+        RECT 'Zone coupée' 16,171 358x36 fill=#000000@0.60
+        RECT 'Zone coupée' 16,493 358x36 fill=#000000@0.60
+        RECT 'Cadre conservé' 16,207 358x286 stroke=#FFFFFF/1
+      FRAM 'Choix' 16,541 358x96 iteming=8
+        FRAM 'Pastille' 16,541 71x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 28,555 47x16 fill=#111111 «Original» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 95,541 78x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 107,555 54x16 fill=#111111 «Carré 1:1» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 181,541 94x44 fill=#111111 stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 193,555 70x16 fill=#FFFFFF «Portrait 4:5» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 16,593 106x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 28,607 82x16 fill=#111111 «Paysage 16:9» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Choix' 16,649 358x44 iteming=8
+        FRAM 'Pastille' 16,649 102x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 28,663 78x16 fill=#111111 «Rotation 90°» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 126,649 95x44 fill=#FFFFFF stroke=#E7E7E7/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 138,663 71x16 fill=#111111 «Réinitialiser» Inter 400 13/15.7 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

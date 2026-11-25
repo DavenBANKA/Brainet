@@ -1,0 +1,61 @@
+FRAM '62 — Carrousel — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 60x56 paddeft=8 paddTop=8
+      FRAM 'Retour' 8,50 44x44
+        FRAM 'arrow-left' 19,61 22x22
+          VECT 'Vector' 23.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#FFFFFF «Cadrer les médias» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 326,64 48x16 fill=#FFFFFF «Suivant» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Étape' 0,100 390x24 paddeft=16 paddTop=4
+    TEXT 'Information' 16,104 358x16 fill=#A3A3A3 «2 · Ajuster sans modifier l’original» Inter 400 11/16.0 ls=0 al=L
+  FRAM 'Contenu de création' 0,124 390x686
+    FRAM 'Corps' 0,124 390x690 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Information' 16,140 358x19 fill=#A3A3A3 «2 sur 5 · Cadrage indépendant» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Aperçu de cadrage' 16,171 358x358
+        FRAM 'Média photographique' 16,171 358x358 fill=IMAGE
+        RECT 'Zone coupée' 16,171 358x36 fill=#000000@0.60
+        RECT 'Zone coupée' 16,493 358x36 fill=#000000@0.60
+        RECT 'Cadre conservé' 16,207 358x286 stroke=#FFFFFF/1
+      FRAM 'Choix' 16,541 358x96 iteming=8
+        FRAM 'Pastille' 16,541 71x44 fill=#FFFFFF stroke=#262626/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 28,555 47x16 fill=#000000 «Original» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 95,541 78x44 fill=#111111 stroke=#262626/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 107,555 54x16 fill=#FFFFFF «Carré 1:1» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 181,541 94x44 fill=#111111 stroke=#262626/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 193,555 70x16 fill=#FFFFFF «Portrait 4:5» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 16,593 106x44 fill=#111111 stroke=#262626/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 28,607 82x16 fill=#FFFFFF «Paysage 16:9» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Choix' 16,649 358x44 iteming=8
+        FRAM 'Pastille' 16,649 102x44 fill=#111111 stroke=#262626/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 28,663 78x16 fill=#FFFFFF «Rotation 90°» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 126,649 95x44 fill=#111111 stroke=#262626/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 138,663 71x16 fill=#FFFFFF «Réinitialiser» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Médias du carrousel' 16,705 358x62 iteming=8
+        FRAM 'Média photographique' 16,705 62x62 fill=IMAGE
+          FRAM 'Ordre de sélection' 38,713 32x32 fill=#000000 r=16
+            TEXT 'Numéro' 50.5,721 7x16 fill=#FFFFFF «1» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Média photographique' 86,705 62x62 fill=IMAGE
+          FRAM 'Ordre de sélection' 108,713 32x32 fill=#000000 r=16
+            TEXT 'Numéro' 119.5,721 9x16 fill=#FFFFFF «2» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Média photographique' 156,705 62x62 fill=IMAGE
+          FRAM 'Ordre de sélection' 178,713 32x32 fill=#000000 r=16
+            TEXT 'Numéro' 189.5,721 9x16 fill=#FFFFFF «3» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Média photographique' 226,705 62x62 fill=IMAGE
+          FRAM 'Ordre de sélection' 248,713 32x32 fill=#000000 r=16
+            TEXT 'Numéro' 259.5,721 9x16 fill=#FFFFFF «4» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Média photographique' 296,705 62x62 fill=IMAGE
+          FRAM 'Ordre de sélection' 318,713 32x32 fill=#000000 r=16
+            TEXT 'Numéro' 329.5,721 9x16 fill=#FFFFFF «5» Inter 600 13/15.7 ls=0 al=L
+      TEXT 'Information' 16,779 358x19 fill=#FFFFFF «Réorganiser · Maintenir une miniature» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

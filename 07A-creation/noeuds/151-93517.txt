@@ -1,0 +1,65 @@
+FRAM '65 — Suggestions — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 60x56 paddeft=8 paddTop=8
+      FRAM 'Retour' 8,50 44x44
+        FRAM 'arrow-left' 19,61 22x22
+          VECT 'Vector' 23.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#FFFFFF «Ajouter des hashtags» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 321.5,64 57x16 fill=#FFFFFF «Terminer» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x557 paddeft=16 paddTop=16 iteming=12
+      FRAM 'Champ' 16,116 358x76 iteming=8
+        INST 'Saisie' 16,116 358x76 iteming=8
+          TEXT 'Libellé' 16,116 199x16 fill=#A3A3A3 «Rechercher ou créer un hashtag» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,140 358x52 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Texte indicatif' 28,152 334x18 fill=#A3A3A3 «» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Titre' 16,204 358x19 fill=#FFFFFF «Hashtags sélectionnés» Inter 600 13/18.9 ls=0 al=L
+      FRAM 'Choix' 16,235 358x44 iteming=8
+        FRAM 'Pastille' 16,235 127x44 fill=#111111 stroke=#262626/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 28,249 103x16 fill=#FFFFFF «#photographie ×» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Pastille' 151,235 89x44 fill=#111111 stroke=#262626/1 r=24 paddeft=12 paddTop=8 iteming=8
+          TEXT 'Libellé' 163,249 65x16 fill=#FFFFFF «#voyage ×» Inter 400 13/15.7 ls=0 al=L
+      TEXT 'Information' 16,291 358x19 fill=#A3A3A3 «Suggestions liées à votre texte» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Ligne d’option' 16,322 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'hash' 16,336 20x20
+          VECT 'Vector' 19.3,338.5 13.3x15 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,336 294x20 fill=#FFFFFF «#photographie» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'check' 354,336 20x20
+          VECT 'Vector' 357.3,341 13.3x9.2 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne d’option' 16,382 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'hash' 16,396 20x20
+          VECT 'Vector' 19.3,398.5 13.3x15 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,396 294x20 fill=#FFFFFF «#lomé» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'plus' 354,396 20x20
+          VECT 'Vector' 358.2,400.2 11.7x11.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne d’option' 16,442 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'hash' 16,456 20x20
+          VECT 'Vector' 19.3,458.5 13.3x15 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,456 294x20 fill=#FFFFFF «#création» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'plus' 354,456 20x20
+          VECT 'Vector' 358.2,460.2 11.7x11.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne d’option' 16,502 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'hash' 16,516 20x20
+          VECT 'Vector' 19.3,518.5 13.3x15 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,516 294x20 fill=#FFFFFF «#voyage» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'plus' 354,516 20x20
+          VECT 'Vector' 358.2,520.2 11.7x11.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne d’option' 16,562 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'hash' 16,576 20x20
+          VECT 'Vector' 19.3,578.5 13.3x15 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,576 294x20 fill=#FFFFFF «#brainet» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'plus' 354,576 20x20
+          VECT 'Vector' 358.2,580.2 11.7x11.7 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Information' 16,622 358x19 fill=#A3A3A3 «Récents · #photographie · #voyage» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

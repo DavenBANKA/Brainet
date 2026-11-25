@@ -1,0 +1,46 @@
+FRAM '66 — Autorisation non demandée — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 60x56 paddeft=8 paddTop=8
+      FRAM 'Retour' 8,50 44x44
+        FRAM 'arrow-left' 19,61 22x22
+          VECT 'Vector' 23.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#111111 «Ajouter une localisation» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44
+      TEXT 'Action' 350,64 0x16 fill=#111111 «» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x399 paddeft=16 paddTop=16 iteming=16
+      FRAM 'Champ' 16,116 358x76 iteming=8
+        INST 'Saisie' 16,116 358x76 iteming=8
+          TEXT 'Libellé' 16,116 116x16 fill=#666666 «Rechercher un lieu» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,140 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=8 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Texte indicatif' 28,152 334x18 fill=#666666 «» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Information' 16,208 358x19 fill=#666666 «Le lieu confirmé sera visible publiquement.» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Ligne d’option' 16,243 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'navigation' 16,257 20x20
+          VECT 'Vector' 18.5,258.7 15.8x15.8 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,248.5 294x37 fill=#111111 «Afficher les lieux proches
+Votre autorisation sera demandée» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,257 20x20
+          VECT 'Vector' 361.9,262 5x10 stroke=#666666/1.4583333730697632
+      INST 'Action principale' 16,307 358x48 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+        TEXT 'Libellé' 109.5,322 171x18 fill=#FFFFFF «Autoriser la localisation» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action secondaire' 16,371 358x48 fill=#FFFFFF stroke=#E7E7E7/1 r=8 iteming=12
+        TEXT 'Libellé' 96.5,386 197x18 fill=#111111 «Continuer sans localisation» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Ligne d’option' 16,435 358x48 stroke=#E7E7E7/1 paddTop=2 iteming=12
+        FRAM 'map-pin' 16,449 20x20
+          VECT 'Vector' 19.3,450.7 13.3x16.7 stroke=#111111/1.600000023841858
+        TEXT 'Libellé et précision' 48,440.5 294x37 fill=#111111 «Récents · Ribeira
+Porto, Portugal» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,449 20x20
+          VECT 'Vector' 361.9,454 5x10 stroke=#666666/1.4583333730697632
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

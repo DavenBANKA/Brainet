@@ -1,0 +1,76 @@
+FRAM '69 — Chargement — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête de création' 0,44 390x56 stroke=#262626/1
+    FRAM 'Fermer' 0,50 60x44
+      FRAM 'x' 20,62 20x20
+        VECT 'Vector' 25,67 10x10 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 60,63 250x18 fill=#FFFFFF «Nouveau Mémo» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action d’en-tête' 310,50 80x44 op=0.35
+      TEXT 'Action' 327.5,64 45x16 fill=#FFFFFF «Publier» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu de création' 0,100 390x710
+    FRAM 'Corps' 0,100 390x732 paddeft=16 paddTop=16 iteming=8
+      INST 'Identité' 16,116 358x64 paddeft=16 paddTop=12 iteming=12
+        FRAM 'Avatar' 32,128 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+        FRAM 'Identité' 84,127 274x42 iteming=4
+          FRAM 'Ligne nom' 84,127 274x20 iteming=6
+            TEXT 'Nom affiché' 84,127 274x20 fill=#FFFFFF «Claire Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Pseudo · date' 84,151 274x18 iteming=6
+            TEXT 'Pseudo' 84,151 78x18 fill=#A3A3A3 «@claire.photo» Inter 400 12/18 ls=0 al=L
+            TEXT 'Point médian' 168,151 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+      FRAM 'Champ' 16,188 358x196 iteming=8
+        INST 'Saisie' 16,188 358x196 iteming=8
+          TEXT 'Libellé' 16,188 124x16 fill=#A3A3A3 «Partagez une idée…» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,212 358x172 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Texte indicatif' 28,224 334x72 fill=#FFFFFF «Créer, c’est aussi prendre le temps.
+
+Ce sont souvent ces détours qui font naître les chos» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Information' 16,392 358x16 fill=#A3A3A3 «118 caractères» Inter 400 11/16.0 ls=0 al=L
+      FRAM 'Information contextuelle' 16,416 358x64 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=12 iteming=4
+        TEXT 'Titre' 28,428 334x19 fill=#FFFFFF «Préparation du Mémo…» Inter 600 13/18.9 ls=0 al=L
+        TEXT 'Information' 28,451 334x17 fill=#A3A3A3 «Vérification de votre texte.» Inter 400 12/17.4 ls=0 al=L
+      FRAM 'Ligne d’option' 16,488 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'at-sign' 16,502 20x20
+          VECT 'Vector' 17.7,503.7 16.7x16.7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,502 294x20 fill=#FFFFFF «Mentionner» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,502 20x20
+          VECT 'Vector' 361.9,507 5x10 stroke=#A3A3A3/1.4583333730697632
+      FRAM 'Ligne d’option' 16,544 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'hash' 16,558 20x20
+          VECT 'Vector' 19.3,560.5 13.3x15 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,558 294x20 fill=#FFFFFF «Hashtags» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,558 20x20
+          VECT 'Vector' 361.9,563 5x10 stroke=#A3A3A3/1.4583333730697632
+      FRAM 'Ligne d’option' 16,600 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'map-pin' 16,614 20x20
+          VECT 'Vector' 19.3,615.7 13.3x16.7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,614 294x20 fill=#FFFFFF «Localisation» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,614 20x20
+          VECT 'Vector' 361.9,619 5x10 stroke=#A3A3A3/1.4583333730697632
+      FRAM 'Ligne d’option' 16,656 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'users' 16,670 20x20
+          VECT 'Vector' 17.7,672.5 16.7x15 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,670 294x20 fill=#FFFFFF «Collaborateurs» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,670 20x20
+          VECT 'Vector' 361.9,675 5x10 stroke=#A3A3A3/1.4583333730697632
+      FRAM 'Ligne d’option' 16,712 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'sparkles' 16,726 20x20
+          VECT 'Vector' 17.7,727.7 16.7x16.7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,726 294x20 fill=#FFFFFF «Assistance IA» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'chevron-right' 354,726 20x20
+          VECT 'Vector' 361.9,731 5x10 stroke=#A3A3A3/1.4583333730697632
+      FRAM 'Ligne d’option' 16,768 358x48 stroke=#262626/1 paddTop=2 iteming=12
+        FRAM 'message-circle' 16,782 20x20
+          VECT 'Vector' 17.7,783.7 16.7x16.7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et précision' 48,782 294x20 fill=#FFFFFF «Autoriser les commentaires» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'toggle-right' 354,782 20x20
+          VECT 'Vector' 355.7,786.2 16.7x11.7 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

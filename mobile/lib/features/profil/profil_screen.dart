@@ -546,7 +546,7 @@ class BoutonProfil extends StatelessWidget {
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(horizontal: padding),
           decoration: BoxDecoration(
-            color: principal ? c.actionFond : c.surface,
+            color: principal ? c.actionFond : (compact ? c.surface : c.surfaceSecondaire),
             border: compact ? Border.all(color: principal ? c.actionFond : c.bordure) : null,
             borderRadius: BorderRadius.circular(8),
           ),

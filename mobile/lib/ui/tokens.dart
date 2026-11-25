@@ -215,6 +215,10 @@ abstract final class BrainetText {
   static final menu14 = _s(14, 400, height: 1.45);
   /// 12 — Regular : pseudo, date, liens utiles (18)
   static final meta12 = _s(12, 400, height: 1.5);
+  static final semi12Auto = _s(12, 600);
+  static final menu15 = _s(15, 400, height: 1.4);
+  static final zoom16 = _s(16, 400, height: 22 / 16);
+  static final initiales64 = _s(64, 600, height: 70 / 64);
   /// 11 — Regular : date et traduction (18)
   static final info11 = _s(11, 400, height: 18 / 11);
   /// 11 — Regular / Semi Bold : onglets de la barre du bas (15,4)

@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/profil/contenus.dart';
+import 'package:brainet_app/features/profil/modifier.dart';
 import 'package:brainet_app/features/profil/personnes.dart';
 import 'package:brainet_app/features/profil/profil_screen.dart';
 import 'package:brainet_app/ui/social_kit.dart';
@@ -256,6 +257,84 @@ final Map<(String, String), Widget Function(bool)> listes = {
   ('268-84000', '268-84069'): (c) => _l(c, true, feuille: FeuilleListe.sourdineMoments),
 };
 
+Widget _mod(
+  bool c, {
+  bool modifie = false,
+  bool clavier = false,
+  VueModif vue = VueModif.formulaire,
+  EnvoiModif envoi = EnvoiModif.aucun,
+  FeuilleModif feuille = FeuilleModif.aucune,
+  String? pseudo,
+  EtatPseudo? etat,
+  String nomLien = '',
+  String adresse = '',
+  bool invalide = false,
+}) {
+  final ecran = ModifierProfil(
+    profil: ProfilVue(
+      id: 'camille',
+      pseudo: 'camille.martin',
+      nom: 'Camille Martin',
+      initiales: 'CM',
+      publications: 24,
+      abonnes: 182,
+      abonnements: 214,
+      bio: 'Balades, images et petits instants du quotidien. Porto, souvent.',
+      infos: 'elle / elle · Porto, Portugal',
+      liens: const [
+        ('Portfolio · camillemartin.fr', 'https://camillemartin.fr'),
+        ('Carnets · camillemartin.fr/carnets', 'https://camillemartin.fr/carnets'),
+        ('Photographies · camillemartin.fr/photos', 'https://camillemartin.fr/photos'),
+      ],
+    ),
+    modifie: modifie,
+    vue: vue,
+    envoi: envoi,
+    feuille: feuille,
+    pseudo: pseudo,
+    etatPseudo: etat,
+    lienNom: nomLien,
+    lienAdresse: adresse,
+    lienInvalide: invalide,
+  );
+  if (!clavier) return ecran;
+  return Builder(
+    builder: (context) => Stack(children: [
+      MediaQuery(data: MediaQuery.of(context).copyWith(viewInsets: const EdgeInsets.only(bottom: 324)), child: ecran),
+      Positioned(left: 0, right: 0, bottom: 0, child: Image(image: _f08('clavier_modif', c), width: 390, height: 324)),
+    ]),
+  );
+}
+
+/// Section 93 — Modifier le profil (sans barre du bas).
+final Map<(String, String), Widget Function(bool)> modifier = {
+  ('174-48249', '174-48327'): (c) => _mod(c),
+  ('268-84162', '268-84206'): (c) => _mod(c, modifie: true),
+  ('268-84250', '268-84361'): (c) => _mod(c, modifie: true, clavier: true),
+  ('268-84472', '268-84517'): (c) => _mod(c, modifie: true, envoi: EnvoiModif.enCours),
+  ('268-84562', '268-84611'): (c) => _mod(c, vue: VueModif.succes),
+  ('268-84660', '268-84707'): (c) => _mod(c, modifie: true, envoi: EnvoiModif.echec),
+  ('268-84754', '268-84799'): (c) => _mod(c, modifie: true, envoi: EnvoiModif.televersement),
+  ('268-84844', '268-84899'): (c) => _mod(c, modifie: true, feuille: FeuilleModif.menuPhoto),
+  ('268-84954', '268-85005'): (c) => _mod(c, modifie: true, vue: VueModif.permissionCamera),
+  ('268-85056', '268-85107'): (c) => _mod(c, modifie: true, vue: VueModif.permissionGalerie),
+  ('268-85158', '268-85209'): (c) => _mod(c, modifie: true, vue: VueModif.permissionRefusee),
+  ('268-85260', '268-85313'): (c) => _mod(c, modifie: true, vue: VueModif.recadrage),
+  ('268-85366', '268-85415'): (c) => _mod(c, modifie: true, vue: VueModif.photo),
+  ('268-85464', '268-85516'): (c) => _mod(c, modifie: true, feuille: FeuilleModif.supprimerPhoto),
+  ('268-85568', '268-85618'): (c) => _mod(c, modifie: true, vue: VueModif.pseudo, etat: EtatPseudo.disponible),
+  ('268-85668', '268-85718'): (c) => _mod(c, modifie: true, vue: VueModif.pseudo, pseudo: 'claire.photo', etat: EtatPseudo.indisponible),
+  ('268-85768', '268-85818'): (c) => _mod(c, modifie: true, vue: VueModif.pseudo, etat: EtatPseudo.verification),
+  ('268-85868', '268-85918'): (c) => _mod(c, modifie: true, vue: VueModif.pseudo, pseudo: 'camille martin!', etat: EtatPseudo.invalide),
+  ('268-85968', '268-86018'): (c) => _mod(c, modifie: true, feuille: FeuilleModif.frequencePseudo),
+  ('268-86068', '268-86137'): (c) => _mod(c, modifie: true, vue: VueModif.apercu),
+  ('268-86206', '268-86263'): (c) => _mod(c, modifie: true, vue: VueModif.liens),
+  ('268-86320', '268-86443'): (c) => _mod(c, modifie: true, vue: VueModif.ajoutLien, nomLien: 'Portfolio', adresse: 'https://camillemartin.fr', clavier: true),
+  ('268-86566', '268-86623'): (c) => _mod(c, modifie: true, vue: VueModif.reordonner),
+  ('268-86680', '268-86737'): (c) => _mod(c, modifie: true, vue: VueModif.ajoutLien, nomLien: 'Portfolio', adresse: 'portfolio sans adresse', invalide: true),
+  ('268-86794', '268-86845'): (c) => _mod(c, modifie: true, feuille: FeuilleModif.abandon),
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -263,7 +342,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...monProfil, ...membre, ...contenus, ...listes}.entries) {
+  for (final e in {...monProfil, ...membre, ...contenus, ...listes, ...modifier}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 08A · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);
@@ -275,7 +354,7 @@ void main() {
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(
           key: const ValueKey('ecran'),
-          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.profil, navigation: !listes.containsKey(e.key)),
+          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.profil, navigation: !listes.containsKey(e.key) && !modifier.containsKey(e.key)),
         ));
         await tester.runAsync(() async {
           final ctx = tester.element(find.byType(Scaffold).first);

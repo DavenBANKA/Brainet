@@ -76,8 +76,8 @@ export type Me = {
 
 /** Identifiant du membre connecté pour les routes historiques (`userId`, `authorId`…). */
 export function myId(): string {
-  const u = getSessionUser()
-  return String(u?.id || '')
+  const u = getSessionUser() as { id?: string; uid?: string } | null
+  return String(u?.id || u?.uid || cachedMe()?.id || '')
 }
 
 /**

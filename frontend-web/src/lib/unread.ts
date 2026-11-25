@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
-import { fetchNotifications, unreadMessages } from './brainet'
+import { fetchNotifications, myId, unreadMessages } from './brainet'
 import { useApi } from './useApi'
 
-const live = () => !window.location.pathname.startsWith('/screen') && Boolean(localStorage.getItem('brainet_token'))
+const live = () => !window.location.pathname.startsWith('/screen') && Boolean(localStorage.getItem('brainet_token')) && Boolean(myId())
 
 /** Compteurs non lus (messages, notifications), rafraîchis toutes les 45 s. */
 export function useUnread() {

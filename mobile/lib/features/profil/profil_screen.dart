@@ -9,6 +9,7 @@ import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
+import 'personnes.dart';
 
 /// Profil tel qu'affiché.
 class ProfilVue {
@@ -264,6 +265,8 @@ class ProfilScreenState extends State<ProfilScreen> {
             p: p,
             onAvatar: () => setState(() => vue = VueProfil.avatarAgrandi),
             onLiens: p.liens.length > 1 ? () => setState(() => vue = VueProfil.liens) : null,
+            onAbonnes: cache ? null : () => _liste(false, p.abonnes),
+            onAbonnements: cache ? null : () => _liste(true, p.abonnements),
             note: membre
                 ? (p.momentActif ? ('Moment actif', true) : (widget.vousSuit ? (relation == Relation.suivi ? ('Vous vous suivez', false) : ('Vous suit', false)) : null))
                 : (p.momentActif ? ('Votre Moment est actif', false) : null),
@@ -290,6 +293,10 @@ class ProfilScreenState extends State<ProfilScreen> {
         ]);
     }
   }
+
+  void _liste(bool abonnements, int total) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => Scaffold(body: ListePersonnes(abonnements: abonnements, total: total, userId: widget.membreId)),
+      ));
 
   List<Widget> _actionsMembre() {
     if (relation == Relation.bloque) {

@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 08A Profil & activité — sections 88, 89, 90 faites (92/94 < 1 %)
+- **Page en cours :** 08A Profil & activité — sections 88 à 92 faites (142/144 < 1 %)
 - **Dernière CI verte :** 45658656625 (25/11/2026)
-- **Prochaine action :** 08A sections 91 (abonnés, 26) et 92 (abonnements, 24) — listes de personnes, menus, confirmations
+- **Prochaine action :** 08A section 93 « Modifier le profil » (50 cadres), puis 94 (menu du profil), 95, 96
 
 ## Pages
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
 | 03A Fil & interactions | 66 | ✅ terminée (65 rendus + 1 référence système) | 25/11/2026 | 57/66 < 1 % ; 5 références Figma défectueuses ; 3 à 1,0-1,1 % |
-| 08A Profil & activité | 300 | ⏳ 94/300 (sections 88 à 90) | | 92/94 < 1 % |
+| 08A Profil & activité | 300 | ⏳ 144/300 (sections 88 à 92) | | 142/144 < 1 % |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
 | 03B Explorer | 66 | à faire | | |
@@ -264,59 +264,59 @@ Méthode établie pour 03A (à réutiliser) :
 
 ### 91 — Abonnés (26)
 
-- [ ] `174:47565` — 91.1 — Liste — Sombre
-- [ ] `174:47733` — 91.1 — Liste — Clair
-- [ ] `268:80480` — 91.2 — Recherche — Sombre
-- [ ] `268:80608` — 91.2 — Recherche — Clair
-- [ ] `268:80736` — 91.3 — Aucun résultat — Sombre
-- [ ] `268:80800` — 91.3 — Aucun résultat — Clair
-- [ ] `268:80864` — 91.4 — Aucun abonné — Sombre
-- [ ] `268:80927` — 91.4 — Aucun abonné — Clair
-- [ ] `268:80990` — 91.5 — Chargement — Sombre
-- [ ] `268:81058` — 91.5 — Chargement — Clair
-- [ ] `268:81126` — 91.6 — Pagination — Sombre
-- [ ] `268:81188` — 91.6 — Pagination — Clair
-- [ ] `268:81250` — 91.7 — Erreur — Sombre
-- [ ] `268:81316` — 91.7 — Erreur — Clair
-- [ ] `268:81382` — 91.8 — Compte inaccessible — Sombre
-- [ ] `268:81445` — 91.8 — Compte inaccessible — Clair
-- [ ] `268:81508` — 91.9 — Liste masquée — Sombre
-- [ ] `268:81572` — 91.9 — Liste masquée — Clair
-- [ ] `268:81636` — 91.10 — Menu abonné — Sombre
-- [ ] `268:81793` — 91.10 — Menu abonné — Clair
-- [ ] `268:81950` — 91.11 — Confirmation retrait — Sombre
-- [ ] `268:82019` — 91.11 — Confirmation retrait — Clair
-- [ ] `268:82088` — 91.12 — Retrait réussi — Sombre
-- [ ] `268:82150` — 91.12 — Retrait réussi — Clair
-- [ ] `268:82212` — 91.13 — Échec retrait — Sombre
-- [ ] `268:82281` — 91.13 — Échec retrait — Clair
+- [x] `174:47565` — 91.1 — Liste — Sombre
+- [x] `174:47733` — 91.1 — Liste — Clair
+- [x] `268:80480` — 91.2 — Recherche — Sombre
+- [x] `268:80608` — 91.2 — Recherche — Clair
+- [x] `268:80736` — 91.3 — Aucun résultat — Sombre
+- [x] `268:80800` — 91.3 — Aucun résultat — Clair
+- [x] `268:80864` — 91.4 — Aucun abonné — Sombre
+- [x] `268:80927` — 91.4 — Aucun abonné — Clair
+- [x] `268:80990` — 91.5 — Chargement — Sombre
+- [x] `268:81058` — 91.5 — Chargement — Clair
+- [x] `268:81126` — 91.6 — Pagination — Sombre
+- [x] `268:81188` — 91.6 — Pagination — Clair
+- [x] `268:81250` — 91.7 — Erreur — Sombre
+- [x] `268:81316` — 91.7 — Erreur — Clair
+- [x] `268:81382` — 91.8 — Compte inaccessible — Sombre
+- [x] `268:81445` — 91.8 — Compte inaccessible — Clair
+- [x] `268:81508` — 91.9 — Liste masquée — Sombre
+- [x] `268:81572` — 91.9 — Liste masquée — Clair
+- [x] `268:81636` — 91.10 — Menu abonné — Sombre
+- [x] `268:81793` — 91.10 — Menu abonné — Clair
+- [x] `268:81950` — 91.11 — Confirmation retrait — Sombre
+- [x] `268:82019` — 91.11 — Confirmation retrait — Clair
+- [x] `268:82088` — 91.12 — Retrait réussi — Sombre
+- [x] `268:82150` — 91.12 — Retrait réussi — Clair
+- [x] `268:82212` — 91.13 — Échec retrait — Sombre
+- [x] `268:82281` — 91.13 — Échec retrait — Clair
 
 ### 92 — Abonnements (24)
 
-- [ ] `174:47907` — 92.1 — Liste — Sombre
-- [ ] `174:48075` — 92.1 — Liste — Clair
-- [ ] `268:82376` — 92.2 — Recherche — Sombre
-- [ ] `268:82504` — 92.2 — Recherche — Clair
-- [ ] `268:82632` — 92.3 — Aucun résultat — Sombre
-- [ ] `268:82696` — 92.3 — Aucun résultat — Clair
-- [ ] `268:82760` — 92.4 — Aucun abonnement — Sombre
-- [ ] `268:82823` — 92.4 — Aucun abonnement — Clair
-- [ ] `268:82886` — 92.5 — Chargement — Sombre
-- [ ] `268:82954` — 92.5 — Chargement — Clair
-- [ ] `268:83022` — 92.6 — Pagination — Sombre
-- [ ] `268:83084` — 92.6 — Pagination — Clair
-- [ ] `268:83146` — 92.7 — Erreur — Sombre
-- [ ] `268:83212` — 92.7 — Erreur — Clair
-- [ ] `268:83278` — 92.8 — Menu de relation — Sombre
-- [ ] `268:83439` — 92.8 — Menu de relation — Clair
-- [ ] `268:83600` — 92.9 — Confirmation compte privé — Sombre
-- [ ] `268:83669` — 92.9 — Confirmation compte privé — Clair
-- [ ] `268:83738` — 92.10 — Ne plus suivre réussi — Sombre
-- [ ] `268:83800` — 92.10 — Ne plus suivre réussi — Clair
-- [ ] `268:83862` — 92.11 — Sourdine publications — Sombre
-- [ ] `268:83931` — 92.11 — Sourdine publications — Clair
-- [ ] `268:84000` — 92.12 — Sourdine Moments — Sombre
-- [ ] `268:84069` — 92.12 — Sourdine Moments — Clair
+- [x] `174:47907` — 92.1 — Liste — Sombre
+- [x] `174:48075` — 92.1 — Liste — Clair
+- [x] `268:82376` — 92.2 — Recherche — Sombre
+- [x] `268:82504` — 92.2 — Recherche — Clair
+- [x] `268:82632` — 92.3 — Aucun résultat — Sombre
+- [x] `268:82696` — 92.3 — Aucun résultat — Clair
+- [x] `268:82760` — 92.4 — Aucun abonnement — Sombre
+- [x] `268:82823` — 92.4 — Aucun abonnement — Clair
+- [x] `268:82886` — 92.5 — Chargement — Sombre
+- [x] `268:82954` — 92.5 — Chargement — Clair
+- [x] `268:83022` — 92.6 — Pagination — Sombre
+- [x] `268:83084` — 92.6 — Pagination — Clair
+- [x] `268:83146` — 92.7 — Erreur — Sombre
+- [x] `268:83212` — 92.7 — Erreur — Clair
+- [x] `268:83278` — 92.8 — Menu de relation — Sombre
+- [x] `268:83439` — 92.8 — Menu de relation — Clair
+- [x] `268:83600` — 92.9 — Confirmation compte privé — Sombre
+- [x] `268:83669` — 92.9 — Confirmation compte privé — Clair
+- [x] `268:83738` — 92.10 — Ne plus suivre réussi — Sombre
+- [x] `268:83800` — 92.10 — Ne plus suivre réussi — Clair
+- [x] `268:83862` — 92.11 — Sourdine publications — Sombre
+- [x] `268:83931` — 92.11 — Sourdine publications — Clair
+- [x] `268:84000` — 92.12 — Sourdine Moments — Sombre
+- [x] `268:84069` — 92.12 — Sourdine Moments — Clair
 
 ### 93 — Modifier le profil (50)
 
@@ -495,6 +495,8 @@ Méthode 08A :
 
 ## Points ouverts (à décider par Daven)
 
+- « Retirer cet abonné » : aucune route côté serveur. L'app appelle `POST /api/social/followers/remove` (`followerId`) → à créer dans Daven-backend ; d'ici là l'app affiche « Le retrait a échoué ».
+
 - Réponses aux commentaires : le serveur (`POST /api/social/posts/:id/comments`) ignore `parentId` → l'app l'envoie déjà, il faut l'enregistrer côté backend (`parent_id`) pour que les réponses restent rattachées.
 
 - Turnstile en mode `enforce` bloquerait l'app → prévoir une exemption mobile avant.
@@ -502,6 +504,8 @@ Méthode 08A :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 25/11/2026 — 08A : bouton de suivi « Abonné » / « Demandé » aligné sur le design system ; sections 91-92 (abonnés, abonnements) 50/50 < 1 % du premier coup ; nouveaux jetons `feuille` et `destructif`.
 
 - 25/11/2026 — 08A : sections 88 (Mon profil), 89 (profil d'un membre), 90 (contenus) — 94 cadres, 92 < 1 % du premier coup ou presque ; écrans `lib/features/profil/`.
 

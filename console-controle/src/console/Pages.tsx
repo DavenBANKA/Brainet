@@ -1,7 +1,8 @@
 /** Écrans sans maquette dédiée, harmonisés sur le langage du Figma : Modération, Gestion, Comptes administrateurs, Journal, Paramètres, Profil, Documents. */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { CircleAlert, FileText, Inbox, UserRound, X } from 'lucide-react'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { BadgeCheck, CircleAlert, CreditCard, FileText, Gift, Inbox, LifeBuoy, ListChecks, Lock, LogIn, Shield, UserCog, UserRound, Users, UsersRound, X, type LucideIcon } from 'lucide-react'
+import { CenteredTitle, SideRail } from './Rail'
 import { api, type ApiError } from '../lib/api'
 import { n, shortDateTime, time } from '../lib/format'
 import { Button, Checkbox, Field, LinkButton, Lucide, Spinner } from '../components/ui'
@@ -240,9 +241,9 @@ function AppealPanel({ id, row, canWrite, onClose, onDone }: { id: string; row?:
 /* ---------- Gestion ---------- */
 
 const MGMT_TABS = [
-  ['users', 'Membres', 'users.read'], ['private-groups', 'Groupes privés', 'users.read'], ['communities', 'Communautés', 'users.read'],
-  ['subscriptions', 'Badge payant', 'payments.read'], ['payments', 'Paiements', 'payments.read'], ['referrals', 'Parrainage', 'referrals.read'], ['support', 'Assistance', 'support.read'],
-] as const
+  ['users', 'Membres', 'users.read', Users], ['private-groups', 'Groupes privés', 'users.read', Lock], ['communities', 'Communautés', 'users.read', UsersRound],
+  ['subscriptions', 'Badge payant', 'payments.read', BadgeCheck], ['payments', 'Paiements', 'payments.read', CreditCard], ['referrals', 'Parrainage', 'referrals.read', Gift], ['support', 'Assistance', 'support.read', LifeBuoy],
+] as const satisfies readonly (readonly [string, string, string, LucideIcon])[]
 type MgmtTab = (typeof MGMT_TABS)[number][0]
 const MGMT_COLUMNS: Record<MgmtTab, Column[]> = {
   users: [{ key: 'name', label: 'Membre', render: name }, { key: 'email', label: 'E-mail', render: (r) => String(r.email || '—') }, { key: 'status', label: 'État' }, { key: 'created_at', label: 'Inscription', render: (r) => shortDateTime(r.created_at) }],
@@ -254,26 +255,36 @@ const MGMT_COLUMNS: Record<MgmtTab, Column[]> = {
   support: [{ key: 'subject', label: 'Demande', render: (r) => String(r.subject || '—') }, { key: 'status', label: 'État' }, { key: 'created_at', label: 'Reçue', render: (r) => shortDateTime(r.created_at) }],
 }
 
+const MGMT_BASE = '/gestion/membres'
+
 export function ManagementPage() {
   const { can } = useShell()
+  const { tab: slug } = useParams()
   const [params, setParams] = useSearchParams()
   const tabs = MGMT_TABS.filter(([, , p]) => can(p))
-  const tab = (tabs.find(([k]) => k === params.get('onglet'))?.[0] || tabs[0]?.[0]) as MgmtTab | undefined
+  const legacy = params.get('onglet')
+  const tab = tabs.find(([k]) => k === slug)?.[0] as MgmtTab | undefined
   const id = params.get('id')
   const [q, setQ] = useState('')
   const [term, setTerm] = useState('')
   useEffect(() => { const t = setTimeout(() => setTerm(q.trim()), 300); return () => clearTimeout(t) }, [q])
+  useEffect(() => { setQ(''); setTerm('') }, [tab])
   const list = useList(tab ? `/admin/management/${tab}${tab === 'users' && term ? `?q=${encodeURIComponent(term)}` : ''}` : null, [tab, term])
-  if (!tab) return <div className="page"><FullState icon={<Lucide icon={CircleAlert} size={32} />} title="Aucune rubrique de gestion disponible" text="Votre rôle ne donne accès à aucune rubrique de gestion." /></div>
-  const open = (rowId: string | null) => { const p = new URLSearchParams(params); p.set('onglet', tab); if (rowId) p.set('id', rowId); else p.delete('id'); setParams(p) }
+  if (!slug && legacy && tabs.some(([k]) => k === legacy)) return <Navigate to={`${MGMT_BASE}/${legacy}${id ? `?id=${encodeURIComponent(id)}` : ''}`} replace />
+  if (slug && !tab) return <Navigate to={MGMT_BASE} replace />
+  const rail = <SideRail label="Outils · Membres et transactions" items={tabs.map(([k, l, , icon]) => ({ to: `${MGMT_BASE}/${k}`, label: l, icon }))} />
+  if (!tabs.length) return <div className="page"><FullState icon={<Lucide icon={CircleAlert} size={32} />} title="Aucune rubrique de gestion disponible" text="Votre rôle ne donne accès à aucune rubrique de gestion." /></div>
+  if (!tab) return <div className="page ws"><CenteredTitle title="Membres et transactions" />{rail}</div>
+  const label = tabs.find(([k]) => k === tab)?.[1] || 'Gestion'
+  const open = (rowId: string | null) => { const p = new URLSearchParams(params); if (rowId) p.set('id', rowId); else p.delete('id'); setParams(p) }
   return (
-    <div className={`page page--list${id ? ' has-panel' : ''}`}>
-      <PageHeader title="Gestion">
+    <div className={`page page--list ws${id ? ' has-panel' : ''}`}>
+      <PageHeader title={label}>
         {tab === 'users' && <input className="ph__search" type="search" placeholder="Rechercher un membre" aria-label="Rechercher un membre" value={q} onChange={(e) => setQ(e.target.value)} />}
       </PageHeader>
-      <Tabs label="Rubriques" value={tab} options={tabs.map(([k, l]) => [k, l] as const)} onChange={(v) => { setQ(''); setParams({ onglet: v }) }} />
-      <div className="list-area"><Table list={list} avatar={tab === 'users'} columns={MGMT_COLUMNS[tab]} selected={id} onOpen={(r) => open(r.id)} empty={term ? 'Aucun résultat pour cette recherche' : 'Aucun élément pour le moment'} /></div>
+      <div className="list-area list-area--top"><Table list={list} avatar={tab === 'users'} columns={MGMT_COLUMNS[tab]} selected={id} onOpen={(r) => open(r.id)} empty={term ? 'Aucun résultat pour cette recherche' : 'Aucun élément pour le moment'} /></div>
       {id && <ManagementPanel tab={tab} id={id} onClose={() => open(null)} onDone={list.refresh} />}
+      {rail}
     </div>
   )
 }
@@ -407,7 +418,11 @@ function CreateAdminDialog({ onClose, onDone }: { onClose: () => void; onDone: (
 
 /* ---------- Journal ---------- */
 
-const AUDIT_FILTERS = [['', 'Tout'], ['auth', 'Connexions'], ['moderation', 'Modération'], ['user', 'Membres'], ['payment', 'Paiements'], ['support', 'Assistance'], ['admin', 'Administrateurs']] as const
+const AUDIT_FILTERS = [
+  ['tout', 'Toutes les actions', '', ListChecks], ['connexions', 'Connexions', 'auth', LogIn], ['moderation', 'Modération', 'moderation', Shield], ['membres', 'Membres', 'user', Users],
+  ['paiements', 'Paiements et parrainage', 'payment', CreditCard], ['assistance', 'Assistance', 'support', LifeBuoy], ['plateforme', 'Gestion de la plateforme', 'platform', BadgeCheck],
+  ['bureau', 'Gestion administrative', 'office', FileText], ['administrateurs', 'Administrateurs', 'admin', UserCog],
+] as const satisfies readonly (readonly [string, string, string, LucideIcon])[]
 const ACTION_LABELS: Record<string, string> = {
   'auth.login': 'Connexion', 'auth.logout': 'Déconnexion', 'auth.login.failed': 'Échec de connexion', 'auth.reauthenticate': 'Identité confirmée', 'auth.password.reset': 'Mot de passe réinitialisé',
   'moderation.assign': 'Signalement pris en charge', 'moderation.note.add': 'Note interne ajoutée', 'moderation.decision': 'Décision de modération', 'moderation.appeal.resolve': 'Contestation close',
@@ -415,16 +430,31 @@ const ACTION_LABELS: Record<string, string> = {
   'referral.reward.cancel': 'Remise annulée', 'support.assign': 'Demande attribuée', 'support.reply': 'Réponse envoyée', 'support.closed': 'Demande fermée', 'support.open': 'Demande rouverte',
   'admin.create': 'Administrateur ajouté', 'admin.update_access': 'Accès modifié', 'admin.profile.update': 'Profil modifié', 'admin.sessions.revoke_all': 'Sessions fermées', 'admin.rules.accept': 'Règles acceptées',
   'analytics.export': 'Analyse exportée',
+  'platform.badge.grant': 'Badge attribué', 'platform.badge.revoke': 'Badge retiré', 'platform.announcement.create': 'Annonce publiée', 'platform.announcement.update': 'Annonce modifiée',
+  'platform.announcement.delete': 'Annonce supprimée', 'platform.campaign.send': 'Campagne envoyée',
+}
+const VERB: Record<string, string> = { create: 'ajout', update: 'modification', delete: 'suppression' }
+const actionLabel = (a: unknown) => {
+  const key = String(a || '')
+  if (ACTION_LABELS[key]) return ACTION_LABELS[key]
+  const m = /^(office|platform|moderation)\.([a-z0-9-]+)\.(create|update|delete)$/.exec(key)
+  if (m) return `${m[2].replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())} : ${VERB[m[3]]}`
+  return key
 }
 export function AuditPage() {
-  const [prefix, setPrefix] = useState<(typeof AUDIT_FILTERS)[number][0]>('')
-  const list = useList(`/admin/audit${prefix ? `?actionPrefix=${prefix}` : ''}`, [prefix])
+  const { cat } = useParams()
+  const filter = AUDIT_FILTERS.find(([k]) => k === cat)
+  const prefix = filter?.[2] ?? ''
+  const list = useList(filter ? `/admin/audit${prefix ? `?actionPrefix=${prefix}` : ''}` : null, [cat])
+  if (cat && !filter) return <Navigate to="/audit" replace />
+  const rail = <SideRail label="Catégories du journal" items={AUDIT_FILTERS.map(([k, l, , icon]) => ({ to: `/audit/${k}`, label: l, icon }))} />
+  if (!filter) return <div className="page ws"><CenteredTitle title="Journal d’audit" text="Sélectionnez une catégorie" />{rail}</div>
   return (
-    <div className="page page--list">
-      <PageHeader title="Journal d’audit" />
-      <Tabs label="Catégories" value={prefix} options={AUDIT_FILTERS} onChange={setPrefix} />
-      <div className="list-area"><Table list={list} empty="Aucune action enregistrée"
-        columns={[{ key: 'created_at', label: 'Date', render: (r) => shortDateTime(r.created_at) }, { key: 'action', label: 'Action', primary: true, render: (r) => ACTION_LABELS[String(r.action)] || String(r.action) }, { key: 'target_type', label: 'Cible', render: (r) => label(r.target_type) }, { key: 'reason', label: 'Motif', render: (r) => String(r.reason || '—') }, { key: 'result', label: 'Résultat' }]} /></div>
+    <div className="page page--list ws">
+      <PageHeader title={filter[1]}><button type="button" className="pill" onClick={list.refresh}>Actualiser</button></PageHeader>
+      <div className="list-area list-area--top"><Table list={list} empty="Aucune action enregistrée dans cette catégorie"
+        columns={[{ key: 'created_at', label: 'Date', render: (r) => shortDateTime(r.created_at) }, { key: 'action', label: 'Action', primary: true, render: (r) => actionLabel(r.action) }, { key: 'target_type', label: 'Cible', render: (r) => label(r.target_type) }, { key: 'reason', label: 'Motif', render: (r) => String(r.reason || '—') }, { key: 'result', label: 'Résultat', render: (r) => r.result === 'failed' ? 'Échec' : 'Réussi' }]} /></div>
+      {rail}
     </div>
   )
 }

@@ -34,11 +34,11 @@ export default function App() {
       <Route path="/analyses/:domain?" element={<Private><AnalyticsPage /></Private>} />
       <Route path="/moderation/:tool?" element={<Private><ModerationWorkspace /></Private>} />
       <Route path="/gestion" element={<Private><GestionHome /></Private>} />
-      <Route path="/gestion/membres" element={<Private><MembersManagement /></Private>} />
+      <Route path="/gestion/membres/:tab?" element={<Private><MembersManagement /></Private>} />
       <Route path="/gestion/administrative/:tool?" element={<Private><OfficeWorkspace /></Private>} />
       <Route path="/gestion/plateforme/:tool?" element={<Private><PlatformWorkspace /></Private>} />
       <Route path="/acces" element={<Private><AdminAccountsPage /></Private>} />
-      <Route path="/audit" element={<Private><AuditPage /></Private>} />
+      <Route path="/audit/:cat?" element={<Private><AuditPage /></Private>} />
       <Route path="/parametres" element={<Private><SettingsPage /></Private>} />
       <Route path="/profil" element={<Private><ProfilePage /></Private>} />
       <Route path="*" element={<Navigate to={authToken() ? '/accueil' : '/'} replace />} />

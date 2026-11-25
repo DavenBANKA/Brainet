@@ -7,6 +7,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Check, CircleAlert, CircleCheck, Folder, Link2, LockKeyhole, Mail, MessagesSquare, Shield, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { api, authToken, clearToken, login, logout, verifyCode, type Admin, type ApiError } from '../lib/api'
 import { LOGO } from '../lib/figmaAssets'
+import { LAUNCH_LOGO } from '../lib/brandLogo'
 import { Button, Checkbox, CodeInput, Field, LinkButton, Lucide, PasswordField, Spinner, useCountdown } from '../components/ui'
 
 const LAST_EMAIL = 'brainet_admin_email'
@@ -64,7 +65,7 @@ export function LaunchPage() {
   // En quittant la page de garde, on retire l’écran de démarrage d’index.html (même logo, même place).
   useEffect(() => () => { document.getElementById('boot')?.remove() }, [])
   // Page de garde : symbole seul (A001A) pendant 3 s avant l’ouverture.
-  return <main className="launch"><img src={LOGO} alt="Brainet" /></main>
+  return <main className="launch"><img src={LAUNCH_LOGO} alt="Brainet" /></main>
 }
 
 /* A002 — Connexion -------------------------------------------------- */
@@ -512,8 +513,8 @@ type Space = { id: string; label: string; detail: string; icon: typeof Shield; t
 const SPACES: Record<string, Space> = {
   general: { id: 'general', label: 'Administration générale', detail: 'Permissions attribuées · Première ouverture', icon: Shield, to: '/accueil' },
   moderation: { id: 'moderation', label: 'Modération', detail: 'Permissions attribuées · Première ouverture', icon: MessagesSquare, to: '/moderation' },
-  support: { id: 'support', label: 'Assistance', detail: 'Permissions attribuées · Première ouverture', icon: Folder, to: '/gestion?onglet=support' },
-  payments: { id: 'payments', label: 'Paiements', detail: 'Permissions attribuées · Première ouverture', icon: Folder, to: '/gestion?onglet=payments' },
+  support: { id: 'support', label: 'Assistance', detail: 'Permissions attribuées · Première ouverture', icon: Folder, to: '/gestion/membres/support' },
+  payments: { id: 'payments', label: 'Paiements', detail: 'Permissions attribuées · Première ouverture', icon: Folder, to: '/gestion/membres/payments' },
   readonly: { id: 'readonly', label: 'Analyse en lecture seule', detail: 'Lecture seule · Première ouverture', icon: Folder, to: '/analyses' },
 }
 const ROLE_SPACES: Record<string, string[]> = {

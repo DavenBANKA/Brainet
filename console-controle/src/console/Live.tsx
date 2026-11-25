@@ -140,11 +140,11 @@ export function LivePage() {
           {prev && <Side item={prev} where="prev" />}
           {next && <Side item={next} where="next" />}
           {author
-            ? <AuthorPanel author={author} onProfile={() => navigate(`/gestion?onglet=users&id=${author.id}`)} />
+            ? <AuthorPanel author={author} onProfile={() => navigate(`/gestion/membres/users?id=${author.id}`)} />
             : brokenId === content.id
               ? <ContentState icon={<FigmaIcon name="an-unavailable" size={32} />} title="Contenu indisponible" text="Ce contenu a été supprimé, rendu privé ou n’est plus accessible." action="Passer au contenu suivant" onAction={() => { setBrokenId(null); setIndex((i) => (i + 1) % items!.length) }} />
               : <Card item={content} opened={Boolean(opened)} onAuthor={() => content.author && setAuthor(content.author)} onUnavailable={() => setBrokenId(content.id)} />}
-          {opened && !author && content.author && <button type="button" className="pill card__profile" onClick={() => navigate(`/gestion?onglet=users&id=${content.author!.id}`)}>Ouvrir le profil</button>}
+          {opened && !author && content.author && <button type="button" className="pill card__profile" onClick={() => navigate(`/gestion/membres/users?id=${content.author!.id}`)}>Ouvrir le profil</button>}
           <div className="stage__nav">
             {items!.length > 1 && <button type="button" className="round round--prev" aria-label="Contenu précédent" onClick={() => { setAuthor(null); setOpened(null); setIndex((i) => (i - 1 + items!.length) % items!.length) }}><FigmaIcon name="fl-prev" size={24} /></button>}
             {!opened && !author && brokenId !== content.id && <button type="button" className="pill stage__open" onClick={() => setOpened(content)}>Ouvrir</button>}

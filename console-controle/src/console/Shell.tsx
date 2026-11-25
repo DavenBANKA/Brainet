@@ -231,8 +231,8 @@ export function ReauthDialog({ onClose, onConfirmed }: { onClose: () => void; on
 /* A017–A019 — Recherche globale ------------------------------------ */
 type Hit = Record<string, unknown> & { type: 'user' | 'community' | 'report'; id: string }
 const GROUPS: { type: Hit['type']; label: string; icon: typeof Users; to: (h: Hit) => string; permission: string }[] = [
-  { type: 'user', label: 'Utilisateurs', icon: FileUser, to: (h) => `/gestion?onglet=users&id=${h.id}`, permission: 'users.read' },
-  { type: 'community', label: 'Communautés', icon: Users, to: (h) => `/gestion?onglet=communities&id=${h.id}`, permission: 'users.read' },
+  { type: 'user', label: 'Utilisateurs', icon: FileUser, to: (h) => `/gestion/membres/users?id=${h.id}`, permission: 'users.read' },
+  { type: 'community', label: 'Communautés', icon: Users, to: (h) => `/gestion/membres/communities?id=${h.id}`, permission: 'users.read' },
   { type: 'report', label: 'Signalements', icon: FileText, to: (h) => `/moderation?id=${h.id}`, permission: 'moderation.read' },
 ]
 function SearchOverlay({ onClose, can }: { onClose: () => void; can: (p: string) => boolean }) {

@@ -1,0 +1,24 @@
+FRAM '93.10 — Permission galerie — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    TEXT 'Annuler' 8,64 48x16 fill=#FFFFFF «Annuler» Inter 400 13/15.7 ls=0 al=L
+    TEXT 'Titre' 60,61.5 253x21 fill=#FFFFFF «Modifier le profil» Inter 600 17/20.6 ls=0 al=L
+    TEXT 'Enregistrer' 317,64.5 65x15 fill=#FFFFFF «Enregistrer» Inter 600 12/14.5 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710
+    FRAM 'État vide' 0,100 390x216 paddeft=24 paddTop=44 iteming=16
+      TEXT 'Autoriser l’accès à vos photos ?' 24,144 342x24 fill=#FFFFFF «Autoriser l’accès à vos photos ?» Inter 600 18/24 ls=0 al=C
+      TEXT 'Cet accès est utilisé uniquement pour mo' 24,184 342x40 fill=#A3A3A3 «Cet accès est utilisé uniquement pour modifier votre photo de profil.» Inter 400 14/20 ls=0 al=C
+      FRAM 'Autoriser' 24,240 342x44 fill=#111111 r=8
+        TEXT 'Autoriser' 36,252 318x20 fill=#FFFFFF «Autoriser» Inter 600 14/20 ls=0 al=C
+    FRAM 'Pas maintenant' 0,316 390x44 fill=#111111 r=8
+      TEXT 'Pas maintenant' 12,328 366x20 fill=#FFFFFF «Pas maintenant» Inter 600 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

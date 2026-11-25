@@ -1,0 +1,77 @@
+FRAM '90.6 — Publications vides · Mon profil —' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête de profil' 0,44 390x56 paddeft=16 iteming=4
+    TEXT 'Titre' 16,62.5 214x19 fill=#FFFFFF «@camille.martin» Inter 600 16/19.4 ls=0 al=L
+    FRAM 'Créer' 234,50 44x44
+      FRAM 'plus' 245,61 22x22
+        VECT 'Vector' 249.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Notifications' 282,50 44x44
+      FRAM 'bell' 293,61 22x22
+        VECT 'Vector' 295.8,62.8 16.5x18.3 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Paramètres' 330,50 44x44
+      FRAM 'settings' 341,61 22x22
+        VECT 'Vector' 343.8,62.9 16.4x18.3 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Contenu' 0,100 390x658
+    FRAM 'En-tête réduit' 0,100 390x72 paddeft=16 paddTop=16 iteming=12
+      INST 'Avatar' 16,116 40x40 stroke=#262626/1 r=16777200
+        FRAM 'Avatar' 16,116 40x40 fill=#111111 stroke=#262626/1 r=16777200
+          TEXT 'Information' 25,128 22x16 fill=#FFFFFF «CM» Inter 500 13/15.7 ls=0 al=L
+      FRAM 'Identité du membre' 68,117 306x38 iteming=4
+        TEXT 'Information' 68,117 306x18 fill=#FFFFFF «Camille Martin» Inter 600 15/18.2 ls=0 al=L
+        TEXT 'Information' 68,139 306x16 fill=#A3A3A3 «24 publications · 182 abonnés» Inter 400 13/15.7 ls=0 al=L
+    FRAM 'Onglets de contenus' 0,172 390x60 stroke=#262626/1
+      FRAM 'Onglet' 0,172 100.5x60 stroke=#FFFFFF/2 iteming=4
+        FRAM 'grid-3x3' 40.2,184 20x20
+          VECT 'Vector' 42.8,186.5 15x15 stroke=#FFFFFF/1.5
+        TEXT 'Libellé' 20.2,208 60x12 fill=#FFFFFF «Publications» Inter 600 10/12.1 ls=0 al=L
+      FRAM 'Onglet' 100.5,172 96.5x60 iteming=4
+        FRAM 'clapperboard' 138.8,184 20x20
+          VECT 'Vector' 140.4,185.7 15.8x15.8 stroke=#A3A3A3/1.5
+        TEXT 'Libellé' 135.8,208 26x12 fill=#A3A3A3 «Reels» Inter 400 10/12.1 ls=0 al=L
+      FRAM 'Onglet' 197,172 96.5x60 iteming=4
+        INST 'Symbole Combiné · deux blocs liés' 235.2,184 20x20
+          FRAM 'Frame' 235.2,184 24x24
+            VECT 'Vector' 240.2,186 14x7 stroke=#FFFFFF/1.600000023841858
+            VECT 'Vector' 247.2,193 0x6 stroke=#FFFFFF/1.600000023841858
+            VECT 'Vector' 240.2,199 14x7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé' 221.2,208 48x12 fill=#A3A3A3 «Combinés» Inter 400 10/12.1 ls=0 al=L
+      FRAM 'Onglet' 293.5,172 96.5x60 iteming=4
+        FRAM 'contact-round' 331.8,184 20x20
+          VECT 'Vector' 334.2,185.7 15x16.7 stroke=#A3A3A3/1.5
+        TEXT 'Libellé' 308.2,208 67x12 fill=#A3A3A3 «Identifications» Inter 400 10/12.1 ls=0 al=L
+    FRAM 'État vide' 0,232 390x196 paddeft=24 paddTop=44 iteming=16
+      TEXT 'Aucune publication pour le moment' 24,276 342x24 fill=#FFFFFF «Aucune publication pour le moment» Inter 600 18/24 ls=0 al=C
+      TEXT 'Vos contenus apparaîtront ici.' 24,316 342x20 fill=#A3A3A3 «Vos contenus apparaîtront ici.» Inter 400 14/20 ls=0 al=C
+      FRAM 'Créer une publication' 24,352 342x44 fill=#111111 r=8
+        TEXT 'Créer une publication' 36,364 318x20 fill=#FFFFFF «Créer une publication» Inter 600 14/20 ls=0 al=C
+  INST 'Navigation principale' 0,758 390x86 fill=#000000 stroke=#262626/1
+    FRAM 'Destinations' 0,758 390x52
+      FRAM 'Accueil' 0,758 78x52 iteming=3
+        VECT 'Accueil' 28,764 22x22 stroke=#A3A3A3/1.600000023841858
+        TEXT 'Information' 20,789 38x15 fill=#A3A3A3 «Accueil» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,758 78x52 iteming=3
+        FRAM 'search' 106,764 22x22
+          VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#A3A3A3/1.600000023841858
+        TEXT 'Information' 95.5,789 43x15 fill=#A3A3A3 «Explorer» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,758 78x52 iteming=3
+        FRAM 'clapperboard' 184,764 22x22
+          VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#A3A3A3/1.600000023841858
+        TEXT 'Information' 180.5,789 29x15 fill=#A3A3A3 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,758 78x52 iteming=3
+        FRAM 'message-circle' 262,764 22x22
+          VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#A3A3A3/1.600000023841858
+        TEXT 'Information' 246.5,789 53x15 fill=#A3A3A3 «Messages» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,758 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#111111 stroke=#FFFFFF/2 r=20
+          TEXT 'Information' 342.5,768 17x14 fill=#FFFFFF «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337,790 28x15 fill=#FFFFFF «Profil» Inter 600 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

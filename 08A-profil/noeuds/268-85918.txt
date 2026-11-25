@@ -1,0 +1,23 @@
+FRAM '93.18 — Pseudo format invalide — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    TEXT 'Annuler' 8,64 48x16 fill=#111111 «Annuler» Inter 400 13/15.7 ls=0 al=L
+    TEXT 'Titre' 60,61.5 253x21 fill=#111111 «Modifier le profil» Inter 600 17/20.6 ls=0 al=L
+    TEXT 'Enregistrer' 317,64.5 65x15 fill=#111111 op=0.40 «Enregistrer» Inter 600 12/14.5 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710
+    FRAM 'Vérification du pseudo' 0,100 390x154 paddeft=16 paddTop=24 iteming=16
+      FRAM 'Champ public' 16,124 358x74 iteming=8
+        TEXT '@pseudo · 15/30' 16,124 358x18 fill=#666666 «@pseudo · 15/30» Inter 400 12/18 ls=0 al=L
+        FRAM 'Valeur du champ' 16,150 358x48 fill=#F3F3F3 paddeft=12
+          TEXT 'camille martin!' 28,164 334x20 fill=#111111 «camille martin!» Inter 400 14/20 ls=0 al=L
+      TEXT 'Utilisez uniquement des lettres, des chi' 16,214 358x40 fill=#E35B5B «Utilisez uniquement des lettres, des chiffres, des points ou des traits de soulignement.» Inter 400 14/20 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

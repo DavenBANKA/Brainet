@@ -1,0 +1,67 @@
+FRAM '93.19 — Information fréquence — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    TEXT 'Annuler' 8,64 48x16 fill=#111111 «Annuler» Inter 400 13/15.7 ls=0 al=L
+    TEXT 'Titre' 60,61.5 253x21 fill=#111111 «Modifier le profil» Inter 600 17/20.6 ls=0 al=L
+    TEXT 'Enregistrer' 317,64.5 65x15 fill=#111111 «Enregistrer» Inter 600 12/14.5 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710
+    FRAM 'Informations publiques' 0,100 390x628 paddeft=16 paddTop=16 iteming=12
+      FRAM 'Photo de profil' 16,116 358x104 iteming=8
+        INST 'Avatar' 155,116 80x80 stroke=#E7E7E7/1 r=16777200
+          FRAM 'Avatar' 155,116 80x80 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 175,141.5 40x29 fill=#111111 «CM» Inter 500 24/29.0 ls=0 al=L
+        TEXT 'Modifier la photo' 141.5,204 107x16 fill=#111111 «Modifier la photo» Inter 600 13/15.7 ls=0 al=L
+      TEXT 'Information' 16,232 358x16 fill=#666666 «Ces informations sont visibles sur votre profil.» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Champ public' 16,260 358x76 iteming=4
+        INST 'Champ' 16,260 358x76 iteming=8
+          TEXT 'Libellé' 16,260 122x16 fill=#111111 «Nom affiché · 14/50» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,284 358x52 fill=#F3F3F3 stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 32,301 326x18 fill=#111111 «Camille Martin» Inter 400 15/18.2 ls=0 al=L
+      FRAM 'Champ public' 16,348 358x76 iteming=4
+        INST 'Champ' 16,348 358x76 iteming=8
+          TEXT 'Libellé' 16,348 106x16 fill=#111111 «@pseudo · 14/30» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,372 358x52 fill=#F3F3F3 stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 32,389 326x18 fill=#111111 «camille.martin» Inter 400 15/18.2 ls=0 al=L
+      FRAM 'Champ public' 16,436 358x76 iteming=4
+        INST 'Champ' 16,436 358x76 iteming=8
+          TEXT 'Libellé' 16,436 122x16 fill=#111111 «Biographie · 64/150» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,460 358x52 fill=#F3F3F3 stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 32,468 326x36 fill=#111111 «Balades, images et petits instants du quotidien. Porto, souvent.» Inter 400 15/18.2 ls=0 al=L
+      FRAM 'Champs optionnels' 16,524 358x76 iteming=12
+        FRAM 'Champ public' 16,524 173x76 iteming=4
+          INST 'Champ' 16,524 173x76 iteming=8
+            TEXT 'Libellé' 16,524 124x16 fill=#111111 «Pronoms · optionnel» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Zone de saisie' 16,548 173x52 fill=#F3F3F3 stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+              TEXT 'Texte indicatif' 32,565 141x18 fill=#111111 «elle / elle» Inter 400 15/18.2 ls=0 al=L
+        FRAM 'Champ public' 201,524 173x76 iteming=4
+          INST 'Champ' 201,524 173x76 iteming=8
+            TEXT 'Libellé' 201,524 132x16 fill=#111111 «Localisation publique» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Zone de saisie' 201,548 173x52 fill=#F3F3F3 stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+              TEXT 'Texte indicatif' 217,565 141x18 fill=#111111 «Porto, Portugal» Inter 400 15/18.2 ls=0 al=L
+      FRAM 'Action du menu' 16,612 358x44 iteming=12
+        FRAM 'Commande' 16,622 24x24
+          FRAM 'link' 17,623 22x22
+            VECT 'Vector' 18.9,624.9 18.2x18.2 stroke=#111111/1.600000023841858
+        TEXT 'Libellé' 52,623.5 269x21 fill=#111111 «Site et liens» Inter 400 15/21 ls=0 al=L
+        TEXT 'État' 333,626 41x16 fill=#666666 «3 liens» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Action du menu' 16,668 358x44 iteming=12
+        FRAM 'Commande' 16,678 24x24
+          FRAM 'eye' 17,679 22x22
+            VECT 'Vector' 18.8,683.6 18.3x12.8 stroke=#111111/1.600000023841858
+        TEXT 'Libellé' 52,679.5 322x21 fill=#111111 «Aperçu du profil» Inter 400 15/21 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200
+  FRAM 'Panneau du profil' 0,100 390x744 fill=#000000@0.55 iteming=12
+    FRAM 'Dialogue de confirmation' 0,624 390x220 fill=#FFFFFF r=16 paddeft=24 paddTop=24 iteming=16
+      TEXT 'Modifier votre pseudo' 24,648 342x26 fill=#111111 «Modifier votre pseudo» Inter 600 20/26 ls=0 al=L
+      TEXT 'Une limite de fréquence peut s’appliquer' 24,690 342x60 fill=#666666 «Une limite de fréquence peut s’appliquer. Les conditions seront confirmées avant l’enregis» Inter 400 14/20 ls=0 al=L
+      FRAM 'Compris' 24,766 342x44 fill=#F3F3F3 r=8
+        TEXT 'Compris' 36,778 318x20 fill=#111111 «Compris» Inter 600 14/20 ls=0 al=C

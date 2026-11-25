@@ -1,0 +1,30 @@
+FRAM '93.21 — Liste liens — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    TEXT 'Annuler' 8,64 48x16 fill=#111111 «Annuler» Inter 400 13/15.7 ls=0 al=L
+    TEXT 'Titre' 60,61.5 253x21 fill=#111111 «Modifier le profil» Inter 600 17/20.6 ls=0 al=L
+    TEXT 'Enregistrer' 317,64.5 65x15 fill=#111111 «Enregistrer» Inter 600 12/14.5 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710
+    FRAM 'Liens publics' 0,100 390x284 paddeft=16 paddTop=24 iteming=16
+      TEXT 'Site et liens' 16,124 358x26 fill=#111111 «Site et liens» Inter 600 20/26 ls=0 al=L
+      FRAM 'Lien du profil' 16,166 358x42 iteming=4
+        TEXT 'Portfolio · camillemartin.fr' 16,166 358x20 fill=#111111 «Portfolio · camillemartin.fr» Inter 400 14/20 ls=0 al=L
+        TEXT 'Modifier · Retirer' 16,190 358x18 fill=#666666 «Modifier     ·     Retirer» Inter 400 12/18 ls=0 al=L
+      FRAM 'Lien du profil' 16,224 358x42 iteming=4
+        TEXT 'Carnets · camillemartin.fr/carnets' 16,224 358x20 fill=#111111 «Carnets · camillemartin.fr/carnets» Inter 400 14/20 ls=0 al=L
+        TEXT 'Modifier · Retirer' 16,248 358x18 fill=#666666 «Modifier     ·     Retirer» Inter 400 12/18 ls=0 al=L
+      FRAM 'Lien du profil' 16,282 358x42 iteming=4
+        TEXT 'Photographies · camillemartin.fr/photos' 16,282 358x20 fill=#111111 «Photographies · camillemartin.fr/photos» Inter 400 14/20 ls=0 al=L
+        TEXT 'Modifier · Retirer' 16,306 358x18 fill=#666666 «Modifier     ·     Retirer» Inter 400 12/18 ls=0 al=L
+      FRAM 'Ajouter un lien' 16,340 358x44 fill=#F3F3F3 r=8
+        TEXT 'Ajouter un lien' 28,352 334x20 fill=#111111 «Ajouter un lien» Inter 600 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

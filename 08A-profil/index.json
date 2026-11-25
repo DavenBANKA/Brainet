@@ -1,0 +1,2105 @@
+{
+ "page": "08A — Mobile · Profil & activité",
+ "ecrans": [
+  {
+   "id": "174:44049",
+   "nom": "88.1 — Profil complet — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:44453",
+   "nom": "88.1 — Profil complet — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:56226",
+   "nom": "88.2 — Sans biographie — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:56349",
+   "nom": "88.2 — Sans biographie — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:56472",
+   "nom": "88.3 — Sans publication — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:56600",
+   "nom": "88.3 — Sans publication — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:56728",
+   "nom": "88.4 — Moment actif — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:56852",
+   "nom": "88.4 — Moment actif — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:56976",
+   "nom": "88.5 — Avec badge — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:57101",
+   "nom": "88.5 — Avec badge — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:57226",
+   "nom": "88.6 — Sans badge — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:57349",
+   "nom": "88.6 — Sans badge — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:57472",
+   "nom": "88.7 — Plusieurs liens — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:57596",
+   "nom": "88.7 — Plusieurs liens — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:57720",
+   "nom": "88.8 — Chargement — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:57850",
+   "nom": "88.8 — Chargement — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:57980",
+   "nom": "88.9 — Erreur — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:58108",
+   "nom": "88.9 — Erreur — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:58236",
+   "nom": "88.10 — Compte temporairement restreint — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:58364",
+   "nom": "88.10 — Compte temporairement restreint — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:58492",
+   "nom": "88.11 — Profil long — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:58615",
+   "nom": "88.11 — Profil long — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:58738",
+   "nom": "88.12 — En-tête réduit — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:58864",
+   "nom": "88.12 — En-tête réduit — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:58990",
+   "nom": "88.13 — Avatar agrandi — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:59118",
+   "nom": "88.13 — Avatar agrandi — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:59246",
+   "nom": "88.14 — Liens ouverts — Sombre",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:59378",
+   "nom": "88.14 — Liens ouverts — Clair",
+   "section": "88 — Mon profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:44863",
+   "nom": "89.1 — Public non suivi — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:45268",
+   "nom": "89.1 — Public non suivi — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:45673",
+   "nom": "89.2 — Compte privé — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:45802",
+   "nom": "89.2 — Compte privé — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:45931",
+   "nom": "89.3 — Compte bloqué par utilisateur — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:46061",
+   "nom": "89.3 — Compte bloqué par utilisateur — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:59538",
+   "nom": "89.4 — Suivi — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:59643",
+   "nom": "89.4 — Suivi — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:59748",
+   "nom": "89.5 — Demande en attente — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:59818",
+   "nom": "89.5 — Demande en attente — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:59888",
+   "nom": "89.6 — Vous suit — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:59994",
+   "nom": "89.6 — Vous suit — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:60100",
+   "nom": "89.7 — Suivi mutuel — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:60206",
+   "nom": "89.7 — Suivi mutuel — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:60312",
+   "nom": "89.8 — Profil indisponible — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:60421",
+   "nom": "89.8 — Profil indisponible — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:60530",
+   "nom": "89.9 — Moment actif — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:60636",
+   "nom": "89.9 — Moment actif — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:60742",
+   "nom": "89.10 — Avec badge — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:60849",
+   "nom": "89.10 — Avec badge — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:60956",
+   "nom": "89.11 — Sans badge — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:61061",
+   "nom": "89.11 — Sans badge — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:61166",
+   "nom": "89.12 — Message non autorisé — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:61313",
+   "nom": "89.12 — Message non autorisé — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:61460",
+   "nom": "89.13 — Chargement — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:61572",
+   "nom": "89.13 — Chargement — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:61684",
+   "nom": "89.14 — Erreur — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:61794",
+   "nom": "89.14 — Erreur — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:61904",
+   "nom": "89.15 — Sans contenu — Sombre",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:62029",
+   "nom": "89.15 — Sans contenu — Clair",
+   "section": "89 — Profil d’un membre",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:46197",
+   "nom": "90.1 — Publications — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:46878",
+   "nom": "90.1 — Publications — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:62184",
+   "nom": "90.2 — Reels — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:62328",
+   "nom": "90.2 — Reels — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:62472",
+   "nom": "90.3 — Combinés — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:62598",
+   "nom": "90.3 — Combinés — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:62724",
+   "nom": "90.4 — Identifications — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:62839",
+   "nom": "90.4 — Identifications — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:62954",
+   "nom": "90.5 — Gestion identification — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:63075",
+   "nom": "90.5 — Gestion identification — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:63196",
+   "nom": "90.6 — Publications vides · Mon profil — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:63315",
+   "nom": "90.6 — Publications vides · Mon profil — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:63434",
+   "nom": "90.7 — Reels vides · Mon profil — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:63553",
+   "nom": "90.7 — Reels vides · Mon profil — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:63672",
+   "nom": "90.8 — Combinés vides · Mon profil — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:63791",
+   "nom": "90.8 — Combinés vides · Mon profil — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:63910",
+   "nom": "90.9 — Identifications vides · Mon profil — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:64027",
+   "nom": "90.9 — Identifications vides · Mon profil — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:64144",
+   "nom": "90.10 — Publications vides · Membre — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:64261",
+   "nom": "90.10 — Publications vides · Membre — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:64378",
+   "nom": "90.11 — Reels vides · Membre — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:64495",
+   "nom": "90.11 — Reels vides · Membre — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:64612",
+   "nom": "90.12 — Combinés vides · Membre — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:64729",
+   "nom": "90.12 — Combinés vides · Membre — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:64846",
+   "nom": "90.13 — Identifications vides · Membre — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:64963",
+   "nom": "90.13 — Identifications vides · Membre — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:65080",
+   "nom": "90.14 — Chargement — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:65200",
+   "nom": "90.14 — Chargement — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:65320",
+   "nom": "90.15 — Pagination — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:65435",
+   "nom": "90.15 — Pagination — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:65550",
+   "nom": "90.16 — Erreur — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:65669",
+   "nom": "90.16 — Erreur — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:65788",
+   "nom": "90.17 — Contenu indisponible — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:65906",
+   "nom": "90.17 — Contenu indisponible — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:66024",
+   "nom": "90.18 — Publication épinglée — Sombre",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:66140",
+   "nom": "90.18 — Publication épinglée — Clair",
+   "section": "90 — Contenus du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:47565",
+   "nom": "91.1 — Liste — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:47733",
+   "nom": "91.1 — Liste — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:80480",
+   "nom": "91.2 — Recherche — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:80608",
+   "nom": "91.2 — Recherche — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:80736",
+   "nom": "91.3 — Aucun résultat — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:80800",
+   "nom": "91.3 — Aucun résultat — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:80864",
+   "nom": "91.4 — Aucun abonné — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:80927",
+   "nom": "91.4 — Aucun abonné — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:80990",
+   "nom": "91.5 — Chargement — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81058",
+   "nom": "91.5 — Chargement — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81126",
+   "nom": "91.6 — Pagination — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81188",
+   "nom": "91.6 — Pagination — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81250",
+   "nom": "91.7 — Erreur — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81316",
+   "nom": "91.7 — Erreur — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81382",
+   "nom": "91.8 — Compte inaccessible — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81445",
+   "nom": "91.8 — Compte inaccessible — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81508",
+   "nom": "91.9 — Liste masquée — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81572",
+   "nom": "91.9 — Liste masquée — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81636",
+   "nom": "91.10 — Menu abonné — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81793",
+   "nom": "91.10 — Menu abonné — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:81950",
+   "nom": "91.11 — Confirmation retrait — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82019",
+   "nom": "91.11 — Confirmation retrait — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82088",
+   "nom": "91.12 — Retrait réussi — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82150",
+   "nom": "91.12 — Retrait réussi — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82212",
+   "nom": "91.13 — Échec retrait — Sombre",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82281",
+   "nom": "91.13 — Échec retrait — Clair",
+   "section": "91 — Abonnés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:47907",
+   "nom": "92.1 — Liste — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:48075",
+   "nom": "92.1 — Liste — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82376",
+   "nom": "92.2 — Recherche — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82504",
+   "nom": "92.2 — Recherche — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82632",
+   "nom": "92.3 — Aucun résultat — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82696",
+   "nom": "92.3 — Aucun résultat — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82760",
+   "nom": "92.4 — Aucun abonnement — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82823",
+   "nom": "92.4 — Aucun abonnement — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82886",
+   "nom": "92.5 — Chargement — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:82954",
+   "nom": "92.5 — Chargement — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83022",
+   "nom": "92.6 — Pagination — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83084",
+   "nom": "92.6 — Pagination — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83146",
+   "nom": "92.7 — Erreur — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83212",
+   "nom": "92.7 — Erreur — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83278",
+   "nom": "92.8 — Menu de relation — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83439",
+   "nom": "92.8 — Menu de relation — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83600",
+   "nom": "92.9 — Confirmation compte privé — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83669",
+   "nom": "92.9 — Confirmation compte privé — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83738",
+   "nom": "92.10 — Ne plus suivre réussi — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83800",
+   "nom": "92.10 — Ne plus suivre réussi — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83862",
+   "nom": "92.11 — Sourdine publications — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:83931",
+   "nom": "92.11 — Sourdine publications — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84000",
+   "nom": "92.12 — Sourdine Moments — Sombre",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84069",
+   "nom": "92.12 — Sourdine Moments — Clair",
+   "section": "92 — Abonnements",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:48249",
+   "nom": "93.1 — Aucun changement — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:48327",
+   "nom": "93.1 — Aucun changement — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84162",
+   "nom": "93.2 — Modifications actives — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84206",
+   "nom": "93.2 — Modifications actives — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84250",
+   "nom": "93.3 — Clavier ouvert — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84361",
+   "nom": "93.3 — Clavier ouvert — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84472",
+   "nom": "93.4 — Enregistrement en cours — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84517",
+   "nom": "93.4 — Enregistrement en cours — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84562",
+   "nom": "93.5 — Succès — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84611",
+   "nom": "93.5 — Succès — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84660",
+   "nom": "93.6 — Échec avec modifications conservées — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84707",
+   "nom": "93.6 — Échec avec modifications conservées — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84754",
+   "nom": "93.7 — Avatar téléversement — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84799",
+   "nom": "93.7 — Avatar téléversement — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84844",
+   "nom": "93.8 — Menu photo — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84899",
+   "nom": "93.8 — Menu photo — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:84954",
+   "nom": "93.9 — Permission appareil photo — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85005",
+   "nom": "93.9 — Permission appareil photo — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85056",
+   "nom": "93.10 — Permission galerie — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85107",
+   "nom": "93.10 — Permission galerie — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85158",
+   "nom": "93.11 — Permission refusée — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85209",
+   "nom": "93.11 — Permission refusée — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85260",
+   "nom": "93.12 — Recadrage avatar — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85313",
+   "nom": "93.12 — Recadrage avatar — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85366",
+   "nom": "93.13 — Photo agrandie — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85415",
+   "nom": "93.13 — Photo agrandie — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85464",
+   "nom": "93.14 — Supprimer photo confirmation — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85516",
+   "nom": "93.14 — Supprimer photo confirmation — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85568",
+   "nom": "93.15 — Pseudo disponible — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85618",
+   "nom": "93.15 — Pseudo disponible — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85668",
+   "nom": "93.16 — Pseudo indisponible — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85718",
+   "nom": "93.16 — Pseudo indisponible — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85768",
+   "nom": "93.17 — Pseudo vérification — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85818",
+   "nom": "93.17 — Pseudo vérification — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85868",
+   "nom": "93.18 — Pseudo format invalide — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85918",
+   "nom": "93.18 — Pseudo format invalide — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:85968",
+   "nom": "93.19 — Information fréquence — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86018",
+   "nom": "93.19 — Information fréquence — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86068",
+   "nom": "93.20 — Aperçu du profil — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86137",
+   "nom": "93.20 — Aperçu du profil — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86206",
+   "nom": "93.21 — Liste liens — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86263",
+   "nom": "93.21 — Liste liens — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86320",
+   "nom": "93.22 — Ajouter lien clavier — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86443",
+   "nom": "93.22 — Ajouter lien clavier — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86566",
+   "nom": "93.23 — Réordonner liens — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86623",
+   "nom": "93.23 — Réordonner liens — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86680",
+   "nom": "93.24 — URL invalide — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86737",
+   "nom": "93.24 — URL invalide — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86794",
+   "nom": "93.25 — Confirmation abandon — Sombre",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "268:86845",
+   "nom": "93.25 — Confirmation abandon — Clair",
+   "section": "93 — Modifier le profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:48411",
+   "nom": "94.1 — Menu compact membre — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:48814",
+   "nom": "94.1 — Menu compact membre — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:12696",
+   "nom": "94.2 — Menu de Mon profil — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:12832",
+   "nom": "94.2 — Menu de Mon profil — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:12968",
+   "nom": "94.3 — Menu compte privé non suivi — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:13104",
+   "nom": "94.3 — Menu compte privé non suivi — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:13240",
+   "nom": "94.4 — Confirmation blocage — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:13372",
+   "nom": "94.4 — Confirmation blocage — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:13504",
+   "nom": "94.5 — Menu compte bloqué — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:13639",
+   "nom": "94.5 — Menu compte bloqué — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:13774",
+   "nom": "94.6 — Confirmation déblocage — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:13906",
+   "nom": "94.6 — Confirmation déblocage — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:14038",
+   "nom": "94.7 — Lien copié — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:14168",
+   "nom": "94.7 — Lien copié — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:14298",
+   "nom": "94.8 — Partage système — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:14435",
+   "nom": "94.8 — Partage système — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:14572",
+   "nom": "94.9 — Publications en sourdine — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:14707",
+   "nom": "94.9 — Publications en sourdine — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:14842",
+   "nom": "94.10 — Moments en sourdine — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:14977",
+   "nom": "94.10 — Moments en sourdine — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:15112",
+   "nom": "94.11 — Action en cours — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:15240",
+   "nom": "94.11 — Action en cours — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:15368",
+   "nom": "94.12 — Action confirmée — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:15498",
+   "nom": "94.12 — Action confirmée — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:15628",
+   "nom": "94.13 — Échec de l’action — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:15760",
+   "nom": "94.13 — Échec de l’action — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:15892",
+   "nom": "94.14 — Signalement · motifs — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:16034",
+   "nom": "94.14 — Signalement · motifs — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:16176",
+   "nom": "94.15 — Signalement · précisions — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:16311",
+   "nom": "94.15 — Signalement · précisions — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:16446",
+   "nom": "94.16 — Signalement · clavier — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:16646",
+   "nom": "94.16 — Signalement · clavier — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:16846",
+   "nom": "94.17 — Signalement · envoi — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:16974",
+   "nom": "94.17 — Signalement · envoi — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:17102",
+   "nom": "94.18 — Signalement reçu — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:17232",
+   "nom": "94.18 — Signalement reçu — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:17362",
+   "nom": "94.19 — Signalement · échec — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:17497",
+   "nom": "94.19 — Signalement · échec — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:17632",
+   "nom": "94.20 — Confirmation ne plus suivre — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:17764",
+   "nom": "94.20 — Confirmation ne plus suivre — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:17896",
+   "nom": "94.21 — Ne plus suivre confirmé — Sombre",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:18026",
+   "nom": "94.21 — Ne plus suivre confirmé — Clair",
+   "section": "94 — Menu du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:49223",
+   "nom": "95.1 — Accès depuis profil — Sombre",
+   "section": "95 — Accès Paramètres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:49627",
+   "nom": "95.1 — Accès depuis profil — Clair",
+   "section": "95 — Accès Paramètres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:50031",
+   "nom": "95.2 — Aperçu Paramètres — Sombre",
+   "section": "95 — Accès Paramètres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:50113",
+   "nom": "95.2 — Aperçu Paramètres — Clair",
+   "section": "95 — Accès Paramètres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:55236",
+   "nom": "95.3 — Retour profil défilé — Sombre",
+   "section": "95 — Accès Paramètres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:55620",
+   "nom": "95.3 — Retour profil défilé — Clair",
+   "section": "95 — Accès Paramètres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:56004",
+   "nom": "95.4 — Paramètres Chargement — Sombre",
+   "section": "95 — Accès Paramètres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:56039",
+   "nom": "95.4 — Paramètres Chargement — Clair",
+   "section": "95 — Accès Paramètres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:56074",
+   "nom": "95.5 — Paramètres Erreur — Sombre",
+   "section": "95 — Accès Paramètres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:56107",
+   "nom": "95.5 — Paramètres Erreur — Clair",
+   "section": "95 — Accès Paramètres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:50201",
+   "nom": "96.1 — Activité récente Tout — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:50381",
+   "nom": "96.1 — Activité récente Tout — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:50561",
+   "nom": "96.2 — Filtre Abonnements — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:50683",
+   "nom": "96.2 — Filtre Abonnements — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:50805",
+   "nom": "96.3 — Filtre Mentions — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:50958",
+   "nom": "96.3 — Filtre Mentions — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:51111",
+   "nom": "96.4 — Filtre Communautés — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:51206",
+   "nom": "96.4 — Filtre Communautés — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:51301",
+   "nom": "96.5 — Badge et parrainage — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:51358",
+   "nom": "96.5 — Badge et parrainage — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:51415",
+   "nom": "96.6 — Alertes sécurité — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "174:51472",
+   "nom": "96.6 — Alertes sécurité — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:92586",
+   "nom": "96.7 — Notifications non lues — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:92754",
+   "nom": "96.7 — Notifications non lues — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:92913",
+   "nom": "96.8 — Filtre Interactions — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:93070",
+   "nom": "96.8 — Filtre Interactions — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:93227",
+   "nom": "96.9 — Tout lu — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:93357",
+   "nom": "96.9 — Tout lu — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:93487",
+   "nom": "96.10 — Chargement — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:93591",
+   "nom": "96.10 — Chargement — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:93695",
+   "nom": "96.11 — Pagination — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:93831",
+   "nom": "96.11 — Pagination — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:93967",
+   "nom": "96.12 — Erreur avec Réessayer — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:94062",
+   "nom": "96.12 — Erreur avec Réessayer — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:94157",
+   "nom": "96.13 — Liste vide — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:94251",
+   "nom": "96.13 — Liste vide — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:94345",
+   "nom": "96.14 — Notifications regroupées — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:94480",
+   "nom": "96.14 — Notifications regroupées — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:94615",
+   "nom": "96.15 — Contenu indisponible — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:94710",
+   "nom": "96.15 — Contenu indisponible — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:94805",
+   "nom": "96.16 — Demande acceptée — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:94937",
+   "nom": "96.16 — Demande acceptée — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:95069",
+   "nom": "96.17 — Demande refusée — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:95179",
+   "nom": "96.17 — Demande refusée — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:95289",
+   "nom": "96.18 — Collaboration acceptée — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:95402",
+   "nom": "96.18 — Collaboration acceptée — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:95515",
+   "nom": "96.19 — Collaboration refusée — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:95625",
+   "nom": "96.19 — Collaboration refusée — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:95735",
+   "nom": "96.20 — Tout marquer comme lu · en cours — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:95846",
+   "nom": "96.20 — Tout marquer comme lu · en cours — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:95957",
+   "nom": "96.21 — Échec de l’action — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:96074",
+   "nom": "96.21 — Échec de l’action — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:96191",
+   "nom": "96.22 — Retour conservé · Mentions — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:96329",
+   "nom": "96.22 — Retour conservé · Mentions — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:96467",
+   "nom": "96.23 — Suivi confirmé — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:96580",
+   "nom": "96.23 — Suivi confirmé — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:96693",
+   "nom": "96.24 — Demande acceptation · en cours — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:96803",
+   "nom": "96.24 — Demande acceptation · en cours — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:96913",
+   "nom": "96.25 — Collaboration · en cours — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:97023",
+   "nom": "96.25 — Collaboration · en cours — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:97133",
+   "nom": "96.26 — Invitation groupe acceptée — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:97246",
+   "nom": "96.26 — Invitation groupe acceptée — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:97359",
+   "nom": "96.27 — Invitation groupe refusée — Sombre",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "328:97469",
+   "nom": "96.27 — Invitation groupe refusée — Clair",
+   "section": "96 — Activité et notifications",
+   "largeur": 390,
+   "hauteur": 844
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+FRAM '93.22 — Ajouter lien clavier — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    TEXT 'Annuler' 8,64 48x16 fill=#111111 «Annuler» Inter 400 13/15.7 ls=0 al=L
+    TEXT 'Titre' 60,61.5 253x21 fill=#111111 «Modifier le profil» Inter 600 17/20.6 ls=0 al=L
+    TEXT 'Enregistrer' 317,64.5 65x15 fill=#111111 «Enregistrer» Inter 600 12/14.5 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x420
+    FRAM 'Liens publics' 0,100 390x290 paddeft=16 paddTop=24 iteming=16
+      TEXT 'Site et liens' 16,124 358x26 fill=#111111 «Site et liens» Inter 600 20/26 ls=0 al=L
+      FRAM 'Champ public' 16,166 358x74 iteming=8
+        TEXT 'Nom du lien' 16,166 358x18 fill=#666666 «Nom du lien» Inter 400 12/18 ls=0 al=L
+        FRAM 'Valeur du champ' 16,192 358x48 fill=#F3F3F3 paddeft=12
+          TEXT 'Portfolio' 28,206 334x20 fill=#111111 «Portfolio» Inter 400 14/20 ls=0 al=L
+      FRAM 'Champ public' 16,256 358x74 iteming=8
+        TEXT 'Adresse' 16,256 358x18 fill=#666666 «Adresse» Inter 400 12/18 ls=0 al=L
+        FRAM 'Valeur du champ' 16,282 358x48 fill=#F3F3F3 paddeft=12
+          TEXT 'https://camillemartin.fr' 28,296 334x20 fill=#111111 «https://camillemartin.fr» Inter 400 14/20 ls=0 al=L
+      FRAM 'Ajouter le lien' 16,346 358x44 fill=#F3F3F3 r=8
+        TEXT 'Ajouter le lien' 28,358 334x20 fill=#111111 «Ajouter le lien» Inter 600 14/20 ls=0 al=C
+  FRAM 'Clavier français' 0,520 390x290 fill=#E7E7E7 paddeft=6 paddTop=12 iteming=8
+    FRAM 'Rangée de touches' 6,532 378x48 iteming=4
+      FRAM 'Touche A' 6,532 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'A' 6,543 34.2x22 fill=#111111 «A» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche Z' 44.2,532 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'Z' 44.2,543 34.2x22 fill=#111111 «Z» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche E' 82.4,532 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'E' 82.4,543 34.2x22 fill=#111111 «E» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche R' 120.6,532 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'R' 120.6,543 34.2x22 fill=#111111 «R» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche T' 158.8,532 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'T' 158.8,543 34.2x22 fill=#111111 «T» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche Y' 197,532 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'Y' 197,543 34.2x22 fill=#111111 «Y» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche U' 235.2,532 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'U' 235.2,543 34.2x22 fill=#111111 «U» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche I' 273.4,532 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'I' 273.4,543 34.2x22 fill=#111111 «I» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche O' 311.6,532 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'O' 311.6,543 34.2x22 fill=#111111 «O» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche P' 349.8,532 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'P' 349.8,543 34.2x22 fill=#111111 «P» Inter 400 16/22 ls=0 al=C
+    FRAM 'Rangée de touches' 6,588 378x48 iteming=4
+      FRAM 'Touche Q' 6,588 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'Q' 6,599 34.2x22 fill=#111111 «Q» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche S' 44.2,588 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'S' 44.2,599 34.2x22 fill=#111111 «S» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche D' 82.4,588 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'D' 82.4,599 34.2x22 fill=#111111 «D» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche F' 120.6,588 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'F' 120.6,599 34.2x22 fill=#111111 «F» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche G' 158.8,588 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'G' 158.8,599 34.2x22 fill=#111111 «G» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche H' 197,588 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'H' 197,599 34.2x22 fill=#111111 «H» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche J' 235.2,588 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'J' 235.2,599 34.2x22 fill=#111111 «J» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche K' 273.4,588 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'K' 273.4,599 34.2x22 fill=#111111 «K» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche L' 311.6,588 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'L' 311.6,599 34.2x22 fill=#111111 «L» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche M' 349.8,588 34.2x44 fill=#F3F3F3 r=6
+        TEXT 'M' 349.8,599 34.2x22 fill=#111111 «M» Inter 400 16/22 ls=0 al=C
+    FRAM 'Rangée de touches' 6,644 378x48 iteming=4
+      FRAM 'Touche ⇧' 6,644 43.8x44 fill=#F3F3F3 r=6
+        TEXT '⇧' 6,655 43.8x22 fill=#111111 «⇧» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche W' 53.8,644 43.8x44 fill=#F3F3F3 r=6
+        TEXT 'W' 53.8,655 43.8x22 fill=#111111 «W» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche X' 101.5,644 43.8x44 fill=#F3F3F3 r=6
+        TEXT 'X' 101.5,655 43.8x22 fill=#111111 «X» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche C' 149.2,644 43.8x44 fill=#F3F3F3 r=6
+        TEXT 'C' 149.2,655 43.8x22 fill=#111111 «C» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche V' 197,644 43.8x44 fill=#F3F3F3 r=6
+        TEXT 'V' 197,655 43.8x22 fill=#111111 «V» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche B' 244.8,644 43.8x44 fill=#F3F3F3 r=6
+        TEXT 'B' 244.8,655 43.8x22 fill=#111111 «B» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche N' 292.5,644 43.8x44 fill=#F3F3F3 r=6
+        TEXT 'N' 292.5,655 43.8x22 fill=#111111 «N» Inter 400 16/22 ls=0 al=C
+      FRAM 'Touche ⌫' 340.2,644 43.8x44 fill=#F3F3F3 r=6
+        TEXT '⌫' 340.2,655 43.8x22 fill=#111111 «⌫» Inter 400 16/22 ls=0 al=C
+    FRAM 'Espace et validation' 6,700 378x48 iteming=8
+      FRAM '123' 6,700 50x44 fill=#F3F3F3 r=8
+        TEXT '123' 18,712 26x20 fill=#111111 «123» Inter 600 14/20 ls=0 al=C
+      FRAM 'espace' 64,700 212x44 fill=#F3F3F3 r=8
+        TEXT 'espace' 76,712 188x20 fill=#111111 «espace» Inter 600 14/20 ls=0 al=C
+      FRAM 'OK' 284,700 100x44 fill=#F3F3F3 r=8
+        TEXT 'OK' 296,712 76x20 fill=#111111 «OK» Inter 600 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

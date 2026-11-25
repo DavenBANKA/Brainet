@@ -1,0 +1,115 @@
+FRAM '92.6 — Pagination — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    INST 'Retour' 8,50 44x44
+      FRAM 'Retour' 8,50 44x44
+        FRAM 'arrow-left' 19,61 22x22
+          VECT 'Vector' 23.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 56,61.5 326x21 fill=#FFFFFF «Abonnements · 214» Inter 600 17/20.6 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710
+    FRAM 'Recherche' 0,100 390x108 paddeft=16 paddTop=16
+      FRAM 'Champ public' 16,116 358x76 iteming=4
+        INST 'Champ' 16,116 358x76 iteming=8
+          TEXT 'Libellé' 16,116 220x16 fill=#FFFFFF «Rechercher parmi les abonnements» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,140 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 32,157 326x18 fill=#FFFFFF «Rechercher» Inter 400 15/18.2 ls=0 al=L
+    FRAM 'Liste de membres' 0,208 390x398 paddeft=16
+      FRAM 'Ligne de membre' 16,208 358x76 iteming=4
+        INST 'Membre' 16,208 310x76 stroke=#262626/1 iteming=8
+          INST 'Identité' 16,210 194x72 iteming=12
+            FRAM 'Avatar' 16,226 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+            FRAM 'Identité' 68,225 142x42 iteming=4
+              FRAM 'Ligne nom' 68,225 142x20 iteming=6
+                TEXT 'Nom affiché' 68,225 118x20 fill=#FFFFFF «Claire Martin» Inter 600 14/20 ls=0 al=L
+                FRAM 'Badge officiel' 192,226 18x18 r=9
+                  FRAM 'Frame' 194,228 14x14
+                    VECT 'Vector' 195.2,229.2 11.7x11.7 fill=#FFFFFF
+                    VECT 'Vector' 198.7,233.2 4.7x3.5 stroke=#000000/1.1666666269302368
+              FRAM 'Pseudo · date' 68,249 142x18 iteming=6
+                TEXT 'Pseudo' 68,249 78x18 fill=#A3A3A3 «@claire.photo» Inter 400 12/18 ls=0 al=L
+                TEXT 'Point médian' 152,249 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+                TEXT 'Biographie' 162,249 52x18 fill=#A3A3A3 «Vous suit» Inter 400 12/18 ls=0 al=L
+          INST 'Bouton de suivi' 218,224 108x44 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+            TEXT 'Libellé' 247,238 50x16 fill=#FFFFFF «Abonné» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Options' 330,224 44x44
+          FRAM 'ellipsis' 341,235 22x22
+            VECT 'Vector' 344.7,245.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne de membre' 16,284 358x76 iteming=4
+        INST 'Membre' 16,284 310x76 stroke=#262626/1 iteming=8
+          INST 'Identité' 16,286 194x72 iteming=12
+            FRAM 'Avatar' 16,302 40x40 fill=#111111 stroke=#262626/1 r=16777200
+              TEXT 'Information' 25.5,314 21x16 fill=#FFFFFF «AM» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Identité' 68,301 142x42 iteming=4
+              FRAM 'Ligne nom' 68,301 142x20 iteming=6
+                TEXT 'Nom affiché' 68,301 142x20 fill=#FFFFFF «Ama Mensah» Inter 600 14/20 ls=0 al=L
+              FRAM 'Pseudo · date' 68,325 142x18 iteming=6
+                TEXT 'Pseudo' 68,325 84x18 fill=#A3A3A3 «@ama.creative» Inter 400 12/18 ls=0 al=L
+                TEXT 'Point médian' 158,325 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+                TEXT 'Biographie' 168,325 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+          INST 'Bouton de suivi' 218,300 108x44 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+            TEXT 'Libellé' 247,314 50x16 fill=#FFFFFF «Abonné» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Options' 330,300 44x44
+          FRAM 'ellipsis' 341,311 22x22
+            VECT 'Vector' 344.7,321.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne de membre' 16,360 358x76 iteming=4
+        INST 'Membre' 16,360 310x76 stroke=#262626/1 iteming=8
+          INST 'Identité' 16,362 194x72 iteming=12
+            FRAM 'Avatar' 16,378 40x40 fill=#111111 stroke=#262626/1 r=16777200
+              TEXT 'Information' 27,390 18x16 fill=#FFFFFF «KA» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Identité' 68,377 142x42 iteming=4
+              FRAM 'Ligne nom' 68,377 142x20 iteming=6
+                TEXT 'Nom affiché' 68,377 142x20 fill=#FFFFFF «Koffi Agbeko» Inter 600 14/20 ls=0 al=L
+              FRAM 'Pseudo · date' 68,401 142x18 iteming=6
+                TEXT 'Pseudo' 68,401 81x18 fill=#A3A3A3 «@koffi.images» Inter 400 12/18 ls=0 al=L
+                TEXT 'Point médian' 155,401 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+                TEXT 'Biographie' 165,401 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+          INST 'Bouton de suivi' 218,376 108x44 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+            TEXT 'Libellé' 247,390 50x16 fill=#FFFFFF «Abonné» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Options' 330,376 44x44
+          FRAM 'ellipsis' 341,387 22x22
+            VECT 'Vector' 344.7,397.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne de membre' 16,436 358x76 iteming=4
+        INST 'Membre' 16,436 310x76 stroke=#262626/1 iteming=8
+          INST 'Identité' 16,438 194x72 iteming=12
+            FRAM 'Avatar' 16,454 40x40 fill=#111111 stroke=#262626/1 r=16777200
+              TEXT 'Information' 27,466 18x16 fill=#FFFFFF «SD» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Identité' 68,453 142x42 iteming=4
+              FRAM 'Ligne nom' 68,453 142x20 iteming=6
+                TEXT 'Nom affiché' 68,453 142x20 fill=#FFFFFF «Sena Dossou» Inter 600 14/20 ls=0 al=L
+              FRAM 'Pseudo · date' 68,477 142x18 iteming=6
+                TEXT 'Pseudo' 68,477 80x18 fill=#A3A3A3 «@sena.design» Inter 400 12/18 ls=0 al=L
+                TEXT 'Point médian' 154,477 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+                TEXT 'Biographie' 164,477 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+          INST 'Bouton de suivi' 218,452 108x44 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+            TEXT 'Libellé' 241.5,466 61x16 fill=#FFFFFF «Demandé» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Options' 330,452 44x44
+          FRAM 'ellipsis' 341,463 22x22
+            VECT 'Vector' 344.7,473.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne de membre' 16,512 358x76 iteming=4
+        INST 'Membre' 16,512 310x76 stroke=#262626/1 iteming=8
+          INST 'Identité' 16,514 194x72 iteming=12
+            FRAM 'Avatar' 16,530 40x40 fill=#111111 stroke=#262626/1 r=16777200
+              TEXT 'Information' 27,542 18x16 fill=#FFFFFF «YK» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Identité' 68,529 142x42 iteming=4
+              FRAM 'Ligne nom' 68,529 142x20 iteming=6
+                TEXT 'Nom affiché' 68,529 142x20 fill=#FFFFFF «Yao Kossi» Inter 600 14/20 ls=0 al=L
+              FRAM 'Pseudo · date' 68,553 142x18 iteming=6
+                TEXT 'Pseudo' 68,553 64x18 fill=#A3A3A3 «@yao.kossi» Inter 400 12/18 ls=0 al=L
+                TEXT 'Point médian' 138,553 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+                TEXT 'Biographie' 148,553 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+          INST 'Bouton de suivi' 218,528 108x44 fill=#111111 stroke=#FFFFFF/1 r=8 iteming=12
+            TEXT 'Libellé' 247,542 50x16 fill=#FFFFFF «Abonné» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Options' 330,528 44x44
+          FRAM 'ellipsis' 341,539 22x22
+            VECT 'Vector' 344.7,549.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Chargement des membres suivants…' 16,588 358x18 fill=#A3A3A3 «Chargement des membres suivants…» Inter 400 12/18 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

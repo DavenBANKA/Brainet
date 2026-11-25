@@ -1,0 +1,100 @@
+FRAM '90.3 — Combinés — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête de profil' 0,44 390x56 paddeft=16 iteming=4
+    TEXT 'Titre' 16,62.5 214x19 fill=#111111 «@camille.martin» Inter 600 16/19.4 ls=0 al=L
+    FRAM 'Créer' 234,50 44x44
+      FRAM 'plus' 245,61 22x22
+        VECT 'Vector' 249.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Notifications' 282,50 44x44
+      FRAM 'bell' 293,61 22x22
+        VECT 'Vector' 295.8,62.8 16.5x18.3 stroke=#111111/1.600000023841858
+    FRAM 'Paramètres' 330,50 44x44
+      FRAM 'settings' 341,61 22x22
+        VECT 'Vector' 343.8,62.9 16.4x18.3 stroke=#111111/1.600000023841858
+  FRAM 'Contenu' 0,100 390x658
+    FRAM 'En-tête réduit' 0,100 390x72 paddeft=16 paddTop=16 iteming=12
+      INST 'Avatar' 16,116 40x40 stroke=#E7E7E7/1 r=16777200
+        FRAM 'Avatar' 16,116 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+          TEXT 'Information' 25,128 22x16 fill=#111111 «CM» Inter 500 13/15.7 ls=0 al=L
+      FRAM 'Identité du membre' 68,117 306x38 iteming=4
+        TEXT 'Information' 68,117 306x18 fill=#111111 «Camille Martin» Inter 600 15/18.2 ls=0 al=L
+        TEXT 'Information' 68,139 306x16 fill=#666666 «24 publications · 182 abonnés» Inter 400 13/15.7 ls=0 al=L
+    FRAM 'Onglets de contenus' 0,172 390x60 stroke=#E7E7E7/1
+      FRAM 'Onglet' 0,172 96.5x60 iteming=4
+        FRAM 'grid-3x3' 38.2,184 20x20
+          VECT 'Vector' 40.8,186.5 15x15 stroke=#111111/1.5
+        TEXT 'Libellé' 18.2,208 60x12 fill=#666666 «Publications» Inter 600 10/12.1 ls=0 al=L
+      FRAM 'Onglet' 96.5,172 96.5x60 iteming=4
+        FRAM 'clapperboard' 134.8,184 20x20
+          VECT 'Vector' 136.4,185.7 15.8x15.8 stroke=#666666/1.5
+        TEXT 'Libellé' 131.8,208 26x12 fill=#666666 «Reels» Inter 400 10/12.1 ls=0 al=L
+      FRAM 'Onglet' 193,172 100.5x60 stroke=#111111/2 iteming=4
+        INST 'Symbole Combiné · deux blocs liés' 233.2,184 20x20
+          FRAM 'Frame' 233.2,184 24x24
+            VECT 'Vector' 238.2,186 14x7 stroke=#111111/1.600000023841858
+            VECT 'Vector' 245.2,193 0x6 stroke=#111111/1.600000023841858
+            VECT 'Vector' 238.2,199 14x7 stroke=#111111/1.600000023841858
+        TEXT 'Libellé' 219.2,208 48x12 fill=#111111 «Combinés» Inter 400 10/12.1 ls=0 al=L
+      FRAM 'Onglet' 293.5,172 96.5x60 iteming=4
+        FRAM 'contact-round' 331.8,184 20x20
+          VECT 'Vector' 334.2,185.7 15x16.7 stroke=#666666/1.5
+        TEXT 'Libellé' 308.2,208 67x12 fill=#666666 «Identifications» Inter 400 10/12.1 ls=0 al=L
+    FRAM 'Grille de contenus' 0,232 390x489 paddeft=16 iteming=12
+      FRAM 'Carte de Combiné' 16,232 358x155 fill=#F3F3F3 paddeft=12 paddTop=12 iteming=8
+        FRAM 'Couverture du Combiné' 28,244 334x76 fill=IMAGE
+        TEXT 'Porto, au fil des ruelles' 28,328 334x21 fill=#111111 «Porto, au fil des ruelles» Inter 600 15/21 ls=0 al=L
+        TEXT 'Combiné · 3 parties' 28,357 334x18 fill=#666666 «Combiné · 3 parties» Inter 400 12/18 ls=0 al=L
+        INST 'Symbole Combiné · deux blocs liés' 334,244 24x24
+          FRAM 'Frame' 334,244 24x24
+            VECT 'Vector' 339,246 14x7 stroke=#111111/1.600000023841858
+            VECT 'Vector' 346,253 0x6 stroke=#111111/1.600000023841858
+            VECT 'Vector' 339,259 14x7 stroke=#111111/1.600000023841858
+      FRAM 'Carte de Combiné' 16,399 358x155 fill=#F3F3F3 paddeft=12 paddTop=12 iteming=8
+        FRAM 'Couverture du Combiné' 28,411 334x76 fill=IMAGE
+        TEXT 'Carnet de lumière' 28,495 334x21 fill=#111111 «Carnet de lumière» Inter 600 15/21 ls=0 al=L
+        TEXT 'Combiné · 4 parties' 28,524 334x18 fill=#666666 «Combiné · 4 parties» Inter 400 12/18 ls=0 al=L
+        INST 'Symbole Combiné · deux blocs liés' 334,411 24x24
+          FRAM 'Frame' 334,411 24x24
+            VECT 'Vector' 339,413 14x7 stroke=#111111/1.600000023841858
+            VECT 'Vector' 346,420 0x6 stroke=#111111/1.600000023841858
+            VECT 'Vector' 339,426 14x7 stroke=#111111/1.600000023841858
+      FRAM 'Carte de Combiné' 16,566 358x155 fill=#F3F3F3 paddeft=12 paddTop=12 iteming=8
+        FRAM 'Couverture du Combiné' 28,578 334x76 fill=IMAGE
+        TEXT 'Un matin au bord du Douro' 28,662 334x21 fill=#111111 «Un matin au bord du Douro» Inter 600 15/21 ls=0 al=L
+        TEXT 'Combiné · 5 parties' 28,691 334x18 fill=#666666 «Combiné · 5 parties» Inter 400 12/18 ls=0 al=L
+        INST 'Symbole Combiné · deux blocs liés' 334,578 24x24
+          FRAM 'Frame' 334,578 24x24
+            VECT 'Vector' 339,580 14x7 stroke=#111111/1.600000023841858
+            VECT 'Vector' 346,587 0x6 stroke=#111111/1.600000023841858
+            VECT 'Vector' 339,593 14x7 stroke=#111111/1.600000023841858
+  INST 'Navigation principale' 0,758 390x86 fill=#FAFAFA stroke=#E7E7E7/1
+    FRAM 'Destinations' 0,758 390x52
+      FRAM 'Accueil' 0,758 78x52 iteming=3
+        VECT 'Accueil' 28,764 22x22 stroke=#666666/1.600000023841858
+        TEXT 'Information' 20,789 38x15 fill=#666666 «Accueil» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,758 78x52 iteming=3
+        FRAM 'search' 106,764 22x22
+          VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#666666/1.600000023841858
+        TEXT 'Information' 95.5,789 43x15 fill=#666666 «Explorer» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,758 78x52 iteming=3
+        FRAM 'clapperboard' 184,764 22x22
+          VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#666666/1.600000023841858
+        TEXT 'Information' 180.5,789 29x15 fill=#666666 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,758 78x52 iteming=3
+        FRAM 'message-circle' 262,764 22x22
+          VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#666666/1.600000023841858
+        TEXT 'Information' 246.5,789 53x15 fill=#666666 «Messages» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,758 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#FFFFFF stroke=#111111/2 r=20
+          TEXT 'Information' 342.5,768 17x14 fill=#111111 «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337,790 28x15 fill=#111111 «Profil» Inter 600 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

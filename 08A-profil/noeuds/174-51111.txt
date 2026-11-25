@@ -1,0 +1,98 @@
+FRAM '96.4 — Filtre Communautés — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    INST 'Retour' 8,50 44x44
+      FRAM 'Retour' 8,50 44x44
+        FRAM 'arrow-left' 19,61 22x22
+          VECT 'Vector' 23.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 56,61.5 326x21 fill=#FFFFFF «Activité» Inter 600 17/20.6 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710
+    FRAM 'Actions d’activité' 0,100 390x44 paddeft=16
+      TEXT 'État de lecture' 16,114.5 76x15 fill=#A3A3A3 «Votre activité» Inter 400 12/14.5 ls=0 al=L
+      FRAM 'Commande de lecture' 236,100 138x44
+        TEXT 'Tout marquer comme lu' 236,114.5 138x15 fill=#FFFFFF «Tout marquer comme lu» Inter 600 12/14.5 ls=0 al=L
+    FRAM 'Filtres d’activité' 0,144 390x52 paddeft=16 paddTop=8 iteming=8
+      FRAM 'Filtre' 16,152 105x36 fill=#111111 r=16777200 paddeft=12
+        TEXT 'Libellé' 28,162.5 81x15 fill=#A3A3A3 «Abonnements» Inter 500 12/14.5 ls=0 al=L
+      FRAM 'Filtre' 129,152 78x36 fill=#111111 r=16777200 paddeft=12
+        TEXT 'Libellé' 141,162.5 54x15 fill=#A3A3A3 «Mentions» Inter 500 12/14.5 ls=0 al=L
+      FRAM 'Filtre' 215,152 108x36 fill=#FFFFFF r=16777200 paddeft=12
+        TEXT 'Libellé' 227,162.5 84x15 fill=#000000 «Communautés» Inter 500 12/14.5 ls=0 al=L
+    FRAM 'Groupe de notifications' 0,196 390x589
+      FRAM 'Période' 0,196 390x40 paddeft=16 paddTop=12
+        TEXT 'Information' 16,208 358x16 fill=#FFFFFF «Aujourd’hui» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Notification' 0,236 390x117 fill=#111111 paddeft=16 paddTop=8 iteming=12
+        FRAM 'Icône de notification' 16,244 44x44 fill=#111111 r=16777200
+          FRAM 'Commande' 26,254 24x24
+            FRAM 'users' 27,255 22x22
+              VECT 'Vector' 28.8,257.8 18.3x16.5 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Événement' 72,244 302x101 iteming=4
+          FRAM 'Description et état' 72,244 302x36 iteming=8
+            TEXT 'Description' 72,244 288x36 fill=#FFFFFF «Vous avez été ajouté au groupe Créateurs de Lomé.» Inter 400 13/18.2 ls=0 al=L
+            ELLI 'Non lu' 368,259 6x6 fill=#FFFFFF
+          TEXT 'Temps' 72,284 17x13 fill=#A3A3A3 «2 h» Inter 400 11/13.3 ls=0 al=L
+          INST 'Action' 72,301 302x44 fill=#111111 stroke=#262626/1 r=8 iteming=12
+            TEXT 'Libellé' 186.5,315 73x16 fill=#FFFFFF «Voir groupe» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Notification' 0,353 390x117 fill=#111111 paddeft=16 paddTop=8 iteming=12
+        FRAM 'Icône de notification' 16,361 44x44 fill=#111111 r=16777200
+          FRAM 'Commande' 26,371 24x24
+            FRAM 'users' 27,372 22x22
+              VECT 'Vector' 28.8,374.8 18.3x16.5 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Événement' 72,361 302x101 iteming=4
+          FRAM 'Description et état' 72,361 302x36 iteming=8
+            TEXT 'Description' 72,361 288x36 fill=#FFFFFF «Une invitation à rejoindre un groupe vous a été envoyée.» Inter 400 13/18.2 ls=0 al=L
+            ELLI 'Non lu' 368,376 6x6 fill=#FFFFFF
+          TEXT 'Temps' 72,401 17x13 fill=#A3A3A3 «4 h» Inter 400 11/13.3 ls=0 al=L
+          FRAM 'Décision en attente' 72,418 302x44 iteming=8
+            INST 'Accepter' 72,418 147x44 fill=#FFFFFF stroke=#FFFFFF/1 r=8 iteming=12
+              TEXT 'Libellé' 116.5,432 58x16 fill=#000000 «Accepter» Inter 600 13/15.7 ls=0 al=L
+            INST 'Refuser' 227,418 147x44 fill=#111111 stroke=#262626/1 r=8 iteming=12
+              TEXT 'Libellé' 276,432 49x16 fill=#FFFFFF «Refuser» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Notification' 0,470 390x99 fill=#111111 paddeft=16 paddTop=8 iteming=12
+        FRAM 'Icône de notification' 16,478 44x44 fill=#111111 r=16777200
+          FRAM 'Commande' 26,488 24x24
+            FRAM 'users' 27,489 22x22
+              VECT 'Vector' 28.8,491.8 18.3x16.5 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Événement' 72,478 302x83 iteming=4
+          FRAM 'Description et état' 72,478 302x18 iteming=8
+            TEXT 'Description' 72,478 288x18 fill=#FFFFFF «Votre demande d’adhésion a été acceptée.» Inter 400 13/18.2 ls=0 al=L
+            ELLI 'Non lu' 368,484 6x6 fill=#FFFFFF
+          TEXT 'Temps' 72,500 22x13 fill=#A3A3A3 «Hier» Inter 400 11/13.3 ls=0 al=L
+          INST 'Action' 72,517 302x44 fill=#111111 stroke=#262626/1 r=8 iteming=12
+            TEXT 'Libellé' 167.5,531 111x16 fill=#FFFFFF «Voir communauté» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Notification' 0,569 390x117 fill=#111111 paddeft=16 paddTop=8 iteming=12
+        FRAM 'Icône de notification' 16,577 44x44 fill=#111111 r=16777200
+          FRAM 'Commande' 26,587 24x24
+            FRAM 'pin' 27,588 22x22
+              VECT 'Vector' 31.6,589.8 12.8x18.3 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Événement' 72,577 246x101 iteming=4
+          FRAM 'Description et état' 72,577 246x36 iteming=8
+            TEXT 'Description' 72,577 232x36 fill=#FFFFFF «Une nouvelle publication a été épinglée.» Inter 400 13/18.2 ls=0 al=L
+            ELLI 'Non lu' 312,592 6x6 fill=#FFFFFF
+          TEXT 'Temps' 72,617 22x13 fill=#A3A3A3 «Hier» Inter 400 11/13.3 ls=0 al=L
+          INST 'Action' 72,634 246x44 fill=#111111 stroke=#262626/1 r=8 iteming=12
+            TEXT 'Libellé' 138.5,648 113x16 fill=#FFFFFF «Ouvrir publication» Inter 600 13/15.7 ls=0 al=L
+        RECT 'Aperçu du contenu' 330,577 44x56 fill=IMAGE r=4
+      FRAM 'Notification' 0,686 390x99 fill=#111111 paddeft=16 paddTop=8 iteming=12
+        FRAM 'Icône de notification' 16,694 44x44 fill=#111111 r=16777200
+          FRAM 'Commande' 26,704 24x24
+            FRAM 'circle-check' 27,705 22x22
+              VECT 'Vector' 28.8,706.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Événement' 72,694 246x83 iteming=4
+          FRAM 'Description et état' 72,694 246x18 iteming=8
+            TEXT 'Description' 72,694 232x18 fill=#FFFFFF «Votre publication a été approuvée.» Inter 400 13/18.2 ls=0 al=L
+            ELLI 'Non lu' 312,700 6x6 fill=#FFFFFF
+          TEXT 'Temps' 72,716 22x13 fill=#A3A3A3 «Hier» Inter 400 11/13.3 ls=0 al=L
+          INST 'Action' 72,733 246x44 fill=#111111 stroke=#262626/1 r=8 iteming=12
+            TEXT 'Libellé' 138.5,747 113x16 fill=#FFFFFF «Ouvrir publication» Inter 600 13/15.7 ls=0 al=L
+        RECT 'Aperçu du contenu' 330,694 44x56 fill=IMAGE r=4
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

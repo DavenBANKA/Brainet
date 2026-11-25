@@ -1,0 +1,30 @@
+FRAM '91.7 — Erreur — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    INST 'Retour' 8,50 44x44
+      FRAM 'Retour' 8,50 44x44
+        FRAM 'arrow-left' 19,61 22x22
+          VECT 'Vector' 23.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 56,61.5 326x21 fill=#111111 «Abonnés · 182» Inter 600 17/20.6 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710
+    FRAM 'Recherche' 0,100 390x108 paddeft=16 paddTop=16
+      FRAM 'Champ public' 16,116 358x76 iteming=4
+        INST 'Champ' 16,116 358x76 iteming=8
+          TEXT 'Libellé' 16,116 189x16 fill=#111111 «Rechercher parmi les abonnés» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 16,140 358x52 fill=#F3F3F3 stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 32,157 326x18 fill=#111111 «Rechercher» Inter 400 15/18.2 ls=0 al=L
+    FRAM 'État vide' 0,208 390x196 paddeft=24 paddTop=44 iteming=16
+      TEXT 'Impossible de charger la liste' 24,252 342x24 fill=#111111 «Impossible de charger la liste» Inter 600 18/24 ls=0 al=C
+      TEXT 'Vérifiez votre connexion et réessayez.' 24,292 342x20 fill=#666666 «Vérifiez votre connexion et réessayez.» Inter 400 14/20 ls=0 al=C
+      FRAM 'Réessayer' 24,328 342x44 fill=#F3F3F3 r=8
+        TEXT 'Réessayer' 36,340 318x20 fill=#111111 «Réessayer» Inter 600 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

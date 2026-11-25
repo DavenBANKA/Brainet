@@ -1,0 +1,93 @@
+FRAM '96.1 — Activité récente Tout — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    INST 'Retour' 8,50 44x44
+      FRAM 'Retour' 8,50 44x44
+        FRAM 'arrow-left' 19,61 22x22
+          VECT 'Vector' 23.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 56,61.5 326x21 fill=#111111 «Activité» Inter 600 17/20.6 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710
+    FRAM 'Actions d’activité' 0,100 390x44 paddeft=16
+      TEXT 'État de lecture' 16,114.5 76x15 fill=#666666 «Votre activité» Inter 400 12/14.5 ls=0 al=L
+      FRAM 'Commande de lecture' 236,100 138x44
+        TEXT 'Tout marquer comme lu' 236,114.5 138x15 fill=#111111 «Tout marquer comme lu» Inter 600 12/14.5 ls=0 al=L
+    FRAM 'Filtres d’activité' 0,144 390x52 paddeft=16 paddTop=8 iteming=8
+      FRAM 'Filtre' 16,152 50x36 fill=#111111 r=16777200 paddeft=12
+        TEXT 'Libellé' 28,162.5 26x15 fill=#FFFFFF «Tout» Inter 500 12/14.5 ls=0 al=L
+      FRAM 'Filtre' 74,152 93x36 fill=#F3F3F3 r=16777200 paddeft=12
+        TEXT 'Libellé' 86,162.5 69x15 fill=#666666 «Interactions» Inter 500 12/14.5 ls=0 al=L
+      FRAM 'Filtre' 175,152 105x36 fill=#F3F3F3 r=16777200 paddeft=12
+        TEXT 'Libellé' 187,162.5 81x15 fill=#666666 «Abonnements» Inter 500 12/14.5 ls=0 al=L
+    FRAM 'Groupe de notifications' 0,196 390x570
+      FRAM 'Période' 0,196 390x40 paddeft=16 paddTop=12
+        TEXT 'Information' 16,208 358x16 fill=#111111 «Aujourd’hui» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Notification' 0,236 390x116 fill=#FFFFFF paddeft=16 paddTop=8 iteming=12
+        INST 'Avatar' 16,244 44x44 iteming=12
+          FRAM 'Avatar' 16,244 44x44 fill=#F3F3F3 stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 27.5,258 21x16 fill=#111111 «AM» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Événement' 72,244 246x100 iteming=4
+          FRAM 'Description et état' 72,244 246x18 iteming=8
+            TEXT 'Description' 72,244 232x18 fill=#111111 «Ama a aimé votre publication.» Inter 400 13/18.2 ls=0 al=L
+            ELLI 'Non lu' 312,250 6x6 fill=#111111
+          TEXT 'Badge' 72,266 114x13 fill=#666666 «✓ Badge Brainet actif» Inter 600 11/13.3 ls=0 al=L
+          TEXT 'Temps' 72,283 29x13 fill=#666666 «2 min» Inter 400 11/13.3 ls=0 al=L
+          INST 'Action' 72,300 246x44 fill=#F3F3F3 stroke=#E7E7E7/1 r=8 iteming=12
+            TEXT 'Libellé' 138.5,314 113x16 fill=#111111 «Ouvrir publication» Inter 600 13/15.7 ls=0 al=L
+        RECT 'Aperçu du contenu' 330,244 44x56 fill=IMAGE r=4
+      FRAM 'Notification' 0,352 390x99 fill=#FFFFFF paddeft=16 paddTop=8 iteming=12
+        INST 'Avatar' 16,360 44x44 iteming=12
+          FRAM 'Avatar' 16,360 44x44 fill=#F3F3F3 stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 28.5,374 19x16 fill=#111111 «KO» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Événement' 72,360 246x83 iteming=4
+          FRAM 'Description et état' 72,360 246x18 iteming=8
+            TEXT 'Description' 72,360 232x18 fill=#111111 «Koffi a commenté votre Reel.» Inter 400 13/18.2 ls=0 al=L
+            ELLI 'Non lu' 312,366 6x6 fill=#111111
+          TEXT 'Temps' 72,382 29x13 fill=#666666 «8 min» Inter 400 11/13.3 ls=0 al=L
+          INST 'Action' 72,399 246x44 fill=#F3F3F3 stroke=#E7E7E7/1 r=8 iteming=12
+            TEXT 'Libellé' 139,413 112x16 fill=#111111 «Voir commentaire» Inter 600 13/15.7 ls=0 al=L
+        RECT 'Aperçu du contenu' 330,360 44x56 fill=IMAGE r=4
+      FRAM 'Notification' 0,451 390x99 fill=#FFFFFF paddeft=16 paddTop=8 iteming=12
+        INST 'Avatar' 16,459 44x44 iteming=12
+          FRAM 'Avatar' 16,459 44x44 fill=#F3F3F3 stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 29.5,473 17x16 fill=#111111 «SE» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Événement' 72,459 302x83 iteming=4
+          FRAM 'Description et état' 72,459 302x18 iteming=8
+            TEXT 'Description' 72,459 288x18 fill=#111111 «Sena a répondu à votre commentaire.» Inter 400 13/18.2 ls=0 al=L
+            ELLI 'Non lu' 368,465 6x6 fill=#111111
+          TEXT 'Temps' 72,481 34x13 fill=#666666 «12 min» Inter 400 11/13.3 ls=0 al=L
+          INST 'Action' 72,498 302x44 fill=#F3F3F3 stroke=#E7E7E7/1 r=8 iteming=12
+            TEXT 'Libellé' 167,512 112x16 fill=#111111 «Voir commentaire» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Notification' 0,550 390x99 fill=#FFFFFF paddeft=16 paddTop=8 iteming=12
+        INST 'Avatar' 16,558 44x44 iteming=12
+          FRAM 'Avatar' 16,558 44x44 fill=#F3F3F3 stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 29,572 18x16 fill=#111111 «YA» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Événement' 72,558 246x83 iteming=4
+          FRAM 'Description et état' 72,558 246x18 iteming=8
+            TEXT 'Description' 72,558 232x18 fill=#111111 «Yao a republié votre publication.» Inter 400 13/18.2 ls=0 al=L
+            ELLI 'Non lu' 312,564 6x6 fill=#111111
+          TEXT 'Temps' 72,580 36x13 fill=#666666 «25 min» Inter 400 11/13.3 ls=0 al=L
+          INST 'Action' 72,597 246x44 fill=#F3F3F3 stroke=#E7E7E7/1 r=8 iteming=12
+            TEXT 'Libellé' 138.5,611 113x16 fill=#111111 «Ouvrir publication» Inter 600 13/15.7 ls=0 al=L
+        RECT 'Aperçu du contenu' 330,558 44x56 fill=IMAGE r=4
+      FRAM 'Notification' 0,649 390x117 fill=#FFFFFF paddeft=16 paddTop=8 iteming=12
+        INST 'Avatar' 16,657 44x44 iteming=12
+          FRAM 'Avatar' 16,657 44x44 fill=#F3F3F3 stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 29,671 18x16 fill=#111111 «AB» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Événement' 72,657 246x101 iteming=4
+          FRAM 'Description et état' 72,657 246x36 iteming=8
+            TEXT 'Description' 72,657 232x36 fill=#111111 «Abla a aimé une partie de votre Combiné.» Inter 400 13/18.2 ls=0 al=L
+            ELLI 'Non lu' 312,672 6x6 fill=#111111
+          TEXT 'Temps' 72,697 36x13 fill=#666666 «46 min» Inter 400 11/13.3 ls=0 al=L
+          INST 'Action' 72,714 246x44 fill=#F3F3F3 stroke=#E7E7E7/1 r=8 iteming=12
+            TEXT 'Libellé' 145.5,728 99x16 fill=#111111 «Ouvrir Combiné» Inter 600 13/15.7 ls=0 al=L
+        RECT 'Aperçu du contenu' 330,657 44x56 fill=IMAGE r=4
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

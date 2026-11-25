@@ -1,0 +1,26 @@
+FRAM '93.12 — Recadrage avatar — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    TEXT 'Annuler' 8,64 48x16 fill=#111111 «Annuler» Inter 400 13/15.7 ls=0 al=L
+    TEXT 'Titre' 60,61.5 253x21 fill=#111111 «Modifier le profil» Inter 600 17/20.6 ls=0 al=L
+    TEXT 'Enregistrer' 317,64.5 65x15 fill=#111111 «Enregistrer» Inter 600 12/14.5 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710
+    FRAM 'Recadrage de l’avatar' 0,100 390x604 paddeft=24 paddTop=24 iteming=24
+      ELLI 'Ellipse' 65,124 260x260 fill=#F3F3F3
+      TEXT 'CM' 75,408 240x70 fill=#111111 «CM» Inter 600 64/70 ls=0 al=C
+      TEXT 'Déplacez la photo pour la repositionner.' 24,502 342x20 fill=#666666 «Déplacez la photo pour la repositionner.» Inter 400 14/20 ls=0 al=L
+      TEXT 'Zoom ━━━━━●━━━━━' 24,546 342x22 fill=#111111 «Zoom   ━━━━━●━━━━━» Inter 400 16/22 ls=0 al=L
+      FRAM 'Rotation 90°' 24,592 342x44 fill=#F3F3F3 r=8
+        TEXT 'Rotation 90°' 36,604 318x20 fill=#111111 «Rotation 90°» Inter 600 14/20 ls=0 al=C
+      FRAM 'Valider' 24,660 342x44 fill=#F3F3F3 r=8
+        TEXT 'Valider' 36,672 318x20 fill=#111111 «Valider» Inter 600 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

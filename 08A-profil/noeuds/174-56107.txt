@@ -1,0 +1,31 @@
+FRAM '95.5 — Paramètres Erreur — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 paddeft=8 iteming=4
+    INST 'Retour' 8,50 44x44
+      FRAM 'Retour' 8,50 44x44
+        FRAM 'arrow-left' 19,61 22x22
+          VECT 'Vector' 23.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 56,61.5 326x21 fill=#111111 «Paramètres» Inter 600 17/20.6 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710
+    FRAM 'État d'erreur' -8,274.5 406x361 paddeft=32 paddTop=32 iteming=24
+      FRAM 'Icône erreur' 163,306.5 64x64 fill=#FFFFFF r=32
+        FRAM 'wifi-off' 181,324.5 28x28
+          VECT 'Vector' 183.3,326.8 23.3x23.3 stroke=#B42318/1.600000023841858
+      FRAM 'Textes d'erreur' 24,394.5 342x69 iteming=8
+        TEXT 'Titre erreur' 24,394.5 342x21 fill=#111111 «Impossible de charger» Inter 600 17/20.6 ls=0 al=C
+        TEXT 'Description erreur' 24,423.5 342x40 fill=#666666 «Une erreur est survenue lors du chargement de vos paramètres. Vérifiez votre connexion et » Inter 400 14/20.3 ls=0 al=C
+      FRAM 'Actions' 24,487.5 342x116 iteming=12
+        INST 'Réessayer' 24,487.5 342x52 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+          TEXT 'Libellé' 157,504.5 76x18 fill=#FFFFFF «Réessayer» Inter 600 15/18.2 ls=0 al=L
+        INST 'Retour au profil' 24,551.5 342x52 fill=#F3F3F3 stroke=#E7E7E7/1 r=12 iteming=12
+          TEXT 'Libellé' 139,568.5 112x18 fill=#111111 «Retour au profil» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d'accueil' 128,824.5 134x5 fill=#111111 r=16777200

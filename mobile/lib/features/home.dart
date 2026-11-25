@@ -19,33 +19,64 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int tab = 0, revision = 0;
+
+  Future<void> _showBrainetMenu(BuildContext context) async {
+    final width = MediaQuery.sizeOf(context).width;
+    final top = MediaQuery.paddingOf(context).top + 56;
+    final destination = await showMenu<int>(
+      context: context,
+      position: RelativeRect.fromLTRB(width / 2 - 90, top, width / 2 - 90, 0),
+      items: const [
+        PopupMenuItem(value: 0, child: Text('Favoris')),
+        PopupMenuItem(value: 1, child: Text('Badge Brainet')),
+      ],
+    );
+    if (!context.mounted || destination == null) return;
+    await openScreen(
+      context,
+      destination == 0 ? const FavoritesScreen() : const SettingsScreen(),
+    );
+  }
+
+  Future<void> _showFeedInformation(BuildContext context) async {
+    final openHelp = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('À propos de Brainet'),
+        content: const Text(
+          'Partagez vos publications, Moments, Reels et Combinés, '
+          'et créez des liens avec les personnes qui vous inspirent.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Aide'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Fermer'),
+          ),
+        ],
+      ),
+    );
+    if (openHelp == true && context.mounted) {
+      await openScreen(context, const ContactScreen());
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: tab == 0
-        ? AppBar(
-            leading: IconButton(
-              tooltip: 'Créer',
-              icon: const FigmaIcon('imgCreer'),
-              onPressed: () async {
-                await openScreen(context, const CreateScreen());
-                if (mounted) setState(() => revision++);
-              },
-            ),
-            title: const Brand(),
-            centerTitle: true,
-            actions: [
-              IconButton(
-                tooltip: 'Notifications',
-                onPressed: () =>
-                    openScreen(context, const NotificationsScreen()),
-                icon: const FigmaIcon('imgBell'),
-              ),
-              IconButton(
-                tooltip: 'Paramètres',
-                onPressed: () => openScreen(context, const SettingsScreen()),
-                icon: const FigmaIcon('imgSettings'),
-              ),
-            ],
+        ? FeedHeader(
+            onCreate: () async {
+              await openScreen(context, const CreateScreen());
+              if (mounted) setState(() => revision++);
+            },
+            onBrainet: () => _showBrainetMenu(context),
+            onNotifications: () =>
+                openScreen(context, const NotificationsScreen()),
+            onSettings: () => openScreen(context, const SettingsScreen()),
+            onInformation: () => _showFeedInformation(context),
           )
         : null,
     body: KeyedSubtree(

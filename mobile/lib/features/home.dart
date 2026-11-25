@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/session.dart';
+import '../ui/social_chrome.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'media.dart';
@@ -57,68 +58,13 @@ class _HomeScreenState extends State<HomeScreen> {
         _ => const ProfileScreen(embedded: true),
       },
     ),
-    bottomNavigationBar: SafeArea(
-      top: false,
-      child: Container(
-        height: 58,
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: Theme.of(context).dividerColor),
-          ),
-        ),
-        child: Row(
-          children: List.generate(
-            5,
-            (i) => Expanded(
-              child: Semantics(
-                selected: i == tab,
-                button: true,
-                label: [
-                  'Accueil',
-                  'Explorer',
-                  'Reels',
-                  'Messages',
-                  'Profil',
-                ][i],
-                child: InkWell(
-                  onTap: () => setState(() => tab = i),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (i == 4)
-                        Avatar(
-                          name: SessionScope.of(context).name,
-                          url: SessionScope.of(context).user?['avatar_url'],
-                          radius: 12,
-                        )
-                      else
-                        FigmaIcon(
-                          [
-                            'imgAccueil',
-                            'imgSearch',
-                            'imgClapperboard',
-                            'imgMessageCircle',
-                          ][i],
-                          color: i == tab ? null : const Color(0xff737373),
-                        ),
-                      const SizedBox(height: 4),
-                      Container(
-                        width: 4,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: i == tab
-                              ? Theme.of(context).colorScheme.onSurface
-                              : Colors.transparent,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+    bottomNavigationBar: SocialNavigationBar(
+      selected: SocialDestination.values[tab],
+      onSelected: (destination) => setState(() => tab = destination.index),
+      profileAvatar: Avatar(
+        name: SessionScope.of(context).name,
+        url: SessionScope.of(context).user?['avatar_url'],
+        radius: 12,
       ),
     ),
   );

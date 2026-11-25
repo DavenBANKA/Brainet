@@ -359,7 +359,19 @@ class ChampBrainet extends StatelessWidget {
         style: style,
         cursorColor: c.texte,
         cursorHeight: 18,
-        decoration: InputDecoration.collapsed(hintText: indication, hintStyle: style),
+        decoration: InputDecoration(
+          isCollapsed: true,
+          filled: false,
+          contentPadding: EdgeInsets.zero,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          hintText: indication,
+          hintStyle: style,
+        ),
       );
       if (prefixe != null) {
         saisie = Row(children: [Text(prefixe!, style: style), Expanded(child: saisie)]);

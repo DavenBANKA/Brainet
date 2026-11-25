@@ -424,15 +424,22 @@ class _ParrainageScreenState extends State<ParrainageScreen> {
       onRetour: widget.onRetour,
       contenu: [
         const Introduction('Vous avez été invité ?', description: 'Ajoutez le code de la personne qui vous a fait découvrir Brainet.'),
-        ChampBrainet(
-          libelle: 'Code de parrainage',
-          controller: champ,
-          majuscules: true,
-          erreur: erreur,
-          onChanged: (_) => setState(() {
-            depuisLien = false;
-            if (etat != EtatParrainage.validation) etat = EtatParrainage.saisie;
-          }),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: espaces(12, [
+            ChampBrainet(
+              libelle: 'Code de parrainage',
+              controller: champ,
+              majuscules: true,
+              erreur: erreur,
+              onChanged: (_) => setState(() {
+                depuisLien = false;
+                if (etat != EtatParrainage.validation) etat = EtatParrainage.saisie;
+              }),
+            ),
+            // Emplacement de la note « Code d'exemple pour cette maquette » du Figma.
+            if (champ.text.trim().isNotEmpty) const Aide('Le code figure dans votre lien ou message d’invitation.'),
+          ]),
         ),
         if (depuisLien && etat == EtatParrainage.saisie) const AlerteBrainet('Un code a été trouvé dans votre lien d’invitation.'),
         if (depuisLien && etat == EtatParrainage.saisie) const Aide('Confirmez ce code pour enregistrer votre invitation. Aucun parrain n’est attribué avant votre validation.'),

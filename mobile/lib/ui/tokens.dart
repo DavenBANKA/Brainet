@@ -121,13 +121,16 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
 /// Styles de texte du Figma (« Brainet/Typographie/… »). Police Inter 4
 /// variable (opsz 14, comme dans Figma) : la graisse passe par l'axe `wght`.
 /// La couleur est appliquée par l'écran (BrainetColors), pas ici.
-/// `height: null` = interligne « auto » de Figma (métriques d'Inter, ≈ 1,21).
+/// `height: null` = interligne « auto » de Figma (métriques typo d'Inter, 1,21 ;
+/// les métriques « win » du fichier ont été alignées sur celles-ci).
 abstract final class BrainetText {
   static const _f = 'Inter';
   static TextStyle _s(double size, int weight, {double? height, double spacing = 0}) => TextStyle(
         fontFamily: _f,
         fontSize: size,
-        fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+        // Graisse uniquement par l'axe wght : un fontWeight > 400 ajouterait un
+        // gras synthétique par-dessus la variation.
+        fontWeight: FontWeight.w400,
         fontVariations: [FontVariation.weight(weight.toDouble())],
         height: height,
         letterSpacing: spacing,

@@ -7,7 +7,7 @@ publication complète écrasée à 127 × 128 (photo de 64 en haut, puis des bou
 coupés). Défaut du Figma : l'app affiche une vraie tuile (photo pleine) et la zone n'est pas mesurée.
 Généré automatiquement depuis `json/*.json.gz` (nœuds FRAME « Tuile de publication » contenant l'instance).
 
-Bouton de suivi de 89.4 « Suivi » (268-59538, 268-59643) et 89.5 « Demande en attente » (268-59748, 268-59818) :
+Bouton de suivi de 89.4 « Suivi » (268-59538, 268-59643) et 89.5 « Demande en attente » (268-59748, 268-59818), ainsi que 89.7 « Suivi mutuel » (268-60100, 268-60206) :
 le cadre garde « Suivre » / « Demander ». Le design system (Brainet/Recherche/Résultat personne, 112:10423 et
 112:10431) définit « Abonné » / « Demandé » en bouton surface ; l'app suit le design system, la zone du bouton
 n'est pas mesurée.

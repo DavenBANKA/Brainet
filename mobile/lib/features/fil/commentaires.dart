@@ -236,8 +236,10 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
         child: Material(
           type: MaterialType.transparency,
           child: Container(
-            decoration: BoxDecoration(
-              color: c.surface,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(color: c.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
+            // Trait intérieur (Figma) : ne décale pas le contenu.
+            foregroundDecoration: BoxDecoration(
               border: Border(top: BorderSide(color: c.bordure)),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
             ),
@@ -330,7 +332,8 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
     final actif = saisie.text.trim().isNotEmpty && !envoiEnCours;
     return Container(
       padding: EdgeInsets.fromLTRB(12, 10, 12, 10 + bas),
-      decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.bordure))),
+      decoration: BoxDecoration(color: c.surface),
+      foregroundDecoration: BoxDecoration(border: Border(top: BorderSide(color: c.bordure))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         SizedBox(
           height: 52,
@@ -379,7 +382,7 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
             height: 17,
             child: Row(children: [
               Expanded(child: Text('Échec d’envoi. Texte conservé.', style: BrainetText.onglet11.copyWith(color: c.texteSecondaire))),
-              Touche(libelle: 'Réessayer l’envoi', onTap: envoyer, child: Text('Réessayer', style: BrainetText.semi12.copyWith(color: c.texte))),
+              _Lien('Réessayer l’envoi', envoyer, Text('Réessayer', style: BrainetText.semi12.copyWith(color: c.texte))),
             ]),
           ),
         ],
@@ -411,7 +414,7 @@ class LigneCommentaire extends StatelessWidget {
             Text(meta, style: BrainetText.onglet11.copyWith(color: c.texteSecondaire)),
             if (!k.envoi) ...[
               const SizedBox(height: 4),
-              Touche(libelle: 'Répondre à @${k.pseudo}', onTap: onRepondre, child: Text('Répondre', style: BrainetText.onglet11Actif.copyWith(color: c.texteSecondaire))),
+              _Lien('Répondre à @${k.pseudo}', onRepondre, Text('Répondre', style: BrainetText.onglet11Actif.copyWith(color: c.texteSecondaire))),
             ],
           ]),
         ),
@@ -424,4 +427,19 @@ class LigneCommentaire extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Lien texte (pas de boîte de 44 : la ligne garde la hauteur du Figma).
+class _Lien extends StatelessWidget {
+  const _Lien(this.libelle, this.onTap, this.child);
+  final String libelle;
+  final VoidCallback? onTap;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: libelle,
+        excludeSemantics: true,
+        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: child),
+      );
 }

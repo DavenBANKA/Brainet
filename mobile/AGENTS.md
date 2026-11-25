@@ -3,6 +3,7 @@
 > À lire **en entier** avant toute modification. Il décrit exactement comment le
 > travail a été fait jusqu'ici (parcours « 02 — Authentification » terminé et
 > validé) et comment continuer page par page au même niveau d'exigence.
+> **Étapes pas à pas : `ETAPES.md`. Avancement : `SUIVI.md` (à mettre à jour après chaque étape).**
 > Répondre à Daven en **français**, court, concret, sans jargon inutile.
 
 ---

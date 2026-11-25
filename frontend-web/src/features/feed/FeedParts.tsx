@@ -382,13 +382,17 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
             <VideoControls elapsed={146} time="00:18 / 01:24" />
           </>
         ) : live && live.raw.media_type === 'combined' ? (
-          <Link to={`/combine/lecture?id=${live.id}`} className="bn-post-combined" aria-label={`Lire le Combiné ${parseCombined(live)?.title || ''}`}>
-            {live.media ? <img src={live.media.src} alt="" loading="lazy" /> : null}
-            <span className="bn-post-combined__text">
-              <p className="bn-post-combined__kicker">COMBINÉ · {parseCombined(live)?.parts.length ?? 0} PARTIES</p>
-              <p className="bn-post-combined__title">{parseCombined(live)?.title || live.text}</p>
-              <span className="bn-post-combined__cta">Lire le Combiné</span>
+          <Link to={`/combine/lecture?id=${live.id}`} className="bn-post-combined-wrap" aria-label={`Lire le Combiné ${parseCombined(live)?.title || ''}`}>
+            <span className="bn-post-combined">
+              {live.media ? <img src={live.media.src} alt="" loading="lazy" /> : null}
+              <span className="bn-post-combined__count" aria-hidden="true">1/{(parseCombined(live)?.parts.length ?? 0) + 1}</span>
+              <span className="bn-post-combined__text">
+                <p className="bn-post-combined__kicker">COMBINÉ · {parseCombined(live)?.parts.length ?? 0} PARTIES</p>
+                <p className="bn-post-combined__title">{parseCombined(live)?.title || live.text}</p>
+                <span className="bn-post-combined__cta">Faites défiler →</span>
+              </span>
             </span>
+            <span className="bn-post-combined__dots" aria-hidden="true">{Array.from({ length: (parseCombined(live)?.parts.length ?? 0) + 1 }, (_, k) => <i key={k} className={k === 0 ? 'is-on' : ''} />)}</span>
           </Link>
         ) : post.media && live?.mediaKind === 'video' ? (
           <div className="bn-post__media">

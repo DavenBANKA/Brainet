@@ -5,16 +5,16 @@
 
 ## Où on en est
 
-- **Page en cours :** 03A Fil & interactions (pas commencée)
+- **Page en cours :** 03A Fil & interactions (inventaire des cadres recensé)
 - **Dernière CI verte :** 45613575771 (25/11/2026) — 66 tests OK, APK construit
-- **Prochaine action :** étape B1 (inventaire) de la page 03A
+- **Prochaine action :** terminer B1 en relisant les planches de référence par section, puis passer aux composants communs (B2)
 
 ## Pages
 
 | Page | Écrans | État | Date | Écart moyen |
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
-| 03A Fil & interactions | 66 | ⏳ à faire | | |
+| 03A Fil & interactions | 66 | Inventaire en cours | | |
 | 08A Profil & activité | 300 | à faire | | |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
@@ -39,7 +39,97 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 
 ## 03A Fil & interactions — détail
 
-_(Étape B1 : remplir ici la liste des écrans par section, une case par id Figma.)_
+66 cadres Figma de 390 × 844. Chaque case correspond à un écran ou état à valider en CI.
+
+### 13 — Fil d’actualité (15)
+
+- [ ] `91:1194` — Fil d'actualité
+- [ ] `91:1301` — Chargement
+- [ ] `91:1383` — Fil vide
+- [ ] `91:1459` — Erreur
+- [ ] `91:1540` — Création ouverte
+- [ ] `91:1660` — Publication enregistrée
+- [ ] `97:13854` — Informations ouvertes
+- [ ] `97:14018` — Republier
+- [ ] `97:14176` — Publication republiée
+- [ ] `97:14361` — J'aime actif
+- [ ] `93:6276` — Fil d'actualité — Clair
+- [ ] `97:14687` — Informations ouvertes — Clair
+- [ ] `97:14851` — Republier — Clair
+- [ ] `97:15009` — Publication republiée — Clair
+- [ ] `97:15194` — J'aime actif — Clair
+
+### 14 — Menu Brainet (2)
+
+- [ ] `91:1772` — Menu Brainet
+- [ ] `93:6344` — Menu Brainet — Clair
+
+### 15 — Formats de publication (12)
+
+- [ ] `91:1886` — Publication photo
+- [ ] `91:1966` — Publication texte
+- [ ] `91:2047` — Publication carrousel
+- [ ] `91:2137` — Publication vidéo
+- [ ] `91:2224` — Publication combiné
+- [ ] `91:2310` — Publication vidéo chargement
+- [ ] `91:2394` — Publication vidéo indisponible
+- [ ] `97:14539` — Publication avec badge officiel
+- [ ] `93:6430` — Publication photo — Clair
+- [ ] `97:15372` — Publication avec badge officiel — Clair
+- [ ] `336:103708` — Options du post ouvertes — Sombre
+- [ ] `336:103858` — Options du post ouvertes — Clair
+
+### 16 — Visionneuse photo et lecteur vidéo (9)
+
+- [ ] `91:2478` — Visionneuse photo
+- [ ] `91:2572` — Lecteur vidéo
+- [ ] `91:2516` — Photo zoomée
+- [ ] `91:2607` — Vidéo terminée
+- [ ] `91:2554` — Commandes masquées
+- [ ] `91:2642` — Chargement
+- [ ] `91:2676` — Média indisponible
+- [ ] `93:6481` — Visionneuse photo — Clair
+- [ ] `93:6520` — Lecteur vidéo — Clair
+
+### 17 — Détail de publication (4)
+
+- [ ] `91:2701` — Détail de publication
+- [ ] `91:2782` — Détail du Combiné
+- [ ] `91:2867` — Publication indisponible
+- [ ] `93:6555` — Détail de publication — Clair
+
+### 18 — Commentaires (7)
+
+- [ ] `91:2912` — Commentaires — Partiel
+- [ ] `91:3036` — Commentaires — Développé
+- [ ] `91:3150` — Commentaires — Clavier ouvert
+- [ ] `91:3317` — Commentaires — Envoi en cours
+- [ ] `91:3441` — Commentaires — Échec d’envoi
+- [ ] `91:3563` — Commentaires — Aucun commentaire
+- [ ] `93:6619` — Commentaires — Partiel — Clair
+
+### 19 — Réponses aux commentaires (6)
+
+- [ ] `91:3642` — Réponses aux commentaires
+- [ ] `91:3760` — Réponse en rédaction
+- [ ] `91:3934` — Chargement des réponses
+- [ ] `91:4025` — Aucune réponse
+- [ ] `91:4115` — Échec de chargement
+- [ ] `93:6734` — Réponses aux commentaires — Clair
+
+### 20 — Partage de publication (11)
+
+- [ ] `91:4207` — Partage — Aucun destinataire
+- [ ] `91:4315` — Partage — Plusieurs destinataires
+- [ ] `91:4426` — Partage — Recherche avec résultats
+- [ ] `91:4518` — Partage — Aucun résultat
+- [ ] `91:4604` — Partage — Envoi en cours
+- [ ] `91:4716` — Partage — Partage envoyé
+- [ ] `91:4829` — Partage — Échec d’envoi
+- [ ] `91:4942` — Partage — Lien copié
+- [ ] `91:5052` — Partage — Accès limité
+- [ ] `91:5159` — Feuille de partage native — Référence
+- [ ] `93:6842` — Partage — Aucun destinataire — Clair
 
 ## Points ouverts (à décider par Daven)
 
@@ -50,3 +140,4 @@ _(Étape B1 : remplir ici la liste des écrans par section, une case par id Figm
 ## Journal
 
 - 25/11/2026 — Page 02 terminée (39 écrans), guide `AGENTS.md`, feuille de route `ETAPES.md`, export Figma complet sur `figma-exports`.
+- 25/11/2026 — 03A : 66 cadres recensés depuis `figma-exports/03A-fil/index.json`.

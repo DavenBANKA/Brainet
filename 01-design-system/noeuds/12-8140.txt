@@ -1,0 +1,4 @@
+COMP 'Brainet/En-tête/Retour' 0,0 390x56 paddeft=16
+  FRAM 'Retour' 16,6 44x44
+    FRAM 'arrow-left' 27,17 22x22
+      VECT 'Vector' 31.6,21.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858

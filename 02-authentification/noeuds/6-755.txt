@@ -1,0 +1,59 @@
+FRAM '04 — Inscription' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-32 103x30 fill=#A3A3A3 «04 / INSCRIPTION» Inter 500 12/14.5 ls=1.5 al=L
+  FRAM 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'Navigation' 0,44 390x56 paddeft=16
+    FRAM 'Retour' 16,50 44x44
+      FRAM 'arrow-left' 27,61 22x22
+        VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.7000000476837158
+  FRAM 'Création du compte' 0,100 390x682 paddeft=24 paddTop=12 iteming=24
+    FRAM 'Introduction' 24,112 342x70 iteming=12
+      TEXT 'Titre' 24,112 342x35 fill=#FFFFFF «Rejoignez Brainet» Inter 600 30/34.8 ls=-0.8 al=L
+      TEXT 'Description' 24,159 342x23 fill=#A3A3A3 «Vos premières connexions commencent ici.» Inter 400 15/22.5 ls=0 al=L
+    FRAM 'Formulaire d’inscription' 24,206 342x256 iteming=14
+      INST 'Champ texte — Adresse e-mail' 24,206 342x76 iteming=8
+        TEXT 'Libellé' 24,206 94x16 fill=#FFFFFF «Adresse e-mail» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 24,230 342x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 40,247 310x18 fill=#A3A3A3 «vous@exemple.fr» Inter 400 15/18.2 ls=0 al=L
+      INST 'Champ mot de passe — Mot de passe' 24,296 342x76 iteming=8
+        TEXT 'Libellé' 24,296 84x16 fill=#FFFFFF «Mot de passe» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 24,320 342x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 40,337 270x18 fill=#A3A3A3 «Créez un mot de passe» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Accessoire du champ' 318,324 44x44
+            FRAM 'eye' 330,336 20x20
+              VECT 'Vector' 331.7,340.2 16.7x11.7 stroke=#A3A3A3/1.600000023841858
+      INST 'Champ mot de passe — Confirmation du mot' 24,386 342x76 iteming=8
+        TEXT 'Libellé' 24,386 188x16 fill=#FFFFFF «Confirmation du mot de passe» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 24,410 342x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 40,427 270x18 fill=#A3A3A3 «Confirmez votre mot de passe» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Accessoire du champ' 318,414 44x44
+            FRAM 'eye' 330,426 20x20
+              VECT 'Vector' 331.7,430.2 16.7x11.7 stroke=#A3A3A3/1.600000023841858
+    FRAM 'Parrainage et consentement' 24,486 342x100 iteming=12
+      INST 'Parrainage — fermé' 24,486 342x44 iteming=12
+        TEXT 'Option de parrainage' 24,500 342x16 fill=#A3A3A3 «Vous avez un code de parrainage ?» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Acceptation des conditions' 24,542 342x44 iteming=8
+        FRAM 'Case de consentement' 24,542 44x44
+          RECT 'Case non cochée' 24,554 20x20 fill=#111111 stroke=#262626/1 r=4
+        TEXT 'Conditions et confidentialité' 76,546 290x36 fill=#A3A3A3 «J’accepte les Conditions d’utilisation et la Politique de confidentialité.» Inter 400 11/17.6 ls=0 al=L
+    FRAM 'Actions d’inscription' 24,610 342x172 iteming=12
+      INST 'Bouton principal — Créer mon compte' 24,610 342x52 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+        TEXT 'Libellé' 127.5,627 135x18 fill=#000000 «Créer mon compte» Inter 600 15/18.2 ls=0 al=L
+      INST 'Bouton Google — Continuer avec Google' 24,674 342x52 fill=#000000 stroke=#262626/1 r=12 iteming=12
+        FRAM 'Identité Google' 96,690 20x20
+          VECT 'Segment Google bleu' 106,698.2 9.6x9.4 fill=#4285F4
+          VECT 'Segment Google vert' 97.1,701.9 15.6x8.1 fill=#34A853
+          VECT 'Segment Google jaune' 96,695.5 4.4x9.0 fill=#FBBC05
+          VECT 'Segment Google rouge' 97.1,690 15.6x8.1 fill=#EA4335
+        TEXT 'Libellé' 128,691 166x18 fill=#FFFFFF «Continuer avec Google» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Autre accès' 24,738 342x44
+        TEXT 'Lien de compte' 112,752 166x16 fill=#A3A3A3 «Déjà inscrit ? Se connecter» Inter 400 13/15.7 ls=0 al=L
+  FRAM 'Zone de sécurité inférieure' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

@@ -1,0 +1,123 @@
+FRAM '20 — Partage — Partage envoyé' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  INST 'Navigation inférieure' 0,758 390x86 fill=#000000 stroke=#262626/1
+    FRAM 'Destinations' 0,758 390x52
+      FRAM 'Accueil' 0,758 78x52 iteming=3
+        VECT 'Accueil' 28,764 22x22 fill=#FFFFFF stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 19,789 40x15 fill=#FFFFFF «Accueil» Inter 600 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,758 78x52 iteming=3
+        FRAM 'search' 106,764 22x22
+          VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 95.5,789 43x15 fill=#A3A3A3 «Explorer» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,758 78x52 iteming=3
+        FRAM 'clapperboard' 184,764 22x22
+          VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 180.5,789 29x15 fill=#A3A3A3 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,758 78x52 iteming=3
+        FRAM 'message-circle' 262,764 22x22
+          VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 246.5,789 53x15 fill=#A3A3A3 «Messages» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,758 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#111111 stroke=#FFFFFF/1.600000023841858 r=16777200
+          TEXT 'Information' 342.5,768 17x14 fill=#FFFFFF «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337,790 28x15 fill=#FFFFFF «Profil» Inter 600 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200
+  FRAM 'Fil derrière le panneau' 0,44 390x714
+    INST 'En-tête du fil' 0,44 390x56
+      FRAM 'Créer' 0,50 44x44
+        VECT 'Créer' 11,61 22x22 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Logo Brainet — centre' 145,50 100x44 iteming=4
+        FRAM 'Logo Brainet — selon le thème' 168,52 54x40
+          RECT 'Symbole Brainet — sombre' 168,52 54x40 fill=IMAGE
+      FRAM 'Actions du fil' 258,50 132x44
+        FRAM 'Notifications' 258,50 44x44
+          FRAM 'bell' 269,61 22x22
+            VECT 'Vector' 271.8,62.8 16.5x18.3 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Paramètres' 302,50 44x44
+          FRAM 'settings' 313,61 22x22
+            VECT 'Vector' 315.8,62.9 16.4x18.3 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Informations' 346,50 44x44
+          FRAM 'info' 357,61 22x22
+            VECT 'Vector' 358.8,62.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+    INST 'Auteur' 0,100 390x72 paddeft=16 paddTop=12 iteming=12
+      FRAM 'Avatar' 16,116 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+      FRAM 'Identité' 68,115 250x42 iteming=4
+        FRAM 'Ligne nom' 68,115 250x20 iteming=6
+          TEXT 'Nom affiché' 68,115 250x20 fill=#FFFFFF «Claire Martin» Inter 500 14/20 ls=0 al=L
+        FRAM 'Pseudo · date' 68,139 250x18 iteming=6
+          TEXT 'Pseudo' 68,139 78x18 fill=#A3A3A3 «@claire.photo» Inter 400 12/18 ls=0 al=L
+          TEXT 'Point médian' 152,139 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+          TEXT 'Date de publication' 162,139 48x18 fill=#A3A3A3 «Il y a 2 h» Inter 400 12/18 ls=0 al=L
+      FRAM 'Options de publication' 330,114 44x44
+        VECT 'Options de publication' 340.5,124.5 23x23 stroke=#FFFFFF/1.600000023841858
+  RECT 'Fil atténué' 0,44 390x800 fill=#000000 op=0.65
+  INST 'Panneau' 0,140 390x704 fill=#111111 stroke=#262626/1
+    FRAM 'Poignée' 0,140 390x24
+      RECT 'Poignée de fermeture' 177,150 36x4 fill=#A3A3A3 r=16777200
+    FRAM 'Titre du panneau' 0,164 390x44 paddeft=16 iteming=8
+      TEXT 'Information' 16,173.5 72x25 fill=#FFFFFF «Partager» Inter 600 17/24.7 ls=0 al=L
+      TEXT 'Information' 96,178 89x16 fill=#A3A3A3 «2 sélectionnés» Inter 400 13/15.7 ls=0 al=L
+    RECT 'Séparateur' 0,208 390x1 fill=#262626
+    FRAM 'Recherche' 0,209 390x68 paddeft=16 paddTop=8
+      INST 'Rechercher un destinataire' 16,217 358x52
+        FRAM 'Zone de saisie' 16,217 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,234 326x18 fill=#A3A3A3 «Rechercher un destinataire» Inter 400 15/18.2 ls=0 al=L
+    FRAM 'Liste défilante' 0,277 390x245
+      FRAM 'Titre de liste' 0,277 390x26 paddeft=16
+        TEXT 'Information' 16,282.5 358x15 fill=#A3A3A3 «Destinataires récents» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Destinataire' 0,303 390x60 paddeft=16 iteming=12
+        FRAM 'Avatar' 16,313 40x40 fill=#111111 stroke=#262626/1 r=16777200
+          TEXT 'Information' 27.5,325 17x16 fill=#FFFFFF «CL» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Identité du destinataire' 68,313.5 250x39 iteming=2
+          TEXT 'Information' 68,313.5 250x20 fill=#FFFFFF «Claire» Inter 600 14/20.3 ls=0 al=L
+          TEXT 'Information' 68,335.5 250x17 fill=#A3A3A3 «@claire.photo» Inter 400 12/16.8 ls=0 al=L
+        FRAM 'Sélection du destinataire' 330,311 44x44
+          FRAM 'Sélectionné' 341,322 22x22 fill=#FFFFFF stroke=#FFFFFF/1.399999976158142 r=16777200
+            TEXT 'Coche de sélection' 341,322 22x22 fill=#000000 «✓» Inter 700 14/16.9 ls=0 al=C
+      FRAM 'Destinataire' 0,363 390x60 paddeft=16 iteming=12
+        FRAM 'Avatar' 16,373 40x40 fill=#111111 stroke=#262626/1 r=16777200
+          TEXT 'Information' 28,385 16x16 fill=#FFFFFF «LV» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Identité du destinataire' 68,373.5 250x39 iteming=2
+          TEXT 'Information' 68,373.5 250x20 fill=#FFFFFF «Léo» Inter 600 14/20.3 ls=0 al=L
+          TEXT 'Information' 68,395.5 250x17 fill=#A3A3A3 «@leo.vagabond» Inter 400 12/16.8 ls=0 al=L
+        FRAM 'Sélection du destinataire' 330,371 44x44
+          FRAM 'Sélectionné' 341,382 22x22 fill=#FFFFFF stroke=#FFFFFF/1.399999976158142 r=16777200
+            TEXT 'Coche de sélection' 341,382 22x22 fill=#000000 «✓» Inter 700 14/16.9 ls=0 al=C
+      FRAM 'Destinataire' 0,423 390x60 paddeft=16 iteming=12
+        FRAM 'Avatar' 16,433 40x40 fill=#111111 stroke=#262626/1 r=16777200
+          TEXT 'Information' 29,445 14x16 fill=#FFFFFF «IC» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Identité du destinataire' 68,433.5 250x39 iteming=2
+          TEXT 'Information' 68,433.5 250x20 fill=#FFFFFF «Inès» Inter 600 14/20.3 ls=0 al=L
+          TEXT 'Information' 68,455.5 250x17 fill=#A3A3A3 «@ines.cree» Inter 400 12/16.8 ls=0 al=L
+        FRAM 'Sélection du destinataire' 330,431 44x44
+          FRAM 'Non sélectionné' 341,442 22x22 fill=#111111 stroke=#262626/1.399999976158142 r=16777200
+    FRAM 'Actions fixes' 0,522 390x288 fill=#111111 stroke=#262626/1 paddeft=16 paddTop=10 iteming=10
+      INST 'Confirmation' 16,532 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 32,548 18x18
+          VECT 'Vector' 33.5,549.5 15.0x15.0 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Description' 62,548 296x16 fill=#A3A3A3 «Publication envoyée à Claire et Léo.» Inter 400 13/15.7 ls=0 al=L
+      INST 'Message facultatif' 16,594 358x52
+        FRAM 'Zone de saisie' 16,594 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,611 326x18 fill=#A3A3A3 «Ces ruelles m’ont fait penser à vous.» Inter 400 15/18.2 ls=0 al=L
+      INST 'Envoyer à 2 personnes' 16,656 358x52 fill=#FFFFFF stroke=#FFFFFF/1 r=12 op=0.32 iteming=12
+        TEXT 'Libellé' 112.5,673 165x18 fill=#000000 «Envoyer à 2 personnes» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Autres modes de partage' 16,718 358x88
+        FRAM 'Copier le lien' 16,718 358x44 iteming=12
+          FRAM 'link' 16,730 20x20
+            VECT 'Vector' 17.7,731.7 16.6x16.6 stroke=#FFFFFF/1.600000023841858
+          TEXT 'Information' 48,730 326x20 fill=#FFFFFF «Copier le lien» Inter 400 14/20.3 ls=0 al=L
+        FRAM 'Partager via…' 16,762 358x44 iteming=12
+          FRAM 'share' 16,774 20x20
+            VECT 'Vector' 19.3,775.7 13.3x16.7 stroke=#FFFFFF/1.600000023841858
+          TEXT 'Information' 48,774 326x20 fill=#FFFFFF «Partager via…» Inter 400 14/20.3 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

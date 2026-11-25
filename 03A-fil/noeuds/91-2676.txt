@@ -1,0 +1,25 @@
+FRAM '16B — Média indisponible' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-28 390x15 fill=#A3A3A3 «16B — Média indisponible» Inter 400 12/14.5 ls=0 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'Immersif' 0,44 390x800 fill=#000000
+    FRAM 'Commandes du lecteur' 0,44 390x56 paddeft=12
+      FRAM 'Fermer le lecteur' 12,50 44x44
+        VECT 'Fermer le lecteur' 22.5,60.5 23x23 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Information' 147,64 96x16 fill=#FFFFFF «@leo.vagabond» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Options' 334,50 44x44
+        VECT 'Options' 344.5,60.5 23x23 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Vidéo au format paysage' 0,290 390x219.4 fill=#A3A3A3
+      FRAM 'État de lecture' 0,312 390x165 iteming=8
+        FRAM 'État de contenu' 0,312 390x165 paddeft=24 paddTop=24 iteming=16
+          FRAM 'video-off' 177,336 36x36
+            VECT 'Vector' 180.0,339.0 30.0x30.0 stroke=#FFFFFF/1.600000023841858
+          TEXT 'Information' 24,388 342x29 fill=#FFFFFF «Média indisponible» Inter 600 20/29 ls=0 al=C
+          TEXT 'Information' 24,433 342x20 fill=#A3A3A3 «Cette vidéo ne peut plus être lue.» Inter 400 14/20.3 ls=0 al=C

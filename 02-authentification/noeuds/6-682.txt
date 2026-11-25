@@ -1,0 +1,27 @@
+FRAM '02 — Bienvenue' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-32 94x30 fill=#A3A3A3 «02 / BIENVENUE» Inter 500 12/14.5 ls=1.5 al=L
+  FRAM 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'Accueil' 0,44 390x800 paddeft=24 paddTop=60
+    FRAM 'Identité' 24,104 342x54
+      RECT 'Symbole Brainet' 24,104 72x54 fill=IMAGE
+    FRAM 'Promesse' 24,292 342x188 iteming=20
+      TEXT 'Titre' 24,292 342x90 fill=#FFFFFF «Votre monde.
+Vos connexions.» Inter 600 40/44.8 ls=-1.4 al=L
+      TEXT 'Description' 24,402 342x78 fill=#A3A3A3 «Partagez vos moments, découvrez de nouvelles idées et échangez avec votre communauté.» Inter 400 16/25.6 ls=0 al=L
+    FRAM 'Rejoindre Brainet' 24,614 342x176 iteming=24
+      FRAM 'Actions de compte' 24,614 342x116 iteming=12
+        INST 'Bouton principal — Créer un compte' 24,614 342x52 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+          TEXT 'Libellé' 134,631 122x18 fill=#000000 «Créer un compte» Inter 600 15/18.2 ls=0 al=L
+        INST 'Bouton secondaire — Se connecter' 24,678 342x52 fill=#000000 stroke=#262626/1 r=12 iteming=12
+          TEXT 'Libellé' 146.5,695 97x18 fill=#FFFFFF «Se connecter» Inter 600 15/18.2 ls=0 al=L
+      TEXT 'Mentions légales' 24,754 342x36 fill=#A3A3A3 «En continuant, vous acceptez nos Conditions d’utilisation et notre Politique de confidenti» Inter 400 11/17.6 ls=0 al=C
+  FRAM 'Zone de sécurité inférieure' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

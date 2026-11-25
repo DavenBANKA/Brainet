@@ -1,0 +1,42 @@
+FRAM '09 — Parrainage — Lien d’invitation' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-32 390x15 fill=#A3A3A3 «09 — Parrainage — Lien d’invitation» Inter 500 12/14.5 ls=1.5 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  INST 'Navigation' 0,44 390x56 paddeft=16
+    FRAM 'Retour' 16,50 44x44
+      FRAM 'arrow-left' 27,61 22x22
+        VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Contenu et actions' 0,100 390x710 paddeft=24 paddTop=12
+    FRAM 'Contenu' 24,112 342x485 iteming=24
+      INST 'Introduction' 24,112 342x93 iteming=12
+        TEXT 'Titre' 24,112 342x35 fill=#FFFFFF «Vous avez été invité ?» Inter 600 30/34.8 ls=-0.8 al=L
+        TEXT 'Description' 24,159 342x46 fill=#A3A3A3 «Ajoutez le code de la personne qui vous a fait découvrir Brainet.» Inter 400 15/22.5 ls=0 al=L
+      FRAM 'Code d’invitation' 24,229 342x104 iteming=12
+        INST 'Champ de saisie' 24,229 342x76 iteming=8
+          TEXT 'Libellé' 24,229 123x16 fill=#FFFFFF «Code de parrainage» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 24,253 342x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 40,270 310x18 fill=#A3A3A3 «INV-EXEMPLE» Inter 400 15/18.2 ls=0 al=L
+        TEXT 'Description' 24,317 342x16 fill=#A3A3A3 «Code d’exemple pour cette maquette.» Inter 400 13/15.7 ls=0 al=L
+      INST 'Alerte' 24,357 342x64 fill=#111111 stroke=#262626/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 40,373 18x18
+          VECT 'Vector' 41.5,374.5 15.0x15.0 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Description' 70,373 280x32 fill=#A3A3A3 «Un code a été trouvé dans votre lien d’invitation.» Inter 400 13/15.7 ls=0 al=L
+      TEXT 'Description' 24,445 342x32 fill=#A3A3A3 «Confirmez ce code pour enregistrer votre invitation. Aucun parrain n’est attribué avant vo» Inter 400 13/15.7 ls=0 al=L
+      INST 'Alerte' 24,501 342x96 fill=#111111 stroke=#262626/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 40,517 18x18
+          VECT 'Vector' 41.5,518.5 15.0x15.0 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Description' 70,517 280x64 fill=#A3A3A3 «Une fois votre e-mail vérifié et votre profil complété, votre parrain reçoit une réduction» Inter 400 13/15.7 ls=0 al=L
+    FRAM 'Actions' 24,648 342x132 paddTop=24 iteming=12
+      INST 'Action principale' 24,672 342x52 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+        TEXT 'Libellé' 141,689 108x18 fill=#000000 «Valider le code» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Lien d’action' 24,736 342x44
+        TEXT 'Libellé' 123,750 144x16 fill=#FFFFFF «Passer pour le moment» Inter 500 13/15.7 ls=0 al=L
+  FRAM 'Zone de sécurité inférieure' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

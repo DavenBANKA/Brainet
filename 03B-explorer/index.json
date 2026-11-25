@@ -1,0 +1,467 @@
+{
+ "page": "03B — Mobile · Explorer",
+ "ecrans": [
+  {
+   "id": "109:39382",
+   "nom": "26A — Explorer",
+   "section": "26 — Explorer — Découverte et recherche",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:41035",
+   "nom": "26B — Recherche active — Sans historique",
+   "section": "26 — Explorer — Découverte et recherche",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:42022",
+   "nom": "26B — Recherche active — Historique disponible",
+   "section": "26 — Explorer — Découverte et recherche",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:42997",
+   "nom": "26B — Recherche active — Chargement",
+   "section": "26 — Explorer — Découverte et recherche",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:9800",
+   "nom": "26A — Explorer — Clair",
+   "section": "26 — Explorer — Découverte et recherche",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:9934",
+   "nom": "26B — Recherche active — Sans historique — Clair",
+   "section": "26 — Explorer — Découverte et recherche",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:10065",
+   "nom": "26B — Recherche active — Historique disponible — Clair",
+   "section": "26 — Explorer — Découverte et recherche",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:10218",
+   "nom": "26B — Recherche active — Chargement — Clair",
+   "section": "26 — Explorer — Découverte et recherche",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:39840",
+   "nom": "27 — Recherche — Publications",
+   "section": "27 — Recherche — Publications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:41189",
+   "nom": "27 — Chargement initial",
+   "section": "27 — Recherche — Publications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:42193",
+   "nom": "27 — Résultats supplémentaires",
+   "section": "27 — Recherche — Publications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:43160",
+   "nom": "27 — Erreur",
+   "section": "27 — Recherche — Publications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:43543",
+   "nom": "27 — Fin des résultats",
+   "section": "27 — Recherche — Publications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:10359",
+   "nom": "27 — Recherche — Publications — Clair",
+   "section": "27 — Recherche — Publications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:10494",
+   "nom": "27 — Chargement initial — Clair",
+   "section": "27 — Recherche — Publications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:10569",
+   "nom": "27 — Résultats supplémentaires — Clair",
+   "section": "27 — Recherche — Publications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:10689",
+   "nom": "27 — Erreur — Clair",
+   "section": "27 — Recherche — Publications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:10753",
+   "nom": "27 — Fin des résultats — Clair",
+   "section": "27 — Recherche — Publications",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:40255",
+   "nom": "28 — Recherche — Personnes",
+   "section": "28 — Recherche — Personnes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:41285",
+   "nom": "28 — Chargement",
+   "section": "28 — Recherche — Personnes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:42505",
+   "nom": "28 — Échec du suivi",
+   "section": "28 — Recherche — Personnes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:10871",
+   "nom": "28 — Recherche — Personnes — Clair",
+   "section": "28 — Recherche — Personnes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11009",
+   "nom": "28 — Chargement — Clair",
+   "section": "28 — Recherche — Personnes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11103",
+   "nom": "28 — Échec du suivi — Clair",
+   "section": "28 — Recherche — Personnes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:40441",
+   "nom": "29 — Recherche — Communautés",
+   "section": "29 — Recherche — Communautés publiques",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:41400",
+   "nom": "29 — Description absente",
+   "section": "29 — Recherche — Communautés publiques",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:42696",
+   "nom": "29 — Nom long",
+   "section": "29 — Recherche — Communautés publiques",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:43244",
+   "nom": "29 — Chargement",
+   "section": "29 — Recherche — Communautés publiques",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:43854",
+   "nom": "29 — Erreur",
+   "section": "29 — Recherche — Communautés publiques",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11246",
+   "nom": "29 — Recherche — Communautés — Clair",
+   "section": "29 — Recherche — Communautés publiques",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11340",
+   "nom": "29 — Description absente — Clair",
+   "section": "29 — Recherche — Communautés publiques",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11433",
+   "nom": "29 — Nom long — Clair",
+   "section": "29 — Recherche — Communautés publiques",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11527",
+   "nom": "29 — Chargement — Clair",
+   "section": "29 — Recherche — Communautés publiques",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11621",
+   "nom": "29 — Erreur — Clair",
+   "section": "29 — Recherche — Communautés publiques",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:40556",
+   "nom": "30 — Aucun résultat — Publications",
+   "section": "30 — Recherche sans résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:41514",
+   "nom": "30 — Aucun résultat — Personnes",
+   "section": "30 — Recherche sans résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:42811",
+   "nom": "30 — Aucun résultat — Communautés",
+   "section": "30 — Recherche sans résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:43359",
+   "nom": "30 — Erreur réseau",
+   "section": "30 — Recherche sans résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11685",
+   "nom": "30 — Aucun résultat — Publications — Clair",
+   "section": "30 — Recherche sans résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11751",
+   "nom": "30 — Aucun résultat — Personnes — Clair",
+   "section": "30 — Recherche sans résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11817",
+   "nom": "30 — Aucun résultat — Communautés — Clair",
+   "section": "30 — Recherche sans résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11883",
+   "nom": "30 — Erreur réseau — Clair",
+   "section": "30 — Recherche sans résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:40642",
+   "nom": "31A — Profil public",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:41600",
+   "nom": "31A — Profil public abonné",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:42897",
+   "nom": "31A — Profil privé",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:43443",
+   "nom": "31A — Profil privé — Demande en attente",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "109:43938",
+   "nom": "31A — Mon profil depuis la recherche",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "111:8770",
+   "nom": "31B — Publication depuis la recherche",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "111:8899",
+   "nom": "31B — Combiné depuis la recherche",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "111:9032",
+   "nom": "31B — Publication indisponible",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "111:9102",
+   "nom": "31B — Publication enregistrée",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "111:9261",
+   "nom": "31C — Retour aux résultats — Publications",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "111:9396",
+   "nom": "31C — Retour aux résultats — Personnes",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "111:9534",
+   "nom": "31C — Retour aux résultats — Communautés",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:11947",
+   "nom": "31A — Profil public — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:12078",
+   "nom": "31A — Profil public abonné — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:12210",
+   "nom": "31A — Profil privé — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:12281",
+   "nom": "31A — Profil privé — Demande en attente — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:12352",
+   "nom": "31A — Mon profil depuis la recherche — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:12520",
+   "nom": "31B — Publication depuis la recherche — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:12627",
+   "nom": "31B — Combiné depuis la recherche — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:12738",
+   "nom": "31B — Publication indisponible — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:12786",
+   "nom": "31B — Publication enregistrée — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:12893",
+   "nom": "31C — Retour aux résultats — Publications — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:13028",
+   "nom": "31C — Retour aux résultats — Personnes — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "113:13166",
+   "nom": "31C — Retour aux résultats — Communautés — Clair",
+   "section": "31 — Ouverture et retour depuis les résultats",
+   "largeur": 390,
+   "hauteur": 844
+  }
+ ]
+}

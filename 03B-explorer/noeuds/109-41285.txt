@@ -1,0 +1,93 @@
+FRAM '28 — Chargement' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-28 390x15 fill=#A3A3A3 «28 — Chargement» Inter 400 12/14.5 ls=0 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'Contenu' 0,44 390x714
+    INST 'Recherche et catégories' 0,44 390x164
+      FRAM 'Titre de la page' 0,44 390x56 paddeft=16
+        TEXT 'Titre' 16,57.5 97x29 fill=#FFFFFF «Explorer» Inter 600 24/29.0 ls=0 al=L
+      FRAM 'Recherche' 0,100 390x60 paddeft=16 iteming=10
+        FRAM 'Champ de recherche' 16,100 288x48 fill=#111111 stroke=#262626/1 r=12 paddeft=12 iteming=4
+          FRAM 'search' 28,114 20x20
+            VECT 'Vector' 30.5,116.5 15.0x15.0 stroke=#FFFFFF/1.600000023841858
+          INST 'Requête' 52,100 204x48 iteming=8
+            FRAM 'Zone de saisie' 52,100 204x48 fill=#111111 stroke=#262626/0 r=12 paddeft=4 iteming=8
+              TEXT 'Texte indicatif' 56,115 200x18 fill=#FFFFFF «Porto» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Effacer la recherche' 260,102 44x44
+            FRAM 'circle-x' 273,115 18x18
+              VECT 'Vector' 274.5,116.5 15.0x15.0 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Annuler' 314,102 60x44
+          TEXT 'Libellé' 314,115.5 51x17 fill=#FFFFFF «Annuler» Inter 400 14/16.9 ls=0 al=L
+      FRAM 'Catégories' 0,160 390x48 stroke=#262626/1
+        FRAM 'Catégorie' 0,160 130x48 stroke=#000000/0
+          TEXT 'Libellé' 27.5,176 75x16 fill=#A3A3A3 «Publications» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Catégorie' 130,160 130x48 stroke=#FFFFFF/1
+          TEXT 'Libellé' 161.5,176 67x16 fill=#FFFFFF «Personnes» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Catégorie' 260,160 130x48 stroke=#000000/0
+          TEXT 'Libellé' 280.5,176 89x16 fill=#A3A3A3 «Communautés» Inter 400 13/15.7 ls=0 al=L
+    FRAM 'Liste en chargement' 0,208 390x488 paddeft=16 paddTop=16 iteming=24
+      FRAM 'Résultat en chargement' 16,224 358x72 iteming=12
+        ELLI 'Avatar en chargement' 16,236 48x48 fill=#111111
+        FRAM 'Identité en chargement' 76,234 206x52 iteming=9
+          RECT 'Nom en chargement' 76,234 140x14 fill=#111111 r=4
+          RECT 'Pseudo en chargement' 76,257 104x10 fill=#111111 r=4
+          RECT 'Description en chargement' 76,276 206x10 fill=#111111 r=4
+        RECT 'Action en chargement' 294,238 80x44 fill=#111111 r=12
+      FRAM 'Résultat en chargement' 16,320 358x72 iteming=12
+        ELLI 'Avatar en chargement' 16,332 48x48 fill=#111111
+        FRAM 'Identité en chargement' 76,330 206x52 iteming=9
+          RECT 'Nom en chargement' 76,330 140x14 fill=#111111 r=4
+          RECT 'Pseudo en chargement' 76,353 104x10 fill=#111111 r=4
+          RECT 'Description en chargement' 76,372 206x10 fill=#111111 r=4
+        RECT 'Action en chargement' 294,334 80x44 fill=#111111 r=12
+      FRAM 'Résultat en chargement' 16,416 358x72 iteming=12
+        ELLI 'Avatar en chargement' 16,428 48x48 fill=#111111
+        FRAM 'Identité en chargement' 76,426 206x52 iteming=9
+          RECT 'Nom en chargement' 76,426 140x14 fill=#111111 r=4
+          RECT 'Pseudo en chargement' 76,449 104x10 fill=#111111 r=4
+          RECT 'Description en chargement' 76,468 206x10 fill=#111111 r=4
+        RECT 'Action en chargement' 294,430 80x44 fill=#111111 r=12
+      FRAM 'Résultat en chargement' 16,512 358x72 iteming=12
+        ELLI 'Avatar en chargement' 16,524 48x48 fill=#111111
+        FRAM 'Identité en chargement' 76,522 206x52 iteming=9
+          RECT 'Nom en chargement' 76,522 140x14 fill=#111111 r=4
+          RECT 'Pseudo en chargement' 76,545 104x10 fill=#111111 r=4
+          RECT 'Description en chargement' 76,564 206x10 fill=#111111 r=4
+        RECT 'Action en chargement' 294,526 80x44 fill=#111111 r=12
+      FRAM 'Résultat en chargement' 16,608 358x72 iteming=12
+        ELLI 'Avatar en chargement' 16,620 48x48 fill=#111111
+        FRAM 'Identité en chargement' 76,618 206x52 iteming=9
+          RECT 'Nom en chargement' 76,618 140x14 fill=#111111 r=4
+          RECT 'Pseudo en chargement' 76,641 104x10 fill=#111111 r=4
+          RECT 'Description en chargement' 76,660 206x10 fill=#111111 r=4
+        RECT 'Action en chargement' 294,622 80x44 fill=#111111 r=12
+  INST 'Navigation inférieure' 0,758 390x86 fill=#000000 stroke=#262626/1
+    FRAM 'Destinations' 0,758 390x52
+      FRAM 'Accueil' 0,758 78x52 iteming=3
+        VECT 'Accueil' 28,764 22x22 stroke=#A3A3A3/1.600000023841858
+        TEXT 'Information' 20,789 38x15 fill=#A3A3A3 «Accueil» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,758 78x52 iteming=3
+        FRAM 'search' 106,764 22x22
+          VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#FFFFFF/2.200000047683716
+        TEXT 'Information' 94.5,789 45x15 fill=#FFFFFF «Explorer» Inter 600 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,758 78x52 iteming=3
+        FRAM 'clapperboard' 184,764 22x22
+          VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 180.5,789 29x15 fill=#A3A3A3 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,758 78x52 iteming=3
+        FRAM 'message-circle' 262,764 22x22
+          VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 246.5,789 53x15 fill=#A3A3A3 «Messages» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,758 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#111111 stroke=#FFFFFF/1.600000023841858 r=16777200
+          TEXT 'Information' 342.5,768 17x14 fill=#FFFFFF «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337.5,790 27x15 fill=#A3A3A3 «Profil» Inter 400 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

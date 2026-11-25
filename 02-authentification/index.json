@@ -1,0 +1,278 @@
+{
+ "page": "02 — Mobile · Authentification",
+ "ecrans": [
+  {
+   "id": "6:677",
+   "nom": "01 — Lancement",
+   "section": "01 — Lancement",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "6:682",
+   "nom": "02 — Bienvenue",
+   "section": "02 — Bienvenue",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "6:706",
+   "nom": "03 — Connexion",
+   "section": "03 — Connexion",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "6:755",
+   "nom": "04 — Inscription",
+   "section": "04 — Inscription",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "6:811",
+   "nom": "05 — Première étape du profil",
+   "section": "05 — Première étape du profil",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6513",
+   "nom": "06 — Conditions",
+   "section": "06 — Conditions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6559",
+   "nom": "06 — Conditions — Acceptées",
+   "section": "06 — Conditions",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6606",
+   "nom": "07 — Pseudo",
+   "section": "07 — Pseudo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6634",
+   "nom": "07 — Pseudo — Vérification",
+   "section": "07 — Pseudo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6665",
+   "nom": "07 — Pseudo — Disponible",
+   "section": "07 — Pseudo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6696",
+   "nom": "07 — Pseudo — Déjà utilisé",
+   "section": "07 — Pseudo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6737",
+   "nom": "07 — Pseudo — Format invalide",
+   "section": "07 — Pseudo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6769",
+   "nom": "08 — Bienvenue",
+   "section": "08 — Bienvenue finale",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6795",
+   "nom": "09 — Parrainage — Saisie manuelle",
+   "section": "09 — Parrainage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6827",
+   "nom": "09 — Parrainage — Lien d’invitation",
+   "section": "09 — Parrainage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6864",
+   "nom": "09 — Parrainage — Validation en cours",
+   "section": "09 — Parrainage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6899",
+   "nom": "09 — Parrainage — Succès",
+   "section": "09 — Parrainage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6926",
+   "nom": "09 — Parrainage — Code inconnu",
+   "section": "09 — Parrainage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:6963",
+   "nom": "09 — Parrainage — Code personnel refusé",
+   "section": "09 — Parrainage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7000",
+   "nom": "09 — Parrainage — Parrain déjà associé",
+   "section": "09 — Parrainage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7037",
+   "nom": "10 — Vérification e-mail — Demande",
+   "section": "10 — Vérification e-mail — Demande et envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7064",
+   "nom": "10 — Vérification e-mail — Envoyé",
+   "section": "10 — Vérification e-mail — Demande et envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7091",
+   "nom": "10 — Vérification e-mail — Envoi en cours",
+   "section": "10 — Vérification e-mail — Demande et envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7120",
+   "nom": "10 — Vérification e-mail — Échec",
+   "section": "10 — Vérification e-mail — Demande et envoi",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7150",
+   "nom": "11 — Résultat e-mail — Vérification en cours",
+   "section": "11 — Vérification e-mail — Résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7171",
+   "nom": "11 — Résultat e-mail — Vérifiée",
+   "section": "11 — Vérification e-mail — Résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7195",
+   "nom": "11 — Résultat e-mail — Lien invalide",
+   "section": "11 — Vérification e-mail — Résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7221",
+   "nom": "11 — Résultat e-mail — Déjà utilisé, adresse confirmée",
+   "section": "11 — Vérification e-mail — Résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7245",
+   "nom": "11 — Résultat e-mail — Déjà utilisé, état inconnu",
+   "section": "11 — Vérification e-mail — Résultat",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7271",
+   "nom": "12 — Récupération — Demande",
+   "section": "12 — Récupération du mot de passe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7299",
+   "nom": "12A — Adresse invalide",
+   "section": "12 — Récupération du mot de passe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7331",
+   "nom": "12A — Envoi en cours",
+   "section": "12 — Récupération du mot de passe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7361",
+   "nom": "12B — Demande confirmée",
+   "section": "12 — Récupération du mot de passe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7390",
+   "nom": "12C — Nouveau mot de passe",
+   "section": "12 — Récupération du mot de passe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7432",
+   "nom": "12C — Critères non remplis",
+   "section": "12 — Récupération du mot de passe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7481",
+   "nom": "12C — Mots de passe différents",
+   "section": "12 — Récupération du mot de passe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7530",
+   "nom": "12C — Enregistrement en cours",
+   "section": "12 — Récupération du mot de passe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7573",
+   "nom": "12D — Terminé",
+   "section": "12 — Récupération du mot de passe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "12:7597",
+   "nom": "12E — Lien indisponible",
+   "section": "12 — Récupération du mot de passe",
+   "largeur": 390,
+   "hauteur": 844
+  }
+ ]
+}

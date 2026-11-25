@@ -1,0 +1,33 @@
+FRAM '12B — Demande confirmée' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-32 390x15 fill=#A3A3A3 «12B — Demande confirmée» Inter 500 12/14.5 ls=1.5 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  INST 'Navigation' 0,44 390x56 paddeft=16
+    FRAM 'Retour' 16,50 44x44
+      FRAM 'arrow-left' 27,61 22x22
+        VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Contenu et actions' 0,100 390x710 paddeft=24 paddTop=12
+    FRAM 'Contenu' 24,112 342x295 iteming=24
+      FRAM 'Symbole d’état' 24,112 64x64 fill=#111111 stroke=#262626/1 r=16777200
+        FRAM 'mail' 42,130 28x28
+          VECT 'Vector' 44.3,134.7 23.3x18.7 stroke=#FFFFFF/1.600000023841858
+      INST 'Introduction' 24,200 342x151 iteming=12
+        TEXT 'Titre' 24,200 342x70 fill=#FFFFFF «Consultez votre boîte mail» Inter 600 30/34.8 ls=-0.8 al=L
+        TEXT 'Description' 24,282 342x69 fill=#A3A3A3 «Si un compte correspond à cette adresse, vous recevrez un lien pour réinitialiser votre mo» Inter 400 15/22.5 ls=0 al=L
+      TEXT 'Description' 24,375 342x32 fill=#A3A3A3 «Pensez à vérifier vos courriers indésirables. Vous pourrez demander un nouveau lien dans 6» Inter 400 13/15.7 ls=0 al=L
+    FRAM 'Actions' 24,592 342x188 paddTop=24 iteming=12
+      INST 'Action principale' 24,616 342x52 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+        TEXT 'Libellé' 115,633 160x18 fill=#000000 «Ouvrir ma messagerie» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Lien d’action' 24,680 342x44
+        TEXT 'Libellé' 100.5,694 189x16 fill=#A3A3A3 «Renvoyer le lien · 60 secondes» Inter 500 13/15.7 ls=0 al=L
+      FRAM 'Lien d’action' 24,736 342x44
+        TEXT 'Libellé' 128,750 134x16 fill=#FFFFFF «Retour à la connexion» Inter 500 13/15.7 ls=0 al=L
+  FRAM 'Zone de sécurité inférieure' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

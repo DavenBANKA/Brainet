@@ -1,0 +1,45 @@
+FRAM '12C — Enregistrement en cours' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-32 390x15 fill=#A3A3A3 «12C — Enregistrement en cours» Inter 500 12/14.5 ls=1.5 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  INST 'Navigation' 0,44 390x56 paddeft=16
+    FRAM 'Retour' 16,50 44x44
+      FRAM 'arrow-left' 27,61 22x22
+        VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Contenu et actions' 0,100 390x710 paddeft=24 paddTop=12
+    FRAM 'Contenu' 24,112 342x394 iteming=24
+      INST 'Introduction' 24,112 342x70 iteming=12
+        TEXT 'Titre' 24,112 342x70 fill=#FFFFFF «Choisissez un nouveau mot de passe» Inter 600 30/34.8 ls=-0.8 al=L
+      FRAM 'Nouveau mot de passe' 24,206 342x200 iteming=12
+        INST 'Champ de mot de passe' 24,206 342x76 iteming=8
+          TEXT 'Libellé' 24,206 143x16 fill=#FFFFFF «Nouveau mot de passe» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 24,230 342x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 40,247 270x18 fill=#A3A3A3 «••••••••••••» Inter 400 15/18.2 ls=0 al=L
+            FRAM 'Accessoire du champ' 318,234 44x44
+              FRAM 'eye' 330,246 20x20
+                VECT 'Vector' 331.7,250.2 16.7x11.7 stroke=#A3A3A3/1.600000023841858
+        FRAM 'Politique de mot de passe' 24,294 342x112 iteming=8
+          TEXT 'Libellé des critères' 24,294 211x16 fill=#A3A3A3 «Votre mot de passe doit contenir :» Inter 500 13/15.7 ls=0 al=L
+          TEXT 'Critère' 24,318 342x16 fill=#FFFFFF «✓  Au moins 8 caractères» Inter 400 13/15.7 ls=0 al=L
+          TEXT 'Critère' 24,342 342x16 fill=#FFFFFF «✓  Une majuscule» Inter 400 13/15.7 ls=0 al=L
+          TEXT 'Critère' 24,366 342x16 fill=#FFFFFF «✓  Une minuscule» Inter 400 13/15.7 ls=0 al=L
+          TEXT 'Critère' 24,390 342x16 fill=#FFFFFF «✓  Un chiffre» Inter 400 13/15.7 ls=0 al=L
+      INST 'Champ de mot de passe' 24,430 342x76 iteming=8
+        TEXT 'Libellé' 24,430 164x16 fill=#FFFFFF «Confirmer le mot de passe» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 24,454 342x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 40,471 270x18 fill=#A3A3A3 «••••••••••••» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Accessoire du champ' 318,458 44x44
+            FRAM 'eye' 330,470 20x20
+              VECT 'Vector' 331.7,474.2 16.7x11.7 stroke=#A3A3A3/1.600000023841858
+    FRAM 'Actions' 24,704 342x76 paddTop=24 iteming=12
+      INST 'Action principale' 24,728 342x52 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+        TEXT 'Libellé' 99.5,745 191x18 fill=#000000 «Enregistrement en cours…» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité inférieure' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

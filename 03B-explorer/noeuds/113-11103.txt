@@ -1,0 +1,139 @@
+FRAM '28 — Échec du suivi — Clair' 0,0 390x844 fill=#FAFAFA
+  TEXT 'Repère extérieur' 0,-28 390x15 fill=#666666 «28 — Échec du suivi — Clair» Inter 400 12/14.5 ls=0 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'Contenu' 0,44 390x714
+    INST 'Recherche et catégories' 0,44 390x164
+      FRAM 'Titre de la page' 0,44 390x56 paddeft=16
+        TEXT 'Titre' 16,57.5 97x29 fill=#111111 «Explorer» Inter 600 24/29.0 ls=0 al=L
+      FRAM 'Recherche' 0,100 390x60 paddeft=16 iteming=10
+        FRAM 'Champ de recherche' 16,100 288x48 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=12 iteming=4
+          FRAM 'search' 28,114 20x20
+            VECT 'Vector' 30.5,116.5 15.0x15.0 stroke=#111111/1.600000023841858
+          INST 'Requête' 52,100 204x48 iteming=8
+            FRAM 'Zone de saisie' 52,100 204x48 fill=#FFFFFF stroke=#E7E7E7/0 r=12 paddeft=4 iteming=8
+              TEXT 'Texte indicatif' 56,115 200x18 fill=#111111 «Porto» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Effacer la recherche' 260,102 44x44
+            FRAM 'circle-x' 273,115 18x18
+              VECT 'Vector' 274.5,116.5 15.0x15.0 stroke=#111111/1.600000023841858
+        FRAM 'Annuler' 314,102 60x44
+          TEXT 'Libellé' 314,115.5 51x17 fill=#111111 «Annuler» Inter 400 14/16.9 ls=0 al=L
+      FRAM 'Catégories' 0,160 390x48 stroke=#E7E7E7/1
+        FRAM 'Catégorie' 0,160 130x48 stroke=#FAFAFA/0
+          TEXT 'Libellé' 27.5,176 75x16 fill=#666666 «Publications» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Catégorie' 130,160 130x48 stroke=#111111/1
+          TEXT 'Libellé' 161.5,176 67x16 fill=#111111 «Personnes» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Catégorie' 260,160 130x48 stroke=#FAFAFA/0
+          TEXT 'Libellé' 280.5,176 89x16 fill=#666666 «Communautés» Inter 400 13/15.7 ls=0 al=L
+    FRAM 'Résultats de personnes' 0,208 390x526 paddeft=16 paddTop=8
+      INST 'Résultat personne' 16,216 358x76 stroke=#E7E7E7/1 iteming=8
+        INST 'Identité' 16,218 242x72 iteming=12
+          FRAM 'Avatar' 16,234 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+          FRAM 'Identité' 68,233 190x42 iteming=4
+            FRAM 'Ligne nom' 68,233 190x20 iteming=6
+              TEXT 'Nom affiché' 68,233 166x20 fill=#111111 «Claire Martin» Inter 600 14/20 ls=0 al=L
+              FRAM 'Badge officiel' 240,234 18x18 r=9
+                FRAM 'Frame' 242,236 14x14
+                  VECT 'Vector' 243.2,237.2 11.7x11.7 fill=#111111
+                  VECT 'Vector' 246.7,241.2 4.7x3.5 stroke=#FFFFFF/1.1666666269302368
+            FRAM 'Pseudo · date' 68,257 190x18 iteming=6
+              TEXT 'Pseudo' 68,257 78x18 fill=#666666 «@claire.photo» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 152,257 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Biographie' 162,257 194x18 fill=#666666 «Photographe · La lumière de Porto» Inter 400 12/18 ls=0 al=L
+        INST 'Bouton de suivi' 266,232 108x44 fill=#111111 stroke=#111111/1 r=12 iteming=12
+          TEXT 'Libellé' 300,246 40x16 fill=#FFFFFF «Suivre» Inter 600 13/15.7 ls=0 al=L
+      INST 'Résultat personne' 16,292 358x76 stroke=#E7E7E7/1 iteming=8
+        INST 'Identité' 16,294 242x72 iteming=12
+          FRAM 'Avatar' 16,310 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+          FRAM 'Identité' 68,309 190x42 iteming=4
+            FRAM 'Ligne nom' 68,309 190x20 iteming=6
+              TEXT 'Nom affiché' 68,309 190x20 fill=#111111 «Léo Dubois» Inter 600 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,333 190x18 iteming=6
+              TEXT 'Pseudo' 68,333 88x18 fill=#666666 «@leo.vagabond» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 162,333 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Biographie' 172,333 149x18 fill=#666666 «À pied, de Porto à ailleurs.» Inter 400 12/18 ls=0 al=L
+        INST 'Bouton de suivi' 266,308 108x44 fill=#FFFFFF stroke=#E7E7E7/1 r=12 iteming=12
+          TEXT 'Libellé' 291.5,321 57x18 fill=#111111 «Abonné» Inter 600 15/18.2 ls=0 al=L
+      INST 'Résultat personne' 16,368 358x76 stroke=#E7E7E7/1 iteming=8
+        INST 'Identité' 16,370 242x72 iteming=12
+          FRAM 'Avatar' 16,386 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+          FRAM 'Identité' 68,385 190x42 iteming=4
+            FRAM 'Ligne nom' 68,385 190x20 iteming=6
+              TEXT 'Nom affiché' 68,385 190x20 fill=#111111 «Inès Moreau» Inter 600 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,409 190x18 iteming=6
+              TEXT 'Pseudo' 68,409 63x18 fill=#666666 «@ines.cree» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 137,409 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Biographie' 147,409 174x18 fill=#666666 «Céramique et carnets, à Porto.» Inter 400 12/18 ls=0 al=L
+        INST 'Bouton de suivi' 266,384 108x44 fill=#111111 stroke=#111111/1 r=12 iteming=12
+          TEXT 'Libellé' 287,398 66x16 fill=#FFFFFF «Demander» Inter 600 13/15.7 ls=0 al=L
+      INST 'Résultat personne' 16,444 358x76 stroke=#E7E7E7/1 iteming=8
+        INST 'Identité' 16,454 242x56 iteming=12
+          FRAM 'Avatar' 16,462 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 27,474 18x16 fill=#111111 «AS» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,461 190x42 iteming=4
+            FRAM 'Ligne nom' 68,461 190x20 iteming=6
+              TEXT 'Nom affiché' 68,461 190x20 fill=#111111 «Alexandre de Saint-Ex…» Inter 600 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,485 190x18 iteming=6
+              TEXT 'Pseudo' 68,485 101x18 fill=#666666 «@alexandre.porto» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 175,485 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+        INST 'Bouton de suivi' 266,460 108x44 fill=#FFFFFF stroke=#E7E7E7/1 r=12 iteming=12
+          TEXT 'Libellé' 285,473 70x18 fill=#111111 «Demandé» Inter 600 15/18.2 ls=0 al=L
+      INST 'Résultat personne' 16,520 358x76 stroke=#E7E7E7/1 iteming=8
+        INST 'Identité' 16,522 242x72 iteming=12
+          FRAM 'Avatar' 16,538 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 25,550 22x16 fill=#111111 «CM» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,537 190x42 iteming=4
+            FRAM 'Ligne nom' 68,537 190x20 iteming=6
+              TEXT 'Nom affiché' 68,537 190x20 fill=#111111 «Camille Martin» Inter 600 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,561 190x18 iteming=6
+              TEXT 'Pseudo' 68,561 91x18 fill=#666666 «@camille.martin» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 165,561 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Biographie' 175,561 192x18 fill=#666666 «Balades et petits instants à Porto.» Inter 400 12/18 ls=0 al=L
+      INST 'Résultat personne' 16,596 358x76 stroke=#E7E7E7/1 iteming=8
+        INST 'Identité' 16,598 242x72 iteming=12
+          FRAM 'Avatar' 16,614 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 26,626 20x16 fill=#111111 «MP» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,613 190x42 iteming=4
+            FRAM 'Ligne nom' 68,613 190x20 iteming=6
+              TEXT 'Nom affiché' 68,613 190x20 fill=#111111 «Marion Petit» Inter 600 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,637 190x18 iteming=6
+              TEXT 'Pseudo' 68,637 89x18 fill=#666666 «@marion.atelier» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 163,637 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Biographie' 173,637 167x18 fill=#666666 «Illustration et ateliers à Porto.» Inter 400 12/18 ls=0 al=L
+        INST 'Bouton de suivi' 266,612 108x44 fill=#111111 stroke=#111111/1 r=12 iteming=12
+          TEXT 'Libellé' 300,626 40x16 fill=#FFFFFF «Suivre» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Message d’échec' 16,672 358x62 paddTop=12
+        INST 'Échec du suivi' 16,684 358x50 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 paddTop=16 iteming=12
+          FRAM 'circle-alert' 32,700 18x18
+            VECT 'Vector' 33.5,701.5 15.0x15.0 stroke=#111111/1.600000023841858
+          TEXT 'Description' 62,700 296x16 fill=#666666 «Le suivi n’a pas pu être mis à jour. Réessayez.» Inter 400 13/15.7 ls=0 al=L
+  INST 'Navigation inférieure' 0,758 390x86 fill=#FAFAFA stroke=#E7E7E7/1
+    FRAM 'Destinations' 0,758 390x52
+      FRAM 'Accueil' 0,758 78x52 iteming=3
+        VECT 'Accueil' 28,764 22x22 stroke=#666666/1.600000023841858
+        TEXT 'Information' 20,789 38x15 fill=#666666 «Accueil» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,758 78x52 iteming=3
+        FRAM 'search' 106,764 22x22
+          VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#111111/2.200000047683716
+        TEXT 'Information' 94.5,789 45x15 fill=#111111 «Explorer» Inter 600 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,758 78x52 iteming=3
+        FRAM 'clapperboard' 184,764 22x22
+          VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#111111/1.600000023841858
+        TEXT 'Information' 180.5,789 29x15 fill=#666666 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,758 78x52 iteming=3
+        FRAM 'message-circle' 262,764 22x22
+          VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#111111/1.600000023841858
+        TEXT 'Information' 246.5,789 53x15 fill=#666666 «Messages» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,758 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#FFFFFF stroke=#111111/1.600000023841858 r=16777200
+          TEXT 'Information' 342.5,768 17x14 fill=#111111 «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337.5,790 27x15 fill=#666666 «Profil» Inter 400 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

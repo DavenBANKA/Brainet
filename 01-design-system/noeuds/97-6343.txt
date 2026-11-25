@@ -1,0 +1,25 @@
+COMP 'Brainet/Social/Moments' 0,0 390x100 paddeft=16 paddTop=6 iteming=16
+  FRAM 'Moment' 16,6 72x79 iteming=5
+    FRAM 'Contour du Moment' 22,6 60x60 stroke=#FFFFFF/1 r=16777200 paddeft=3 paddTop=3
+      FRAM 'Avatar personnel — CM' 26,10 52x52 fill=#111111 stroke=#262626/1 r=16777200
+        TEXT 'Information' 41,28 22x16 fill=#FFFFFF «CM» Inter 500 13/15.7 ls=0 al=L
+      FRAM 'Ajouter un Moment' 61,45 20x20 fill=#FFFFFF stroke=#262626/2 r=16777200
+        TEXT 'Ajouter' 65.5,45.5 11x19 fill=#000000 «+» Inter 400 16/19.4 ls=0 al=L
+    TEXT 'Information' 18.5,71 67x14 fill=#FFFFFF «Votre Moment» Inter 400 10/14 ls=0 al=L
+  FRAM 'Moment' 104,6 72x79 iteming=5
+    FRAM 'Contour du Moment' 110,6 60x60 stroke=#FFFFFF/1 r=16777200 paddeft=3 paddTop=3
+      FRAM 'Avatar' 114,10 52x52 fill=IMAGE stroke=#262626/1 r=16777200
+    TEXT 'Information' 127,71 26x14 fill=#FFFFFF «claire» Inter 400 10/14 ls=0 al=L
+  FRAM 'Moment' 192,6 72x79 iteming=5
+    FRAM 'Contour du Moment' 198,6 60x60 stroke=#262626/1 r=16777200 paddeft=3 paddTop=3
+      FRAM 'Avatar' 202,10 52x52 fill=IMAGE stroke=#262626/1 r=16777200
+    TEXT 'Information' 220.5,71 15x14 fill=#FFFFFF «léo» Inter 400 10/14 ls=0 al=L
+  FRAM 'Moment' 280,6 72x79 iteming=5
+    FRAM 'Contour du Moment' 286,6 60x60 stroke=#FFFFFF/1 r=16777200 paddeft=3 paddTop=3
+      FRAM 'Avatar' 290,10 52x52 fill=IMAGE stroke=#262626/1 r=16777200
+    TEXT 'Information' 306,71 20x14 fill=#FFFFFF «inès» Inter 400 10/14 ls=0 al=L
+  FRAM 'Moment' 368,6 72x79 iteming=5
+    FRAM 'Contour du Moment' 374,6 60x60 stroke=#FFFFFF/1 r=16777200 paddeft=3 paddTop=3
+      FRAM 'Avatar' 378,10 52x52 fill=#111111 stroke=#262626/1 r=16777200
+        TEXT 'Information' 395.5,28 17x16 fill=#FFFFFF «CL» Inter 500 13/15.7 ls=0 al=L
+    TEXT 'Information' 394.5,71 19x14 fill=#FFFFFF «julie» Inter 400 10/14 ls=0 al=L

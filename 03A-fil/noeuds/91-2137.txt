@@ -1,0 +1,123 @@
+FRAM '15D — Publication vidéo' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-28 390x15 fill=#A3A3A3 «15D — Publication vidéo» Inter 400 12/14.5 ls=0 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  INST 'En-tête du fil' 0,44 390x56
+    FRAM 'Créer' 0,50 44x44
+      VECT 'Créer' 11,61 22x22 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Logo Brainet — centre' 145,50 100x44 iteming=4
+      FRAM 'Logo Brainet — selon le thème' 168,52 54x40
+        RECT 'Symbole Brainet — sombre' 168,52 54x40 fill=IMAGE
+    FRAM 'Actions du fil' 258,50 132x44
+      FRAM 'Notifications' 258,50 44x44
+        FRAM 'bell' 269,61 22x22
+          VECT 'Vector' 271.8,62.8 16.5x18.3 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Paramètres' 302,50 44x44
+        FRAM 'settings' 313,61 22x22
+          VECT 'Vector' 315.8,62.9 16.4x18.3 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Informations' 346,50 44x44
+        FRAM 'info' 357,61 22x22
+          VECT 'Vector' 358.8,62.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Liste du fil' 0,100 390x658
+    INST 'Publication — Vidéo' 0,100 390x445.4
+      INST 'Auteur' 0,100 390x72 paddeft=16 paddTop=12 iteming=12
+        FRAM 'Avatar' 16,116 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+        FRAM 'Identité' 68,115 250x42 iteming=4
+          FRAM 'Ligne nom' 68,115 250x20 iteming=6
+            TEXT 'Nom affiché' 68,115 250x20 fill=#FFFFFF «Léo Dubois» Inter 500 14/20 ls=0 al=L
+          FRAM 'Pseudo · date' 68,139 250x18 iteming=6
+            TEXT 'Pseudo' 68,139 88x18 fill=#A3A3A3 «@leo.vagabond» Inter 400 12/18 ls=0 al=L
+            TEXT 'Point médian' 162,139 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+            TEXT 'Date de publication' 172,139 48x18 fill=#A3A3A3 «Il y a 2 h» Inter 400 12/18 ls=0 al=L
+        FRAM 'Options de publication' 330,114 44x44
+          VECT 'Options de publication' 340.5,124.5 23x23 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Texte introductif' 0,172 390x64 paddeft=24 iteming=6
+        TEXT 'Information' 24,172 342x48 fill=#FFFFFF «Le Douro au lever du jour. Quarante-deux secondes pour ralentir.» Inter 400 16/24 ls=0 al=L
+        RECT 'Repère éditorial' 12,172 2x48 fill=#262626
+      FRAM 'Vidéo paysage' 16,236 358x201.4 fill=#A3A3A3 r=14
+        RECT 'Couverture du Douro' 16,236 358x201.4 fill=IMAGE
+        FRAM 'État de lecture' 16,314.7 358x44 iteming=8
+          FRAM 'Commande de lecture' 173,314.7 44x44 fill=#000000 r=16777200
+            FRAM 'Pause' 173,314.7 44x44
+              VECT 'Pause' 183.5,325.2 23x23 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Son' 318,381.4 44x44 fill=#000000 r=16777200
+          FRAM 'Activer le son' 318,381.4 44x44
+            FRAM 'volume-x' 328.5,391.9 23x23
+              VECT 'Vector' 330.4,395.7 19.2x15.3 stroke=#FFFFFF/1.600000023841858
+      INST 'Actions sociales' 0,437.4 390x44 paddeft=8
+        FRAM 'Échanges' 8,437.4 267x44 iteming=8
+          FRAM 'J’aime' 8,437.4 71x44 iteming=4
+            FRAM 'icône' 8,437.4 44x44
+              FRAM 'heart' 18,447.4 24x24
+                VECT 'J’aime — normal' 20.0,451.4 20.0x17.0 stroke=#FFFFFF/1.600000023841858
+                VECT 'J’aime — actif' 20.0,451.4 20.0x17.0 fill=#F0404A op=0.00
+            TEXT 'Compteur J’aime' 56,451.4 23x16 fill=#FFFFFF «128» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Commenter' 87,437.4 63x44 iteming=4
+            FRAM 'icône' 87,437.4 44x44
+              FRAM 'message-circle' 97,447.4 24x24
+                VECT 'Vector' 99.0,449.4 20.0x20.0 stroke=#FFFFFF/1.600000023841858
+            TEXT 'Compteur Commentaires' 135,451.4 15x16 fill=#FFFFFF «12» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Republier' 158,437.4 65x44 iteming=4
+            FRAM 'icône' 158,437.4 44x44
+              FRAM 'Republier — normal' 168.5,447.9 23x23
+                VECT 'Vector' 171.4,449.8 17.2x19.2 stroke=#FFFFFF/1.5333333015441895
+              FRAM 'Republier — actif' 168.5,447.9 23x23 op=0.00
+                VECT 'Vector' 171.4,449.8 17.2x19.2 stroke=#FFFFFF/2.1083333492279053
+            TEXT 'Compteur Republier' 206,451.4 17x16 fill=#FFFFFF «24» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Partager' 231,437.4 44x44 iteming=4
+            FRAM 'icône' 231,437.4 44x44
+              FRAM 'send' 241,447.4 24x24
+                VECT 'Vector' 243.0,449.4 20.0x20.0 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Enregistrer' 338,437.4 44x44
+          FRAM 'signet' 348,447.4 24x24
+            FRAM 'Favoris — normal' 350,449.4 20.0x20.0
+              VECT 'Vector' 354.2,451.9 11.7x15.0 stroke=#FFFFFF/1.600000023841858
+            FRAM 'Favoris — actif' 350,449.4 20.0x20.0 op=0.00
+              VECT 'Vector' 354.2,451.9 11.7x15.0 fill=#FFFFFF stroke=#FFFFFF/1.600000023841858
+      FRAM 'Informations utiles' 0,481.4 390x64 paddeft=24 paddTop=2 iteming=6
+        TEXT 'Information' 24,483.4 342x18 fill=#A3A3A3 «Voir les 12 commentaires» Inter 400 12/18 ls=0 al=L
+        TEXT 'Information' 24,507.4 342x18 fill=#A3A3A3 «3 octobre · Voir la traduction» Inter 400 11/18 ls=0 al=L
+    RECT 'Séparateur' 0,545.4 390x1 fill=#262626
+    INST 'Auteur' 0,546.4 390x72 paddeft=16 paddTop=12 iteming=12
+      FRAM 'Avatar' 16,562.4 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+      FRAM 'Identité' 68,561.4 250x42 iteming=4
+        FRAM 'Ligne nom' 68,561.4 250x20 iteming=6
+          TEXT 'Nom affiché' 68,561.4 250x20 fill=#FFFFFF «Inès Moreau» Inter 500 14/20 ls=0 al=L
+        FRAM 'Pseudo · date' 68,585.4 250x18 iteming=6
+          TEXT 'Pseudo' 68,585.4 63x18 fill=#A3A3A3 «@ines.cree» Inter 400 12/18 ls=0 al=L
+          TEXT 'Point médian' 137,585.4 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+          TEXT 'Date de publication' 147,585.4 48x18 fill=#A3A3A3 «Il y a 3 h» Inter 400 12/18 ls=0 al=L
+      FRAM 'Options de publication' 330,560.4 44x44
+        VECT 'Options de publication' 340.5,570.9 23x23 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Média' 0,618.4 390x292
+      RECT 'Photographie' 0,618.4 390x292 fill=IMAGE
+  INST 'Navigation inférieure' 0,758 390x86 fill=#000000 stroke=#262626/1
+    FRAM 'Destinations' 0,758 390x52
+      FRAM 'Accueil' 0,758 78x52 iteming=3
+        VECT 'Accueil' 28,764 22x22 fill=#FFFFFF stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 19,789 40x15 fill=#FFFFFF «Accueil» Inter 600 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,758 78x52 iteming=3
+        FRAM 'search' 106,764 22x22
+          VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 95.5,789 43x15 fill=#A3A3A3 «Explorer» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,758 78x52 iteming=3
+        FRAM 'clapperboard' 184,764 22x22
+          VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 180.5,789 29x15 fill=#A3A3A3 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,758 78x52 iteming=3
+        FRAM 'message-circle' 262,764 22x22
+          VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 246.5,789 53x15 fill=#A3A3A3 «Messages» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,758 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#111111 stroke=#FFFFFF/1.600000023841858 r=16777200
+          TEXT 'Information' 342.5,768 17x14 fill=#FFFFFF «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337,790 28x15 fill=#FFFFFF «Profil» Inter 600 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

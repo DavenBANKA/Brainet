@@ -1,0 +1,20 @@
+COMP 'Brainet/Profil/Onglets de contenus' 0,0 390x60 stroke=#262626/1
+  FRAM 'Onglet' 0,0 97.5x60 stroke=#FFFFFF/1 iteming=4
+    FRAM 'grid-3x3' 38.8,12 20x20
+      VECT 'Vector' 41.2,14.5 15x15 stroke=#FFFFFF/1.5
+    TEXT 'Libellé' 18.8,36 60x12 fill=#FFFFFF «Publications» Inter 600 10/12.1 ls=0 al=L
+  FRAM 'Onglet' 97.5,0 97.5x60 iteming=4
+    FRAM 'clapperboard' 136.2,12 20x20
+      VECT 'Vector' 137.9,13.7 15.8x15.8 stroke=#A3A3A3/1.5
+    TEXT 'Libellé' 133.2,36 26x12 fill=#A3A3A3 «Reels» Inter 400 10/12.1 ls=0 al=L
+  FRAM 'Onglet' 195,0 97.5x60 iteming=4
+    INST 'Brainet/Combiné/Symbole lié' 233.8,12 20x20
+      FRAM 'Frame' 233.8,12 24x24
+        VECT 'Vector' 238.8,14 14x7 stroke=#FFFFFF/1.600000023841858
+        VECT 'Vector' 245.8,21 0x6 stroke=#FFFFFF/1.600000023841858
+        VECT 'Vector' 238.8,27 14x7 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Libellé' 219.8,36 48x12 fill=#A3A3A3 «Combinés» Inter 400 10/12.1 ls=0 al=L
+  FRAM 'Onglet' 292.5,0 97.5x60 iteming=4
+    FRAM 'contact-round' 331.2,12 20x20
+      VECT 'Vector' 333.8,13.7 15x16.7 stroke=#A3A3A3/1.5
+    TEXT 'Libellé' 307.8,36 67x12 fill=#A3A3A3 «Identifications» Inter 400 10/12.1 ls=0 al=L

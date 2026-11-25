@@ -1,0 +1,48 @@
+FRAM '31B — Publication indisponible' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-28 390x15 fill=#A3A3A3 «31B — Publication indisponible» Inter 400 12/14.5 ls=0 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  INST 'Navigation inférieure' 0,44 390x86 fill=#000000 stroke=#262626/1
+    FRAM 'Destinations' 0,44 390x52
+      FRAM 'Accueil' 0,44 78x52 iteming=3
+        VECT 'Accueil' 28,50 22x22 stroke=#A3A3A3/1.600000023841858
+        TEXT 'Information' 20,75 38x15 fill=#A3A3A3 «Accueil» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,44 78x52 iteming=3
+        FRAM 'search' 106,50 22x22
+          VECT 'Vector' 108.8,52.8 16.5x16.5 stroke=#FFFFFF/2.200000047683716
+        TEXT 'Information' 94.5,75 45x15 fill=#FFFFFF «Explorer» Inter 600 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,44 78x52 iteming=3
+        FRAM 'clapperboard' 184,50 22x22
+          VECT 'Vector' 185.9,51.9 17.4x17.4 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 180.5,75 29x15 fill=#A3A3A3 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,44 78x52 iteming=3
+        FRAM 'message-circle' 262,50 22x22
+          VECT 'Vector' 263.8,51.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 246.5,75 53x15 fill=#A3A3A3 «Messages» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,44 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,49 24x24 fill=#111111 stroke=#FFFFFF/1.600000023841858 r=16777200
+          TEXT 'Information' 342.5,54 17x14 fill=#FFFFFF «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337.5,76 27x15 fill=#A3A3A3 «Profil» Inter 400 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,96 390x34
+      RECT 'Indicateur d’accueil' 128,110.5 134x5 fill=#FFFFFF r=16777200
+  FRAM 'En-tête de publication' 0,130 390x56
+    INST 'Retour' 0,130 60x56 paddeft=16
+      FRAM 'Retour' 16,136 44x44
+        FRAM 'arrow-left' 27,147 22x22
+          VECT 'Vector' 31.6,151.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Information' 60,149 286x18 fill=#FFFFFF «Publication» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'Options' 346,136 44x44
+      VECT 'Options' 356.5,146.5 23x23 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Publication indisponible' 0,186 390x600
+    FRAM 'État de contenu' 0,403.5 390x165 paddeft=24 paddTop=24 iteming=16
+      FRAM 'file-x' 177,427.5 36x36
+        VECT 'Vector' 183.0,430.5 24.0x30.0 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Information' 24,479.5 342x29 fill=#FFFFFF «Publication indisponible» Inter 600 20/29 ls=0 al=C
+      TEXT 'Information' 24,524.5 342x20 fill=#A3A3A3 «Elle a été supprimée ou vous n’y avez plus accès.» Inter 400 14/20.3 ls=0 al=C

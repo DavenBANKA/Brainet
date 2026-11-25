@@ -1,0 +1,2028 @@
+{
+ "page": "01 — Brainet Design System",
+ "ecrans": [
+  {
+   "id": "12:8286",
+   "nom": "Brainet/Barre système",
+   "section": "01 — Fondations",
+   "largeur": 390,
+   "hauteur": 44
+  },
+  {
+   "id": "12:8252",
+   "nom": "Brainet/En-tête/Identité",
+   "section": "01 — Fondations",
+   "largeur": 390,
+   "hauteur": 56
+  },
+  {
+   "id": "12:8140",
+   "nom": "Brainet/En-tête/Retour",
+   "section": "01 — Fondations",
+   "largeur": 390,
+   "hauteur": 56
+  },
+  {
+   "id": "97:6343",
+   "nom": "Brainet/Social/Moments",
+   "section": "02 — Fil et navigation",
+   "largeur": 390,
+   "hauteur": 100
+  },
+  {
+   "id": "328:98234",
+   "nom": "Brainet/Profil/En-tête de profil",
+   "section": "08 — Profil et activité",
+   "largeur": 390,
+   "hauteur": 56
+  },
+  {
+   "id": "328:98282",
+   "nom": "Brainet/Profil/Onglets de contenus",
+   "section": "08 — Profil et activité",
+   "largeur": 390,
+   "hauteur": 60
+  },
+  {
+   "id": "328:98340",
+   "nom": "Brainet/Profil/Menu de relation",
+   "section": "08 — Profil et activité",
+   "largeur": 390,
+   "hauteur": 524
+  },
+  {
+   "id": "328:98389",
+   "nom": "Brainet/Profil/Groupe de notifications",
+   "section": "08 — Profil et activité",
+   "largeur": 390,
+   "hauteur": 570
+  },
+  {
+   "id": "328:98397",
+   "nom": "Brainet/Profil/Dialogue de confirmation",
+   "section": "08 — Profil et activité",
+   "largeur": 390,
+   "hauteur": 290
+  },
+  {
+   "id": "151:115944",
+   "nom": "Ligne d’option de création",
+   "type": "composant"
+  },
+  {
+   "id": "151:115942",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:115943",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:115947",
+   "nom": "Miniature de média",
+   "type": "composant"
+  },
+  {
+   "id": "151:115945",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:115946",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:115950",
+   "nom": "Média sélectionné",
+   "type": "composant"
+  },
+  {
+   "id": "151:115948",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:115949",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:115953",
+   "nom": "Barre de progression",
+   "type": "composant"
+  },
+  {
+   "id": "151:115951",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:115952",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:115956",
+   "nom": "Champ de légende",
+   "type": "composant"
+  },
+  {
+   "id": "151:115954",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:115955",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:115959",
+   "nom": "Compteur de caractères",
+   "type": "composant"
+  },
+  {
+   "id": "151:115957",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:115958",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:115962",
+   "nom": "Résultat de recherche de personne",
+   "type": "composant"
+  },
+  {
+   "id": "151:115960",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:115961",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:116069",
+   "nom": "Hashtag",
+   "type": "composant"
+  },
+  {
+   "id": "151:116067",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:116068",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:116072",
+   "nom": "Localisation",
+   "type": "composant"
+  },
+  {
+   "id": "151:116070",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:116071",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:116075",
+   "nom": "Collaborateur",
+   "type": "composant"
+  },
+  {
+   "id": "151:116073",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:116074",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:116078",
+   "nom": "État d’envoi",
+   "type": "composant"
+  },
+  {
+   "id": "151:116076",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:116077",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:116081",
+   "nom": "Dialogue d’abandon",
+   "type": "composant"
+  },
+  {
+   "id": "151:116079",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:116080",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "151:116084",
+   "nom": "Indication de brouillon",
+   "type": "composant"
+  },
+  {
+   "id": "151:116082",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "151:116083",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "12:8643",
+   "nom": "Brainet/Alerte/Erreur",
+   "type": "composant"
+  },
+  {
+   "id": "12:8606",
+   "nom": "Brainet/Alerte/Information",
+   "type": "composant"
+  },
+  {
+   "id": "12:8286",
+   "nom": "Brainet/Barre système",
+   "type": "composant"
+  },
+  {
+   "id": "6:1009",
+   "nom": "Brainet/Bouton Google",
+   "type": "composant"
+  },
+  {
+   "id": "6:984",
+   "nom": "État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "6:992",
+   "nom": "État=Focus",
+   "type": "composant"
+  },
+  {
+   "id": "6:1000",
+   "nom": "État=Erreur",
+   "type": "composant"
+  },
+  {
+   "id": "6:1008",
+   "nom": "État=Chargement",
+   "type": "composant"
+  },
+  {
+   "id": "6:953",
+   "nom": "Brainet/Bouton principal",
+   "type": "composant"
+  },
+  {
+   "id": "6:943",
+   "nom": "État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "6:946",
+   "nom": "État=Focus",
+   "type": "composant"
+  },
+  {
+   "id": "6:949",
+   "nom": "État=Erreur",
+   "type": "composant"
+  },
+  {
+   "id": "6:952",
+   "nom": "État=Chargement",
+   "type": "composant"
+  },
+  {
+   "id": "6:974",
+   "nom": "Brainet/Bouton secondaire",
+   "type": "composant"
+  },
+  {
+   "id": "6:964",
+   "nom": "État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "6:967",
+   "nom": "État=Focus",
+   "type": "composant"
+  },
+  {
+   "id": "6:970",
+   "nom": "État=Erreur",
+   "type": "composant"
+  },
+  {
+   "id": "6:973",
+   "nom": "État=Chargement",
+   "type": "composant"
+  },
+  {
+   "id": "6:1150",
+   "nom": "Brainet/Champ date",
+   "type": "composant"
+  },
+  {
+   "id": "6:1124",
+   "nom": "État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "6:1132",
+   "nom": "État=Focus",
+   "type": "composant"
+  },
+  {
+   "id": "6:1140",
+   "nom": "État=Erreur",
+   "type": "composant"
+  },
+  {
+   "id": "6:1149",
+   "nom": "État=Chargement",
+   "type": "composant"
+  },
+  {
+   "id": "6:1095",
+   "nom": "Brainet/Champ mot de passe",
+   "type": "composant"
+  },
+  {
+   "id": "6:1069",
+   "nom": "État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "6:1077",
+   "nom": "État=Focus",
+   "type": "composant"
+  },
+  {
+   "id": "6:1085",
+   "nom": "État=Erreur",
+   "type": "composant"
+  },
+  {
+   "id": "6:1094",
+   "nom": "État=Chargement",
+   "type": "composant"
+  },
+  {
+   "id": "6:1045",
+   "nom": "Brainet/Champ texte",
+   "type": "composant"
+  },
+  {
+   "id": "6:1028",
+   "nom": "État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "6:1033",
+   "nom": "État=Focus",
+   "type": "composant"
+  },
+  {
+   "id": "6:1038",
+   "nom": "État=Erreur",
+   "type": "composant"
+  },
+  {
+   "id": "6:1044",
+   "nom": "État=Chargement",
+   "type": "composant"
+  },
+  {
+   "id": "12:8252",
+   "nom": "Brainet/En-tête/Identité",
+   "type": "composant"
+  },
+  {
+   "id": "12:8140",
+   "nom": "Brainet/En-tête/Retour",
+   "type": "composant"
+  },
+  {
+   "id": "12:8651",
+   "nom": "Brainet/Introduction",
+   "type": "composant"
+  },
+  {
+   "id": "6:1203",
+   "nom": "Brainet/Parrainage",
+   "type": "composant"
+  },
+  {
+   "id": "6:1191",
+   "nom": "Brainet/Sélecteur",
+   "type": "composant"
+  },
+  {
+   "id": "6:1165",
+   "nom": "État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "6:1173",
+   "nom": "État=Focus",
+   "type": "composant"
+  },
+  {
+   "id": "6:1181",
+   "nom": "État=Erreur",
+   "type": "composant"
+  },
+  {
+   "id": "6:1190",
+   "nom": "État=Chargement",
+   "type": "composant"
+  },
+  {
+   "id": "97:6108",
+   "nom": "Brainet/Social/Actions sociales",
+   "type": "composant"
+  },
+  {
+   "id": "93:2830",
+   "nom": "État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "97:6015",
+   "nom": "État=J’aime actif",
+   "type": "composant"
+  },
+  {
+   "id": "97:6046",
+   "nom": "État=Favoris actif",
+   "type": "composant"
+  },
+  {
+   "id": "97:6077",
+   "nom": "État=Republier actif",
+   "type": "composant"
+  },
+  {
+   "id": "97:6126",
+   "nom": "Brainet/Social/En-tête du fil",
+   "type": "composant"
+  },
+  {
+   "id": "93:2114",
+   "nom": "Menu=Fermé",
+   "type": "composant"
+  },
+  {
+   "id": "97:6109",
+   "nom": "Menu=Ouvert",
+   "type": "composant"
+  },
+  {
+   "id": "97:6343",
+   "nom": "Brainet/Social/Moments",
+   "type": "composant"
+  },
+  {
+   "id": "98:8348",
+   "nom": "Brainet/Social/Navigation inférieure",
+   "type": "composant"
+  },
+  {
+   "id": "93:1228",
+   "nom": "Actif=Accueil",
+   "type": "composant"
+  },
+  {
+   "id": "98:8256",
+   "nom": "Actif=Explorer",
+   "type": "composant"
+  },
+  {
+   "id": "98:8279",
+   "nom": "Actif=Reels",
+   "type": "composant"
+  },
+  {
+   "id": "98:8302",
+   "nom": "Actif=Messages",
+   "type": "composant"
+  },
+  {
+   "id": "98:8325",
+   "nom": "Actif=Profil",
+   "type": "composant"
+  },
+  {
+   "id": "93:4037",
+   "nom": "Brainet/Social/Panneau Commentaires",
+   "type": "composant"
+  },
+  {
+   "id": "93:3657",
+   "nom": "État=Commentaires — Partiel",
+   "type": "composant"
+  },
+  {
+   "id": "93:3729",
+   "nom": "État=Commentaires — Développé",
+   "type": "composant"
+  },
+  {
+   "id": "93:3854",
+   "nom": "État=Commentaires — Clavier ouvert",
+   "type": "composant"
+  },
+  {
+   "id": "93:3936",
+   "nom": "État=Commentaires — Envoi en cours",
+   "type": "composant"
+  },
+  {
+   "id": "93:4013",
+   "nom": "État=Commentaires — Échec d’envoi",
+   "type": "composant"
+  },
+  {
+   "id": "93:4036",
+   "nom": "État=Commentaires — Aucun commentaire",
+   "type": "composant"
+  },
+  {
+   "id": "93:5668",
+   "nom": "Brainet/Social/Panneau Partage",
+   "type": "composant"
+  },
+  {
+   "id": "93:5246",
+   "nom": "État=Partage — Aucun destinataire",
+   "type": "composant"
+  },
+  {
+   "id": "93:5299",
+   "nom": "État=Partage — Plusieurs destinataires",
+   "type": "composant"
+  },
+  {
+   "id": "93:5333",
+   "nom": "État=Partage — Recherche avec résultats",
+   "type": "composant"
+  },
+  {
+   "id": "93:5362",
+   "nom": "État=Partage — Aucun résultat",
+   "type": "composant"
+  },
+  {
+   "id": "93:5415",
+   "nom": "État=Partage — Envoi en cours",
+   "type": "composant"
+  },
+  {
+   "id": "93:5469",
+   "nom": "État=Partage — Partage envoyé",
+   "type": "composant"
+  },
+  {
+   "id": "93:5523",
+   "nom": "État=Partage — Échec d’envoi",
+   "type": "composant"
+  },
+  {
+   "id": "93:5574",
+   "nom": "État=Partage — Lien copié",
+   "type": "composant"
+  },
+  {
+   "id": "93:5625",
+   "nom": "État=Partage — Accès limité",
+   "type": "composant"
+  },
+  {
+   "id": "93:5667",
+   "nom": "État=Feuille de partage native — Référence",
+   "type": "composant"
+  },
+  {
+   "id": "93:4845",
+   "nom": "Brainet/Social/Panneau Réponses",
+   "type": "composant"
+  },
+  {
+   "id": "93:4603",
+   "nom": "État=Réponses aux commentaires",
+   "type": "composant"
+  },
+  {
+   "id": "93:4735",
+   "nom": "État=Réponse en rédaction",
+   "type": "composant"
+  },
+  {
+   "id": "93:4773",
+   "nom": "État=Chargement des réponses",
+   "type": "composant"
+  },
+  {
+   "id": "93:4810",
+   "nom": "État=Aucune réponse",
+   "type": "composant"
+  },
+  {
+   "id": "93:4844",
+   "nom": "État=Échec de chargement",
+   "type": "composant"
+  },
+  {
+   "id": "93:3108",
+   "nom": "Brainet/Social/Publication",
+   "type": "composant"
+  },
+  {
+   "id": "93:2985",
+   "nom": "Format=Photo, État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "93:2997",
+   "nom": "Format=Texte, État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "93:3018",
+   "nom": "Format=Carrousel, État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "93:3037",
+   "nom": "Format=Vidéo, État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "93:3053",
+   "nom": "Format=Combiné, État=Normal",
+   "type": "composant"
+  },
+  {
+   "id": "93:3069",
+   "nom": "Format=Vidéo, État=Chargement",
+   "type": "composant"
+  },
+  {
+   "id": "93:3085",
+   "nom": "Format=Vidéo, État=Indisponible",
+   "type": "composant"
+  },
+  {
+   "id": "93:3107",
+   "nom": "Format=Photo, État=Enregistrée",
+   "type": "composant"
+  },
+  {
+   "id": "112:9946",
+   "nom": "Brainet/Recherche/Champ et catégories",
+   "type": "composant"
+  },
+  {
+   "id": "112:9903",
+   "nom": "Catégorie=Publications",
+   "type": "composant"
+  },
+  {
+   "id": "112:9924",
+   "nom": "Catégorie=Personnes",
+   "type": "composant"
+  },
+  {
+   "id": "112:9945",
+   "nom": "Catégorie=Communautés",
+   "type": "composant"
+  },
+  {
+   "id": "112:10844",
+   "nom": "Brainet/Recherche/Résultat communauté publique",
+   "type": "composant"
+  },
+  {
+   "id": "112:10817",
+   "nom": "Présentation=Photographie",
+   "type": "composant"
+  },
+  {
+   "id": "112:10826",
+   "nom": "Présentation=Création",
+   "type": "composant"
+  },
+  {
+   "id": "112:10835",
+   "nom": "Présentation=Voyage",
+   "type": "composant"
+  },
+  {
+   "id": "112:10843",
+   "nom": "Présentation=Sans description",
+   "type": "composant"
+  },
+  {
+   "id": "112:10439",
+   "nom": "Brainet/Recherche/Résultat personne",
+   "type": "composant"
+  },
+  {
+   "id": "112:10419",
+   "nom": "État=Public non suivi",
+   "type": "composant"
+  },
+  {
+   "id": "112:10423",
+   "nom": "État=Public abonné",
+   "type": "composant"
+  },
+  {
+   "id": "112:10427",
+   "nom": "État=Privé non suivi",
+   "type": "composant"
+  },
+  {
+   "id": "112:10431",
+   "nom": "État=Privé demandé",
+   "type": "composant"
+  },
+  {
+   "id": "112:10434",
+   "nom": "État=Propre compte",
+   "type": "composant"
+  },
+  {
+   "id": "112:10438",
+   "nom": "État=Public non suivi alternatif",
+   "type": "composant"
+  },
+  {
+   "id": "125:21567",
+   "nom": "Brainet/Reels/Lecteur immersif",
+   "type": "composant"
+  },
+  {
+   "id": "125:18955",
+   "nom": "État=Lecteur Reels — Compte suivi",
+   "type": "composant"
+  },
+  {
+   "id": "125:19176",
+   "nom": "État=Compte non suivi",
+   "type": "composant"
+  },
+  {
+   "id": "125:19399",
+   "nom": "État=Compte privé accessible",
+   "type": "composant"
+  },
+  {
+   "id": "125:19621",
+   "nom": "État=Badge payant confirmé",
+   "type": "composant"
+  },
+  {
+   "id": "125:19847",
+   "nom": "État=Son activé",
+   "type": "composant"
+  },
+  {
+   "id": "125:20069",
+   "nom": "État=Vidéo en pause",
+   "type": "composant"
+  },
+  {
+   "id": "125:20291",
+   "nom": "État=Légende développée",
+   "type": "composant"
+  },
+  {
+   "id": "125:20510",
+   "nom": "État=Reel aimé",
+   "type": "composant"
+  },
+  {
+   "id": "125:20729",
+   "nom": "État=Reel republié",
+   "type": "composant"
+  },
+  {
+   "id": "125:20948",
+   "nom": "État=Reel en favoris",
+   "type": "composant"
+  },
+  {
+   "id": "125:21166",
+   "nom": "État=Mon Reel",
+   "type": "composant"
+  },
+  {
+   "id": "125:21387",
+   "nom": "État=Confirmer la republication",
+   "type": "composant"
+  },
+  {
+   "id": "125:22780",
+   "nom": "Brainet/Reels/Panneau Commentaires",
+   "type": "composant"
+  },
+  {
+   "id": "125:21569",
+   "nom": "État=Commentaires Reel — Partiel",
+   "type": "composant"
+  },
+  {
+   "id": "125:21672",
+   "nom": "État=Développé",
+   "type": "composant"
+  },
+  {
+   "id": "125:21775",
+   "nom": "État=Clavier ouvert",
+   "type": "composant"
+  },
+  {
+   "id": "125:21948",
+   "nom": "État=Envoi en cours",
+   "type": "composant"
+  },
+  {
+   "id": "125:22051",
+   "nom": "État=Commentaire envoyé",
+   "type": "composant"
+  },
+  {
+   "id": "125:22154",
+   "nom": "État=Échec d’envoi",
+   "type": "composant"
+  },
+  {
+   "id": "125:22257",
+   "nom": "État=Aucun commentaire",
+   "type": "composant"
+  },
+  {
+   "id": "125:22290",
+   "nom": "État=Chargement commentaires",
+   "type": "composant"
+  },
+  {
+   "id": "125:22341",
+   "nom": "État=Réponses ouvertes",
+   "type": "composant"
+  },
+  {
+   "id": "125:22435",
+   "nom": "État=Réponses désactivées",
+   "type": "composant"
+  },
+  {
+   "id": "125:22538",
+   "nom": "État=Réponse avec clavier",
+   "type": "composant"
+  },
+  {
+   "id": "125:22671",
+   "nom": "État=Supprimer le brouillon",
+   "type": "composant"
+  },
+  {
+   "id": "125:24301",
+   "nom": "Brainet/Reels/Panneau Menus et signalement",
+   "type": "composant"
+  },
+  {
+   "id": "125:23822",
+   "nom": "État=Menu lecteur",
+   "type": "composant"
+  },
+  {
+   "id": "125:23866",
+   "nom": "État=Lecteur suivi ·  enregistré et republié",
+   "type": "composant"
+  },
+  {
+   "id": "125:23914",
+   "nom": "État=Lecteur partage limité",
+   "type": "composant"
+  },
+  {
+   "id": "125:23959",
+   "nom": "État=Pourquoi ce Reel — Générique",
+   "type": "composant"
+  },
+  {
+   "id": "125:23973",
+   "nom": "État=Pourquoi ce Reel — Raison confirmée",
+   "type": "composant"
+  },
+  {
+   "id": "125:23987",
+   "nom": "État=Reel masqué",
+   "type": "composant"
+  },
+  {
+   "id": "125:23994",
+   "nom": "État=Suivi annulé",
+   "type": "composant"
+  },
+  {
+   "id": "125:24001",
+   "nom": "État=Menu propriétaire",
+   "type": "composant"
+  },
+  {
+   "id": "125:24037",
+   "nom": "État=Téléchargement disponible",
+   "type": "composant"
+  },
+  {
+   "id": "125:24077",
+   "nom": "État=Gérer commentaires",
+   "type": "composant"
+  },
+  {
+   "id": "125:24103",
+   "nom": "État=Supprimer Reel",
+   "type": "composant"
+  },
+  {
+   "id": "125:24113",
+   "nom": "État=Suppression en cours",
+   "type": "composant"
+  },
+  {
+   "id": "125:24123",
+   "nom": "État=Reel supprimé",
+   "type": "composant"
+  },
+  {
+   "id": "125:24128",
+   "nom": "État=Échec suppression",
+   "type": "composant"
+  },
+  {
+   "id": "125:24147",
+   "nom": "État=Signaler Reel — Motif",
+   "type": "composant"
+  },
+  {
+   "id": "125:24190",
+   "nom": "État=Précisions",
+   "type": "composant"
+  },
+  {
+   "id": "125:24220",
+   "nom": "État=Envoi en cours",
+   "type": "composant"
+  },
+  {
+   "id": "125:24250",
+   "nom": "État=Échec signalement",
+   "type": "composant"
+  },
+  {
+   "id": "125:24284",
+   "nom": "État=Signalement envoyé",
+   "type": "composant"
+  },
+  {
+   "id": "125:23820",
+   "nom": "Brainet/Reels/Panneau Partage",
+   "type": "composant"
+  },
+  {
+   "id": "125:22782",
+   "nom": "État=Partage Reel — Initial",
+   "type": "composant"
+  },
+  {
+   "id": "125:22862",
+   "nom": "État=Plusieurs destinataires",
+   "type": "composant"
+  },
+  {
+   "id": "125:22947",
+   "nom": "État=Recherche active",
+   "type": "composant"
+  },
+  {
+   "id": "125:23013",
+   "nom": "État=Résultats recherche",
+   "type": "composant"
+  },
+  {
+   "id": "125:23079",
+   "nom": "État=Aucun résultat",
+   "type": "composant"
+  },
+  {
+   "id": "125:23143",
+   "nom": "État=Clavier ouvert",
+   "type": "composant"
+  },
+  {
+   "id": "125:23279",
+   "nom": "État=Envoi en cours",
+   "type": "composant"
+  },
+  {
+   "id": "125:23364",
+   "nom": "État=Reel partagé",
+   "type": "composant"
+  },
+  {
+   "id": "125:23449",
+   "nom": "État=Échec d’envoi",
+   "type": "composant"
+  },
+  {
+   "id": "125:23534",
+   "nom": "État=Lien copié",
+   "type": "composant"
+  },
+  {
+   "id": "125:23616",
+   "nom": "État=Partage limité",
+   "type": "composant"
+  },
+  {
+   "id": "125:23698",
+   "nom": "État=Feuille native",
+   "type": "composant"
+  },
+  {
+   "id": "125:23739",
+   "nom": "État=Reel non partageable",
+   "type": "composant"
+  },
+  {
+   "id": "261:46197",
+   "nom": "Brainet/Messages/Aperçu pièce jointe",
+   "type": "composant"
+  },
+  {
+   "id": "261:46177",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "261:46184",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "261:46196",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "261:46442",
+   "nom": "Brainet/Messages/Bulle message",
+   "type": "composant"
+  },
+  {
+   "id": "261:46386",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "261:46392",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "261:46398",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "261:46403",
+   "nom": "Présentation=04",
+   "type": "composant"
+  },
+  {
+   "id": "261:46408",
+   "nom": "Présentation=05",
+   "type": "composant"
+  },
+  {
+   "id": "261:46414",
+   "nom": "Présentation=06",
+   "type": "composant"
+  },
+  {
+   "id": "261:46419",
+   "nom": "Présentation=07",
+   "type": "composant"
+  },
+  {
+   "id": "261:46425",
+   "nom": "Présentation=08",
+   "type": "composant"
+  },
+  {
+   "id": "261:46434",
+   "nom": "Présentation=09",
+   "type": "composant"
+  },
+  {
+   "id": "261:46441",
+   "nom": "Présentation=10",
+   "type": "composant"
+  },
+  {
+   "id": "261:50728",
+   "nom": "Brainet/Messages/Dialogue",
+   "type": "composant"
+  },
+  {
+   "id": "261:50706",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "261:50713",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "261:50720",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "261:50727",
+   "nom": "Présentation=04",
+   "type": "composant"
+  },
+  {
+   "id": "261:50851",
+   "nom": "Brainet/Messages/Entrée communauté",
+   "type": "composant"
+  },
+  {
+   "id": "261:50053",
+   "nom": "Brainet/Messages/Entrée groupe",
+   "type": "composant"
+  },
+  {
+   "id": "261:50032",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "261:50041",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "261:50052",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "261:45785",
+   "nom": "Brainet/Messages/Lecteur vocal",
+   "type": "composant"
+  },
+  {
+   "id": "261:45784",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "261:47460",
+   "nom": "Brainet/Messages/Ligne conversation",
+   "type": "composant"
+  },
+  {
+   "id": "261:47377",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "261:47387",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "261:47395",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "261:47406",
+   "nom": "Présentation=04",
+   "type": "composant"
+  },
+  {
+   "id": "261:47415",
+   "nom": "Présentation=05",
+   "type": "composant"
+  },
+  {
+   "id": "261:47423",
+   "nom": "Présentation=06",
+   "type": "composant"
+  },
+  {
+   "id": "261:47429",
+   "nom": "Présentation=07",
+   "type": "composant"
+  },
+  {
+   "id": "261:47437",
+   "nom": "Présentation=08",
+   "type": "composant"
+  },
+  {
+   "id": "261:47445",
+   "nom": "Présentation=09",
+   "type": "composant"
+  },
+  {
+   "id": "261:47453",
+   "nom": "Présentation=10",
+   "type": "composant"
+  },
+  {
+   "id": "261:47459",
+   "nom": "Présentation=11",
+   "type": "composant"
+  },
+  {
+   "id": "261:48844",
+   "nom": "Brainet/Messages/Ligne membre",
+   "type": "composant"
+  },
+  {
+   "id": "261:48823",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "261:48830",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "261:48837",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "261:48843",
+   "nom": "Présentation=04",
+   "type": "composant"
+  },
+  {
+   "id": "261:50339",
+   "nom": "Brainet/Messages/Panneau",
+   "type": "composant"
+  },
+  {
+   "id": "261:50138",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "261:50147",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "261:50185",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "261:50232",
+   "nom": "Présentation=04",
+   "type": "composant"
+  },
+  {
+   "id": "261:50270",
+   "nom": "Présentation=05",
+   "type": "composant"
+  },
+  {
+   "id": "261:50298",
+   "nom": "Présentation=06",
+   "type": "composant"
+  },
+  {
+   "id": "261:50320",
+   "nom": "Présentation=07",
+   "type": "composant"
+  },
+  {
+   "id": "261:50338",
+   "nom": "Présentation=08",
+   "type": "composant"
+  },
+  {
+   "id": "265:48653",
+   "nom": "Brainet/Messages/Rôle",
+   "type": "composant"
+  },
+  {
+   "id": "265:48645",
+   "nom": "Rôle=Responsable",
+   "type": "composant"
+  },
+  {
+   "id": "265:48647",
+   "nom": "Rôle=Administrateur",
+   "type": "composant"
+  },
+  {
+   "id": "265:48649",
+   "nom": "Rôle=Modérateur",
+   "type": "composant"
+  },
+  {
+   "id": "265:48651",
+   "nom": "Rôle=Membre",
+   "type": "composant"
+  },
+  {
+   "id": "261:47858",
+   "nom": "Brainet/Messages/Sélecteur personne",
+   "type": "composant"
+  },
+  {
+   "id": "261:47837",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "261:47842",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "261:47847",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "261:47852",
+   "nom": "Présentation=04",
+   "type": "composant"
+  },
+  {
+   "id": "261:47857",
+   "nom": "Présentation=05",
+   "type": "composant"
+  },
+  {
+   "id": "261:50869",
+   "nom": "Brainet/Messages/État adhésion",
+   "type": "composant"
+  },
+  {
+   "id": "261:50861",
+   "nom": "État=Membre",
+   "type": "composant"
+  },
+  {
+   "id": "261:50863",
+   "nom": "État=Demande envoyée",
+   "type": "composant"
+  },
+  {
+   "id": "261:50865",
+   "nom": "État=Public",
+   "type": "composant"
+  },
+  {
+   "id": "261:50867",
+   "nom": "État=Invitation",
+   "type": "composant"
+  },
+  {
+   "id": "288:70411",
+   "nom": "Brainet/Combiné/Actions globales",
+   "type": "composant"
+  },
+  {
+   "id": "288:70410",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "288:70421",
+   "nom": "Brainet/Combiné/Actions partie",
+   "type": "composant"
+  },
+  {
+   "id": "288:70420",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "294:72467",
+   "nom": "Brainet/Combiné/Aperçu Mémo",
+   "type": "composant"
+  },
+  {
+   "id": "288:68026",
+   "nom": "Brainet/Combiné/Aperçu Post",
+   "type": "composant"
+  },
+  {
+   "id": "288:67972",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "288:67975",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "288:67980",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "288:67983",
+   "nom": "Présentation=04",
+   "type": "composant"
+  },
+  {
+   "id": "288:67986",
+   "nom": "Présentation=05",
+   "type": "composant"
+  },
+  {
+   "id": "288:67997",
+   "nom": "Présentation=06",
+   "type": "composant"
+  },
+  {
+   "id": "288:68000",
+   "nom": "Présentation=07",
+   "type": "composant"
+  },
+  {
+   "id": "288:68003",
+   "nom": "Présentation=08",
+   "type": "composant"
+  },
+  {
+   "id": "288:68008",
+   "nom": "Présentation=09",
+   "type": "composant"
+  },
+  {
+   "id": "288:68013",
+   "nom": "Présentation=10",
+   "type": "composant"
+  },
+  {
+   "id": "288:68016",
+   "nom": "Présentation=11",
+   "type": "composant"
+  },
+  {
+   "id": "288:68019",
+   "nom": "Présentation=12",
+   "type": "composant"
+  },
+  {
+   "id": "288:68022",
+   "nom": "Présentation=13",
+   "type": "composant"
+  },
+  {
+   "id": "288:68025",
+   "nom": "Présentation=14",
+   "type": "composant"
+  },
+  {
+   "id": "288:68137",
+   "nom": "Brainet/Combiné/Carte partie",
+   "type": "composant"
+  },
+  {
+   "id": "288:68121",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "288:68124",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "288:68128",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "288:68132",
+   "nom": "Présentation=04",
+   "type": "composant"
+  },
+  {
+   "id": "288:68136",
+   "nom": "Présentation=05",
+   "type": "composant"
+  },
+  {
+   "id": "294:72470",
+   "nom": "Brainet/Combiné/Couverture",
+   "type": "composant"
+  },
+  {
+   "id": "288:70361",
+   "nom": "Brainet/Combiné/Dialogue retrait",
+   "type": "composant"
+  },
+  {
+   "id": "288:70357",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "288:70360",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "288:70483",
+   "nom": "Brainet/Combiné/Indication brouillon",
+   "type": "composant"
+  },
+  {
+   "id": "288:70462",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "288:70467",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "288:70472",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "288:70477",
+   "nom": "Présentation=04",
+   "type": "composant"
+  },
+  {
+   "id": "288:70482",
+   "nom": "Présentation=05",
+   "type": "composant"
+  },
+  {
+   "id": "294:72463",
+   "nom": "Brainet/Combiné/Ligne continuité",
+   "type": "composant"
+  },
+  {
+   "id": "288:67760",
+   "nom": "Brainet/Combiné/Numéro et type",
+   "type": "composant"
+  },
+  {
+   "id": "288:67755",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "288:67759",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "288:67951",
+   "nom": "Brainet/Combiné/Poignée réorganisation",
+   "type": "composant"
+  },
+  {
+   "id": "288:67950",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "288:70135",
+   "nom": "Brainet/Combiné/Progression lecture",
+   "type": "composant"
+  },
+  {
+   "id": "288:70105",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "288:70123",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "288:70134",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "288:69485",
+   "nom": "Brainet/Combiné/Sommaire",
+   "type": "composant"
+  },
+  {
+   "id": "288:69437",
+   "nom": "Présentation=01",
+   "type": "composant"
+  },
+  {
+   "id": "288:69452",
+   "nom": "Présentation=02",
+   "type": "composant"
+  },
+  {
+   "id": "288:69470",
+   "nom": "Présentation=03",
+   "type": "composant"
+  },
+  {
+   "id": "288:69484",
+   "nom": "Présentation=04",
+   "type": "composant"
+  },
+  {
+   "id": "279:64913",
+   "nom": "Brainet/Combiné/Symbole lié",
+   "type": "composant"
+  },
+  {
+   "id": "294:72472",
+   "nom": "Brainet/Combiné/État préparation",
+   "type": "composant"
+  },
+  {
+   "id": "328:12695",
+   "nom": "Brainet/Profil/Bouton action",
+   "type": "composant"
+  },
+  {
+   "id": "328:92581",
+   "nom": "Brainet/Profil/Notification",
+   "type": "composant"
+  },
+  {
+   "id": "328:92585",
+   "nom": "Brainet/Profil/État vide",
+   "type": "composant"
+  },
+  {
+   "id": "328:98234",
+   "nom": "Brainet/Profil/En-tête de profil",
+   "type": "composant"
+  },
+  {
+   "id": "328:98245",
+   "nom": "Brainet/Profil/Identité du membre",
+   "type": "composant"
+  },
+  {
+   "id": "328:98256",
+   "nom": "Brainet/Profil/Compteurs",
+   "type": "composant"
+  },
+  {
+   "id": "328:98260",
+   "nom": "Brainet/Profil/Bouton de suivi",
+   "type": "composant"
+  },
+  {
+   "id": "328:98264",
+   "nom": "Brainet/Profil/Bouton Message",
+   "type": "composant"
+  },
+  {
+   "id": "328:98282",
+   "nom": "Brainet/Profil/Onglets de contenus",
+   "type": "composant"
+  },
+  {
+   "id": "328:98285",
+   "nom": "Brainet/Profil/Tuile de publication",
+   "type": "composant"
+  },
+  {
+   "id": "328:98290",
+   "nom": "Brainet/Profil/Carte de Combiné",
+   "type": "composant"
+  },
+  {
+   "id": "328:98296",
+   "nom": "Brainet/Profil/Ligne de membre",
+   "type": "composant"
+  },
+  {
+   "id": "328:98340",
+   "nom": "Brainet/Profil/Menu de relation",
+   "type": "composant"
+  },
+  {
+   "id": "328:98389",
+   "nom": "Brainet/Profil/Groupe de notifications",
+   "type": "composant"
+  },
+  {
+   "id": "328:98397",
+   "nom": "Brainet/Profil/Dialogue de confirmation",
+   "type": "composant"
+  },
+  {
+   "id": "328:98401",
+   "nom": "Brainet/Profil/Tuile de Reel",
+   "type": "composant"
+  },
+  {
+   "id": "328:98625",
+   "nom": "Brainet/Profil/Badge payant",
+   "type": "composant"
+  },
+  {
+   "id": "253:47778",
+   "nom": "Ligne paramètre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47776",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47777",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47781",
+   "nom": "Interrupteur",
+   "type": "composant"
+  },
+  {
+   "id": "253:47779",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47780",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47784",
+   "nom": "Sélecteur unique",
+   "type": "composant"
+  },
+  {
+   "id": "253:47782",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47783",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47787",
+   "nom": "Bloc compte",
+   "type": "composant"
+  },
+  {
+   "id": "253:47785",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47786",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47790",
+   "nom": "Carte favori",
+   "type": "composant"
+  },
+  {
+   "id": "253:47788",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47789",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47793",
+   "nom": "Statut parrainage",
+   "type": "composant"
+  },
+  {
+   "id": "253:47791",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47792",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47796",
+   "nom": "Carte remise",
+   "type": "composant"
+  },
+  {
+   "id": "253:47794",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47795",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47799",
+   "nom": "Carte offre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47797",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47798",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47802",
+   "nom": "Ligne prix",
+   "type": "composant"
+  },
+  {
+   "id": "253:47800",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47801",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47805",
+   "nom": "Statut paiement",
+   "type": "composant"
+  },
+  {
+   "id": "253:47803",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47804",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47808",
+   "nom": "Ligne justificatif",
+   "type": "composant"
+  },
+  {
+   "id": "253:47806",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47807",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47811",
+   "nom": "Article aide",
+   "type": "composant"
+  },
+  {
+   "id": "253:47809",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47810",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47814",
+   "nom": "Champ sensible",
+   "type": "composant"
+  },
+  {
+   "id": "253:47812",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47813",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47817",
+   "nom": "Alerte sécurité",
+   "type": "composant"
+  },
+  {
+   "id": "253:47815",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47816",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47820",
+   "nom": "Dialogue dangereux",
+   "type": "composant"
+  },
+  {
+   "id": "253:47818",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47819",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  },
+  {
+   "id": "253:47823",
+   "nom": "État suppression",
+   "type": "composant"
+  },
+  {
+   "id": "253:47821",
+   "nom": "Thème=Sombre",
+   "type": "composant"
+  },
+  {
+   "id": "253:47822",
+   "nom": "Thème=Clair",
+   "type": "composant"
+  }
+ ]
+}

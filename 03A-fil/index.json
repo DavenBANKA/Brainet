@@ -1,0 +1,467 @@
+{
+ "page": "03A — Mobile · Fil & interactions",
+ "ecrans": [
+  {
+   "id": "91:1194",
+   "nom": "13 — Fil d'actualité",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:1301",
+   "nom": "13 — Chargement",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:1383",
+   "nom": "13 — Fil vide",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:1459",
+   "nom": "13 — Erreur",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:1540",
+   "nom": "13 — Création ouverte",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:1660",
+   "nom": "13 — Publication enregistrée",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "97:13854",
+   "nom": "13 — Informations ouvertes",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "97:14018",
+   "nom": "13 — Republier",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "97:14176",
+   "nom": "13 — Publication republiée",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "97:14361",
+   "nom": "13 — J'aime actif",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "93:6276",
+   "nom": "13 — Fil d'actualité — Clair",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "97:14687",
+   "nom": "13 — Informations ouvertes — Clair",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "97:14851",
+   "nom": "13 — Republier — Clair",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "97:15009",
+   "nom": "13 — Publication republiée — Clair",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "97:15194",
+   "nom": "13 — J'aime actif — Clair",
+   "section": "13 — Fil d’actualité",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:1772",
+   "nom": "14 — Menu Brainet",
+   "section": "14 — Menu Brainet",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "93:6344",
+   "nom": "14 — Menu Brainet — Clair",
+   "section": "14 — Menu Brainet",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:1886",
+   "nom": "15B — Publication photo",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:1966",
+   "nom": "15A — Publication texte",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2047",
+   "nom": "15C — Publication carrousel",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2137",
+   "nom": "15D — Publication vidéo",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2224",
+   "nom": "15E — Publication combiné",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2310",
+   "nom": "15D — Publication vidéo chargement",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2394",
+   "nom": "15D — Publication vidéo indisponible",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "97:14539",
+   "nom": "15 — Publication avec badge officiel",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "93:6430",
+   "nom": "15B — Publication photo — Clair",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "97:15372",
+   "nom": "15 — Publication avec badge officiel — Clair",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "336:103708",
+   "nom": "15 — Options du post ouvertes — Sombre",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "336:103858",
+   "nom": "15 — Options du post ouvertes — Clair",
+   "section": "15 — Formats de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2478",
+   "nom": "16A — Visionneuse photo",
+   "section": "16 — Visionneuse photo et lecteur vidéo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2572",
+   "nom": "16B — Lecteur vidéo",
+   "section": "16 — Visionneuse photo et lecteur vidéo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2516",
+   "nom": "16A — Photo zoomée",
+   "section": "16 — Visionneuse photo et lecteur vidéo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2607",
+   "nom": "16B — Vidéo terminée",
+   "section": "16 — Visionneuse photo et lecteur vidéo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2554",
+   "nom": "16A — Commandes masquées",
+   "section": "16 — Visionneuse photo et lecteur vidéo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2642",
+   "nom": "16B — Chargement",
+   "section": "16 — Visionneuse photo et lecteur vidéo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2676",
+   "nom": "16B — Média indisponible",
+   "section": "16 — Visionneuse photo et lecteur vidéo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "93:6481",
+   "nom": "16A — Visionneuse photo — Clair",
+   "section": "16 — Visionneuse photo et lecteur vidéo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "93:6520",
+   "nom": "16B — Lecteur vidéo — Clair",
+   "section": "16 — Visionneuse photo et lecteur vidéo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2701",
+   "nom": "17 — Détail de publication",
+   "section": "17 — Détail de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2782",
+   "nom": "17 — Détail du Combiné",
+   "section": "17 — Détail de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2867",
+   "nom": "17 — Publication indisponible",
+   "section": "17 — Détail de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "93:6555",
+   "nom": "17 — Détail de publication — Clair",
+   "section": "17 — Détail de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:2912",
+   "nom": "18 — Commentaires — Partiel",
+   "section": "18 — Commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:3036",
+   "nom": "18 — Commentaires — Développé",
+   "section": "18 — Commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:3150",
+   "nom": "18 — Commentaires — Clavier ouvert",
+   "section": "18 — Commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:3317",
+   "nom": "18 — Commentaires — Envoi en cours",
+   "section": "18 — Commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:3441",
+   "nom": "18 — Commentaires — Échec d’envoi",
+   "section": "18 — Commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:3563",
+   "nom": "18 — Commentaires — Aucun commentaire",
+   "section": "18 — Commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "93:6619",
+   "nom": "18 — Commentaires — Partiel — Clair",
+   "section": "18 — Commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:3642",
+   "nom": "19 — Réponses aux commentaires",
+   "section": "19 — Réponses aux commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:3760",
+   "nom": "19 — Réponse en rédaction",
+   "section": "19 — Réponses aux commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:3934",
+   "nom": "19 — Chargement des réponses",
+   "section": "19 — Réponses aux commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:4025",
+   "nom": "19 — Aucune réponse",
+   "section": "19 — Réponses aux commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:4115",
+   "nom": "19 — Échec de chargement",
+   "section": "19 — Réponses aux commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "93:6734",
+   "nom": "19 — Réponses aux commentaires — Clair",
+   "section": "19 — Réponses aux commentaires",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:4207",
+   "nom": "20 — Partage — Aucun destinataire",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:4315",
+   "nom": "20 — Partage — Plusieurs destinataires",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:4426",
+   "nom": "20 — Partage — Recherche avec résultats",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:4518",
+   "nom": "20 — Partage — Aucun résultat",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:4604",
+   "nom": "20 — Partage — Envoi en cours",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:4716",
+   "nom": "20 — Partage — Partage envoyé",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:4829",
+   "nom": "20 — Partage — Échec d’envoi",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:4942",
+   "nom": "20 — Partage — Lien copié",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:5052",
+   "nom": "20 — Partage — Accès limité",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "91:5159",
+   "nom": "20 — Feuille de partage native — Référence",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "93:6842",
+   "nom": "20 — Partage — Aucun destinataire — Clair",
+   "section": "20 — Partage de publication",
+   "largeur": 390,
+   "hauteur": 844
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+FRAM '16B — Lecteur vidéo — Clair' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-28 390x15 fill=#A3A3A3 «16B — Lecteur vidéo — Clair» Inter 400 12/14.5 ls=0 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'Immersif' 0,44 390x800 fill=#000000
+    FRAM 'Commandes du lecteur' 0,44 390x56 paddeft=12
+      FRAM 'Fermer le lecteur' 12,50 44x44
+        VECT 'Fermer le lecteur' 22.5,60.5 23x23 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Information' 147,64 96x16 fill=#FFFFFF «@leo.vagabond» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Options' 334,50 44x44
+        VECT 'Options' 344.5,60.5 23x23 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Vidéo au format paysage' 0,290 390x219.4 fill=#A3A3A3
+      RECT 'Couverture vidéo du Douro' 0,290 390x219.4 fill=IMAGE
+      FRAM 'État de lecture' 0,362 390x44 iteming=8
+        FRAM 'Pause vidéo' 173,362 44x44 fill=#000000 r=16777200
+          FRAM 'Pause' 173,362 44x44
+            VECT 'Pause' 183.5,372.5 23x23 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Commandes et progression' 16,694 358x106 iteming=14
+      TEXT 'Information' 16,694 358x18 fill=#FFFFFF «Le Douro au lever du jour» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Progression' 16,726 358x16
+        RECT 'Durée totale' 16,733 358x2 fill=#A3A3A3
+        RECT 'Temps écoulé' 16,733 126x2 fill=#FFFFFF
+        ELLI 'Position de lecture' 136,728 12x12 fill=#FFFFFF
+      FRAM 'Temps et son' 16,756 358x44
+        TEXT 'Information' 16,769.5 61x17 fill=#FFFFFF «0:15 / 0:42» Inter 400 12/16.8 ls=0 al=L
+        FRAM 'Son activé' 330,756 44x44
+          FRAM 'volume-2' 340.5,766.5 23x23
+            VECT 'Vector' 342.4,770.3 19.2x15.3 stroke=#FFFFFF/1.600000023841858

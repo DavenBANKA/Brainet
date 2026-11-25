@@ -1,0 +1,31 @@
+FRAM '07 — Pseudo' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-32 390x15 fill=#A3A3A3 «07 — Pseudo» Inter 500 12/14.5 ls=1.5 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  INST 'Navigation' 0,44 390x56 paddeft=16
+    FRAM 'Retour' 16,50 44x44
+      FRAM 'arrow-left' 27,61 22x22
+        VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Contenu et actions' 0,100 390x710 paddeft=24 paddTop=12
+    FRAM 'Contenu' 24,112 342x256 iteming=24
+      INST 'Introduction' 24,112 342x128 iteming=12
+        TEXT 'Titre' 24,112 342x70 fill=#FFFFFF «Comment vous retrouver ?» Inter 600 30/34.8 ls=-0.8 al=L
+        TEXT 'Description' 24,194 342x46 fill=#A3A3A3 «Choisissez un pseudo unique pour votre profil Brainet.» Inter 400 15/22.5 ls=0 al=L
+      FRAM 'Choix du pseudo' 24,264 342x104 iteming=12
+        INST 'Champ de saisie' 24,264 342x76 iteming=8
+          TEXT 'Libellé' 24,264 47x16 fill=#FFFFFF «Pseudo» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Zone de saisie' 24,288 342x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 40,305 310x18 fill=#A3A3A3 «@» Inter 400 15/18.2 ls=0 al=L
+        TEXT 'Description' 24,352 342x16 fill=#A3A3A3 «Vous pourrez le modifier plus tard dans les paramètres.» Inter 400 13/15.7 ls=0 al=L
+    FRAM 'Actions' 24,704 342x76 paddTop=24 iteming=12
+      INST 'Action principale' 24,728 342x52 fill=#FFFFFF stroke=#FFFFFF/1 r=12 op=0.32 iteming=12
+        TEXT 'Libellé' 158.5,745 73x18 fill=#000000 «Continuer» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité inférieure' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

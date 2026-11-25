@@ -1,0 +1,4 @@
+FRAM '01 — Lancement' 0,0 390x844 fill=#000000
+  TEXT 'Repère extérieur' 0,-32 100x30 fill=#A3A3A3 «01 / LANCEMENT» Inter 500 12/14.5 ls=1.5 al=L
+  FRAM 'Symbole centré' 0,0 390x844 fill=#000000
+    RECT 'Symbole Brainet' 137,378.5 116x87 fill=IMAGE

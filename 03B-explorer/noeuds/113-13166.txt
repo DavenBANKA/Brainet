@@ -1,0 +1,93 @@
+FRAM '31C — Retour aux résultats — Communautés' 0,0 390x844 fill=#FAFAFA
+  TEXT 'Repère extérieur' 0,-28 390x15 fill=#666666 «31C — Retour aux résultats — Communautés — Clair» Inter 400 12/14.5 ls=0 al=L
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'Contenu' 0,44 390x714
+    INST 'Recherche et catégories' 0,44 390x164
+      FRAM 'Titre de la page' 0,44 390x56 paddeft=16
+        TEXT 'Titre' 16,57.5 97x29 fill=#111111 «Explorer» Inter 600 24/29.0 ls=0 al=L
+      FRAM 'Recherche' 0,100 390x60 paddeft=16 iteming=10
+        FRAM 'Champ de recherche' 16,100 288x48 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=12 iteming=4
+          FRAM 'search' 28,114 20x20
+            VECT 'Vector' 30.5,116.5 15.0x15.0 stroke=#111111/1.600000023841858
+          INST 'Requête' 52,100 204x48 iteming=8
+            FRAM 'Zone de saisie' 52,100 204x48 fill=#FFFFFF stroke=#E7E7E7/0 r=12 paddeft=4 iteming=8
+              TEXT 'Texte indicatif' 56,115 200x18 fill=#111111 «Porto» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Effacer la recherche' 260,102 44x44
+            FRAM 'circle-x' 273,115 18x18
+              VECT 'Vector' 274.5,116.5 15.0x15.0 stroke=#111111/1.600000023841858
+        FRAM 'Annuler' 314,102 60x44
+          TEXT 'Libellé' 314,115.5 51x17 fill=#111111 «Annuler» Inter 400 14/16.9 ls=0 al=L
+      FRAM 'Catégories' 0,160 390x48 stroke=#E7E7E7/1
+        FRAM 'Catégorie' 0,160 130x48 stroke=#FAFAFA/0
+          TEXT 'Libellé' 27.5,176 75x16 fill=#666666 «Publications» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Catégorie' 130,160 130x48 stroke=#FAFAFA/0
+          TEXT 'Libellé' 162.5,176 65x16 fill=#666666 «Personnes» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Catégorie' 260,160 130x48 stroke=#111111/1
+          TEXT 'Libellé' 279,176 92x16 fill=#111111 «Communautés» Inter 600 13/15.7 ls=0 al=L
+    FRAM 'Résultats de communautés' 0,208 390x485 paddeft=16 paddTop=4
+      INST 'Résultat communauté' 16,212 358x125 stroke=#E7E7E7/1 paddTop=16 iteming=12
+        RECT 'Avatar de communauté' 16,228 48x48 fill=IMAGE r=16777200
+        FRAM 'Informations' 76,228 222x93 iteming=3
+          TEXT 'Nom affiché' 76,228 222x18 fill=#111111 «Photographes de Porto» Inter 600 14/18 ls=0 al=L
+          TEXT 'Type de communauté' 76,249 222x16 fill=#666666 «Communauté publique» Inter 400 11/16.0 ls=0 al=L
+          TEXT 'Description' 76,268 222x34 fill=#666666 «Partager un regard, une lumière et des adresses à photographier.» Inter 400 12/17 ls=0 al=L
+          TEXT 'Nombre de membres' 76,305 222x16 fill=#666666 «1 248 membres» Inter 400 11/16.0 ls=0 al=L
+        INST 'Action' 310,228 64x44 fill=#111111 stroke=#111111/1 r=12 iteming=12
+          TEXT 'Libellé' 329,242 26x16 fill=#FFFFFF «Voir» Inter 600 13/15.7 ls=0 al=L
+      INST 'Résultat communauté' 16,337 358x125 stroke=#E7E7E7/1 paddTop=16 iteming=12
+        RECT 'Avatar de communauté' 16,353 48x48 fill=IMAGE r=16777200
+        FRAM 'Informations' 76,353 222x93 iteming=3
+          TEXT 'Nom affiché' 76,353 222x18 fill=#111111 «Créateurs du Douro» Inter 600 14/18 ls=0 al=L
+          TEXT 'Type de communauté' 76,374 222x16 fill=#666666 «Communauté publique» Inter 400 11/16.0 ls=0 al=L
+          TEXT 'Description' 76,393 222x34 fill=#666666 «Ateliers, idées et rencontres pour créer ensemble au bord du Douro.» Inter 400 12/17 ls=0 al=L
+          TEXT 'Nombre de membres' 76,430 222x16 fill=#666666 «386 membres» Inter 400 11/16.0 ls=0 al=L
+        INST 'Action' 310,353 64x44 fill=#111111 stroke=#111111/1 r=12 iteming=12
+          TEXT 'Libellé' 329,367 26x16 fill=#FFFFFF «Voir» Inter 600 13/15.7 ls=0 al=L
+      INST 'Résultat communauté' 16,462 358x125 stroke=#E7E7E7/1 paddTop=16 iteming=12
+        RECT 'Avatar de communauté' 16,478 48x48 fill=IMAGE r=16777200
+        FRAM 'Informations' 76,478 222x93 iteming=3
+          TEXT 'Nom affiché' 76,478 222x18 fill=#111111 «Balades et découvertes à Porto» Inter 600 14/18 ls=0 al=L
+          TEXT 'Type de communauté' 76,499 222x16 fill=#666666 «Communauté publique» Inter 400 11/16.0 ls=0 al=L
+          TEXT 'Description' 76,518 222x34 fill=#666666 «La ville à pied, ses ruelles et les détours qui valent le coup.» Inter 400 12/17 ls=0 al=L
+          TEXT 'Nombre de membres' 76,555 222x16 fill=#666666 «892 membres» Inter 400 11/16.0 ls=0 al=L
+        INST 'Action' 310,478 64x44 fill=#111111 stroke=#111111/1 r=12 iteming=12
+          TEXT 'Libellé' 329,492 26x16 fill=#FFFFFF «Voir» Inter 600 13/15.7 ls=0 al=L
+      INST 'Résultat communauté' 16,587 358x106 stroke=#E7E7E7/1 paddTop=16 iteming=12
+        RECT 'Avatar de communauté' 16,603 48x48 fill=IMAGE r=16777200
+        FRAM 'Informations' 76,603 222x74 iteming=3
+          TEXT 'Nom affiché' 76,603 222x18 fill=#111111 «Porto, café et quotidien» Inter 600 14/18 ls=0 al=L
+          TEXT 'Type de communauté' 76,624 222x16 fill=#666666 «Communauté publique» Inter 400 11/16.0 ls=0 al=L
+          TEXT 'Description' 76,643 222x34 fill=#666666 «Nos cafés de quartier et les petits moments de tous les jours.» Inter 400 12/17 ls=0 al=L
+        INST 'Action' 310,603 64x44 fill=#111111 stroke=#111111/1 r=12 iteming=12
+          TEXT 'Libellé' 329,617 26x16 fill=#FFFFFF «Voir» Inter 600 13/15.7 ls=0 al=L
+  INST 'Navigation inférieure' 0,758 390x86 fill=#FAFAFA stroke=#E7E7E7/1
+    FRAM 'Destinations' 0,758 390x52
+      FRAM 'Accueil' 0,758 78x52 iteming=3
+        VECT 'Accueil' 28,764 22x22 stroke=#666666/1.600000023841858
+        TEXT 'Information' 20,789 38x15 fill=#666666 «Accueil» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,758 78x52 iteming=3
+        FRAM 'search' 106,764 22x22
+          VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#111111/2.200000047683716
+        TEXT 'Information' 94.5,789 45x15 fill=#111111 «Explorer» Inter 600 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,758 78x52 iteming=3
+        FRAM 'clapperboard' 184,764 22x22
+          VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#111111/1.600000023841858
+        TEXT 'Information' 180.5,789 29x15 fill=#666666 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,758 78x52 iteming=3
+        FRAM 'message-circle' 262,764 22x22
+          VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#111111/1.600000023841858
+        TEXT 'Information' 246.5,789 53x15 fill=#666666 «Messages» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,758 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#FFFFFF stroke=#111111/1.600000023841858 r=16777200
+          TEXT 'Information' 342.5,768 17x14 fill=#111111 «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337.5,790 27x15 fill=#666666 «Profil» Inter 400 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

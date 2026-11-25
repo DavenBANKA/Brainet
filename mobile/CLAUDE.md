@@ -2,6 +2,8 @@
 
 Répondre en français, court et technique.
 
+**Guide complet de reprise (méthode, pièges, état) : `AGENTS.md`.** Données Figma : branche `figma-exports`.
+
 ## Objectif
 Reproduire le Figma mobile au pixel près : fichier `m8sHJqCQtsIvw8mIlP8lwG` (« Brainet — the social network »), cadre iPhone 390 × 844, thèmes sombre ET clair.
 Pages : 01 Design System · 02 Authentification · 03A Fil · 03B Explorer · 04 Reels · 05 Messages/groupes/communautés · 07A Création · 07B Combiné · 08A Profil & activité · 08B Paramètres. ≈ 2 170 frames (≈ 1 100 écrans/états × 2 thèmes).
@@ -24,7 +26,7 @@ Branche créée depuis `brainet-mobile` (Paulin075, 25/10, un commit). On GARDE 
 6. Un parcours = un commit + push sur `Daven-mobile`, écarts restants listés dans le message.
 
 ## Typo
-Inter 4 variable (`assets/fonts/Inter.ttf`, opsz 14 comme Figma) : la graisse passe par `FontVariation.weight` (voir `BrainetText`). Interligne « auto » Figma = `height: null`.
+Inter 4 variable (`assets/fonts/Inter.ttf`, opsz 14 comme Figma) : la graisse passe par `FontVariation.weight` (voir `BrainetText`). Interligne « auto » Figma = `BrainetText.auto` (1,21), appliqué par défaut.
 
 ## Environnement
 Ni le conteneur cloud (pub.dev bloqué) ni le PC (dart.exe bloqué par Device Guard, ne pas contourner) ne peuvent lancer Flutter : tout passe par la CI GitHub Actions.

@@ -1,5 +1,5 @@
 // Captures 390 × 844 de la page Figma « 03A — Fil & interactions »
-// (sections 13 Fil d'actualité et 14 Menu Brainet), sombre et clair.
+// (sections 13 à 16), sombre et clair.
 // Les photos de démonstration (test/figma/fixtures/03A) sont découpées dans les
 // références Figma : dans l'application, elles viennent du serveur.
 import 'dart:convert';
@@ -246,13 +246,13 @@ final Map<String, (bool, FilScreen Function(bool))> etats = {
 
 ImageProvider _fixe(String nom) => MemoryImage(File('test/figma/fixtures/03A/$nom.png').readAsBytesSync());
 
-PublicationVue _album() => PublicationVue(
+PublicationVue _album({String photo = 'visionneuse_porto'}) => PublicationVue(
       id: 'porto',
       nom: 'Claire Martin',
       pseudo: 'claire.photo',
       date: 'Il y a 2 h',
       format: FormatPublication.carrousel,
-      medias: [_fixe('visionneuse_porto'), _fixe('visionneuse_porto'), _fixe('visionneuse_porto'), _fixe('visionneuse_porto')],
+      medias: [for (var i = 0; i < 4; i++) _fixe(photo)],
     );
 
 PublicationVue _douro() => PublicationVue(
@@ -270,7 +270,7 @@ Widget _lecteur(EtatLecteur e, int s) => LecteurVideo(p: _douro(), etat: e, posi
 /// Section 16 : plein écran (toujours sombre, sans barre du bas ni indicateur).
 final Map<String, (bool, Widget Function())> immersifs = {
   '91-2478': (false, () => VisionneusePhoto(p: _album(), lieu: 'Porto, Portugal')),
-  '91-2516': (false, () => VisionneusePhoto(p: _album(), lieu: 'Porto, Portugal', zoomee: true)),
+  '91-2516': (false, () => VisionneusePhoto(p: _album(photo: 'visionneuse_porto_hd'), lieu: 'Porto, Portugal', zoomee: true)),
   '91-2554': (false, () => VisionneusePhoto(p: _album(), lieu: 'Porto, Portugal', commandesMasquees: true)),
   '93-6481': (true, () => VisionneusePhoto(p: _album(), lieu: 'Porto, Portugal')),
   '91-2572': (false, () => _lecteur(EtatLecteur.lecture, 15)),

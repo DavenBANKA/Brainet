@@ -77,3 +77,10 @@
   font-weight: 700;
   text-decoration: none;
 }
+.bn-official__video { position: relative; }
+.bn-official__video video { display: block; background: #000; object-fit: contain; }
+.bn-official__mute { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.5); color: #fff; cursor: pointer; }
+@media (max-width: 819px) {
+  .bn-official__media, .bn-official__video { width: calc(100% + 32px); max-width: none; margin-left: -16px; margin-right: -16px; border-radius: 0; }
+  .bn-official__video .bn-official__media { width: 100%; margin: 0; }
+}

@@ -16,15 +16,18 @@ Branche créée depuis `brainet-mobile` (Paulin075, 25/10, un commit). On GARDE 
 - Backend : `BRAINET_API_URL` (dart-define), production `https://api.horyzonshq.tech`.
 
 ## Boucle de travail par écran
-1. `get_metadata` de la page Figma (une fois, sauvegardée) → ids des frames.
-2. Référence : `get_screenshot` du frame (390 × 844) → `test/figma/<id>.png`.
-3. `get_design_context` sur le composant utile seulement.
-4. Écran Flutter + test golden (`matchesGoldenFile`) à 390 × 844, police Inter chargée.
-5. Comparaison golden ↔ Figma (script `tool/visual_diff.dart`), objectif < 1 %.
-6. `flutter analyze` + `flutter test`, commit, push.
+1. Export Figma complet fait par le plugin local (`tool/figma-export/`, PC de Daven → `workplace\figma-mobile\<page>\ecrans\<id>.png|json`, composants SVG dans `01`). Plus besoin du MCP Figma (quota 20 appels / mois).
+2. Références normalisées 390 × 844 (repère extérieur retiré) : `test/figma/ref/<page>/<id>.png`. Valeurs exactes (positions, couleurs, typo) : JSON du nœud.
+3. Écran Flutter : composants `lib/features/auth/auth_ui.dart` (puis kit commun), icônes Lucide tracées (`lib/ui/icons.dart`, épaisseur de trait en px comme Figma).
+4. Capture : `test/figma/<page>_figma_test.dart` (cadre iPhone : marges 44/34, barre système et indicateur d'accueil du Figma).
+5. CI GitHub `mobile` : `flutter test --update-goldens` + `tool/figma_diff.py` → écart par écran dans le résumé du job, artefact « captures » (captures + images d'écart). Objectif < 1 %.
+6. Un parcours = un commit + push sur `Daven-mobile`, écarts restants listés dans le message.
+
+## Typo
+Inter 4 variable (`assets/fonts/Inter.ttf`, opsz 14 comme Figma) : la graisse passe par `FontVariation.weight` (voir `BrainetText`). Interligne « auto » Figma = `height: null`.
 
 ## Environnement
-Le conteneur cloud ne peut pas télécharger Flutter (storage.googleapis.com et pub.dev bloqués). Flutter est installé sur le PC Windows de Daven : `C:\Users\USER\workplace\flutter-sdk` (commandes via Desktop Commander). Dépôt cloné sur le PC pour `flutter pub get / test`.
+Ni le conteneur cloud (pub.dev bloqué) ni le PC (dart.exe bloqué par Device Guard, ne pas contourner) ne peuvent lancer Flutter : tout passe par la CI GitHub Actions.
 
 ## Ordre des parcours
 02 Authentification → 03A Fil → 08A Profil → 05 Messages → 04 Reels → 03B Explorer → 07A Création → 07B Combiné → 08B Paramètres.

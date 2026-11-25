@@ -8,8 +8,6 @@ import 'ui/theme.dart';
 import 'ui/widgets.dart';
 import 'features/auth.dart';
 import 'features/home.dart';
-import 'features/onboarding.dart';
-import 'features/verify_email.dart';
 import 'features/feed.dart';
 import 'features/profile.dart';
 import 'features/settings.dart';
@@ -154,33 +152,33 @@ class _BrainetAppState extends State<BrainetApp> with WidgetsBindingObserver {
           }
           if (uri?.path == '/reset-password') {
             return MaterialPageRoute(
-              builder: (_) =>
-                  RecoveryScreen(token: uri!.queryParameters['token']),
+              builder: (_) => Theme(data: brainetTheme(Brightness.dark), child: NouveauMotDePasseScreen(token: uri!.queryParameters['token'])),
               settings: settings,
             );
           }
-          if (uri?.path == '/verify-email') {
+          if (uri?.path == '/verify-email' || uri?.path == '/verify-email/result') {
             return MaterialPageRoute(
-              builder: (_) =>
-                  VerifyEmailScreen(token: uri!.queryParameters['token'] ?? ''),
+              builder: (_) => Theme(data: brainetTheme(Brightness.dark), child: ResultatEmailScreen(token: uri!.queryParameters['token'])),
               settings: settings,
             );
           }
-          if (uri?.path == '/invite') {
-            return MaterialPageRoute(
-              builder: (_) => AuthScreen(
-                register: true,
-                referralCode: uri!.queryParameters['ref'],
-              ),
-              settings: settings,
-            );
+          if (uri?.path == '/invite' || uri?.path == '/register') {
+            final ref = uri!.queryParameters['ref'] ?? uri.queryParameters['parrain'];
+            if (ref != null && ref.trim().isNotEmpty) {
+              InvitationEnAttente.code = ref.trim().toUpperCase();
+              InvitationEnAttente.depuisLien = true;
+            }
+            return MaterialPageRoute(builder: (_) => const InscriptionScreen(), settings: settings);
           }
           return null;
         },
         debugShowCheckedModeBanner: false,
         theme: brainetTheme(Brightness.light),
         darkTheme: brainetTheme(Brightness.dark),
-        themeMode: widget.session.themeMode,
+        // Le parcours d'authentification n'existe qu'en sombre dans le Figma.
+        themeMode: widget.session.user == null || widget.session.needsOnboarding
+            ? ThemeMode.dark
+            : widget.session.themeMode,
         builder: (context, child) => ColoredBox(
           color: Theme.of(context).scaffoldBackgroundColor,
           child: Center(
@@ -202,9 +200,9 @@ class _BrainetAppState extends State<BrainetApp> with WidgetsBindingObserver {
                 ),
               )
             : widget.session.user == null
-            ? const WelcomeScreen()
+            ? const BienvenueScreen()
             : widget.session.needsOnboarding
-            ? const OnboardingScreen()
+            ? const ParcoursAccueil()
             : const HomeScreen(),
       ),
     ),
@@ -226,8 +224,8 @@ class _SharedDestinationState extends State<_SharedDestination> {
     if (session.loading) {
       return const StartupScreen();
     }
-    if (session.user == null) return const WelcomeScreen();
-    if (session.needsOnboarding) return const OnboardingScreen();
+    if (session.user == null) return const BienvenueScreen();
+    if (session.needsOnboarding) return const ParcoursAccueil();
     if (widget.kind == 'notifications') return const NotificationsScreen();
     if (widget.kind == 'profile') return ProfileScreen(userId: widget.id);
     post ??= session.api.get('/api/social/posts/${widget.id}');

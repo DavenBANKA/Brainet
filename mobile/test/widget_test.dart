@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:brainet_app/main.dart';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/auth/auth_ui.dart';
 
 class MemoryTokens implements TokenStore {
   String? value;
@@ -43,11 +44,11 @@ void main() {
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(
-      find.widgetWithText(FilledButton, 'Se connecter'),
+      find.widgetWithText(BoutonBrainet, 'Se connecter'),
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Se connecter'));
+    await tester.tap(find.widgetWithText(BoutonBrainet, 'Se connecter'));
     await tester.pumpAndSettle();
-    expect(find.text('Adresse e-mail invalide.'), findsOneWidget);
+    expect(find.text('Saisissez votre adresse e-mail et votre mot de passe.'), findsOneWidget);
     expect(requests, 0);
     expect(tester.takeException(), isNull);
   });
@@ -91,17 +92,17 @@ void main() {
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.byType(TextFormField).at(0),
+      find.byType(TextField).at(0),
       'demo@brainet.local',
     );
     await tester.enterText(
-      find.byType(TextFormField).at(1),
+      find.byType(TextField).at(1),
       'BrainetDemo2026!',
     );
     await tester.ensureVisible(
-      find.widgetWithText(FilledButton, 'Se connecter'),
+      find.widgetWithText(BoutonBrainet, 'Se connecter'),
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Se connecter'));
+    await tester.tap(find.widgetWithText(BoutonBrainet, 'Se connecter'));
     await tester.pumpAndSettle();
     expect(find.text('Tout commence ici'), findsOneWidget);
     expect(token.value, 'test-token');
@@ -125,12 +126,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(0), 'bad@example.com');
-    await tester.enterText(find.byType(TextFormField).at(1), 'incorrect');
+    await tester.enterText(find.byType(TextField).at(0), 'bad@example.com');
+    await tester.enterText(find.byType(TextField).at(1), 'incorrect');
     await tester.ensureVisible(
-      find.widgetWithText(FilledButton, 'Se connecter'),
+      find.widgetWithText(BoutonBrainet, 'Se connecter'),
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Se connecter'));
+    await tester.tap(find.widgetWithText(BoutonBrainet, 'Se connecter'));
     await tester.pumpAndSettle();
     expect(find.text('Identifiants incorrects'), findsOneWidget);
     expect(find.text('bad@example.com'), findsOneWidget);

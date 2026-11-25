@@ -118,23 +118,48 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
   }
 }
 
-/// Styles de texte du Figma (« Brainet/Typographie/… »). Police Inter.
+/// Styles de texte du Figma (« Brainet/Typographie/… »). Police Inter 4
+/// variable (opsz 14, comme dans Figma) : la graisse passe par l'axe `wght`.
 /// La couleur est appliquée par l'écran (BrainetColors), pas ici.
+/// `height: null` = interligne « auto » de Figma (métriques d'Inter, ≈ 1,21).
 abstract final class BrainetText {
   static const _f = 'Inter';
+  static TextStyle _s(double size, int weight, {double? height, double spacing = 0}) => TextStyle(
+        fontFamily: _f,
+        fontSize: size,
+        fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+        fontVariations: [FontVariation.weight(weight.toDouble())],
+        height: height,
+        letterSpacing: spacing,
+        leadingDistribution: TextLeadingDistribution.even,
+      );
 
-  /// 30 — Semi Bold / 5 : titres d'écran (auth, introductions)
-  static const titre30 = TextStyle(fontFamily: _f, fontSize: 30, fontWeight: FontWeight.w600, height: 1.16, letterSpacing: -0.8);
-  /// 15 — Semi Bold / 2 : boutons, noms
-  static const semi15 = TextStyle(fontFamily: _f, fontSize: 15, fontWeight: FontWeight.w600, height: 1.0);
-  /// 15 — Regular / 6 : paragraphes (interligne 1,5)
-  static const texte15 = TextStyle(fontFamily: _f, fontSize: 15, fontWeight: FontWeight.w400, height: 1.5);
-  /// 15 — Regular / 8 : champs, lignes
-  static const regular15 = TextStyle(fontFamily: _f, fontSize: 15, fontWeight: FontWeight.w400, height: 1.0);
-  /// 13 — Medium / 7 : libellés de champ
-  static const medium13 = TextStyle(fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w500, height: 1.0);
-  /// 13 — Regular / 9 : métadonnées, aides
-  static const regular13 = TextStyle(fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w400, height: 1.0);
+  /// 40 — Semi Bold : accroche de l'accueil (44,8)
+  static final titre40 = _s(40, 600, height: 1.12, spacing: -1.4);
+  /// 30 — Semi Bold : titres d'écran (34,8)
+  static final titre30 = _s(30, 600, height: 1.16, spacing: -0.8);
+  /// 16 — Regular : paragraphe de l'accueil (25,6)
+  static final texte16 = _s(16, 400, height: 1.6);
+  /// 15 — Regular : paragraphes (22,5)
+  static final texte15 = _s(15, 400, height: 1.5);
+  /// 15 — Semi Bold : boutons, valeurs mises en avant
+  static final semi15 = _s(15, 600);
+  /// 15 — Regular : champs
+  static final regular15 = _s(15, 400);
+  /// 13 — Medium : libellés, liens
+  static final medium13 = _s(13, 500);
+  /// 13 — Regular : aides, métadonnées
+  static final regular13 = _s(13, 400);
+  /// 13 — Semi Bold : partie mise en avant d'un lien
+  static final semi13 = _s(13, 600);
+  /// 12 — Medium : étape de progression
+  static final medium12 = _s(12, 500);
+  /// 12 — Regular : message d'erreur de champ (18)
+  static final erreur12 = _s(12, 400, height: 1.5);
+  /// 11 — Regular : mentions légales (17,6)
+  static final legal11 = _s(11, 400, height: 1.6);
+  /// 11 — Semi Bold : puces de suggestion
+  static final semi11 = _s(11, 600);
 }
 
 /// Mesures récurrentes du Figma (cadre iPhone 390 × 844).

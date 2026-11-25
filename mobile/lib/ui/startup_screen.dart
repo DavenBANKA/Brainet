@@ -1,21 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Matches the native Android launch screen and the Figma launch composition.
-/// Uses the original white logo supplied by the app owner, without recoloring.
+import '../features/auth/auth_entree.dart';
+
+/// Figma 02 « 01 — Lancement » : symbole Brainet centré (116 × 87) sur fond noir.
+/// Même composition que l'écran de lancement natif Android.
 class StartupScreen extends StatelessWidget {
   const StartupScreen({super.key});
-
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.black,
-    body: Center(
-      child: Image.asset(
-        'assets/Logo abstrait blanc sur fond transparent.png',
-        width: 116,
-        height: 116,
-        fit: BoxFit.contain,
-        semanticLabel: 'Brainet',
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => const LancementScreen();
 }

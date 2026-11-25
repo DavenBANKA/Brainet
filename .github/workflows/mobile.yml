@@ -29,8 +29,15 @@ jobs:
       - run: flutter --version
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
+      # Phase de reproduction du Figma : les captures sont régénérées à chaque
+      # exécution, l'écart avec le Figma est mesuré par tool/figma_diff.py.
       - name: Tests (+ captures)
-        run: flutter test ${{ inputs.update_goldens && '--update-goldens' || '' }} --reporter expanded
+        run: flutter test --update-goldens --reporter expanded
+      - name: Écart avec le Figma
+        if: always()
+        run: |
+          pip install --quiet pillow
+          python3 tool/figma_diff.py 02 --diffs test/figma/diffs/02 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Captures produites
         if: always()
         uses: actions/upload-artifact@v4
@@ -38,6 +45,9 @@ jobs:
           name: captures
           path: |
             mobile/test/goldens/**
+            mobile/test/figma/goldens/**
+            mobile/test/figma/diffs/**
+            mobile/test/figma/ecarts-*.json
             mobile/test/failures/**
             mobile/test/**/failures/**
           if-no-files-found: ignore

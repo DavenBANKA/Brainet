@@ -11,7 +11,6 @@ import 'package:brainet_app/ui/theme.dart';
 import 'package:brainet_app/features/auth.dart';
 import 'package:brainet_app/features/compose.dart';
 import 'package:brainet_app/features/profile.dart';
-import 'package:brainet_app/features/onboarding.dart';
 import 'package:brainet_app/features/settings.dart';
 import 'package:brainet_app/features/invitations.dart';
 import 'package:brainet_app/features/hashtags.dart';
@@ -74,10 +73,12 @@ void main() {
             ..user = member
             ..loading = false;
       final screens = <String, Widget>{
-        'welcome': const WelcomeScreen(),
-        'login': const AuthScreen(),
-        'register': const AuthScreen(register: true),
-        'onboarding': const OnboardingScreen(),
+        'welcome': const BienvenueScreen(),
+        'login': const ConnexionScreen(),
+        'register': const InscriptionScreen(),
+        'onboarding': const ConditionsScreen(),
+        'username': const PseudoScreen(),
+        'recovery': const RecuperationScreen(),
         'create': const CreateScreen(),
         'composer': const ComposerScreen(),
         'profile': const ProfileScreen(),

@@ -295,6 +295,14 @@ class PublicationVue {
 }
 
 /// Bouton « Options de publication » : trois points de 1,6 alignés sur le nom.
+/// « ··· » du Figma (boîte de 44) : trois points de 1,6 en haut de la boîte.
+class TroisPoints extends StatelessWidget {
+  const TroisPoints({super.key, required this.couleur});
+  final Color couleur;
+  @override
+  Widget build(BuildContext context) => CustomPaint(painter: _TroisPoints(couleur), size: const Size.square(44));
+}
+
 class _TroisPoints extends CustomPainter {
   _TroisPoints(this.couleur);
   final Color couleur;

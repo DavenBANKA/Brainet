@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/fil/fil_screen.dart';
+import 'package:brainet_app/features/fil/visionneuse.dart';
 import 'package:brainet_app/ui/icons.dart' show BrainetPicto;
 import 'package:brainet_app/ui/social_kit.dart';
 import 'package:brainet_app/ui/theme.dart';
@@ -243,6 +244,42 @@ final Map<String, (bool, FilScreen Function(bool))> etats = {
   '93-6344': (true, (c) => _fil(c, sup: SuperpositionFil.menuBrainet)),
 };
 
+ImageProvider _fixe(String nom) => MemoryImage(File('test/figma/fixtures/03A/$nom.png').readAsBytesSync());
+
+PublicationVue _album() => PublicationVue(
+      id: 'porto',
+      nom: 'Claire Martin',
+      pseudo: 'claire.photo',
+      date: 'Il y a 2 h',
+      format: FormatPublication.carrousel,
+      medias: [_fixe('visionneuse_porto'), _fixe('visionneuse_porto'), _fixe('visionneuse_porto'), _fixe('visionneuse_porto')],
+    );
+
+PublicationVue _douro() => PublicationVue(
+      id: 'douro',
+      nom: 'Léo Dubois',
+      pseudo: 'leo.vagabond',
+      date: 'Il y a 2 h',
+      format: FormatPublication.video,
+      texte: 'Le Douro au lever du jour. Quarante-deux secondes pour ralentir.',
+      media: _fixe('lecteur_douro'),
+    );
+
+Widget _lecteur(EtatLecteur e, int s) => LecteurVideo(p: _douro(), etat: e, position: Duration(seconds: s), duree: const Duration(seconds: 42));
+
+/// Section 16 : plein écran (toujours sombre, sans barre du bas ni indicateur).
+final Map<String, (bool, Widget Function())> immersifs = {
+  '91-2478': (false, () => VisionneusePhoto(p: _album(), lieu: 'Porto, Portugal')),
+  '91-2516': (false, () => VisionneusePhoto(p: _album(), lieu: 'Porto, Portugal', zoomee: true)),
+  '91-2554': (false, () => VisionneusePhoto(p: _album(), lieu: 'Porto, Portugal', commandesMasquees: true)),
+  '93-6481': (true, () => VisionneusePhoto(p: _album(), lieu: 'Porto, Portugal')),
+  '91-2572': (false, () => _lecteur(EtatLecteur.lecture, 15)),
+  '91-2607': (false, () => _lecteur(EtatLecteur.terminee, 42)),
+  '91-2642': (false, () => _lecteur(EtatLecteur.chargement, 0)),
+  '91-2676': (false, () => _lecteur(EtatLecteur.indisponible, 0)),
+  '93-6520': (true, () => _lecteur(EtatLecteur.lecture, 15)),
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -276,4 +313,42 @@ void main() {
     });
   }
 
+
+  for (final e in immersifs.entries) {
+    testWidgets('Figma 03A · ${e.key}', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (clair, ecran) = e.value;
+      await tester.pumpWidget(RepaintBoundary(
+        key: const ValueKey('ecran'),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: brainetTheme(clair ? Brightness.light : Brightness.dark),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              padding: const EdgeInsets.only(top: 44, bottom: 34),
+              viewPadding: const EdgeInsets.only(top: 44, bottom: 34),
+            ),
+            child: Stack(children: [
+              child!,
+              Positioned(left: 0, top: 0, child: IgnorePointer(child: BrainetPicto(barreSystemeFigma))),
+            ]),
+          ),
+          home: Scaffold(body: ecran()),
+        ),
+      ));
+      await tester.runAsync(() async {
+        final ctx = tester.element(find.byType(Scaffold).first);
+        for (final w in tester.widgetList<Container>(find.byType(Container))) {
+          final d = w.decoration;
+          if (d is BoxDecoration && d.image != null) await precacheImage(d.image!.image, ctx);
+        }
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      await expectLater(find.byKey(const ValueKey('ecran')), matchesGoldenFile('goldens/03A/${e.key}.png'));
+    });
+  }
 }

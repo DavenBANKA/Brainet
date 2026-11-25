@@ -12,6 +12,7 @@ import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
+import 'visionneuse.dart';
 
 enum EtatFil { charge, chargement, vide, erreur }
 
@@ -200,6 +201,27 @@ class FilScreenState extends State<FilScreen> {
 
   void fermer() => setState(() => superposition = SuperpositionFil.aucune);
 
+  void ouvrirMedia(int i) {
+    final p = publications[i];
+    switch (p.format) {
+      case FormatPublication.video:
+        final src = p.source;
+        final url = src is Map ? src['media_url'] : null;
+        LecteurVideo.ouvrir(context, p, url is String && url.isNotEmpty ? _s.api.mediaUrl(url) : null);
+      case FormatPublication.photo || FormatPublication.carrousel:
+        VisionneusePhoto.ouvrir(
+          context,
+          p,
+          onJaime: () => jaime(i),
+          onCommenter: () => widget.navigation.commentaires?.call(publications[i]),
+          onPartager: () => widget.navigation.partager?.call(publications[i]),
+          onEnregistrer: () => enregistrer(i),
+        );
+      default:
+        widget.navigation.publication?.call(p);
+    }
+  }
+
   void ouvrirOptions(int i) {
     final carte = _cartes[publications[i].id]?.currentContext?.findRenderObject() as RenderBox?;
     final pile = _pile.currentContext?.findRenderObject() as RenderBox?;
@@ -263,7 +285,7 @@ class FilScreenState extends State<FilScreen> {
               onSon: () => _maj(i, publications[i].copie(sonActif: !publications[i].sonActif)),
               onAuteur: () => nav.profil?.call(publications[i]),
               onOuvrir: () => nav.publication?.call(publications[i]),
-              onMedia: () => nav.publication?.call(publications[i]),
+              onMedia: () => ouvrirMedia(i),
               onJaime: () => jaime(i),
               onCommenter: () => nav.commentaires?.call(publications[i]),
               onRepublier: () => demanderRepublication(i),

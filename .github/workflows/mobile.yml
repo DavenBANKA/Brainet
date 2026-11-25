@@ -38,7 +38,7 @@ jobs:
       - name: Écart avec le Figma
         if: always()
         run: |
-          pip install --quiet pillow
+          pip install --quiet pillow numpy
           python3 tool/figma_diff.py 02 --diffs test/figma/diffs/02 | tee -a "$GITHUB_STEP_SUMMARY"
       # Copie des captures sur une branche dédiée (consultable sans artefact).
       - name: Publier les captures (branche Daven-mobile-captures)

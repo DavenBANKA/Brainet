@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/fil/commentaires.dart';
 import 'package:brainet_app/features/fil/fil_screen.dart';
 import 'package:brainet_app/features/fil/visionneuse.dart';
 import 'package:brainet_app/ui/icons.dart' show BrainetPicto;
@@ -79,7 +80,7 @@ List<PublicationVue> publicationsDemo(bool clair, {bool aime = false, bool enreg
     ];
 
 /// Écran d'accueil (fil + barre du bas) dans le cadre iPhone du Figma.
-Widget cadreFil(Session session, Widget fil, {bool clair = false}) => SessionScope(
+Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus}) => SessionScope(
       session: session,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -91,6 +92,7 @@ Widget cadreFil(Session session, Widget fil, {bool clair = false}) => SessionSco
           ),
           child: Stack(children: [
             child!,
+            if (dessus != null) Positioned.fill(child: Overlay(initialEntries: [OverlayEntry(builder: (_) => dessus)])),
             Positioned(
               left: 0,
               top: 0,
@@ -267,6 +269,56 @@ PublicationVue _douro() => PublicationVue(
 
 Widget _lecteur(EtatLecteur e, int s) => LecteurVideo(p: _douro(), etat: e, position: Duration(seconds: s), duree: const Duration(seconds: 42));
 
+List<CommentaireVue> _commentaires({bool envoi = false}) => [
+      const CommentaireVue(id: '1', pseudo: 'claire.photo', initiales: 'CL', texte: 'Cette lumière est magnifique. Tu étais dans quel quartier ?', moment: '2 h', jaime: 8),
+      const CommentaireVue(id: '2', pseudo: 'leo.vagabond', initiales: 'LV', texte: 'On dirait que la ville se réveille.', moment: '1 h', jaime: 3),
+      const CommentaireVue(id: '3', pseudo: 'ines.cree', initiales: 'IC', texte: 'Ces façades, quelle inspiration pour l’atelier !', moment: '48 min', jaime: 5),
+      const CommentaireVue(id: '4', pseudo: 'claire.photo', initiales: 'CL', texte: 'J’adore les petits détails sur les balcons.', moment: '32 min', jaime: 2),
+      const CommentaireVue(id: '5', pseudo: 'leo.vagabond', initiales: 'LV', texte: 'Une belle raison de se lever tôt.', moment: '12 min', jaime: 1),
+      if (envoi) const CommentaireVue(id: 'envoi', pseudo: 'camille.martin', initiales: 'CM', texte: 'Merci Claire, près de la Ribeira !', envoi: true),
+    ];
+
+/// Fil derrière le panneau : publication photo pleine largeur, sans Moments.
+FilScreen _filDerriere(bool clair) => FilScreen(
+      etat: EtatFil.charge,
+      avecMoments: false,
+      moments: const [],
+      publications: [
+        PublicationVue(
+          id: 'porto',
+          nom: 'Claire Martin',
+          pseudo: 'claire.photo',
+          date: 'Il y a 2 h',
+          avatar: _photo('avatar_claire', clair),
+          media: _photo('porto_large', clair),
+          mediaPleineLargeur: true,
+          jaime: 128,
+          commentaires: 12,
+          republications: 24,
+        ),
+      ],
+    );
+
+const _brouillon = 'Merci Claire, près de la Ribeira !';
+
+/// Section 18 : panneau « Commentaires » au-dessus du fil (clavier : référence statique du Figma).
+final Map<String, (bool, Widget Function())> panneaux = {
+  '91-2912': (false, () => PanneauCommentaires(postId: 'porto', total: 12, initiales: 'CM', commentaires: _commentaires())),
+  '91-3036': (false, () => PanneauCommentaires(postId: 'porto', total: 12, initiales: 'CM', developpe: true, commentaires: _commentaires())),
+  '91-3150': (false, () => _clavier(PanneauCommentaires(postId: 'porto', total: 12, initiales: 'CM', developpe: true, brouillon: _brouillon, commentaires: _commentaires()))),
+  '91-3317': (false, () => PanneauCommentaires(postId: 'porto', total: 12, initiales: 'CM', developpe: true, brouillon: _brouillon, commentaires: _commentaires(envoi: true))),
+  '91-3441': (false, () => PanneauCommentaires(postId: 'porto', total: 12, initiales: 'CM', developpe: true, brouillon: _brouillon, echec: true, commentaires: _commentaires())),
+  '91-3563': (false, () => const PanneauCommentaires(postId: 'porto', total: 0, initiales: 'CM', commentaires: [])),
+  '93-6619': (true, () => PanneauCommentaires(postId: 'porto', total: 12, initiales: 'CM', commentaires: _commentaires())),
+};
+
+Widget _clavier(Widget panneau) => Builder(
+      builder: (context) => Stack(children: [
+        MediaQuery(data: MediaQuery.of(context).copyWith(viewInsets: const EdgeInsets.only(bottom: 278)), child: panneau),
+        Positioned(left: 0, right: 0, bottom: 0, child: Image(image: _fixe('clavier'), width: 390, height: 278)),
+      ]),
+    );
+
 /// Section 16 : plein écran (toujours sombre, sans barre du bas ni indicateur).
 final Map<String, (bool, Widget Function())> immersifs = {
   '91-2478': (false, () => VisionneusePhoto(p: _album(), lieu: 'Porto, Portugal')),
@@ -287,20 +339,27 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in etats.entries) {
+  final tous = <String, (bool, Widget Function(bool), Widget Function()?)>{
+    for (final e in etats.entries) e.key: (e.value.$1, e.value.$2, null),
+    for (final e in panneaux.entries) e.key: (e.value.$1, _filDerriere, e.value.$2),
+  };
+  for (final e in tous.entries) {
     testWidgets('Figma 03A · ${e.key}', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final (clair, ecran) = e.value;
+      final (clair, ecran, dessus) = e.value;
       final session = Session(
         BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
         tokenStore: _Jetons(),
       )..loading = false;
-      await tester.pumpWidget(RepaintBoundary(key: const ValueKey('ecran'), child: cadreFil(session, ecran(clair), clair: clair)));
+      await tester.pumpWidget(RepaintBoundary(key: const ValueKey('ecran'), child: cadreFil(session, ecran(clair), clair: clair, dessus: dessus?.call())));
       await tester.runAsync(() async {
         final ctx = tester.element(find.byType(Scaffold).first);
         await precacheImage(const AssetImage(symboleBrainet), ctx);
+        for (final w in tester.widgetList<Image>(find.byType(Image))) {
+          await precacheImage(w.image, ctx);
+        }
         for (final w in tester.widgetList<Container>(find.byType(Container))) {
           final d = w.decoration;
           if (d is BoxDecoration && d.image != null) await precacheImage(d.image!.image, ctx);

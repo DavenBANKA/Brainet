@@ -161,6 +161,10 @@ abstract final class BrainetText {
   static final regular15 = _s(15, 400);
   /// 13 — Medium : libellés, liens
   static final medium13 = _s(13, 500);
+  /// 17/24,7 Semi Bold (titre de panneau).
+  static final titre17 = _s(17, 600, height: 24.7 / 17);
+  /// 12/16,8 Semi Bold.
+  static final semi12 = _s(12, 600, height: 1.4);
   /// 13 — Regular : aides, métadonnées
   static final regular13 = _s(13, 400);
   /// 13 — Semi Bold : partie mise en avant d'un lien

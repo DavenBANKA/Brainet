@@ -4,6 +4,7 @@ import '../core/session.dart';
 import '../ui/social_kit.dart';
 import 'auth/auth_common.dart' show ouvrirDocument;
 import 'fil/fil_screen.dart';
+import 'fil/commentaires.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'media.dart';
@@ -50,7 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   final b = _brut(p);
                   if (b != null) _ouvrir(PostScreen(post: b));
                 },
-                commentaires: (p) => _ouvrir(CommentsScreen(postId: p.id)),
+                commentaires: (p) => PanneauCommentaires.ouvrir(context, postId: p.id, total: p.commentaires),
                 profil: (p) {
                   final b = _brut(p);
                   final id = b?['author_id'] ?? (b?['author'] is Map ? b!['author']['id'] : null);

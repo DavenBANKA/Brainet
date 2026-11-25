@@ -1,0 +1,427 @@
+// 03A — section 18 : panneau « Commentaires » (partiel, développé, clavier, envoi, échec, vide).
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../core/session.dart';
+import '../../ui/icons.dart';
+import '../../ui/pictos.dart';
+import '../../ui/social_kit.dart';
+import '../../ui/tokens.dart';
+
+/// Un commentaire tel qu'affiché.
+class CommentaireVue {
+  const CommentaireVue({
+    required this.id,
+    required this.pseudo,
+    required this.texte,
+    this.moment = '',
+    this.initiales = '',
+    this.avatar,
+    this.jaime = 0,
+    this.aime = false,
+    this.envoi = false,
+    this.parent,
+  });
+  final String id, pseudo, texte, moment, initiales;
+  final ImageProvider? avatar;
+  final int jaime;
+  final bool aime;
+  /// Envoi en cours (« Envoi en cours… » à la place des infos).
+  final bool envoi;
+  final String? parent;
+
+  CommentaireVue copie({int? jaime, bool? aime, bool? envoi, String? id}) => CommentaireVue(
+        id: id ?? this.id,
+        pseudo: pseudo,
+        texte: texte,
+        moment: moment,
+        initiales: initiales,
+        avatar: avatar,
+        jaime: jaime ?? this.jaime,
+        aime: aime ?? this.aime,
+        envoi: envoi ?? this.envoi,
+        parent: parent,
+      );
+}
+
+/// « 2 h », « 48 min », « 3 j » (méta des commentaires).
+String momentCourt(DateTime d, [DateTime? maintenant]) {
+  final s = (maintenant ?? DateTime.now()).difference(d).inSeconds;
+  if (s < 60) return 'À l’instant';
+  if (s < 3600) return '${s ~/ 60} min';
+  if (s < 86400) return '${s ~/ 3600} h';
+  if (s < 86400 * 7) return '${s ~/ 86400} j';
+  return '${s ~/ (86400 * 7)} sem.';
+}
+
+CommentaireVue? commentaireDepuisApi(Object? brut, String Function(String) absolue) {
+  if (brut is! Map) return null;
+  final c = Map<String, dynamic>.from(brut);
+  final a = c['author'] is Map ? Map<String, dynamic>.from(c['author']) : <String, dynamic>{};
+  final nom = '${a['displayName'] ?? a['name'] ?? [a['first_name'], a['last_name']].where((e) => e != null && '$e'.isNotEmpty).join(' ')}'.trim();
+  final pseudo = '${a['username'] ?? (nom.isEmpty ? 'membre' : nom.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '.'))}';
+  final av = a['avatar_url'] ?? a['avatarUrl'];
+  final n = c['likes_count'];
+  return CommentaireVue(
+    id: '${c['id']}',
+    pseudo: pseudo,
+    texte: '${c['content'] ?? ''}',
+    moment: momentCourt(DateTime.tryParse('${c['created_at'] ?? ''}')?.toLocal() ?? DateTime.now()),
+    initiales: initialesDe(nom.isEmpty ? pseudo : nom),
+    avatar: av is String && av.isNotEmpty ? NetworkImage(absolue(av)) : null,
+    jaime: n is num ? n.toInt() : int.tryParse('${n ?? 0}') ?? 0,
+    aime: c['is_liked'] == true,
+    parent: c['parent_id'] == null ? null : '${c['parent_id']}',
+  );
+}
+
+enum EtatCommentaires { charge, chargement, vide, erreur }
+
+/// Panneau « Commentaires » : poignée, titre + compteur, liste, rédaction fixe.
+class PanneauCommentaires extends StatefulWidget {
+  const PanneauCommentaires({
+    super.key,
+    required this.postId,
+    this.total,
+    this.commentaires,
+    this.etat,
+    this.developpe = false,
+    this.brouillon = '',
+    this.echec = false,
+    this.initiales = '',
+    this.avatar,
+    this.onRepondre,
+  });
+  final String postId;
+  final int? total;
+  /// Captures : liste et état imposés (pas d'appel serveur).
+  final List<CommentaireVue>? commentaires;
+  final EtatCommentaires? etat;
+  final bool developpe;
+  final String brouillon;
+  final bool echec;
+  final String initiales;
+  final ImageProvider? avatar;
+  final void Function(CommentaireVue c)? onRepondre;
+
+  /// Ouvre le panneau au-dessus de l'écran courant (voile noir 65 %).
+  static Future<int?> ouvrir(BuildContext context, {required String postId, int? total}) {
+    final s = SessionScope.of(context);
+    return Navigator.of(context).push<int>(PageRouteBuilder(
+      opaque: false,
+      barrierDismissible: true,
+      barrierColor: Colors.transparent,
+      barrierLabel: 'Fermer les commentaires',
+      pageBuilder: (_, __, ___) => PanneauCommentaires(postId: postId, total: total, initiales: initialesDe(s.name)),
+      transitionsBuilder: (_, a, __, child) => SlideTransition(
+        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
+        child: child,
+      ),
+    ));
+  }
+
+  @override
+  State<PanneauCommentaires> createState() => PanneauCommentairesState();
+}
+
+class PanneauCommentairesState extends State<PanneauCommentaires> {
+  late List<CommentaireVue> liste = widget.commentaires ?? const [];
+  late EtatCommentaires etat = widget.etat ?? (widget.commentaires == null ? EtatCommentaires.chargement : (liste.isEmpty ? EtatCommentaires.vide : EtatCommentaires.charge));
+  late bool developpe = widget.developpe;
+  late bool echec = widget.echec;
+  late final saisie = TextEditingController(text: widget.brouillon)..addListener(() => setState(() {}));
+  final focus = FocusNode();
+  late int total = widget.total ?? liste.length;
+  bool get envoiEnCours => liste.any((c) => c.envoi);
+
+  @override
+  void initState() {
+    super.initState();
+    focus.addListener(() => setState(() {}));
+    if (widget.commentaires == null) WidgetsBinding.instance.addPostFrameCallback((_) => charger());
+  }
+
+  @override
+  void dispose() {
+    saisie.dispose();
+    focus.dispose();
+    super.dispose();
+  }
+
+  Session get _s => SessionScope.of(context);
+
+  Future<void> charger() async {
+    setState(() => etat = EtatCommentaires.chargement);
+    try {
+      final r = await _s.api.get('/api/social/posts/${widget.postId}/comments', _s.identity);
+      final lignes = r is List ? r : (r is Map && r['comments'] is List ? r['comments'] as List : const []);
+      final l = [for (final c in lignes) commentaireDepuisApi(c, _s.api.mediaUrl)].whereType<CommentaireVue>().where((c) => c.parent == null).toList();
+      if (!mounted) return;
+      setState(() {
+        liste = l;
+        total = widget.total ?? lignes.length;
+        etat = l.isEmpty ? EtatCommentaires.vide : EtatCommentaires.charge;
+      });
+    } catch (_) {
+      if (mounted) setState(() => etat = EtatCommentaires.erreur);
+    }
+  }
+
+  Future<void> envoyer() async {
+    final texte = saisie.text.trim();
+    if (texte.isEmpty || envoiEnCours) return;
+    final provisoire = CommentaireVue(id: 'envoi', pseudo: _s.username, texte: texte, initiales: widget.initiales, avatar: widget.avatar, envoi: true);
+    setState(() {
+      echec = false;
+      liste = [...liste, provisoire];
+      etat = EtatCommentaires.charge;
+    });
+    try {
+      final r = await _s.api.post('/api/social/posts/${widget.postId}/comments', {'authorId': _s.id, 'authorType': _s.identity['userType'], 'content': texte});
+      final c = commentaireDepuisApi(r, _s.api.mediaUrl) ?? provisoire.copie(envoi: false);
+      if (!mounted) return;
+      saisie.clear();
+      setState(() {
+        liste = [for (final e in liste) e.id == 'envoi' ? c.copie(envoi: false) : e];
+        total++;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        liste = liste.where((e) => e.id != 'envoi').toList();
+        etat = liste.isEmpty ? EtatCommentaires.vide : EtatCommentaires.charge;
+        echec = true;
+      });
+    }
+  }
+
+  Future<void> aimer(int i) async {
+    final c = liste[i];
+    void maj(CommentaireVue n) => setState(() => liste = [...liste]..[i] = n);
+    maj(c.copie(aime: !c.aime, jaime: c.jaime + (c.aime ? -1 : 1)));
+    try {
+      final r = await _s.api.post('/api/social/posts/${widget.postId}/comments/${c.id}/like', _s.identity);
+      if (r is Map && mounted && i < liste.length) {
+        final n = r['likes_count'];
+        maj(liste[i].copie(aime: r['liked'] is bool ? r['liked'] as bool : null, jaime: n is num ? n.toInt() : null));
+      }
+    } catch (_) {
+      if (mounted && i < liste.length) maj(c);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final mq = MediaQuery.of(context);
+    final clavier = mq.viewInsets.bottom;
+    final bas = clavier > 0 ? 0.0 : mq.padding.bottom;
+    // Partiel : haut à 320 (276 sous la barre système) ; développé ou clavier : 90.
+    final haut = mq.padding.top + (developpe || clavier > 0 ? 46 : 276);
+    return Stack(children: [
+      // Voile 65 % sous la barre système (celle-ci reste nette, comme dans le Figma).
+      Positioned.fill(
+        top: mq.padding.top,
+        child: GestureDetector(
+          onTap: () => Navigator.maybePop(context),
+          child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.65)),
+        ),
+      ),
+      Positioned(
+        left: 0,
+        right: 0,
+        top: haut,
+        bottom: clavier,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Container(
+            decoration: BoxDecoration(
+              color: c.surface,
+              border: Border(top: BorderSide(color: c.bordure)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragEnd: (d) {
+                  final v = d.primaryVelocity ?? 0;
+                  if (v < -200) setState(() => developpe = true);
+                  if (v > 200) developpe && clavier == 0 ? setState(() => developpe = false) : Navigator.maybePop(context);
+                },
+                onTap: () => setState(() => developpe = !developpe),
+                child: Semantics(
+                  label: developpe ? 'Réduire le panneau' : 'Agrandir le panneau',
+                  button: true,
+                  child: SizedBox(
+                    height: 24,
+                    child: Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: c.texteSecondaire, borderRadius: BorderRadius.circular(2)))),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: 44,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(children: [
+                    Semantics(header: true, child: Text('Commentaires', style: BrainetText.titre17.copyWith(color: c.texte))),
+                    const SizedBox(width: 8),
+                    Text('$total', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                  ]),
+                ),
+              ),
+              Container(height: 1, color: c.bordure),
+              Expanded(child: _liste(c)),
+              _redaction(c, bas),
+            ]),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _liste(BrainetColors c) => switch (etat) {
+        EtatCommentaires.chargement => const Center(child: SizedBox.square(dimension: 23, child: Pictogramme(picChargementVideo))),
+        EtatCommentaires.vide => Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 92 + 24, 24, 24),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                BrainetIcon(BrainetIcons.bulle, taille: 36, epaisseur: 1.6 * 36 / 24, couleur: c.texte),
+                const SizedBox(height: 16),
+                Text('Lancez la conversation.', textAlign: TextAlign.center, style: BrainetText.titre20.copyWith(color: c.texte)),
+                const SizedBox(height: 16),
+                Text('Soyez la première personne à commenter.', textAlign: TextAlign.center, style: BrainetText.menu14.copyWith(color: c.texteSecondaire)),
+              ]),
+            ),
+          ),
+        EtatCommentaires.erreur => EtatContenu(
+            icone: BrainetIcons.alerte,
+            titre: 'Commentaires indisponibles',
+            texte: 'Vérifiez votre connexion puis réessayez.',
+            action: 'Réessayer',
+            onAction: charger,
+          ),
+        EtatCommentaires.charge => ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              for (var i = 0; i < liste.length; i++) LigneCommentaire(liste[i], onJaime: () => aimer(i), onRepondre: () => widget.onRepondre?.call(liste[i])),
+              if (echec)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        BrainetIcon(BrainetIcons.alerte, taille: 18, epaisseur: 1.5, couleur: c.texteSecondaire),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text('Votre commentaire n’a pas pu être envoyé.', style: BrainetText.regular13.copyWith(color: c.texteSecondaire))),
+                      ]),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+      };
+
+  Widget _redaction(BrainetColors c, double bas) {
+    final actif = saisie.text.trim().isNotEmpty && !envoiEnCours;
+    return Container(
+      padding: EdgeInsets.fromLTRB(12, 10, 12, 10 + bas),
+      decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.bordure))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
+          height: 52,
+          child: Row(children: [
+            AvatarBrainet(taille: 28, image: widget.avatar, initiales: widget.initiales, styleInitiales: BrainetText.initiales10),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Container(
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.centerLeft,
+                decoration: BoxDecoration(color: c.surfaceSecondaire, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
+                // Hors saisie, un texte long se termine par « … » comme dans le Figma.
+                child: Stack(alignment: Alignment.centerLeft, children: [
+                  if (!focus.hasFocus && saisie.text.isNotEmpty)
+                    ExcludeSemantics(child: Text(saisie.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular15.copyWith(color: c.texteSecondaire))),
+                  TextField(
+                  focusNode: focus,
+                  controller: saisie,
+                  maxLines: 1,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => envoyer(),
+                  style: BrainetText.regular15.copyWith(color: !focus.hasFocus && saisie.text.isNotEmpty ? Colors.transparent : c.texteSecondaire),
+                  cursorColor: c.texte,
+                  decoration: InputDecoration.collapsed(
+                    hintText: 'Ajouter un commentaire…',
+                    hintStyle: BrainetText.regular15.copyWith(color: c.texteSecondaire),
+                  ).copyWith(isDense: true, filled: false),
+                ),
+                ]),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 96,
+              child: Opacity(
+                opacity: actif || envoiEnCours ? 1 : 0.32,
+                child: BoutonPlein(envoiEnCours ? 'Envoi…' : 'Envoyer', onTap: actif ? envoyer : null),
+              ),
+            ),
+          ]),
+        ),
+        if (echec) ...[
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 17,
+            child: Row(children: [
+              Expanded(child: Text('Échec d’envoi. Texte conservé.', style: BrainetText.onglet11.copyWith(color: c.texteSecondaire))),
+              Touche(libelle: 'Réessayer l’envoi', onTap: envoyer, child: Text('Réessayer', style: BrainetText.semi12.copyWith(color: c.texte))),
+            ]),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// « Commentaire » : avatar 34 · pseudo 12 Semi · texte 13 · méta 11 · Répondre · cœur 16.
+class LigneCommentaire extends StatelessWidget {
+  const LigneCommentaire(this.k, {super.key, this.onJaime, this.onRepondre});
+  final CommentaireVue k;
+  final VoidCallback? onJaime, onRepondre;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final meta = k.envoi ? 'Envoi en cours…' : [if (k.moment.isNotEmpty) k.moment, '${k.jaime} J’aime'].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        AvatarBrainet(taille: 34, image: k.avatar, initiales: k.initiales, styleInitiales: BrainetText.medium13),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('@${k.pseudo}', style: BrainetText.semi12.copyWith(color: c.texte)),
+            const SizedBox(height: 4),
+            Text(k.texte, style: BrainetText.regular13.copyWith(color: c.texte)),
+            const SizedBox(height: 4),
+            Text(meta, style: BrainetText.onglet11.copyWith(color: c.texteSecondaire)),
+            if (!k.envoi) ...[
+              const SizedBox(height: 4),
+              Touche(libelle: 'Répondre à @${k.pseudo}', onTap: onRepondre, child: Text('Répondre', style: BrainetText.onglet11Actif.copyWith(color: c.texteSecondaire))),
+            ],
+          ]),
+        ),
+        const SizedBox(width: 10),
+        Touche(
+          libelle: k.aime ? 'Retirer le j’aime' : 'Aimer le commentaire',
+          onTap: k.envoi ? null : onJaime,
+          child: SizedBox.square(dimension: 44, child: Center(child: Pictogramme(k.aime ? picJaimeActif : picJaime, taille: const Size(16, 16)))),
+        ),
+      ]),
+    );
+  }
+}

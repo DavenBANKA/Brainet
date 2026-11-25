@@ -298,12 +298,14 @@ class ProfilScreenState extends State<ProfilScreen> {
         BoutonProfil('Retour', compact: true, onTap: () => Navigator.maybePop(context)),
       ];
     }
-    final libelle = switch (relation) {
-      Relation.suivi => 'Suivi',
-      Relation.demandeEnvoyee => 'Demande envoyée',
-      _ => widget.prive ? 'Demander' : 'Suivre',
+    // Libellés et styles du design system (Brainet/Recherche/Résultat personne) :
+    // Suivre / Demander en bouton plein ; Abonné / Demandé en bouton surface.
+    final (libelle, principal) = switch (relation) {
+      Relation.suivi => ('Abonné', false),
+      Relation.demandeEnvoyee => ('Demandé', false),
+      _ => (widget.prive ? 'Demander' : 'Suivre', true),
     };
-    final suivre = BoutonProfil(libelle, compact: true, principal: true, onTap: _basculerSuivi);
+    final suivre = BoutonProfil(libelle, compact: true, principal: principal, onTap: _basculerSuivi);
     final message = widget.messageAutorise && !(widget.prive && relation != Relation.suivi);
     return [suivre, if (message) BoutonProfil('Message', compact: true, onTap: widget.onMessage)];
   }

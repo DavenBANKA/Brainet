@@ -489,7 +489,7 @@ Méthode établie pour 03A (à réutiliser) :
 Méthode 08A :
 - Figma défectueux : 90.4 « Identifications » (268-62724 / 268-62839) — en-tête réduit cassé (nom compressé à 64 de large, « 24 publicati ons » sur 4 lignes) → l'app garde l'en-tête réduit normal (≈ 7 %).
 - Onglets « encadrés » (actif 100,5 bordé de 2) dans 90.2-90.13 : `OngletsProfil(encadre: true)`.
-- Figma : « Suivi » et « Demande en attente » montrent encore « Suivre » / « Demander » → l'app affiche « Suivi » / « Demande envoyée » (écart de texte seulement).
+- Figma corrigé par le design system : 89.4 « Suivi » et 89.5 « Demande en attente » gardent par erreur « Suivre » / « Demander ». Le composant `Brainet/Recherche/Résultat personne` (112:10423, 112:10431) définit « Abonné » / « Demandé » en bouton surface → l'app suit le design system ; le bouton est exclu de la mesure (`masques.json`).
 - Grille de contenus : la « Tuile de publication » du Figma est une instance de publication écrasée (défaut) → l'app affiche une vraie tuile ; zones exclues de la mesure par `figma-exports/08A-profil/ref/masques.json`.
 - Captures : `test/figma/profil_figma_test.dart`, une entrée par paire (sombre, clair).
 

@@ -400,19 +400,14 @@ class TexteIntroductif extends StatelessWidget {
     final c = BrainetColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(width: 12),
-            Container(width: 2, color: c.bordure),
-            const SizedBox(width: 10),
-            Expanded(
-              child: TexteRepliable(texte, style: BrainetText.intro16.copyWith(color: c.texte), couleurPlus: c.texteSecondaire, onPlus: onPlus),
-            ),
-            const SizedBox(width: 24),
-          ],
-        ),
+      child: Stack(
+        children: [
+          Positioned(left: 12, top: 0, bottom: 0, width: 2, child: ColoredBox(color: c.bordure)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: TexteRepliable(texte, style: BrainetText.intro16.copyWith(color: c.texte), couleurPlus: c.texteSecondaire, onPlus: onPlus),
+          ),
+        ],
       ),
     );
   }
@@ -856,7 +851,13 @@ class NavigationInferieure extends StatelessWidget {
               const SizedBox(height: 6),
               SizedBox(height: 22, child: Center(child: icone)),
               const SizedBox(height: 3),
-              Text(libelle, style: (actif ? BrainetText.onglet11Actif : BrainetText.onglet11).copyWith(color: actif ? c.texte : c.texteSecondaire)),
+              Text(
+                libelle,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+                style: (actif ? BrainetText.onglet11Actif : BrainetText.onglet11).copyWith(color: actif ? c.texte : c.texteSecondaire),
+              ),
             ]),
           ),
         ),
@@ -865,7 +866,9 @@ class NavigationInferieure extends StatelessWidget {
 
     return Container(
       height: 52 + bas,
-      decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
+      color: c.fond,
+      // Filet « intérieur » de Figma : dessiné par-dessus, sans décaler le contenu.
+      foregroundDecoration: BoxDecoration(border: Border(top: BorderSide(color: c.bordure))),
       child: Align(
         alignment: Alignment.topCenter,
         child: SizedBox(

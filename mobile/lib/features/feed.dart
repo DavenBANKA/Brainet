@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import '../core/api.dart';
 import '../core/session.dart';
+import '../ui/icons.dart';
+import '../ui/tokens.dart';
 import '../ui/widgets.dart';
 import 'media.dart';
 import 'profile.dart';
@@ -85,6 +87,14 @@ class _FeedViewState extends State<FeedView> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.moments && (loading || posts.isEmpty)) {
+      return _HomeFeedStatus(
+        moments: _momentsRail(context),
+        loading: loading,
+        failed: error != null,
+        retry: () => load(reset: true),
+      );
+    }
     if (loading) return const Center(child: CircularProgressIndicator());
     if (error != null && posts.isEmpty) {
       return EmptyState(
@@ -98,36 +108,7 @@ class _FeedViewState extends State<FeedView> {
       onRefresh: () => load(reset: true),
       child: ListView(
         children: [
-          if (widget.moments)
-            SizedBox(
-              height: 106,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  _moment(
-                    'Votre moment',
-                    null,
-                    () =>
-                        openScreen(
-                          context,
-                          const ComposerScreen(format: 'moment'),
-                        ).then((_) {
-                          if (mounted) load(reset: true);
-                        }),
-                    add: true,
-                  ),
-                  ...moments.map((p) {
-                    final a = Map<String, dynamic>.from(p['author'] ?? {});
-                    return _moment(
-                      displayName(a),
-                      a['avatar_url'],
-                      () => openScreen(context, PostScreen(post: p)),
-                    );
-                  }),
-                ],
-              ),
-            ),
+          if (widget.moments) _momentsRail(context),
           if (posts.isEmpty)
             const SizedBox(
               height: 320,
@@ -161,6 +142,36 @@ class _FeedViewState extends State<FeedView> {
       ),
     );
   }
+
+  Widget _momentsRail(BuildContext context) => SizedBox(
+    height: 100,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      children: [
+        _moment(
+          'Votre Moment',
+          null,
+          () =>
+              openScreen(
+                context,
+                const ComposerScreen(format: 'moment'),
+              ).then((_) {
+                if (mounted) load(reset: true);
+              }),
+          add: true,
+        ),
+        ...moments.map((p) {
+          final a = Map<String, dynamic>.from(p['author'] ?? {});
+          return _moment(
+            displayName(a),
+            a['avatar_url'],
+            () => openScreen(context, PostScreen(post: p)),
+          );
+        }),
+      ],
+    ),
+  );
 
   Widget _moment(
     String name,
@@ -201,6 +212,130 @@ class _FeedViewState extends State<FeedView> {
         ],
       ),
     ),
+  );
+}
+
+class _HomeFeedStatus extends StatelessWidget {
+  const _HomeFeedStatus({
+    required this.moments,
+    required this.loading,
+    required this.failed,
+    required this.retry,
+  });
+
+  final Widget moments;
+  final bool loading;
+  final bool failed;
+  final VoidCallback retry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = BrainetColors.of(context);
+    return Column(
+      children: [
+        moments,
+        Expanded(
+          child: loading
+              ? Semantics(
+                  label: 'Chargement du fil',
+                  child: ListView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
+                          children: [
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colors.surfaceSecondaire,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const SizedBox.square(dimension: 40),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _FeedPlaceholder(width: 112, height: 12, color: colors.surfaceSecondaire),
+                                  const SizedBox(height: 6),
+                                  _FeedPlaceholder(width: 82, height: 10, color: colors.surfaceSecondaire),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _FeedPlaceholder(height: 12, color: colors.surfaceSecondaire),
+                      ),
+                      const SizedBox(height: 24),
+                      _FeedPlaceholder(height: 268, color: colors.surfaceSecondaire),
+                      const SizedBox(height: 24),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _FeedPlaceholder(height: 12, color: colors.surfaceSecondaire),
+                      ),
+                    ],
+                  ),
+                )
+              : Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        BrainetIcon(
+                          failed ? BrainetIcons.lienRompu : BrainetIcons.personnes,
+                          taille: 32,
+                          couleur: colors.texteSecondaire,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          failed ? 'Le fil n’a pas pu être chargé' : 'Votre fil prend vie ici',
+                          textAlign: TextAlign.center,
+                          style: BrainetText.semi15.copyWith(color: colors.texte),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          failed
+                              ? 'Vérifiez votre connexion et réessayez.'
+                              : 'Suivez des personnes qui vous inspirent pour découvrir leurs publications.',
+                          textAlign: TextAlign.center,
+                          style: BrainetText.regular13.copyWith(color: colors.texteSecondaire),
+                        ),
+                        if (failed) ...[
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            height: BrainetSize.bouton,
+                            child: FilledButton(onPressed: retry, child: const Text('Réessayer')),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FeedPlaceholder extends StatelessWidget {
+  const _FeedPlaceholder({required this.height, required this.color, this.width});
+
+  final double height;
+  final double? width;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: color,
+    child: SizedBox(width: width, height: height),
   );
 }
 

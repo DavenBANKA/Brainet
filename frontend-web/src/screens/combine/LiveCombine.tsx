@@ -5,7 +5,7 @@
  */
 import { PageLoader } from '../../ui/PageLoader'
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ImagePlus, List, Plus, Trash2, Type, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { createPost, fetchPost, mediaUrl, relativeTime, uploadFile } from '../../lib/brainet'
 import { toast } from '../../lib/store'
@@ -201,29 +201,17 @@ export function LiveCombineReader() {
   return (
     <AppLayout section="home" variant="messages">
       <div className={'bn-cb-read' + (part && part.kind !== 'text' ? ' is-media' : '') + (i === -1 ? ' is-cover' : '')}>
-        {data && parts.length ? (
-          <div className="bn-cb-progress" aria-hidden="true">
-            {parts.map((_, k) => <span key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}
-          </div>
-        ) : null}
-        <header className="bn-cb-read__head">
-          <button type="button" className="bn-cb-icon" aria-label="Retour" title="Retour" onClick={() => navigate(-1)}><ChevronLeft size={22} /></button>
-          {post ? <Avatar person={post.author} size={32} /> : null}
-          <div className="bn-cb-read__who">
-            <strong>{post?.author.name || 'Combiné'}</strong>
-            {post ? <span>{relativeTime(post.raw.created_at)} · {data?.title || 'Combiné'}</span> : null}
-          </div>
-          <button type="button" className={'bn-cb-icon' + (toc ? ' is-on' : '')} aria-label="Sommaire" title="Sommaire" aria-pressed={toc} onClick={() => setToc((t) => !t)}><List size={20} /></button>
-        </header>
+        <button type="button" className="bn-cb-float is-back" aria-label="Retour" title="Retour" onClick={() => navigate(-1)}><ChevronLeft size={22} /></button>
+        {data ? <button type="button" className={'bn-cb-float is-toc' + (toc ? ' is-on' : '')} aria-label="Sommaire" title="Sommaire" aria-pressed={toc} onClick={() => setToc((t) => !t)}><List size={20} /></button> : null}
         <div className="bn-cb-read__body">
           {toc ? (
             <nav className="bn-cb-toc" aria-label="Sommaire">
               <p className="bn-cb-toc__title">Sommaire</p>
-              <button type="button" className={i === -1 ? 'is-active' : undefined} onClick={() => { setI(-1); setToc(false) }}><span>Couverture</span></button>
+              <button type="button" className={i === -1 ? 'is-active' : undefined} onClick={() => { setI(-1); setToc(false) }}><small>—</small><span>Couverture</span></button>
               {parts.map((p, k) => <button key={k} type="button" className={i === k ? 'is-active' : undefined} onClick={() => { setI(k); setToc(false) }}><small>{String(k + 1).padStart(2, '0')}</small><span>{p.text?.slice(0, 60) || kindLabel(p)}</span></button>)}
             </nav>
           ) : null}
-          <button type="button" className="bn-cb-read__nav is-prev" aria-label="Partie précédente" title="Précédente" disabled={i <= -1} onClick={() => setI((x) => x - 1)}><ChevronLeft size={30} strokeWidth={1.5} /></button>
+          <button type="button" className="bn-cb-read__nav is-prev" aria-label="Partie précédente" title="Précédente" disabled={i <= -1} onClick={() => setI((x) => x - 1)}><ChevronLeft size={28} strokeWidth={1.5} /></button>
           <article className="bn-cb-page" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipe.current = null }}>
             {q.loading ? <PageLoader label="Chargement du Combiné…" /> : q.error || !post ? <p className="bn-cb-note">Ce Combiné est introuvable.</p> : !data ? (
               <p className="bn-cb-note">Ce contenu n’est pas un Combiné.</p>
@@ -231,45 +219,105 @@ export function LiveCombineReader() {
               <section className="bn-cb-cover">
                 {post.media ? <img className="bn-cb-cover__img" src={post.media.src} alt="" /> : null}
                 <div className="bn-cb-cover__text">
-                  <p className="bn-cb-kicker">Combiné · {parts.length} partie{parts.length > 1 ? 's' : ''} · {minutes} min</p>
+                  <p className="bn-cb-kicker">Combiné · {parts.length} partie{parts.length > 1 ? 's' : ''}</p>
                   <h1>{data.title}</h1>
-                  <p className="bn-cb-cover__by">par {post.author.name}</p>
+                  <div className="bn-cb-cover__meta">
+                    <Avatar person={post.author} size={28} />
+                    <span><strong>{post.author.name}</strong> · {relativeTime(post.raw.created_at)} · {minutes} min de lecture</span>
+                  </div>
                   <button type="button" className="bn-cb-start" onClick={() => setI(0)}>Commencer la lecture <ChevronRight size={18} aria-hidden="true" /></button>
                 </div>
               </section>
             ) : part && part.kind !== 'text' ? (
-              <section key={i} className="bn-cb-media">
-                {part.kind === 'image' && part.url ? <img className="bn-cb-media__backdrop" src={mediaUrl(part.url)} alt="" aria-hidden="true" /> : null}
-                <div className="bn-cb-media__stage">
-                  {part.kind === 'image' && part.url ? <img src={mediaUrl(part.url)} alt={part.text || `Photo ${i + 1}`} /> : null}
-                  {part.kind === 'video' && part.url ? <video src={mediaUrl(part.url)} controls autoPlay muted playsInline /> : null}
-                </div>
-                <div className="bn-cb-media__caption">
-                  <p className="bn-cb-kicker">{String(i + 1).padStart(2, '0')} / {String(parts.length).padStart(2, '0')} · {kindLabel(part)}</p>
-                  {part.text ? <p className="bn-cb-media__text">{part.text}</p> : null}
-                </div>
-              </section>
+              <MediaPart key={i} part={part} index={i} total={parts.length} label={kindLabel(part)} />
             ) : part ? (
-              <section key={i} className={'bn-cb-text' + ((part.text || '').length <= 220 ? ' is-statement' : '')}>
-                <div className="bn-cb-text__inner">
-                  <p className="bn-cb-kicker">{String(i + 1).padStart(2, '0')} / {String(parts.length).padStart(2, '0')}</p>
-                  {(part.text || '').length <= 220 ? <span className="bn-cb-text__mark" aria-hidden="true">“</span> : null}
-                  <div className="bn-cb-text__prose">{part.text}</div>
-                  <p className="bn-cb-text__sign">— {post.author.name}</p>
-                </div>
-              </section>
+              <TextPart key={i} text={part.text || ''} index={i} total={parts.length} author={post.author.name} />
             ) : null}
           </article>
-          <button type="button" className="bn-cb-read__nav is-next" aria-label="Partie suivante" title="Suivante" disabled={i >= parts.length - 1 || !data} onClick={() => setI((x) => x + 1)}><ChevronRight size={30} strokeWidth={1.5} /></button>
+          <button type="button" className="bn-cb-read__nav is-next" aria-label="Partie suivante" title="Suivante" disabled={i >= parts.length - 1 || !data} onClick={() => setI((x) => x + 1)}><ChevronRight size={28} strokeWidth={1.5} /></button>
         </div>
         {data && i >= 0 ? (
           <footer className="bn-cb-read__foot">
-            <button type="button" onClick={() => setI((x) => x - 1)}>{i === 0 ? 'Couverture' : 'Précédente'}</button>
-            <span>Partie {i + 1} sur {parts.length}</span>
-            <button type="button" disabled={i >= parts.length - 1} onClick={() => setI((x) => x + 1)}>{i >= parts.length - 1 ? 'Fin' : 'Suivante'}</button>
+            <button type="button" onClick={() => setI((x) => x - 1)}><ChevronLeft size={16} aria-hidden="true" />{i === 0 ? 'Couverture' : 'Précédente'}</button>
+            <span>{i + 1} / {parts.length}</span>
+            <button type="button" disabled={i >= parts.length - 1} onClick={() => setI((x) => x + 1)}>{i >= parts.length - 1 ? 'Fin' : 'Suivante'}<ChevronRight size={16} aria-hidden="true" /></button>
           </footer>
         ) : null}
       </div>
     </AppLayout>
+  )
+}
+
+/** Texte : la taille diminue d’elle-même pour que tout tienne sur la page, sans défilement. */
+function TextPart({ text, index, total, author }: { text: string; index: number; total: number; author: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const prose = useRef<HTMLDivElement>(null)
+  const short = text.length <= 160
+  useLayoutEffect(() => {
+    const fit = () => {
+      const b = box.current
+      const p = prose.current
+      if (!b || !p) return
+      let size = short ? 40 : 26
+      const min = 12
+      p.style.fontSize = `${size}px`
+      while (size > min && b.scrollHeight > b.clientHeight + 1) {
+        size -= 1
+        p.style.fontSize = `${size}px`
+      }
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    if (box.current) ro.observe(box.current)
+    return () => ro.disconnect()
+  }, [text, short])
+  return (
+    <section className={'bn-cb-text' + (short ? ' is-statement' : '')}>
+      <div ref={box} className="bn-cb-text__inner">
+        <p className="bn-cb-kicker">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</p>
+        <div ref={prose} className="bn-cb-text__prose">{text}</div>
+        <p className="bn-cb-text__sign">{author}</p>
+      </div>
+    </section>
+  )
+}
+
+/** Photo ou vidéo : légende courte avec « voir plus » qui recouvre le média (et met la vidéo en pause). */
+function MediaPart({ part, index, total, label }: { part: CombinedPart; index: number; total: number; label: string }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [open, setOpen] = useState(false)
+  const caption = useRef<HTMLParagraphElement>(null)
+  const [long, setLong] = useState(false)
+  useLayoutEffect(() => {
+    const c = caption.current
+    setLong(Boolean(c && c.scrollHeight > c.clientHeight + 1))
+  }, [part.text])
+  const show = () => { video.current?.pause(); setOpen(true) }
+  return (
+    <section className="bn-cb-media">
+      <div className="bn-cb-media__stage">
+        {part.kind === 'image' && part.url ? <img src={mediaUrl(part.url)} alt={part.text || `Photo ${index + 1}`} /> : null}
+        {part.kind === 'video' && part.url ? <video ref={video} src={mediaUrl(part.url)} controls autoPlay muted playsInline /> : null}
+      </div>
+      <div className="bn-cb-media__caption">
+        <p className="bn-cb-kicker">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} · {label}</p>
+        {part.text ? (
+          <div className="bn-cb-media__line">
+            <p ref={caption} className="bn-cb-media__text">{part.text}</p>
+            {long ? <button type="button" className="bn-cb-more" onPointerDown={(e) => e.stopPropagation()} onClick={show}>voir plus</button> : null}
+          </div>
+        ) : null}
+      </div>
+      {open ? (
+        <div className="bn-cb-media__sheet" role="dialog" aria-modal="true" aria-label="Texte de la partie" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          <button type="button" className="bn-cb-float is-close" aria-label="Fermer" title="Fermer" onClick={() => setOpen(false)}><X size={20} /></button>
+          <div className="bn-cb-media__sheet-inner">
+            <p className="bn-cb-kicker">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} · {label}</p>
+            <p className="bn-cb-media__full">{part.text}</p>
+            <button type="button" className="bn-cb-start" onClick={() => setOpen(false)}>Revenir {part.kind === 'video' ? 'à la vidéo' : 'à la photo'}</button>
+          </div>
+        </div>
+      ) : null}
+    </section>
   )
 }

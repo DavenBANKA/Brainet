@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/profil/contenus.dart';
+import 'package:brainet_app/features/profil/personnes.dart';
 import 'package:brainet_app/features/profil/profil_screen.dart';
 import 'package:brainet_app/ui/social_kit.dart';
 import 'package:flutter/material.dart';
@@ -183,6 +184,78 @@ final Map<(String, String), Widget Function(bool)> contenus = {
   ('268-66024', '268-66140'): (c) => _c(c, epingle: '1', neuf: true),
 };
 
+List<PersonneVue> _gens(bool c, {required bool abonnements}) => [
+      PersonneVue(id: 'claire', nom: 'Claire Martin', pseudo: 'claire.photo', avatar: _f08('claire_40', c), officiel: true, contexte: 'Vous suit', suivi: SuiviLigne.abonne),
+      PersonneVue(id: 'ama', nom: 'Ama Mensah', pseudo: 'ama.creative', initiales: 'AM', contexte: abonnements ? '' : 'Vous suit', suivi: abonnements ? SuiviLigne.abonne : SuiviLigne.suivre),
+      PersonneVue(id: 'koffi', nom: 'Koffi Agbeko', pseudo: 'koffi.images', initiales: 'KA', contexte: abonnements ? '' : 'Suivi par Claire', suivi: SuiviLigne.abonne),
+      PersonneVue(id: 'sena', nom: 'Sena Dossou', pseudo: 'sena.design', initiales: 'SD', suivi: abonnements ? SuiviLigne.demande : SuiviLigne.demander),
+      PersonneVue(id: 'yao', nom: 'Yao Kossi', pseudo: 'yao.kossi', initiales: 'YK', suivi: abonnements ? SuiviLigne.abonne : SuiviLigne.demande),
+      PersonneVue(id: 'abla', nom: 'Abla Adjei', pseudo: 'abla.art', initiales: 'AA', contexte: abonnements ? '' : 'Vous suit', suivi: abonnements ? SuiviLigne.abonne : SuiviLigne.suivre),
+      PersonneVue(id: 'dela', nom: 'Dela Wilson', pseudo: 'dela.wilson', initiales: 'DW', suivi: SuiviLigne.abonne),
+    ];
+
+Widget _l(
+  bool c,
+  bool ab, {
+  EtatListe etat = EtatListe.charge,
+  int? lignes,
+  bool vide = false,
+  String recherche = '',
+  FeuilleListe feuille = FeuilleListe.aucune,
+  String? confirmation,
+  bool sansAma = false,
+}) {
+  var g = _gens(c, abonnements: ab);
+  if (sansAma) g = g.where((p) => p.id != 'claire').toList();
+  if (lignes != null) g = g.take(lignes).toList();
+  final liste = ListePersonnes(
+    abonnements: ab,
+    total: ab ? 214 : 182,
+    personnes: vide ? const [] : g,
+    etat: etat,
+    recherche: recherche,
+    feuille: feuille,
+    cible: 'ama.crea',
+    confirmation: confirmation,
+  );
+  if (recherche.isEmpty || vide) return liste;
+  return Builder(
+    builder: (context) => Stack(children: [
+      MediaQuery(data: MediaQuery.of(context).copyWith(viewInsets: const EdgeInsets.only(bottom: 324)), child: liste),
+      Positioned(left: 0, right: 0, bottom: 0, child: Image(image: _f08('clavier_azerty', c), width: 390, height: 324)),
+    ]),
+  );
+}
+
+/// Sections 91 (abonnés) et 92 (abonnements) : écrans sans barre du bas.
+final Map<(String, String), Widget Function(bool)> listes = {
+  ('174-47565', '174-47733'): (c) => _l(c, false),
+  ('268-80480', '268-80608'): (c) => _l(c, false, recherche: 'Ama', lignes: 2),
+  ('268-80736', '268-80800'): (c) => _l(c, false, recherche: 'Zzz', vide: true),
+  ('268-80864', '268-80927'): (c) => _l(c, false, vide: true),
+  ('268-80990', '268-81058'): (c) => _l(c, false, etat: EtatListe.chargement),
+  ('268-81126', '268-81188'): (c) => _l(c, false, etat: EtatListe.pagination, lignes: 5),
+  ('268-81250', '268-81316'): (c) => _l(c, false, etat: EtatListe.erreur),
+  ('268-81382', '268-81445'): (c) => _l(c, false, etat: EtatListe.inaccessible),
+  ('268-81508', '268-81572'): (c) => _l(c, false, etat: EtatListe.masquee),
+  ('268-81636', '268-81793'): (c) => _l(c, false, feuille: FeuilleListe.menu),
+  ('268-81950', '268-82019'): (c) => _l(c, false, feuille: FeuilleListe.confirmationRetrait),
+  ('268-82088', '268-82150'): (c) => _l(c, false, sansAma: true, confirmation: '@ama.crea a été retiré de vos abonnés.'),
+  ('268-82212', '268-82281'): (c) => _l(c, false, feuille: FeuilleListe.echecRetrait),
+  ('174-47907', '174-48075'): (c) => _l(c, true),
+  ('268-82376', '268-82504'): (c) => _l(c, true, recherche: 'Ama', lignes: 2),
+  ('268-82632', '268-82696'): (c) => _l(c, true, recherche: 'Zzz', vide: true),
+  ('268-82760', '268-82823'): (c) => _l(c, true, vide: true),
+  ('268-82886', '268-82954'): (c) => _l(c, true, etat: EtatListe.chargement),
+  ('268-83022', '268-83084'): (c) => _l(c, true, etat: EtatListe.pagination, lignes: 5),
+  ('268-83146', '268-83212'): (c) => _l(c, true, etat: EtatListe.erreur),
+  ('268-83278', '268-83439'): (c) => _l(c, true, feuille: FeuilleListe.menu),
+  ('268-83600', '268-83669'): (c) => _l(c, true, feuille: FeuilleListe.confirmationNePlusSuivre),
+  ('268-83738', '268-83800'): (c) => _l(c, true, sansAma: true, confirmation: 'Vous ne suivez plus @ama.crea.'),
+  ('268-83862', '268-83931'): (c) => _l(c, true, feuille: FeuilleListe.sourdinePublications),
+  ('268-84000', '268-84069'): (c) => _l(c, true, feuille: FeuilleListe.sourdineMoments),
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -190,7 +263,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...monProfil, ...membre, ...contenus}.entries) {
+  for (final e in {...monProfil, ...membre, ...contenus, ...listes}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 08A · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);
@@ -202,10 +275,13 @@ void main() {
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(
           key: const ValueKey('ecran'),
-          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.profil),
+          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.profil, navigation: !listes.containsKey(e.key)),
         ));
         await tester.runAsync(() async {
           final ctx = tester.element(find.byType(Scaffold).first);
+          for (final w in tester.widgetList<Image>(find.byType(Image))) {
+            await precacheImage(w.image, ctx);
+          }
           for (final w in tester.widgetList<Container>(find.byType(Container))) {
             final d = w.decoration;
             if (d is BoxDecoration && d.image != null) await precacheImage(d.image!.image, ctx);

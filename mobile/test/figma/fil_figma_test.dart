@@ -82,7 +82,7 @@ List<PublicationVue> publicationsDemo(bool clair, {bool aime = false, bool enreg
     ];
 
 /// Écran d'accueil (fil + barre du bas) dans le cadre iPhone du Figma.
-Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus, Destination actif = Destination.accueil}) => SessionScope(
+Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus, Destination actif = Destination.accueil, bool navigation = true}) => SessionScope(
       session: session,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -105,7 +105,7 @@ Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus
         ),
         home: Scaffold(
           body: fil,
-          bottomNavigationBar: NavigationInferieure(active: actif, onChoisir: (_) {}, initiales: 'CM'),
+          bottomNavigationBar: navigation ? NavigationInferieure(active: actif, onChoisir: (_) {}, initiales: 'CM') : null,
         ),
       ),
     );

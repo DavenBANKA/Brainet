@@ -17,6 +17,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     required this.jaime,
     required this.erreur,
     required this.danger,
+    required this.feuille,
   });
 
   /// fond/principal
@@ -41,6 +42,10 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
   final Color erreur;
   /// Action destructive dans un menu (« Signaler »).
   final Color danger;
+  /// Feuilles du profil (menus, confirmations) : #171717 / blanc.
+  final Color feuille;
+  /// Actions destructrices des feuilles (« Bloquer », « Retirer ») : #E35B5B.
+  static const destructif = Color(0xFFE35B5B);
 
   /// Couleurs des médias (lecteur Reels, visionneuse) : identiques dans les deux thèmes.
   static const mediaBlanc = Color(0xFFFFFFFF);
@@ -59,6 +64,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     jaime: Color(0xFFF0404A),
     erreur: Color(0xFFFF8A8A),
     danger: Color(0xFFF87171),
+    feuille: Color(0xFF171717),
   );
 
   static const clair = BrainetColors(
@@ -73,6 +79,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     jaime: Color(0xFFF0404A),
     erreur: Color(0xFFB42318),
     danger: Color(0xFFB42318),
+    feuille: Color(0xFFFFFFFF),
   );
 
   static BrainetColors of(BuildContext context) =>
@@ -91,6 +98,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     Color? jaime,
     Color? erreur,
     Color? danger,
+    Color? feuille,
   }) =>
       BrainetColors(
         fond: fond ?? this.fond,
@@ -104,6 +112,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
         jaime: jaime ?? this.jaime,
         erreur: erreur ?? this.erreur,
         danger: danger ?? this.danger,
+        feuille: feuille ?? this.feuille,
       );
 
   @override
@@ -122,6 +131,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
       jaime: l(jaime, other.jaime),
       erreur: l(erreur, other.erreur),
       danger: l(danger, other.danger),
+      feuille: l(feuille, other.feuille),
     );
   }
 }

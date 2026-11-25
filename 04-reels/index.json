@@ -1,0 +1,915 @@
+{
+ "page": "04 — Mobile · Reels",
+ "ecrans": [
+  {
+   "id": "119:184189",
+   "nom": "32 — Lecteur Reels — Compte suivi",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:184504",
+   "nom": "32 — Compte non suivi",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:184821",
+   "nom": "32 — Compte privé accessible",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:185137",
+   "nom": "32 — Badge payant confirmé",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:185453",
+   "nom": "32 — Son activé",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:185768",
+   "nom": "32 — Vidéo en pause",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:186085",
+   "nom": "32 — Légende développée",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:186400",
+   "nom": "32 — Reel aimé",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:186715",
+   "nom": "32 — Reel republié",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:187034",
+   "nom": "32 — Reel en favoris",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:187351",
+   "nom": "32 — Mon Reel",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:187665",
+   "nom": "32 — Confirmer la republication",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:22821",
+   "nom": "32 — Lecteur Reels — Compte suivi — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:22933",
+   "nom": "32 — Compte non suivi — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:23047",
+   "nom": "32 — Compte privé accessible — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:23161",
+   "nom": "32 — Badge payant confirmé — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:23277",
+   "nom": "32 — Son activé — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:23389",
+   "nom": "32 — Vidéo en pause — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:23504",
+   "nom": "32 — Légende développée — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:23616",
+   "nom": "32 — Reel aimé — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:23728",
+   "nom": "32 — Reel republié — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:23844",
+   "nom": "32 — Reel en favoris — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:23958",
+   "nom": "32 — Mon Reel — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:24069",
+   "nom": "32 — Confirmer la republication — Clair",
+   "section": "32 — Lecteur Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:187990",
+   "nom": "33 — Commentaires Reel — Partiel",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:188402",
+   "nom": "33 — Développé",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:188814",
+   "nom": "33 — Clavier ouvert",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:189298",
+   "nom": "33 — Envoi en cours",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:189711",
+   "nom": "33 — Commentaire envoyé",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:190123",
+   "nom": "33 — Échec d’envoi",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:190535",
+   "nom": "33 — Aucun commentaire",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:190956",
+   "nom": "33 — Chargement commentaires",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:191421",
+   "nom": "33 — Réponses ouvertes",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:191825",
+   "nom": "33 — Réponses désactivées",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:192237",
+   "nom": "33 — Réponse avec clavier",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:192744",
+   "nom": "33 — Supprimer le brouillon",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:24190",
+   "nom": "33 — Commentaires Reel — Partiel — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:24340",
+   "nom": "33 — Développé — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:24490",
+   "nom": "33 — Clavier ouvert — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:24710",
+   "nom": "33 — Envoi en cours — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:24860",
+   "nom": "33 — Commentaire envoyé — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:25010",
+   "nom": "33 — Échec d’envoi — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:25160",
+   "nom": "33 — Aucun commentaire — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:25240",
+   "nom": "33 — Chargement commentaires — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:25338",
+   "nom": "33 — Réponses ouvertes — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:25479",
+   "nom": "33 — Réponses désactivées — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:25629",
+   "nom": "33 — Réponse avec clavier — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:25809",
+   "nom": "33 — Supprimer le brouillon — Clair",
+   "section": "33 — Commentaires Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:193163",
+   "nom": "34 — Partage Reel — Initial",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:193556",
+   "nom": "34 — Plusieurs destinataires",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:194009",
+   "nom": "34 — Recherche active",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:194416",
+   "nom": "34 — Résultats recherche",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:194823",
+   "nom": "34 — Aucun résultat",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:195232",
+   "nom": "34 — Clavier ouvert",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:195754",
+   "nom": "34 — Envoi en cours",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:196208",
+   "nom": "34 — Reel partagé",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:196661",
+   "nom": "34 — Échec d’envoi",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:197114",
+   "nom": "34 — Lien copié",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:197509",
+   "nom": "34 — Partage limité",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:197905",
+   "nom": "34 — Feuille native",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:198319",
+   "nom": "34 — Reel non partageable",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:25966",
+   "nom": "34 — Partage Reel — Initial — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:26093",
+   "nom": "34 — Plusieurs destinataires — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:26225",
+   "nom": "34 — Recherche active — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:26338",
+   "nom": "34 — Résultats recherche — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:26451",
+   "nom": "34 — Aucun résultat — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:26562",
+   "nom": "34 — Clavier ouvert — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:26745",
+   "nom": "34 — Envoi en cours — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:26877",
+   "nom": "34 — Reel partagé — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:27009",
+   "nom": "34 — Échec d’envoi — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:27141",
+   "nom": "34 — Lien copié — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:27270",
+   "nom": "34 — Partage limité — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:27401",
+   "nom": "34 — Feuille native — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:27489",
+   "nom": "34 — Reel non partageable — Clair",
+   "section": "34 — Partage Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:198714",
+   "nom": "35A — Menu lecteur",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:199066",
+   "nom": "35A — Lecteur suivi, enregistré et republié",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:199419",
+   "nom": "35A — Lecteur partage limité",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:199770",
+   "nom": "35A — Pourquoi ce Reel — Générique",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:200098",
+   "nom": "35A — Pourquoi ce Reel — Raison confirmée",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:200426",
+   "nom": "35A — Reel masqué",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:200746",
+   "nom": "35A — Suivi annulé",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:201065",
+   "nom": "35B — Menu propriétaire",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:201408",
+   "nom": "35B — Téléchargement disponible",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:201754",
+   "nom": "35B — Gérer commentaires",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:202090",
+   "nom": "35B — Supprimer Reel",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:202414",
+   "nom": "35B — Suppression en cours",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:202738",
+   "nom": "35B — Reel supprimé",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:203056",
+   "nom": "35B — Échec suppression",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:203388",
+   "nom": "35C — Signaler Reel — Motif",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:203738",
+   "nom": "35C — Précisions",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:204081",
+   "nom": "35C — Envoi en cours",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:204424",
+   "nom": "35C — Échec signalement",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:204771",
+   "nom": "35C — Signalement envoyé",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:27618",
+   "nom": "35A — Menu lecteur — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:27711",
+   "nom": "35A — Lecteur suivi, enregistré et republié — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:27806",
+   "nom": "35A — Lecteur partage limité — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:27898",
+   "nom": "35A — Pourquoi ce Reel — Générique — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:27959",
+   "nom": "35A — Pourquoi ce Reel — Raison confirmée — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28020",
+   "nom": "35A — Reel masqué — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28071",
+   "nom": "35A — Suivi annulé — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28121",
+   "nom": "35B — Menu propriétaire — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28203",
+   "nom": "35B — Téléchargement disponible — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28289",
+   "nom": "35B — Gérer commentaires — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28361",
+   "nom": "35B — Supprimer Reel — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28417",
+   "nom": "35B — Suppression en cours — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28473",
+   "nom": "35B — Reel supprimé — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28522",
+   "nom": "35B — Échec suppression — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28587",
+   "nom": "35C — Signaler Reel — Motif — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28677",
+   "nom": "35C — Précisions — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28754",
+   "nom": "35C — Envoi en cours — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28831",
+   "nom": "35C — Échec signalement — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28912",
+   "nom": "35C — Signalement envoyé — Clair",
+   "section": "35 — Menu Reel",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:205102",
+   "nom": "36A — Chargement initial",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:205183",
+   "nom": "36B — Mise en mémoire tampon",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:205500",
+   "nom": "36C — Aucun Reel",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:205579",
+   "nom": "36D — Fin du flux",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:205658",
+   "nom": "36E — Erreur chargement",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:205737",
+   "nom": "36F — Reel indisponible",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:205813",
+   "nom": "36G — Hors connexion — Vidéo en cache",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:206131",
+   "nom": "36G — Hors connexion — Sans cache",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "119:206211",
+   "nom": "36G — Action hors connexion",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:28977",
+   "nom": "36A — Chargement initial — Clair",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:29008",
+   "nom": "36B — Mise en mémoire tampon — Clair",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:29056",
+   "nom": "36C — Aucun Reel — Clair",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:29083",
+   "nom": "36D — Fin du flux — Clair",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:29110",
+   "nom": "36E — Erreur chargement — Clair",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:29137",
+   "nom": "36F — Reel indisponible — Clair",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:29162",
+   "nom": "36G — Hors connexion — Vidéo en cache — Clair",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:29211",
+   "nom": "36G — Hors connexion — Sans cache — Clair",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "126:29241",
+   "nom": "36G — Action hors connexion — Clair",
+   "section": "36 — États Reels",
+   "largeur": 390,
+   "hauteur": 844
+  }
+ ]
+}

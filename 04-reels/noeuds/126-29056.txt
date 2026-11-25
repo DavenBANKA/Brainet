@@ -1,0 +1,59 @@
+FRAM '36C — Aucun Reel — Clair' 0,0 390x844 fill=#000000
+  FRAM 'Lecteur immersif' 0,0 390x758 fill=#000000
+    INST 'Barre système' 0,0 390x44 paddeft=24
+      TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'État du téléphone' 293,13 73x18 iteming=6
+        FRAM 'ios-signal' 293,13 18x18
+          VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+        FRAM 'ios-wifi-signal' 317,13 18x18
+          VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+        FRAM 'ios-battery-full' 341,13 25x18
+          VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+    FRAM 'En-tête' 0,44 390x100 fill=#000000
+      FRAM 'Titre et commandes' 0,44 390x48 paddeft=12
+        TEXT 'Titre' 135,56 120x24 fill=#FFFFFF «Reels» Inter 600 20/24.2 ls=0 al=C
+        FRAM 'Commande' 290,46 44x44
+          FRAM 'volume-x' 300,56 24x24
+            VECT 'Vector' 302.0,60.0 20.0x16.0 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Commande' 334,46 44x44
+          FRAM 'camera' 344,56 24x24
+            VECT 'Vector' 346.0,60 20.0x16.0 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Choix du flux' 0,92 390x48 iteming=22
+        FRAM 'Flux actif' 109.5,94 63x44 stroke=#FFFFFF/1
+          TEXT 'Pour vous' 109.5,108 63x16 fill=#FFFFFF «Pour vous» Inter 600 13/15.7 ls=0 al=L
+        FRAM 'Abonnements' 194.5,94 86x44
+          TEXT 'Abonnements' 194.5,108 86x16 fill=#A3A3A3 «Abonnements» Inter 400 13/15.7 ls=0 al=L
+  FRAM 'Navigation Reels' 0,758 390x86
+    INST 'Navigation Reels' 0,758 390x86 fill=#000000 stroke=#262626/1
+      FRAM 'Destinations' 0,758 390x52
+        FRAM 'Accueil' 0,758 78x52 iteming=3
+          VECT 'Accueil' 28,764 22x22 stroke=#A3A3A3/1.600000023841858
+          TEXT 'Information' 20,789 38x15 fill=#A3A3A3 «Accueil» Inter 400 11/15.4 ls=0 al=L
+        FRAM 'Explorer' 78,758 78x52 iteming=3
+          FRAM 'search' 106,764 22x22
+            VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#FFFFFF/1.600000023841858
+          TEXT 'Information' 95.5,789 43x15 fill=#A3A3A3 «Explorer» Inter 400 11/15.4 ls=0 al=L
+        FRAM 'Reels' 156,758 78x52 iteming=3
+          FRAM 'clapperboard' 184,764 22x22
+            VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#FFFFFF/2.200000047683716
+          TEXT 'Information' 180,789 30x15 fill=#FFFFFF «Reels» Inter 600 11/15.4 ls=0 al=L
+        FRAM 'Messages' 234,758 78x52 iteming=3
+          FRAM 'message-circle' 262,764 22x22
+            VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+          TEXT 'Information' 246.5,789 53x15 fill=#A3A3A3 «Messages» Inter 400 11/15.4 ls=0 al=L
+        FRAM 'Profil' 312,758 78x52 iteming=3
+          FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#111111 stroke=#FFFFFF/1.600000023841858 r=16777200
+            TEXT 'Information' 342.5,768 17x14 fill=#FFFFFF «CM» Inter 600 10/14 ls=0 al=L
+          TEXT 'Information' 337.5,790 27x15 fill=#A3A3A3 «Profil» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Zone de sécurité inférieure' 0,810 390x34
+        RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200
+  FRAM 'État du lecteur' 28,280 334x288 iteming=20
+    FRAM 'clapperboard' 177,280 36x36
+      VECT 'Vector' 180.0,283.0 28.5x28.5 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Information' 28,336 334x32 fill=#FFFFFF «Aucun Reel pour le moment» Inter 600 22/31.9 ls=0 al=C
+    TEXT 'Information' 28,388 334x40 fill=#A3A3A3 «Suivez des personnes ou explorez de nouveaux contenus pour découvrir des Reels.» Inter 400 14/20.3 ls=0 al=C
+    FRAM 'Actions disponibles' 28,448 334x120 paddTop=12 iteming=12
+      INST 'Explorer les contenus' 28,460 334x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+        TEXT 'Libellé' 116.5,475 157x18 fill=#000000 «Explorer les contenus» Inter 600 15/18.2 ls=0 al=L
+      INST 'Créer un Reel' 28,520 334x48 fill=#111111 stroke=#262626/1 r=12 iteming=12
+        TEXT 'Libellé' 146,535 98x18 fill=#FFFFFF «Créer un Reel» Inter 600 15/18.2 ls=0 al=L

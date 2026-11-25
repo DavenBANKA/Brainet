@@ -56,9 +56,10 @@ export const COOKIE_CATEGORIES: CookieCategoryInfo[] = [
   {
     id: 'analytics',
     title: 'Mesure d’audience',
-    summary: 'Nous aideraient à comprendre, de façon agrégée, comment Brainet est utilisé pour l’améliorer.',
-    emptyNote: 'Aucun outil de mesure d’audience n’est utilisé aujourd’hui. Si nous en ajoutons un, il ne sera activé qu’avec votre accord et figurera ici.',
-    items: [],
+    summary: 'Nous aident à comprendre, de façon agrégée et anonyme, quelles pages sont consultées et à quelle vitesse elles s’affichent, pour améliorer Brainet. Sans cookie, sans profil publicitaire, sans suivi d’un site à l’autre.',
+    items: [
+      { name: 'Cloudflare Web Analytics (beacon.min.js)', provider: 'Cloudflare, Inc.', kind: 'Service tiers', purpose: 'Compte les pages vues et mesure les performances d’affichage (statistiques agrégées). Ne dépose aucun cookie et ne crée pas d’empreinte de votre navigateur.', duration: 'Aucun stockage sur votre appareil' },
+    ],
   },
 ]
 

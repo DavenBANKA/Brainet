@@ -11,10 +11,12 @@ import { applyTheme, readThemePreference } from './lib/theme'
 import { startI18n } from './lib/i18n'
 import { watchImages } from './lib/imageFx'
 import { bootSafety, scheduleBootRelease } from './lib/boot'
+import { initAnalytics } from './lib/analytics'
 
 applyTheme(readThemePreference())
 watchImages()
 
+initAnalytics()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

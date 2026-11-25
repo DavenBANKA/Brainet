@@ -22,7 +22,7 @@ export type ConsentRecord = {
 }
 
 /** À augmenter quand un nouveau traceur soumis au consentement est ajouté : le choix est redemandé. */
-export const CONSENT_VERSION = 1
+export const CONSENT_VERSION = 2
 /** Durée de conservation du choix (6 mois, recommandation CNIL). */
 export const CONSENT_DAYS = 182
 const COOKIE = 'brainet_consent'

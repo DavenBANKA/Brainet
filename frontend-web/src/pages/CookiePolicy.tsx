@@ -66,6 +66,7 @@ export function CookiePolicyPage() {
           <li><b>Cloudflare Turnstile</b> (Cloudflare, Inc.) protège la connexion et l’inscription contre les robots. Il intervient seulement sur ces pages, le temps de la vérification. Il est strictement nécessaire à la sécurité du service.</li>
           <li><b>Google Firebase Authentication</b> (Google) n’est utilisé que si vous choisissez « Continuer avec Google ». Il garde alors la connexion à votre compte Google sur cet appareil.</li>
           <li><b>Cloudflare R2</b> sert les photos et les vidéos publiées. Il ne dépose aucun cookie.</li>
+          <li><b>Cloudflare Web Analytics</b> (Cloudflare, Inc.) ne se charge <b>que si vous acceptez la mesure d’audience</b>. Il compte les pages vues et mesure la vitesse d’affichage, de façon agrégée. Il ne dépose aucun cookie et ne crée pas d’empreinte de votre navigateur.</li>
         </ul>
         <p>Ces prestataires peuvent traiter des données hors de l’Union européenne. Ils sont encadrés par des clauses contractuelles types de la Commission européenne ou par le cadre de protection des données UE–États-Unis.</p>
 

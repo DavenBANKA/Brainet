@@ -1,7 +1,8 @@
 /** Badge Brainet réel : statut, offres, remise de parrainage, paiement (prestataire externe), gestion du renouvellement. */
 import { PageLoader } from '../../ui/PageLoader'
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { BadgeCheck, Bell, BellRing, HeartHandshake, Sparkles } from 'lucide-react'
 import { api } from '../../lib/api'
 import { useApi, invalidate } from '../../lib/useApi'
 import { longDate } from '../../lib/brainet'
@@ -17,7 +18,7 @@ import type { BadgeView } from './Badge'
 type Offer = { code: string; label: string; months: number; amount: number }
 type Offers = { currency: string; offers: Offer[]; providerConfigured?: boolean }
 type Sub = { id: string; offer_code: string; status: string; amount: number; currency: string; started_at?: string | null; ends_at?: string | null; auto_renew?: boolean; discount_percent?: number }
-type Status = { active: boolean; subscription: Sub | null; endsAt: string | null; autoRenew: boolean }
+type Status = { active: boolean; source?: 'subscription' | 'grant' | null; subscription: Sub | null; endsAt: string | null; autoRenew: boolean; salesOpen?: boolean }
 type Reward = { id: string; discount_percent: number; state: string; expires_at: string; reserved_until?: string | null }
 
 const money = (n: number, c = 'XOF') => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(n)
@@ -29,31 +30,73 @@ function useStatus() { return useApi('badge:status', () => api<Status>('/member/
 function Home() {
   const { person } = useMe()
   const st = useStatus()
+  const active = Boolean(st.data?.active)
   return (
     <div className="bn-badge">
       <div className="bn-badge-hero">
         <Avatar person={person} size={120} />
         <div>
-          <p className="bn-badge-hero__name">{person.name}{st.data?.active ? <span className="bn-pro-id__badge"><VerifiedBadge /></span> : null}</p>
+          <p className="bn-badge-hero__name">{person.name}{active || person.verified ? <span className="bn-pro-id__badge"><VerifiedBadge /></span> : null}</p>
           <p className="bn-pro-account__handle">@{person.handle}</p>
         </div>
       </div>
-      <h2 className="bn-badge-xl">Un badge près de votre nom.</h2>
-      <p className="bn-acc-lead">Affichez le badge Brainet sur votre profil. Un repère visuel, simplement.</p>
-      {st.loading ? <PageLoader compact label="Chargement du statut…" /> : st.data?.active ? (
+      {st.loading ? <PageLoader compact label="Chargement du statut…" /> : active ? (
         <>
-          <p className="bn-acc-lead">Badge actif jusqu’au {st.data.endsAt ? longDate(st.data.endsAt) : '—'}{st.data.autoRenew ? ' · renouvellement automatique' : ' · sans renouvellement'}.</p>
-          <div className="bn-set-actions"><Btn primary width={180} to="/settings/badge/gerer">Gérer le badge</Btn></div>
+          <p className="bn-badge-soon__pill is-on"><BadgeCheck size={15} aria-hidden="true" /> Badge actif</p>
+          <h2 className="bn-badge-xl">Votre badge est actif.</h2>
+          <p className="bn-acc-lead">
+            {st.data?.source === 'grant' ? 'Il vous a été attribué par l’équipe Brainet. ' : ''}
+            Il s’affiche près de votre nom partout sur Brainet{st.data?.endsAt ? `, jusqu’au ${longDate(st.data.endsAt)}` : ''}.
+          </p>
+          {st.data?.source === 'subscription' ? <div className="bn-set-actions"><Btn primary width={180} to="/settings/badge/gerer">Gérer le badge</Btn></div> : null}
         </>
-      ) : (
-        <div className="bn-set-actions"><Btn primary width={200} to="/settings/badge/offres">Obtenir le badge</Btn></div>
-      )}
+      ) : <ComingSoon />}
       <p className="bn-pro-note">Le badge ne certifie ni l’identité ni les compétences et ne garantit pas la visibilité.</p>
     </div>
   )
 }
 
+const PERKS = [
+  { icon: BadgeCheck, title: 'Un repère près de votre nom', text: 'Visible sur votre profil, vos publications, vos commentaires et vos messages.' },
+  { icon: Sparkles, title: 'Une présence qui se remarque', text: 'Une touche distinctive pour les membres qui font vivre Brainet au quotidien.' },
+  { icon: HeartHandshake, title: 'Soutenir Brainet', text: 'Votre badge contribuera directement au développement de la plateforme.' },
+]
+
+/** Le badge n’est pas encore en vente : présentation et liste d’attente du lancement. */
+function ComingSoon() {
+  const wl = useApi('badge:waitlist', () => api<{ joined: boolean }>('/member/badge/waitlist'))
+  const [busy, setBusy] = useState(false)
+  const joined = Boolean(wl.data?.joined)
+  const toggle = async () => {
+    setBusy(true)
+    try {
+      const r = await api<{ joined: boolean }>('/member/badge/waitlist', { method: joined ? 'DELETE' : 'POST', body: '{}' })
+      wl.setData(() => r)
+      toast(r.joined ? 'C’est noté : nous vous préviendrons au lancement' : 'Vous ne serez plus prévenu du lancement')
+    } catch (e) { toast(err(e, 'Action impossible pour le moment')) } finally { setBusy(false) }
+  }
+  return (
+    <section className="bn-badge-soon" aria-labelledby="bn-badge-soon-title">
+      <p className="bn-badge-soon__pill">Bientôt disponible</p>
+      <h2 id="bn-badge-soon-title" className="bn-badge-xl">Le badge Brainet arrive bientôt.</h2>
+      <p className="bn-acc-lead">Nous préparons son lancement avec soin. Il sera bientôt proposé à tous les membres, directement depuis cette page.</p>
+      <ul className="bn-badge-soon__perks">
+        {PERKS.map((p) => (
+          <li key={p.title}><span className="bn-badge-soon__icon" aria-hidden="true"><p.icon size={20} /></span><span><strong>{p.title}</strong><small>{p.text}</small></span></li>
+        ))}
+      </ul>
+      <div className="bn-set-actions">
+        <Btn primary={!joined} width={260} disabled={busy || wl.loading} onClick={() => void toggle()}>
+          <span className="bn-badge-soon__btn">{joined ? <BellRing size={17} aria-hidden="true" /> : <Bell size={17} aria-hidden="true" />}{joined ? 'Vous serez prévenu' : 'Me prévenir au lancement'}</span>
+        </Btn>
+      </div>
+      {joined ? <p className="bn-pro-note">Vous recevrez une notification dès l’ouverture. Cliquez à nouveau pour annuler.</p> : null}
+    </section>
+  )
+}
+
 function Checkout() {
+  const st = useStatus()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const offers = useApi('badge:offers', () => api<Offers>('/member/badge/offers'))
@@ -61,6 +104,7 @@ function Checkout() {
   const [code, setCode] = useState('')
   const [rewardId, setRewardId] = useState(params.get('remise') || '')
   const [busy, setBusy] = useState(false)
+  if (st.data && !st.data.salesOpen) return <Navigate to="/settings/badge" replace />
   if (offers.loading) return <PageLoader label="Chargement des offres…" />
   if (offers.error || !offers.data) return <p className="bn-pro-note">Les offres n’ont pas pu être chargées. <button type="button" className="bn-ref-retry" onClick={offers.refresh}>Réessayer</button></p>
   const now = Date.now()
@@ -133,7 +177,7 @@ function Manage() {
   const [busy, setBusy] = useState(false)
   if (st.loading) return <PageLoader />
   const sub = st.data?.subscription
-  if (!st.data?.active || !sub) return (<><p className="bn-acc-lead">Vous n’avez pas de badge actif.</p><div className="bn-set-actions"><Btn primary width={200} to="/settings/badge/offres">Obtenir le badge</Btn></div></>)
+  if (!st.data?.active || !sub || st.data.source !== 'subscription') return <Navigate to="/settings/badge" replace />
   const act = async (what: 'cancel' | 'reactivate') => {
     setBusy(true)
     try { await api(`/member/badge/subscriptions/${sub.id}/${what}`, { method: 'POST', body: '{}' }); invalidate('badge:'); st.refresh(); toast(what === 'cancel' ? 'Renouvellement annulé : le badge reste actif jusqu’à la fin de la période' : 'Renouvellement réactivé') }
@@ -156,7 +200,7 @@ function Manage() {
 export function LiveBadge({ view }: { view: BadgeView }) {
   const body = view === 'home' ? <Home /> : view === 'result' ? <Result /> : view === 'manage' ? <Manage /> : <Checkout />
   return (
-    <SettingsShell category="Badge Brainet" title={titles[view]} aside="Le badge est un signe visuel lié à un abonnement payant. Les paiements sont traités par un prestataire sécurisé.">
+    <SettingsShell category="Badge Brainet" title={titles[view]} aside="Le badge Brainet est un signe visuel affiché près de votre nom. Son ouverture à tous les membres est en préparation.">
       {body}
     </SettingsShell>
   )

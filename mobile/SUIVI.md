@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 08A Profil & activité — section 88 faite (28/28 < 1 %)
+- **Page en cours :** 08A Profil & activité — sections 88 et 89 faites (58/58 < 1 %)
 - **Dernière CI verte :** 45658656625 (25/11/2026)
-- **Prochaine action :** 08A sections 89 (profil d'un membre) et 90 (contenus du profil)
+- **Prochaine action :** 08A section 90 (contenus du profil, 36) puis 91-92 (abonnés, abonnements)
 
 ## Pages
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
 | 03A Fil & interactions | 66 | ✅ terminée (65 rendus + 1 référence système) | 25/11/2026 | 57/66 < 1 % ; 5 références Figma défectueuses ; 3 à 1,0-1,1 % |
-| 08A Profil & activité | 300 | ⏳ 28/300 (section 88) | | 28/28 < 1 % |
+| 08A Profil & activité | 300 | ⏳ 58/300 (sections 88, 89) | | 58/58 < 1 % |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
 | 03B Explorer | 66 | à faire | | |
@@ -192,36 +192,36 @@ Méthode établie pour 03A (à réutiliser) :
 
 ### 89 — Profil d’un membre (30)
 
-- [ ] `174:44863` — 89.1 — Public non suivi — Sombre
-- [ ] `174:45268` — 89.1 — Public non suivi — Clair
-- [ ] `174:45673` — 89.2 — Compte privé — Sombre
-- [ ] `174:45802` — 89.2 — Compte privé — Clair
-- [ ] `174:45931` — 89.3 — Compte bloqué par utilisateur — Sombre
-- [ ] `174:46061` — 89.3 — Compte bloqué par utilisateur — Clair
-- [ ] `268:59538` — 89.4 — Suivi — Sombre
-- [ ] `268:59643` — 89.4 — Suivi — Clair
-- [ ] `268:59748` — 89.5 — Demande en attente — Sombre
-- [ ] `268:59818` — 89.5 — Demande en attente — Clair
-- [ ] `268:59888` — 89.6 — Vous suit — Sombre
-- [ ] `268:59994` — 89.6 — Vous suit — Clair
-- [ ] `268:60100` — 89.7 — Suivi mutuel — Sombre
-- [ ] `268:60206` — 89.7 — Suivi mutuel — Clair
-- [ ] `268:60312` — 89.8 — Profil indisponible — Sombre
-- [ ] `268:60421` — 89.8 — Profil indisponible — Clair
-- [ ] `268:60530` — 89.9 — Moment actif — Sombre
-- [ ] `268:60636` — 89.9 — Moment actif — Clair
-- [ ] `268:60742` — 89.10 — Avec badge — Sombre
-- [ ] `268:60849` — 89.10 — Avec badge — Clair
-- [ ] `268:60956` — 89.11 — Sans badge — Sombre
-- [ ] `268:61061` — 89.11 — Sans badge — Clair
-- [ ] `268:61166` — 89.12 — Message non autorisé — Sombre
-- [ ] `268:61313` — 89.12 — Message non autorisé — Clair
-- [ ] `268:61460` — 89.13 — Chargement — Sombre
-- [ ] `268:61572` — 89.13 — Chargement — Clair
-- [ ] `268:61684` — 89.14 — Erreur — Sombre
-- [ ] `268:61794` — 89.14 — Erreur — Clair
-- [ ] `268:61904` — 89.15 — Sans contenu — Sombre
-- [ ] `268:62029` — 89.15 — Sans contenu — Clair
+- [x] `174:44863` — 89.1 — Public non suivi — Sombre
+- [x] `174:45268` — 89.1 — Public non suivi — Clair
+- [x] `174:45673` — 89.2 — Compte privé — Sombre
+- [x] `174:45802` — 89.2 — Compte privé — Clair
+- [x] `174:45931` — 89.3 — Compte bloqué par utilisateur — Sombre
+- [x] `174:46061` — 89.3 — Compte bloqué par utilisateur — Clair
+- [x] `268:59538` — 89.4 — Suivi — Sombre
+- [x] `268:59643` — 89.4 — Suivi — Clair
+- [x] `268:59748` — 89.5 — Demande en attente — Sombre
+- [x] `268:59818` — 89.5 — Demande en attente — Clair
+- [x] `268:59888` — 89.6 — Vous suit — Sombre
+- [x] `268:59994` — 89.6 — Vous suit — Clair
+- [x] `268:60100` — 89.7 — Suivi mutuel — Sombre
+- [x] `268:60206` — 89.7 — Suivi mutuel — Clair
+- [x] `268:60312` — 89.8 — Profil indisponible — Sombre
+- [x] `268:60421` — 89.8 — Profil indisponible — Clair
+- [x] `268:60530` — 89.9 — Moment actif — Sombre
+- [x] `268:60636` — 89.9 — Moment actif — Clair
+- [x] `268:60742` — 89.10 — Avec badge — Sombre
+- [x] `268:60849` — 89.10 — Avec badge — Clair
+- [x] `268:60956` — 89.11 — Sans badge — Sombre
+- [x] `268:61061` — 89.11 — Sans badge — Clair
+- [x] `268:61166` — 89.12 — Message non autorisé — Sombre
+- [x] `268:61313` — 89.12 — Message non autorisé — Clair
+- [x] `268:61460` — 89.13 — Chargement — Sombre
+- [x] `268:61572` — 89.13 — Chargement — Clair
+- [x] `268:61684` — 89.14 — Erreur — Sombre
+- [x] `268:61794` — 89.14 — Erreur — Clair
+- [x] `268:61904` — 89.15 — Sans contenu — Sombre
+- [x] `268:62029` — 89.15 — Sans contenu — Clair
 
 ### 90 — Contenus du profil (36)
 
@@ -487,6 +487,7 @@ Méthode établie pour 03A (à réutiliser) :
 - [ ] `328:97469` — 96.27 — Invitation groupe refusée — Clair
 
 Méthode 08A :
+- Figma : « Suivi » et « Demande en attente » montrent encore « Suivre » / « Demander » → l'app affiche « Suivi » / « Demande envoyée » (écart de texte seulement).
 - Grille de contenus : la « Tuile de publication » du Figma est une instance de publication écrasée (défaut) → l'app affiche une vraie tuile ; zones exclues de la mesure par `figma-exports/08A-profil/ref/masques.json`.
 - Captures : `test/figma/profil_figma_test.dart`, une entrée par paire (sombre, clair).
 

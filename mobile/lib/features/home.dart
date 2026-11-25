@@ -31,6 +31,18 @@ class _HomeScreenState extends State<HomeScreen> {
     if (rafraichir && mounted) setState(() => revision++);
   }
 
+  /// Profil d'un membre : écran 08A avec la barre du bas (Profil actif comme dans le Figma).
+  void _ouvrirMembre(String id) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (context) => Scaffold(
+          body: ProfilScreen(membreId: id),
+          bottomNavigationBar: NavigationInferieure(
+            active: Destination.profil,
+            initiales: initialesDe(SessionScope.of(context).name),
+            onChoisir: (_) => Navigator.of(context).popUntil((r) => r.isFirst),
+          ),
+        ),
+      ));
+
   Map<String, dynamic>? _brut(PublicationVue p) => p.source is Map<String, dynamic> ? p.source as Map<String, dynamic> : null;
 
   @override
@@ -56,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 profil: (p) {
                   final b = _brut(p);
                   final id = b?['author_id'] ?? (b?['author'] is Map ? b!['author']['id'] : null);
-                  if (id != null) _ouvrir(ProfileScreen(userId: '$id'));
+                  if (id != null) _ouvrirMembre('$id');
                 },
               ),
             ),

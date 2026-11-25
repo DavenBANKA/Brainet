@@ -145,7 +145,10 @@ class FilScreenState extends State<FilScreen> {
   }
 
   void demanderRepublication(int i) {
-    if (publications[i].republie) return annulerRepublication(i);
+    if (publications[i].republie) {
+      annulerRepublication(i);
+      return;
+    }
     setState(() {
       cible = i;
       superposition = SuperpositionFil.republier;

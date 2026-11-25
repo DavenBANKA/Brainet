@@ -307,3 +307,6 @@
 .bn-confirm__btn.is-danger { border-color: #ff3040; background: #ff3040; color: #fff; }
 .bn-confirm__btn.is-primary { border-color: var(--texte-principal); background: var(--texte-principal); color: var(--surface-fond); }
 @media (max-width: 520px) { .bn-confirm__actions { flex-direction: column-reverse; } .bn-confirm__btn { width: 100%; } }
+
+/* Badge Brainet à côté d’un nom */
+.bn-vmark { display: inline-flex; flex: none; align-items: center; margin-left: 4px; vertical-align: -2px; color: currentColor; line-height: 0; }

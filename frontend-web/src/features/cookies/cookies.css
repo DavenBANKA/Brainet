@@ -1,0 +1,79 @@
+/* Consentement aux cookies : bandeau et centre de préférences (jetons du thème). */
+.bn-ck-banner {
+  position: fixed;
+  z-index: 95;
+  left: 50%;
+  bottom: 16px;
+  width: min(760px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  padding: 20px 22px 18px;
+  border: 1px solid var(--contour-18);
+  border-radius: 18px;
+  background: var(--surface-fond);
+  color: var(--texte-principal);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+  animation: bn-ck-in 0.25s ease-out;
+}
+@keyframes bn-ck-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .bn-ck-banner { animation: none; } }
+.bn-ck-banner__head { display: flex; align-items: center; gap: 10px; padding-right: 170px; }
+.bn-ck-banner__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--etat-selection); }
+.bn-ck-banner h2 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.bn-ck-banner p { margin: 12px 0 0; color: var(--texte-secondaire); font-size: 14px; line-height: 1.55; }
+.bn-ck-banner p a, .bn-ck-proof a { color: var(--texte-principal); text-decoration: underline; text-underline-offset: 3px; }
+.bn-ck-banner__skip { position: absolute; top: 18px; right: 18px; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--texte-secondaire); font: inherit; font-size: 13px; cursor: pointer; }
+.bn-ck-banner__skip:hover { color: var(--texte-principal); text-decoration: underline; }
+.bn-ck-banner__actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+
+/* Boutons de même poids visuel : refuser est aussi facile qu’accepter (CNIL). */
+.bn-ck-btn { height: 44px; padding: 0 16px; border: 1px solid var(--texte-principal); border-radius: 999px; background: none; color: var(--texte-principal); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.bn-ck-btn:hover { background: var(--etat-survol); }
+.bn-ck-btn:focus-visible, .bn-ck-banner__skip:focus-visible, .bn-ck-cat__title:focus-visible { outline: 2px solid var(--texte-principal); outline-offset: 2px; }
+.bn-ck-btn.is-primary { background: var(--action-fond); color: var(--action-texte); border-color: var(--action-fond); }
+
+.bn-dialog-layer:has(.bn-ck-center) { z-index: 96; background: rgba(0, 0, 0, 0.6); }
+.bn-dialog.bn-ck-center { display: flex; flex-direction: column; max-height: min(86vh, 820px); padding: 0; overflow: hidden; }
+.bn-ck-center__head { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 12px; }
+.bn-ck-center__head h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.bn-ck-center__close { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--texte-principal); cursor: pointer; }
+.bn-ck-center__close:hover { background: var(--etat-survol); }
+.bn-ck-center__body { flex: 1; overflow-y: auto; padding: 0 22px 16px; }
+.bn-ck-center__lead { margin: 0 0 14px; color: var(--texte-secondaire); font-size: 14px; line-height: 1.5; }
+.bn-ck-center__foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 22px 18px; border-top: 1px solid var(--contour-18); }
+
+.bn-ck-cat { padding: 14px 0; border-top: 1px solid var(--contour-18); }
+.bn-ck-cat__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bn-ck-cat__title { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: var(--texte-principal); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.bn-ck-cat__title svg { flex: none; transition: transform 0.15s; }
+.bn-ck-cat__title svg.is-open { transform: rotate(180deg); }
+.bn-ck-cat__title small { color: var(--texte-discret); font-size: 12px; font-weight: 400; }
+.bn-ck-cat__always { flex: none; color: var(--etat-succes); font-size: 13px; font-weight: 600; }
+.bn-ck-cat__summary { margin: 6px 0 0 26px; color: var(--texte-secondaire); font-size: 13px; line-height: 1.5; }
+
+.bn-ck-switch { position: relative; flex: none; width: 44px; height: 26px; }
+.bn-ck-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.bn-ck-switch input:disabled { cursor: not-allowed; }
+.bn-ck-switch span { position: absolute; inset: 0; border-radius: 13px; background: var(--etat-desactive); transition: background 0.15s; }
+.bn-ck-switch span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-fond); transition: transform 0.15s; }
+.bn-ck-switch input:checked + span { background: var(--texte-principal); }
+.bn-ck-switch input:checked + span::after { transform: translateX(18px); }
+.bn-ck-switch input:focus-visible + span { outline: 2px solid var(--texte-principal); outline-offset: 2px; }
+.bn-ck-switch input:disabled + span { opacity: 0.5; }
+
+.bn-ck-items { display: grid; gap: 10px; margin: 12px 0 0 26px; }
+.bn-ck-item { display: grid; gap: 4px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--etat-selection); font-size: 13px; }
+.bn-ck-item > div { display: grid; grid-template-columns: 92px 1fr; gap: 8px; }
+.bn-ck-item dt { color: var(--texte-discret); }
+.bn-ck-item dd { margin: 0; color: var(--texte-principal); line-height: 1.45; }
+.bn-ck-item code, .bn-ck-proof code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.bn-ck-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--etat-selection); color: var(--texte-secondaire); font-size: 13px; line-height: 1.5; }
+.bn-ck-proof { margin: 12px 0 0; color: var(--texte-discret); font-size: 12px; line-height: 1.5; }
+
+@media (max-width: 640px) {
+  .bn-ck-banner { bottom: 8px; padding: 16px 16px 14px; border-radius: 16px; }
+  .bn-ck-banner__head { padding-right: 0; padding-top: 22px; }
+  .bn-ck-banner__skip { top: 12px; right: 14px; }
+  .bn-ck-banner__actions, .bn-ck-center__foot { grid-template-columns: 1fr; }
+  .bn-ck-item > div { grid-template-columns: 1fr; gap: 0; }
+  .bn-ck-cat__summary, .bn-ck-items { margin-left: 0; }
+}

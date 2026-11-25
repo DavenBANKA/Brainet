@@ -21,6 +21,8 @@ import { AppLayout } from '../../layout/AppLayout'
 import { Avatar } from '../../ui/Avatar'
 import { Icon } from '../../ui/Icon'
 import { Group, Rubric, SectionNav, ThemeChoice } from './Settings'
+import { VerifiedMark } from '../../ui/VerifiedMark'
+import { openCookieSettings } from '../../lib/consent'
 
 const errMsg = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback)
 
@@ -79,7 +81,7 @@ function Home() {
         <div className="bn-set-rubrics">
           <div className="bn-set-rubrics__col">
             <Rubric title="COMPTE">{row('Informations personnelles')}{row('Sécurité')}{row('Confidentialité')}{row('Comptes bloqués')}</Rubric>
-            <Rubric title="PRÉFÉRENCES">{row('Notifications')}{row('Apparence')}{row('Langue')}</Rubric>
+            <Rubric title="PRÉFÉRENCES">{row('Notifications')}{row('Apparence')}{row('Langue')}<SettingRow label="Cookies" onClick={openCookieSettings} /></Rubric>
             <Rubric title="CONTENUS">{row('Favoris')}</Rubric>
           </div>
           <div className="bn-set-rubrics__col">
@@ -289,6 +291,10 @@ function Privacy() {
           )
         })}
       </Group>
+      <Group title="Cookies et traceurs">
+        <SettingRow label="Gérer les cookies" sub="Choisir ce que Brainet garde sur cet appareil (préférences, mesure d’audience)." onClick={openCookieSettings} />
+        <SettingRow label="Politique de cookies" sub="Liste complète des cookies, finalités et durées." to="/cookies" />
+      </Group>
     </>
   )
 }
@@ -317,7 +323,7 @@ function Blocked() {
             return (
               <div key={person.id} className="bn-pro-member" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
                 <Avatar person={person} size={40} />
-                <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 600 }}>{person.name}</span><span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>@{person.handle}</span></span>
+                <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 600 }}>{person.name}<VerifiedMark show={person.verified} /></span><span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>@{person.handle}</span></span>
                 <Btn width={120} onClick={async () => {
                   try {
                     if (isUndone) { await blockUser(person.id); setUndone((s) => { const n = new Set(s); n.delete(person.id); return n }); toast(`${person.name} est de nouveau bloqué`) }

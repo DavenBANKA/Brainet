@@ -25,6 +25,7 @@ import type { Person } from '../../data/people'
 import '../../features/profile/profile.css'
 import { AppLayout } from '../../layout/AppLayout'
 import { Avatar } from '../../ui/Avatar'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 type View = 'me' | 'other' | 'followers' | 'following' | 'edit' | 'options' | 'activity'
 
@@ -147,7 +148,7 @@ function Identity({ userId, own }: { userId: string; own: boolean }) {
               </ul>
             )}
             <div className="bn-ig__bio">
-              <p className="bn-ig__name">{person.name}</p>
+              <p className="bn-ig__name">{person.name}<VerifiedMark show={person.verified} /></p>
               {[p.pronouns, p.location].filter(Boolean).length ? <p className="bn-ig__meta">{[p.pronouns, p.location].filter(Boolean).join(' · ')}</p> : null}
               {p.bio ? <p className="bn-ig__text">{p.bio}</p> : own ? <button type="button" className="bn-ig__add" onClick={() => navigate('/profile/modifier')}>Ajouter une biographie</button> : null}
               {!priv && website ? <a className="bn-ig__link" href={website} target="_blank" rel="noopener noreferrer nofollow">{p.website_label || website.replace(/^https?:\/\//, '')}</a> : null}
@@ -204,7 +205,7 @@ export function PersonRow({ person, initiallyFollowing, onOpen, extra, sub }: { 
       <button type="button" onClick={onOpen} style={{ all: 'unset', cursor: 'pointer', display: 'contents' }} aria-label={`Voir le profil de ${person.name}`}>
         <Avatar person={person} size={48} className="bn-pro-member__avatar" />
         <div className="bn-pro-member__id">
-          <span className="bn-pro-member__name">{person.name}</span>
+          <span className="bn-pro-member__name">{person.name}<VerifiedMark show={person.verified} /></span>
           <span className="bn-pro-member__handle">@{person.handle}</span>
           <span className="bn-pro-member__sub">{sub || '​'}</span>
           <span className="bn-pro-member__void">{'​'}</span>

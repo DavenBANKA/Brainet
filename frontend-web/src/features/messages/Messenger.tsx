@@ -16,6 +16,7 @@ import type { Person } from '../../data/people'
 import { AppLayout } from '../../layout/AppLayout'
 import { Avatar } from '../../ui/Avatar'
 import './messenger.css'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 export type MessengerTab = 'messages' | 'groups' | 'communities'
 
@@ -248,7 +249,7 @@ export function ChatPane({
         <div key={m.id} className={'bn-wa-msg' + (m.mine ? ' is-mine' : '') + (first ? ' is-first' : '')}>
           {group && !m.mine && first && m.author ? <Avatar person={m.author} size={28} className="bn-wa-msg__avatar" /> : group && !m.mine ? <span className="bn-wa-msg__spacer" /> : null}
           <div className={'bn-wa-bubble' + (m.pending ? ' is-pending' : '')}>
-            {group && !m.mine && first && m.author ? <p className="bn-wa-bubble__author">{m.author.name}</p> : null}
+            {group && !m.mine && first && m.author ? <p className="bn-wa-bubble__author">{m.author.name}<VerifiedMark show={m.author.verified} /></p> : null}
             {m.mediaUrl ? <Media url={m.mediaUrl} type={(m.mediaType || '').toLowerCase()} /> : null}
             {m.text ? <p className="bn-wa-bubble__text">{m.text}</p> : null}
             <span className="bn-wa-bubble__meta">

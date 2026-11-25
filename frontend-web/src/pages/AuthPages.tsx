@@ -72,7 +72,7 @@ export function WelcomePage() {
         <Link className="auth-btn auth-btn--primary" to="/register">Créer un compte</Link>
         <Link className="auth-btn auth-btn--secondary" to="/login">Se connecter</Link>
       </div>
-      <p className="auth-legal">En continuant, vous acceptez les <Link to="/terms">Conditions d’utilisation</Link> et reconnaissez avoir pris connaissance de la <Link to="/terms">Politique de confidentialité</Link>.</p>
+      <p className="auth-legal">En continuant, vous acceptez les <Link to="/terms">Conditions d’utilisation</Link> et reconnaissez avoir pris connaissance de la <Link to="/terms">Politique de confidentialité</Link> et de la <Link to="/cookies">Politique de cookies</Link>.</p>
       <a className="auth-help" href="#aide">Centre d’aide</a>
     </AuthShell>
   )
@@ -236,7 +236,7 @@ export function TermsPage() {
       <div className="auth-group auth-group--22">
         {principles.map((p) => <div className="auth-principle" key={p.icon}><img src={`/brand/auth/${p.icon}.svg`} alt="" width={18} height={18} /><div><strong>{p.title}</strong><span>{p.text}</span></div></div>)}
       </div>
-      <div className="auth-docs"><Link to="/terms">Conditions d’utilisation</Link><Link to="/terms">Politique de confidentialité</Link><Link to="/terms">Règles de la communauté</Link></div>
+      <div className="auth-docs"><Link to="/terms">Conditions d’utilisation</Link><Link to="/terms">Politique de confidentialité</Link><Link to="/terms">Règles de la communauté</Link><Link to="/cookies">Politique de cookies</Link></div>
       <Check checked={accepted} onChange={setAccepted}>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</Check>
       <PrimaryButton disabled={!accepted} onClick={() => navigate('/username')}>Accepter et continuer</PrimaryButton>
     </AuthShell>

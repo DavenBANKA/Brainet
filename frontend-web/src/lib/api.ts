@@ -3,7 +3,7 @@
  * Aucune donnée fictive de repli : une erreur réseau ou serveur est remontée telle quelle
  * pour que l’interface affiche les états « erreur » et « hors connexion » du Figma.
  */
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 type ApiOptions = RequestInit & { token?: string; suppressAuthEvent?: boolean }
 

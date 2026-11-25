@@ -1132,3 +1132,4 @@ a.bn-rail__name, a.bn-rail__muted, a.bn-rail__account-name { display: block; }
   font-weight: 700;
   letter-spacing: 0.12em;
 }
+.bn-rail__linkbtn { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }

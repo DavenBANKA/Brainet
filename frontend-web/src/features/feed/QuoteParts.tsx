@@ -7,6 +7,7 @@ import { toast } from '../../lib/store'
 import { invalidate } from '../../lib/useApi'
 import { Avatar } from '../../ui/Avatar'
 import './quote.css'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 export function QuotedCard({ post, linked = true }: { post: FeedPost | null | undefined; linked?: boolean }) {
   if (!post) return <div className="bn-quoted is-gone">Cette publication n’est plus disponible.</div>
@@ -14,7 +15,7 @@ export function QuotedCard({ post, linked = true }: { post: FeedPost | null | un
     <>
       <span className="bn-quoted__head">
         <Avatar person={post.author} size={20} />
-        <strong>{post.author.name}</strong>
+        <strong>{post.author.name}<VerifiedMark show={post.author.verified} /></strong>
         <span>{post.meta}</span>
       </span>
       <span className="bn-quoted__body">

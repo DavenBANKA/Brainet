@@ -8,6 +8,8 @@ import { useApi } from '../../lib/useApi'
 import { fetchFeed, fetchNotifications, setAuthorFollowing, toggleFollow, toPerson, unfollowedStore, type ApiAuthor } from '../../lib/brainet'
 import { parseCombined } from '../../lib/combined'
 import { Avatar } from '../../ui/Avatar'
+import { VerifiedMark } from '../../ui/VerifiedMark'
+import { openCookieSettings } from '../../lib/consent'
 
 /** Bouton « Suivre » / « Suivi » partagé (abonnement conservé dans le navigateur). */
 export function FollowText({ person, className = 'bn-rail__follow' }: { person: Person; className?: string }) {
@@ -65,7 +67,7 @@ function LiveAside() {
           <div key={person.id} className="bn-rail__account">
             <Link to={`/u/${person.handle}`} className="bn-rail__link" aria-label={`Profil de ${person.name}`}><Avatar person={person} size={36} /></Link>
             <div className="bn-rail__account-id">
-              <Link to={`/u/${person.handle}`} className="bn-rail__account-name bn-rail__link">{person.name}</Link>
+              <Link to={`/u/${person.handle}`} className="bn-rail__account-name bn-rail__link">{person.name}<VerifiedMark show={person.verified} /></Link>
               <span className="bn-rail__account-sub">{sub}</span>
             </div>
             <LiveFollow person={person} />
@@ -100,7 +102,9 @@ function LiveAside() {
         <Link to="/notifications" className="bn-rail__muted bn-rail__link">{last ? last.title || last.message || last.body || 'Nouvelle notification' : 'Aucune nouvelle activité.'}</Link>
         <p className="bn-rail__small">
           <Link to="/help" className="bn-rail__link">Centre d’aide</Link> · <Link to="/help/regles" className="bn-rail__link">Règles</Link> ·{' '}
-          <Link to="/help/confidentialite" className="bn-rail__link">Confidentialité</Link>
+          <Link to="/help/confidentialite" className="bn-rail__link">Confidentialité</Link> ·{' '}
+          <Link to="/cookies" className="bn-rail__link">Cookies</Link> ·{' '}
+          <button type="button" className="bn-rail__link bn-rail__linkbtn" onClick={openCookieSettings}>Gérer les cookies</button>
         </p>
         <p className="bn-rail__small">© {new Date().getFullYear()} Brainet</p>
       </section>
@@ -153,7 +157,9 @@ export function FeedAside() {
         <Link to="/notifications" className="bn-rail__muted bn-rail__link">Léa a répondu à votre commentaire.</Link>
         <p className="bn-rail__small">
           <Link to="/help" className="bn-rail__link">Centre d’aide</Link> · <Link to="/help/regles" className="bn-rail__link">Règles</Link> ·{' '}
-          <Link to="/help/confidentialite" className="bn-rail__link">Confidentialité</Link>
+          <Link to="/help/confidentialite" className="bn-rail__link">Confidentialité</Link> ·{' '}
+          <Link to="/cookies" className="bn-rail__link">Cookies</Link> ·{' '}
+          <button type="button" className="bn-rail__link bn-rail__linkbtn" onClick={openCookieSettings}>Gérer les cookies</button>
         </p>
         <p className="bn-rail__small">© 2026 Brainet</p>
       </section>

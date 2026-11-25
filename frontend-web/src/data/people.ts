@@ -56,11 +56,11 @@ export function initialsAvatar(name: string) {
 function livePerson(): Person | null {
   if (typeof window === 'undefined' || window.location.pathname.startsWith('/screen')) return null
   try {
-    const me = JSON.parse(localStorage.getItem('brainet_me') || 'null') as { id: string; name: string; firstName: string; username: string | null; avatarUrl: string | null } | null
+    const me = JSON.parse(localStorage.getItem('brainet_me') || 'null') as { id: string; name: string; firstName: string; username: string | null; avatarUrl: string | null; isVerified?: boolean } | null
     if (!me) return null
     const base = import.meta.env.VITE_MEDIA_BASE || ''
     const avatar = me.avatarUrl ? (/^(https?:|data:)/.test(me.avatarUrl) ? me.avatarUrl : `${base}${me.avatarUrl}`) : null
-    return { id: me.id, name: me.name, firstName: me.firstName || me.name.split(' ')[0], handle: me.username || me.name.toLowerCase().replace(/\s+/g, '.'), sizes: [], avatarUrl: avatar }
+    return { id: me.id, name: me.name, firstName: me.firstName || me.name.split(' ')[0], handle: me.username || me.name.toLowerCase().replace(/\s+/g, '.'), verified: Boolean(me.isVerified), sizes: [], avatarUrl: avatar }
   } catch {
     return null
   }

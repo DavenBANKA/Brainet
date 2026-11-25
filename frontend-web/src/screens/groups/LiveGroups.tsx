@@ -17,6 +17,7 @@ import { Btn, SettingRow, Tabs } from '../../features/profile/ProfileParts'
 import '../../features/profile/profile.css'
 import { ChatPane, Messenger, PaneScroll, type ChatMessage } from '../../features/messages/Messenger'
 import { Avatar } from '../../ui/Avatar'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 export type GroupKind = 'groups' | 'communities'
 export type GroupView = 'list' | 'discover' | 'create' | 'chat' | 'info' | 'leave' | 'invitation'
@@ -221,7 +222,7 @@ function AddMember({ id, onAdded }: { id: string; onAdded: () => void }) {
       {term.length >= 2 && people.data ? people.data.filter((p) => !isMe(p.id)).slice(0, 6).map((p) => (
         <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 0' }}>
           <Avatar person={p} size={36} />
-          <span style={{ flex: 1 }}>{p.name} <span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>@{p.handle}</span></span>
+          <span style={{ flex: 1 }}>{p.name}<VerifiedMark show={p.verified} /> <span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>@{p.handle}</span></span>
           <Btn width={100} onClick={async () => {
             try { await api(`/groups/${id}/members`, { method: 'POST', body: JSON.stringify({ memberId: p.id }) }); toast(`${p.name} a été ajouté`); onAdded() }
             catch (e) { toast(err(e, 'Ajout impossible')) }
@@ -273,7 +274,7 @@ function InfoView({ id, kind }: { id: string; kind: GroupKind }) {
               <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 0' }}>
                 <button type="button" style={{ ...rowStyle, padding: 0 }} onClick={() => navigate(`/u/${p.handle}`)}>
                   <Avatar person={p} size={40} />
-                  <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 600 }}>{p.name}</span><span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>{roleLabel[m.role] || m.role}</span></span>
+                  <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 600 }}>{p.name}<VerifiedMark show={p.verified} /></span><span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>{roleLabel[m.role] || m.role}</span></span>
                 </button>
                 {canRemove ? <Btn width={100} onClick={async () => {
                   try { await api(`/groups/${id}/members/${p.id}`, { method: 'DELETE' }); toast(`${p.name} a été retiré`); members.refresh() }
@@ -332,7 +333,7 @@ function Requests({ id, onDone }: { id: string; onDone: () => void }) {
           <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 0' }}>
             <Avatar person={p} size={40} />
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 600 }}>{p.name}</span>
+              <span style={{ display: 'block', fontWeight: 600 }}>{p.name}<VerifiedMark show={p.verified} /></span>
               {r.message ? <span style={{ color: 'var(--texte-secondaire)', fontSize: 13 }}>{r.message}</span> : null}
             </span>
             <Btn width={96} disabled={busy === p.id} onClick={() => void act(p.id, 'decline', p.name)}>Refuser</Btn>

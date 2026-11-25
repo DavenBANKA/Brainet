@@ -4,6 +4,7 @@ import { holdBoot } from './lib/boot'
 import { applyTheme } from './lib/theme'
 import { ShareHost } from './features/share/ShareHost'
 import { ConfirmHost } from './ui/ConfirmHost'
+import { CookieConsentHost } from './features/cookies/CookieConsent'
 import { QuoteHost } from './features/feed/QuoteParts'
 import { lazyRoute, preloadRoutes } from './lib/lazyRoute'
 import { logoOfficiel } from './lib/brandAssets'
@@ -25,6 +26,7 @@ import {
 } from './pages/AuthPages'
 import { authToken } from './lib/api'
 import { HomeFeed } from './screens/home/HomeFeed'
+import { CookiePolicyPage } from './pages/CookiePolicy'
 
 // Écrans chargés à la demande, puis préchargés en arrière-plan dès que l’accueil est affiché.
 const LiveDrafts = lazyRoute(() => import('./screens/drafts/LiveDrafts').then((m) => ({ default: m.LiveDrafts })))
@@ -86,6 +88,7 @@ export default function App() {
     <ThemeByRoute />
     <ShareHost />
     <ConfirmHost />
+    <CookieConsentHost />
     <QuoteHost />
     <Suspense fallback={<RouteLoading />}>
     <Routes>
@@ -105,6 +108,8 @@ export default function App() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
+      <Route path="/cookies" element={<CookiePolicyPage />} />
+      <Route path="/politique-cookies" element={<Navigate to="/cookies" replace />} />
 
       {/* 2. Application connectée — un écran Figma par route */}
       <Route path="/home" element={<Private><HomeFeed /></Private>} />

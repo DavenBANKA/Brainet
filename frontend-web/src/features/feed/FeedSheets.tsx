@@ -16,6 +16,7 @@ import { useApi } from '../../lib/useApi'
 import { isMe, fetchConversations, openConversation, repostPost, searchUsers, sendMessage, toPerson, type FeedPost } from '../../lib/brainet'
 import type { Person } from '../../data/people'
 import { useEffect } from 'react'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 /** W-018 Commentaires · W-019 Réponses (thread ouvert). */
 /** Commentaires réels d'une publication (API). */
@@ -174,7 +175,7 @@ function LiveShareSheet({ post, onClose }: { post: FeedPost; onClose: () => void
       <div className="bn-share__preview">
         {post.media && post.mediaKind !== 'video' ? <img src={post.media.src} alt="" width={72} height={54} style={{ objectFit: 'cover', borderRadius: 8 }} /> : null}
         <div className="bn-share__preview-id">
-          <p className="bn-share__name">{post.author.name}</p>
+          <p className="bn-share__name">{post.author.name}<VerifiedMark show={post.author.verified} /></p>
           <p className="bn-share__excerpt">{(post.text || '').slice(0, 90) || 'Publication'}</p>
         </div>
       </div>
@@ -189,7 +190,7 @@ function LiveShareSheet({ post, onClose }: { post: FeedPost; onClose: () => void
         return (
           <button key={r.id} type="button" role="checkbox" aria-checked={on} className={'bn-recipient' + (on ? ' is-selected' : '')} onClick={() => toggle(r)}>
             <Avatar person={r} size={38} />
-            <span className="bn-recipient__id"><span className="bn-recipient__name">{r.name}</span><span className="bn-recipient__sub">@{r.handle}</span></span>
+            <span className="bn-recipient__id"><span className="bn-recipient__name">{r.name}<VerifiedMark show={r.verified} /></span><span className="bn-recipient__sub">@{r.handle}</span></span>
             <span className="bn-recipient__check" aria-hidden="true">{on ? '✓' : null}</span>
           </button>
         )

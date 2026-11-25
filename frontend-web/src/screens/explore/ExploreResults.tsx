@@ -20,6 +20,7 @@ import { AppLayout } from '../../layout/AppLayout'
 import { Avatar } from '../../ui/Avatar'
 import { Menu } from '../../ui/Menu'
 import { DiscoverColumn } from './Explore'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 /** Les trois catégories sont féminines : « Aucune … trouvée ». */
 const tabNoun: Record<SearchTab, string> = {
@@ -142,6 +143,7 @@ function PersonRow({ result, loading }: { result: PersonResult; loading?: boolea
         <span className="bn-person__identity">
           <span className="bn-person__name">
             {person.name}
+            <VerifiedMark show={person.verified} />
             {result.badge ? `  ${result.badge}` : ''}
           </span>
           <span className="bn-person__handle">

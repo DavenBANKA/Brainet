@@ -9,6 +9,7 @@ import { IconButton } from '../../ui/IconButton'
 import { useFeedState } from './feedState'
 import { updatePost, type FeedPost } from '../../lib/brainet'
 import './dialogs.css'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 /** W-022 — Modifier une publication (média conservé, texte, localisation, commentaires). */
 export function EditPostDialog({ onClose, post, onSaved }: { onClose: () => void; post?: FeedPost; onSaved?: (text: string) => void }) {
@@ -55,7 +56,7 @@ export function EditPostDialog({ onClose, post, onSaved }: { onClose: () => void
         <div className="bn-edit__form">
           <div className="bn-edit__author">
             <Avatar person={author} size={40} />
-            <span>{author.name}</span>
+            <span>{author.name}<VerifiedMark show={author.verified} /></span>
           </div>
           <label className="bn-field bn-edit__field">
             <span className="bn-field__label">Texte et légende</span>

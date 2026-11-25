@@ -1,11 +1,12 @@
 /** Thème Sombre / Clair / Système (W-103 Apparence). */
+import { prefStorage } from './consent'
 export type ThemePreference = 'dark' | 'light' | 'system'
 
 const KEY = 'brainet_theme'
 
 export function readThemePreference(): ThemePreference {
   try {
-    const value = localStorage.getItem(KEY)
+    const value = prefStorage.get(KEY)
     if (value === 'light' || value === 'dark' || value === 'system') return value
   } catch {
     /* stockage indisponible */
@@ -27,7 +28,7 @@ export function applyTheme(pref: ThemePreference = readThemePreference(), path =
 
 export function saveThemePreference(pref: ThemePreference) {
   try {
-    localStorage.setItem(KEY, pref)
+    prefStorage.set(KEY, pref)
   } catch {
     /* stockage indisponible */
   }

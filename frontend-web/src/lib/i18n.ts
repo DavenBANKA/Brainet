@@ -5,17 +5,18 @@
  * Les contenus des membres (publications, commentaires, messages, champs de saisie) ne sont jamais traduits.
  */
 import EN from './i18n-en.json'
+import { prefStorage } from './consent'
 
 export type Lang = 'fr' | 'en'
 const KEY = 'brainet_lang'
 const DICT = EN as Record<string, string>
 
 export function getLang(): Lang {
-  try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'fr' } catch { return 'fr' }
+  return prefStorage.get(KEY) === 'en' ? 'en' : 'fr'
 }
 
 export function setLang(lang: Lang) {
-  try { localStorage.setItem(KEY, lang) } catch { /* stockage indisponible */ }
+  prefStorage.set(KEY, lang)
   document.documentElement.lang = lang
   window.location.reload()
 }

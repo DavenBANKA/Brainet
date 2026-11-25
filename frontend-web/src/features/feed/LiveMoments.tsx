@@ -11,6 +11,8 @@ import { useMe } from '../../lib/session'
 import type { Person } from '../../data/people'
 import { Avatar } from '../../ui/Avatar'
 import { MomentsRow } from './FeedParts'
+import { VerifiedMark } from '../../ui/VerifiedMark'
+import { prefStorage } from '../../lib/consent'
 
 type Story = { person: Person; items: FeedPost[]; mine: boolean }
 const DAY = 24 * 3600 * 1000
@@ -25,8 +27,8 @@ async function fetchMoments() {
 }
 
 const seenKey = 'brainet-moments-vus'
-const readSeen = (): string[] => { try { return JSON.parse(localStorage.getItem(seenKey) || '[]') } catch { return [] } }
-const markSeen = (id: string) => { try { localStorage.setItem(seenKey, JSON.stringify([...new Set([...readSeen(), id])].slice(-300))) } catch { /* indisponible */ } }
+const readSeen = (): string[] => { try { return JSON.parse(prefStorage.get(seenKey) || '[]') } catch { return [] } }
+const markSeen = (id: string) => { prefStorage.set(seenKey, JSON.stringify([...new Set([...readSeen(), id])].slice(-300))) }
 
 const DURATION = 6000
 
@@ -125,7 +127,7 @@ function Viewer({ stories, start, onClose, onDelete }: { stories: Story[]; start
         </div>
         <header className="bn-mv__head">
           <Avatar person={story.person} size={32} />
-          <span className="bn-mv__name">{story.person.name}</span>
+          <span className="bn-mv__name">{story.person.name}<VerifiedMark show={story.person.verified} /></span>
           <span className="bn-mv__time">{relativeTime(item.raw.created_at)}</span>
           <span className="bn-mv__ctrls">
             <button type="button" aria-label={paused ? 'Lire' : 'Pause'} title={paused ? 'Lire' : 'Pause'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setPaused((p) => !p)}>{paused ? <Play size={18} /> : <Pause size={18} />}</button>

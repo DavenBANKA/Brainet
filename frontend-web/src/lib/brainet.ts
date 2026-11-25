@@ -68,6 +68,7 @@ export type Me = {
   pronouns: string | null
   website: { label: string | null; url: string } | null
   isPrivate: boolean
+  isVerified?: boolean
   createdAt: string
 }
 
@@ -123,14 +124,14 @@ export function toPerson(a?: ApiAuthor | null, fallbackId = ''): Person {
     name,
     firstName: a?.first_name || name.split(' ')[0] || name,
     handle: a?.username || name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || id.slice(0, 8),
-    verified: Boolean(a?.is_verified),
+    verified: Boolean(a?.is_verified ?? (a as { isVerified?: boolean } | null)?.isVerified),
     sizes: [],
     avatarUrl: mediaUrl(a?.avatar_url || a?.avatarUrl) || null,
   }
 }
 
 export function meToPerson(me: Me | null): Person {
-  return toPerson(me ? { id: me.id, name: me.name, first_name: me.firstName, last_name: me.lastName, username: me.username, avatar_url: me.avatarUrl } : null)
+  return toPerson(me ? { id: me.id, name: me.name, first_name: me.firstName, last_name: me.lastName, username: me.username, avatar_url: me.avatarUrl, is_verified: Boolean(me.isVerified) } : null)
 }
 
 const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' })

@@ -9,6 +9,7 @@ import {
 import { toast } from '../../lib/store'
 import { ChatPane, Messenger, PaneScroll, type ChatMessage } from '../../features/messages/Messenger'
 import { Avatar } from '../../ui/Avatar'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 type View = 'list' | 'new' | 'chat'
 
@@ -35,7 +36,7 @@ function NewMessage() {
           <button key={p.id} type="button" className="bn-wa-row" style={{ border: 0, background: 'none', color: 'inherit', font: 'inherit', textAlign: 'left', cursor: 'pointer', borderRadius: 10 }} onClick={() => void start(p.id)}>
             <Avatar person={p} size={44} />
             <span className="bn-wa-row__body" style={{ borderBottom: 0 }}>
-              <span className="bn-wa-row__title">{p.name}</span>
+              <span className="bn-wa-row__title">{p.name}<VerifiedMark show={p.verified} /></span>
               <span className="bn-wa-row__preview">@{p.handle}</span>
             </span>
           </button>

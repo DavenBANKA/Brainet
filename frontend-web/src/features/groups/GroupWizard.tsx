@@ -12,6 +12,7 @@ import { invalidate, useApi } from '../../lib/useApi'
 import { Avatar } from '../../ui/Avatar'
 import { CATEGORIES, RULE_IDEAS, joinChoices, postChoices, slugify, type Choice, type GroupKind } from './wizard'
 import './group-wizard.css'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 export function Choices({ title, items, value, onChange, disabled }: { title: string; items: Choice[]; value: string; onChange: (v: string) => void; disabled?: boolean }) {
   return (
@@ -203,7 +204,7 @@ export function GroupWizard({ kind, onCancel, onCreated }: { kind: GroupKind; on
                   const on = members.some((m) => m.id === p.id)
                   return (
                     <button key={p.id} type="button" className={'bn-gw-person' + (on ? ' is-on' : '')} onClick={() => setMembers((l) => on ? l.filter((x) => x.id !== p.id) : [...l, p])}>
-                      <Avatar person={p} size={36} /><span><strong>{p.name}</strong><small>@{p.handle}</small></span>
+                      <Avatar person={p} size={36} /><span><strong>{p.name}<VerifiedMark show={p.verified} /></strong><small>@{p.handle}</small></span>
                       <span className="bn-gw-person__tick" aria-hidden="true">{on ? <Check size={14} /> : null}</span>
                     </button>
                   )

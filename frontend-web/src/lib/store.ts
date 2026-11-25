@@ -4,13 +4,14 @@
  * Chaque valeur est rangée sous une clé ; les composants s’y abonnent avec useStored / useFlag.
  */
 import { useCallback, useSyncExternalStore } from 'react'
+import { prefStorage } from './consent'
 
 const STORAGE_KEY = 'brainet-etat-v1'
 type State = Record<string, unknown>
 
 function load(): State {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = prefStorage.get(STORAGE_KEY)
     return raw ? (JSON.parse(raw) as State) : {}
   } catch {
     return {}
@@ -22,7 +23,7 @@ const listeners = new Set<() => void>()
 
 function emit() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    prefStorage.set(STORAGE_KEY, JSON.stringify(state))
   } catch {
     /* stockage indisponible : l’état reste en mémoire */
   }

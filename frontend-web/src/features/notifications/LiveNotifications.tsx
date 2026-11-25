@@ -11,6 +11,7 @@ import { Avatar } from '../../ui/Avatar'
 import { PageLoader } from '../../ui/PageLoader'
 import './notifications.css'
 import { askConfirm } from '../../lib/confirm'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 type Filter = 'all' | 'social' | 'comments' | 'follows' | 'groups'
 const FILTERS: { key: Filter; label: string }[] = [
@@ -107,7 +108,7 @@ export function LiveNotifications() {
                     <span className="bn-notif__type" aria-hidden="true"><Icon size={11} strokeWidth={2.4} /></span>
                   </span>
                   <span className="bn-notif__text">
-                    <span className="bn-notif__msg">{actor ? <strong>{actor.name} </strong> : null}{(n.message || n.body || n.title || '').replace(actor ? new RegExp(`^${actor.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*`) : /$^/, '')}</span>
+                    <span className="bn-notif__msg">{actor ? <strong>{actor.name}<VerifiedMark show={actor.verified} /> </strong> : null}{(n.message || n.body || n.title || '').replace(actor ? new RegExp(`^${actor.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*`) : /$^/, '')}</span>
                     {typeof (n.data as { media?: string } | null)?.media === 'string' ? (/\.(mp4|mov|webm|m4v)(\?|$)/i.test(String((n.data as { media?: string }).media)) ? <video className="bn-notif__media" src={mediaUrl(String((n.data as { media?: string }).media))} controls muted playsInline /> : <img className="bn-notif__media" src={mediaUrl(String((n.data as { media?: string }).media))} alt="" loading="lazy" />) : null}
                     <span className="bn-notif__time">{n.title && n.message ? `${n.title} · ` : ''}{relativeTime(n.created_at)}</span>
                   </span>

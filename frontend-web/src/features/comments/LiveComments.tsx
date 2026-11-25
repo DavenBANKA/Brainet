@@ -10,6 +10,7 @@ import { Avatar } from '../../ui/Avatar'
 import { Menu } from '../../ui/Menu'
 import { absoluteUrl, shareVia } from '../share/share'
 import './live-comments.css'
+import { VerifiedMark } from '../../ui/VerifiedMark'
 
 type Discussion = ReturnType<typeof useDiscussion>
 
@@ -31,7 +32,7 @@ function LiveComment({ c, postId, canModerate, d }: { c: Comment; postId: string
       <Link to={profile} className="bn-lc__avatar" aria-label={`Profil de ${c.author.name}`}><Avatar person={c.author} size={36} /></Link>
       <div className="bn-lc__body">
         <p className="bn-lc__head">
-          <Link to={profile} className="bn-lc__name">{c.author.name}</Link>
+          <Link to={profile} className="bn-lc__name">{c.author.name}<VerifiedMark show={c.author.verified} /></Link>
           <span className="bn-lc__handle">@{c.author.handle}</span>
           <span className="bn-lc__dot" aria-hidden="true">·</span>
           <time className="bn-lc__time" dateTime={c.at}>{c.meta}</time>

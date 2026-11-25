@@ -182,6 +182,18 @@ export function LiveCombineReader() {
     return () => window.removeEventListener('keydown', k)
   }, [parts.length])
   const post = q.data
+  // Glisser à gauche / à droite pour changer de partie (téléphone et pavé tactile).
+  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const onPointerDown = (e: React.PointerEvent) => { swipe.current = { x: e.clientX, y: e.clientY } }
+  const onPointerUp = (e: React.PointerEvent) => {
+    const s0 = swipe.current
+    swipe.current = null
+    if (!s0 || !data) return
+    const dx = e.clientX - s0.x
+    const dy = e.clientY - s0.y
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    setI((x) => (dx < 0 ? Math.min(parts.length - 1, x + 1) : Math.max(-1, x - 1)))
+  }
   return (
     <AppLayout section="home" variant="messages">
       <div className="bn-cb-read">
@@ -202,7 +214,7 @@ export function LiveCombineReader() {
             </nav>
           ) : null}
           <button type="button" className="bn-cb-read__nav" aria-label="Partie précédente" title="Précédente" disabled={i <= -1} onClick={() => setI((x) => x - 1)}><ChevronLeft size={32} strokeWidth={1.6} /></button>
-          <article className="bn-cb-page">
+          <article className="bn-cb-page" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipe.current = null }}>
             {q.loading ? <PageLoader label="Chargement du Combiné…" /> : q.error || !post ? <p className="bn-cb-note">Ce Combiné est introuvable.</p> : !data ? (
               <p className="bn-cb-note">Ce contenu n’est pas un Combiné.</p>
             ) : i === -1 ? (

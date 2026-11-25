@@ -1,0 +1,120 @@
+FRAM '86 — Mémos uniquement — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    INST 'Retour' 8,50 86x44 paddeft=16
+      FRAM 'Retour' 24,50 44x44
+        FRAM 'arrow-left' 35,61 22x22
+          VECT 'Vector' 39.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#FFFFFF «Combiné» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 333.5,64 11x16 fill=#FFFFFF «…» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu défilant' 0,100 390x605
+    FRAM 'Contenu' 0,100 390x1352 paddeft=16 paddTop=16 iteming=12
+      FRAM 'Format Combiné' 16,116 358x24 iteming=8
+        INST 'Symbole Combiné' 16,116 24x24
+          FRAM 'Frame' 16,116 24x24
+            VECT 'Vector' 21,118 14x7 stroke=#FFFFFF/1.600000023841858
+            VECT 'Vector' 28,125 0x6 stroke=#FFFFFF/1.600000023841858
+            VECT 'Vector' 21,131 14x7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Texte' 48,118.5 326x19 fill=#A3A3A3 «Combiné · 3 parties» Inter 400 13/18.9 ls=0 al=L
+      INST 'Couverture' 16,152 358x223 fill=#000000 paddeft=16 paddTop=16 iteming=12
+        FRAM 'Couverture' 32,168 326x191 iteming=12
+          FRAM 'Média Post' 32,168 326x148 r=8
+            RECT 'Photographie' 32,168 326x148 fill=IMAGE
+          TEXT 'Titre' 32,328 326x31 fill=#FFFFFF «Porto, au fil des ruelles» Inter 600 26/31.2 ls=0 al=L
+      TEXT 'Présentation' 16,387 358x44 fill=#FFFFFF «Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir» Inter 400 15/21.8 ls=0 al=L
+      INST 'Auteur' 16,443 358x64 iteming=12
+        FRAM 'Avatar' 16,455 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+        FRAM 'Identité' 68,454 306x42 iteming=4
+          FRAM 'Ligne nom' 68,454 306x20 iteming=6
+            TEXT 'Nom affiché' 68,454 306x20 fill=#FFFFFF «Claire Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Pseudo · date' 68,478 306x18 iteming=6
+            TEXT 'Pseudo' 68,478 78x18 fill=#A3A3A3 «@claire.photo» Inter 400 12/18 ls=0 al=L
+            TEXT 'Point médian' 152,478 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+            TEXT 'Date de publication' 162,478 56x18 fill=#A3A3A3 «3 octobre» Inter 400 12/18 ls=0 al=L
+      FRAM 'Partie' 16,519 358x234 iteming=8
+        INST 'Numéro et type' 16,519 358x36 iteming=8
+          RECT 'Ligne continuité' 16,519 1x36 fill=#262626
+          TEXT 'Texte' 25,527.5 349x19 fill=#FFFFFF «Partie 1 · Mémo» Inter 600 13/18.9 ls=0 al=L
+        INST 'Aperçu Mémo' 16,563 358x163 fill=#000000 paddeft=16 paddTop=16 iteming=12
+          TEXT 'Texte' 32,579 326x17 fill=#A3A3A3 «Partie 1 · Mémo» Inter 400 12/17.4 ls=0 al=L
+          TEXT 'Titre' 32,608 326x24 fill=#FFFFFF «Prendre le temps» Inter 600 20/24 ls=0 al=L
+          TEXT 'Texte' 32,644 326x66 fill=#FFFFFF «Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire » Inter 400 15/21.8 ls=0 al=L
+        TEXT 'Texte' 16,734 358x19 fill=#A3A3A3 «Porto, Portugal» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Partie' 16,765 358x256 iteming=8
+        INST 'Numéro et type' 16,765 358x36 iteming=8
+          RECT 'Ligne continuité' 16,765 1x36 fill=#262626
+          TEXT 'Texte' 25,773.5 349x19 fill=#FFFFFF «Partie 2 · Mémo» Inter 600 13/18.9 ls=0 al=L
+        INST 'Aperçu Mémo' 16,809 358x185 fill=#000000 paddeft=16 paddTop=16 iteming=12
+          TEXT 'Texte' 32,825 326x17 fill=#A3A3A3 «Partie 2 · Mémo» Inter 400 12/17.4 ls=0 al=L
+          TEXT 'Titre' 32,854 326x24 fill=#FFFFFF «Ce que je garde» Inter 600 20/24 ls=0 al=L
+          TEXT 'Texte' 32,890 326x88 fill=#FFFFFF «Je garde la lumière sur les murs, les conversations au détour d’une porte et les gestes d’» Inter 400 15/21.8 ls=0 al=L
+        TEXT 'Texte' 16,1002 358x19 fill=#A3A3A3 «Porto, Portugal» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Partie' 16,1033 358x234 iteming=8
+        INST 'Numéro et type' 16,1033 358x36 iteming=8
+          RECT 'Ligne continuité' 16,1033 1x36 fill=#262626
+          TEXT 'Texte' 25,1041.5 349x19 fill=#FFFFFF «Partie 3 · Mémo» Inter 600 13/18.9 ls=0 al=L
+        INST 'Aperçu Mémo' 16,1077 358x163 fill=#000000 paddeft=16 paddTop=16 iteming=12
+          TEXT 'Texte' 32,1093 326x17 fill=#A3A3A3 «Partie 3 · Mémo» Inter 400 12/17.4 ls=0 al=L
+          TEXT 'Titre' 32,1122 326x24 fill=#FFFFFF «Revenir autrement» Inter 600 20/24 ls=0 al=L
+          TEXT 'Texte' 32,1158 326x66 fill=#FFFFFF «Je ne cherche plus à tout voir. Une ruelle, une rencontre et le temps de m’arrêter suffise» Inter 400 15/21.8 ls=0 al=L
+        TEXT 'Texte' 16,1248 358x19 fill=#A3A3A3 «Porto, Portugal» Inter 400 13/18.9 ls=0 al=L
+      INST 'Actions globales' 16,1279 358x157 fill=#000000 paddeft=16 paddTop=16 iteming=12
+        FRAM 'Actions globales du Combiné' 32,1295 326x65 iteming=4
+          TEXT 'Texte' 32,1295 326x17 fill=#A3A3A3 «Interactions du Combiné» Inter 400 12/17.4 ls=0 al=L
+          INST 'Actions sociales' 32,1316 326x44 paddeft=8
+            FRAM 'Échanges' 40,1316 267x44 iteming=8
+              FRAM 'J’aime' 40,1316 71x44 iteming=4
+                FRAM 'icône' 40,1316 44x44
+                  FRAM 'heart' 50,1326 24x24
+                    VECT 'J’aime — normal' 52.0,1330.0 20.0x17.0 stroke=#FFFFFF/1.600000023841858
+                    VECT 'J’aime — actif' 52.0,1330.0 20.0x17.0 fill=#FF6B6B op=0.00
+                TEXT 'Compteur J’aime' 88,1330 23x16 fill=#FFFFFF «128» Inter 500 13/15.7 ls=0 al=L
+              FRAM 'Commenter' 119,1316 63x44 iteming=4
+                FRAM 'icône' 119,1316 44x44
+                  FRAM 'message-circle' 129,1326 24x24
+                    VECT 'Vector' 131.0,1328 20.0x20.0 stroke=#FFFFFF/1.600000023841858
+                TEXT 'Compteur Commentaires' 167,1330 15x16 fill=#FFFFFF «12» Inter 500 13/15.7 ls=0 al=L
+              FRAM 'Republier' 190,1316 65x44 iteming=4
+                FRAM 'icône' 190,1316 44x44
+                  FRAM 'Republier — normal' 200.5,1326.5 23x23
+                    VECT 'Vector' 203.4,1328.4 17.2x19.2 stroke=#FFFFFF/1.5333333015441895
+                  FRAM 'Republier — actif' 200.5,1326.5 23x23 op=0.00
+                    VECT 'Vector' 203.4,1328.4 17.2x19.2 stroke=#FFFFFF/2.1083333492279053
+                TEXT 'Compteur Republier' 238,1330 17x16 fill=#FFFFFF «24» Inter 500 13/15.7 ls=0 al=L
+              FRAM 'Partager' 263,1316 44x44 iteming=4
+                FRAM 'icône' 263,1316 44x44
+                  FRAM 'send' 273,1326 24x24
+                    VECT 'Vector' 275.0,1328.0 20.0x20.0 stroke=#FFFFFF/1.600000023841858
+            FRAM 'Enregistrer' 307,1316 44x44
+              FRAM 'signet' 317,1326 24x24
+                FRAM 'Favoris — normal' 319,1328 20.0x20.0
+                  VECT 'Vector' 323.2,1330.5 11.7x15.0 stroke=#FFFFFF/1.600000023841858
+                FRAM 'Favoris — actif' 319,1328 20.0x20.0 op=0.00
+                  VECT 'Vector' 323.2,1330.5 11.7x15.0 fill=#FFFFFF stroke=#FFFFFF/1.600000023841858
+        FRAM 'Option' 32,1372 326x48 stroke=#262626/1 paddTop=8 iteming=12
+          FRAM 'Libellés' 32,1387 292x18 iteming=4
+            TEXT 'Libellé' 32,1387 292x18 fill=#FFFFFF «Partager le Combiné complet» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'send' 336,1385 22x22
+            VECT 'Vector' 337.8,1386.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Actions fixes' 0,705 390x105 fill=#000000 stroke=#262626/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Progression lecture' 16,717 358x81 iteming=8
+      TEXT 'Texte' 16,717 358x19 fill=#A3A3A3 «Partie 1 sur 3» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Segments' 16,744 358x2 iteming=4
+        RECT 'Partie' 16,744 116.7x2 fill=#FFFFFF
+        RECT 'Partie' 136.7,744 116.7x2 fill=#262626
+        RECT 'Partie' 257.3,744 116.7x2 fill=#262626
+      FRAM 'Navigation lecture' 16,754 358x44
+        TEXT 'Précédent' 16,768.5 59x15 fill=#A3A3A3 op=0.60 «Précédent» Inter 400 12/14.5 ls=0 al=L
+        TEXT 'Sommaire' 172,768 62x16 fill=#FFFFFF «Sommaire» Inter 400 13/15.7 ls=0 al=L
+        TEXT 'Suivant' 331,768.5 43x15 fill=#FFFFFF «Suivant» Inter 400 12/14.5 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3

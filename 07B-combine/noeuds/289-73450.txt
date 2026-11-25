@@ -1,0 +1,92 @@
+FRAM '79 — Brouillon sauvegardé — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1 paddeft=8 iteming=4
+    FRAM 'Retour ou fermer' 8,50 86x44
+      TEXT 'Action' 31,64.5 40x15 fill=#111111 «Fermer» Inter 400 12/14.5 ls=0 al=L
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#111111 «Votre Combiné» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 315,64 48x16 fill=#111111 «Suivant» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu défilant' 0,100 390x582
+    FRAM 'Contenu' 0,100 390x622 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Indication brouillon' 16,116 358x19 fill=#666666 «Brouillon sur cet appareil» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Format Combiné' 16,147 358x24 iteming=8
+        INST 'Symbole Combiné' 16,147 24x24
+          FRAM 'Frame' 16,147 24x24
+            VECT 'Vector' 21,149 14x7 stroke=#111111/1.600000023841858
+            VECT 'Vector' 28,156 0x6 stroke=#111111/1.600000023841858
+            VECT 'Vector' 21,162 14x7 stroke=#111111/1.600000023841858
+        TEXT 'Texte' 48,149.5 326x19 fill=#666666 «Combiné · 3 parties» Inter 400 13/18.9 ls=0 al=L
+      TEXT 'Texte' 16,183 358x38 fill=#111111 «3 parties ajoutées» Inter 600 26/37.7 ls=0 al=L
+      INST 'Indication brouillon' 16,233 358x43 fill=#FFFFFF r=8 paddeft=12 paddTop=12 iteming=8
+        FRAM 'check' 28,245 18x18
+          VECT 'Vector' 31.0,249.5 12.0x8.2 stroke=#111111/1.600000023841858
+        TEXT 'Texte' 54,245 308x19 fill=#111111 «Brouillon sauvegardé sur cet appareil.» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Parties ordonnées' 16,288 358x418 iteming=4
+        INST 'Carte partie' 16,288 358x143
+          INST 'Carte partie' 16,288 282x143 fill=#000000 paddeft=16 paddTop=16 iteming=12
+            FRAM 'Parties ordonnées' 32,304 250x111 iteming=8
+              FRAM 'Carte de partie' 32,304 250x111 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+                FRAM 'Numéro et continuité' 40,328 20x63 iteming=4
+                  TEXT 'Numéro' 47,328 6x15 fill=#FFFFFF «1» Inter 400 12/14.5 ls=0 al=L
+                  RECT 'Ligne de continuité' 49.5,347 1x44 fill=#262626
+                RECT 'Miniature' 72,329.5 48x60 fill=IMAGE r=4
+                TEXT 'Numéro, type et aperçu' 132,312 86x95 fill=#FFFFFF «Partie 1 · Post
+Lumière des ruelles
+Photo · Avec légende» Inter 400 13/18.9 ls=0 al=L
+                FRAM 'Action de partie' 230,337.5 44x44
+                  FRAM 'ellipsis' 242,349.5 20x20
+                    VECT 'Vector' 245.3,358.7 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+          INST 'Poignée réorganisation' 298,321.5 76x76 fill=#000000 paddeft=16 paddTop=16 iteming=12
+            FRAM 'Cible de réorganisation' 314,337.5 44x44
+              FRAM 'grip-vertical' 325,348.5 22x22
+                VECT 'Vector' 332.3,352.2 7.3x14.7 stroke=#FFFFFF/1.600000023841858
+        INST 'Carte partie' 16,435 358x124
+          INST 'Carte partie' 16,435 282x124 fill=#000000 paddeft=16 paddTop=16 iteming=12
+            FRAM 'Parties ordonnées' 32,451 250x92 iteming=8
+              FRAM 'Carte de partie' 32,451 250x92 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+                FRAM 'Numéro et continuité' 40,465.5 20x63 iteming=4
+                  TEXT 'Numéro' 46,465.5 8x15 fill=#FFFFFF «2» Inter 400 12/14.5 ls=0 al=L
+                  RECT 'Ligne de continuité' 49.5,484.5 1x44 fill=#262626
+                TEXT 'Numéro, type et aperçu' 72,459 146x76 fill=#FFFFFF «Partie 2 · Mémo
+Prendre le temps
+Partir tôt, suivre les pavés…» Inter 400 13/18.9 ls=0 al=L
+                FRAM 'Action de partie' 230,475 44x44
+                  FRAM 'ellipsis' 242,487 20x20
+                    VECT 'Vector' 245.3,496.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+          INST 'Poignée réorganisation' 298,459 76x76 fill=#000000 paddeft=16 paddTop=16 iteming=12
+            FRAM 'Cible de réorganisation' 314,475 44x44
+              FRAM 'grip-vertical' 325,486 22x22
+                VECT 'Vector' 332.3,489.7 7.3x14.7 stroke=#FFFFFF/1.600000023841858
+        INST 'Carte partie' 16,563 358x143
+          INST 'Carte partie' 16,563 282x143 fill=#000000 paddeft=16 paddTop=16 iteming=12
+            FRAM 'Parties ordonnées' 32,579 250x111 iteming=8
+              FRAM 'Carte de partie' 32,579 250x111 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+                FRAM 'Numéro et continuité' 40,603 20x63 iteming=4
+                  TEXT 'Numéro' 46,603 8x15 fill=#FFFFFF «3» Inter 400 12/14.5 ls=0 al=L
+                  RECT 'Ligne de continuité' 49.5,622 1x44 fill=#262626
+                RECT 'Miniature' 72,604.5 48x60 fill=IMAGE r=4
+                TEXT 'Numéro, type et aperçu' 132,587 86x95 fill=#FFFFFF «Partie 3 · Post
+Une pause à l’atelier
+Vidéo · 00:24» Inter 400 13/18.9 ls=0 al=L
+                FRAM 'Action de partie' 230,612.5 44x44
+                  FRAM 'ellipsis' 242,624.5 20x20
+                    VECT 'Vector' 245.3,633.7 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+          INST 'Poignée réorganisation' 298,596.5 76x76 fill=#000000 paddeft=16 paddTop=16 iteming=12
+            FRAM 'Cible de réorganisation' 314,612.5 44x44
+              FRAM 'grip-vertical' 325,623.5 22x22
+                VECT 'Vector' 332.3,627.2 7.3x14.7 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Actions fixes' 0,682 390x128 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,694 358x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+      TEXT 'Libellé' 136.5,709 117x18 fill=#FFFFFF «Ajouter la partie» Inter 600 15/18.2 ls=0 al=L
+    INST 'Action secondaire' 16,750 358x48 fill=#FAFAFA stroke=#E7E7E7/1 r=12 iteming=12
+      TEXT 'Libellé' 120.5,765 149x18 fill=#111111 «Définir la couverture» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=3

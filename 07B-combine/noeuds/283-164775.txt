@@ -1,0 +1,95 @@
+FRAM '80 — Carrousel médias — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    FRAM 'Retour ou fermer' 8,50 86x44
+      TEXT 'Action' 29,64.5 44x15 fill=#FFFFFF «Annuler» Inter 400 12/14.5 ls=0 al=L
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#FFFFFF «Modifier la partie» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 304,64 70x16 fill=#FFFFFF «Enregistrer» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu défilant' 0,100 390x638
+    FRAM 'Contenu' 0,100 390x1238 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Texte' 16,116 358x19 fill=#A3A3A3 «Partie 6 · Post · Modifications non enregistrées» Inter 400 13/18.9 ls=0 al=L
+      INST 'Aperçu Post' 16,147 358x148 r=8
+        RECT 'Média' 16,147 358x148 fill=IMAGE
+        FRAM 'Indication média' 319,159 43x32 fill=#000000 r=4 paddeft=8 paddTop=8
+          TEXT 'Durée ou index' 327,167 27x16 fill=#FFFFFF «1 / 3» Inter 400 13/15.7 ls=0 al=L
+      INST 'Champ légende' 16,307 358x116 iteming=8
+        TEXT 'Libellé' 16,307 128x16 fill=#FFFFFF «Légende de la partie» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,331 358x92 fill=#111111 stroke=#262626/1 r=12 paddeft=12 paddTop=12 iteming=8
+          TEXT 'Texte indicatif' 28,343 334x36 fill=#FFFFFF «La lumière des ruelles de Porto, juste avant que la ville se réveille. @ines.cree #Porto» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Compteur caractères' 16,435 358x17 fill=#A3A3A3 «88 caractères» Inter 400 12/17.4 ls=0 al=L
+      FRAM 'Médias ordonnés' 16,464 358x672 iteming=12
+        FRAM 'Média du carrousel' 16,464 358x216 iteming=8
+          FRAM 'Ordre et média' 16,464 358x68 iteming=12
+            RECT 'Miniature' 16,464 64x68 fill=IMAGE r=4
+            TEXT 'Texte' 92,488.5 226x19 fill=#FFFFFF «Média 1 · Photo» Inter 600 13/18.9 ls=0 al=L
+            INST 'Poignée réorganisation' 330,476 44x44
+              FRAM 'grip-vertical' 341,487 22x22
+                VECT 'Vector' 348.3,490.7 7.3x14.7 stroke=#FFFFFF/1.600000023841858
+          INST 'Champ légende' 16,540 358x84 iteming=8
+            TEXT 'Libellé' 16,540 129x16 fill=#FFFFFF «Légende individuelle» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Zone de saisie' 16,564 358x60 fill=#111111 stroke=#262626/1 r=12 paddeft=12 paddTop=12 iteming=8
+              TEXT 'Texte indicatif' 28,576 334x18 fill=#FFFFFF «La ruelle au petit matin.» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Option' 16,632 358x48 stroke=#262626/1 paddTop=12 iteming=12
+            TEXT 'Libellé et précision' 16,647 324x18 fill=#FFFFFF «Retirer ce média» Inter 600 15/18.2 ls=0 al=L
+            FRAM 'minus-circle' 352,645 22x22
+              VECT 'Vector' 353.8,646.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Média du carrousel' 16,692 358x216 iteming=8
+          FRAM 'Ordre et média' 16,692 358x68 iteming=12
+            RECT 'Miniature' 16,692 64x68 fill=IMAGE r=4
+            TEXT 'Texte' 92,716.5 226x19 fill=#FFFFFF «Média 2 · Photo» Inter 600 13/18.9 ls=0 al=L
+            INST 'Poignée réorganisation' 330,704 44x44
+              FRAM 'grip-vertical' 341,715 22x22
+                VECT 'Vector' 348.3,718.7 7.3x14.7 stroke=#FFFFFF/1.600000023841858
+          INST 'Champ légende' 16,768 358x84 iteming=8
+            TEXT 'Libellé' 16,768 129x16 fill=#FFFFFF «Légende individuelle» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Zone de saisie' 16,792 358x60 fill=#111111 stroke=#262626/1 r=12 paddeft=12 paddTop=12 iteming=8
+              TEXT 'Texte indicatif' 28,804 334x18 fill=#FFFFFF «La lumière sur les façades.» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Option' 16,860 358x48 stroke=#262626/1 paddTop=12 iteming=12
+            TEXT 'Libellé et précision' 16,875 324x18 fill=#FFFFFF «Retirer ce média» Inter 600 15/18.2 ls=0 al=L
+            FRAM 'minus-circle' 352,873 22x22
+              VECT 'Vector' 353.8,874.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Média du carrousel' 16,920 358x216 iteming=8
+          FRAM 'Ordre et média' 16,920 358x68 iteming=12
+            RECT 'Miniature' 16,920 64x68 fill=IMAGE r=4
+            TEXT 'Texte' 92,944.5 226x19 fill=#FFFFFF «Média 3 · Photo» Inter 600 13/18.9 ls=0 al=L
+            INST 'Poignée réorganisation' 330,932 44x44
+              FRAM 'grip-vertical' 341,943 22x22
+                VECT 'Vector' 348.3,946.7 7.3x14.7 stroke=#FFFFFF/1.600000023841858
+          INST 'Champ légende' 16,996 358x84 iteming=8
+            TEXT 'Libellé' 16,996 129x16 fill=#FFFFFF «Légende individuelle» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Zone de saisie' 16,1020 358x60 fill=#111111 stroke=#262626/1 r=12 paddeft=12 paddTop=12 iteming=8
+              TEXT 'Texte indicatif' 28,1032 334x18 fill=#FFFFFF «Une dernière pause à l’atelier.» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Option' 16,1088 358x48 stroke=#262626/1 paddTop=12 iteming=12
+            TEXT 'Libellé et précision' 16,1103 324x18 fill=#FFFFFF «Retirer ce média» Inter 600 15/18.2 ls=0 al=L
+            FRAM 'minus-circle' 352,1101 22x22
+              VECT 'Vector' 353.8,1102.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Options sociales' 16,1148 358x174
+        FRAM 'Option' 16,1148 358x58 stroke=#262626/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,1160 324x34 fill=#FFFFFF «Mentions et hashtags
+@ines.cree · #Porto» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'chevron-right' 352,1166 22x22
+            VECT 'Vector' 360.7,1171.5 5.5x11 stroke=#A3A3A3/1.6041666269302368
+        FRAM 'Option' 16,1206 358x58 stroke=#262626/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,1218 324x34 fill=#FFFFFF «Localisation facultative
+Porto, Portugal» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'map-pin' 352,1224 22x22
+            VECT 'Vector' 355.7,1225.8 14.7x18.3 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Option' 16,1264 358x58 stroke=#262626/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,1276 324x34 fill=#FFFFFF «Texte alternatif
+Décrire ce média» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'chevron-right' 352,1282 22x22
+            VECT 'Vector' 360.7,1287.5 5.5x11 stroke=#A3A3A3/1.6041666269302368
+  FRAM 'Actions fixes' 0,738 390x72 fill=#000000 stroke=#262626/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,750 358x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+      TEXT 'Libellé' 154.5,765 81x18 fill=#000000 «Enregistrer» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3

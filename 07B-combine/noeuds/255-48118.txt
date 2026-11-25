@@ -1,0 +1,35 @@
+FRAM '75 — Erreur — Vue 05 — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    FRAM 'Retour' 8,50 86x44
+      FRAM 'arrow-left' 40,61 22x22
+        VECT 'Vector' 44.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Ajouter une partie' 98,63 194x18 fill=#FFFFFF «Ajouter une partie» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Frame' 296,50 86x44
+  FRAM 'Contenu' 0,100 390x710 paddeft=16 paddTop=16 iteming=12
+    VECT 'Symbole Combiné' 16,116 24x24 stroke=#FFFFFF/1.600000023841858
+    TEXT '2 parties ajoutées' 16,152 358x19 fill=#A3A3A3 «2 parties ajoutées» Inter 400 13/18.9 ls=0 al=L
+    TEXT 'Ajoutez une nouvelle partie à votre Comb' 16,183 358x62 fill=#FFFFFF «Ajoutez une nouvelle partie à votre Combiné.» Inter 600 26/31.2 ls=0 al=L
+    FRAM 'Types de partie' 16,257 358x460 iteming=16
+      FRAM 'Choix de partie' 16,257 358x222 fill=#111111 stroke=#262626/1 r=12 paddeft=24 paddTop=24 iteming=16
+        FRAM 'image' 40,281 32x32
+          VECT 'Vector' 44,285 24x24 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Post' 40,329 310x31 fill=#FFFFFF «Post» Inter 600 26/31.2 ls=0 al=L
+        TEXT 'Ajoutez une photo, une vidéo ou plusieur' 40,376 310x44 fill=#FFFFFF «Ajoutez une photo, une vidéo ou plusieurs médias avec une légende.» Inter 400 15/21.8 ls=0 al=L
+        TEXT 'Photo · Vidéo · Carrousel' 40,436 310x19 fill=#A3A3A3 «Photo · Vidéo · Carrousel» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Choix de partie' 16,495 358x222 fill=#111111 stroke=#262626/1 r=12 paddeft=24 paddTop=24 iteming=16
+        FRAM 'text' 40,519 32x32
+          VECT 'Vector' 44,525.7 24x18.7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Mémo' 40,567 310x31 fill=#FFFFFF «Mémo» Inter 600 26/31.2 ls=0 al=L
+        TEXT 'Développez une idée avec du texte, des m' 40,614 310x44 fill=#FFFFFF «Développez une idée avec du texte, des mentions et des hashtags.» Inter 400 15/21.8 ls=0 al=L
+        TEXT 'Texte court ou long · Titre facultatif' 40,674 310x19 fill=#A3A3A3 «Texte court ou long · Titre facultatif» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3

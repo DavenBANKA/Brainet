@@ -1,0 +1,70 @@
+FRAM '85 — Échec du Combiné — Vue 04 — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    FRAM 'Fermer ou annuler' 8,50 86x44
+      FRAM 'x' 40,61 22x22
+        VECT 'Vector' 45.5,66.5 11x11 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Échec' 98,63 194x18 fill=#FFFFFF «Échec» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Text' 339,64 0x16 fill=#FFFFFF «» Inter 400 13/15.7 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x526 paddeft=16 paddTop=8 iteming=4
+    FRAM 'Erreur' 16,108 358x148 iteming=8
+      FRAM 'alert-triangle' 171,108 48x48
+        VECT 'Vector' 175.0,112.0 40.0x40.0 stroke=#FF6B6B/1.600000023841858
+      TEXT 'Le Combiné n’a pas pu être publié' 16,164 358x62 fill=#FFFFFF «Le Combiné n’a pas pu être publié» Inter 600 26/31.2 ls=0 al=L
+      TEXT 'Une erreur s’est produite pendant la pub' 16,234 358x22 fill=#FFFFFF «Une erreur s’est produite pendant la publication.» Inter 400 15/21.8 ls=0 al=L
+    FRAM 'Étapes' 16,260 358x236 iteming=4
+      FRAM 'Étape 1' 16,260 358x44 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=8 iteming=12
+        FRAM 'Frame' 28,268 28x28 fill=#FFFFFF r=14
+          TEXT '✓' 36,274 12x16 fill=#000000 «✓» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Vérification des parties' 68,274 294x16 fill=#FFFFFF «Vérification des parties» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Étape 2' 16,308 358x44 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=8 iteming=12
+        FRAM 'Frame' 28,316 28x28 fill=#FFFFFF r=14
+          TEXT '✓' 36,322 12x16 fill=#000000 «✓» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Préparation des médias' 68,322 294x16 fill=#FFFFFF «Préparation des médias» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Étape 3' 16,356 358x44 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=8 iteming=12
+        FRAM 'Frame' 28,364 28x28 fill=#FFFFFF r=14
+          TEXT '✓' 36,370 12x16 fill=#000000 «✓» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Création de la couverture' 68,370 294x16 fill=#FFFFFF «Création de la couverture» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Étape 4' 16,404 358x44 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=8 iteming=12
+        FRAM 'Frame' 28,412 28x28 fill=#FFFFFF r=14
+          TEXT '✓' 36,418 12x16 fill=#000000 «✓» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Assemblage' 68,418 294x16 fill=#FFFFFF «Assemblage» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Étape 5' 16,452 358x44 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=8 iteming=12
+        FRAM 'Frame' 28,460 28x28 fill=#111111 stroke=#FF6B6B/1 r=14
+          TEXT '5' 37.5,466 9x16 fill=#FF6B6B «5» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Publication' 68,466 294x16 fill=#FFFFFF «Publication» Inter 600 13/15.7 ls=0 al=L
+    FRAM 'Partie concernée' 16,500 358x104 iteming=4
+      TEXT 'Partie concernée' 16,500 108x16 fill=#FFFFFF «Partie concernée» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Carte de partie' 16,520 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=4 iteming=12
+        FRAM 'Numéro et continuité' 24,530.5 20x63 iteming=4
+          TEXT '5' 30,530.5 8x15 fill=#FFFFFF «5» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Rectangle' 33.5,549.5 1x44 fill=#262626
+        RECT 'Miniature' 56,532 48x60 fill=IMAGE r=4
+        TEXT 'Partie 5 · Post La lumière des ruelles P' 116,533.5 194x57 fill=#FFFFFF «Partie 5 · Post
+La lumière des ruelles
+Photo · Avec légende» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Action de partie' 322,540 44x44
+          FRAM 'ellipsis' 334,552 20x20
+            VECT 'Vector' 337.3,561.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+    FRAM 'État' 16,608 279x35 fill=#111111 r=8 paddeft=12 paddTop=8 iteming=8
+      FRAM 'check' 28,617.5 16x16
+        VECT 'Vector' 30.7,621.5 10.7x7.3 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Échec à l’étape 5 · Partie 5 concernée' 52,616 231x19 fill=#FFFFFF «Échec à l’étape 5 · Partie 5 concernée» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Actions fixes' 0,626 390x184 fill=#000000 stroke=#262626/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,638 358x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+      TEXT 'Libellé' 157,653 76x18 fill=#000000 «Réessayer» Inter 600 15/18.2 ls=0 al=L
+    INST 'Action secondaire' 16,694 358x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+      TEXT 'Libellé' 92.5,709 205x18 fill=#FFFFFF «Modifier la partie concernée» Inter 600 15/18.2 ls=0 al=L
+    INST 'Action secondaire' 16,750 358x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+      TEXT 'Libellé' 92.5,765 205x18 fill=#FFFFFF «Enregistrer comme brouillon» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3

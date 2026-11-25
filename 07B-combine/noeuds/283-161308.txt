@@ -1,0 +1,63 @@
+FRAM '76 — Choix média — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    INST 'Retour' 8,50 86x44 paddeft=16
+      FRAM 'Retour' 24,50 44x44
+        FRAM 'arrow-left' 35,61 22x22
+          VECT 'Vector' 39.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#FFFFFF «Partie Post» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 315,64 48x16 fill=#FFFFFF «Suivant» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu défilant' 0,100 390x638
+    FRAM 'Contenu' 0,100 390x631 paddeft=16 paddTop=16 iteming=12
+      INST 'Aperçu Post' 16,116 358x160 r=8
+        RECT 'Média' 16,116 358x160 fill=IMAGE
+      FRAM 'Album et sélection' 16,288 358x44
+        TEXT 'Album' 16,301 67x18 fill=#FFFFFF «Récents⌄» Inter 600 15/18.2 ls=0 al=L
+        TEXT 'Sélection simple' 175.5,302 42x16 fill=#A3A3A3 «Simple» Inter 400 13/15.7 ls=0 al=L
+        TEXT 'Sélection multiple' 310,302 64x16 fill=#FFFFFF «✓ Multiple» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Option' 16,344 358x48 stroke=#262626/1 paddTop=12 iteming=12
+        TEXT 'Libellé et précision' 16,359 324x18 fill=#FFFFFF «Appareil photo» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'camera' 352,357 22x22
+          VECT 'Vector' 353.8,360.7 18.3x14.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Galerie' 16,404 358x280 iteming=2
+        FRAM 'Média de galerie' 16,404 118x92
+          RECT 'Miniature' 16,404 118x92 fill=IMAGE
+          FRAM 'Ordre sélection' 104,410 24x24 fill=#FFFFFF r=12
+            TEXT 'Numéro' 113,414.5 6x15 fill=#000000 «1» Inter 400 12/14.5 ls=0 al=L
+        FRAM 'Média de galerie' 136,404 118x92
+          RECT 'Miniature' 136,404 118x92 fill=IMAGE
+          FRAM 'Ordre sélection' 224,410 24x24 fill=#FFFFFF r=12
+            TEXT 'Numéro' 232,414.5 8x15 fill=#000000 «2» Inter 400 12/14.5 ls=0 al=L
+          TEXT 'Durée vidéo' 142,477 29x13 fill=#FFFFFF «00:18» Inter 400 11/13.3 ls=0 al=L
+        FRAM 'Média de galerie' 256,404 118x92
+          RECT 'Miniature' 256,404 118x92 fill=IMAGE
+          FRAM 'Ordre sélection' 344,410 24x24 fill=#FFFFFF r=12
+            TEXT 'Numéro' 352,414.5 8x15 fill=#000000 «3» Inter 400 12/14.5 ls=0 al=L
+          TEXT 'Durée vidéo' 262,477 31x13 fill=#FFFFFF «00:24» Inter 400 11/13.3 ls=0 al=L
+        FRAM 'Média de galerie' 16,498 118x92
+          RECT 'Miniature' 16,498 118x92 fill=IMAGE
+        FRAM 'Média de galerie' 136,498 118x92
+          RECT 'Miniature' 136,498 118x92 fill=IMAGE
+        FRAM 'Média de galerie' 256,498 118x92
+          RECT 'Miniature' 256,498 118x92 fill=IMAGE
+        FRAM 'Média de galerie' 16,592 118x92
+          RECT 'Miniature' 16,592 118x92 fill=IMAGE
+        FRAM 'Média de galerie' 136,592 118x92
+          RECT 'Miniature' 136,592 118x92 fill=IMAGE
+        FRAM 'Média de galerie' 256,592 118x92
+          RECT 'Miniature' 256,592 118x92 fill=IMAGE
+      TEXT 'Texte' 16,696 358x19 fill=#A3A3A3 «3 médias sélectionnés pour cette partie» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Actions fixes' 0,738 390x72 fill=#000000 stroke=#262626/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,750 358x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+      TEXT 'Libellé' 167.5,765 55x18 fill=#000000 «Suivant» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3

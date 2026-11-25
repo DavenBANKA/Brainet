@@ -1,0 +1,29 @@
+FRAM '86 — Confirmation de suppression — Clair' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    INST 'Retour' 8,50 86x44 paddeft=16
+      FRAM 'Retour' 24,50 44x44
+        FRAM 'arrow-left' 35,61 22x22
+          VECT 'Vector' 39.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre de l'écran' 98,63 194x18 fill=#FFFFFF «Combiné» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l'en-tête' 296,50 86x44
+      TEXT 'Action' 322,64 34x16 fill=#FFFFFF «★   …» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu arrière-plan' 0,100 390x744 op=0.20 paddeft=16 paddTop=16 iteming=12
+    TEXT 'Texte' 16,116 358x18 fill=#FFFFFF «Porto, au fil des ruelles» Inter 400 15/18.2 ls=0 al=L
+  FRAM 'Fond modal' 0,0 390x844 fill=#000000 op=0.40
+  FRAM 'Modale suppression' 16,300 358x277 fill=#111111 r=20 paddeft=24 paddTop=24 iteming=16
+    TEXT 'Titre' 40,324 310x25 fill=#FFFFFF «Supprimer ce Combiné ?» Inter 600 17/24.7 ls=0 al=L
+    TEXT 'Description' 40,365 310x60 fill=#A3A3A3 «Le Combiné et l'accès à toutes ses parties seront retirés de Brainet. Cette action est irr» Inter 400 14/20.3 ls=0 al=L
+    FRAM 'Actions' 40,441 310x112 iteming=8
+      FRAM 'Bouton Supprimer' 40,441 310x52 fill=#FF3B30 r=12
+        TEXT 'Libellé' 157,458 76x18 fill=#FFFFFF «Supprimer» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Bouton Annuler' 40,501 310x52 fill=#111111 stroke=#262626/1 r=12
+        TEXT 'Libellé' 166,518 58x18 fill=#FFFFFF «Annuler» Inter 600 15/18.2 ls=0 al=L

@@ -1,0 +1,1643 @@
+{
+ "page": "07B — Mobile · Combiné",
+ "ecrans": [
+  {
+   "id": "192:37651",
+   "nom": "74 — Introduction — Vue 01 — Sombre",
+   "section": "74 — Introduction au Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45791",
+   "nom": "74 — Exemple — Vue 02 — Sombre",
+   "section": "74 — Introduction au Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45689",
+   "nom": "74 — Introduction — Vue 01 — Clair",
+   "section": "74 — Introduction au Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45839",
+   "nom": "74 — Exemple — Vue 02 — Clair",
+   "section": "74 — Introduction au Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:37754",
+   "nom": "75 — Ajouter une partie — Vue 01 — Sombre",
+   "section": "75 — Choix de partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:48013",
+   "nom": "75 — Parties existantes — Vue 02 — Sombre",
+   "section": "75 — Choix de partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:48048",
+   "nom": "75 — Brouillon — Vue 03 — Sombre",
+   "section": "75 — Choix de partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:48083",
+   "nom": "75 — Chargement — Vue 04 — Sombre",
+   "section": "75 — Choix de partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:48118",
+   "nom": "75 — Erreur — Vue 05 — Sombre",
+   "section": "75 — Choix de partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:37789",
+   "nom": "75 — Ajouter une partie — Vue 01 — Clair",
+   "section": "75 — Choix de partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:48153",
+   "nom": "75 — Parties existantes — Vue 02 — Clair",
+   "section": "75 — Choix de partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:48188",
+   "nom": "75 — Brouillon — Vue 03 — Clair",
+   "section": "75 — Choix de partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:48223",
+   "nom": "75 — Chargement — Vue 04 — Clair",
+   "section": "75 — Choix de partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:48258",
+   "nom": "75 — Erreur — Vue 05 — Clair",
+   "section": "75 — Choix de partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:37829",
+   "nom": "76 — Partie Post — Vue 01 — Sombre",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161308",
+   "nom": "76 — Choix média — Sombre",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161371",
+   "nom": "76 — Cadrage photo — Sombre",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161419",
+   "nom": "76 — Vidéo — Sombre",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161471",
+   "nom": "76 — Carrousel — Sombre",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161548",
+   "nom": "76 — Sans légende — Sombre",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161592",
+   "nom": "76 — Clavier ouvert — Sombre",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161705",
+   "nom": "76 — Média préparation — Sombre",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161752",
+   "nom": "76 — Erreur — Sombre",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161800",
+   "nom": "76 — Limite médias atteinte — Sombre",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:37877",
+   "nom": "76 — Partie Post — Vue 01 — Clair",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:75295",
+   "nom": "76 — Choix média — Clair",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:75246",
+   "nom": "76 — Cadrage photo — Clair",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:75190",
+   "nom": "76 — Vidéo — Clair",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:75108",
+   "nom": "76 — Carrousel — Clair",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:75062",
+   "nom": "76 — Sans légende — Clair",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74947",
+   "nom": "76 — Clavier ouvert — Clair",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74897",
+   "nom": "76 — Média préparation — Clair",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74847",
+   "nom": "76 — Erreur — Clair",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74780",
+   "nom": "76 — Limite médias atteinte — Clair",
+   "section": "76 — Partie Post",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:37930",
+   "nom": "77 — Partie Mémo — Vue 01 — Sombre",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161867",
+   "nom": "77 — Mémo long — Sombre",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161924",
+   "nom": "77 — Sans titre — Sombre",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:161982",
+   "nom": "77 — Citation — Sombre",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:162042",
+   "nom": "77 — Liste — Sombre",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:162099",
+   "nom": "77 — Clavier ouvert — Sombre",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:162225",
+   "nom": "77 — Limite atteinte — Sombre",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:162286",
+   "nom": "77 — Brouillon enregistré — Sombre",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:162346",
+   "nom": "77 — Échec sauvegarde — Sombre",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:37988",
+   "nom": "77 — Partie Mémo — Vue 01 — Clair",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74721",
+   "nom": "77 — Mémo long — Clair",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74661",
+   "nom": "77 — Sans titre — Clair",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74599",
+   "nom": "77 — Citation — Clair",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74540",
+   "nom": "77 — Liste — Clair",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74412",
+   "nom": "77 — Clavier ouvert — Clair",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74349",
+   "nom": "77 — Limite atteinte — Clair",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74286",
+   "nom": "77 — Brouillon enregistré — Clair",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74223",
+   "nom": "77 — Échec sauvegarde — Clair",
+   "section": "77 — Partie Mémo",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:44942",
+   "nom": "78 — Première partie ajoutée — Post — Vue 01 — Sombre",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:44986",
+   "nom": "78 — Première partie ajoutée — Mémo — Vue 02 — Sombre",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45030",
+   "nom": "78 — Plusieurs parties existantes — Vue 03 — Sombre",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45074",
+   "nom": "78 — Sauvegarde en cours — Vue 04 — Sombre",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45118",
+   "nom": "78 — Partie enregistrée — Vue 05 — Sombre",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45162",
+   "nom": "78 — Échec avec Réessayer — Vue 06 — Sombre",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45208",
+   "nom": "78 — Première partie ajoutée — Post — Vue 01 — Clair",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45252",
+   "nom": "78 — Première partie ajoutée — Mémo — Vue 02 — Clair",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45296",
+   "nom": "78 — Plusieurs parties existantes — Vue 03 — Clair",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45340",
+   "nom": "78 — Sauvegarde en cours — Vue 04 — Clair",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45384",
+   "nom": "78 — Partie enregistrée — Vue 05 — Clair",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:45428",
+   "nom": "78 — Échec avec Réessayer — Vue 06 — Clair",
+   "section": "78 — Partie ajoutée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38140",
+   "nom": "79 — Assemblage du Combiné — Vue 01 — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:162407",
+   "nom": "79 — Deux parties — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:162509",
+   "nom": "79 — Une seule partie — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:162581",
+   "nom": "79 — Plusieurs parties — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:162815",
+   "nom": "79 — Posts uniquement — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:162983",
+   "nom": "79 — Mémos uniquement — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:163085",
+   "nom": "79 — Limite atteinte — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:163322",
+   "nom": "79 — Sauvegarde en cours — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:163460",
+   "nom": "79 — Brouillon sauvegardé — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:163598",
+   "nom": "79 — Échec sauvegarde — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:163739",
+   "nom": "79 — Menu d’une partie — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:163892",
+   "nom": "79 — Quitter création — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164039",
+   "nom": "79 — Modification après publication — Sombre",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38195",
+   "nom": "79 — Assemblage du Combiné — Vue 01 — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74153",
+   "nom": "79 — Deux parties — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:74096",
+   "nom": "79 — Une seule partie — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:73955",
+   "nom": "79 — Plusieurs parties — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:73848",
+   "nom": "79 — Posts uniquement — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:73779",
+   "nom": "79 — Mémos uniquement — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:73634",
+   "nom": "79 — Limite atteinte — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:73542",
+   "nom": "79 — Sauvegarde en cours — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:73450",
+   "nom": "79 — Brouillon sauvegardé — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:73356",
+   "nom": "79 — Échec sauvegarde — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:73246",
+   "nom": "79 — Menu d’une partie — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:73146",
+   "nom": "79 — Quitter création — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72995",
+   "nom": "79 — Modification après publication — Clair",
+   "section": "79 — Assemblage",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38255",
+   "nom": "80 — Modifier une partie Post — Vue 01 — Sombre",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164281",
+   "nom": "80 — Post modifié — Sombre",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164326",
+   "nom": "80 — Modifier Mémo — Sombre",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164376",
+   "nom": "80 — Clavier ouvert — Sombre",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164490",
+   "nom": "80 — Enregistrement — Sombre",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164538",
+   "nom": "80 — Partie mise à jour — Sombre",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164668",
+   "nom": "80 — Échec — Sombre",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164717",
+   "nom": "80 — Abandonner modifications — Sombre",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164775",
+   "nom": "80 — Carrousel médias — Sombre",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164859",
+   "nom": "80 — Couverture vidéo modifiée — Sombre",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38313",
+   "nom": "80 — Modifier une partie Post — Vue 01 — Clair",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72947",
+   "nom": "80 — Post modifié — Clair",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72895",
+   "nom": "80 — Modifier Mémo — Clair",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72778",
+   "nom": "80 — Clavier ouvert — Clair",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72726",
+   "nom": "80 — Enregistrement — Clair",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72642",
+   "nom": "80 — Partie mise à jour — Clair",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72590",
+   "nom": "80 — Échec — Clair",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72531",
+   "nom": "80 — Abandonner modifications — Clair",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72439",
+   "nom": "80 — Carrousel médias — Clair",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72378",
+   "nom": "80 — Couverture vidéo modifiée — Clair",
+   "section": "80 — Modifier une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38376",
+   "nom": "81 — Réorganiser les parties — Vue 01 — Sombre",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47479",
+   "nom": "81 — Réorganiser les parties — Vue 02 — Sombre",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47534",
+   "nom": "81 — Réorganiser les parties — Vue 03 — Sombre",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47587",
+   "nom": "81 — Réorganiser les parties — Vue 04 — Sombre",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47640",
+   "nom": "81 — Réorganiser les parties — Vue 05 — Sombre",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47693",
+   "nom": "81 — Réorganiser les parties — Vue 06 — Sombre",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38427",
+   "nom": "81 — Réorganiser les parties — Vue 01 — Clair",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47746",
+   "nom": "81 — Réorganiser les parties — Vue 02 — Clair",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47801",
+   "nom": "81 — Réorganiser les parties — Vue 03 — Clair",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47854",
+   "nom": "81 — Réorganiser les parties — Vue 04 — Clair",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47907",
+   "nom": "81 — Réorganiser les parties — Vue 05 — Clair",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47960",
+   "nom": "81 — Réorganiser les parties — Vue 06 — Clair",
+   "section": "81 — Réordonner",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38483",
+   "nom": "82 — Retirer une partie — Vue 01 — Sombre",
+   "section": "82 — Retirer une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "233:42950",
+   "nom": "82 — Retirer une partie — Retrait en cours — Vue 02 — Sombre",
+   "section": "82 — Retirer une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "233:43078",
+   "nom": "82 — Retirer une partie — Succès — Vue 03 — Sombre",
+   "section": "82 — Retirer une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "233:43169",
+   "nom": "82 — Retirer une partie — Échec — Vue 04 — Sombre",
+   "section": "82 — Retirer une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "233:43304",
+   "nom": "82 — Retirer une partie — Une seule partie — Vue 05 — Sombre",
+   "section": "82 — Retirer une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38546",
+   "nom": "82 — Retirer une partie — Vue 01 — Clair",
+   "section": "82 — Retirer une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "233:43015",
+   "nom": "82 — Retirer une partie — Retrait en cours — Vue 02 — Clair",
+   "section": "82 — Retirer une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "233:43123",
+   "nom": "82 — Retirer une partie — Succès — Vue 03 — Clair",
+   "section": "82 — Retirer une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "233:43236",
+   "nom": "82 — Retirer une partie — Échec — Vue 04 — Clair",
+   "section": "82 — Retirer une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "233:43366",
+   "nom": "82 — Retirer une partie — Une seule partie — Vue 05 — Clair",
+   "section": "82 — Retirer une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38614",
+   "nom": "83 — Couverture et présentation — Vue 01 — Sombre",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:164917",
+   "nom": "83 — Sans couverture — Sombre",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:165034",
+   "nom": "83 — Titre vide — Sombre",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:165158",
+   "nom": "83 — Titre trop long — Sombre",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:165285",
+   "nom": "83 — Présentation rédigée — Sombre",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:165408",
+   "nom": "83 — Clavier ouvert — Sombre",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:165597",
+   "nom": "83 — Collaborateurs invités — Sombre",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:165723",
+   "nom": "83 — Erreur média — Sombre",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38661",
+   "nom": "83 — Couverture et présentation — Vue 01 — Clair",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72276",
+   "nom": "83 — Sans couverture — Clair",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72168",
+   "nom": "83 — Titre vide — Clair",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:72057",
+   "nom": "83 — Titre trop long — Clair",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:71950",
+   "nom": "83 — Présentation rédigée — Clair",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:71778",
+   "nom": "83 — Clavier ouvert — Clair",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:71667",
+   "nom": "83 — Collaborateurs invités — Clair",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:71556",
+   "nom": "83 — Erreur média — Clair",
+   "section": "83 — Couverture et présentation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38713",
+   "nom": "84 — Aperçu final du Combiné — Vue 01 — Sombre",
+   "section": "84 — Aperçu final",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:165850",
+   "nom": "84 — Information manquante — Sombre",
+   "section": "84 — Aperçu final",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:166166",
+   "nom": "84 — Collaborateur en attente — Sombre",
+   "section": "84 — Aperçu final",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:166479",
+   "nom": "84 — Média en préparation — Sombre",
+   "section": "84 — Aperçu final",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:166797",
+   "nom": "84 — Erreur partie 4 — Sombre",
+   "section": "84 — Aperçu final",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38776",
+   "nom": "84 — Aperçu final du Combiné — Vue 01 — Clair",
+   "section": "84 — Aperçu final",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:71338",
+   "nom": "84 — Information manquante — Clair",
+   "section": "84 — Aperçu final",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:71122",
+   "nom": "84 — Collaborateur en attente — Clair",
+   "section": "84 — Aperçu final",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:70900",
+   "nom": "84 — Média en préparation — Clair",
+   "section": "84 — Aperçu final",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:70676",
+   "nom": "84 — Erreur partie 4 — Clair",
+   "section": "84 — Aperçu final",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:46649",
+   "nom": "85 — Préparation du Combiné — Vue 01 — Sombre",
+   "section": "85 — Publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:46797",
+   "nom": "85 — Téléversement du Combiné — Vue 02 — Sombre",
+   "section": "85 — Publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:46945",
+   "nom": "85 — Succès du Combiné — Vue 03 — Sombre",
+   "section": "85 — Publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47037",
+   "nom": "85 — Échec du Combiné — Vue 04 — Sombre",
+   "section": "85 — Publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47177",
+   "nom": "85 — Échec partiel du Combiné — Vue 05 — Sombre",
+   "section": "85 — Publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:46723",
+   "nom": "85 — Préparation du Combiné — Vue 01 — Clair",
+   "section": "85 — Publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:46871",
+   "nom": "85 — Téléversement du Combiné — Vue 02 — Clair",
+   "section": "85 — Publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:46991",
+   "nom": "85 — Succès du Combiné — Vue 03 — Clair",
+   "section": "85 — Publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47107",
+   "nom": "85 — Échec du Combiné — Vue 04 — Clair",
+   "section": "85 — Publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "255:47247",
+   "nom": "85 — Échec partiel du Combiné — Vue 05 — Clair",
+   "section": "85 — Publication",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:38933",
+   "nom": "86 — Couverture et présentation — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:45864",
+   "nom": "86 — Sommaire ouvert — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46018",
+   "nom": "86 — Commentaires du Combiné — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:39139",
+   "nom": "86 — Parties 1 et 2 — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46214",
+   "nom": "86 — Menu du lecteur — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46324",
+   "nom": "86 — Menu du propriétaire — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:39244",
+   "nom": "86 — Parties 3 et 4 — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:39342",
+   "nom": "86 — Parties 5 et 6 — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46437",
+   "nom": "86 — Confirmation de suppression — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46499",
+   "nom": "86 — Partage du Combiné — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46656",
+   "nom": "86 — Erreur de chargement — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46714",
+   "nom": "86 — Chargement progressif — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46795",
+   "nom": "86 — Commentaires désactivés — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46951",
+   "nom": "86 — Partie indisponible — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:167119",
+   "nom": "86 — Posts uniquement — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:167257",
+   "nom": "86 — Mémos uniquement — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:167388",
+   "nom": "86 — Vidéo en cours — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:167554",
+   "nom": "86 — Long Combiné — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:167772",
+   "nom": "86 — Combiné indisponible — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:167801",
+   "nom": "86 — Fin de lecture — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:167883",
+   "nom": "86 — Menu lecteur enregistré — Sombre",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:39036",
+   "nom": "86 — Couverture et présentation — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:45941",
+   "nom": "86 — Sommaire ouvert — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46116",
+   "nom": "86 — Commentaires du Combiné — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:39191",
+   "nom": "86 — Parties 1 et 2 — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46269",
+   "nom": "86 — Menu du lecteur — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46380",
+   "nom": "86 — Menu du propriétaire — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:39293",
+   "nom": "86 — Parties 3 et 4 — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:39389",
+   "nom": "86 — Parties 5 et 6 — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46468",
+   "nom": "86 — Confirmation de suppression — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46577",
+   "nom": "86 — Partage du Combiné — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46685",
+   "nom": "86 — Erreur de chargement — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46754",
+   "nom": "86 — Chargement progressif — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:46873",
+   "nom": "86 — Commentaires désactivés — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "258:47002",
+   "nom": "86 — Partie indisponible — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:70546",
+   "nom": "86 — Posts uniquement — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:70423",
+   "nom": "86 — Mémos uniquement — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:70261",
+   "nom": "86 — Vidéo en cours — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:70048",
+   "nom": "86 — Long Combiné — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:70020",
+   "nom": "86 — Combiné indisponible — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:69943",
+   "nom": "86 — Fin de lecture — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:69753",
+   "nom": "86 — Menu lecteur enregistré — Clair",
+   "section": "86 — Lecture du Combiné",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:39441",
+   "nom": "87 — Lecture d’une partie — Vue 01 — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:168075",
+   "nom": "87 — Post vidéo — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:168161",
+   "nom": "87 — Post carrousel — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:168251",
+   "nom": "87 — Mémo — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:168336",
+   "nom": "87 — Commentaires de partie — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:168498",
+   "nom": "87 — Partager une partie — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:168655",
+   "nom": "87 — Partie enregistrée — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:168772",
+   "nom": "87 — Partie indisponible — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:168815",
+   "nom": "87 — Première partie — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:168899",
+   "nom": "87 — Dernière partie — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:168989",
+   "nom": "87 — Favoris Partie ou Combiné — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "283:169084",
+   "nom": "87 — Interactions globales seules — Sombre",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "192:39518",
+   "nom": "87 — Lecture d’une partie — Vue 01 — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:69667",
+   "nom": "87 — Post vidéo — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:69577",
+   "nom": "87 — Post carrousel — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:69492",
+   "nom": "87 — Mémo — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:69330",
+   "nom": "87 — Commentaires de partie — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:69207",
+   "nom": "87 — Partager une partie — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:69119",
+   "nom": "87 — Partie enregistrée — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:69077",
+   "nom": "87 — Partie indisponible — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:68993",
+   "nom": "87 — Première partie — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:68903",
+   "nom": "87 — Dernière partie — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:68806",
+   "nom": "87 — Favoris Partie ou Combiné — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "289:68725",
+   "nom": "87 — Interactions globales seules — Clair",
+   "section": "87 — Lecture d’une partie",
+   "largeur": 390,
+   "hauteur": 844
+  }
+ ]
+}

@@ -1,0 +1,220 @@
+FRAM '84 — Média en préparation — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    INST 'Retour' 8,50 86x44 paddeft=16
+      FRAM 'Retour' 24,50 44x44
+        FRAM 'arrow-left' 35,61 22x22
+          VECT 'Vector' 39.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#FFFFFF «Aperçu» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44 op=0.35
+      TEXT 'Action' 316.5,64 45x16 fill=#FFFFFF «Publier» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu défilant' 0,100 390x582
+    FRAM 'Contenu' 0,100 390x3639 paddeft=16 paddTop=16 iteming=12
+      INST 'Indication brouillon' 16,116 358x62 fill=#111111 r=8 paddeft=12 paddTop=12 iteming=8
+        FRAM 'check' 28,128 18x18
+          VECT 'Vector' 31.0,132.5 12.0x8.2 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Texte' 54,128 308x38 fill=#FFFFFF «La vidéo de la partie 3 est en préparation. Le Combiné reste en brouillon.» Inter 400 13/18.9 ls=0 al=L
+      TEXT 'Résumé publication' 16,190 358x19 fill=#A3A3A3 «Public · Commentaires autorisés · Partage autorisé» Inter 400 13/18.9 ls=0 al=L
+      TEXT 'Localisation générale' 16,221 358x19 fill=#A3A3A3 «Porto, Portugal · Inès · Collaboration confirmée» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Format Combiné' 16,252 358x24 iteming=8
+        INST 'Symbole Combiné' 16,252 24x24
+          FRAM 'Frame' 16,252 24x24
+            VECT 'Vector' 21,254 14x7 stroke=#FFFFFF/1.600000023841858
+            VECT 'Vector' 28,261 0x6 stroke=#FFFFFF/1.600000023841858
+            VECT 'Vector' 21,267 14x7 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Texte' 48,254.5 326x19 fill=#A3A3A3 «Combiné · 6 parties» Inter 400 13/18.9 ls=0 al=L
+      INST 'Couverture' 16,288 358x223 fill=#000000 paddeft=16 paddTop=16 iteming=12
+        FRAM 'Couverture' 32,304 326x191 iteming=12
+          FRAM 'Média Post' 32,304 326x148 r=8
+            RECT 'Photographie' 32,304 326x148 fill=IMAGE
+          TEXT 'Titre' 32,464 326x31 fill=#FFFFFF «Porto, au fil des ruelles» Inter 600 26/31.2 ls=0 al=L
+      TEXT 'Présentation' 16,523 358x44 fill=#FFFFFF «Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir» Inter 400 15/21.8 ls=0 al=L
+      INST 'Auteur' 16,579 358x64 iteming=12
+        FRAM 'Avatar' 16,591 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+        FRAM 'Identité' 68,590 306x42 iteming=4
+          FRAM 'Ligne nom' 68,590 306x20 iteming=6
+            TEXT 'Nom affiché' 68,590 306x20 fill=#FFFFFF «Claire Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Pseudo · date' 68,614 306x18 iteming=6
+            TEXT 'Pseudo' 68,614 78x18 fill=#A3A3A3 «@claire.photo» Inter 400 12/18 ls=0 al=L
+            TEXT 'Point médian' 152,614 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+            TEXT 'Date de publication' 162,614 56x18 fill=#A3A3A3 «3 octobre» Inter 400 12/18 ls=0 al=L
+      FRAM 'Option' 16,655 358x48 stroke=#262626/1 paddTop=12 iteming=12
+        TEXT 'Libellé et précision' 16,670 324x18 fill=#FFFFFF «Modifier la couverture et la Présentation» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'pencil' 352,668 22x22
+          VECT 'Vector' 353.8,669.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Sommaire' 16,715 358x22 fill=#FFFFFF «Sommaire · 6 parties» Inter 600 15/21.8 ls=0 al=L
+      INST 'Sommaire' 16,749 358x759 iteming=4
+        FRAM 'Partie du sommaire' 16,749 358x116
+          INST 'Carte partie' 16,749 358x116
+            INST 'Carte partie' 16,749 358x116 fill=#000000 paddeft=16 paddTop=16 iteming=12
+              FRAM 'Parties ordonnées' 32,765 326x84 iteming=8
+                FRAM 'Carte de partie' 32,765 326x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+                  FRAM 'Numéro et continuité' 40,775.5 20x63 iteming=4
+                    TEXT 'Numéro' 47,775.5 6x15 fill=#FFFFFF «1» Inter 400 12/14.5 ls=0 al=L
+                    RECT 'Ligne de continuité' 49.5,794.5 1x44 fill=#262626
+                  RECT 'Miniature' 72,777 48x60 fill=IMAGE r=4
+                  TEXT 'Numéro, type et aperçu' 132,778.5 162x57 fill=#FFFFFF «Partie 1 · Post
+Lumière des ruelles
+Photo · Avec légende» Inter 400 13/18.9 ls=0 al=L
+                  FRAM 'Action de partie' 306,785 44x44
+                    FRAM 'ellipsis' 318,797 20x20
+                      VECT 'Vector' 321.3,806.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Partie du sommaire' 16,869 358x116
+          INST 'Carte partie' 16,869 358x116
+            INST 'Carte partie' 16,869 358x116 fill=#000000 paddeft=16 paddTop=16 iteming=12
+              FRAM 'Parties ordonnées' 32,885 326x84 iteming=8
+                FRAM 'Carte de partie' 32,885 326x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+                  FRAM 'Numéro et continuité' 40,895.5 20x63 iteming=4
+                    TEXT 'Numéro' 46,895.5 8x15 fill=#FFFFFF «2» Inter 400 12/14.5 ls=0 al=L
+                    RECT 'Ligne de continuité' 49.5,914.5 1x44 fill=#262626
+                  TEXT 'Numéro, type et aperçu' 72,898.5 222x57 fill=#FFFFFF «Partie 2 · Mémo
+Prendre le temps
+Partir tôt, suivre les pavés…» Inter 400 13/18.9 ls=0 al=L
+                  FRAM 'Action de partie' 306,905 44x44
+                    FRAM 'ellipsis' 318,917 20x20
+                      VECT 'Vector' 321.3,926.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Partie du sommaire' 16,989 358x159
+          INST 'Carte partie' 16,989 358x116
+            INST 'Carte partie' 16,989 358x116 fill=#000000 paddeft=16 paddTop=16 iteming=12
+              FRAM 'Parties ordonnées' 32,1005 326x84 iteming=8
+                FRAM 'Carte de partie' 32,1005 326x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+                  FRAM 'Numéro et continuité' 40,1015.5 20x63 iteming=4
+                    TEXT 'Numéro' 46,1015.5 8x15 fill=#FFFFFF «3» Inter 400 12/14.5 ls=0 al=L
+                    RECT 'Ligne de continuité' 49.5,1034.5 1x44 fill=#262626
+                  RECT 'Miniature' 72,1017 48x60 fill=IMAGE r=4
+                  TEXT 'Numéro, type et aperçu' 132,1018.5 162x57 fill=#FFFFFF «Partie 3 · Post
+Une pause à l’atelier
+Vidéo · 00:24» Inter 400 13/18.9 ls=0 al=L
+                  FRAM 'Action de partie' 306,1025 44x44
+                    FRAM 'ellipsis' 318,1037 20x20
+                      VECT 'Vector' 321.3,1046.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+          FRAM 'Indication brouillon' 16,1105 358x43 fill=#111111 r=8 paddeft=12 paddTop=12 iteming=8
+            FRAM 'loader-circle' 28,1117 18x18
+              VECT 'Vector' 30.2,1119.2 13.5x13.5 stroke=#FFFFFF/1.600000023841858
+            TEXT 'Texte' 54,1117 308x19 fill=#FFFFFF «Préparation en cours…» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Partie du sommaire' 16,1152 358x116
+          INST 'Carte partie' 16,1152 358x116
+            INST 'Carte partie' 16,1152 358x116 fill=#000000 paddeft=16 paddTop=16 iteming=12
+              FRAM 'Parties ordonnées' 32,1168 326x84 iteming=8
+                FRAM 'Carte de partie' 32,1168 326x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+                  FRAM 'Numéro et continuité' 40,1178.5 20x63 iteming=4
+                    TEXT 'Numéro' 46,1178.5 8x15 fill=#FFFFFF «4» Inter 400 12/14.5 ls=0 al=L
+                    RECT 'Ligne de continuité' 49.5,1197.5 1x44 fill=#262626
+                  RECT 'Miniature' 72,1180 48x60 fill=IMAGE r=4
+                  TEXT 'Numéro, type et aperçu' 132,1181.5 162x57 fill=#FFFFFF «Partie 4 · Post
+Ribeira en mouvement
+Vidéo · 00:18» Inter 400 13/18.9 ls=0 al=L
+                  FRAM 'Action de partie' 306,1188 44x44
+                    FRAM 'ellipsis' 318,1200 20x20
+                      VECT 'Vector' 321.3,1209.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Partie du sommaire' 16,1272 358x116
+          INST 'Carte partie' 16,1272 358x116
+            INST 'Carte partie' 16,1272 358x116 fill=#000000 paddeft=16 paddTop=16 iteming=12
+              FRAM 'Parties ordonnées' 32,1288 326x84 iteming=8
+                FRAM 'Carte de partie' 32,1288 326x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+                  FRAM 'Numéro et continuité' 40,1298.5 20x63 iteming=4
+                    TEXT 'Numéro' 46,1298.5 8x15 fill=#FFFFFF «5» Inter 400 12/14.5 ls=0 al=L
+                    RECT 'Ligne de continuité' 49.5,1317.5 1x44 fill=#262626
+                  TEXT 'Numéro, type et aperçu' 72,1301.5 222x57 fill=#FFFFFF «Partie 5 · Mémo
+Ce que je garde
+Ralentir et regarder autrement.» Inter 400 13/18.9 ls=0 al=L
+                  FRAM 'Action de partie' 306,1308 44x44
+                    FRAM 'ellipsis' 318,1320 20x20
+                      VECT 'Vector' 321.3,1329.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Partie du sommaire' 16,1392 358x116
+          INST 'Carte partie' 16,1392 358x116
+            INST 'Carte partie' 16,1392 358x116 fill=#000000 paddeft=16 paddTop=16 iteming=12
+              FRAM 'Parties ordonnées' 32,1408 326x84 iteming=8
+                FRAM 'Carte de partie' 32,1408 326x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+                  FRAM 'Numéro et continuité' 40,1418.5 20x63 iteming=4
+                    TEXT 'Numéro' 46,1418.5 8x15 fill=#FFFFFF «6» Inter 400 12/14.5 ls=0 al=L
+                    RECT 'Ligne de continuité' 49.5,1437.5 1x44 fill=#262626
+                  RECT 'Miniature' 72,1420 48x60 fill=IMAGE r=4
+                  TEXT 'Numéro, type et aperçu' 132,1421.5 162x57 fill=#FFFFFF «Partie 6 · Post
+La ville une dernière fois
+Carrousel · 3 médias» Inter 400 13/18.9 ls=0 al=L
+                  FRAM 'Action de partie' 306,1428 44x44
+                    FRAM 'ellipsis' 318,1440 20x20
+                      VECT 'Vector' 321.3,1449.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Option' 16,1520 358x48 stroke=#262626/1 paddTop=12 iteming=12
+        TEXT 'Libellé et précision' 16,1535 324x18 fill=#FFFFFF «Modifier les parties» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'pencil' 352,1533 22x22
+          VECT 'Vector' 353.8,1534.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Texte' 16,1580 358x19 fill=#A3A3A3 «Aperçu de lecture» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Partie' 16,1611 358x367 iteming=8
+        INST 'Numéro et type' 16,1611 358x36 iteming=8
+          RECT 'Ligne continuité' 16,1611 1x36 fill=#262626
+          TEXT 'Texte' 25,1619.5 349x19 fill=#FFFFFF «Partie 1 · Post» Inter 600 13/18.9 ls=0 al=L
+        INST 'Aperçu Post' 16,1655 358x296 fill=#000000 paddeft=16 paddTop=16 iteming=12
+          FRAM 'Média Post' 32,1671 326x180 r=8
+            RECT 'Photographie' 32,1671 326x180 fill=IMAGE
+          TEXT 'Texte' 32,1863 326x22 fill=#FFFFFF «Lumière des ruelles · Photo · Avec légende» Inter 400 15/21.8 ls=0 al=L
+          TEXT 'Texte' 32,1897 326x38 fill=#FFFFFF «Ce matin, j’ai suivi la lumière dans les ruelles de Porto. @ines.cree #Porto» Inter 400 13/18.9 ls=0 al=L
+        TEXT 'Texte' 16,1959 358x19 fill=#A3A3A3 «Porto, Portugal» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Partie' 16,1990 358x234 iteming=8
+        INST 'Numéro et type' 16,1990 358x36 iteming=8
+          RECT 'Ligne continuité' 16,1990 1x36 fill=#262626
+          TEXT 'Texte' 25,1998.5 349x19 fill=#FFFFFF «Partie 2 · Mémo» Inter 600 13/18.9 ls=0 al=L
+        INST 'Aperçu Mémo' 16,2034 358x163 fill=#000000 paddeft=16 paddTop=16 iteming=12
+          TEXT 'Texte' 32,2050 326x17 fill=#A3A3A3 «Partie 2 · Mémo» Inter 400 12/17.4 ls=0 al=L
+          TEXT 'Titre' 32,2079 326x24 fill=#FFFFFF «Prendre le temps» Inter 600 20/24 ls=0 al=L
+          TEXT 'Texte' 32,2115 326x66 fill=#FFFFFF «Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire » Inter 400 15/21.8 ls=0 al=L
+        TEXT 'Texte' 16,2205 358x19 fill=#A3A3A3 «Porto, Portugal» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Partie' 16,2236 358x367 iteming=8
+        INST 'Numéro et type' 16,2236 358x36 iteming=8
+          RECT 'Ligne continuité' 16,2236 1x36 fill=#262626
+          TEXT 'Texte' 25,2244.5 349x19 fill=#FFFFFF «Partie 3 · Post» Inter 600 13/18.9 ls=0 al=L
+        INST 'Aperçu Post' 16,2280 358x296 fill=#000000 paddeft=16 paddTop=16 iteming=12
+          FRAM 'Média Post' 32,2296 326x180 r=8
+            RECT 'Photographie' 32,2296 326x180 fill=IMAGE
+          TEXT 'Texte' 32,2488 326x22 fill=#FFFFFF «Une pause à l’atelier · Vidéo · 00:24» Inter 400 15/21.8 ls=0 al=L
+          TEXT 'Texte' 32,2522 326x38 fill=#FFFFFF «Une pause à l’atelier avec @ines.cree. Des gestes précis, une lumière douce. #Porto» Inter 400 13/18.9 ls=0 al=L
+        TEXT 'Texte' 16,2584 358x19 fill=#A3A3A3 «Porto, Portugal» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Partie' 16,2615 358x367 iteming=8
+        INST 'Numéro et type' 16,2615 358x36 iteming=8
+          RECT 'Ligne continuité' 16,2615 1x36 fill=#262626
+          TEXT 'Texte' 25,2623.5 349x19 fill=#FFFFFF «Partie 4 · Post» Inter 600 13/18.9 ls=0 al=L
+        INST 'Aperçu Post' 16,2659 358x296 fill=#000000 paddeft=16 paddTop=16 iteming=12
+          FRAM 'Média Post' 32,2675 326x180 r=8
+            RECT 'Photographie' 32,2675 326x180 fill=IMAGE
+          TEXT 'Texte' 32,2867 326x22 fill=#FFFFFF «Ribeira en mouvement · Vidéo · 00:18» Inter 400 15/21.8 ls=0 al=L
+          TEXT 'Texte' 32,2901 326x38 fill=#FFFFFF «Le long du Douro, la ville continue sa journée. #Porto #Ribeira» Inter 400 13/18.9 ls=0 al=L
+        TEXT 'Texte' 16,2963 358x19 fill=#A3A3A3 «Porto, Portugal» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Partie' 16,2994 358x256 iteming=8
+        INST 'Numéro et type' 16,2994 358x36 iteming=8
+          RECT 'Ligne continuité' 16,2994 1x36 fill=#262626
+          TEXT 'Texte' 25,3002.5 349x19 fill=#FFFFFF «Partie 5 · Mémo» Inter 600 13/18.9 ls=0 al=L
+        INST 'Aperçu Mémo' 16,3038 358x185 fill=#000000 paddeft=16 paddTop=16 iteming=12
+          TEXT 'Texte' 32,3054 326x17 fill=#A3A3A3 «Partie 5 · Mémo» Inter 400 12/17.4 ls=0 al=L
+          TEXT 'Titre' 32,3083 326x24 fill=#FFFFFF «Ce que je garde» Inter 600 20/24 ls=0 al=L
+          TEXT 'Texte' 32,3119 326x88 fill=#FFFFFF «Je garde la lumière sur les murs, les conversations au détour d’une porte et les gestes d’» Inter 400 15/21.8 ls=0 al=L
+        TEXT 'Texte' 16,3231 358x19 fill=#A3A3A3 «Porto, Portugal» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Partie' 16,3262 358x461 iteming=8
+        INST 'Numéro et type' 16,3262 358x36 iteming=8
+          RECT 'Ligne continuité' 16,3262 1x36 fill=#262626
+          TEXT 'Texte' 25,3270.5 349x19 fill=#FFFFFF «Partie 6 · Post» Inter 600 13/18.9 ls=0 al=L
+        INST 'Aperçu Post' 16,3306 358x318 fill=#000000 paddeft=16 paddTop=16 iteming=12
+          FRAM 'Média Post' 32,3322 326x180 r=8
+            RECT 'Photographie' 32,3322 326x180 fill=IMAGE
+          TEXT 'Texte' 32,3514 326x44 fill=#FFFFFF «La ville une dernière fois · Carrousel · 3 médias» Inter 400 15/21.8 ls=0 al=L
+          TEXT 'Texte' 32,3570 326x38 fill=#FFFFFF «Une dernière promenade : la ruelle, la façade et l’atelier. Merci @ines.cree. #Porto» Inter 400 13/18.9 ls=0 al=L
+        TEXT 'Texte' 16,3632 358x19 fill=#A3A3A3 «Porto, Portugal» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Médias du carrousel' 16,3659 358x64 iteming=8
+          RECT 'Média du carrousel' 16,3659 114x64 fill=IMAGE r=4
+          RECT 'Média du carrousel' 138,3659 114x64 fill=IMAGE r=4
+          RECT 'Média du carrousel' 260,3659 114x64 fill=IMAGE r=4
+  FRAM 'Actions fixes' 0,682 390x128 fill=#000000 stroke=#262626/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,694 358x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 op=0.35 iteming=12
+      TEXT 'Libellé' 126.5,709 137x18 fill=#000000 «Publier le Combiné» Inter 600 15/18.2 ls=0 al=L
+    INST 'Action secondaire' 16,750 358x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+      TEXT 'Libellé' 124.5,765 141x18 fill=#FFFFFF «Modifier les parties» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3

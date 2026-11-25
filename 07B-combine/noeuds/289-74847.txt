@@ -1,0 +1,53 @@
+FRAM '76 — Erreur — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1 paddeft=8 iteming=4
+    INST 'Retour' 8,50 86x44 paddeft=16
+      FRAM 'Retour' 24,50 44x44
+        FRAM 'arrow-left' 35,61 22x22
+          VECT 'Vector' 39.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#111111 «Partie Post» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 339,64 0x16 fill=#111111 «» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu défilant' 0,100 390x638
+    FRAM 'Contenu' 0,100 390x682 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Texte' 16,116 358x19 fill=#666666 «Post · Photo» Inter 400 13/18.9 ls=0 al=L
+      INST 'Aperçu Post' 16,147 358x200 r=8
+        RECT 'Média' 16,147 358x200 fill=IMAGE
+      INST 'État préparation' 16,359 358x64 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'circle-alert' 32,375 18x18
+          VECT 'Vector' 33.5,376.5 15.0x15.0 stroke=#111111/1.600000023841858
+        TEXT 'Description' 62,375 296x32 fill=#666666 «Le média n’a pas pu être préparé. Votre sélection et votre légende sont conservées.» Inter 400 13/15.7 ls=0 al=L
+      INST 'Champ légende' 16,435 358x116 iteming=8
+        TEXT 'Libellé' 16,435 228x16 fill=#111111 «Légende de cette partie · Facultative» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,459 358x92 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=12 paddTop=12 iteming=8
+          TEXT 'Texte indicatif' 28,471 334x36 fill=#111111 «Ce matin, j’ai suivi la lumière dans les ruelles de Porto. @ines.cree #Porto» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Compteur caractères' 16,563 358x17 fill=#666666 «76 caractères» Inter 400 12/17.4 ls=0 al=L
+      FRAM 'Options sociales' 16,592 358x174
+        FRAM 'Option' 16,592 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,604 324x34 fill=#111111 «Mentions et hashtags
+@ines.cree · #Porto» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'chevron-right' 352,610 22x22
+            VECT 'Vector' 360.7,615.5 5.5x11 stroke=#666666/1.6041666269302368
+        FRAM 'Option' 16,650 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,662 324x34 fill=#111111 «Localisation facultative
+Porto, Portugal» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'map-pin' 352,668 22x22
+            VECT 'Vector' 355.7,669.8 14.7x18.3 stroke=#111111/1.600000023841858
+        FRAM 'Option' 16,708 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,720 324x34 fill=#111111 «Texte alternatif
+Décrire ce média» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'chevron-right' 352,726 22x22
+            VECT 'Vector' 360.7,731.5 5.5x11 stroke=#666666/1.6041666269302368
+  FRAM 'Actions fixes' 0,738 390x72 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,750 358x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+      TEXT 'Libellé' 157,765 76x18 fill=#FFFFFF «Réessayer» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=3

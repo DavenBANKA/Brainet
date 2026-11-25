@@ -1,0 +1,176 @@
+FRAM '83 — Clavier ouvert — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1 paddeft=8 iteming=4
+    INST 'Retour' 8,50 86x44 paddeft=16
+      FRAM 'Retour' 24,50 44x44
+        FRAM 'arrow-left' 35,61 22x22
+          VECT 'Vector' 39.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#111111 «Présenter le Combiné» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 315,64 48x16 fill=#111111 «Suivant» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu défilant' 0,100 390x402
+    FRAM 'Contenu' 0,100 390x1462 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Texte' 16,116 358x22 fill=#111111 «Couverture» Inter 600 15/21.8 ls=0 al=L
+      INST 'Aperçu Post' 16,150 358x56 r=8
+        RECT 'Média' 16,150 358x56 fill=IMAGE
+      INST 'Champ de saisie' 16,218 358x76 iteming=8
+        TEXT 'Libellé' 16,218 187x16 fill=#111111 «Titre du Combiné · Obligatoire» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,242 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=12 paddTop=12 iteming=8
+          TEXT 'Texte indicatif' 28,254 334x18 fill=#111111 «Porto, au fil des ruelles» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Compteur caractères' 16,306 358x17 fill=#666666 «25 caractères» Inter 400 12/17.4 ls=0 al=L
+      INST 'Champ de saisie' 16,335 358x116 iteming=8
+        TEXT 'Libellé' 16,335 255x16 fill=#111111 «Présentation · Facultative, recommandée» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,359 358x92 fill=#FFFFFF stroke=#111111/1 r=12 paddeft=12 paddTop=12 iteming=8
+          TEXT 'Texte indicatif' 28,371 334x36 fill=#111111 «Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Compteur caractères' 16,463 358x17 fill=#666666 «91 caractères» Inter 400 12/17.4 ls=0 al=L
+      TEXT 'Texte' 16,492 358x38 fill=#666666 «La Présentation concerne le Combiné complet, pas la légende d’un Post.» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Option' 16,542 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        TEXT 'Libellé et précision' 16,554 324x34 fill=#111111 «Mentions et hashtags du Combiné
+@ines.cree · #Porto» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'chevron-right' 352,560 22x22
+          VECT 'Vector' 360.7,565.5 5.5x11 stroke=#666666/1.6041666269302368
+      FRAM 'Option' 16,612 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        TEXT 'Libellé et précision' 16,624 324x34 fill=#111111 «Localisation du Combiné
+Porto, Portugal» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'map-pin' 352,630 22x22
+          VECT 'Vector' 355.7,631.8 14.7x18.3 stroke=#111111/1.600000023841858
+      FRAM 'Option' 16,682 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        TEXT 'Libellé et précision' 16,694 324x34 fill=#111111 «Collaborateurs
+Aucune invitation» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'users' 352,700 22x22
+          VECT 'Vector' 353.8,702.8 18.3x16.5 stroke=#111111/1.600000023841858
+      FRAM 'Option' 16,752 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        TEXT 'Libellé et précision' 16,764 324x34 fill=#111111 «Assistance IA
+Confirmation avant insertion» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'sparkles' 352,770 22x22
+          VECT 'Vector' 353.8,771.8 18.3x18.3 stroke=#111111/1.600000023841858
+      FRAM 'Option' 16,822 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        TEXT 'Libellé et précision' 16,834 324x34 fill=#111111 «Commentaires
+Autorisés» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'message-circle' 352,840 22x22
+          VECT 'Vector' 353.8,841.8 18.3x18.3 stroke=#111111/1.600000023841858
+      FRAM 'Option' 16,892 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        TEXT 'Libellé et précision' 16,904 324x34 fill=#111111 «Republication et partage
+Autorisés» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'share-2' 352,910 22x22
+          VECT 'Vector' 354.8,911.8 16.5x18.3 stroke=#111111/1.600000023841858
+      TEXT 'Texte' 16,962 358x22 fill=#111111 «Aperçu du Combiné» Inter 600 15/21.8 ls=0 al=L
+      FRAM 'Format Combiné' 16,996 358x24 iteming=8
+        INST 'Symbole Combiné' 16,996 24x24
+          FRAM 'Frame' 16,996 24x24
+            VECT 'Vector' 21,998 14x7 stroke=#111111/1.600000023841858
+            VECT 'Vector' 28,1005 0x6 stroke=#111111/1.600000023841858
+            VECT 'Vector' 21,1011 14x7 stroke=#111111/1.600000023841858
+        TEXT 'Texte' 48,998.5 326x19 fill=#666666 «Combiné · 6 parties» Inter 400 13/18.9 ls=0 al=L
+      INST 'Couverture' 16,1032 358x223 fill=#FAFAFA paddeft=16 paddTop=16 iteming=12
+        FRAM 'Couverture' 32,1048 326x191 iteming=12
+          FRAM 'Média Post' 32,1048 326x148 r=8
+            RECT 'Photographie' 32,1048 326x148 fill=IMAGE
+          TEXT 'Titre' 32,1208 326x31 fill=#111111 «Porto, au fil des ruelles» Inter 600 26/31.2 ls=0 al=L
+      TEXT 'Texte' 16,1267 358x44 fill=#111111 «Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir» Inter 400 15/21.8 ls=0 al=L
+      INST 'Auteur' 16,1323 358x64 iteming=12
+        FRAM 'Avatar' 16,1335 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+        FRAM 'Identité' 68,1334 306x42 iteming=4
+          FRAM 'Ligne nom' 68,1334 306x20 iteming=6
+            TEXT 'Nom affiché' 68,1334 306x20 fill=#111111 «Claire Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Pseudo · date' 68,1358 306x18 iteming=6
+            TEXT 'Pseudo' 68,1358 78x18 fill=#666666 «@claire.photo» Inter 400 12/18 ls=0 al=L
+            TEXT 'Point médian' 152,1358 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+            TEXT 'Date de publication' 162,1358 56x18 fill=#666666 «3 octobre» Inter 400 12/18 ls=0 al=L
+      TEXT 'Texte' 16,1399 358x19 fill=#666666 «6 parties · Première partie» Inter 400 13/18.9 ls=0 al=L
+      INST 'Carte partie' 16,1430 358x116
+        INST 'Carte partie' 16,1430 358x116 fill=#000000 paddeft=16 paddTop=16 iteming=12
+          FRAM 'Parties ordonnées' 32,1446 326x84 iteming=8
+            FRAM 'Carte de partie' 32,1446 326x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+              FRAM 'Numéro et continuité' 40,1456.5 20x63 iteming=4
+                TEXT 'Numéro' 47,1456.5 6x15 fill=#FFFFFF «1» Inter 400 12/14.5 ls=0 al=L
+                RECT 'Ligne de continuité' 49.5,1475.5 1x44 fill=#262626
+              RECT 'Miniature' 72,1458 48x60 fill=IMAGE r=4
+              TEXT 'Numéro, type et aperçu' 132,1459.5 162x57 fill=#FFFFFF «Partie 1 · Post
+Lumière des ruelles
+Photo · Avec légende» Inter 400 13/18.9 ls=0 al=L
+              FRAM 'Action de partie' 306,1466 44x44
+                FRAM 'ellipsis' 318,1478 20x20
+                  VECT 'Vector' 321.3,1487.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Actions fixes' 0,502 390x72 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,514 358x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+      TEXT 'Libellé' 167.5,529 55x18 fill=#FFFFFF «Suivant» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Clavier AZERTY' 0,574 390x270 fill=#F3F3F3 paddeft=4 paddTop=12 iteming=8
+    FRAM 'Rangée de touches' 4,586 382x44 iteming=4
+      FRAM 'Touche' 4,586 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 14.8,597 13x22 fill=#111111 «A» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 42.6,586 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 53.9,597 12x22 fill=#111111 «Z» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 81.2,586 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 93,597 11x22 fill=#111111 «E» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 119.8,586 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 131.1,597 12x22 fill=#111111 «R» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 158.4,586 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 169.7,597 12x22 fill=#111111 «T» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 197,586 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 208.3,597 12x22 fill=#111111 «Y» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 235.6,586 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 245.9,597 14x22 fill=#111111 «U» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 274.2,586 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 289,597 5x22 fill=#111111 «I» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 312.8,586 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 323.1,597 14x22 fill=#111111 «O» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 351.4,586 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 362.7,597 12x22 fill=#111111 «P» Inter 400 18/21.8 ls=0 al=L
+    FRAM 'Rangée de touches' 4,638 382x44 iteming=4
+      FRAM 'Touche' 4,638 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 14.3,649 14x22 fill=#111111 «Q» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 42.6,638 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 53.9,649 12x22 fill=#111111 «S» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 81.2,638 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 92,649 13x22 fill=#111111 «D» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 119.8,638 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 131.6,649 11x22 fill=#111111 «F» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 158.4,638 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 168.7,649 14x22 fill=#111111 «G» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 197,638 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 207.3,649 14x22 fill=#111111 «H» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 235.6,638 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 247.9,649 10x22 fill=#111111 «J» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 274.2,638 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 285.5,649 12x22 fill=#111111 «K» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 312.8,638 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 324.6,649 11x22 fill=#111111 «L» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 351.4,638 34.6x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 360.2,649 17x22 fill=#111111 «M» Inter 400 18/21.8 ls=0 al=L
+    FRAM 'Rangée de touches' 4,690 382x44 iteming=4
+      FRAM 'Touche' 4,690 44.2x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 16.6,701 19x22 fill=#111111 «⇧» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 52.2,690 44.2x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 65.4,701 18x22 fill=#111111 «W» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 100.5,690 44.2x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 116.6,701 12x22 fill=#111111 «X» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 148.8,690 44.2x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 163.9,701 14x22 fill=#111111 «C» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 197,690 44.2x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 212.6,701 13x22 fill=#111111 «V» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 245.2,690 44.2x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 261.4,701 12x22 fill=#111111 «B» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 293.5,690 44.2x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 308.6,701 14x22 fill=#111111 «N» Inter 400 18/21.8 ls=0 al=L
+      FRAM 'Touche' 341.8,690 44.2x44 fill=#E7E7E7 r=4
+        TEXT 'Caractère' 352.9,701 22x22 fill=#111111 «⌫» Inter 400 18/21.8 ls=0 al=L
+    FRAM 'Commandes clavier' 4,742 382x44 iteming=4
+      FRAM 'Touche' 4,742 63.3x44 fill=#E7E7E7 r=4
+        TEXT 'Libellé' 24.2,756 23x16 fill=#111111 «123» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Touche' 71.3,742 63.3x44 fill=#E7E7E7 r=4
+        TEXT 'Libellé' 96.5,757.5 13x13 fill=#111111 «🌐» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Touche' 138.7,742 180x44 fill=#E7E7E7 r=4
+        TEXT 'Libellé' 206.2,756 45x16 fill=#111111 «espace» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Touche' 322.7,742 63.3x44 fill=#E7E7E7 r=4
+        TEXT 'Libellé' 335.8,756 37x16 fill=#111111 «retour» Inter 400 13/15.7 ls=0 al=L
+    FRAM 'Zone sûre' 4,794 382x16
+      RECT 'Indicateur d’accueil' 128,799.5 134x5 fill=#111111 r=3

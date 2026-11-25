@@ -1,0 +1,64 @@
+FRAM '79 — Assemblage du Combiné — Vue 01 — Cl' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    FRAM 'Fermer ou annuler' 8,50 86x44
+      FRAM 'x' 40,61 22x22
+        VECT 'Vector' 45.5,66.5 11x11 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#FFFFFF «Votre Combiné» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 315,64 48x16 fill=#FFFFFF «Suivant» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x582 paddeft=16 paddTop=16 iteming=12
+    TEXT 'Texte' 16,116 358x17 fill=#A3A3A3 «Brouillon · Sauvegarde automatique» Inter 400 12/17.4 ls=0 al=L
+    TEXT 'Titre' 16,145 358x31 fill=#FFFFFF «3 parties ajoutées» Inter 600 26/31.2 ls=0 al=L
+    FRAM 'Parties ordonnées' 16,188 358x268 iteming=8
+      FRAM 'Carte de partie' 16,188 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+        FRAM 'Numéro et continuité' 24,198.5 20x63 iteming=4
+          TEXT 'Numéro' 31,198.5 6x15 fill=#FFFFFF «1» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Ligne de continuité' 33.5,217.5 1x44 fill=#262626
+        RECT 'Miniature' 56,200 48x60 fill=IMAGE r=4
+        TEXT 'Numéro, type et aperçu' 116,201.5 194x57 fill=#FFFFFF «Partie 1 · Post
+La lumière des ruelles
+Photo · Avec légende» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Action de partie' 322,208 44x44
+          FRAM 'grip-vertical' 334,220 20x20
+            VECT 'Vector' 340.7,223.3 6.7x13.3 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Carte de partie' 16,280 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+        FRAM 'Numéro et continuité' 24,290.5 20x63 iteming=4
+          TEXT 'Numéro' 30,290.5 8x15 fill=#FFFFFF «2» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Ligne de continuité' 33.5,309.5 1x44 fill=#262626
+        TEXT 'Numéro, type et aperçu' 56,293.5 254x57 fill=#FFFFFF «Partie 2 · Mémo
+Prendre le temps
+Partir tôt, suivre les pavés…» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Action de partie' 322,300 44x44
+          FRAM 'grip-vertical' 334,312 20x20
+            VECT 'Vector' 340.7,315.3 6.7x13.3 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Carte de partie' 16,372 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+        FRAM 'Numéro et continuité' 24,382.5 20x63 iteming=4
+          TEXT 'Numéro' 30,382.5 8x15 fill=#FFFFFF «3» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Ligne de continuité' 33.5,401.5 1x44 fill=#262626
+        RECT 'Miniature' 56,384 48x60 fill=IMAGE r=4
+        TEXT 'Numéro, type et aperçu' 116,385.5 194x57 fill=#FFFFFF «Partie 3 · Post
+Une pause à l’atelier
+Vidéo · 00:24» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Action de partie' 322,392 44x44
+          FRAM 'grip-vertical' 334,404 20x20
+            VECT 'Vector' 340.7,407.3 6.7x13.3 stroke=#FFFFFF/1.600000023841858
+    FRAM 'État' 16,468 358x43 fill=#111111 r=8 paddeft=12 paddTop=12 iteming=8
+      FRAM 'check' 28,481.5 16x16
+        VECT 'Vector' 30.7,485.5 10.7x7.3 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Texte' 52,480 310x19 fill=#FFFFFF «Brouillon enregistré» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Actions fixes' 0,682 390x128 fill=#000000 stroke=#262626/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,694 358x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+      TEXT 'Libellé' 129.5,709 131x18 fill=#000000 «Ajouter une partie» Inter 600 15/18.2 ls=0 al=L
+    INST 'Action secondaire' 16,750 358x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+      TEXT 'Libellé' 120.5,765 149x18 fill=#FFFFFF «Définir la couverture» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3

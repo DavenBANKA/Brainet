@@ -1,0 +1,74 @@
+FRAM '82 — Retirer une partie — Vue 01 — Clair' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    FRAM 'Fermer ou annuler' 8,50 86x44
+      FRAM 'x' 40,61 22x22
+        VECT 'Vector' 45.5,66.5 11x11 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#FFFFFF «Votre Combiné» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 315,64 48x16 fill=#FFFFFF «Suivant» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x710 paddeft=16 paddTop=16 iteming=12
+    TEXT 'Texte' 16,116 358x22 fill=#A3A3A3 «Brouillon · 3 parties ajoutées» Inter 400 15/21.8 ls=0 al=L
+    FRAM 'Parties ordonnées' 16,150 358x268 iteming=8
+      FRAM 'Carte de partie' 16,150 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+        FRAM 'Numéro et continuité' 24,160.5 20x63 iteming=4
+          TEXT 'Numéro' 31,160.5 6x15 fill=#FFFFFF «1» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Ligne de continuité' 33.5,179.5 1x44 fill=#262626
+        RECT 'Miniature' 56,162 48x60 fill=IMAGE r=4
+        TEXT 'Numéro, type et aperçu' 116,163.5 194x57 fill=#FFFFFF «Partie 1 · Post
+La lumière des ruelles
+Photo · Avec légende» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Action de partie' 322,170 44x44
+          FRAM 'ellipsis' 334,182 20x20
+            VECT 'Vector' 337.3,191.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Carte de partie' 16,242 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+        FRAM 'Numéro et continuité' 24,252.5 20x63 iteming=4
+          TEXT 'Numéro' 30,252.5 8x15 fill=#FFFFFF «2» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Ligne de continuité' 33.5,271.5 1x44 fill=#262626
+        TEXT 'Numéro, type et aperçu' 56,255.5 254x57 fill=#FFFFFF «Partie 2 · Mémo
+Prendre le temps
+Partir tôt, suivre les pavés…» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Action de partie' 322,262 44x44
+          FRAM 'ellipsis' 334,274 20x20
+            VECT 'Vector' 337.3,283.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Carte de partie' 16,334 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+        FRAM 'Numéro et continuité' 24,344.5 20x63 iteming=4
+          TEXT 'Numéro' 30,344.5 8x15 fill=#FFFFFF «3» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Ligne de continuité' 33.5,363.5 1x44 fill=#262626
+        RECT 'Miniature' 56,346 48x60 fill=IMAGE r=4
+        TEXT 'Numéro, type et aperçu' 116,347.5 194x57 fill=#FFFFFF «Partie 3 · Post
+Une pause à l’atelier
+Vidéo · 00:24» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Action de partie' 322,354 44x44
+          FRAM 'ellipsis' 334,366 20x20
+            VECT 'Vector' 337.3,375.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3
+  RECT 'Fond atténué' 0,100 390x710 fill=#000000
+  FRAM 'Panneau' 0,433 390x377 fill=#111111 stroke=#262626/1 paddeft=16 paddTop=16 iteming=12
+    RECT 'Poignée du panneau' 16,449 36x4 fill=#A3A3A3 r=2
+    TEXT 'Texte' 16,465 358x29 fill=#FFFFFF «Retirer cette partie ?» Inter 600 20/29 ls=0 al=L
+    FRAM 'Carte de partie' 16,506 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+      FRAM 'Numéro et continuité' 24,516.5 20x63 iteming=4
+        TEXT 'Numéro' 30,516.5 8x15 fill=#FFFFFF «2» Inter 400 12/14.5 ls=0 al=L
+        RECT 'Ligne de continuité' 33.5,535.5 1x44 fill=#262626
+      TEXT 'Numéro, type et aperçu' 56,519.5 254x57 fill=#FFFFFF «Partie 2 · Mémo
+Prendre le temps
+Partir tôt, suivre les pavés…» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Action de partie' 322,526 44x44
+        FRAM 'ellipsis' 334,538 20x20
+          VECT 'Vector' 337.3,547.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Texte' 16,602 358x22 fill=#FFFFFF «Elle sera retirée de ce Combiné.» Inter 400 15/21.8 ls=0 al=L
+    TEXT 'Texte' 16,636 358x38 fill=#A3A3A3 «Cette action ne supprime pas le média original de votre appareil.» Inter 400 13/18.9 ls=0 al=L
+    INST 'Action principale' 16,686 358x48 fill=#EF4444 stroke=#EF4444/1 r=12 iteming=12
+      TEXT 'Libellé' 170.5,701 49x18 fill=#000000 «Retirer» Inter 600 15/18.2 ls=0 al=L
+    INST 'Action secondaire' 16,746 358x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+      TEXT 'Libellé' 166,761 58x18 fill=#FFFFFF «Annuler» Inter 600 15/18.2 ls=0 al=L

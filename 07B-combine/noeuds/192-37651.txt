@@ -1,0 +1,53 @@
+FRAM '74 — Introduction — Vue 01 — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    FRAM 'Fermer ou annuler' 8,50 86x44
+      FRAM 'x' 40,61 22x22
+        VECT 'Vector' 45.5,66.5 11x11 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#FFFFFF «Combiné» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 339,64 0x16 fill=#FFFFFF «» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x582 paddeft=16 paddTop=16 iteming=12
+    VECT 'Symbole Combiné' 16,116 24x24 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 16,152 358x62 fill=#FFFFFF «Créez votre premier Combiné» Inter 600 26/31.2 ls=0 al=L
+    TEXT 'Texte' 16,226 358x60 fill=#FFFFFF «Rassemblez plusieurs Posts et Mémos dans une seule publication pour raconter, expliquer ou» Inter 400 14/20.3 ls=0 al=L
+    FRAM 'Parties ordonnées' 16,298 358x253 iteming=8
+      FRAM 'Carte de partie' 16,298 358x79 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=8
+        FRAM 'Numéro et continuité' 24,306 20x63 iteming=4
+          TEXT 'Numéro' 31,306 6x15 fill=#FFFFFF «1» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Ligne de continuité' 33.5,325 1x44 fill=#262626
+        RECT 'Miniature' 52,315.5 40x44 fill=IMAGE r=4
+        TEXT 'Numéro, type et aperçu' 100,318.5 266x38 fill=#FFFFFF «Partie 1 · Post
+La lumière des ruelles · Photo» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Carte de partie' 16,385 358x79 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=8
+        FRAM 'Numéro et continuité' 24,393 20x63 iteming=4
+          TEXT 'Numéro' 30,393 8x15 fill=#FFFFFF «2» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Ligne de continuité' 33.5,412 1x44 fill=#262626
+        TEXT 'Numéro, type et aperçu' 52,405.5 314x38 fill=#FFFFFF «Partie 2 · Mémo
+Prendre le temps · Texte» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Carte de partie' 16,472 358x79 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=8
+        FRAM 'Numéro et continuité' 24,480 20x63 iteming=4
+          TEXT 'Numéro' 30,480 8x15 fill=#FFFFFF «3» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Ligne de continuité' 33.5,499 1x44 fill=#262626
+        RECT 'Miniature' 52,489.5 40x44 fill=IMAGE r=4
+        TEXT 'Numéro, type et aperçu' 100,492.5 266x38 fill=#FFFFFF «Partie 3 · Post
+Une pause à l’atelier · Vidéo» Inter 400 13/18.9 ls=0 al=L
+    TEXT 'Texte' 16,563 358x57 fill=#FFFFFF «Mélangez médias et textes.
+Organisez les parties dans l’ordre souhaité.
+Publiez l’ensemble» Inter 400 13/18.9 ls=0 al=L
+    TEXT 'Texte' 16,632 358x19 fill=#A3A3A3 «□  Ne plus afficher cette introduction» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Actions fixes' 0,682 390x128 fill=#000000 stroke=#262626/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,694 358x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+      TEXT 'Libellé' 129,709 132x18 fill=#000000 «Créer un Combiné» Inter 600 15/18.2 ls=0 al=L
+    INST 'Action secondaire' 16,750 358x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+      TEXT 'Libellé' 136.5,765 117x18 fill=#FFFFFF «Voir un exemple» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3

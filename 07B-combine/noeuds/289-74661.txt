@@ -1,0 +1,63 @@
+FRAM '77 — Sans titre — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1 paddeft=8 iteming=4
+    INST 'Retour' 8,50 86x44 paddeft=16
+      FRAM 'Retour' 24,50 44x44
+        FRAM 'arrow-left' 35,61 22x22
+          VECT 'Vector' 39.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#111111 «Partie Mémo» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 315.5,64 47x16 fill=#111111 «Ajouter» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu défilant' 0,100 390x638
+    FRAM 'Contenu' 0,100 390x813 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Texte' 16,116 358x19 fill=#666666 «Mémo · Brouillon sur cet appareil» Inter 400 13/18.9 ls=0 al=L
+      INST 'Champ de saisie' 16,147 358x76 iteming=8
+        TEXT 'Libellé' 16,147 172x16 fill=#111111 «Titre de la partie · Facultatif» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,171 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=12 paddTop=12 iteming=8
+          TEXT 'Texte indicatif' 28,183 334x18 fill=#111111 «Ajouter un titre…» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Compteur caractères' 16,235 358x17 fill=#666666 «0 caractères · titre facultatif» Inter 400 12/17.4 ls=0 al=L
+      FRAM 'Outils de mise en forme' 16,264 358x44 fill=#FFFFFF paddeft=8 paddTop=8
+        TEXT 'Outil' 24,278.5 28x15 fill=#111111 «Gras» Inter 600 12/14.5 ls=0 al=L
+        TEXT 'Outil' 98,278.5 43x15 fill=#111111 «Italique» Inter 600 12/14.5 ls=0 al=L
+        TEXT 'Outil' 187,278.5 46x15 fill=#111111 «Citation» Inter 600 12/14.5 ls=0 al=L
+        TEXT 'Outil' 279,278.5 29x15 fill=#111111 «Liste» Inter 600 12/14.5 ls=0 al=L
+        TEXT 'Outil' 354,278.5 12x15 fill=#111111 «—» Inter 600 12/14.5 ls=0 al=L
+      INST 'Champ de saisie' 16,320 358x156 iteming=8
+        TEXT 'Libellé' 16,320 96x16 fill=#111111 «Texte du Mémo» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,344 358x132 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=12 paddTop=12 iteming=8
+          TEXT 'Texte indicatif' 28,356 334x54 fill=#111111 «Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire » Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Compteur caractères' 16,488 358x17 fill=#666666 «108 caractères» Inter 400 12/17.4 ls=0 al=L
+      FRAM 'Options sociales' 16,517 358x174
+        FRAM 'Option' 16,517 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,529 324x34 fill=#111111 «Mentions et hashtags
+@ines.cree · #Porto» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'chevron-right' 352,535 22x22
+            VECT 'Vector' 360.7,540.5 5.5x11 stroke=#666666/1.6041666269302368
+        FRAM 'Option' 16,575 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,587 324x34 fill=#111111 «Localisation facultative
+Porto, Portugal» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'map-pin' 352,593 22x22
+            VECT 'Vector' 355.7,594.8 14.7x18.3 stroke=#111111/1.600000023841858
+        FRAM 'Option' 16,633 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,645 324x34 fill=#111111 «Assistance IA
+Confirmation avant insertion» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'sparkles' 352,651 22x22
+            VECT 'Vector' 353.8,652.8 18.3x18.3 stroke=#111111/1.600000023841858
+      TEXT 'Texte' 16,703 358x19 fill=#666666 «Aperçu du Mémo» Inter 400 13/18.9 ls=0 al=L
+      INST 'Aperçu Mémo' 16,734 358x163 fill=#FAFAFA paddeft=16 paddTop=16 iteming=12
+        TEXT 'Texte' 32,750 326x17 fill=#666666 «Partie 2 · Mémo» Inter 400 12/17.4 ls=0 al=L
+        TEXT 'Titre' 32,779 326x24 fill=#111111 «» Inter 600 20/24 ls=0 al=L
+        TEXT 'Texte' 32,815 326x66 fill=#111111 «Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire » Inter 400 15/21.8 ls=0 al=L
+  FRAM 'Actions fixes' 0,738 390x72 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,750 358x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+      TEXT 'Libellé' 136.5,765 117x18 fill=#FFFFFF «Ajouter la partie» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=3

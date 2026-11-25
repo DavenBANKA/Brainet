@@ -1,0 +1,52 @@
+FRAM '80 — Post modifié — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1 paddeft=8 iteming=4
+    FRAM 'Retour ou fermer' 8,50 86x44
+      TEXT 'Action' 29,64.5 44x15 fill=#111111 «Annuler» Inter 400 12/14.5 ls=0 al=L
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#111111 «Modifier la partie» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 304,64 70x16 fill=#111111 «Enregistrer» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu défilant' 0,100 390x638
+    FRAM 'Contenu' 0,100 390x676 paddeft=16 paddTop=16 iteming=12
+      TEXT 'Texte' 16,116 358x19 fill=#666666 «Partie 1 · Post · Modifications non enregistrées» Inter 400 13/18.9 ls=0 al=L
+      INST 'Aperçu Post' 16,147 358x200 r=8
+        RECT 'Média' 16,147 358x200 fill=IMAGE
+      INST 'Champ légende' 16,359 358x116 iteming=8
+        TEXT 'Libellé' 16,359 128x16 fill=#111111 «Légende de la partie» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,383 358x92 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=12 paddTop=12 iteming=8
+          TEXT 'Texte indicatif' 28,395 334x36 fill=#111111 «La lumière des ruelles de Porto, juste avant que la ville se réveille. @ines.cree #Porto» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Compteur caractères' 16,487 358x17 fill=#666666 «88 caractères» Inter 400 12/17.4 ls=0 al=L
+      FRAM 'Option' 16,516 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        TEXT 'Libellé et précision' 16,528 324x34 fill=#111111 «Recadrer
+Original» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'crop' 352,534 22x22
+          VECT 'Vector' 353.8,535.8 18.3x18.3 stroke=#111111/1.600000023841858
+      FRAM 'Options sociales' 16,586 358x174
+        FRAM 'Option' 16,586 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,598 324x34 fill=#111111 «Mentions et hashtags
+@ines.cree · #Porto» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'chevron-right' 352,604 22x22
+            VECT 'Vector' 360.7,609.5 5.5x11 stroke=#666666/1.6041666269302368
+        FRAM 'Option' 16,644 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,656 324x34 fill=#111111 «Localisation facultative
+Porto, Portugal» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'map-pin' 352,662 22x22
+            VECT 'Vector' 355.7,663.8 14.7x18.3 stroke=#111111/1.600000023841858
+        FRAM 'Option' 16,702 358x58 stroke=#E7E7E7/1 paddTop=12 iteming=12
+          TEXT 'Libellé et précision' 16,714 324x34 fill=#111111 «Texte alternatif
+Décrire ce média» Inter 600 15/18.2 ls=0 al=L
+          FRAM 'chevron-right' 352,720 22x22
+            VECT 'Vector' 360.7,725.5 5.5x11 stroke=#666666/1.6041666269302368
+  FRAM 'Actions fixes' 0,738 390x72 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,750 358x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+      TEXT 'Libellé' 154.5,765 81x18 fill=#FFFFFF «Enregistrer» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=3

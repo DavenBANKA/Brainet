@@ -1,0 +1,74 @@
+FRAM '85 — Préparation du Combiné — Vue 01 — C' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    FRAM 'Retour' 8,50 86x44
+      FRAM 'arrow-left' 40,61 22x22
+        VECT 'Vector' 44.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Préparation' 98,63 194x18 fill=#FFFFFF «Préparation» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Text' 339,64 0x16 fill=#FFFFFF «» Inter 400 13/15.7 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x526 paddeft=16 paddTop=8 iteming=4
+    FRAM 'Titre et progression' 16,108 358x124 iteming=4
+      TEXT 'Préparation de votre Combiné' 16,108 358x62 fill=#FFFFFF «Préparation de votre Combiné» Inter 600 26/31.2 ls=0 al=L
+      TEXT 'Vérifiez les étapes avant de publier.' 16,174 358x22 fill=#FFFFFF «Vérifiez les étapes avant de publier.» Inter 400 15/21.8 ls=0 al=L
+      FRAM 'Progression' 16,200 358x32 iteming=8
+        FRAM 'Frame' 16,200 358x16
+          TEXT 'Progression générale' 16,200 134x16 fill=#FFFFFF «Progression générale» Inter 600 13/15.7 ls=0 al=L
+          TEXT '50%' 347,200 27x16 fill=#A3A3A3 «50%» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Frame' 16,224 358x8 fill=#111111 r=999
+          RECT 'Rectangle' 16,224 174x8 fill=#FFFFFF r=999
+    FRAM 'Étapes' 16,236 358x236 iteming=4
+      FRAM 'Étape 1' 16,236 358x44 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=8 iteming=12
+        FRAM 'Frame' 28,244 28x28 fill=#FFFFFF r=14
+          TEXT '✓' 36,250 12x16 fill=#000000 «✓» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Vérification des parties' 68,250 294x16 fill=#FFFFFF «Vérification des parties» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Étape 2' 16,284 358x44 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=8 iteming=12
+        FRAM 'Frame' 28,292 28x28 fill=#FFFFFF r=14
+          TEXT '✓' 36,298 12x16 fill=#000000 «✓» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Préparation des médias' 68,298 294x16 fill=#FFFFFF «Préparation des médias» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Étape 3' 16,332 358x44 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=8 iteming=12
+        FRAM 'Frame' 28,340 28x28 fill=#FFFFFF r=14
+          TEXT '✓' 36,346 12x16 fill=#000000 «✓» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Création de la couverture' 68,346 294x16 fill=#FFFFFF «Création de la couverture» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Étape 4' 16,380 358x44 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=8 iteming=12
+        FRAM 'Frame' 28,388 28x28 fill=#FFFFFF r=14
+          TEXT '✓' 36,394 12x16 fill=#000000 «✓» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Assemblage' 68,394 294x16 fill=#FFFFFF «Assemblage» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Étape 5' 16,428 358x44 fill=#111111 stroke=#262626/1 r=8 paddeft=12 paddTop=8 iteming=12
+        FRAM 'Frame' 28,436 28x28 fill=#111111 stroke=#262626/1 r=14
+          TEXT '5' 37.5,442 9x16 fill=#FFFFFF «5» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Publication' 68,442 294x16 fill=#FFFFFF «Publication» Inter 600 13/15.7 ls=0 al=L
+    FRAM 'Partie actuelle' 16,476 358x104 iteming=4
+      TEXT 'Partie actuelle' 16,476 91x16 fill=#FFFFFF «Partie actuelle» Inter 600 13/15.7 ls=0 al=L
+      FRAM 'Carte de partie' 16,496 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=4 iteming=12
+        FRAM 'Numéro et continuité' 24,506.5 20x63 iteming=4
+          TEXT '3' 30,506.5 8x15 fill=#FFFFFF «3» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Rectangle' 33.5,525.5 1x44 fill=#262626
+        RECT 'Miniature' 56,508 48x60 fill=IMAGE r=4
+        TEXT 'Partie 3 sur 6 · Post La lumière des rue' 116,509.5 194x57 fill=#FFFFFF «Partie 3 sur 6 · Post
+La lumière des ruelles
+Photo · Avec légende» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Action de partie' 322,516 44x44
+          FRAM 'ellipsis' 334,528 20x20
+            VECT 'Vector' 337.3,537.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+    FRAM 'État' 16,584 284x35 fill=#111111 r=8 paddeft=12 paddTop=8 iteming=8
+      FRAM 'check' 28,593.5 16x16
+        VECT 'Vector' 30.7,597.5 10.7x7.3 stroke=#FFFFFF/1.600000023841858
+      TEXT '3 parties prêtes · 3 restantes à vérifie' 52,592 236x19 fill=#FFFFFF «3 parties prêtes · 3 restantes à vérifier» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Actions fixes' 0,626 390x184 fill=#000000 stroke=#262626/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,638 358x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+      TEXT 'Libellé' 158.5,653 73x18 fill=#000000 «Continuer» Inter 600 15/18.2 ls=0 al=L
+    INST 'Action secondaire' 16,694 358x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+      TEXT 'Libellé' 166,709 58x18 fill=#FFFFFF «Annuler» Inter 600 15/18.2 ls=0 al=L
+    INST 'Action secondaire' 16,750 358x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+      TEXT 'Libellé' 92.5,765 205x18 fill=#FFFFFF «Enregistrer comme brouillon» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3

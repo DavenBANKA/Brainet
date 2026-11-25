@@ -1,0 +1,55 @@
+FRAM '86 — Parties 1 et 2 — Clair' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    INST 'Retour' 8,50 86x44 paddeft=16
+      FRAM 'Retour' 24,50 44x44
+        FRAM 'arrow-left' 35,61 22x22
+          VECT 'Vector' 39.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre de l’écran' 98,63 194x18 fill=#FFFFFF «Combiné» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Action de l’en-tête' 296,50 86x44
+      TEXT 'Action' 322,64 34x16 fill=#FFFFFF «☆   …» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x605 paddeft=16 paddTop=16 iteming=12
+    TEXT 'Texte' 16,116 358x22 fill=#A3A3A3 «Partie 1 sur 6 · Post photo» Inter 400 15/21.8 ls=0 al=L
+    FRAM 'Média Post' 16,150 358x220 r=8
+      RECT 'Photographie' 16,150 358x220 fill=IMAGE
+    TEXT 'Texte' 16,382 358x66 fill=#FFFFFF «Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Des pavés, des façades, et l’en» Inter 400 15/21.8 ls=0 al=L
+    TEXT 'Texte' 16,460 358x22 fill=#A3A3A3 «Partie 2 sur 6 · Mémo» Inter 400 15/21.8 ls=0 al=L
+    TEXT 'Titre' 16,494 358x31 fill=#FFFFFF «Prendre le temps» Inter 600 26/31.2 ls=0 al=L
+    TEXT 'Texte' 16,537 358x66 fill=#FFFFFF «Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire » Inter 400 15/21.8 ls=0 al=L
+    FRAM 'Carte de partie' 16,615 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+      FRAM 'Numéro et continuité' 24,625.5 20x63 iteming=4
+        TEXT 'Numéro' 30,625.5 8x15 fill=#FFFFFF «3» Inter 400 12/14.5 ls=0 al=L
+        RECT 'Ligne de continuité' 33.5,644.5 1x44 fill=#262626
+      RECT 'Miniature' 56,627 48x60 fill=IMAGE r=4
+      TEXT 'Numéro, type et aperçu' 116,628.5 194x57 fill=#FFFFFF «Partie 3 · Post
+Une pause à l’atelier
+Vidéo · 00:24» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Action de partie' 322,635 44x44
+        FRAM 'ellipsis' 334,647 20x20
+          VECT 'Vector' 337.3,656.2 13.3x1.7 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Actions fixes' 0,705 390x105 fill=#000000 stroke=#262626/1 paddeft=16 paddTop=12 iteming=8
+    FRAM 'Progression de lecture' 16,717 358x81 iteming=8
+      TEXT 'Texte' 16,717 358x19 fill=#A3A3A3 «Partie 1 sur 6» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Segments' 16,744 358x2 iteming=4
+        RECT 'Partie' 16,744 56.3x2 fill=#FFFFFF
+        RECT 'Partie' 76.3,744 56.3x2 fill=#262626
+        RECT 'Partie' 136.7,744 56.3x2 fill=#262626
+        RECT 'Partie' 197,744 56.3x2 fill=#262626
+        RECT 'Partie' 257.3,744 56.3x2 fill=#262626
+        RECT 'Partie' 317.7,744 56.3x2 fill=#262626
+      FRAM 'Navigation de lecture' 16,754 358x44
+        FRAM 'chevron-left' 16,765 22x22
+          VECT 'Vector' 24.2,770.5 5.5x11 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Sommaire' 158.5,767 73x18 fill=#FFFFFF «Sommaire» Inter 600 15/18.2 ls=0 al=L
+        FRAM 'chevron-right' 352,765 22x22
+          VECT 'Vector' 360.7,770.5 5.5x11 stroke=#A3A3A3/1.6041666269302368
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=3

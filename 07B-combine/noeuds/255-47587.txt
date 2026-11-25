@@ -1,0 +1,58 @@
+FRAM '81 — Réorganiser les parties — Vue 04 — ' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1 paddeft=8 iteming=4
+    FRAM 'Frame' 8,50 86x44
+      TEXT 'Annuler' 27,64 48x16 fill=#FFFFFF «Annuler» Inter 400 13/15.7 ls=0 al=L
+    TEXT 'Réorganiser' 98,63 194x18 fill=#FFFFFF «Réorganiser» Inter 600 15/18.2 ls=0 al=C
+    FRAM 'Frame' 296,50 86x44
+      TEXT 'Terminer' 310.5,64 57x16 fill=#FFFFFF «Terminer» Inter 600 13/15.7 ls=0 al=L
+  FRAM 'Contenu' 0,100 390x638 paddeft=16 paddTop=16 iteming=12
+    TEXT 'Faites glisser les poignées pour choisir' 16,116 358x44 fill=#FFFFFF «Faites glisser les poignées pour choisir l’ordre des parties.» Inter 400 15/21.8 ls=0 al=L
+    TEXT '3 parties ajoutées · Contenus inchangés' 16,172 358x19 fill=#A3A3A3 «3 parties ajoutées · Contenus inchangés» Inter 400 13/18.9 ls=0 al=L
+    FRAM 'Parties ordonnées' 16,203 358x268 iteming=8
+      FRAM 'Carte de partie' 16,203 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+        FRAM 'Frame' 24,213.5 20x63 iteming=4
+          TEXT '1' 31,213.5 6x15 fill=#FFFFFF «1» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Rectangle' 33.5,232.5 1x44 fill=#262626
+        RECT 'Rectangle' 56,215 48x60 fill=IMAGE r=4
+        TEXT 'Partie 1 · Post La lumière des ruelles P' 116,216.5 194x57 fill=#FFFFFF «Partie 1 · Post
+La lumière des ruelles
+Photo · Avec légende» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Frame' 322,223 44x44
+          FRAM 'Frame' 334,235 20x20
+            VECT 'Vector' 340.7,238.3 6.7x13.3 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Carte de partie' 16,295 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+        FRAM 'Frame' 24,305.5 20x63 iteming=4
+          TEXT '2' 30,305.5 8x15 fill=#FFFFFF «2» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Rectangle' 33.5,324.5 1x44 fill=#262626
+        RECT 'Rectangle' 56,307 48x60 fill=IMAGE r=4
+        TEXT 'Partie 2 · Post Une pause à l’atelier Vi' 116,308.5 194x57 fill=#FFFFFF «Partie 2 · Post
+Une pause à l’atelier
+Vidéo · 00:24» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Frame' 322,315 44x44
+          FRAM 'Frame' 334,327 20x20
+            VECT 'Vector' 340.7,330.3 6.7x13.3 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Carte de partie' 16,387 358x84 fill=#111111 stroke=#262626/1 r=8 paddeft=8 paddTop=8 iteming=12
+        FRAM 'Frame' 24,397.5 20x63 iteming=4
+          TEXT '3' 30,397.5 8x15 fill=#FFFFFF «3» Inter 400 12/14.5 ls=0 al=L
+          RECT 'Rectangle' 33.5,416.5 1x44 fill=#262626
+        TEXT 'Partie 3 · Mémo Prendre le temps Partir ' 56,400.5 254x57 fill=#FFFFFF «Partie 3 · Mémo
+Prendre le temps
+Partir tôt, suivre les pavés…» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Frame' 322,407 44x44
+          FRAM 'Frame' 334,419 20x20
+            VECT 'Vector' 340.7,422.3 6.7x13.3 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Vous pouvez aussi déplacer une partie av' 16,483 358x19 fill=#A3A3A3 «Vous pouvez aussi déplacer une partie avec son menu.» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Actions fixes' 0,738 390x72 fill=#000000 stroke=#262626/1 paddeft=16 paddTop=12 iteming=8
+    INST 'Action principale' 16,750 358x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+      TEXT 'Libellé' 162.5,765 65x18 fill=#000000 «Terminer» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone sûre' 0,810 390x34
+    RECT 'Rectangle' 128,824.5 134x5 fill=#FFFFFF r=3

@@ -165,6 +165,29 @@ abstract final class BrainetText {
   static final legal11 = _s(11, 400, height: 1.6);
   /// 11 — Semi Bold : puces de suggestion
   static final semi11 = _s(11, 600);
+
+  // ——— Social (Figma 03A et suivantes) ———
+  /// 20 — Semi Bold : titre d'état vide / erreur (29)
+  static final titre20 = _s(20, 600, height: 1.45);
+  /// 16 — Regular : texte introductif d'une publication (24)
+  static final intro16 = _s(16, 400, height: 1.5);
+  /// 14 — Medium : nom affiché (20)
+  static final nom14 = _s(14, 500, height: 20 / 14);
+  /// 14 — Regular : éléments de menu, paragraphe centré (20,3)
+  static final menu14 = _s(14, 400, height: 1.45);
+  /// 12 — Regular : pseudo, date, liens utiles (18)
+  static final meta12 = _s(12, 400, height: 1.5);
+  /// 11 — Regular : date et traduction (18)
+  static final info11 = _s(11, 400, height: 18 / 11);
+  /// 11 — Regular / Semi Bold : onglets de la barre du bas (15,4)
+  static final onglet11 = _s(11, 400, height: 1.4);
+  static final onglet11Actif = _s(11, 600, height: 1.4);
+  /// 10 — Regular : nom sous un Moment (14)
+  static final moment10 = _s(10, 400, height: 1.4);
+  /// 10 — Semi Bold : initiales de l'avatar de 24 (14)
+  static final initiales10 = _s(10, 600, height: 1.4);
+  /// 16 — Regular : « + » du badge d'ajout de Moment
+  static final plus16 = _s(16, 400);
 }
 
 /// Mesures récurrentes du Figma (cadre iPhone 390 × 844).

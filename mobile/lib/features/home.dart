@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/session.dart';
-import '../ui/social_chrome.dart';
+import '../ui/social_kit.dart';
+import 'auth/auth_common.dart' show ouvrirDocument;
+import 'fil/fil_screen.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'media.dart';
@@ -20,85 +22,56 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int tab = 0, revision = 0;
 
-  Future<void> _showBrainetMenu(BuildContext context) async {
-    final width = MediaQuery.sizeOf(context).width;
-    final top = MediaQuery.paddingOf(context).top + 56;
-    final destination = await showMenu<int>(
-      context: context,
-      position: RelativeRect.fromLTRB(width / 2 - 90, top, width / 2 - 90, 0),
-      items: const [
-        PopupMenuItem(value: 0, child: Text('Favoris')),
-        PopupMenuItem(value: 1, child: Text('Badge Brainet')),
-      ],
-    );
-    if (!context.mounted || destination == null) return;
-    await openScreen(
-      context,
-      destination == 0 ? const FavoritesScreen() : const SettingsScreen(),
-    );
+  Future<void> _ouvrir(Widget ecran, {bool rafraichir = false}) async {
+    await openScreen(context, ecran);
+    if (rafraichir && mounted) setState(() => revision++);
   }
 
-  Future<void> _showFeedInformation(BuildContext context) async {
-    final openHelp = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('À propos de Brainet'),
-        content: const Text(
-          'Partagez vos publications, Moments, Reels et Combinés, '
-          'et créez des liens avec les personnes qui vous inspirent.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Aide'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Fermer'),
-          ),
-        ],
-      ),
-    );
-    if (openHelp == true && context.mounted) {
-      await openScreen(context, const ContactScreen());
-    }
-  }
+  Map<String, dynamic>? _brut(PublicationVue p) => p.source is Map<String, dynamic> ? p.source as Map<String, dynamic> : null;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: tab == 0
-        ? FeedHeader(
-            onCreate: () async {
-              await openScreen(context, const CreateScreen());
-              if (mounted) setState(() => revision++);
-            },
-            onBrainet: () => _showBrainetMenu(context),
-            onNotifications: () =>
-                openScreen(context, const NotificationsScreen()),
-            onSettings: () => openScreen(context, const SettingsScreen()),
-            onInformation: () => _showFeedInformation(context),
-          )
-        : null,
-    body: KeyedSubtree(
-      key: ValueKey('$tab-$revision'),
-      child: switch (tab) {
-        0 => const FeedView(moments: true),
-        1 => const ExploreScreen(),
-        2 => const ReelsScreen(),
-        3 => const MessagesScreen(),
-        _ => const ProfileScreen(embedded: true),
-      },
-    ),
-    bottomNavigationBar: SocialNavigationBar(
-      selected: SocialDestination.values[tab],
-      onSelected: (destination) => setState(() => tab = destination.index),
-      profileAvatar: Avatar(
-        name: SessionScope.of(context).name,
-        url: SessionScope.of(context).user?['avatar_url'],
-        radius: 12,
+  Widget build(BuildContext context) {
+    final s = SessionScope.of(context);
+    return Scaffold(
+      body: KeyedSubtree(
+        key: ValueKey('$tab-$revision'),
+        child: switch (tab) {
+          0 => FilScreen(
+              navigation: NavigationFil(
+                creer: (_) => _ouvrir(const CreateScreen(), rafraichir: true),
+                notifications: () => _ouvrir(const NotificationsScreen()),
+                parametres: () => _ouvrir(const SettingsScreen()),
+                favoris: () => _ouvrir(const FavoritesScreen()),
+                badge: () => _ouvrir(const SettingsScreen()),
+                aide: () => _ouvrir(const ContactScreen()),
+                regles: () => ouvrirDocument('/terms'),
+                conditions: () => ouvrirDocument('/terms'),
+                publication: (p) {
+                  final b = _brut(p);
+                  if (b != null) _ouvrir(PostScreen(post: b));
+                },
+                commentaires: (p) => _ouvrir(CommentsScreen(postId: p.id)),
+                profil: (p) {
+                  final b = _brut(p);
+                  final id = b?['author_id'] ?? (b?['author'] is Map ? b!['author']['id'] : null);
+                  if (id != null) _ouvrir(ProfileScreen(userId: '$id'));
+                },
+              ),
+            ),
+          1 => const SafeArea(bottom: false, child: ExploreScreen()),
+          2 => const SafeArea(bottom: false, child: ReelsScreen()),
+          3 => const SafeArea(bottom: false, child: MessagesScreen()),
+          _ => const SafeArea(bottom: false, child: ProfileScreen(embedded: true)),
+        },
       ),
-    ),
-  );
+      bottomNavigationBar: NavigationInferieure(
+        active: Destination.values[tab],
+        onChoisir: (d) => setState(() => tab = d.index),
+        initiales: initialesDe(s.name),
+        avatar: (s.user?['avatar_url'] as String?)?.isNotEmpty == true ? NetworkImage(s.api.mediaUrl(s.user!['avatar_url'])) : null,
+      ),
+    );
+  }
 }
 
 class ExploreScreen extends StatefulWidget {

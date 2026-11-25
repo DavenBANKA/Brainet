@@ -1,0 +1,185 @@
+// Captures 390 × 844 de la page Figma « 03A — Fil & interactions »
+// (sections 13 Fil d'actualité et 14 Menu Brainet), sombre et clair.
+// Les photos de démonstration (test/figma/fixtures/03A) sont découpées dans les
+// références Figma : dans l'application, elles viennent du serveur.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:brainet_app/core/api.dart';
+import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/fil/fil_screen.dart';
+import 'package:brainet_app/ui/icons.dart' show BrainetPicto;
+import 'package:brainet_app/ui/social_kit.dart';
+import 'package:brainet_app/ui/theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'barre_systeme.dart';
+
+class _Jetons implements TokenStore {
+  String? v;
+  @override
+  Future<String?> read() async => v;
+  @override
+  Future<void> write(String token) async {
+    v = token;
+  }
+
+  @override
+  Future<void> clear() async {
+    v = null;
+  }
+}
+
+ImageProvider _photo(String nom, bool clair) =>
+    MemoryImage(File('test/figma/fixtures/03A/${nom}_${clair ? 'clair' : 'sombre'}.png').readAsBytesSync());
+
+List<MomentApercu> momentsDemo(bool clair) => [
+      const MomentApercu(nom: 'Votre Moment', personnel: true, initiales: 'CM'),
+      MomentApercu(nom: 'claire', image: _photo('moment_claire', clair)),
+      MomentApercu(nom: 'léo', image: _photo('moment_leo', clair), vu: true),
+      MomentApercu(nom: 'inès', image: _photo('moment_ines', clair)),
+      const MomentApercu(nom: 'julie', initiales: 'CL'),
+    ];
+
+List<PublicationVue> publicationsDemo(bool clair, {bool aime = false, bool enregistre = false, bool republie = false}) => [
+      PublicationVue(
+        id: 'porto',
+        nom: 'Claire Martin',
+        pseudo: 'claire.photo',
+        date: 'Il y a 2 h',
+        dateLongue: '3 octobre',
+        avatar: _photo('avatar_claire', clair),
+        texte: 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Des pavés, des façades colorées et des fenêtres ouvertes sur la ville.',
+        media: _photo('photo_porto', clair),
+        jaime: aime ? 129 : 128,
+        commentaires: 12,
+        republications: republie ? 25 : 24,
+        aime: aime,
+        enregistre: enregistre,
+        republie: republie,
+      ),
+      PublicationVue(
+        id: 'ines',
+        nom: 'Inès Moreau',
+        pseudo: 'ines.cree',
+        date: 'Il y a 3 h',
+        dateLongue: '2 octobre',
+        avatar: _photo('moment_ines', clair),
+        mediaPleineLargeur: true,
+        jaime: 54,
+        commentaires: 3,
+        republications: 2,
+      ),
+    ];
+
+/// Écran d'accueil (fil + barre du bas) dans le cadre iPhone du Figma.
+Widget cadreFil(Session session, Widget fil, {bool clair = false}) => SessionScope(
+      session: session,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: brainetTheme(clair ? Brightness.light : Brightness.dark),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            padding: const EdgeInsets.only(top: 44, bottom: 34),
+            viewPadding: const EdgeInsets.only(top: 44, bottom: 34),
+          ),
+          child: Stack(children: [
+            child!,
+            Positioned(
+              left: 0,
+              top: 0,
+              child: IgnorePointer(child: BrainetPicto(barreSystemeFigma, couleur: clair ? const Color(0xFF111111) : null)),
+            ),
+            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Indicateur(clair)))),
+          ]),
+        ),
+        home: Scaffold(
+          body: fil,
+          bottomNavigationBar: NavigationInferieure(active: Destination.accueil, onChoisir: (_) {}, initiales: 'CM'),
+        ),
+      ),
+    );
+
+class _Indicateur extends CustomPainter {
+  _Indicateur(this.clair);
+  final bool clair;
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRRect(
+        RRect.fromRectAndRadius(const Rect.fromLTWH(128, 824.5, 134, 5), const Radius.circular(2.5)),
+        Paint()..color = clair ? const Color(0xFF111111) : const Color(0xFFFFFFFF),
+      );
+  @override
+  bool shouldRepaint(_Indicateur oldDelegate) => false;
+}
+
+FilScreen _fil(bool clair, {EtatFil etat = EtatFil.charge, SuperpositionFil sup = SuperpositionFil.aucune, ToastFil toast = ToastFil.aucun, bool aime = false, bool enregistre = false, bool republie = false}) =>
+    FilScreen(
+      etat: etat,
+      superposition: sup,
+      toast: toast,
+      republiee: 0,
+      moments: momentsDemo(clair),
+      publications: publicationsDemo(clair, aime: aime, enregistre: enregistre, republie: republie),
+    );
+
+final Map<String, (bool, FilScreen Function(bool))> etats = {
+  // 13 — Fil d'actualité
+  '91-1194': (false, (c) => _fil(c)),
+  '91-1301': (false, (c) => _fil(c, etat: EtatFil.chargement)),
+  '91-1383': (false, (c) => _fil(c, etat: EtatFil.vide)),
+  '91-1459': (false, (c) => _fil(c, etat: EtatFil.erreur)),
+  '91-1540': (false, (c) => _fil(c, sup: SuperpositionFil.creation)),
+  '91-1660': (false, (c) => _fil(c, toast: ToastFil.enregistree, enregistre: true)),
+  '97-13854': (false, (c) => _fil(c, sup: SuperpositionFil.informations)),
+  '97-14018': (false, (c) => _fil(c, sup: SuperpositionFil.republier)),
+  '97-14176': (false, (c) => _fil(c, toast: ToastFil.republiee, republie: true)),
+  '97-14361': (false, (c) => _fil(c, aime: true)),
+  '93-6276': (true, (c) => _fil(c)),
+  '97-14687': (true, (c) => _fil(c, sup: SuperpositionFil.informations)),
+  '97-14851': (true, (c) => _fil(c, sup: SuperpositionFil.republier)),
+  '97-15009': (true, (c) => _fil(c, toast: ToastFil.republiee, republie: true)),
+  '97-15194': (true, (c) => _fil(c, aime: true)),
+  // 14 — Menu Brainet
+  '91-1772': (false, (c) => _fil(c, sup: SuperpositionFil.menuBrainet)),
+  '93-6344': (true, (c) => _fil(c, sup: SuperpositionFil.menuBrainet)),
+};
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    await (FontLoader('Inter')..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+  });
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  for (final e in etats.entries) {
+    testWidgets('Figma 03A · ${e.key}', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (clair, ecran) = e.value;
+      final session = Session(
+        BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
+        tokenStore: _Jetons(),
+      )..loading = false;
+      await tester.pumpWidget(RepaintBoundary(key: const ValueKey('ecran'), child: cadreFil(session, ecran(clair), clair: clair)));
+      await tester.runAsync(() async {
+        final ctx = tester.element(find.byType(Scaffold).first);
+        await precacheImage(const AssetImage(symboleBrainet), ctx);
+        for (final w in tester.widgetList<Container>(find.byType(Container))) {
+          final d = w.decoration;
+          if (d is BoxDecoration && d.image != null) await precacheImage(d.image!.image, ctx);
+        }
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      await expectLater(find.byKey(const ValueKey('ecran')), matchesGoldenFile('goldens/03A/${e.key}.png'));
+    });
+  }
+
+}

@@ -1,0 +1,77 @@
+FRAM '100 — Personnalisé — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 218x18 fill=#111111 «Notifications» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'Enregistrer' 294,50 96x44
+      TEXT 'Action' 294,64.5 65x15 fill=#111111 «Enregistrer» Inter 600 12/14.5 ls=0 al=L
+  FRAM 'Corps · Personnalisé' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    INST 'toggle · J’aime et réactions
+Désactivées' 16,116 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Interrupteur' 16,116 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,124 302x40 fill=#111111 «J’aime et réactions
+Désactivées» Inter 400 14/20 ls=0 al=L
+        FRAM 'Piste' 330,131 44x26 fill=#111111 r=16777200 op=0.45 paddeft=3 paddTop=3
+          RECT 'Curseur' 333,134 20x20 fill=#FFFFFF r=16777200
+    INST 'toggle · Commentaires et réponses
+Désact' 16,180 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Interrupteur' 16,180 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,188 302x40 fill=#111111 «Commentaires et réponses
+Désactivées» Inter 400 14/20 ls=0 al=L
+        FRAM 'Piste' 330,195 44x26 fill=#111111 r=16777200 op=0.45 paddeft=3 paddTop=3
+          RECT 'Curseur' 333,198 20x20 fill=#FFFFFF r=16777200
+    INST 'toggle · Nouveaux abonnés
+Désactivées' 16,244 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Interrupteur' 16,244 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,252 302x40 fill=#111111 «Nouveaux abonnés
+Désactivées» Inter 400 14/20 ls=0 al=L
+        FRAM 'Piste' 330,259 44x26 fill=#111111 r=16777200 op=0.45 paddeft=3 paddTop=3
+          RECT 'Curseur' 333,262 20x20 fill=#FFFFFF r=16777200
+    INST 'toggle · Demandes d’abonnement
+Désactivé' 16,308 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Interrupteur' 16,308 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,316 302x40 fill=#111111 «Demandes d’abonnement
+Désactivées» Inter 400 14/20 ls=0 al=L
+        FRAM 'Piste' 330,323 44x26 fill=#111111 r=16777200 op=0.45 paddeft=3 paddTop=3
+          RECT 'Curseur' 333,326 20x20 fill=#FFFFFF r=16777200
+    INST 'toggle · Mentions et identifications
+Dés' 16,372 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Interrupteur' 16,372 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,380 302x40 fill=#111111 «Mentions et identifications
+Désactivées» Inter 400 14/20 ls=0 al=L
+        FRAM 'Piste' 330,387 44x26 fill=#111111 r=16777200 op=0.45 paddeft=3 paddTop=3
+          RECT 'Curseur' 333,390 20x20 fill=#FFFFFF r=16777200
+    INST 'toggle · Collaborations
+Désactivées' 16,436 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Interrupteur' 16,436 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,444 302x40 fill=#111111 «Collaborations
+Désactivées» Inter 400 14/20 ls=0 al=L
+        FRAM 'Piste' 330,451 44x26 fill=#111111 r=16777200 op=0.45 paddeft=3 paddTop=3
+          RECT 'Curseur' 333,454 20x20 fill=#FFFFFF r=16777200
+    INST 'toggle · Messages privés
+Désactivées' 16,500 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Interrupteur' 16,500 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,508 302x40 fill=#111111 «Messages privés
+Désactivées» Inter 400 14/20 ls=0 al=L
+        FRAM 'Piste' 330,515 44x26 fill=#111111 r=16777200 op=0.45 paddeft=3 paddTop=3
+          RECT 'Curseur' 333,518 20x20 fill=#FFFFFF r=16777200
+    INST 'toggle · Groupes privés
+Désactivées' 16,564 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Interrupteur' 16,564 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,572 302x40 fill=#111111 «Groupes privés
+Désactivées» Inter 400 14/20 ls=0 al=L
+        FRAM 'Piste' 330,579 44x26 fill=#111111 r=16777200 op=0.45 paddeft=3 paddTop=3
+          RECT 'Curseur' 333,582 20x20 fill=#FFFFFF r=16777200
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

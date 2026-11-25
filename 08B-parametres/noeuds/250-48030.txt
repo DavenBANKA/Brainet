@@ -1,0 +1,76 @@
+FRAM '115 — A · Succès confirmé — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Résultat du paiement» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x601 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Statut' 16,108 358x124 paddTop=16 iteming=12
+      FRAM 'badge-check' 16,124 24x24
+        VECT 'Vector' 19,127 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Message principal' 16,160 358x26 fill=#FFFFFF «Votre badge Brainet est actif» Inter 600 22/26.4 ls=0 al=L
+      TEXT 'Description' 16,198 358x18 fill=#A3A3A3 «Le paiement a été confirmé.» Inter 400 13/18 ls=0 al=L
+    INST 'Bloc de compte' 16,240 358x80 paddeft=16 paddTop=12 iteming=12
+      FRAM 'Avatar' 32,260 40x40 fill=#111111 stroke=#262626/1 r=16777200
+        TEXT 'Information' 41,272 22x16 fill=#FFFFFF «CM» Inter 500 13/15.7 ls=0 al=L
+      FRAM 'Identité' 84,259 274x42 iteming=4
+        FRAM 'Ligne nom' 84,259 274x20 iteming=6
+          TEXT 'Nom affiché' 84,259 250x20 fill=#FFFFFF «Camille Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Badge officiel' 340,260 18x18 r=9 op=0.00
+            FRAM 'Frame' 342,262 14x14
+              VECT 'Vector' 343.2,263.2 11.7x11.7 fill=#FFFFFF
+              VECT 'Vector' 346.7,267.2 4.7x3.5 stroke=#000000/1.1666666269302368
+        FRAM 'Pseudo · date' 84,283 274x18 iteming=6
+          TEXT 'Pseudo' 84,283 91x18 fill=#A3A3A3 «@camille.martin» Inter 400 12/18 ls=0 al=L
+          TEXT 'Point médian' 181,283 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,328 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,336 322x37 fill=#FFFFFF «Offre
+[OFFRE_OFFICIELLE]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,342.5 24x24
+        VECT 'Vector' 359.5,348.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,389 358x60 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'Valeurs officielles · texte lié' 16,397 322x44 iteming=4
+        FRAM 'Ligne officielle' 16,397 322x20 iteming=4
+          TEXT 'Montant payé' 16,397 91x20 fill=#FFFFFF «Montant payé» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 16,421 322x20 iteming=4
+          TEXT '[MONTANT_OFFICIEL]' 16,421 147x20 fill=#FFFFFF «[MONTANT_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+          TEXT 'Text' 167,421 0x20 fill=#FFFFFF « » Inter 400 14/20 ls=0 al=L
+          TEXT '[DEVISE]' 171,421 60x20 fill=#FFFFFF «[DEVISE]» Inter 400 14/20 ls=0 al=L
+      FRAM 'chevron-right' 350,407 24x24
+        VECT 'Vector' 359.5,413 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,457 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,465 322x37 fill=#FFFFFF «Remise utilisée
+10 % · [ID_REMISE]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,471.5 24x24
+        VECT 'Vector' 359.5,477.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,518 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,526 322x37 fill=#FFFFFF «Date de paiement
+[DATE_PAIEMENT]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,532.5 24x24
+        VECT 'Vector' 359.5,538.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,579 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,587 322x37 fill=#FFFFFF «Prochain renouvellement
+[DATE_OFFICIELLE]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,593.5 24x24
+        VECT 'Vector' 359.5,599.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,640 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,648 322x37 fill=#FFFFFF «Référence du paiement
+[RÉFÉRENCE_PAIEMENT]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,654.5 24x24
+        VECT 'Vector' 359.5,660.5 6x12 stroke=#A3A3A3/1.75
+    TEXT 'Position de lecture' 354,685 20x12 fill=#A3A3A3 «1 / 2» Inter 400 10/12.1 ls=0 al=L
+  FRAM 'Actions' 0,701 390x68 fill=#000000 paddeft=16 paddTop=8 iteming=8
+    INST 'Action' 16,709 358x52 fill=#FFFFFF stroke=#262626/1 r=8 iteming=12
+      TEXT 'Libellé' 16,727 358x16 fill=#000000 «Gérer mon abonnement» Inter 600 13/15.7 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,769 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,783.5 134x5 fill=#FFFFFF r=16777200

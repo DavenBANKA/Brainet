@@ -1,0 +1,62 @@
+FRAM '116 — Confirmation annulation renouvelle' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Gestion du badge» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Confirmation annulation renouvel' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    INST 'row · Offre mensuelle · Badge Brainet' 16,116 358x44 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,116 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,126 322x20 fill=#111111 «Offre mensuelle · Badge Brainet» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,124 24x24
+          VECT 'Vector' 359.5,130 6x12 stroke=#666666/1.75
+    FRAM 'Offre mensuelle · par mois' 16,168 358x48 iteming=8
+      TEXT 'Offre mensuelle · par mois' 16,168 358x20 fill=#666666 «Offre mensuelle · par mois» Inter 400 14/20 ls=0 al=L
+      TEXT 'PRIX_MENSUEL_OFFICIEL' 16,196 358x20 fill=#111111 «[PRIX_MENSUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Devise' 16,224 358x48 iteming=8
+      TEXT 'Devise' 16,224 358x20 fill=#666666 «Devise» Inter 400 14/20 ls=0 al=L
+      TEXT 'DEVISE' 16,252 358x20 fill=#111111 «[DEVISE]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Taxes applicables' 16,280 358x48 iteming=8
+      TEXT 'Taxes applicables' 16,280 358x20 fill=#666666 «Taxes applicables» Inter 400 14/20 ls=0 al=L
+      TEXT 'TAXES_APPLICABLES' 16,308 358x20 fill=#111111 «[TAXES_APPLICABLES]» Inter 400 14/20 ls=0 al=L
+    INST 'row · Début
+[DATE_DÉBUT]' 16,336 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,336 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,344 322x40 fill=#111111 «Début
+[DATE_DÉBUT]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,352 24x24
+          VECT 'Vector' 359.5,358 6x12 stroke=#666666/1.75
+    INST 'row · Prochaine échéance
+[DATE_OFFICIELL' 16,400 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,400 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,408 322x40 fill=#111111 «Prochaine échéance
+[DATE_OFFICIELLE]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,416 24x24
+          VECT 'Vector' 359.5,422 6x12 stroke=#666666/1.75
+    INST 'row · Moyen de paiement
+[PRESTATAIRE] · ' 16,464 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,464 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,472 322x40 fill=#111111 «Moyen de paiement
+[PRESTATAIRE] · •••• [4_DERNIERS_CHIFFRES]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,480 24x24
+          VECT 'Vector' 359.5,486 6x12 stroke=#666666/1.75
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200
+  RECT 'Fond assombri · fixe' 0,0 390x844 fill=#000000 op=0.64
+  FRAM 'Confirmation' 16,302 358x240 fill=#FFFFFF r=12 paddeft=16 paddTop=16 iteming=8
+    TEXT 'Annuler le renouvellement du badge ?' 32,318 326x56 fill=#111111 «Annuler le renouvellement du badge ?» Inter 600 18/28 ls=0 al=L
+    TEXT 'Votre badge restera actif jusqu’au [DATE' 32,382 326x40 fill=#666666 «Votre badge restera actif jusqu’au [DATE_DE_FIN], puis il sera retiré de votre profil.» Inter 400 14/20 ls=0 al=L
+    INST 'button · Conserver mon abonnement' 32,430 326x44 fill=#111111 stroke=#E7E7E7/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 44,442 302x20 fill=#FFFFFF «Conserver mon abonnement» Inter 400 14/20 ls=0 al=C
+    INST 'button · Confirmer l’annulation' 32,482 326x44 fill=#111111 stroke=#E7E7E7/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 44,494 302x20 fill=#FFFFFF «Confirmer l’annulation» Inter 400 14/20 ls=0 al=C

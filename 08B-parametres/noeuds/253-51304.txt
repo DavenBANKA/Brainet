@@ -1,0 +1,88 @@
+FRAM '101 — Compte public · Vue détaillée 1 — ' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 218x18 fill=#FFFFFF «Confidentialité» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'Enregistrer' 294,50 96x44
+  FRAM 'Corps · Compte public' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    INST 'toggle · Compte privé
+Désactivées' 16,116 358x56 fill=#000000 iteming=8
+      FRAM 'Interrupteur' 16,116 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,124 302x40 fill=#FFFFFF «Compte privé
+Désactivées» Inter 400 14/20 ls=0 al=L
+        FRAM 'Piste' 330,131 44x26 fill=#FFFFFF r=16777200 op=0.45 paddeft=3 paddTop=3
+          RECT 'Curseur' 333,134 20x20 fill=#000000 r=16777200
+    INST 'row · Qui peut vous suivre
+Tout le monde' 16,180 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,180 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,188 322x40 fill=#FFFFFF «Qui peut vous suivre
+Tout le monde» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,196 24x24
+          VECT 'Vector' 359.5,202 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Qui peut vous envoyer un message
+T' 16,244 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,244 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,252 322x40 fill=#FFFFFF «Qui peut vous envoyer un message
+Tout le monde» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,260 24x24
+          VECT 'Vector' 359.5,266 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Qui peut commenter
+Tout le monde' 16,308 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,308 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,316 322x40 fill=#FFFFFF «Qui peut commenter
+Tout le monde» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,324 24x24
+          VECT 'Vector' 359.5,330 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Qui peut répondre aux Moments
+Tout' 16,372 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,372 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,380 322x40 fill=#FFFFFF «Qui peut répondre aux Moments
+Tout le monde» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,388 24x24
+          VECT 'Vector' 359.5,394 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Qui peut vous mentionner
+Tout le m' 16,436 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,436 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,444 322x40 fill=#FFFFFF «Qui peut vous mentionner
+Tout le monde» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,452 24x24
+          VECT 'Vector' 359.5,458 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Qui peut vous identifier
+Tout le m' 16,500 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,500 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,508 322x40 fill=#FFFFFF «Qui peut vous identifier
+Tout le monde» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,516 24x24
+          VECT 'Vector' 359.5,522 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Qui peut vous inviter à collaborer' 16,564 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,564 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,572 322x40 fill=#FFFFFF «Qui peut vous inviter à collaborer
+Tout le monde» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,580 24x24
+          VECT 'Vector' 359.5,586 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Qui peut vous ajouter à un groupe ' 16,628 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,628 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,636 322x40 fill=#FFFFFF «Qui peut vous ajouter à un groupe privé
+Tout le monde» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,644 24x24
+          VECT 'Vector' 359.5,650 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Qui peut voir vos abonnés
+Tout le ' 16,692 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,692 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,700 322x40 fill=#FFFFFF «Qui peut voir vos abonnés
+Tout le monde» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,708 24x24
+          VECT 'Vector' 359.5,714 6x12 stroke=#A3A3A3/1.75
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

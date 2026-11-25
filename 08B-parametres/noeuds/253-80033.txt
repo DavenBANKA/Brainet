@@ -1,0 +1,45 @@
+FRAM '114 — Moyen de paiement absent — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Récapitulatif et paiement» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Moyen de paiement absent' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    TEXT 'Ajouter un moyen de paiement' 16,116 358x28 fill=#111111 «Ajouter un moyen de paiement» Inter 600 18/28 ls=0 al=L
+    FRAM 'Offre mensuelle · par mois' 16,152 358x48 iteming=8
+      TEXT 'Offre mensuelle · par mois' 16,152 358x20 fill=#666666 «Offre mensuelle · par mois» Inter 400 14/20 ls=0 al=L
+      TEXT 'PRIX_MENSUEL_OFFICIEL' 16,180 358x20 fill=#111111 «[PRIX_MENSUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Devise' 16,208 358x48 iteming=8
+      TEXT 'Devise' 16,208 358x20 fill=#666666 «Devise» Inter 400 14/20 ls=0 al=L
+      TEXT 'DEVISE' 16,236 358x20 fill=#111111 «[DEVISE]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Taxes applicables' 16,264 358x48 iteming=8
+      TEXT 'Taxes applicables' 16,264 358x20 fill=#666666 «Taxes applicables» Inter 400 14/20 ls=0 al=L
+      TEXT 'TAXES_APPLICABLES' 16,292 358x20 fill=#111111 «[TAXES_APPLICABLES]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Total' 16,320 358x48 iteming=8
+      TEXT 'Total' 16,320 358x20 fill=#666666 «Total» Inter 400 14/20 ls=0 al=L
+      TEXT 'MONTANT_OFFICIEL' 16,348 358x20 fill=#111111 «[MONTANT_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+    INST 'row · Composant sécurisé du prestataire
+' 16,376 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,376 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,384 322x40 fill=#111111 «Composant sécurisé du prestataire
+[COMPOSANT_PRESTATAIRE_PAIEMENT]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,392 24x24
+          VECT 'Vector' 359.5,398 6x12 stroke=#666666/1.75
+    TEXT 'En confirmant, vous acceptez les conditi' 16,440 358x40 fill=#666666 «En confirmant, vous acceptez les conditions du badge et le renouvellement indiqué.» Inter 400 14/20 ls=0 al=L
+    FRAM 'Paiement · montant lié' 16,488 358x44 iteming=4
+      INST 'button · Payer [MONTANT_OFFICIEL]' 16,488 358x44 fill=#111111 stroke=#E7E7E7/1 r=12 op=0.40 paddeft=12 iteming=12
+      FRAM 'Libellé de paiement' 16,488 358x44 iteming=4
+        TEXT 'Payer' 100.5,500 38x20 fill=#FFFFFF «Payer» Inter 400 14/20 ls=0 al=L
+        TEXT '[MONTANT_OFFICIEL]' 142.5,500 147x20 fill=#FFFFFF «[MONTANT_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

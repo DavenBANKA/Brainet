@@ -1,0 +1,64 @@
+FRAM '102 — Liste des comptes — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Comptes bloqués» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x710 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Champ de saisie' 16,108 358x88
+      INST 'Saisie' 16,108 358x76 iteming=8
+        TEXT 'Libellé' 16,108 237x16 fill=#FFFFFF «Rechercher dans les comptes bloqués» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,132 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,149 326x18 fill=#A3A3A3 «Rechercher» Inter 400 15/18.2 ls=0 al=L
+    FRAM 'Filtres' 16,204 358x48 iteming=4
+      FRAM 'Filtre' 16,204 69x44 stroke=#262626/1 paddeft=8
+        TEXT 'Libellé' 24,218.5 53x15 fill=#FFFFFF «Comptes» Inter 600 12/14.5 ls=0 al=L
+      FRAM 'Filtre' 89,204 98x44 stroke=#262626/0 paddeft=8
+        TEXT 'Libellé' 97,218.5 82x15 fill=#A3A3A3 «Conversations» Inter 400 12/14.5 ls=0 al=L
+    INST 'Bloc de compte' 16,260 358x80 paddeft=16 paddTop=12 iteming=12
+      FRAM 'Avatar' 32,280 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+      FRAM 'Identité' 84,279 274x42 iteming=4
+        FRAM 'Ligne nom' 84,279 274x20 iteming=6
+          TEXT 'Nom affiché' 84,279 274x20 fill=#FFFFFF «Claire Martin» Inter 500 14/20 ls=0 al=L
+        FRAM 'Pseudo · date' 84,303 274x18 iteming=6
+          TEXT 'Pseudo' 84,303 78x18 fill=#A3A3A3 «@claire.photo» Inter 400 12/18 ls=0 al=L
+          TEXT 'Point médian' 168,303 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,348 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,356 322x37 fill=#FFFFFF «Compte bloqué
+[DATE_BLOCAGE]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,362.5 24x24
+        VECT 'Vector' 359.5,368.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,409 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,420 322x18 fill=#FFFFFF «Débloquer @claire.photo» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,417 24x24
+        VECT 'Vector' 359.5,423 6x12 stroke=#A3A3A3/1.75
+    INST 'Bloc de compte' 16,457 358x80 paddeft=16 paddTop=12 iteming=12
+      FRAM 'Avatar' 32,477 40x40 fill=#111111 stroke=#262626/1 r=16777200
+        TEXT 'Information' 43.5,489 17x16 fill=#FFFFFF «LD» Inter 500 13/15.7 ls=0 al=L
+      FRAM 'Identité' 84,476 274x42 iteming=4
+        FRAM 'Ligne nom' 84,476 274x20 iteming=6
+          TEXT 'Nom affiché' 84,476 274x20 fill=#FFFFFF «Léo Dubois» Inter 500 14/20 ls=0 al=L
+        FRAM 'Pseudo · date' 84,500 274x18 iteming=6
+          TEXT 'Pseudo' 84,500 88x18 fill=#A3A3A3 «@leo.vagabond» Inter 400 12/18 ls=0 al=L
+          TEXT 'Point médian' 178,500 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,545 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,553 322x37 fill=#FFFFFF «Compte bloqué
+[DATE_BLOCAGE]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,559.5 24x24
+        VECT 'Vector' 359.5,565.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,606 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,617 322x18 fill=#FFFFFF «Débloquer @leo.vagabond» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,614 24x24
+        VECT 'Vector' 359.5,620 6x12 stroke=#A3A3A3/1.75
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

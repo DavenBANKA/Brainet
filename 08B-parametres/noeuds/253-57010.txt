@@ -1,0 +1,56 @@
+FRAM '111 — Présentation · Vue détaillée 1 — S' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Badge Brainet» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Présentation' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    TEXT 'Affirmez votre présence sur Brainet' 16,116 358x28 fill=#FFFFFF «Affirmez votre présence sur Brainet» Inter 600 18/28 ls=0 al=L
+    INST 'row · Camille Martin · @camille.martin
+B' 16,152 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,152 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,160 322x40 fill=#FFFFFF «Camille Martin · @camille.martin
+Badge Brainet» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,168 24x24
+          VECT 'Vector' 359.5,174 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Badge visible sur votre profil' 16,216 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,216 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,226 322x20 fill=#FFFFFF «Badge visible sur votre profil» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,224 24x24
+          VECT 'Vector' 359.5,230 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Un profil clairement identifiable' 16,268 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,268 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,278 322x20 fill=#FFFFFF «Un profil clairement identifiable» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,276 24x24
+          VECT 'Vector' 359.5,282 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Un abonnement que vous pouvez gére' 16,320 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,320 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,330 322x20 fill=#FFFFFF «Un abonnement que vous pouvez gérer» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,328 24x24
+          VECT 'Vector' 359.5,334 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Offre mensuelle · par mois' 16,372 358x48 iteming=8
+      TEXT 'Offre mensuelle · par mois' 16,372 358x20 fill=#A3A3A3 «Offre mensuelle · par mois» Inter 400 14/20 ls=0 al=L
+      TEXT 'PRIX_MENSUEL_OFFICIEL' 16,400 358x20 fill=#FFFFFF «[PRIX_MENSUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Devise' 16,428 358x48 iteming=8
+      TEXT 'Devise' 16,428 358x20 fill=#A3A3A3 «Devise» Inter 400 14/20 ls=0 al=L
+      TEXT 'DEVISE' 16,456 358x20 fill=#FFFFFF «[DEVISE]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Taxes applicables' 16,484 358x48 iteming=8
+      TEXT 'Taxes applicables' 16,484 358x20 fill=#A3A3A3 «Taxes applicables» Inter 400 14/20 ls=0 al=L
+      TEXT 'TAXES_APPLICABLES' 16,512 358x20 fill=#FFFFFF «[TAXES_APPLICABLES]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Offre annuelle · par an' 16,540 358x48 iteming=8
+      TEXT 'Offre annuelle · par an' 16,540 358x20 fill=#A3A3A3 «Offre annuelle · par an» Inter 400 14/20 ls=0 al=L
+      TEXT 'PRIX_ANNUEL_OFFICIEL' 16,568 358x20 fill=#FFFFFF «[PRIX_ANNUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+    INST 'button · Voir les offres' 16,596 358x44 fill=#FFFFFF stroke=#262626/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,608 334x20 fill=#000000 «Voir les offres» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

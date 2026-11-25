@@ -1,0 +1,60 @@
+FRAM '124 — Case cochée — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Supprimer le compte» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Case cochée' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    TEXT 'Avant de supprimer votre compte' 16,116 358x28 fill=#FFFFFF «Avant de supprimer votre compte» Inter 600 18/28 ls=0 al=L
+    INST 'row · Votre profil ne sera plus accessib' 16,152 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,152 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,162 322x20 fill=#FFFFFF «Votre profil ne sera plus accessible.» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,160 24x24
+          VECT 'Vector' 359.5,166 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Vos publications, Reels, Moments e' 16,204 358x76 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,204 358x76 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,212 322x60 fill=#FFFFFF «Vos publications, Reels, Moments et Combinés seront traités selon la politique officielle » Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,230 24x24
+          VECT 'Vector' 359.5,236 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Votre accès aux groupes privés et ' 16,288 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,288 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,296 322x40 fill=#FFFFFF «Votre accès aux groupes privés et communautés sera perdu.» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,304 24x24
+          VECT 'Vector' 359.5,310 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Badge et renouvellement
+Consultez ' 16,352 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,352 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,360 322x40 fill=#FFFFFF «Badge et renouvellement
+Consultez les conditions officielles du badge.» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,368 24x24
+          VECT 'Vector' 359.5,374 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Les remises de parrainage inutilis' 16,416 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,416 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,424 322x40 fill=#FFFFFF «Les remises de parrainage inutilisées seront perdues.» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,432 24x24
+          VECT 'Vector' 359.5,438 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Conservation des données
+Selon la ' 16,480 358x116 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,480 358x116 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,488 322x100 fill=#FFFFFF «Conservation des données
+Selon la politique officielle. Certains éléments liés à la sécuri» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,526 24x24
+          VECT 'Vector' 359.5,532 6x12 stroke=#A3A3A3/1.75
+    TEXT '[DÉLAI OFFICIEL DE SUPPRESSION OU DE RÉT' 16,604 358x40 fill=#A3A3A3 «[DÉLAI OFFICIEL DE SUPPRESSION OU DE RÉTRACTATION]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Consentement requis' 16,652 358x40 iteming=8
+      RECT 'Rectangle' 16,652 24x24 fill=#FFFFFF stroke=#262626/1
+      TEXT '✓ Je comprends les conséquences de la su' 48,652 326x40 fill=#FFFFFF «✓ Je comprends les conséquences de la suppression de mon compte.» Inter 400 14/20 ls=0 al=L
+    INST 'button · Continuer' 16,700 358x44 fill=#FFFFFF stroke=#262626/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,712 334x20 fill=#000000 «Continuer» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

@@ -1,0 +1,56 @@
+FRAM '119 — Échec · saisie conservée — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Contacter l’assistance» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Échec · saisie conservée' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    TEXT 'Votre demande n’a pas pu être envoyée.' 16,116 358x20 fill=#B42318 «Votre demande n’a pas pu être envoyée.» Inter 400 14/20 ls=0 al=L
+    INST 'row · Catégorie
+Compte · Sécurité · Publ' 16,144 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,144 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,152 322x40 fill=#111111 «Catégorie
+Badge et paiement» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,160 24x24
+          VECT 'Vector' 359.5,166 6x12 stroke=#666666/1.75
+    INST 'field · Sujet / Paiement du badge' 16,208 358x80 iteming=8
+      TEXT 'Libellé' 16,208 358x20 fill=#111111 «Sujet» Inter 400 14/20 ls=0 al=L
+      FRAM 'Zone de saisie' 16,236 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+        TEXT 'Texte indicatif' 32,252 326x20 fill=#111111 «Paiement du badge» Inter 400 14/20 ls=0 al=L
+    INST 'field · Description / Je souhaite vérifi' 16,296 358x80 iteming=8
+      TEXT 'Libellé' 16,296 358x20 fill=#111111 «Description» Inter 400 14/20 ls=0 al=L
+      FRAM 'Zone de saisie' 16,324 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+        TEXT 'Texte indicatif' 32,340 326x20 fill=#111111 «Je souhaite vérifier le statut de mon paiement.» Inter 400 14/20 ls=0 al=L
+    INST 'row · Pièces jointes
+Ajouter une pièce j' 16,384 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,384 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,392 322x40 fill=#111111 «Pièces jointes
+Ajouter une pièce jointe» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,400 24x24
+          VECT 'Vector' 359.5,406 6x12 stroke=#666666/1.75
+    INST 'field · Référence de paiement facultativ' 16,448 358x80 iteming=8
+      TEXT 'Libellé' 16,448 358x20 fill=#111111 «Référence de paiement facultative» Inter 400 14/20 ls=0 al=L
+      FRAM 'Zone de saisie' 16,476 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+        TEXT 'Texte indicatif' 32,492 326x20 fill=#111111 «[RÉFÉRENCE_PAIEMENT]» Inter 400 14/20 ls=0 al=L
+    INST 'row · Votre adresse e-mail
+camille.marti' 16,536 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,536 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,544 322x40 fill=#111111 «Votre adresse e-mail
+camille.martin@exemple.fr» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,552 24x24
+          VECT 'Vector' 359.5,558 6x12 stroke=#666666/1.75
+    TEXT 'Ne partagez pas de mot de passe ni d’inf' 16,600 358x40 fill=#666666 «Ne partagez pas de mot de passe ni d’informations bancaires.» Inter 400 14/20 ls=0 al=L
+    INST 'button · Réessayer' 16,648 358x44 fill=#111111 stroke=#E7E7E7/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,660 334x20 fill=#FFFFFF «Réessayer» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

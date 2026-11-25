@@ -1,0 +1,70 @@
+FRAM '116 — Actif · Continuation 2 — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Gestion du badge» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x710 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Ligne de paramètre' 16,108 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'circle-x' 16,116 24x24
+        VECT 'Vector' 19,119 18x18 stroke=#B42318/1.600000023841858
+      TEXT 'Libellé et information' 52,119 286x18 fill=#B42318 «Annuler le renouvellement» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,116 24x24
+        VECT 'Vector' 359.5,122 6x12 stroke=#666666/1.75
+    FRAM 'Section de réglages' 16,156 358x32
+      TEXT 'Titre de section' 16,164 73x16 fill=#666666 «Justificatifs» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,196 358x104 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'receipt' 16,236 24x24
+        VECT 'Vector' 19,239 18x18 stroke=#111111/1.600000023841858
+      FRAM 'Valeurs officielles · texte lié' 52,204 286x88 iteming=4
+        FRAM 'Ligne officielle' 52,204 286x20 iteming=4
+          TEXT 'Paiement confirmé' 52,204 125x20 fill=#111111 «Paiement confirmé» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 52,228 286x40 iteming=4
+          TEXT '[DATE_PAIEMENT] ·' 52,228 130x20 fill=#111111 «[DATE_PAIEMENT] · » Inter 400 14/20 ls=0 al=L
+          TEXT '[MONTANT_OFFICIEL]' 186,228 147x20 fill=#111111 «[MONTANT_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+          TEXT 'Text' 337,228 0x20 fill=#111111 « » Inter 400 14/20 ls=0 al=L
+          TEXT '[DEVISE]' 52,248 60x20 fill=#111111 «[DEVISE]» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 52,272 286x20 iteming=4
+          TEXT 'Remise : 10 % · [RÉFÉRENCE_PAIEMENT]' 52,272 269x20 fill=#111111 «Remise : 10 % · [RÉFÉRENCE_PAIEMENT]» Inter 400 14/20 ls=0 al=L
+      FRAM 'chevron-right' 350,236 24x24
+        VECT 'Vector' 359.5,242 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,308 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'download' 16,316 24x24
+        VECT 'Vector' 19,319 18x18 stroke=#111111/1.600000023841858
+      TEXT 'Libellé et information' 52,319 286x18 fill=#111111 «Télécharger le justificatif» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,316 24x24
+        VECT 'Vector' 359.5,322 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,356 358x104 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'receipt' 16,396 24x24
+        VECT 'Vector' 19,399 18x18 stroke=#111111/1.600000023841858
+      FRAM 'Valeurs officielles · texte lié' 52,364 286x88 iteming=4
+        FRAM 'Ligne officielle' 52,364 286x20 iteming=4
+          TEXT 'Paiement confirmé' 52,364 125x20 fill=#111111 «Paiement confirmé» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 52,388 286x40 iteming=4
+          TEXT '[DATE_PAIEMENT] ·' 52,388 130x20 fill=#111111 «[DATE_PAIEMENT] · » Inter 400 14/20 ls=0 al=L
+          TEXT '[MONTANT_OFFICIEL]' 186,388 147x20 fill=#111111 «[MONTANT_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+          TEXT 'Text' 337,388 0x20 fill=#111111 « » Inter 400 14/20 ls=0 al=L
+          TEXT '[DEVISE]' 52,408 60x20 fill=#111111 «[DEVISE]» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 52,432 286x20 iteming=4
+          TEXT 'Sans remise · [RÉFÉRENCE_PAIEMENT]' 52,432 259x20 fill=#111111 «Sans remise · [RÉFÉRENCE_PAIEMENT]» Inter 400 14/20 ls=0 al=L
+      FRAM 'chevron-right' 350,396 24x24
+        VECT 'Vector' 359.5,402 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,468 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'download' 16,476 24x24
+        VECT 'Vector' 19,479 18x18 stroke=#111111/1.600000023841858
+      TEXT 'Libellé et information' 52,479 286x18 fill=#111111 «Télécharger le justificatif» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,476 24x24
+        VECT 'Vector' 359.5,482 6x12 stroke=#666666/1.75
+    TEXT 'Position de lecture' 352,794 22x12 fill=#666666 «2 / 2» Inter 400 10/12.1 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

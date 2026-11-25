@@ -1,0 +1,97 @@
+FRAM '118 — Clavier — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Envoyer un feedback» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Clavier' 0,100 390x470 paddeft=16 paddTop=16 iteming=8
+    INST 'field · Sujet / Favoris' 16,116 358x80 iteming=8
+      TEXT 'Libellé' 16,116 358x20 fill=#111111 «Sujet» Inter 400 14/20 ls=0 al=L
+      FRAM 'Zone de saisie' 16,144 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+        TEXT 'Texte indicatif' 32,160 326x20 fill=#111111 «Favoris» Inter 400 14/20 ls=0 al=L
+    INST 'field · Description / Je souhaite retrou' 16,204 358x80 iteming=8
+      TEXT 'Libellé' 16,204 358x20 fill=#111111 «Description» Inter 400 14/20 ls=0 al=L
+      FRAM 'Zone de saisie' 16,232 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+        TEXT 'Texte indicatif' 32,238 326x40 fill=#111111 «Je souhaite retrouver plus facilement mes favoris.» Inter 400 14/20 ls=0 al=L
+    TEXT 'Ne partagez pas de mot de passe ni d’inf' 16,292 358x40 fill=#666666 «Ne partagez pas de mot de passe ni d’informations bancaires.» Inter 400 14/20 ls=0 al=L
+    INST 'button · Envoyer' 16,340 358x44 fill=#111111 stroke=#E7E7E7/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,352 334x20 fill=#FFFFFF «Envoyer» Inter 400 14/20 ls=0 al=C
+  FRAM 'Clavier AZERTY' 0,570 390x240 fill=#F3F3F3 paddeft=8 paddTop=12 iteming=8
+    FRAM 'Touches' 8,582 374x44 iteming=4
+      FRAM 'A' 8,582 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'A' 8,594 33.8x20 fill=#111111 «A» Inter 400 14/20 ls=0 al=C
+      FRAM 'Z' 45.8,582 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'Z' 45.8,594 33.8x20 fill=#111111 «Z» Inter 400 14/20 ls=0 al=C
+      FRAM 'E' 83.6,582 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'E' 83.6,594 33.8x20 fill=#111111 «E» Inter 400 14/20 ls=0 al=C
+      FRAM 'R' 121.4,582 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'R' 121.4,594 33.8x20 fill=#111111 «R» Inter 400 14/20 ls=0 al=C
+      FRAM 'T' 159.2,582 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'T' 159.2,594 33.8x20 fill=#111111 «T» Inter 400 14/20 ls=0 al=C
+      FRAM 'Y' 197,582 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'Y' 197,594 33.8x20 fill=#111111 «Y» Inter 400 14/20 ls=0 al=C
+      FRAM 'U' 234.8,582 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'U' 234.8,594 33.8x20 fill=#111111 «U» Inter 400 14/20 ls=0 al=C
+      FRAM 'I' 272.6,582 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'I' 272.6,594 33.8x20 fill=#111111 «I» Inter 400 14/20 ls=0 al=C
+      FRAM 'O' 310.4,582 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'O' 310.4,594 33.8x20 fill=#111111 «O» Inter 400 14/20 ls=0 al=C
+      FRAM 'P' 348.2,582 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'P' 348.2,594 33.8x20 fill=#111111 «P» Inter 400 14/20 ls=0 al=C
+    FRAM 'Touches' 8,634 374x44 iteming=4
+      FRAM 'Q' 8,634 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'Q' 8,646 33.8x20 fill=#111111 «Q» Inter 400 14/20 ls=0 al=C
+      FRAM 'S' 45.8,634 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'S' 45.8,646 33.8x20 fill=#111111 «S» Inter 400 14/20 ls=0 al=C
+      FRAM 'D' 83.6,634 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'D' 83.6,646 33.8x20 fill=#111111 «D» Inter 400 14/20 ls=0 al=C
+      FRAM 'F' 121.4,634 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'F' 121.4,646 33.8x20 fill=#111111 «F» Inter 400 14/20 ls=0 al=C
+      FRAM 'G' 159.2,634 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'G' 159.2,646 33.8x20 fill=#111111 «G» Inter 400 14/20 ls=0 al=C
+      FRAM 'H' 197,634 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'H' 197,646 33.8x20 fill=#111111 «H» Inter 400 14/20 ls=0 al=C
+      FRAM 'J' 234.8,634 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'J' 234.8,646 33.8x20 fill=#111111 «J» Inter 400 14/20 ls=0 al=C
+      FRAM 'K' 272.6,634 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'K' 272.6,646 33.8x20 fill=#111111 «K» Inter 400 14/20 ls=0 al=C
+      FRAM 'L' 310.4,634 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'L' 310.4,646 33.8x20 fill=#111111 «L» Inter 400 14/20 ls=0 al=C
+      FRAM 'M' 348.2,634 33.8x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'M' 348.2,646 33.8x20 fill=#111111 «M» Inter 400 14/20 ls=0 al=C
+    FRAM 'Touches' 8,686 374x44 iteming=4
+      FRAM '⇧' 8,686 43.2x44 fill=#FFFFFF r=4 iteming=8
+        TEXT '⇧' 8,698 43.2x20 fill=#111111 «⇧» Inter 400 14/20 ls=0 al=C
+      FRAM 'W' 55.2,686 43.2x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'W' 55.2,698 43.2x20 fill=#111111 «W» Inter 400 14/20 ls=0 al=C
+      FRAM 'X' 102.5,686 43.2x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'X' 102.5,698 43.2x20 fill=#111111 «X» Inter 400 14/20 ls=0 al=C
+      FRAM 'C' 149.8,686 43.2x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'C' 149.8,698 43.2x20 fill=#111111 «C» Inter 400 14/20 ls=0 al=C
+      FRAM 'V' 197,686 43.2x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'V' 197,698 43.2x20 fill=#111111 «V» Inter 400 14/20 ls=0 al=C
+      FRAM 'B' 244.2,686 43.2x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'B' 244.2,698 43.2x20 fill=#111111 «B» Inter 400 14/20 ls=0 al=C
+      FRAM 'N' 291.5,686 43.2x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'N' 291.5,698 43.2x20 fill=#111111 «N» Inter 400 14/20 ls=0 al=C
+      FRAM '⌫' 338.8,686 43.2x44 fill=#FFFFFF r=4 iteming=8
+        TEXT '⌫' 338.8,698 43.2x20 fill=#111111 «⌫» Inter 400 14/20 ls=0 al=C
+    FRAM 'Touches' 8,738 374x44 iteming=4
+      FRAM '123' 8,738 94x44 fill=#FFFFFF r=4 iteming=8
+        TEXT '123' 8,750 94x20 fill=#111111 «123» Inter 400 14/20 ls=0 al=C
+      FRAM 'espace' 106,738 178x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'espace' 106,750 178x20 fill=#111111 «espace» Inter 400 14/20 ls=0 al=C
+      FRAM 'Valider' 288,738 94x44 fill=#FFFFFF r=4 iteming=8
+        TEXT 'Valider' 288,750 94x20 fill=#111111 «Valider» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

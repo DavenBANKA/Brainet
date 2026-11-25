@@ -1,0 +1,45 @@
+FRAM '111 — Erreur — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Badge Brainet» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Erreur' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    TEXT 'Affirmez votre présence sur Brainet' 16,116 358x28 fill=#111111 «Affirmez votre présence sur Brainet» Inter 600 18/28 ls=0 al=L
+    INST 'row · Camille Martin · @camille.martin
+B' 16,152 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,152 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,160 322x40 fill=#111111 «Camille Martin · @camille.martin
+Badge Brainet» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,168 24x24
+          VECT 'Vector' 359.5,174 6x12 stroke=#666666/1.75
+    INST 'row · Badge visible sur votre profil' 16,216 358x44 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,216 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,226 322x20 fill=#111111 «Badge visible sur votre profil» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,224 24x24
+          VECT 'Vector' 359.5,230 6x12 stroke=#666666/1.75
+    INST 'row · Un profil clairement identifiable' 16,268 358x44 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,268 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,278 322x20 fill=#111111 «Un profil clairement identifiable» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,276 24x24
+          VECT 'Vector' 359.5,282 6x12 stroke=#666666/1.75
+    INST 'row · Un abonnement que vous pouvez gére' 16,320 358x44 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,320 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,330 322x20 fill=#111111 «Un abonnement que vous pouvez gérer» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,328 24x24
+          VECT 'Vector' 359.5,334 6x12 stroke=#666666/1.75
+    TEXT 'Les offres n’ont pas pu être chargées.' 16,372 358x20 fill=#B42318 «Les offres n’ont pas pu être chargées.» Inter 400 14/20 ls=0 al=L
+    INST 'button · Réessayer' 16,400 358x44 fill=#111111 stroke=#E7E7E7/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,412 334x20 fill=#FFFFFF «Réessayer» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

@@ -1,0 +1,63 @@
+FRAM '108 — Disponible — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Parrainage» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x710 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Ligne de paramètre' 16,108 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'info' 16,116 24x24
+        VECT 'Vector' 19,119 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,119 286x18 fill=#FFFFFF «Informations» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,116 24x24
+        VECT 'Vector' 359.5,122 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Statut' 16,156 358x142 paddTop=16 iteming=12
+      FRAM 'users' 16,172 24x24
+        VECT 'Vector' 19,175 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Message principal' 16,208 358x26 fill=#FFFFFF «Invitez vos proches sur Brainet» Inter 600 22/26.4 ls=0 al=L
+      TEXT 'Description' 16,246 358x36 fill=#A3A3A3 «Recevez une remise de 10 % sur le badge payant lorsqu’un filleul est validé.» Inter 400 13/18 ls=0 al=L
+    FRAM 'Champ de saisie' 16,306 358x88
+      INST 'Saisie' 16,306 358x76 iteming=8
+        TEXT 'Libellé' 16,306 134x16 fill=#FFFFFF «Votre code personnel» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,330 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,347 326x18 fill=#A3A3A3 «[CODE_PERSONNEL]» Inter 400 15/18.2 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,402 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'copy' 16,410 24x24
+        VECT 'Vector' 19,413 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,413 286x18 fill=#FFFFFF «Copier le code» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,410 24x24
+        VECT 'Vector' 359.5,416 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Champ de saisie' 16,450 358x88
+      INST 'Saisie' 16,450 358x76 iteming=8
+        TEXT 'Libellé' 16,450 125x16 fill=#FFFFFF «Votre lien personnel» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,474 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,491 326x18 fill=#A3A3A3 «[LIEN_PERSONNEL]» Inter 400 15/18.2 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,546 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'link' 16,554 24x24
+        VECT 'Vector' 19,557 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,557 286x18 fill=#FFFFFF «Copier le lien» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,554 24x24
+        VECT 'Vector' 359.5,560 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,594 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'share-2' 16,602 24x24
+        VECT 'Vector' 19,605 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,605 286x18 fill=#FFFFFF «Partager l’invitation» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,602 24x24
+        VECT 'Vector' 359.5,608 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Section de réglages' 16,642 358x32
+      TEXT 'Titre de section' 16,650 149x16 fill=#A3A3A3 «Comment ça fonctionne» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Explication' 16,682 358x48 paddTop=4
+      TEXT 'Description' 16,686 358x40 fill=#A3A3A3 «Votre proche utilise votre code ou votre lien lors de son inscription.» Inter 400 13/20 ls=0 al=L
+    TEXT 'Position de lecture' 354,794 20x12 fill=#A3A3A3 «1 / 2» Inter 400 10/12.1 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

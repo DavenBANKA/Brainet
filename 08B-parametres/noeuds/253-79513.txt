@@ -1,0 +1,46 @@
+FRAM '113 — Remise sélectionnée — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Utiliser une remise» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Remise sélectionnée' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    INST 'radio · ● Remise de 10 %' 16,116 358x40 fill=#FAFAFA iteming=8
+      FRAM 'Sélecteur unique' 16,116 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,126 322x20 fill=#111111 «● Remise de 10 %» Inter 400 14/20 ls=0 al=L
+        FRAM 'circle-check' 350,124 24x24
+          VECT 'Vector' 353,127 18x18 stroke=#111111/1.600000023841858
+    INST 'row · Remise de 10 %
+Filleul validé
+[ID_' 16,164 358x76 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,164 358x76 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,172 322x60 fill=#111111 «Remise de 10 %
+Filleul validé
+[ID_REMISE] · Expire : [DATE_EXPIRATION]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,190 24x24
+          VECT 'Vector' 359.5,196 6x12 stroke=#666666/1.75
+    INST 'radio · ○ Sans remise' 16,248 358x36 fill=#FAFAFA iteming=8
+      FRAM 'Sélecteur unique' 16,248 358x36 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,256 358x20 fill=#111111 «○ Sans remise» Inter 400 14/20 ls=0 al=L
+    TEXT 'Une seule remise peut être utilisée. Les' 16,292 358x40 fill=#666666 «Une seule remise peut être utilisée. Les remises ne sont pas cumulables.» Inter 400 14/20 ls=0 al=L
+    FRAM 'Prix original' 16,340 358x48 iteming=8
+      TEXT 'Prix original' 16,340 358x20 fill=#666666 «Prix original» Inter 400 14/20 ls=0 al=L
+      TEXT 'PRIX_MENSUEL_OFFICIEL' 16,368 358x20 fill=#111111 «[PRIX_MENSUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+    TEXT 'Remise : −10 %' 16,396 358x20 fill=#666666 «Remise : −10 %» Inter 400 14/20 ls=0 al=L
+    FRAM 'Total estimé par le service' 16,424 358x48 iteming=8
+      TEXT 'Total estimé par le service' 16,424 358x20 fill=#666666 «Total estimé par le service» Inter 400 14/20 ls=0 al=L
+      TEXT 'MONTANT_OFFICIEL' 16,452 358x20 fill=#111111 «[MONTANT_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+    INST 'button · Continuer' 16,480 358x44 fill=#111111 stroke=#E7E7E7/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,492 334x20 fill=#FFFFFF «Continuer» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

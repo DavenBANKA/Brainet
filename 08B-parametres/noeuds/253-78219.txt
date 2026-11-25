@@ -1,0 +1,62 @@
+FRAM '109 — Pagination — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Mes filleuls» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Pagination' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    INST 'row · Tous · En attente · Validés' 16,116 358x44 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,116 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,126 322x20 fill=#111111 «Tous · En attente · Validés» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,124 24x24
+          VECT 'Vector' 359.5,130 6x12 stroke=#666666/1.75
+    FRAM 'Compte avec avatar' 16,168 358x76 iteming=12
+      FRAM 'Avatar' 16,196 32x20 fill=#FFFFFF r=16
+        TEXT 'CM' 16,196 32x20 fill=#111111 «CM» Inter 400 14/20 ls=0 al=L
+      INST 'row · Claire Martin · @claire.photo
+Insc' 60,168 314x76 fill=#FAFAFA iteming=8
+        FRAM 'Ligne de paramètre' 60,168 314x76 stroke=#E7E7E7/1 paddTop=8 iteming=12
+          TEXT 'Libellé et information' 60,176 278x60 fill=#111111 «Claire Martin · @claire.photo
+Inscription : [DATE_INSCRIPTION]
+En attente · E-mail non vér» Inter 400 14/20 ls=0 al=L
+          FRAM 'chevron-right' 350,194 24x24
+            VECT 'Vector' 359.5,200 6x12 stroke=#666666/1.75
+    FRAM 'Compte avec avatar' 16,252 358x76 iteming=12
+      FRAM 'Avatar' 16,280 32x20 fill=#FFFFFF r=16
+        TEXT 'LD' 16,280 32x20 fill=#111111 «LD» Inter 400 14/20 ls=0 al=L
+      INST 'row · Léo · @leo.vagabond
+Inscription : ' 60,252 314x76 fill=#FAFAFA iteming=8
+        FRAM 'Ligne de paramètre' 60,252 314x76 stroke=#E7E7E7/1 paddTop=8 iteming=12
+          TEXT 'Libellé et information' 60,260 278x60 fill=#111111 «Léo · @leo.vagabond
+Inscription : [DATE_INSCRIPTION]
+En attente · Profil incomplet» Inter 400 14/20 ls=0 al=L
+          FRAM 'chevron-right' 350,278 24x24
+            VECT 'Vector' 359.5,284 6x12 stroke=#666666/1.75
+    FRAM 'Compte avec avatar' 16,336 358x76 iteming=12
+      FRAM 'Avatar' 16,364 32x20 fill=#FFFFFF r=16
+        TEXT 'IC' 16,364 32x20 fill=#111111 «IC» Inter 400 14/20 ls=0 al=L
+      INST 'row · Inès · @ines.crea
+Inscription : [D' 60,336 314x76 fill=#FAFAFA iteming=8
+        FRAM 'Ligne de paramètre' 60,336 314x76 stroke=#E7E7E7/1 paddTop=8 iteming=12
+          TEXT 'Libellé et information' 60,344 278x60 fill=#111111 «Inès · @ines.crea
+Inscription : [DATE_INSCRIPTION]
+Validation en cours» Inter 400 14/20 ls=0 al=L
+          FRAM 'chevron-right' 350,362 24x24
+            VECT 'Vector' 359.5,368 6x12 stroke=#666666/1.75
+    FRAM 'Chargement' 16,420 358x76 iteming=8
+      RECT 'Rectangle' 16,420 358x20 fill=#F3F3F3
+      RECT 'Rectangle' 16,448 240x20 fill=#F3F3F3
+      RECT 'Rectangle' 16,476 358x20 fill=#F3F3F3
+    TEXT 'Chargement des filleuls suivants…' 16,504 358x20 fill=#666666 «Chargement des filleuls suivants…» Inter 400 14/20 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

@@ -1,0 +1,50 @@
+FRAM '118 — Échec · saisie conservée — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Envoyer un feedback» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Échec · saisie conservée' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    TEXT 'Votre retour n’a pas pu être envoyé.' 16,116 358x20 fill=#B42318 «Votre retour n’a pas pu être envoyé.» Inter 400 14/20 ls=0 al=L
+    TEXT 'Donner votre avis' 16,144 358x28 fill=#111111 «Donner votre avis» Inter 600 18/28 ls=0 al=L
+    INST 'row · Type
+Idée ou suggestion · Problème' 16,180 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,180 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,188 322x40 fill=#111111 «Type
+Idée ou suggestion» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,196 24x24
+          VECT 'Vector' 359.5,202 6x12 stroke=#666666/1.75
+    INST 'field · Sujet / Favoris' 16,244 358x80 iteming=8
+      TEXT 'Libellé' 16,244 358x20 fill=#111111 «Sujet» Inter 400 14/20 ls=0 al=L
+      FRAM 'Zone de saisie' 16,272 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+        TEXT 'Texte indicatif' 32,288 326x20 fill=#111111 «Favoris» Inter 400 14/20 ls=0 al=L
+    INST 'field · Description / Je souhaite retrou' 16,332 358x80 iteming=8
+      TEXT 'Libellé' 16,332 358x20 fill=#111111 «Description» Inter 400 14/20 ls=0 al=L
+      FRAM 'Zone de saisie' 16,360 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+        TEXT 'Texte indicatif' 32,366 326x40 fill=#111111 «Je souhaite retrouver plus facilement mes favoris.» Inter 400 14/20 ls=0 al=L
+    INST 'row · Capture d’écran
+Ajouter une pièce ' 16,420 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,420 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,428 322x40 fill=#111111 «Capture d’écran
+Ajouter une pièce jointe» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,436 24x24
+          VECT 'Vector' 359.5,442 6x12 stroke=#666666/1.75
+    FRAM 'Consentement requis' 16,484 358x40 iteming=8
+      RECT 'Rectangle' 16,484 24x24 fill=#FFFFFF stroke=#E7E7E7/1
+      TEXT 'J’accepte de joindre les informations te' 48,484 326x40 fill=#111111 «J’accepte de joindre les informations techniques minimales.» Inter 400 14/20 ls=0 al=L
+    TEXT 'Version de l’application et appareil, un' 16,532 358x60 fill=#666666 «Version de l’application et appareil, uniquement avec votre consentement. Ces informations» Inter 400 14/20 ls=0 al=L
+    TEXT 'Ne partagez pas de mot de passe ni d’inf' 16,600 358x40 fill=#666666 «Ne partagez pas de mot de passe ni d’informations bancaires.» Inter 400 14/20 ls=0 al=L
+    INST 'button · Réessayer' 16,648 358x44 fill=#111111 stroke=#E7E7E7/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,660 334x20 fill=#FFFFFF «Réessayer» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

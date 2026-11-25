@@ -1,0 +1,50 @@
+FRAM '101 — Mots masqués — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 218x18 fill=#FFFFFF «Confidentialité» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'Enregistrer' 294,50 96x44
+  FRAM 'Corps · Mots masqués' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    TEXT 'Mots masqués' 16,116 358x28 fill=#FFFFFF «Mots masqués» Inter 600 18/28 ls=0 al=L
+    INST 'field · Ajouter un mot / [MOT_MASQUÉ]' 16,152 358x80 fill=#000000 iteming=8
+      FRAM 'Champ sensible' 16,152 358x80
+        INST 'Saisie' 16,152 358x80 iteming=8
+          TEXT 'Libellé' 16,152 358x20 fill=#FFFFFF «Ajouter un mot» Inter 400 14/20 ls=0 al=L
+          FRAM 'Zone de saisie' 16,180 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 32,196 286x20 fill=#FFFFFF «[MOT_MASQUÉ]» Inter 400 14/20 ls=0 al=L
+            FRAM 'Accessoire du champ' 326,184 44x44
+              FRAM 'eye' 338,196 20x20
+                VECT 'Vector' 339.7,200.2 16.7x11.7 stroke=#A3A3A3/1.600000023841858
+    INST 'row · Liste de mots masqués
+[MOT_MASQUÉ]' 16,240 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,240 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,248 322x40 fill=#FFFFFF «Liste de mots masqués
+[MOT_MASQUÉ]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,256 24x24
+          VECT 'Vector' 359.5,262 6x12 stroke=#A3A3A3/1.75
+    INST 'button · Ajouter' 16,304 358x44 fill=#FFFFFF stroke=#262626/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,316 334x20 fill=#000000 «Ajouter» Inter 400 14/20 ls=0 al=C
+    INST 'row · Comptes mis en sourdine' 16,356 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,356 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,366 322x20 fill=#FFFFFF «Comptes mis en sourdine» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,364 24x24
+          VECT 'Vector' 359.5,370 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Moments masqués' 16,408 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,408 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,418 322x20 fill=#FFFFFF «Moments masqués» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,416 24x24
+          VECT 'Vector' 359.5,422 6x12 stroke=#A3A3A3/1.75
+    TEXT 'Masquage des J’aime et filtres offensant' 16,460 358x40 fill=#A3A3A3 «Masquage des J’aime et filtres offensants : uniquement si pris en charge.» Inter 400 14/20 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

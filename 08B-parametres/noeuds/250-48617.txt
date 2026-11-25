@@ -1,0 +1,56 @@
+FRAM '121 — Principale — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Conditions d’utilisation» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x710 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Section de réglages' 16,108 358x32
+      TEXT 'Titre de section' 16,116 142x16 fill=#A3A3A3 «Conditions d’utilisation» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,148 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,156 322x37 fill=#FFFFFF «Entrée en vigueur
+[DATE_ENTRÉE_EN_VIGUEUR]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,162.5 24x24
+        VECT 'Vector' 359.5,168.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,209 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,217 322x37 fill=#FFFFFF «Dernière mise à jour
+[DATE_MISE_À_JOUR]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,223.5 24x24
+        VECT 'Vector' 359.5,229.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,270 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'external-link' 16,278 24x24
+        VECT 'Vector' 19,281 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,281 286x18 fill=#FFFFFF «Ouvrir dans le navigateur» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,278 24x24
+        VECT 'Vector' 359.5,284 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,318 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'share-2' 16,326 24x24
+        VECT 'Vector' 19,329 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,329 286x18 fill=#FFFFFF «Partager» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,326 24x24
+        VECT 'Vector' 359.5,332 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Section de réglages' 16,366 358x32
+      TEXT 'Titre de section' 16,374 63x16 fill=#A3A3A3 «Sommaire» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Explication' 16,406 358x28 paddTop=4
+      TEXT 'Description' 16,410 358x20 fill=#A3A3A3 «[SOMMAIRE JURIDIQUE OFFICIEL À INSÉRER]» Inter 400 13/20 ls=0 al=L
+    FRAM 'Section de réglages' 16,442 358x32
+      TEXT 'Titre de section' 16,450 110x16 fill=#A3A3A3 «Document officiel» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Explication' 16,482 358x28 paddTop=4
+      TEXT 'Description' 16,486 358x20 fill=#A3A3A3 «[CONTENU JURIDIQUE OFFICIEL À INSÉRER]» Inter 400 13/20 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,518 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,526 322x37 fill=#FFFFFF «Position de lecture
+[POSITION_LECTURE]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,532.5 24x24
+        VECT 'Vector' 359.5,538.5 6x12 stroke=#A3A3A3/1.75
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

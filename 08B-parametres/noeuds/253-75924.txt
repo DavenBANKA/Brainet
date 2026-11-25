@@ -1,0 +1,25 @@
+FRAM '105 — Tous les favoris · Continuation 3 ' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Favoris» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x710 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Mémo favori' 16,108 358x151 fill=#FFFFFF paddeft=16 paddTop=16 iteming=12
+      FRAM 'bookmark-check' 32,124 24x24
+        VECT 'Vector' 35,127 18x18 stroke=#111111/1.600000023841858
+      TEXT 'Extrait' 32,160 326x56 fill=#111111 «À Porto, prendre le temps de se perdre.» Inter 600 22/27.5 ls=0 al=L
+      TEXT 'Auteur' 32,228 124x15 fill=#666666 «Mémo · @claire.photo» Inter 400 12/14.5 ls=0 al=L
+    TEXT 'Position de lecture' 352,794 22x12 fill=#666666 «3 / 3» Inter 400 10/12.1 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

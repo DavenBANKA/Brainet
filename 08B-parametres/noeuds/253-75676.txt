@@ -1,0 +1,31 @@
+FRAM '104 — Échec — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Langue» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Échec' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    INST 'alert · La langue n’a pas pu être modifi' 16,116 358x68 fill=#FAFAFA iteming=8
+      INST 'Information' 16,116 358x68 fill=#FFFFFF stroke=#E7E7E7/1 r=8 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 32,132 18x18
+          VECT 'Vector' 33.5,133.5 15.0x15.0 stroke=#111111/1.600000023841858
+        TEXT 'Description' 62,132 296x20 fill=#111111 «La langue n’a pas pu être modifiée.» Inter 400 14/20 ls=0 al=L
+    INST 'radio · ● Français' 16,192 358x44 fill=#FAFAFA iteming=8
+      FRAM 'Sélecteur unique' 16,192 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,202 322x20 fill=#111111 «● Français» Inter 400 14/20 ls=0 al=L
+        FRAM 'circle-check' 350,200 24x24
+          VECT 'Vector' 353,203 18x18 stroke=#111111/1.600000023841858
+    INST 'button · Réessayer' 16,244 358x44 fill=#111111 stroke=#E7E7E7/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,256 334x20 fill=#FFFFFF «Réessayer» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

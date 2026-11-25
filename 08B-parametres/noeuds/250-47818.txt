@@ -1,0 +1,84 @@
+FRAM '112 — Sans choix — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Choix de l’offre» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x642 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Section de réglages' 16,108 358x32
+      TEXT 'Titre de section' 16,116 137x16 fill=#A3A3A3 «Choisissez votre offre» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Sélecteur unique' 16,148 358x60 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'Valeurs officielles · texte lié' 16,156 322x44 iteming=4
+        FRAM 'Ligne officielle' 16,156 322x20 iteming=4
+          TEXT 'Mensuelle' 16,156 68x20 fill=#FFFFFF «Mensuelle» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 16,180 322x20 iteming=4
+          TEXT '[PRIX_MENSUEL_OFFICIEL]' 16,180 181x20 fill=#FFFFFF «[PRIX_MENSUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+          TEXT 'Text' 201,180 0x20 fill=#FFFFFF « » Inter 400 14/20 ls=0 al=L
+          TEXT '[DEVISE]' 205,180 60x20 fill=#FFFFFF «[DEVISE]» Inter 400 14/20 ls=0 al=L
+          TEXT '· par mois' 269,180 69x20 fill=#FFFFFF « · par mois» Inter 400 14/20 ls=0 al=L
+      FRAM 'circle' 350,166 24x24
+        VECT 'Vector' 353,169 18x18 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Sélecteur unique' 16,216 358x60 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'Valeurs officielles · texte lié' 16,224 322x44 iteming=4
+        FRAM 'Ligne officielle' 16,224 322x20 iteming=4
+          TEXT 'Annuelle' 16,224 57x20 fill=#FFFFFF «Annuelle» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 16,248 322x20 iteming=4
+          TEXT '[PRIX_ANNUEL_OFFICIEL]' 16,248 171x20 fill=#FFFFFF «[PRIX_ANNUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+          TEXT 'Text' 191,248 0x20 fill=#FFFFFF « » Inter 400 14/20 ls=0 al=L
+          TEXT '[DEVISE]' 195,248 60x20 fill=#FFFFFF «[DEVISE]» Inter 400 14/20 ls=0 al=L
+          TEXT '· par an' 259,248 54x20 fill=#FFFFFF « · par an» Inter 400 14/20 ls=0 al=L
+      FRAM 'circle' 350,234 24x24
+        VECT 'Vector' 353,237 18x18 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Ligne de paramètre' 16,284 358x60 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'Valeurs officielles · texte lié' 16,292 322x44 iteming=4
+        FRAM 'Ligne officielle' 16,292 322x20 iteming=4
+          TEXT 'Taxes applicables' 16,292 118x20 fill=#FFFFFF «Taxes applicables» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 16,316 322x20 iteming=4
+          TEXT '[TAXES_APPLICABLES]' 16,316 153x20 fill=#FFFFFF «[TAXES_APPLICABLES]» Inter 400 14/20 ls=0 al=L
+      FRAM 'chevron-right' 350,302 24x24
+        VECT 'Vector' 359.5,308 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,352 358x60 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'Valeurs officielles · texte lié' 16,360 322x44 iteming=4
+        FRAM 'Ligne officielle' 16,360 322x20 iteming=4
+          TEXT 'Total de l’offre' 16,360 94x20 fill=#FFFFFF «Total de l’offre» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 16,384 322x20 iteming=4
+          TEXT '[PRIX_MENSUEL_OFFICIEL]' 16,384 181x20 fill=#FFFFFF «[PRIX_MENSUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+      FRAM 'chevron-right' 350,370 24x24
+        VECT 'Vector' 359.5,376 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,420 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,428 322x37 fill=#FFFFFF «Renouvellement
+[RENOUVELLEMENT_OFFICIEL]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,434.5 24x24
+        VECT 'Vector' 359.5,440.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,481 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,489 322x37 fill=#FFFFFF «Prochain renouvellement
+[DATE_OFFICIELLE]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,495.5 24x24
+        VECT 'Vector' 359.5,501.5 6x12 stroke=#A3A3A3/1.75
+    INST 'Information' 16,542 358x68 fill=#111111 stroke=#262626/1 r=8 paddeft=16 paddTop=16 iteming=12
+      FRAM 'info' 32,558 18x18
+        VECT 'Vector' 33.5,559.5 15.0x15.0 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Description' 62,558 296x36 fill=#A3A3A3 «L’annulation est soumise aux conditions officielles du badge.» Inter 400 13/18 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,618 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,629 322x18 fill=#FFFFFF «Conditions du badge» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,626 24x24
+        VECT 'Vector' 359.5,632 6x12 stroke=#A3A3A3/1.75
+    INST 'Information' 16,666 358x68 fill=#111111 stroke=#262626/1 r=8 paddeft=16 paddTop=16 iteming=12
+      FRAM 'info' 32,682 18x18
+        VECT 'Vector' 33.5,683.5 15.0x15.0 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Description' 62,682 296x18 fill=#A3A3A3 «Sélectionnez une offre pour continuer.» Inter 400 13/18 ls=0 al=L
+  FRAM 'Actions' 0,742 390x68 fill=#000000 paddeft=16 paddTop=8 iteming=8
+    INST 'Action' 16,750 358x52 fill=#FFFFFF stroke=#262626/1 r=8 op=0.35 iteming=12
+      TEXT 'Libellé' 16,768 358x16 fill=#000000 «Continuer» Inter 600 13/15.7 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

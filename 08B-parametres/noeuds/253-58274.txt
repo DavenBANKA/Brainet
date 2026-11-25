@@ -1,0 +1,32 @@
+FRAM '113 — Réservée ailleurs — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Utiliser une remise» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Réservée ailleurs' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    TEXT 'Remise déjà réservée' 16,116 358x28 fill=#FFFFFF «Remise déjà réservée» Inter 600 18/28 ls=0 al=L
+    INST 'row · Remise de 10 %
+[ID_REMISE] · [RÉFÉ' 16,152 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,152 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,160 322x40 fill=#FFFFFF «Remise de 10 %
+[ID_REMISE] · [RÉFÉRENCE_PAIEMENT]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,168 24x24
+          VECT 'Vector' 359.5,174 6x12 stroke=#A3A3A3/1.75
+    TEXT 'La remise reste réservée, elle n’est pas' 16,216 358x20 fill=#A3A3A3 «La remise reste réservée, elle n’est pas utilisée.» Inter 400 14/20 ls=0 al=L
+    INST 'button · Reprendre le paiement' 16,244 358x44 fill=#FFFFFF stroke=#262626/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,256 334x20 fill=#000000 «Reprendre le paiement» Inter 400 14/20 ls=0 al=C
+    INST 'button · Continuer sans remise' 16,296 358x44 fill=#FFFFFF stroke=#262626/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,308 334x20 fill=#000000 «Continuer sans remise» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

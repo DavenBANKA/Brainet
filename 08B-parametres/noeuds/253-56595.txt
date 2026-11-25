@@ -1,0 +1,35 @@
+FRAM '110 — Disponible — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Mes remises» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Disponible' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    INST 'discount · 10 % sur le badge Brainet / D' 16,116 390x244 fill=#000000 paddeft=16 paddTop=16 iteming=8
+      FRAM 'Section de réglages' 32,132 358x28
+        TEXT 'Titre de section' 32,132 358x20 fill=#FFFFFF «10 % sur le badge Brainet» Inter 400 14/20 ls=0 al=L
+      FRAM 'Ligne de paramètre' 32,168 358x116 stroke=#262626/1 paddTop=8 iteming=12
+        FRAM 'ticket-percent' 32,214 24x24
+          VECT 'Vector' 35,217 18x18 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et information' 68,176 286x100 fill=#FFFFFF «Disponible
+[ID_REMISE]
+Filleul validé
+Obtenue : [DATE_OBTENTION]
+Expire : [DATE_EXPIRATION» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 366,214 24x24
+          VECT 'Vector' 375.5,220 6x12 stroke=#A3A3A3/1.75
+      INST 'Action' 32,292 358x52 fill=#FFFFFF stroke=#262626/1 r=8 iteming=12
+        TEXT 'Libellé' 32,308 358x20 fill=#000000 «Utiliser pour le badge» Inter 400 14/20 ls=0 al=C
+    TEXT 'Les remises de parrainage ne sont pas cu' 16,368 358x60 fill=#A3A3A3 «Les remises de parrainage ne sont pas cumulables. Une seule remise de 10 % peut être appli» Inter 400 14/20 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

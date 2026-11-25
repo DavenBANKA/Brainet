@@ -1,0 +1,60 @@
+FRAM '120 — Principal — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «À propos» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x710 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Logo Brainet' 16,108 358x104 fill=#000000
+      RECT 'Symbole Brainet' 163,128 64x64 fill=IMAGE r=8
+    FRAM 'Section de réglages' 16,220 358x32
+      TEXT 'Titre de section' 16,228 45x16 fill=#A3A3A3 «Brainet» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Explication' 16,260 358x68 paddTop=4
+      TEXT 'Description' 16,264 358x60 fill=#A3A3A3 «Un réseau social pour partager vos publications, vos Reels et vos Combinés, et échanger av» Inter 400 13/20 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,336 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,344 322x37 fill=#FFFFFF «Version
+[VERSION_APPLICATION]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,350.5 24x24
+        VECT 'Vector' 359.5,356.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Explication' 16,397 358x28 paddTop=4
+      TEXT 'Description' 16,401 358x20 fill=#A3A3A3 «[NUMÉRO_VERSION]» Inter 400 13/20 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,433 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'external-link' 16,447.5 24x24
+        VECT 'Vector' 19,450.5 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,441 286x37 fill=#FFFFFF «Site officiel
+[SITE_OFFICIEL]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,447.5 24x24
+        VECT 'Vector' 359.5,453.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,494 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,505 322x18 fill=#FFFFFF «Centre d’aide» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,502 24x24
+        VECT 'Vector' 359.5,508 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,542 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,553 322x18 fill=#FFFFFF «Règles de la communauté» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,550 24x24
+        VECT 'Vector' 359.5,556 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,590 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,601 322x18 fill=#FFFFFF «Conditions d’utilisation» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,598 24x24
+        VECT 'Vector' 359.5,604 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,638 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,649 322x18 fill=#FFFFFF «Politique de confidentialité» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,646 24x24
+        VECT 'Vector' 359.5,652 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,686 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,694 322x37 fill=#FFFFFF «Licences
+Selon les exigences applicables» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,700.5 24x24
+        VECT 'Vector' 359.5,706.5 6x12 stroke=#A3A3A3/1.75
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

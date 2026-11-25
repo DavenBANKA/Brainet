@@ -1,0 +1,28 @@
+FRAM '124 — Badge actif · Suite — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Supprimer le compte» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Badge actif · Suite' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    INST 'button · Gérer le renouvellement du badg' 16,116 358x44 fill=#FFFFFF stroke=#262626/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,128 334x20 fill=#000000 «Gérer le renouvellement du badge» Inter 400 14/20 ls=0 al=C
+    INST 'button · Contacter l’assistance' 16,168 358x44 fill=#FFFFFF stroke=#262626/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,180 334x20 fill=#000000 «Contacter l’assistance» Inter 400 14/20 ls=0 al=C
+    FRAM 'Consentement requis' 16,220 358x40 iteming=8
+      RECT 'Rectangle' 16,220 24x24 fill=#111111 stroke=#262626/1
+      TEXT 'Je comprends les conséquences de la supp' 48,220 326x40 fill=#FFFFFF «Je comprends les conséquences de la suppression de mon compte.» Inter 400 14/20 ls=0 al=L
+    INST 'button · Continuer' 16,268 358x44 fill=#FFFFFF stroke=#262626/1 r=12 op=0.40 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,280 334x20 fill=#000000 «Continuer» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

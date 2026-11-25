@@ -1,0 +1,67 @@
+FRAM '98 — E-mail vérifié — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Informations personnelles» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x710 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Section de réglages' 16,108 358x32
+      TEXT 'Titre de section' 16,116 143x16 fill=#A3A3A3 «Informations publiques» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,148 358x71 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'user-round' 16,171.5 24x24
+        VECT 'Vector' 19,174.5 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,156 286x55 fill=#FFFFFF «Camille Martin
+@camille.martin
+Modifier le profil → écran 93» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,171.5 24x24
+        VECT 'Vector' 359.5,177.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Section de réglages' 16,227 358x32
+      TEXT 'Titre de section' 16,235 128x16 fill=#A3A3A3 «Informations privées» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,267 358x71 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'mail-check' 16,290.5 24x24
+        VECT 'Vector' 19,293.5 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,275 286x55 fill=#FFFFFF «Adresse e-mail
+camille.martin@exemple.fr
+Vérifiée» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,290.5 24x24
+        VECT 'Vector' 359.5,296.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,346 358x40 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,357 322x18 fill=#FFFFFF «Modifier l’adresse e-mail» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,354 24x24
+        VECT 'Vector' 359.5,360 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,394 358x71 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'calendar' 16,417.5 24x24
+        VECT 'Vector' 19,420.5 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,402 286x55 fill=#FFFFFF «Date de naissance
+[DATE_DE_NAISSANCE]
+Modification soumise aux restrictions officielles» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,417.5 24x24
+        VECT 'Vector' 359.5,423.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,473 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      FRAM 'map-pin' 16,487.5 24x24
+        VECT 'Vector' 19,490.5 18x18 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Libellé et information' 52,481 286x37 fill=#FFFFFF «Pays / région
+[PAYS_RÉGION]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,487.5 24x24
+        VECT 'Vector' 359.5,493.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,534 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,542 322x37 fill=#FFFFFF «Création du compte
+[DATE_CRÉATION]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,548.5 24x24
+        VECT 'Vector' 359.5,554.5 6x12 stroke=#A3A3A3/1.75
+    INST 'Information' 16,595 358x68 fill=#111111 stroke=#262626/1 r=8 paddeft=16 paddTop=16 iteming=12
+      FRAM 'info' 32,611 18x18
+        VECT 'Vector' 33.5,612.5 15.0x15.0 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Description' 62,611 296x36 fill=#A3A3A3 «Certaines modifications peuvent nécessiter une nouvelle vérification.» Inter 400 13/18 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

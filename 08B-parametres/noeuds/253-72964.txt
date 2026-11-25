@@ -1,0 +1,52 @@
+FRAM '99 — Mot de passe actuel incorrect — Cla' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Sécurité» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Mot de passe actuel incorrect' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    INST 'field · Mot de passe actuel / ••••••••••' 16,116 358x80 fill=#FAFAFA iteming=8
+      FRAM 'Champ sensible' 16,116 358x80
+        INST 'Saisie' 16,116 358x80 iteming=8
+          TEXT 'Libellé' 16,116 358x20 fill=#111111 «Mot de passe actuel» Inter 400 14/20 ls=0 al=L
+          FRAM 'Zone de saisie' 16,144 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 32,160 286x20 fill=#111111 «••••••••••» Inter 400 14/20 ls=0 al=L
+            FRAM 'Accessoire du champ' 326,148 44x44
+              FRAM 'eye' 338,160 20x20
+                VECT 'Vector' 339.7,164.2 16.7x11.7 stroke=#666666/1.600000023841858
+    INST 'field · Nouveau mot de passe / •••••••••' 16,204 358x80 fill=#FAFAFA iteming=8
+      FRAM 'Champ sensible' 16,204 358x80
+        INST 'Saisie' 16,204 358x80 iteming=8
+          TEXT 'Libellé' 16,204 358x20 fill=#111111 «Nouveau mot de passe» Inter 400 14/20 ls=0 al=L
+          FRAM 'Zone de saisie' 16,232 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 32,248 286x20 fill=#111111 «••••••••••» Inter 400 14/20 ls=0 al=L
+            FRAM 'Accessoire du champ' 326,236 44x44
+              FRAM 'eye' 338,248 20x20
+                VECT 'Vector' 339.7,252.2 16.7x11.7 stroke=#666666/1.600000023841858
+    INST 'field · Confirmer le nouveau mot de pass' 16,292 358x80 fill=#FAFAFA iteming=8
+      FRAM 'Champ sensible' 16,292 358x80
+        INST 'Saisie' 16,292 358x80 iteming=8
+          TEXT 'Libellé' 16,292 358x20 fill=#111111 «Confirmer le nouveau mot de passe» Inter 400 14/20 ls=0 al=L
+          FRAM 'Zone de saisie' 16,320 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 32,336 286x20 fill=#111111 «••••••••••» Inter 400 14/20 ls=0 al=L
+            FRAM 'Accessoire du champ' 326,324 44x44
+              FRAM 'eye' 338,336 20x20
+                VECT 'Vector' 339.7,340.2 16.7x11.7 stroke=#666666/1.600000023841858
+    TEXT 'Afficher / masquer : aucun mot de passe ' 16,380 358x40 fill=#666666 «Afficher / masquer : aucun mot de passe n’est révélé ici.» Inter 400 14/20 ls=0 al=L
+    TEXT 'Critères : [CRITÈRES_OFFICIELS_DU_MOT_DE' 16,428 358x40 fill=#666666 «Critères : [CRITÈRES_OFFICIELS_DU_MOT_DE_PASSE]
+Robustesse : [ÉVALUATION_OFFICIELLE]» Inter 400 14/20 ls=0 al=L
+    TEXT 'Le mot de passe actuel est incorrect.' 16,476 358x20 fill=#B42318 «Le mot de passe actuel est incorrect.» Inter 400 14/20 ls=0 al=L
+    INST 'button · Réessayer' 16,504 358x44 fill=#111111 stroke=#E7E7E7/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,516 334x20 fill=#FFFFFF «Réessayer» Inter 400 14/20 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

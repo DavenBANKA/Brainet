@@ -1,0 +1,64 @@
+FRAM '100 — Tout activé · Proposition — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 218x18 fill=#111111 «Notifications» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'Enregistrer' 294,50 96x44
+      TEXT 'Action' 294,64.5 65x15 fill=#111111 «Enregistrer» Inter 600 12/14.5 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x710 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Interrupteur' 16,108 358x42 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,120 302x18 fill=#111111 «Autoriser les notifications» Inter 400 14/18 ls=0 al=L
+      FRAM 'Piste' 330,116 44x26 fill=#111111 r=16777200 paddeft=3 paddTop=3
+        RECT 'Curseur' 351,119 20x20 fill=#FFFFFF r=16777200
+    FRAM 'Section de réglages' 16,158 358x32
+      TEXT 'Titre de section' 16,166 69x16 fill=#666666 «Catégories» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Interrupteur' 16,198 358x42 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,210 302x18 fill=#111111 «J’aime et réactions» Inter 400 14/18 ls=0 al=L
+      FRAM 'Piste' 330,206 44x26 fill=#111111 r=16777200 paddeft=3 paddTop=3
+        RECT 'Curseur' 351,209 20x20 fill=#FFFFFF r=16777200
+    FRAM 'Interrupteur' 16,248 358x42 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,260 302x18 fill=#111111 «Commentaires et réponses» Inter 400 14/18 ls=0 al=L
+      FRAM 'Piste' 330,256 44x26 fill=#111111 r=16777200 paddeft=3 paddTop=3
+        RECT 'Curseur' 351,259 20x20 fill=#FFFFFF r=16777200
+    FRAM 'Interrupteur' 16,298 358x42 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,310 302x18 fill=#111111 «Nouveaux abonnés» Inter 400 14/18 ls=0 al=L
+      FRAM 'Piste' 330,306 44x26 fill=#111111 r=16777200 paddeft=3 paddTop=3
+        RECT 'Curseur' 351,309 20x20 fill=#FFFFFF r=16777200
+    FRAM 'Interrupteur' 16,348 358x42 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,360 302x18 fill=#111111 «Demandes de suivi» Inter 400 14/18 ls=0 al=L
+      FRAM 'Piste' 330,356 44x26 fill=#111111 r=16777200 paddeft=3 paddTop=3
+        RECT 'Curseur' 351,359 20x20 fill=#FFFFFF r=16777200
+    FRAM 'Interrupteur' 16,398 358x42 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,410 302x18 fill=#111111 «Mentions et identifications» Inter 400 14/18 ls=0 al=L
+      FRAM 'Piste' 330,406 44x26 fill=#111111 r=16777200 paddeft=3 paddTop=3
+        RECT 'Curseur' 351,409 20x20 fill=#FFFFFF r=16777200
+    FRAM 'Interrupteur' 16,448 358x42 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,460 302x18 fill=#111111 «Collaborations» Inter 400 14/18 ls=0 al=L
+      FRAM 'Piste' 330,456 44x26 fill=#111111 r=16777200 paddeft=3 paddTop=3
+        RECT 'Curseur' 351,459 20x20 fill=#FFFFFF r=16777200
+    FRAM 'Interrupteur' 16,498 358x42 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,510 302x18 fill=#111111 «Messages privés» Inter 400 14/18 ls=0 al=L
+      FRAM 'Piste' 330,506 44x26 fill=#111111 r=16777200 paddeft=3 paddTop=3
+        RECT 'Curseur' 351,509 20x20 fill=#FFFFFF r=16777200
+    FRAM 'Interrupteur' 16,548 358x42 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,560 302x18 fill=#111111 «Groupes privés» Inter 400 14/18 ls=0 al=L
+      FRAM 'Piste' 330,556 44x26 fill=#111111 r=16777200 paddeft=3 paddTop=3
+        RECT 'Curseur' 351,559 20x20 fill=#FFFFFF r=16777200
+    FRAM 'Interrupteur' 16,598 358x42 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,610 302x18 fill=#111111 «Communautés» Inter 400 14/18 ls=0 al=L
+      FRAM 'Piste' 330,606 44x26 fill=#111111 r=16777200 paddeft=3 paddTop=3
+        RECT 'Curseur' 351,609 20x20 fill=#FFFFFF r=16777200
+    TEXT 'Position de lecture' 354,794 20x12 fill=#666666 «1 / 2» Inter 400 10/12.1 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

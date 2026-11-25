@@ -1,0 +1,62 @@
+FRAM '125 — A · Mot de passe · Clavier — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Suppression du compte» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x268 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Section de réglages' 16,108 358x32
+      TEXT 'Titre de section' 16,116 151x16 fill=#666666 «Confirmez votre identité» Inter 500 13/15.7 ls=0 al=L
+    INST 'Information' 16,148 358x68 fill=#FFFFFF stroke=#E7E7E7/1 r=8 paddeft=16 paddTop=16 iteming=12
+      FRAM 'info' 32,164 18x18
+        VECT 'Vector' 33.5,165.5 15.0x15.0 stroke=#111111/1.600000023841858
+      TEXT 'Description' 62,164 296x36 fill=#666666 «Vérifiez votre identité avant de poursuivre la suppression du compte.» Inter 400 13/18 ls=0 al=L
+    FRAM 'Champ sensible' 16,224 358x88
+      INST 'Saisie' 16,224 358x76 iteming=8
+        TEXT 'Libellé' 16,224 126x16 fill=#111111 «Mot de passe actuel» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,248 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,265 286x18 fill=#666666 «••••••••••» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Accessoire du champ' 326,252 44x44
+            FRAM 'eye' 338,264 20x20
+              VECT 'Vector' 339.7,268.2 16.7x11.7 stroke=#666666/1.600000023841858
+    FRAM 'Ligne de paramètre' 16,320 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,331 322x18 fill=#111111 «Mot de passe oublié ?» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,328 24x24
+        VECT 'Vector' 359.5,334 6x12 stroke=#666666/1.75
+  FRAM 'Actions' 0,368 390x68 fill=#FAFAFA paddeft=16 paddTop=8 iteming=8
+    INST 'Action' 16,376 358x52 fill=#111111 stroke=#E7E7E7/1 r=8 iteming=12
+      TEXT 'Libellé' 16,394 358x16 fill=#FFFFFF «Vérifier mon identité» Inter 600 13/15.7 ls=0 al=C
+  FRAM 'Clavier français' 0,436 390x260 fill=#F3F3F3 paddeft=4 paddTop=12 iteming=8
+    FRAM 'Rangée' 4,448 382x44
+      VECT 'Touches' 4,448 382x44 fill=#FFFFFF
+      TEXT 'Caractères' 4,460.5 382x19 fill=#111111 «A Z E R T Y U I O P» Inter 400 16/19.4 ls=0 al=C
+    FRAM 'Rangée' 4,500 382x44
+      VECT 'Touches' 4,500 382x44 fill=#FFFFFF
+      TEXT 'Caractères' 4,512.5 382x19 fill=#111111 «Q S D F G H J K L M» Inter 400 16/19.4 ls=0 al=C
+    FRAM 'Rangée' 4,552 382x44
+      VECT 'Touches' 4,552 382x44 fill=#FFFFFF
+      TEXT 'Caractères' 4,564.5 382x19 fill=#111111 «⇧ W X C V B N ⌫» Inter 400 16/19.4 ls=0 al=C
+    FRAM 'Commandes' 4,604 382x44 iteming=4
+      FRAM 'Chiffres' 4,604 60x44 fill=#FFFFFF r=4
+        TEXT 'Libellé' 23.5,618.5 21x15 fill=#111111 «123» Inter 400 12/14.5 ls=0 al=L
+      FRAM 'Espace' 68,604 226x44 fill=#FFFFFF r=4
+        TEXT 'Libellé' 160,618.5 42x15 fill=#111111 «espace» Inter 400 12/14.5 ls=0 al=L
+      FRAM 'Valider' 298,604 88x44 fill=#111111 r=4
+        TEXT 'Libellé' 322.5,618.5 39x15 fill=#FFFFFF «Valider» Inter 400 12/14.5 ls=0 al=L
+    FRAM 'Dictée' 4,656 382x32 paddeft=16
+      FRAM 'globe' 20,656 24x24
+        VECT 'Vector' 23,659 18x18 stroke=#111111/1.600000023841858
+      FRAM 'mic' 346,656 24x24
+        VECT 'Vector' 349,659 18x18 stroke=#111111/1.600000023841858
+  FRAM 'Zone de sécurité' 0,696 390x34 fill=#F3F3F3
+    RECT 'Indicateur d’accueil' 128,710.5 134x5 fill=#111111 r=16777200

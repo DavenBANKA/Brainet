@@ -1,0 +1,87 @@
+FRAM '111 — Présentation · Vue principale — Cl' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Badge Brainet» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x631 paddeft=16 paddTop=8 iteming=8
+    INST 'Bloc de compte' 16,108 358x80 paddeft=16 paddTop=12 iteming=12
+      FRAM 'Avatar' 32,128 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+        TEXT 'Information' 41,140 22x16 fill=#111111 «CM» Inter 500 13/15.7 ls=0 al=L
+      FRAM 'Identité' 84,127 274x42 iteming=4
+        FRAM 'Ligne nom' 84,127 274x20 iteming=6
+          TEXT 'Nom affiché' 84,127 250x20 fill=#111111 «Camille Martin» Inter 500 14/20 ls=0 al=L
+          FRAM 'Badge officiel' 340,128 18x18 r=9 op=0.00
+            FRAM 'Frame' 342,130 14x14
+              VECT 'Vector' 343.2,131.2 11.7x11.7 fill=#111111
+              VECT 'Vector' 346.7,135.2 4.7x3.5 stroke=#FFFFFF/1.1666666269302368
+        FRAM 'Pseudo · date' 84,151 274x18 iteming=6
+          TEXT 'Pseudo' 84,151 91x18 fill=#666666 «@camille.martin» Inter 400 12/18 ls=0 al=L
+          TEXT 'Point médian' 181,151 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+    FRAM 'Statut' 16,196 358x120 paddTop=16 iteming=12
+      FRAM 'badge-check' 16,212 24x24
+        VECT 'Vector' 19,215 18x18 stroke=#111111/1.600000023841858
+      TEXT 'Message principal' 16,248 358x52 fill=#111111 «Affirmez votre présence sur Brainet» Inter 600 22/26.4 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,324 358x53 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'badge-check' 16,338.5 24x24
+        VECT 'Vector' 19,341.5 18x18 stroke=#111111/1.600000023841858
+      TEXT 'Libellé et information' 52,332 286x37 fill=#111111 «Un badge visible
+Près de votre nom sur votre profil.» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,338.5 24x24
+        VECT 'Vector' 359.5,344.5 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,385 358x53 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'user-round' 16,399.5 24x24
+        VECT 'Vector' 19,402.5 18x18 stroke=#111111/1.600000023841858
+      TEXT 'Libellé et information' 52,393 286x37 fill=#111111 «Une identification plus claire
+Votre profil est plus facile à reconnaître.» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,399.5 24x24
+        VECT 'Vector' 359.5,405.5 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,446 358x53 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'receipt' 16,460.5 24x24
+        VECT 'Vector' 19,463.5 18x18 stroke=#111111/1.600000023841858
+      TEXT 'Libellé et information' 52,454 286x37 fill=#111111 «Gestion de votre abonnement
+Retrouvez votre offre et vos justificatifs.» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,460.5 24x24
+        VECT 'Vector' 359.5,466.5 6x12 stroke=#666666/1.75
+    FRAM 'Section de réglages' 16,507 358x32
+      TEXT 'Titre de section' 16,515 103x16 fill=#666666 «Offres officielles» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,547 358x84 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'Valeurs officielles · texte lié' 16,555 322x68 iteming=4
+        FRAM 'Ligne officielle' 16,555 322x20 iteming=4
+          TEXT 'Mensuelle' 16,555 68x20 fill=#111111 «Mensuelle» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 16,579 322x20 iteming=4
+          TEXT '[PRIX_MENSUEL_OFFICIEL]' 16,579 181x20 fill=#111111 «[PRIX_MENSUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+          TEXT 'Text' 201,579 0x20 fill=#111111 « » Inter 400 14/20 ls=0 al=L
+          TEXT '[DEVISE]' 205,579 60x20 fill=#111111 «[DEVISE]» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 16,603 322x20 iteming=4
+          TEXT 'Par mois' 16,603 58x20 fill=#111111 «Par mois» Inter 400 14/20 ls=0 al=L
+      FRAM 'chevron-right' 350,577 24x24
+        VECT 'Vector' 359.5,583 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,639 358x84 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'Valeurs officielles · texte lié' 16,647 322x68 iteming=4
+        FRAM 'Ligne officielle' 16,647 322x20 iteming=4
+          TEXT 'Annuelle' 16,647 57x20 fill=#111111 «Annuelle» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 16,671 322x20 iteming=4
+          TEXT '[PRIX_ANNUEL_OFFICIEL]' 16,671 171x20 fill=#111111 «[PRIX_ANNUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+          TEXT 'Text' 191,671 0x20 fill=#111111 « » Inter 400 14/20 ls=0 al=L
+          TEXT '[DEVISE]' 195,671 60x20 fill=#111111 «[DEVISE]» Inter 400 14/20 ls=0 al=L
+        FRAM 'Ligne officielle' 16,695 322x20 iteming=4
+          TEXT 'Par an' 16,695 42x20 fill=#111111 «Par an» Inter 400 14/20 ls=0 al=L
+      FRAM 'chevron-right' 350,669 24x24
+        VECT 'Vector' 359.5,675 6x12 stroke=#666666/1.75
+    TEXT 'Position de lecture' 354,715 20x12 fill=#666666 «1 / 2» Inter 400 10/12.1 ls=0 al=L
+  FRAM 'Actions' 0,731 390x68 fill=#FAFAFA paddeft=16 paddTop=8 iteming=8
+    INST 'Action' 16,739 358x52 fill=#111111 stroke=#E7E7E7/1 r=8 iteming=12
+      TEXT 'Libellé' 16,757 358x16 fill=#FFFFFF «Voir les offres» Inter 600 13/15.7 ls=0 al=C
+  FRAM 'Zone de sécurité' 0,799 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,813.5 134x5 fill=#111111 r=16777200

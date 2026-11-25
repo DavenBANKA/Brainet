@@ -1,0 +1,65 @@
+FRAM '116 — Annulation programmée — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Gestion du badge» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Annulation programmée' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    TEXT 'Votre abonnement' 16,116 358x28 fill=#111111 «Votre abonnement» Inter 600 18/28 ls=0 al=L
+    INST 'row · Offre mensuelle · Badge Brainet' 16,152 358x44 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,152 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,162 322x20 fill=#111111 «Offre mensuelle · Badge Brainet» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,160 24x24
+          VECT 'Vector' 359.5,166 6x12 stroke=#666666/1.75
+    FRAM 'Offre mensuelle · par mois' 16,204 358x48 iteming=8
+      TEXT 'Offre mensuelle · par mois' 16,204 358x20 fill=#666666 «Offre mensuelle · par mois» Inter 400 14/20 ls=0 al=L
+      TEXT 'PRIX_MENSUEL_OFFICIEL' 16,232 358x20 fill=#111111 «[PRIX_MENSUEL_OFFICIEL]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Devise' 16,260 358x48 iteming=8
+      TEXT 'Devise' 16,260 358x20 fill=#666666 «Devise» Inter 400 14/20 ls=0 al=L
+      TEXT 'DEVISE' 16,288 358x20 fill=#111111 «[DEVISE]» Inter 400 14/20 ls=0 al=L
+    FRAM 'Taxes applicables' 16,316 358x48 iteming=8
+      TEXT 'Taxes applicables' 16,316 358x20 fill=#666666 «Taxes applicables» Inter 400 14/20 ls=0 al=L
+      TEXT 'TAXES_APPLICABLES' 16,344 358x20 fill=#111111 «[TAXES_APPLICABLES]» Inter 400 14/20 ls=0 al=L
+    INST 'row · Début
+[DATE_DÉBUT]' 16,372 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,372 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,380 322x40 fill=#111111 «Début
+[DATE_DÉBUT]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,388 24x24
+          VECT 'Vector' 359.5,394 6x12 stroke=#666666/1.75
+    INST 'row · Prochaine échéance
+[DATE_OFFICIELL' 16,436 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,436 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,444 322x40 fill=#111111 «Prochaine échéance
+[DATE_OFFICIELLE]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,452 24x24
+          VECT 'Vector' 359.5,458 6x12 stroke=#666666/1.75
+    INST 'row · Moyen de paiement
+[PRESTATAIRE] · ' 16,500 358x56 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,500 358x56 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,508 322x40 fill=#111111 «Moyen de paiement
+[PRESTATAIRE] · •••• [4_DERNIERS_CHIFFRES]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,516 24x24
+          VECT 'Vector' 359.5,522 6x12 stroke=#666666/1.75
+    TEXT 'Le badge reste actif jusqu’au [DATE_DE_F' 16,564 358x20 fill=#666666 «Le badge reste actif jusqu’au [DATE_DE_FIN].» Inter 400 14/20 ls=0 al=L
+    INST 'button · Gérer le moyen de paiement' 16,592 358x44 fill=#111111 stroke=#E7E7E7/1 r=12 paddeft=12 iteming=12
+      TEXT 'Libellé' 28,604 334x20 fill=#FFFFFF «Gérer le moyen de paiement» Inter 400 14/20 ls=0 al=C
+    INST 'row · Actions disponibles
+[MODIFIER_ANNU' 16,644 358x76 fill=#FAFAFA iteming=8
+      FRAM 'Ligne de paramètre' 16,644 358x76 stroke=#E7E7E7/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,652 322x60 fill=#111111 «Actions disponibles
+[MODIFIER_ANNULER_RÉACTIVER_CHANGER_OFFRE_SELON_AUTORISATIONS]» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,670 24x24
+          VECT 'Vector' 359.5,676 6x12 stroke=#666666/1.75
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

@@ -1,0 +1,70 @@
+FRAM '101 — Compte public · Vue principale — S' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 218x18 fill=#FFFFFF «Confidentialité» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'Enregistrer' 294,50 96x44
+  FRAM 'Corps scrollable' 0,100 390x710 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Section de réglages' 16,108 358x32
+      TEXT 'Titre de section' 16,116 123x16 fill=#A3A3A3 «Visibilité du compte» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Sélecteur unique' 16,148 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,156 322x37 fill=#FFFFFF «Public
+Vos contenus publics sont visibles sur Brainet.» Inter 400 14/18 ls=0 al=L
+      FRAM 'circle-check' 350,162.5 24x24
+        VECT 'Vector' 353,165.5 18x18 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Sélecteur unique' 16,209 358x71 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,217 322x55 fill=#FFFFFF «Privé
+Seuls les abonnés approuvés voient vos contenus privés.» Inter 400 14/18 ls=0 al=L
+      FRAM 'circle' 350,232.5 24x24
+        VECT 'Vector' 353,235.5 18x18 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Section de réglages' 16,288 358x32
+      TEXT 'Titre de section' 16,296 64x16 fill=#A3A3A3 «Qui peut…» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,328 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,336 322x37 fill=#FFFFFF «Me suivre
+Tout le monde» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,342.5 24x24
+        VECT 'Vector' 359.5,348.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,389 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,397 322x37 fill=#FFFFFF «M’envoyer un message
+Tout le monde» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,403.5 24x24
+        VECT 'Vector' 359.5,409.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,450 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,458 322x37 fill=#FFFFFF «Commenter mes publications
+Tout le monde» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,464.5 24x24
+        VECT 'Vector' 359.5,470.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,511 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,519 322x37 fill=#FFFFFF «Répondre à mes Moments
+Tout le monde» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,525.5 24x24
+        VECT 'Vector' 359.5,531.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,572 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,580 322x37 fill=#FFFFFF «Me mentionner
+Tout le monde» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,586.5 24x24
+        VECT 'Vector' 359.5,592.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,633 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,641 322x37 fill=#FFFFFF «M’identifier
+Tout le monde» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,647.5 24x24
+        VECT 'Vector' 359.5,653.5 6x12 stroke=#A3A3A3/1.75
+    FRAM 'Ligne de paramètre' 16,694 358x53 stroke=#262626/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,702 322x37 fill=#FFFFFF «M’inviter comme collaborateur
+Tout le monde» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,708.5 24x24
+        VECT 'Vector' 359.5,714.5 6x12 stroke=#A3A3A3/1.75
+    TEXT 'Position de lecture' 354,794 20x12 fill=#A3A3A3 «1 / 2» Inter 400 10/12.1 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

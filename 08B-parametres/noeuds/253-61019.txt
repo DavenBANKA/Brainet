@@ -1,0 +1,78 @@
+FRAM '117 — Accueil — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x56 stroke=#262626/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#FFFFFF «Centre d’aide» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps · Accueil' 0,100 390x710 paddeft=16 paddTop=16 iteming=8
+    INST 'field · Rechercher dans le centre d’aide' 16,116 358x80 iteming=8
+      TEXT 'Libellé' 16,116 358x20 fill=#FFFFFF «Rechercher dans le centre d’aide» Inter 400 14/20 ls=0 al=L
+      FRAM 'Zone de saisie' 16,144 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+        TEXT 'Texte indicatif' 32,160 326x20 fill=#FFFFFF «» Inter 400 14/20 ls=0 al=L
+    INST 'row · Premiers pas' 16,204 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,204 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,214 322x20 fill=#FFFFFF «Premiers pas» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,212 24x24
+          VECT 'Vector' 359.5,218 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Profil et confidentialité' 16,256 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,256 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,266 322x20 fill=#FFFFFF «Profil et confidentialité» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,264 24x24
+          VECT 'Vector' 359.5,270 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Publications et Combinés' 16,308 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,308 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,318 322x20 fill=#FFFFFF «Publications et Combinés» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,316 24x24
+          VECT 'Vector' 359.5,322 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Messages, groupes et communautés' 16,360 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,360 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,370 322x20 fill=#FFFFFF «Messages, groupes et communautés» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,368 24x24
+          VECT 'Vector' 359.5,374 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Parrainage' 16,412 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,412 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,422 322x20 fill=#FFFFFF «Parrainage» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,420 24x24
+          VECT 'Vector' 359.5,426 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Badge et paiement' 16,464 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,464 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,474 322x20 fill=#FFFFFF «Badge et paiement» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,472 24x24
+          VECT 'Vector' 359.5,478 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Sécurité' 16,516 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,516 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,526 322x20 fill=#FFFFFF «Sécurité» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,524 24x24
+          VECT 'Vector' 359.5,530 6x12 stroke=#A3A3A3/1.75
+    INST 'row · Signalements' 16,568 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,568 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,578 322x20 fill=#FFFFFF «Signalements» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,576 24x24
+          VECT 'Vector' 359.5,582 6x12 stroke=#A3A3A3/1.75
+    TEXT 'Articles populaires' 16,620 358x28 fill=#FFFFFF «Articles populaires» Inter 600 18/28 ls=0 al=L
+    INST 'article · Comment obtenir une remise ?
+P' 16,656 358x56 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,656 358x56 stroke=#262626/1 paddTop=8 iteming=12
+        FRAM 'circle-help' 16,672 24x24
+          VECT 'Vector' 19,675 18x18 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Libellé et information' 52,664 286x40 fill=#FFFFFF «Comment obtenir une remise ?
+Parrainage» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,672 24x24
+          VECT 'Vector' 359.5,678 6x12 stroke=#A3A3A3/1.75
+    INST 'row · FAQ' 16,720 358x44 fill=#000000 iteming=8
+      FRAM 'Ligne de paramètre' 16,720 358x40 stroke=#262626/1 paddTop=8 iteming=12
+        TEXT 'Libellé et information' 16,730 322x20 fill=#FFFFFF «FAQ» Inter 400 14/20 ls=0 al=L
+        FRAM 'chevron-right' 350,728 24x24
+          VECT 'Vector' 359.5,734 6x12 stroke=#A3A3A3/1.75
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#000000
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

@@ -1,0 +1,68 @@
+FRAM '122 — Principale — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x56 stroke=#E7E7E7/1
+    INST 'Retour' 0,44 76x56 paddeft=16
+      FRAM 'Retour' 16,50 44x44
+        FRAM 'arrow-left' 27,61 22x22
+          VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+    TEXT 'Titre' 76,63 314x18 fill=#111111 «Politique de confidentialité» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Corps scrollable' 0,100 390x710 paddeft=16 paddTop=8 iteming=8
+    FRAM 'Ligne de paramètre' 16,108 358x53 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,116 322x37 fill=#111111 «Entrée en vigueur
+[DATE_ENTRÉE_EN_VIGUEUR]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,122.5 24x24
+        VECT 'Vector' 359.5,128.5 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,169 358x53 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,177 322x37 fill=#111111 «Dernière mise à jour
+[DATE_MISE_À_JOUR]» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,183.5 24x24
+        VECT 'Vector' 359.5,189.5 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,230 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'external-link' 16,238 24x24
+        VECT 'Vector' 19,241 18x18 stroke=#111111/1.600000023841858
+      TEXT 'Libellé et information' 52,241 286x18 fill=#111111 «Ouvrir dans le navigateur» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,238 24x24
+        VECT 'Vector' 359.5,244 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,278 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      FRAM 'share-2' 16,286 24x24
+        VECT 'Vector' 19,289 18x18 stroke=#111111/1.600000023841858
+      TEXT 'Libellé et information' 52,289 286x18 fill=#111111 «Partager» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,286 24x24
+        VECT 'Vector' 359.5,292 6x12 stroke=#666666/1.75
+    FRAM 'Section de réglages' 16,326 358x32
+      TEXT 'Titre de section' 16,334 63x16 fill=#666666 «Sommaire» Inter 500 13/15.7 ls=0 al=L
+    FRAM 'Ligne de paramètre' 16,366 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,377 322x18 fill=#111111 «Données collectées» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,374 24x24
+        VECT 'Vector' 359.5,380 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,414 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,425 322x18 fill=#111111 «Utilisation» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,422 24x24
+        VECT 'Vector' 359.5,428 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,462 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,473 322x18 fill=#111111 «Partage» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,470 24x24
+        VECT 'Vector' 359.5,476 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,510 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,521 322x18 fill=#111111 «Conservation» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,518 24x24
+        VECT 'Vector' 359.5,524 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,558 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,569 322x18 fill=#111111 «Sécurité» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,566 24x24
+        VECT 'Vector' 359.5,572 6x12 stroke=#666666/1.75
+    FRAM 'Ligne de paramètre' 16,606 358x40 stroke=#E7E7E7/1 paddTop=8 iteming=12
+      TEXT 'Libellé et information' 16,617 322x18 fill=#111111 «Droits utilisateurs» Inter 400 14/18 ls=0 al=L
+      FRAM 'chevron-right' 350,614 24x24
+        VECT 'Vector' 359.5,620 6x12 stroke=#666666/1.75
+    TEXT 'Position de lecture' 354,794 20x12 fill=#666666 «1 / 2» Inter 400 10/12.1 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34 fill=#FAFAFA
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

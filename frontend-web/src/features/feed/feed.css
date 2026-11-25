@@ -45,8 +45,15 @@
   gap: 24px;
   height: 123px;
   padding: 18px 0;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+.bn-moments::-webkit-scrollbar { display: none; }
+.bn-moments > * { flex-shrink: 0; scroll-snap-align: start; }
 
 .bn-moment {
   position: relative;
@@ -447,8 +454,16 @@
   }
 
   .bn-post__media {
+    width: calc(100% + 32px);
+    max-width: none;
     height: auto;
     margin: 0 -16px;
+    border-radius: 0;
+  }
+
+  .bn-post__media video {
+    width: 100%;
+    height: auto;
   }
 
   .bn-post__media img {

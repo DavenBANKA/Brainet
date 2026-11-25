@@ -532,3 +532,47 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+/* Combiné à faire défiler dans le fil */
+.bn-cc { position: relative; }
+.bn-cc__track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 14px;
+}
+.bn-cc__track::-webkit-scrollbar { display: none; }
+.bn-cc__slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.bn-cc__track .bn-post-combined { border-radius: 0; border: 0; }
+.bn-cc__part {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  background: #111;
+  overflow: hidden;
+}
+.bn-cc__part img, .bn-cc__part video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.bn-cc__part.is-text { padding: 24px; background: linear-gradient(160deg, #1b2a44, #3a1d3a); }
+.bn-cc__text { margin: 0; color: #fff; font-size: 17px; line-height: 1.5; text-align: center; white-space: pre-wrap; overflow: auto; max-height: 100%; }
+.bn-cc__caption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 28px 14px 12px; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #fff; font-size: 14px; }
+.bn-cc__count { position: absolute; top: 10px; right: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 600; pointer-events: none; }
+.bn-cc__nav { position: absolute; top: 50%; display: grid; place-items: center; width: 30px; height: 30px; margin-top: -15px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: #111; cursor: pointer; }
+.bn-cc__nav.is-prev { left: 10px; }
+.bn-cc__nav.is-next { right: 10px; }
+.bn-cc__dots { display: flex; justify-content: center; gap: 5px; margin-top: 10px; }
+.bn-cc__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--contour-18, rgba(255,255,255,.25)); }
+.bn-cc__dots i.is-on { background: #3b82f6; }
+.bn-cc__open { display: inline-block; margin-top: 8px; color: var(--texte-secondaire); font-size: 13px; text-decoration: none; }
+.bn-cc__open:hover { text-decoration: underline; }
+@media (hover: none) { .bn-cc__nav { display: none; } }
+@media (max-width: 819px) {
+  .bn-cc { margin: 0 -16px; }
+  .bn-cc__track { border-radius: 0; }
+  .bn-cc__dots, .bn-cc__open { padding: 0 16px; }
+  .bn-cc__open { margin-left: 0; }
+}

@@ -10,6 +10,7 @@ import { Avatar } from '../../ui/Avatar'
 import { SettingsShell } from '../settings/Settings'
 import { figStates } from '../../data/figStates'
 import { FigStateBlock } from '../../features/states/FigState'
+import { askConfirm } from '../../lib/confirm'
 
 export type BadgeView = 'home' | 'offers' | 'discount' | 'payment' | 'result' | 'manage'
 
@@ -247,12 +248,12 @@ function Manage() {
       <div className="bn-set-actions">
         <Btn
           width={224}
-          onClick={() => {
+          onClick={async () => {
             if (cancelled) {
               setCancelled(false)
               return toast('Renouvellement réactivé')
             }
-            if (!window.confirm('Annuler le renouvellement ? Vous gardez votre badge jusqu’à la fin de la période payée.')) return
+            if (!(await askConfirm({ title: 'Annuler le renouvellement ?', text: 'Vous gardez votre badge jusqu’à la fin de la période payée.', confirm: 'Annuler le renouvellement', cancel: 'Garder' }))) return
             setCancelled(true)
             toast('Renouvellement annulé')
           }}

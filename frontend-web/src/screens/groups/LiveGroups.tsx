@@ -5,7 +5,8 @@
 import { PageLoader } from '../../ui/PageLoader'
 import { Choices, GroupWizard } from '../../features/groups/GroupWizard'
 import { joinChoices, postChoices } from '../../features/groups/wizard'
-import { Info, Link2 } from 'lucide-react'
+import { Info, Link2, LogOut, Trash2 } from 'lucide-react'
+import { askConfirm } from '../../lib/confirm'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../lib/api'
@@ -103,6 +104,41 @@ function useGroup(id: string) {
   return useApi(`groups:one:${id}`, () => api<Group>(`/groups/${encodeURIComponent(id)}`), 15_000)
 }
 
+/** Supprimer (responsable) ou quitter (membre), avec confirmation dans l’interface. */
+function useGroupExit(kind: GroupKind) {
+  const navigate = useNavigate()
+  const noun = kind === 'groups' ? 'le groupe' : 'la communauté'
+  const remove = async (group: Pick<Group, 'id' | 'name'>) => {
+    const ok = await askConfirm({
+      title: `Supprimer « ${group.name} » ?`,
+      text: `${kind === 'groups' ? 'Le groupe' : 'La communauté'}, ses messages et ses membres seront supprimés pour tout le monde. Cette action est définitive.`,
+      confirm: 'Supprimer',
+    })
+    if (!ok) return
+    try {
+      await api(`/groups/${group.id}`, { method: 'DELETE', body: JSON.stringify({ confirmation: 'SUPPRIMER' }) })
+      invalidate('groups:')
+      toast(kind === 'groups' ? 'Groupe supprimé' : 'Communauté supprimée')
+      navigate(base(kind), { replace: true })
+    } catch (e) { toast(err(e, 'Suppression impossible')) }
+  }
+  const leave = async (group: Pick<Group, 'id' | 'name'>) => {
+    const ok = await askConfirm({
+      title: `Quitter « ${group.name} » ?`,
+      text: kind === 'groups' ? 'Vous ne verrez plus les messages. Un responsable devra vous ajouter à nouveau.' : 'Vous pourrez rejoindre la communauté à nouveau plus tard.',
+      confirm: 'Quitter',
+    })
+    if (!ok) return
+    try {
+      await api(`/groups/${group.id}/membership`, { method: 'DELETE' })
+      invalidate('groups:')
+      toast(`Vous avez quitté ${noun}`)
+      navigate(base(kind), { replace: true })
+    } catch (e) { toast(err(e, 'Départ impossible')) }
+  }
+  return { remove, leave }
+}
+
 function Chat({ id, kind }: { id: string; kind: GroupKind }) {
   const navigate = useNavigate()
   const g = useGroup(id)
@@ -125,6 +161,7 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
       g.refresh()
     } catch (e) { toast(err(e, 'Impossible de rejoindre')) }
   }
+  const exit = useGroupExit(kind)
   const info = () => navigate(`${base(kind)}/${id}/infos`)
   const groupPerson = toPerson({ name: g.data?.name || '…' } as ApiAuthor, id)
   if (g.error) return <PaneScroll title="Groupe" back={base(kind)}><State title="Ce groupe est introuvable ou privé" text={err(g.error, '')} retry={g.refresh} /></PaneScroll>
@@ -142,7 +179,11 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
       title={g.data?.name || 'Chargement…'}
       subtitle={g.data ? `${g.data.membersCount ?? 0} membre(s) · ${g.data.type === 'closed' ? 'Groupe privé' : 'Communauté'}` : undefined}
       onTitle={info}
-      actions={<button type="button" className="bn-wa-icon" aria-label="Informations" title="Informations" onClick={info}><Info size={20} /></button>}
+      actions={<>
+        {g.data?.myRole === 'owner' ? <button type="button" className="bn-wa-icon" aria-label={kind === 'groups' ? 'Supprimer le groupe' : 'Supprimer la communauté'} title={kind === 'groups' ? 'Supprimer le groupe' : 'Supprimer la communauté'} onClick={() => void exit.remove(g.data!)}><Trash2 size={20} /></button>
+          : g.data?.myRole ? <button type="button" className="bn-wa-icon" aria-label={kind === 'groups' ? 'Quitter le groupe' : 'Quitter la communauté'} title={kind === 'groups' ? 'Quitter le groupe' : 'Quitter la communauté'} onClick={() => void exit.leave(g.data!)}><LogOut size={20} /></button> : null}
+        <button type="button" className="bn-wa-icon" aria-label="Informations" title="Informations" onClick={info}><Info size={20} /></button>
+      </>}
       group
       messages={messages}
       loading={g.loading || (canRead && feed.loading)}
@@ -193,6 +234,7 @@ function AddMember({ id, onAdded }: { id: string; onAdded: () => void }) {
 
 function InfoView({ id, kind }: { id: string; kind: GroupKind }) {
   const navigate = useNavigate()
+  const exit = useGroupExit(kind)
   const g = useGroup(id)
   const members = useApi(g.data && (g.data.myRole || g.data.type === 'public') ? `groups:members:${id}` : null, () => api<Member[]>(`/groups/${id}/members`))
   const [tab, setTab] = useState(0)
@@ -243,12 +285,8 @@ function InfoView({ id, kind }: { id: string; kind: GroupKind }) {
         </div>
       )}
       <div style={{ marginTop: 24 }}>
-        {role && role !== 'owner' ? <SettingRow label={kind === 'groups' ? 'Quitter le groupe' : 'Quitter la communauté'} danger to={`${base(kind)}/${id}/quitter`} /> : null}
-        {role === 'owner' ? <SettingRow label="Supprimer définitivement" danger onClick={async () => {
-          if (!window.confirm(`Supprimer « ${g.data!.name} » ? Cette action est irréversible.`)) return
-          try { await api(`/groups/${id}`, { method: 'DELETE' }); invalidate('groups:'); toast('Supprimé'); navigate(base(kind), { replace: true }) }
-          catch (e) { toast(err(e, 'Suppression impossible')) }
-        }} /> : null}
+        {role && role !== 'owner' ? <SettingRow label={kind === 'groups' ? 'Quitter le groupe' : 'Quitter la communauté'} danger onClick={() => void exit.leave(g.data!)} /> : null}
+        {role === 'owner' ? <SettingRow label={kind === 'groups' ? 'Supprimer le groupe' : 'Supprimer la communauté'} sub="Supprime définitivement pour tous les membres." danger onClick={() => void exit.remove(g.data!)} /> : null}
       </div>
     </>
   )

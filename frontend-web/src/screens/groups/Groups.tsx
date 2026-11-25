@@ -9,6 +9,7 @@ import { useFocusTrap } from '../../ui/useFocusTrap'
 import { eligiblePeople, groupMembers, groups, permissionChoices, permissionQuestions } from '../../data/groups'
 import { grpStates, type GrpBlock, type GrpIcon, type GrpState } from '../../features/groups/groupStates'
 import '../../features/groups/groups.css'
+import { askConfirm } from '../../lib/confirm'
 
 export type GroupsView = 'empty' | 'create' | 'chat' | 'info' | 'add' | 'invite' | 'settings' | 'leave'
 
@@ -585,14 +586,14 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
                 ))}
                 <p className="bn-grp-settings__pending-title">Invitations en attente</p>
                 <p className="bn-grp-settings__pending">Invitation en attente · Annuler l’invitation</p>
-                <button type="button" className="bn-grp-action bn-grp-settings__transfer" onClick={() => window.confirm('Transférer la responsabilité du groupe à Koffi ?') && toast('Koffi est maintenant Responsable du groupe')}>
+                <button type="button" className="bn-grp-action bn-grp-settings__transfer" onClick={() => void askConfirm({ title: 'Transférer la responsabilité du groupe à Koffi ?', confirm: 'Transférer', danger: false }).then((ok) => ok && toast('Koffi est maintenant Responsable du groupe'))}>
                   Transférer la responsabilité
                 </button>
                 <button
                   type="button"
                   className="bn-grp-action bn-grp-action--danger bn-grp-settings__delete"
-                  onClick={() => {
-                    if (!window.confirm('Supprimer définitivement le groupe « Atelier créatif » ?')) return
+                  onClick={async () => {
+                    if (!(await askConfirm({ title: 'Supprimer définitivement le groupe « Atelier créatif » ?', confirm: 'Supprimer' }))) return
                     toast('Groupe supprimé')
                     navigate('/messages/groupes')
                   }}

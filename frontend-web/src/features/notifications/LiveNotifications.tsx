@@ -10,6 +10,7 @@ import { useApi } from '../../lib/useApi'
 import { Avatar } from '../../ui/Avatar'
 import { PageLoader } from '../../ui/PageLoader'
 import './notifications.css'
+import { askConfirm } from '../../lib/confirm'
 
 type Filter = 'all' | 'social' | 'comments' | 'follows' | 'groups'
 const FILTERS: { key: Filter; label: string }[] = [
@@ -65,8 +66,8 @@ export function LiveNotifications() {
     q.setData((l) => (l || []).map((n) => ({ ...n, is_read: true, read: true })))
     markAllNotificationsRead().then(() => toast('Toutes les notifications sont lues'), () => toast('Action impossible'))
   }
-  const clearAll = () => {
-    if (!window.confirm('Effacer toutes les notifications ? Cette action est définitive.')) return
+  const clearAll = async () => {
+    if (!(await askConfirm({ title: 'Effacer toutes les notifications ?', text: 'Cette action est définitive.', confirm: 'Effacer' }))) return
     q.setData(() => [])
     api(`${base}/all`, { method: 'DELETE' }).then(() => toast('Notifications effacées'), () => { toast('Action impossible'); q.refresh() })
   }

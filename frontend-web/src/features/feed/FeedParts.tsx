@@ -5,7 +5,6 @@ import { Menu } from '../../ui/Menu'
 import { useUnread } from '../../lib/unread'
 import { UnreadBadge } from '../../ui/UnreadBadge'
 import { FeedVideo } from './FeedVideo'
-import { parseCombined } from '../../lib/combined'
 import '../../screens/combine/live-combine.css'
 import { Bell, Bookmark, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, PencilLine, Send, Settings, BadgeCheck } from 'lucide-react'
 import { useState } from 'react'
@@ -21,6 +20,7 @@ import { Avatar } from '../../ui/Avatar'
 import { Icon } from '../../ui/Icon'
 import { IconButton } from '../../ui/IconButton'
 import './feed.css'
+import { CombinedCarousel } from './CombinedCarousel'
 
 /** « Brainet Social / En-tête du fil » : Créer · logo centré (menu Brainet) · notifications, paramètres, informations. */
 export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => void; logoMenuOpen?: boolean }) {
@@ -382,14 +382,7 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
             <VideoControls elapsed={146} time="00:18 / 01:24" />
           </>
         ) : live && live.raw.media_type === 'combined' ? (
-          <Link to={`/combine/lecture?id=${live.id}`} className="bn-post-combined" aria-label={`Lire le Combiné ${parseCombined(live)?.title || ''}`}>
-            {live.media ? <img src={live.media.src} alt="" loading="lazy" /> : null}
-            <span className="bn-post-combined__text">
-              <p className="bn-post-combined__kicker">COMBINÉ · {parseCombined(live)?.parts.length ?? 0} PARTIES</p>
-              <p className="bn-post-combined__title">{parseCombined(live)?.title || live.text}</p>
-              <span className="bn-post-combined__cta">Lire le Combiné</span>
-            </span>
-          </Link>
+          <CombinedCarousel post={live} />
         ) : post.media && live?.mediaKind === 'video' ? (
           <div className="bn-post__media">
             <FeedVideo src={mediaUrlOf(live)} poster={live.raw.cover_url || undefined} onExpand={variant === 'detail' ? undefined : openDetail} />

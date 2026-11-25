@@ -3,6 +3,7 @@ import { Suspense, useEffect, type ReactNode } from 'react'
 import { holdBoot } from './lib/boot'
 import { applyTheme } from './lib/theme'
 import { ShareHost } from './features/share/ShareHost'
+import { ConfirmHost } from './ui/ConfirmHost'
 import { QuoteHost } from './features/feed/QuoteParts'
 import { lazyRoute, preloadRoutes } from './lib/lazyRoute'
 import { logoOfficiel } from './lib/brandAssets'
@@ -84,6 +85,7 @@ export default function App() {
     <>
     <ThemeByRoute />
     <ShareHost />
+    <ConfirmHost />
     <QuoteHost />
     <Suspense fallback={<RouteLoading />}>
     <Routes>

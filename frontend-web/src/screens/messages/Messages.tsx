@@ -17,6 +17,7 @@ import {
 } from '../../data/messages'
 import { msgStates, type MsgBlock, type MsgState } from '../../features/messages/messageStates'
 import '../../features/messages/messages.css'
+import { askConfirm } from '../../lib/confirm'
 
 export type MessagesView = 'hub' | 'list' | 'new' | 'chat' | 'attachment' | 'voice' | 'menu' | 'received'
 
@@ -306,13 +307,13 @@ export function Messages({ view = 'hub', state }: { view?: MessagesView; state?:
     },
     { label: chatMuted ? 'Réactiver les notifications' : 'Couper les notifications', onSelect: () => (closeMenu(), toggleChatMuted(), toast(chatMuted ? 'Notifications réactivées' : 'Notifications coupées pour cette conversation')) },
     { label: 'Médias, liens et documents', onSelect: () => navigate('/messages/conversations/amam/media') },
-    { label: 'Bloquer @amam', onSelect: () => (closeMenu(), window.confirm('Bloquer @amam ? Cette personne ne pourra plus vous écrire.') && toast('@amam est bloqué')) },
+    { label: 'Bloquer @amam', onSelect: () => { closeMenu(); void askConfirm({ title: 'Bloquer @amam ?', text: 'Cette personne ne pourra plus vous écrire.', confirm: 'Bloquer' }).then((ok) => ok && toast('@amam est bloqué')) } },
     {
       label: 'Supprimer la conversation',
       danger: true,
-      onSelect: () => {
+      onSelect: async () => {
         closeMenu()
-        if (!window.confirm('Supprimer cette conversation ? Les messages seront effacés de votre côté.')) return
+        if (!(await askConfirm({ title: 'Supprimer cette conversation ?', text: 'Les messages seront effacés de votre côté.', confirm: 'Supprimer' }))) return
         sent.set([])
         toast('Conversation supprimée')
         navigate('/messages/conversations')

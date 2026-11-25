@@ -1454,5 +1454,14 @@
 "Supprimer ce Moment ?": "Delete this Moment?",
 "Il disparaîtra pour tout le monde. Cette action est définitive.": "It will disappear for everyone. This can’t be undone.",
 "Suppression…": "Deleting…",
-"Moment supprimé": "Moment deleted"
+"Moment supprimé": "Moment deleted",
+"Supprimer la communauté": "Delete community",
+"Supprime définitivement pour tous les membres.": "Permanently deletes it for all members.",
+"Groupe supprimé": "Group deleted",
+"Communauté supprimée": "Community deleted",
+"Faites défiler →": "Swipe →",
+"Ouvrir le Combiné": "Open the Combined",
+"Effacer": "Clear",
+"Effacer toutes les notifications ?": "Clear all notifications?",
+"Garder": "Keep"
 }

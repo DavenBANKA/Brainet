@@ -158,8 +158,8 @@ PublicationVue _inesTexte(bool clair) => PublicationVue(
       avatar: _photo('avatar_ines', clair),
       format: FormatPublication.texte,
       titre: 'Créer, c’est aussi prendre le temps.',
-      texte: 'À l’atelier, je garde une place pour les essais. Une tasse un peu de travers, une couleur inattendue, un carnet rempli de petites idées. Rien n’est perdu.\n\n'
-          'Ce sont souvent ces détours qui font naître les choses que je préfère. Aujourd’hui, j’ai laissé les outils de côté pour regarder ce qui restait sur la table, et tout recommencer.',
+      texte: 'À l’atelier, je garde une place pour les essais. Une tasse un peu de travers, une couleur inattendue, un carnet rempli de petites idées.\n\n'
+          'Ce sont souvent ces détours qui font naître les choses que je préfère. Aujourd’hui, j’ai laissé les outils de côté pour regarder rétrospectivement ma semaine à l’atelier.',
       traduisible: true,
       jaime: 128,
       commentaires: 12,

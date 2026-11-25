@@ -1,0 +1,182 @@
+FRAM '57 — Informations — Membre — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Contexte' 64,59 318x34 iteming=2
+      TEXT 'Titre' 64,59 318x19 fill=#FFFFFF «Informations» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 318x13 fill=#A3A3A3 «Photographes de Porto» Inter 400 11/13.3 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x630
+    FRAM 'Contenu' 0,108 390x1745 paddeft=16 paddTop=16 iteming=16
+      RECT 'Photographie' 16,124 358x140 fill=IMAGE r=8
+      TEXT 'Titre de section' 16,280 358x18 fill=#FFFFFF «Photographes de Porto» Inter 600 15/18.2 ls=0 al=L
+      TEXT 'Information' 16,314 358x19 fill=#A3A3A3 «@photographes.porto · Photographie» Inter 400 13/18.9 ls=0 al=L
+      TEXT 'Information' 16,349 358x57 fill=#FFFFFF «Partager un regard, une lumière et des adresses à photographier. Balades et échanges autou» Inter 400 13/18.9 ls=0 al=L
+      TEXT 'Information' 16,422 358x19 fill=#A3A3A3 «1 248 membres · Créée le 12 septembre 2026» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Ligne action' 16,457 358x62 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,469 326x38 iteming=4
+          TEXT 'Action' 16,469 326x17 fill=#FFFFFF «Responsable et modérateurs» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,490 326x17 fill=#A3A3A3 «Camille Martin · Claire Martin» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'shield' 354,478 20x20
+          VECT 'Vector' 357.3,479.7 13.3x16.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne action' 16,535 358x56 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,554.5 326x17 iteming=4
+          TEXT 'Action' 16,554.5 326x17 fill=#FFFFFF «Inviter des personnes» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'user-plus' 354,553 20x20
+          VECT 'Vector' 355.7,555.5 16.7x15 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne action' 16,607 358x62 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,619 326x38 iteming=4
+          TEXT 'Action' 16,619 326x17 fill=#FFFFFF «Notifications» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,640 326x17 fill=#A3A3A3 «Activées» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'bell' 354,628 20x20
+          VECT 'Vector' 356.5,629.7 15x16.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne action' 16,685 358x56 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,704.5 326x17 iteming=4
+          TEXT 'Action' 16,704.5 326x17 fill=#FFFFFF «Contenus enregistrés» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'bookmark' 354,703 20x20
+          VECT 'Vector' 358.2,705.5 11.7x15 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Titre de section' 16,757 358x18 fill=#FFFFFF «Règles» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Règles' 16,791 358x208 iteming=12
+        FRAM 'Règle' 16,791 358x98 fill=#111111 r=12 paddeft=16 paddTop=16 iteming=8
+          TEXT 'Information' 32,807 326x20 fill=#FFFFFF «Respecter chaque regard» Inter 600 14/20.3 ls=0 al=L
+          TEXT 'Information' 32,835 326x38 fill=#A3A3A3 «Échangez avec bienveillance, sans attaques personnelles.» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Règle' 16,901 358x98 fill=#111111 r=12 paddeft=16 paddTop=16 iteming=8
+          TEXT 'Information' 32,917 326x20 fill=#FFFFFF «Partager vos propres créations» Inter 600 14/20.3 ls=0 al=L
+          TEXT 'Information' 32,945 326x38 fill=#A3A3A3 «Créditez les sources et respectez les droits des auteurs.» Inter 400 13/18.9 ls=0 al=L
+      TEXT 'Titre de section' 16,1015 358x18 fill=#FFFFFF «Membres» Inter 600 15/18.2 ls=0 al=L
+      INST 'Champ' 16,1049 358x52 iteming=8
+        FRAM 'Zone de saisie' 16,1049 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,1066 326x18 fill=#A3A3A3 «Nom ou pseudo» Inter 400 15/18.2 ls=0 al=L
+      INST 'Ligne membre' 16,1117 358x76 stroke=#262626/1 iteming=8
+        INST 'Identité' 16,1119 231x72 iteming=12
+          FRAM 'Avatar' 16,1135 40x40 fill=#111111 stroke=#262626/1 r=16777200
+            TEXT 'Information' 25,1147 22x16 fill=#FFFFFF «CM» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,1134 179x42 iteming=4
+            FRAM 'Ligne nom' 68,1134 179x20 iteming=6
+              TEXT 'Nom affiché' 68,1134 179x20 fill=#FFFFFF «Camille Martin» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,1158 179x18 iteming=6
+              TEXT 'Pseudo' 68,1158 91x18 fill=#A3A3A3 «@camille.martin» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 165,1158 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 175,1158 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+        TEXT 'Rôle' 255,1148.5 67x13 fill=#A3A3A3 «Responsable» Inter 400 11/13.3 ls=0 al=L
+        FRAM 'Options du membre' 330,1133 44x44
+          FRAM 'ellipsis' 341,1144 22x22
+            VECT 'Vector' 344.7,1154.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      INST 'Ligne membre' 16,1209 358x76 stroke=#262626/1 iteming=8
+        INST 'Identité' 16,1211 255x72 iteming=12
+          FRAM 'Avatar' 16,1227 40x40 fill=#111111 stroke=#262626/1 r=16777200
+            TEXT 'Information' 27.5,1239 17x16 fill=#FFFFFF «LD» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,1226 203x42 iteming=4
+            FRAM 'Ligne nom' 68,1226 203x20 iteming=6
+              TEXT 'Nom affiché' 68,1226 203x20 fill=#FFFFFF «Léo Dubois» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,1250 203x18 iteming=6
+              TEXT 'Pseudo' 68,1250 88x18 fill=#A3A3A3 «@leo.vagabond» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 162,1250 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 172,1250 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+        TEXT 'Rôle' 279,1240.5 43x13 fill=#A3A3A3 «Membre» Inter 400 11/13.3 ls=0 al=L
+        FRAM 'Options du membre' 330,1225 44x44
+          FRAM 'ellipsis' 341,1236 22x22
+            VECT 'Vector' 344.7,1246.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      INST 'Ligne membre' 16,1301 358x76 stroke=#262626/1 iteming=8
+        INST 'Identité' 16,1303 237x72 iteming=12
+          FRAM 'Avatar' 16,1319 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+          FRAM 'Identité' 68,1318 185x42 iteming=4
+            FRAM 'Ligne nom' 68,1318 185x20 iteming=6
+              TEXT 'Nom affiché' 68,1318 185x20 fill=#FFFFFF «Claire Martin» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,1342 185x18 iteming=6
+              TEXT 'Pseudo' 68,1342 78x18 fill=#A3A3A3 «@claire.photo» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 152,1342 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 162,1342 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+        TEXT 'Rôle' 261,1332.5 61x13 fill=#A3A3A3 «Modérateur» Inter 400 11/13.3 ls=0 al=L
+        FRAM 'Options du membre' 330,1317 44x44
+          FRAM 'ellipsis' 341,1328 22x22
+            VECT 'Vector' 344.7,1338.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      INST 'Ligne membre' 16,1393 358x76 stroke=#262626/1 iteming=8
+        INST 'Identité' 16,1395 255x72 iteming=12
+          FRAM 'Avatar' 16,1411 40x40 fill=IMAGE stroke=#262626/1 r=16777200
+          FRAM 'Identité' 68,1410 203x42 iteming=4
+            FRAM 'Ligne nom' 68,1410 203x20 iteming=6
+              TEXT 'Nom affiché' 68,1410 203x20 fill=#FFFFFF «Inès Moreau» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,1434 203x18 iteming=6
+              TEXT 'Pseudo' 68,1434 63x18 fill=#A3A3A3 «@ines.cree» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 137,1434 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 147,1434 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+        TEXT 'Rôle' 279,1424.5 43x13 fill=#A3A3A3 «Membre» Inter 400 11/13.3 ls=0 al=L
+        FRAM 'Options du membre' 330,1409 44x44
+          FRAM 'ellipsis' 341,1420 22x22
+            VECT 'Vector' 344.7,1430.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      INST 'Ligne membre' 16,1485 358x76 stroke=#262626/1 iteming=8
+        INST 'Identité' 16,1487 255x72 iteming=12
+          FRAM 'Avatar' 16,1503 40x40 fill=#111111 stroke=#262626/1 r=16777200
+            TEXT 'Information' 27.5,1515 17x16 fill=#FFFFFF «AF» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,1502 203x42 iteming=4
+            FRAM 'Ligne nom' 68,1502 203x20 iteming=6
+              TEXT 'Nom affiché' 68,1502 203x20 fill=#FFFFFF «Afi» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,1526 203x18 iteming=6
+              TEXT 'Pseudo' 68,1526 54x18 fill=#A3A3A3 «@afi.cree» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 128,1526 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 138,1526 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+        TEXT 'Rôle' 279,1516.5 43x13 fill=#A3A3A3 «Membre» Inter 400 11/13.3 ls=0 al=L
+        FRAM 'Options du membre' 330,1501 44x44
+          FRAM 'ellipsis' 341,1512 22x22
+            VECT 'Vector' 344.7,1522.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      INST 'Ligne membre' 16,1577 358x76 stroke=#262626/1 iteming=8
+        INST 'Identité' 16,1579 255x72 iteming=12
+          FRAM 'Avatar' 16,1595 40x40 fill=#111111 stroke=#262626/1 r=16777200
+            TEXT 'Information' 26.5,1607 19x16 fill=#FFFFFF «KO» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,1594 203x42 iteming=4
+            FRAM 'Ligne nom' 68,1594 203x20 iteming=6
+              TEXT 'Nom affiché' 68,1594 203x20 fill=#FFFFFF «Koffi» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,1618 203x18 iteming=6
+              TEXT 'Pseudo' 68,1618 73x18 fill=#A3A3A3 «@koffi.photo» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 147,1618 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 157,1618 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+        TEXT 'Rôle' 279,1608.5 43x13 fill=#A3A3A3 «Membre» Inter 400 11/13.3 ls=0 al=L
+        FRAM 'Options du membre' 330,1593 44x44
+          FRAM 'ellipsis' 341,1604 22x22
+            VECT 'Vector' 344.7,1614.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      INST 'Ligne membre' 16,1669 358x76 stroke=#262626/1 iteming=8
+        INST 'Identité' 16,1671 255x72 iteming=12
+          FRAM 'Avatar' 16,1687 40x40 fill=#111111 stroke=#262626/1 r=16777200
+            TEXT 'Information' 25.5,1699 21x16 fill=#FFFFFF «AM» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,1686 203x42 iteming=4
+            FRAM 'Ligne nom' 68,1686 203x20 iteming=6
+              TEXT 'Nom affiché' 68,1686 203x20 fill=#FFFFFF «Ama» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,1710 203x18 iteming=6
+              TEXT 'Pseudo' 68,1710 64x18 fill=#A3A3A3 «@ama.cree» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 138,1710 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 148,1710 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+        TEXT 'Rôle' 279,1700.5 43x13 fill=#A3A3A3 «Membre» Inter 400 11/13.3 ls=0 al=L
+        FRAM 'Options du membre' 330,1685 44x44
+          FRAM 'ellipsis' 341,1696 22x22
+            VECT 'Vector' 344.7,1706.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+      INST 'Ligne membre' 16,1761 358x76 stroke=#262626/1 iteming=8
+        INST 'Identité' 16,1763 255x72 iteming=12
+          FRAM 'Avatar' 16,1779 40x40 fill=#111111 stroke=#262626/1 r=16777200
+            TEXT 'Information' 26,1791 20x16 fill=#FFFFFF «MP» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,1778 203x42 iteming=4
+            FRAM 'Ligne nom' 68,1778 203x20 iteming=6
+              TEXT 'Nom affiché' 68,1778 203x20 fill=#FFFFFF «Marion Petit» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,1802 203x18 iteming=6
+              TEXT 'Pseudo' 68,1802 89x18 fill=#A3A3A3 «@marion.atelier» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 163,1802 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 173,1802 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+        TEXT 'Rôle' 279,1792.5 43x13 fill=#A3A3A3 «Membre» Inter 400 11/13.3 ls=0 al=L
+        FRAM 'Options du membre' 330,1777 44x44
+          FRAM 'ellipsis' 341,1788 22x22
+            VECT 'Vector' 344.7,1798.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Actions fixes' 0,738 390x72 fill=#000000 stroke=#262626/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Action' 12,750 366x48 fill=#000000 stroke=#B42318/1 r=12 iteming=12
+      TEXT 'Libellé' 112,765 166x18 fill=#FF6B6B «Quitter la communauté» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

@@ -1,0 +1,68 @@
+FRAM '54 — Créer une communauté — Échec — Clai' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,66.5 318x19 iteming=2
+      TEXT 'Titre' 64,66.5 318x19 fill=#111111 «Créer une communauté» Inter 600 16/19.4 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x630
+    FRAM 'Contenu' 0,108 390x1013 paddeft=16 paddTop=16 iteming=16
+      TEXT 'Information' 16,124 358x17 fill=#666666 «Étape 1 sur 4 · Identité» Inter 400 12/17.4 ls=0 al=L
+      INST 'État' 16,157 358x64 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'circle-alert' 32,173 18x18
+          VECT 'Vector' 33.5,174.5 15.0x15.0 stroke=#111111/1.600000023841858
+        TEXT 'Description' 62,173 296x32 fill=#B42318 «La communauté n’a pas pu être créée. Vos informations et vos règles sont conservées.» Inter 400 13/15.7 ls=0 al=L
+      RECT 'Photographie' 16,237 358x120 fill=IMAGE r=8
+      FRAM 'Ligne action' 16,373 358x62 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,385 326x38 iteming=4
+          TEXT 'Action' 16,385 326x17 fill=#111111 «Modifier l’image» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,406 326x17 fill=#666666 «Image et couverture» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'camera' 354,394 20x20
+          VECT 'Vector' 355.7,397.3 16.7x13.3 stroke=#111111/1.600000023841858
+      INST 'Champ' 16,451 358x76 iteming=8
+        TEXT 'Libellé' 16,451 147x16 fill=#111111 «Nom de la communauté» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,475 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,492 326x18 fill=#666666 «La Fabrique des idées» Inter 400 15/18.2 ls=0 al=L
+      INST 'Champ' 16,543 358x76 iteming=8
+        TEXT 'Libellé' 16,543 109x16 fill=#111111 «Identifiant unique» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,567 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,584 326x18 fill=#666666 «@la.fabrique.des.idees» Inter 400 15/18.2 ls=0 al=L
+      INST 'Champ' 16,635 358x76 iteming=8
+        TEXT 'Libellé' 16,635 72x16 fill=#111111 «Description» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,659 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,667 326x36 fill=#666666 «Un lieu pour partager nos essais, nos inspirations et nos projets du week-end.» Inter 400 15/18.2 ls=0 al=L
+      INST 'Catégorie' 16,727 358x76 iteming=8
+        TEXT 'Libellé' 16,727 62x16 fill=#111111 «Catégorie» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,751 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,768 286x18 fill=#666666 «Création» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Accessoire du champ' 326,755 44x44
+            FRAM 'chevron-down' 338,767 20x20
+              VECT 'Vector' 343,774.5 10x5 stroke=#E7E7E7/1.600000023841858
+      FRAM 'Ligne action' 16,819 358x62 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,831 326x38 iteming=4
+          TEXT 'Action' 16,831 326x17 fill=#111111 «Visibilité» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,852 326x17 fill=#666666 «Publique» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'chevron-right' 354,840 20x20
+          VECT 'Vector' 361.9,845 5x10 stroke=#666666/1.4583333730697632
+      FRAM 'Règles' 16,897 358x208 iteming=12
+        FRAM 'Règle' 16,897 358x98 fill=#FFFFFF r=12 paddeft=16 paddTop=16 iteming=8
+          TEXT 'Information' 32,913 326x20 fill=#111111 «Respecter chaque regard» Inter 600 14/20.3 ls=0 al=L
+          TEXT 'Information' 32,941 326x38 fill=#666666 «Échangez avec bienveillance, sans attaques personnelles.» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Règle' 16,1007 358x98 fill=#FFFFFF r=12 paddeft=16 paddTop=16 iteming=8
+          TEXT 'Information' 32,1023 326x20 fill=#111111 «Partager vos propres créations» Inter 600 14/20.3 ls=0 al=L
+          TEXT 'Information' 32,1051 326x38 fill=#666666 «Créditez les sources et respectez les droits des auteurs.» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Actions fixes' 0,738 390x72 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Action' 12,750 366x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+      TEXT 'Libellé' 117,765 156x18 fill=#FFFFFF «Créer la communauté» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

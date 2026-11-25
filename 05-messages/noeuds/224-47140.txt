@@ -1,0 +1,56 @@
+FRAM '45 — Groupes privés — Liste vide — Sombr' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Contexte' 64,66.5 270x19 iteming=2
+      TEXT 'Titre' 64,66.5 270x19 fill=#FFFFFF «Groupes privés» Inter 600 16/19.4 ls=0 al=L
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'plus' 349,65 22x22
+        VECT 'Vector' 353.6,69.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x650
+    FRAM 'Contenu' 0,108 390x454 paddeft=16 paddTop=16 iteming=16
+      INST 'Champ' 16,124 358x52 iteming=8
+        FRAM 'Zone de saisie' 16,124 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,141 326x18 fill=#A3A3A3 «Rechercher un groupe privé» Inter 400 15/18.2 ls=0 al=L
+      FRAM 'État vide' 16,192 358x354 paddeft=12 paddTop=64 iteming=16
+        FRAM 'Symbole' 163,256 64x64 fill=#111111 r=20
+          FRAM 'users' 181,274 28x28
+            VECT 'Vector' 183.3,277.5 23.3x21 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Titre' 28,336 334x24 fill=#FFFFFF «Un espace pour vos proches» Inter 600 20/24.2 ls=0 al=C
+        TEXT 'Description' 28,376 334x42 fill=#A3A3A3 «Créez un groupe privé ou attendez une invitation pour commencer à échanger.» Inter 400 14/21 ls=0 al=C
+        INST 'Action' 28,434 334x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+          TEXT 'Libellé' 136,449 118x18 fill=#000000 «Créer un groupe» Inter 600 15/18.2 ls=0 al=L
+  INST 'Navigation inférieure' 0,758 390x86 fill=#000000 stroke=#262626/1
+    FRAM 'Destinations' 0,758 390x52
+      FRAM 'Accueil' 0,758 78x52 iteming=3
+        VECT 'Accueil' 28,764 22x22 stroke=#A3A3A3/1.600000023841858
+        TEXT 'Information' 20,789 38x15 fill=#A3A3A3 «Accueil» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,758 78x52 iteming=3
+        FRAM 'search' 106,764 22x22
+          VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 95.5,789 43x15 fill=#A3A3A3 «Explorer» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,758 78x52 iteming=3
+        FRAM 'clapperboard' 184,764 22x22
+          VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 180.5,789 29x15 fill=#A3A3A3 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,758 78x52 iteming=3
+        FRAM 'message-circle' 262,764 22x22
+          VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#FFFFFF/2.200000047683716
+        TEXT 'Information' 245.5,789 55x15 fill=#FFFFFF «Messages» Inter 600 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,758 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#111111 stroke=#FFFFFF/1.600000023841858 r=16777200
+          TEXT 'Information' 342.5,768 17x14 fill=#FFFFFF «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337.5,790 27x15 fill=#A3A3A3 «Profil» Inter 400 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=16777200

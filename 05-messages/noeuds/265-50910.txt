@@ -1,0 +1,140 @@
+FRAM '56 — Photographes de Porto — Non autoris' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,59 222x34 iteming=2
+      TEXT 'Titre' 64,59 222x19 fill=#111111 «Photographes de Porto» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 222x13 fill=#666666 «Fil de la communauté» Inter 400 11/13.3 ls=0 al=L
+    FRAM 'Commande' 290,54 44x44
+      FRAM 'search' 301,65 22x22
+        VECT 'Vector' 303.8,67.8 16.5x16.5 stroke=#111111/1.600000023841858
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'info' 349,65 22x22
+        VECT 'Vector' 350.8,66.8 18.3x18.3 stroke=#111111/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x702
+    FRAM 'Contenu' 0,108 390x1292 paddTop=16 iteming=16
+      FRAM 'Identité communauté' 16,124 358x40 iteming=12
+        RECT 'Photographie' 16,124 40x40 fill=IMAGE r=8
+        FRAM 'Identité' 68,125 306x38
+          TEXT 'Information' 68,125 306x22 fill=#111111 «Photographes de Porto» Inter 600 15/21.8 ls=0 al=L
+          TEXT 'Information' 68,147 306x16 fill=#666666 «Photographie · 1 248 membres» Inter 400 11/16.0 ls=0 al=L
+      FRAM 'Tri' 16,180 358x44 iteming=24
+        TEXT 'Tri actif' 16,194 59x16 fill=#111111 «Récentes» Inter 600 13/15.7 ls=0 al=L
+        TEXT 'Tri' 99,194 64x16 fill=#666666 «Populaires» Inter 400 13/15.7 ls=0 al=L
+      INST 'État' 16,240 358x64 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 32,256 18x18
+          VECT 'Vector' 33.5,257.5 15.0x15.0 stroke=#111111/1.600000023841858
+        TEXT 'Description' 62,256 296x32 fill=#666666 «Vous pouvez lire et réagir aux publications. Seuls les membres autorisés peuvent publier.» Inter 400 13/15.7 ls=0 al=L
+      INST 'Publication' 0,320 390x536
+        INST 'Auteur' 0,320 390x72 paddeft=16 paddTop=12 iteming=12
+          FRAM 'Avatar' 16,336 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+          FRAM 'Identité' 68,335 250x42 iteming=4
+            FRAM 'Ligne nom' 68,335 250x20 iteming=6
+              TEXT 'Nom affiché' 68,335 250x20 fill=#111111 «Claire Martin» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,359 250x18 iteming=6
+              TEXT 'Pseudo' 68,359 78x18 fill=#666666 «@claire.photo» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 152,359 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 162,359 127x18 fill=#666666 «Modératrice · Il y a 2 h» Inter 400 12/18 ls=0 al=L
+          FRAM 'Options de publication' 330,334 44x44
+            VECT 'Options de publication' 340.5,344.5 23x23 stroke=#111111/1.600000023841858
+        FRAM 'Texte introductif' 0,392 390x88 paddeft=24 iteming=6
+          TEXT 'Information' 24,392 342x72 fill=#111111 «claire.photo Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Et vous, quel déto» Inter 600 16/24 ls=0 al=L
+          RECT 'Repère éditorial' 12,392 2x48 fill=#E7E7E7
+        FRAM 'Média' 16,480 358x268 r=14
+          RECT 'Photographie' 16,480 358x268 fill=IMAGE
+        INST 'Actions sociales' 0,748 390x44 paddeft=8
+          FRAM 'Échanges' 8,748 267x44 iteming=8
+            FRAM 'J’aime' 8,748 71x44 iteming=4
+              FRAM 'icône' 8,748 44x44
+                FRAM 'heart' 18,758 24x24
+                  VECT 'J’aime — normal' 20.0,762.0 20.0x17.0 stroke=#111111/1.600000023841858
+                  VECT 'J’aime — actif' 20.0,762.0 20.0x17.0 fill=#B42318 op=0.00
+              TEXT 'Compteur J’aime' 56,762 23x16 fill=#111111 «128» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Commenter' 87,748 63x44 iteming=4
+              FRAM 'icône' 87,748 44x44
+                FRAM 'message-circle' 97,758 24x24
+                  VECT 'Vector' 99.0,760 20.0x20.0 stroke=#111111/1.600000023841858
+              TEXT 'Compteur Commentaires' 135,762 15x16 fill=#111111 «12» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Republier' 158,748 65x44 iteming=4
+              FRAM 'icône' 158,748 44x44
+                FRAM 'Republier — normal' 168.5,758.5 23x23
+                  VECT 'Vector' 171.4,760.4 17.2x19.2 stroke=#111111/1.5333333015441895
+                FRAM 'Republier — actif' 168.5,758.5 23x23 op=0.00
+                  VECT 'Vector' 171.4,760.4 17.2x19.2 stroke=#111111/2.1083333492279053
+              TEXT 'Compteur Republier' 206,762 17x16 fill=#111111 «24» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Partager' 231,748 44x44 iteming=4
+              FRAM 'icône' 231,748 44x44
+                FRAM 'send' 241,758 24x24
+                  VECT 'Vector' 243.0,760.0 20.0x20.0 stroke=#111111/1.600000023841858
+          FRAM 'Enregistrer' 338,748 44x44
+            FRAM 'signet' 348,758 24x24
+              FRAM 'Favoris — normal' 350,760 20.0x20.0
+                VECT 'Vector' 354.2,762.5 11.7x15.0 stroke=#111111/1.600000023841858
+              FRAM 'Favoris — actif' 350,760 20.0x20.0 op=0.00
+                VECT 'Vector' 354.2,762.5 11.7x15.0 fill=#111111 stroke=#111111/1.600000023841858
+        FRAM 'Informations utiles' 0,792 390x64 paddeft=24 paddTop=2 iteming=6
+          TEXT 'Information' 24,794 342x18 fill=#666666 «Voir les 12 commentaires» Inter 400 12/18 ls=0 al=L
+          TEXT 'Information' 24,818 342x18 fill=#666666 «3 octobre · Voir la traduction» Inter 400 11/18 ls=0 al=L
+      INST 'Publication' 0,872 390x512
+        INST 'Auteur' 0,872 390x72 paddeft=16 paddTop=12 iteming=12
+          FRAM 'Avatar' 16,888 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+          FRAM 'Identité' 68,887 250x42 iteming=4
+            FRAM 'Ligne nom' 68,887 250x20 iteming=6
+              TEXT 'Nom affiché' 68,887 250x20 fill=#111111 «Inès Moreau» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,911 250x18 iteming=6
+              TEXT 'Pseudo' 68,911 63x18 fill=#666666 «@ines.cree» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 137,911 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 147,911 105x18 fill=#666666 «Membre · Il y a 3 h» Inter 400 12/18 ls=0 al=L
+          FRAM 'Options de publication' 330,886 44x44
+            VECT 'Options de publication' 340.5,896.5 23x23 stroke=#111111/1.600000023841858
+        FRAM 'Texte introductif' 0,944 390x64 paddeft=24 iteming=6
+          TEXT 'Information' 24,944 342x48 fill=#111111 «ines.cree La lumière de l’atelier, un carnet et le temps de créer.» Inter 600 16/24 ls=0 al=L
+          RECT 'Repère éditorial' 12,944 2x48 fill=#E7E7E7
+        FRAM 'Média' 16,1008 358x268 r=14
+          RECT 'Photographie' 16,1008 358x268 fill=IMAGE
+        INST 'Actions sociales' 0,1276 390x44 paddeft=8
+          FRAM 'Échanges' 8,1276 267x44 iteming=8
+            FRAM 'J’aime' 8,1276 71x44 iteming=4
+              FRAM 'icône' 8,1276 44x44
+                FRAM 'heart' 18,1286 24x24
+                  VECT 'J’aime — normal' 20.0,1290.0 20.0x17.0 stroke=#111111/1.600000023841858
+                  VECT 'J’aime — actif' 20.0,1290.0 20.0x17.0 fill=#B42318 op=0.00
+              TEXT 'Compteur J’aime' 56,1290 23x16 fill=#111111 «128» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Commenter' 87,1276 63x44 iteming=4
+              FRAM 'icône' 87,1276 44x44
+                FRAM 'message-circle' 97,1286 24x24
+                  VECT 'Vector' 99.0,1288 20.0x20.0 stroke=#111111/1.600000023841858
+              TEXT 'Compteur Commentaires' 135,1290 15x16 fill=#111111 «12» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Republier' 158,1276 65x44 iteming=4
+              FRAM 'icône' 158,1276 44x44
+                FRAM 'Republier — normal' 168.5,1286.5 23x23
+                  VECT 'Vector' 171.4,1288.4 17.2x19.2 stroke=#111111/1.5333333015441895
+                FRAM 'Republier — actif' 168.5,1286.5 23x23 op=0.00
+                  VECT 'Vector' 171.4,1288.4 17.2x19.2 stroke=#111111/2.1083333492279053
+              TEXT 'Compteur Republier' 206,1290 17x16 fill=#111111 «24» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Partager' 231,1276 44x44 iteming=4
+              FRAM 'icône' 231,1276 44x44
+                FRAM 'send' 241,1286 24x24
+                  VECT 'Vector' 243.0,1288.0 20.0x20.0 stroke=#111111/1.600000023841858
+          FRAM 'Enregistrer' 338,1276 44x44
+            FRAM 'signet' 348,1286 24x24
+              FRAM 'Favoris — normal' 350,1288 20.0x20.0
+                VECT 'Vector' 354.2,1290.5 11.7x15.0 stroke=#111111/1.600000023841858
+              FRAM 'Favoris — actif' 350,1288 20.0x20.0 op=0.00
+                VECT 'Vector' 354.2,1290.5 11.7x15.0 fill=#111111 stroke=#111111/1.600000023841858
+        FRAM 'Informations utiles' 0,1320 390x64 paddeft=24 paddTop=2 iteming=6
+          TEXT 'Information' 24,1322 342x18 fill=#666666 «Voir les 12 commentaires» Inter 400 12/18 ls=0 al=L
+          TEXT 'Information' 24,1346 342x18 fill=#666666 «3 octobre · Voir la traduction» Inter 400 11/18 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

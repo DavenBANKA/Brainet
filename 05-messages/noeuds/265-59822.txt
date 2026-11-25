@@ -1,0 +1,45 @@
+FRAM '41 — Partager une position — Localisatio' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,66.5 270x19 iteming=2
+      TEXT 'Titre' 64,66.5 270x19 fill=#111111 «Partager une position» Inter 600 16/19.4 ls=0 al=L
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'x' 349,65 22x22
+        VECT 'Vector' 354.5,70.5 11x11 stroke=#111111/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x570
+    FRAM 'Contenu' 0,108 390x501 paddeft=16 paddTop=16 iteming=16
+      INST 'Aperçu pièce jointe' 16,124 358x389 iteming=12
+        FRAM 'Carte indicative de Porto' 16,124 358x330 fill=#F3F3F3 r=12
+          ELLI 'Position' 166,312 16x16 fill=#111111 stroke=#FAFAFA/4
+          TEXT 'Fleuve' 206,394 35x15 fill=#FAFAFA «Douro» Inter 400 12/14.5 ls=0 al=L
+          TEXT 'Quai' 142,262 33x12 fill=#111111 «Ribeira» Inter 400 10/12.1 ls=0 al=L
+          TEXT 'Rue' 44,210 120x11 fill=#666666 «Rua de Mouzinho da Silveira» Inter 400 9/10.9 ls=0 al=L
+          TEXT 'Repère' 206,166 35x12 fill=#666666 «PORTO» Inter 400 10/12.1 ls=0 al=L
+          VECT 'Douro' -4,378.4 358x330 stroke=#666666/30
+          VECT 'Rues' 16,124 358x330 stroke=#E7E7E7/10
+        TEXT 'Information' 16,466 358x19 fill=#111111 «Cais da Ribeira, Porto» Inter 600 13/18.9 ls=0 al=L
+        TEXT 'Information' 16,497 358x16 fill=#666666 «Position approximative · Carte indicative de démonstration» Inter 400 11/16.0 ls=0 al=L
+      INST 'État' 16,529 358x64 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 32,545 18x18
+          VECT 'Vector' 33.5,546.5 15.0x15.0 stroke=#111111/1.600000023841858
+        TEXT 'Description' 62,545 296x32 fill=#666666 «Seule votre position actuelle sera partagée, pas vos déplacements.» Inter 400 13/15.7 ls=0 al=L
+  FRAM 'Actions fixes' 0,678 390x132 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Champ' 12,690 366x52 iteming=8
+      FRAM 'Zone de saisie' 12,690 366x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+        TEXT 'Texte indicatif' 28,707 334x18 fill=#666666 «Ajouter un message…» Inter 400 15/18.2 ls=0 al=L
+    INST 'Action' 12,750 366x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+      TEXT 'Libellé' 91,765 208x18 fill=#FFFFFF «Envoyer ma position actuelle» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

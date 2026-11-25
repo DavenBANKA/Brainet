@@ -1,0 +1,181 @@
+FRAM '38 — Conversations — Liste — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'Contenu' 0,44 390x714
+    FRAM 'En-tête' 0,44 390x56 paddeft=16 iteming=8
+      INST 'Retour au hub Messages' 16,50 44x44
+        FRAM 'Retour' 16,50 44x44
+          FRAM 'arrow-left' 27,61 22x22
+            VECT 'Vector' 31.6,65.6 12.8x12.8 stroke=#111111/1.600000023841858
+      TEXT 'Titre' 68,58.5 254x27 fill=#111111 «Conversations» Inter 600 22/26.6 ls=0 al=L
+      FRAM 'Nouveau DM' 330,50 44x44
+        FRAM 'square-pen' 341,61 22x22
+          VECT 'Vector' 343.8,62.8 17.4x17.4 stroke=#111111/1.7000000476837158
+    FRAM 'Recherche' 0,100 390x72 paddeft=16 paddTop=8 iteming=12
+      INST 'Champ de recherche' 16,108 358x52 iteming=8
+        FRAM 'Zone de saisie' 16,108 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,125 326x18 fill=#666666 «Rechercher une conversation» Inter 400 15/18.2 ls=0 al=L
+    FRAM 'Titre de section' 0,172 390x42 paddeft=16 paddTop=12
+      TEXT 'Titre' 16,184 134x18 fill=#111111 «Vos conversations» Inter 600 15/18.2 ls=0 al=L
+      TEXT 'Information' 318,185 56x16 fill=#666666 «3 non lus» Inter 400 13/15.7 ls=0 al=L
+    FRAM 'Liste des conversations' 0,214 390x544
+      INST 'Ligne conversation' 0,214 390x60 stroke=#E7E7E7/1 paddeft=16 iteming=8
+        INST 'Identité et dernier message' 16,214 308x60 iteming=12
+          FRAM 'Avatar' 16,224 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 27.5,236 17x16 fill=#111111 «LD» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,201 256x86 iteming=2
+            FRAM 'Ligne nom' 68,201 256x20 iteming=6
+              TEXT 'Nom affiché' 68,201 256x20 fill=#111111 «Léo Dubois» Inter 600 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,223 256x64 iteming=6
+              TEXT 'Pseudo' 68,246 88x18 fill=#666666 «@leo.vagabond» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 162,246 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Dernier message' 172,223 48x64 fill=#111111 «On se retrouve à 18 h ?» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Statut' 332,223.5 42x41 iteming=8
+          TEXT 'Heure' 345,223.5 29x13 fill=#111111 «14:32» Inter 400 11/13.3 ls=0 al=L
+          FRAM 'Indicateurs' 354,244.5 20x20 iteming=6
+            FRAM 'Messages non lus' 354,244.5 20x20 fill=#111111 r=16777200 paddeft=6
+              TEXT 'Nombre' 360.5,248 7x13 fill=#FFFFFF «2» Inter 600 11/13.3 ls=0 al=L
+      INST 'Ligne conversation' 0,274 390x60 stroke=#E7E7E7/1 paddeft=16 iteming=8
+        INST 'Identité et dernier message' 16,274 308x60 iteming=12
+          FRAM 'Avatar' 16,284 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+          FRAM 'Identité' 68,277 256x54 iteming=2
+            FRAM 'Ligne nom' 68,277 256x20 iteming=6
+              TEXT 'Nom affiché' 68,277 256x20 fill=#111111 «Claire Martin» Inter 600 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,299 256x32 iteming=6
+              TEXT 'Pseudo' 68,306 78x18 fill=#666666 «@claire.photo» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 152,306 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Dernier message' 162,299 48x32 fill=#111111 «📷 Photo» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Statut' 332,283.5 42x41 iteming=8
+          TEXT 'Heure' 345,283.5 29x13 fill=#111111 «13:48» Inter 400 11/13.3 ls=0 al=L
+          FRAM 'Indicateurs' 354,304.5 20x20 iteming=6
+            FRAM 'Messages non lus' 354,304.5 20x20 fill=#111111 r=16777200 paddeft=6
+              TEXT 'Nombre' 361,308 6x13 fill=#FFFFFF «1» Inter 600 11/13.3 ls=0 al=L
+      INST 'Ligne conversation' 0,334 390x60 stroke=#E7E7E7/1 paddeft=16 iteming=8
+        INST 'Identité et dernier message' 16,334 308x60 iteming=12
+          FRAM 'Avatar' 16,344 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+          FRAM 'Identité' 68,321 256x86 iteming=2
+            FRAM 'Ligne nom' 68,321 256x20 iteming=6
+              TEXT 'Nom affiché' 68,321 256x20 fill=#111111 «Inès Moreau» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,343 256x64 iteming=6
+              TEXT 'Pseudo' 68,366 63x18 fill=#666666 «@ines.cree» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 137,366 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Dernier message' 147,343 48x64 fill=#666666 «Vous : À tout à l’heure» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Statut' 332,343.5 42x41 iteming=8
+          TEXT 'Heure' 347,343.5 27x13 fill=#666666 «12:10» Inter 400 11/13.3 ls=0 al=L
+          FRAM 'Indicateurs' 358,364.5 16x20 iteming=6
+            FRAM 'check-check' 358,366.5 16x16
+              VECT 'Vector' 359.3,370.5 13.3x7.7 stroke=#666666/1.7000000476837158
+      INST 'Ligne conversation' 0,394 390x60 stroke=#E7E7E7/1 paddeft=16 iteming=8
+        INST 'Identité et dernier message' 16,394 308x60 iteming=12
+          FRAM 'Avatar' 16,404 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 27.5,416 17x16 fill=#111111 «AF» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,373 256x102 iteming=2
+            FRAM 'Ligne nom' 68,373 256x20 iteming=6
+              TEXT 'Nom affiché' 68,373 256x20 fill=#111111 «Afi» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,395 256x80 iteming=6
+              TEXT 'Pseudo' 68,426 0x18 fill=#666666 «» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 74,426 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Dernier message' 84,395 48x80 fill=#666666 «🎤 Message vocal · 0:24» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Statut' 332,403.5 42x41 iteming=8
+          TEXT 'Heure' 347,403.5 27x13 fill=#666666 «11:42» Inter 400 11/13.3 ls=0 al=L
+          FRAM 'Indicateurs' 274,424.5 100x20 iteming=6
+      INST 'Ligne conversation' 0,454 390x60 stroke=#E7E7E7/1 paddeft=16 iteming=8
+        INST 'Identité et dernier message' 16,454 308x60 iteming=12
+          FRAM 'Avatar' 16,464 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 26.5,476 19x16 fill=#111111 «KO» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,457 256x54 iteming=2
+            FRAM 'Ligne nom' 68,457 256x20 iteming=6
+              TEXT 'Nom affiché' 68,457 256x20 fill=#111111 «Koffi» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,479 256x32 iteming=6
+              TEXT 'Pseudo' 68,486 0x18 fill=#666666 «» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 74,486 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Dernier message' 84,479 48x32 fill=#666666 «🎥 Vidéo» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Statut' 332,463.5 42x41 iteming=8
+          TEXT 'Heure' 352,463.5 22x13 fill=#666666 «Hier» Inter 400 11/13.3 ls=0 al=L
+          FRAM 'Indicateurs' 358,484.5 16x20 iteming=6
+            FRAM 'bell-off' 358,486.5 16x16
+              VECT 'Vector' 359.3,487.8 13.3x13.3 stroke=#666666/1.7000000476837158
+      INST 'Ligne conversation' 0,514 390x60 stroke=#E7E7E7/1 paddeft=16 iteming=8
+        INST 'Identité et dernier message' 16,514 308x60 iteming=12
+          FRAM 'Avatar' 16,524 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 25.5,536 21x16 fill=#111111 «AM» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,509 256x70 iteming=2
+            FRAM 'Ligne nom' 68,509 256x20 iteming=6
+              TEXT 'Nom affiché' 68,509 256x20 fill=#111111 «Ama» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,531 256x48 iteming=6
+              TEXT 'Pseudo' 68,546 0x18 fill=#666666 «» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 74,546 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Dernier message' 84,531 48x48 fill=#666666 «📄 Document» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Statut' 332,523.5 42x41 iteming=8
+          TEXT 'Heure' 352,523.5 22x13 fill=#666666 «Hier» Inter 400 11/13.3 ls=0 al=L
+          FRAM 'Indicateurs' 274,544.5 100x20 iteming=6
+      INST 'Ligne conversation' 0,574 390x60 stroke=#E7E7E7/1 paddeft=16 iteming=8
+        INST 'Identité et dernier message' 16,574 308x60 iteming=12
+          FRAM 'Avatar' 16,584 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 27.5,596 17x16 fill=#111111 «LD» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,569 256x70 iteming=2
+            FRAM 'Ligne nom' 68,569 256x20 iteming=6
+              TEXT 'Nom affiché' 68,569 256x20 fill=#111111 «Léo Dubois» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,591 256x48 iteming=6
+              TEXT 'Pseudo' 68,606 0x18 fill=#666666 «» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 74,606 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Dernier message' 84,591 48x48 fill=#666666 «📍 Localisation» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Statut' 332,583.5 42x41 iteming=8
+          TEXT 'Heure' 351,583.5 23x13 fill=#666666 «Lun.» Inter 400 11/13.3 ls=0 al=L
+          FRAM 'Indicateurs' 274,604.5 100x20 iteming=6
+      INST 'Ligne conversation' 0,634 390x60 stroke=#E7E7E7/1 paddeft=16 iteming=8
+        INST 'Identité et dernier message' 16,634 308x60 iteming=12
+          FRAM 'Avatar' 16,644 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+          FRAM 'Identité' 68,621 256x86 iteming=2
+            FRAM 'Ligne nom' 68,621 256x20 iteming=6
+              TEXT 'Nom affiché' 68,621 256x20 fill=#111111 «Claire Martin» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,643 256x64 iteming=6
+              TEXT 'Pseudo' 68,666 0x18 fill=#666666 «» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 74,666 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Dernier message' 84,643 48x64 fill=#666666 «Publication partagée» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Statut' 332,643.5 42x41 iteming=8
+          TEXT 'Heure' 350,643.5 24x13 fill=#666666 «Dim.» Inter 400 11/13.3 ls=0 al=L
+          FRAM 'Indicateurs' 274,664.5 100x20 iteming=6
+      INST 'Ligne conversation' 0,694 390x60 stroke=#E7E7E7/1 paddeft=16 iteming=8
+        INST 'Identité et dernier message' 16,694 308x60 iteming=12
+          FRAM 'Avatar' 16,704 40x40 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+          FRAM 'Identité' 68,689 256x70 iteming=2
+            FRAM 'Ligne nom' 68,689 256x20 iteming=6
+              TEXT 'Nom affiché' 68,689 256x20 fill=#111111 «Inès Moreau» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,711 256x48 iteming=6
+              TEXT 'Pseudo' 68,726 0x18 fill=#666666 «» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 74,726 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Dernier message' 84,711 48x48 fill=#666666 «Reel partagé» Inter 400 13/15.7 ls=0 al=L
+        FRAM 'Statut' 332,703.5 42x41 iteming=8
+          TEXT 'Heure' 348,703.5 26x13 fill=#666666 «Sam.» Inter 400 11/13.3 ls=0 al=L
+          FRAM 'Indicateurs' 274,724.5 100x20 iteming=6
+  INST 'Navigation inférieure' 0,758 390x86 fill=#FAFAFA stroke=#E7E7E7/1
+    FRAM 'Destinations' 0,758 390x52
+      FRAM 'Accueil' 0,758 78x52 iteming=3
+        VECT 'Accueil' 28,764 22x22 stroke=#666666/1.600000023841858
+        TEXT 'Information' 20,789 38x15 fill=#666666 «Accueil» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,758 78x52 iteming=3
+        FRAM 'search' 106,764 22x22
+          VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#111111/1.600000023841858
+        TEXT 'Information' 95.5,789 43x15 fill=#666666 «Explorer» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,758 78x52 iteming=3
+        FRAM 'clapperboard' 184,764 22x22
+          VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#111111/1.600000023841858
+        TEXT 'Information' 180.5,789 29x15 fill=#666666 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,758 78x52 iteming=3
+        FRAM 'message-circle' 262,764 22x22
+          VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#111111/2.200000047683716
+        TEXT 'Information' 245.5,789 55x15 fill=#111111 «Messages» Inter 600 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,758 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#FFFFFF stroke=#111111/1.600000023841858 r=16777200
+          TEXT 'Information' 342.5,768 17x14 fill=#111111 «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337.5,790 27x15 fill=#666666 «Profil» Inter 400 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

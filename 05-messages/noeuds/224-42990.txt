@@ -1,0 +1,60 @@
+FRAM '40 — Léo Dubois — Annulation envoi autor' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Contexte' 64,59 174x34 iteming=2
+      TEXT 'Titre' 64,59 174x19 fill=#FFFFFF «Léo Dubois» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 174x13 fill=#A3A3A3 «@leo.vagabond · Actif récemment» Inter 400 11/13.3 ls=0 al=L
+    FRAM 'Commande' 242,54 44x44
+      FRAM 'phone' 253,65 22x22
+        VECT 'Vector' 254.8,66.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Commande' 290,54 44x44
+      FRAM 'video' 301,65 22x22
+        VECT 'Vector' 302.8,70.5 18.3x11 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'ellipsis' 349,65 22x22
+        VECT 'Vector' 352.7,75.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x357
+    FRAM 'Contenu' 0,108 390x125 paddeft=16 paddTop=16 iteming=16
+      TEXT 'Date' 16,124 358x13 fill=#A3A3A3 «Aujourd’hui» Inter 400 11/13.3 ls=0 al=C
+      INST 'Bulle message' 16,153 358x64 iteming=4
+        FRAM 'Contenu message' 214,153 160x64 fill=#171717 stroke=#262626/1 r=16 paddeft=12 paddTop=12 iteming=8
+          TEXT 'Information' 226,165 136x20 fill=#FFFFFF «Oui, à tout à l’heure !» Inter 400 14/20.3 ls=0 al=L
+          TEXT 'Heure et accusé' 226,193 136x12 fill=#A3A3A3 «14:32 · Distribué» Inter 400 10/12.1 ls=0 al=R
+  FRAM 'Actions fixes' 0,465 390x92 fill=#000000 stroke=#262626/1 paddeft=12 paddTop=12 iteming=8
+    FRAM 'Composition' 12,477 366x68 fill=#000000 stroke=#262626/1 paddeft=8 paddTop=8 iteming=8
+      FRAM 'Saisie' 20,485 350x52 iteming=4
+        FRAM 'Ajouter une pièce jointe' 20,489 44x44
+          FRAM 'plus' 31,500 22x22
+            VECT 'Vector' 35.6,504.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+        INST 'Champ' 68,485 206x52 iteming=8
+          FRAM 'Zone de saisie' 68,485 206x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 84,502 174x18 fill=#A3A3A3 «Écrire un message…» Inter 400 15/18.2 ls=0 al=L
+        FRAM 'Emoji' 278,489 44x44
+          FRAM 'smile' 289,500 22x22
+            VECT 'Vector' 290.8,501.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Enregistrer un vocal' 326,489 44x44
+          FRAM 'mic' 337,500 22x22
+            VECT 'Vector' 341.6,501.8 12.8x18.3 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Zone de sécurité' 0,557 390x34
+    RECT 'Indicateur d’accueil' 128,571.5 134x5 fill=#FFFFFF r=4
+  RECT 'Fond atténué' 0,108 390x736 fill=#000000 op=0.80
+  INST 'Dialogue' 0,591 358x253 fill=#171717 stroke=#262626/1 r=20 paddeft=24 paddTop=24 iteming=16
+    TEXT 'Titre' 24,615 310x29 fill=#FFFFFF «Annuler l’envoi de ce message ?» Inter 600 20/29 ls=0 al=L
+    TEXT 'Information' 24,660 310x40 fill=#A3A3A3 «Ce message récent a été envoyé par vous. Vous pouvez encore en annuler l’envoi.» Inter 400 14/20.3 ls=0 al=L
+    FRAM 'Actions' 24,716 310x104 iteming=8
+      INST 'Action' 24,716 310x48 fill=#B42318 stroke=#B42318/1 r=12 iteming=12
+        TEXT 'Libellé' 125.5,731 107x18 fill=#FFFFFF «Annuler l’envoi» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action' 24,772 310x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+        TEXT 'Libellé' 150,787 58x18 fill=#FFFFFF «Annuler» Inter 600 15/18.2 ls=0 al=L

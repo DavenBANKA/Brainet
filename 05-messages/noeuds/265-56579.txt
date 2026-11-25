@@ -1,0 +1,90 @@
+FRAM '46 — Ajouter des membres — Limite attein' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,59 318x34 iteming=2
+      TEXT 'Titre' 64,59 318x19 fill=#111111 «Ajouter des membres» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 318x13 fill=#666666 «Créateurs du week-end» Inter 400 11/13.3 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x630
+    FRAM 'Contenu' 0,108 390x589 paddeft=16 paddTop=16 iteming=16
+      INST 'État' 16,124 358x64 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 32,140 18x18
+          VECT 'Vector' 33.5,141.5 15.0x15.0 stroke=#111111/1.600000023841858
+        TEXT 'Description' 62,140 296x32 fill=#666666 «Vous avez atteint la limite de membres pour ce groupe. Retirez une personne pour continuer» Inter 400 13/15.7 ls=0 al=L
+      INST 'Champ' 16,204 358x76 iteming=8
+        TEXT 'Libellé' 16,204 160x16 fill=#111111 «Rechercher une personne» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,228 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,245 326x18 fill=#666666 «Nom ou pseudo» Inter 400 15/18.2 ls=0 al=L
+      FRAM 'Personnes sélectionnées' 16,296 358x40 iteming=8
+        INST 'Sélecteur personne' 16,296 114x40 fill=#FFFFFF r=12 paddeft=8 paddTop=8 iteming=6
+          FRAM 'Avatar' 24,304 24x24 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Initiales' 29.5,310 13x12 fill=#111111 «AF» Inter 500 10/12.1 ls=0 al=L
+          TEXT 'Information' 54,308 68x16 fill=#111111 «Afi» Inter 400 11/16.0 ls=0 al=L
+        INST 'Sélecteur personne' 138,296 114x40 fill=#FFFFFF r=12 paddeft=8 paddTop=8 iteming=6
+          FRAM 'Avatar' 146,304 24x24 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Initiales' 151,310 14x12 fill=#111111 «KO» Inter 500 10/12.1 ls=0 al=L
+          TEXT 'Information' 176,308 68x16 fill=#111111 «Koffi» Inter 400 11/16.0 ls=0 al=L
+        INST 'Sélecteur personne' 260,296 114x40 fill=#FFFFFF r=12 paddeft=8 paddTop=8 iteming=6
+          FRAM 'Avatar' 268,304 24x24 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Initiales' 272,310 16x12 fill=#111111 «AM» Inter 500 10/12.1 ls=0 al=L
+          TEXT 'Information' 298,308 68x16 fill=#111111 «Ama» Inter 400 11/16.0 ls=0 al=L
+      TEXT 'Information' 16,352 358x19 fill=#666666 «3 personnes sélectionnées · 4 membres avec vous» Inter 400 13/18.9 ls=0 al=L
+      TEXT 'Titre de section' 16,387 358x18 fill=#111111 «Comptes suivis» Inter 600 15/18.2 ls=0 al=L
+      INST 'Sélecteur personne' 16,421 358x76 stroke=#E7E7E7/1 iteming=8
+        INST 'Identité' 16,423 306x72 iteming=12
+          FRAM 'Avatar' 16,439 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 27.5,451 17x16 fill=#111111 «AF» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,438 254x42 iteming=4
+            FRAM 'Ligne nom' 68,438 254x20 iteming=6
+              TEXT 'Nom affiché' 68,438 254x20 fill=#111111 «Afi» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,462 254x18 iteming=6
+              TEXT 'Pseudo' 68,462 54x18 fill=#666666 «@afi.cree» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 128,462 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 138,462 0x18 fill=#666666 «» Inter 400 12/18 ls=0 al=L
+        FRAM 'Sélection' 330,437 44x44
+          FRAM 'circle-check' 341,448 22x22
+            VECT 'Vector' 342.8,449.8 18.3x18.3 stroke=#111111/1.600000023841858
+      INST 'Sélecteur personne' 16,513 358x76 stroke=#E7E7E7/1 iteming=8
+        INST 'Identité' 16,515 306x72 iteming=12
+          FRAM 'Avatar' 16,531 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 26.5,543 19x16 fill=#111111 «KO» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,530 254x42 iteming=4
+            FRAM 'Ligne nom' 68,530 254x20 iteming=6
+              TEXT 'Nom affiché' 68,530 254x20 fill=#111111 «Koffi» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,554 254x18 iteming=6
+              TEXT 'Pseudo' 68,554 73x18 fill=#666666 «@koffi.photo» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 147,554 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 157,554 0x18 fill=#666666 «» Inter 400 12/18 ls=0 al=L
+        FRAM 'Sélection' 330,529 44x44
+          FRAM 'circle-check' 341,540 22x22
+            VECT 'Vector' 342.8,541.8 18.3x18.3 stroke=#111111/1.600000023841858
+      INST 'Sélecteur personne' 16,605 358x76 stroke=#E7E7E7/1 iteming=8
+        INST 'Identité' 16,607 306x72 iteming=12
+          FRAM 'Avatar' 16,623 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 25.5,635 21x16 fill=#111111 «AM» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,622 254x42 iteming=4
+            FRAM 'Ligne nom' 68,622 254x20 iteming=6
+              TEXT 'Nom affiché' 68,622 254x20 fill=#111111 «Ama» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,646 254x18 iteming=6
+              TEXT 'Pseudo' 68,646 64x18 fill=#666666 «@ama.cree» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 138,646 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 148,646 0x18 fill=#666666 «» Inter 400 12/18 ls=0 al=L
+        FRAM 'Sélection' 330,621 44x44
+          FRAM 'circle-check' 341,632 22x22
+            VECT 'Vector' 342.8,633.8 18.3x18.3 stroke=#111111/1.600000023841858
+  FRAM 'Actions fixes' 0,738 390x72 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Action' 12,750 366x48 fill=#111111 stroke=#111111/1 r=12 op=0.40 iteming=12
+      TEXT 'Libellé' 138.5,765 113x18 fill=#FFFFFF «Créer le groupe» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

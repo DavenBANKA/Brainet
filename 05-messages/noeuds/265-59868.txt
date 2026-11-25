@@ -1,0 +1,42 @@
+FRAM '41 — Envoyer un document — Document — Cl' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,66.5 270x19 iteming=2
+      TEXT 'Titre' 64,66.5 270x19 fill=#111111 «Envoyer un document» Inter 600 16/19.4 ls=0 al=L
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'x' 349,65 22x22
+        VECT 'Vector' 354.5,70.5 11x11 stroke=#111111/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x570
+    FRAM 'Contenu' 0,108 390x212 paddeft=16 paddTop=16 iteming=16
+      INST 'Aperçu pièce jointe' 16,124 358x73 fill=#F3F3F3 stroke=#E7E7E7/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'file-text' 32,146.5 28x28
+          VECT 'Vector' 36.7,148.8 18.7x23.3 stroke=#111111/1.600000023841858
+        FRAM 'Document' 72,140 286x41 iteming=4
+          TEXT 'Information' 72,140 286x20 fill=#111111 «Balade-Porto.pdf» Inter 600 14/20.3 ls=0 al=L
+          TEXT 'Information' 72,164 286x17 fill=#666666 «PDF · 12 pages · 2,4 Mo» Inter 400 12/17.4 ls=0 al=L
+      TEXT 'Information' 16,213 358x19 fill=#666666 «Vérifiez le document avant de l’envoyer à Léo.» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Ligne action' 16,248 358x56 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,267.5 326x17 iteming=4
+          TEXT 'Action' 16,267.5 326x17 fill=#111111 «Retirer le document» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'x' 354,266 20x20
+          VECT 'Vector' 359,271 10x10 stroke=#111111/1.600000023841858
+  FRAM 'Actions fixes' 0,678 390x132 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Champ' 12,690 366x52 iteming=8
+      FRAM 'Zone de saisie' 12,690 366x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+        TEXT 'Texte indicatif' 28,707 334x18 fill=#666666 «Ajouter un message…» Inter 400 15/18.2 ls=0 al=L
+    INST 'Action' 12,750 366x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+      TEXT 'Libellé' 165.5,765 59x18 fill=#FFFFFF «Envoyer» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

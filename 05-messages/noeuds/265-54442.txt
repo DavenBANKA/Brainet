@@ -1,0 +1,40 @@
+FRAM '50 — Inviter par e-mail — Formulaire — C' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,66.5 318x19 iteming=2
+      TEXT 'Titre' 64,66.5 318x19 fill=#111111 «Inviter par e-mail» Inter 600 16/19.4 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x630
+    FRAM 'Contenu' 0,108 390x335 paddeft=16 paddTop=16 iteming=16
+      TEXT 'Titre de section' 16,124 358x18 fill=#111111 «Amis de Porto» Inter 600 15/18.2 ls=0 al=L
+      TEXT 'Information' 16,158 358x19 fill=#666666 «Envoyez une invitation à rejoindre ce groupe privé.» Inter 400 13/18.9 ls=0 al=L
+      INST 'Champ' 16,193 358x76 iteming=8
+        TEXT 'Libellé' 16,193 94x16 fill=#111111 «Adresse e-mail» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,217 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,234 326x18 fill=#666666 «ami@exemple.fr» Inter 400 15/18.2 ls=0 al=L
+      INST 'État' 16,285 358x64 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 32,301 18x18
+          VECT 'Vector' 33.5,302.5 15.0x15.0 stroke=#111111/1.600000023841858
+        TEXT 'Description' 62,301 296x32 fill=#666666 «La personne pourra rejoindre le groupe en acceptant votre invitation.» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Ligne action' 16,365 358x62 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,377 326x38 iteming=4
+          TEXT 'Action' 16,377 326x17 fill=#111111 «Invitation à un groupe privé» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,398 326x17 fill=#666666 «Seule la personne invitée reçoit ce message.» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'lock-keyhole' 354,386 20x20
+          VECT 'Vector' 356.5,387.7 15x16.7 stroke=#111111/1.600000023841858
+  FRAM 'Actions fixes' 0,738 390x72 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Action' 12,750 366x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+      TEXT 'Libellé' 126.5,765 137x18 fill=#FFFFFF «Envoyer l’invitation» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

@@ -1,0 +1,65 @@
+FRAM '44 — Conversation — Bloqué — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,66.5 318x19 iteming=2
+      TEXT 'Titre' 64,66.5 318x19 fill=#111111 «Conversation» Inter 600 16/19.4 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x702
+    FRAM 'Contenu' 0,108 390x540 paddeft=16 paddTop=16 iteming=16
+      INST 'Ligne membre' 16,124 358x76 stroke=#E7E7E7/1 iteming=8
+        INST 'Identité' 16,126 306x72 iteming=12
+          FRAM 'Avatar' 16,142 40x40 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+            TEXT 'Information' 27.5,154 17x16 fill=#111111 «LD» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,141 254x42 iteming=4
+            FRAM 'Ligne nom' 68,141 254x20 iteming=6
+              TEXT 'Nom affiché' 68,141 254x20 fill=#111111 «Léo Dubois» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,165 254x18 iteming=6
+              TEXT 'Pseudo' 68,165 88x18 fill=#666666 «@leo.vagabond» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 162,165 4x18 fill=#666666 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 172,165 114x18 fill=#666666 «Conversation privée» Inter 400 12/18 ls=0 al=L
+        FRAM 'Options du membre' 330,140 44x44
+          FRAM 'ellipsis' 341,151 22x22
+            VECT 'Vector' 344.7,161.1 14.7x1.8 stroke=#111111/1.600000023841858
+      FRAM 'Ligne action' 16,216 358x56 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,235.5 326x17 iteming=4
+          TEXT 'Action' 16,235.5 326x17 fill=#111111 «Voir le profil» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'user' 354,234 20x20
+          VECT 'Vector' 358.2,236.5 11.7x15 stroke=#111111/1.600000023841858
+      FRAM 'Ligne action' 16,288 358x56 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,307.5 326x17 iteming=4
+          TEXT 'Action' 16,307.5 326x17 fill=#111111 «Rechercher dans la conversation» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'search' 354,306 20x20
+          VECT 'Vector' 356.5,308.5 15.0x15.0 stroke=#111111/1.600000023841858
+      FRAM 'Ligne action' 16,360 358x56 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,379.5 326x17 iteming=4
+          TEXT 'Action' 16,379.5 326x17 fill=#111111 «Mettre en sourdine» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'bell-off' 354,378 20x20
+          VECT 'Vector' 355.7,379.7 16.7x16.7 stroke=#111111/1.600000023841858
+      FRAM 'Ligne action' 16,432 358x56 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,451.5 326x17 iteming=4
+          TEXT 'Action' 16,451.5 326x17 fill=#111111 «Médias, liens et documents» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'images' 354,450 20x20
+          VECT 'Vector' 355.7,451.7 16.7x16.7 stroke=#111111/1.600000023841858
+      FRAM 'Ligne action' 16,504 358x56 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,523.5 326x17 iteming=4
+          TEXT 'Action' 16,523.5 326x17 fill=#111111 «Débloquer @leo.vagabond» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'shield-ban' 354,522 20x20
+          VECT 'Vector' 357.3,523.7 13.3x16.7 stroke=#111111/1.600000023841858
+      FRAM 'Ligne action' 16,576 358x56 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,595.5 326x17 iteming=4
+          TEXT 'Action' 16,595.5 326x17 fill=#B42318 «Supprimer la conversation» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'trash-2' 354,594 20x20
+          VECT 'Vector' 356.5,595.7 15x16.7 stroke=#B42318/1.600000023841858
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

@@ -1,0 +1,164 @@
+FRAM '58 — Paramètres communauté — Responsable' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Contexte' 64,59 318x34 iteming=2
+      TEXT 'Titre' 64,59 318x19 fill=#FFFFFF «Paramètres communauté» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 318x13 fill=#A3A3A3 «Photographes de Porto» Inter 400 11/13.3 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x630
+    FRAM 'Contenu' 0,108 390x2433 paddeft=16 paddTop=16 iteming=16
+      TEXT 'Titre de section' 16,124 358x18 fill=#FFFFFF «Identité» Inter 600 15/18.2 ls=0 al=L
+      RECT 'Photographie' 16,158 358x120 fill=IMAGE r=8
+      FRAM 'Ligne action' 16,294 358x56 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,313.5 326x17 iteming=4
+          TEXT 'Action' 16,313.5 326x17 fill=#FFFFFF «Modifier l’image et la couverture» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'camera' 354,312 20x20
+          VECT 'Vector' 355.7,315.3 16.7x13.3 stroke=#FFFFFF/1.600000023841858
+      INST 'Champ' 16,366 358x76 iteming=8
+        TEXT 'Libellé' 16,366 30x16 fill=#FFFFFF «Nom» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,390 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,407 326x18 fill=#A3A3A3 «Photographes de Porto» Inter 400 15/18.2 ls=0 al=L
+      INST 'Champ' 16,458 358x76 iteming=8
+        TEXT 'Libellé' 16,458 64x16 fill=#FFFFFF «Identifiant» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,482 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,499 326x18 fill=#A3A3A3 «@photographes.porto» Inter 400 15/18.2 ls=0 al=L
+      INST 'Champ' 16,550 358x76 iteming=8
+        TEXT 'Libellé' 16,550 72x16 fill=#FFFFFF «Description» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,574 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,582 326x36 fill=#A3A3A3 «Partager un regard, une lumière et des adresses à photographier.» Inter 400 15/18.2 ls=0 al=L
+      INST 'Catégorie' 16,642 358x76 iteming=8
+        TEXT 'Libellé' 16,642 62x16 fill=#FFFFFF «Catégorie» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,666 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,683 286x18 fill=#A3A3A3 «Photographie» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Accessoire du champ' 326,670 44x44
+            FRAM 'chevron-down' 338,682 20x20
+              VECT 'Vector' 343,689.5 10x5 stroke=#262626/1.600000023841858
+      TEXT 'Titre de section' 16,734 358x18 fill=#FFFFFF «Accès» Inter 600 15/18.2 ls=0 al=L
+      INST 'Visibilité' 16,768 358x76 iteming=8
+        TEXT 'Libellé' 16,768 53x16 fill=#FFFFFF «Visibilité» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,792 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,809 286x18 fill=#A3A3A3 «Publique» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Accessoire du champ' 326,796 44x44
+            FRAM 'chevron-down' 338,808 20x20
+              VECT 'Vector' 343,815.5 10x5 stroke=#262626/1.600000023841858
+      TEXT 'Information' 16,860 358x17 fill=#A3A3A3 «Publique ou Sur demande» Inter 400 12/17.4 ls=0 al=L
+      TEXT 'Titre de section' 16,893 358x18 fill=#FFFFFF «Publication» Inter 600 15/18.2 ls=0 al=L
+      INST 'Permission' 16,927 358x76 iteming=8
+        TEXT 'Libellé' 16,927 100x16 fill=#FFFFFF «Qui peut publier» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,951 358x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,968 286x18 fill=#A3A3A3 «Tous les membres» Inter 400 15/18.2 ls=0 al=L
+          FRAM 'Accessoire du champ' 326,955 44x44
+            FRAM 'chevron-down' 338,967 20x20
+              VECT 'Vector' 343,974.5 10x5 stroke=#262626/1.600000023841858
+      TEXT 'Information' 16,1019 358x34 fill=#A3A3A3 «Tous les membres · Membres approuvés · Modérateurs uniquement» Inter 400 12/17.4 ls=0 al=L
+      TEXT 'Titre de section' 16,1069 358x18 fill=#FFFFFF «Modération» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Ligne action' 16,1103 358x62 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,1115 326x38 iteming=4
+          TEXT 'Action' 16,1115 326x17 fill=#FFFFFF «Approbation des publications» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,1136 326x17 fill=#A3A3A3 «Désactivée» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'chevron-right' 354,1124 20x20
+          VECT 'Vector' 361.9,1129 5x10 stroke=#A3A3A3/1.4583333730697632
+      FRAM 'Ligne action' 16,1181 358x62 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,1193 326x38 iteming=4
+          TEXT 'Action' 16,1193 326x17 fill=#FFFFFF «Signalements» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,1214 326x17 fill=#A3A3A3 «2 à examiner» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'flag' 354,1202 20x20
+          VECT 'Vector' 357.3,1203.7 13.3x16.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne action' 16,1259 358x56 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,1278.5 326x17 iteming=4
+          TEXT 'Action' 16,1278.5 326x17 fill=#FFFFFF «Membres bloqués ou exclus» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'user-x' 354,1277 20x20
+          VECT 'Vector' 355.7,1279.5 16.7x15 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne action' 16,1331 358x62 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,1343 326x38 iteming=4
+          TEXT 'Action' 16,1343 326x17 fill=#FFFFFF «Demandes d’adhésion» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,1364 326x17 fill=#A3A3A3 «3 demandes en attente» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'user-check' 354,1352 20x20
+          VECT 'Vector' 355.7,1354.5 16.7x15 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Titre de section' 16,1409 358x18 fill=#FFFFFF «Rôles» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Ligne action' 16,1443 358x62 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,1455 326x38 iteming=4
+          TEXT 'Action' 16,1455 326x17 fill=#FFFFFF «Responsable» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,1476 326x17 fill=#A3A3A3 «Camille Martin» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'shield' 354,1464 20x20
+          VECT 'Vector' 357.3,1465.7 13.3x16.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne action' 16,1521 358x62 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,1533 326x38 iteming=4
+          TEXT 'Action' 16,1533 326x17 fill=#FFFFFF «Modérateurs» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,1554 326x17 fill=#A3A3A3 «Claire Martin» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'shield-check' 354,1542 20x20
+          VECT 'Vector' 357.3,1543.7 13.3x16.7 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne action' 16,1599 358x62 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,1611 326x38 iteming=4
+          TEXT 'Action' 16,1611 326x17 fill=#FFFFFF «Membres» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,1632 326x17 fill=#A3A3A3 «1 248 membres» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'users' 354,1620 20x20
+          VECT 'Vector' 355.7,1622.5 16.7x15 stroke=#FFFFFF/1.600000023841858
+      TEXT 'Titre de section' 16,1677 358x18 fill=#FFFFFF «Règles» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Règles' 16,1711 358x500 iteming=12
+        FRAM 'Règle' 16,1711 358x244 fill=#111111 r=12 paddeft=16 paddTop=16 iteming=8
+          FRAM 'Gestion de règle' 32,1727 326x44
+            FRAM 'Réordonner' 32,1727 44x44
+              FRAM 'grip-vertical' 43,1738 22x22
+                VECT 'Vector' 50.3,1741.7 7.3x14.7 stroke=#FFFFFF/1.600000023841858
+            FRAM 'Supprimer la règle' 314,1727 44x44
+              FRAM 'trash-2' 325,1738 22x22
+                VECT 'Vector' 327.8,1739.8 16.5x18.3 stroke=#FFFFFF/1.600000023841858
+          INST 'Champ' 32,1779 326x76 iteming=8
+            TEXT 'Libellé' 32,1779 97x16 fill=#FFFFFF «Titre de la règle» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Zone de saisie' 32,1803 326x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+              TEXT 'Texte indicatif' 48,1820 294x18 fill=#A3A3A3 «Respecter chaque regard» Inter 400 15/18.2 ls=0 al=L
+          INST 'Champ' 32,1863 326x76 iteming=8
+            TEXT 'Libellé' 32,1863 72x16 fill=#FFFFFF «Description» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Zone de saisie' 32,1887 326x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+              TEXT 'Texte indicatif' 48,1895 294x36 fill=#A3A3A3 «Échangez avec bienveillance, sans attaques personnelles.» Inter 400 15/18.2 ls=0 al=L
+        FRAM 'Règle' 16,1967 358x244 fill=#111111 r=12 paddeft=16 paddTop=16 iteming=8
+          FRAM 'Gestion de règle' 32,1983 326x44
+            FRAM 'Réordonner' 32,1983 44x44
+              FRAM 'grip-vertical' 43,1994 22x22
+                VECT 'Vector' 50.3,1997.7 7.3x14.7 stroke=#FFFFFF/1.600000023841858
+            FRAM 'Supprimer la règle' 314,1983 44x44
+              FRAM 'trash-2' 325,1994 22x22
+                VECT 'Vector' 327.8,1995.8 16.5x18.3 stroke=#FFFFFF/1.600000023841858
+          INST 'Champ' 32,2035 326x76 iteming=8
+            TEXT 'Libellé' 32,2035 97x16 fill=#FFFFFF «Titre de la règle» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Zone de saisie' 32,2059 326x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+              TEXT 'Texte indicatif' 48,2076 294x18 fill=#A3A3A3 «Partager vos propres créations» Inter 400 15/18.2 ls=0 al=L
+          INST 'Champ' 32,2119 326x76 iteming=8
+            TEXT 'Libellé' 32,2119 72x16 fill=#FFFFFF «Description» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Zone de saisie' 32,2143 326x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+              TEXT 'Texte indicatif' 48,2151 294x36 fill=#A3A3A3 «Créditez les sources et respectez les droits des auteurs.» Inter 400 15/18.2 ls=0 al=L
+      INST 'Action' 16,2227 358x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+        TEXT 'Libellé' 132.5,2242 125x18 fill=#FFFFFF «Ajouter une règle» Inter 600 15/18.2 ls=0 al=L
+      TEXT 'Titre de section' 16,2291 358x18 fill=#FFFFFF «Zone dangereuse» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Ligne action' 16,2325 358x56 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,2344.5 326x17 iteming=4
+          TEXT 'Action' 16,2344.5 326x17 fill=#FFFFFF «Transférer la responsabilité» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'arrow-right-left' 354,2343 20x20
+          VECT 'Vector' 357.3,2345.5 13.3x15 stroke=#FFFFFF/1.600000023841858
+      FRAM 'Ligne action' 16,2397 358x56 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,2416.5 326x17 iteming=4
+          TEXT 'Action' 16,2416.5 326x17 fill=#FF6B6B «Archiver la communauté» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'archive' 354,2415 20x20
+          VECT 'Vector' 355.7,2417.5 16.7x15 stroke=#FF6B6B/1.600000023841858
+      FRAM 'Ligne action' 16,2469 358x56 stroke=#262626/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,2488.5 326x17 iteming=4
+          TEXT 'Action' 16,2488.5 326x17 fill=#FF6B6B «Supprimer la communauté» Inter 500 14/16.9 ls=0 al=L
+        FRAM 'trash-2' 354,2487 20x20
+          VECT 'Vector' 356.5,2488.7 15x16.7 stroke=#FF6B6B/1.600000023841858
+  FRAM 'Actions fixes' 0,738 390x72 fill=#000000 stroke=#262626/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Action' 12,750 366x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+      TEXT 'Libellé' 154.5,765 81x18 fill=#000000 «Enregistrer» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

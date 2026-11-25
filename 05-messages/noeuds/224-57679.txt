@@ -1,0 +1,35 @@
+FRAM '59 — Quitter la communauté — Publique — ' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Contexte' 64,66.5 318x19 iteming=2
+      TEXT 'Titre' 64,66.5 318x19 fill=#FFFFFF «Quitter la communauté» Inter 600 16/19.4 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x393
+    FRAM 'Contenu' 0,108 390x292 paddeft=16 paddTop=16 iteming=16
+      RECT 'Photographie' 16,124 358x156 fill=IMAGE r=8
+      TEXT 'Titre de section' 16,296 358x18 fill=#FFFFFF «Photographes de Porto» Inter 600 15/18.2 ls=0 al=L
+      TEXT 'Information' 16,330 358x19 fill=#A3A3A3 «Photographie · 1 248 membres» Inter 400 13/18.9 ls=0 al=L
+      TEXT 'Information' 16,365 358x19 fill=#A3A3A3 «Communauté publique» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,501 390x34
+    RECT 'Indicateur d’accueil' 128,515.5 134x5 fill=#FFFFFF r=4
+  RECT 'Fond atténué' 0,108 390x736 fill=#000000 op=0.80
+  INST 'Dialogue' 0,535 358x309 fill=#171717 stroke=#262626/1 r=20 paddeft=24 paddTop=24 iteming=16
+    TEXT 'Titre' 24,559 310x29 fill=#FFFFFF «Quitter cette communauté ?» Inter 600 20/29 ls=0 al=L
+    TEXT 'Information' 24,604 310x40 fill=#A3A3A3 «Vous ne verrez plus son contenu réservé aux membres et vous ne pourrez plus y publier.» Inter 400 14/20.3 ls=0 al=L
+    TEXT 'Information' 24,660 310x40 fill=#A3A3A3 «Vous pourrez la rejoindre de nouveau plus tard.» Inter 400 14/20.3 ls=0 al=L
+    FRAM 'Actions' 24,716 310x104 iteming=8
+      INST 'Action' 24,716 310x48 fill=#B42318 stroke=#B42318/1 r=12 iteming=12
+        TEXT 'Libellé' 153.5,731 51x18 fill=#FFFFFF «Quitter» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action' 24,772 310x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+        TEXT 'Libellé' 150,787 58x18 fill=#FFFFFF «Annuler» Inter 600 15/18.2 ls=0 al=L

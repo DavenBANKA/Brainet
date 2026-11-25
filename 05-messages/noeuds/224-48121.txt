@@ -1,0 +1,75 @@
+FRAM '47 — Amis de Porto — Fil actif — Sombre' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Contexte' 64,59 270x34 iteming=2
+      TEXT 'Titre' 64,59 270x19 fill=#FFFFFF «Amis de Porto» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 270x13 fill=#A3A3A3 «8 membres · Groupe privé» Inter 400 11/13.3 ls=0 al=L
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'ellipsis' 349,65 22x22
+        VECT 'Vector' 352.7,75.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x610
+    FRAM 'Contenu' 0,108 390x838 paddeft=16 paddTop=16 iteming=16
+      TEXT 'Date' 16,124 358x13 fill=#A3A3A3 «Vendredi 2 octobre» Inter 400 11/13.3 ls=0 al=C
+      TEXT 'Date' 16,153 358x13 fill=#A3A3A3 «Afi a rejoint le groupe.» Inter 400 11/13.3 ls=0 al=C
+      TEXT 'Date' 16,182 358x13 fill=#A3A3A3 «Koffi a modifié le nom du groupe.» Inter 400 11/13.3 ls=0 al=C
+      TEXT 'Date' 16,211 358x13 fill=#A3A3A3 «Ama a quitté le groupe.» Inter 400 11/13.3 ls=0 al=C
+      TEXT 'Date' 16,240 358x13 fill=#A3A3A3 «Samedi 3 octobre» Inter 400 11/13.3 ls=0 al=C
+      TEXT 'Date' 16,269 358x13 fill=#A3A3A3 «Ama a rejoint le groupe.» Inter 400 11/13.3 ls=0 al=C
+      TEXT 'Date' 16,298 358x13 fill=#A3A3A3 «Aujourd’hui» Inter 400 11/13.3 ls=0 al=C
+      TEXT 'Date' 16,327 358x13 fill=#A3A3A3 «Nouveaux messages» Inter 400 11/13.3 ls=0 al=C
+      FRAM 'Série de messages' 16,356 358x330 iteming=8
+        FRAM 'Avatar' 16,356 28x28 fill=IMAGE stroke=#262626/1 r=16777200
+        FRAM 'Messages' 52,356 322x330 iteming=4
+          INST 'Bulle message' 52,356 322x108 iteming=4
+            FRAM 'Contenu message' 52,356 243.6x108 fill=#111111 stroke=#262626/0 r=16 paddeft=12 paddTop=12 iteming=8
+              TEXT 'Information' 64,368 219.6x16 fill=#FFFFFF «Claire Martin» Inter 600 11/16.0 ls=0 al=L
+              TEXT 'Information' 64,392 219.6x40 fill=#FFFFFF «J’ai trouvé un joli café près des quais. On s’y retrouve ?» Inter 400 14/20.3 ls=0 al=L
+              TEXT 'Heure et accusé' 64,440 219.6x12 fill=#A3A3A3 «14:28» Inter 400 10/12.1 ls=0 al=R
+          INST 'Bulle message' 52,468 322x197 iteming=4
+            FRAM 'Contenu message' 52,468 286x197 fill=#111111 stroke=#262626/0 r=16 paddeft=12 paddTop=12 iteming=8
+              RECT 'Photographie' 64,480 262x128 fill=IMAGE r=8
+              TEXT 'Information' 64,616 262x17 fill=#FFFFFF «La vue est magnifique !» Inter 400 12/17.4 ls=0 al=L
+              TEXT 'Heure et accusé' 64,641 262x12 fill=#A3A3A3 «14:29» Inter 400 10/12.1 ls=0 al=R
+          TEXT 'Information' 52,669 322x17 fill=#FFFFFF «♡ 3» Inter 400 12/17.4 ls=0 al=L
+      FRAM 'Série de messages' 16,702 358x108 iteming=8
+        FRAM 'Avatar' 16,702 28x28 fill=#111111 stroke=#262626/1 r=16777200
+          TEXT 'Initiales' 23.5,710 13x12 fill=#FFFFFF «AF» Inter 500 10/12.1 ls=0 al=L
+        INST 'Bulle message' 52,702 322x108 iteming=4
+          FRAM 'Contenu message' 52,702 243.6x108 fill=#111111 stroke=#262626/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 64,714 219.6x16 fill=#FFFFFF «Afi» Inter 600 11/16.0 ls=0 al=L
+            TEXT 'Information' 64,738 219.6x40 fill=#FFFFFF «Bonne idée ! Je termine à l’atelier et j’arrive.» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 64,786 219.6x12 fill=#A3A3A3 «14:30» Inter 400 10/12.1 ls=0 al=R
+      INST 'Bulle message' 16,826 358x104 iteming=4
+        FRAM 'Contenu message' 214,826 160x104 fill=#171717 stroke=#262626/1 r=16 paddeft=12 paddTop=12 iteming=8
+          TEXT 'Information' 226,838 136x32 fill=#A3A3A3 «En réponse à Claire · On s’y retrouve ?» Inter 400 11/16.0 ls=0 al=L
+          TEXT 'Information' 226,878 136x20 fill=#FFFFFF «À tout à l’heure !» Inter 400 14/20.3 ls=0 al=L
+          TEXT 'Heure et accusé' 226,906 136x12 fill=#A3A3A3 «14:32 · Lu par 5» Inter 400 10/12.1 ls=0 al=R
+  FRAM 'Actions fixes' 0,718 390x92 fill=#000000 stroke=#262626/1 paddeft=12 paddTop=12 iteming=8
+    FRAM 'Composition' 12,730 366x68 fill=#000000 stroke=#262626/1 paddeft=8 paddTop=8 iteming=8
+      FRAM 'Saisie' 20,738 350x52 iteming=4
+        FRAM 'Ajouter une pièce jointe' 20,742 44x44
+          FRAM 'plus' 31,753 22x22
+            VECT 'Vector' 35.6,757.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+        INST 'Champ' 68,738 206x52 iteming=8
+          FRAM 'Zone de saisie' 68,738 206x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 84,755 174x18 fill=#A3A3A3 «Écrire un message…» Inter 400 15/18.2 ls=0 al=L
+        FRAM 'Emoji' 278,742 44x44
+          FRAM 'smile' 289,753 22x22
+            VECT 'Vector' 290.8,754.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Enregistrer un vocal' 326,742 44x44
+          FRAM 'mic' 337,753 22x22
+            VECT 'Vector' 341.6,754.8 12.8x18.3 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

@@ -1,0 +1,112 @@
+FRAM '37 — Hub Messages — Activité — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'Contenu' 0,44 390x714
+    FRAM 'En-tête' 0,44 390x56 paddeft=16 iteming=8
+      TEXT 'Titre' 16,57.5 306x29 fill=#111111 «Messages» Inter 600 24/29.0 ls=0 al=L
+      FRAM 'Nouveau DM' 330,50 44x44
+        FRAM 'square-pen' 341,61 22x22
+          VECT 'Vector' 343.8,62.8 17.4x17.4 stroke=#111111/1.7000000476837158
+    FRAM 'Recherche' 0,100 390x72 paddeft=16 paddTop=8 iteming=12
+      INST 'Champ de recherche' 16,108 358x52 iteming=8
+        FRAM 'Zone de saisie' 16,108 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,125 326x18 fill=#666666 «Rechercher dans les messages» Inter 400 15/18.2 ls=0 al=L
+    FRAM 'Espaces de discussion' 0,172 390x298 paddeft=16 paddTop=4 iteming=8
+      FRAM 'Entrée Hub' 16,176 358x84 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=12 paddTop=12 iteming=12
+        FRAM 'Symbole' 28,202 28x32
+          FRAM 'message-circle' 31,207 22x22
+            VECT 'Vector' 32.8,208.8 18.3x18.3 stroke=#111111/1.7000000476837158
+        FRAM 'Informations' 68,188 262x60 iteming=4
+          FRAM 'Intitulé' 68,188 262x20 iteming=8
+            TEXT 'Titre' 68,189 234x18 fill=#111111 «Conversations» Inter 600 15/18.2 ls=0 al=L
+            FRAM 'Messages non lus' 310,188 20x20 fill=#111111 r=16777200 paddeft=6
+              TEXT 'Nombre' 316,191.5 8x13 fill=#FFFFFF «3» Inter 600 11/13.3 ls=0 al=L
+          TEXT 'Description' 68,212 262x16 fill=#666666 «Échangez directement avec vos contacts.» Inter 400 13/15.7 ls=0 al=L
+          TEXT 'Dernière activité' 68,232 262x16 fill=#111111 «Léo : On se retrouve à 18 h ?» Inter 400 11/16 ls=0 al=L
+        FRAM 'chevron-right' 342,208 20x20
+          VECT 'Vector' 349.9,213 5x10 stroke=#666666/1.4583333730697632
+      FRAM 'Entrée Hub' 16,268 358x84 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=12 paddTop=12 iteming=12
+        FRAM 'Symbole' 28,294 28x32
+          FRAM 'users' 31,299 22x22
+            VECT 'Vector' 32.8,301.8 18.3x16.5 stroke=#111111/1.7000000476837158
+        FRAM 'Informations' 68,280 262x60 iteming=4
+          FRAM 'Intitulé' 68,280 262x20 iteming=8
+            TEXT 'Titre' 68,281 234x18 fill=#111111 «Groupes privés» Inter 600 15/18.2 ls=0 al=L
+            FRAM 'Messages non lus' 310,280 20x20 fill=#111111 r=16777200 paddeft=6
+              TEXT 'Nombre' 316.5,283.5 7x13 fill=#FFFFFF «2» Inter 600 11/13.3 ls=0 al=L
+          TEXT 'Description' 68,304 262x16 fill=#666666 «Discutez dans des espaces sur invitation.» Inter 400 13/15.7 ls=0 al=L
+          TEXT 'Dernière activité' 68,324 262x16 fill=#111111 «Atelier photo · 2 nouveaux messages» Inter 400 11/16 ls=0 al=L
+        FRAM 'chevron-right' 342,300 20x20
+          VECT 'Vector' 349.9,305 5x10 stroke=#666666/1.4583333730697632
+      FRAM 'Entrée Hub' 16,360 358x98 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=12 paddTop=12 iteming=12
+        FRAM 'Symbole' 28,393 28x32
+          FRAM 'compass' 31,398 22x22
+            VECT 'Vector' 32.8,399.8 18.3x18.3 stroke=#111111/1.7000000476837158
+        FRAM 'Informations' 68,372 262x74 iteming=4
+          FRAM 'Intitulé' 68,372 262x18 iteming=8
+            TEXT 'Titre' 68,372 262x18 fill=#111111 «Communautés» Inter 600 15/18.2 ls=0 al=L
+          TEXT 'Description' 68,394 262x32 fill=#666666 «Rejoignez des espaces autour de vos centres d’intérêt.» Inter 400 13/15.7 ls=0 al=L
+          TEXT 'Dernière activité' 68,430 262x16 fill=#111111 «Passion céramique · Nouvelle discussion» Inter 400 11/16 ls=0 al=L
+        FRAM 'chevron-right' 342,399 20x20
+          VECT 'Vector' 349.9,404 5x10 stroke=#666666/1.4583333730697632
+    FRAM 'Activité récente' 0,470 390x282
+      FRAM 'Titre de section' 0,470 390x42 paddeft=16 paddTop=12
+        TEXT 'Titre' 16,482 116x18 fill=#111111 «Activité récente» Inter 600 15/18.2 ls=0 al=L
+        TEXT 'Information' 305,483 69x16 fill=#666666 «Aujourd’hui» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Ligne activité' 0,512 390x80 paddeft=16 iteming=12
+        FRAM 'Symbole' 16,532 40x40 fill=#FFFFFF r=16777200
+          FRAM 'message-circle' 26,542 20x20
+            VECT 'Vector' 27.7,543.7 16.7x16.7 stroke=#111111/1.7000000476837158
+        FRAM 'Informations' 68,524.5 265x55 iteming=4
+          TEXT 'Type' 68,524.5 69x13 fill=#666666 «Conversation» Inter 400 11/13.3 ls=0 al=L
+          TEXT 'Titre' 68,541.5 81x18 fill=#111111 «Léo Dubois» Inter 600 15/18.2 ls=0 al=L
+          TEXT 'Message' 68,563.5 265x16 fill=#666666 «On se retrouve à 18 h ?» Inter 400 13/15.7 ls=0 al=L
+        TEXT 'Heure' 345,545.5 29x13 fill=#666666 «14:32» Inter 400 11/13.3 ls=0 al=L
+      FRAM 'Ligne activité' 0,592 390x80 paddeft=16 iteming=12
+        FRAM 'Symbole' 16,612 40x40 fill=#FFFFFF r=16777200
+          FRAM 'users' 26,622 20x20
+            VECT 'Vector' 27.7,624.5 16.7x15 stroke=#111111/1.7000000476837158
+        FRAM 'Informations' 68,604.5 265x55 iteming=4
+          TEXT 'Type' 68,604.5 39x13 fill=#666666 «Groupe» Inter 400 11/13.3 ls=0 al=L
+          TEXT 'Titre' 68,621.5 94x18 fill=#111111 «Atelier photo» Inter 600 15/18.2 ls=0 al=L
+          TEXT 'Message' 68,643.5 265x16 fill=#666666 «Claire : 📷 Photo» Inter 400 13/15.7 ls=0 al=L
+        TEXT 'Heure' 345,625.5 29x13 fill=#666666 «13:48» Inter 400 11/13.3 ls=0 al=L
+      FRAM 'Ligne activité' 0,672 390x80 paddeft=16 iteming=12
+        FRAM 'Symbole' 16,692 40x40 fill=#FFFFFF r=16777200
+          FRAM 'compass' 26,702 20x20
+            VECT 'Vector' 27.7,703.7 16.7x16.7 stroke=#111111/1.7000000476837158
+        FRAM 'Informations' 68,684.5 267x55 iteming=4
+          TEXT 'Type' 68,684.5 70x13 fill=#666666 «Communauté» Inter 400 11/13.3 ls=0 al=L
+          TEXT 'Titre' 68,701.5 138x18 fill=#111111 «Passion céramique» Inter 600 15/18.2 ls=0 al=L
+          TEXT 'Message' 68,723.5 267x16 fill=#666666 «Inès : Les pièces du week-end» Inter 400 13/15.7 ls=0 al=L
+        TEXT 'Heure' 347,705.5 27x13 fill=#666666 «12:10» Inter 400 11/13.3 ls=0 al=L
+  INST 'Navigation inférieure' 0,758 390x86 fill=#FAFAFA stroke=#E7E7E7/1
+    FRAM 'Destinations' 0,758 390x52
+      FRAM 'Accueil' 0,758 78x52 iteming=3
+        VECT 'Accueil' 28,764 22x22 stroke=#666666/1.600000023841858
+        TEXT 'Information' 20,789 38x15 fill=#666666 «Accueil» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Explorer' 78,758 78x52 iteming=3
+        FRAM 'search' 106,764 22x22
+          VECT 'Vector' 108.8,766.8 16.5x16.5 stroke=#111111/1.600000023841858
+        TEXT 'Information' 95.5,789 43x15 fill=#666666 «Explorer» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Reels' 156,758 78x52 iteming=3
+        FRAM 'clapperboard' 184,764 22x22
+          VECT 'Vector' 185.9,765.9 17.4x17.4 stroke=#111111/1.600000023841858
+        TEXT 'Information' 180.5,789 29x15 fill=#666666 «Reels» Inter 400 11/15.4 ls=0 al=L
+      FRAM 'Messages' 234,758 78x52 iteming=3
+        FRAM 'message-circle' 262,764 22x22
+          VECT 'Vector' 263.8,765.8 18.3x18.3 stroke=#111111/2.200000047683716
+        TEXT 'Information' 245.5,789 55x15 fill=#111111 «Messages» Inter 600 11/15.4 ls=0 al=L
+      FRAM 'Profil' 312,758 78x52 iteming=3
+        FRAM 'Avatar personnel — CM' 339,763 24x24 fill=#FFFFFF stroke=#111111/1.600000023841858 r=16777200
+          TEXT 'Information' 342.5,768 17x14 fill=#111111 «CM» Inter 600 10/14 ls=0 al=L
+        TEXT 'Information' 337.5,790 27x15 fill=#666666 «Profil» Inter 400 11/15.4 ls=0 al=L
+    FRAM 'Zone de sécurité inférieure' 0,810 390x34
+      RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=16777200

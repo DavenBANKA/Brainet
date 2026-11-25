@@ -1,0 +1,101 @@
+FRAM '43 — Léo Dubois — Vocal 1,5× — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,59 270x34 iteming=2
+      TEXT 'Titre' 64,59 270x19 fill=#111111 «Léo Dubois» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 270x13 fill=#666666 «4 octobre · 14:31» Inter 400 11/13.3 ls=0 al=L
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'x' 349,65 22x22
+        VECT 'Vector' 354.5,70.5 11x11 stroke=#111111/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x610
+    FRAM 'Contenu' 0,108 390x607 paddeft=16 paddTop=16 iteming=16
+      FRAM 'Historique messages' 16,124 358x402 iteming=12
+        TEXT 'Date' 16,124 358x13 fill=#666666 «Hier» Inter 400 11/13.3 ls=0 al=C
+        INST 'Bulle message' 16,149 358x84 iteming=4
+          FRAM 'Contenu message' 16,149 268.8x84 fill=#FFFFFF stroke=#E7E7E7/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,161 244.8x40 fill=#111111 «J’ai trouvé un beau détour près de la Ribeira. Tu viens demain ?» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 28,209 244.8x12 fill=#666666 «18:42» Inter 400 10/12.1 ls=0 al=R
+        INST 'Bulle message' 16,245 358x84 iteming=4
+          FRAM 'Contenu message' 16,245 268.8x84 fill=#F3F3F3 stroke=#E7E7E7/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,257 244.8x40 fill=#111111 «Avec plaisir ! On se retrouve sur les quais 😊» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 28,305 244.8x12 fill=#666666 «18:45 · Lu» Inter 400 10/12.1 ls=0 al=R
+        TEXT 'Date' 16,341 358x13 fill=#666666 «Aujourd’hui» Inter 400 11/13.3 ls=0 al=C
+        INST 'Bulle message' 16,366 358x84 iteming=4
+          FRAM 'Contenu message' 16,366 268.8x84 fill=#FFFFFF stroke=#E7E7E7/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,378 244.8x40 fill=#111111 «On se retrouve à 17 h ? La lumière sera parfaite.» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 28,426 244.8x12 fill=#666666 «14:30» Inter 400 10/12.1 ls=0 al=R
+        INST 'Bulle message' 16,462 358x64 iteming=4
+          FRAM 'Contenu message' 214,462 160x64 fill=#F3F3F3 stroke=#E7E7E7/1 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 226,474 136x20 fill=#111111 «Oui, à tout à l’heure !» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 226,502 136x12 fill=#666666 «14:32 · Distribué» Inter 400 10/12.1 ls=0 al=R
+      INST 'Bulle message' 16,542 358x157 iteming=4
+        FRAM 'Contenu message' 16,542 286x157 fill=#FFFFFF stroke=#E7E7E7/0 r=16 paddeft=12 paddTop=12 iteming=8
+          TEXT 'Information' 28,554 262x16 fill=#111111 «Léo Dubois» Inter 600 11/16.0 ls=0 al=L
+          INST 'Lecteur vocal' 28,578 278x89 fill=#F3F3F3 stroke=#E7E7E7/1 r=16 paddeft=12 paddTop=12 iteming=8
+            FRAM 'Lecture' 40,590 254x44 iteming=8
+              FRAM 'Lire' 40,590 44x44
+                FRAM 'play' 51,601 22x22
+                  VECT 'Vector' 55.6,603.8 14.7x16.5 stroke=#111111/1.600000023841858
+              FRAM 'Forme d’onde' 92,594 174x36 iteming=3
+                RECT 'Amplitude' 92,608 3x8 fill=#111111 r=2
+                RECT 'Amplitude' 98,601.5 3x21 fill=#111111 r=2
+                RECT 'Amplitude' 104,595 3x34 fill=#111111 r=2
+                RECT 'Amplitude' 110,602 3x20 fill=#111111 r=2
+                RECT 'Amplitude' 116,595.5 3x33 fill=#111111 r=2
+                RECT 'Amplitude' 122,602.5 3x19 fill=#111111 r=2
+                RECT 'Amplitude' 128,596 3x32 fill=#111111 r=2
+                RECT 'Amplitude' 134,603 3x18 fill=#111111 r=2
+                RECT 'Amplitude' 140,596.5 3x31 fill=#111111 r=2
+                RECT 'Amplitude' 146,603.5 3x17 fill=#111111 r=2
+                RECT 'Amplitude' 152,597 3x30 fill=#111111 r=2
+                RECT 'Amplitude' 158,604 3x16 fill=#666666 r=2
+                RECT 'Amplitude' 164,597.5 3x29 fill=#666666 r=2
+                RECT 'Amplitude' 170,604.5 3x15 fill=#666666 r=2
+                RECT 'Amplitude' 176,598 3x28 fill=#666666 r=2
+                RECT 'Amplitude' 182,605 3x14 fill=#666666 r=2
+                RECT 'Amplitude' 188,598.5 3x27 fill=#666666 r=2
+                RECT 'Amplitude' 194,605.5 3x13 fill=#666666 r=2
+                RECT 'Amplitude' 200,599 3x26 fill=#666666 r=2
+                RECT 'Amplitude' 206,606 3x12 fill=#666666 r=2
+                RECT 'Amplitude' 212,599.5 3x25 fill=#666666 r=2
+                RECT 'Amplitude' 218,606.5 3x11 fill=#666666 r=2
+                RECT 'Amplitude' 224,600 3x24 fill=#666666 r=2
+                RECT 'Amplitude' 230,607 3x10 fill=#666666 r=2
+                RECT 'Amplitude' 236,600.5 3x23 fill=#666666 r=2
+                RECT 'Amplitude' 242,607.5 3x9 fill=#666666 r=2
+                RECT 'Amplitude' 248,601 3x22 fill=#666666 r=2
+                RECT 'Amplitude' 254,608 3x8 fill=#666666 r=2
+              TEXT 'Vitesse' 274,604.5 24x15 fill=#111111 «1,5×» Inter 400 12/14.5 ls=0 al=L
+            FRAM 'Informations' 40,642 254x13
+              TEXT 'Durée' 40,642 58x13 fill=#666666 «0:08 / 0:24» Inter 400 11/13.3 ls=0 al=L
+              TEXT 'Écoute' 233,642 61x13 fill=#666666 «Non écouté» Inter 400 11/13.3 ls=0 al=L
+          TEXT 'Heure et accusé' 28,675 262x12 fill=#666666 «14:34» Inter 400 10/12.1 ls=0 al=R
+  FRAM 'Actions fixes' 0,718 390x92 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=12 paddTop=12 iteming=8
+    FRAM 'Composition' 12,730 366x68 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=8 paddTop=8 iteming=8
+      FRAM 'Saisie' 20,738 350x52 iteming=4
+        FRAM 'Ajouter une pièce jointe' 20,742 44x44
+          FRAM 'plus' 31,753 22x22
+            VECT 'Vector' 35.6,757.6 12.8x12.8 stroke=#111111/1.600000023841858
+        INST 'Champ' 68,738 206x52 iteming=8
+          FRAM 'Zone de saisie' 68,738 206x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 84,755 174x18 fill=#666666 «Écrire un message…» Inter 400 15/18.2 ls=0 al=L
+        FRAM 'Emoji' 278,742 44x44
+          FRAM 'smile' 289,753 22x22
+            VECT 'Vector' 290.8,754.8 18.3x18.3 stroke=#111111/1.600000023841858
+        FRAM 'Enregistrer un vocal' 326,742 44x44
+          FRAM 'mic' 337,753 22x22
+            VECT 'Vector' 341.6,754.8 12.8x18.3 stroke=#111111/1.600000023841858
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

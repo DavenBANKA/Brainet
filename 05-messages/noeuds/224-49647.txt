@@ -1,0 +1,111 @@
+FRAM '49 — Ajouter des membres — Recherche — S' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Contexte' 64,59 318x34 iteming=2
+      TEXT 'Titre' 64,59 318x19 fill=#FFFFFF «Ajouter des membres» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 318x13 fill=#A3A3A3 «Amis de Porto» Inter 400 11/13.3 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x388
+    FRAM 'Contenu' 0,108 390x284 paddeft=16 paddTop=16 iteming=16
+      INST 'Champ' 16,124 358x76 iteming=8
+        TEXT 'Libellé' 16,124 160x16 fill=#FFFFFF «Rechercher une personne» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,148 358x52 fill=#111111 stroke=#FFFFFF/2 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,165 326x18 fill=#A3A3A3 «Noémie» Inter 400 15/18.2 ls=0 al=L
+      TEXT 'Titre de section' 16,216 358x18 fill=#FFFFFF «Personnes disponibles» Inter 600 15/18.2 ls=0 al=L
+      INST 'Sélecteur personne' 16,250 358x76 stroke=#262626/1 iteming=8
+        INST 'Identité' 16,252 306x72 iteming=12
+          FRAM 'Avatar' 16,268 40x40 fill=#111111 stroke=#262626/1 r=16777200
+            TEXT 'Information' 27,280 18x16 fill=#FFFFFF «NL» Inter 500 13/15.7 ls=0 al=L
+          FRAM 'Identité' 68,267 254x42 iteming=4
+            FRAM 'Ligne nom' 68,267 254x20 iteming=6
+              TEXT 'Nom affiché' 68,267 254x20 fill=#FFFFFF «Noémie Laurent» Inter 500 14/20 ls=0 al=L
+            FRAM 'Pseudo · date' 68,291 254x18 iteming=6
+              TEXT 'Pseudo' 68,291 99x18 fill=#A3A3A3 «@noemie.carnets» Inter 400 12/18 ls=0 al=L
+              TEXT 'Point médian' 173,291 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+              TEXT 'Date de publication' 183,291 0x18 fill=#A3A3A3 «» Inter 400 12/18 ls=0 al=L
+        FRAM 'Sélection' 330,266 44x44
+          ELLI 'Choix' 341,277 22x22 stroke=#262626/1.5
+      TEXT 'Information' 16,342 358x34 fill=#A3A3A3 «Les personnes déjà membres n’apparaissent pas dans cette liste.» Inter 400 12/17.4 ls=0 al=L
+  FRAM 'Actions fixes' 0,496 390x72 fill=#000000 stroke=#262626/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Action' 12,508 366x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 op=0.40 iteming=12
+      TEXT 'Libellé' 168,523 54x18 fill=#000000 «Ajouter» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Clavier AZERTY' 0,568 390x276 fill=#171717 paddeft=6 paddTop=16 iteming=10
+    FRAM 'Rangée de touches' 6,584 378x44 iteming=5
+      FRAM 'Touche' 6,584 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 16.7,595.5 12x21 fill=#FFFFFF «A» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 44.3,584 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 55.5,595.5 11x21 fill=#FFFFFF «Z» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 82.6,584 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 93.8,595.5 11x21 fill=#FFFFFF «E» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 120.9,584 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 132.1,595.5 11x21 fill=#FFFFFF «R» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 159.2,584 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 170.4,595.5 11x21 fill=#FFFFFF «T» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 197.5,584 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 208.1,595.5 12x21 fill=#FFFFFF «Y» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 235.8,584 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 246.0,595.5 13x21 fill=#FFFFFF «U» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 274.1,584 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 288.3,595.5 5x21 fill=#FFFFFF «I» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 312.4,584 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 322.6,595.5 13x21 fill=#FFFFFF «O» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 350.7,584 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 361.9,595.5 11x21 fill=#FFFFFF «P» Inter 400 17/20.6 ls=0 al=L
+    FRAM 'Rangée de touches' 6,638 378x44 iteming=5
+      FRAM 'Touche' 6,638 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 16.2,649.5 13x21 fill=#FFFFFF «Q» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 44.3,638 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 55.5,649.5 11x21 fill=#FFFFFF «S» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 82.6,638 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 92.8,649.5 13x21 fill=#FFFFFF «D» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 120.9,638 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 132.6,649.5 10x21 fill=#FFFFFF «F» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 159.2,638 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 169.4,649.5 13x21 fill=#FFFFFF «G» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 197.5,638 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 207.6,649.5 13x21 fill=#FFFFFF «H» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 235.8,638 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 247.5,649.5 10x21 fill=#FFFFFF «J» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 274.1,638 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 284.8,649.5 12x21 fill=#FFFFFF «K» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 312.4,638 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 324.1,649.5 10x21 fill=#FFFFFF «L» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 350.7,638 33.3x44 fill=#262626 r=5
+        TEXT 'Caractère' 359.4,649.5 16x21 fill=#FFFFFF «M» Inter 400 17/20.6 ls=0 al=L
+    FRAM 'Rangée de touches' 6,692 378x44 iteming=5
+      FRAM 'Touche' 6,692 42.9x44 fill=#262626 r=5
+        TEXT 'Caractère' 18.4,703.5 18x21 fill=#FFFFFF «⇧» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 53.9,692 42.9x44 fill=#262626 r=5
+        TEXT 'Caractère' 66.8,703.5 17x21 fill=#FFFFFF «W» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 101.8,692 42.9x44 fill=#262626 r=5
+        TEXT 'Caractère' 117.7,703.5 11x21 fill=#FFFFFF «X» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 149.6,692 42.9x44 fill=#262626 r=5
+        TEXT 'Caractère' 164.6,703.5 13x21 fill=#FFFFFF «C» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 197.5,692 42.9x44 fill=#262626 r=5
+        TEXT 'Caractère' 212.9,703.5 12x21 fill=#FFFFFF «V» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 245.4,692 42.9x44 fill=#262626 r=5
+        TEXT 'Caractère' 260.8,703.5 12x21 fill=#FFFFFF «B» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 293.2,692 42.9x44 fill=#262626 r=5
+        TEXT 'Caractère' 308.2,703.5 13x21 fill=#FFFFFF «N» Inter 400 17/20.6 ls=0 al=L
+      FRAM 'Touche' 341.1,692 42.9x44 fill=#262626 r=5
+        TEXT 'Caractère' 352.1,703.5 21x21 fill=#FFFFFF «⌫» Inter 400 17/20.6 ls=0 al=L
+    FRAM 'Touches de saisie' 6,746 378x44 iteming=6
+      FRAM 'Touche' 6,746 73x44 fill=#262626 r=5
+        TEXT 'Caractère' 30.5,759.5 24x17 fill=#FFFFFF «123» Inter 400 14/16.9 ls=0 al=L
+      FRAM 'Touche' 85,746 220x44 fill=#262626 r=5
+        TEXT 'Caractère' 171,759.5 48x17 fill=#FFFFFF «espace» Inter 400 14/16.9 ls=0 al=L
+      FRAM 'Touche' 311,746 73x44 fill=#262626 r=5
+        TEXT 'Caractère' 327.5,759.5 40x17 fill=#FFFFFF «retour» Inter 400 14/16.9 ls=0 al=L
+    FRAM 'Zone de sécurité' 6,800 378x24
+      RECT 'Indicateur d’accueil' 128,819 134x5 fill=#FFFFFF r=4

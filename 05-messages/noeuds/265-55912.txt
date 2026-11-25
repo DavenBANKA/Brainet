@@ -1,0 +1,46 @@
+FRAM '47 — Amis de Porto — Groupe vide — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,59 270x34 iteming=2
+      TEXT 'Titre' 64,59 270x19 fill=#111111 «Amis de Porto» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 270x13 fill=#666666 «8 membres · Groupe privé» Inter 400 11/13.3 ls=0 al=L
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'ellipsis' 349,65 22x22
+        VECT 'Vector' 352.7,75.1 14.7x1.8 stroke=#111111/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x610
+    FRAM 'Contenu' 0,108 390x322 paddeft=16 paddTop=16 iteming=16
+      FRAM 'État vide' 16,124 358x290 paddeft=12 paddTop=64 iteming=16
+        FRAM 'Symbole' 163,188 64x64 fill=#FFFFFF r=20
+          FRAM 'users' 181,206 28x28
+            VECT 'Vector' 183.3,209.5 23.3x21 stroke=#111111/1.600000023841858
+        TEXT 'Titre' 28,268 334x24 fill=#111111 «Bienvenue dans Amis de Porto» Inter 600 20/24.2 ls=0 al=C
+        TEXT 'Description' 28,308 334x42 fill=#666666 «Partagez votre premier message avec les membres du groupe.» Inter 400 14/21 ls=0 al=C
+  FRAM 'Actions fixes' 0,718 390x92 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=12 paddTop=12 iteming=8
+    FRAM 'Composition' 12,730 366x68 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=8 paddTop=8 iteming=8
+      FRAM 'Saisie' 20,738 350x52 iteming=4
+        FRAM 'Ajouter une pièce jointe' 20,742 44x44
+          FRAM 'plus' 31,753 22x22
+            VECT 'Vector' 35.6,757.6 12.8x12.8 stroke=#111111/1.600000023841858
+        INST 'Champ' 68,738 206x52 iteming=8
+          FRAM 'Zone de saisie' 68,738 206x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 84,755 174x18 fill=#666666 «Écrire un message…» Inter 400 15/18.2 ls=0 al=L
+        FRAM 'Emoji' 278,742 44x44
+          FRAM 'smile' 289,753 22x22
+            VECT 'Vector' 290.8,754.8 18.3x18.3 stroke=#111111/1.600000023841858
+        FRAM 'Enregistrer un vocal' 326,742 44x44
+          FRAM 'mic' 337,753 22x22
+            VECT 'Vector' 341.6,754.8 12.8x18.3 stroke=#111111/1.600000023841858
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

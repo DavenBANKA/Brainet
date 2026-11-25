@@ -1,0 +1,41 @@
+FRAM '59 — Communautés — Succès — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,66.5 318x19 iteming=2
+      TEXT 'Titre' 64,66.5 318x19 fill=#111111 «Communautés» Inter 600 16/19.4 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x630
+    FRAM 'Contenu' 0,108 390x272 paddeft=16 paddTop=16 iteming=16
+      INST 'État' 16,124 358x50 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 32,140 18x18
+          VECT 'Vector' 33.5,141.5 15.0x15.0 stroke=#111111/1.600000023841858
+        TEXT 'Description' 62,140 296x16 fill=#666666 «Vous avez quitté Photographes de Porto.» Inter 400 13/15.7 ls=0 al=L
+      TEXT 'Titre de section' 16,190 358x18 fill=#111111 «Mes communautés» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Ligne action' 16,224 358x62 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,236 326x38 iteming=4
+          TEXT 'Action' 16,236 326x17 fill=#111111 «Créateurs du Douro» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,257 326x17 fill=#666666 «Création · 386 membres · Membre» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'chevron-right' 354,245 20x20
+          VECT 'Vector' 361.9,250 5x10 stroke=#666666/1.4583333730697632
+      FRAM 'Ligne action' 16,302 358x62 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,314 326x38 iteming=4
+          TEXT 'Action' 16,314 326x17 fill=#111111 «Balades et découvertes à Porto» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,335 326x17 fill=#666666 «Voyage · 892 membres · Membre» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'chevron-right' 354,323 20x20
+          VECT 'Vector' 361.9,328 5x10 stroke=#666666/1.4583333730697632
+  FRAM 'Actions fixes' 0,738 390x72 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Action' 12,750 366x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+      TEXT 'Libellé' 93,765 204x18 fill=#FFFFFF «Découvrir les communautés» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

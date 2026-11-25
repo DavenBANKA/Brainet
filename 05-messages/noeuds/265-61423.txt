@@ -1,0 +1,52 @@
+FRAM '39 — Nouveau message — Chargement — Clai' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,66.5 318x19 iteming=2
+      TEXT 'Titre' 64,66.5 318x19 fill=#111111 «Nouveau message» Inter 600 16/19.4 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x702
+    FRAM 'Contenu' 0,108 390x583 paddeft=16 paddTop=16 iteming=16
+      INST 'Champ' 16,124 358x76 iteming=8
+        TEXT 'Libellé' 16,124 160x16 fill=#111111 «Rechercher une personne» Inter 500 13/15.7 ls=0 al=L
+        FRAM 'Zone de saisie' 16,148 358x52 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 iteming=8
+          TEXT 'Texte indicatif' 32,165 326x18 fill=#666666 «Nom ou pseudo» Inter 400 15/18.2 ls=0 al=L
+      FRAM 'Chargement' 16,216 358x459 iteming=16
+        TEXT 'Information' 16,216 358x19 fill=#666666 «Chargement…» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Ligne en chargement' 16,251 358x72 iteming=12
+          ELLI 'Avatar en chargement' 16,267 40x40 fill=#FFFFFF
+          FRAM 'Contenu en chargement' 68,272 306x30 iteming=8
+            RECT 'Nom en chargement' 68,272 140x12 fill=#E7E7E7 r=4
+            RECT 'Aperçu en chargement' 68,292 240x10 fill=#FFFFFF r=4
+        FRAM 'Ligne en chargement' 16,339 358x72 iteming=12
+          ELLI 'Avatar en chargement' 16,355 40x40 fill=#FFFFFF
+          FRAM 'Contenu en chargement' 68,360 306x30 iteming=8
+            RECT 'Nom en chargement' 68,360 140x12 fill=#E7E7E7 r=4
+            RECT 'Aperçu en chargement' 68,380 240x10 fill=#FFFFFF r=4
+        FRAM 'Ligne en chargement' 16,427 358x72 iteming=12
+          ELLI 'Avatar en chargement' 16,443 40x40 fill=#FFFFFF
+          FRAM 'Contenu en chargement' 68,448 306x30 iteming=8
+            RECT 'Nom en chargement' 68,448 140x12 fill=#E7E7E7 r=4
+            RECT 'Aperçu en chargement' 68,468 240x10 fill=#FFFFFF r=4
+        FRAM 'Ligne en chargement' 16,515 358x72 iteming=12
+          ELLI 'Avatar en chargement' 16,531 40x40 fill=#FFFFFF
+          FRAM 'Contenu en chargement' 68,536 306x30 iteming=8
+            RECT 'Nom en chargement' 68,536 140x12 fill=#E7E7E7 r=4
+            RECT 'Aperçu en chargement' 68,556 240x10 fill=#FFFFFF r=4
+        FRAM 'Ligne en chargement' 16,603 358x72 iteming=12
+          ELLI 'Avatar en chargement' 16,619 40x40 fill=#FFFFFF
+          FRAM 'Contenu en chargement' 68,624 306x30 iteming=8
+            RECT 'Nom en chargement' 68,624 140x12 fill=#E7E7E7 r=4
+            RECT 'Aperçu en chargement' 68,644 240x10 fill=#FFFFFF r=4
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

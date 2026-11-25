@@ -1,0 +1,60 @@
+FRAM '55 — Présentation — Demande en attente —' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,66.5 270x19 iteming=2
+      TEXT 'Titre' 64,66.5 270x19 fill=#111111 «Présentation» Inter 600 16/19.4 ls=0 al=L
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'ellipsis' 349,65 22x22
+        VECT 'Vector' 352.7,75.1 14.7x1.8 stroke=#111111/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x630
+    FRAM 'Contenu' 0,108 390x882 paddeft=16 paddTop=16 iteming=16
+      RECT 'Photographie' 16,124 358x156 fill=IMAGE r=8
+      TEXT 'Titre de section' 16,296 358x18 fill=#111111 «Photographes de Porto» Inter 600 15/18.2 ls=0 al=L
+      TEXT 'Information' 16,330 358x19 fill=#666666 «@photographes.porto» Inter 400 13/18.9 ls=0 al=L
+      TEXT 'Information' 16,365 358x76 fill=#111111 «Partager un regard, une lumière et des adresses à photographier. Un espace pour explorer P» Inter 400 13/18.9 ls=0 al=L
+      TEXT 'Information' 16,457 358x19 fill=#666666 «Photographie · 1 248 membres» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Ligne action' 16,492 358x62 stroke=#E7E7E7/1 paddTop=12 iteming=12
+        FRAM 'Libellé' 16,504 326x38 iteming=4
+          TEXT 'Action' 16,504 326x17 fill=#111111 «Adhésion sur demande» Inter 500 14/16.9 ls=0 al=L
+          TEXT 'Information' 16,525 326x17 fill=#666666 «Les demandes sont examinées par les responsables.» Inter 400 12/17.4 ls=0 al=L
+        FRAM 'user-check' 354,513 20x20
+          VECT 'Vector' 355.7,515.5 16.7x15 stroke=#111111/1.600000023841858
+      INST 'État' 16,570 358x64 fill=#FFFFFF stroke=#E7E7E7/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 32,586 18x18
+          VECT 'Vector' 33.5,587.5 15.0x15.0 stroke=#111111/1.600000023841858
+        TEXT 'Description' 62,586 296x32 fill=#666666 «Votre demande a été envoyée. Vous recevrez une notification après son examen.» Inter 400 13/15.7 ls=0 al=L
+      TEXT 'Titre de section' 16,650 358x18 fill=#111111 «Les regards derrière les images» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Aperçu membres autorisé' 16,684 358x32 iteming=8
+        FRAM 'Avatar' 16,684 32x32 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+          TEXT 'Initiales' 25.5,694 13x12 fill=#111111 «LD» Inter 500 10/12.1 ls=0 al=L
+        FRAM 'Avatar' 56,684 32x32 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+        FRAM 'Avatar' 96,684 32x32 fill=IMAGE stroke=#E7E7E7/1 r=16777200
+        FRAM 'Avatar' 136,684 32x32 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+          TEXT 'Initiales' 145.5,694 13x12 fill=#111111 «AF» Inter 500 10/12.1 ls=0 al=L
+        FRAM 'Avatar' 176,684 32x32 fill=#FFFFFF stroke=#E7E7E7/1 r=16777200
+          TEXT 'Initiales' 185,694 14x12 fill=#111111 «KO» Inter 500 10/12.1 ls=0 al=L
+      TEXT 'Titre de section' 16,732 358x18 fill=#111111 «Règles de la communauté» Inter 600 15/18.2 ls=0 al=L
+      FRAM 'Règles' 16,766 358x208 iteming=12
+        FRAM 'Règle' 16,766 358x98 fill=#FFFFFF r=12 paddeft=16 paddTop=16 iteming=8
+          TEXT 'Information' 32,782 326x20 fill=#111111 «Respecter chaque regard» Inter 600 14/20.3 ls=0 al=L
+          TEXT 'Information' 32,810 326x38 fill=#666666 «Échangez avec bienveillance, sans attaques personnelles.» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Règle' 16,876 358x98 fill=#FFFFFF r=12 paddeft=16 paddTop=16 iteming=8
+          TEXT 'Information' 32,892 326x20 fill=#111111 «Partager vos propres créations» Inter 600 14/20.3 ls=0 al=L
+          TEXT 'Information' 32,920 326x38 fill=#666666 «Créditez les sources et respectez les droits des auteurs.» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Actions fixes' 0,738 390x72 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Action' 12,750 366x48 fill=#111111 stroke=#111111/1 r=12 op=0.40 iteming=12
+      TEXT 'Libellé' 127.5,765 135x18 fill=#FFFFFF «Demande envoyée» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

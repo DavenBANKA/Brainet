@@ -1,0 +1,34 @@
+FRAM '41 — Préparer une vidéo — Préparation fi' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,66.5 270x19 iteming=2
+      TEXT 'Titre' 64,66.5 270x19 fill=#111111 «Préparer une vidéo» Inter 600 16/19.4 ls=0 al=L
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'x' 349,65 22x22
+        VECT 'Vector' 354.5,70.5 11x11 stroke=#111111/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x630
+    FRAM 'Contenu' 0,108 390x415 paddeft=16 paddTop=16 iteming=16
+      RECT 'Photographie' 16,124 358x268 fill=IMAGE r=8
+      FRAM 'Progression' 16,408 358x64 iteming=12
+        TEXT 'Information' 16,408 358x19 fill=#111111 «Préparation de la vidéo…» Inter 400 13/18.9 ls=0 al=L
+        FRAM 'Jauge' 16,439 358x4 fill=#E7E7E7 r=2
+          RECT 'Avancement' 16,439 122x4 fill=#111111 r=2
+        TEXT 'Information' 16,455 358x17 fill=#666666 «38 %» Inter 400 12/17.4 ls=0 al=L
+      TEXT 'Information' 16,488 358x19 fill=#666666 «La qualité est ajustée avant l’envoi.» Inter 400 13/18.9 ls=0 al=L
+  FRAM 'Actions fixes' 0,738 390x72 fill=#FAFAFA stroke=#E7E7E7/1 paddeft=12 paddTop=12 iteming=8
+    INST 'Action' 12,750 366x48 fill=#FAFAFA stroke=#E7E7E7/1 r=12 iteming=12
+      TEXT 'Libellé' 166,765 58x18 fill=#111111 «Annuler» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#111111 r=4

@@ -1,0 +1,151 @@
+FRAM '40 — Léo Dubois — Chargement anciens mes' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Contexte' 64,59 174x34 iteming=2
+      TEXT 'Titre' 64,59 174x19 fill=#FFFFFF «Léo Dubois» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 174x13 fill=#A3A3A3 «@leo.vagabond · Actif récemment» Inter 400 11/13.3 ls=0 al=L
+    FRAM 'Commande' 242,54 44x44
+      FRAM 'phone' 253,65 22x22
+        VECT 'Vector' 254.8,66.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Commande' 290,54 44x44
+      FRAM 'video' 301,65 22x22
+        VECT 'Vector' 302.8,70.5 18.3x11 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'ellipsis' 349,65 22x22
+        VECT 'Vector' 352.7,75.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x610
+    FRAM 'Contenu' 0,108 390x1937 paddeft=16 paddTop=16 iteming=16
+      TEXT 'Information' 16,124 358x19 fill=#A3A3A3 «Chargement des anciens messages…» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Historique messages' 16,159 358x1870 iteming=12
+        TEXT 'Date' 16,159 358x13 fill=#A3A3A3 «Hier» Inter 400 11/13.3 ls=0 al=C
+        INST 'Bulle message' 16,184 358x84 iteming=4
+          FRAM 'Contenu message' 16,184 268.8x84 fill=#111111 stroke=#262626/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,196 244.8x40 fill=#FFFFFF «J’ai trouvé un beau détour près de la Ribeira. Tu viens demain ?» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 28,244 244.8x12 fill=#A3A3A3 «18:42» Inter 400 10/12.1 ls=0 al=R
+        INST 'Bulle message' 16,280 358x84 iteming=4
+          FRAM 'Contenu message' 16,280 268.8x84 fill=#171717 stroke=#262626/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,292 244.8x40 fill=#FFFFFF «Avec plaisir ! On se retrouve sur les quais 😊» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 28,340 244.8x12 fill=#A3A3A3 «18:45 · Lu» Inter 400 10/12.1 ls=0 al=R
+        TEXT 'Date' 16,376 358x13 fill=#A3A3A3 «Aujourd’hui» Inter 400 11/13.3 ls=0 al=C
+        INST 'Bulle message' 16,401 358x84 iteming=4
+          FRAM 'Contenu message' 16,401 268.8x84 fill=#111111 stroke=#262626/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,413 244.8x40 fill=#FFFFFF «On se retrouve à 17 h ? La lumière sera parfaite.» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 28,461 244.8x12 fill=#A3A3A3 «14:30» Inter 400 10/12.1 ls=0 al=R
+        INST 'Bulle message' 16,497 358x217 iteming=4
+          FRAM 'Contenu message' 16,497 286x217 fill=#111111 stroke=#262626/0 r=16 paddeft=12 paddTop=12 iteming=8
+            RECT 'Photographie' 28,509 262x148 fill=IMAGE r=8
+            TEXT 'Information' 28,665 262x17 fill=#FFFFFF «Le chemin de ce matin.» Inter 400 12/17.4 ls=0 al=L
+            TEXT 'Heure et accusé' 28,690 262x12 fill=#A3A3A3 «14:31» Inter 400 10/12.1 ls=0 al=R
+        INST 'Bulle message' 16,726 358x64 iteming=4
+          FRAM 'Contenu message' 214,726 160x64 fill=#171717 stroke=#262626/1 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 226,738 136x20 fill=#FFFFFF «Oui, à tout à l’heure !» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 226,766 136x12 fill=#A3A3A3 «14:32 · Distribué» Inter 400 10/12.1 ls=0 al=R
+        INST 'Lecteur vocal' 16,802 278x89 fill=#171717 stroke=#262626/1 r=16 paddeft=12 paddTop=12 iteming=8
+          FRAM 'Lecture' 28,814 254x44 iteming=8
+            FRAM 'Lire' 28,814 44x44
+              FRAM 'play' 39,825 22x22
+                VECT 'Vector' 43.6,827.8 14.7x16.5 stroke=#FFFFFF/1.600000023841858
+            FRAM 'Forme d’onde' 80,818 174x36 iteming=3
+              RECT 'Amplitude' 80,832 3x8 fill=#FFFFFF r=2
+              RECT 'Amplitude' 86,825.5 3x21 fill=#FFFFFF r=2
+              RECT 'Amplitude' 92,819 3x34 fill=#FFFFFF r=2
+              RECT 'Amplitude' 98,826 3x20 fill=#FFFFFF r=2
+              RECT 'Amplitude' 104,819.5 3x33 fill=#FFFFFF r=2
+              RECT 'Amplitude' 110,826.5 3x19 fill=#FFFFFF r=2
+              RECT 'Amplitude' 116,820 3x32 fill=#FFFFFF r=2
+              RECT 'Amplitude' 122,827 3x18 fill=#FFFFFF r=2
+              RECT 'Amplitude' 128,820.5 3x31 fill=#FFFFFF r=2
+              RECT 'Amplitude' 134,827.5 3x17 fill=#FFFFFF r=2
+              RECT 'Amplitude' 140,821 3x30 fill=#FFFFFF r=2
+              RECT 'Amplitude' 146,828 3x16 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 152,821.5 3x29 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 158,828.5 3x15 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 164,822 3x28 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 170,829 3x14 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 176,822.5 3x27 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 182,829.5 3x13 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 188,823 3x26 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 194,830 3x12 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 200,823.5 3x25 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 206,830.5 3x11 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 212,824 3x24 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 218,831 3x10 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 224,824.5 3x23 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 230,831.5 3x9 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 236,825 3x22 fill=#A3A3A3 r=2
+              RECT 'Amplitude' 242,832 3x8 fill=#A3A3A3 r=2
+            TEXT 'Vitesse' 262,828.5 14x15 fill=#FFFFFF «1×» Inter 400 12/14.5 ls=0 al=L
+          FRAM 'Informations' 28,866 254x13
+            TEXT 'Durée' 28,866 58x13 fill=#A3A3A3 «0:08 / 0:24» Inter 400 11/13.3 ls=0 al=L
+            TEXT 'Écoute' 221,866 61x13 fill=#A3A3A3 «Non écouté» Inter 400 11/13.3 ls=0 al=L
+        INST 'Bulle message' 16,903 358x218 iteming=4
+          FRAM 'Contenu message' 16,903 286x218 fill=#111111 stroke=#262626/0 r=16 paddeft=12 paddTop=12 iteming=8
+            RECT 'Photographie' 28,915 262x148 fill=IMAGE r=8
+            FRAM 'Aperçu vidéo' 28,1071 262x18 iteming=8
+              FRAM 'play' 28,1071 18x18
+                VECT 'Vector' 31.7,1073.2 12.0x13.5 stroke=#FFFFFF/1.600000023841858
+              TEXT 'Information' 54,1071 236x17 fill=#FFFFFF «À l’atelier · 0:18» Inter 400 12/17.4 ls=0 al=L
+            TEXT 'Heure et accusé' 28,1097 262x12 fill=#A3A3A3 «14:34» Inter 400 10/12.1 ls=0 al=R
+        INST 'Aperçu pièce jointe' 16,1133 358x73 fill=#171717 stroke=#262626/1 r=12 paddeft=16 paddTop=16 iteming=12
+          FRAM 'file-text' 32,1155.5 28x28
+            VECT 'Vector' 36.7,1157.8 18.7x23.3 stroke=#FFFFFF/1.600000023841858
+          FRAM 'Document' 72,1149 286x41 iteming=4
+            TEXT 'Information' 72,1149 286x20 fill=#FFFFFF «Balade-Porto.pdf» Inter 600 14/20.3 ls=0 al=L
+            TEXT 'Information' 72,1173 286x17 fill=#A3A3A3 «PDF · 12 pages · 2,4 Mo» Inter 400 12/17.4 ls=0 al=L
+        INST 'Aperçu pièce jointe' 16,1218 358x229 iteming=12
+          FRAM 'Carte indicative de Porto' 16,1218 262x170 fill=#171717 r=12
+            ELLI 'Position' 132,1330 16x16 fill=#FFFFFF stroke=#000000/4
+            TEXT 'Fleuve' 206,1388 35x100 fill=#000000 «Douro» Inter 400 12/14.5 ls=0 al=L
+            TEXT 'Quai' 142,1356 33x12 fill=#FFFFFF «Ribeira» Inter 400 10/12.1 ls=0 al=L
+            TEXT 'Rue' 44,1304 120x11 fill=#A3A3A3 «Rua de Mouzinho da Silveira» Inter 400 9/10.9 ls=0 al=L
+            TEXT 'Repère' 206,1260 35x12 fill=#A3A3A3 «PORTO» Inter 400 10/12.1 ls=0 al=L
+            VECT 'Douro' -4,1472.4 358x330 stroke=#A3A3A3/30
+            VECT 'Rues' 16,1218 358x330 stroke=#262626/10
+          TEXT 'Information' 16,1400 358x19 fill=#FFFFFF «Cais da Ribeira, Porto» Inter 600 13/18.9 ls=0 al=L
+          TEXT 'Information' 16,1431 358x16 fill=#A3A3A3 «Position approximative · Carte indicative de démonstration» Inter 400 11/16.0 ls=0 al=L
+        INST 'Bulle message' 16,1459 358x221 iteming=4
+          FRAM 'Contenu message' 16,1459 286x221 fill=#111111 stroke=#262626/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,1471 262x16 fill=#A3A3A3 «Publication partagée · @claire.photo» Inter 400 11/16.0 ls=0 al=L
+            RECT 'Photographie' 28,1495 262x128 fill=IMAGE r=8
+            TEXT 'Information' 28,1631 262x17 fill=#FFFFFF «Suivre la lumière dans les ruelles de Porto.» Inter 400 12/17.4 ls=0 al=L
+            TEXT 'Heure et accusé' 28,1656 262x12 fill=#A3A3A3 «14:38» Inter 400 10/12.1 ls=0 al=R
+        INST 'Bulle message' 16,1692 358x221 iteming=4
+          FRAM 'Contenu message' 16,1692 286x221 fill=#111111 stroke=#262626/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,1704 262x16 fill=#A3A3A3 «Reel partagé · @leo.vagabond» Inter 400 11/16.0 ls=0 al=L
+            RECT 'Photographie' 28,1728 262x128 fill=IMAGE r=8
+            TEXT 'Information' 28,1864 262x17 fill=#FFFFFF «Le Douro au petit matin · 0:32» Inter 400 12/17.4 ls=0 al=L
+            TEXT 'Heure et accusé' 28,1889 262x12 fill=#A3A3A3 «14:39» Inter 400 10/12.1 ls=0 al=R
+        INST 'Bulle message' 16,1925 358x104 iteming=4
+          FRAM 'Contenu message' 214,1925 160x104 fill=#171717 stroke=#262626/1 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 226,1937 136x32 fill=#A3A3A3 «En réponse à Léo · Le Douro au petit matin» Inter 400 11/16.0 ls=0 al=L
+            TEXT 'Information' 226,1977 136x20 fill=#FFFFFF «Cette lumière 😍» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 226,2005 136x12 fill=#A3A3A3 «14:40 · Envoyé» Inter 400 10/12.1 ls=0 al=R
+  FRAM 'Actions fixes' 0,718 390x92 fill=#000000 stroke=#262626/1 paddeft=12 paddTop=12 iteming=8
+    FRAM 'Composition' 12,730 366x68 fill=#000000 stroke=#262626/1 paddeft=8 paddTop=8 iteming=8
+      FRAM 'Saisie' 20,738 350x52 iteming=4
+        FRAM 'Ajouter une pièce jointe' 20,742 44x44
+          FRAM 'plus' 31,753 22x22
+            VECT 'Vector' 35.6,757.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+        INST 'Champ' 68,738 206x52 iteming=8
+          FRAM 'Zone de saisie' 68,738 206x52 fill=#111111 stroke=#262626/1 r=12 paddeft=16 iteming=8
+            TEXT 'Texte indicatif' 84,755 174x18 fill=#A3A3A3 «Écrire un message…» Inter 400 15/18.2 ls=0 al=L
+        FRAM 'Emoji' 278,742 44x44
+          FRAM 'smile' 289,753 22x22
+            VECT 'Vector' 290.8,754.8 18.3x18.3 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Enregistrer un vocal' 326,742 44x44
+          FRAM 'mic' 337,753 22x22
+            VECT 'Vector' 341.6,754.8 12.8x18.3 stroke=#FFFFFF/1.600000023841858
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

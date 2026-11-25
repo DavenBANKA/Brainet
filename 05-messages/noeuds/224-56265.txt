@@ -1,0 +1,79 @@
+FRAM '57 — Demandes d’adhésion — Décision trai' 0,0 390x844 fill=#000000
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#FFFFFF «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#FFFFFF
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#FFFFFF
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#FFFFFF
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#FFFFFF/1.600000023841858
+    FRAM 'Contexte' 64,59 318x34 iteming=2
+      TEXT 'Titre' 64,59 318x19 fill=#FFFFFF «Demandes d’adhésion» Inter 600 16/19.4 ls=0 al=L
+      TEXT 'Sous-titre' 64,80 318x13 fill=#A3A3A3 «Photographes de Porto» Inter 400 11/13.3 ls=0 al=L
+  FRAM 'Contenu défilant' 0,108 390x702
+    FRAM 'Contenu' 0,108 390x588 paddeft=16 paddTop=16 iteming=16
+      TEXT 'Titre de section' 16,124 358x18 fill=#FFFFFF «1 demande à examiner» Inter 600 15/18.2 ls=0 al=L
+      INST 'État' 16,158 358x64 fill=#111111 stroke=#262626/1 r=12 paddeft=16 paddTop=16 iteming=12
+        FRAM 'info' 32,174 18x18
+          VECT 'Vector' 33.5,175.5 15.0x15.0 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Description' 62,174 296x32 fill=#A3A3A3 «Noémie Laurent a été acceptée. La demande de Yao a été refusée.» Inter 400 13/15.7 ls=0 al=L
+      FRAM 'Demande d’adhésion' 16,238 358x127 fill=#111111 r=12 paddeft=12 paddTop=12 iteming=8
+        INST 'Ligne membre' 28,250 334x76 stroke=#262626/1 iteming=8
+          INST 'Identité' 28,252 282x72 iteming=12
+            FRAM 'Avatar' 28,268 40x40 fill=#111111 stroke=#262626/1 r=16777200
+              TEXT 'Information' 39,280 18x16 fill=#FFFFFF «NL» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Identité' 80,267 230x42 iteming=4
+              FRAM 'Ligne nom' 80,267 230x20 iteming=6
+                TEXT 'Nom affiché' 80,267 230x20 fill=#FFFFFF «Noémie Laurent» Inter 500 14/20 ls=0 al=L
+              FRAM 'Pseudo · date' 80,291 230x18 iteming=6
+                TEXT 'Pseudo' 80,291 99x18 fill=#A3A3A3 «@noemie.carnets» Inter 400 12/18 ls=0 al=L
+                TEXT 'Point médian' 185,291 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+                TEXT 'Date de publication' 195,291 155x18 fill=#A3A3A3 «Demande reçue aujourd’hui» Inter 400 12/18 ls=0 al=L
+          FRAM 'Options du membre' 318,266 44x44
+            FRAM 'ellipsis' 329,277 22x22
+              VECT 'Vector' 332.7,287.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 28,334 334x19 fill=#A3A3A3 «Acceptée · Membre» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Demande d’adhésion' 16,381 358x127 fill=#111111 r=12 paddeft=12 paddTop=12 iteming=8
+        INST 'Ligne membre' 28,393 334x76 stroke=#262626/1 iteming=8
+          INST 'Identité' 28,395 282x72 iteming=12
+            FRAM 'Avatar' 28,411 40x40 fill=#111111 stroke=#262626/1 r=16777200
+              TEXT 'Information' 39,423 18x16 fill=#FFFFFF «YA» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Identité' 80,410 230x42 iteming=4
+              FRAM 'Ligne nom' 80,410 230x20 iteming=6
+                TEXT 'Nom affiché' 80,410 230x20 fill=#FFFFFF «Yao» Inter 500 14/20 ls=0 al=L
+              FRAM 'Pseudo · date' 80,434 230x18 iteming=6
+                TEXT 'Pseudo' 80,434 79x18 fill=#A3A3A3 «@yao.regards» Inter 400 12/18 ls=0 al=L
+                TEXT 'Point médian' 165,434 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+                TEXT 'Date de publication' 175,434 155x18 fill=#A3A3A3 «Demande reçue aujourd’hui» Inter 400 12/18 ls=0 al=L
+          FRAM 'Options du membre' 318,409 44x44
+            FRAM 'ellipsis' 329,420 22x22
+              VECT 'Vector' 332.7,430.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+        TEXT 'Information' 28,477 334x19 fill=#A3A3A3 «Refusée» Inter 400 13/18.9 ls=0 al=L
+      FRAM 'Demande d’adhésion' 16,524 358x156 fill=#111111 r=12 paddeft=12 paddTop=12 iteming=8
+        INST 'Ligne membre' 28,536 334x76 stroke=#262626/1 iteming=8
+          INST 'Identité' 28,538 282x72 iteming=12
+            FRAM 'Avatar' 28,554 40x40 fill=#111111 stroke=#262626/1 r=16777200
+              TEXT 'Information' 38,566 20x16 fill=#FFFFFF «NO» Inter 500 13/15.7 ls=0 al=L
+            FRAM 'Identité' 80,553 230x42 iteming=4
+              FRAM 'Ligne nom' 80,553 230x20 iteming=6
+                TEXT 'Nom affiché' 80,553 230x20 fill=#FFFFFF «Nora» Inter 500 14/20 ls=0 al=L
+              FRAM 'Pseudo · date' 80,577 230x18 iteming=6
+                TEXT 'Pseudo' 80,577 85x18 fill=#A3A3A3 «@nora.balades» Inter 400 12/18 ls=0 al=L
+                TEXT 'Point médian' 171,577 4x18 fill=#A3A3A3 «·» Inter 400 12/18 ls=0 al=L
+                TEXT 'Date de publication' 181,577 155x18 fill=#A3A3A3 «Demande reçue aujourd’hui» Inter 400 12/18 ls=0 al=L
+          FRAM 'Options du membre' 318,552 44x44
+            FRAM 'ellipsis' 329,563 22x22
+              VECT 'Vector' 332.7,573.1 14.7x1.8 stroke=#FFFFFF/1.600000023841858
+        FRAM 'Actions d’adhésion' 28,620 334x48 iteming=8
+          INST 'Action' 28,620 163x48 fill=#FFFFFF stroke=#FFFFFF/1 r=12 iteming=12
+            TEXT 'Libellé' 76,635 67x18 fill=#000000 «Accepter» Inter 600 15/18.2 ls=0 al=L
+          INST 'Action' 199,620 163x48 fill=#000000 stroke=#262626/1 r=12 iteming=12
+            TEXT 'Libellé' 252,635 57x18 fill=#FFFFFF «Refuser» Inter 600 15/18.2 ls=0 al=L
+  FRAM 'Zone de sécurité' 0,810 390x34
+    RECT 'Indicateur d’accueil' 128,824.5 134x5 fill=#FFFFFF r=4

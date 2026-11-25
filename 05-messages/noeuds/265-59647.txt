@@ -1,0 +1,52 @@
+FRAM '41 — Pièces jointes — Annulation — Clair' 0,0 390x844 fill=#FAFAFA
+  INST 'Barre système' 0,0 390x44 paddeft=24
+    TEXT 'Heure' 24,13 32x18 fill=#111111 «9:41» Inter 600 15/18.2 ls=0 al=L
+    FRAM 'État du téléphone' 293,13 73x18 iteming=6
+      FRAM 'ios-signal' 293,13 18x18
+        VECT 'Vector' 293,16.9 17.3x11.0 fill=#111111
+      FRAM 'ios-wifi-signal' 317,13 18x18
+        VECT 'Vector' 317.9,16.0 15.4x11.1 fill=#111111
+      FRAM 'ios-battery-full' 341,13 25x18
+        VECT 'Vector' 341,16.6 24.4x11.7 fill=#111111
+  FRAM 'En-tête' 0,44 390x64 iteming=4
+    INST 'Retour' 0,48 60x56 paddeft=16
+      FRAM 'Retour' 16,54 44x44
+        FRAM 'arrow-left' 27,65 22x22
+          VECT 'Vector' 31.6,69.6 12.8x12.8 stroke=#111111/1.600000023841858
+    FRAM 'Contexte' 64,66.5 270x19 iteming=2
+      TEXT 'Titre' 64,66.5 270x19 fill=#111111 «Pièces jointes» Inter 600 16/19.4 ls=0 al=L
+    FRAM 'Commande' 338,54 44x44
+      FRAM 'x' 349,65 22x22
+        VECT 'Vector' 354.5,70.5 11x11 stroke=#111111/1.600000023841858
+  FRAM 'Contenu défilant' 0,108 390x449
+    FRAM 'Contenu' 0,108 390x434 paddeft=16 paddTop=16 iteming=16
+      FRAM 'Historique messages' 16,124 358x402 iteming=12
+        TEXT 'Date' 16,124 358x13 fill=#666666 «Hier» Inter 400 11/13.3 ls=0 al=C
+        INST 'Bulle message' 16,149 358x84 iteming=4
+          FRAM 'Contenu message' 16,149 268.8x84 fill=#FFFFFF stroke=#E7E7E7/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,161 244.8x40 fill=#111111 «J’ai trouvé un beau détour près de la Ribeira. Tu viens demain ?» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 28,209 244.8x12 fill=#666666 «18:42» Inter 400 10/12.1 ls=0 al=R
+        INST 'Bulle message' 16,245 358x84 iteming=4
+          FRAM 'Contenu message' 16,245 268.8x84 fill=#F3F3F3 stroke=#E7E7E7/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,257 244.8x40 fill=#111111 «Avec plaisir ! On se retrouve sur les quais 😊» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 28,305 244.8x12 fill=#666666 «18:45 · Lu» Inter 400 10/12.1 ls=0 al=R
+        TEXT 'Date' 16,341 358x13 fill=#666666 «Aujourd’hui» Inter 400 11/13.3 ls=0 al=C
+        INST 'Bulle message' 16,366 358x84 iteming=4
+          FRAM 'Contenu message' 16,366 268.8x84 fill=#FFFFFF stroke=#E7E7E7/0 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 28,378 244.8x40 fill=#111111 «On se retrouve à 17 h ? La lumière sera parfaite.» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 28,426 244.8x12 fill=#666666 «14:30» Inter 400 10/12.1 ls=0 al=R
+        INST 'Bulle message' 16,462 358x64 iteming=4
+          FRAM 'Contenu message' 214,462 160x64 fill=#F3F3F3 stroke=#E7E7E7/1 r=16 paddeft=12 paddTop=12 iteming=8
+            TEXT 'Information' 226,474 136x20 fill=#111111 «Oui, à tout à l’heure !» Inter 400 14/20.3 ls=0 al=L
+            TEXT 'Heure et accusé' 226,502 136x12 fill=#666666 «14:32 · Distribué» Inter 400 10/12.1 ls=0 al=R
+  FRAM 'Zone de sécurité' 0,557 390x34
+    RECT 'Indicateur d’accueil' 128,571.5 134x5 fill=#111111 r=4
+  RECT 'Fond atténué' 0,108 390x736 fill=#000000 op=0.80
+  INST 'Dialogue' 0,591 358x253 fill=#F3F3F3 stroke=#E7E7E7/1 r=20 paddeft=24 paddTop=24 iteming=16
+    TEXT 'Titre' 24,615 310x29 fill=#111111 «Annuler l’envoi du fichier ?» Inter 600 20/29 ls=0 al=L
+    TEXT 'Information' 24,660 310x40 fill=#666666 «Le fichier ne sera pas envoyé. Votre message facultatif sera conservé.» Inter 400 14/20.3 ls=0 al=L
+    FRAM 'Actions' 24,716 310x104 iteming=8
+      INST 'Action' 24,716 310x48 fill=#111111 stroke=#111111/1 r=12 iteming=12
+        TEXT 'Libellé' 125.5,731 107x18 fill=#FFFFFF «Annuler l’envoi» Inter 600 15/18.2 ls=0 al=L
+      INST 'Action' 24,772 310x48 fill=#FAFAFA stroke=#E7E7E7/1 r=12 iteming=12
+        TEXT 'Libellé' 150,787 58x18 fill=#111111 «Annuler» Inter 600 15/18.2 ls=0 al=L

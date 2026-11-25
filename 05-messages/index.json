@@ -1,0 +1,2805 @@
+{
+ "page": "05 — Mobile · Messages, groupes & communautés",
+ "ecrans": [
+  {
+   "id": "173:46538",
+   "nom": "37 — Hub Messages — Activité",
+   "section": "37 — Hub Messages",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "173:46915",
+   "nom": "37 — Hub Messages — Sans activité",
+   "section": "37 — Hub Messages",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "173:47204",
+   "nom": "37 — Hub Messages — Chargement",
+   "section": "37 — Hub Messages",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "173:47392",
+   "nom": "37 — Hub Messages — Erreur",
+   "section": "37 — Hub Messages",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62918",
+   "nom": "37 — Hub Messages — Activité — Clair",
+   "section": "37 — Hub Messages",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62649",
+   "nom": "37 — Hub Messages — Sans activité — Clair",
+   "section": "37 — Hub Messages",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62397",
+   "nom": "37 — Hub Messages — Chargement — Clair",
+   "section": "37 — Hub Messages",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62257",
+   "nom": "37 — Hub Messages — Erreur — Clair",
+   "section": "37 — Hub Messages",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "173:46664",
+   "nom": "38 — Conversations — Liste",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "173:47013",
+   "nom": "38 — Conversations — Recherche",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "173:47314",
+   "nom": "38 — Conversations — Liste vide",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "173:47490",
+   "nom": "38 — Conversations — Erreur",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "206:39721",
+   "nom": "38 — Conversations — Résultats — Sombre",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "206:39811",
+   "nom": "38 — Conversations — Aucun résultat — Sombre",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "206:39887",
+   "nom": "38 — Conversations — Chargement — Sombre",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "206:39985",
+   "nom": "38 — Conversations — Actions rapides — Sombre",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62732",
+   "nom": "38 — Conversations — Liste — Clair",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62491",
+   "nom": "38 — Conversations — Recherche — Clair",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62340",
+   "nom": "38 — Conversations — Liste vide — Clair",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62200",
+   "nom": "38 — Conversations — Erreur — Clair",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62132",
+   "nom": "38 — Conversations — Résultats — Clair",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62077",
+   "nom": "38 — Conversations — Aucun résultat — Clair",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:62001",
+   "nom": "38 — Conversations — Chargement — Clair",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:61887",
+   "nom": "38 — Conversations — Actions rapides — Clair",
+   "section": "38 — Conversations",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "206:40095",
+   "nom": "39 — Nouveau message — Contacts récents — Sombre",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "206:40249",
+   "nom": "39 — Nouveau message — Destinataire sélectionné — Sombre",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "206:40410",
+   "nom": "39 — Nouveau message — Recherche active — Sombre",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "206:40525",
+   "nom": "39 — Nouveau message — Aucun résultat — Sombre",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:41602",
+   "nom": "39 — Nouveau message — Compte bloqué ou inaccessible — Sombre",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:41633",
+   "nom": "39 — Nouveau message — Chargement — Sombre",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:41686",
+   "nom": "39 — Nouveau message — Erreur — Sombre",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:61769",
+   "nom": "39 — Nouveau message — Contacts récents — Clair",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:61643",
+   "nom": "39 — Nouveau message — Destinataire sélectionné — Clair",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:61537",
+   "nom": "39 — Nouveau message — Recherche active — Clair",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:61506",
+   "nom": "39 — Nouveau message — Aucun résultat — Clair",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:61475",
+   "nom": "39 — Nouveau message — Compte bloqué ou inaccessible — Clair",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:61423",
+   "nom": "39 — Nouveau message — Chargement — Clair",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:61392",
+   "nom": "39 — Nouveau message — Erreur — Clair",
+   "section": "39 — Nouvelle conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:41718",
+   "nom": "40 — Léo Dubois — Échange avec Léo — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:41861",
+   "nom": "40 — Léo Dubois — Clavier — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:41989",
+   "nom": "40 — Léo Dubois — Envoi en cours — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:42132",
+   "nom": "40 — Léo Dubois — Échec / Réessayer — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:42281",
+   "nom": "40 — Léo Dubois — Réponse — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:42467",
+   "nom": "40 — Léo Dubois — Conversation vide — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:42514",
+   "nom": "40 — Léo Dubois — Utilisateur bloqué — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:42649",
+   "nom": "40 — Léo Dubois — Conversation inaccessible — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:42685",
+   "nom": "40 — Léo Dubois — Chargement anciens messages — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:42829",
+   "nom": "40 — Léo Dubois — Menu appui long — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:42990",
+   "nom": "40 — Léo Dubois — Annulation envoi autorisée — Sombre",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:61241",
+   "nom": "40 — Léo Dubois — Échange avec Léo — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:61108",
+   "nom": "40 — Léo Dubois — Clavier — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:60957",
+   "nom": "40 — Léo Dubois — Envoi en cours — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:60800",
+   "nom": "40 — Léo Dubois — Échec / Réessayer — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:60731",
+   "nom": "40 — Léo Dubois — Réponse — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:60678",
+   "nom": "40 — Léo Dubois — Conversation vide — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:60538",
+   "nom": "40 — Léo Dubois — Utilisateur bloqué — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:60499",
+   "nom": "40 — Léo Dubois — Conversation inaccessible — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:60347",
+   "nom": "40 — Léo Dubois — Chargement anciens messages — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:60174",
+   "nom": "40 — Léo Dubois — Menu appui long — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:60113",
+   "nom": "40 — Léo Dubois — Annulation envoi autorisée — Clair",
+   "section": "40 — Conversation privée",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43046",
+   "nom": "41 — Pièces jointes — Choix pièce jointe — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43112",
+   "nom": "41 — Envoyer une photo — Photo — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43321",
+   "nom": "41 — Photos sélectionnées — Sélection multiple — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43361",
+   "nom": "41 — Envoyer une vidéo — Vidéo — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43402",
+   "nom": "41 — Envoyer un document — Document — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43443",
+   "nom": "41 — Partager une position — Localisation — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43489",
+   "nom": "41 — Pièces jointes — Chargement — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43540",
+   "nom": "41 — Préparer une vidéo — Préparation fichier — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43574",
+   "nom": "41 — Téléversement — Téléversement — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43611",
+   "nom": "41 — Pièces jointes — Annulation — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43705",
+   "nom": "41 — Envoi de fichier — Échec / Réessayer — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43741",
+   "nom": "41 — Document refusé — Document refusé — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43776",
+   "nom": "41 — Localisation — Localisation permission refusée — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43808",
+   "nom": "41 — Photos — Sélecteur système — Sombre",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:60042",
+   "nom": "41 — Pièces jointes — Choix pièce jointe — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59995",
+   "nom": "41 — Envoyer une photo — Photo — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59954",
+   "nom": "41 — Photos sélectionnées — Sélection multiple — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59911",
+   "nom": "41 — Envoyer une vidéo — Vidéo — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59868",
+   "nom": "41 — Envoyer un document — Document — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59822",
+   "nom": "41 — Partager une position — Localisation — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59771",
+   "nom": "41 — Pièces jointes — Chargement — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59737",
+   "nom": "41 — Préparer une vidéo — Préparation fichier — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59699",
+   "nom": "41 — Téléversement — Téléversement — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59647",
+   "nom": "41 — Pièces jointes — Annulation — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59610",
+   "nom": "41 — Envoi de fichier — Échec / Réessayer — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59574",
+   "nom": "41 — Document refusé — Document refusé — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59542",
+   "nom": "41 — Localisation — Localisation permission refusée — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59509",
+   "nom": "41 — Photos — Sélecteur système — Clair",
+   "section": "41 — Pièces jointes",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43841",
+   "nom": "42 — Léo Dubois — Enregistrement maintenu — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:43922",
+   "nom": "42 — Léo Dubois — Verrouillé — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44009",
+   "nom": "42 — Léo Dubois — Pause — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44091",
+   "nom": "42 — Léo Dubois — Aperçu — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44226",
+   "nom": "42 — Léo Dubois — Envoi progression — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44280",
+   "nom": "42 — Léo Dubois — Envoyé — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44377",
+   "nom": "42 — Léo Dubois — Échec / Réessayer — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44465",
+   "nom": "42 — Léo Dubois — Permission micro refusée — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44516",
+   "nom": "42 — Léo Dubois — Aucun son détecté — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44567",
+   "nom": "42 — Léo Dubois — Durée maximale atteinte — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44655",
+   "nom": "42 — Léo Dubois — Interruption / appel entrant — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44743",
+   "nom": "42 — Léo Dubois — Annulation confirmée — Sombre",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59427",
+   "nom": "42 — Léo Dubois — Enregistrement maintenu — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59336",
+   "nom": "42 — Léo Dubois — Verrouillé — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59253",
+   "nom": "42 — Léo Dubois — Pause — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59168",
+   "nom": "42 — Léo Dubois — Aperçu — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59114",
+   "nom": "42 — Léo Dubois — Envoi progression — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:59013",
+   "nom": "42 — Léo Dubois — Envoyé — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58924",
+   "nom": "42 — Léo Dubois — Échec / Réessayer — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58873",
+   "nom": "42 — Léo Dubois — Permission micro refusée — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58822",
+   "nom": "42 — Léo Dubois — Aucun son détecté — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58733",
+   "nom": "42 — Léo Dubois — Durée maximale atteinte — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58644",
+   "nom": "42 — Léo Dubois — Interruption / appel entrant — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58575",
+   "nom": "42 — Léo Dubois — Annulation confirmée — Clair",
+   "section": "42 — Vocal",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44863",
+   "nom": "43 — Léo Dubois — Image immersive — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44896",
+   "nom": "43 — Léo Dubois — Vidéo — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44936",
+   "nom": "43 — Document — Document — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:44973",
+   "nom": "43 — Léo Dubois — Vocal non écouté — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:45071",
+   "nom": "43 — Localisation — Localisation — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:45110",
+   "nom": "43 — Léo Dubois — Chargement — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:45162",
+   "nom": "43 — Léo Dubois — Téléchargement progression — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:45200",
+   "nom": "43 — Léo Dubois — Fichier indisponible — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:45761",
+   "nom": "43 — Léo Dubois — Échec — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:45798",
+   "nom": "43 — Léo Dubois — Image zoomée — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:45831",
+   "nom": "43 — Document — Document non pris en charge — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:45868",
+   "nom": "43 — Léo Dubois — Vocal 1,5× — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:45966",
+   "nom": "43 — Léo Dubois — Vocal 2× écouté — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46064",
+   "nom": "43 — Localisation — Localisation directe expirée — Sombre",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58540",
+   "nom": "43 — Léo Dubois — Image immersive — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58497",
+   "nom": "43 — Léo Dubois — Vidéo — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58459",
+   "nom": "43 — Document — Document — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58357",
+   "nom": "43 — Léo Dubois — Vocal non écouté — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58318",
+   "nom": "43 — Localisation — Localisation — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58266",
+   "nom": "43 — Léo Dubois — Chargement — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58227",
+   "nom": "43 — Léo Dubois — Téléchargement progression — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58196",
+   "nom": "43 — Léo Dubois — Fichier indisponible — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58158",
+   "nom": "43 — Léo Dubois — Échec — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58123",
+   "nom": "43 — Léo Dubois — Image zoomée — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:58085",
+   "nom": "43 — Document — Document non pris en charge — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57983",
+   "nom": "43 — Léo Dubois — Vocal 1,5× — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57881",
+   "nom": "43 — Léo Dubois — Vocal 2× écouté — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57841",
+   "nom": "43 — Localisation — Localisation directe expirée — Clair",
+   "section": "43 — Médias reçus",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46104",
+   "nom": "44 — Conversation — Menu conversation — Sombre",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46168",
+   "nom": "44 — Conversation — Muet — Sombre",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46328",
+   "nom": "44 — Conversation — Bloqué — Sombre",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46392",
+   "nom": "44 — Conversation — Bloquer — Sombre",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46465",
+   "nom": "44 — Conversation — Débloquer — Sombre",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46538",
+   "nom": "44 — Conversation — Supprimer — Sombre",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46611",
+   "nom": "44 — Conversation — Progression — Sombre",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46657",
+   "nom": "44 — Conversation — Succès — Sombre",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46703",
+   "nom": "44 — Conversation — Échec — Sombre",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57776",
+   "nom": "44 — Conversation — Menu conversation — Clair",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57711",
+   "nom": "44 — Conversation — Muet — Clair",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57646",
+   "nom": "44 — Conversation — Bloqué — Clair",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57572",
+   "nom": "44 — Conversation — Bloquer — Clair",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57498",
+   "nom": "44 — Conversation — Débloquer — Clair",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57424",
+   "nom": "44 — Conversation — Supprimer — Clair",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57383",
+   "nom": "44 — Conversation — Progression — Clair",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57342",
+   "nom": "44 — Conversation — Succès — Clair",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57301",
+   "nom": "44 — Conversation — Échec — Clair",
+   "section": "44 — Menu conversation",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46749",
+   "nom": "45 — Groupes privés — Liste activité — Sombre",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:46955",
+   "nom": "45 — Groupes privés — Recherche — Sombre",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47064",
+   "nom": "45 — Groupes privés — Aucun résultat — Sombre",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47140",
+   "nom": "45 — Groupes privés — Liste vide — Sombre",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47218",
+   "nom": "45 — Groupes privés — Chargement — Sombre",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47316",
+   "nom": "45 — Groupes privés — Erreur — Sombre",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57215",
+   "nom": "45 — Groupes privés — Liste activité — Clair",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57109",
+   "nom": "45 — Groupes privés — Recherche — Clair",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:57054",
+   "nom": "45 — Groupes privés — Aucun résultat — Clair",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56997",
+   "nom": "45 — Groupes privés — Liste vide — Clair",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56921",
+   "nom": "45 — Groupes privés — Chargement — Clair",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56866",
+   "nom": "45 — Groupes privés — Erreur — Clair",
+   "section": "45 — Groupes privés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47393",
+   "nom": "46 — Créer un groupe — Informations — Sombre",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47434",
+   "nom": "46 — Ajouter des membres — Membres — Sombre",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47533",
+   "nom": "46 — Ajouter des membres — Aucun membre — Sombre",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47652",
+   "nom": "46 — Ajouter des membres — Limite atteinte — Sombre",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47755",
+   "nom": "46 — Ajouter des membres — Recherche sans résultat — Sombre",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47804",
+   "nom": "46 — Ajouter des membres — Création en cours — Sombre",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:47909",
+   "nom": "46 — Groupe créé — Succès — Sombre",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:48018",
+   "nom": "46 — Ajouter des membres — Échec — Sombre",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56825",
+   "nom": "46 — Créer un groupe — Informations — Clair",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56739",
+   "nom": "46 — Ajouter des membres — Membres — Clair",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56669",
+   "nom": "46 — Ajouter des membres — Aucun membre — Clair",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56579",
+   "nom": "46 — Ajouter des membres — Limite atteinte — Clair",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56530",
+   "nom": "46 — Ajouter des membres — Recherche sans résultat — Clair",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56439",
+   "nom": "46 — Ajouter des membres — Création en cours — Clair",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56347",
+   "nom": "46 — Groupe créé — Succès — Clair",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56257",
+   "nom": "46 — Ajouter des membres — Échec — Clair",
+   "section": "46 — Créer un groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:48121",
+   "nom": "47 — Amis de Porto — Fil actif — Sombre",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:48194",
+   "nom": "47 — Amis de Porto — Clavier — Sombre",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:48334",
+   "nom": "47 — Amis de Porto — Réponse — Sombre",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:48488",
+   "nom": "47 — Amis de Porto — Groupe vide — Sombre",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:48531",
+   "nom": "47 — Amis de Porto — Envoi échoué — Sombre",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:48610",
+   "nom": "47 — Amis de Porto — Sans permission écrire — Sombre",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:48676",
+   "nom": "47 — Amis de Porto — Groupe inaccessible ou supprimé — Sombre",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56181",
+   "nom": "47 — Amis de Porto — Fil actif — Clair",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:56038",
+   "nom": "47 — Amis de Porto — Clavier — Clair",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55959",
+   "nom": "47 — Amis de Porto — Réponse — Clair",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55912",
+   "nom": "47 — Amis de Porto — Groupe vide — Clair",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55830",
+   "nom": "47 — Amis de Porto — Envoi échoué — Clair",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55764",
+   "nom": "47 — Amis de Porto — Sans permission écrire — Clair",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55732",
+   "nom": "47 — Amis de Porto — Groupe inaccessible ou supprimé — Clair",
+   "section": "47 — Fil du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:48707",
+   "nom": "48 — Informations du groupe — Responsable — Sombre",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:48925",
+   "nom": "48 — Informations du groupe — Membre — Sombre",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:49129",
+   "nom": "48 — Informations du groupe — Recherche membres — Sombre",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:49217",
+   "nom": "48 — Informations du groupe — Aucun membre correspondant — Sombre",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:49462",
+   "nom": "48 — Informations du groupe — Chargement — Sombre",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:49513",
+   "nom": "48 — Informations du groupe — Erreur — Sombre",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:63692",
+   "nom": "48 — Informations du groupe — Membres visibles — Sombre",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55539",
+   "nom": "48 — Informations du groupe — Responsable — Clair",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55364",
+   "nom": "48 — Informations du groupe — Membre — Clair",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55276",
+   "nom": "48 — Informations du groupe — Recherche membres — Clair",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55197",
+   "nom": "48 — Informations du groupe — Aucun membre correspondant — Clair",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55146",
+   "nom": "48 — Informations du groupe — Chargement — Clair",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55116",
+   "nom": "48 — Informations du groupe — Erreur — Clair",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:63769",
+   "nom": "48 — Informations du groupe — Membres visibles — Clair",
+   "section": "48 — Informations du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:49543",
+   "nom": "49 — Ajouter des membres — Ajouter des membres — Sombre",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:49647",
+   "nom": "49 — Ajouter des membres — Recherche — Sombre",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:49767",
+   "nom": "49 — Ajouter des membres — Aucun résultat — Sombre",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:49802",
+   "nom": "49 — Ajouter des membres — Sélection multiple — Sombre",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:49915",
+   "nom": "49 — Ajouter des membres — Limite atteinte — Sombre",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50032",
+   "nom": "49 — Ajouter des membres — Ajout en cours — Sombre",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50178",
+   "nom": "49 — Ajouter des membres — Succès — Sombre",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50251",
+   "nom": "49 — Ajouter des membres — Échec partiel — Sombre",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:55033",
+   "nom": "49 — Ajouter des membres — Ajouter des membres — Clair",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54922",
+   "nom": "49 — Ajouter des membres — Recherche — Clair",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54887",
+   "nom": "49 — Ajouter des membres — Aucun résultat — Clair",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54793",
+   "nom": "49 — Ajouter des membres — Sélection multiple — Clair",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54695",
+   "nom": "49 — Ajouter des membres — Limite atteinte — Clair",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54596",
+   "nom": "49 — Ajouter des membres — Ajout en cours — Clair",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54532",
+   "nom": "49 — Ajouter des membres — Succès — Clair",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54482",
+   "nom": "49 — Ajouter des membres — Échec partiel — Clair",
+   "section": "49 — Ajouter des membres",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50306",
+   "nom": "50 — Inviter par e-mail — Formulaire — Sombre",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50346",
+   "nom": "50 — Inviter par e-mail — Adresse invalide — Sombre",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50390",
+   "nom": "50 — Inviter par e-mail — Envoi en cours — Sombre",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50431",
+   "nom": "50 — Inviter par e-mail — Envoyée — Sombre",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50471",
+   "nom": "50 — Inviter par e-mail — Déjà membre autorisé — Sombre",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50511",
+   "nom": "50 — Inviter par e-mail — Déjà invité — Sombre",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50578",
+   "nom": "50 — Inviter par e-mail — Échec — Sombre",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54442",
+   "nom": "50 — Inviter par e-mail — Formulaire — Clair",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54401",
+   "nom": "50 — Inviter par e-mail — Adresse invalide — Clair",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54364",
+   "nom": "50 — Inviter par e-mail — Envoi en cours — Clair",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54324",
+   "nom": "50 — Inviter par e-mail — Envoyée — Clair",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54284",
+   "nom": "50 — Inviter par e-mail — Déjà membre autorisé — Clair",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54244",
+   "nom": "50 — Inviter par e-mail — Déjà invité — Clair",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54204",
+   "nom": "50 — Inviter par e-mail — Échec — Clair",
+   "section": "50 — Invitation e-mail",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50618",
+   "nom": "51 — Paramètres du groupe — Responsable — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50708",
+   "nom": "51 — Paramètres du groupe — Administrateur — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50789",
+   "nom": "51 — Paramètres du groupe — Modifications non enregistrées — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50883",
+   "nom": "51 — Paramètres du groupe — Enregistrement — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:50974",
+   "nom": "51 — Paramètres du groupe — Succès — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51068",
+   "nom": "51 — Paramètres du groupe — Échec — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51162",
+   "nom": "51 — Paramètres du groupe — Abandonner — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51363",
+   "nom": "51 — Paramètres du groupe — Permissions insuffisantes — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51400",
+   "nom": "51 — Paramètres du groupe — Confirmation transfert — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51499",
+   "nom": "51 — Paramètres du groupe — Confirmation suppression — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:63835",
+   "nom": "51 — Paramètres du groupe — Permissions visibles — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:63956",
+   "nom": "51 — Paramètres du groupe — Gestion visible — Sombre",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54110",
+   "nom": "51 — Paramètres du groupe — Responsable — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:54027",
+   "nom": "51 — Paramètres du groupe — Administrateur — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53929",
+   "nom": "51 — Paramètres du groupe — Modifications non enregistrées — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53835",
+   "nom": "51 — Paramètres du groupe — Enregistrement — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53737",
+   "nom": "51 — Paramètres du groupe — Succès — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53639",
+   "nom": "51 — Paramètres du groupe — Échec — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53536",
+   "nom": "51 — Paramètres du groupe — Abandonner — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53498",
+   "nom": "51 — Paramètres du groupe — Permissions insuffisantes — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53395",
+   "nom": "51 — Paramètres du groupe — Confirmation transfert — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53292",
+   "nom": "51 — Paramètres du groupe — Confirmation suppression — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:63904",
+   "nom": "51 — Paramètres du groupe — Permissions visibles — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:64049",
+   "nom": "51 — Paramètres du groupe — Gestion visible — Clair",
+   "section": "51 — Paramètres du groupe",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51598",
+   "nom": "52 — Quitter le groupe — Quitter — Sombre",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51633",
+   "nom": "52 — Quitter le groupe — Responsable retenu — Sombre",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51669",
+   "nom": "52 — Gestion des membres — Menu personne — Sombre",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51722",
+   "nom": "52 — Gestion des membres — Menu administrateur — Sombre",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51775",
+   "nom": "52 — Gestion des membres — Confirmation retrait — Sombre",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51912",
+   "nom": "52 — Gestion des membres — Succès retrait — Sombre",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:51942",
+   "nom": "52 — Gestion des membres — Échec retrait — Sombre",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:52002",
+   "nom": "52 — Quitter le groupe — Départ en cours — Sombre",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:52032",
+   "nom": "52 — Groupes privés — Départ réussi — Sombre",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:52071",
+   "nom": "52 — Quitter le groupe — Échec départ — Sombre",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53258",
+   "nom": "52 — Quitter le groupe — Quitter — Clair",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53222",
+   "nom": "52 — Quitter le groupe — Responsable retenu — Clair",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53171",
+   "nom": "52 — Gestion des membres — Menu personne — Clair",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53120",
+   "nom": "52 — Gestion des membres — Menu administrateur — Clair",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53060",
+   "nom": "52 — Gestion des membres — Confirmation retrait — Clair",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:53031",
+   "nom": "52 — Gestion des membres — Succès retrait — Clair",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52973",
+   "nom": "52 — Gestion des membres — Échec retrait — Clair",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52944",
+   "nom": "52 — Quitter le groupe — Départ en cours — Clair",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52904",
+   "nom": "52 — Groupes privés — Départ réussi — Clair",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52873",
+   "nom": "52 — Quitter le groupe — Échec départ — Clair",
+   "section": "52 — Quitter ou retirer",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:52103",
+   "nom": "53 — Communautés — Mes communautés — Sombre",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:52196",
+   "nom": "53 — Communautés — Découvrir — Sombre",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:52289",
+   "nom": "53 — Communautés — Recherche — Sombre",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:53283",
+   "nom": "53 — Communautés — Aucun résultat — Sombre",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:53362",
+   "nom": "53 — Communautés — Aucune communauté rejointe — Sombre",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:53463",
+   "nom": "53 — Communautés — Chargement — Sombre",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:53564",
+   "nom": "53 — Communautés — Erreur — Sombre",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:53644",
+   "nom": "53 — Communautés — Invitations disponibles — Sombre",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52802",
+   "nom": "53 — Communautés — Mes communautés — Clair",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52731",
+   "nom": "53 — Communautés — Découvrir — Clair",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52623",
+   "nom": "53 — Communautés — Recherche — Clair",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52565",
+   "nom": "53 — Communautés — Aucun résultat — Clair",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52485",
+   "nom": "53 — Communautés — Aucune communauté rejointe — Clair",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52406",
+   "nom": "53 — Communautés — Chargement — Clair",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52348",
+   "nom": "53 — Communautés — Erreur — Clair",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52281",
+   "nom": "53 — Communautés — Invitations disponibles — Clair",
+   "section": "53 — Communautés",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:53733",
+   "nom": "54 — Créer une communauté — Identité — Sombre",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:53784",
+   "nom": "54 — Créer une communauté — Visibilité — Sombre",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:53825",
+   "nom": "54 — Créer une communauté — Règles — Sombre",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:53925",
+   "nom": "54 — Créer une communauté — Revue — Sombre",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:53972",
+   "nom": "54 — Créer une communauté — Validation erreurs — Sombre",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54027",
+   "nom": "54 — Créer une communauté — Identifiant indisponible — Sombre",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54082",
+   "nom": "54 — Créer une communauté — Création en cours — Sombre",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54139",
+   "nom": "54 — Communauté créée — Succès — Sombre",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54190",
+   "nom": "54 — Créer une communauté — Échec — Sombre",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52230",
+   "nom": "54 — Créer une communauté — Identité — Clair",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52188",
+   "nom": "54 — Créer une communauté — Visibilité — Clair",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52127",
+   "nom": "54 — Créer une communauté — Règles — Clair",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52079",
+   "nom": "54 — Créer une communauté — Revue — Clair",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:52027",
+   "nom": "54 — Créer une communauté — Validation erreurs — Clair",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51975",
+   "nom": "54 — Créer une communauté — Identifiant indisponible — Clair",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51919",
+   "nom": "54 — Créer une communauté — Création en cours — Clair",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51873",
+   "nom": "54 — Communauté créée — Succès — Clair",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51805",
+   "nom": "54 — Créer une communauté — Échec — Clair",
+   "section": "54 — Créer une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54257",
+   "nom": "55 — Présentation — Publique ouverte — Sombre",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54363",
+   "nom": "55 — Présentation — Sur demande — Sombre",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54457",
+   "nom": "55 — Présentation — Demande en attente — Sombre",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54516",
+   "nom": "55 — Présentation — Demande refusée — Sombre",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54575",
+   "nom": "55 — Présentation — Inaccessible — Sombre",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54605",
+   "nom": "55 — Présentation — Chargement — Sombre",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54656",
+   "nom": "55 — Présentation — Invité — Sombre",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51698",
+   "nom": "55 — Présentation — Publique ouverte — Clair",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51642",
+   "nom": "55 — Présentation — Sur demande — Clair",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51582",
+   "nom": "55 — Présentation — Demande en attente — Clair",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51522",
+   "nom": "55 — Présentation — Demande refusée — Clair",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51492",
+   "nom": "55 — Présentation — Inaccessible — Clair",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51441",
+   "nom": "55 — Présentation — Chargement — Clair",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51381",
+   "nom": "55 — Présentation — Invité — Clair",
+   "section": "55 — Présentation communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54715",
+   "nom": "56 — Photographes de Porto — Fil social — Sombre",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:54858",
+   "nom": "56 — Photographes de Porto — Publication épinglée — Sombre",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:55006",
+   "nom": "56 — Photographes de Porto — Pas de contenu — Sombre",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:55107",
+   "nom": "56 — Photographes de Porto — Non autorisé publier — Sombre",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:55252",
+   "nom": "56 — Photographes de Porto — Chargement — Sombre",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:55316",
+   "nom": "56 — Photographes de Porto — Erreur — Sombre",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:55359",
+   "nom": "56 — Photographes de Porto — Lecture seule — Sombre",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51242",
+   "nom": "56 — Photographes de Porto — Fil social — Clair",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51097",
+   "nom": "56 — Photographes de Porto — Publication épinglée — Clair",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:51050",
+   "nom": "56 — Photographes de Porto — Pas de contenu — Clair",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:50910",
+   "nom": "56 — Photographes de Porto — Non autorisé publier — Clair",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:50844",
+   "nom": "56 — Photographes de Porto — Chargement — Clair",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:50799",
+   "nom": "56 — Photographes de Porto — Erreur — Clair",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:50659",
+   "nom": "56 — Photographes de Porto — Lecture seule — Clair",
+   "section": "56 — Fil de communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:55504",
+   "nom": "57 — Informations — Responsable — Sombre",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:55727",
+   "nom": "57 — Informations — Membre — Sombre",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:55941",
+   "nom": "57 — Informations — Recherche membres — Sombre",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:56031",
+   "nom": "57 — Demandes d’adhésion — Demandes adhésion — Sombre",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:56265",
+   "nom": "57 — Demandes d’adhésion — Décision traitement — Sombre",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:56357",
+   "nom": "57 — Informations — Chargement — Sombre",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:56407",
+   "nom": "57 — Informations — Erreur — Sombre",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:64101",
+   "nom": "57 — Informations communauté — Membres visibles — Sombre",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:50463",
+   "nom": "57 — Informations — Responsable — Clair",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:50278",
+   "nom": "57 — Informations — Membre — Clair",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:50187",
+   "nom": "57 — Informations — Recherche membres — Clair",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:50104",
+   "nom": "57 — Demandes d’adhésion — Demandes adhésion — Clair",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:50025",
+   "nom": "57 — Demandes d’adhésion — Décision traitement — Clair",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:49976",
+   "nom": "57 — Informations — Chargement — Clair",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:49948",
+   "nom": "57 — Informations — Erreur — Clair",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:64181",
+   "nom": "57 — Informations communauté — Membres visibles — Clair",
+   "section": "57 — Informations communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:56436",
+   "nom": "58 — Paramètres communauté — Responsable — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:56586",
+   "nom": "58 — Paramètres communauté — Modifications non enregistrées — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:56740",
+   "nom": "58 — Paramètres communauté — Enregistrement — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:56891",
+   "nom": "58 — Paramètres communauté — Succès — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:57045",
+   "nom": "58 — Paramètres communauté — Échec — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:57436",
+   "nom": "58 — Paramètres communauté — Permissions insuffisantes — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:57470",
+   "nom": "58 — Paramètres communauté — Confirmation action sensible — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:57629",
+   "nom": "58 — Paramètres communauté — Modérateur accès limité — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:64250",
+   "nom": "58 — Paramètres communauté — Accès et modération — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:64500",
+   "nom": "58 — Paramètres communauté — Règles et zone dangereuse — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "279:64576",
+   "nom": "58 — Paramètres communauté — Zone dangereuse visible — Sombre",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:49784",
+   "nom": "58 — Paramètres communauté — Responsable — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:49616",
+   "nom": "58 — Paramètres communauté — Modifications non enregistrées — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:49452",
+   "nom": "58 — Paramètres communauté — Enregistrement — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:49284",
+   "nom": "58 — Paramètres communauté — Succès — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:49116",
+   "nom": "58 — Paramètres communauté — Échec — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:49082",
+   "nom": "58 — Paramètres communauté — Permissions insuffisantes — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:48909",
+   "nom": "58 — Paramètres communauté — Confirmation action sensible — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:48856",
+   "nom": "58 — Paramètres communauté — Modérateur accès limité — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:64388",
+   "nom": "58 — Paramètres communauté — Accès et modération — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "278:64650",
+   "nom": "58 — Paramètres communauté — Règles et zone dangereuse — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "279:64739",
+   "nom": "58 — Paramètres communauté — Zone dangereuse visible — Clair",
+   "section": "58 — Paramètres communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:57679",
+   "nom": "59 — Quitter la communauté — Publique — Sombre",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:57715",
+   "nom": "59 — Quitter la communauté — Sur demande — Sombre",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:57751",
+   "nom": "59 — Quitter la communauté — Responsable bloqué — Sombre",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:57783",
+   "nom": "59 — Quitter la communauté — Action en cours — Sombre",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:57813",
+   "nom": "59 — Communautés — Succès — Sombre",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "224:57919",
+   "nom": "59 — Quitter la communauté — Échec / Réessayer — Sombre",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:48821",
+   "nom": "59 — Quitter la communauté — Publique — Clair",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:48786",
+   "nom": "59 — Quitter la communauté — Sur demande — Clair",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:48755",
+   "nom": "59 — Quitter la communauté — Responsable bloqué — Clair",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:48726",
+   "nom": "59 — Quitter la communauté — Action en cours — Clair",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:48685",
+   "nom": "59 — Communautés — Succès — Clair",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  },
+  {
+   "id": "265:48654",
+   "nom": "59 — Quitter la communauté — Échec / Réessayer — Clair",
+   "section": "59 — Quitter une communauté",
+   "largeur": 390,
+   "hauteur": 844
+  }
+ ]
+}

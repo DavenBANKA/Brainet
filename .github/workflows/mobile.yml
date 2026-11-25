@@ -11,15 +11,21 @@ on:
         description: Régénérer les captures de référence (goldens)
         type: boolean
         default: false
-concurrency: { group: mobile-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   flutter:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: mobile } }
+    defaults:
+      run:
+        working-directory: mobile
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+        with:
+          channel: stable
+          cache: true
       - run: flutter --version
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
@@ -40,4 +46,6 @@ jobs:
         run: flutter build apk --debug --dart-define=BRAINET_API_URL=https://api.horyzonshq.tech
       - if: success()
         uses: actions/upload-artifact@v4
-        with: { name: apk-debug, path: mobile/build/app/outputs/flutter-apk/app-debug.apk }
+        with:
+          name: apk-debug
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk

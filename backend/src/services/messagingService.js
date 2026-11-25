@@ -3,7 +3,7 @@ import { shouldNotify } from '../modules/member/policy.js';
 import { notifyStudentPush } from './pushNotificationService.js';
 
 /** Colonnes réelles de `students` (pas de colonne `name` en base). */
-const STUDENT_SEL = 'id, uid, first_name, last_name, avatar_url, headline';
+const STUDENT_SEL = 'id, uid, first_name, last_name, avatar_url, headline, is_premium';
 
 /**
  * Aligné sur GET /api/students/:id — uid Firebase en premier, puis clé primaire id.
@@ -187,6 +187,7 @@ export const messagingService = {
                             first_name: profile.first_name || '',
                             last_name: profile.last_name || '',
                             avatar_url: profile.avatar_url || null,
+                            is_verified: Boolean(profile.is_premium),
                             user_type: isOrg ? 'organization' : 'student'
                         };
                     }

@@ -1095,7 +1095,7 @@ export const studentService = {
     // 4. Recherche dans les étudiants (Membres de la plateforme)
     const { data: students, error: studentsError } = await supabase
       .from('students')
-      .select('id, uid, first_name, last_name, avatar_url, headline')
+      .select('id, uid, first_name, last_name, avatar_url, headline, is_premium')
       .or(`first_name.ilike.${safePattern},last_name.ilike.${safePattern}`)
       .limit(12);
 
@@ -1107,6 +1107,7 @@ export const studentService = {
     let enrichedStudents = (students || []).map(s => ({
       ...s,
       name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Étudiant',
+      is_verified: Boolean(s.is_premium),
       fullName: `${s.first_name || ''} ${s.last_name || ''}`.trim().toLowerCase()
     }));
 

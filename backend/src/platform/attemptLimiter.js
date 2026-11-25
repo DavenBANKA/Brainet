@@ -36,6 +36,7 @@ const RULES = {
   'POST /api/organization/register': { windowMs: 60 * 60e3, perIp: 10, countAll: true },
   'POST /api/auth/password/reset': { windowMs: 15 * 60e3, perIp: 20 },
   'POST /api/auth/email/verify': { windowMs: 15 * 60e3, perIp: 20 },
+  'POST /api/consents': { windowMs: 60 * 60e3, perIp: 60, countAll: true },
 };
 
 const accountOf = (req) => String(req.body?.email || '').trim().toLowerCase() || null;

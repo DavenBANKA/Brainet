@@ -10,6 +10,7 @@ import groupRoutes from './groupRoutes.js';
 import combinedRoutes from './combinedRoutes.js';
 import messagesRoutes from './messagesRoutes.js';
 import { memberRequestContext } from './requestContext.js';
+import consentRoutes from './consentRoutes.js';
 
 export function registerMemberRoutes(app) {
   app.use(memberRequestContext);
@@ -21,4 +22,5 @@ export function registerMemberRoutes(app) {
   app.use('/api/groups', groupRoutes);
   app.use('/api/social/combined', combinedRoutes);
   app.use('/api/messages', messagesRoutes);
+  app.use('/api/consents', consentRoutes);
 }

@@ -152,9 +152,9 @@ export const adminService = {
     const uuids = ids.filter((x) => /^[0-9a-f-]{36}$/i.test(x));
     const rows = [];
     if (ids.length) {
-      const { data: byUid } = await supabase.from('students').select('id,uid,first_name,last_name,avatar_url,settings').in('uid', ids);
+      const { data: byUid } = await supabase.from('students').select('id,uid,first_name,last_name,avatar_url,settings,is_premium').in('uid', ids);
       rows.push(...(byUid || []));
-      if (uuids.length) { const { data: byId } = await supabase.from('students').select('id,uid,first_name,last_name,avatar_url,settings').in('id', uuids); rows.push(...(byId || [])); }
+      if (uuids.length) { const { data: byId } = await supabase.from('students').select('id,uid,first_name,last_name,avatar_url,settings,is_premium').in('id', uuids); rows.push(...(byId || [])); }
     }
     const byKey = new Map();
     for (const a of rows) { byKey.set(String(a.id), a); if (a.uid) byKey.set(String(a.uid), a); }
@@ -179,7 +179,7 @@ export const adminService = {
         title: item.media_type === 'combined' ? extra?.title || null : null,
         parts: item.media_type === 'combined' && Array.isArray(extra?.parts) ? extra.parts.length : null,
         expires_at: item.media_type === 'moment' ? extra?.expiresAt || null : null,
-        author: author ? { id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre', avatarUrl: author.avatar_url || null, handle: author.settings?.username || null } : null,
+        author: author ? { id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre', avatarUrl: author.avatar_url || null, handle: author.settings?.username || null, verified: Boolean(author.is_premium) } : null,
       };
     });
     return result;
@@ -187,7 +187,7 @@ export const adminService = {
 
   /** A047 : informations publiques de l’auteur (aucune donnée privée). */
   async liveAuthor(id) {
-    const { data: author, error } = await supabase.from('students').select('id,first_name,last_name,avatar_url,bio,settings').eq('id', id).maybeSingle();
+    const { data: author, error } = await supabase.from('students').select('id,first_name,last_name,avatar_url,bio,settings,is_premium').eq('id', id).maybeSingle();
     if (error) throw error;
     if (!author) { const e = new Error('Auteur introuvable'); e.status = 404; throw e; }
     const tally = async (query) => { const { count: c, error: e } = await query; return e ? null : c ?? 0; };
@@ -198,7 +198,7 @@ export const adminService = {
     ]);
     return {
       id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre',
-      avatarUrl: author.avatar_url || null, handle: author.settings?.username || null, bio: author.bio || null,
+      avatarUrl: author.avatar_url || null, handle: author.settings?.username || null, bio: author.bio || null, verified: Boolean(author.is_premium),
       counts: { publications, followers, following },
     };
   },

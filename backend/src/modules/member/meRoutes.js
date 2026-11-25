@@ -23,13 +23,14 @@ const fullName = (s) => [s?.first_name, s?.last_name].filter(Boolean).join(' ').
 const publicMember = (s) => s && ({
   id: String(s.id), uid: s.uid || null, name: fullName(s), firstName: s.first_name, lastName: s.last_name,
   username: s.settings?.username || null, avatarUrl: s.avatar_url || null,
+  isVerified: Boolean(s.is_premium), is_verified: Boolean(s.is_premium),
 });
 const PAGE = (req) => ({ limit: Math.min(Math.max(Number(req.query.limit) || 50, 1), 100), offset: Math.max(Number(req.query.offset) || 0, 0) });
 
 async function studentsByIds(ids) {
   const list = [...new Set(ids.filter(Boolean).map(String))];
   if (!list.length) return new Map();
-  const rows = must(await db().from('students').select('id, uid, first_name, last_name, avatar_url, settings').in('id', list.filter(isUuid)));
+  const rows = must(await db().from('students').select('id, uid, first_name, last_name, avatar_url, settings, is_premium').in('id', list.filter(isUuid)));
   return new Map((rows || []).map((r) => [String(r.id), r]));
 }
 

@@ -144,6 +144,57 @@ export function registerWorkspaceRoutes(router, { can, handler, permissionsOf })
     }
   };
 
+  // Consentements aux cookies : statistiques agrégées (aucune donnée personnelle).
+  router.get('/platform/cookie-consents', can('platform.read'), handler(async (req) => {
+    const days = Math.max(1, Math.min(395, Number.parseInt(req.query.days, 10) || 30));
+    const since = new Date(Date.now() - days * 86400e3);
+    since.setHours(0, 0, 0, 0);
+    const { data, error } = await supabase.from('cookie_consents').select('consent_id, choices, method, gpc, member_id, created_at').gte('created_at', since.toISOString()).order('created_at', { ascending: false }).limit(50000);
+    if (error) throw error;
+    const rows = data || [];
+    // Dernier choix de chaque visiteur (un identifiant de consentement = un navigateur).
+    const latest = new Map();
+    for (const r of rows) if (!latest.has(r.consent_id)) latest.set(r.consent_id, r);
+    const people = [...latest.values()];
+    const pct = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : 0);
+    const methods = { accept_all: 0, reject_all: 0, custom: 0, dismiss: 0 };
+    let preferences = 0; let analytics = 0; let gpc = 0; let members = 0;
+    for (const r of people) {
+      methods[r.method] = (methods[r.method] || 0) + 1;
+      if (r.choices?.preferences) preferences += 1;
+      if (r.choices?.analytics) analytics += 1;
+      if (r.gpc) gpc += 1;
+      if (r.member_id) members += 1;
+    }
+    const byDay = new Map();
+    for (let d = 0; d < days; d += 1) byDay.set(new Date(since.getTime() + d * 86400e3).toISOString().slice(0, 10), { day: '', accept: 0, reject: 0, custom: 0 });
+    for (const r of rows) {
+      const k = String(r.created_at).slice(0, 10);
+      const b = byDay.get(k);
+      if (!b) continue;
+      if (r.method === 'accept_all') b.accept += 1;
+      else if (r.method === 'custom') b.custom += 1;
+      else b.reject += 1;
+    }
+    const total = people.length;
+    return {
+      days,
+      decisions: rows.length,
+      visitors: total,
+      members,
+      methods,
+      rates: {
+        acceptAll: pct(methods.accept_all, total),
+        rejectAll: pct(methods.reject_all + methods.dismiss, total),
+        custom: pct(methods.custom, total),
+        preferences: pct(preferences, total),
+        analytics: pct(analytics, total),
+        gpc: pct(gpc, total),
+      },
+      series: [...byDay.entries()].map(([day, v]) => ({ ...v, day })),
+    };
+  }));
+
   router.get('/platform/badges', can('platform.read'), handler(async (req) => {
     await expireGrants().catch(() => null);
     const grants = must(await supabase.from('admin_badge_grants').select('*').order('created_at', { ascending: false }).limit(300)) || [];

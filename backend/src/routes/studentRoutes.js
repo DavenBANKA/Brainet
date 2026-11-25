@@ -712,7 +712,7 @@ router.get('/search', optionalAuth, async (req, res) => {
 
     const { data, error } = await supabase
       .from('students')
-      .select('id, uid, first_name, last_name, avatar_url, settings')
+      .select('id, uid, first_name, last_name, avatar_url, settings, is_premium')
       .or(`first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%`)
       .limit(20);
 
@@ -724,7 +724,7 @@ router.get('/search', optionalAuth, async (req, res) => {
     for (const s of data || []) {
       try {
         await assertAudience(s.id, viewerId, 'mention');
-        allowed.push({ id: s.id, first_name: s.first_name, last_name: s.last_name, avatar_url: s.avatar_url, username: s.settings?.username || null });
+        allowed.push({ id: s.id, first_name: s.first_name, last_name: s.last_name, avatar_url: s.avatar_url, username: s.settings?.username || null, is_verified: Boolean(s.is_premium) });
       } catch { /* masqué */ }
       if (allowed.length >= 10) break;
     }

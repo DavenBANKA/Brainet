@@ -68,7 +68,7 @@ router.get('/users', optionalAuth, async (req, res) => {
         // Étudiants — aligné sur GET /api/students/search (pas de colonne "name" sur students)
         let studentsQuery = supabase
             .from('students')
-            .select('id, first_name, last_name, avatar_url');
+            .select('id, first_name, last_name, avatar_url, is_premium');
 
         if (searchTerm.length > 0) {
             studentsQuery = studentsQuery.or(
@@ -121,7 +121,8 @@ router.get('/users', optionalAuth, async (req, res) => {
                         student.first_name || student.last_name
                             ? `${student.first_name || ''} ${student.last_name || ''}`.trim()
                             : null,
-                    avatar_url: student.avatar_url
+                    avatar_url: student.avatar_url,
+                    is_verified: Boolean(student.is_premium)
                 });
             });
         }

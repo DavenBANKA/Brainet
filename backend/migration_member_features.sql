@@ -299,3 +299,21 @@ CREATE TABLE IF NOT EXISTS official_announcements (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_official_announcements_live ON official_announcements (status, placement);
+
+-- Preuves de consentement aux cookies (RGPD / ePrivacy). Aucune donnée en clair :
+-- l'IP et le navigateur sont stockés sous forme d'empreinte. Purge après 13 mois.
+CREATE TABLE IF NOT EXISTS cookie_consents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  consent_id text NOT NULL,
+  member_id text,
+  version integer NOT NULL DEFAULT 1,
+  choices jsonb NOT NULL DEFAULT '{}'::jsonb,
+  method text NOT NULL DEFAULT 'custom',
+  page text,
+  gpc boolean NOT NULL DEFAULT false,
+  ip_hash text,
+  ua_hash text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_cookie_consents_created ON cookie_consents (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cookie_consents_consent ON cookie_consents (consent_id, created_at DESC);

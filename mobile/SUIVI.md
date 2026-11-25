@@ -5,16 +5,16 @@
 
 ## Où on en est
 
-- **Page en cours :** 03A Fil & interactions — sections 13, 14 et 15 faites
-- **Dernière CI verte :** 45647175115 (25/11/2026)
-- **Prochaine action :** section 16 « Visionneuse photo et lecteur vidéo » (9 cadres)
+- **Page en cours :** 03A Fil & interactions — sections 13 à 18 faites
+- **Dernière CI verte :** 45653884069 (25/11/2026)
+- **Prochaine action :** sections 19 « Réponses aux commentaires » (6) et 20 « Partage de publication » (11), envoyées ensemble
 
 ## Pages
 
 | Page | Écrans | État | Date | Écart moyen |
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
-| 03A Fil & interactions | 66 | ⏳ 29/66 (sections 13 à 15) | | 23/29 < 1 % |
+| 03A Fil & interactions | 66 | ⏳ 49/66 (sections 13 à 18) | | 41/49 < 1 % |
 | 08A Profil & activité | 300 | à faire | | |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
@@ -81,32 +81,32 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 
 ### 16 — Visionneuse photo et lecteur vidéo (9)
 
-- [ ] `91:2478` — Visionneuse photo
-- [ ] `91:2572` — Lecteur vidéo
-- [ ] `91:2516` — Photo zoomée
-- [ ] `91:2607` — Vidéo terminée
-- [ ] `91:2554` — Commandes masquées
-- [ ] `91:2642` — Chargement
-- [ ] `91:2676` — Média indisponible
-- [ ] `93:6481` — Visionneuse photo — Clair
-- [ ] `93:6520` — Lecteur vidéo — Clair
+- [x] `91:2478` — Visionneuse photo
+- [x] `91:2572` — Lecteur vidéo
+- [x] `91:2516` — Photo zoomée
+- [x] `91:2607` — Vidéo terminée
+- [x] `91:2554` — Commandes masquées
+- [x] `91:2642` — Chargement
+- [x] `91:2676` — Média indisponible
+- [x] `93:6481` — Visionneuse photo — Clair
+- [x] `93:6520` — Lecteur vidéo — Clair
 
 ### 17 — Détail de publication (4)
 
-- [ ] `91:2701` — Détail de publication
-- [ ] `91:2782` — Détail du Combiné
-- [ ] `91:2867` — Publication indisponible
-- [ ] `93:6555` — Détail de publication — Clair
+- [x] `91:2701` — Détail de publication
+- [x] `91:2782` — Détail du Combiné
+- [x] `91:2867` — Publication indisponible
+- [x] `93:6555` — Détail de publication — Clair
 
 ### 18 — Commentaires (7)
 
-- [ ] `91:2912` — Commentaires — Partiel
-- [ ] `91:3036` — Commentaires — Développé
-- [ ] `91:3150` — Commentaires — Clavier ouvert
-- [ ] `91:3317` — Commentaires — Envoi en cours
-- [ ] `91:3441` — Commentaires — Échec d’envoi
-- [ ] `91:3563` — Commentaires — Aucun commentaire
-- [ ] `93:6619` — Commentaires — Partiel — Clair
+- [x] `91:2912` — Commentaires — Partiel
+- [x] `91:3036` — Commentaires — Développé
+- [x] `91:3150` — Commentaires — Clavier ouvert
+- [x] `91:3317` — Commentaires — Envoi en cours
+- [x] `91:3441` — Commentaires — Échec d’envoi
+- [x] `91:3563` — Commentaires — Aucun commentaire
+- [x] `93:6619` — Commentaires — Partiel — Clair
 
 ### 19 — Réponses aux commentaires (6)
 
@@ -136,18 +136,21 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 - [x] 13 Fil d'actualité (15 cadres) — fil, chargement, vide, erreur, création ouverte, publication enregistrée, informations, republier, republiée, J'aime actif ; sombre + clair
 - [x] 14 Menu Brainet (2 cadres)
 - [x] 15 Formats de publication (12 cadres) — photo, texte, carrousel, vidéo (lecture, chargement, indisponible), Combiné, badge officiel, menu d'options ; liste sans Moments avec filets ; 11/12 < 1 % (la 12e est la référence défectueuse 97-15372)
-- [ ] 16 Visionneuse photo et lecteur vidéo (9)
-- [ ] 17 Détail de publication (4)
-- [ ] 18 Commentaires (7)
+- [x] 16 Visionneuse photo et lecteur vidéo (9 cadres) — 9/9 < 1 % ; `lib/features/fil/visionneuse.dart`
+- [x] 17 Détail de publication (4 cadres) — `lib/features/fil/detail.dart` ; 2/4 < 1 %, 91-2701 et 91-2782 à 1,0-1,1 % (« Profil » actif dans la barre du Figma)
+- [x] 18 Commentaires (7 cadres) — 7/7 < 1 % ; `lib/features/fil/commentaires.dart`
 - [ ] 19 Réponses aux commentaires (6)
 - [ ] 20 Partage de publication (11)
 
 Écarts connus (erreurs du Figma, ne pas « corriger » le code pour les suivre) :
 - 97-14687, 97-14851, 97-15009, 97-15194 (« … — Clair ») : fond du cadre noir avec un contenu en thème clair dans le Figma → référence défectueuse ; le rendu clair correct est celui de 93-6276.
 - 97-15372 (badge officiel — Clair) : même défaut de fond noir → défectueuse ; le rendu clair correct est celui de 93-6430.
+- Section 17 (91-2701, 91-2782, 91-2867, 93-6555) : la barre du bas est placée en haut dans le Figma → références recomposées sans retouche dans `figma-exports/03A-fil/ref-corrigees/` (la CI les copie par-dessus `ref/`).
 - Texte introductif : graisse 400 dans 20 cadres, 600 dans 4 anciens (91-1194, 91-1540, 91-1660, 93-6276) → on suit 400.
 
 Méthode établie pour 03A (à réutiliser) :
+- Boucle rapide : l'APK est dans un job parallèle ; lire l'écart dès la fin du job « flutter » (≈ 2 min 30) via `gh api repos/DavenBANKA/Brainet/actions/jobs/<id>/logs` (les journaux du run complet ne sont disponibles qu'à la fin de l'APK).
+- Captures plein écran (section 16) : boucle `immersifs` ; panneaux au-dessus du fil (section 18) : boucle `panneaux` (paramètre `dessus` de `cadreFil`) ; clavier iOS = image de référence `fixtures/03A/clavier.png` + `viewInsets` 278.
 - Icônes du Figma extraites des SVG de composants : `tool/figma/extraire_picto.py` → `lib/ui/pictos.dart` (jamais tracées à la main).
 - Photos de démonstration des captures découpées dans les références : `test/figma/fixtures/<page>/`.
 - Écran = `FilScreen(etat:, superposition:, toast:, publications:, moments:, avecMoments:, separateurs:)` — toujours passer `etat:` dans les captures, sinon l'écran charge l'API et affiche « vide » ;
@@ -160,6 +163,8 @@ Méthode établie pour 03A (à réutiliser) :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 25/11/2026 — CI accélérée (APK en parallèle). 03A sections 16 (visionneuse, lecteur), 17 (détail, Combiné, indisponible) et 18 (commentaires : partiel, développé, clavier, envoi, échec, vide).
 
 - 25/11/2026 — 03A section 15 : formats de publication, états vidéo, badge officiel, menu d'options (« Signaler » en rouge, couleur `danger`) ; lecture des formats depuis l'API comme le site (albums, vidéo, Combiné via `extra`).
 

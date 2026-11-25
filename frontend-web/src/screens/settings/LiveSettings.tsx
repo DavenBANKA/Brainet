@@ -267,9 +267,19 @@ function Notifications() {
   )
 }
 
+/** Cookies : indépendant du compte (fonctionne même si les réglages ne se chargent pas). */
+function CookieGroup() {
+  return (
+    <Group title="Cookies et traceurs">
+      <SettingRow label="Gérer les cookies" sub="Choisir ce que Brainet garde sur cet appareil (préférences, mesure d’audience)." onClick={openCookieSettings} />
+      <SettingRow label="Politique de cookies" sub="Liste complète des cookies, finalités et durées." to="/cookies" />
+    </Group>
+  )
+}
+
 function Privacy() {
   const { s, patch } = useSettings()
-  if (!s.data) return <Loading retry={s.refresh} error={s.error} />
+  if (!s.data) return <><Loading retry={s.refresh} error={s.error} /><CookieGroup /></>
   const priv = Boolean(s.data.isPrivate)
   const p = s.data.privacy || {}
   return (
@@ -291,10 +301,7 @@ function Privacy() {
           )
         })}
       </Group>
-      <Group title="Cookies et traceurs">
-        <SettingRow label="Gérer les cookies" sub="Choisir ce que Brainet garde sur cet appareil (préférences, mesure d’audience)." onClick={openCookieSettings} />
-        <SettingRow label="Politique de cookies" sub="Liste complète des cookies, finalités et durées." to="/cookies" />
-      </Group>
+      <CookieGroup />
     </>
   )
 }

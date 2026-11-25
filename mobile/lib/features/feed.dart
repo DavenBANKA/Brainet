@@ -229,112 +229,171 @@ class _HomeFeedStatus extends StatelessWidget {
   final VoidCallback retry;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = BrainetColors.of(context);
-    return Column(
-      children: [
-        moments,
-        Expanded(
-          child: loading
-              ? Semantics(
-                  label: 'Chargement du fil',
-                  child: ListView(
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Row(
-                          children: [
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: colors.surfaceSecondaire,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const SizedBox.square(dimension: 40),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _FeedPlaceholder(width: 112, height: 12, color: colors.surfaceSecondaire),
-                                  const SizedBox(height: 6),
-                                  _FeedPlaceholder(width: 82, height: 10, color: colors.surfaceSecondaire),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: _FeedPlaceholder(height: 12, color: colors.surfaceSecondaire),
-                      ),
-                      const SizedBox(height: 24),
-                      _FeedPlaceholder(height: 268, color: colors.surfaceSecondaire),
-                      const SizedBox(height: 24),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: _FeedPlaceholder(height: 12, color: colors.surfaceSecondaire),
-                      ),
-                    ],
-                  ),
-                )
-              : Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        BrainetIcon(
-                          failed ? BrainetIcons.lienRompu : BrainetIcons.personnes,
-                          taille: 32,
-                          couleur: colors.texteSecondaire,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          failed ? 'Le fil n’a pas pu être chargé' : 'Votre fil prend vie ici',
-                          textAlign: TextAlign.center,
-                          style: BrainetText.semi15.copyWith(color: colors.texte),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          failed
-                              ? 'Vérifiez votre connexion et réessayez.'
-                              : 'Suivez des personnes qui vous inspirent pour découvrir leurs publications.',
-                          textAlign: TextAlign.center,
-                          style: BrainetText.regular13.copyWith(color: colors.texteSecondaire),
-                        ),
-                        if (failed) ...[
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            height: BrainetSize.bouton,
-                            child: FilledButton(onPressed: retry, child: const Text('Réessayer')),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      moments,
+      Expanded(
+        child: loading
+            ? const _FeedLoading()
+            : SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 450),
+                  child: Center(child: _FeedNotice(failed: failed, retry: retry)),
                 ),
-        ),
-      ],
+              ),
+      ),
+    ],
+  );
+}
+
+class _FeedLoading extends StatelessWidget {
+  const _FeedLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = BrainetColors.of(context).surfaceSecondaire;
+    return Semantics(
+      label: 'Chargement du fil',
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 16),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _FeedPlaceholder(width: 36, height: 36, radius: 18, color: color),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _FeedPlaceholder(width: 120, height: 12, color: color),
+                    const SizedBox(height: 6),
+                    _FeedPlaceholder(width: 90, height: 10, color: color),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          _lines(color, const [(220, 12), (340, 10)], gap: 8),
+          const SizedBox(height: 28),
+          _FeedPlaceholder(height: 292, radius: 0, color: color),
+          const SizedBox(height: 32),
+          _lines(color, const [(220, 12), (340, 10), (280, 10)], gap: 12),
+        ],
+      ),
+    );
+  }
+
+  Widget _lines(Color color, List<(double, double)> sizes, {required double gap}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var index = 0; index < sizes.length; index++) ...[
+            if (index > 0) SizedBox(height: gap),
+            _FeedPlaceholder(width: sizes[index].$1, height: sizes[index].$2, color: color),
+          ],
+        ],
+      ),
     );
   }
 }
 
+class _FeedNotice extends StatelessWidget {
+  const _FeedNotice({required this.failed, required this.retry});
+
+  final bool failed;
+  final VoidCallback retry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = BrainetColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          BrainetIcon(
+            failed ? _wifiOff : BrainetIcons.personnes,
+            taille: 36,
+            couleur: colors.texteSecondaire,
+          ),
+          const SizedBox(height: 16),
+          _line(
+            failed ? "Le fil n'a pas pu être chargé" : 'Votre fil prend vie ici',
+            BrainetText.semi15.copyWith(fontSize: 20, height: 1.45, color: colors.texte),
+            minHeight: 29,
+          ),
+          const SizedBox(height: 16),
+          if (failed) ...[
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 50),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.surfaceSecondaire,
+                  borderRadius: BorderRadius.circular(BrainetSize.rayonChamp),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Row(
+                    children: [
+                      BrainetIcon(BrainetIcons.info, taille: 18, couleur: colors.texteSecondaire),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Vérifiez votre connexion et réessayez.',
+                          style: BrainetText.regular13.copyWith(color: colors.texteSecondaire),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: BrainetSize.bouton,
+              child: FilledButton(onPressed: retry, child: const Text('Réessayer')),
+            ),
+          ] else
+            _line(
+              'Suivez des personnes qui vous inspirent pour découvrir leurs publications.',
+              BrainetText.regular13.copyWith(fontSize: 14, height: 20 / 14, color: colors.texteSecondaire),
+              minHeight: 40,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _line(String text, TextStyle style, {required double minHeight}) =>
+      ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minHeight),
+        child: Center(child: Text(text, textAlign: TextAlign.center, style: style)),
+      );
+}
+
+const _wifiOff = BrainetIconData([
+  'M12 20h.01M2 8.82a15.9 15.9 0 0 1 4.2-2.64M22 8.82a15.9 15.9 0 0 0-11-3.8',
+  'M5 12.86a11 11 0 0 1 4.14-2.13M19 12.86a11 11 0 0 0-4.75-2.5M8.5 16.43a5.5 5.5 0 0 1 7 0M2 2l20 20',
+]);
+
 class _FeedPlaceholder extends StatelessWidget {
-  const _FeedPlaceholder({required this.height, required this.color, this.width});
+  const _FeedPlaceholder({required this.height, required this.color, this.width, this.radius = 4});
 
   final double height;
   final double? width;
+  final double radius;
   final Color color;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: color,
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius)),
     child: SizedBox(width: width, height: height),
   );
 }

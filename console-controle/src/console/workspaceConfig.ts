@@ -2,7 +2,7 @@
 import {
   AlarmClock, Award, BadgeCheck, Ban, Bell, BookOpen, Boxes, BriefcaseBusiness, Building2, CalendarDays, CalendarRange, ClipboardCheck,
   Cookie, Copyright, Eye, FileSignature, FileText, Flag, Gavel, GraduationCap, HandCoins, HeartHandshake, KeyRound, Laptop, LayoutGrid,
-  ListChecks, Megaphone, MessageSquareQuote, MessageSquareWarning, Network, Newspaper, NotebookPen, Rocket, Scale, ServerCog,
+  Hourglass, ListChecks, Megaphone, MessageSquareQuote, MessageSquareWarning, Network, Newspaper, NotebookPen, Rocket, Scale, ServerCog,
   ShieldAlert, ShieldCheck, Siren, Sparkles, Tags, ToggleRight, Truck, UserCheck, UserPlus, Users, UsersRound, Wallet, Wrench,
   type LucideIcon,
 } from 'lucide-react'
@@ -75,6 +75,7 @@ export const PLATFORM: Workspace = {
   tools: [
     { slug: 'badges', label: 'Badges', icon: BadgeCheck, desc: 'Attribuer ou retirer le badge Brainet à un compte, sans paiement.', item: 'badge', statuses: [], fields: [], special: 'badges' },
     { slug: 'annonces', label: 'Annonces officielles', icon: Megaphone, desc: 'Messages sponsorisés de Brainet affichés dans le fil des membres.', item: 'annonce', statuses: [], fields: [], special: 'announcements' },
+    { slug: 'liste-attente-badge', label: 'Liste d’attente du badge', icon: Hourglass, desc: 'Membres qui veulent être prévenus à l’ouverture du badge Brainet.', item: 'inscrit', titleLabel: 'Membre', statuses: [['waiting', 'En attente'], ['notified', 'Prévenu']], fields: [{ key: 'username', label: 'Pseudo' }, { key: 'email', label: 'E-mail', type: 'email' }, { key: 'joinedAt', label: 'Inscrit le' }] },
     { slug: 'cookies', label: 'Cookies et consentements', icon: Cookie, desc: 'Taux d’acceptation et de refus des cookies, preuves de consentement.', item: 'consentement', statuses: [], fields: [], special: 'cookies' },
     { slug: 'membres', label: 'Membres et contenus', icon: Users, desc: 'Comptes, groupes, abonnements, paiements, parrainage et assistance.', item: 'membre', statuses: [], fields: [], special: 'link', to: '/gestion/membres' },
     { slug: 'fonctionnalites', label: 'Fonctionnalités', icon: ToggleRight, desc: 'Activation progressive des fonctionnalités.', item: 'fonctionnalité', titleLabel: 'Nom de la fonctionnalité', statuses: [['off', 'Désactivée'], ['beta', 'Bêta'], ['on', 'Activée']], fields: [{ key: 'key', label: 'Clé technique' }, { key: 'rollout', label: 'Déploiement (%)', type: 'number' }, OWNER, NOTES] },

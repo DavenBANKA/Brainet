@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 08A Profil & activité — sections 88 et 89 faites (58/58 < 1 %)
+- **Page en cours :** 08A Profil & activité — sections 88, 89, 90 faites (92/94 < 1 %)
 - **Dernière CI verte :** 45658656625 (25/11/2026)
-- **Prochaine action :** 08A section 90 (contenus du profil, 36) puis 91-92 (abonnés, abonnements)
+- **Prochaine action :** 08A sections 91 (abonnés, 26) et 92 (abonnements, 24) — listes de personnes, menus, confirmations
 
 ## Pages
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
 | 03A Fil & interactions | 66 | ✅ terminée (65 rendus + 1 référence système) | 25/11/2026 | 57/66 < 1 % ; 5 références Figma défectueuses ; 3 à 1,0-1,1 % |
-| 08A Profil & activité | 300 | ⏳ 58/300 (sections 88, 89) | | 58/58 < 1 % |
+| 08A Profil & activité | 300 | ⏳ 94/300 (sections 88 à 90) | | 92/94 < 1 % |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
 | 03B Explorer | 66 | à faire | | |
@@ -225,42 +225,42 @@ Méthode établie pour 03A (à réutiliser) :
 
 ### 90 — Contenus du profil (36)
 
-- [ ] `174:46197` — 90.1 — Publications — Sombre
-- [ ] `174:46878` — 90.1 — Publications — Clair
-- [ ] `268:62184` — 90.2 — Reels — Sombre
-- [ ] `268:62328` — 90.2 — Reels — Clair
-- [ ] `268:62472` — 90.3 — Combinés — Sombre
-- [ ] `268:62598` — 90.3 — Combinés — Clair
-- [ ] `268:62724` — 90.4 — Identifications — Sombre
-- [ ] `268:62839` — 90.4 — Identifications — Clair
-- [ ] `268:62954` — 90.5 — Gestion identification — Sombre
-- [ ] `268:63075` — 90.5 — Gestion identification — Clair
-- [ ] `268:63196` — 90.6 — Publications vides · Mon profil — Sombre
-- [ ] `268:63315` — 90.6 — Publications vides · Mon profil — Clair
-- [ ] `268:63434` — 90.7 — Reels vides · Mon profil — Sombre
-- [ ] `268:63553` — 90.7 — Reels vides · Mon profil — Clair
-- [ ] `268:63672` — 90.8 — Combinés vides · Mon profil — Sombre
-- [ ] `268:63791` — 90.8 — Combinés vides · Mon profil — Clair
-- [ ] `268:63910` — 90.9 — Identifications vides · Mon profil — Sombre
-- [ ] `268:64027` — 90.9 — Identifications vides · Mon profil — Clair
-- [ ] `268:64144` — 90.10 — Publications vides · Membre — Sombre
-- [ ] `268:64261` — 90.10 — Publications vides · Membre — Clair
-- [ ] `268:64378` — 90.11 — Reels vides · Membre — Sombre
-- [ ] `268:64495` — 90.11 — Reels vides · Membre — Clair
-- [ ] `268:64612` — 90.12 — Combinés vides · Membre — Sombre
-- [ ] `268:64729` — 90.12 — Combinés vides · Membre — Clair
-- [ ] `268:64846` — 90.13 — Identifications vides · Membre — Sombre
-- [ ] `268:64963` — 90.13 — Identifications vides · Membre — Clair
-- [ ] `268:65080` — 90.14 — Chargement — Sombre
-- [ ] `268:65200` — 90.14 — Chargement — Clair
-- [ ] `268:65320` — 90.15 — Pagination — Sombre
-- [ ] `268:65435` — 90.15 — Pagination — Clair
-- [ ] `268:65550` — 90.16 — Erreur — Sombre
-- [ ] `268:65669` — 90.16 — Erreur — Clair
-- [ ] `268:65788` — 90.17 — Contenu indisponible — Sombre
-- [ ] `268:65906` — 90.17 — Contenu indisponible — Clair
-- [ ] `268:66024` — 90.18 — Publication épinglée — Sombre
-- [ ] `268:66140` — 90.18 — Publication épinglée — Clair
+- [x] `174:46197` — 90.1 — Publications — Sombre
+- [x] `174:46878` — 90.1 — Publications — Clair
+- [x] `268:62184` — 90.2 — Reels — Sombre
+- [x] `268:62328` — 90.2 — Reels — Clair
+- [x] `268:62472` — 90.3 — Combinés — Sombre
+- [x] `268:62598` — 90.3 — Combinés — Clair
+- [x] `268:62724` — 90.4 — Identifications — Sombre
+- [x] `268:62839` — 90.4 — Identifications — Clair
+- [x] `268:62954` — 90.5 — Gestion identification — Sombre
+- [x] `268:63075` — 90.5 — Gestion identification — Clair
+- [x] `268:63196` — 90.6 — Publications vides · Mon profil — Sombre
+- [x] `268:63315` — 90.6 — Publications vides · Mon profil — Clair
+- [x] `268:63434` — 90.7 — Reels vides · Mon profil — Sombre
+- [x] `268:63553` — 90.7 — Reels vides · Mon profil — Clair
+- [x] `268:63672` — 90.8 — Combinés vides · Mon profil — Sombre
+- [x] `268:63791` — 90.8 — Combinés vides · Mon profil — Clair
+- [x] `268:63910` — 90.9 — Identifications vides · Mon profil — Sombre
+- [x] `268:64027` — 90.9 — Identifications vides · Mon profil — Clair
+- [x] `268:64144` — 90.10 — Publications vides · Membre — Sombre
+- [x] `268:64261` — 90.10 — Publications vides · Membre — Clair
+- [x] `268:64378` — 90.11 — Reels vides · Membre — Sombre
+- [x] `268:64495` — 90.11 — Reels vides · Membre — Clair
+- [x] `268:64612` — 90.12 — Combinés vides · Membre — Sombre
+- [x] `268:64729` — 90.12 — Combinés vides · Membre — Clair
+- [x] `268:64846` — 90.13 — Identifications vides · Membre — Sombre
+- [x] `268:64963` — 90.13 — Identifications vides · Membre — Clair
+- [x] `268:65080` — 90.14 — Chargement — Sombre
+- [x] `268:65200` — 90.14 — Chargement — Clair
+- [x] `268:65320` — 90.15 — Pagination — Sombre
+- [x] `268:65435` — 90.15 — Pagination — Clair
+- [x] `268:65550` — 90.16 — Erreur — Sombre
+- [x] `268:65669` — 90.16 — Erreur — Clair
+- [x] `268:65788` — 90.17 — Contenu indisponible — Sombre
+- [x] `268:65906` — 90.17 — Contenu indisponible — Clair
+- [x] `268:66024` — 90.18 — Publication épinglée — Sombre
+- [x] `268:66140` — 90.18 — Publication épinglée — Clair
 
 ### 91 — Abonnés (26)
 
@@ -487,6 +487,8 @@ Méthode établie pour 03A (à réutiliser) :
 - [ ] `328:97469` — 96.27 — Invitation groupe refusée — Clair
 
 Méthode 08A :
+- Figma défectueux : 90.4 « Identifications » (268-62724 / 268-62839) — en-tête réduit cassé (nom compressé à 64 de large, « 24 publicati ons » sur 4 lignes) → l'app garde l'en-tête réduit normal (≈ 7 %).
+- Onglets « encadrés » (actif 100,5 bordé de 2) dans 90.2-90.13 : `OngletsProfil(encadre: true)`.
 - Figma : « Suivi » et « Demande en attente » montrent encore « Suivre » / « Demander » → l'app affiche « Suivi » / « Demande envoyée » (écart de texte seulement).
 - Grille de contenus : la « Tuile de publication » du Figma est une instance de publication écrasée (défaut) → l'app affiche une vraie tuile ; zones exclues de la mesure par `figma-exports/08A-profil/ref/masques.json`.
 - Captures : `test/figma/profil_figma_test.dart`, une entrée par paire (sombre, clair).
@@ -500,6 +502,8 @@ Méthode 08A :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 25/11/2026 — 08A : sections 88 (Mon profil), 89 (profil d'un membre), 90 (contenus) — 94 cadres, 92 < 1 % du premier coup ou presque ; écrans `lib/features/profil/`.
 
 - 25/11/2026 — 03A terminée : sections 19 (réponses) et 20 (partage) du premier coup.
 

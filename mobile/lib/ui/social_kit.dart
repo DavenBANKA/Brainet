@@ -593,13 +593,9 @@ class ContenuTextuel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (titre.isNotEmpty) Text(titre, style: BrainetText.titre20.copyWith(color: c.texte)),
-          // Les blocs Figma font 69 de haut pour trois lignes de 22,5 : 1,5 sous chaque paragraphe.
           for (final para in paragraphes) ...[
             const SizedBox(height: 14),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 1.5),
-              child: TexteRepliable(para, style: style, couleurPlus: c.texteSecondaire, lignes: 3, onPlus: onPlus),
-            ),
+            TexteRepliable(para, style: style, couleurPlus: c.texteSecondaire, lignes: 3, onPlus: onPlus),
           ],
         ],
       ),

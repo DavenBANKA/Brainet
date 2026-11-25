@@ -5,16 +5,16 @@
 
 ## Où on en est
 
-- **Page en cours :** 03A Fil & interactions — sections 13 (Fil) et 14 (Menu Brainet) faites
-- **Dernière CI verte :** 45637882851 (25/11/2026)
-- **Prochaine action :** section 15 « Formats de publication » (12 cadres) avec le kit `lib/ui/social_kit.dart`
+- **Page en cours :** 03A Fil & interactions — sections 13, 14 et 15 faites
+- **Dernière CI verte :** 45644831264 (25/11/2026)
+- **Prochaine action :** section 16 « Visionneuse photo et lecteur vidéo » (9 cadres)
 
 ## Pages
 
 | Page | Écrans | État | Date | Écart moyen |
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
-| 03A Fil & interactions | 66 | ⏳ 17/66 (sections 13, 14) | | 12/17 < 1 % |
+| 03A Fil & interactions | 66 | ⏳ 29/66 (sections 13 à 15) | | 22/29 < 1 % |
 | 08A Profil & activité | 300 | à faire | | |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
@@ -66,18 +66,18 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 
 ### 15 — Formats de publication (12)
 
-- [ ] `91:1886` — Publication photo
-- [ ] `91:1966` — Publication texte
-- [ ] `91:2047` — Publication carrousel
-- [ ] `91:2137` — Publication vidéo
-- [ ] `91:2224` — Publication combiné
-- [ ] `91:2310` — Publication vidéo chargement
-- [ ] `91:2394` — Publication vidéo indisponible
-- [ ] `97:14539` — Publication avec badge officiel
-- [ ] `93:6430` — Publication photo — Clair
-- [ ] `97:15372` — Publication avec badge officiel — Clair
-- [ ] `336:103708` — Options du post ouvertes — Sombre
-- [ ] `336:103858` — Options du post ouvertes — Clair
+- [x] `91:1886` — Publication photo
+- [x] `91:1966` — Publication texte
+- [x] `91:2047` — Publication carrousel
+- [x] `91:2137` — Publication vidéo
+- [x] `91:2224` — Publication combiné
+- [x] `91:2310` — Publication vidéo chargement
+- [x] `91:2394` — Publication vidéo indisponible
+- [x] `97:14539` — Publication avec badge officiel
+- [x] `93:6430` — Publication photo — Clair
+- [x] `97:15372` — Publication avec badge officiel — Clair
+- [x] `336:103708` — Options du post ouvertes — Sombre
+- [x] `336:103858` — Options du post ouvertes — Clair
 
 ### 16 — Visionneuse photo et lecteur vidéo (9)
 
@@ -135,7 +135,7 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 
 - [x] 13 Fil d'actualité (15 cadres) — fil, chargement, vide, erreur, création ouverte, publication enregistrée, informations, republier, republiée, J'aime actif ; sombre + clair
 - [x] 14 Menu Brainet (2 cadres)
-- [ ] 15 Formats de publication (12)
+- [x] 15 Formats de publication (12 cadres) — photo, texte, carrousel, vidéo (lecture, chargement, indisponible), Combiné, badge officiel, menu d'options ; liste sans Moments avec filets ; 11/12 < 1 %
 - [ ] 16 Visionneuse photo et lecteur vidéo (9)
 - [ ] 17 Détail de publication (4)
 - [ ] 18 Commentaires (7)
@@ -144,12 +144,14 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 
 Écarts connus (erreurs du Figma, ne pas « corriger » le code pour les suivre) :
 - 97-14687, 97-14851, 97-15009, 97-15194 (« … — Clair ») : fond du cadre noir avec un contenu en thème clair dans le Figma → référence défectueuse ; le rendu clair correct est celui de 93-6276.
+- 97-15372 (badge officiel — Clair) : même défaut de fond noir → défectueuse ; le rendu clair correct est celui de 93-6430.
 - Texte introductif : graisse 400 dans 20 cadres, 600 dans 4 anciens (91-1194, 91-1540, 91-1660, 93-6276) → on suit 400.
 
 Méthode établie pour 03A (à réutiliser) :
 - Icônes du Figma extraites des SVG de composants : `tool/figma/extraire_picto.py` → `lib/ui/pictos.dart` (jamais tracées à la main).
 - Photos de démonstration des captures découpées dans les références : `test/figma/fixtures/<page>/`.
-- Écran = `FilScreen(etat:, superposition:, toast:, publications:, moments:)` ; captures dans `test/figma/fil_figma_test.dart`.
+- Écran = `FilScreen(etat:, superposition:, toast:, publications:, moments:, avecMoments:, separateurs:)` — toujours passer `etat:` dans les captures, sinon l'écran charge l'API et affiche « vide » ;
+- Formats : `PublicationVue(format: FormatPublication.x, etatVideo:, officiel:, titre:, medias:, surtitre:, sousTitre:, legende:)` rendus par `CartePublication` ; captures dans `test/figma/fil_figma_test.dart`.
 
 ## Points ouverts (à décider par Daven)
 
@@ -158,6 +160,8 @@ Méthode établie pour 03A (à réutiliser) :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 25/11/2026 — 03A section 15 : formats de publication, états vidéo, badge officiel, menu d'options (« Signaler » en rouge, couleur `danger`) ; lecture des formats depuis l'API comme le site (albums, vidéo, Combiné via `extra`).
 
 - 25/11/2026 — Revue du travail de GPT (3 cadres hors objectif, icônes tracées à la main) ; reprise : kit social exact, sections 13 et 14 (17 cadres, 12 < 1 %, 4 références Figma défectueuses).
 

@@ -92,6 +92,8 @@ class PanneauCommentaires extends StatefulWidget {
     this.initiales = '',
     this.avatar,
     this.onRepondre,
+    this.parent,
+    this.repondreA,
   });
   final String postId;
   final int? total;
@@ -104,16 +106,27 @@ class PanneauCommentaires extends StatefulWidget {
   final String initiales;
   final ImageProvider? avatar;
   final void Function(CommentaireVue c)? onRepondre;
+  /// Mode « Réponses » : commentaire parent en tête, réponses en retrait.
+  final CommentaireVue? parent;
+  /// Pseudo visé par la réponse en cours (ligne « Réponse à @… · Annuler »).
+  final String? repondreA;
 
   /// Ouvre le panneau au-dessus de l'écran courant (voile noir 65 %).
-  static Future<int?> ouvrir(BuildContext context, {required String postId, int? total}) {
+  static Future<int?> ouvrir(BuildContext context, {required String postId, int? total, CommentaireVue? parent}) {
     final s = SessionScope.of(context);
     return Navigator.of(context).push<int>(PageRouteBuilder(
       opaque: false,
       barrierDismissible: true,
       barrierColor: Colors.transparent,
-      barrierLabel: 'Fermer les commentaires',
-      pageBuilder: (_, __, ___) => PanneauCommentaires(postId: postId, total: total, initiales: initialesDe(s.name)),
+      barrierLabel: parent == null ? 'Fermer les commentaires' : 'Fermer les réponses',
+      pageBuilder: (context, __, ___) => PanneauCommentaires(
+        postId: postId,
+        total: total,
+        parent: parent,
+        repondreA: parent?.pseudo,
+        initiales: initialesDe(s.name),
+        onRepondre: parent == null ? (c) => PanneauCommentaires.ouvrir(context, postId: postId, parent: c) : null,
+      ),
       transitionsBuilder: (_, a, __, child) => SlideTransition(
         position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
         child: child,
@@ -133,6 +146,9 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
   late final saisie = TextEditingController(text: widget.brouillon)..addListener(() => setState(() {}));
   final focus = FocusNode();
   late int total = widget.total ?? liste.length;
+  late String? repondreA = widget.repondreA;
+  bool replie = false;
+  bool get reponses => widget.parent != null;
   bool get envoiEnCours => liste.any((c) => c.envoi);
 
   @override
@@ -156,11 +172,14 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
     try {
       final r = await _s.api.get('/api/social/posts/${widget.postId}/comments', _s.identity);
       final lignes = r is List ? r : (r is Map && r['comments'] is List ? r['comments'] as List : const []);
-      final l = [for (final c in lignes) commentaireDepuisApi(c, _s.api.mediaUrl)].whereType<CommentaireVue>().where((c) => c.parent == null).toList();
+      final l = [for (final c in lignes) commentaireDepuisApi(c, _s.api.mediaUrl)]
+          .whereType<CommentaireVue>()
+          .where((c) => reponses ? c.parent == widget.parent!.id : c.parent == null)
+          .toList();
       if (!mounted) return;
       setState(() {
         liste = l;
-        total = widget.total ?? lignes.length;
+        total = widget.total ?? (reponses ? l.length : lignes.length);
         etat = l.isEmpty ? EtatCommentaires.vide : EtatCommentaires.charge;
       });
     } catch (_) {
@@ -178,7 +197,12 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
       etat = EtatCommentaires.charge;
     });
     try {
-      final r = await _s.api.post('/api/social/posts/${widget.postId}/comments', {'authorId': _s.id, 'authorType': _s.identity['userType'], 'content': texte});
+      final r = await _s.api.post('/api/social/posts/${widget.postId}/comments', {
+        'authorId': _s.id,
+        'authorType': _s.identity['userType'],
+        'content': texte,
+        if (widget.parent != null) 'parentId': widget.parent!.id,
+      });
       final c = commentaireDepuisApi(r, _s.api.mediaUrl) ?? provisoire.copie(envoi: false);
       if (!mounted) return;
       saisie.clear();
@@ -218,7 +242,9 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
     final clavier = mq.viewInsets.bottom;
     final bas = clavier > 0 ? 0.0 : mq.padding.bottom;
     // Partiel : haut à 320 (276 sous la barre système) ; développé ou clavier : 90.
-    final haut = mq.padding.top + (developpe || clavier > 0 ? 46 : 276);
+    // Réponses : haut à 140 (96).
+    final haut = mq.padding.top + (developpe || clavier > 0 ? 46 : (reponses ? 96 : 276));
+    final compteVisible = !reponses || (etat != EtatCommentaires.chargement && etat != EtatCommentaires.erreur);
     return Stack(children: [
       // Voile 65 % sous la barre système (celle-ci reste nette, comme dans le Figma).
       Positioned.fill(
@@ -266,20 +292,83 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(children: [
-                    Semantics(header: true, child: Text('Commentaires', style: BrainetText.titre17.copyWith(color: c.texte))),
-                    const SizedBox(width: 8),
-                    Text('$total', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                    Semantics(header: true, child: Text(reponses ? 'Réponses' : 'Commentaires', style: BrainetText.titre17.copyWith(color: c.texte))),
+                    if (compteVisible) ...[
+                      const SizedBox(width: 8),
+                      Text('$total', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                    ],
                   ]),
                 ),
               ),
               Container(height: 1, color: c.bordure),
-              Expanded(child: _liste(c)),
+              Expanded(child: reponses ? _reponses(c) : _liste(c)),
               _redaction(c, bas),
             ]),
           ),
         ),
       ),
     ]);
+  }
+
+  /// Mode « Réponses » : parent, « Voir les réponses (n) », filet, réponses ou état, « Masquer les réponses ».
+  Widget _reponses(BrainetColors c) {
+    final p = widget.parent!;
+    Widget lien(String t, VoidCallback onTap) => _Lien(
+          t,
+          onTap,
+          SizedBox(height: 44, child: Padding(padding: const EdgeInsets.only(left: 60), child: Align(alignment: Alignment.centerLeft, child: Text(t, style: BrainetText.semi12.copyWith(color: c.texte))))),
+        );
+    return ListView(padding: EdgeInsets.zero, children: [
+      LigneCommentaire(p, onJaime: null, onRepondre: () => setState(() => repondreA = p.pseudo)),
+      lien('Voir les réponses (${etat == EtatCommentaires.vide ? 0 : total})', () => setState(() => replie = false)),
+      Container(height: 1, color: c.bordure),
+      if (!replie)
+        ...switch (etat) {
+          EtatCommentaires.chargement => [
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Column(children: [
+                    const SizedBox.square(dimension: 44, child: Center(child: Pictogramme(picChargementVideo))),
+                    const SizedBox(height: 14),
+                    Text('Chargement des réponses…', textAlign: TextAlign.center, style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                    for (var i = 0; i < 2; i++) ...[
+                      const SizedBox(height: 14),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 28),
+                        child: Container(height: 48, decoration: BoxDecoration(color: c.bordure, borderRadius: BorderRadius.circular(8))),
+                      ),
+                    ],
+                  ]),
+                ),
+              ),
+            ],
+          EtatCommentaires.vide => [
+              EtatContenu(icone: BrainetIcons.bulle, titre: 'Aucune réponse', texte: 'Répondez à ${_prenom(p)} pour poursuivre l’échange.'),
+            ],
+          EtatCommentaires.erreur => [
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _Alerte('Les réponses n’ont pas pu être chargées.'),
+                  const SizedBox(height: 12),
+                  BoutonPlein('Réessayer', onTap: charger),
+                ]),
+              ),
+            ],
+          EtatCommentaires.charge => [
+              for (var i = 0; i < liste.length; i++) LigneCommentaire(liste[i], reponse: true, onJaime: () => aimer(i), onRepondre: () => setState(() => repondreA = liste[i].pseudo)),
+              lien('Masquer les réponses', () => setState(() => replie = true)),
+            ],
+        },
+    ]);
+  }
+
+  /// « Claire » depuis « claire.photo » (texte de l'état vide).
+  static String _prenom(CommentaireVue p) {
+    final m = p.pseudo.split(RegExp(r'[._\-]')).first;
+    return m.isEmpty ? '@${p.pseudo}' : '${m[0].toUpperCase()}${m.substring(1)}';
   }
 
   Widget _liste(BrainetColors c) => switch (etat) {
@@ -313,15 +402,7 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                   child: Semantics(
                     liveRegion: true,
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        BrainetIcon(BrainetIcons.alerte, taille: 18, epaisseur: 1.5, couleur: c.texteSecondaire),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text('Votre commentaire n’a pas pu être envoyé.', style: BrainetText.regular13.copyWith(color: c.texteSecondaire))),
-                      ]),
-                    ),
+                    child: _Alerte('Votre commentaire n’a pas pu être envoyé.'),
                   ),
                 ),
             ],
@@ -335,6 +416,19 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
       decoration: BoxDecoration(color: c.surface),
       foregroundDecoration: BoxDecoration(border: Border(top: BorderSide(color: c.bordure))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        if (repondreA != null && (focus.hasFocus || MediaQuery.viewInsetsOf(context).bottom > 0)) ...[
+          SizedBox(
+            height: 30,
+            child: Row(children: [
+              Expanded(child: Text('Réponse à @$repondreA', maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.petit12.copyWith(color: c.texte))),
+              _Lien('Annuler la réponse', () {
+                focus.unfocus();
+                setState(() => repondreA = null);
+              }, Text('Annuler', style: BrainetText.semi12.copyWith(color: c.texte))),
+            ]),
+          ),
+          const SizedBox(height: 6),
+        ],
         SizedBox(
           height: 52,
           child: Row(children: [
@@ -393,17 +487,21 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
 
 /// « Commentaire » : avatar 34 · pseudo 12 Semi · texte 13 · méta 11 · Répondre · cœur 16.
 class LigneCommentaire extends StatelessWidget {
-  const LigneCommentaire(this.k, {super.key, this.onJaime, this.onRepondre});
+  const LigneCommentaire(this.k, {super.key, this.onJaime, this.onRepondre, this.reponse = false});
   final CommentaireVue k;
+  /// Réponse : retrait de 50, avatar 28 (initiales 10).
+  final bool reponse;
   final VoidCallback? onJaime, onRepondre;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     final meta = k.envoi ? 'Envoi en cours…' : [if (k.moment.isNotEmpty) k.moment, '${k.jaime} J’aime'].join(' · ');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+      padding: EdgeInsets.fromLTRB(reponse ? 50 : 16, 12, 12, 8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        AvatarBrainet(taille: 34, image: k.avatar, initiales: k.initiales, styleInitiales: BrainetText.medium13),
+        reponse
+            ? AvatarBrainet(taille: 28, image: k.avatar, initiales: k.initiales, styleInitiales: BrainetText.initiales10)
+            : AvatarBrainet(taille: 34, image: k.avatar, initiales: k.initiales, styleInitiales: BrainetText.medium13),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -442,4 +540,26 @@ class _Lien extends StatelessWidget {
         excludeSemantics: true,
         child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: child),
       );
+}
+
+/// Carte d'alerte (rayon 12, bord, icône 18, texte 13 secondaire).
+class _Alerte extends StatelessWidget {
+  const _Alerte(this.texte);
+  final String texte;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          BrainetIcon(BrainetIcons.alerte, taille: 18, epaisseur: 1.5, couleur: c.texteSecondaire),
+          const SizedBox(width: 12),
+          Expanded(child: Text(texte, style: BrainetText.regular13.copyWith(color: c.texteSecondaire))),
+        ]),
+      ),
+    );
+  }
 }

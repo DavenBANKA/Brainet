@@ -302,6 +302,24 @@ FilScreen _filDerriere(bool clair) => FilScreen(
 
 const _brouillon = 'Merci Claire, près de la Ribeira !';
 
+const _parent = CommentaireVue(id: '1', pseudo: 'claire.photo', initiales: 'CL', texte: 'Cette lumière est magnifique. Tu étais dans quel quartier ?', moment: '2 h', jaime: 8);
+const _reponses = [
+  CommentaireVue(id: 'r1', pseudo: 'leo.vagabond', initiales: 'LV', texte: 'Près de la Ribeira, je crois !', moment: '1 h', jaime: 2, parent: '1'),
+  CommentaireVue(id: 'r2', pseudo: 'camille.martin', initiales: 'CM', texte: 'Oui, juste au-dessus du quai. Merci Claire !', moment: '54 min', jaime: 3, parent: '1'),
+  CommentaireVue(id: 'r3', pseudo: 'claire.photo', initiales: 'CL', texte: 'Merci, je note pour ma prochaine balade.', moment: '43 min', jaime: 1, parent: '1'),
+];
+
+PanneauCommentaires _rep({EtatCommentaires etat = EtatCommentaires.charge, int total = 3, String brouillon = ''}) => PanneauCommentaires(
+      postId: 'porto',
+      parent: _parent,
+      repondreA: 'claire.photo',
+      total: total,
+      initiales: 'CM',
+      etat: etat,
+      brouillon: brouillon,
+      commentaires: etat == EtatCommentaires.charge ? _reponses : const [],
+    );
+
 /// Section 18 : panneau « Commentaires » au-dessus du fil (clavier : référence statique du Figma).
 final Map<String, (bool, Widget Function())> panneaux = {
   '91-2912': (false, () => PanneauCommentaires(postId: 'porto', total: 12, initiales: 'CM', commentaires: _commentaires())),
@@ -311,6 +329,13 @@ final Map<String, (bool, Widget Function())> panneaux = {
   '91-3441': (false, () => PanneauCommentaires(postId: 'porto', total: 12, initiales: 'CM', developpe: true, brouillon: _brouillon, echec: true, commentaires: _commentaires())),
   '91-3563': (false, () => const PanneauCommentaires(postId: 'porto', total: 0, initiales: 'CM', commentaires: [])),
   '93-6619': (true, () => PanneauCommentaires(postId: 'porto', total: 12, initiales: 'CM', commentaires: _commentaires())),
+  // 19 — Réponses aux commentaires
+  '91-3642': (false, () => _rep()),
+  '91-3760': (false, () => _clavier(_rep(brouillon: _brouillon))),
+  '91-3934': (false, () => _rep(etat: EtatCommentaires.chargement)),
+  '91-4025': (false, () => _rep(etat: EtatCommentaires.vide, total: 0)),
+  '91-4115': (false, () => _rep(etat: EtatCommentaires.erreur)),
+  '93-6734': (true, () => _rep()),
 };
 
 Widget _clavier(Widget panneau) => Builder(

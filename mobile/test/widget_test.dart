@@ -104,7 +104,9 @@ void main() {
     );
     await tester.tap(find.widgetWithText(BoutonBrainet, 'Se connecter'));
     await tester.pumpAndSettle();
-    expect(find.text('Tout commence ici'), findsOneWidget);
+    expect(find.text('Votre fil prend vie ici'), findsOneWidget);
+    expect(find.text('Votre Moment'), findsOneWidget);
+    expect(find.text('Accueil'), findsOneWidget);
     expect(token.value, 'test-token');
     expect(calls, contains('GET /api/social/feed'));
     expect(tester.takeException(), isNull);

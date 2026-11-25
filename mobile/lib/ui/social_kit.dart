@@ -206,6 +206,10 @@ class BarreMoments extends StatelessWidget {
 
 // ——————————————————————————— Publication ———————————————————————————
 
+enum FormatPublication { photo, texte, carrousel, video, combine }
+
+enum EtatVideo { lecture, chargement, indisponible }
+
 /// Données affichées par une carte de publication.
 @immutable
 class PublicationVue {
@@ -214,11 +218,20 @@ class PublicationVue {
     required this.nom,
     required this.pseudo,
     required this.date,
+    this.format = FormatPublication.photo,
     this.avatar,
     this.initiales = '',
+    this.officiel = false,
     this.texte = '',
+    this.titre = '',
     this.media,
+    this.medias = const [],
     this.mediaPleineLargeur = false,
+    this.etatVideo = EtatVideo.lecture,
+    this.sonActif = false,
+    this.surtitre = '',
+    this.sousTitre = '',
+    this.legende = '',
     this.jaime = 0,
     this.commentaires = 0,
     this.republications = 0,
@@ -230,24 +243,45 @@ class PublicationVue {
     this.source,
   });
   final String id, nom, pseudo, date, initiales, texte, dateLongue;
+  final FormatPublication format;
+  final bool officiel;
+  /// Format texte : titre (20 Semi Bold) ; Combiné : titre de l'aperçu.
+  final String titre;
   final ImageProvider? avatar;
   final ImageProvider? media;
+  /// Carrousel : toutes les images (la première est [media]).
+  final List<ImageProvider> medias;
   final bool mediaPleineLargeur;
+  final EtatVideo etatVideo;
+  final bool sonActif;
+  /// Combiné : « Combiné · 3 parties · … » et « À suivre · … ».
+  final String surtitre, sousTitre;
+  /// Légende sous les actions (« pseudo texte »), formats texte et Combiné.
+  final String legende;
   final int jaime, commentaires, republications;
   final bool aime, republie, enregistre, traduisible;
   /// Données d'origine (API) pour ouvrir le détail.
   final Object? source;
 
-  PublicationVue copie({bool? aime, bool? republie, bool? enregistre, int? jaime, int? republications}) => PublicationVue(
+  PublicationVue copie({bool? aime, bool? republie, bool? enregistre, int? jaime, int? republications, bool? sonActif}) => PublicationVue(
         id: id,
         nom: nom,
         pseudo: pseudo,
         date: date,
+        format: format,
         avatar: avatar,
         initiales: initiales,
+        officiel: officiel,
         texte: texte,
+        titre: titre,
         media: media,
+        medias: medias,
         mediaPleineLargeur: mediaPleineLargeur,
+        etatVideo: etatVideo,
+        sonActif: sonActif ?? this.sonActif,
+        surtitre: surtitre,
+        sousTitre: sousTitre,
+        legende: legende,
         jaime: jaime ?? this.jaime,
         commentaires: commentaires,
         republications: republications ?? this.republications,
@@ -278,9 +312,11 @@ class _TroisPoints extends CustomPainter {
 
 /// « Auteur » (72) : avatar 40 · nom 14 · pseudo · date · options.
 class AuteurPublication extends StatelessWidget {
-  const AuteurPublication({super.key, required this.p, this.onAuteur, this.onOptions});
+  const AuteurPublication({super.key, required this.p, this.onAuteur, this.onOptions, this.optionsOuvertes = false});
   final PublicationVue p;
   final VoidCallback? onAuteur, onOptions;
+  /// Menu d'options ouvert : bouton sur fond surface (cercle de 44).
+  final bool optionsOuvertes;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -306,7 +342,16 @@ class AuteurPublication extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.nom14.copyWith(color: c.texte)),
+                      Row(children: [
+                        Flexible(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.nom14.copyWith(color: c.texte))),
+                        if (p.officiel) ...[
+                          const SizedBox(width: 6),
+                          Semantics(
+                            label: 'Compte officiel',
+                            child: const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(14, 14)))),
+                          ),
+                        ],
+                      ]),
                       const SizedBox(height: 4),
                       Row(children: [
                         Flexible(child: Text('@${p.pseudo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: meta)),
@@ -330,7 +375,12 @@ class AuteurPublication extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: onOptions,
-                  child: SizedBox.square(dimension: 44, child: CustomPaint(painter: _TroisPoints(c.texte))),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: optionsOuvertes ? BoxDecoration(color: c.surface, shape: BoxShape.circle) : null,
+                    child: CustomPaint(painter: _TroisPoints(c.texte)),
+                  ),
                 ),
               ),
             ),
@@ -527,15 +577,252 @@ class InformationsPublication extends StatelessWidget {
   }
 }
 
-/// « Brainet/Social/Publication » — format photo / texte.
+/// Format texte : titre 20 Semi Bold + paragraphes 15/22,5 (trois lignes, « … plus »).
+class ContenuTextuel extends StatelessWidget {
+  const ContenuTextuel({super.key, required this.titre, required this.texte, this.onPlus});
+  final String titre, texte;
+  final VoidCallback? onPlus;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final paragraphes = texte.split(RegExp(r'\n\s*\n')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    final style = BrainetText.texte15.copyWith(color: c.texte);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (titre.isNotEmpty) Text(titre, style: BrainetText.titre20.copyWith(color: c.texte)),
+          // Les blocs Figma font 69 de haut pour trois lignes de 22,5 : 1,5 sous chaque paragraphe.
+          for (final para in paragraphes) ...[
+            const SizedBox(height: 14),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 1.5),
+              child: TexteRepliable(para, style: style, couleurPlus: c.texteSecondaire, lignes: 3, onPlus: onPlus),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Carrousel : image 358 × 268 (rayon 14), compteur « 1/4 », points de position.
+class MediaCarrousel extends StatefulWidget {
+  const MediaCarrousel({super.key, required this.images, this.onTap});
+  final List<ImageProvider> images;
+  final VoidCallback? onTap;
+  @override
+  State<MediaCarrousel> createState() => _MediaCarrouselState();
+}
+
+class _MediaCarrouselState extends State<MediaCarrousel> {
+  int index = 0;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final n = widget.images.length;
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SizedBox(
+          height: 268,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Stack(children: [
+              PageView.builder(
+                itemCount: n,
+                onPageChanged: (i) => setState(() => index = i),
+                itemBuilder: (_, i) => GestureDetector(
+                  onTap: widget.onTap,
+                  child: Container(
+                    decoration: BoxDecoration(color: c.surface, image: DecorationImage(image: widget.images[i], fit: BoxFit.cover)),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 12,
+                right: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(color: BrainetColors.mediaNoir, borderRadius: BorderRadius.circular(8)),
+                  child: Text('${index + 1}/$n', style: BrainetText.petit12.copyWith(color: BrainetColors.mediaBlanc)),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+      SizedBox(
+        height: 18,
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          for (var i = 0; i < n; i++) ...[
+            if (i > 0) const SizedBox(width: 5),
+            Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: i == index ? c.texte : c.bordure)),
+          ],
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Vidéo paysage 16:9 (358 × 201,4, rayon 14) : couverture, commande centrale, son.
+class MediaVideo extends StatelessWidget {
+  const MediaVideo({super.key, this.couverture, this.etat = EtatVideo.lecture, this.sonActif = false, this.onTap, this.onSon});
+  final ImageProvider? couverture;
+  final EtatVideo etat;
+  final bool sonActif;
+  final VoidCallback? onTap, onSon;
+  @override
+  Widget build(BuildContext context) {
+    Widget rond(Widget enfant) => Container(
+          width: 44,
+          height: 44,
+          decoration: const BoxDecoration(color: BrainetColors.mediaNoir, shape: BoxShape.circle),
+          alignment: Alignment.center,
+          child: enfant,
+        );
+    final message = switch (etat) {
+      EtatVideo.chargement => 'Chargement de la vidéo…',
+      EtatVideo.indisponible => 'Cette vidéo est indisponible.',
+      EtatVideo.lecture => null,
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: GestureDetector(
+        onTap: etat == EtatVideo.lecture ? onTap : null,
+        child: Container(
+          height: 201.4,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: BrainetColors.mediaSecondaire,
+            borderRadius: BorderRadius.circular(14),
+            image: etat == EtatVideo.lecture && couverture != null ? DecorationImage(image: couverture!, fit: BoxFit.cover) : null,
+          ),
+          child: Stack(children: [
+            Center(
+              child: Semantics(
+                liveRegion: message != null,
+                label: message ?? 'Mettre en pause',
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  rond(Pictogramme(
+                    switch (etat) {
+                      EtatVideo.lecture => picPause,
+                      EtatVideo.chargement => picChargementVideo,
+                      EtatVideo.indisponible => picVideoIndisponible,
+                    },
+                    couleur: BrainetColors.mediaBlanc,
+                  )),
+                  if (message != null) ...[
+                    const SizedBox(height: 8),
+                    Text(message, textAlign: TextAlign.center, style: BrainetText.regular13.copyWith(color: BrainetColors.mediaBlanc)),
+                  ],
+                ]),
+              ),
+            ),
+            if (etat == EtatVideo.lecture)
+              Positioned(
+                right: 12,
+                bottom: 12,
+                child: Touche(
+                  libelle: sonActif ? 'Couper le son' : 'Activer le son',
+                  onTap: onSon,
+                  child: rond(sonActif
+                      ? BrainetIcon(BrainetIcons.volume, taille: 23, couleur: BrainetColors.mediaBlanc)
+                      : const Pictogramme(picSonCoupe, couleur: BrainetColors.mediaBlanc)),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Combiné : image pleine largeur 390 × 230 puis aperçu (surtitre, titre, suite, bouton).
+class ApercuCombine extends StatelessWidget {
+  const ApercuCombine({super.key, required this.p, this.onOuvrir});
+  final PublicationVue p;
+  final VoidCallback? onOuvrir;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      GestureDetector(
+        onTap: onOuvrir,
+        child: Container(
+          height: 230,
+          decoration: BoxDecoration(color: c.surface, image: p.media == null ? null : DecorationImage(image: p.media!, fit: BoxFit.cover)),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (p.surtitre.isNotEmpty) Text(p.surtitre, style: BrainetText.onglet11.copyWith(color: c.texteSecondaire)),
+          const SizedBox(height: 8),
+          Text(p.titre, style: BrainetText.titre20.copyWith(color: c.texte)),
+          if (p.sousTitre.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(p.sousTitre, style: BrainetText.petit12.copyWith(color: c.texteSecondaire)),
+          ],
+          const SizedBox(height: 8),
+          BoutonPlein('Ouvrir le Combiné', onTap: onOuvrir),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// « Légende et informations » (formats texte et Combiné) : 13 et 10, marge 16.
+class LegendeInformations extends StatelessWidget {
+  const LegendeInformations({super.key, required this.p, this.onCommentaires});
+  final PublicationVue p;
+  final VoidCallback? onCommentaires;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (p.legende.isNotEmpty) ...[
+          Text.rich(
+            TextSpan(children: [
+              TextSpan(text: p.pseudo, style: BrainetText.semi13.copyWith(color: c.texte)),
+              TextSpan(text: ' ${p.legende}'),
+            ]),
+            style: BrainetText.regular13.copyWith(color: c.texte),
+          ),
+          const SizedBox(height: 6),
+        ],
+        GestureDetector(
+          onTap: onCommentaires,
+          child: Text(
+            p.commentaires == 0 ? 'Aucun commentaire' : (p.commentaires == 1 ? 'Voir le commentaire' : 'Voir les ${p.commentaires} commentaires'),
+            style: BrainetText.regular13.copyWith(color: c.texteSecondaire),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          [p.dateLongue, if (p.traduisible) 'Voir la traduction'].where((e) => e.isNotEmpty).join(' · '),
+          style: BrainetText.moment10.copyWith(color: c.texteSecondaire),
+        ),
+      ]),
+    );
+  }
+}
+
+/// « Brainet/Social/Publication » — photo, texte, carrousel, vidéo, Combiné.
 class CartePublication extends StatelessWidget {
   const CartePublication({
     super.key,
     required this.p,
+    this.separateur = false,
+    this.optionsOuvertes = false,
     this.onAuteur,
     this.onOptions,
     this.onOuvrir,
     this.onMedia,
+    this.onSon,
     this.onJaime,
     this.onCommenter,
     this.onRepublier,
@@ -543,25 +830,87 @@ class CartePublication extends StatelessWidget {
     this.onEnregistrer,
   });
   final PublicationVue p;
-  final VoidCallback? onAuteur, onOptions, onOuvrir, onMedia, onJaime, onCommenter, onRepublier, onPartager, onEnregistrer;
+  /// Filet de 1 sous la publication (liste du fil sans Moments).
+  final bool separateur;
+  final bool optionsOuvertes;
+  final VoidCallback? onAuteur, onOptions, onOuvrir, onMedia, onSon, onJaime, onCommenter, onRepublier, onPartager, onEnregistrer;
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AuteurPublication(p: p, onAuteur: onAuteur, onOptions: onOptions),
-          if (p.texte.isNotEmpty) TexteIntroductif(p.texte, onPlus: onOuvrir),
-          if (p.media != null || p.mediaPleineLargeur) MediaPublication(image: p.media, pleineLargeur: p.mediaPleineLargeur, onTap: onMedia),
-          ActionsSociales(
-            p: p,
-            onJaime: onJaime,
-            onCommenter: onCommenter,
-            onRepublier: onRepublier,
-            onPartager: onPartager,
-            onEnregistrer: onEnregistrer,
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final compact = p.format == FormatPublication.texte || p.format == FormatPublication.combine;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AuteurPublication(p: p, onAuteur: onAuteur, onOptions: onOptions, optionsOuvertes: optionsOuvertes),
+        if (p.format == FormatPublication.texte)
+          ContenuTextuel(titre: p.titre, texte: p.texte, onPlus: onOuvrir)
+        else if (p.format != FormatPublication.combine && p.texte.isNotEmpty)
+          TexteIntroductif(p.texte, onPlus: onOuvrir),
+        switch (p.format) {
+          FormatPublication.photo when p.media != null || p.mediaPleineLargeur =>
+            MediaPublication(image: p.media, pleineLargeur: p.mediaPleineLargeur, onTap: onMedia),
+          FormatPublication.carrousel => MediaCarrousel(images: p.medias.isEmpty && p.media != null ? [p.media!] : p.medias, onTap: onMedia),
+          FormatPublication.video => MediaVideo(couverture: p.media, etat: p.etatVideo, sonActif: p.sonActif, onTap: onMedia, onSon: onSon),
+          FormatPublication.combine => ApercuCombine(p: p, onOuvrir: onOuvrir),
+          _ => const SizedBox.shrink(),
+        },
+        ActionsSociales(
+          p: p,
+          onJaime: onJaime,
+          onCommenter: onCommenter,
+          onRepublier: onRepublier,
+          onPartager: onPartager,
+          onEnregistrer: onEnregistrer,
+        ),
+        if (compact) LegendeInformations(p: p, onCommentaires: onCommenter) else InformationsPublication(p: p, onCommentaires: onCommenter),
+        if (separateur) Container(height: 1, color: c.bordure),
+      ],
+    );
+  }
+}
+
+/// Menu « Options de la publication » (280, rayon 12, lignes de 48, « Signaler » en rouge).
+class MenuOptionsPublication extends StatelessWidget {
+  const MenuOptionsPublication({super.key, this.enregistree = false, this.onEnregistrer, this.onPartager, this.onCopier, this.onMasquer, this.onSignaler});
+  final bool enregistree;
+  final VoidCallback? onEnregistrer, onPartager, onCopier, onMasquer, onSignaler;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    Widget ligne(String libelle, Widget icone, VoidCallback? onTap, {Color? couleur}) => Semantics(
+          button: true,
+          label: libelle,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: SizedBox(
+              height: 48,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(children: [
+                  SizedBox.square(dimension: 20, child: icone),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(libelle, style: BrainetText.regular15.copyWith(color: couleur ?? c.texte))),
+                ]),
+              ),
+            ),
           ),
-          InformationsPublication(p: p, onCommentaires: onCommenter),
-        ],
-      );
+        );
+    return Container(
+      width: 280,
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ligne(enregistree ? 'Retirer des favoris' : 'Enregistrer', Pictogramme(enregistree ? picFavoriActif : picFavori), onEnregistrer),
+        ligne('Partager', BrainetIcon(BrainetIcons.envoyer, taille: 20, couleur: c.texte), onPartager),
+        ligne('Copier le lien', BrainetIcon(BrainetIcons.lien, taille: 20, couleur: c.texte), onCopier),
+        Container(height: 1, color: c.bordure),
+        ligne('Masquer cette publication', BrainetIcon(BrainetIcons.oeilBarre, taille: 20, couleur: c.texte), onMasquer),
+        ligne('Signaler', BrainetIcon(BrainetIcons.drapeau, taille: 20, couleur: c.danger), onSignaler, couleur: c.danger),
+      ]),
+    );
+  }
 }
 
 // ——————————————————————————— Squelette, vide, erreur ———————————————————————————

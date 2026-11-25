@@ -127,7 +127,100 @@ FilScreen _fil(bool clair, {EtatFil etat = EtatFil.charge, SuperpositionFil sup 
       publications: publicationsDemo(clair, aime: aime, enregistre: enregistre, republie: republie),
     );
 
+PublicationVue _claire(bool clair, {FormatPublication format = FormatPublication.photo, bool officiel = false}) => PublicationVue(
+      id: 'porto-$format',
+      nom: 'Claire Martin',
+      pseudo: 'claire.photo',
+      date: 'Il y a 2 h',
+      dateLongue: '3 octobre',
+      avatar: _photo('avatar_claire', clair),
+      format: format,
+      officiel: officiel,
+      texte: format == FormatPublication.combine ? '' : 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Des pavés, des façades colorées et des fenêtres ouvertes sur la ville.',
+      media: format == FormatPublication.combine ? _photo('combine_porto', clair) : _photo('photo_porto', clair),
+      medias: format == FormatPublication.carrousel ? [_photo('photo_porto', clair), _photo('atelier', clair), _photo('photo_porto', clair), _photo('atelier', clair)] : const [],
+      titre: format == FormatPublication.combine ? 'Porto, au fil des ruelles' : '',
+      surtitre: format == FormatPublication.combine ? 'Combiné · 3 parties · Posts et Mémos' : '',
+      sousTitre: format == FormatPublication.combine ? 'À suivre · Mémo — Prendre le temps' : '',
+      legende: format == FormatPublication.combine ? 'Un carnet de promenade, entre photos et notes.' : '',
+      traduisible: true,
+      jaime: 128,
+      commentaires: 12,
+      republications: 24,
+    );
+
+PublicationVue _inesTexte(bool clair) => PublicationVue(
+      id: 'ines-texte',
+      nom: 'Inès Moreau',
+      pseudo: 'ines.cree',
+      date: 'Il y a 3 h',
+      dateLongue: '3 octobre',
+      avatar: _photo('avatar_ines', clair),
+      format: FormatPublication.texte,
+      titre: 'Créer, c’est aussi prendre le temps.',
+      texte: 'À l’atelier, je garde une place pour les essais. Une tasse un peu de travers, une couleur inattendue, un carnet rempli de petites idées. Rien n’est perdu.\n\n'
+          'Ce sont souvent ces détours qui font naître les choses que je préfère. Aujourd’hui, j’ai laissé les outils de côté pour regarder ce qui restait sur la table, et tout recommencer.',
+      traduisible: true,
+      jaime: 128,
+      commentaires: 12,
+      republications: 24,
+    );
+
+PublicationVue _leo(bool clair, EtatVideo etat) => PublicationVue(
+      id: 'douro',
+      nom: 'Léo Dubois',
+      pseudo: 'leo.vagabond',
+      date: 'Il y a 2 h',
+      dateLongue: '3 octobre',
+      avatar: _photo('avatar_leo', clair),
+      format: FormatPublication.video,
+      etatVideo: etat,
+      texte: 'Le Douro au lever du jour. Quarante-deux secondes pour ralentir.',
+      media: _photo('video_douro', clair),
+      traduisible: true,
+      jaime: 128,
+      commentaires: 12,
+      republications: 24,
+    );
+
+PublicationVue _inesPhoto(bool clair) => PublicationVue(
+      id: 'ines',
+      nom: 'Inès Moreau',
+      pseudo: 'ines.cree',
+      date: 'Il y a 3 h',
+      dateLongue: '3 octobre',
+      avatar: _photo('avatar_ines', clair),
+      media: _photo('atelier', clair),
+      mediaPleineLargeur: true,
+      jaime: 54,
+      commentaires: 3,
+      republications: 2,
+    );
+
+/// Section 15 : liste sans Moments, filet entre publications.
+FilScreen _format(bool clair, PublicationVue premiere, {bool moments = false, SuperpositionFil sup = SuperpositionFil.aucune}) => FilScreen(
+      superposition: sup,
+      republiee: 0,
+      avecMoments: moments,
+      separateurs: !moments,
+      moments: momentsDemo(clair),
+      publications: [premiere, _inesPhoto(clair)],
+    );
+
 final Map<String, (bool, FilScreen Function(bool))> etats = {
+  // 15 — Formats de publication
+  '91-1886': (false, (c) => _format(c, _claire(c))),
+  '91-1966': (false, (c) => _format(c, _inesTexte(c))),
+  '91-2047': (false, (c) => _format(c, _claire(c, format: FormatPublication.carrousel))),
+  '91-2137': (false, (c) => _format(c, _leo(c, EtatVideo.lecture))),
+  '91-2224': (false, (c) => _format(c, _claire(c, format: FormatPublication.combine))),
+  '91-2310': (false, (c) => _format(c, _leo(c, EtatVideo.chargement))),
+  '91-2394': (false, (c) => _format(c, _leo(c, EtatVideo.indisponible))),
+  '97-14539': (false, (c) => _format(c, _claire(c, officiel: true), moments: true)),
+  '93-6430': (true, (c) => _format(c, _claire(c))),
+  '97-15372': (true, (c) => _format(c, _claire(c, officiel: true), moments: true)),
+  '336-103708': (false, (c) => _format(c, _claire(c), sup: SuperpositionFil.options)),
+  '336-103858': (true, (c) => _format(c, _claire(c), sup: SuperpositionFil.options)),
   // 13 — Fil d'actualité
   '91-1194': (false, (c) => _fil(c)),
   '91-1301': (false, (c) => _fil(c, etat: EtatFil.chargement)),

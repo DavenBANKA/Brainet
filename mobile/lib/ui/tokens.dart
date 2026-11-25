@@ -16,6 +16,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     required this.actionTexte,
     required this.jaime,
     required this.erreur,
+    required this.danger,
   });
 
   /// fond/principal
@@ -38,6 +39,8 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
   final Color jaime;
   /// Alerte / erreur
   final Color erreur;
+  /// Action destructive dans un menu (« Signaler »).
+  final Color danger;
 
   /// Couleurs des médias (lecteur Reels, visionneuse) : identiques dans les deux thèmes.
   static const mediaBlanc = Color(0xFFFFFFFF);
@@ -55,6 +58,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     actionTexte: Color(0xFF000000),
     jaime: Color(0xFFF0404A),
     erreur: Color(0xFFFF8A8A),
+    danger: Color(0xFFF87171),
   );
 
   static const clair = BrainetColors(
@@ -68,6 +72,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     actionTexte: Color(0xFFFFFFFF),
     jaime: Color(0xFFF0404A),
     erreur: Color(0xFFB42318),
+    danger: Color(0xFFB42318),
   );
 
   static BrainetColors of(BuildContext context) =>
@@ -85,6 +90,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     Color? actionTexte,
     Color? jaime,
     Color? erreur,
+    Color? danger,
   }) =>
       BrainetColors(
         fond: fond ?? this.fond,
@@ -97,6 +103,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
         actionTexte: actionTexte ?? this.actionTexte,
         jaime: jaime ?? this.jaime,
         erreur: erreur ?? this.erreur,
+        danger: danger ?? this.danger,
       );
 
   @override
@@ -114,6 +121,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
       actionTexte: l(actionTexte, other.actionTexte),
       jaime: l(jaime, other.jaime),
       erreur: l(erreur, other.erreur),
+      danger: l(danger, other.danger),
     );
   }
 }
@@ -188,6 +196,8 @@ abstract final class BrainetText {
   static final initiales10 = _s(10, 600, height: 1.4);
   /// 16 — Regular : « + » du badge d'ajout de Moment
   static final plus16 = _s(16, 400);
+  /// 12 — Regular : sous-titre, compteur de carrousel (16,8)
+  static final petit12 = _s(12, 400, height: 1.4);
 }
 
 /// Mesures récurrentes du Figma (cadre iPhone 390 × 844).

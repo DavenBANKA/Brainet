@@ -32,13 +32,12 @@ class _Immersif extends StatelessWidget {
 
 /// En-tête 56 : fermer (44) · titre centré 13 · options (44), marges 12.
 class _EnTeteImmersif extends StatelessWidget {
-  const _EnTeteImmersif({required this.titre, required this.libelleFermer, this.onOptions, this.poidsTitre = 400});
+  const _EnTeteImmersif({required this.titre, required this.libelleFermer, this.onOptions});
   final String titre, libelleFermer;
   final VoidCallback? onOptions;
-  final double poidsTitre;
   @override
   Widget build(BuildContext context) {
-    final style = (poidsTitre == 400 ? BrainetText.regular13 : BrainetText.semi13).copyWith(color: BrainetColors.mediaBlanc);
+    final style = BrainetText.regular13.copyWith(color: BrainetColors.mediaBlanc);
     return SizedBox(
       height: 56,
       child: Stack(children: [

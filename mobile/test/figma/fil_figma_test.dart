@@ -10,6 +10,7 @@ import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/fil/commentaires.dart';
 import 'package:brainet_app/features/fil/detail.dart';
 import 'package:brainet_app/features/fil/fil_screen.dart';
+import 'package:brainet_app/features/fil/partage.dart';
 import 'package:brainet_app/features/fil/visionneuse.dart';
 import 'package:brainet_app/ui/icons.dart' show BrainetPicto;
 import 'package:brainet_app/ui/social_kit.dart';
@@ -302,6 +303,17 @@ FilScreen _filDerriere(bool clair) => FilScreen(
 
 const _brouillon = 'Merci Claire, près de la Ribeira !';
 
+const _dest = [
+  DestinataireVue(id: 'claire', nom: 'Claire', pseudo: 'claire.photo', initiales: 'CL'),
+  DestinataireVue(id: 'leo', nom: 'Léo', pseudo: 'leo.vagabond', initiales: 'LV'),
+  DestinataireVue(id: 'ines', nom: 'Inès', pseudo: 'ines.cree', initiales: 'IC'),
+];
+const _deux = {'claire', 'leo'};
+const _note = 'Ces ruelles m’ont fait penser à vous.';
+
+PanneauPartage _partage({Set<String> choix = const {}, String message = '', String recherche = '', List<DestinataireVue>? resultats, EtatPartage etat = EtatPartage.saisie, bool accesLimite = false}) =>
+    PanneauPartage(postId: 'porto', recents: _dest, resultats: resultats, recherche: recherche, selection: choix, message: message, etat: etat, accesLimite: accesLimite);
+
 const _parent = CommentaireVue(id: '1', pseudo: 'claire.photo', initiales: 'CL', texte: 'Cette lumière est magnifique. Tu étais dans quel quartier ?', moment: '2 h', jaime: 8);
 const _reponses = [
   CommentaireVue(id: 'r1', pseudo: 'leo.vagabond', initiales: 'LV', texte: 'Près de la Ribeira, je crois !', moment: '1 h', jaime: 2, parent: '1'),
@@ -336,6 +348,17 @@ final Map<String, (bool, Widget Function())> panneaux = {
   '91-4025': (false, () => _rep(etat: EtatCommentaires.vide, total: 0)),
   '91-4115': (false, () => _rep(etat: EtatCommentaires.erreur)),
   '93-6734': (true, () => _rep()),
+  // 20 — Partage de publication
+  '91-4207': (false, () => _partage()),
+  '91-4315': (false, () => _partage(choix: _deux, message: _note)),
+  '91-4426': (false, () => _partage(recherche: 'Claire', resultats: [_dest.first])),
+  '91-4518': (false, () => _partage(recherche: 'marie.porto', resultats: const [])),
+  '91-4604': (false, () => _partage(choix: _deux, message: _note, etat: EtatPartage.envoi)),
+  '91-4716': (false, () => _partage(choix: _deux, message: _note, etat: EtatPartage.envoye)),
+  '91-4829': (false, () => _partage(choix: _deux, message: _note, etat: EtatPartage.echec)),
+  '91-4942': (false, () => _partage(etat: EtatPartage.lienCopie)),
+  '91-5052': (false, () => _partage(accesLimite: true)),
+  '93-6842': (true, () => _partage()),
 };
 
 Widget _clavier(Widget panneau) => Builder(

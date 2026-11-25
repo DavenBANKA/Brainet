@@ -6,6 +6,7 @@ import 'auth/auth_common.dart' show ouvrirDocument;
 import 'fil/fil_screen.dart';
 import 'fil/commentaires.dart';
 import 'fil/detail.dart';
+import 'fil/partage.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'media.dart';
@@ -50,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 conditions: () => ouvrirDocument('/terms'),
                 publication: (p) => DetailPublication.ouvrir(context, p),
                 commentaires: (p) => PanneauCommentaires.ouvrir(context, postId: p.id, total: p.commentaires),
+                partager: (p) => PanneauPartage.ouvrir(context, postId: p.id, titre: p.titre),
                 profil: (p) {
                   final b = _brut(p);
                   final id = b?['author_id'] ?? (b?['author'] is Map ? b!['author']['id'] : null);

@@ -392,7 +392,6 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
                 <span className="bn-post-combined__cta">Faites défiler →</span>
               </span>
             </span>
-            <span className="bn-post-combined__dots" aria-hidden="true">{Array.from({ length: (parseCombined(live)?.parts.length ?? 0) + 1 }, (_, k) => <i key={k} className={k === 0 ? 'is-on' : ''} />)}</span>
           </Link>
         ) : post.media && live?.mediaKind === 'video' ? (
           <div className="bn-post__media">

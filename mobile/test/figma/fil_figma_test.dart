@@ -199,6 +199,7 @@ PublicationVue _inesPhoto(bool clair) => PublicationVue(
 
 /// Section 15 : liste sans Moments, filet entre publications.
 FilScreen _format(bool clair, PublicationVue premiere, {bool moments = false, SuperpositionFil sup = SuperpositionFil.aucune}) => FilScreen(
+      etat: EtatFil.charge,
       superposition: sup,
       republiee: 0,
       avecMoments: moments,

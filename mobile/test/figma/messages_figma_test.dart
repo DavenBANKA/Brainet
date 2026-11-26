@@ -264,8 +264,46 @@ final Map<(String, String), Widget Function(bool)> vocal = {
   ('224-44743', '265-58575'): (_) => _vocal(dialogue: const DialogueBas(titre: 'Enregistrement supprimé', texte: 'Votre message vocal n’a pas été envoyé.', principal: 'Fermer')),
 };
 
+MessageVue _vocalRecu(String vitesse, String ecoute) => MessageVue.vocal(heure: '14:34', moi: false, auteur: 'Léo Dubois', vitesse: vitesse, ecoute: ecoute);
+
+/// Section 43 — Médias reçus.
+final Map<(String, String), Widget Function(bool)> medias = {
+  ('224-44863', '265-58540'): (c) => EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', enfants: [Visionneuse(image: _f('immersive', c))], pied: const CommandesMedia()),
+  ('224-44896', '265-58497'): (c) => EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', enfants: [Visionneuse(image: _f('video268', c), hauteur: 530, hauteurMedia: 268, arrondi: 8)], pied: const CommandesVideo(temps: '0:08 / 0:18', valeur: 141 / 366, pourcentage: 44)),
+  ('224-44936', '265-58459'): (_) => const EcranPieceJointe(titre: 'Document', sousTitre: '4 octobre · 14:31', enfants: [
+        ApercuDocument(nom: 'Balade-Porto.pdf', details: 'PDF · 12 pages · 2,4 Mo'),
+        InfoTexte('Reçu de Léo Dubois · Aujourd’hui à 14:34'),
+        InfoTexte('Le parcours et les adresses de notre prochaine balade.', fort: true),
+      ], pied: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [BoutonInverse('Ouvrir'), SizedBox(height: 8), BoutonContour('Télécharger')])),
+  ('224-44973', '265-58357'): (_) => _vocal(m: [..._court, _vocalRecu('1×', 'Non écouté')]),
+  ('224-45071', '265-58318'): (c) => EcranPieceJointe(titre: 'Localisation', sousTitre: '4 octobre · 14:31', enfants: [ApercuPosition(carte: _f('carte330', c), lieu: 'Cais da Ribeira, Porto')], pied: const BoutonInverse('Ouvrir dans Plans')),
+  ('224-45110', '265-58266'): (_) => const EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', enfants: [ChargementPersonnes(marge: 0)]),
+  ('224-45162', '265-58227'): (_) => const EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', enfants: [
+        ApercuDocument(nom: 'Balade-Porto.pdf', details: 'PDF · 12 pages · 2,4 Mo'),
+        Progression(libelle: 'Téléchargement du document…', valeur: 198 / 358, pourcentage: 62),
+      ], pied: BoutonContour('Annuler')),
+  ('224-45200', '265-58196'): (_) => const EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', enfants: [
+        VideCompact(icone: BrainetIcons.fichierBarre, titre: 'Fichier indisponible', texte: 'Ce fichier n’est plus accessible.'),
+      ]),
+  ('224-45761', '265-58158'): (_) => const EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', enfants: [
+        ApercuDocument(nom: 'Balade-Porto.pdf', details: 'PDF · 12 pages · 2,4 Mo'),
+        EncadreInfo('Le fichier n’a pas pu être ouvert. Réessayez.', erreur: true),
+      ], pied: BoutonInverse('Réessayer')),
+  ('224-45798', '265-58123'): (c) => EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', enfants: [Visionneuse(image: _f('zoom', c), plein: true)], pied: const CommandesMedia()),
+  ('224-45831', '265-58085'): (_) => const EcranPieceJointe(titre: 'Document', sousTitre: '4 octobre · 14:31', enfants: [
+        ApercuDocument(nom: 'Carnet de Porto.pages', details: 'PAGES · 3,2 Mo'),
+        EncadreInfo('L’aperçu de ce format n’est pas disponible. Vous pouvez télécharger le document.'),
+      ], pied: BoutonInverse('Télécharger')),
+  ('224-45868', '265-57983'): (_) => _vocal(m: [..._court, _vocalRecu('1,5×', 'Non écouté')]),
+  ('224-45966', '265-57881'): (_) => _vocal(m: [..._court, _vocalRecu('2×', 'Écouté')]),
+  ('224-46064', '265-57841'): (c) => EcranPieceJointe(titre: 'Localisation', sousTitre: '4 octobre · 14:31', enfants: [
+        ApercuPosition(carte: _f('carte330', c), lieu: 'Partage terminé', mention: 'Cette position en direct n’est plus disponible.'),
+        const EncadreInfo('Le partage de position en direct est terminé.'),
+      ]),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -274,7 +312,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

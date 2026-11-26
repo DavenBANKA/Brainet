@@ -41,8 +41,8 @@ class _Onde extends CustomPainter {
 
 /// Lecteur vocal (bulle 278 × 89) : lecture, onde, vitesse, durée et état d'écoute.
 class LecteurVocal extends StatelessWidget {
-  const LecteurVocal({super.key, this.position = '0:08', this.duree = '0:24', this.ecoute = 'Non écouté', this.largeur = 278, this.onLire});
-  final String position, duree, ecoute;
+  const LecteurVocal({super.key, this.position = '0:08', this.duree = '0:24', this.ecoute = 'Non écouté', this.vitesse = '1×', this.largeur = 278, this.onLire});
+  final String position, duree, ecoute, vitesse;
   final double largeur;
   final VoidCallback? onLire;
   @override
@@ -62,7 +62,7 @@ class LecteurVocal extends StatelessWidget {
             const SizedBox(width: 8),
             FormeOnde(largeur: largeur - 104),
             const Spacer(),
-            Text('1×', style: BrainetText.apercu12.copyWith(height: 14.5 / 12, color: c.texte)),
+            Text(vitesse, style: BrainetText.apercu12.copyWith(height: 14.5 / 12, color: c.texte)),
           ]),
         ),
         const SizedBox(height: 8),

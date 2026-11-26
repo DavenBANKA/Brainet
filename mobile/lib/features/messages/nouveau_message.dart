@@ -17,8 +17,9 @@ class PersonneVue {
 
 /// En-tête 64 : retour 44 + titre 16/600.
 class EnTeteRetour extends StatelessWidget {
-  const EnTeteRetour(this.titre, {super.key, this.onRetour, this.action});
+  const EnTeteRetour(this.titre, {super.key, this.onRetour, this.action, this.sousTitre});
   final String titre;
+  final String? sousTitre;
   final VoidCallback? onRetour;
   final Widget? action;
   @override
@@ -29,7 +30,15 @@ class EnTeteRetour extends StatelessWidget {
       child: Row(children: [
         Padding(padding: const EdgeInsets.fromLTRB(16, 4, 0, 0), child: BoutonIcone(BrainetIcons.retour, libelle: 'Retour', onTap: onRetour)),
         const SizedBox(width: 4),
-        Expanded(child: Semantics(header: true, child: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.titre16.copyWith(color: c.texte)))),
+        Expanded(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Semantics(header: true, child: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.titre16.copyWith(color: c.texte))),
+            if (sousTitre != null) ...[
+              const SizedBox(height: 2),
+              Text(sousTitre!, maxLines: 1, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
+            ],
+          ]),
+        ),
         if (action != null) action! else const SizedBox(width: 8),
       ]),
     );

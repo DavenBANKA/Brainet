@@ -12,6 +12,9 @@ enum TypeMessage { date, texte, photo, vocal }
 class MessageVue {
   const MessageVue.date(this.texte)
       : type = TypeMessage.date,
+        auteur = null,
+        vitesse = '1×',
+        ecoute = '',
         heure = '',
         moi = false,
         droite = false,
@@ -19,20 +22,27 @@ class MessageVue {
         contexte = null;
   const MessageVue.texte(this.texte, {required this.heure, this.moi = false, bool? droite, this.contexte})
       : type = TypeMessage.texte,
+        auteur = null,
+        vitesse = '1×',
+        ecoute = '',
         droite = droite ?? moi,
         image = null;
   const MessageVue.photo(this.image, {required this.texte, required this.heure, this.moi = false})
       : type = TypeMessage.photo,
+        auteur = null,
+        vitesse = '1×',
+        ecoute = '',
         droite = false,
         contexte = null;
-  const MessageVue.vocal({required this.heure, this.moi = true})
+  const MessageVue.vocal({required this.heure, this.moi = true, this.auteur, this.vitesse = '1×', this.ecoute = 'Non écouté'})
       : type = TypeMessage.vocal,
         texte = '',
         droite = moi,
         image = null,
         contexte = null;
   final TypeMessage type;
-  final String texte, heure;
+  final String texte, heure, vitesse, ecoute;
+  final String? auteur;
   final bool moi, droite;
   final ImageProvider? image;
 
@@ -53,7 +63,15 @@ class BulleMessage extends StatelessWidget {
     if (m.type == TypeMessage.vocal) {
       contenu = SizedBox(
         width: 262,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const LecteurVocal(largeur: 262), const SizedBox(height: 8), heure]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (m.auteur != null) ...[
+            Text(m.auteur!, style: BrainetText.regular11h16.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)], color: c.texte)),
+            const SizedBox(height: 8),
+          ],
+          LecteurVocal(largeur: 262, vitesse: m.vitesse, ecoute: m.ecoute),
+          const SizedBox(height: 8),
+          heure,
+        ]),
       );
     } else if (m.type == TypeMessage.photo) {
       contenu = SizedBox(

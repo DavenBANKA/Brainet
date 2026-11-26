@@ -8,8 +8,9 @@ import 'nouveau_message.dart';
 
 /// Écran plein de préparation : en-tête retour + fermer, contenu, pied fixe.
 class EcranPieceJointe extends StatelessWidget {
-  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer});
+  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer, this.sousTitre});
   final String titre;
+  final String? sousTitre;
   final List<Widget> enfants;
   final Widget? pied;
   final VoidCallback? onRetour, onFermer;
@@ -22,6 +23,7 @@ class EcranPieceJointe extends StatelessWidget {
         SizedBox(height: MediaQuery.paddingOf(context).top),
         EnTeteRetour(
           titre,
+          sousTitre: sousTitre,
           onRetour: onRetour,
           action: Padding(padding: const EdgeInsets.only(right: 8), child: BoutonIcone(BrainetIcons.fermer, libelle: 'Fermer', onTap: onFermer)),
         ),
@@ -147,9 +149,9 @@ class Progression extends StatelessWidget {
 
 /// Position partagée : carte, lieu, mention.
 class ApercuPosition extends StatelessWidget {
-  const ApercuPosition({super.key, required this.carte, required this.lieu, this.hauteur = 330});
+  const ApercuPosition({super.key, required this.carte, required this.lieu, this.hauteur = 330, this.mention = 'Position approximative · Carte indicative de démonstration'});
   final ImageProvider carte;
-  final String lieu;
+  final String lieu, mention;
   final double hauteur;
   @override
   Widget build(BuildContext context) {
@@ -159,7 +161,57 @@ class ApercuPosition extends StatelessWidget {
       const SizedBox(height: 12),
       InfoTexte(lieu, semi: true),
       const SizedBox(height: 12),
-      Text('Position approximative · Carte indicative de démonstration', style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+      Text(mention, style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
     ]);
   }
+}
+
+/// Visionneuse noire (358 × [hauteur]) : média centré, ou [plein] pour un zoom recadré.
+class Visionneuse extends StatelessWidget {
+  const Visionneuse({super.key, required this.image, this.hauteur = 540, this.hauteurMedia = 193, this.arrondi = 0, this.plein = false});
+  final ImageProvider image;
+  final double hauteur, hauteurMedia, arrondi;
+  final bool plein;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: hauteur,
+        color: BrainetColors.mediaNoir,
+        alignment: Alignment.center,
+        child: plein
+            ? Image(image: image, height: hauteur, width: double.infinity, fit: BoxFit.cover, semanticLabel: 'Image reçue')
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(arrondi),
+                child: Image(image: image, height: hauteurMedia, width: double.infinity, fit: BoxFit.cover, semanticLabel: 'Image reçue'),
+              ),
+      );
+}
+
+/// Commandes de média : télécharger, partager.
+class CommandesMedia extends StatelessWidget {
+  const CommandesMedia({super.key, this.onTelecharger, this.onPartager});
+  final VoidCallback? onTelecharger, onPartager;
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        BoutonIcone(BrainetIcons.telecharger, libelle: 'Télécharger', onTap: onTelecharger),
+        const SizedBox(width: 16),
+        BoutonIcone(BrainetIcons.partage, libelle: 'Partager', onTap: onPartager),
+      ]);
+}
+
+/// Commandes de lecture vidéo : progression + lecture, volume, plein écran.
+class CommandesVideo extends StatelessWidget {
+  const CommandesVideo({super.key, required this.temps, required this.valeur, required this.pourcentage});
+  final String temps;
+  final double valeur;
+  final int pourcentage;
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Progression(libelle: temps, valeur: valeur, pourcentage: pourcentage),
+        const SizedBox(height: 8),
+        const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          BoutonIcone(BrainetIcons.lecture, libelle: 'Lire'),
+          BoutonIcone(BrainetIcons.volume, libelle: 'Son'),
+          BoutonIcone(BrainetIcons.agrandir, libelle: 'Plein écran'),
+        ]),
+      ]);
 }

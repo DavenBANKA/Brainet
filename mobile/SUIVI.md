@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 08A Profil & activité — sections 88 à 95 faites (241/246 < 1 %)
+- **Page en cours :** 08A Profil & activité terminée (295/300 < 1 %) → suivante : 05 Messages, groupes & communautés
 - **Dernière CI verte :** 45658656625 (25/11/2026)
-- **Prochaine action :** 08A section 96 (activité et notifications, 54)
+- **Prochaine action :** 05 : recenser les cadres (`figma-exports/05*/index.json`), ajouter la page à la CI (sparse-checkout + `figma_diff.py 05`), puis section par section
 
 ## Pages
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
 | 03A Fil & interactions | 66 | ✅ terminée (65 rendus + 1 référence système) | 25/11/2026 | 57/66 < 1 % ; 5 références Figma défectueuses ; 3 à 1,0-1,1 % |
-| 08A Profil & activité | 300 | ⏳ 246/300 (sections 88 à 95) | | 241/246 < 1 % |
+| 08A Profil & activité | 300 | ✅ terminée | 26/11/2026 | 295/300 < 1 % ; 3 références Figma défectueuses (90.4 ×2, 95.5 clair) ; 93.6 à 1,0-1,1 % |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
 | 03B Explorer | 66 | à faire | | |
@@ -431,62 +431,63 @@ Méthode établie pour 03A (à réutiliser) :
 
 ### 96 — Activité et notifications (54)
 
-- [ ] `174:50201` — 96.1 — Activité récente Tout — Sombre
-- [ ] `174:50381` — 96.1 — Activité récente Tout — Clair
-- [ ] `174:50561` — 96.2 — Filtre Abonnements — Sombre
-- [ ] `174:50683` — 96.2 — Filtre Abonnements — Clair
-- [ ] `174:50805` — 96.3 — Filtre Mentions — Sombre
-- [ ] `174:50958` — 96.3 — Filtre Mentions — Clair
-- [ ] `174:51111` — 96.4 — Filtre Communautés — Sombre
-- [ ] `174:51206` — 96.4 — Filtre Communautés — Clair
-- [ ] `174:51301` — 96.5 — Badge et parrainage — Sombre
-- [ ] `174:51358` — 96.5 — Badge et parrainage — Clair
-- [ ] `174:51415` — 96.6 — Alertes sécurité — Sombre
-- [ ] `174:51472` — 96.6 — Alertes sécurité — Clair
-- [ ] `328:92586` — 96.7 — Notifications non lues — Sombre
-- [ ] `328:92754` — 96.7 — Notifications non lues — Clair
-- [ ] `328:92913` — 96.8 — Filtre Interactions — Sombre
-- [ ] `328:93070` — 96.8 — Filtre Interactions — Clair
-- [ ] `328:93227` — 96.9 — Tout lu — Sombre
-- [ ] `328:93357` — 96.9 — Tout lu — Clair
-- [ ] `328:93487` — 96.10 — Chargement — Sombre
-- [ ] `328:93591` — 96.10 — Chargement — Clair
-- [ ] `328:93695` — 96.11 — Pagination — Sombre
-- [ ] `328:93831` — 96.11 — Pagination — Clair
-- [ ] `328:93967` — 96.12 — Erreur avec Réessayer — Sombre
-- [ ] `328:94062` — 96.12 — Erreur avec Réessayer — Clair
-- [ ] `328:94157` — 96.13 — Liste vide — Sombre
-- [ ] `328:94251` — 96.13 — Liste vide — Clair
-- [ ] `328:94345` — 96.14 — Notifications regroupées — Sombre
-- [ ] `328:94480` — 96.14 — Notifications regroupées — Clair
-- [ ] `328:94615` — 96.15 — Contenu indisponible — Sombre
-- [ ] `328:94710` — 96.15 — Contenu indisponible — Clair
-- [ ] `328:94805` — 96.16 — Demande acceptée — Sombre
-- [ ] `328:94937` — 96.16 — Demande acceptée — Clair
-- [ ] `328:95069` — 96.17 — Demande refusée — Sombre
-- [ ] `328:95179` — 96.17 — Demande refusée — Clair
-- [ ] `328:95289` — 96.18 — Collaboration acceptée — Sombre
-- [ ] `328:95402` — 96.18 — Collaboration acceptée — Clair
-- [ ] `328:95515` — 96.19 — Collaboration refusée — Sombre
-- [ ] `328:95625` — 96.19 — Collaboration refusée — Clair
-- [ ] `328:95735` — 96.20 — Tout marquer comme lu · en cours — Sombre
-- [ ] `328:95846` — 96.20 — Tout marquer comme lu · en cours — Clair
-- [ ] `328:95957` — 96.21 — Échec de l’action — Sombre
-- [ ] `328:96074` — 96.21 — Échec de l’action — Clair
-- [ ] `328:96191` — 96.22 — Retour conservé · Mentions — Sombre
-- [ ] `328:96329` — 96.22 — Retour conservé · Mentions — Clair
-- [ ] `328:96467` — 96.23 — Suivi confirmé — Sombre
-- [ ] `328:96580` — 96.23 — Suivi confirmé — Clair
-- [ ] `328:96693` — 96.24 — Demande acceptation · en cours — Sombre
-- [ ] `328:96803` — 96.24 — Demande acceptation · en cours — Clair
-- [ ] `328:96913` — 96.25 — Collaboration · en cours — Sombre
-- [ ] `328:97023` — 96.25 — Collaboration · en cours — Clair
-- [ ] `328:97133` — 96.26 — Invitation groupe acceptée — Sombre
-- [ ] `328:97246` — 96.26 — Invitation groupe acceptée — Clair
-- [ ] `328:97359` — 96.27 — Invitation groupe refusée — Sombre
-- [ ] `328:97469` — 96.27 — Invitation groupe refusée — Clair
+- [x] `174:50201` — 96.1 — Activité récente Tout — Sombre
+- [x] `174:50381` — 96.1 — Activité récente Tout — Clair
+- [x] `174:50561` — 96.2 — Filtre Abonnements — Sombre
+- [x] `174:50683` — 96.2 — Filtre Abonnements — Clair
+- [x] `174:50805` — 96.3 — Filtre Mentions — Sombre
+- [x] `174:50958` — 96.3 — Filtre Mentions — Clair
+- [x] `174:51111` — 96.4 — Filtre Communautés — Sombre
+- [x] `174:51206` — 96.4 — Filtre Communautés — Clair
+- [x] `174:51301` — 96.5 — Badge et parrainage — Sombre
+- [x] `174:51358` — 96.5 — Badge et parrainage — Clair
+- [x] `174:51415` — 96.6 — Alertes sécurité — Sombre
+- [x] `174:51472` — 96.6 — Alertes sécurité — Clair
+- [x] `328:92586` — 96.7 — Notifications non lues — Sombre
+- [x] `328:92754` — 96.7 — Notifications non lues — Clair
+- [x] `328:92913` — 96.8 — Filtre Interactions — Sombre
+- [x] `328:93070` — 96.8 — Filtre Interactions — Clair
+- [x] `328:93227` — 96.9 — Tout lu — Sombre
+- [x] `328:93357` — 96.9 — Tout lu — Clair
+- [x] `328:93487` — 96.10 — Chargement — Sombre
+- [x] `328:93591` — 96.10 — Chargement — Clair
+- [x] `328:93695` — 96.11 — Pagination — Sombre
+- [x] `328:93831` — 96.11 — Pagination — Clair
+- [x] `328:93967` — 96.12 — Erreur avec Réessayer — Sombre
+- [x] `328:94062` — 96.12 — Erreur avec Réessayer — Clair
+- [x] `328:94157` — 96.13 — Liste vide — Sombre
+- [x] `328:94251` — 96.13 — Liste vide — Clair
+- [x] `328:94345` — 96.14 — Notifications regroupées — Sombre
+- [x] `328:94480` — 96.14 — Notifications regroupées — Clair
+- [x] `328:94615` — 96.15 — Contenu indisponible — Sombre
+- [x] `328:94710` — 96.15 — Contenu indisponible — Clair
+- [x] `328:94805` — 96.16 — Demande acceptée — Sombre
+- [x] `328:94937` — 96.16 — Demande acceptée — Clair
+- [x] `328:95069` — 96.17 — Demande refusée — Sombre
+- [x] `328:95179` — 96.17 — Demande refusée — Clair
+- [x] `328:95289` — 96.18 — Collaboration acceptée — Sombre
+- [x] `328:95402` — 96.18 — Collaboration acceptée — Clair
+- [x] `328:95515` — 96.19 — Collaboration refusée — Sombre
+- [x] `328:95625` — 96.19 — Collaboration refusée — Clair
+- [x] `328:95735` — 96.20 — Tout marquer comme lu · en cours — Sombre
+- [x] `328:95846` — 96.20 — Tout marquer comme lu · en cours — Clair
+- [x] `328:95957` — 96.21 — Échec de l’action — Sombre
+- [x] `328:96074` — 96.21 — Échec de l’action — Clair
+- [x] `328:96191` — 96.22 — Retour conservé · Mentions — Sombre
+- [x] `328:96329` — 96.22 — Retour conservé · Mentions — Clair
+- [x] `328:96467` — 96.23 — Suivi confirmé — Sombre
+- [x] `328:96580` — 96.23 — Suivi confirmé — Clair
+- [x] `328:96693` — 96.24 — Demande acceptation · en cours — Sombre
+- [x] `328:96803` — 96.24 — Demande acceptation · en cours — Clair
+- [x] `328:96913` — 96.25 — Collaboration · en cours — Sombre
+- [x] `328:97023` — 96.25 — Collaboration · en cours — Clair
+- [x] `328:97133` — 96.26 — Invitation groupe acceptée — Sombre
+- [x] `328:97246` — 96.26 — Invitation groupe acceptée — Clair
+- [x] `328:97359` — 96.27 — Invitation groupe refusée — Sombre
+- [x] `328:97469` — 96.27 — Invitation groupe refusée — Clair
 
 Méthode 08A :
+- Section 96 : données des captures générées depuis les nœuds Figma par `tool/figma/generer_activite.py` (écrit aussi les vignettes dans `fixtures/08A/act_*`). Même méthode réutilisable pour les listes longues des pages suivantes.
 - Figma défectueux : 95.5 Clair (174-56107) — bouton « Réessayer » blanc sur blanc, libellé invisible.
 - Figma défectueux : 90.4 « Identifications » (268-62724 / 268-62839) — en-tête réduit cassé (nom compressé à 64 de large, « 24 publicati ons » sur 4 lignes) → l'app garde l'en-tête réduit normal (≈ 7 %).
 - Onglets « encadrés » (actif 100,5 bordé de 2) dans 90.2-90.13 : `OngletsProfil(encadre: true)`.
@@ -509,6 +510,8 @@ Méthode 08A :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 26/11/2026 — 08A terminée : sections 95 (accès Paramètres) et 96 (activité, 54/54 du premier coup, données générées depuis le Figma).
 
 - 26/11/2026 — 08A section 94 (menu du profil) : 42/42 < 1 % du premier coup.
 

@@ -7,6 +7,7 @@ import 'fil/fil_screen.dart';
 import 'fil/commentaires.dart';
 import 'fil/detail.dart';
 import 'fil/partage.dart';
+import 'profil/activite.dart';
 import 'profil/profil_screen.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
@@ -77,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
           3 => const SafeArea(bottom: false, child: MessagesScreen()),
           _ => ProfilScreen(
               onCreer: () => _ouvrir(const CreateScreen(), rafraichir: true),
-              onNotifications: () => _ouvrir(const NotificationsScreen()),
+              onNotifications: () => _ouvrir(const ActiviteScreen()),
               onParametres: () => _ouvrir(const SettingsScreen()),
             ),
         },

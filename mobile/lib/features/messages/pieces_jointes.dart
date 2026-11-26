@@ -27,7 +27,7 @@ class EcranPieceJointe extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (immersif && Theme.of(context).brightness == Brightness.light) {
-      return Theme(data: brainetTheme(Brightness.dark), child: Builder(builder: (_) => _corps(_)));
+      return Theme(data: brainetTheme(Brightness.dark), child: Builder(builder: _corps));
     }
     return _corps(context);
   }

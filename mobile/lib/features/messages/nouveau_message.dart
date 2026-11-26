@@ -47,16 +47,22 @@ class EnTeteRetour extends StatelessWidget {
 
 /// Titre de bloc 15/600.
 class TitreBloc extends StatelessWidget {
-  const TitreBloc(this.texte, {super.key});
+  const TitreBloc(this.texte, {super.key, this.grand = false});
   final String texte;
+
+  /// 20/29 au lieu de 15.
+  final bool grand;
   @override
-  Widget build(BuildContext context) =>
-      Semantics(header: true, child: Text(texte, style: BrainetText.semi15.copyWith(color: BrainetColors.of(context).texte)));
+  Widget build(BuildContext context) => Semantics(
+        header: true,
+        child: Text(texte, style: (grand ? BrainetText.titre20Vide.copyWith(height: 29 / 20) : BrainetText.semi15).copyWith(color: BrainetColors.of(context).texte)),
+      );
 }
 
 /// Champ avec libellé 13/500 au-dessus (76 au total).
 class ChampLibelle extends StatelessWidget {
-  const ChampLibelle({super.key, required this.libelle, required this.texte, this.saisi = false, this.lignes = 1, this.actif = false, this.erreur, this.inactif = false});
+  const ChampLibelle({super.key, required this.libelle, required this.texte, this.saisi = false, this.lignes = 1, this.actif = false, this.erreur, this.inactif = false, this.accessoire});
+  final BrainetIconData? accessoire;
   final String libelle, texte;
   final bool saisi, actif, inactif;
   final int lignes;
@@ -69,7 +75,7 @@ class ChampLibelle extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(libelle, style: BrainetText.medium13.copyWith(color: c.texte)),
       const SizedBox(height: 8),
-      Opacity(opacity: inactif ? 0.55 : 1, child: ChampMessages(texte: texte, saisi: saisi, lignes: lignes, actif: actif, erreur: erreur != null)),
+      Opacity(opacity: inactif ? 0.55 : 1, child: ChampMessages(texte: texte, saisi: saisi, lignes: lignes, actif: actif, erreur: erreur != null, accessoire: accessoire)),
       if (erreur != null) ...[
         const SizedBox(height: 8),
         Text(erreur!, style: BrainetText.apercu12.copyWith(height: 1.5, color: rougeMessages(context))),

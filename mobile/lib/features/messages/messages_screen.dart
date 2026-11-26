@@ -33,9 +33,12 @@ class PastilleNonLus extends StatelessWidget {
 
 /// Champ de recherche 358 × 52 (surface, bord, rayon 12, texte 15).
 class ChampMessages extends StatelessWidget {
-  const ChampMessages({super.key, required this.texte, this.saisi = false, this.actif = false, this.onTap, this.lignes = 1, this.erreur = false});
+  const ChampMessages({super.key, required this.texte, this.saisi = false, this.actif = false, this.onTap, this.lignes = 1, this.erreur = false, this.accessoire});
   final String texte;
   final bool saisi, actif, erreur;
+
+  /// Icône 20 à droite dans une zone de 44 (liste déroulante).
+  final BrainetIconData? accessoire;
   final int lignes;
   final VoidCallback? onTap;
   @override
@@ -48,14 +51,17 @@ class ChampMessages extends StatelessWidget {
         onTap: onTap,
         child: Container(
           height: 52,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.only(left: 16, right: accessoire != null ? 4 : 16),
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: erreur ? BrainetColors.dangerPlein : (actif ? c.texte : c.bordure), width: actif ? 2 : 1),
           ),
           alignment: Alignment.centerLeft,
-          child: Text(texte, maxLines: lignes, overflow: TextOverflow.ellipsis, style: BrainetText.regular15.copyWith(color: saisi ? c.texte : c.texteSecondaire)),
+          child: Row(children: [
+            Expanded(child: Text(texte, maxLines: lignes, overflow: TextOverflow.ellipsis, style: BrainetText.regular15.copyWith(color: saisi ? c.texte : c.texteSecondaire))),
+            if (accessoire != null) SizedBox(width: 44, height: 44, child: Center(child: BrainetIcon(accessoire!, taille: 20, couleur: c.texteSecondaire))),
+          ]),
         ),
       ),
     );

@@ -603,8 +603,103 @@ final Map<(String, String), Widget Function(bool)> inviteMail = {
   ('224-50578', '265-54204'): (_) => _invite(const [_champMail, EncadreInfo('L’invitation n’a pas pu être envoyée. L’adresse saisie est conservée.', erreur: true)], action: 'Réessayer'),
 };
 
+List<Widget> _parametres(bool c, {Widget? bandeau, bool responsable = true}) => [
+      if (bandeau != null) bandeau,
+      const TitreBloc('Informations'),
+      PhotoArrondie(_f('amis120', c), hauteur: 120),
+      const LigneAction('Modifier l’image', BrainetIcons.appareilPhoto),
+      const ChampLibelle(libelle: 'Nom du groupe', texte: 'Amis de Porto'),
+      const ChampLibelle(libelle: 'Description', texte: 'Nos balades et bonnes adresses à Porto.'),
+      const TitreBloc('Permissions'),
+      const ChampLibelle(libelle: 'Qui peut envoyer des messages', texte: 'Tous les membres', accessoire: BrainetIcons.chevronBas),
+      const ChampLibelle(libelle: 'Qui peut ajouter des membres', texte: 'Administrateurs uniquement', accessoire: BrainetIcons.chevronBas),
+      const ChampLibelle(libelle: 'Qui peut modifier les informations', texte: 'Administrateurs uniquement', accessoire: BrainetIcons.chevronBas),
+      const ChampLibelle(libelle: 'Qui peut inviter par e-mail', texte: 'Administrateurs uniquement', accessoire: BrainetIcons.chevronBas),
+      const InfoTexte('Choix : Tous les membres ou Administrateurs uniquement.', petit: true),
+      const TitreBloc('Gestion du groupe'),
+      const LigneAction('Approbation des nouveaux membres', BrainetIcons.chevronDroite, info: 'Désactivée'),
+      const LigneAction('Historique des invitations', BrainetIcons.chevronDroite, info: '2 invitations en attente'),
+      if (responsable) ...const [
+        LigneAction('Transférer la responsabilité', BrainetIcons.echanger, info: 'Responsable uniquement'),
+        LigneAction('Supprimer le groupe', BrainetIcons.poubelle, danger: true),
+      ],
+    ];
+
+EcranPieceJointe _param(List<Widget> e, {String action = 'Enregistrer', bool actif = true, double defilement = 0, Widget? dialogue}) => EcranPieceJointe(
+      titre: 'Paramètres du groupe',
+      sousTitre: 'Amis de Porto',
+      fermer: false,
+      enfants: e,
+      defilement: defilement,
+      dialogue: dialogue,
+      pied: BoutonInverse(action, actif: actif),
+    );
+
+/// Section 51 — Paramètres du groupe.
+final Map<(String, String), Widget Function(bool)> parametresGroupe = {
+  ('224-50618', '265-54110'): (c) => _param(_parametres(c)),
+  ('224-50708', '265-54027'): (c) => _param(_parametres(c, responsable: false)),
+  ('224-50789', '265-53929'): (c) => _param(_parametres(c, bandeau: const EncadreInfo('Vous avez des modifications non enregistrées.'))),
+  ('224-50883', '265-53835'): (c) => _param(_parametres(c), action: 'Chargement…'),
+  ('224-50974', '265-53737'): (c) => _param(_parametres(c, bandeau: const EncadreInfo('Les paramètres du groupe ont été enregistrés.'))),
+  ('224-51068', '265-53639'): (c) => _param(_parametres(c, bandeau: const EncadreInfo('Les paramètres n’ont pas pu être enregistrés. Vos modifications sont conservées.', erreur: true))),
+  ('224-51162', '265-53536'): (c) => _param(_parametres(c), actif: false, dialogue: const DialogueBas(titre: 'Abandonner les modifications ?', texte: 'Les changements non enregistrés seront perdus.', principal: 'Abandonner', danger: true)),
+  ('224-51363', '265-53498'): (_) => const EcranPieceJointe(titre: 'Paramètres du groupe', sousTitre: 'Amis de Porto', fermer: false, enfants: [
+        EncadreInfo('Seuls les administrateurs peuvent modifier les paramètres de ce groupe.'),
+        LigneAction('Nom du groupe', BrainetIcons.cadenas, info: 'Amis de Porto'),
+        LigneAction('Votre rôle', BrainetIcons.profil, info: 'Membre'),
+      ]),
+  ('224-51400', '265-53395'): (c) => _param(_parametres(c), actif: false, dialogue: const DialogueBas(titre: 'Transférer la responsabilité ?', texte: 'Claire Martin deviendra responsable d’Amis de Porto. Vous resterez membre du groupe.', principal: 'Transférer')),
+  ('224-51499', '265-53292'): (c) => _param(_parametres(c), actif: false, dialogue: const DialogueBas(titre: 'Supprimer ce groupe ?', texte: 'Les membres ne pourront plus accéder à ce groupe. Cette action est définitive.', principal: 'Supprimer le groupe', danger: true)),
+  ('278-63835', '278-63904'): (c) => _param(_parametres(c), defilement: 426),
+  ('278-63956', '278-64049'): (c) => _param(_parametres(c), defilement: 861),
+};
+
+List<Widget> _quitter(bool c, List<Widget> fin) => [
+      PhotoArrondie(_f('amis156', c), hauteur: 156),
+      const TitreBloc('Amis de Porto', grand: true),
+      const InfoTexte('Groupe privé · 8 membres'),
+      ...fin,
+    ];
+const _afiMembre = SelecteurPersonne(_afiP, fin: RoleMembre('Membre'));
+const _gestion = [
+  LigneAction('Voir le profil', BrainetIcons.profil),
+  LigneAction('Nommer administrateur', BrainetIcons.bouclierSimple),
+  LigneAction('Retirer du groupe', BrainetIcons.retirerPersonne, danger: true),
+];
+EcranPieceJointe _gest(List<Widget> e, {Widget? pied, Widget? dialogue}) =>
+    EcranPieceJointe(titre: 'Gestion des membres', fermer: false, enfants: e, pied: pied, dialogue: dialogue);
+
+/// Section 52 — Quitter ou retirer.
+final Map<(String, String), Widget Function(bool)> quitterGroupe = {
+  ('224-51598', '265-53258'): (c) => EcranPieceJointe(titre: 'Quitter le groupe', fermer: false, enfants: _quitter(c, const [InfoTexte('Vos autres groupes ne seront pas affectés.')]),
+        dialogue: const DialogueBas(titre: 'Quitter ce groupe ?', texte: 'Vous ne pourrez plus lire ni envoyer de messages, sauf si vous êtes invité de nouveau.', principal: 'Quitter', danger: true)),
+  ('224-51633', '265-53222'): (c) => EcranPieceJointe(titre: 'Quitter le groupe', fermer: false, enfants: _quitter(c, const [
+        EncadreInfo('Transférez d’abord la responsabilité du groupe ou supprimez-le.'),
+        LigneAction('Supprimer le groupe', BrainetIcons.poubelle, danger: true),
+      ]), pied: const BoutonInverse('Transférer la responsabilité')),
+  ('224-51669', '265-53171'): (_) => _gest(const [_afiMembre, ..._gestion]),
+  ('224-51722', '265-53120'): (_) => _gest(const [
+        SelecteurPersonne(_afiP, fin: RoleMembre('Administrateur')),
+        LigneAction('Voir le profil', BrainetIcons.profil),
+        LigneAction('Retirer le rôle d’administrateur', BrainetIcons.bouclierSimple),
+        LigneAction('Retirer du groupe', BrainetIcons.retirerPersonne, danger: true),
+      ]),
+  ('224-51775', '265-53060'): (_) => _gest(const [_afiMembre, ..._gestion], dialogue: const DialogueBas(titre: 'Retirer @afi.cree du groupe ?', texte: 'Cette personne perdra l’accès aux nouveaux messages du groupe.', principal: 'Retirer', danger: true)),
+  ('224-51912', '265-53031'): (_) => _gest(const [EncadreInfo('Afi a été retirée du groupe.'), InfoTexte('7 membres · Amis de Porto')], pied: const BoutonInverse('Retour aux membres')),
+  ('224-51942', '265-52973'): (_) => _gest(const [_afiMembre, EncadreInfo('Afi n’a pas pu être retirée du groupe. Son accès est inchangé.', erreur: true), ..._gestion], pied: const BoutonInverse('Réessayer')),
+  ('224-52002', '265-52944'): (c) => EcranPieceJointe(titre: 'Quitter le groupe', fermer: false, enfants: _quitter(c, const [Progression(libelle: 'Départ du groupe…', valeur: 198 / 358, pourcentage: 62)])),
+  ('224-52032', '265-52904'): (_) => const EcranPieceJointe(titre: 'Groupes privés', fermer: false, enfants: [
+        EncadreInfo('Vous avez quitté Amis de Porto.'),
+        LigneAction('Carnets partagés', BrainetIcons.chevronDroite, info: 'Inès : Mon dernier croquis · 5 membres'),
+        LigneAction('Balades du dimanche', BrainetIcons.chevronDroite, info: 'Vous : On se retrouve au pont ? · 6 membres'),
+      ], pied: BoutonContour('Créer un groupe')),
+  ('224-52071', '265-52873'): (c) => EcranPieceJointe(titre: 'Quitter le groupe', fermer: false, enfants: _quitter(c, const [EncadreInfo('Vous n’avez pas pu quitter le groupe. Vous en êtes toujours membre.', erreur: true)]),
+        pied: const BoutonInverse('Réessayer')),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ...ajoutMembres.keys, ...inviteMail.keys, ('224-46955', '265-57109')};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ...ajoutMembres.keys, ...inviteMail.keys, ...parametresGroupe.keys, ...quitterGroupe.keys, ('224-46955', '265-57109')};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -613,7 +708,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe, ...ajoutMembres, ...inviteMail}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe, ...ajoutMembres, ...inviteMail, ...parametresGroupe, ...quitterGroupe}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

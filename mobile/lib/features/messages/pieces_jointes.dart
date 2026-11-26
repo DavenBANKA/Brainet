@@ -9,7 +9,13 @@ import 'nouveau_message.dart';
 
 /// Écran plein de préparation : en-tête retour + fermer, contenu, pied fixe.
 class EcranPieceJointe extends StatelessWidget {
-  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer, this.sousTitre, this.immersif = false});
+  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer, this.sousTitre, this.immersif = false, this.fermer = true, this.dialogue});
+
+  /// Bouton de fermeture dans l'en-tête.
+  final bool fermer;
+
+  /// Dialogue bas affiché sous voile.
+  final Widget? dialogue;
   final String titre;
 
   /// Visionneuse : toujours en thème sombre.
@@ -28,15 +34,16 @@ class EcranPieceJointe extends StatelessWidget {
 
   Widget _corps(BuildContext context) {
     final c = BrainetColors.of(context);
-    return ColoredBox(
+    final haut = MediaQuery.paddingOf(context).top;
+    final page = ColoredBox(
       color: c.fond,
       child: Column(children: [
-        SizedBox(height: MediaQuery.paddingOf(context).top),
+        SizedBox(height: haut),
         EnTeteRetour(
           titre,
           sousTitre: sousTitre,
           onRetour: onRetour,
-          action: Padding(padding: const EdgeInsets.only(right: 8), child: BoutonIcone(BrainetIcons.fermer, libelle: 'Fermer', onTap: onFermer)),
+          action: fermer ? Padding(padding: const EdgeInsets.only(right: 8), child: BoutonIcone(BrainetIcons.fermer, libelle: 'Fermer', onTap: onFermer)) : null,
         ),
         Expanded(
           child: ListView(
@@ -48,6 +55,12 @@ class EcranPieceJointe extends StatelessWidget {
         if (pied != null) BarreActions(child: pied!),
       ]),
     );
+    if (dialogue == null) return page;
+    return Stack(children: [
+      page,
+      Positioned(top: haut + 64, left: 0, right: 0, bottom: 0, child: const ColoredBox(color: BrainetColors.voile)),
+      Positioned(left: 0, right: 0, bottom: 0, child: dialogue!),
+    ]);
   }
 }
 

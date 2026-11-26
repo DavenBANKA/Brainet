@@ -302,8 +302,38 @@ final Map<(String, String), Widget Function(bool)> medias = {
       ]),
 };
 
+const _leoMembre = SelecteurPersonne(
+  PersonneVue(id: 'leo', nom: 'Léo Dubois', pseudo: '@leo.vagabond', initiales: 'LD', mention: 'Conversation privée'),
+  fin: BoutonIcone(BrainetIcons.options, libelle: 'Options du membre'),
+);
+
+List<Widget> _menuConv({bool muet = false, bool bloque = false}) => [
+      _leoMembre,
+      const LigneAction('Voir le profil', BrainetIcons.profil),
+      const LigneAction('Rechercher dans la conversation', BrainetIcons.recherche),
+      muet ? const LigneAction('Réactiver les notifications', BrainetIcons.cloche) : const LigneAction('Mettre en sourdine', BrainetIcons.clocheBarree),
+      const LigneAction('Médias, liens et documents', BrainetIcons.images),
+      bloque ? const LigneAction('Débloquer @leo.vagabond', BrainetIcons.bouclierBarre) : const LigneAction('Bloquer @leo.vagabond', BrainetIcons.bouclierBarre, danger: true),
+      const LigneAction('Supprimer la conversation', BrainetIcons.poubelle, danger: true),
+    ];
+
+EcranPieceJointe _conv(List<Widget> enfants, {Widget? dialogue}) => EcranPieceJointe(titre: 'Conversation', fermer: false, enfants: enfants, dialogue: dialogue);
+
+/// Section 44 — Menu conversation.
+final Map<(String, String), Widget Function(bool)> menuConv = {
+  ('224-46104', '265-57776'): (_) => _conv(_menuConv()),
+  ('224-46168', '265-57711'): (_) => _conv(_menuConv(muet: true)),
+  ('224-46328', '265-57646'): (_) => _conv(_menuConv(bloque: true)),
+  ('224-46392', '265-57572'): (_) => _conv(_menuConv(), dialogue: const DialogueBas(titre: 'Bloquer @leo.vagabond ?', texte: 'Cette personne ne pourra plus vous contacter directement.', principal: 'Bloquer', danger: true)),
+  ('224-46465', '265-57498'): (_) => _conv(_menuConv(bloque: true), dialogue: const DialogueBas(titre: 'Débloquer @leo.vagabond ?', texte: 'Cette personne pourra de nouveau vous envoyer des messages selon vos paramètres.', principal: 'Débloquer')),
+  ('224-46538', '265-57424'): (_) => _conv(_menuConv(), dialogue: const DialogueBas(titre: 'Supprimer cette conversation ?', texte: 'Elle sera supprimée de votre liste. Cette action ne supprime pas nécessairement les messages chez l’autre personne.', principal: 'Supprimer', danger: true)),
+  ('224-46611', '265-57383'): (_) => _conv(const [_leoMembre, Progression(libelle: 'Suppression de la conversation…', valeur: 198 / 358, pourcentage: 62), InfoTexte('Veuillez patienter.')]),
+  ('224-46657', '265-57342'): (_) => _conv(const [_leoMembre, EncadreInfo('La conversation a été supprimée de votre liste.'), BoutonInverse('Retour aux conversations')]),
+  ('224-46703', '265-57301'): (_) => _conv(const [_leoMembre, EncadreInfo('La conversation n’a pas pu être supprimée. Elle reste dans votre liste.', erreur: true), BoutonInverse('Réessayer')]),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -312,7 +342,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

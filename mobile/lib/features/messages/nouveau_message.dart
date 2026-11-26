@@ -108,9 +108,12 @@ class BoutonInverse extends StatelessWidget {
 
 /// « Sélecteur personne » : 76, avatar 40, nom 14/20, pseudo · mention, choix 22.
 class SelecteurPersonne extends StatelessWidget {
-  const SelecteurPersonne(this.p, {super.key, this.choisi = false, this.onTap});
+  const SelecteurPersonne(this.p, {super.key, this.choisi = false, this.onTap, this.fin});
   final PersonneVue p;
   final bool choisi;
+
+  /// Remplace le rond de sélection (bouton d'options, etc.).
+  final Widget? fin;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
@@ -140,7 +143,7 @@ class SelecteurPersonne extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 8),
-            SizedBox(
+            fin ?? SizedBox(
               width: 44,
               height: 44,
               child: Center(

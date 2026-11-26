@@ -7,3 +7,4 @@
 - 42 Annulation confirmée (224:44743 ; clair 265:58575) : même dialogue 358 px calé à gauche.
 - 44 Bloquer / Débloquer / Supprimer (224:46392, 224:46465, 224:46538 et clairs) : dialogues 358 px calés à gauche.
 - 51 Abandonner / Transfert / Suppression, 52 Quitter / Retrait (224:51162, 224:51400, 224:51499, 224:51598, 224:51775 et clairs) : dialogues 358 px calés à gauche.
+- 58 Archiver, 59 Quitter (224:57470, 224:57679, 224:57715 et clairs) : dialogues 358 px calés à gauche.

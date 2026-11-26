@@ -652,7 +652,7 @@ final Map<(String, String), Widget Function(bool)> parametresGroupe = {
   ('224-51400', '265-53395'): (c) => _param(_parametres(c), actif: false, dialogue: const DialogueBas(titre: 'Transférer la responsabilité ?', texte: 'Claire Martin deviendra responsable d’Amis de Porto. Vous resterez membre du groupe.', principal: 'Transférer')),
   ('224-51499', '265-53292'): (c) => _param(_parametres(c), actif: false, dialogue: const DialogueBas(titre: 'Supprimer ce groupe ?', texte: 'Les membres ne pourront plus accéder à ce groupe. Cette action est définitive.', principal: 'Supprimer le groupe', danger: true)),
   ('278-63835', '278-63904'): (c) => _param(_parametres(c), defilement: 426),
-  ('278-63956', '278-64049'): (c) => _param(_parametres(c), defilement: 861),
+  ('278-63956', '278-64049'): (c) => _param([..._parametres(c), const SizedBox(height: 260)], defilement: 861),
 };
 
 List<Widget> _quitter(bool c, List<Widget> fin) => [

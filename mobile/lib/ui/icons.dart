@@ -425,6 +425,10 @@ abstract final class BrainetIcons {
   static const retirerPersonne = BrainetIconData(['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', 'M22 11h-6']);
   /// lucide « arrow-right-left »
   static const echanger = BrainetIconData(['m16 3 4 4-4 4', 'M20 7H4', 'm8 21-4-4 4-4', 'M4 17h16']);
+  /// lucide « newspaper »
+  static const journal = BrainetIconData(['M15 18h-5', 'M18 14h-8', 'M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2', 'M10 6h8v4h-8V6z']);
+  /// lucide « grip-vertical »
+  static const poignee = BrainetIconData(['M10 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', 'M10 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', 'M10 19a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', 'M16 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', 'M16 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', 'M16 19a1 1 0 1 1-2 0 1 1 0 0 1 2 0z']);
   /// lucide « compass »
   static const boussole = BrainetIconData(['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z', 'm16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z']);
   /// lucide « square-pen »

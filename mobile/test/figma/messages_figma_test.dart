@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/messages/communautes.dart';
 import 'package:brainet_app/features/messages/conversation.dart';
 import 'package:brainet_app/features/messages/groupes.dart';
 import 'package:brainet_app/features/messages/messages_screen.dart';
@@ -698,8 +699,93 @@ final Map<(String, String), Widget Function(bool)> quitterGroupe = {
         pied: const BoutonInverse('Réessayer')),
 };
 
+CommunauteVue _photographes(bool c, {String type = 'Membre', String action = 'Voir'}) => CommunauteVue(
+      nom: 'Photographes de Porto', type: type, description: 'Partager un regard, une lumière et des adresses à photographier.', membres: 'Photographie · 1 248 membres', avatar: _f('commu1', c), action: action);
+CommunauteVue _createurs(bool c, {String type = 'Membre', String action = 'Voir'}) => CommunauteVue(
+      nom: 'Créateurs du Douro', type: type, description: 'Ateliers, idées et rencontres pour créer ensemble au bord du Douro.', membres: 'Création · 386 membres', avatar: _f('commu2', c), action: action);
+
+/// Section 53 — Communautés.
+final Map<(String, String), Widget Function(bool)> communautes = {
+  ('224-52103', '265-52802'): (c) => CommunautesScreen(communautes: [_photographes(c), _createurs(c)]),
+  ('224-52196', '265-52731'): (c) => CommunautesScreen(onglet: 1, communautes: [_photographes(c, type: 'Publique', action: 'Rejoindre'), _createurs(c, type: 'Publique', action: 'Rejoindre')]),
+  ('224-52289', '265-52623'): (c) => CommunautesScreen(recherche: 'Porto', rechercheActive: true, communautes: [_photographes(c)], clavier: Image(image: _f('clavierCommu', c), width: 390, height: 276)),
+  ('224-53283', '265-52565'): (_) => const CommunautesScreen(etat: EtatCommunautes.aucunResultat, recherche: 'Marina'),
+  ('224-53362', '265-52485'): (c) => CommunautesScreen(etat: EtatCommunautes.aucune, decouvrir: [_photographes(c, type: 'Publique', action: 'Rejoindre'), _createurs(c, type: 'Publique', action: 'Rejoindre')]),
+  ('224-53463', '265-52406'): (_) => const CommunautesScreen(etat: EtatCommunautes.chargement),
+  ('224-53564', '265-52348'): (_) => const CommunautesScreen(etat: EtatCommunautes.erreur),
+  ('224-53644', '265-52281'): (c) => CommunautesScreen(
+        onglets: const ['Mes communautés', 'Découvrir', 'Invitations'],
+        onglet: 2,
+        bandeau: const EncadreInfo('Vous avez reçu une invitation à rejoindre Créateurs du Douro.'),
+        communautes: [_createurs(c, type: 'Invitation reçue')],
+      ),
+};
+
+List<Widget> _identite(bool c, {String? erreurNom, String? erreurId}) => [
+      PhotoArrondie(_f('fabrique120', c), hauteur: 120),
+      const LigneAction('Modifier l’image', BrainetIcons.appareilPhoto, info: 'Image et couverture'),
+      ChampLibelle(libelle: 'Nom de la communauté', texte: 'La Fabrique des idées', erreur: erreurNom),
+      ChampLibelle(libelle: 'Identifiant unique', texte: '@la.fabrique.des.idees', erreur: erreurId),
+      const ChampLibelle(libelle: 'Description', texte: 'Un lieu pour partager nos essais, nos inspirations et nos projets du week-end.', lignes: 2),
+      const ChampLibelle(libelle: 'Catégorie', texte: 'Création', accessoire: BrainetIcons.chevronBas),
+    ];
+EcranPieceJointe _creerCommu(String etape, List<Widget> e, {String action = 'Suivant', bool actif = true}) => EcranPieceJointe(
+      titre: 'Créer une communauté',
+      fermer: false,
+      enfants: [InfoTexte(etape, petit: true), ...e],
+      pied: BoutonInverse(action, actif: actif),
+    );
+const _etape1 = 'Étape 1 sur 4 · Identité';
+
+/// Section 54 — Créer une communauté.
+final Map<(String, String), Widget Function(bool)> creerCommu = {
+  ('224-53733', '265-52230'): (c) => _creerCommu(_etape1, _identite(c)),
+  ('224-53784', '265-52188'): (_) => _creerCommu('Étape 2 sur 4 · Visibilité', const [
+        TitreBloc('Qui peut rejoindre ?'),
+        LigneAction('Publique', BrainetIcons.cercleCoche, info: 'Visible à tous. Tout le monde peut la rejoindre.'),
+        LigneAction('Sur demande', BrainetIcons.cercle, info: 'Visible à tous. L’adhésion doit être approuvée.'),
+        EncadreInfo('Vous pourrez modifier ce choix dans les paramètres de la communauté.'),
+      ]),
+  ('224-53825', '265-52127'): (_) => _creerCommu('Étape 3 sur 4 · Règles', const [
+        TitreBloc('Un cadre pour créer ensemble'),
+        Column(children: [
+          CarteRegle(titre: 'Respecter chaque regard', description: 'Échangez avec bienveillance, sans attaques personnelles.', edition: true),
+          SizedBox(height: 12),
+          CarteRegle(titre: 'Partager vos propres créations', description: 'Créditez les sources et respectez les droits des auteurs.', edition: true),
+        ]),
+        BoutonContour('Ajouter une règle'),
+      ]),
+  ('224-53925', '265-52079'): (c) => _creerCommu('Étape 4 sur 4 · Revue', [
+        PhotoArrondie(_f('fabrique156', c), hauteur: 156),
+        const TitreBloc('La Fabrique des idées'),
+        const InfoTexte('@la.fabrique.des.idees · Création'),
+        const InfoTexte('Un lieu pour partager nos essais, nos inspirations et nos projets du week-end.', fort: true),
+        const LigneAction('Visibilité', BrainetIcons.globe, info: 'Publique'),
+        const LigneAction('Responsable', BrainetIcons.bouclierSimple, info: 'Camille Martin'),
+        const Column(children: [
+          CarteRegle(titre: 'Respecter chaque regard', description: 'Échangez avec bienveillance, sans attaques personnelles.'),
+          SizedBox(height: 12),
+          CarteRegle(titre: 'Partager vos propres créations', description: 'Créditez les sources et respectez les droits des auteurs.'),
+        ]),
+      ], action: 'Créer la communauté'),
+  ('224-53972', '265-52027'): (c) => _creerCommu(_etape1, _identite(c, erreurNom: 'Vérifiez le nom de la communauté.'), actif: false),
+  ('224-54027', '265-51975'): (c) => _creerCommu(_etape1, _identite(c, erreurId: 'Cet identifiant n’est pas disponible. Choisissez-en un autre.'), actif: false),
+  ('224-54082', '265-51919'): (c) => _creerCommu(_etape1, [const Progression(libelle: 'Création de votre communauté…', valeur: 198 / 358, pourcentage: 62), ..._identite(c)], action: 'Chargement…'),
+  ('224-54139', '265-51873'): (c) => EcranPieceJointe(titre: 'Communauté créée', fermer: false, enfants: [
+        PhotoArrondie(_f('fabrique156', c), hauteur: 156),
+        const TitreBloc('La Fabrique des idées'),
+        const EncadreInfo('Votre communauté a été créée. Vous en êtes responsable.'),
+        const InfoTexte('@la.fabrique.des.idees · Création · 1 membre'),
+        const SelecteurPersonne(PersonneVue(id: 'cm', nom: 'Camille Martin', pseudo: '@camille.martin', initiales: 'CM'), fin: RoleMembre('Responsable')),
+      ], pied: const BoutonInverse('Ouvrir la communauté')),
+  ('224-54190', '265-51805'): (c) => _creerCommu(_etape1, [
+        const EncadreInfo('La communauté n’a pas pu être créée. Vos informations et vos règles sont conservées.', erreur: true),
+        ..._identite(c),
+      ], action: 'Créer la communauté'),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ...ajoutMembres.keys, ...inviteMail.keys, ...parametresGroupe.keys, ...quitterGroupe.keys, ('224-46955', '265-57109')};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ...ajoutMembres.keys, ...inviteMail.keys, ...parametresGroupe.keys, ...quitterGroupe.keys, ...creerCommu.keys, ('224-52289', '265-52623'), ('224-46955', '265-57109')};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -708,7 +794,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe, ...ajoutMembres, ...inviteMail, ...parametresGroupe, ...quitterGroupe}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe, ...ajoutMembres, ...inviteMail, ...parametresGroupe, ...quitterGroupe, ...communautes, ...creerCommu}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

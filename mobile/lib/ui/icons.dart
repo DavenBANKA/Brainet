@@ -437,6 +437,8 @@ abstract final class BrainetIcons {
   static const cadenasSimple = BrainetIconData(['M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', 'M7 11V7a5 5 0 0 1 10 0v4']);
   /// lucide « music-2 »
   static const musique = BrainetIconData(['M14 18a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', 'M12 18V2l7 4']);
+  /// lucide « chart-no-axes-column »
+  static const statistiques = BrainetIconData(['M5 21v-6', 'M12 21V3', 'M19 21V9']);
   /// lucide « compass »
   static const boussole = BrainetIconData(['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z', 'm16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z']);
   /// lucide « square-pen »

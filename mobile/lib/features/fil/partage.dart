@@ -40,6 +40,7 @@ DestinataireVue? destinataireDepuisApi(Object? brut, String Function(String) abs
 class PanneauPartage extends StatefulWidget {
   const PanneauPartage({
     super.key,
+    this.opaciteVoile = 0.65,
     required this.postId,
     this.titrePublication = '',
     this.recents,
@@ -50,6 +51,8 @@ class PanneauPartage extends StatefulWidget {
     this.etat = EtatPartage.saisie,
     this.accesLimite = false,
   });
+  /// Opacité du voile (Reels : 55 %).
+  final double opaciteVoile;
   final String postId;
   final String titrePublication;
   /// Captures : destinataires imposés (sinon conversations récentes du serveur).
@@ -212,7 +215,7 @@ class _PanneauPartageState extends State<PanneauPartage> {
     return Stack(children: [
       Positioned.fill(
         top: mq.padding.top,
-        child: GestureDetector(onTap: () => Navigator.maybePop(context), child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.65))),
+        child: GestureDetector(onTap: () => Navigator.maybePop(context), child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: widget.opaciteVoile))),
       ),
       Positioned(
         left: 0,

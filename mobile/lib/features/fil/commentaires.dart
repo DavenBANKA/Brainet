@@ -82,6 +82,7 @@ enum EtatCommentaires { charge, chargement, vide, erreur }
 class PanneauCommentaires extends StatefulWidget {
   const PanneauCommentaires({
     super.key,
+    this.opaciteVoile = 0.65,
     required this.postId,
     this.total,
     this.commentaires,
@@ -95,6 +96,8 @@ class PanneauCommentaires extends StatefulWidget {
     this.parent,
     this.repondreA,
   });
+  /// Opacité du voile (Reels : 55 %).
+  final double opaciteVoile;
   final String postId;
   final int? total;
   /// Captures : liste et état imposés (pas d'appel serveur).
@@ -251,7 +254,7 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
         top: mq.padding.top,
         child: GestureDetector(
           onTap: () => Navigator.maybePop(context),
-          child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.65)),
+          child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: widget.opaciteVoile)),
         ),
       ),
       Positioned(

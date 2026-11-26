@@ -129,15 +129,22 @@ class ActionReel extends StatelessWidget {
           ]),
         ),
       ),
+      ),
     );
   }
 }
 
 /// Lecteur Reels : couverture, dégradés de lisibilité, auteur, légende, actions.
 class LecteurReel extends StatelessWidget {
-  const LecteurReel({super.key, required this.r, this.pause = false, this.developpe = false, this.mien = false});
+  const LecteurReel({super.key, required this.r, this.pause = false, this.developpe = false, this.mien = false, this.tampon = false, this.actionsAttenuees = false});
   final ReelVue r;
   final bool pause, developpe, mien;
+
+  /// Mise en mémoire tampon : indicateur de chargement au centre.
+  final bool tampon;
+
+  /// Hors connexion : actions à 38 %.
+  final bool actionsAttenuees;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -177,6 +184,7 @@ class LecteurReel extends StatelessWidget {
             ),
           ),
         ),
+        if (tampon) const Positioned(left: 179, top: 222, child: SizedBox.square(dimension: 32, child: _Roue())),
         if (pause)
           Positioned(
             left: 171,
@@ -251,7 +259,7 @@ class LecteurReel extends StatelessWidget {
           left: 298,
           top: 160,
           width: 80,
-          child: Column(children: [
+          child: Opacity(opacity: actionsAttenuees ? 0.38 : 1, child: Column(children: [
             SizedBox(
               width: 44,
               height: 44,
@@ -283,7 +291,7 @@ class LecteurReel extends StatelessWidget {
             ActionReel(r.enregistre ? picFavoriActif : picFavori, libelle: 'Enregistrer', hauteur: 44),
             const SizedBox(height: 4),
             Touche(libelle: 'Options du Reel', child: BrainetIcon(BrainetIcons.options, taille: 24, couleur: c.texte)).alignerAGauche(18),
-          ]),
+          ])),
         ),
       ]),
     );
@@ -319,10 +327,13 @@ class ConfirmationReel extends StatelessWidget {
 
 /// Écran Reels : force le thème sombre ; [surcouche] garde le thème de l'appelant.
 class ReelsScreen extends StatelessWidget {
-  const ReelsScreen({super.key, required this.lecteur, this.son = false, this.toast, this.surcouche, this.themeSurcouche});
+  const ReelsScreen({super.key, required this.lecteur, this.son = false, this.toast, this.surcouche, this.themeSurcouche, this.bannieres = const []});
   final Widget lecteur;
   final bool son;
   final Widget? toast, surcouche;
+
+  /// Bannières empilées à partir de y = 156 (écart 33).
+  final List<Widget> bannieres;
 
   /// Thème des toasts et dialogues (celui de l'application).
   final ThemeData? themeSurcouche;
@@ -344,6 +355,13 @@ class ReelsScreen extends StatelessWidget {
         ),
       ),
       if (toast != null) Positioned(left: 16, right: 16, top: haut + 106, child: Theme(data: theme, child: toast!)),
+      if (bannieres.isNotEmpty)
+        Positioned(
+          left: 16,
+          right: 16,
+          top: haut + 112,
+          child: Theme(data: theme, child: Column(children: [for (var i = 0; i < bannieres.length; i++) ...[if (i > 0) const SizedBox(height: 33), bannieres[i]]])),
+        ),
       if (surcouche != null) Positioned.fill(child: Theme(data: theme, child: surcouche!)),
     ]);
   }
@@ -356,10 +374,14 @@ class DialogueReel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
-    return ColoredBox(
+    return Material(
+      type: MaterialType.transparency,
+      child: ColoredBox(
       color: BrainetColors.mediaNoir.withValues(alpha: 0.55),
-      child: Center(
+      child: Align(
+        alignment: Alignment.topCenter,
         child: Container(
+          margin: const EdgeInsets.only(top: 248),
           width: 342,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
@@ -392,6 +414,106 @@ class DialogueReel extends StatelessWidget {
           ]),
         ),
       ),
+      ),
+    );
+  }
+}
+
+class _Roue extends StatelessWidget {
+  const _Roue();
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: 'Chargement',
+        child: Align(alignment: Alignment.topLeft, child: BrainetIcon(BrainetIcons.chargement, taille: 28, couleur: BrainetColors.of(context).texte)),
+      );
+}
+
+/// Chargement initial : roue + squelette atténué.
+class ChargementReel extends StatelessWidget {
+  const ChargementReel({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    Widget barre(double l, double h, double r) => Container(width: l, height: h, decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(r)));
+    return ColoredBox(
+      color: BrainetColors.mediaNoir,
+      child: Stack(children: [
+        const Positioned(left: 179, top: 222, child: SizedBox.square(dimension: 32, child: _Roue())),
+        Positioned(
+          left: 16,
+          top: 494,
+          width: 358,
+          child: Opacity(
+            opacity: 0.45,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              barre(40, 40, 20),
+              const SizedBox(width: 14),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [barre(118, 10, 3), const SizedBox(height: 12), barre(200, 10, 3)]),
+              const Spacer(),
+              Column(children: [barre(24, 24, 12), const SizedBox(height: 12), barre(24, 24, 12), const SizedBox(height: 12), barre(24, 24, 12)]),
+              const SizedBox(width: 36),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// État plein lecteur : icône 36, titre 22, texte 14, actions 48.
+class EtatReel extends StatelessWidget {
+  const EtatReel({super.key, required this.icone, required this.titre, this.texte, this.principal, this.secondaire});
+  final BrainetIconData icone;
+  final String titre;
+  final String? texte, principal, secondaire;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    Widget bouton(String t, bool plein) => Semantics(
+          button: true,
+          child: Container(
+            height: 48,
+            decoration: BoxDecoration(color: plein ? c.actionFond : c.surface, borderRadius: BorderRadius.circular(12)),
+            foregroundDecoration: plein ? null : BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: c.bordure)),
+            alignment: Alignment.center,
+            child: Text(t, style: BrainetText.semi15.copyWith(color: plein ? c.actionTexte : c.texte)),
+          ),
+        );
+    return ColoredBox(
+      color: BrainetColors.mediaNoir,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(28, 136, 28, 0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(child: BrainetIcon(icone, taille: 36, couleur: c.texte)),
+          const SizedBox(height: 20),
+          Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, style: BrainetText.titre22.copyWith(height: 31.9 / 22, color: c.texte))),
+          if (texte != null) ...[
+            const SizedBox(height: 20),
+            Text(texte!, textAlign: TextAlign.center, style: BrainetText.regular13.copyWith(fontSize: 14, height: 1.45, color: c.texteSecondaire)),
+          ],
+          if (principal != null) ...[const SizedBox(height: 32), bouton(principal!, true)],
+          if (secondaire != null) ...[const SizedBox(height: 12), bouton(secondaire!, false)],
+        ]),
+      ),
+    );
+  }
+}
+
+/// Bannière (surface, rayon 8) : icône facultative + texte 13.
+class BanniereReel extends StatelessWidget {
+  const BanniereReel(this.texte, {super.key, this.icone});
+  final String texte;
+  final BrainetIconData? icone;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      padding: EdgeInsets.fromLTRB(icone == null ? 14 : 12, icone == null ? 14 : 12, 12, icone == null ? 14 : 12),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+      child: Row(children: [
+        if (icone != null) ...[BrainetIcon(icone!, taille: 18, couleur: c.texte), const SizedBox(width: 8)],
+        Expanded(child: Text(texte, style: BrainetText.regular13h189.copyWith(color: c.texte))),
+      ]),
     );
   }
 }

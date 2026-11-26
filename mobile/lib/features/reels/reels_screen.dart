@@ -129,7 +129,6 @@ class ActionReel extends StatelessWidget {
           ]),
         ),
       ),
-      ),
     );
   }
 }

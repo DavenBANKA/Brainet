@@ -45,18 +45,28 @@ class EnTeteRetour extends StatelessWidget {
   }
 }
 
+/// Titre de bloc 15/600.
+class TitreBloc extends StatelessWidget {
+  const TitreBloc(this.texte, {super.key});
+  final String texte;
+  @override
+  Widget build(BuildContext context) =>
+      Semantics(header: true, child: Text(texte, style: BrainetText.semi15.copyWith(color: BrainetColors.of(context).texte)));
+}
+
 /// Champ avec libellé 13/500 au-dessus (76 au total).
 class ChampLibelle extends StatelessWidget {
-  const ChampLibelle({super.key, required this.libelle, required this.texte, this.saisi = false});
+  const ChampLibelle({super.key, required this.libelle, required this.texte, this.saisi = false, this.lignes = 1});
   final String libelle, texte;
   final bool saisi;
+  final int lignes;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(libelle, style: BrainetText.medium13.copyWith(color: c.texte)),
       const SizedBox(height: 8),
-      ChampMessages(texte: texte, saisi: saisi),
+      ChampMessages(texte: texte, saisi: saisi, lignes: lignes),
     ]);
   }
 }
@@ -84,17 +94,21 @@ class EncadreInfo extends StatelessWidget {
 
 /// Bouton plein 48 (fond inversé).
 class BoutonInverse extends StatelessWidget {
-  const BoutonInverse(this.libelle, {super.key, this.onTap, this.hauteur = 48});
+  const BoutonInverse(this.libelle, {super.key, this.onTap, this.hauteur = 48, this.actif = true});
   final String libelle;
   final VoidCallback? onTap;
   final double hauteur;
+
+  /// Inactif : opacité 40 %, sans action.
+  final bool actif;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
-    return Semantics(
+    final bouton = Semantics(
       button: true,
+      enabled: actif,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: actif ? onTap : null,
         child: Container(
           height: hauteur,
           decoration: BoxDecoration(color: c.actionFond, borderRadius: BorderRadius.circular(12)),
@@ -103,6 +117,7 @@ class BoutonInverse extends StatelessWidget {
         ),
       ),
     );
+    return actif ? bouton : Opacity(opacity: 0.4, child: bouton);
   }
 }
 

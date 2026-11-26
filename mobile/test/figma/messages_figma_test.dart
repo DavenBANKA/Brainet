@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/messages/conversation.dart';
+import 'package:brainet_app/features/messages/groupes.dart';
 import 'package:brainet_app/features/messages/messages_screen.dart';
 import 'package:brainet_app/features/messages/nouveau_message.dart';
 import 'package:brainet_app/features/messages/pieces_jointes.dart';
@@ -332,8 +333,89 @@ final Map<(String, String), Widget Function(bool)> menuConv = {
   ('224-46703', '265-57301'): (_) => _conv(const [_leoMembre, EncadreInfo('La conversation n’a pas pu être supprimée. Elle reste dans votre liste.', erreur: true), BoutonInverse('Réessayer')]),
 };
 
+List<GroupeVue> _groupes(bool c) => [
+      GroupeVue(nom: 'Amis de Porto', apercu: 'Claire : J’ai trouvé un joli café.', membres: '8 membres', heure: '14:32', image: _f('groupe1', c), nonLus: 4),
+      GroupeVue(nom: 'Carnets partagés', apercu: 'Inès : Mon dernier croquis 🌿', membres: '5 membres', heure: '12:18', image: _f('groupe2', c)),
+      GroupeVue(nom: 'Balades du dimanche', apercu: 'Vous : On se retrouve au pont ?', membres: '6 membres', heure: 'Hier', image: _f('groupe3', c), sourdine: true),
+      GroupeVue(nom: 'Atelier céramique', apercu: 'Marion : Merci pour cet après-midi !', membres: '4 membres', heure: 'Ven.', image: _f('groupe4', c)),
+    ];
+
+/// Section 45 — Groupes privés.
+final Map<(String, String), Widget Function(bool)> groupes = {
+  ('224-46749', '265-57215'): (c) => GroupesScreen(groupes: _groupes(c)),
+  ('224-46955', '265-57109'): (c) => GroupesScreen(groupes: _groupes(c).take(1).toList(), recherche: 'Porto', rechercheActive: true, clavier: Image(image: _f('clavierGroupe', c), width: 390, height: 276)),
+  ('224-47064', '265-57054'): (_) => const GroupesScreen(etat: EtatGroupes.aucunResultat, recherche: 'Marina'),
+  ('224-47140', '265-56997'): (_) => const GroupesScreen(etat: EtatGroupes.vide),
+  ('224-47218', '265-56921'): (_) => const GroupesScreen(etat: EtatGroupes.chargement),
+  ('224-47316', '265-56866'): (_) => const GroupesScreen(etat: EtatGroupes.erreur),
+};
+
+const _afiP = PersonneVue(id: 'afi', nom: 'Afi', pseudo: '@afi.cree', initiales: 'AF');
+const _koffiP = PersonneVue(id: 'koffi', nom: 'Koffi', pseudo: '@koffi.photo', initiales: 'KO');
+const _amaP = PersonneVue(id: 'ama', nom: 'Ama', pseudo: '@ama.cree', initiales: 'AM');
+const _trio = [_afiP, _koffiP, _amaP];
+const _champPersonne = ChampLibelle(libelle: 'Rechercher une personne', texte: 'Nom ou pseudo');
+const _selection = [PucesPersonnes(_trio), InfoTexte('3 personnes sélectionnées · 4 membres avec vous')];
+List<Widget> _suivisChoisis(bool choisis) => [
+      const TitreBloc('Comptes suivis'),
+      Column(children: [
+        for (final (i, p) in _trio.indexed) ...[if (i > 0) const SizedBox(height: 16), SelecteurPersonne(p, choisi: choisis)],
+      ]),
+    ];
+EcranPieceJointe _membres(List<Widget> e, {bool actif = true, String action = 'Créer le groupe'}) => EcranPieceJointe(
+      titre: 'Ajouter des membres',
+      sousTitre: 'Créateurs du week-end',
+      fermer: false,
+      enfants: e,
+      pied: BoutonInverse(action, actif: actif),
+    );
+
+/// Section 46 — Créer un groupe.
+final Map<(String, String), Widget Function(bool)> creerGroupe = {
+  ('224-47393', '265-56825'): (c) => EcranPieceJointe(titre: 'Créer un groupe', sousTitre: 'Créateurs du week-end', fermer: false, enfants: [
+        PhotoArrondie(_f('groupe156', c), hauteur: 156),
+        const LigneAction('Modifier l’image', BrainetIcons.appareilPhoto, info: 'Facultatif'),
+        const ChampLibelle(libelle: 'Nom du groupe', texte: 'Créateurs du week-end'),
+        const ChampLibelle(libelle: 'Description (facultatif)', texte: 'Des idées et des ateliers pour nos week-ends.', lignes: 2),
+        const InfoTexte('Vous serez responsable du groupe.'),
+      ], pied: const BoutonInverse('Suivant')),
+  ('224-47434', '265-56739'): (_) => _membres([_champPersonne, ..._selection, ..._suivisChoisis(true)]),
+  ('224-47533', '265-56669'): (_) => _membres([_champPersonne, ..._suivisChoisis(false), const InfoTexte('Sélectionnez au moins une personne pour créer votre groupe.')], actif: false),
+  ('224-47652', '265-56579'): (_) => _membres([
+        const EncadreInfo('Vous avez atteint la limite de membres pour ce groupe. Retirez une personne pour continuer.'),
+        _champPersonne, ..._selection, ..._suivisChoisis(true),
+      ], actif: false),
+  ('224-47755', '265-56530'): (_) => _membres([
+        const ChampLibelle(libelle: 'Rechercher une personne', texte: 'Marina'), ..._selection,
+        const VideCompact(icone: BrainetIcons.recherche, titre: 'Aucun résultat', texte: 'Essayez un autre nom ou pseudo.'),
+      ], actif: false),
+  ('224-47804', '265-56439'): (_) => _membres([
+        const Progression(libelle: 'Création du groupe…', valeur: 198 / 358, pourcentage: 62),
+        _champPersonne, ..._selection, ..._suivisChoisis(true),
+      ], action: 'Chargement…'),
+  ('224-47909', '265-56347'): (c) => EcranPieceJointe(titre: 'Groupe créé', sousTitre: 'Créateurs du week-end', fermer: false, enfants: [
+        PhotoArrondie(_f('groupe156', c), hauteur: 156),
+        const TitreBloc('Créateurs du week-end'),
+        const InfoTexte('4 membres · Groupe privé'),
+        const EncadreInfo('Votre groupe a été créé. Afi, Koffi et Ama en font partie.'),
+        const Column(children: [
+          SelecteurPersonne(PersonneVue(id: 'cm', nom: 'Camille Martin', pseudo: '@camille.martin', initiales: 'CM'), fin: RoleMembre('Responsable')),
+          SizedBox(height: 16),
+          SelecteurPersonne(_afiP, fin: RoleMembre('Membre')),
+          SizedBox(height: 16),
+          SelecteurPersonne(_koffiP, fin: RoleMembre('Membre')),
+          SizedBox(height: 16),
+          SelecteurPersonne(_amaP, fin: RoleMembre('Membre')),
+        ]),
+      ], pied: const BoutonInverse('Ouvrir le groupe')),
+  ('224-48018', '265-56257'): (_) => _membres([
+        const EncadreInfo('Le groupe n’a pas pu être créé. Vos informations et votre sélection sont conservées.', erreur: true),
+        _champPersonne, ..._selection, ..._suivisChoisis(true),
+      ]),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ('224-46955', '265-57109')};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -342,7 +424,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

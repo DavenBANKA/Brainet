@@ -33,9 +33,10 @@ class PastilleNonLus extends StatelessWidget {
 
 /// Champ de recherche 358 × 52 (surface, bord, rayon 12, texte 15).
 class ChampMessages extends StatelessWidget {
-  const ChampMessages({super.key, required this.texte, this.saisi = false, this.actif = false, this.onTap});
+  const ChampMessages({super.key, required this.texte, this.saisi = false, this.actif = false, this.onTap, this.lignes = 1});
   final String texte;
   final bool saisi, actif;
+  final int lignes;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
@@ -54,7 +55,7 @@ class ChampMessages extends StatelessWidget {
             border: Border.all(color: actif ? c.texte : c.bordure, width: actif ? 2 : 1),
           ),
           alignment: Alignment.centerLeft,
-          child: Text(texte, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular15.copyWith(color: saisi ? c.texte : c.texteSecondaire)),
+          child: Text(texte, maxLines: lignes, overflow: TextOverflow.ellipsis, style: BrainetText.regular15.copyWith(color: saisi ? c.texte : c.texteSecondaire)),
         ),
       ),
     );
@@ -158,9 +159,12 @@ class SymboleVide extends StatelessWidget {
 
 /// État vide « compact » : symbole 64, titre 20, description 14/21.
 class VideCompact extends StatelessWidget {
-  const VideCompact({super.key, required this.icone, required this.titre, required this.texte});
+  const VideCompact({super.key, required this.icone, required this.titre, required this.texte, this.action});
   final BrainetIconData icone;
   final String titre, texte;
+
+  /// Bouton sous la description (souvent un BoutonInverse).
+  final Widget? action;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -172,6 +176,7 @@ class VideCompact extends StatelessWidget {
         Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, style: BrainetText.titre20Vide.copyWith(color: c.texte))),
         const SizedBox(height: 16),
         Text(texte, textAlign: TextAlign.center, style: BrainetText.texte14Vide.copyWith(color: c.texteSecondaire)),
+        if (action != null) ...[const SizedBox(height: 16), SizedBox(width: double.infinity, child: action!)],
       ]),
     );
   }

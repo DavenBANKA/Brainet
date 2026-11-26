@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 08A Profil & activité — sections 88 à 94 faites (232/236 < 1 %)
+- **Page en cours :** 08A Profil & activité — sections 88 à 95 faites (241/246 < 1 %)
 - **Dernière CI verte :** 45658656625 (25/11/2026)
-- **Prochaine action :** 08A sections 95 (accès Paramètres, 10) et 96 (activité et notifications, 54)
+- **Prochaine action :** 08A section 96 (activité et notifications, 54)
 
 ## Pages
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
 | 03A Fil & interactions | 66 | ✅ terminée (65 rendus + 1 référence système) | 25/11/2026 | 57/66 < 1 % ; 5 références Figma défectueuses ; 3 à 1,0-1,1 % |
-| 08A Profil & activité | 300 | ⏳ 236/300 (sections 88 à 94) | | 232/236 < 1 % |
+| 08A Profil & activité | 300 | ⏳ 246/300 (sections 88 à 95) | | 241/246 < 1 % |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
 | 03B Explorer | 66 | à faire | | |
@@ -418,16 +418,16 @@ Méthode établie pour 03A (à réutiliser) :
 
 ### 95 — Accès Paramètres (10)
 
-- [ ] `174:49223` — 95.1 — Accès depuis profil — Sombre
-- [ ] `174:49627` — 95.1 — Accès depuis profil — Clair
-- [ ] `174:50031` — 95.2 — Aperçu Paramètres — Sombre
-- [ ] `174:50113` — 95.2 — Aperçu Paramètres — Clair
-- [ ] `174:55236` — 95.3 — Retour profil défilé — Sombre
-- [ ] `174:55620` — 95.3 — Retour profil défilé — Clair
-- [ ] `174:56004` — 95.4 — Paramètres Chargement — Sombre
-- [ ] `174:56039` — 95.4 — Paramètres Chargement — Clair
-- [ ] `174:56074` — 95.5 — Paramètres Erreur — Sombre
-- [ ] `174:56107` — 95.5 — Paramètres Erreur — Clair
+- [x] `174:49223` — 95.1 — Accès depuis profil — Sombre
+- [x] `174:49627` — 95.1 — Accès depuis profil — Clair
+- [x] `174:50031` — 95.2 — Aperçu Paramètres — Sombre
+- [x] `174:50113` — 95.2 — Aperçu Paramètres — Clair
+- [x] `174:55236` — 95.3 — Retour profil défilé — Sombre
+- [x] `174:55620` — 95.3 — Retour profil défilé — Clair
+- [x] `174:56004` — 95.4 — Paramètres Chargement — Sombre
+- [x] `174:56039` — 95.4 — Paramètres Chargement — Clair
+- [x] `174:56074` — 95.5 — Paramètres Erreur — Sombre
+- [x] `174:56107` — 95.5 — Paramètres Erreur — Clair
 
 ### 96 — Activité et notifications (54)
 
@@ -487,6 +487,7 @@ Méthode établie pour 03A (à réutiliser) :
 - [ ] `328:97469` — 96.27 — Invitation groupe refusée — Clair
 
 Méthode 08A :
+- Figma défectueux : 95.5 Clair (174-56107) — bouton « Réessayer » blanc sur blanc, libellé invisible.
 - Figma défectueux : 90.4 « Identifications » (268-62724 / 268-62839) — en-tête réduit cassé (nom compressé à 64 de large, « 24 publicati ons » sur 4 lignes) → l'app garde l'en-tête réduit normal (≈ 7 %).
 - Onglets « encadrés » (actif 100,5 bordé de 2) dans 90.2-90.13 : `OngletsProfil(encadre: true)`.
 - Figma corrigé par le design system : 89.4 « Suivi » et 89.5 « Demande en attente » et 89.7 « Suivi mutuel » gardent par erreur « Suivre » / « Demander ». Le composant `Brainet/Recherche/Résultat personne` (112:10423, 112:10431) définit « Abonné » / « Demandé » en bouton surface → l'app suit le design system ; le bouton est exclu de la mesure (`masques.json`).

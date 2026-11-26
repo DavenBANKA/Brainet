@@ -7,29 +7,36 @@ import 'messages_screen.dart';
 
 /// Forme d'onde : 28 barres de 3 (gouttière 3), hauteur 36 ; [lues] barres pleines.
 class FormeOnde extends StatelessWidget {
-  const FormeOnde({super.key, this.lues = 11});
+  const FormeOnde({super.key, this.lues = 11, this.largeur = 174});
   final int lues;
+  final double largeur;
   static double hauteurBarre(int i) => i == 0 ? 8 : (i.isOdd ? 21 - (i - 1) / 2 : 34 - (i - 2) / 2);
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
-    return ExcludeSemantics(
-      child: SizedBox(
-        width: 174,
-        height: 36,
-        child: Row(children: [
-          for (var i = 0; i < 28; i++) ...[
-            if (i > 0) const SizedBox(width: 3),
-            Container(
-              width: 3,
-              height: hauteurBarre(i),
-              decoration: BoxDecoration(color: i < lues ? c.texte : c.texteSecondaire, borderRadius: BorderRadius.circular(2)),
-            ),
-          ],
-        ]),
-      ),
-    );
+    return ExcludeSemantics(child: CustomPaint(size: Size(largeur, 36), painter: _Onde(lues, c.texte, c.texteSecondaire)));
   }
+}
+
+class _Onde extends CustomPainter {
+  _Onde(this.lues, this.plein, this.vide);
+  final int lues;
+  final Color plein, vide;
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < 28; i++) {
+      final h = FormeOnde.hauteurBarre(i);
+      final x = i * 6.0;
+      if (x + 3 > size.width) break;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(x, (36 - h) / 2, 3, h), const Radius.circular(2)),
+        Paint()..color = i < lues ? plein : vide,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Onde o) => o.lues != lues || o.plein != plein || o.vide != vide;
 }
 
 /// Lecteur vocal (bulle 278 × 89) : lecture, onde, vitesse, durée et état d'écoute.
@@ -53,7 +60,7 @@ class LecteurVocal extends StatelessWidget {
           child: Row(children: [
             BoutonIcone(BrainetIcons.lecture, libelle: 'Lire le message vocal', onTap: onLire),
             const SizedBox(width: 8),
-            const FormeOnde(),
+            FormeOnde(largeur: largeur - 104),
             const Spacer(),
             Text('1×', style: BrainetText.apercu12.copyWith(height: 14.5 / 12, color: c.texte)),
           ]),

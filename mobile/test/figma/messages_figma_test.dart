@@ -259,8 +259,8 @@ final Map<(String, String), Widget Function(bool)> vocal = {
         SizedBox(height: 8),
         BoutonInverse('Recommencer'),
       ])),
-  ('224-44567', '265-58733'): (_) => _vocal(pied: const PanneauVocal(titre: 'Enregistrement terminé', commande: BrainetIcons.lecture, enfants: _envoyerSupprimer)),
-  ('224-44655', '265-58644'): (_) => _vocal(pied: const PanneauVocal(titre: 'Enregistrement interrompu', commande: BrainetIcons.lecture, enfants: _envoyerSupprimer)),
+  ('224-44567', '265-58733'): (_) => _vocal(bandeau: const EncadreInfo('La durée maximale de cet enregistrement est atteinte. Écoutez-le avant de l’envoyer.'), pied: const PanneauVocal(titre: 'Enregistrement terminé', commande: BrainetIcons.lecture, enfants: _envoyerSupprimer)),
+  ('224-44655', '265-58644'): (_) => _vocal(bandeau: const EncadreInfo('Un appel entrant a interrompu l’enregistrement. Votre aperçu est conservé.'), pied: const PanneauVocal(titre: 'Enregistrement interrompu', commande: BrainetIcons.lecture, enfants: _envoyerSupprimer)),
   ('224-44743', '265-58575'): (_) => _vocal(dialogue: const DialogueBas(titre: 'Enregistrement supprimé', texte: 'Votre message vocal n’a pas été envoyé.', principal: 'Fermer')),
 };
 

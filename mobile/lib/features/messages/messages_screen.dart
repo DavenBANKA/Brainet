@@ -175,7 +175,7 @@ class VideCompact extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 64, 12, 0),
+      padding: const EdgeInsets.fromLTRB(12, 64, 12, 64),
       child: Column(children: [
         SymboleVide(icone),
         const SizedBox(height: 16),

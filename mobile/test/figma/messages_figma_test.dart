@@ -784,8 +784,91 @@ final Map<(String, String), Widget Function(bool)> creerCommu = {
       ], action: 'Créer la communauté'),
 };
 
+List<Widget> _presentation(bool c, {bool publique = false, Widget? bandeau}) => [
+      PhotoArrondie(_f('pp156', c), hauteur: 156),
+      const TitreBloc('Photographes de Porto'),
+      const InfoTexte('@photographes.porto'),
+      const InfoTexte('Partager un regard, une lumière et des adresses à photographier. Un espace pour explorer Porto ensemble, montrer vos images et échanger sur vos pratiques, du premier cadrage au dernier tirage.', fort: true),
+      const InfoTexte('Photographie · 1 248 membres'),
+      publique
+          ? const LigneAction('Communauté publique', BrainetIcons.globe, info: 'Rejoignez librement la communauté.')
+          : const LigneAction('Adhésion sur demande', BrainetIcons.personneValidee, info: 'Les demandes sont examinées par les responsables.'),
+      if (bandeau != null) bandeau,
+      const TitreBloc('Les regards derrière les images'),
+      ApercuMembres([
+        const PersonneVue(id: 'leo', nom: 'Léo', pseudo: '', initiales: 'LD'),
+        PersonneVue(id: 'claire', nom: 'Claire', pseudo: '', avatar: _f('claire32', c)),
+        PersonneVue(id: 'ines', nom: 'Inès', pseudo: '', avatar: _f('ines32', c)),
+        _afiP,
+        _koffiP,
+      ]),
+      const TitreBloc('Règles de la communauté'),
+      const Column(children: [
+        CarteRegle(titre: 'Respecter chaque regard', description: 'Échangez avec bienveillance, sans attaques personnelles.'),
+        SizedBox(height: 12),
+        CarteRegle(titre: 'Partager vos propres créations', description: 'Créditez les sources et respectez les droits des auteurs.'),
+      ]),
+    ];
+EcranPieceJointe _pres(List<Widget> e, {String? action, bool actif = true}) => EcranPieceJointe(
+      titre: 'Présentation',
+      fermer: false,
+      commande: const BoutonIcone(BrainetIcons.options, libelle: 'Options de la communauté'),
+      enfants: e,
+      pied: action == null ? null : BoutonInverse(action, actif: actif),
+    );
+
+/// Section 55 — Présentation d'une communauté.
+final Map<(String, String), Widget Function(bool)> presentation = {
+  ('224-54257', '265-51698'): (c) => _pres(_presentation(c, publique: true), action: 'Rejoindre'),
+  ('224-54363', '265-51642'): (c) => _pres(_presentation(c), action: 'Demander à rejoindre'),
+  ('224-54457', '265-51582'): (c) => _pres(_presentation(c, bandeau: const EncadreInfo('Votre demande a été envoyée. Vous recevrez une notification après son examen.')), action: 'Demande envoyée', actif: false),
+  ('224-54516', '265-51522'): (c) => _pres(_presentation(c, bandeau: const EncadreInfo('Votre demande n’a pas été acceptée pour le moment.')), action: 'Fermer'),
+  ('224-54575', '265-51492'): (_) => const EcranPieceJointe(titre: 'Présentation', fermer: false, enfants: [
+        VideCompact(icone: BrainetIcons.cadenas, titre: 'Communauté inaccessible', texte: 'Cette communauté n’est plus disponible ou vous n’y avez pas accès.'),
+      ], pied: BoutonInverse('Retour aux communautés')),
+  ('224-54605', '265-51441'): (_) => _pres(const [ChargementPersonnes(marge: 0)]),
+  ('224-54656', '265-51381'): (c) => _pres(_presentation(c, bandeau: const EncadreInfo('Claire Martin vous invite à rejoindre cette communauté.')), action: 'Accepter l’invitation'),
+};
+
+List<PublicationVue> _postsCommu(bool c) => [
+      PublicationVue(
+        id: 'p1',
+        nom: 'Claire Martin',
+        pseudo: 'claire.photo',
+        date: 'Modératrice · Il y a 2 h',
+        dateLongue: '3 octobre',
+        avatar: _f('claire40', c),
+        texte: 'claire.photo Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Et vous, quel détour vous a surpris ?',
+        media: _f('commuPost', c),
+        jaime: 128,
+        commentaires: 12,
+        republications: 24,
+      ),
+      PublicationVue(id: 'p2', nom: 'Inès Moreau', pseudo: 'ines.cree', date: 'Il y a 3 h', avatar: _f('ines40', c), texte: 'Atelier du jour.', media: _f('commuPost', c)),
+    ];
+FilCommunaute _fil(bool c, {EtatFilCommunaute etat = EtatFilCommunaute.publications, bool peutPublier = true, List<Widget> avant = const []}) => FilCommunaute(
+      nom: 'Photographes de Porto',
+      details: 'Photographie · 1 248 membres',
+      image: _f('commuCarre', c),
+      publications: _postsCommu(c),
+      etat: etat,
+      peutPublier: peutPublier,
+      avantPublications: avant,
+    );
+
+/// Section 56 — Fil de communauté.
+final Map<(String, String), Widget Function(bool)> filCommu = {
+  ('224-54715', '265-51242'): (c) => _fil(c),
+  ('224-54858', '265-51097'): (c) => _fil(c, avant: const [LigneAction('Publication épinglée', BrainetIcons.epingle, info: 'La balade photo du samedi · Camille Martin')]),
+  ('224-55006', '265-51050'): (c) => _fil(c, etat: EtatFilCommunaute.vide),
+  ('224-55107', '265-50910'): (c) => _fil(c, peutPublier: false, avant: const [EncadreInfo('Vous pouvez lire et réagir aux publications. Seuls les membres autorisés peuvent publier.')]),
+  ('224-55252', '265-50844'): (c) => _fil(c, etat: EtatFilCommunaute.chargement),
+  ('224-55316', '265-50799'): (c) => _fil(c, etat: EtatFilCommunaute.erreur),
+  ('224-55359', '265-50659'): (c) => _fil(c, peutPublier: false, avant: const [EncadreInfo('Cette communauté est en lecture seule. La publication et les commentaires sont désactivés.')]),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ...ajoutMembres.keys, ...inviteMail.keys, ...parametresGroupe.keys, ...quitterGroupe.keys, ...creerCommu.keys, ('224-52289', '265-52623'), ('224-46955', '265-57109')};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ...ajoutMembres.keys, ...inviteMail.keys, ...parametresGroupe.keys, ...quitterGroupe.keys, ...creerCommu.keys, ...presentation.keys, ...filCommu.keys, ('224-52289', '265-52623'), ('224-46955', '265-57109')};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -794,7 +877,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe, ...ajoutMembres, ...inviteMail, ...parametresGroupe, ...quitterGroupe, ...communautes, ...creerCommu}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe, ...ajoutMembres, ...inviteMail, ...parametresGroupe, ...quitterGroupe, ...communautes, ...creerCommu, ...presentation, ...filCommu}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

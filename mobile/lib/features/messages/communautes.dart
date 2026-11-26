@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
+import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import 'messages_screen.dart';
 import 'nouveau_message.dart';
@@ -206,6 +207,121 @@ class CarteRegle extends StatelessWidget {
               const SizedBox(height: 8),
               Text(description, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
             ]),
+    );
+  }
+}
+
+/// Aperçu des membres : avatars 32 espacés de 8.
+class ApercuMembres extends StatelessWidget {
+  const ApercuMembres(this.membres, {super.key});
+  final List<PersonneVue> membres;
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        for (var i = 0; i < membres.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          AvatarBrainet(taille: 32, image: membres[i].avatar, initiales: membres[i].initiales, styleInitiales: BrainetText.medium13.copyWith(fontSize: 10)),
+        ],
+      ]);
+}
+
+enum EtatFilCommunaute { publications, vide, chargement, erreur }
+
+/// Section 56 — fil d'une communauté.
+class FilCommunaute extends StatelessWidget {
+  const FilCommunaute({
+    super.key,
+    required this.nom,
+    required this.details,
+    this.image,
+    this.publications = const [],
+    this.etat = EtatFilCommunaute.publications,
+    this.peutPublier = true,
+    this.avantPublications = const [],
+    this.onRetour,
+  });
+  final String nom, details;
+  final ImageProvider? image;
+  final List<PublicationVue> publications;
+  final EtatFilCommunaute etat;
+  final bool peutPublier;
+
+  /// Bandeaux ou épingle au-dessus des publications.
+  final List<Widget> avantPublications;
+  final VoidCallback? onRetour;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    Widget marge(Widget w) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: w);
+    final enfants = <Widget>[
+      marge(Row(children: [
+        ClipRRect(borderRadius: BorderRadius.circular(8), child: image == null ? Container(width: 40, height: 40, color: c.surface) : Image(image: image!, width: 40, height: 40, fit: BoxFit.cover)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(nom, maxLines: 1, style: BrainetText.semi15.copyWith(height: 21.8 / 15, color: c.texte)),
+            Text(details, style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+          ]),
+        ),
+      ])),
+      marge(SizedBox(
+        height: 44,
+        child: Row(children: [
+          Text('Récentes', style: BrainetText.semi15.copyWith(fontSize: 13, color: c.texte)),
+          const SizedBox(width: 24),
+          Text('Populaires', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+        ]),
+      )),
+      for (final w in avantPublications) marge(w),
+      ...switch (etat) {
+        EtatFilCommunaute.publications => [for (final p in publications) CartePublication(p: p)],
+        EtatFilCommunaute.vide => [
+            marge(const VideCompact(
+              icone: BrainetIcons.journal,
+              titre: 'À vous de donner le ton',
+              texte: 'Aucune publication pour le moment. Partagez votre premier regard sur Porto.',
+              action: BoutonInverse('Créer une publication'),
+            )),
+          ],
+        EtatFilCommunaute.chargement => [marge(const ChargementPersonnes(marge: 0))],
+        EtatFilCommunaute.erreur => [
+            marge(const EncadreInfo('Le fil de la communauté n’a pas pu être chargé.', erreur: true)),
+            marge(const BoutonInverse('Réessayer')),
+          ],
+      },
+    ];
+    return ColoredBox(
+      color: c.fond,
+      child: Column(children: [
+        SizedBox(height: MediaQuery.paddingOf(context).top),
+        SizedBox(
+          height: 64,
+          child: Row(children: [
+            Padding(padding: const EdgeInsets.fromLTRB(16, 4, 0, 0), child: BoutonIcone(BrainetIcons.retour, libelle: 'Retour', onTap: onRetour)),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Semantics(header: true, child: Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.titre16.copyWith(color: c.texte))),
+                const SizedBox(height: 2),
+                Text('Fil de la communauté', maxLines: 1, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
+              ]),
+            ),
+            const SizedBox(width: 4),
+            const BoutonIcone(BrainetIcons.recherche, libelle: 'Rechercher'),
+            const SizedBox(width: 4),
+            const BoutonIcone(BrainetIcons.info, libelle: 'Informations'),
+            if (peutPublier) ...[const SizedBox(width: 4), const BoutonIcone(BrainetIcons.plus, libelle: 'Publier')],
+            const SizedBox(width: 8),
+          ]),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.only(top: 16),
+            physics: const ClampingScrollPhysics(),
+            children: [for (var i = 0; i < enfants.length; i++) ...[if (i > 0) const SizedBox(height: 16), enfants[i]]],
+          ),
+        ),
+      ]),
     );
   }
 }

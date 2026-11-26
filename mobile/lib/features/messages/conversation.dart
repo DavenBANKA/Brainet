@@ -2,52 +2,78 @@
 import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
+import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import 'messages_screen.dart';
 import 'nouveau_message.dart';
 import 'vocal.dart';
 
-enum TypeMessage { date, texte, photo, vocal }
+enum TypeMessage { date, texte, photo, vocal, serie }
 
 class MessageVue {
-  const MessageVue.date(this.texte)
-      : type = TypeMessage.date,
-        auteur = null,
-        vitesse = '1×',
-        ecoute = '',
-        heure = '',
-        moi = false,
-        droite = false,
-        image = null,
-        contexte = null;
-  const MessageVue.texte(this.texte, {required this.heure, this.moi = false, bool? droite, this.contexte})
-      : type = TypeMessage.texte,
-        auteur = null,
-        vitesse = '1×',
-        ecoute = '',
-        droite = droite ?? moi,
-        image = null;
-  const MessageVue.photo(this.image, {required this.texte, required this.heure, this.moi = false})
-      : type = TypeMessage.photo,
-        auteur = null,
-        vitesse = '1×',
-        ecoute = '',
-        droite = false,
-        contexte = null;
-  const MessageVue.vocal({required this.heure, this.moi = true, this.auteur, this.vitesse = '1×', this.ecoute = 'Non écouté'})
-      : type = TypeMessage.vocal,
-        texte = '',
-        droite = moi,
-        image = null,
-        contexte = null;
+  const MessageVue._(
+    this.type, {
+    this.texte = '',
+    this.heure = '',
+    this.moi = false,
+    this.droite = false,
+    this.image,
+    this.contexte,
+    this.auteur,
+    this.vitesse = '1×',
+    this.ecoute = '',
+    this.hauteurImage = 148,
+    this.serie = const [],
+    this.initiales = '',
+    this.reactions,
+  });
+
+  /// Séparateur ou événement centré (11, secondaire).
+  const MessageVue.date(String texte) : this._(TypeMessage.date, texte: texte);
+  const MessageVue.texte(String texte, {required String heure, bool moi = false, bool? droite, String? contexte, String? auteur})
+      : this._(TypeMessage.texte, texte: texte, heure: heure, moi: moi, droite: droite ?? moi, contexte: contexte, auteur: auteur);
+  const MessageVue.photo(ImageProvider image, {required String texte, required String heure, bool moi = false, double hauteur = 148})
+      : this._(TypeMessage.photo, image: image, texte: texte, heure: heure, moi: moi, hauteurImage: hauteur);
+  const MessageVue.vocal({required String heure, bool moi = true, String? auteur, String vitesse = '1×', String ecoute = 'Non écouté'})
+      : this._(TypeMessage.vocal, heure: heure, moi: moi, droite: moi, auteur: auteur, vitesse: vitesse, ecoute: ecoute);
+
+  /// Série d'un membre (groupe) : avatar 28 + bulles, réactions facultatives.
+  const MessageVue.serie(List<MessageVue> serie, {ImageProvider? avatar, String initiales = '', String? reactions})
+      : this._(TypeMessage.serie, serie: serie, image: avatar, initiales: initiales, reactions: reactions);
+
   final TypeMessage type;
-  final String texte, heure, vitesse, ecoute;
-  final String? auteur;
+  final String texte, heure, vitesse, ecoute, initiales;
+  final String? auteur, reactions;
   final bool moi, droite;
   final ImageProvider? image;
+  final double hauteurImage;
+  final List<MessageVue> serie;
 
   /// Ligne au-dessus du texte (« En réponse à … »).
   final String? contexte;
+}
+
+/// Série de messages d'un membre de groupe.
+class SerieMessages extends StatelessWidget {
+  const SerieMessages(this.m, {super.key});
+  final MessageVue m;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      AvatarBrainet(taille: 28, image: m.image, initiales: m.initiales, styleInitiales: BrainetText.medium13.copyWith(fontSize: 10)),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (var i = 0; i < m.serie.length; i++) ...[if (i > 0) const SizedBox(height: 4), BulleMessage(m.serie[i])],
+          if (m.reactions != null) ...[
+            const SizedBox(height: 4),
+            Text(m.reactions!, style: BrainetText.apercu12.copyWith(color: c.texte)),
+          ],
+        ]),
+      ),
+    ]);
+  }
 }
 
 /// Bulle de message (rayon 16, marge 12) : à moi = surface tertiaire, à droite encadrée.
@@ -59,15 +85,15 @@ class BulleMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     final heure = Text(m.heure, textAlign: TextAlign.right, style: BrainetText.regular10.copyWith(color: c.texteSecondaire));
+    final auteur = m.auteur == null
+        ? null
+        : Text(m.auteur!, style: BrainetText.regular11h16.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)], color: c.texte));
     final Widget contenu;
     if (m.type == TypeMessage.vocal) {
       contenu = SizedBox(
         width: 262,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (m.auteur != null) ...[
-            Text(m.auteur!, style: BrainetText.regular11h16.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)], color: c.texte)),
-            const SizedBox(height: 8),
-          ],
+          if (auteur != null) ...[auteur, const SizedBox(height: 8)],
           LecteurVocal(largeur: 262, vitesse: m.vitesse, ecoute: m.ecoute),
           const SizedBox(height: 8),
           heure,
@@ -77,7 +103,7 @@ class BulleMessage extends StatelessWidget {
       contenu = SizedBox(
         width: 262,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: m.image!, width: 262, height: 148, fit: BoxFit.cover)),
+          ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: m.image!, width: 262, height: m.hauteurImage, fit: BoxFit.cover)),
           const SizedBox(height: 8),
           Text(m.texte, style: BrainetText.apercu12.copyWith(color: c.texte)),
           const SizedBox(height: 8),
@@ -87,6 +113,7 @@ class BulleMessage extends StatelessWidget {
     } else {
       contenu = IntrinsicWidth(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (auteur != null) ...[auteur, const SizedBox(height: 8)],
           if (m.contexte != null) ...[
             Text(m.contexte!, style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
             const SizedBox(height: 8),
@@ -97,23 +124,25 @@ class BulleMessage extends StatelessWidget {
         ]),
       );
     }
-    return Align(
-      alignment: m.droite ? Alignment.centerRight : Alignment.centerLeft,
-      child: GestureDetector(
-        onLongPress: onAppuiLong,
-        child: Container(
-          constraints: BoxConstraints(maxWidth: m.type != TypeMessage.texte ? 286 : 358 * 0.75 + 0.3),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: m.moi ? c.surfaceTertiaire : c.surface, borderRadius: BorderRadius.circular(16)),
-          foregroundDecoration: m.droite ? BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: c.bordure)) : null,
-          child: contenu,
+    return LayoutBuilder(
+      builder: (_, cs) => Align(
+        alignment: m.droite ? Alignment.centerRight : Alignment.centerLeft,
+        child: GestureDetector(
+          onLongPress: onAppuiLong,
+          child: Container(
+            constraints: BoxConstraints(maxWidth: m.type != TypeMessage.texte ? 286 : (cs.maxWidth >= 358 ? 268.8 : cs.maxWidth * 0.7566)),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: m.moi ? c.surfaceTertiaire : c.surface, borderRadius: BorderRadius.circular(16)),
+            foregroundDecoration: m.droite ? BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: c.bordure)) : null,
+            child: contenu,
+          ),
         ),
       ),
     );
   }
 }
 
-enum Composeur { normal, saisie, reponse, bloque, aucun }
+enum Composeur { normal, saisie, reponse, bloque, consigne, aucun }
 
 enum EtatConversation { echanges, vide, inaccessible }
 
@@ -123,8 +152,12 @@ class ConversationScreen extends StatelessWidget {
   const ConversationScreen({
     super.key,
     required this.nom,
-    required this.sousTitre,
+    this.sousTitre,
     this.prenom = '',
+    this.groupe = false,
+    this.consigne = '',
+    this.vide,
+    this.inaccessible,
     this.messages = const [],
     this.etat = EtatConversation.echanges,
     this.composeur = Composeur.normal,
@@ -150,7 +183,20 @@ class ConversationScreen extends StatelessWidget {
 
   /// Dialogue bas affiché sous voile.
   final Widget? dialogue;
-  final String nom, sousTitre, prenom, saisie;
+  final String nom, prenom, saisie;
+  final String? sousTitre;
+
+  /// Groupe : une seule commande (options), espacement de 16 entre les éléments.
+  final bool groupe;
+
+  /// Texte de l'encadré du composeur [Composeur.consigne].
+  final String consigne;
+
+  /// (icône, titre, texte) de l'état vide ; par défaut « Dites bonjour à … ».
+  final (BrainetIconData, String, String)? vide;
+
+  /// (titre, texte, action) de l'état inaccessible.
+  final (String, String, String)? inaccessible;
   final List<MessageVue> messages;
   final EtatConversation etat;
   final Composeur composeur;
@@ -177,15 +223,19 @@ class ConversationScreen extends StatelessWidget {
         Expanded(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Semantics(header: true, child: Text(nom, maxLines: 1, style: BrainetText.titre16.copyWith(color: c.texte))),
-            const SizedBox(height: 2),
-            Text(sousTitre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
+            if (sousTitre != null) ...[
+              const SizedBox(height: 2),
+              Text(sousTitre!, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
+            ],
           ]),
         ),
         const SizedBox(width: 4),
-        BoutonIcone(BrainetIcons.telephone, libelle: 'Appel audio', onTap: () => onAction?.call('appel')),
-        const SizedBox(width: 4),
-        BoutonIcone(BrainetIcons.video, libelle: 'Appel vidéo', onTap: () => onAction?.call('video')),
-        const SizedBox(width: 4),
+        if (!groupe) ...[
+          BoutonIcone(BrainetIcons.telephone, libelle: 'Appel audio', onTap: () => onAction?.call('appel')),
+          const SizedBox(width: 4),
+          BoutonIcone(BrainetIcons.video, libelle: 'Appel vidéo', onTap: () => onAction?.call('video')),
+          const SizedBox(width: 4),
+        ],
         BoutonIcone(BrainetIcons.options, libelle: 'Options de la conversation', onTap: () => onAction?.call('menu')),
         const SizedBox(width: 8),
       ]),
@@ -193,16 +243,18 @@ class ConversationScreen extends StatelessWidget {
 
     final List<Widget> contenu = switch (etat) {
       EtatConversation.vide => [
-          VideCompact(icone: BrainetIcons.bulle, titre: 'Dites bonjour à $prenom', texte: 'Votre premier message donnera le ton à votre échange.'),
+          VideCompact(
+            icone: vide?.$1 ?? BrainetIcons.bulle,
+            titre: vide?.$2 ?? 'Dites bonjour à $prenom',
+            texte: vide?.$3 ?? 'Votre premier message donnera le ton à votre échange.',
+          ),
         ],
       EtatConversation.inaccessible => [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Column(children: [
-              const VideCompact(icone: BrainetIcons.cadenas, titre: 'Conversation inaccessible', texte: 'Vous n’avez plus accès à cette conversation.'),
-              const SizedBox(height: 16),
-              BoutonInverse('Retour aux conversations', onTap: onRetour),
-            ]),
+          VideCompact(
+            icone: BrainetIcons.cadenas,
+            titre: inaccessible?.$1 ?? 'Conversation inaccessible',
+            texte: inaccessible?.$2 ?? 'Vous n’avez plus accès à cette conversation.',
+            action: BoutonInverse(inaccessible?.$3 ?? 'Retour aux conversations', onTap: onRetour),
           ),
         ],
       EtatConversation.echanges => [
@@ -218,16 +270,27 @@ class ConversationScreen extends StatelessWidget {
             const SizedBox(height: 16),
           ],
           for (var i = 0; i < messages.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
-            messages[i].type == TypeMessage.date
-                ? Text(messages[i].texte, textAlign: TextAlign.center, style: BrainetText.regular11.copyWith(color: c.texteSecondaire))
-                : BulleMessage(messages[i]),
+            if (i > 0) SizedBox(height: groupe ? 16 : 12),
+            switch (messages[i].type) {
+              TypeMessage.date => Text(messages[i].texte, textAlign: TextAlign.center, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
+              TypeMessage.serie => SerieMessages(messages[i]),
+              _ => BulleMessage(messages[i]),
+            },
           ],
         ],
     };
 
     final Widget? basDePage = pied != null ? BarreActions(child: pied!) : switch (composeur) {
       Composeur.aucun => null,
+      Composeur.consigne => Container(
+          decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
+          padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + (clavier == null ? bas : 0)),
+          child: Container(
+            decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
+            padding: const EdgeInsets.all(8),
+            child: EncadreInfo(consigne),
+          ),
+        ),
       Composeur.bloque => Container(
           decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
           padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + (clavier == null ? bas : 0)),

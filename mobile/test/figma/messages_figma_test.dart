@@ -414,8 +414,106 @@ final Map<(String, String), Widget Function(bool)> creerGroupe = {
       ]),
 };
 
+List<MessageVue> _filGroupe(bool c) => [
+      const MessageVue.date('Vendredi 2 octobre'),
+      const MessageVue.date('Afi a rejoint le groupe.'),
+      const MessageVue.date('Koffi a modifié le nom du groupe.'),
+      const MessageVue.date('Ama a quitté le groupe.'),
+      const MessageVue.date('Samedi 3 octobre'),
+      const MessageVue.date('Ama a rejoint le groupe.'),
+      const MessageVue.date('Aujourd’hui'),
+      const MessageVue.date('Nouveaux messages'),
+      MessageVue.serie([
+        const MessageVue.texte('J’ai trouvé un joli café près des quais. On s’y retrouve ?', heure: '14:28', auteur: 'Claire Martin'),
+        MessageVue.photo(_f('vue128', c), texte: 'La vue est magnifique !', heure: '14:29', hauteur: 128),
+      ], avatar: _f('claire28', c), reactions: '♡ 3'),
+      const MessageVue.serie([MessageVue.texte('Bonne idée ! Je termine à l’atelier et j’arrive.', heure: '14:30', auteur: 'Afi')], initiales: 'AF'),
+      const MessageVue.texte('À tout à l’heure !', heure: '14:32 · Lu par 5', moi: true, contexte: 'En réponse à Claire · On s’y retrouve ?'),
+    ];
+
+ConversationScreen _amis(bool c, {EtatConversation etat = EtatConversation.echanges, Composeur composeur = Composeur.normal, String saisie = '', bool echec = false, Widget? clavier, bool sousTitre = true}) => ConversationScreen(
+      nom: 'Amis de Porto',
+      sousTitre: sousTitre ? '8 membres · Groupe privé' : null,
+      groupe: true,
+      messages: _filGroupe(c),
+      etat: etat,
+      composeur: composeur,
+      saisie: saisie,
+      echec: echec,
+      clavier: clavier,
+      reponseA: ('Léo Dubois', 'On se retrouve sur les quais ?'),
+      consigne: 'Seuls les administrateurs peuvent envoyer des messages.',
+      vide: (BrainetIcons.personnes, 'Bienvenue dans Amis de Porto', 'Partagez votre premier message avec les membres du groupe.'),
+      inaccessible: ('Groupe inaccessible', 'Ce groupe a été supprimé ou vous n’y avez plus accès.', 'Retour aux groupes'),
+    );
+
+/// Section 47 — Fil du groupe.
+final Map<(String, String), Widget Function(bool)> filGroupe = {
+  ('224-48121', '265-56181'): (c) => _amis(c),
+  ('224-48194', '265-56038'): (c) => _amis(c, composeur: Composeur.saisie, saisie: 'Je vous rejoins !', clavier: Image(image: _f('clavierRetour', c), width: 390, height: 276)),
+  ('224-48334', '265-55959'): (c) => _amis(c, composeur: Composeur.reponse),
+  ('224-48488', '265-55912'): (c) => _amis(c, etat: EtatConversation.vide),
+  ('224-48531', '265-55830'): (c) => _amis(c, echec: true),
+  ('224-48610', '265-55764'): (c) => _amis(c, composeur: Composeur.consigne),
+  ('224-48676', '265-55732'): (c) => _amis(c, etat: EtatConversation.inaccessible, composeur: Composeur.aucun, sousTitre: false),
+};
+
+List<Widget> _membresGroupe(bool c, {String? filtre}) {
+  final tous = [
+    (const PersonneVue(id: 'cm', nom: 'Camille Martin', pseudo: '@camille.martin', initiales: 'CM'), 'Responsable'),
+    (const PersonneVue(id: 'leo', nom: 'Léo Dubois', pseudo: '@leo.vagabond', initiales: 'LD'), 'Membre'),
+    (PersonneVue(id: 'claire', nom: 'Claire Martin', pseudo: '@claire.photo', avatar: _f('claire40', c)), 'Administrateur'),
+    (PersonneVue(id: 'ines', nom: 'Inès Moreau', pseudo: '@ines.cree', avatar: _f('ines40', c)), 'Membre'),
+    (_afiP, 'Membre'),
+    (_koffiP, 'Membre'),
+    (_amaP, 'Membre'),
+    (const PersonneVue(id: 'marion', nom: 'Marion Petit', pseudo: '@marion.atelier', initiales: 'MP'), 'Membre'),
+  ].where((e) => filtre == null || e.$1.nom == filtre);
+  return [for (final (p, r) in tous) SelecteurPersonne(p, fin: RoleMembre(r))];
+}
+
+List<Widget> _infosGroupe(bool c, {bool responsable = true, String? recherche, bool aucun = false}) => [
+      PhotoArrondie(_f('amis156', c), hauteur: 156),
+      const TitreBloc('Amis de Porto'),
+      const InfoTexte('8 membres · Groupe privé'),
+      const InfoTexte('Nos balades, nos bonnes adresses et les petits moments de Porto.', fort: true),
+      const LigneAction('Responsable et administrateurs', BrainetIcons.bouclierSimple, info: 'Camille Martin · Claire Martin'),
+      const LigneAction('Médias, liens et documents', BrainetIcons.images),
+      const LigneAction('Notifications', BrainetIcons.cloche, info: 'Activées'),
+      const LigneAction('Rechercher dans le groupe', BrainetIcons.recherche),
+      if (responsable) ...const [
+        LigneAction('Ajouter des membres', BrainetIcons.ajouterPersonne),
+        LigneAction('Inviter par e-mail', BrainetIcons.courrier),
+        LigneAction('Paramètres du groupe', BrainetIcons.reglages),
+      ],
+      const TitreBloc('Membres · 8'),
+      ChampMessages(texte: recherche ?? 'Nom ou pseudo', actif: recherche == 'Afi'),
+      if (aucun) const VideCompact(icone: BrainetIcons.recherche, titre: 'Aucun membre correspondant', texte: 'Essayez un autre nom ou pseudo.')
+      else ..._membresGroupe(c, filtre: recherche),
+    ];
+
+EcranPieceJointe _infos(List<Widget> e, {bool responsable = true, double defilement = 0}) => EcranPieceJointe(
+      titre: 'Informations du groupe',
+      fermer: false,
+      commande: responsable ? const BoutonIcone(BrainetIcons.crayonSimple, libelle: 'Modifier le groupe') : null,
+      defilement: defilement,
+      enfants: e,
+      pied: const BoutonDanger('Quitter le groupe'),
+    );
+
+/// Section 48 — Informations du groupe.
+final Map<(String, String), Widget Function(bool)> infosGroupe = {
+  ('224-48707', '265-55539'): (c) => _infos(_infosGroupe(c)),
+  ('224-48925', '265-55364'): (c) => _infos(_infosGroupe(c, responsable: false), responsable: false),
+  ('224-49129', '265-55276'): (c) => _infos(_infosGroupe(c, recherche: 'Afi')),
+  ('224-49217', '265-55197'): (c) => _infos(_infosGroupe(c, recherche: 'Marina', aucun: true)),
+  ('224-49462', '265-55146'): (_) => _infos(const [ChargementPersonnes(marge: 0)]),
+  ('224-49513', '265-55116'): (_) => _infos(const [EncadreInfo('Les informations du groupe n’ont pas pu être chargées.', erreur: true), BoutonInverse('Réessayer')]),
+  ('278-63692', '278-63769'): (c) => _infos(_infosGroupe(c), defilement: 811),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ('224-46955', '265-57109')};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ('224-46955', '265-57109')};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -424,7 +522,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

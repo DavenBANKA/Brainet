@@ -9,7 +9,13 @@ import 'nouveau_message.dart';
 
 /// Écran plein de préparation : en-tête retour + fermer, contenu, pied fixe.
 class EcranPieceJointe extends StatelessWidget {
-  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer, this.sousTitre, this.immersif = false, this.fermer = true, this.dialogue});
+  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer, this.sousTitre, this.immersif = false, this.fermer = true, this.dialogue, this.commande, this.defilement = 0});
+
+  /// Commande d'en-tête à la place du bouton fermer.
+  final Widget? commande;
+
+  /// Défilement initial du contenu (captures).
+  final double defilement;
 
   /// Bouton de fermeture dans l'en-tête.
   final bool fermer;
@@ -43,10 +49,11 @@ class EcranPieceJointe extends StatelessWidget {
           titre,
           sousTitre: sousTitre,
           onRetour: onRetour,
-          action: fermer ? Padding(padding: const EdgeInsets.only(right: 8), child: BoutonIcone(BrainetIcons.fermer, libelle: 'Fermer', onTap: onFermer)) : null,
+          action: commande != null ? Padding(padding: const EdgeInsets.only(right: 8), child: commande) : fermer ? Padding(padding: const EdgeInsets.only(right: 8), child: BoutonIcone(BrainetIcons.fermer, libelle: 'Fermer', onTap: onFermer)) : null,
         ),
         Expanded(
           child: ListView(
+            controller: defilement > 0 ? ScrollController(initialScrollOffset: defilement) : null,
             padding: const EdgeInsets.all(16),
             physics: const ClampingScrollPhysics(),
             children: [for (var i = 0; i < enfants.length; i++) ...[if (i > 0) const SizedBox(height: 16), enfants[i]]],

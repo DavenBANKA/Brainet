@@ -1,0 +1,359 @@
+// Section 40 — Conversation privée.
+import 'package:flutter/material.dart';
+
+import '../../ui/icons.dart';
+import '../../ui/social_kit.dart';
+import '../../ui/tokens.dart';
+import 'messages_screen.dart';
+import 'nouveau_message.dart';
+
+enum TypeMessage { date, texte, photo }
+
+class MessageVue {
+  const MessageVue.date(this.texte)
+      : type = TypeMessage.date,
+        heure = '',
+        moi = false,
+        droite = false,
+        image = null,
+        contexte = null;
+  const MessageVue.texte(this.texte, {required this.heure, this.moi = false, bool? droite, this.contexte})
+      : type = TypeMessage.texte,
+        droite = droite ?? moi,
+        image = null;
+  const MessageVue.photo(this.image, {required this.texte, required this.heure, this.moi = false})
+      : type = TypeMessage.photo,
+        droite = false,
+        contexte = null;
+  final TypeMessage type;
+  final String texte, heure;
+  final bool moi, droite;
+  final ImageProvider? image;
+
+  /// Ligne au-dessus du texte (« En réponse à … »).
+  final String? contexte;
+}
+
+/// Bulle de message (rayon 16, marge 12) : à moi = surface tertiaire, à droite encadrée.
+class BulleMessage extends StatelessWidget {
+  const BulleMessage(this.m, {super.key, this.onAppuiLong});
+  final MessageVue m;
+  final VoidCallback? onAppuiLong;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final heure = Text(m.heure, textAlign: TextAlign.right, style: BrainetText.regular10.copyWith(color: c.texteSecondaire));
+    final Widget contenu;
+    if (m.type == TypeMessage.photo) {
+      contenu = SizedBox(
+        width: 262,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: m.image!, width: 262, height: 148, fit: BoxFit.cover)),
+          const SizedBox(height: 8),
+          Text(m.texte, style: BrainetText.apercu12.copyWith(color: c.texte)),
+          const SizedBox(height: 8),
+          heure,
+        ]),
+      );
+    } else {
+      contenu = IntrinsicWidth(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (m.contexte != null) ...[
+            Text(m.contexte!, style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+            const SizedBox(height: 8),
+          ],
+          Text(m.texte, style: BrainetText.regular13.copyWith(fontSize: 14, height: 1.45, color: c.texte)),
+          const SizedBox(height: 8),
+          heure,
+        ]),
+      );
+    }
+    return Align(
+      alignment: m.droite ? Alignment.centerRight : Alignment.centerLeft,
+      child: GestureDetector(
+        onLongPress: onAppuiLong,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 358 * 0.75 + 0.3),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: m.moi ? c.surfaceTertiaire : c.surface, borderRadius: BorderRadius.circular(16)),
+          foregroundDecoration: m.droite ? BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: c.bordure)) : null,
+          child: contenu,
+        ),
+      ),
+    );
+  }
+}
+
+enum Composeur { normal, saisie, reponse, bloque, aucun }
+
+enum EtatConversation { echanges, vide, inaccessible }
+
+enum SurcoucheConversation { aucune, menu, annulerEnvoi }
+
+class ConversationScreen extends StatelessWidget {
+  const ConversationScreen({
+    super.key,
+    required this.nom,
+    required this.sousTitre,
+    this.prenom = '',
+    this.messages = const [],
+    this.etat = EtatConversation.echanges,
+    this.composeur = Composeur.normal,
+    this.saisie = '',
+    this.reponseA,
+    this.echec = false,
+    this.chargementAnciens = false,
+    this.clavier,
+    this.surcouche = SurcoucheConversation.aucune,
+    this.onRetour,
+    this.onReessayer,
+    this.onAction,
+  });
+  final String nom, sousTitre, prenom, saisie;
+  final List<MessageVue> messages;
+  final EtatConversation etat;
+  final Composeur composeur;
+
+  /// (auteur, extrait) du message auquel on répond.
+  final (String, String)? reponseA;
+  final bool echec, chargementAnciens;
+  final Widget? clavier;
+  final SurcoucheConversation surcouche;
+  final VoidCallback? onRetour, onReessayer;
+  final ValueChanged<String>? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final haut = MediaQuery.paddingOf(context).top;
+    final bas = MediaQuery.paddingOf(context).bottom;
+
+    final enTete = SizedBox(
+      height: 64,
+      child: Row(children: [
+        Padding(padding: const EdgeInsets.fromLTRB(16, 4, 0, 0), child: BoutonIcone(BrainetIcons.retour, libelle: 'Retour', onTap: onRetour)),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Semantics(header: true, child: Text(nom, maxLines: 1, style: BrainetText.titre16.copyWith(color: c.texte))),
+            const SizedBox(height: 2),
+            Text(sousTitre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
+          ]),
+        ),
+        const SizedBox(width: 4),
+        BoutonIcone(BrainetIcons.telephone, libelle: 'Appel audio', onTap: () => onAction?.call('appel')),
+        const SizedBox(width: 4),
+        BoutonIcone(BrainetIcons.camera, libelle: 'Appel vidéo', onTap: () => onAction?.call('video')),
+        const SizedBox(width: 4),
+        BoutonIcone(BrainetIcons.options, libelle: 'Options de la conversation', onTap: () => onAction?.call('menu')),
+        const SizedBox(width: 8),
+      ]),
+    );
+
+    final List<Widget> contenu = switch (etat) {
+      EtatConversation.vide => [
+          VideCompact(icone: BrainetIcons.bulle, titre: 'Dites bonjour à $prenom', texte: 'Votre premier message donnera le ton à votre échange.'),
+        ],
+      EtatConversation.inaccessible => [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(children: [
+              const VideCompact(icone: BrainetIcons.cadenas, titre: 'Conversation inaccessible', texte: 'Vous n’avez plus accès à cette conversation.'),
+              const SizedBox(height: 16),
+              BoutonInverse('Retour aux conversations', onTap: onRetour),
+            ]),
+          ),
+        ],
+      EtatConversation.echanges => [
+          if (echec) ...[
+            const EncadreInfo('Votre message n’a pas pu être envoyé.', erreur: true),
+            const SizedBox(height: 16),
+            BoutonContour('Réessayer', onTap: onReessayer),
+            const SizedBox(height: 16),
+          ],
+          if (chargementAnciens) ...[
+            Text('Chargement des anciens messages…', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+            const SizedBox(height: 16),
+          ],
+          for (var i = 0; i < messages.length; i++) ...[
+            if (i > 0) const SizedBox(height: 12),
+            messages[i].type == TypeMessage.date
+                ? Text(messages[i].texte, textAlign: TextAlign.center, style: BrainetText.regular11.copyWith(color: c.texteSecondaire))
+                : BulleMessage(messages[i]),
+          ],
+        ],
+    };
+
+    final Widget? pied = switch (composeur) {
+      Composeur.aucun => null,
+      Composeur.bloque => Container(
+          decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
+          padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + (clavier == null ? bas : 0)),
+          child: const EncadreInfo('Vous ne pouvez plus envoyer de messages dans cette conversation.'),
+        ),
+      _ => Container(
+          decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
+          padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + (clavier == null ? bas : 0)),
+          child: Container(
+            decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
+            padding: const EdgeInsets.all(8),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (composeur == Composeur.reponse && reponseA != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Répondre à ${reponseA!.$1}', style: BrainetText.apercu12.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)], color: c.texte)),
+                    Text(reponseA!.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.apercu12.copyWith(color: c.texteSecondaire)),
+                  ]),
+                ),
+                const SizedBox(height: 8),
+              ],
+              SizedBox(
+                height: 52,
+                child: Row(children: [
+                  BoutonIcone(BrainetIcons.plus, libelle: 'Ajouter une pièce jointe', onTap: () => onAction?.call('piece')),
+                  const SizedBox(width: 4),
+                  Expanded(child: ChampMessages(texte: composeur == Composeur.saisie ? saisie : 'Écrire un message…')),
+                  const SizedBox(width: 4),
+                  BoutonIcone(BrainetIcons.sourire, libelle: 'Emoji', onTap: () => onAction?.call('emoji')),
+                  const SizedBox(width: 4),
+                  composeur == Composeur.saisie
+                      ? BoutonIcone(BrainetIcons.envoyer, libelle: 'Envoyer', onTap: () => onAction?.call('envoyer'))
+                      : BoutonIcone(BrainetIcons.micro, libelle: 'Enregistrer un vocal', onTap: () => onAction?.call('vocal')),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+    };
+
+    return ColoredBox(
+      color: c.fond,
+      child: Stack(children: [
+        Column(children: [
+          SizedBox(height: haut),
+          enTete,
+          Expanded(child: ListView(padding: const EdgeInsets.all(16), physics: const ClampingScrollPhysics(), children: contenu)),
+          if (pied != null) pied,
+          if (clavier != null) clavier!,
+        ]),
+        if (surcouche != SurcoucheConversation.aucune) ...[
+          Positioned(top: haut + 64, left: 0, right: 0, bottom: 0, child: const ColoredBox(color: BrainetColors.voile)),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: surcouche == SurcoucheConversation.menu ? _MenuMessage(onAction: onAction) : _AnnulerEnvoi(onAction: onAction),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Bouton contour 48 (fond, bord).
+class BoutonContour extends StatelessWidget {
+  const BoutonContour(this.libelle, {super.key, this.onTap});
+  final String libelle;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 48,
+          decoration: BoxDecoration(color: c.fond, borderRadius: BorderRadius.circular(12)),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: c.bordure)),
+          alignment: Alignment.center,
+          child: Text(libelle, style: BrainetText.semi15.copyWith(color: c.texte)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ligne de panneau : 56, libellé 14/500, icône 20, filet bas.
+class LigneAction extends StatelessWidget {
+  const LigneAction(this.libelle, this.icone, {super.key, this.danger = false, this.onTap});
+  final String libelle;
+  final BrainetIconData icone;
+  final bool danger;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final coul = danger ? rougeMessages(context) : c.texte;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 56,
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
+          child: Row(children: [
+            Expanded(child: Text(libelle, style: BrainetText.action14.copyWith(color: coul))),
+            const SizedBox(width: 12),
+            BrainetIcon(icone, taille: 20, couleur: coul),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuMessage extends StatelessWidget {
+  const _MenuMessage({this.onAction});
+  final ValueChanged<String>? onAction;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(color: c.surfaceTertiaire, borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        LigneAction('Répondre', BrainetIcons.repondre, onTap: () => onAction?.call('repondre')),
+        LigneAction('Copier', BrainetIcons.copier, onTap: () => onAction?.call('copier')),
+        LigneAction('Transférer', BrainetIcons.transferer, onTap: () => onAction?.call('transferer')),
+        LigneAction('Supprimer pour soi', BrainetIcons.poubelle, danger: true, onTap: () => onAction?.call('supprimer')),
+      ]),
+    );
+  }
+}
+
+class _AnnulerEnvoi extends StatelessWidget {
+  const _AnnulerEnvoi({this.onAction});
+  final ValueChanged<String>? onAction;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(color: c.surfaceTertiaire, borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
+      foregroundDecoration: BoxDecoration(borderRadius: const BorderRadius.vertical(top: Radius.circular(20)), border: Border.all(color: c.bordure)),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(header: true, child: Text('Annuler l’envoi de ce message ?', style: BrainetText.titre20Vide.copyWith(height: 29 / 20, color: c.texte))),
+        const SizedBox(height: 16),
+        Text('Ce message récent a été envoyé par vous. Vous pouvez encore en annuler l’envoi.', style: BrainetText.regular13.copyWith(fontSize: 14, height: 1.45, color: c.texteSecondaire)),
+        const SizedBox(height: 16),
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            onTap: () => onAction?.call('annulerEnvoi'),
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(color: BrainetColors.dangerPlein, borderRadius: BorderRadius.circular(12)),
+              alignment: Alignment.center,
+              child: Text('Annuler l’envoi', style: BrainetText.semi15.copyWith(color: BrainetColors.mediaBlanc)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        BoutonContour('Annuler', onTap: () => onAction?.call('fermer')),
+      ]),
+    );
+  }
+}

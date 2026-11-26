@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/messages/conversation.dart';
 import 'package:brainet_app/features/messages/messages_screen.dart';
 import 'package:brainet_app/features/messages/nouveau_message.dart';
 import 'package:brainet_app/ui/icons.dart';
@@ -115,8 +116,49 @@ final Map<(String, String), Widget Function(bool)> nouveau = {
   ('224-41686', '265-61392'): (_) => const NouveauMessage(etat: EtatNouveau.erreur),
 };
 
+const _hier = MessageVue.date('Hier');
+const _detour = MessageVue.texte('J’ai trouvé un beau détour près de la Ribeira. Tu viens demain ?', heure: '18:42');
+const _plaisir = MessageVue.texte('Avec plaisir ! On se retrouve sur les quais 😊', heure: '18:45 · Lu', moi: true, droite: false);
+const _auj = MessageVue.date('Aujourd’hui');
+const _17h = MessageVue.texte('On se retrouve à 17 h ? La lumière sera parfaite.', heure: '14:30');
+MessageVue _oui([String etat = 'Distribué']) => MessageVue.texte('Oui, à tout à l’heure !', heure: '14:32 · $etat', moi: true);
+List<MessageVue> _echange(bool c, [String etat = 'Distribué']) =>
+    [_hier, _detour, _plaisir, _auj, _17h, MessageVue.photo(_f('chemin', c), texte: 'Le chemin de ce matin.', heure: '14:31'), _oui(etat)];
+final _court = [_hier, _detour, _plaisir, _auj, _17h, _oui()];
+
+ConversationScreen _leo(List<MessageVue> m, {EtatConversation etat = EtatConversation.echanges, Composeur composeur = Composeur.normal, String saisie = '', bool echec = false, bool anciens = false, Widget? clavier, SurcoucheConversation surcouche = SurcoucheConversation.aucune}) =>
+    ConversationScreen(
+      nom: 'Léo Dubois',
+      prenom: 'Léo',
+      sousTitre: '@leo.vagabond · Actif récemment',
+      messages: m,
+      etat: etat,
+      composeur: composeur,
+      saisie: saisie,
+      reponseA: ('Léo Dubois', 'On se retrouve sur les quais ?'),
+      echec: echec,
+      chargementAnciens: anciens,
+      clavier: clavier,
+      surcouche: surcouche,
+    );
+
+/// Section 40 — Conversation privée.
+final Map<(String, String), Widget Function(bool)> conversation = {
+  ('224-41718', '265-61241'): (c) => _leo(_echange(c)),
+  ('224-41861', '265-61108'): (c) => _leo(_court, composeur: Composeur.saisie, saisie: 'À tout à l’heure !', clavier: Image(image: _f('clavierRetour', c), width: 390, height: 276)),
+  ('224-41989', '265-60957'): (c) => _leo(_echange(c, 'Envoi en cours…')),
+  ('224-42132', '265-60800'): (c) => _leo(_echange(c, 'Échec'), echec: true),
+  ('224-42281', '265-60731'): (_) => _leo(_court, composeur: Composeur.reponse),
+  ('224-42467', '265-60678'): (_) => _leo(const [], etat: EtatConversation.vide),
+  ('224-42514', '265-60538'): (c) => _leo(_echange(c), composeur: Composeur.bloque),
+  ('224-42649', '265-60499'): (_) => _leo(const [], etat: EtatConversation.inaccessible, composeur: Composeur.aucun),
+  ('224-42685', '265-60347'): (c) => _leo(_echange(c), anciens: true),
+  ('224-42829', '265-60174'): (c) => _leo(_echange(c), surcouche: SurcoucheConversation.menu),
+  ('224-42990', '265-60113'): (_) => _leo([_auj, _oui()], surcouche: SurcoucheConversation.annulerEnvoi),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -125,7 +167,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

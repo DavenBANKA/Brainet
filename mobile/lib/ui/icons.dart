@@ -383,6 +383,20 @@ abstract final class BrainetIcons {
     'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z',
     'M17 7.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z',
   ]);
+  /// lucide « phone »
+  static const telephone = BrainetIconData(['M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384']);
+  /// lucide « video »
+  static const camera = BrainetIconData(['m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5', 'M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z']);
+  /// lucide « smile »
+  static const sourire = BrainetIconData(['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z', 'M8 14s1.5 2 4 2 4-2 4-2', 'M9 9h.01', 'M15 9h.01']);
+  /// lucide « reply »
+  static const repondre = BrainetIconData(['M20 18v-2a4 4 0 0 0-4-4H4', 'm9 17-5-5 5-5']);
+  /// lucide « forward »
+  static const transferer = BrainetIconData(['m15 17 5-5-5-5', 'M4 18v-2a4 4 0 0 1 4-4h12']);
+  /// lucide « file-text »
+  static const fichier = BrainetIconData(['M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z', 'M14 2v5a1 1 0 0 0 1 1h5', 'M10 9H8', 'M16 13H8', 'M16 17H8']);
+  /// lucide « plus »
+  static const plus = BrainetIconData(['M5 12h14', 'M12 5v14']);
   /// lucide « compass »
   static const boussole = BrainetIconData(['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z', 'm16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z']);
   /// lucide « square-pen »

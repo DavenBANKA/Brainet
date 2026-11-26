@@ -49,6 +49,10 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
   final Color surfaceTertiaire;
   /// Bouton destructeur plein (« Bloquer ») : #B42318.
   static const dangerPlein = Color(0xFFB42318);
+  /// Voile des panneaux (noir 80 %, les deux thèmes).
+  static const voile = Color(0xCC000000);
+  /// Rouge des libellés destructeurs de la page 05 (sombre / clair).
+  static const rougeSombre = Color(0xFFFF6B6B);
   /// Actions destructrices des feuilles (« Bloquer », « Retirer ») : #E35B5B.
   static const destructif = Color(0xFFE35B5B);
 

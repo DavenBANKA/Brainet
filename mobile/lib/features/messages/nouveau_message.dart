@@ -151,6 +151,21 @@ class SelecteurPersonne extends StatelessWidget {
   }
 }
 
+/// « Actions fixes » : barre basse (fond, filet haut, marge 12) + zone de sécurité.
+class BarreActions extends StatelessWidget {
+  const BarreActions({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
+      padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + MediaQuery.paddingOf(context).bottom),
+      child: child,
+    );
+  }
+}
+
 enum EtatNouveau { contacts, recherche, aucunResultat, indisponible, chargement, erreur }
 
 class NouveauMessage extends StatelessWidget {
@@ -166,7 +181,9 @@ class NouveauMessage extends StatelessWidget {
     this.onRetour,
     this.onChoisir,
     this.onReessayer,
+    this.onSuivant,
   });
+  final VoidCallback? onSuivant;
   final EtatNouveau etat;
   final List<PersonneVue> recents, suivis, resultats;
   final String? recherche, choisi;
@@ -219,6 +236,7 @@ class NouveauMessage extends StatelessWidget {
               children: espaces,
             ),
           ),
+          if (choisi != null && etat == EtatNouveau.contacts) BarreActions(child: BoutonInverse('Suivant', onTap: onSuivant)),
         ]),
         if (clavier != null) Positioned(left: 0, right: 0, bottom: 0, child: clavier!),
       ]),

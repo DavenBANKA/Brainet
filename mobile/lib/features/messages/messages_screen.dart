@@ -8,7 +8,7 @@ import '../../ui/tokens.dart';
 
 /// Rouge des actions destructrices de la page 05 (sombre #FF6B6B, clair #B42318).
 Color rougeMessages(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? const Color(0xFFFF6B6B) : const Color(0xFFB42318);
+    Theme.of(context).brightness == Brightness.dark ? BrainetColors.rougeSombre : BrainetColors.dangerPlein;
 
 // ——————————————————————————— Briques communes ———————————————————————————
 
@@ -550,7 +550,7 @@ class ConversationsScreen extends StatelessWidget {
         ]),
         if (clavier != null) Positioned(left: 0, right: 0, bottom: 0, child: clavier!),
         if (actionsPour != null) ...[
-          Positioned(top: haut + 64, left: 0, right: 0, bottom: 0, child: const ColoredBox(color: Color(0xCC000000))),
+          Positioned(top: haut + 64, left: 0, right: 0, bottom: 0, child: const ColoredBox(color: BrainetColors.voile)),
           Positioned(left: 0, right: 0, bottom: 0, child: _PanneauActions(actionsPour!, onAction: onAction)),
         ],
       ]),

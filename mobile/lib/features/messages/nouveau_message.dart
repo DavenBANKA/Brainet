@@ -56,17 +56,24 @@ class TitreBloc extends StatelessWidget {
 
 /// Champ avec libellé 13/500 au-dessus (76 au total).
 class ChampLibelle extends StatelessWidget {
-  const ChampLibelle({super.key, required this.libelle, required this.texte, this.saisi = false, this.lignes = 1});
+  const ChampLibelle({super.key, required this.libelle, required this.texte, this.saisi = false, this.lignes = 1, this.actif = false, this.erreur, this.inactif = false});
   final String libelle, texte;
-  final bool saisi;
+  final bool saisi, actif, inactif;
   final int lignes;
+
+  /// Message d'erreur sous le champ (bord rouge).
+  final String? erreur;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(libelle, style: BrainetText.medium13.copyWith(color: c.texte)),
       const SizedBox(height: 8),
-      ChampMessages(texte: texte, saisi: saisi, lignes: lignes),
+      Opacity(opacity: inactif ? 0.55 : 1, child: ChampMessages(texte: texte, saisi: saisi, lignes: lignes, actif: actif, erreur: erreur != null)),
+      if (erreur != null) ...[
+        const SizedBox(height: 8),
+        Text(erreur!, style: BrainetText.apercu12.copyWith(height: 1.5, color: rougeMessages(context))),
+      ],
     ]);
   }
 }

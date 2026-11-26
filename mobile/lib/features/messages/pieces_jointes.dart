@@ -9,7 +9,10 @@ import 'nouveau_message.dart';
 
 /// Écran plein de préparation : en-tête retour + fermer, contenu, pied fixe.
 class EcranPieceJointe extends StatelessWidget {
-  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer, this.sousTitre, this.immersif = false, this.fermer = true, this.dialogue, this.commande, this.defilement = 0});
+  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer, this.sousTitre, this.immersif = false, this.fermer = true, this.dialogue, this.commande, this.defilement = 0, this.clavier});
+
+  /// Clavier système (captures) sous le pied.
+  final Widget? clavier;
 
   /// Commande d'en-tête à la place du bouton fermer.
   final Widget? commande;
@@ -59,7 +62,8 @@ class EcranPieceJointe extends StatelessWidget {
             children: [for (var i = 0; i < enfants.length; i++) ...[if (i > 0) const SizedBox(height: 16), enfants[i]]],
           ),
         ),
-        if (pied != null) BarreActions(child: pied!),
+        if (pied != null) clavier == null ? BarreActions(child: pied!) : MediaQuery.removePadding(context: context, removeBottom: true, child: BarreActions(child: pied!)),
+        if (clavier != null) clavier!,
       ]),
     );
     if (dialogue == null) return page;
@@ -134,13 +138,16 @@ class ApercuDocument extends StatelessWidget {
 
 /// Texte d'information 13/18.9.
 class InfoTexte extends StatelessWidget {
-  const InfoTexte(this.texte, {super.key, this.fort = false, this.semi = false});
+  const InfoTexte(this.texte, {super.key, this.fort = false, this.semi = false, this.petit = false});
   final String texte;
   final bool fort, semi;
+
+  /// 12/17.4 au lieu de 13/18.9.
+  final bool petit;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
-    var st = BrainetText.regular13h189.copyWith(color: fort || semi ? c.texte : c.texteSecondaire);
+    var st = (petit ? BrainetText.apercu12 : BrainetText.regular13h189).copyWith(color: fort || semi ? c.texte : c.texteSecondaire);
     if (semi) st = st.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]);
     return Text(texte, style: st);
   }

@@ -33,9 +33,9 @@ class PastilleNonLus extends StatelessWidget {
 
 /// Champ de recherche 358 × 52 (surface, bord, rayon 12, texte 15).
 class ChampMessages extends StatelessWidget {
-  const ChampMessages({super.key, required this.texte, this.saisi = false, this.actif = false, this.onTap, this.lignes = 1});
+  const ChampMessages({super.key, required this.texte, this.saisi = false, this.actif = false, this.onTap, this.lignes = 1, this.erreur = false});
   final String texte;
-  final bool saisi, actif;
+  final bool saisi, actif, erreur;
   final int lignes;
   final VoidCallback? onTap;
   @override
@@ -52,7 +52,7 @@ class ChampMessages extends StatelessWidget {
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: actif ? c.texte : c.bordure, width: actif ? 2 : 1),
+            border: Border.all(color: erreur ? BrainetColors.dangerPlein : (actif ? c.texte : c.bordure), width: actif ? 2 : 1),
           ),
           alignment: Alignment.centerLeft,
           child: Text(texte, maxLines: lignes, overflow: TextOverflow.ellipsis, style: BrainetText.regular15.copyWith(color: saisi ? c.texte : c.texteSecondaire)),

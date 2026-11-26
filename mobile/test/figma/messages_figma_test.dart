@@ -512,8 +512,99 @@ final Map<(String, String), Widget Function(bool)> infosGroupe = {
   ('278-63692', '278-63769'): (c) => _infos(_infosGroupe(c), defilement: 811),
 };
 
+const _noemie = PersonneVue(id: 'noemie', nom: 'Noémie Laurent', pseudo: '@noemie.carnets', initiales: 'NL');
+const _yao = PersonneVue(id: 'yao', nom: 'Yao', pseudo: '@yao.regards', initiales: 'YA');
+const _adele = PersonneVue(id: 'adele', nom: 'Adèle Roussel', pseudo: '@adele.atelier', initiales: 'AR');
+const _nora = PersonneVue(id: 'nora', nom: 'Nora', pseudo: '@nora.balades', initiales: 'NO');
+const _dispo = [_noemie, _yao, _adele, _nora];
+const _dejaMembres = InfoTexte('Les personnes déjà membres n’apparaissent pas dans cette liste.', petit: true);
+
+List<Widget> _disponibles({int choisis = 0, List<PersonneVue> liste = _dispo}) => [
+      const TitreBloc('Personnes disponibles'),
+      Column(children: [
+        for (final (i, p) in liste.indexed) ...[if (i > 0) const SizedBox(height: 16), SelecteurPersonne(p, choisi: i < choisis)],
+      ]),
+      _dejaMembres,
+    ];
+
+EcranPieceJointe _ajout(List<Widget> e, {String action = 'Ajouter', bool actif = true, Widget? clavier}) => EcranPieceJointe(
+      titre: 'Ajouter des membres',
+      sousTitre: 'Amis de Porto',
+      fermer: false,
+      enfants: e,
+      clavier: clavier,
+      pied: BoutonInverse(action, actif: actif),
+    );
+
+/// Section 49 — Ajouter des membres.
+final Map<(String, String), Widget Function(bool)> ajoutMembres = {
+  ('224-49543', '265-55033'): (_) => _ajout([_champPersonne, ..._disponibles()], actif: false),
+  ('224-49647', '265-54922'): (c) => _ajout([
+        const ChampLibelle(libelle: 'Rechercher une personne', texte: 'Noémie', actif: true),
+        ..._disponibles(liste: const [_noemie]),
+      ], actif: false, clavier: Image(image: _f('clavierAjout', c), width: 390, height: 276)),
+  ('224-49767', '265-54887'): (_) => _ajout(const [
+        ChampLibelle(libelle: 'Rechercher une personne', texte: 'Marina'),
+        VideCompact(icone: BrainetIcons.recherche, titre: 'Aucun résultat', texte: 'Essayez un autre nom ou pseudo.'),
+      ], actif: false),
+  ('224-49802', '265-54793'): (_) => _ajout([_champPersonne, const PucesPersonnes([_noemie, _yao]), ..._disponibles(choisis: 2)], action: 'Ajouter 2 personnes'),
+  ('224-49915', '265-54695'): (_) => _ajout([
+        _champPersonne,
+        const EncadreInfo('La limite de membres est atteinte. Vous ne pouvez pas ajouter ces personnes pour le moment.'),
+        const PucesPersonnes([_noemie, _yao]),
+        ..._disponibles(choisis: 2),
+      ], action: 'Ajouter 2 personnes', actif: false),
+  ('224-50032', '265-54596'): (_) => _ajout([
+        _champPersonne,
+        const Progression(libelle: 'Ajout des membres…', valeur: 198 / 358, pourcentage: 62),
+        const PucesPersonnes([_noemie, _yao]),
+        ..._disponibles(choisis: 2),
+      ], action: 'Chargement…'),
+  ('224-50178', '265-54532'): (_) => _ajout([
+        _champPersonne,
+        const EncadreInfo('Noémie Laurent et Yao ont été ajoutés à Amis de Porto.'),
+        const InfoTexte('10 membres dans le groupe', semi: true),
+        const Column(children: [SelecteurPersonne(_noemie, fin: RoleMembre('Membre')), SizedBox(height: 16), SelecteurPersonne(_yao, fin: RoleMembre('Membre'))]),
+      ], action: 'Retour au groupe'),
+  ('224-50251', '265-54482'): (_) => _ajout([
+        _champPersonne,
+        const EncadreInfo('Yao a été ajouté. Noémie Laurent n’a pas pu être ajoutée.', erreur: true),
+        const TitreBloc('À réessayer'),
+        const SelecteurPersonne(_noemie, choisi: true),
+        const BoutonContour('Réessayer pour Noémie'),
+      ], action: 'Ajouter 2 personnes'),
+};
+
+const _invitationPrivee = LigneAction('Invitation à un groupe privé', BrainetIcons.cadenas, info: 'Seule la personne invitée reçoit ce message.');
+EcranPieceJointe _invite(List<Widget> milieu, {String action = 'Envoyer l’invitation', bool actif = true}) => EcranPieceJointe(
+      titre: 'Inviter par e-mail',
+      fermer: false,
+      enfants: [
+        const TitreBloc('Amis de Porto'),
+        const InfoTexte('Envoyez une invitation à rejoindre ce groupe privé.'),
+        ...milieu,
+        _invitationPrivee,
+      ],
+      pied: BoutonInverse(action, actif: actif),
+    );
+const _champMail = ChampLibelle(libelle: 'Adresse e-mail', texte: 'ami@exemple.fr');
+
+/// Section 50 — Invitation e-mail.
+final Map<(String, String), Widget Function(bool)> inviteMail = {
+  ('224-50306', '265-54442'): (_) => _invite(const [_champMail, EncadreInfo('La personne pourra rejoindre le groupe en acceptant votre invitation.')]),
+  ('224-50346', '265-54401'): (_) => _invite(const [
+        ChampLibelle(libelle: 'Adresse e-mail', texte: 'ami@', erreur: 'Saisissez une adresse e-mail valide.'),
+        EncadreInfo('La personne pourra rejoindre le groupe en acceptant votre invitation.'),
+      ], actif: false),
+  ('224-50390', '265-54364'): (_) => _invite(const [ChampLibelle(libelle: 'Adresse e-mail', texte: 'Vérification…', inactif: true), InfoTexte('Envoi de l’invitation…')], action: 'Chargement…'),
+  ('224-50431', '265-54324'): (_) => _invite(const [_champMail, EncadreInfo('Invitation envoyée à ami@exemple.fr.')], action: 'Terminer'),
+  ('224-50471', '265-54284'): (_) => _invite(const [_champMail, EncadreInfo('Ce destinataire ne peut pas être invité de nouveau.')], actif: false),
+  ('224-50511', '265-54244'): (_) => _invite(const [_champMail, EncadreInfo('Une invitation a déjà été envoyée à cette adresse. Aucune nouvelle invitation n’a été envoyée.')], actif: false),
+  ('224-50578', '265-54204'): (_) => _invite(const [_champMail, EncadreInfo('L’invitation n’a pas pu être envoyée. L’adresse saisie est conservée.', erreur: true)], action: 'Réessayer'),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ('224-46955', '265-57109')};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ...ajoutMembres.keys, ...inviteMail.keys, ('224-46955', '265-57109')};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -522,7 +613,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe, ...ajoutMembres, ...inviteMail}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

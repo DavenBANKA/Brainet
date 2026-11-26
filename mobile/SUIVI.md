@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 08A Profil & activité — sections 88 à 93 faites (190/194 < 1 %)
+- **Page en cours :** 08A Profil & activité — sections 88 à 94 faites (232/236 < 1 %)
 - **Dernière CI verte :** 45658656625 (25/11/2026)
-- **Prochaine action :** 08A section 94 et suivantes
+- **Prochaine action :** 08A sections 95 (accès Paramètres, 10) et 96 (activité et notifications, 54)
 
 ## Pages
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
 | 03A Fil & interactions | 66 | ✅ terminée (65 rendus + 1 référence système) | 25/11/2026 | 57/66 < 1 % ; 5 références Figma défectueuses ; 3 à 1,0-1,1 % |
-| 08A Profil & activité | 300 | ⏳ 194/300 (sections 88 à 93) | | 190/194 < 1 % |
+| 08A Profil & activité | 300 | ⏳ 236/300 (sections 88 à 94) | | 232/236 < 1 % |
 | 05 Messages, groupes & communautés | 400 | à faire | | |
 | 04 Reels | 130 | à faire | | |
 | 03B Explorer | 66 | à faire | | |
@@ -373,48 +373,48 @@ Méthode établie pour 03A (à réutiliser) :
 
 ### 94 — Menu du profil (42)
 
-- [ ] `174:48411` — 94.1 — Menu compact membre — Sombre
-- [ ] `174:48814` — 94.1 — Menu compact membre — Clair
-- [ ] `328:12696` — 94.2 — Menu de Mon profil — Sombre
-- [ ] `328:12832` — 94.2 — Menu de Mon profil — Clair
-- [ ] `328:12968` — 94.3 — Menu compte privé non suivi — Sombre
-- [ ] `328:13104` — 94.3 — Menu compte privé non suivi — Clair
-- [ ] `328:13240` — 94.4 — Confirmation blocage — Sombre
-- [ ] `328:13372` — 94.4 — Confirmation blocage — Clair
-- [ ] `328:13504` — 94.5 — Menu compte bloqué — Sombre
-- [ ] `328:13639` — 94.5 — Menu compte bloqué — Clair
-- [ ] `328:13774` — 94.6 — Confirmation déblocage — Sombre
-- [ ] `328:13906` — 94.6 — Confirmation déblocage — Clair
-- [ ] `328:14038` — 94.7 — Lien copié — Sombre
-- [ ] `328:14168` — 94.7 — Lien copié — Clair
-- [ ] `328:14298` — 94.8 — Partage système — Sombre
-- [ ] `328:14435` — 94.8 — Partage système — Clair
-- [ ] `328:14572` — 94.9 — Publications en sourdine — Sombre
-- [ ] `328:14707` — 94.9 — Publications en sourdine — Clair
-- [ ] `328:14842` — 94.10 — Moments en sourdine — Sombre
-- [ ] `328:14977` — 94.10 — Moments en sourdine — Clair
-- [ ] `328:15112` — 94.11 — Action en cours — Sombre
-- [ ] `328:15240` — 94.11 — Action en cours — Clair
-- [ ] `328:15368` — 94.12 — Action confirmée — Sombre
-- [ ] `328:15498` — 94.12 — Action confirmée — Clair
-- [ ] `328:15628` — 94.13 — Échec de l’action — Sombre
-- [ ] `328:15760` — 94.13 — Échec de l’action — Clair
-- [ ] `328:15892` — 94.14 — Signalement · motifs — Sombre
-- [ ] `328:16034` — 94.14 — Signalement · motifs — Clair
-- [ ] `328:16176` — 94.15 — Signalement · précisions — Sombre
-- [ ] `328:16311` — 94.15 — Signalement · précisions — Clair
-- [ ] `328:16446` — 94.16 — Signalement · clavier — Sombre
-- [ ] `328:16646` — 94.16 — Signalement · clavier — Clair
-- [ ] `328:16846` — 94.17 — Signalement · envoi — Sombre
-- [ ] `328:16974` — 94.17 — Signalement · envoi — Clair
-- [ ] `328:17102` — 94.18 — Signalement reçu — Sombre
-- [ ] `328:17232` — 94.18 — Signalement reçu — Clair
-- [ ] `328:17362` — 94.19 — Signalement · échec — Sombre
-- [ ] `328:17497` — 94.19 — Signalement · échec — Clair
-- [ ] `328:17632` — 94.20 — Confirmation ne plus suivre — Sombre
-- [ ] `328:17764` — 94.20 — Confirmation ne plus suivre — Clair
-- [ ] `328:17896` — 94.21 — Ne plus suivre confirmé — Sombre
-- [ ] `328:18026` — 94.21 — Ne plus suivre confirmé — Clair
+- [x] `174:48411` — 94.1 — Menu compact membre — Sombre
+- [x] `174:48814` — 94.1 — Menu compact membre — Clair
+- [x] `328:12696` — 94.2 — Menu de Mon profil — Sombre
+- [x] `328:12832` — 94.2 — Menu de Mon profil — Clair
+- [x] `328:12968` — 94.3 — Menu compte privé non suivi — Sombre
+- [x] `328:13104` — 94.3 — Menu compte privé non suivi — Clair
+- [x] `328:13240` — 94.4 — Confirmation blocage — Sombre
+- [x] `328:13372` — 94.4 — Confirmation blocage — Clair
+- [x] `328:13504` — 94.5 — Menu compte bloqué — Sombre
+- [x] `328:13639` — 94.5 — Menu compte bloqué — Clair
+- [x] `328:13774` — 94.6 — Confirmation déblocage — Sombre
+- [x] `328:13906` — 94.6 — Confirmation déblocage — Clair
+- [x] `328:14038` — 94.7 — Lien copié — Sombre
+- [x] `328:14168` — 94.7 — Lien copié — Clair
+- [x] `328:14298` — 94.8 — Partage système — Sombre
+- [x] `328:14435` — 94.8 — Partage système — Clair
+- [x] `328:14572` — 94.9 — Publications en sourdine — Sombre
+- [x] `328:14707` — 94.9 — Publications en sourdine — Clair
+- [x] `328:14842` — 94.10 — Moments en sourdine — Sombre
+- [x] `328:14977` — 94.10 — Moments en sourdine — Clair
+- [x] `328:15112` — 94.11 — Action en cours — Sombre
+- [x] `328:15240` — 94.11 — Action en cours — Clair
+- [x] `328:15368` — 94.12 — Action confirmée — Sombre
+- [x] `328:15498` — 94.12 — Action confirmée — Clair
+- [x] `328:15628` — 94.13 — Échec de l’action — Sombre
+- [x] `328:15760` — 94.13 — Échec de l’action — Clair
+- [x] `328:15892` — 94.14 — Signalement · motifs — Sombre
+- [x] `328:16034` — 94.14 — Signalement · motifs — Clair
+- [x] `328:16176` — 94.15 — Signalement · précisions — Sombre
+- [x] `328:16311` — 94.15 — Signalement · précisions — Clair
+- [x] `328:16446` — 94.16 — Signalement · clavier — Sombre
+- [x] `328:16646` — 94.16 — Signalement · clavier — Clair
+- [x] `328:16846` — 94.17 — Signalement · envoi — Sombre
+- [x] `328:16974` — 94.17 — Signalement · envoi — Clair
+- [x] `328:17102` — 94.18 — Signalement reçu — Sombre
+- [x] `328:17232` — 94.18 — Signalement reçu — Clair
+- [x] `328:17362` — 94.19 — Signalement · échec — Sombre
+- [x] `328:17497` — 94.19 — Signalement · échec — Clair
+- [x] `328:17632` — 94.20 — Confirmation ne plus suivre — Sombre
+- [x] `328:17764` — 94.20 — Confirmation ne plus suivre — Clair
+- [x] `328:17896` — 94.21 — Ne plus suivre confirmé — Sombre
+- [x] `328:18026` — 94.21 — Ne plus suivre confirmé — Clair
 
 ### 95 — Accès Paramètres (10)
 
@@ -495,6 +495,8 @@ Méthode 08A :
 
 ## Points ouverts (à décider par Daven)
 
+- Menu du profil : blocage, déblocage, sourdine et signalement d'un compte n'ont pas de route vérifiée côté serveur. L'app appelle `POST /api/social/block`, `/api/social/unblock`, `/api/reports` → à confirmer ou créer dans Daven-backend ; en cas d'erreur l'app affiche « L'action n'a pas abouti ».
+
 - Modifier le profil : `POST /api/social/profile/update` n'enregistre ni `username`, ni `pronouns`, ni `links` (seulement nom, bio, localisation, avatar). L'app les envoie déjà → à ajouter côté serveur (et une route de disponibilité du pseudo ; l'app passe aujourd'hui par la recherche de membres).
 
 - « Retirer cet abonné » : aucune route côté serveur. L'app appelle `POST /api/social/followers/remove` (`followerId`) → à créer dans Daven-backend ; d'ici là l'app affiche « Le retrait a échoué ».
@@ -506,6 +508,8 @@ Méthode 08A :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 26/11/2026 — 08A section 94 (menu du profil) : 42/42 < 1 % du premier coup.
 
 - 26/11/2026 — 08A section 93 (Modifier le profil) : 48/50 < 1 %, 93.6 « Échec » à 1,0-1,1 %.
 

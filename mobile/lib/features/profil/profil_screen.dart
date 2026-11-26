@@ -9,6 +9,7 @@ import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
+import 'menu_profil.dart';
 import 'modifier.dart';
 import 'personnes.dart';
 
@@ -181,7 +182,7 @@ class ProfilScreenState extends State<ProfilScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(height: MediaQuery.paddingOf(context).top),
         if (membre)
-          _EnTeteMembre(titre: p == null ? '' : '@${p.pseudo}', onOptions: widget.onOptions)
+          _EnTeteMembre(titre: p == null ? '' : '@${p.pseudo}', onOptions: widget.onOptions ?? (p == null ? null : () => _menu(p)))
         else
           EnTeteMonProfil(
             titre: p == null ? '@${_pseudoSession(context)}' : '@${p.pseudo}',
@@ -301,6 +302,28 @@ class ProfilScreenState extends State<ProfilScreen> {
         ]);
     }
   }
+
+  void _menu(ProfilVue p) => MenuProfil.ouvrir(
+        context,
+        MenuProfil(
+          pseudo: p.pseudo,
+          lien: 'https://yann.horyzonshq.tech/profil/${p.pseudo}',
+          etape: relation == Relation.bloque ? EtapeMenu.bloque : (widget.prive && relation != Relation.suivi ? EtapeMenu.prive : EtapeMenu.compact),
+          onNePlusSuivre: () async {
+            await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': widget.membreId, 'followingType': 'student'});
+            if (mounted) setState(() => relation = Relation.nonSuivi);
+          },
+          onBloquer: () async {
+            await _s.api.post('/api/social/block', {..._s.identity, 'blockedId': widget.membreId});
+            if (mounted) setState(() => relation = Relation.bloque);
+          },
+          onDebloquer: () async {
+            await _s.api.post('/api/social/unblock', {..._s.identity, 'blockedId': widget.membreId});
+            if (mounted) setState(() => relation = Relation.nonSuivi);
+          },
+          onSignaler: (motif, precisions) => _s.api.post('/api/reports', {..._s.identity, 'targetType': 'user', 'targetId': widget.membreId, 'reason': motif, 'details': precisions}),
+        ),
+      );
 
   void _liste(bool abonnements, int total) => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => Scaffold(body: ListePersonnes(abonnements: abonnements, total: total, userId: widget.membreId)),

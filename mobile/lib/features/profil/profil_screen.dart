@@ -54,7 +54,7 @@ enum EtatProfil { charge, chargement, erreur, indisponible }
 /// Relation avec un membre (profil d'un membre).
 enum Relation { nonSuivi, suivi, demandeEnvoyee, bloque }
 
-enum VueProfil { normale, enteteReduit, avatarAgrandi, liens }
+enum VueProfil { normale, enteteReduit, avatarAgrandi, liens, defile }
 
 enum OngletProfil { publications, reels, combines, identifications }
 
@@ -185,6 +185,7 @@ class ProfilScreenState extends State<ProfilScreen> {
           _EnTeteMembre(titre: p == null ? '' : '@${p.pseudo}', onOptions: widget.onOptions ?? (p == null ? null : () => _menu(p)))
         else
           EnTeteMonProfil(
+            bordure: vue == VueProfil.defile,
             titre: p == null ? '@${_pseudoSession(context)}' : '@${p.pseudo}',
             onCreer: widget.onCreer,
             onNotifications: widget.onNotifications,
@@ -246,6 +247,50 @@ class ProfilScreenState extends State<ProfilScreen> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           EtatProfilVide(titre: 'Liens de ${p.nom.split(' ').first}', texte: 'Choisissez un lien public.'),
           for (final (libelle, url) in p.liens) BoutonProfil(libelle, padding: 12, onTap: () => ouvrirLien(context, url)),
+        ]);
+      case VueProfil.defile:
+        Widget stat(String v, String l) => Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(v, style: BrainetText.valeur14.copyWith(color: c.texte)),
+              const SizedBox(height: 2),
+              Text(l, style: BrainetText.legende9.copyWith(color: c.texteSecondaire)),
+            ]);
+        return ListView(padding: EdgeInsets.zero, children: [
+          SizedBox(
+            height: 60,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Row(children: [
+                AvatarBrainet(taille: 36, image: p.avatar, initiales: p.initiales, styleInitiales: BrainetText.medium13),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14Serre.copyWith(color: c.texte)),
+                    const SizedBox(height: 2),
+                    Text('@${p.pseudo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.pseudo12Serre.copyWith(color: c.texteSecondaire)),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                stat(milliers(p.publications), 'Publis'),
+                const SizedBox(width: 12),
+                stat(milliers(p.abonnes), 'Abonnés'),
+                const SizedBox(width: 12),
+                stat(milliers(p.abonnements), 'Abonnem.'),
+              ]),
+            ),
+          ),
+          SizedBox(
+            height: 56,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Row(children: [
+                Expanded(child: BoutonProfil('Modifier le profil', compact: true, onTap: widget.onModifier)),
+                const SizedBox(width: 8),
+                Expanded(child: BoutonProfil('Partager le profil', compact: true, onTap: widget.onPartager)),
+              ]),
+            ),
+          ),
+          OngletsProfil(actif: onglet, onChoisir: (o) => setState(() => onglet = o)),
+          GrilleProfil(tuiles: tuiles, onTuile: widget.onTuile),
         ]);
       case VueProfil.enteteReduit:
         return ListView(padding: EdgeInsets.zero, children: [
@@ -384,16 +429,19 @@ TuileVue tuileDepuisApi(Map<String, dynamic> p, String Function(String) absolue)
 }
 
 class EnTeteMonProfil extends StatelessWidget {
-  const EnTeteMonProfil({super.key, required this.titre, this.onCreer, this.onNotifications, this.onParametres, this.creer = true});
+  const EnTeteMonProfil({super.key, required this.titre, this.onCreer, this.onNotifications, this.onParametres, this.creer = true, this.bordure = false});
   final String titre;
+  /// Filet bas (en-tête compact quand le profil défile).
+  final bool bordure;
   /// Bouton « Créer » (absent sur les contenus d'un membre).
   final bool creer;
   final VoidCallback? onCreer, onNotifications, onParametres;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
-    return SizedBox(
+    return Container(
       height: 56,
+      foregroundDecoration: bordure ? BoxDecoration(border: Border.all(color: c.bordure)) : null,
       child: Row(children: [
         const SizedBox(width: 16),
         Expanded(child: Semantics(header: true, child: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi16.copyWith(color: c.texte)))),

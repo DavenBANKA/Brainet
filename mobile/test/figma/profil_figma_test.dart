@@ -9,6 +9,7 @@ import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/profil/contenus.dart';
 import 'package:brainet_app/features/profil/menu_profil.dart';
 import 'package:brainet_app/features/profil/modifier.dart';
+import 'package:brainet_app/features/profil/parametres_apercu.dart';
 import 'package:brainet_app/features/profil/personnes.dart';
 import 'package:brainet_app/features/profil/profil_screen.dart';
 import 'package:brainet_app/ui/social_kit.dart';
@@ -381,6 +382,16 @@ final Map<(String, String), Widget Function(bool)> menus = {
   ('328-17896', '328-18026'): (c) => _menu(c, EtapeMenu.nePlusSuivreConfirme, fond: 'prive'),
 };
 
+/// Section 95 — Accès Paramètres.
+final Map<(String, String), Widget Function(bool)> parametres = {
+  ('174-49223', '174-49627'): (_) => _p(_camille()),
+  ('174-50031', '174-50113'): (_) => const ApercuParametres(),
+  ('174-55236', '174-55620'): (_) => _p(_camille(), vue: VueProfil.defile),
+  ('174-56004', '174-56039'): (_) => const ApercuParametres(etat: EtatParametres.chargement),
+  ('174-56074', '174-56107'): (_) => const ApercuParametres(etat: EtatParametres.erreur),
+};
+const _sansBarre = {('174-50031', '174-50113'), ('174-56004', '174-56039'), ('174-56074', '174-56107')};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -388,7 +399,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...monProfil, ...membre, ...contenus, ...listes, ...modifier, ...menus}.entries) {
+  for (final e in {...monProfil, ...membre, ...contenus, ...listes, ...modifier, ...menus, ...parametres}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 08A · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);
@@ -400,7 +411,7 @@ void main() {
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(
           key: const ValueKey('ecran'),
-          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.profil, navigation: !listes.containsKey(e.key) && !modifier.containsKey(e.key) && !menus.containsKey(e.key)),
+          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.profil, navigation: !listes.containsKey(e.key) && !modifier.containsKey(e.key) && !menus.containsKey(e.key) && !_sansBarre.contains(e.key)),
         ));
         await tester.runAsync(() async {
           final ctx = tester.element(find.byType(Scaffold).first);

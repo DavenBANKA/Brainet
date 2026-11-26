@@ -226,6 +226,9 @@ abstract final class BrainetText {
   /// 12 — Regular : pseudo, date, liens utiles (18)
   static final meta12 = _s(12, 400, height: 1.5);
   static final semi12Auto = _s(12, 600);
+  static final semi14Serre = _s(14, 600, height: 18 / 14);
+  static final valeur14 = _s(14, 600);
+  static final legende9 = _s(9, 400);
   static final menu15 = _s(15, 400, height: 1.4);
   static final zoom16 = _s(16, 400, height: 22 / 16);
   static final initiales64 = _s(64, 600, height: 70 / 64);

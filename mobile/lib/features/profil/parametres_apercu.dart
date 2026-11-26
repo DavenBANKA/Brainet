@@ -65,7 +65,10 @@ class ApercuParametres extends StatelessWidget {
           ]),
         ),
         Expanded(
-          child: switch (etat) {
+          // Zone de contenu 100 → 810 (au-dessus de l'indicateur d'accueil) : états centrés dedans.
+          child: Padding(
+            padding: EdgeInsets.only(bottom: etat == EtatParametres.charge ? 0 : MediaQuery.paddingOf(context).bottom),
+            child: switch (etat) {
             EtatParametres.chargement => Center(
                 child: Semantics(
                   liveRegion: true,
@@ -100,7 +103,7 @@ class ApercuParametres extends StatelessWidget {
                         height: 64,
                         decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
                         alignment: Alignment.center,
-                        child: BrainetIcon(BrainetIcons.wifiCoupe, taille: 28, couleur: c.texte),
+                        child: BrainetIcon(BrainetIcons.oeilBarre, taille: 28, couleur: c.danger),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -131,6 +134,7 @@ class ApercuParametres extends StatelessWidget {
                 Text(version.isEmpty ? 'Brainet · Version de l’application' : 'Brainet · Version $version', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
               ]),
           },
+          ),
         ),
       ]),
     );

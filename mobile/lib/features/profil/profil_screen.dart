@@ -290,7 +290,7 @@ class ProfilScreenState extends State<ProfilScreen> {
             ),
           ),
           OngletsProfil(actif: onglet, onChoisir: (o) => setState(() => onglet = o)),
-          GrilleProfil(tuiles: tuiles, onTuile: widget.onTuile),
+          GrilleProfil(tuiles: tuiles, onTuile: widget.onTuile, compacte: true),
         ]);
       case VueProfil.enteteReduit:
         return ListView(padding: EdgeInsets.zero, children: [
@@ -722,8 +722,10 @@ class OngletsProfil extends StatelessWidget {
 
 /// Grille 3 colonnes de tuiles 127,3 × 128 (intervalle 4).
 class GrilleProfil extends StatelessWidget {
-  const GrilleProfil({super.key, required this.tuiles, this.onTuile});
+  const GrilleProfil({super.key, required this.tuiles, this.onTuile, this.compacte = false});
   final List<TuileVue> tuiles;
+  /// Mémo en 13/16,9 et 12/14,5 (profil défilé).
+  final bool compacte;
   final void Function(TuileVue t)? onTuile;
   @override
   Widget build(BuildContext context) {
@@ -739,7 +741,7 @@ class GrilleProfil extends StatelessWidget {
           child: Row(children: [
             for (var i = 0; i < 3; i++) ...[
               if (i > 0) const SizedBox(width: 4),
-              Expanded(child: i < rangees[r].length ? TuileProfil(rangees[r][i], onTap: onTuile == null ? null : () => onTuile!(rangees[r][i])) : const SizedBox()),
+              Expanded(child: i < rangees[r].length ? TuileProfil(rangees[r][i], compacte: compacte, onTap: onTuile == null ? null : () => onTuile!(rangees[r][i])) : const SizedBox()),
             ],
           ]),
         ),
@@ -749,8 +751,9 @@ class GrilleProfil extends StatelessWidget {
 }
 
 class TuileProfil extends StatelessWidget {
-  const TuileProfil(this.t, {super.key, this.onTap});
+  const TuileProfil(this.t, {super.key, this.onTap, this.compacte = false});
   final TuileVue t;
+  final bool compacte;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
@@ -769,11 +772,16 @@ class TuileProfil extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     SizedBox(
-                      height: 72,
-                      child: Text(t.extrait, maxLines: 4, overflow: TextOverflow.ellipsis, style: BrainetText.semi14.copyWith(height: 18.2 / 14, color: c.texte)),
+                      height: compacte ? 51 : 72,
+                      child: Text(
+                        t.extrait,
+                        maxLines: compacte ? 3 : 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: compacte ? BrainetText.semi13.copyWith(height: 16.9 / 13, color: c.texte) : BrainetText.semi14.copyWith(height: 18.2 / 14, color: c.texte),
+                      ),
                     ),
-                    const SizedBox(height: 12),
-                    Text(t.auteur, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                    SizedBox(height: compacte ? 8 : 12),
+                    Text(t.auteur, maxLines: 1, overflow: TextOverflow.ellipsis, style: (compacte ? BrainetText.semi12Auto.copyWith(fontVariations: const [FontVariation.weight(400)]) : BrainetText.regular13).copyWith(color: c.texteSecondaire)),
                   ]),
                 )
               : (t.format == FormatTuile.photo

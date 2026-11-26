@@ -139,6 +139,44 @@ class BoutonIcone extends StatelessWidget {
       Touche(libelle: libelle, onTap: onTap, child: BrainetIcon(icone, taille: 22, couleur: BrainetColors.of(context).texte));
 }
 
+/// Symbole d'état vide : carré 64 arrondi 20 (surface), icône 28.
+class SymboleVide extends StatelessWidget {
+  const SymboleVide(this.icone, {super.key});
+  final BrainetIconData icone;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20)),
+      alignment: Alignment.center,
+      child: BrainetIcon(icone, taille: 28, couleur: c.texte),
+    );
+  }
+}
+
+/// État vide « compact » : symbole 64, titre 20, description 14/21.
+class VideCompact extends StatelessWidget {
+  const VideCompact({super.key, required this.icone, required this.titre, required this.texte});
+  final BrainetIconData icone;
+  final String titre, texte;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 64, 12, 0),
+      child: Column(children: [
+        SymboleVide(icone),
+        const SizedBox(height: 16),
+        Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, style: BrainetText.titre20Vide.copyWith(color: c.texte))),
+        const SizedBox(height: 16),
+        Text(texte, textAlign: TextAlign.center, style: BrainetText.texte14Vide.copyWith(color: c.texteSecondaire)),
+      ]),
+    );
+  }
+}
+
 // ——————————————————————————— Hub (section 37) ———————————————————————————
 
 enum EtatHub { activite, vide, chargement, erreur }
@@ -406,7 +444,7 @@ class ConversationsScreen extends StatelessWidget {
     final haut = MediaQuery.paddingOf(context).top;
     final compact = style == StyleConversations.compact;
     final nonLus = conversations.fold<int>(0, (s, e) => s + (e.nonLus > 0 ? 1 : 0));
-    final champ = ChampMessages(texte: recherche ?? 'Rechercher une conversation', saisi: recherche != null, actif: rechercheActive);
+    final champ = ChampMessages(texte: recherche ?? 'Rechercher une conversation', saisi: rechercheActive, actif: rechercheActive);
 
     final enTete = compact
         ? SizedBox(
@@ -438,23 +476,11 @@ class ConversationsScreen extends StatelessWidget {
       contenu = [
         Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), child: champ),
         ...switch (etat) {
-          EtatConversations.chargement => [const _ChargementConversations()],
+          EtatConversations.chargement => [const ChargementPersonnes()],
           EtatConversations.aucunResultat => [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(28, 64, 28, 0),
-                child: Column(children: [
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
-                    alignment: Alignment.center,
-                    child: BrainetIcon(BrainetIcons.recherche, taille: 28, couleur: c.texteSecondaire),
-                  ),
-                  const SizedBox(height: 16),
-                  Text('Aucun résultat', textAlign: TextAlign.center, style: BrainetText.titre20Vide.copyWith(color: c.texte)),
-                  const SizedBox(height: 16),
-                  Text('Essayez un autre nom ou pseudo.', textAlign: TextAlign.center, style: BrainetText.texte14Vide.copyWith(color: c.texteSecondaire)),
-                ]),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: VideCompact(icone: BrainetIcons.recherche, titre: 'Aucun résultat', texte: 'Essayez un autre nom ou pseudo.'),
               ),
             ],
           _ => [
@@ -640,14 +666,15 @@ class _LigneCompacte extends StatelessWidget {
   }
 }
 
-class _ChargementConversations extends StatelessWidget {
-  const _ChargementConversations();
+class ChargementPersonnes extends StatelessWidget {
+  const ChargementPersonnes({super.key, this.marge = 16});
+  final double marge;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     Widget barre(double l, double h, Color coul) => Container(width: l, height: h, decoration: BoxDecoration(color: coul, borderRadius: BorderRadius.circular(4)));
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: marge),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Chargement…', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
         for (var i = 0; i < 5; i++) ...[

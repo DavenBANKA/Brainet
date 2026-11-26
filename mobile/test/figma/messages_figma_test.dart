@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/messages/messages_screen.dart';
+import 'package:brainet_app/features/messages/nouveau_message.dart';
 import 'package:brainet_app/ui/icons.dart';
 import 'package:brainet_app/ui/social_kit.dart';
 import 'package:flutter/material.dart';
@@ -85,8 +86,37 @@ final Map<(String, String), Widget Function(bool)> conversations = {
   ('206-39985', '265-61887'): (c) => ConversationsScreen(style: StyleConversations.compact, conversations: _compactes(c), actionsPour: _compactes(c).first),
 };
 
+List<PersonneVue> _recents(bool c) => [
+      const PersonneVue(id: 'leo', nom: 'Léo Dubois', pseudo: '@leo.vagabond', initiales: 'LD'),
+      PersonneVue(id: 'claire', nom: 'Claire Martin', pseudo: '@claire.photo', avatar: _f('claire40', c)),
+      PersonneVue(id: 'ines', nom: 'Inès Moreau', pseudo: '@ines.cree', avatar: _f('ines40', c)),
+    ];
+const _afi = PersonneVue(id: 'afi', nom: 'Afi', pseudo: '@afi.cree', initiales: 'AF', mention: 'Vous suit');
+const _suivis = [
+  _afi,
+  PersonneVue(id: 'koffi', nom: 'Koffi', pseudo: '@koffi.photo', initiales: 'KO'),
+  PersonneVue(id: 'ama', nom: 'Ama', pseudo: '@ama.cree', initiales: 'AM'),
+  PersonneVue(id: 'marion', nom: 'Marion Petit', pseudo: '@marion.atelier', initiales: 'MP'),
+];
+
+/// Section 39 — Nouveau message.
+final Map<(String, String), Widget Function(bool)> nouveau = {
+  ('206-40095', '265-61769'): (c) => NouveauMessage(recents: _recents(c), suivis: _suivis),
+  ('206-40249', '265-61643'): (c) => NouveauMessage(recents: _recents(c), suivis: _suivis, choisi: 'leo'),
+  ('206-40410', '265-61537'): (c) => NouveauMessage(
+        etat: EtatNouveau.recherche,
+        recherche: 'Afi',
+        resultats: const [PersonneVue(id: 'afi', nom: 'Afi', pseudo: '@afi.cree', initiales: 'AF')],
+        clavier: Image(image: _f('clavier276', c), width: 390, height: 276),
+      ),
+  ('206-40525', '265-61506'): (_) => const NouveauMessage(etat: EtatNouveau.aucunResultat, recherche: 'Marina'),
+  ('224-41602', '265-61475'): (_) => const NouveauMessage(etat: EtatNouveau.indisponible),
+  ('224-41633', '265-61423'): (_) => const NouveauMessage(etat: EtatNouveau.chargement),
+  ('224-41686', '265-61392'): (_) => const NouveauMessage(etat: EtatNouveau.erreur),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887')};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -95,7 +125,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

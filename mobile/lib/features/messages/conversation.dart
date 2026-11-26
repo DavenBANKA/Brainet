@@ -87,7 +87,7 @@ enum Composeur { normal, saisie, reponse, bloque, aucun }
 
 enum EtatConversation { echanges, vide, inaccessible }
 
-enum SurcoucheConversation { aucune, menu, annulerEnvoi }
+enum SurcoucheConversation { aucune, menu, annulerEnvoi, piecesJointes, annulerFichier }
 
 class ConversationScreen extends StatelessWidget {
   const ConversationScreen({
@@ -142,7 +142,7 @@ class ConversationScreen extends StatelessWidget {
         const SizedBox(width: 4),
         BoutonIcone(BrainetIcons.telephone, libelle: 'Appel audio', onTap: () => onAction?.call('appel')),
         const SizedBox(width: 4),
-        BoutonIcone(BrainetIcons.camera, libelle: 'Appel vidéo', onTap: () => onAction?.call('video')),
+        BoutonIcone(BrainetIcons.video, libelle: 'Appel vidéo', onTap: () => onAction?.call('video')),
         const SizedBox(width: 4),
         BoutonIcone(BrainetIcons.options, libelle: 'Options de la conversation', onTap: () => onAction?.call('menu')),
         const SizedBox(width: 8),
@@ -243,7 +243,36 @@ class ConversationScreen extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            child: surcouche == SurcoucheConversation.menu ? _MenuMessage(onAction: onAction) : _AnnulerEnvoi(onAction: onAction),
+            child: switch (surcouche) {
+              SurcoucheConversation.menu => PanneauLignes(lignes: [
+                  LigneAction('Répondre', BrainetIcons.repondre, onTap: () => onAction?.call('repondre')),
+                  LigneAction('Copier', BrainetIcons.copier, onTap: () => onAction?.call('copier')),
+                  LigneAction('Transférer', BrainetIcons.transferer, onTap: () => onAction?.call('transferer')),
+                  LigneAction('Supprimer pour soi', BrainetIcons.poubelle, danger: true, onTap: () => onAction?.call('supprimer')),
+                ]),
+              SurcoucheConversation.piecesJointes => PanneauLignes(titre: 'Ajouter à la conversation', marge: 24, lignes: [
+                  LigneAction('Photo', BrainetIcons.image, onTap: () => onAction?.call('photo')),
+                  LigneAction('Vidéo', BrainetIcons.video, onTap: () => onAction?.call('video')),
+                  LigneAction('Document', BrainetIcons.fichier, onTap: () => onAction?.call('document')),
+                  LigneAction('Message vocal', BrainetIcons.micro, onTap: () => onAction?.call('vocal')),
+                  LigneAction('Localisation', BrainetIcons.repere, onTap: () => onAction?.call('localisation')),
+                ]),
+              SurcoucheConversation.annulerFichier => DialogueBas(
+                  titre: 'Annuler l’envoi du fichier ?',
+                  texte: 'Le fichier ne sera pas envoyé. Votre message facultatif sera conservé.',
+                  principal: 'Annuler l’envoi',
+                  onPrincipal: () => onAction?.call('annulerEnvoi'),
+                  onAnnuler: () => onAction?.call('fermer'),
+                ),
+              _ => DialogueBas(
+                  titre: 'Annuler l’envoi de ce message ?',
+                  texte: 'Ce message récent a été envoyé par vous. Vous pouvez encore en annuler l’envoi.',
+                  principal: 'Annuler l’envoi',
+                  danger: true,
+                  onPrincipal: () => onAction?.call('annulerEnvoi'),
+                  onAnnuler: () => onAction?.call('fermer'),
+                ),
+            },
           ),
         ],
       ]),
@@ -277,8 +306,9 @@ class BoutonContour extends StatelessWidget {
 
 /// Ligne de panneau : 56, libellé 14/500, icône 20, filet bas.
 class LigneAction extends StatelessWidget {
-  const LigneAction(this.libelle, this.icone, {super.key, this.danger = false, this.onTap});
+  const LigneAction(this.libelle, this.icone, {super.key, this.danger = false, this.onTap, this.info});
   final String libelle;
+  final String? info;
   final BrainetIconData icone;
   final bool danger;
   final VoidCallback? onTap;
@@ -291,10 +321,18 @@ class LigneAction extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 56,
+          height: info == null ? 56 : 62,
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
           child: Row(children: [
-            Expanded(child: Text(libelle, style: BrainetText.action14.copyWith(color: coul))),
+            Expanded(
+              child: info == null
+                  ? Text(libelle, style: BrainetText.action14.copyWith(color: coul))
+                  : Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(libelle, style: BrainetText.action14.copyWith(color: coul)),
+                      const SizedBox(height: 4),
+                      Text(info!, style: BrainetText.apercu12.copyWith(color: c.texteSecondaire)),
+                    ]),
+            ),
             const SizedBox(width: 12),
             BrainetIcon(icone, taille: 20, couleur: coul),
           ]),
@@ -304,28 +342,32 @@ class LigneAction extends StatelessWidget {
   }
 }
 
-class _MenuMessage extends StatelessWidget {
-  const _MenuMessage({this.onAction});
-  final ValueChanged<String>? onAction;
+/// Panneau bas (surface tertiaire, rayon 20) : titre facultatif 18 + lignes d'action.
+class PanneauLignes extends StatelessWidget {
+  const PanneauLignes({super.key, this.titre, required this.lignes, this.marge = 20});
+  final String? titre;
+  final List<Widget> lignes;
+  final double marge;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(marge),
       decoration: BoxDecoration(color: c.surfaceTertiaire, borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        LigneAction('Répondre', BrainetIcons.repondre, onTap: () => onAction?.call('repondre')),
-        LigneAction('Copier', BrainetIcons.copier, onTap: () => onAction?.call('copier')),
-        LigneAction('Transférer', BrainetIcons.transferer, onTap: () => onAction?.call('transferer')),
-        LigneAction('Supprimer pour soi', BrainetIcons.poubelle, danger: true, onTap: () => onAction?.call('supprimer')),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (titre != null) Semantics(header: true, child: Text(titre!, style: BrainetText.titre18Panneau.copyWith(color: c.texte))),
+        for (final l in lignes) Padding(padding: EdgeInsets.only(top: titre == null ? 0 : 8), child: l),
       ]),
     );
   }
 }
 
-class _AnnulerEnvoi extends StatelessWidget {
-  const _AnnulerEnvoi({this.onAction});
-  final ValueChanged<String>? onAction;
+/// Dialogue bas : titre 20/29, texte 14, action principale (danger ou inversée) + « Annuler ».
+class DialogueBas extends StatelessWidget {
+  const DialogueBas({super.key, required this.titre, required this.texte, required this.principal, this.danger = false, this.onPrincipal, this.onAnnuler});
+  final String titre, texte, principal;
+  final bool danger;
+  final VoidCallback? onPrincipal, onAnnuler;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -334,24 +376,26 @@ class _AnnulerEnvoi extends StatelessWidget {
       decoration: BoxDecoration(color: c.surfaceTertiaire, borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
       foregroundDecoration: BoxDecoration(borderRadius: const BorderRadius.vertical(top: Radius.circular(20)), border: Border.all(color: c.bordure)),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Semantics(header: true, child: Text('Annuler l’envoi de ce message ?', style: BrainetText.titre20Vide.copyWith(height: 29 / 20, color: c.texte))),
+        Semantics(header: true, child: Text(titre, style: BrainetText.titre20Vide.copyWith(height: 29 / 20, color: c.texte))),
         const SizedBox(height: 16),
-        Text('Ce message récent a été envoyé par vous. Vous pouvez encore en annuler l’envoi.', style: BrainetText.regular13.copyWith(fontSize: 14, height: 1.45, color: c.texteSecondaire)),
+        Text(texte, style: BrainetText.regular13.copyWith(fontSize: 14, height: 1.45, color: c.texteSecondaire)),
         const SizedBox(height: 16),
-        Semantics(
-          button: true,
-          child: GestureDetector(
-            onTap: () => onAction?.call('annulerEnvoi'),
-            child: Container(
-              height: 48,
-              decoration: BoxDecoration(color: BrainetColors.dangerPlein, borderRadius: BorderRadius.circular(12)),
-              alignment: Alignment.center,
-              child: Text('Annuler l’envoi', style: BrainetText.semi15.copyWith(color: BrainetColors.mediaBlanc)),
-            ),
-          ),
-        ),
+        danger
+            ? Semantics(
+                button: true,
+                child: GestureDetector(
+                  onTap: onPrincipal,
+                  child: Container(
+                    height: 48,
+                    decoration: BoxDecoration(color: BrainetColors.dangerPlein, borderRadius: BorderRadius.circular(12)),
+                    alignment: Alignment.center,
+                    child: Text(principal, style: BrainetText.semi15.copyWith(color: BrainetColors.mediaBlanc)),
+                  ),
+                ),
+              )
+            : BoutonInverse(principal, onTap: onPrincipal),
         const SizedBox(height: 8),
-        BoutonContour('Annuler', onTap: () => onAction?.call('fermer')),
+        BoutonContour('Annuler', onTap: onAnnuler),
       ]),
     );
   }

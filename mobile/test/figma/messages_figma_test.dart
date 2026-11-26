@@ -7,6 +7,7 @@ import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/messages/conversation.dart';
 import 'package:brainet_app/features/messages/messages_screen.dart';
 import 'package:brainet_app/features/messages/nouveau_message.dart';
+import 'package:brainet_app/features/messages/pieces_jointes.dart';
 import 'package:brainet_app/ui/icons.dart';
 import 'package:brainet_app/ui/social_kit.dart';
 import 'package:flutter/material.dart';
@@ -157,8 +158,73 @@ final Map<(String, String), Widget Function(bool)> conversation = {
   ('224-42990', '265-60113'): (_) => _leo([_auj, _oui()], surcouche: SurcoucheConversation.annulerEnvoi),
 };
 
+/// Section 41 — Pièces jointes.
+final Map<(String, String), Widget Function(bool)> pieces = {
+  ('224-43046', '265-60042'): (_) => _leo(_court, surcouche: SurcoucheConversation.piecesJointes),
+  ('224-43112', '265-59995'): (c) => EcranPieceJointe(titre: 'Envoyer une photo', enfants: [
+        PhotoArrondie(_f('photo240', c), hauteur: 240),
+        const Column(children: [
+          LigneAction('Retirer la photo', BrainetIcons.fermer),
+          SizedBox(height: 16),
+          LigneAction('Appareil photo', BrainetIcons.appareilPhoto),
+          SizedBox(height: 16),
+          LigneAction('Galerie', BrainetIcons.images),
+        ]),
+      ], pied: const PiedEnvoi(action: 'Envoyer', legende: 'La lumière de ce matin.')),
+  ('224-43321', '265-59954'): (c) => EcranPieceJointe(titre: 'Photos sélectionnées', enfants: [
+        const InfoTexte('3 photos sélectionnées', semi: true),
+        PhotoArrondie(_f('photoSel193', c), hauteur: 193),
+        PairePhotos(_f('photoSelA', c), _f('photoSelB', c)),
+        const LigneAction('Retirer de la sélection', BrainetIcons.fermer),
+      ], pied: const PiedEnvoi(action: 'Envoyer 3 photos')),
+  ('224-43361', '265-59911'): (c) => EcranPieceJointe(titre: 'Envoyer une vidéo', enfants: [
+        PhotoArrondie(_f('atelier268', c), hauteur: 268),
+        const LigneAction('À l’atelier', BrainetIcons.lecture, info: 'Vidéo · 0:18 · 8,6 Mo'),
+        const LigneAction('Retirer la vidéo', BrainetIcons.fermer),
+      ], pied: const PiedEnvoi(action: 'Envoyer')),
+  ('224-43402', '265-59868'): (_) => const EcranPieceJointe(titre: 'Envoyer un document', enfants: [
+        const ApercuDocument(nom: 'Balade-Porto.pdf', details: 'PDF · 12 pages · 2,4 Mo'),
+        InfoTexte('Vérifiez le document avant de l’envoyer à Léo.'),
+        LigneAction('Retirer le document', BrainetIcons.fermer),
+      ], pied: PiedEnvoi(action: 'Envoyer')),
+  ('224-43443', '265-59822'): (c) => EcranPieceJointe(titre: 'Partager une position', enfants: [
+        ApercuPosition(carte: _f('carte330', c), lieu: 'Cais da Ribeira, Porto'),
+        const EncadreInfo('Seule votre position actuelle sera partagée, pas vos déplacements.'),
+      ], pied: const PiedEnvoi(action: 'Envoyer ma position actuelle')),
+  ('224-43489', '265-59771'): (_) => const EcranPieceJointe(titre: 'Pièces jointes', enfants: [ChargementPersonnes(marge: 0)]),
+  ('224-43540', '265-59737'): (c) => EcranPieceJointe(titre: 'Préparer une vidéo', enfants: [
+        PhotoArrondie(_f('atelier268', c), hauteur: 268),
+        const Progression(libelle: 'Préparation de la vidéo…', valeur: 0.34, pourcentage: 38),
+        const InfoTexte('La qualité est ajustée avant l’envoi.'),
+      ], pied: const BoutonContour('Annuler')),
+  ('224-43574', '265-59699'): (_) => const EcranPieceJointe(titre: 'Téléversement', enfants: [
+        const ApercuDocument(nom: 'Balade-Porto.pdf', details: 'PDF · 12 pages · 2,4 Mo'),
+        Progression(libelle: 'Envoi à Léo Dubois…', valeur: 0.553, pourcentage: 62),
+      ], pied: BoutonContour('Annuler')),
+  ('224-43611', '265-59647'): (_) => _leo(_court, surcouche: SurcoucheConversation.annulerFichier),
+  ('224-43705', '265-59610'): (_) => const EcranPieceJointe(titre: 'Envoi de fichier', enfants: [
+        const ApercuDocument(nom: 'Balade-Porto.pdf', details: 'PDF · 12 pages · 2,4 Mo'),
+        EncadreInfo('Le fichier n’a pas pu être envoyé. Vous pouvez réessayer.', erreur: true),
+      ], pied: BoutonInverse('Réessayer')),
+  ('224-43741', '265-59574'): (_) => const EcranPieceJointe(titre: 'Document refusé', enfants: [
+        const ApercuDocument(nom: 'Balade-Porto.pdf', details: 'PDF · 12 pages · 2,4 Mo'),
+        EncadreInfo('Ce fichier dépasse la taille autorisée ou son format n’est pas accepté.', erreur: true),
+        BoutonContour('Choisir un autre document'),
+      ]),
+  ('224-43776', '265-59542'): (_) => const EcranPieceJointe(titre: 'Localisation', enfants: [
+        EncadreInfo('Autorisez l’accès à votre position dans les paramètres du téléphone pour la partager.'),
+        InfoTexte('Votre localisation n’a pas été envoyée.'),
+      ], pied: BoutonInverse('Ouvrir les paramètres')),
+  ('224-43808', '265-59509'): (c) => EcranPieceJointe(titre: 'Photos', enfants: [
+        const InfoTexte('Choisir une photo'),
+        PairePhotos(_f('galerie1', c), _f('galerie2', c)),
+        PairePhotos(_f('galerie3', c), _f('galerie4', c)),
+        const BoutonContour('Annuler'),
+      ]),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -167,7 +233,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

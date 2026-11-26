@@ -1,0 +1,166 @@
+// Section 41 — Pièces jointes (photo, vidéo, document, position, envoi).
+import 'package:flutter/material.dart';
+
+import '../../ui/icons.dart';
+import '../../ui/tokens.dart';
+import 'conversation.dart';
+import 'messages_screen.dart';
+import 'nouveau_message.dart';
+
+/// Écran plein de préparation : en-tête retour + fermer, contenu, pied fixe.
+class EcranPieceJointe extends StatelessWidget {
+  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer});
+  final String titre;
+  final List<Widget> enfants;
+  final Widget? pied;
+  final VoidCallback? onRetour, onFermer;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return ColoredBox(
+      color: c.fond,
+      child: Column(children: [
+        SizedBox(height: MediaQuery.paddingOf(context).top),
+        EnTeteRetour(
+          titre,
+          onRetour: onRetour,
+          action: Padding(padding: const EdgeInsets.only(right: 8), child: BoutonIcone(BrainetIcons.fermer, libelle: 'Fermer', onTap: onFermer)),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            physics: const ClampingScrollPhysics(),
+            children: [for (var i = 0; i < enfants.length; i++) ...[if (i > 0) const SizedBox(height: 16), enfants[i]]],
+          ),
+        ),
+        if (pied != null) BarreActions(child: pied!),
+      ]),
+    );
+  }
+}
+
+/// Pied d'envoi : champ de légende + bouton plein.
+class PiedEnvoi extends StatelessWidget {
+  const PiedEnvoi({super.key, required this.action, this.legende = 'Ajouter un message…', this.onEnvoyer});
+  final String action, legende;
+  final VoidCallback? onEnvoyer;
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ChampMessages(texte: legende),
+        const SizedBox(height: 8),
+        BoutonInverse(action, onTap: onEnvoyer),
+      ]);
+}
+
+/// Image arrondie 8.
+class PhotoArrondie extends StatelessWidget {
+  const PhotoArrondie(this.image, {super.key, required this.hauteur});
+  final ImageProvider image;
+  final double hauteur;
+  @override
+  Widget build(BuildContext context) =>
+      ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: image, height: hauteur, width: double.infinity, fit: BoxFit.cover));
+}
+
+/// Deux photos côte à côte (gouttière 8).
+class PairePhotos extends StatelessWidget {
+  const PairePhotos(this.a, this.b, {super.key});
+  final ImageProvider a, b;
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        Expanded(child: PhotoArrondie(a, hauteur: 131)),
+        const SizedBox(width: 8),
+        Expanded(child: PhotoArrondie(b, hauteur: 131)),
+      ]);
+}
+
+/// Aperçu de document (surface tertiaire, bord, rayon 12).
+class ApercuDocument extends StatelessWidget {
+  const ApercuDocument({super.key, required this.nom, required this.details});
+  final String nom, details;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: c.surfaceTertiaire, borderRadius: BorderRadius.circular(12)),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: c.bordure)),
+      child: Row(children: [
+        BrainetIcon(BrainetIcons.fichier, taille: 28, couleur: c.texte),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(nom, style: BrainetText.nomConversation.copyWith(color: c.texte)),
+            const SizedBox(height: 4),
+            Text(details, style: BrainetText.apercu12.copyWith(color: c.texteSecondaire)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Texte d'information 13/18.9.
+class InfoTexte extends StatelessWidget {
+  const InfoTexte(this.texte, {super.key, this.fort = false, this.semi = false});
+  final String texte;
+  final bool fort, semi;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    var st = BrainetText.regular13h189.copyWith(color: fort || semi ? c.texte : c.texteSecondaire);
+    if (semi) st = st.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]);
+    return Text(texte, style: st);
+  }
+}
+
+/// Progression : libellé, jauge 4, pourcentage.
+class Progression extends StatelessWidget {
+  const Progression({super.key, required this.libelle, required this.valeur, this.pourcentage});
+  final String libelle;
+  final double valeur;
+
+  /// Pourcentage affiché (par défaut, arrondi de [valeur]).
+  final int? pourcentage;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Semantics(
+      label: libelle,
+      value: '${pourcentage ?? (valeur * 100).round()} %',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InfoTexte(libelle, fort: true),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (_, cs) => Container(
+            height: 4,
+            decoration: BoxDecoration(color: c.bordure, borderRadius: BorderRadius.circular(2)),
+            alignment: Alignment.centerLeft,
+            child: Container(width: (cs.maxWidth * valeur).roundToDouble(), height: 4, decoration: BoxDecoration(color: c.texte, borderRadius: BorderRadius.circular(2))),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text('${pourcentage ?? (valeur * 100).round()} %', style: BrainetText.apercu12.copyWith(color: c.texteSecondaire)),
+      ]),
+    );
+  }
+}
+
+/// Position partagée : carte, lieu, mention.
+class ApercuPosition extends StatelessWidget {
+  const ApercuPosition({super.key, required this.carte, required this.lieu, this.hauteur = 330});
+  final ImageProvider carte;
+  final String lieu;
+  final double hauteur;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ClipRRect(borderRadius: BorderRadius.circular(12), child: Image(image: carte, height: hauteur, fit: BoxFit.cover, semanticLabel: 'Carte indicative')),
+      const SizedBox(height: 12),
+      InfoTexte(lieu, semi: true),
+      const SizedBox(height: 12),
+      Text('Position approximative · Carte indicative de démonstration', style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+    ]);
+  }
+}

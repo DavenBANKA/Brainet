@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 08A Profil & activité terminée (295/300 < 1 %) → suivante : 05 Messages, groupes & communautés
-- **Dernière CI verte :** 45658656625 (25/11/2026)
-- **Prochaine action :** 05 : recenser les cadres (`figma-exports/05*/index.json`), ajouter la page à la CI (sparse-checkout + `figma_diff.py 05`), puis section par section
+- **Page en cours :** 05 Messages — sections 37 à 43 faites (140 cadres, 137 < 1 % avant correctif visionneuse claire)
+- **Dernière CI verte :** 45733401319 (26/11/2026)
+- **Prochaine action :** 05 section 44 Menu conversation, puis 45 → 59 (groupes, communautés)
 
 ## Pages
 
@@ -16,12 +16,28 @@
 | 02 Authentification | 39 | ✅ terminée | 25/11/2026 | 0,56 % (37/39 < 1 %) |
 | 03A Fil & interactions | 66 | ✅ terminée (65 rendus + 1 référence système) | 25/11/2026 | 57/66 < 1 % ; 5 références Figma défectueuses ; 3 à 1,0-1,1 % |
 | 08A Profil & activité | 300 | ✅ terminée | 26/11/2026 | 295/300 < 1 % ; 3 références Figma défectueuses (90.4 ×2, 95.5 clair) ; 93.6 à 1,0-1,1 % |
-| 05 Messages, groupes & communautés | 400 | à faire | | |
+| 05 Messages, groupes & communautés | 400 | en cours (37-43 : 140/400) | 26/11/2026 | 137/140 < 1 % |
 | 04 Reels | 130 | à faire | | |
 | 03B Explorer | 66 | à faire | | |
 | 07A Création | 346 | à faire | | |
 | 07B Combiné | 234 | à faire | | |
 | 08B Paramètres | 586 | à faire | | |
+
+## 05 Messages — avancement par section
+
+Code : `lib/features/messages/` (messages_screen, nouveau_message, conversation, pieces_jointes, vocal). Captures : `test/figma/messages_figma_test.dart`, appairage sombre ↔ clair par nom (« — Clair »).
+Masques (`figma-exports/05-messages/ref/masques.json`, voir LISEZMOI) : 38.1/38.2 (aperçu de ligne cassé), panneaux/dialogues de 358 px calés à gauche (40 menu + annulation, 41 annulation, 42 annulation).
+
+| Section | Cadres | État |
+|---|---|---|
+| 37 Hub Messages | 8 | ✅ |
+| 38 Conversations | 16 | ✅ |
+| 39 Nouvelle conversation | 14 | ✅ |
+| 40 Conversation privée | 22 | ✅ |
+| 41 Pièces jointes | 28 | ✅ |
+| 42 Vocal | 24 | ✅ |
+| 43 Médias reçus | 28 | ✅ (visionneuses forcées en sombre comme le Figma) |
+| 44 → 59 | 260 | à faire |
 
 ## 02 Authentification — détail (terminée)
 

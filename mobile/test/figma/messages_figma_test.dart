@@ -268,8 +268,8 @@ MessageVue _vocalRecu(String vitesse, String ecoute) => MessageVue.vocal(heure: 
 
 /// Section 43 — Médias reçus.
 final Map<(String, String), Widget Function(bool)> medias = {
-  ('224-44863', '265-58540'): (c) => EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', enfants: [Visionneuse(image: _f('immersive', c))], pied: const CommandesMedia()),
-  ('224-44896', '265-58497'): (c) => EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', enfants: [Visionneuse(image: _f('video268', c), hauteur: 530, hauteurMedia: 268, arrondi: 8)], pied: const CommandesVideo(temps: '0:08 / 0:18', valeur: 141 / 366, pourcentage: 44)),
+  ('224-44863', '265-58540'): (c) => EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', immersif: true, enfants: [Visionneuse(image: _f('immersive', c))], pied: const CommandesMedia()),
+  ('224-44896', '265-58497'): (c) => EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', immersif: true, enfants: [Visionneuse(image: _f('video268', c), hauteur: 530, hauteurMedia: 268, arrondi: 8)], pied: const CommandesVideo(temps: '0:08 / 0:18', valeur: 141 / 366, pourcentage: 44)),
   ('224-44936', '265-58459'): (_) => const EcranPieceJointe(titre: 'Document', sousTitre: '4 octobre · 14:31', enfants: [
         ApercuDocument(nom: 'Balade-Porto.pdf', details: 'PDF · 12 pages · 2,4 Mo'),
         InfoTexte('Reçu de Léo Dubois · Aujourd’hui à 14:34'),
@@ -289,7 +289,7 @@ final Map<(String, String), Widget Function(bool)> medias = {
         ApercuDocument(nom: 'Balade-Porto.pdf', details: 'PDF · 12 pages · 2,4 Mo'),
         EncadreInfo('Le fichier n’a pas pu être ouvert. Réessayez.', erreur: true),
       ], pied: BoutonInverse('Réessayer')),
-  ('224-45798', '265-58123'): (c) => EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', enfants: [Visionneuse(image: _f('zoom', c), plein: true)], pied: const CommandesMedia()),
+  ('224-45798', '265-58123'): (c) => EcranPieceJointe(titre: 'Léo Dubois', sousTitre: '4 octobre · 14:31', immersif: true, enfants: [Visionneuse(image: _f('zoom', c), plein: true)], pied: const CommandesMedia()),
   ('224-45831', '265-58085'): (_) => const EcranPieceJointe(titre: 'Document', sousTitre: '4 octobre · 14:31', enfants: [
         ApercuDocument(nom: 'Carnet de Porto.pages', details: 'PAGES · 3,2 Mo'),
         EncadreInfo('L’aperçu de ce format n’est pas disponible. Vous pouvez télécharger le document.'),

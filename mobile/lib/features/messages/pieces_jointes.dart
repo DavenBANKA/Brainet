@@ -2,20 +2,31 @@
 import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
+import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'messages_screen.dart';
 import 'nouveau_message.dart';
 
 /// Écran plein de préparation : en-tête retour + fermer, contenu, pied fixe.
 class EcranPieceJointe extends StatelessWidget {
-  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer, this.sousTitre});
+  const EcranPieceJointe({super.key, required this.titre, required this.enfants, this.pied, this.onRetour, this.onFermer, this.sousTitre, this.immersif = false});
   final String titre;
+
+  /// Visionneuse : toujours en thème sombre.
+  final bool immersif;
   final String? sousTitre;
   final List<Widget> enfants;
   final Widget? pied;
   final VoidCallback? onRetour, onFermer;
   @override
   Widget build(BuildContext context) {
+    if (immersif && Theme.of(context).brightness == Brightness.light) {
+      return Theme(data: brainetTheme(Brightness.dark), child: Builder(builder: (_) => _corps(_)));
+    }
+    return _corps(context);
+  }
+
+  Widget _corps(BuildContext context) {
     final c = BrainetColors.of(context);
     return ColoredBox(
       color: c.fond,

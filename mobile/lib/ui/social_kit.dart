@@ -241,7 +241,11 @@ class PublicationVue {
     this.dateLongue = '',
     this.traduisible = true,
     this.source,
+    this.introGras = false,
   });
+
+  /// Communautés : texte introductif en Semi Bold, jusqu'à 3 lignes.
+  final bool introGras;
   final String id, nom, pseudo, date, initiales, texte, dateLongue;
   final FormatPublication format;
   final bool officiel;
@@ -291,6 +295,7 @@ class PublicationVue {
         dateLongue: dateLongue,
         traduisible: traduisible,
         source: source,
+        introGras: introGras,
       );
 }
 
@@ -450,9 +455,10 @@ class TexteRepliable extends StatelessWidget {
 
 /// « Texte introductif » : repère éditorial de 2 à gauche, 16/24, deux lignes.
 class TexteIntroductif extends StatelessWidget {
-  const TexteIntroductif(this.texte, {super.key, this.onPlus});
+  const TexteIntroductif(this.texte, {super.key, this.onPlus, this.gras = false});
   final String texte;
   final VoidCallback? onPlus;
+  final bool gras;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -463,7 +469,13 @@ class TexteIntroductif extends StatelessWidget {
           Positioned(left: 12, top: 0, bottom: 0, width: 2, child: ColoredBox(color: c.bordure)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: TexteRepliable(texte, style: BrainetText.intro16.copyWith(color: c.texte), couleurPlus: c.texteSecondaire, onPlus: onPlus),
+            child: TexteRepliable(
+              texte,
+              style: gras ? BrainetText.intro16.copyWith(color: c.texte, fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]) : BrainetText.intro16.copyWith(color: c.texte),
+              lignes: gras ? 3 : 2,
+              couleurPlus: c.texteSecondaire,
+              onPlus: onPlus,
+            ),
           ),
         ],
       ),
@@ -849,7 +861,7 @@ class CartePublication extends StatelessWidget {
         if (p.format == FormatPublication.texte)
           ContenuTextuel(titre: p.titre, texte: p.texte, onPlus: onOuvrir)
         else if (p.format != FormatPublication.combine && p.texte.isNotEmpty)
-          TexteIntroductif(p.texte, onPlus: onOuvrir),
+          TexteIntroductif(p.texte, onPlus: onOuvrir, gras: p.introGras),
         switch (p.format) {
           FormatPublication.photo when p.media != null || p.mediaPleineLargeur =>
             MediaPublication(image: p.media, pleineLargeur: p.mediaPleineLargeur, onTap: onMedia),

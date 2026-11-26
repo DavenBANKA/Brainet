@@ -843,6 +843,7 @@ List<PublicationVue> _postsCommu(bool c) => [
         jaime: 128,
         commentaires: 12,
         republications: 24,
+        introGras: true,
       ),
       PublicationVue(id: 'p2', nom: 'Inès Moreau', pseudo: 'ines.cree', date: 'Il y a 3 h', avatar: _f('ines40', c), texte: 'Atelier du jour.', media: _f('commuPost', c)),
     ];

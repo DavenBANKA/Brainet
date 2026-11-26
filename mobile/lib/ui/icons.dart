@@ -383,6 +383,16 @@ abstract final class BrainetIcons {
     'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z',
     'M17 7.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z',
   ]);
+  /// lucide « compass »
+  static const boussole = BrainetIconData(['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z', 'm16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z']);
+  /// lucide « square-pen »
+  static const crayon = BrainetIconData(['M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7', 'M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z']);
+  /// lucide « bell-off »
+  static const clocheBarree = BrainetIconData(['M10.268 21a2 2 0 0 0 3.464 0', 'M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742', 'm2 2 20 20', 'M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05']);
+  /// lucide « trash-2 »
+  static const poubelle = BrainetIconData(['M10 11v6', 'M14 11v6', 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6', 'M3 6h18', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2']);
+  /// lucide « check-check »
+  static const doubleCoche = BrainetIconData(['M18 6 7 17l-5-5', 'm22 10-7.5 7.5L13 16']);
   /// lucide « bookmark »
   static const favori = BrainetIconData(['m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z']);
   /// lucide « repeat-2 »

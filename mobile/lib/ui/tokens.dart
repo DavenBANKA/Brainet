@@ -226,6 +226,21 @@ abstract final class BrainetText {
   /// 12 — Regular : pseudo, date, liens utiles (18)
   static final meta12 = _s(12, 400, height: 1.5);
   static final semi12Auto = _s(12, 600);
+  /// Messages (05).
+  static final titre24 = _s(24, 600);
+  static final titre22 = _s(22, 600);
+  static final regular11 = _s(11, 400);
+  static final regular11h16 = _s(11, 400, height: 16 / 11);
+  static final semi11Auto = _s(11, 600);
+  static final regular10 = _s(10, 400);
+  static final nomConversation = _s(14, 600, height: 1.45);
+  static final apercu12 = _s(12, 400, height: 1.45);
+  static final statut10 = _s(10, 400, height: 1.45);
+  static final action14 = _s(14, 500);
+  static final titre18Panneau = _s(18, 600, height: 1.45);
+  static final titre20Vide = _s(20, 600);
+  static final texte14Vide = _s(14, 400, height: 1.5);
+  static final regular13h189 = _s(13, 400, height: 1.45);
   static final semi14Serre = _s(14, 600, height: 18 / 14);
   static final valeur14 = _s(14, 600);
   static final legende9 = _s(9, 400);

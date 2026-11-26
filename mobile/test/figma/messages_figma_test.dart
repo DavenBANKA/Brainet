@@ -1,0 +1,129 @@
+// Captures 390 × 844 de la page Figma « 05 — Messages, groupes & communautés ».
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:brainet_app/core/api.dart';
+import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/messages/messages_screen.dart';
+import 'package:brainet_app/ui/icons.dart';
+import 'package:brainet_app/ui/social_kit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fil_figma_test.dart' show cadreFil, JetonsTest;
+
+ImageProvider _f(String nom, bool c) => MemoryImage(File('test/figma/fixtures/05/${nom}_${c ? 'clair' : 'sombre'}.png').readAsBytesSync());
+
+const _espaces = [
+  EspaceHub(icone: BrainetIcons.bulle, titre: 'Conversations', description: 'Échangez directement avec vos contacts.', derniere: 'Léo : On se retrouve à 18 h ?', nonLus: 3),
+  EspaceHub(icone: BrainetIcons.personnes, titre: 'Groupes privés', description: 'Discutez dans des espaces sur invitation.', derniere: 'Atelier photo · 2 nouveaux messages', nonLus: 2),
+  EspaceHub(icone: BrainetIcons.boussole, titre: 'Communautés', description: 'Rejoignez des espaces autour de vos centres d’intérêt.', derniere: 'Passion céramique · Nouvelle discussion'),
+];
+const _espacesCalmes = [
+  EspaceHub(icone: BrainetIcons.bulle, titre: 'Conversations', description: 'Échangez directement avec vos contacts.'),
+  EspaceHub(icone: BrainetIcons.personnes, titre: 'Groupes privés', description: 'Discutez dans des espaces sur invitation.'),
+  EspaceHub(icone: BrainetIcons.boussole, titre: 'Communautés', description: 'Rejoignez des espaces autour de vos centres d’intérêt.'),
+];
+const _activites = [
+  ActiviteHub(icone: BrainetIcons.bulle, type: 'Conversation', titre: 'Léo Dubois', message: 'On se retrouve à 18 h ?', heure: '14:32'),
+  ActiviteHub(icone: BrainetIcons.personnes, type: 'Groupe', titre: 'Atelier photo', message: 'Claire : 📷 Photo', heure: '13:48'),
+  ActiviteHub(icone: BrainetIcons.boussole, type: 'Communauté', titre: 'Passion céramique', message: 'Inès : Les pièces du week-end', heure: '12:10'),
+];
+
+/// Section 37 — Hub Messages.
+final Map<(String, String), Widget Function(bool)> hub = {
+  ('173-46538', '265-62918'): (_) => const HubMessages(espaces: _espaces, activites: _activites),
+  ('173-46915', '265-62649'): (_) => const HubMessages(etat: EtatHub.vide, espaces: _espacesCalmes),
+  ('173-47204', '265-62397'): (_) => const HubMessages(etat: EtatHub.chargement, espaces: _espacesCalmes),
+  ('173-47392', '265-62257'): (_) => const HubMessages(etat: EtatHub.erreur, espaces: _espacesCalmes),
+};
+
+List<ConversationVue> _liste(bool c) => [
+      const ConversationVue(id: 'leo', nom: 'Léo Dubois', pseudo: '@leo.vagabond', initiales: 'LD', apercu: 'On se retrouve à 18 h ?', heure: '14:32', nonLus: 2),
+      ConversationVue(id: 'claire', nom: 'Claire Martin', pseudo: '@claire.photo', avatar: _f('claire40', c), apercu: '📷 Photo', heure: '13:48', nonLus: 1),
+      ConversationVue(id: 'ines', nom: 'Inès Moreau', pseudo: '@ines.cree', avatar: _f('ines40', c), apercu: 'Vous : À tout à l’heure', heure: '12:10', lu: true),
+      const ConversationVue(id: 'afi', nom: 'Afi', initiales: 'AF', apercu: '🎤 Message vocal · 0:24', heure: '11:42'),
+      const ConversationVue(id: 'koffi', nom: 'Koffi', initiales: 'KO', apercu: '🎥 Vidéo', heure: 'Hier', sourdine: true),
+      const ConversationVue(id: 'ama', nom: 'Ama', initiales: 'AM', apercu: '📄 Document', heure: 'Hier'),
+      const ConversationVue(id: 'leo2', nom: 'Léo Dubois', initiales: 'LD', apercu: '📍 Localisation', heure: 'Lun.'),
+      ConversationVue(id: 'claire2', nom: 'Claire Martin', avatar: _f('claire40', c), apercu: 'Publication partagée', heure: 'Dim.'),
+      ConversationVue(id: 'ines2', nom: 'Inès Moreau', avatar: _f('ines40', c), apercu: 'Reel partagé', heure: 'Sam.'),
+    ];
+
+List<ConversationVue> _compactes(bool c) => [
+      const ConversationVue(id: 'leo', nom: 'Léo Dubois', initiales: 'LD', apercu: 'Vous : À tout à l’heure', statut: 'Lu', heure: '14:32'),
+      ConversationVue(id: 'claire', nom: 'Claire Martin', avatar: _f('claire44', c), apercu: '📷 Photo', heure: '14:32', nonLus: 3),
+      ConversationVue(id: 'ines', nom: 'Inès Moreau', avatar: _f('ines44', c), apercu: '🎥 Vidéo', heure: 'Hier'),
+      const ConversationVue(id: 'afi', nom: 'Afi', initiales: 'AF', apercu: '🎤 Message vocal · 0:24', heure: 'Hier', sourdine: true),
+      const ConversationVue(id: 'koffi', nom: 'Koffi', initiales: 'KO', apercu: '📄 Document', heure: 'Hier'),
+      const ConversationVue(id: 'ama', nom: 'Ama', initiales: 'AM', apercu: '📍 Localisation', heure: 'Hier'),
+      const ConversationVue(id: 'marion', nom: 'Marion Petit', initiales: 'MP', apercu: 'Publication partagée', heure: 'Hier'),
+      const ConversationVue(id: 'leo2', nom: 'Léo Dubois', initiales: 'LD', apercu: 'Reel partagé', heure: 'Hier'),
+    ];
+
+/// Section 38 — Conversations.
+final Map<(String, String), Widget Function(bool)> conversations = {
+  ('173-46664', '265-62732'): (c) => ConversationsScreen(conversations: _liste(c)),
+  ('173-47013', '265-62491'): (c) => ConversationsScreen(
+        recherche: 'Léo',
+        rechercheActive: true,
+        conversations: [
+          const ConversationVue(id: 'leo', nom: 'Léo Dubois', pseudo: '@leo.vagabond', initiales: 'LD', apercu: 'On se retrouve à 18 h ?', heure: '14:32', nonLus: 2),
+          const ConversationVue(id: 'leo2', nom: 'Léo Dubois', initiales: 'LD', apercu: '📍 Localisation', heure: 'Lun.'),
+        ],
+        clavier: Image(image: _f('clavier', c), width: 390, height: 268),
+      ),
+  ('173-47314', '265-62340'): (_) => const ConversationsScreen(etat: EtatConversations.vide),
+  ('173-47490', '265-62200'): (_) => const ConversationsScreen(etat: EtatConversations.erreur),
+  ('206-39721', '265-62132'): (c) => ConversationsScreen(style: StyleConversations.compact, recherche: 'Claire', conversations: _compactes(c).take(2).toList()),
+  ('206-39811', '265-62077'): (_) => const ConversationsScreen(style: StyleConversations.compact, recherche: 'Marina', etat: EtatConversations.aucunResultat),
+  ('206-39887', '265-62001'): (_) => const ConversationsScreen(style: StyleConversations.compact, etat: EtatConversations.chargement),
+  ('206-39985', '265-61887'): (c) => ConversationsScreen(style: StyleConversations.compact, conversations: _compactes(c), actionsPour: _compactes(c).first),
+};
+
+/// Écrans sans barre de navigation.
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887')};
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    await (FontLoader('Inter')..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+  });
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  for (final e in {...hub, ...conversations}.entries) {
+    for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
+      testWidgets('Figma 05 · $id', (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final session = Session(
+          BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
+          tokenStore: JetonsTest(),
+        )..loading = false;
+        await tester.pumpWidget(RepaintBoundary(
+          key: const ValueKey('ecran'),
+          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.messages, navigation: !_sansBarre.contains(e.key)),
+        ));
+        await tester.runAsync(() async {
+          final ctx = tester.element(find.byType(Scaffold).first);
+          for (final w in tester.widgetList<Image>(find.byType(Image))) {
+            await precacheImage(w.image, ctx);
+          }
+          for (final w in tester.widgetList<Container>(find.byType(Container))) {
+            final d = w.decoration;
+            if (d is BoxDecoration && d.image != null) await precacheImage(d.image!.image, ctx);
+          }
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        await expectLater(find.byKey(const ValueKey('ecran')), matchesGoldenFile('goldens/05/$id.png'));
+      });
+    }
+  }
+}

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
-import 'conversation.dart';
 import 'messages_screen.dart';
 import 'nouveau_message.dart';
 

@@ -4,3 +4,4 @@
 
 - 40 Menu appui long / Annulation envoi (224:42829, 224:42990 ; clair 265:60174, 265:60113) : le panneau et le dialogue font 358 px de large calés à gauche (x = 0) et le composeur est remonté sous le voile. L'app les affiche en pleine largeur (390) comme les autres panneaux ; la zone voile + panneau n'est pas mesurée.
 - 41 Annulation (224:43611 ; clair 265:59647) : même dialogue 358 px calé à gauche.
+- 42 Annulation confirmée (224:44743 ; clair 265:58575) : même dialogue 358 px calé à gauche.

@@ -6,12 +6,14 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/profil/activite.dart';
 import 'package:brainet_app/features/profil/contenus.dart';
 import 'package:brainet_app/features/profil/menu_profil.dart';
 import 'package:brainet_app/features/profil/modifier.dart';
 import 'package:brainet_app/features/profil/parametres_apercu.dart';
 import 'package:brainet_app/features/profil/personnes.dart';
 import 'package:brainet_app/features/profil/profil_screen.dart';
+import 'package:brainet_app/ui/icons.dart';
 import 'package:brainet_app/ui/social_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -392,6 +394,154 @@ final Map<(String, String), Widget Function(bool)> parametres = {
 };
 const _sansBarre = {('174-50031', '174-50113'), ('174-56004', '174-56039'), ('174-56074', '174-56107')};
 
+ImageProvider _act(String nom, bool c) => _f08(nom, c);
+
+/// Section 96 — Activité et notifications (données générées depuis les nœuds Figma : /home/claude/gen/activite.py).
+final Map<(String, String), Widget Function(bool)> activite = {
+  ('174-50201', '174-50381'): (c) => ActiviteScreen(variante: VarianteActivite.liste, filtres: const ["Tout", "Interactions", "Abonnements"], filtre: 'Tout', blocs: [
+      BlocActivite.periode('Aujourd’hui'),
+      BlocActivite.notif(NotifVue(texte: 'Ama a aimé votre publication.', initiales: 'AM', badge: '✓ Badge Brainet actif', temps: '2 min', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_0_1', c))),
+      BlocActivite.notif(NotifVue(texte: 'Koffi a commenté votre Reel.', initiales: 'KO', temps: '8 min', nonLu: true, actions: [('Voir commentaire', false)], vignette: _act('act_0_2', c))),
+      BlocActivite.notif(NotifVue(texte: 'Sena a répondu à votre commentaire.', initiales: 'SE', temps: '12 min', nonLu: true, actions: [('Voir commentaire', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Yao a republié votre publication.', initiales: 'YA', temps: '25 min', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_0_4', c))),
+      BlocActivite.notif(NotifVue(texte: 'Abla a aimé une partie de votre Combiné.', initiales: 'AB', temps: '46 min', nonLu: true, actions: [('Ouvrir Combiné', false)], vignette: _act('act_0_5', c))),
+    ]),
+  ('174-50561', '174-50683'): (c) => ActiviteScreen(variante: VarianteActivite.liste, filtres: const ["Tout", "Interactions", "Abonnements"], filtre: 'Abonnements', blocs: [
+      BlocActivite.periode('Aujourd’hui'),
+      BlocActivite.notif(NotifVue(texte: 'Dela a commencé à vous suivre.', initiales: 'DE', temps: '1 h', nonLu: true, actions: [('Suivre', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Votre demande de suivi a été acceptée.', initiales: 'CL', temps: '2 h', nonLu: true, actions: [('Voir profil', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Akouvi souhaite vous suivre.', initiales: 'AK', temps: '3 h', nonLu: true, actions: [('Accepter', true), ('Refuser', false)])),
+    ]),
+  ('174-50805', '174-50958'): (c) => ActiviteScreen(variante: VarianteActivite.liste, filtres: const ["Abonnements", "Mentions", "Communautés"], filtre: 'Mentions', blocs: [
+      BlocActivite.periode('Aujourd’hui'),
+      BlocActivite.notif(NotifVue(texte: 'Vous avez été mentionné dans une publication.', initiales: 'AM', temps: '4 h', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_2_1', c))),
+      BlocActivite.notif(NotifVue(texte: 'Vous avez été identifié sur une photo.', initiales: 'KO', temps: '5 h', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_2_2', c))),
+      BlocActivite.notif(NotifVue(texte: 'Une invitation à collaborer vous a été envoyée.', initiales: 'SE', temps: '6 h', nonLu: true, actions: [('Accepter', true), ('Refuser', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Votre collaboration a été acceptée.', initiales: 'AB', temps: 'Hier', nonLu: true, actions: [('Ouvrir Combiné', false)], vignette: _act('act_2_4', c))),
+    ]),
+  ('174-51111', '174-51206'): (c) => ActiviteScreen(variante: VarianteActivite.liste, filtres: const ["Abonnements", "Mentions", "Communautés"], filtre: 'Communautés', blocs: [
+      BlocActivite.periode('Aujourd’hui'),
+      BlocActivite.notif(NotifVue(texte: 'Vous avez été ajouté au groupe Créateurs de Lomé.', icone: BrainetIcons.personnes, temps: '2 h', nonLu: true, actions: [('Voir groupe', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Une invitation à rejoindre un groupe vous a été envoyée.', icone: BrainetIcons.personnes, temps: '4 h', nonLu: true, actions: [('Accepter', true), ('Refuser', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Votre demande d’adhésion a été acceptée.', icone: BrainetIcons.personnes, temps: 'Hier', nonLu: true, actions: [('Voir communauté', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Une nouvelle publication a été épinglée.', icone: BrainetIcons.epingle, temps: 'Hier', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_3_4', c))),
+      BlocActivite.notif(NotifVue(texte: 'Votre publication a été approuvée.', icone: BrainetIcons.cercleCoche, temps: 'Hier', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_3_5', c))),
+    ]),
+  ('174-51301', '174-51358'): (c) => ActiviteScreen(variante: VarianteActivite.liste, filtres: const ["Tout", "Interactions", "Abonnements"], filtre: 'Tout', blocs: [
+      BlocActivite.periode('Aujourd’hui'),
+      BlocActivite.notif(NotifVue(texte: 'Votre badge Brainet est maintenant actif.', icone: BrainetIcons.badgeCoche, temps: 'Aujourd’hui', nonLu: true, actions: [('Voir badge', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Votre filleul a été validé. Votre réduction de 10 % est disponible.', icone: BrainetIcons.cadeau, temps: 'Hier', nonLu: true, actions: [('Voir parrainage', false)])),
+    ]),
+  ('174-51415', '174-51472'): (c) => ActiviteScreen(variante: VarianteActivite.liste, filtres: const ["Tout", "Interactions", "Abonnements"], filtre: 'Tout', blocs: [
+      BlocActivite.periode('Sécurité de votre compte'),
+      BlocActivite.notif(NotifVue(texte: 'Nouvelle connexion détectée.', icone: BrainetIcons.bouclier, temps: 'Aujourd’hui · 09:12', nonLu: true, actions: [('Vérifier la connexion', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Votre mot de passe a été modifié.', icone: BrainetIcons.cle, temps: 'Hier · 18:40', nonLu: true, actions: [('Voir sécurité', false)])),
+    ]),
+  ('328-92586', '328-92754'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Tout', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Ama a aimé votre publication.', initiales: 'AM', temps: '2 min', etat: 'Non lue', nonLu: true)),
+      BlocActivite.actions([('Ouvrir la publication', false)]),
+      BlocActivite.notif(NotifVue(texte: 'Dela a commencé à vous suivre.', initiales: 'AM', temps: '1 h', etat: 'Non lue', nonLu: true)),
+      BlocActivite.actions([('Suivre', false)]),
+      BlocActivite.notif(NotifVue(texte: 'Akouvi souhaite vous suivre.', initiales: 'AM', temps: '3 h', etat: 'Décision requise', nonLu: true)),
+      BlocActivite.actions([('Accepter', false), ('Refuser', false)]),
+    ]),
+  ('328-92913', '328-93070'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Interactions', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Ama a aimé votre publication.', initiales: 'AM', temps: '2 min', etat: 'Non lue', nonLu: true)),
+      BlocActivite.actions([('Ouvrir la publication', false)]),
+      BlocActivite.notif(NotifVue(texte: 'Koffi a commenté votre Reel.', initiales: 'AM', temps: '8 min', etat: 'Non lue', nonLu: true)),
+      BlocActivite.actions([('Voir le commentaire', false)]),
+      BlocActivite.notif(NotifVue(texte: 'Abla a aimé une partie de votre Combiné.', initiales: 'AM', temps: '46 min', etat: 'Non lue', nonLu: true)),
+      BlocActivite.actions([('Ouvrir la partie', false)]),
+    ]),
+  ('328-93227', '328-93357'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Tout', blocs: [
+      BlocActivite.texte('Toutes vos notifications ont été marquées comme lues.', titre: false),
+      BlocActivite.notif(NotifVue(texte: 'Ama a aimé votre publication.', initiales: 'AM', temps: '2 min', etat: 'Lue')),
+      BlocActivite.notif(NotifVue(texte: 'Dela a commencé à vous suivre.', initiales: 'AM', temps: '1 h', etat: 'Lue')),
+    ]),
+  ('328-93487', '328-93591'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Tout', blocs: [
+      const BlocActivite.squelette(),
+      const BlocActivite.squelette(),
+      const BlocActivite.squelette(),
+      const BlocActivite.squelette(),
+      BlocActivite.texte('Chargement de votre activité…', titre: false),
+    ]),
+  ('328-93695', '328-93831'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Tout', blocs: [
+      BlocActivite.texte('Chargement des activités précédentes…', titre: false),
+      BlocActivite.notif(NotifVue(texte: 'Yao a republié votre publication.', initiales: 'AM', temps: 'Hier', etat: 'Lue')),
+      BlocActivite.actions([('Ouvrir la publication', false)]),
+      BlocActivite.notif(NotifVue(texte: 'Votre collaboration a été acceptée.', initiales: 'AM', temps: 'Hier', etat: 'Lue')),
+      BlocActivite.actions([('Ouvrir le Combiné', false)]),
+    ]),
+  ('328-93967', '328-94062'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Tout', blocs: [
+      BlocActivite.texte('Impossible de charger l’activité', titre: true),
+      BlocActivite.texte('Vérifiez votre connexion et réessayez.', titre: false),
+      BlocActivite.actions([('Réessayer', true)]),
+    ]),
+  ('328-94157', '328-94251'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Tout', blocs: [
+      BlocActivite.vide('Aucune nouvelle activité', 'Les interactions avec votre compte apparaîtront ici.'),
+    ]),
+  ('328-94345', '328-94480'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Interactions', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Ama et 12 autres personnes ont aimé votre publication.', initiales: 'AM', temps: 'Il y a 5 min', etat: 'Non lue', nonLu: true)),
+      BlocActivite.actions([('Ouvrir la publication', false)]),
+      BlocActivite.notif(NotifVue(texte: 'Koffi a commenté votre Reel.', initiales: 'AM', temps: 'Il y a 8 min', etat: 'Non lue', nonLu: true)),
+      BlocActivite.actions([('Voir le commentaire', false)]),
+    ]),
+  ('328-94615', '328-94710'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Tout', blocs: [
+      BlocActivite.texte('Ce contenu n’est plus disponible.', titre: true),
+      BlocActivite.texte('La notification reste dans votre activité.', titre: false),
+      BlocActivite.actions([('Retour à l’activité', true)]),
+    ]),
+  ('328-94805', '328-94937'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Abonnements', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Akouvi souhaite vous suivre.', initiales: 'AM', temps: '3 h', etat: 'Demande acceptée')),
+      BlocActivite.notif(NotifVue(texte: 'Dela a commencé à vous suivre.', initiales: 'AM', temps: '1 h', etat: 'Lue')),
+      BlocActivite.actions([('Suivre', false)]),
+    ]),
+  ('328-95069', '328-95179'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Abonnements', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Akouvi souhaite vous suivre.', initiales: 'AM', temps: '3 h', etat: 'Demande refusée')),
+    ]),
+  ('328-95289', '328-95402'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Mentions', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Une invitation à collaborer vous a été envoyée.', initiales: 'AM', temps: '6 h', etat: 'Collaboration acceptée')),
+      BlocActivite.actions([('Ouvrir la publication', false)]),
+    ]),
+  ('328-95515', '328-95625'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Mentions', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Une invitation à collaborer vous a été envoyée.', initiales: 'AM', temps: '6 h', etat: 'Invitation refusée')),
+    ]),
+  ('328-95735', '328-95846'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Tout', blocs: [
+      BlocActivite.texte('Mise à jour en cours. Vos notifications ne sont pas encore marquées comme lues.', titre: false),
+      BlocActivite.notif(NotifVue(texte: 'Ama a aimé votre publication.', initiales: 'AM', temps: '2 min', etat: 'Non lue', nonLu: true)),
+    ]),
+  ('328-95957', '328-96074'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Abonnements', blocs: [
+      BlocActivite.texte('L’action n’a pas abouti', titre: true),
+      BlocActivite.texte('La demande n’a pas été acceptée. L’état précédent est conservé.', titre: false),
+      BlocActivite.notif(NotifVue(texte: 'Akouvi souhaite vous suivre.', initiales: 'AM', temps: '3 h', etat: 'Décision requise', nonLu: true)),
+      BlocActivite.actions([('Réessayer', false), ('Refuser', false)]),
+    ]),
+  ('328-96191', '328-96329'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Mentions', blocs: [
+      BlocActivite.texte('Vous avez été mentionné dans une publication.', titre: false),
+      BlocActivite.notif(NotifVue(texte: 'Vous avez été identifié sur une photo.', initiales: 'AM', temps: '5 h', etat: 'Lue')),
+      BlocActivite.actions([('Ouvrir la publication', false)]),
+      BlocActivite.notif(NotifVue(texte: 'Une invitation à collaborer vous a été envoyée.', initiales: 'AM', temps: '6 h', etat: 'Décision requise', nonLu: true)),
+      BlocActivite.actions([('Accepter', false), ('Refuser', false)]),
+    ]),
+  ('328-96467', '328-96580'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Abonnements', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Dela a commencé à vous suivre.', initiales: 'AM', temps: '1 h', etat: 'Vous suivez Dela')),
+      BlocActivite.actions([('Voir le profil', false)]),
+    ]),
+  ('328-96693', '328-96803'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Abonnements', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Akouvi souhaite vous suivre.', initiales: 'AM', temps: '3 h', etat: 'Acceptation en cours — non confirmée')),
+    ]),
+  ('328-96913', '328-97023'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Mentions', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Une invitation à collaborer vous a été envoyée.', initiales: 'AM', temps: '6 h', etat: 'Acceptation en cours — non confirmée')),
+    ]),
+  ('328-97133', '328-97246'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Communautés', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Une invitation à rejoindre un groupe vous a été envoyée.', initiales: 'AM', temps: '4 h', etat: 'Invitation acceptée')),
+      BlocActivite.actions([('Voir le groupe', false)]),
+    ]),
+  ('328-97359', '328-97469'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Communautés', blocs: [
+      BlocActivite.notif(NotifVue(texte: 'Une invitation à rejoindre un groupe vous a été envoyée.', initiales: 'AM', temps: '4 h', etat: 'Invitation refusée')),
+    ]),
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -399,7 +549,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...monProfil, ...membre, ...contenus, ...listes, ...modifier, ...menus, ...parametres}.entries) {
+  for (final e in {...monProfil, ...membre, ...contenus, ...listes, ...modifier, ...menus, ...parametres, ...activite}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 08A · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);
@@ -411,7 +561,7 @@ void main() {
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(
           key: const ValueKey('ecran'),
-          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.profil, navigation: !listes.containsKey(e.key) && !modifier.containsKey(e.key) && !menus.containsKey(e.key) && !_sansBarre.contains(e.key)),
+          child: cadreFil(session, e.value(clair), clair: clair, actif: Destination.profil, navigation: !listes.containsKey(e.key) && !modifier.containsKey(e.key) && !menus.containsKey(e.key) && !_sansBarre.contains(e.key) && !activite.containsKey(e.key)),
         ));
         await tester.runAsync(() async {
           final ctx = tester.element(find.byType(Scaffold).first);

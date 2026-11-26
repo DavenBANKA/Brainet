@@ -868,8 +868,178 @@ final Map<(String, String), Widget Function(bool)> filCommu = {
   ('224-55359', '265-50659'): (c) => _fil(c, peutPublier: false, avant: const [EncadreInfo('Cette communauté est en lecture seule. La publication et les commentaires sont désactivés.')]),
 };
 
+const _regles = Column(children: [
+  CarteRegle(titre: 'Respecter chaque regard', description: 'Échangez avec bienveillance, sans attaques personnelles.'),
+  SizedBox(height: 12),
+  CarteRegle(titre: 'Partager vos propres créations', description: 'Créditez les sources et respectez les droits des auteurs.'),
+]);
+List<Widget> _membresCommu(bool c, {String? filtre}) {
+  final tous = [
+    (const PersonneVue(id: 'cm', nom: 'Camille Martin', pseudo: '@camille.martin', initiales: 'CM'), 'Responsable'),
+    (const PersonneVue(id: 'leo', nom: 'Léo Dubois', pseudo: '@leo.vagabond', initiales: 'LD'), 'Membre'),
+    (PersonneVue(id: 'claire', nom: 'Claire Martin', pseudo: '@claire.photo', avatar: _f('claire40', c)), 'Modérateur'),
+    (PersonneVue(id: 'ines', nom: 'Inès Moreau', pseudo: '@ines.cree', avatar: _f('ines40', c)), 'Membre'),
+    (_afiP, 'Membre'),
+    (_koffiP, 'Membre'),
+    (_amaP, 'Membre'),
+    (const PersonneVue(id: 'marion', nom: 'Marion Petit', pseudo: '@marion.atelier', initiales: 'MP'), 'Membre'),
+  ].where((e) => filtre == null || e.$1.nom.startsWith(filtre));
+  return [for (final (p, r) in tous) SelecteurPersonne(p, fin: RoleMembre(r))];
+}
+List<Widget> _infosCommu(bool c, {bool responsable = true, String? recherche}) => [
+      PhotoArrondie(_f('pp140', c), hauteur: 140),
+      const TitreBloc('Photographes de Porto'),
+      const InfoTexte('@photographes.porto · Photographie'),
+      const InfoTexte('Partager un regard, une lumière et des adresses à photographier. Balades et échanges autour de nos images de Porto.', fort: true),
+      const InfoTexte('1 248 membres · Créée le 12 septembre 2026'),
+      const LigneAction('Responsable et modérateurs', BrainetIcons.bouclierSimple, info: 'Camille Martin · Claire Martin'),
+      if (responsable) const LigneAction('Demandes d’adhésion', BrainetIcons.personneValidee, info: '3 demandes en attente'),
+      const LigneAction('Inviter des personnes', BrainetIcons.ajouterPersonne),
+      const LigneAction('Notifications', BrainetIcons.cloche, info: 'Activées'),
+      const LigneAction('Contenus enregistrés', BrainetIcons.favori),
+      if (responsable) const LigneAction('Paramètres de la communauté', BrainetIcons.reglages),
+      const TitreBloc('Règles'),
+      _regles,
+      const TitreBloc('Membres'),
+      ChampMessages(texte: recherche ?? 'Nom ou pseudo'),
+      ..._membresCommu(c, filtre: recherche),
+    ];
+EcranPieceJointe _infosC(List<Widget> e, {double defilement = 0, Widget? pied = const BoutonDanger('Quitter la communauté')}) =>
+    EcranPieceJointe(titre: 'Informations', sousTitre: 'Photographes de Porto', fermer: false, enfants: e, defilement: defilement, pied: pied);
+EcranPieceJointe _demandes(List<Widget> e) => EcranPieceJointe(titre: 'Demandes d’adhésion', sousTitre: 'Photographes de Porto', fermer: false, enfants: e);
+PersonneVue _demandeur(PersonneVue p) => PersonneVue(id: p.id, nom: p.nom, pseudo: p.pseudo, initiales: p.initiales, mention: 'Demande reçue aujourd’hui');
+
+/// Section 57 — Informations communauté.
+final Map<(String, String), Widget Function(bool)> infosCommu = {
+  ('224-55504', '265-50463'): (c) => _infosC(_infosCommu(c)),
+  ('224-55727', '265-50278'): (c) => _infosC(_infosCommu(c, responsable: false)),
+  ('224-55941', '265-50187'): (c) => _infosC(_infosCommu(c, recherche: 'Claire')),
+  ('224-56031', '265-50104'): (_) => _demandes([
+        const TitreBloc('3 demandes à examiner'),
+        for (final p in const [_noemie, _yao, _nora]) CarteDemande(_demandeur(p)),
+      ]),
+  ('224-56265', '265-50025'): (_) => _demandes([
+        const TitreBloc('1 demande à examiner'),
+        const EncadreInfo('Noémie Laurent a été acceptée. La demande de Yao a été refusée.'),
+        CarteDemande(_demandeur(_noemie), statut: 'Acceptée · Membre'),
+        CarteDemande(_demandeur(_yao), statut: 'Refusée'),
+        CarteDemande(_demandeur(_nora)),
+      ]),
+  ('224-56357', '265-49976'): (_) => _infosC(const [ChargementPersonnes(marge: 0)], pied: null),
+  ('224-56407', '265-49948'): (_) => _infosC(const [EncadreInfo('Les informations de la communauté n’ont pas pu être chargées.', erreur: true), BoutonInverse('Réessayer')], pied: null),
+  ('278-64101', '278-64181'): (c) => _infosC(_infosCommu(c), defilement: 1041),
+};
+
+List<Widget> _paramCommu(bool c, {Widget? bandeau}) => [
+      if (bandeau != null) bandeau,
+      const TitreBloc('Identité'),
+      PhotoArrondie(_f('pp120', c), hauteur: 120),
+      const LigneAction('Modifier l’image et la couverture', BrainetIcons.appareilPhoto),
+      const ChampLibelle(libelle: 'Nom', texte: 'Photographes de Porto'),
+      const ChampLibelle(libelle: 'Identifiant', texte: '@photographes.porto'),
+      const ChampLibelle(libelle: 'Description', texte: 'Partager un regard, une lumière et des adresses à photographier.', lignes: 2),
+      const ChampLibelle(libelle: 'Catégorie', texte: 'Photographie', accessoire: BrainetIcons.chevronBas),
+      const TitreBloc('Accès'),
+      const ChampLibelle(libelle: 'Visibilité', texte: 'Publique', accessoire: BrainetIcons.chevronBas),
+      const InfoTexte('Publique ou Sur demande', petit: true),
+      const TitreBloc('Publication'),
+      const ChampLibelle(libelle: 'Qui peut publier', texte: 'Tous les membres', accessoire: BrainetIcons.chevronBas),
+      const InfoTexte('Tous les membres · Membres approuvés · Modérateurs uniquement', petit: true),
+      const TitreBloc('Modération'),
+      ..._moderation,
+      const TitreBloc('Rôles'),
+      const LigneAction('Responsable', BrainetIcons.bouclierSimple, info: 'Camille Martin'),
+      const LigneAction('Modérateurs', BrainetIcons.bouclier, info: 'Claire Martin'),
+      const LigneAction('Membres', BrainetIcons.personnes, info: '1 248 membres'),
+      const TitreBloc('Règles'),
+      const Column(children: [
+        CarteRegle(titre: 'Respecter chaque regard', description: 'Échangez avec bienveillance, sans attaques personnelles.', edition: true),
+        SizedBox(height: 12),
+        CarteRegle(titre: 'Partager vos propres créations', description: 'Créditez les sources et respectez les droits des auteurs.', edition: true),
+      ]),
+      const BoutonContour('Ajouter une règle'),
+      const TitreBloc('Zone dangereuse'),
+      const LigneAction('Transférer la responsabilité', BrainetIcons.echanger),
+      const LigneAction('Archiver la communauté', BrainetIcons.archive, danger: true),
+      const LigneAction('Supprimer la communauté', BrainetIcons.poubelle, danger: true),
+    ];
+const _moderation = [
+  LigneAction('Approbation des publications', BrainetIcons.chevronDroite, info: 'Désactivée'),
+  LigneAction('Signalements', BrainetIcons.drapeau, info: '2 à examiner'),
+  LigneAction('Membres bloqués ou exclus', BrainetIcons.utilisateurBloque),
+  LigneAction('Demandes d’adhésion', BrainetIcons.personneValidee, info: '3 demandes en attente'),
+];
+EcranPieceJointe _paramC(List<Widget> e, {String? action = 'Enregistrer', bool actif = true, double defilement = 0, Widget? dialogue}) => EcranPieceJointe(
+      titre: 'Paramètres communauté',
+      sousTitre: 'Photographes de Porto',
+      fermer: false,
+      enfants: e,
+      defilement: defilement,
+      dialogue: dialogue,
+      pied: action == null ? null : BoutonInverse(action, actif: actif),
+    );
+
+/// Section 58 — Paramètres communauté.
+final Map<(String, String), Widget Function(bool)> paramCommu = {
+  ('224-56436', '265-49784'): (c) => _paramC(_paramCommu(c)),
+  ('224-56586', '265-49616'): (c) => _paramC(_paramCommu(c, bandeau: const EncadreInfo('Vous avez des modifications non enregistrées.'))),
+  ('224-56740', '265-49452'): (c) => _paramC(_paramCommu(c), action: 'Chargement…'),
+  ('224-56891', '265-49284'): (c) => _paramC(_paramCommu(c, bandeau: const EncadreInfo('Les paramètres de la communauté ont été enregistrés.'))),
+  ('224-57045', '265-49116'): (c) => _paramC(_paramCommu(c, bandeau: const EncadreInfo('Les paramètres n’ont pas pu être enregistrés. Vos modifications sont conservées.', erreur: true))),
+  ('224-57436', '265-49082'): (_) => _paramC(const [
+        EncadreInfo('Vous n’avez pas l’autorisation de modifier les paramètres de cette communauté.'),
+        LigneAction('Votre rôle', BrainetIcons.profil, info: 'Membre'),
+        BoutonContour('Retour à la communauté'),
+      ], action: null),
+  ('224-57470', '265-48909'): (c) => _paramC(_paramCommu(c), actif: false, dialogue: const DialogueBas(
+        titre: 'Archiver cette communauté ?',
+        texte: 'Les membres pourront consulter les publications existantes, mais la publication de nouveaux contenus sera arrêtée.',
+        principal: 'Archiver',
+        danger: true,
+      )),
+  ('224-57629', '265-48856'): (_) => _paramC(const [
+        EncadreInfo('Votre rôle de modérateur vous donne accès aux outils de modération.'),
+        TitreBloc('Modération'),
+        ..._moderation,
+      ]),
+  ('278-64250', '278-64388'): (c) => _paramC(_paramCommu(c), defilement: 610),
+  ('278-64500', '278-64650'): (c) => _paramC(_paramCommu(c), defilement: 1553),
+  ('279-64576', '279-64739'): (c) => _paramC([..._paramCommu(c), const SizedBox(height: 380)], defilement: 2167),
+};
+
+List<Widget> _quitterC(bool c, List<Widget> fin) => [
+      PhotoArrondie(_f('pp156', c), hauteur: 156),
+      const TitreBloc('Photographes de Porto'),
+      const InfoTexte('Photographie · 1 248 membres'),
+      ...fin,
+    ];
+EcranPieceJointe _quitC(List<Widget> e, {Widget? pied, Widget? dialogue}) =>
+    EcranPieceJointe(titre: 'Quitter la communauté', fermer: false, enfants: e, pied: pied, dialogue: dialogue);
+DialogueBas _dialogueQuitter(String suite) => DialogueBas(
+      titre: 'Quitter cette communauté ?',
+      texte: 'Vous ne verrez plus son contenu réservé aux membres et vous ne pourrez plus y publier.',
+      texteSuite: suite,
+      principal: 'Quitter',
+      danger: true,
+    );
+
+/// Section 59 — Quitter une communauté.
+final Map<(String, String), Widget Function(bool)> quitterCommu = {
+  ('224-57679', '265-48821'): (c) => _quitC(_quitterC(c, const [InfoTexte('Communauté publique')]), dialogue: _dialogueQuitter('Vous pourrez la rejoindre de nouveau plus tard.')),
+  ('224-57715', '265-48786'): (c) => _quitC(_quitterC(c, const [InfoTexte('Adhésion sur demande')]), dialogue: _dialogueQuitter('Une nouvelle demande d’adhésion pourra être nécessaire.')),
+  ('224-57751', '265-48755'): (c) => _quitC(_quitterC(c, const [EncadreInfo('Transférez d’abord la responsabilité de la communauté.')]), pied: const BoutonInverse('Transférer la responsabilité')),
+  ('224-57783', '265-48726'): (c) => _quitC(_quitterC(c, const [Progression(libelle: 'Départ de la communauté…', valeur: 198 / 358, pourcentage: 62)])),
+  ('224-57813', '265-48685'): (_) => const EcranPieceJointe(titre: 'Communautés', fermer: false, enfants: [
+        EncadreInfo('Vous avez quitté Photographes de Porto.'),
+        TitreBloc('Mes communautés'),
+        LigneAction('Créateurs du Douro', BrainetIcons.chevronDroite, info: 'Création · 386 membres · Membre'),
+        LigneAction('Balades et découvertes à Porto', BrainetIcons.chevronDroite, info: 'Voyage · 892 membres · Membre'),
+      ], pied: BoutonInverse('Découvrir les communautés')),
+  ('224-57919', '265-48654'): (c) => _quitC(_quitterC(c, const [EncadreInfo('Vous n’avez pas pu quitter la communauté. Votre adhésion est inchangée.', erreur: true)]), pied: const BoutonInverse('Réessayer')),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ...ajoutMembres.keys, ...inviteMail.keys, ...parametresGroupe.keys, ...quitterGroupe.keys, ...creerCommu.keys, ...presentation.keys, ...filCommu.keys, ('224-52289', '265-52623'), ('224-46955', '265-57109')};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys, ...medias.keys, ...menuConv.keys, ...creerGroupe.keys, ...filGroupe.keys, ...infosGroupe.keys, ...ajoutMembres.keys, ...inviteMail.keys, ...parametresGroupe.keys, ...quitterGroupe.keys, ...creerCommu.keys, ...presentation.keys, ...filCommu.keys, ...infosCommu.keys, ...paramCommu.keys, ...quitterCommu.keys, ('224-52289', '265-52623'), ('224-46955', '265-57109')};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -878,7 +1048,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe, ...ajoutMembres, ...inviteMail, ...parametresGroupe, ...quitterGroupe, ...communautes, ...creerCommu, ...presentation, ...filCommu}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal, ...medias, ...menuConv, ...groupes, ...creerGroupe, ...filGroupe, ...infosGroupe, ...ajoutMembres, ...inviteMail, ...parametresGroupe, ...quitterGroupe, ...communautes, ...creerCommu, ...presentation, ...filCommu, ...infosCommu, ...paramCommu, ...quitterCommu}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

@@ -431,6 +431,8 @@ abstract final class BrainetIcons {
   static const poignee = BrainetIconData(['M10 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', 'M10 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', 'M10 19a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', 'M16 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', 'M16 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z', 'M16 19a1 1 0 1 1-2 0 1 1 0 0 1 2 0z']);
   /// lucide « user-check »
   static const personneValidee = BrainetIconData(['m16 11 2 2 4-4', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z']);
+  /// lucide « archive »
+  static const archive = BrainetIconData(['M3 3h18a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8', 'M10 12h4']);
   /// lucide « compass »
   static const boussole = BrainetIconData(['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z', 'm16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z']);
   /// lucide « square-pen »

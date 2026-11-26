@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../ui/icons.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
+import 'conversation.dart';
 import 'messages_screen.dart';
 import 'nouveau_message.dart';
 
@@ -321,6 +322,35 @@ class FilCommunaute extends StatelessWidget {
             children: [for (var i = 0; i < enfants.length; i++) ...[if (i > 0) const SizedBox(height: 16), enfants[i]]],
           ),
         ),
+      ]),
+    );
+  }
+}
+
+/// Demande d'adhésion (surface, rayon 12) : personne, puis décision ou statut.
+class CarteDemande extends StatelessWidget {
+  const CarteDemande(this.p, {super.key, this.statut});
+  final PersonneVue p;
+
+  /// Décision prise (« Acceptée · Membre ») ; sinon boutons Accepter / Refuser.
+  final String? statut;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SelecteurPersonne(p, fin: const BoutonIcone(BrainetIcons.options, libelle: 'Options du membre')),
+        const SizedBox(height: 8),
+        if (statut != null)
+          Text(statut!, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire))
+        else
+          const Row(children: [
+            Expanded(child: BoutonInverse('Accepter')),
+            SizedBox(width: 8),
+            Expanded(child: BoutonContour('Refuser')),
+          ]),
       ]),
     );
   }

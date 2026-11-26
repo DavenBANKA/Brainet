@@ -165,7 +165,9 @@ class SelecteurPersonne extends StatelessWidget {
                 Row(children: [
                   for (final (i, t) in [p.pseudo, '·', if (p.mention != null) p.mention!].indexed) ...[
                     if (i > 0) const SizedBox(width: 6),
-                    Text(t, maxLines: 1, style: BrainetText.regular13.copyWith(fontSize: 12, height: 1.5, color: c.texteSecondaire)),
+                    i == 2
+                        ? Flexible(child: Text(t, maxLines: 1, softWrap: false, overflow: TextOverflow.clip, style: BrainetText.regular13.copyWith(fontSize: 12, height: 1.5, color: c.texteSecondaire)))
+                        : Text(t, maxLines: 1, style: BrainetText.regular13.copyWith(fontSize: 12, height: 1.5, color: c.texteSecondaire)),
                   ],
                 ]),
               ]),

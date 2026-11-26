@@ -474,8 +474,11 @@ class PanneauLignes extends StatelessWidget {
 
 /// Dialogue bas : titre 20/29, texte 14, action principale (danger ou inversée) + « Annuler ».
 class DialogueBas extends StatelessWidget {
-  const DialogueBas({super.key, required this.titre, required this.texte, required this.principal, this.danger = false, this.onPrincipal, this.onAnnuler});
+  const DialogueBas({super.key, required this.titre, required this.texte, required this.principal, this.danger = false, this.onPrincipal, this.onAnnuler, this.texteSuite});
   final String titre, texte, principal;
+
+  /// Second paragraphe (espacement 16).
+  final String? texteSuite;
   final bool danger;
   final VoidCallback? onPrincipal, onAnnuler;
   @override
@@ -489,6 +492,10 @@ class DialogueBas extends StatelessWidget {
         Semantics(header: true, child: Text(titre, style: BrainetText.titre20Vide.copyWith(height: 29 / 20, color: c.texte))),
         const SizedBox(height: 16),
         Text(texte, style: BrainetText.regular13.copyWith(fontSize: 14, height: 1.45, color: c.texteSecondaire)),
+        if (texteSuite != null) ...[
+          const SizedBox(height: 16),
+          Text(texteSuite!, style: BrainetText.regular13.copyWith(fontSize: 14, height: 1.45, color: c.texteSecondaire)),
+        ],
         const SizedBox(height: 16),
         danger
             ? Semantics(

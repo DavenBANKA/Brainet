@@ -8,8 +8,10 @@ import 'package:brainet_app/features/messages/conversation.dart';
 import 'package:brainet_app/features/messages/messages_screen.dart';
 import 'package:brainet_app/features/messages/nouveau_message.dart';
 import 'package:brainet_app/features/messages/pieces_jointes.dart';
+import 'package:brainet_app/features/messages/vocal.dart';
 import 'package:brainet_app/ui/icons.dart';
 import 'package:brainet_app/ui/social_kit.dart';
+import 'package:brainet_app/ui/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -223,8 +225,47 @@ final Map<(String, String), Widget Function(bool)> pieces = {
       ]),
 };
 
+ConversationScreen _vocal({Widget? pied, Widget? bandeau, Widget? dialogue, List<MessageVue>? m}) =>
+    ConversationScreen(nom: 'Léo Dubois', prenom: 'Léo', sousTitre: '@leo.vagabond · Actif récemment', messages: m ?? _court, pied: pied, bandeau: bandeau, dialogue: dialogue);
+const _envoyerSupprimer = [BoutonInverse('Envoyer'), BoutonDanger('Supprimer')];
+
+/// Section 42 — Vocal.
+final Map<(String, String), Widget Function(bool)> vocal = {
+  ('224-43841', '265-59427'): (_) => _vocal(pied: PanneauVocal(titre: 'Enregistrement', commande: BrainetIcons.pause, duree: '0:12', enfants: [Builder(builder: (ctx) => Text('Maintenez le micro pour enregistrer.', style: BrainetText.apercu12.copyWith(color: BrainetColors.of(ctx).texteSecondaire)))])),
+  ('224-43922', '265-59336'): (_) => _vocal(pied: const PanneauVocal(titre: 'Enregistrement verrouillé', commande: BrainetIcons.pause, enfants: [
+        Row(children: [
+          BoutonIcone(BrainetIcons.pause, libelle: 'Pause'),
+          SizedBox(width: 8),
+          BoutonIcone(BrainetIcons.carre, libelle: 'Arrêter'),
+          SizedBox(width: 8),
+          BoutonIcone(BrainetIcons.poubelle, libelle: 'Supprimer'),
+        ]),
+      ])),
+  ('224-44009', '265-59253'): (_) => _vocal(pied: const PanneauVocal(titre: 'Enregistrement en pause', commande: BrainetIcons.micro, enfants: [BoutonContour('Reprendre')])),
+  ('224-44091', '265-59168'): (_) => _vocal(pied: const PanneauVocal(titre: 'Aperçu du message vocal', commande: BrainetIcons.lecture, enfants: _envoyerSupprimer)),
+  ('224-44226', '265-59114'): (_) => _vocal(pied: const PanneauVocal(titre: 'Envoi du message vocal', enfants: [Progression(libelle: 'Envoi en cours…', valeur: 198 / 334, pourcentage: 62), BoutonContour('Annuler')])),
+  ('224-44280', '265-59013'): (_) => _vocal(m: [..._court, const MessageVue.vocal(heure: '14:32 · Distribué')]),
+  ('224-44377', '265-58924'): (_) => _vocal(
+        bandeau: const EncadreInfo('Le message vocal n’a pas pu être envoyé. Votre enregistrement est conservé.', erreur: true),
+        pied: const PanneauVocal(titre: 'Vocal non envoyé', commande: BrainetIcons.lecture, enfants: [BoutonInverse('Réessayer'), BoutonDanger('Supprimer')]),
+      ),
+  ('224-44465', '265-58873'): (_) => _vocal(pied: const Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        EncadreInfo('L’accès au microphone est désactivé. Autorisez-le dans les paramètres du téléphone.'),
+        SizedBox(height: 8),
+        BoutonInverse('Ouvrir les paramètres'),
+      ])),
+  ('224-44516', '265-58822'): (_) => _vocal(pied: const Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        EncadreInfo('Aucun son n’a été détecté. Vérifiez votre microphone et recommencez.'),
+        SizedBox(height: 8),
+        BoutonInverse('Recommencer'),
+      ])),
+  ('224-44567', '265-58733'): (_) => _vocal(pied: const PanneauVocal(titre: 'Enregistrement terminé', commande: BrainetIcons.lecture, enfants: _envoyerSupprimer)),
+  ('224-44655', '265-58644'): (_) => _vocal(pied: const PanneauVocal(titre: 'Enregistrement interrompu', commande: BrainetIcons.lecture, enfants: _envoyerSupprimer)),
+  ('224-44743', '265-58575'): (_) => _vocal(dialogue: const DialogueBas(titre: 'Enregistrement supprimé', texte: 'Votre message vocal n’a pas été envoyé.', principal: 'Fermer')),
+};
+
 /// Écrans sans barre de navigation.
-final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys};
+final Set<(String, String)> _sansBarre = {('206-39985', '265-61887'), ...nouveau.keys, ...conversation.keys, ...pieces.keys, ...vocal.keys};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -233,7 +274,7 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces}.entries) {
+  for (final e in {...hub, ...conversations, ...nouveau, ...conversation, ...pieces, ...vocal}.entries) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
       testWidgets('Figma 05 · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);

@@ -5,8 +5,9 @@ import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'messages_screen.dart';
 import 'nouveau_message.dart';
+import 'vocal.dart';
 
-enum TypeMessage { date, texte, photo }
+enum TypeMessage { date, texte, photo, vocal }
 
 class MessageVue {
   const MessageVue.date(this.texte)
@@ -23,6 +24,12 @@ class MessageVue {
   const MessageVue.photo(this.image, {required this.texte, required this.heure, this.moi = false})
       : type = TypeMessage.photo,
         droite = false,
+        contexte = null;
+  const MessageVue.vocal({required this.heure, this.moi = true})
+      : type = TypeMessage.vocal,
+        texte = '',
+        droite = moi,
+        image = null,
         contexte = null;
   final TypeMessage type;
   final String texte, heure;
@@ -43,7 +50,12 @@ class BulleMessage extends StatelessWidget {
     final c = BrainetColors.of(context);
     final heure = Text(m.heure, textAlign: TextAlign.right, style: BrainetText.regular10.copyWith(color: c.texteSecondaire));
     final Widget contenu;
-    if (m.type == TypeMessage.photo) {
+    if (m.type == TypeMessage.vocal) {
+      contenu = SizedBox(
+        width: 262,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const LecteurVocal(largeur: 262), const SizedBox(height: 8), heure]),
+      );
+    } else if (m.type == TypeMessage.photo) {
       contenu = SizedBox(
         width: 262,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -72,7 +84,7 @@ class BulleMessage extends StatelessWidget {
       child: GestureDetector(
         onLongPress: onAppuiLong,
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 358 * 0.75 + 0.3),
+          constraints: BoxConstraints(maxWidth: m.type != TypeMessage.texte ? 286 : 358 * 0.75 + 0.3),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: m.moi ? c.surfaceTertiaire : c.surface, borderRadius: BorderRadius.circular(16)),
           foregroundDecoration: m.droite ? BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: c.bordure)) : null,
@@ -107,7 +119,19 @@ class ConversationScreen extends StatelessWidget {
     this.onRetour,
     this.onReessayer,
     this.onAction,
+    this.pied,
+    this.bandeau,
+    this.dialogue,
   });
+
+  /// Remplace le composeur (panneaux vocaux, consignes).
+  final Widget? pied;
+
+  /// Encadré au-dessus de l'historique.
+  final Widget? bandeau;
+
+  /// Dialogue bas affiché sous voile.
+  final Widget? dialogue;
   final String nom, sousTitre, prenom, saisie;
   final List<MessageVue> messages;
   final EtatConversation etat;
@@ -164,6 +188,7 @@ class ConversationScreen extends StatelessWidget {
           ),
         ],
       EtatConversation.echanges => [
+          if (bandeau != null) ...[bandeau!, const SizedBox(height: 16)],
           if (echec) ...[
             const EncadreInfo('Votre message n’a pas pu être envoyé.', erreur: true),
             const SizedBox(height: 16),
@@ -183,7 +208,7 @@ class ConversationScreen extends StatelessWidget {
         ],
     };
 
-    final Widget? pied = switch (composeur) {
+    final Widget? basDePage = pied != null ? BarreActions(child: pied!) : switch (composeur) {
       Composeur.aucun => null,
       Composeur.bloque => Container(
           decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
@@ -234,9 +259,13 @@ class ConversationScreen extends StatelessWidget {
           SizedBox(height: haut),
           enTete,
           Expanded(child: ListView(padding: const EdgeInsets.all(16), physics: const ClampingScrollPhysics(), children: contenu)),
-          if (pied != null) pied,
+          if (basDePage != null) basDePage,
           if (clavier != null) clavier!,
         ]),
+        if (dialogue != null) ...[
+          Positioned(top: haut + 64, left: 0, right: 0, bottom: 0, child: const ColoredBox(color: BrainetColors.voile)),
+          Positioned(left: 0, right: 0, bottom: 0, child: dialogue!),
+        ],
         if (surcouche != SurcoucheConversation.aucune) ...[
           Positioned(top: haut + 64, left: 0, right: 0, bottom: 0, child: const ColoredBox(color: BrainetColors.voile)),
           Positioned(

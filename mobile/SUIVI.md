@@ -7,7 +7,7 @@
 
 - **Page en cours :** 07A Création
 - **Dernière CI verte :** 46136349391 (28/11/2026)
-- **Prochaine action :** 07A : lire la CI de la section 63, puis 64 (comptes à mentionner)
+- **Prochaine action :** 07A : lire la CI de 63-64, puis 65 (hashtags / suggestions)
 
 ## Pages
 
@@ -33,7 +33,7 @@
 | 61 Choisir les médias | 10 | ✅ 20/20 (CI 46141769248) |
 | 62 Cadrer les médias | 9 | ✅ 18/18 |
 | 63 Légende et options | 11 | codé, CI à lire |
-| 64 Comptes (identification) | 8 | [ ] |
+| 64 Mentionner des personnes | 8 | codé, CI à lire |
 | 65 Suggestions | 7 | [ ] |
 | 66 Lieux | 10 | [ ] |
 | 67 Collaborateurs | 11 | [ ] |

@@ -359,7 +359,7 @@ class _MediaSelectionne extends StatelessWidget {
 
 /// « Information contextuelle » : surface, bord, rayon 8, titre 13 Semi Bold, texte 12.
 class NoticeCreation extends StatelessWidget {
-  const NoticeCreation(this.titre, this.texte, {super.key});
+  const NoticeCreation(this.titre, [this.texte = '']);
   final String titre, texte;
   @override
   Widget build(BuildContext context) {
@@ -373,8 +373,10 @@ class NoticeCreation extends StatelessWidget {
         foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(titre, style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
-          const SizedBox(height: 4),
-          Text(texte, style: BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
+          if (texte.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(texte, style: BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
+          ],
         ]),
       ),
     );

@@ -9,7 +9,9 @@ import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart' show showError;
 import 'creation_screen.dart';
+import '../profil/personnes.dart' show PersonneVue;
 import 'galerie.dart' show NoticeCreation;
+import 'mentions.dart';
 
 enum EtatLegende { normal, preparation, limite, brouillon }
 
@@ -88,6 +90,18 @@ class _LegendeScreenState extends State<LegendeScreen> {
     }
   }
 
+  String? mention;
+
+  Future<void> _mentionner() async {
+    final choisis = await Navigator.of(context).push<List<PersonneVue>>(MaterialPageRoute(builder: (_) => const Scaffold(body: MentionsScreen())));
+    if (!mounted || choisis == null || choisis.isEmpty) return;
+    final ajout = choisis.map((p) => '@${p.pseudo}').join(' ');
+    setState(() {
+      legende.text = legende.text.trim().isEmpty ? ajout : '${legende.text.trim()} $ajout';
+      mention = ajout;
+    });
+  }
+
   bool get _clavier => widget.clavier != null || focus.hasFocus;
 
   @override
@@ -100,7 +114,7 @@ class _LegendeScreenState extends State<LegendeScreen> {
     final limite = widget.etat == EtatLegende.limite || legende.text.length > widget.maximum;
     final publier = widget.etat != EtatLegende.preparation && !limite;
     final options = <Widget>[
-      LigneOption(icone: BrainetIcons.arobase, libelle: 'Mentionner une personne', precision: widget.mention),
+      LigneOption(icone: BrainetIcons.arobase, libelle: 'Mentionner une personne', precision: mention ?? widget.mention, onTap: _mentionner),
       const LigneOption(icone: BrainetIcons.diese, libelle: 'Ajouter des hashtags'),
       const LigneOption(icone: BrainetIcons.repere, libelle: 'Ajouter une localisation'),
       const LigneOption(icone: BrainetIcons.personnes, libelle: 'Inviter des collaborateurs'),

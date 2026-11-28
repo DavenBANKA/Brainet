@@ -9,6 +9,8 @@ import 'package:brainet_app/features/creation/cadrage.dart';
 import 'package:brainet_app/features/creation/creation_screen.dart';
 import 'package:brainet_app/features/creation/galerie.dart';
 import 'package:brainet_app/features/creation/legende.dart';
+import 'package:brainet_app/features/creation/mentions.dart';
+import 'package:brainet_app/features/profil/personnes.dart' show PersonneVue;
 import 'package:brainet_app/ui/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -66,6 +68,22 @@ LegendeScreen _legende(bool c, {String legende = _texte, int caracteres = 128, S
       pseudo: 'claire.photo',
     );
 
+List<PersonneVue> _recents(bool c) => [
+      PersonneVue(id: 'leo', nom: 'Léo Dubois', pseudo: 'leo.vagabond', avatar: _f('leo40', c)),
+      PersonneVue(id: 'ines', nom: 'Inès Moreau', pseudo: 'ines.crea', avatar: _f('ines40', c)),
+      PersonneVue(id: 'claire', nom: 'Claire Martin', pseudo: 'claire.photo', avatar: _f('claire40', c)),
+    ];
+
+MentionsScreen _mentions(bool c, {EtatMentions etat = EtatMentions.pret, String requete = '', List<String> selection = const ['leo', 'ines'], int n = 3, bool clavier = false, bool photo = false}) => MentionsScreen(
+      recents: _recents(c).take(n).toList(),
+      selection: selection,
+      requete: requete,
+      etat: etat,
+      photo: photo ? _f('identification', c) : null,
+      etiquette: photo ? '@leo.vagabond' : null,
+      clavier: clavier ? Image(image: _f('clavier', c), width: 390, height: 291) : null,
+    );
+
 /// (id sombre, id clair) → écran selon le thème.
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 60 — Créer.
@@ -107,6 +125,15 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-91076', '151-91145'): (c) => _legende(c, avances: true),
   ('151-91215', '151-91307'): (c) => _legende(c, confirmation: ConfirmationLegende.verifiee),
   ('151-91536', '151-91628'): (c) => _legende(c, confirmation: ConfirmationLegende.personnesAVerifier),
+  // 64 — Mentionner des personnes.
+  ('151-91821', '151-91953'): (c) => _mentions(c),
+  ('151-92086', '151-92259'): (c) => _mentions(c, requete: 'Léo', n: 2, clavier: true),
+  ('151-92449', '151-92488'): (c) => _mentions(c, requete: 'sophie.porto', etat: EtatMentions.aucun),
+  ('151-92528', '151-92663'): (c) => _mentions(c, etat: EtatMentions.nonMentionnable),
+  ('151-92803', '151-92938'): (c) => _mentions(c, etat: EtatMentions.limite),
+  ('151-93074', '151-93144'): (c) => _mentions(c, etat: EtatMentions.chargement),
+  ('151-93219', '151-93260'): (c) => _mentions(c, etat: EtatMentions.echec),
+  ('151-93302', '151-93407'): (c) => _mentions(c, n: 2, photo: true),
 };
 
 void main() {

@@ -821,7 +821,10 @@ class _Historique extends StatelessWidget {
 
 /// Résultat « Personne » (28) : 76, avatar 40, nom 14/20, pseudo · bio 12/18, suivi 108 × 44.
 class LigneResultatPersonne extends StatelessWidget {
-  const LigneResultatPersonne(this.p, {super.key, this.bouton = true, this.onSuivre, this.onOuvrir});
+  const LigneResultatPersonne(this.p, {super.key, this.bouton = true, this.onSuivre, this.onOuvrir, this.libelleBouton, this.boutonPlein});
+  /// Libellé et style imposés (mentions 07A : « Sélectionner », « Sélectionné »…).
+  final String? libelleBouton;
+  final bool? boutonPlein;
   final PersonneVue p;
   final bool bouton;
   final VoidCallback? onSuivre, onOuvrir;
@@ -829,12 +832,14 @@ class LigneResultatPersonne extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
-    final (libelle, plein) = switch (p.suivi) {
+    final (l, pl) = switch (p.suivi) {
       SuiviLigne.suivre => ('Suivre', true),
       SuiviLigne.abonne => ('Abonné', false),
       SuiviLigne.demander => ('Demander', true),
       SuiviLigne.demande => ('Demandé', false),
     };
+    final libelle = libelleBouton ?? l;
+    final plein = boutonPlein ?? pl;
     return Container(
       height: 76,
       foregroundDecoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),

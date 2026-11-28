@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import '../compose.dart' show ComposerScreen;
+import 'cadrage.dart';
 import 'creation_screen.dart';
 
 class MediaGalerie {
@@ -101,7 +102,22 @@ class _GalerieScreenState extends State<GalerieScreen> {
         }
       });
 
-  void _suivant() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ComposerScreen(format: 'post')));
+  void _suivant() {
+    final choisis = [for (final i in selection) medias[i]];
+    if (choisis.isEmpty) return;
+    final video = choisis.length == 1 && choisis.first.duree != null;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => Scaffold(
+        body: CadrageScreen(
+          image: choisis.first.image,
+          type: video ? TypeCadrage.video : (choisis.length > 1 ? TypeCadrage.carrousel : TypeCadrage.photo),
+          miniatures: [for (final m in choisis) m.image],
+          position: 1,
+          onSuivant: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ComposerScreen(format: 'post'))),
+        ),
+      ),
+    ));
+  }
 
   void _texte() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ComposerScreen(format: 'text')));
 
@@ -110,8 +126,8 @@ class _GalerieScreenState extends State<GalerieScreen> {
     final c = BrainetColors.of(context);
     final sansMedia = etat == EtatGalerie.autorisation || etat == EtatGalerie.refusee || etat == EtatGalerie.vide;
     final apercu = widget.apercu ?? (selection.isEmpty || medias.isEmpty ? null : medias[selection.last].image);
+    // Zone de sécurité du bas opaque : la grille s'arrête au-dessus (Figma).
     return SafeArea(
-      bottom: false,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         EnTeteCreation('Nouvelle publication', action: 'Suivant', actionActive: selection.isNotEmpty, onAction: _suivant),
         Container(
@@ -204,7 +220,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
       AlerteGalerie.aucune => widget.limitee ? ('Accès limité à vos médias', 'Seuls les médias autorisés sont affichés. Modifier l’accès.') : (null, null),
     };
     final suite = <Widget>[
-      if (titreAlerte != null) _Notice(titreAlerte, texteAlerte!),
+      if (titreAlerte != null) NoticeCreation(titreAlerte, texteAlerte!),
       if (multiple && selection.isNotEmpty) ...[
         SizedBox(
           height: 81,
@@ -314,8 +330,8 @@ class _MediaSelectionne extends StatelessWidget {
 }
 
 /// « Information contextuelle » : surface, bord, rayon 8, titre 13 Semi Bold, texte 12.
-class _Notice extends StatelessWidget {
-  const _Notice(this.titre, this.texte);
+class NoticeCreation extends StatelessWidget {
+  const NoticeCreation(this.titre, this.texte, {super.key});
   final String titre, texte;
   @override
   Widget build(BuildContext context) {
@@ -324,7 +340,9 @@ class _Notice extends StatelessWidget {
       liveRegion: true,
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+        // Bord en avant-plan : il ne s'ajoute pas à la marge intérieure (Figma).
+        decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+        foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(titre, style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
           const SizedBox(height: 4),

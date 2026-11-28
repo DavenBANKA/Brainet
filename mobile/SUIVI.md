@@ -7,7 +7,7 @@
 
 - **Page en cours :** 07A Création
 - **Dernière CI verte :** 46136349391 (28/11/2026)
-- **Prochaine action :** 07A : lire la CI de la section 61, puis section 62 (aperçu Photo/Vidéo/Carrousel)
+- **Prochaine action :** 07A : lire la CI des sections 61-62, puis section 63 (légende)
 
 ## Pages
 
@@ -30,8 +30,8 @@
 | Section | Cadres sombres | État |
 |---|---|---|
 | 60 Principal | 5 | 9/10 (Combiné sombre 1,02 %) |
-| 61 Choisir les médias | 10 | codé, CI à lire |
-| 62 Photo | 9 | [ ] |
+| 61 Choisir les médias | 10 | CI 46140906636 : 8/20 ; corrigé (bord des encadrés compté en marge, zone de sécurité opaque) |
+| 62 Cadrer les médias | 9 | codé, CI à lire |
 | 63 Légende | 11 | [ ] |
 | 64 Comptes (identification) | 8 | [ ] |
 | 65 Suggestions | 7 | [ ] |

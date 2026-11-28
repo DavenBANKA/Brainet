@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/creation/cadrage.dart';
 import 'package:brainet_app/features/creation/creation_screen.dart';
 import 'package:brainet_app/features/creation/galerie.dart';
 import 'package:brainet_app/ui/icons.dart';
@@ -65,6 +66,16 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-87397', '151-87478'): (c) => _galerie(c, selection: [0, 1, 2], multiple: true),
   ('151-87979', '151-88063'): (c) => _galerie(c, selection: [0, 1, 2], multiple: true, alerte: AlerteGalerie.limite),
   ('151-88148', '151-88209'): (c) => _galerie(c, alerte: AlerteGalerie.nonPrisEnCharge),
+  // 62 — Cadrer les médias.
+  ('151-88311', '151-88357'): (c) => CadrageScreen(image: _f('cadrage_photo', c)),
+  ('151-88404', '151-88445'): (c) => CadrageScreen(image: _f('cadrage_video', c), type: TypeCadrage.video, progression: 115 / 358),
+  ('151-88521', '151-88584'): (c) => CadrageScreen(image: _f('cadrage_carrousel', c), type: TypeCadrage.carrousel, miniatures: [for (var i = 0; i < 5; i++) _f('mini$i', c)]),
+  ('151-88648', '151-88694'): (c) => CadrageScreen(image: _f('cadrage_photo', c), format: FormatCadrage.paysage),
+  ('151-88745', '151-88791'): (c) => CadrageScreen(image: _f('cadrage_photo', c), format: FormatCadrage.portrait),
+  ('151-88838', '151-88875'): (c) => CadrageScreen(image: _f('cadrage_photo', c), etat: EtatCadrage.preparation, progression: 125 / 358),
+  ('151-88917', '151-88956'): (c) => CadrageScreen(image: _f('cadrage_photo', c), etat: EtatCadrage.erreurLecture),
+  ('151-88996', '151-89035'): (c) => CadrageScreen(image: _f('cadrage_photo', c), etat: EtatCadrage.incompatible),
+  ('151-89079', '151-89126'): (c) => CadrageScreen(image: _f('cadrage_video', c), type: TypeCadrage.video, decoupage: true, progression: 115 / 358),
 };
 
 void main() {

@@ -11,8 +11,10 @@ import 'galerie.dart';
 
 /// En-tête de création : fermer (60), titre centré 15 Semi Bold, action (80), filet bas.
 class EnTeteCreation extends StatelessWidget {
-  const EnTeteCreation(this.titre, {super.key, this.action, this.actionActive = false, this.onAction, this.onFermer});
+  const EnTeteCreation(this.titre, {super.key, this.action, this.actionActive = false, this.onAction, this.onFermer, this.retour = false});
   final String titre;
+  /// Flèche de retour (étapes 2 et suivantes) au lieu de la croix.
+  final bool retour;
   final String? action;
   final bool actionActive;
   final VoidCallback? onAction, onFermer;
@@ -23,12 +25,18 @@ class EnTeteCreation extends StatelessWidget {
       height: 56,
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
       child: Row(children: [
-        Touche(
-          libelle: 'Fermer',
-          onTap: onFermer ?? () => Navigator.maybePop(context),
-          taille: 44,
-          child: BrainetIcon(BrainetIcons.fermer, taille: 20, couleur: c.texte),
-        ).largeur(60),
+        if (retour)
+          Padding(
+            padding: const EdgeInsets.only(left: 8, right: 8),
+            child: Touche(libelle: 'Retour', onTap: onFermer ?? () => Navigator.maybePop(context), child: BrainetIcon(BrainetIcons.retour, taille: 22, couleur: c.texte)),
+          )
+        else
+          Touche(
+            libelle: 'Fermer',
+            onTap: onFermer ?? () => Navigator.maybePop(context),
+            taille: 44,
+            child: BrainetIcon(BrainetIcons.fermer, taille: 20, couleur: c.texte),
+          ).largeur(60),
         Expanded(child: Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, maxLines: 1, style: BrainetText.semi15.copyWith(color: c.texte)))),
         SizedBox(
           width: 80,
@@ -281,7 +289,8 @@ class _CreationScreenState extends State<CreationScreen> {
       Text('${b.resume}\n${reprise ? 'Votre légende et vos médias ont été retrouvés.' : b.extrait}', maxLines: 2, overflow: TextOverflow.ellipsis, style: BrainetText.regular13h189.copyWith(color: c.texte)),
       Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+        foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Brouillon enregistré', style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
           const SizedBox(height: 4),
@@ -292,5 +301,54 @@ class _CreationScreenState extends State<CreationScreen> {
       for (final x in brouillons.skip(1))
         LigneOption(icone: x.icone, libelle: '${x.type} · ${x.titre}', precision: x.conservation.isEmpty ? null : x.conservation, onTap: () => _composer(_bruts[x.id]?['format'] ?? 'post', brouillon: _bruts[x.id])),
     ]);
+  }
+}
+
+/// Pastille de choix : 44, rayon 24, bord, libellé 13 ; active : fond plein.
+class PastilleCreation extends StatelessWidget {
+  const PastilleCreation(this.libelle, {super.key, this.active = false, this.onTap});
+  final String libelle;
+  final bool active;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Semantics(
+      button: true,
+      selected: active,
+      label: libelle,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(color: active ? c.actionFond : c.surface, borderRadius: BorderRadius.circular(24)),
+          foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(24)),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+            Text(libelle, style: BrainetText.regular13.copyWith(color: active ? c.actionTexte : c.texte)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Barre de progression : 4, piste bordure (rayon 2), remplissage texte.
+class BarreProgression extends StatelessWidget {
+  const BarreProgression(this.valeur, {super.key});
+  final double valeur;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Semantics(
+      value: '${(valeur * 100).round()} %',
+      child: Container(
+        height: 4,
+        decoration: BoxDecoration(color: c.bordure, borderRadius: BorderRadius.circular(2)),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(widthFactor: valeur.clamp(0, 1), child: Container(color: c.texte)),
+      ),
+    );
   }
 }

@@ -7,6 +7,7 @@ import '../../ui/icons.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import '../compose.dart' show ComposerScreen;
+import 'combine.dart';
 import 'galerie.dart';
 import 'memo.dart';
 import 'moment.dart';
@@ -285,7 +286,14 @@ class _CreationScreenState extends State<CreationScreen> {
         ],
         LigneOption(icone: BrainetIcons.rectangleVertical, libelle: 'Reel', precision: 'Créez une vidéo courte et immersive.', onTap: _reel),
         LigneOption(icone: BrainetIcons.cercle, libelle: 'Moment', precision: 'Partagez un contenu temporaire avec vos abonnés.', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: MomentScreen(format: FormatMoment.texte))))),
-        LigneOption(icone: BrainetIcons.calques, libelle: 'Combiné', precision: 'Assemblez plusieurs Posts et Mémos dans un seul contenu.', onTap: () => setState(() => vue = VueCreation.combine)),
+        LigneOption(icone: BrainetIcons.calques, libelle: 'Combiné', precision: 'Assemblez plusieurs Posts et Mémos dans un seul contenu.', onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (ctx) => Scaffold(
+                body: IntroCombineScreen(
+                  onFermer: () => Navigator.of(ctx).pop(),
+                  onCreer: () => Navigator.of(ctx).push(MaterialPageRoute(builder: (c2) => Scaffold(body: ChoixPartieScreen(onFermer: () => Navigator.of(c2).pop())))),
+                ),
+              ),
+            ))),
         LigneOption(icone: BrainetIcons.fichier, libelle: 'Brouillons', precision: 'Reprendre une création', onTap: () => setState(() => vue = VueCreation.brouillons)),
       ]);
 

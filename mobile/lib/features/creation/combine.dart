@@ -1,0 +1,296 @@
+// 07B — Combiné : introduction (74) et choix de partie (75).
+import 'package:flutter/material.dart';
+
+import '../../ui/icons.dart';
+import '../../ui/tokens.dart';
+import 'creation_screen.dart' show EnTeteCreation;
+
+/// Symbole du Combiné : deux cadres empilés (24 × 24, trait 1,6 intérieur).
+class SymboleCombine extends StatelessWidget {
+  const SymboleCombine({super.key, this.taille = 24});
+  final double taille;
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+        dimension: taille,
+        child: CustomPaint(painter: _Symbole(BrainetColors.of(context).texte)),
+      );
+}
+
+class _Symbole extends CustomPainter {
+  _Symbole(this.couleur);
+  final Color couleur;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 24;
+    final p = Paint()
+      ..color = couleur
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6 * k;
+    canvas.drawRRect(RRect.fromLTRBR(0.8 * k, 0.8 * k, 23.2 * k, 7.6 * k, Radius.circular(1.6 * k)), p);
+    canvas.drawRRect(RRect.fromLTRBR(0.8 * k, 16.4 * k, 23.2 * k, 23.2 * k, Radius.circular(1.6 * k)), p);
+  }
+
+  @override
+  bool shouldRepaint(_Symbole old) => old.couleur != couleur;
+}
+
+/// Bouton du Combiné : 48 de haut, rayon 12 ; principal plein, secondaire sur le fond.
+class BoutonCombine extends StatelessWidget {
+  const BoutonCombine(this.libelle, {super.key, this.principal = false, this.actif = true, this.onTap});
+  final String libelle;
+  final bool principal, actif;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Semantics(
+      button: true,
+      enabled: actif,
+      label: libelle,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: actif ? onTap : null,
+        child: Opacity(
+          opacity: actif ? 1 : 0.4,
+          child: Container(
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: principal ? c.actionFond : c.fond,
+              border: Border.all(color: principal ? c.actionFond : c.bordure),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(libelle, style: BrainetText.semi15.copyWith(color: principal ? c.actionTexte : c.texte)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Actions fixes en bas d'écran : filet haut, marges 16/12, écart 8.
+class PiedCombine extends StatelessWidget {
+  const PiedCombine(this.actions, {super.key});
+  final List<Widget> actions;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(height: 8), a],
+      ]),
+    );
+  }
+}
+
+/// Partie d'un Combiné telle que montrée dans les listes (numéro, type, aperçu).
+class PartieVue {
+  const PartieVue({required this.type, required this.titre, required this.nature, this.miniature, this.texte, this.duree});
+  /// « Post » ou « Mémo ».
+  final String type;
+  final String titre;
+  /// « Photo », « Vidéo », « Texte », « Carrousel »…
+  final String nature;
+  final ImageProvider? miniature;
+  final String? texte;
+  final String? duree;
+  bool get memo => type == 'Mémo';
+}
+
+/// Carte numérotée de l'introduction : numéro et ligne de continuité, miniature 40 × 44.
+class CartePartieIntro extends StatelessWidget {
+  const CartePartieIntro(this.numero, this.partie, {super.key});
+  final int numero;
+  final PartieVue partie;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final t = BrainetText.regular13h189.copyWith(color: c.texte);
+    return Container(
+      height: 79,
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+      foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+      child: Row(children: [
+        SizedBox(
+          width: 20,
+          child: Column(children: [
+            SizedBox(height: 15, child: Text('$numero', style: BrainetText.regular12.copyWith(color: c.texte))),
+            const SizedBox(height: 4),
+            Container(width: 1, height: 44, color: c.bordure),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        if (partie.miniature != null) ...[
+          ClipRRect(borderRadius: BorderRadius.circular(4), child: Image(image: partie.miniature!, width: 40, height: 44, fit: BoxFit.cover)),
+          const SizedBox(width: 8),
+        ],
+        Expanded(child: Text('Partie $numero · ${partie.type}\n${partie.titre} · ${partie.nature}', maxLines: 2, style: t)),
+      ]),
+    );
+  }
+}
+
+/// 74 — Introduction au Combiné et exemple consultable.
+class IntroCombineScreen extends StatefulWidget {
+  const IntroCombineScreen({super.key, this.exemple = false, this.parties = const [], this.onCreer, this.onFermer, this.onMasquer});
+  final bool exemple;
+  final List<PartieVue> parties;
+  final VoidCallback? onCreer, onFermer;
+  /// « Ne plus afficher cette introduction ».
+  final ValueChanged<bool>? onMasquer;
+  @override
+  State<IntroCombineScreen> createState() => _IntroCombineScreenState();
+}
+
+class _IntroCombineScreenState extends State<IntroCombineScreen> {
+  late bool exemple = widget.exemple;
+  bool masquer = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final texte = BrainetText.regular13h189.copyWith(color: c.texte);
+    final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final corps = exemple
+        ? ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: [
+            Text('Au fil des ruelles', style: BrainetText.titre26.copyWith(color: c.texte)),
+            const SizedBox(height: 8),
+            Text('Un exemple de Combiné consultable, sans publication. Trois parties : photo, texte, vidéo.', style: BrainetText.menu14.copyWith(color: c.texte)),
+            const SizedBox(height: 8),
+            _MiniCombine(widget.parties),
+            const SizedBox(height: 8),
+            Text('Consultation uniquement · Aucune publication possible depuis cet écran.', style: secondaire),
+          ])
+        : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
+            const Align(alignment: Alignment.centerLeft, child: SymboleCombine()),
+            const SizedBox(height: 12),
+            Text('Créez votre premier Combiné', style: BrainetText.titre26.copyWith(color: c.texte)),
+            const SizedBox(height: 12),
+            Text('Rassemblez plusieurs Posts et Mémos dans une seule publication pour raconter, expliquer ou partager une idée en profondeur.',
+                style: BrainetText.menu14.copyWith(color: c.texte)),
+            const SizedBox(height: 12),
+            for (final (i, p) in widget.parties.indexed) ...[if (i > 0) const SizedBox(height: 8), CartePartieIntro(i + 1, p)],
+            const SizedBox(height: 12),
+            Text('Mélangez médias et textes.\nOrganisez les parties dans l’ordre souhaité.\nPubliez l’ensemble comme un contenu unique.', style: texte),
+            const SizedBox(height: 12),
+            Semantics(
+              checked: masquer,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  setState(() => masquer = !masquer);
+                  widget.onMasquer?.call(masquer);
+                },
+                child: Text('${masquer ? '■' : '□'}  Ne plus afficher cette introduction', style: secondaire),
+              ),
+            ),
+          ]);
+    return SafeArea(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        EnTeteCreation(exemple ? 'Exemple de Combiné' : 'Combiné', retour: exemple, onFermer: exemple ? () => setState(() => exemple = false) : widget.onFermer),
+        Expanded(child: corps),
+        PiedCombine([
+          BoutonCombine('Créer un Combiné', principal: true, onTap: widget.onCreer),
+          BoutonCombine(exemple ? 'Retour' : 'Voir un exemple', onTap: () => setState(() => exemple = !exemple)),
+        ]),
+      ]),
+    );
+  }
+}
+
+/// Aperçu compact d'un Combiné : parties empilées, filets entre elles.
+class _MiniCombine extends StatelessWidget {
+  const _MiniCombine(this.parties);
+  final List<PartieVue> parties;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final texte = BrainetText.regular13h189.copyWith(color: c.texte);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
+      foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (i, p) in parties.indexed)
+          Container(
+            padding: const EdgeInsets.all(12),
+            foregroundDecoration: i < parties.length - 1 ? BoxDecoration(border: Border.all(color: c.bordure)) : null,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SizedBox(
+                height: 19,
+                child: Row(children: [
+                  Expanded(child: Text('Partie ${i + 1} · ${p.type}', style: BrainetText.semi13h189.copyWith(color: c.texte))),
+                  const SizedBox(width: 8),
+                  Text(p.nature, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              if (p.miniature != null) ...[
+                ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: p.miniature!, height: 68, fit: BoxFit.cover)),
+                const SizedBox(height: 8),
+              ],
+              Text(p.texte ?? p.titre, maxLines: 2, overflow: TextOverflow.ellipsis, style: texte),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
+/// 75 — « Ajouter une partie » : Post ou Mémo.
+class ChoixPartieScreen extends StatelessWidget {
+  const ChoixPartieScreen({super.key, this.nombre = 0, this.onPost, this.onMemo, this.onFermer});
+  /// Parties déjà ajoutées.
+  final int nombre;
+  final VoidCallback? onPost, onMemo, onFermer;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    Widget choix(BrainetIconData icone, String titre, String texte, String precision, VoidCallback? onTap) => Semantics(
+          button: true,
+          label: '$titre. $texte',
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Container(
+              height: 222,
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
+              foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                BrainetIcon(icone, taille: 32, couleur: c.texte),
+                const SizedBox(height: 16),
+                Text(titre, style: BrainetText.titre26.copyWith(color: c.texte)),
+                const SizedBox(height: 16),
+                Text(texte, style: BrainetText.texte15.copyWith(color: c.texte)),
+                const SizedBox(height: 16),
+                Text(precision, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+              ]),
+            ),
+          ),
+        );
+    return SafeArea(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        EnTeteCreation('Ajouter une partie', retour: nombre > 0, onFermer: onFermer),
+        Expanded(
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
+            const Align(alignment: Alignment.centerLeft, child: SymboleCombine()),
+            const SizedBox(height: 12),
+            Text(nombre <= 1 ? '$nombre partie ajoutée' : '$nombre parties ajoutées', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+            const SizedBox(height: 12),
+            Text(nombre == 0 ? 'Commencez par un Post ou un Mémo.' : 'Ajoutez une nouvelle partie à votre Combiné.', style: BrainetText.titre26.copyWith(color: c.texte)),
+            const SizedBox(height: 12),
+            choix(BrainetIcons.image, 'Post', 'Ajoutez une photo, une vidéo ou plusieurs médias avec une légende.', 'Photo · Vidéo · Carrousel', onPost),
+            const SizedBox(height: 16),
+            choix(BrainetIcons.lignesTexte, 'Mémo', 'Développez une idée avec du texte, des mentions et des hashtags.', 'Texte court ou long · Titre facultatif', onMemo),
+          ]),
+        ),
+      ]),
+    );
+  }
+}

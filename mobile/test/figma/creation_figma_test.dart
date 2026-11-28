@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/creation/assistance.dart';
 import 'package:brainet_app/features/creation/cadrage.dart';
 import 'package:brainet_app/features/creation/collaborateurs.dart';
 import 'package:brainet_app/features/creation/creation_screen.dart';
@@ -168,7 +169,25 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-98942', '151-99110'): (c) => _collab(c, requete: 'Léo', clavier: true),
   ('151-99279', '151-99311'): (c) => _collab(c, etat: EtatCollaborateurs.chargement),
   ('151-99360', '151-99395'): (c) => _collab(c, etat: EtatCollaborateurs.echec),
+  // 68 — Aide à la rédaction.
+  ('151-99435', '151-99488'): (c) => _aide(EtatAssistance.actions),
+  ('151-99542', '151-99575'): (c) => const AssistanceScreen(etat: EtatAssistance.vide),
+  ('151-99697', '151-99730'): (c) => _aide(EtatAssistance.generation),
+  ('151-99764', '151-99807'): (c) => _aide(EtatAssistance.proposition),
+  ('151-99867', '151-99918'): (c) => _aide(EtatAssistance.ton),
+  ('151-99970', '151-100012'): (c) => _aide(EtatAssistance.remplacer),
+  ('151-101057', '151-101099'): (c) => _aide(EtatAssistance.inserer),
+  ('151-101142', '151-101177'): (c) => _aide(EtatAssistance.erreur),
+  ('151-101229', '151-101264'): (c) => _aide(EtatAssistance.indisponible),
+  ('151-101300', '151-101335'): (c) => _aide(EtatAssistance.tropLong),
+  ('151-101387', '151-101489'): (c) => AssistanceScreen(texte: _texte, clavier: Image(image: _f('clavier', c), width: 390, height: 291)),
 };
+
+AssistanceScreen _aide(EtatAssistance e) => AssistanceScreen(
+      texte: _texte,
+      proposition: 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Entre pavés et façades, j’ai pris le temps de regarder.',
+      etat: e,
+    );
 
 CollaborateursScreen _collab(bool c, {List<String> selection = const [], String requete = '', EtatCollaborateurs etat = EtatCollaborateurs.pret, bool clavier = false}) => CollaborateursScreen(
       recents: _recents(c).take(2).toList(),

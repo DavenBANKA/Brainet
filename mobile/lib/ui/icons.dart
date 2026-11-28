@@ -415,6 +415,12 @@ abstract final class BrainetIcons {
   /// lucide « navigation »
   static const navigation = BrainetIconData([
   ]);
+  /// lucide « type »
+  static const texte = BrainetIconData([
+    'M12 4v16',
+    'M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2',
+    'M9 20h6',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

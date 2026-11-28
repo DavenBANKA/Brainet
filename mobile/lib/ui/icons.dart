@@ -473,6 +473,34 @@ abstract final class BrainetIcons {
   static const chevronGauche = BrainetIconData([
     'm15 18-6-6 6-6',
   ]);
+  /// lucide « languages »
+  static const langues = BrainetIconData([
+    'm5 8 6 6',
+    'm4 14 6-6 2-3',
+    'M2 5h12',
+    'M7 2h1',
+    'm22 22-5-10-5 10',
+    'M14 18h6',
+  ]);
+  /// lucide « message-square »
+  static const messageCarre = BrainetIconData([
+    'M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z',
+  ]);
+  /// lucide « headphones »
+  static const casque = BrainetIconData([
+    'M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3',
+  ]);
+  /// lucide « user-round-x »
+  static const utilisateurRetire = BrainetIconData([
+    'm16.5 16.5 5 5',
+    'M2 21a8 8 0 0 1 11.531-7.18',
+    'm21.5 16.5-5 5',
+    'M5.0 8.0a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0',
+  ]);
+  /// lucide « moon »
+  static const lune = BrainetIconData([
+    'M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

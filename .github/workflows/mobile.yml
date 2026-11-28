@@ -51,6 +51,7 @@ jobs:
             03B-explorer/ref-corrigees
             07A-creation/ref
             07B-combine/ref
+            08B-parametres/ref
           persist-credentials: false
       - name: Écart avec le Figma
         if: always()
@@ -86,6 +87,10 @@ jobs:
           cp ../figma-mobile-reference/07B-combine/ref/*.png test/figma/ref/07B/
           cp ../figma-mobile-reference/07B-combine/ref/masques.json test/figma/ref/07B/ 2>/dev/null || true
           python3 tool/figma_diff.py 07B --diffs test/figma/diffs/07B | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p test/figma/ref/08B
+          cp ../figma-mobile-reference/08B-parametres/ref/*.png test/figma/ref/08B/
+          cp ../figma-mobile-reference/08B-parametres/ref/masques.json test/figma/ref/08B/ 2>/dev/null || true
+          python3 tool/figma_diff.py 08B --diffs test/figma/diffs/08B | tee -a "$GITHUB_STEP_SUMMARY"
       # Copie des captures sur une branche dédiée (consultable sans artefact).
       - name: Publier les captures (branche Daven-mobile-captures)
         if: always()

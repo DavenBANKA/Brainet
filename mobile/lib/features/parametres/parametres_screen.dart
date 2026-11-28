@@ -1,0 +1,269 @@
+// 08B — section 97 : écran principal des paramètres (recherche, sections, états).
+import 'package:flutter/material.dart';
+
+import '../../ui/icons.dart';
+import '../../ui/tokens.dart';
+
+/// En-tête des paramètres : retour 44 (marge 16), titre aligné à gauche à 76.
+class EnTeteParametres extends StatelessWidget {
+  const EnTeteParametres(this.titre, {super.key, this.onRetour});
+  final String titre;
+  final VoidCallback? onRetour;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return SizedBox(
+      height: 56,
+      child: Row(children: [
+        Semantics(
+          button: true,
+          label: 'Retour',
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onRetour ?? () => Navigator.maybePop(context),
+            child: SizedBox(width: 76, height: 56, child: Padding(padding: const EdgeInsets.only(left: 27), child: Align(alignment: Alignment.centerLeft, child: BrainetIcon(BrainetIcons.retour, taille: 22, couleur: c.texte)))),
+          ),
+        ),
+        Expanded(child: Semantics(header: true, child: Text(titre, maxLines: 1, style: BrainetText.semi15.copyWith(color: c.texte)))),
+      ]),
+    );
+  }
+}
+
+/// Ligne de paramètre : icône 24, libellé 14/18 (précision 12 secondaire), chevron, filet bas.
+class LigneParametre extends StatelessWidget {
+  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.onTap});
+  final BrainetIconData? icone;
+  final String libelle;
+  final String? precision;
+  final bool danger;
+  /// Résultat de recherche : sans icône, interligne 20.
+  final bool recherche;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final couleur = danger ? c.erreur : c.texte;
+    final h = recherche ? 20.0 : 18.0;
+    final hauteur = precision == null ? 40.0 : (recherche ? 56.0 : 53.0);
+    return Semantics(
+      button: true,
+      label: precision == null ? libelle : '$libelle, $precision',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: hauteur,
+          foregroundDecoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
+          child: Row(children: [
+            if (icone != null) ...[BrainetIcon(icone!, taille: 24, couleur: couleur), const SizedBox(width: 12)],
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: libelle, style: BrainetText.regular14.copyWith(height: h / 14, color: couleur)),
+                  if (precision != null) TextSpan(text: '\n$precision', style: BrainetText.regular12.copyWith(fontSize: recherche ? 14 : 12, height: h / (recherche ? 14 : 12), color: recherche ? c.texte : c.texteSecondaire)),
+                ]),
+              ),
+            ),
+            const SizedBox(width: 12),
+            BrainetIcon(BrainetIcons.chevronDroite, taille: 24, couleur: c.texteSecondaire),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Titre de section (13 Medium secondaire), bloc de 32.
+class SectionParametres extends StatelessWidget {
+  const SectionParametres(this.titre, {super.key});
+  final String titre;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 32,
+        child: Align(alignment: Alignment.bottomLeft, child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(titre, style: BrainetText.medium13.copyWith(color: BrainetColors.of(context).texteSecondaire)))),
+      );
+}
+
+/// Entrée de la liste des paramètres.
+class EntreeParametre {
+  const EntreeParametre(this.libelle, {this.icone, this.precision, this.danger = false, this.section});
+  final String libelle;
+  final BrainetIconData? icone;
+  final String? precision;
+  final bool danger;
+  /// Titre de section affiché avant l'entrée.
+  final String? section;
+}
+
+/// Liste complète, dans l'ordre du Figma (trois écrans de défilement).
+const entreesParametres = [
+  EntreeParametre('Voir le profil', icone: BrainetIcons.profil, precision: '@camille.martin'),
+  EntreeParametre('Informations personnelles', icone: BrainetIcons.utilisateur, section: 'Compte'),
+  EntreeParametre('Sécurité', icone: BrainetIcons.bouclierSimple),
+  EntreeParametre('Confidentialité', icone: BrainetIcons.cadenasSimple),
+  EntreeParametre('Comptes bloqués', icone: BrainetIcons.utilisateurRetire),
+  EntreeParametre('Notifications', icone: BrainetIcons.cloche, precision: 'Activées', section: 'Préférences'),
+  EntreeParametre('Apparence', icone: BrainetIcons.lune, precision: 'Sombre'),
+  EntreeParametre('Langue', icone: BrainetIcons.langues, precision: 'Français'),
+  EntreeParametre('Favoris', icone: BrainetIcons.favori, section: 'Contenus'),
+  EntreeParametre('Parrainage', icone: BrainetIcons.personnes, precision: '1 remise disponible', section: 'Brainet'),
+  EntreeParametre('Badge Brainet', icone: BrainetIcons.badgeCoche, precision: 'Non actif'),
+  EntreeParametre('Centre d’aide', icone: BrainetIcons.aide),
+  EntreeParametre('Envoyer un feedback', icone: BrainetIcons.messageCarre),
+  EntreeParametre('Contacter l’assistance', icone: BrainetIcons.casque),
+  EntreeParametre('À propos', icone: BrainetIcons.info),
+  EntreeParametre('Conditions d’utilisation', icone: BrainetIcons.fichier, section: 'Informations légales'),
+  EntreeParametre('Politique de confidentialité', icone: BrainetIcons.bouclierCoche),
+  EntreeParametre('Déconnexion', icone: BrainetIcons.deconnexion, danger: true, section: 'Session'),
+  EntreeParametre('Supprimer le compte', icone: BrainetIcons.poubelle, danger: true),
+];
+
+enum EtatParametresListe { pret, chargement, erreur }
+
+/// Résultat de recherche (libellé, précision éventuelle).
+typedef ResultatParametre = (String libelle, String? precision);
+
+/// 97 — Paramètres.
+class ParametresScreen extends StatelessWidget {
+  const ParametresScreen({
+    super.key,
+    this.nom = 'Camille Martin',
+    this.pseudo = 'camille.martin',
+    this.page,
+    this.etat = EtatParametresListe.pret,
+    this.recherche,
+    this.resultats = const [],
+    this.detailResultats = true,
+    this.clavier,
+    this.onEntree,
+  });
+  final String nom, pseudo;
+  /// Écran de défilement du Figma (1, 2 ou 3) ; null : liste entière.
+  final int? page;
+  final EtatParametresListe etat;
+  /// Texte recherché (null : pas de recherche).
+  final String? recherche;
+  final List<ResultatParametre> resultats;
+  /// Titre « N résultats » et précisions (sinon liste simple, clavier ouvert).
+  final bool detailResultats;
+  final Widget? clavier;
+  final ValueChanged<String>? onEntree;
+
+  static const _pages = [(0, 7), (7, 16), (16, 19)];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final titre18 = BrainetText.titre18Panneau.copyWith(height: 28 / 18, color: c.texte);
+    Widget champ({required bool saisie}) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(
+            height: saisie ? 20 : 16,
+            child: Text('Rechercher dans les paramètres', style: (saisie ? BrainetText.regular14.copyWith(height: 20 / 14) : BrainetText.medium13).copyWith(color: c.texte)),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            height: 52,
+            padding: EdgeInsets.only(left: 16, right: saisie ? 4 : 16),
+            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
+            foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
+            child: Row(children: [
+              Expanded(
+                child: Text(recherche ?? 'Rechercher',
+                    style: (saisie ? BrainetText.regular14.copyWith(height: 20 / 14) : BrainetText.regular15).copyWith(color: recherche == null ? c.texteSecondaire : c.texte)),
+              ),
+              if (saisie) SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.oeil, taille: 20, couleur: c.texte))),
+            ]),
+          ),
+        ]);
+    final List<Widget> corps;
+    if (etat == EtatParametresListe.chargement) {
+      corps = [
+        for (var i = 0; i < 12; i++)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: i.isEven ? 1 : 230 / 358,
+              child: Container(height: 20, decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(4))),
+            ),
+          ),
+      ];
+    } else if (etat == EtatParametresListe.erreur) {
+      corps = [
+        Text('Les paramètres ne sont pas disponibles', style: titre18),
+        Text('Vos préférences n’ont pas été modifiées.', style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texteSecondaire)),
+        Container(
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: c.actionFond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
+          child: Text('Réessayer', style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.actionTexte)),
+        ),
+      ];
+    } else if (recherche != null) {
+      corps = [
+        champ(saisie: true),
+        if (resultats.isEmpty) ...[
+          Text('Aucun résultat', style: titre18),
+          Text('Essayez un autre mot-clé.', style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texteSecondaire)),
+        ] else ...[
+          if (detailResultats) Text('${resultats.length} résultats', style: titre18),
+          for (final (l, p) in resultats)
+            SizedBox(height: detailResultats ? 56 : 44, child: Align(alignment: Alignment.topCenter, child: LigneParametre(l, precision: detailResultats ? p : null, recherche: true, onTap: () => onEntree?.call(l)))),
+        ],
+      ];
+    } else {
+      final (debut, fin) = page == null ? (0, entreesParametres.length) : _pages[page! - 1];
+      corps = [
+        if (page == null || page == 1) ...[
+          SizedBox(height: 88, child: Align(alignment: Alignment.topCenter, child: champ(saisie: false))),
+          Container(
+            height: 80,
+            color: c.fond,
+            padding: const EdgeInsets.all(16),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: Row(children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle, border: Border.all(color: c.bordure)),
+                  child: Text(nom.split(' ').map((m) => m.isEmpty ? '' : m[0]).take(2).join(), style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SizedBox(height: 20, child: Text(nom, style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte))),
+                    const SizedBox(height: 4),
+                    SizedBox(height: 18, child: Text('@$pseudo  ·', style: BrainetText.meta12.copyWith(color: c.texteSecondaire))),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ],
+        for (final e in entreesParametres.sublist(debut, fin)) ...[
+          if (e.section != null) SectionParametres(e.section!),
+          LigneParametre(e.libelle, icone: e.icone, precision: e.libelle == 'Voir le profil' ? '@$pseudo' : e.precision, danger: e.danger, onTap: () => onEntree?.call(e.libelle)),
+        ],
+      ];
+    }
+    return SafeArea(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const EnTeteParametres('Paramètres'),
+        Expanded(
+          child: Stack(children: [
+            ListView(padding: EdgeInsets.fromLTRB(16, recherche != null || etat != EtatParametresListe.pret ? 16 : 8, 16, 16), children: [
+              for (final (i, w) in corps.indexed) ...[if (i > 0) const SizedBox(height: 8), w],
+            ]),
+            if (page != null)
+              Positioned(right: 16, bottom: 4, child: Text('$page / 3', style: BrainetText.regular10.copyWith(color: c.texteSecondaire))),
+          ]),
+        ),
+        ?clavier,
+      ]),
+    );
+  }
+}

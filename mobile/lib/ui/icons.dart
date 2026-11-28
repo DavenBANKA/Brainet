@@ -367,6 +367,10 @@ abstract final class BrainetIcons {
     'M9 3v18',
     'M15 3v18',
   ]);
+  /// lucide « rectangle-vertical »
+  static const rectangleVertical = BrainetIconData([
+    'M7.0 2.0h10.0a2.0 2.0 0 0 1 2.0 2.0v16.0a2.0 2.0 0 0 1 -2.0 2.0h-10.0a2.0 2.0 0 0 1 -2.0 -2.0v-16.0a2.0 2.0 0 0 1 2.0 -2.0z',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

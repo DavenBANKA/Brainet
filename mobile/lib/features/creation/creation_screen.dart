@@ -1,0 +1,295 @@
+// 07A — section 60 : « Créer » (principal, raccourcis Publication, Combiné,
+// brouillons, reprise après fermeture inattendue).
+import 'package:flutter/material.dart';
+
+import '../../core/session.dart';
+import '../../ui/icons.dart';
+import '../../ui/social_kit.dart';
+import '../../ui/tokens.dart';
+import '../compose.dart' show ComposerScreen;
+
+/// En-tête de création : fermer (60), titre centré 15 Semi Bold, action (80), filet bas.
+class EnTeteCreation extends StatelessWidget {
+  const EnTeteCreation(this.titre, {super.key, this.action, this.actionActive = false, this.onAction, this.onFermer});
+  final String titre;
+  final String? action;
+  final bool actionActive;
+  final VoidCallback? onAction, onFermer;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      height: 56,
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
+      child: Row(children: [
+        Touche(
+          libelle: 'Fermer',
+          onTap: onFermer ?? () => Navigator.maybePop(context),
+          taille: 44,
+          child: BrainetIcon(BrainetIcons.fermer, taille: 20, couleur: c.texte),
+        ).largeur(60),
+        Expanded(child: Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, maxLines: 1, style: BrainetText.semi15.copyWith(color: c.texte)))),
+        SizedBox(
+          width: 80,
+          height: 44,
+          child: action == null
+              ? null
+              : Semantics(
+                  button: true,
+                  enabled: actionActive,
+                  label: action,
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: actionActive ? onAction : null,
+                    child: Center(child: Text(action!, style: BrainetText.semi13.copyWith(color: actionActive ? c.texte : c.texteSecondaire))),
+                  ),
+                ),
+        ),
+      ]),
+    );
+  }
+}
+
+extension on Widget {
+  Widget largeur(double l) => SizedBox(width: l, child: Center(child: this));
+}
+
+/// Ligne d'option : icône 20, libellé 14 et précision 12 (interligne 145 %), chevron ; filet bas.
+class LigneOption extends StatelessWidget {
+  const LigneOption({super.key, required this.icone, required this.libelle, this.precision, this.onTap});
+  final BrainetIconData icone;
+  final String libelle;
+  final String? precision;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Semantics(
+      button: true,
+      label: precision == null ? libelle : '$libelle. $precision',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
+          child: Row(children: [
+            BrainetIcon(icone, taille: 20, couleur: c.texte),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: libelle, style: BrainetText.menu14.copyWith(color: c.texte)),
+                  if (precision != null) TextSpan(text: '\n$precision', style: BrainetText.menu14.copyWith(fontSize: 12, color: c.texteSecondaire)),
+                ]),
+              ),
+            ),
+            const SizedBox(width: 12),
+            BrainetIcon(BrainetIcons.chevronDroite, taille: 20, epaisseur: 1.4583, couleur: c.texteSecondaire),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Action pleine (principale) ou encadrée (secondaire) : 48, rayon 8, libellé 15 Semi Bold.
+class ActionCreation extends StatelessWidget {
+  const ActionCreation(this.libelle, {super.key, this.principale = false, this.onTap});
+  final String libelle;
+  final bool principale;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Semantics(
+      button: true,
+      label: libelle,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: principale ? c.actionFond : c.surface,
+            border: Border.all(color: principale ? c.actionFond : c.bordure),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(libelle, style: BrainetText.semi15.copyWith(color: principale ? c.actionTexte : c.texte)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Brouillon de création.
+class BrouillonVue {
+  const BrouillonVue({required this.id, required this.titre, this.type = 'Publication', this.icone = BrainetIcons.fichier, this.resume = '', this.extrait = '', this.image, this.conservation = ''});
+  final String id, titre, type, resume, extrait, conservation;
+  final BrainetIconData icone;
+  final ImageProvider? image;
+}
+
+enum VueCreation { principal, raccourcis, combine, brouillons, reprise }
+
+class CreationScreen extends StatefulWidget {
+  const CreationScreen({super.key, this.vue = VueCreation.principal, this.brouillons, this.avatar, this.nom, this.pseudo});
+  final VueCreation vue;
+  /// Brouillons fournis (captures) ; null : lus dans la session.
+  final List<BrouillonVue>? brouillons;
+  final ImageProvider? avatar;
+  final String? nom, pseudo;
+  @override
+  State<CreationScreen> createState() => _CreationScreenState();
+}
+
+class _CreationScreenState extends State<CreationScreen> {
+  late VueCreation vue = widget.vue;
+  late List<BrouillonVue> brouillons = widget.brouillons ?? const [];
+  final _bruts = <String, Map<String, dynamic>>{};
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.brouillons == null) _lireBrouillons();
+  }
+
+  Future<void> _lireBrouillons() async {
+    final d = await SessionScope.of(context).readDraft('creations') ?? const <String, dynamic>{};
+    if (!mounted) return;
+    final liste = <BrouillonVue>[];
+    for (final raw in d.values.whereType<Map>()) {
+      final m = Map<String, dynamic>.from(raw);
+      final id = '${m['draftId'] ?? liste.length}';
+      _bruts[id] = m;
+      final format = '${m['format'] ?? 'post'}';
+      final texte = '${m['content'] ?? ''}'.trim();
+      liste.add(BrouillonVue(
+        id: id,
+        titre: texte.isEmpty ? 'Sans titre' : texte.split('\n').first,
+        type: switch (format) { 'reel' => 'Reel', 'moment' => 'Moment', 'album' => 'Combiné', _ => 'Publication' },
+        icone: switch (format) { 'reel' => BrainetIcons.clap, 'moment' => BrainetIcons.cercle, 'album' => BrainetIcons.calques, _ => BrainetIcons.fichier },
+        extrait: texte,
+      ));
+    }
+    setState(() => brouillons = liste);
+  }
+
+  void _composer(String format, {Map<String, dynamic>? brouillon}) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => ComposerScreen(format: format, draft: brouillon),
+      ));
+
+  @override
+  Widget build(BuildContext context) {
+    final titre = switch (vue) {
+      VueCreation.principal || VueCreation.raccourcis => 'Créer',
+      VueCreation.combine => 'Créateur de Combiné',
+      VueCreation.brouillons => 'Brouillons',
+      VueCreation.reprise => 'Reprendre la création',
+    };
+    final sousVue = vue == VueCreation.combine || vue == VueCreation.brouillons;
+    return PopScope(
+      canPop: !sousVue,
+      onPopInvokedWithResult: (fait, _) {
+        if (!fait) setState(() => vue = VueCreation.principal);
+      },
+      child: SafeArea(
+        bottom: false,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          EnTeteCreation(titre, onFermer: sousVue ? () => setState(() => vue = VueCreation.principal) : null),
+          Expanded(
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: switch (vue) {
+              VueCreation.principal || VueCreation.raccourcis => _principal(context),
+              VueCreation.combine => _combine(context),
+              VueCreation.brouillons || VueCreation.reprise => _brouillons(context),
+            }),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  List<Widget> _espaces(List<Widget> w) => [for (final (i, x) in w.indexed) ...[if (i > 0) const SizedBox(height: 16), x]];
+
+  Widget _info(BuildContext context, String t) => Text(t, style: BrainetText.regular13h189.copyWith(color: BrainetColors.of(context).texteSecondaire));
+
+  List<Widget> _principal(BuildContext context) => _espaces([
+        _info(context, 'Quel contenu souhaitez-vous partager ?'),
+        LigneOption(
+          icone: BrainetIcons.image,
+          libelle: 'Publication',
+          precision: 'Partagez du texte, des photos ou des vidéos.',
+          onTap: () => setState(() => vue = vue == VueCreation.raccourcis ? VueCreation.principal : VueCreation.raccourcis),
+        ),
+        if (vue == VueCreation.raccourcis) ...[
+          ActionCreation('Ajouter un média', onTap: () => _composer('post')),
+          ActionCreation('Écrire un texte ou Mémo', onTap: () => _composer('text')),
+        ],
+        LigneOption(icone: BrainetIcons.rectangleVertical, libelle: 'Reel', precision: 'Créez une vidéo courte et immersive.', onTap: () => _composer('reel')),
+        LigneOption(icone: BrainetIcons.cercle, libelle: 'Moment', precision: 'Partagez un contenu temporaire avec vos abonnés.', onTap: () => _composer('moment')),
+        LigneOption(icone: BrainetIcons.calques, libelle: 'Combiné', precision: 'Assemblez plusieurs Posts et Mémos dans un seul contenu.', onTap: () => setState(() => vue = VueCreation.combine)),
+        LigneOption(icone: BrainetIcons.fichier, libelle: 'Brouillons', precision: 'Reprendre une création', onTap: () => setState(() => vue = VueCreation.brouillons)),
+      ]);
+
+  List<Widget> _combine(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final s = SessionScope.of(context);
+    final nom = widget.nom ?? s.name;
+    final pseudo = widget.pseudo ?? s.username;
+    final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
+    return _espaces([
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 0, 12),
+        child: Row(children: [
+          AvatarBrainet(taille: 40, image: widget.avatar, initiales: initialesDe(nom), styleInitiales: BrainetText.medium13),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.nom14.copyWith(color: c.texte)),
+              const SizedBox(height: 4),
+              SizedBox(height: 18, child: Row(children: [Text('@$pseudo', style: meta), const SizedBox(width: 6), Text('·', style: meta)])),
+            ]),
+          ),
+        ]),
+      ),
+      Text('Une histoire, plusieurs parties.', style: BrainetText.titre24.copyWith(height: 1.45, color: c.texte)),
+      _info(context, 'Assemblez des Posts et des Mémos dans un même contenu.'),
+      const LigneOption(icone: BrainetIcons.image, libelle: 'Post · Les ruelles de Porto', precision: 'Partie conservée dans le brouillon'),
+      const LigneOption(icone: BrainetIcons.fichier, libelle: 'Mémo · Prendre le temps'),
+      _info(context, 'Cette destination présente l’entrée du parcours. Le créateur complet sera conçu séparément.'),
+      ActionCreation('Retour aux formats', onTap: () => setState(() => vue = VueCreation.principal)),
+    ]);
+  }
+
+  List<Widget> _brouillons(BuildContext context) {
+    final c = BrainetColors.of(context);
+    if (brouillons.isEmpty) {
+      return [_info(context, 'Vos créations non publiées'), const SizedBox(height: 16), _info(context, 'Aucun brouillon pour le moment.')];
+    }
+    final b = brouillons.first;
+    final reprise = vue == VueCreation.reprise;
+    return _espaces([
+      _info(context, 'Vos créations non publiées'),
+      if (b.image != null) SizedBox(height: 240, child: Image(image: b.image!, fit: BoxFit.cover)),
+      Text(b.titre, style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
+      Text('${b.resume}\n${reprise ? 'Votre légende et vos médias ont été retrouvés.' : b.extrait}', maxLines: 2, overflow: TextOverflow.ellipsis, style: BrainetText.regular13h189.copyWith(color: c.texte)),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Brouillon enregistré', style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
+          const SizedBox(height: 4),
+          Text('Dernière sauvegarde il y a quelques secondes', style: BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
+        ]),
+      ),
+      ActionCreation(reprise ? 'Reprendre la création' : 'Reprendre ce brouillon', principale: true, onTap: () => _composer(_bruts[b.id]?['format'] ?? 'post', brouillon: _bruts[b.id])),
+      for (final x in brouillons.skip(1))
+        LigneOption(icone: x.icone, libelle: '${x.type} · ${x.titre}', precision: x.conservation.isEmpty ? null : x.conservation, onTap: () => _composer(_bruts[x.id]?['format'] ?? 'post', brouillon: _bruts[x.id])),
+    ]);
+  }
+}

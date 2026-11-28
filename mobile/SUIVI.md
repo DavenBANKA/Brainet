@@ -7,7 +7,7 @@
 
 - **Page en cours :** 07A Création
 - **Dernière CI verte :** 46136349391 (28/11/2026)
-- **Prochaine action :** 07A : section 60 (Principal), puis section par section
+- **Prochaine action :** 07A : lire la CI de la section 60, puis section 61 (choix des médias)
 
 ## Pages
 
@@ -29,7 +29,7 @@
 
 | Section | Cadres sombres | État |
 |---|---|---|
-| 60 Principal | 5 | [ ] |
+| 60 Principal | 5 | codé, CI à lire |
 | 61 Principal sans sélection | 10 | [ ] |
 | 62 Photo | 9 | [ ] |
 | 63 Légende | 11 | [ ] |

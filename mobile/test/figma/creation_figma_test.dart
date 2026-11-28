@@ -15,6 +15,7 @@ import 'package:brainet_app/features/creation/legende.dart';
 import 'package:brainet_app/features/creation/lieux.dart';
 import 'package:brainet_app/features/creation/memo.dart';
 import 'package:brainet_app/features/creation/mentions.dart';
+import 'package:brainet_app/features/creation/moment.dart';
 import 'package:brainet_app/features/creation/reel_creation.dart';
 import 'package:brainet_app/features/profil/personnes.dart' show PersonneVue;
 import 'package:brainet_app/ui/icons.dart';
@@ -218,7 +219,27 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-105581', '151-105663'): (c) => _reelLegende(c),
   ('151-105870', '151-105994'): (c) => _reelLegende(c, clavier: Image(image: _f('clavier', c), width: 390, height: 291)),
   ('151-106119', '151-106176'): (c) => _reelLegende(c, confirmation: true),
+  // 71 — Nouveau Moment.
+  ('151-106274', '151-106314'): (c) => _moment(c),
+  ('151-106355', '151-106401'): (c) => MomentScreen(format: FormatMoment.video, fond: _f('moment_video', c)),
+  ('151-106488', '151-106539'): (c) => const MomentScreen(format: FormatMoment.texte, texte: 'Prendre le temps de regarder.'),
+  ('151-106591', '151-106633'): (c) => _moment(c, calque: CalqueMoment.mention),
+  ('151-106716', '151-106758'): (c) => _moment(c, calque: CalqueMoment.lieu),
+  ('151-106801', '151-106848'): (c) => const AudienceMomentScreen(),
+  ('151-106972', '151-107023'): (c) => const AudienceMomentScreen(limitee: true),
+  ('151-107075', '151-107122'): (c) => const AudienceMomentScreen(reponses: false),
+  ('151-107294', '151-107337'): (c) => _moment(c, calque: CalqueMoment.preparation),
+  ('151-107381', '151-107426'): (c) => _moment(c, calque: CalqueMoment.erreur),
+  ('151-107512', '151-107555'): (c) => _moment(c, calque: CalqueMoment.brouillon),
+  ('151-107599', '151-107715'): (c) => MomentScreen(format: FormatMoment.texte, texte: 'Prendre le temps de regarder.', clavier: Image(image: _f('clavier', c), width: 390, height: 291)),
+  ('151-108189', '151-108241'): (c) => const AudienceMomentScreen(masques: ['Inès Moreau'], recherche: 'Inès'),
+  ('151-108294', '151-108350'): (c) => MomentScreen(fond: _f('moment_photo', c), outils: true),
+  ('151-108483', '151-108523'): (c) => MomentScreen(fond: _f('moment_photo', c), duree24: true),
+  ('151-108564', '151-108606'): (c) => MomentScreen(fond: _f('moment_photo', c), lien: 'brainet.fr'),
+  ('151-108689', '151-108736'): (c) => _moment(c, calque: CalqueMoment.confirmation),
 };
+
+MomentScreen _moment(bool c, {CalqueMoment calque = CalqueMoment.aucun}) => MomentScreen(fond: _f('moment_photo', c), calque: calque);
 
 ReelApercuScreen _reel(bool c, {EtatReelCreation etat = EtatReelCreation.normal}) => ReelApercuScreen(image: _f('reel_vertical', c), etat: etat);
 

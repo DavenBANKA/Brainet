@@ -7,7 +7,7 @@
 
 - **Page en cours :** 07A Création
 - **Dernière CI verte :** 46136349391 (28/11/2026)
-- **Prochaine action :** 07A : lire la CI de 70, puis 71 (Moment / photo)
+- **Prochaine action :** 07A : lire la CI de 71, puis 72 (préparation et publication, 37 cadres)
 
 ## Pages
 
@@ -39,8 +39,8 @@
 | 67 Inviter des collaborateurs | 11 | ✅ 22/22 (CI 46167097670) |
 | 68 Aide à la rédaction | 11 | 16/22 ; aperçu de proposition et confirmations à 1,1-1,25 % (rendu du texte, ±1 px) |
 | 69 Nouveau Mémo | 12 | 22/24 ; texte long clair à 1,08 % |
-| 70 Nouveau Reel | 14 | codé, CI à lire |
-| 71 Photo (édition) | 17 | [ ] |
+| 70 Nouveau Reel | 14 | ✅ 28/28 (CI 46169805805) |
+| 71 Nouveau Moment | 17 | codé, CI à lire |
 | 72 Préparation et publication | 37 | [ ] |
 | 73 Publication texte | 11 | [ ] |
 

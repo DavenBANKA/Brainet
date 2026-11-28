@@ -9,7 +9,9 @@ import 'combine.dart';
 /// Option à chevron ou à icône, filet bas. [compacte] : version de la vue 01
 /// (57 de haut, libellé et précision séparés de 4).
 class OptionPartie extends StatelessWidget {
-  const OptionPartie(this.libelle, {super.key, this.precision, this.icone = BrainetIcons.chevronDroite, this.compacte = false, this.onTap});
+  const OptionPartie(this.libelle, {super.key, this.precision, this.icone = BrainetIcons.chevronDroite, this.compacte = false, this.danger = false, this.onTap});
+  /// Action destructrice (« Signaler ») en couleur d'erreur.
+  final bool danger;
   final String libelle;
   final String? precision;
   final BrainetIconData icone;
@@ -18,7 +20,7 @@ class OptionPartie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
-    final titre = BrainetText.semi15.copyWith(color: c.texte);
+    final titre = BrainetText.semi15.copyWith(color: danger ? c.erreur : c.texte);
     final Widget texte = switch ((precision, compacte)) {
       (null, _) => Text(libelle, maxLines: 1, style: titre),
       (final p?, true) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

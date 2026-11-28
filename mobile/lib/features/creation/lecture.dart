@@ -61,7 +61,9 @@ class ActionLecture {
 
 /// Panneau bas de la lecture : poignée, titre (17 Semi Bold), fermeture, actions 44.
 class PanneauLecture extends StatelessWidget {
-  const PanneauLecture({super.key, required this.titre, this.actions = const [], this.contenu = const [], this.fermer = true, this.sousTitre});
+  const PanneauLecture({super.key, required this.titre, this.actions = const [], this.contenu = const [], this.fermer = true, this.sousTitre, this.simple = false});
+  /// Panneau des sections 86-87 récentes : marge haute 16, poignée, titre, options espacées de 12.
+  final bool simple;
   final String titre;
   final String? sousTitre;
   final List<ActionLecture> actions;
@@ -70,12 +72,27 @@ class PanneauLecture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
+    if (simple) {
+      final items = <Widget>[
+        Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: c.texteSecondaire, borderRadius: BorderRadius.circular(2)))),
+        SizedBox(height: 25, child: Text(titre, style: BrainetText.semi15.copyWith(fontSize: 17, height: 1.45, color: c.texte))),
+        ...contenu,
+      ];
+      return Container(
+        alignment: Alignment.topCenter,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure)),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, w) in items.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
+        ]),
+      );
+    }
     return Container(
+      alignment: Alignment.topCenter,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 34),
       decoration: BoxDecoration(
         color: c.surface,
         border: Border.all(color: c.bordure),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(height: 24, child: Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: c.texteSecondaire, borderRadius: BorderRadius.circular(2))))),
@@ -131,7 +148,15 @@ class LectureCombineScreen extends StatelessWidget {
     this.gauche,
     this.voirCombine = false,
     this.progression = true,
+    this.arrierePlan,
+    this.hautPanneau,
+    this.hautDialogue = 300,
   });
+  /// Fond d'un panneau ouvert sur la couverture : seul le titre, atténué (opacité 0,25).
+  final String? arrierePlan;
+  /// Ordonnée Figma du haut du panneau (il descend jusqu'en bas de l'écran).
+  final double? hautPanneau;
+  final double hautDialogue;
   /// Titre de l'en-tête (« Partie 3 sur 6 » pour la lecture d'une partie).
   final String titre;
   /// Libellé à gauche (« Retour Combiné ») à la place de la flèche.
@@ -193,6 +218,15 @@ class LectureCombineScreen extends StatelessWidget {
         EnTeteCombine(titre, retour: true, decalage: 27, gauche: gauche, action: favori ? '☆   …' : '…'),
         Expanded(
           child: centre ??
+              (arrierePlan != null
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Opacity(opacity: 0.25, child: Text(arrierePlan!, style: BrainetText.regular15.copyWith(color: c.texte))),
+                      ),
+                    )
+                  : null) ??
               ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
                 for (final (i, b) in blocs.indexed) ...[if (i > 0) SizedBox(height: espacement), _bloc(context, b)],
               ]),
@@ -228,9 +262,9 @@ class LectureCombineScreen extends StatelessWidget {
     );
     return Stack(children: [
       Positioned.fill(child: page),
-      if (panneau != null || dialogue != null) Positioned.fill(child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.8))),
-      if (panneau != null) Positioned(left: 0, right: 0, bottom: 0, child: panneau!),
-      if (dialogue != null) Positioned(left: 16, right: 16, top: 0, bottom: 0, child: Center(child: dialogue)),
+      if (panneau != null)
+        hautPanneau != null ? Positioned(left: 0, right: 0, top: hautPanneau, bottom: 0, child: panneau!) : Positioned(left: 0, right: 0, bottom: 0, child: panneau!),
+      if (dialogue != null) Positioned(left: 16, right: 16, top: hautDialogue, child: dialogue!),
     ]);
   }
 }

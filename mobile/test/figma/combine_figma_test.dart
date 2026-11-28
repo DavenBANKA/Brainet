@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/creation/apercu_final.dart';
 import 'package:brainet_app/features/creation/assemblage.dart';
 import 'package:brainet_app/features/creation/combine.dart';
 import 'package:brainet_app/features/creation/partie_memo.dart';
@@ -70,6 +71,14 @@ List<(int, PartieVue)> _trois(bool c) => [
       (1, PartieVue(type: 'Post', titre: 'La lumière des ruelles', nature: 'Photo', duree: 'Avec légende', miniature: _f('x_ruelles', c))),
       (2, _memo2),
       (3, _atelier(c, 'x_atelier')),
+    ];
+
+PartieVue _ruellesPub(bool c, String image, {String? entete}) =>
+    PartieVue(type: 'Post', titre: 'La lumière des ruelles', nature: 'Photo', duree: 'Avec légende', miniature: _f(image, c), entete: entete);
+
+List<(int, PartieVue)> _apercu(bool c) => [
+      (1, PartieVue(type: 'Post', titre: 'La lumière des ruelles', nature: 'Photo', duree: 'Avec légende', miniature: _f('af_mini', c))),
+      (2, _memo2),
     ];
 
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
@@ -189,6 +198,18 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('283-165408', '289-71778'): (c) => PresentationScreen(couverture: _f('couv_56', c), clavier: Image(image: _f('clavier83', c), width: 390, height: 270)),
   ('283-165597', '289-71667'): (c) => PresentationScreen(couverture: _f('couv_148', c), etat: EtatPresentation.invitation),
   ('283-165723', '289-71556'): (c) => PresentationScreen(couverture: _f('couv_148', c), etat: EtatPresentation.erreurMedia),
+  // 84 — Aperçu final.
+  ('192-38713', '192-38776'): (c) => ApercuFinalScreen(premiere: true, couverture: _f('af_couv', c), avatar: _f('af_avatar', c), parties: _apercu(c)),
+  ('283-165850', '289-71338'): (c) => ApercuFinalScreen(couverture: _f('af_couv2', c), avatar: _f('af_avatar', c), parties: _apercu(c), etat: EtatApercu.titreManquant),
+  ('283-166166', '289-71122'): (c) => ApercuFinalScreen(couverture: _f('af_couv2', c), avatar: _f('af_avatar', c), parties: _apercu(c), etat: EtatApercu.invitation),
+  ('283-166479', '289-70900'): (c) => ApercuFinalScreen(couverture: _f('af_couv2', c), avatar: _f('af_avatar', c), parties: _apercu(c), etat: EtatApercu.preparation),
+  ('283-166797', '289-70676'): (c) => ApercuFinalScreen(couverture: _f('af_couv2', c), avatar: _f('af_avatar', c), parties: _apercu(c), etat: EtatApercu.erreurPartie),
+  // 85 — Publication.
+  ('255-46649', '255-46723'): (c) => PublicationCombineScreen(etape: EtapePublication.preparation, partie: (3, _ruellesPub(c, 'pub_mini', entete: 'Partie 3 sur 6 · Post'))),
+  ('255-46797', '255-46871'): (c) => PublicationCombineScreen(etape: EtapePublication.televersement, progression: 0.72, partie: (4, _ruellesPub(c, 'pub_mini'))),
+  ('255-46945', '255-46991'): (c) => PublicationCombineScreen(etape: EtapePublication.succes, partie: (1, _ruellesPub(c, 'pub_succes'))),
+  ('255-47037', '255-47107'): (c) => PublicationCombineScreen(etape: EtapePublication.echec, partie: (5, _ruellesPub(c, 'pub_mini'))),
+  ('255-47177', '255-47247'): (c) => PublicationCombineScreen(etape: EtapePublication.echecPartiel, partie: (1, _ruellesPub(c, 'pub_mini', entete: 'Brouillon conservé · 6 parties'))),
 };
 
 void main() {

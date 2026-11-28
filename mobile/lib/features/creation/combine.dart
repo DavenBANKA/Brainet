@@ -139,7 +139,9 @@ class PiedCombine extends StatelessWidget {
 
 /// Partie d'un Combiné telle que montrée dans les listes (numéro, type, aperçu).
 class PartieVue {
-  const PartieVue({required this.type, required this.titre, required this.nature, this.miniature, this.texte, this.duree});
+  const PartieVue({required this.type, required this.titre, required this.nature, this.miniature, this.texte, this.duree, this.entete});
+  /// Première ligne imposée (« Partie 3 sur 6 · Post », « Brouillon conservé · 6 parties »).
+  final String? entete;
   /// « Post » ou « Mémo ».
   final String type;
   final String titre;
@@ -391,7 +393,7 @@ class CartePartie extends StatelessWidget {
               height: 68,
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Partie $numero · ${partie.type}\n${partie.titre}\n${partie.nature}${partie.duree == null ? '' : ' · ${partie.duree}'}',
+                child: Text('${partie.entete ?? 'Partie $numero · ${partie.type}'}\n${partie.titre}\n${partie.nature}${partie.duree == null ? '' : ' · ${partie.duree}'}',
                     maxLines: 3, style: BrainetText.regular13h189.copyWith(color: c.texte)),
               ),
             ),
@@ -423,7 +425,7 @@ class CartePartie extends StatelessWidget {
           const SizedBox(width: 12),
         ],
         Expanded(
-          child: Text('Partie $numero · ${partie.type}\n${partie.titre}\n${partie.nature}${partie.duree == null ? '' : ' · ${partie.duree}'}',
+          child: Text('${partie.entete ?? 'Partie $numero · ${partie.type}'}\n${partie.titre}\n${partie.nature}${partie.duree == null ? '' : ' · ${partie.duree}'}',
               maxLines: hauteur == null ? null : 3, overflow: hauteur == null ? null : TextOverflow.ellipsis, style: BrainetText.regular13h189.copyWith(color: c.texte)),
         ),
         if (menu) const SizedBox(width: 12),

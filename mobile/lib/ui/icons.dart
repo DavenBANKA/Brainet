@@ -463,6 +463,12 @@ abstract final class BrainetIcons {
     'M12 9v4',
     'M12 17h.01',
   ]);
+  /// lucide « circle-question-mark »
+  static const cercleQuestion = BrainetIconData([
+    'M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0',
+    'M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5',
+    'M12 17h.01',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

@@ -133,29 +133,6 @@ class AbandonScreen extends StatelessWidget {
       TypeAbandon.combine => 'Créateur de Combiné',
       _ => 'Nouvelle publication',
     };
-    final envoi = etat == EtatAbandon.envoi;
-    final d = <Widget>[
-      Semantics(header: true, child: Text(envoi ? 'Arrêter la publication ?' : 'Abandonner cette création ?', style: BrainetText.titre20.copyWith(color: c.texte))),
-      Text(envoi ? 'L’envoi en cours sera annulé.' : 'Vos modifications non enregistrées seront perdues.', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
-      if (etat == EtatAbandon.brouillon) const NoticeCreation('Brouillon enregistré', 'Dernière sauvegarde il y a quelques secondes'),
-      if (etat == EtatAbandon.echecBrouillon) const NoticeCreation('Échec de sauvegarde du brouillon', 'Votre texte et vos médias sont conservés dans l’éditeur.'),
-      ActionCreation(envoi ? 'Continuer l’envoi' : 'Continuer à modifier', principale: true, onTap: onContinuer ?? () => Navigator.maybePop(context)),
-      ActionCreation(envoi ? 'Arrêter et enregistrer comme brouillon' : 'Enregistrer comme brouillon', onTap: onBrouillon),
-      Semantics(
-        button: true,
-        label: envoi ? 'Arrêter et supprimer' : 'Abandonner',
-        excludeSemantics: true,
-        child: GestureDetector(
-          onTap: onAbandonner,
-          child: Container(
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-            child: Text(envoi ? 'Arrêter et supprimer' : 'Abandonner', style: BrainetText.semi15.copyWith(color: BrainetColors.abandon)),
-          ),
-        ),
-      ),
-    ];
     return Stack(children: [
       SafeArea(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -174,19 +151,55 @@ class AbandonScreen extends StatelessWidget {
             child: SafeArea(
               child: Align(
                 alignment: Alignment.bottomCenter,
-                child: Container(
-                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
-                  foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    for (final (i, x) in d.indexed) ...[if (i > 0) const SizedBox(height: 12), x],
-                  ]),
-                ),
+                child: DialogueAbandon(etat: etat, onContinuer: onContinuer, onBrouillon: onBrouillon, onAbandonner: onAbandonner),
               ),
             ),
           ),
         ),
     ]);
+  }
+}
+
+/// Dialogue d'abandon (73) : titre 20, information, encadré facultatif,
+/// « Continuer à modifier », « Enregistrer comme brouillon », « Abandonner ».
+class DialogueAbandon extends StatelessWidget {
+  const DialogueAbandon({super.key, this.etat = EtatAbandon.dialogue, this.onContinuer, this.onBrouillon, this.onAbandonner});
+  final EtatAbandon etat;
+  final VoidCallback? onContinuer, onBrouillon, onAbandonner;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final envoi = etat == EtatAbandon.envoi;
+    final d = <Widget>[
+      Semantics(header: true, child: Text(envoi ? 'Arrêter la publication ?' : 'Abandonner cette création ?', style: BrainetText.titre20.copyWith(color: c.texte))),
+      Text(envoi ? 'L’envoi en cours sera annulé.' : 'Vos modifications non enregistrées seront perdues.', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+      if (etat == EtatAbandon.brouillon) const NoticeCreation('Brouillon enregistré', 'Dernière sauvegarde il y a quelques secondes'),
+      if (etat == EtatAbandon.echecBrouillon) const NoticeCreation('Échec de sauvegarde du brouillon', 'Votre texte et vos médias sont conservés dans l’éditeur.'),
+      ActionCreation(envoi ? 'Continuer l’envoi' : 'Continuer à modifier', principale: true, onTap: onContinuer),
+      ActionCreation(envoi ? 'Arrêter et enregistrer comme brouillon' : 'Enregistrer comme brouillon', onTap: onBrouillon),
+      Semantics(
+        button: true,
+        label: envoi ? 'Arrêter et supprimer' : 'Abandonner',
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: onAbandonner,
+          child: Container(
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+            child: Text(envoi ? 'Arrêter et supprimer' : 'Abandonner', style: BrainetText.semi15.copyWith(color: BrainetColors.abandon)),
+          ),
+        ),
+      ),
+    ];
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+      foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (i, x) in d.indexed) ...[if (i > 0) const SizedBox(height: 12), x],
+      ]),
+    );
   }
 }

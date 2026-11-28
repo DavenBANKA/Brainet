@@ -1,21 +1,24 @@
 // 07A — section 61 : « Nouvelle publication », étape 1 · Choisir les médias
 // (autorisation, permission limitée ou refusée, galerie vide, chargement,
 // sélection simple ou multiple, limite atteinte, média non pris en charge).
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:photo_manager/photo_manager.dart';
 
 import '../../core/session.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
+import '../profil/personnes.dart' show PersonneVue;
 import 'cadrage.dart';
 import 'creation_screen.dart';
 import 'legende.dart';
 import 'memo.dart';
+import 'publier.dart';
 
 class MediaGalerie {
-  const MediaGalerie({required this.image, this.duree, this.fichier});
+  const MediaGalerie({required this.image, this.duree, this.fichier, this.asset});
+  /// Média de la galerie de l'appareil (photo_manager).
+  final AssetEntity? asset;
   final ImageProvider image;
   /// « 0:18 » pour une vidéo.
   final String? duree;
@@ -38,7 +41,16 @@ class GalerieScreen extends StatefulWidget {
     this.limitee = false,
     this.alerte = AlerteGalerie.aucune,
     this.maximum = 10,
+    this.charger = true,
+    this.video = false,
+    this.onChoisis,
   });
+  /// Lit la galerie de l'appareil si l'accès est déjà accordé (faux pour les captures).
+  final bool charger;
+  /// Mode Reel : vidéos seulement, sélection unique.
+  final bool video;
+  /// Fin de choix personnalisée (Reel, Moment) ; sinon : cadrage puis légende.
+  final ValueChanged<List<MediaGalerie>>? onChoisis;
   final EtatGalerie etat;
   final List<MediaGalerie> medias;
   /// Aperçu du média courant (390 × 270) ; vignettes de la sélection ordonnée (72 × 64).
@@ -59,6 +71,56 @@ class _GalerieScreenState extends State<GalerieScreen> {
   late List<int> selection = widget.selection;
   late bool multiple = widget.multiple;
   late AlerteGalerie alerte = widget.alerte;
+  late bool limitee = widget.limitee;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.charger && widget.medias.isEmpty && widget.etat == EtatGalerie.autorisation) _lire(demander: false);
+  }
+
+  static String _duree(Duration d) => '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
+  /// Galerie de l'appareil : autorisation, puis 90 médias les plus récents.
+  Future<void> _lire({bool demander = true}) async {
+    try {
+      final ps = demander ? await PhotoManager.requestPermissionExtend() : await PhotoManager.getPermissionState(requestOption: const PermissionRequestOption());
+      if (!mounted) return;
+      if (!ps.hasAccess) {
+        if (demander) setState(() => etat = EtatGalerie.refusee);
+        return;
+      }
+      setState(() {
+        etat = EtatGalerie.chargement;
+        limitee = ps == PermissionState.limited;
+      });
+      final albums = await PhotoManager.getAssetPathList(type: widget.video ? RequestType.video : RequestType.common, onlyAll: true);
+      final assets = albums.isEmpty ? <AssetEntity>[] : await albums.first.getAssetListPaged(page: 0, size: 90);
+      final liste = <MediaGalerie>[];
+      for (final a in assets) {
+        final octets = await a.thumbnailDataWithSize(const ThumbnailSize(300, 300));
+        if (octets == null) continue;
+        liste.add(MediaGalerie(image: MemoryImage(octets), duree: a.type == AssetType.video ? _duree(a.videoDuration) : null, asset: a));
+      }
+      if (!mounted) return;
+      setState(() {
+        medias = liste;
+        etat = liste.isEmpty ? EtatGalerie.vide : EtatGalerie.galerie;
+        selection = liste.isEmpty ? const [] : const [0];
+      });
+    } catch (_) {
+      if (mounted && demander) setState(() => etat = EtatGalerie.refusee);
+    }
+  }
+
+  /// Fichiers des médias choisis (originaux de la galerie ou fichiers du sélecteur).
+  static Future<List<XFile>> fichiersDe(List<MediaGalerie> choisis) async => [
+        for (final m in choisis)
+          if (m.fichier != null)
+            m.fichier!
+          else if (await m.asset?.file case final f?)
+            XFile(f.path, mimeType: m.asset!.mimeType),
+      ];
 
   Future<void> _choisir({bool camera = false}) async {
     final picker = ImagePicker();
@@ -95,7 +157,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
 
   void _basculer(int i) => setState(() {
         alerte = AlerteGalerie.aucune;
-        if (!multiple) {
+        if (!multiple || widget.video) {
           selection = [i];
         } else if (selection.contains(i)) {
           selection = [...selection]..remove(i);
@@ -109,6 +171,10 @@ class _GalerieScreenState extends State<GalerieScreen> {
   void _suivant() {
     final choisis = [for (final i in selection) medias[i]];
     if (choisis.isEmpty) return;
+    if (widget.onChoisis != null) {
+      widget.onChoisis!(choisis);
+      return;
+    }
     final video = choisis.length == 1 && choisis.first.duree != null;
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => Scaffold(
@@ -118,33 +184,17 @@ class _GalerieScreenState extends State<GalerieScreen> {
           miniatures: [for (final m in choisis) m.image],
           position: 1,
           onSuivant: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => Scaffold(body: LegendeScreen(media: choisis.first.image, ordre: '1/${choisis.length}', onPublier: (l, lieu) => _publier(choisis, l, lieu))),
+            builder: (_) => Scaffold(body: LegendeScreen(media: choisis.first.image, ordre: '1/${choisis.length}', onPublier: (l, lieu, collab) => _publier(choisis, l, lieu, collab))),
           )),
         ),
       ),
     ));
   }
 
-  /// Envoi des médias puis de la publication (mêmes routes que l'ancien compositeur).
-  Future<void> _publier(List<MediaGalerie> choisis, String legende, String? lieu) async {
+  Future<void> _publier(List<MediaGalerie> choisis, String legende, String? lieu, List<PersonneVue> collaborateurs) async {
     final s = SessionScope.of(context);
     final nav = Navigator.of(context);
-    final parts = <Map<String, dynamic>>[];
-    for (final m in choisis) {
-      final f = m.fichier;
-      if (f == null) continue;
-      final r = await s.api.upload(await f.readAsBytes(), f.name, mime: f.mimeType);
-      parts.add({'type': r['type'], 'mediaType': r['type'], 'mediaUrl': r['url'], 'filename': f.name, 'content': ''});
-    }
-    final album = parts.length > 1;
-    await s.api.post('/api/social/posts', {
-      'authorId': s.id,
-      'authorType': s.role,
-      'content': legende.trim(),
-      'mediaType': album ? 'album' : (parts.isEmpty ? 'text' : parts.first['mediaType'] ?? 'image'),
-      'mediaUrl': album ? jsonEncode({'slides': parts, 'coverIndex': 0}) : (parts.isEmpty ? null : parts.first['mediaUrl']),
-      'location': ?lieu,
-    });
+    await publierCreation(s, format: 'post', fichiers: await fichiersDe(choisis), legende: legende, lieu: lieu, collaborateurs: collaborateurs);
     nav.popUntil((r) => r.isFirst);
   }
 
@@ -158,7 +208,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
     // Zone de sécurité du bas opaque : la grille s'arrête au-dessus (Figma).
     return SafeArea(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCreation('Nouvelle publication', action: 'Suivant', actionActive: selection.isNotEmpty, onAction: _suivant),
+        EnTeteCreation(widget.video ? 'Nouveau Reel' : 'Nouvelle publication', action: 'Suivant', actionActive: selection.isNotEmpty, onAction: _suivant),
         Container(
           height: 24,
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -190,9 +240,9 @@ class _GalerieScreenState extends State<GalerieScreen> {
   List<Widget> _sansMedia(BuildContext context) {
     final c = BrainetColors.of(context);
     final (titre, texte, action, faire) = switch (etat) {
-      EtatGalerie.refusee => ('Autorisez l’accès à vos médias', 'Brainet a besoin de votre autorisation pour afficher les photos et vidéos de votre appareil.', 'Ouvrir les paramètres', () => _choisir()),
+      EtatGalerie.refusee => ('Autorisez l’accès à vos médias', 'Brainet a besoin de votre autorisation pour afficher les photos et vidéos de votre appareil.', 'Ouvrir les paramètres', () => PhotoManager.openSetting()),
       EtatGalerie.vide => ('Aucun média dans cet album', 'Prenez une photo ou partagez une idée sous forme de texte.', 'Appareil photo', () => _choisir(camera: true)),
-      _ => ('Vos photos, votre choix', 'Autorisez Brainet à afficher les photos et vidéos que vous souhaitez partager.', 'Choisir les médias autorisés', () => _choisir()),
+      _ => ('Vos photos, votre choix', 'Autorisez Brainet à afficher les photos et vidéos que vous souhaitez partager.', 'Choisir les médias autorisés', () => _lire()),
     };
     final w = <Widget>[
       Container(
@@ -201,7 +251,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
         alignment: Alignment.centerLeft,
         child: Text('Choisissez un média pour commencer', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
       ),
-      LigneOption(icone: BrainetIcons.images, libelle: 'Récents', onTap: () => _choisir()),
+      LigneOption(icone: BrainetIcons.images, libelle: 'Récents', onTap: () => _lire()),
       Semantics(header: true, child: Text(titre, style: BrainetText.titre20.copyWith(color: c.texte))),
       Text(texte, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
       ActionCreation(action, principale: true, onTap: faire),
@@ -246,7 +296,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
     final (titreAlerte, texteAlerte) = switch (alerte) {
       AlerteGalerie.limite => ('Limite de sélection atteinte', 'Retirez un média avant d’en ajouter un autre.'),
       AlerteGalerie.nonPrisEnCharge => ('Ce média n’est pas pris en charge', 'Choisissez un autre fichier. Vos sélections sont conservées.'),
-      AlerteGalerie.aucune => widget.limitee ? ('Accès limité à vos médias', 'Seuls les médias autorisés sont affichés. Modifier l’accès.') : (null, null),
+      AlerteGalerie.aucune => limitee ? ('Accès limité à vos médias', 'Seuls les médias autorisés sont affichés. Modifier l’accès.') : (null, null),
     };
     final suite = <Widget>[
       if (titreAlerte != null) NoticeCreation(titreAlerte, texteAlerte!),

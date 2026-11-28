@@ -28,6 +28,7 @@ class AssistanceScreen extends StatefulWidget {
 }
 
 class _AssistanceScreenState extends State<AssistanceScreen> {
+  static const _hashtags = 'hashtags';
   late final texte = TextEditingController(text: widget.texte);
   late String proposition = widget.proposition;
   late EtatAssistance etat = widget.etat;
@@ -63,12 +64,21 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
     });
     final s = SessionScope.of(context);
     try {
-      final r = await s.api.post('/api/ai/ollama/suggest-post', {'content': texte.text, 'instruction': consigne, 'userId': s.id});
+      // Routes du serveur (backend/src/modules/ai/aiOllamaRoutes.js) :
+      // improve-text { text, tone } → { improved } ; hashtags { content } → { hashtags: [] }.
+      final hashtags = consigne == _hashtags;
+      final r = hashtags
+          ? await s.api.post('/api/ai/ollama/hashtags', {'content': texte.text, 'count': 5})
+          : await s.api.post('/api/ai/ollama/improve-text', {'text': texte.text, 'tone': consigne});
       if (!mounted || etat != EtatAssistance.generation) return;
-      final t = '${r is Map ? (r['suggestion'] ?? r['content'] ?? r['text'] ?? '') : r}'.trim();
+      final m = r is Map ? r : const {};
+      final t = hashtags
+          ? [for (final h in (m['hashtags'] is List ? m['hashtags'] as List : const [])) '#${'$h'.replaceFirst('#', '')}'].join(' ')
+          : '${m['improved'] ?? ''}'.trim();
       setState(() {
         proposition = t;
-        etat = t.isEmpty ? EtatAssistance.erreur : EtatAssistance.proposition;
+        // Le serveur renvoie le texte d'origine quand le modèle ne répond pas.
+        etat = t.isEmpty ? EtatAssistance.erreur : (!hashtags && t == texte.text.trim() ? EtatAssistance.indisponible : EtatAssistance.proposition);
       });
     } catch (e) {
       if (mounted) setState(() => etat = '$e'.contains('503') ? EtatAssistance.indisponible : EtatAssistance.erreur);
@@ -116,11 +126,12 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
           Text('Phrase finale raccourcie · Votre texte original reste conservé.', style: petit),
           const NoticeCreation('Vérifiez la proposition avant de l’utiliser.'),
         ];
+    // Le serveur n'offre qu'une amélioration par ton (casual, professional, academic, inspiring).
     const actions = [
-      ('Corriger l’orthographe', 'Orthographe corrigée', 'Corrige uniquement l’orthographe et la grammaire.'),
-      ('Rendre le texte plus clair', 'Texte plus clair', 'Rends le texte plus clair sans changer son sens.'),
-      ('Raccourcir', 'Texte raccourci', 'Raccourcis le texte en gardant l’essentiel.'),
-      ('Développer', 'Texte développé', 'Développe légèrement le texte avec la même voix.'),
+      ('Corriger l’orthographe', 'Orthographe corrigée', 'casual'),
+      ('Rendre le texte plus clair', 'Texte plus clair', 'casual'),
+      ('Raccourcir', 'Texte raccourci', 'casual'),
+      ('Développer', 'Texte développé', 'academic'),
     ];
     final corps = <Widget>[
       Text('À partir de vos mots, sans changer votre histoire.', style: info),
@@ -132,7 +143,7 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
           EtatAssistance.actions => [
               for (final (l, a, consigne) in actions) LigneOption(icone: BrainetIcons.etincelles, libelle: l, onTap: () => _proposer(a, consigne)),
               LigneOption(icone: BrainetIcons.etincelles, libelle: 'Changer le ton', onTap: () => setState(() => etat = EtatAssistance.ton)),
-              LigneOption(icone: BrainetIcons.etincelles, libelle: 'Proposer des hashtags', onTap: () => _proposer('Hashtags', 'Propose quelques hashtags pertinents.')),
+              LigneOption(icone: BrainetIcons.etincelles, libelle: 'Proposer des hashtags', onTap: () => _proposer('Hashtags', _hashtags)),
               Text('Vérifiez la proposition avant de l’utiliser.', style: petit),
             ],
           EtatAssistance.vide => [
@@ -147,7 +158,7 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
               ...apercu(),
               ActionCreation('Remplacer mon texte', principale: true, onTap: () => setState(() => etat = EtatAssistance.remplacer)),
               ActionCreation('Insérer à la suite', onTap: () => setState(() => etat = EtatAssistance.inserer)),
-              ActionCreation('Réessayer', onTap: () => _proposer(action, 'Propose une autre version.')),
+              ActionCreation('Réessayer', onTap: () => _proposer(action, 'casual')),
             ],
           EtatAssistance.remplacer || EtatAssistance.inserer => [
               ...apercu(),
@@ -168,11 +179,11 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
                   fin: BrainetIcon(t == ton ? BrainetIcons.coche : BrainetIcons.cercle, taille: 20, couleur: c.texte),
                   onTap: () => setState(() => ton = t),
                 ),
-              ActionCreation('Proposer avec ce ton', principale: true, onTap: () => _proposer('Ton ${ton.toLowerCase()}', 'Réécris le texte avec un ton ${ton.toLowerCase()}.')),
+              ActionCreation('Proposer avec ce ton', principale: true, onTap: () => _proposer('Ton ${ton.toLowerCase()}', switch (ton) { 'Professionnel' => 'professional', 'Inspirant' => 'inspiring', _ => 'casual' })),
             ],
           EtatAssistance.erreur || EtatAssistance.indisponible => [
               NoticeCreation(etat == EtatAssistance.erreur ? 'La proposition n’a pas pu être générée' : 'Le service est indisponible', 'Votre texte est conservé. Vous pouvez continuer sans assistance.'),
-              ActionCreation('Réessayer', principale: true, onTap: () => _proposer(action, 'Rends le texte plus clair sans changer son sens.')),
+              ActionCreation('Réessayer', principale: true, onTap: () => _proposer(action, 'casual')),
               sans,
             ],
           EtatAssistance.tropLong => [

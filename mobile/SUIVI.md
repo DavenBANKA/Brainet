@@ -573,6 +573,8 @@ Méthode 08A :
 
 ## Journal
 
+- 28/11/2026 — 07A, branchements demandés par Daven : galerie de l'appareil (photo_manager 3.12 : autorisation, accès limité, refus → paramètres, vignettes et durées), Reel complet (galerie vidéos → aperçu avec durée contrôlée → légende → publication), Moment photo/vidéo publié, collaborateurs envoyés via /api/social/collab, dialogue d'abandon avec brouillon (Légende, Mémo, Moment), assistance IA sur les vraies routes (improve-text, hashtags).
+
 - 28/11/2026 — 07A terminée : 336/346 < 1 %. Parcours réels : Créer → médias → cadrage → légende (mentions, hashtags, lieu, collaborateurs, assistance) → publication ; Mémo et Moment texte publiés. Reel : l'ancien compositeur reste branché (pas de vignette vidéo sans extension) ; écrans 70 prêts.
 
 - 28/11/2026 — 03B terminée : 63/66 < 1 % ; test de bout en bout `test/explorer_flow_test.dart` ; onglet Explorer, profils et publications ouverts depuis la recherche branchés.

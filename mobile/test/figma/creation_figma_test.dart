@@ -49,6 +49,7 @@ List<MediaGalerie> _medias(bool c) => [
     ];
 
 GalerieScreen _galerie(bool c, {List<int> selection = const [], bool multiple = false, bool limitee = false, AlerteGalerie alerte = AlerteGalerie.aucune}) => GalerieScreen(
+      charger: false,
       etat: EtatGalerie.galerie,
       medias: _medias(c),
       apercu: _f('apercu', c),
@@ -103,11 +104,11 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-86489', '151-86528'): (c) => _vue(c, VueCreation.reprise),
   // 61 — Choisir les médias.
   ('151-86602', '151-86660'): (c) => _galerie(c),
-  ('151-86719', '151-86755'): (c) => const GalerieScreen(),
+  ('151-86719', '151-86755'): (c) => const GalerieScreen(charger: false),
   ('151-86832', '151-86893'): (c) => _galerie(c, limitee: true),
-  ('151-86955', '151-86991'): (c) => const GalerieScreen(etat: EtatGalerie.refusee),
-  ('151-87068', '151-87104'): (c) => const GalerieScreen(etat: EtatGalerie.vide),
-  ('151-87141', '151-87188'): (c) => const GalerieScreen(etat: EtatGalerie.chargement),
+  ('151-86955', '151-86991'): (c) => const GalerieScreen(charger: false, etat: EtatGalerie.refusee),
+  ('151-87068', '151-87104'): (c) => const GalerieScreen(charger: false, etat: EtatGalerie.vide),
+  ('151-87141', '151-87188'): (c) => const GalerieScreen(charger: false, etat: EtatGalerie.chargement),
   ('151-87276', '151-87336'): (c) => _galerie(c, selection: [0]),
   ('151-87397', '151-87478'): (c) => _galerie(c, selection: [0, 1, 2], multiple: true),
   ('151-87979', '151-88063'): (c) => _galerie(c, selection: [0, 1, 2], multiple: true, alerte: AlerteGalerie.limite),

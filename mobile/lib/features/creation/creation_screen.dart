@@ -10,6 +10,8 @@ import '../compose.dart' show ComposerScreen;
 import 'galerie.dart';
 import 'memo.dart';
 import 'moment.dart';
+import 'publier.dart';
+import 'reel_creation.dart';
 
 /// En-tête de création : fermer (60), titre centré 15 Semi Bold, action (80), filet bas.
 class EnTeteCreation extends StatelessWidget {
@@ -193,9 +195,47 @@ class _CreationScreenState extends State<CreationScreen> {
     setState(() => brouillons = liste);
   }
 
+  /// Reprise d'un brouillon dans l'éditeur adapté (Mémo, Moment, sinon compositeur complet).
   void _composer(String format, {Map<String, dynamic>? brouillon}) => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => ComposerScreen(format: format, draft: brouillon),
+        builder: (_) => switch (format) {
+          'text' => Scaffold(body: MemoScreen(texte: '${brouillon?['content'] ?? ''}')),
+          'moment' => Scaffold(body: MomentScreen(format: FormatMoment.texte, texte: '${brouillon?['content'] ?? ''}')),
+          _ => ComposerScreen(format: format, draft: brouillon),
+        },
       ));
+
+  /// Reel : vidéo de la galerie → aperçu (durée contrôlée) → légende → publication.
+  void _reel() {
+    final nav = Navigator.of(context);
+    final s = SessionScope.of(context);
+    nav.push(MaterialPageRoute(
+      builder: (_) => Scaffold(
+        body: GalerieScreen(
+          video: true,
+          onChoisis: (l) {
+            final m = l.first;
+            final d = m.asset?.videoDuration ?? const Duration(seconds: 15);
+            nav.push(MaterialPageRoute(
+              builder: (_) => Scaffold(
+                body: ReelApercuScreen(
+                  image: m.image,
+                  etat: d.inSeconds < 3 ? EtatReelCreation.tropCourte : (d.inSeconds > 90 ? EtatReelCreation.tropLongue : EtatReelCreation.normal),
+                  onSuivant: () => nav.push(MaterialPageRoute(
+                    builder: (_) => Scaffold(
+                      body: ReelLegendeScreen(
+                        miniature: m.image,
+                        onPublier: (legende) async => publierCreation(s, format: 'reel', fichiers: await GalerieScreen.fichiersDe([m]), legende: legende),
+                      ),
+                    ),
+                  )),
+                ),
+              ),
+            ));
+          },
+        ),
+      ),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -243,7 +283,7 @@ class _CreationScreenState extends State<CreationScreen> {
           ActionCreation('Ajouter un média', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: GalerieScreen())))),
           ActionCreation('Écrire un texte ou Mémo', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: MemoScreen())))),
         ],
-        LigneOption(icone: BrainetIcons.rectangleVertical, libelle: 'Reel', precision: 'Créez une vidéo courte et immersive.', onTap: () => _composer('reel')),
+        LigneOption(icone: BrainetIcons.rectangleVertical, libelle: 'Reel', precision: 'Créez une vidéo courte et immersive.', onTap: _reel),
         LigneOption(icone: BrainetIcons.cercle, libelle: 'Moment', precision: 'Partagez un contenu temporaire avec vos abonnés.', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: MomentScreen(format: FormatMoment.texte))))),
         LigneOption(icone: BrainetIcons.calques, libelle: 'Combiné', precision: 'Assemblez plusieurs Posts et Mémos dans un seul contenu.', onTap: () => setState(() => vue = VueCreation.combine)),
         LigneOption(icone: BrainetIcons.fichier, libelle: 'Brouillons', precision: 'Reprendre une création', onTap: () => setState(() => vue = VueCreation.brouillons)),

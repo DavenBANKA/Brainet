@@ -3,12 +3,14 @@
 // 24 heures, lien, confirmation) et audience (ouverte, limitée, réponses,
 // masquer à certaines personnes).
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../../core/session.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'creation_screen.dart';
-import 'galerie.dart' show NoticeCreation;
+import 'galerie.dart';
+import 'publier.dart';
 
 enum FormatMoment { photo, video, texte }
 
@@ -48,6 +50,26 @@ class _MomentScreenState extends State<MomentScreen> {
   late final texte = TextEditingController(text: widget.texte);
   final focus = FocusNode();
   bool lecture = false, son = true;
+  late ImageProvider? fond = widget.fond;
+  MediaGalerie? media;
+
+  /// Photo ou vidéo : choix dans la galerie de l'appareil.
+  Future<void> _choisirMedia(FormatMoment f) async {
+    if (f == FormatMoment.texte) {
+      setState(() => format = f);
+      return;
+    }
+    final nav = Navigator.of(context);
+    final m = await nav.push<MediaGalerie>(MaterialPageRoute(
+      builder: (ctx) => Scaffold(body: GalerieScreen(video: f == FormatMoment.video, onChoisis: (l) => Navigator.pop(ctx, l.first))),
+    ));
+    if (!mounted || m == null) return;
+    setState(() {
+      format = m.duree != null ? FormatMoment.video : FormatMoment.photo;
+      media = m;
+      fond = m.image;
+    });
+  }
 
   @override
   void initState() {
@@ -69,7 +91,9 @@ class _MomentScreenState extends State<MomentScreen> {
         await widget.onPartager!();
       } else {
         final s = SessionScope.of(context);
-        await s.api.post('/api/social/posts', {'authorId': s.id, 'authorType': s.role, 'content': texte.text.trim(), 'mediaType': 'moment', 'mediaUrl': null});
+        final fichiers = media == null || format == FormatMoment.texte ? const <XFile>[] : await GalerieScreen.fichiersDe([media!]);
+        if (!mounted) return;
+        await publierCreation(s, format: 'moment', fichiers: fichiers, legende: texte.text);
       }
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } catch (_) {
@@ -148,7 +172,7 @@ class _MomentScreenState extends State<MomentScreen> {
     final colonne = <Widget>[
       bandeau(Wrap(spacing: 8, children: [
         for (final (f, l) in const [(FormatMoment.photo, 'Photo'), (FormatMoment.video, 'Vidéo'), (FormatMoment.texte, 'Texte')])
-          PastilleCreation(l, active: format == f, onTap: () => setState(() => format = f)),
+          PastilleCreation(l, active: format == f, onTap: () => _choisirMedia(f)),
       ])),
       if (widget.outils)
         bandeau(Wrap(spacing: 8, runSpacing: 8, children: [
@@ -179,8 +203,11 @@ class _MomentScreenState extends State<MomentScreen> {
           ]),
         ),
     ];
-    final fond = format == FormatMoment.texte || widget.fond == null ? null : widget.fond;
-    return SafeArea(
+    final fond = format == FormatMoment.texte ? null : this.fond;
+    return GardeAbandon(
+      modifie: texte.text.trim().isNotEmpty || media != null,
+      brouillon: () => {'format': 'moment', 'content': texte.text},
+      child: SafeArea(
       bottom: widget.clavier == null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const EnTeteCreation('Nouveau Moment'),
@@ -200,6 +227,7 @@ class _MomentScreenState extends State<MomentScreen> {
         ),
         ?widget.clavier,
       ]),
+    ),
     );
   }
 }

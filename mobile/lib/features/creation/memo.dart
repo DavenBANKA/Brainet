@@ -9,6 +9,7 @@ import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import 'creation_screen.dart';
 import 'galerie.dart' show NoticeCreation;
+import 'publier.dart';
 
 enum EtatMemo { normal, limite, brouillon, erreur, chargement, confirmation }
 
@@ -78,8 +79,7 @@ class _MemoScreenState extends State<MemoScreen> {
       if (widget.onPublier != null) {
         await widget.onPublier!(t);
       } else {
-        final s = SessionScope.of(context);
-        await s.api.post('/api/social/posts', {'authorId': s.id, 'authorType': s.role, 'content': t, 'mediaType': 'text', 'mediaUrl': null});
+        await publierCreation(SessionScope.of(context), format: 'text', legende: t);
       }
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } catch (_) {
@@ -176,7 +176,10 @@ class _MemoScreenState extends State<MemoScreen> {
               ],
       ],
     ];
-    return SafeArea(
+    return GardeAbandon(
+      modifie: texte.text.trim().isNotEmpty && texte.text != widget.texte,
+      brouillon: () => {'format': 'text', 'content': texte.text},
+      child: SafeArea(
       bottom: widget.clavier == null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         EnTeteCreation('Nouveau Mémo', action: 'Publier', actionActive: publier, onAction: () => setState(() => etat = EtatMemo.confirmation)),
@@ -187,6 +190,7 @@ class _MemoScreenState extends State<MemoScreen> {
         ),
         ?widget.clavier,
       ]),
+    ),
     );
   }
 

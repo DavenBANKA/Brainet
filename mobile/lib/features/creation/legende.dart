@@ -16,6 +16,7 @@ import 'collaborateurs.dart';
 import 'hashtags.dart';
 import 'lieux.dart';
 import 'mentions.dart';
+import 'publier.dart';
 
 enum EtatLegende { normal, preparation, limite, brouillon }
 
@@ -55,7 +56,7 @@ class LegendeScreen extends StatefulWidget {
   final ImageProvider? avatar;
   final String? nom, pseudo;
   final int maximum;
-  final Future<void> Function(String legende, String? lieu)? onPublier;
+  final Future<void> Function(String legende, String? lieu, List<PersonneVue> collaborateurs)? onPublier;
   @override
   State<LegendeScreen> createState() => _LegendeScreenState();
 }
@@ -88,7 +89,7 @@ class _LegendeScreenState extends State<LegendeScreen> {
   Future<void> _envoyer() async {
     setState(() => confirmation = ConfirmationLegende.aucune);
     try {
-      await widget.onPublier?.call(legende.text, lieu?.nom);
+      await widget.onPublier?.call(legende.text, lieu?.nom, collaborateurs);
     } catch (e) {
       if (mounted) showError(context, e);
     }
@@ -241,10 +242,14 @@ class _LegendeScreenState extends State<LegendeScreen> {
       ),
       ?widget.clavier,
     ]);
-    return Stack(children: [
+    return GardeAbandon(
+      modifie: legende.text.trim().isNotEmpty || lieu != null || collaborateurs.isNotEmpty,
+      brouillon: () => {'format': 'post', 'content': legende.text, 'location': lieu?.nom ?? '', 'collaborators': [for (final p in collaborateurs) {'id': p.id, 'username': p.pseudo}]},
+      child: Stack(children: [
       SafeArea(bottom: widget.clavier == null, child: page),
       if (confirmation != ConfirmationLegende.aucune) Positioned.fill(child: _confirmation(context)),
-    ]);
+    ]),
+    );
   }
 
   Widget _confirmation(BuildContext context) {

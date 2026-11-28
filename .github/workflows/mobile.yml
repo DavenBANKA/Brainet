@@ -107,8 +107,10 @@ jobs:
       - name: Captures produites
         if: always()
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: captures
+          retention-days: 3
           path: |
             mobile/test/goldens/**
             mobile/test/figma/goldens/**
@@ -134,6 +136,8 @@ jobs:
       - name: APK de test
         run: flutter build apk --debug --dart-define=BRAINET_API_URL=https://api.horyzonshq.tech
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: apk-debug
+          retention-days: 7
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk

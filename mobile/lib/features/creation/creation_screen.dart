@@ -287,9 +287,6 @@ class _CreationScreenState extends State<CreationScreen> {
         LigneOption(icone: BrainetIcons.rectangleVertical, libelle: 'Reel', precision: 'Créez une vidéo courte et immersive.', onTap: _reel),
         LigneOption(icone: BrainetIcons.cercle, libelle: 'Moment', precision: 'Partagez un contenu temporaire avec vos abonnés.', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: MomentScreen(format: FormatMoment.texte))))),
         LigneOption(icone: BrainetIcons.calques, libelle: 'Combiné', precision: 'Assemblez plusieurs Posts et Mémos dans un seul contenu.', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ParcoursCombine()))),
-                ),
-              ),
-            ))),
         LigneOption(icone: BrainetIcons.fichier, libelle: 'Brouillons', precision: 'Reprendre une création', onTap: () => setState(() => vue = VueCreation.brouillons)),
       ]);
 

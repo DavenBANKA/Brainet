@@ -13,6 +13,7 @@ import 'package:brainet_app/features/creation/galerie.dart';
 import 'package:brainet_app/features/creation/hashtags.dart';
 import 'package:brainet_app/features/creation/legende.dart';
 import 'package:brainet_app/features/creation/lieux.dart';
+import 'package:brainet_app/features/creation/memo.dart';
 import 'package:brainet_app/features/creation/mentions.dart';
 import 'package:brainet_app/features/profil/personnes.dart' show PersonneVue;
 import 'package:brainet_app/ui/icons.dart';
@@ -181,7 +182,43 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-101229', '151-101264'): (c) => _aide(EtatAssistance.indisponible),
   ('151-101300', '151-101335'): (c) => _aide(EtatAssistance.tropLong),
   ('151-101387', '151-101489'): (c) => AssistanceScreen(texte: _texte, clavier: Image(image: _f('clavier', c), width: 390, height: 291)),
+  // 69 — Nouveau Mémo.
+  ('151-101614', '151-101681'): (c) => _memo(c),
+  ('151-101749', '151-101804'): (c) => _memo(c, texte: _memoLong, caracteres: 382, options: true),
+  ('151-101984', '151-102062'): (c) => _memo(c, texte: '« Ce sont souvent ces détours qui font naître les choses que je préfère. »', citation: true),
+  ('151-102141', '151-102257'): (c) => _memo(c, clavier: Image(image: _f('clavier', c), width: 390, height: 291)),
+  ('151-102474', '151-102529'): (c) => _memo(c, texte: _memoLong, caracteres: 382, etat: EtatMemo.limite),
+  ('151-102585', '151-102655'): (c) => _memo(c, etat: EtatMemo.brouillon),
+  ('151-103012', '151-103136'): (c) => MemoScreen(
+        texte: 'Créer, c’est aussi prendre le temps.\n\nÀ l’atelier, je garde une place pour les essais. Une tasse un peu de travers, une couleur inattendue, un carnet rempli de petites idées.\n\nCe sont souvent ces détours qui font naître les choses que je préfère. Aujourd’hui, j’ai laissé les outils de côté pour regarder.',
+        apercu: true,
+        compteurs: (128, 12, 24),
+        avatar: _f('claire40', c),
+        nom: 'Claire Martin',
+        pseudo: 'claire.photo',
+      ),
+  ('151-103261', '151-103328'): (c) => _memo(c, texte: '', caracteres: 0),
+  ('151-103484', '151-103554'): (c) => _memo(c, etat: EtatMemo.erreur),
+  ('151-103625', '151-103695'): (c) => _memo(c, etat: EtatMemo.chargement),
+  ('151-103926', '151-104004'): (c) => _memo(c, miseEnForme: true),
+  ('151-104083', '151-104133'): (c) => _memo(c, etat: EtatMemo.confirmation),
 };
+
+const _memoCourt = 'Créer, c’est aussi prendre le temps.\n\nCe sont souvent ces détours qui font naître les choses que je préfère.';
+const _memoLong = 'Créer, c’est aussi prendre le temps.\n\nCe sont souvent ces détours qui font naître les choses que je préfère.\n\nÀ chaque promenade, je garde une place pour les détails : une porte entrouverte, une façade, une ombre sur les pavés. Rien de spectaculaire, seulement une autre façon de regarder.\n\nAujourd’hui, je laisse mon carnet ouvert.';
+
+MemoScreen _memo(bool c, {String texte = _memoCourt, int caracteres = 118, EtatMemo etat = EtatMemo.normal, bool citation = false, bool miseEnForme = false, bool options = false, Widget? clavier}) => MemoScreen(
+      texte: texte,
+      caracteres: caracteres,
+      etat: etat,
+      citation: citation,
+      miseEnForme: miseEnForme,
+      options: options,
+      clavier: clavier,
+      avatar: _f('claire40', c),
+      nom: 'Claire Martin',
+      pseudo: 'claire.photo',
+    );
 
 AssistanceScreen _aide(EtatAssistance e) => AssistanceScreen(
       texte: _texte,

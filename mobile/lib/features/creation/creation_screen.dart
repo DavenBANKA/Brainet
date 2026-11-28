@@ -8,6 +8,7 @@ import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import '../compose.dart' show ComposerScreen;
 import 'galerie.dart';
+import 'memo.dart';
 
 /// En-tête de création : fermer (60), titre centré 15 Semi Bold, action (80), filet bas.
 class EnTeteCreation extends StatelessWidget {
@@ -239,7 +240,7 @@ class _CreationScreenState extends State<CreationScreen> {
         ),
         if (vue == VueCreation.raccourcis) ...[
           ActionCreation('Ajouter un média', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: GalerieScreen())))),
-          ActionCreation('Écrire un texte ou Mémo', onTap: () => _composer('text')),
+          ActionCreation('Écrire un texte ou Mémo', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: MemoScreen())))),
         ],
         LigneOption(icone: BrainetIcons.rectangleVertical, libelle: 'Reel', precision: 'Créez une vidéo courte et immersive.', onTap: () => _composer('reel')),
         LigneOption(icone: BrainetIcons.cercle, libelle: 'Moment', precision: 'Partagez un contenu temporaire avec vos abonnés.', onTap: () => _composer('moment')),

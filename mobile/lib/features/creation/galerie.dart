@@ -9,10 +9,10 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/session.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
-import '../compose.dart' show ComposerScreen;
 import 'cadrage.dart';
 import 'creation_screen.dart';
 import 'legende.dart';
+import 'memo.dart';
 
 class MediaGalerie {
   const MediaGalerie({required this.image, this.duree, this.fichier});
@@ -148,7 +148,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
     nav.popUntil((r) => r.isFirst);
   }
 
-  void _texte() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ComposerScreen(format: 'text')));
+  void _texte() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: MemoScreen())));
 
   @override
   Widget build(BuildContext context) {

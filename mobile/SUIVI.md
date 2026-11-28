@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 03B Explorer terminée → suivante : 07A Création
+- **Page en cours :** 07A Création
 - **Dernière CI verte :** 46136349391 (28/11/2026)
-- **Prochaine action :** 07A : recenser les cadres, ajouter la page à la CI, puis section par section
+- **Prochaine action :** 07A : section 60 (Principal), puis section par section
 
 ## Pages
 
@@ -19,9 +19,30 @@
 | 05 Messages, groupes & communautés | 400 | ✅ terminée | 26/11/2026 | 400/400 < 1 % (moyenne 0,30 %) ; dialogues 358 px du Figma masqués |
 | 04 Reels | 130 | ✅ terminée | 26/11/2026 | 130/130 < 1 % ; panneaux 33-35 hors cadre dans le Figma (zone masquée) |
 | 03B Explorer | 66 | ✅ terminée | 28/11/2026 | 63/66 < 1 % (moyenne 0,50 %) ; 3 à 1,01-1,04 % |
-| 07A Création | 346 | à faire | | |
+| 07A Création | 346 | en cours (recensée, ajoutée à la CI) | | |
 | 07B Combiné | 234 | à faire | | |
 | 08B Paramètres | 586 | à faire | | |
+
+## 07A Création — avancement par section
+
+173 cadres sombres + 173 clairs (appairage par nom : « — Sombre » / « — Clair »).
+
+| Section | Cadres sombres | État |
+|---|---|---|
+| 60 Principal | 5 | [ ] |
+| 61 Principal sans sélection | 10 | [ ] |
+| 62 Photo | 9 | [ ] |
+| 63 Légende | 11 | [ ] |
+| 64 Comptes (identification) | 8 | [ ] |
+| 65 Suggestions | 7 | [ ] |
+| 66 Lieux | 10 | [ ] |
+| 67 Collaborateurs | 11 | [ ] |
+| 68 Actions de rédaction | 11 | [ ] |
+| 69 Texte | 12 | [ ] |
+| 70 Vidéo | 14 | [ ] |
+| 71 Photo (édition) | 17 | [ ] |
+| 72 Préparation et publication | 37 | [ ] |
+| 73 Publication texte | 11 | [ ] |
 
 ## 03B Explorer — avancement par section
 

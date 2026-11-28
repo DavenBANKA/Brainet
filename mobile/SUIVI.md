@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 07A Création terminée → suivante : 07B Combiné
+- **Page en cours :** 07B Combiné : 234/234 écrans réalisés, 118 sous 1 % (finitions en cours)
 - **Dernière CI verte :** 46172671418 (28/11/2026)
-- **Prochaine action :** 07B : recenser les cadres, ajouter la page à la CI, puis section par section
+- **Prochaine action :** 07B : affiner les panneaux de lecture (86, 87) et les dialogues ; puis 08B Paramètres
 
 ## Pages
 
@@ -20,7 +20,7 @@
 | 04 Reels | 130 | ✅ terminée | 26/11/2026 | 130/130 < 1 % ; panneaux 33-35 hors cadre dans le Figma (zone masquée) |
 | 03B Explorer | 66 | ✅ terminée | 28/11/2026 | 63/66 < 1 % (moyenne 0,50 %) ; 3 à 1,01-1,04 % |
 | 07A Création | 346 | ✅ terminée | 28/11/2026 | 336/346 < 1 % (moyenne 0,40 %) ; 10 entre 1,08 et 1,99 % (rendu du texte) |
-| 07B Combiné | 234 | à faire | | |
+| 07B Combiné | 234 | réalisée, finitions | 118/234 | 50 cadres « Clair » restés sombres dans le Figma ; cartes de 79 non thémées en clair |
 | 08B Paramètres | 586 | à faire | | |
 
 ## 07A Création — avancement par section
@@ -572,6 +572,8 @@ Méthode 08A :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 28/11/2026 — 07B Combiné, sections 74 à 87 (234 écrans) : introduction, choix de partie, parties Post et Mémo, partie ajoutée, assemblage, modification, réorganisation, retrait, présentation, aperçu final, publication, lecture du Combiné et d'une partie. CI : 118/234 sous 1 %. Défauts Figma relevés : 50 cadres « Clair » rendus en sombre (vues 01 de 74-81, 75 vues 02-05, toute la section 78 et 82), cartes de partie de 79 non thémées en clair, dialogues 79/80 décalés (contenu remonté). Restent approximatifs : panneaux et dialogues de 86/87, Long Combiné, Fin de lecture.
 
 - 28/11/2026 — 07A, branchements demandés par Daven : galerie de l'appareil (photo_manager 3.12 : autorisation, accès limité, refus → paramètres, vignettes et durées), Reel complet (galerie vidéos → aperçu avec durée contrôlée → légende → publication), Moment photo/vidéo publié, collaborateurs envoyés via /api/social/collab, dialogue d'abandon avec brouillon (Légende, Mémo, Moment), assistance IA sur les vraies routes (improve-text, hashtags).
 

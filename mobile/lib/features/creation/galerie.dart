@@ -63,6 +63,16 @@ class GalerieScreen extends StatefulWidget {
   final int maximum;
   @override
   State<GalerieScreen> createState() => _GalerieScreenState();
+
+  /// Fichiers des médias choisis (originaux de la galerie ou fichiers du sélecteur).
+  static Future<List<XFile>> fichiersDe(List<MediaGalerie> choisis) async => [
+        for (final m in choisis)
+          if (m.fichier != null)
+            m.fichier!
+          else if (await m.asset?.file case final f?)
+            XFile(f.path, mimeType: m.asset!.mimeType),
+      ];
+
 }
 
 class _GalerieScreenState extends State<GalerieScreen> {
@@ -112,15 +122,6 @@ class _GalerieScreenState extends State<GalerieScreen> {
       if (mounted && demander) setState(() => etat = EtatGalerie.refusee);
     }
   }
-
-  /// Fichiers des médias choisis (originaux de la galerie ou fichiers du sélecteur).
-  static Future<List<XFile>> fichiersDe(List<MediaGalerie> choisis) async => [
-        for (final m in choisis)
-          if (m.fichier != null)
-            m.fichier!
-          else if (await m.asset?.file case final f?)
-            XFile(f.path, mimeType: m.asset!.mimeType),
-      ];
 
   Future<void> _choisir({bool camera = false}) async {
     final picker = ImagePicker();
@@ -194,7 +195,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
   Future<void> _publier(List<MediaGalerie> choisis, String legende, String? lieu, List<PersonneVue> collaborateurs) async {
     final s = SessionScope.of(context);
     final nav = Navigator.of(context);
-    await publierCreation(s, format: 'post', fichiers: await fichiersDe(choisis), legende: legende, lieu: lieu, collaborateurs: collaborateurs);
+    await publierCreation(s, format: 'post', fichiers: await GalerieScreen.fichiersDe(choisis), legende: legende, lieu: lieu, collaborateurs: collaborateurs);
     nav.popUntil((r) => r.isFirst);
   }
 

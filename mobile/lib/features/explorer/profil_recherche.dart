@@ -7,6 +7,8 @@ import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
+import '../fil/detail.dart';
+import '../fil/fil_screen.dart' show publicationDepuisApi;
 import '../profil/personnes.dart' show SuiviLigne;
 import '../profil/profil_screen.dart' show ProfilVue, TuileVue, milliers, profilDepuisApi, tuileDepuisApi;
 import 'explorer_screen.dart' show GrilleExplorer;
@@ -34,6 +36,7 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
   late SuiviLigne? suivi = widget.suivi;
   late bool prive = widget.prive;
   late List<TuileVue> tuiles = widget.tuiles;
+  final _brut = <String, Map<String, dynamic>>{};
 
   @override
   void didChangeDependencies() {
@@ -56,9 +59,23 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
         profil = profilDepuisApi(m, s.api.mediaUrl);
         suivi = moi ? null : (suit ? SuiviLigne.abonne : (m['followRequested'] == true ? SuiviLigne.demande : (estPrive ? SuiviLigne.demander : SuiviLigne.suivre)));
         prive = estPrive && !suit && !moi;
-        tuiles = [for (final l in (f is List ? f : const [])) if (l is Map) tuileDepuisApi(Map<String, dynamic>.from(l), s.api.mediaUrl)];
+        final lignes = [for (final l in (f is List ? f : const [])) if (l is Map) Map<String, dynamic>.from(l)];
+        tuiles = [for (final l in lignes) tuileDepuisApi(l, s.api.mediaUrl)];
+        for (final l in lignes) {
+          _brut['${l['id']}'] = l;
+        }
       });
     } catch (_) {}
+  }
+
+  void _ouvrirTuile(TuileVue t) {
+    if (widget.onTuile != null) {
+      widget.onTuile!(t);
+      return;
+    }
+    final b = _brut[t.id];
+    final p = b == null ? null : publicationDepuisApi(b, SessionScope.of(context).api.mediaUrl);
+    if (p != null) DetailPublication.ouvrir(context, p, actif: Destination.explorer);
   }
 
   Future<void> _suivre() async {
@@ -114,7 +131,7 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
                         ]),
                       ),
                       const SizedBox(height: 3),
-                      GrilleExplorer(tuiles: tuiles, onTuile: widget.onTuile),
+                      GrilleExplorer(tuiles: tuiles, onTuile: _ouvrirTuile),
                     ],
                   ]),
                 ),

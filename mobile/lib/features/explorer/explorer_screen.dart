@@ -11,6 +11,8 @@ import '../../ui/icons.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import '../../ui/pictos.dart';
+import '../fil/detail.dart';
+import '../fil/fil_screen.dart' show publicationDepuisApi;
 import '../profil/personnes.dart' show PersonneVue, SuiviLigne;
 import '../profil/profil_screen.dart' show FormatTuile, TuileVue, tuileDepuisApi;
 import 'profil_recherche.dart';
@@ -86,6 +88,8 @@ class ExplorerScreenState extends State<ExplorerScreen> {
   late List<CommunauteVue> communautes = widget.communautes ?? const [];
   late bool echecSuivi = widget.echecSuivi;
   Timer? _attente;
+  /// Lignes brutes de l'API par identifiant (ouverture d'une publication, 31B).
+  final _brut = <String, Map<String, dynamic>>{};
   var _demande = 0;
 
   bool get _fourni => widget.decouverte != null || widget.publications != null || widget.historique != null;
@@ -134,6 +138,7 @@ class ExplorerScreenState extends State<ExplorerScreen> {
 
   TuileVue _tuile(Map<String, dynamic> p, {bool haute = false}) {
     final t = tuileDepuisApi(p, SessionScope.of(context).api.mediaUrl);
+    _brut[t.id] = p;
     final combine = '${p['media_type'] ?? p['type'] ?? ''}'.toLowerCase().contains('combin');
     return TuileVue(
       id: t.id,
@@ -180,6 +185,17 @@ class ExplorerScreenState extends State<ExplorerScreen> {
       remplacer(p);
       setState(() => echecSuivi = true);
     }
+  }
+
+  /// 31B : publication ouverte depuis la grille ; le retour garde la recherche (31C).
+  void _ouvrirTuile(TuileVue t) {
+    if (widget.onTuile != null) {
+      widget.onTuile!(t);
+      return;
+    }
+    final b = _brut[t.id];
+    final p = b == null ? null : publicationDepuisApi(b, SessionScope.of(context).api.mediaUrl);
+    if (p != null) DetailPublication.ouvrir(context, p, actif: Destination.explorer);
   }
 
   /// 31A : profil ouvert depuis les résultats ; le retour garde la recherche (31C).
@@ -268,7 +284,7 @@ class ExplorerScreenState extends State<ExplorerScreen> {
     final saisi = requete.text.isNotEmpty;
     final Widget corps;
     if (!saisi && !actif) {
-      corps = SingleChildScrollView(child: GrilleExplorer(tuiles: decouverte, onTuile: widget.onTuile));
+      corps = SingleChildScrollView(child: GrilleExplorer(tuiles: decouverte, onTuile: _ouvrirTuile));
     } else if (!saisi) {
       corps = historique.isEmpty ? const _Invitation() : _Historique(
             historique: historique,
@@ -368,7 +384,7 @@ class ExplorerScreenState extends State<ExplorerScreen> {
         return SingleChildScrollView(
           child: Column(children: [
             const SizedBox(height: 3),
-            GrilleExplorer(tuiles: publications, onTuile: widget.onTuile),
+            GrilleExplorer(tuiles: publications, onTuile: _ouvrirTuile),
             if (etat == EtatRecherche.suite) const LigneStatut('Chargement des résultats suivants…', chargement: true),
             if (etat == EtatRecherche.fin) const LigneStatut('Vous avez vu tous les résultats.'),
           ]),
@@ -578,7 +594,7 @@ class TuileExplorer extends StatelessWidget {
                     Text(t.auteur, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular10.copyWith(color: c.texteSecondaire)),
                   ]),
                 )
-              : Stack(children: [if (badge != null) badge]),
+              : Stack(children: [?badge]),
         ),
       ),
     );

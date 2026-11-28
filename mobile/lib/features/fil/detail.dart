@@ -76,13 +76,13 @@ class DetailPublication extends StatefulWidget {
   final bool indisponible;
   final String lieu;
 
-  static Future<void> ouvrir(BuildContext context, PublicationVue p) {
+  static Future<void> ouvrir(BuildContext context, PublicationVue p, {Destination actif = Destination.accueil}) {
     final s = SessionScope.of(context);
     return Navigator.of(context).push(MaterialPageRoute(
       builder: (context) => Scaffold(
         body: DetailPublication(id: p.id, p: p, parties: partiesDepuisApi(p.source, s.api.mediaUrl)),
         bottomNavigationBar: NavigationInferieure(
-          active: Destination.accueil,
+          active: actif,
           initiales: initialesDe(s.name),
           onChoisir: (_) => Navigator.of(context).popUntil((r) => r.isFirst),
         ),

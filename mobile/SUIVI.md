@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 03B Explorer
-- **Dernière CI verte :** 45743278497 (26/11/2026)
-- **Prochaine action :** 03B : lire la CI (toutes sections codées), corriger les écarts, puis clôture B4
+- **Page en cours :** 03B Explorer terminée → suivante : 07A Création
+- **Dernière CI verte :** 46136349391 (28/11/2026)
+- **Prochaine action :** 07A : recenser les cadres, ajouter la page à la CI, puis section par section
 
 ## Pages
 
@@ -18,7 +18,7 @@
 | 08A Profil & activité | 300 | ✅ terminée | 26/11/2026 | 295/300 < 1 % ; 3 références Figma défectueuses (90.4 ×2, 95.5 clair) ; 93.6 à 1,0-1,1 % |
 | 05 Messages, groupes & communautés | 400 | ✅ terminée | 26/11/2026 | 400/400 < 1 % (moyenne 0,30 %) ; dialogues 358 px du Figma masqués |
 | 04 Reels | 130 | ✅ terminée | 26/11/2026 | 130/130 < 1 % ; panneaux 33-35 hors cadre dans le Figma (zone masquée) |
-| 03B Explorer | 66 | en cours (66 codés) | | |
+| 03B Explorer | 66 | ✅ terminée | 28/11/2026 | 63/66 < 1 % (moyenne 0,50 %) ; 3 à 1,01-1,04 % |
 | 07A Création | 346 | à faire | | |
 | 07B Combiné | 234 | à faire | | |
 | 08B Paramètres | 586 | à faire | | |
@@ -31,13 +31,13 @@ Médias des tuiles et clavier découpés dans les références (`tool/figma/extr
 | Section | Cadres | État |
 |---|---|---|
 | 26 Explorer, recherche active (4) | 8 | ✅ 8/8 (CI 46134370663) |
-| 27 Recherche — Publications (5) | 10 | 8/10 ; erreur à 2,6 % (bouton étiré, corrigé) |
-| 28 Recherche — Personnes (3) | 6 | codé, CI à lire |
-| 29 Recherche — Communautés (5) | 10 | codé, CI à lire |
-| 30 Recherche sans résultat (4) | 8 | codé, CI à lire |
-| 31A Profil depuis la recherche (5) | 10 | codé, CI à lire |
-| 31B Publication depuis la recherche (4) | 8 | codé, CI à lire |
-| 31C Retour aux résultats (3) | 6 | codé, CI à lire |
+| 27 Recherche — Publications (5) | 10 | ✅ 10/10 |
+| 28 Recherche — Personnes (3) | 6 | 5/6 ; échec du suivi à 1,02 % |
+| 29 Recherche — Communautés (5) | 10 | ✅ 10/10 |
+| 30 Recherche sans résultat (4) | 8 | ✅ 8/8 |
+| 31A Profil depuis la recherche (5) | 10 | ✅ 10/10 |
+| 31B Publication depuis la recherche (4) | 8 | 6/8 ; Combiné et « enregistrée » sombres à 1,01-1,04 % (références recomposées) |
+| 31C Retour aux résultats (3) | 6 | ✅ 6/6 (bouton « Demandé » plein du Figma masqué) |
 
 ## 05 Messages — avancement par section
 
@@ -550,6 +550,8 @@ Méthode 08A :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 28/11/2026 — 03B terminée : 63/66 < 1 % ; test de bout en bout `test/explorer_flow_test.dart` ; onglet Explorer, profils et publications ouverts depuis la recherche branchés.
 
 - 28/11/2026 — 03B : 66 cadres recensés, page ajoutée à la CI ; sections 26 (découverte, recherche active, historique) et 27 (Publications : grille, squelette, suite, erreur, fin).
 

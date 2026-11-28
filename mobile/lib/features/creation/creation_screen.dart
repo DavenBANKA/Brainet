@@ -254,13 +254,15 @@ class _CreationScreenState extends State<CreationScreen> {
     final pseudo = widget.pseudo ?? s.username;
     final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
     return _espaces([
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 0, 12),
+      // Identité : cadre de 64, contenu de 42 centré (déborde de 1 px, Figma).
+      Container(
+        height: 64,
+        padding: const EdgeInsets.only(left: 16),
         child: Row(children: [
           AvatarBrainet(taille: 40, image: widget.avatar, initiales: initialesDe(nom), styleInitiales: BrainetText.medium13),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.nom14.copyWith(color: c.texte)),
               const SizedBox(height: 4),
               SizedBox(height: 18, child: Row(children: [Text('@$pseudo', style: meta), const SizedBox(width: 6), Text('·', style: meta)])),

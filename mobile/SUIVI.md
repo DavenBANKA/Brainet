@@ -7,7 +7,7 @@
 
 - **Page en cours :** 07A Création
 - **Dernière CI verte :** 46136349391 (28/11/2026)
-- **Prochaine action :** 07A : lire la CI de 71, puis 72 (préparation et publication, 37 cadres)
+- **Prochaine action :** 07A : lire la CI de 71-72, puis 73 (publication texte)
 
 ## Pages
 
@@ -41,7 +41,7 @@
 | 69 Nouveau Mémo | 12 | 22/24 ; texte long clair à 1,08 % |
 | 70 Nouveau Reel | 14 | ✅ 28/28 (CI 46169805805) |
 | 71 Nouveau Moment | 17 | codé, CI à lire |
-| 72 Préparation et publication | 37 | [ ] |
+| 72 Préparation et publication | 37 | codé, CI à lire |
 | 73 Publication texte | 11 | [ ] |
 
 ## 03B Explorer — avancement par section

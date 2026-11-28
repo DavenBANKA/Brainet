@@ -8,6 +8,7 @@ import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/creation/assistance.dart';
 import 'package:brainet_app/features/creation/cadrage.dart';
 import 'package:brainet_app/features/creation/collaborateurs.dart';
+import 'package:brainet_app/features/creation/envoi.dart';
 import 'package:brainet_app/features/creation/creation_screen.dart';
 import 'package:brainet_app/features/creation/galerie.dart';
 import 'package:brainet_app/features/creation/hashtags.dart';
@@ -237,7 +238,59 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-108483', '151-108523'): (c) => MomentScreen(fond: _f('moment_photo', c), duree24: true),
   ('151-108564', '151-108606'): (c) => MomentScreen(fond: _f('moment_photo', c), lien: 'brainet.fr'),
   ('151-108689', '151-108736'): (c) => _moment(c, calque: CalqueMoment.confirmation),
+  // 72 — Préparation et publication.
+  ('151-108806', '151-108839'): (c) => _envoi(c, TypeEnvoi.publication, EtapeEnvoi.preparation, progression: 86 / 358),
+  ('151-108873', '151-108906'): (c) => _envoi(c, TypeEnvoi.reel, EtapeEnvoi.preparation, progression: 86 / 358),
+  ('151-108962', '151-108993'): (c) => _envoi(c, TypeEnvoi.moment, EtapeEnvoi.preparation, progression: 86 / 358),
+  ('151-109025', '151-109058'): (c) => _envoi(c, TypeEnvoi.combine, EtapeEnvoi.preparation, progression: 86 / 358),
+  ('151-109252', '151-109285'): (c) => _envoi(c, TypeEnvoi.publication, EtapeEnvoi.televersement, progression: 0.42),
+  ('151-109319', '151-109352'): (c) => _envoi(c, TypeEnvoi.reel, EtapeEnvoi.televersement, progression: 0.42),
+  ('151-109408', '151-109439'): (c) => _envoi(c, TypeEnvoi.moment, EtapeEnvoi.televersement, progression: 0.42),
+  ('151-109471', '151-109504'): (c) => _envoi(c, TypeEnvoi.combine, EtapeEnvoi.televersement, progression: 0.42),
+  ('151-109554', '151-109590'): (c) => _envoi(c, TypeEnvoi.publication, EtapeEnvoi.arrierePlan, progression: 0.42),
+  ('151-109627', '151-109663'): (c) => _envoi(c, TypeEnvoi.reel, EtapeEnvoi.arrierePlan, progression: 0.42),
+  ('151-109722', '151-109756'): (c) => _envoi(c, TypeEnvoi.moment, EtapeEnvoi.arrierePlan, progression: 0.42),
+  ('151-109791', '151-109827'): (c) => _envoi(c, TypeEnvoi.combine, EtapeEnvoi.arrierePlan, progression: 0.42),
+  ('151-110782', '151-110814'): (c) => _envoi(c, TypeEnvoi.publication, EtapeEnvoi.succes, progression: 0.42),
+  ('151-110847', '151-110879'): (c) => _envoi(c, TypeEnvoi.reel, EtapeEnvoi.succes, progression: 0.42),
+  ('151-110974', '151-111004'): (c) => _envoi(c, TypeEnvoi.moment, EtapeEnvoi.succes, progression: 0.42),
+  ('151-111035', '151-111067'): (c) => _envoi(c, TypeEnvoi.combine, EtapeEnvoi.succes, progression: 0.42),
+  ('151-111116', '151-111153'): (c) => _envoi(c, TypeEnvoi.publication, EtapeEnvoi.connexion, progression: 0.42),
+  ('151-111191', '151-111228'): (c) => _envoi(c, TypeEnvoi.publication, EtapeEnvoi.nonPrisEnCharge, progression: 0.42),
+  ('151-111282', '151-111319'): (c) => _envoi(c, TypeEnvoi.publication, EtapeEnvoi.tropVolumineux, progression: 0.42),
+  ('151-111357', '151-111394'): (c) => _envoi(c, TypeEnvoi.publication, EtapeEnvoi.sessionExpiree, progression: 0.42),
+  ('151-111448', '151-111485'): (c) => _envoi(c, TypeEnvoi.reel, EtapeEnvoi.connexion, progression: 0.42),
+  ('151-111523', '151-111560'): (c) => _envoi(c, TypeEnvoi.reel, EtapeEnvoi.nonPrisEnCharge, progression: 0.42),
+  ('151-111626', '151-111663'): (c) => _envoi(c, TypeEnvoi.reel, EtapeEnvoi.tropVolumineux, progression: 0.42),
+  ('151-111701', '151-111738'): (c) => _envoi(c, TypeEnvoi.reel, EtapeEnvoi.sessionExpiree, progression: 0.42),
+  ('151-111804', '151-111839'): (c) => _envoi(c, TypeEnvoi.moment, EtapeEnvoi.connexion, progression: 0.42),
+  ('151-111875', '151-111910'): (c) => _envoi(c, TypeEnvoi.moment, EtapeEnvoi.nonPrisEnCharge, progression: 0.42),
+  ('151-111962', '151-111997'): (c) => _envoi(c, TypeEnvoi.moment, EtapeEnvoi.tropVolumineux, progression: 0.42),
+  ('151-112033', '151-112068'): (c) => _envoi(c, TypeEnvoi.moment, EtapeEnvoi.sessionExpiree, progression: 0.42),
+  ('151-112120', '151-112157'): (c) => _envoi(c, TypeEnvoi.combine, EtapeEnvoi.connexion, progression: 0.42),
+  ('151-112195', '151-112232'): (c) => _envoi(c, TypeEnvoi.combine, EtapeEnvoi.nonPrisEnCharge, progression: 0.42),
+  ('151-112286', '151-112323'): (c) => _envoi(c, TypeEnvoi.combine, EtapeEnvoi.tropVolumineux, progression: 0.42),
+  ('151-112361', '151-112398'): (c) => _envoi(c, TypeEnvoi.combine, EtapeEnvoi.sessionExpiree, progression: 0.42),
+  ('151-112452', '151-112493'): (c) => _envoi(c, TypeEnvoi.publication, EtapeEnvoi.partiel, progression: 0.42),
+  ('151-112535', '151-112568'): (c) => _envoi(c, TypeEnvoi.publication, EtapeEnvoi.horsConnexion, progression: 0.42),
+  ('151-112618', '151-112651'): (c) => _envoi(c, TypeEnvoi.reel, EtapeEnvoi.horsConnexion, progression: 0.42),
+  ('151-112685', '151-112716'): (c) => _envoi(c, TypeEnvoi.moment, EtapeEnvoi.horsConnexion, progression: 0.42),
+  ('151-112770', '151-112803'): (c) => _envoi(c, TypeEnvoi.combine, EtapeEnvoi.horsConnexion, progression: 0.42),
 };
+
+EnvoiScreen _envoi(bool c, TypeEnvoi t, EtapeEnvoi e, {double progression = 0.42}) {
+  final reel = t == TypeEnvoi.reel;
+  final grand = e == EtapeEnvoi.succes;
+  return EnvoiScreen(
+    type: t,
+    etape: e,
+    auteur: 'Claire Martin',
+    media: _f('envoi_${reel ? 'reel' : 'photo'}${grand ? 240 : 200}', c),
+    partiels: [_f('envoi_partiel1', c), _f('envoi_partiel2', c)],
+    legende: reel ? 'Le Douro au petit matin. Une pause avant que la ville s’éveille.' : _texte,
+    progression: progression,
+  );
+}
 
 MomentScreen _moment(bool c, {CalqueMoment calque = CalqueMoment.aucun}) => MomentScreen(fond: _f('moment_photo', c), calque: calque);
 

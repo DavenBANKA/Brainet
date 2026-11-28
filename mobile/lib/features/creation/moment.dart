@@ -151,8 +151,8 @@ class _MomentScreenState extends State<MomentScreen> {
           PastilleCreation(l, active: format == f, onTap: () => setState(() => format = f)),
       ])),
       if (widget.outils)
-        bandeau(const Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final o in ['Texte', 'Dessin', 'Sticker', 'Mention', 'Localisation', 'Annuler', 'Rétablir']) PastilleCreation(o),
+        bandeau(Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final o in const ['Texte', 'Dessin', 'Sticker', 'Mention', 'Localisation', 'Annuler', 'Rétablir']) PastilleCreation(o),
         ])),
       if (widget.lien != null) bandeau(Text('${widget.lien} · Ouvrir le lien', style: BrainetText.regular13h189.copyWith(color: c.texte)), marge: const EdgeInsets.all(12)),
       Expanded(

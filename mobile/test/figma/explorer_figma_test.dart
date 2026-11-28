@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/explorer/explorer_screen.dart';
+import 'package:brainet_app/features/profil/personnes.dart' show PersonneVue, SuiviLigne;
 import 'package:brainet_app/features/profil/profil_screen.dart' show FormatTuile, TuileVue;
 import 'package:brainet_app/ui/social_kit.dart';
 import 'package:flutter/material.dart';
@@ -57,6 +58,36 @@ ExplorerScreen _porto(bool c, {EtatRecherche etat = EtatRecherche.charge, int tu
       curseur: false,
     );
 
+List<PersonneVue> _personnes(bool c) => [
+      PersonneVue(id: 'claire', nom: 'Claire Martin', pseudo: 'claire.photo', avatar: _f('bb5f297578_40', c), officiel: true, contexte: 'Photographe · La lumière de Porto'),
+      PersonneVue(id: 'leo', nom: 'Léo Dubois', pseudo: 'leo.vagabond', avatar: _f('5bebceba9d_40', c), contexte: 'À pied, de Porto à ailleurs.', suivi: SuiviLigne.abonne),
+      PersonneVue(id: 'ines', nom: 'Inès Moreau', pseudo: 'ines.cree', avatar: _f('ca1635cb4f_40', c), contexte: 'Céramique et carnets, à Porto.', suivi: SuiviLigne.demander),
+      const PersonneVue(id: 'alex', nom: 'Alexandre de Saint-Ex…', pseudo: 'alexandre.porto', initiales: 'AS', suivi: SuiviLigne.demande),
+      const PersonneVue(id: 'moi', nom: 'Camille Martin', pseudo: 'camille.martin', initiales: 'CM', contexte: 'Balades et petits instants à Porto.'),
+      const PersonneVue(id: 'marion', nom: 'Marion Petit', pseudo: 'marion.atelier', initiales: 'MP', contexte: 'Illustration et ateliers à Porto.'),
+    ];
+
+List<CommunauteVue> _communautes(bool c, {String nom = 'Photographes de Porto', bool description = true}) => [
+      CommunauteVue(id: '1', nom: nom, image: _f('46a07f33c3_48', c), description: description ? 'Partager un regard, une lumière et des adresses à photographier.' : '', membres: '1 248 membres'),
+      CommunauteVue(id: '2', nom: 'Créateurs du Douro', image: _f('566bd8ccd3_48', c), description: 'Ateliers, idées et rencontres pour créer ensemble au bord du Douro.', membres: '386 membres'),
+      CommunauteVue(id: '3', nom: 'Balades et découvertes à Porto', image: _f('54021fb21a_48', c), description: 'La ville à pied, ses ruelles et les détours qui valent le coup.', membres: '892 membres'),
+      CommunauteVue(id: '4', nom: 'Porto, café et quotidien', image: _f('f136395cdb_48', c), description: 'Nos cafés de quartier et les petits moments de tous les jours.'),
+    ];
+
+ExplorerScreen _cat(bool c, CategorieRecherche k, {String requete = 'Porto', EtatRecherche etat = EtatRecherche.charge, bool vide = false, bool echec = false, List<CommunauteVue>? communautes}) => ExplorerScreen(
+      requete: requete,
+      categorie: k,
+      decouverte: const [],
+      historique: const [],
+      publications: vide ? const [] : _publications(c),
+      personnes: vide || etat != EtatRecherche.charge ? const [] : _personnes(c),
+      communautes: vide || etat != EtatRecherche.charge ? const [] : (communautes ?? _communautes(c)),
+      etat: etat,
+      echecSuivi: echec,
+      idMoi: 'moi',
+      curseur: false,
+    );
+
 /// Écran : (avec clavier, constructeur selon le thème).
 typedef Ecran = (bool clavier, Widget Function(bool clair));
 
@@ -71,6 +102,21 @@ final Map<(String, String), Ecran> ecrans = {
   ('109-42193', '113-10569'): (false, (c) => _porto(c, etat: EtatRecherche.suite, tuiles: 9)),
   ('109-43160', '113-10689'): (false, (c) => _porto(c, etat: EtatRecherche.erreur, tuiles: 0)),
   ('109-43543', '113-10753'): (false, (c) => _porto(c, etat: EtatRecherche.fin, tuiles: 9)),
+  // 28 — Personnes.
+  ('109-40255', '113-10871'): (false, (c) => _cat(c, CategorieRecherche.personnes)),
+  ('109-41285', '113-11009'): (false, (c) => _cat(c, CategorieRecherche.personnes, etat: EtatRecherche.chargement)),
+  ('109-42505', '113-11103'): (false, (c) => _cat(c, CategorieRecherche.personnes, echec: true)),
+  // 29 — Communautés publiques.
+  ('109-40441', '113-11246'): (false, (c) => _cat(c, CategorieRecherche.communautes)),
+  ('109-41400', '113-11340'): (false, (c) => _cat(c, CategorieRecherche.communautes, communautes: _communautes(c, description: false))),
+  ('109-42696', '113-11433'): (false, (c) => _cat(c, CategorieRecherche.communautes, communautes: _communautes(c, nom: 'Photographes et passionnés de lumière dans les quartiers de Porto'))),
+  ('109-43244', '113-11527'): (false, (c) => _cat(c, CategorieRecherche.communautes, etat: EtatRecherche.chargement)),
+  ('109-43854', '113-11621'): (false, (c) => _cat(c, CategorieRecherche.communautes, etat: EtatRecherche.erreur)),
+  // 30 — Sans résultat.
+  ('109-40556', '113-11685'): (false, (c) => _cat(c, CategorieRecherche.publications, requete: 'portoxyz', vide: true)),
+  ('109-41514', '113-11751'): (false, (c) => _cat(c, CategorieRecherche.personnes, requete: 'portoxyz', vide: true)),
+  ('109-42811', '113-11817'): (false, (c) => _cat(c, CategorieRecherche.communautes, requete: 'portoxyz', vide: true)),
+  ('109-43359', '113-11883'): (false, (c) => _cat(c, CategorieRecherche.publications, etat: EtatRecherche.erreur, vide: true)),
 };
 
 void main() {

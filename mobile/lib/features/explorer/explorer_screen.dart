@@ -10,9 +10,18 @@ import '../../core/session.dart';
 import '../../ui/icons.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
+import '../../ui/pictos.dart';
+import '../profil/personnes.dart' show PersonneVue, SuiviLigne;
 import '../profil/profil_screen.dart' show FormatTuile, TuileVue, tuileDepuisApi;
 
 enum CategorieRecherche { publications, personnes, communautes }
+
+/// Communauté publique trouvée (29).
+class CommunauteVue {
+  const CommunauteVue({required this.id, required this.nom, this.image, this.description = '', this.membres = ''});
+  final String id, nom, description, membres;
+  final ImageProvider? image;
+}
 
 /// État des résultats d'une recherche saisie.
 /// [saisie] : frappe en cours (petit indicateur sous les catégories, 26B).
@@ -28,6 +37,10 @@ class ExplorerScreen extends StatefulWidget {
     this.categorie = CategorieRecherche.publications,
     this.etat = EtatRecherche.charge,
     this.publications,
+    this.personnes,
+    this.communautes,
+    this.echecSuivi = false,
+    this.idMoi,
     this.clavier,
     this.curseur = true,
     this.onTuile,
@@ -35,6 +48,12 @@ class ExplorerScreen extends StatefulWidget {
 
   /// Données fournies (captures) ; null : chargées depuis l'API.
   final List<TuileVue>? decouverte, publications;
+  final List<PersonneVue>? personnes;
+  final List<CommunauteVue>? communautes;
+  /// Message « Le suivi n’a pas pu être mis à jour » sous la liste (28).
+  final bool echecSuivi;
+  /// Compte courant : pas de bouton de suivi sur sa propre ligne.
+  final String? idMoi;
   final List<String>? historique;
   final String requete;
   /// Champ de recherche actif (bord accentué, « Annuler »).
@@ -60,6 +79,9 @@ class ExplorerScreenState extends State<ExplorerScreen> {
   late List<String> historique = widget.historique ?? const [];
   late List<TuileVue> decouverte = widget.decouverte ?? const [];
   late List<TuileVue> publications = widget.publications ?? const [];
+  late List<PersonneVue> personnes = widget.personnes ?? const [];
+  late List<CommunauteVue> communautes = widget.communautes ?? const [];
+  late bool echecSuivi = widget.echecSuivi;
   Timer? _attente;
   var _demande = 0;
 
@@ -120,6 +142,48 @@ class ExplorerScreenState extends State<ExplorerScreen> {
     );
   }
 
+  PersonneVue _personne(Map<String, dynamic> p) {
+    final s = SessionScope.of(context);
+    final nom = displayName(p);
+    final avatar = '${p['avatar_url'] ?? ''}';
+    final suivi = p['is_following'] == true ? SuiviLigne.abonne : (p['follow_requested'] == true ? SuiviLigne.demande : (p['is_private'] == true ? SuiviLigne.demander : SuiviLigne.suivre));
+    return PersonneVue(
+      id: '${p['id']}',
+      nom: nom,
+      pseudo: '${p['username'] ?? ''}',
+      initiales: nom.trim().split(RegExp(r'\s+')).where((m) => m.isNotEmpty).take(2).map((m) => m[0].toUpperCase()).join(),
+      avatar: avatar.isEmpty ? null : NetworkImage(s.api.mediaUrl(avatar)),
+      officiel: p['is_verified'] == true,
+      contexte: '${p['bio'] ?? ''}'.trim(),
+      suivi: suivi,
+    );
+  }
+
+  Future<void> _suivre(PersonneVue p) async {
+    final s = SessionScope.of(context);
+    final suivant = switch (p.suivi) {
+      SuiviLigne.suivre => SuiviLigne.abonne,
+      SuiviLigne.demander => SuiviLigne.demande,
+      SuiviLigne.abonne => SuiviLigne.suivre,
+      SuiviLigne.demande => SuiviLigne.demander,
+    };
+    void remplacer(PersonneVue v) => setState(() => personnes = [for (final x in personnes) x.id == p.id ? v : x]);
+    remplacer(p.avec(suivant));
+    setState(() => echecSuivi = false);
+    try {
+      await s.api.post('/api/social/follow', {'followerId': s.id, 'followerType': s.identity['userType'], 'followingId': p.id, 'followingType': 'student'});
+    } catch (_) {
+      if (!mounted) return;
+      remplacer(p);
+      setState(() => echecSuivi = true);
+    }
+  }
+
+  void _modifier() {
+    requete.selection = TextSelection(baseOffset: 0, extentOffset: requete.text.length);
+    focus.requestFocus();
+  }
+
   void _saisie(String v) {
     _attente?.cancel();
     setState(() => etat = v.trim().isEmpty ? EtatRecherche.charge : EtatRecherche.saisie);
@@ -137,6 +201,17 @@ class ExplorerScreenState extends State<ExplorerScreen> {
       if (!mounted || n != _demande) return;
       setState(() {
         publications = [for (final p in rows(data, 'posts')) _tuile(p)];
+        personnes = [for (final p in rows(data, 'students')) _personne(p)];
+        communautes = [
+          for (final g in rows(data, 'groups'))
+            CommunauteVue(
+              id: '${g['id']}',
+              nom: '${g['name'] ?? ''}',
+              description: '${g['description'] ?? ''}'.trim(),
+              membres: g['members_count'] == null ? '' : '${g['members_count']} membres',
+              image: '${g['avatar_url'] ?? g['cover_url'] ?? ''}'.isEmpty ? null : NetworkImage(s.api.mediaUrl('${g['avatar_url'] ?? g['cover_url']}')),
+            ),
+        ];
         etat = EtatRecherche.fin;
       });
       _ecrireHistorique([q, ...historique.where((h) => h != q)].take(10).toList());
@@ -254,10 +329,27 @@ class ExplorerScreenState extends State<ExplorerScreen> {
 
   Widget _resultats() {
     if (etat == EtatRecherche.saisie && publications.isEmpty) return const Align(alignment: Alignment.topCenter, child: LigneStatut('Chargement…', chargement: true));
+    if (etat == EtatRecherche.erreur) return EchecResultats(onReessayer: rechercher);
+    final q = requete.text.trim();
+    final vide = switch (categorie) {
+      CategorieRecherche.publications => publications.isEmpty,
+      CategorieRecherche.personnes => personnes.isEmpty,
+      CategorieRecherche.communautes => communautes.isEmpty,
+    };
+    if (vide && (etat == EtatRecherche.charge || etat == EtatRecherche.fin)) {
+      return AucunResultat(
+        message: switch (categorie) {
+          CategorieRecherche.publications => 'Aucune publication ne correspond à “$q”.',
+          CategorieRecherche.personnes => 'Aucun compte ne correspond à “$q”.',
+          CategorieRecherche.communautes => 'Aucune communauté publique ne correspond à “$q”.',
+        },
+        onModifier: _modifier,
+      );
+    }
+    final moi = widget.idMoi ?? SessionScope.of(context).id;
     switch (categorie) {
       case CategorieRecherche.publications:
         if (etat == EtatRecherche.chargement) return const SingleChildScrollView(child: SqueletteGrille());
-        if (etat == EtatRecherche.erreur) return EchecResultats(onReessayer: rechercher);
         return SingleChildScrollView(
           child: Column(children: [
             const SizedBox(height: 3),
@@ -267,8 +359,16 @@ class ExplorerScreenState extends State<ExplorerScreen> {
           ]),
         );
       case CategorieRecherche.personnes:
+        if (etat == EtatRecherche.chargement) return const SqueletteListe(hauteur: 72);
+        return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), children: [
+          for (final p in personnes) LigneResultatPersonne(p, bouton: p.id != moi, onSuivre: () => _suivre(p)),
+          if (echecSuivi) const Padding(padding: EdgeInsets.only(top: 12), child: Confirmation('Le suivi n’a pas pu être mis à jour. Réessayez.', erreur: true)),
+        ]);
       case CategorieRecherche.communautes:
-        return const SizedBox();
+        if (etat == EtatRecherche.chargement) return const SqueletteListe(hauteur: 104);
+        return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), children: [
+          for (final k in communautes) LigneCommunaute(k),
+        ]);
     }
   }
 }
@@ -593,13 +693,12 @@ class BoutonAction extends StatelessWidget {
           height: 44,
           constraints: BoxConstraints(minWidth: largeur),
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: secondaire ? c.surface : c.actionFond,
             border: Border.all(color: secondaire ? c.bordure : c.actionFond),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(libelle, style: BrainetText.semi13.copyWith(color: secondaire ? c.texte : c.actionTexte)),
+          child: Center(widthFactor: 1, child: Text(libelle, style: BrainetText.semi13.copyWith(color: secondaire ? c.texte : c.actionTexte))),
         ),
       ),
     );
@@ -685,5 +784,200 @@ class _Historique extends StatelessWidget {
           ]),
         ),
     ]);
+  }
+}
+
+/// Résultat « Personne » (28) : 76, avatar 40, nom 14/20, pseudo · bio 12/18, suivi 108 × 44.
+class LigneResultatPersonne extends StatelessWidget {
+  const LigneResultatPersonne(this.p, {super.key, this.bouton = true, this.onSuivre, this.onOuvrir});
+  final PersonneVue p;
+  final bool bouton;
+  final VoidCallback? onSuivre, onOuvrir;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
+    final (libelle, plein) = switch (p.suivi) {
+      SuiviLigne.suivre => ('Suivre', true),
+      SuiviLigne.abonne => ('Abonné', false),
+      SuiviLigne.demander => ('Demander', true),
+      SuiviLigne.demande => ('Demandé', false),
+    };
+    return Container(
+      height: 76,
+      foregroundDecoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
+      child: Row(children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: '${p.nom}, @${p.pseudo}',
+            excludeSemantics: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onOuvrir,
+              child: Row(children: [
+                AvatarBrainet(taille: 40, image: p.avatar, initiales: p.initiales, styleInitiales: BrainetText.medium13),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SizedBox(
+                      height: 20,
+                      child: Row(children: [
+                        Flexible(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14.copyWith(height: 20 / 14, color: c.texte))),
+                        if (p.officiel) ...[
+                          const SizedBox(width: 6),
+                          const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(14, 14)))),
+                        ],
+                      ]),
+                    ),
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      height: 18,
+                      child: Row(children: [
+                        Text('@${p.pseudo}', maxLines: 1, style: meta),
+                        const SizedBox(width: 6),
+                        Text('·', style: meta),
+                        const SizedBox(width: 6),
+                        Flexible(child: Text(p.contexte, maxLines: 1, softWrap: false, overflow: TextOverflow.clip, style: meta)),
+                      ]),
+                    ),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+        if (bouton) ...[
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: '$libelle ${p.nom}',
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: onSuivre,
+              child: Container(
+                width: 108,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: plein ? c.actionFond : c.surface,
+                  border: Border.all(color: plein ? c.actionFond : c.bordure),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(libelle, style: (plein ? BrainetText.semi13 : BrainetText.semi15).copyWith(color: plein ? c.actionTexte : c.texte)),
+              ),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Résultat « Communauté » (29) : avatar 48, nom 14/18 (2 lignes), type, description 12/17, membres, « Voir ».
+class LigneCommunaute extends StatelessWidget {
+  const LigneCommunaute(this.k, {super.key, this.onVoir});
+  final CommunauteVue k;
+  final VoidCallback? onVoir;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final petit = BrainetText.regular11h16.copyWith(color: c.texteSecondaire);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      foregroundDecoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        AvatarBrainet(taille: 48, image: k.image, initiales: k.nom.isEmpty ? '' : k.nom[0].toUpperCase(), bord: Colors.transparent),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(k.nom, maxLines: 2, overflow: TextOverflow.ellipsis, style: BrainetText.semi14Serre.copyWith(color: c.texte)),
+            const SizedBox(height: 3),
+            Text('Communauté publique', style: petit),
+            if (k.description.isNotEmpty) ...[
+              const SizedBox(height: 3),
+              Text(k.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: BrainetText.regular12.copyWith(height: 17 / 12, color: c.texteSecondaire)),
+            ],
+            if (k.membres.isNotEmpty) ...[
+              const SizedBox(height: 3),
+              // Sans description, le nombre de membres prend le style de la description (Figma 29).
+              Text(k.membres, style: k.description.isEmpty ? BrainetText.regular12.copyWith(height: 17 / 12, color: c.texteSecondaire) : petit),
+            ],
+          ]),
+        ),
+        const SizedBox(width: 12),
+        BoutonAction('Voir', largeur: 64, onTap: onVoir),
+      ]),
+    );
+  }
+}
+
+/// Liste en chargement (28, 29) : rangées de [hauteur], écart 24 ; avatar 48, trois barres, action 80 × 44.
+class SqueletteListe extends StatelessWidget {
+  const SqueletteListe({super.key, required this.hauteur, this.rangees = 5});
+  final double hauteur;
+  final int rangees;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    Widget barre(double l, double h) => Container(width: l, height: h, decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(4)));
+    return Semantics(
+      label: 'Chargement des résultats',
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), physics: const NeverScrollableScrollPhysics(), children: [
+        for (var r = 0; r < rangees; r++) ...[
+          if (r > 0) const SizedBox(height: 24),
+          SizedBox(
+            height: hauteur,
+            child: Row(children: [
+              Container(width: 48, height: 48, decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  barre(140, 14),
+                  const SizedBox(height: 9),
+                  barre(104, 10),
+                  const SizedBox(height: 9),
+                  barre(206, 10),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              Container(width: 80, height: 44, decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12))),
+            ]),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Aucun résultat (30) : zone de 500, loupe 30, titre 20/29, message et conseil 14/20,3, « Modifier la recherche ».
+class AucunResultat extends StatelessWidget {
+  const AucunResultat({super.key, required this.message, this.onModifier});
+  final String message;
+  final VoidCallback? onModifier;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final texte = BrainetText.menu14.copyWith(color: c.texteSecondaire);
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        height: 500,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            BrainetIcon(BrainetIcons.recherche, taille: 30, couleur: c.texte),
+            const SizedBox(height: 16),
+            Semantics(header: true, child: Text('Aucun résultat', textAlign: TextAlign.center, style: BrainetText.titre20.copyWith(color: c.texte))),
+            const SizedBox(height: 16),
+            Text(message, textAlign: TextAlign.center, style: texte),
+            const SizedBox(height: 16),
+            Text('Essayez un autre mot ou vérifiez l’orthographe.', textAlign: TextAlign.center, style: texte),
+            const SizedBox(height: 16),
+            BoutonAction('Modifier la recherche', largeur: 224, onTap: onModifier),
+          ]),
+        ),
+      ),
+    );
   }
 }

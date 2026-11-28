@@ -15,15 +15,18 @@ for e in json.load(open(f'{src}/index.json'))['ecrans']:
     racine = d.get('document', d)
     o = racine['absoluteBoundingBox']
     ref = Image.open(f'{src}/ref/{k}.png').convert('RGB')
-    def visite(n, parent=None):
+    def visite(n, casse=False):
+        casse = casse or n.get('name') == 'Aperçu de publication'
         b = n.get('absoluteBoundingBox') or {}
         for f in n.get('fills') or []:
-            if f.get('type') == 'IMAGE' and n.get('name') == 'Média' and b.get('width') == 128:
+            media = n.get('name') == 'Média' and b.get('width') == 128
+            avatar = not casse and n.get('name', '').startswith('Avatar') and b.get('width') in (40, 48, 80, 88)
+            if f.get('type') == 'IMAGE' and (media or avatar):
                 x, y = b['x'] - o['x'], b['y'] - o['y']
                 if y >= 44 and y + b['height'] <= 758:
                     nom = f"{dst}/{f['imageRef'][:10]}_{int(b['height'])}_{theme}.png"
                     if not os.path.exists(nom):
-                        ref.crop((round(x), round(y), round(x) + 128, round(y + b['height']))).save(nom)
-        for c in n.get('children') or []: visite(c, n)
+                        ref.crop((round(x), round(y), round(x + b['width']), round(y + b['height']))).save(nom)
+        for c in n.get('children') or []: visite(c, casse)
     visite(racine)
 print(len(os.listdir(dst)), 'fichiers')

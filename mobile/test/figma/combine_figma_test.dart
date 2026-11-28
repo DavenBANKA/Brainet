@@ -39,6 +39,8 @@ List<MediaPartie> _galerie(bool c) => [
 const _court = 'Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire : ne pas en avoir.';
 const _long = '$_court\n\nÀ Porto, les ruelles se découvrent au rythme des pas. Une façade d’azulejos, du linge aux fenêtres, un café qui ouvre : chaque détour invite à regarder autrement.\n\nJe range parfois l’appareil pour écouter la ville. Les voix montent des balcons, les pavés gardent la fraîcheur du matin. Rien ne presse.\n\nÀ l’atelier, Inès me montre ses gestes. Je retiens cette attention aux détails, ce plaisir de faire sans se dépêcher. La lumière change et nous restons encore un peu.\n\nCe que je rapporte tient en quelques images et quelques mots : ralentir, observer, puis laisser une place à l’imprévu.';
 
+PartieVue _ruelles(bool c, String image) => PartieVue(type: 'Post', titre: 'La lumière des ruelles', nature: 'Vidéo', duree: '00:24', miniature: _f(image, c));
+
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 74 — Introduction.
   ('192-37651', '192-45689'): (c) => IntroCombineScreen(parties: _intro(c)),
@@ -82,6 +84,13 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('283-162225', '289-74349'): (c) => const PartieMemoScreen(titre: 'Prendre le temps', texte: _long, hauteurTexte: 416, avis: AvisMemo.limite),
   ('283-162286', '289-74286'): (c) => const PartieMemoScreen(titre: 'Prendre le temps', texte: _court, avis: AvisMemo.enregistre),
   ('283-162346', '289-74223'): (c) => const PartieMemoScreen(titre: 'Prendre le temps', texte: _court, avis: AvisMemo.echec),
+  // 78 — Partie ajoutée.
+  ('192-44942', '192-45208'): (c) => PartieAjouteeScreen(numero: 1, partie: _ruelles(c, 'ruelle_carte')),
+  ('192-44986', '192-45252'): (c) => PartieAjouteeScreen(numero: 1, partie: PartieVue(type: 'Mémo', titre: 'Notes de route', nature: 'Texte', duree: '12 lignes', miniature: _f('memo_carte', c))),
+  ('192-45030', '192-45296'): (c) => PartieAjouteeScreen(numero: 3, partie: _ruelles(c, 'ruelle_carte3')),
+  ('192-45074', '192-45340'): (c) => PartieAjouteeScreen(numero: 3, partie: _ruelles(c, 'ruelle_carte3'), etat: EtatAjout.sauvegarde),
+  ('192-45118', '192-45384'): (c) => PartieAjouteeScreen(numero: 3, partie: _ruelles(c, 'ruelle_carte3')),
+  ('192-45162', '192-45428'): (c) => PartieAjouteeScreen(numero: 3, partie: _ruelles(c, 'ruelle_carte3'), etat: EtatAjout.echec),
 };
 
 void main() {

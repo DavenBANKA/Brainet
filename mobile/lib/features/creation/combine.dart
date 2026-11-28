@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
+import 'partie_post.dart' show AvisPartie;
 
 /// Symbole du Combiné : deux cadres empilés (24 × 24, trait 1,6 intérieur).
 class SymboleCombine extends StatelessWidget {
@@ -328,6 +329,108 @@ class ChoixPartieScreen extends StatelessWidget {
             choix(BrainetIcons.lignesTexte, 'Mémo', 'Développez une idée avec du texte, des mentions et des hashtags.', 'Texte court ou long · Titre facultatif', onMemo),
           ]),
         ),
+      ]),
+    );
+  }
+}
+
+/// Carte d'une partie ajoutée : numéro centré, miniature 48 × 60, trois lignes, menu.
+class CartePartie extends StatelessWidget {
+  const CartePartie(this.numero, this.partie, {super.key, this.onMenu});
+  final int numero;
+  final PartieVue partie;
+  final VoidCallback? onMenu;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      height: 84,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+      foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+      child: Row(children: [
+        SizedBox(
+          width: 20,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(height: 15, child: Text('$numero', style: BrainetText.regular12.copyWith(color: c.texte))),
+            const SizedBox(height: 4),
+            Container(width: 1, height: 44, color: c.bordure),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(width: 48, height: 60, child: partie.miniature == null ? ColoredBox(color: c.fond) : Image(image: partie.miniature!, fit: BoxFit.cover)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text('Partie $numero · ${partie.type}\n${partie.titre}\n${partie.nature}${partie.duree == null ? '' : ' · ${partie.duree}'}',
+              maxLines: 3, overflow: TextOverflow.ellipsis, style: BrainetText.regular13h189.copyWith(color: c.texte)),
+        ),
+        const SizedBox(width: 12),
+        Semantics(
+          button: true,
+          label: 'Options de la partie $numero',
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onMenu,
+            child: SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.options, taille: 20, couleur: c.texte))),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+enum EtatAjout { enregistree, sauvegarde, echec }
+
+/// 78 — Partie ajoutée au Combiné.
+class PartieAjouteeScreen extends StatelessWidget {
+  const PartieAjouteeScreen({super.key, required this.numero, required this.partie, this.etat = EtatAjout.enregistree, this.onAutre, this.onOrganiser, this.onPlusTard, this.onReessayer});
+  final int numero;
+  final PartieVue partie;
+  final EtatAjout etat;
+  final VoidCallback? onAutre, onOrganiser, onPlusTard, onReessayer;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final corps = <Widget>[
+      Align(alignment: Alignment.centerLeft, child: BrainetIcon(BrainetIcons.cercleCoche, taille: 40, couleur: c.texte)),
+      Text('Partie ajoutée à votre Combiné', style: BrainetText.titre26.copyWith(color: c.texte)),
+      Text('Chaque partie rejoint la même publication.', style: BrainetText.texte15h218.copyWith(color: c.texteSecondaire)),
+      CartePartie(numero, partie),
+      switch (etat) {
+        EtatAjout.enregistree => Container(
+            height: 43,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+            child: Row(children: [
+              BrainetIcon(BrainetIcons.coche, taille: 16, couleur: c.texte),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Partie enregistrée · Brouillon enregistré', style: BrainetText.regular13h189.copyWith(color: c.texte))),
+            ]),
+          ),
+        EtatAjout.sauvegarde => const AvisPartie('Sauvegarde en cours… Votre brouillon sera mis à jour dès que la connexion sera rétablie.', erreur: true, icone: BrainetIcons.info),
+        EtatAjout.echec => const AvisPartie('Impossible d’ajouter la partie pour le moment. Vérifiez votre connexion et réessayez.', erreur: true),
+      },
+    ];
+    return SafeArea(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        EnTeteCombine('Combiné', onFermer: onPlusTard),
+        Expanded(
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
+            for (final (i, w) in corps.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
+          ]),
+        ),
+        PiedCombine([
+          if (etat == EtatAjout.echec)
+            BoutonCombine('Réessayer', principal: true, onTap: onReessayer)
+          else
+            BoutonCombine('Ajouter une autre partie', principal: true, onTap: onAutre),
+          BoutonCombine('Organiser le Combiné', onTap: onOrganiser),
+          BoutonCombine('Terminer plus tard', onTap: onPlusTard),
+        ]),
       ]),
     );
   }

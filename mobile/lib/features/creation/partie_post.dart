@@ -131,7 +131,7 @@ class AvisPartie extends StatelessWidget {
   const AvisPartie(this.texte, {super.key, this.erreur = false, this.icone});
   final String texte;
   final bool erreur;
-  /// Icône de l'avis simple (chargement par défaut, coche pour un brouillon enregistré).
+  /// Icône (chargement par défaut ; alerte pour une erreur).
   final BrainetIconData? icone;
   @override
   Widget build(BuildContext context) {
@@ -141,7 +141,7 @@ class AvisPartie extends StatelessWidget {
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(erreur ? 12 : 8)),
       foregroundDecoration: erreur ? BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)) : null,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        BrainetIcon(erreur ? BrainetIcons.alerte : (icone ?? BrainetIcons.chargement), taille: 18, couleur: erreur ? c.texteSecondaire : c.texte),
+        BrainetIcon(icone ?? (erreur ? BrainetIcons.alerte : BrainetIcons.chargement), taille: 18, couleur: c.texte),
         SizedBox(width: erreur ? 12 : 8),
         Expanded(
           child: Text(texte,

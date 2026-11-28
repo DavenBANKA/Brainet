@@ -11,6 +11,7 @@ import '../../ui/widgets.dart' show showError;
 import 'creation_screen.dart';
 import '../profil/personnes.dart' show PersonneVue;
 import 'galerie.dart' show NoticeCreation;
+import 'hashtags.dart';
 import 'mentions.dart';
 
 enum EtatLegende { normal, preparation, limite, brouillon }
@@ -102,6 +103,13 @@ class _LegendeScreenState extends State<LegendeScreen> {
     });
   }
 
+  Future<void> _hashtags() async {
+    final choisis = await Navigator.of(context).push<List<String>>(MaterialPageRoute(builder: (_) => const Scaffold(body: HashtagsScreen(selection: [], coches: []))));
+    if (!mounted || choisis == null || choisis.isEmpty) return;
+    final ajout = choisis.map((h) => '#$h').join(' ');
+    setState(() => legende.text = legende.text.trim().isEmpty ? ajout : '${legende.text.trim()} $ajout');
+  }
+
   bool get _clavier => widget.clavier != null || focus.hasFocus;
 
   @override
@@ -115,7 +123,7 @@ class _LegendeScreenState extends State<LegendeScreen> {
     final publier = widget.etat != EtatLegende.preparation && !limite;
     final options = <Widget>[
       LigneOption(icone: BrainetIcons.arobase, libelle: 'Mentionner une personne', precision: mention ?? widget.mention, onTap: _mentionner),
-      const LigneOption(icone: BrainetIcons.diese, libelle: 'Ajouter des hashtags'),
+      LigneOption(icone: BrainetIcons.diese, libelle: 'Ajouter des hashtags', onTap: _hashtags),
       const LigneOption(icone: BrainetIcons.repere, libelle: 'Ajouter une localisation'),
       const LigneOption(icone: BrainetIcons.personnes, libelle: 'Inviter des collaborateurs'),
       const LigneOption(icone: BrainetIcons.etincelles, libelle: 'Assistance IA'),

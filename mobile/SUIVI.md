@@ -7,7 +7,7 @@
 
 - **Page en cours :** 07A Création
 - **Dernière CI verte :** 46136349391 (28/11/2026)
-- **Prochaine action :** 07A : lire la CI de 63-64, puis 65 (hashtags / suggestions)
+- **Prochaine action :** 07A : lire la CI de 65, puis 66 (lieux)
 
 ## Pages
 
@@ -32,9 +32,9 @@
 | 60 Principal | 5 | 9/10 (Combiné sombre 1,02 %) |
 | 61 Choisir les médias | 10 | ✅ 20/20 (CI 46141769248) |
 | 62 Cadrer les médias | 9 | ✅ 18/18 |
-| 63 Légende et options | 11 | codé, CI à lire |
-| 64 Mentionner des personnes | 8 | codé, CI à lire |
-| 65 Suggestions | 7 | [ ] |
+| 63 Légende et options | 11 | 20/22 ; mentions dans la légende à 1,1-2,0 % (hauteur du champ multiligne) |
+| 64 Mentionner des personnes | 8 | ✅ 16/16 |
+| 65 Ajouter des hashtags | 7 | codé, CI à lire |
 | 66 Lieux | 10 | [ ] |
 | 67 Collaborateurs | 11 | [ ] |
 | 68 Actions de rédaction | 11 | [ ] |

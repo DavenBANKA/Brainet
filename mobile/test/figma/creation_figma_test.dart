@@ -8,6 +8,7 @@ import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/creation/cadrage.dart';
 import 'package:brainet_app/features/creation/creation_screen.dart';
 import 'package:brainet_app/features/creation/galerie.dart';
+import 'package:brainet_app/features/creation/hashtags.dart';
 import 'package:brainet_app/features/creation/legende.dart';
 import 'package:brainet_app/features/creation/mentions.dart';
 import 'package:brainet_app/features/profil/personnes.dart' show PersonneVue;
@@ -134,6 +135,14 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-93074', '151-93144'): (c) => _mentions(c, etat: EtatMentions.chargement),
   ('151-93219', '151-93260'): (c) => _mentions(c, etat: EtatMentions.echec),
   ('151-93302', '151-93407'): (c) => _mentions(c, n: 2, photo: true),
+  // 65 — Ajouter des hashtags.
+  ('151-93517', '151-93574'): (c) => const HashtagsScreen(),
+  ('151-93632', '151-93749'): (c) => HashtagsScreen(requete: '#photo', etat: EtatHashtags.recherche, suggestions: const ['photographie', 'lomé'], clavier: Image(image: _f('clavier', c), width: 390, height: 291)),
+  ('151-93967', '151-94009'): (c) => const HashtagsScreen(requete: '#carnetporto', etat: EtatHashtags.aucun),
+  ('151-94052', '151-94092'): (c) => const HashtagsScreen(requete: '#ruellesdeporto', etat: EtatHashtags.nouveau),
+  ('151-94993', '151-95053'): (c) => const HashtagsScreen(etat: EtatHashtags.limite),
+  ('151-95114', '151-95152'): (c) => const HashtagsScreen(etat: EtatHashtags.chargement),
+  ('151-95255', '151-95313'): (c) => const HashtagsScreen(requete: '#photo Porto'),
 };
 
 void main() {

@@ -363,6 +363,7 @@ class _PartiePostScreenState extends State<PartiePostScreen> {
           onContinuer: () => Navigator.maybePop(context),
         ),
         haut: 499,
+        fond: 207,
       ),
     ]);
   }

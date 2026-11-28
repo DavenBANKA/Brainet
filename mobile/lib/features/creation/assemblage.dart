@@ -6,9 +6,9 @@ import '../../ui/tokens.dart';
 import 'combine.dart';
 import 'partie_post.dart';
 
-/// Voile et dialogue posé à [haut] (ordonnée Figma de la carte).
-List<Widget> voileDialogue(Widget dialogue, {required double haut}) => [
-      Positioned.fill(child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.6))),
+/// Fond opaque à partir de [fond] et dialogue posé à [haut] (ordonnées Figma).
+List<Widget> voileDialogue(Widget dialogue, {required double haut, required double fond}) => [
+      Positioned(left: 0, right: 0, top: fond, bottom: 0, child: Builder(builder: (context) => ColoredBox(color: BrainetColors.of(context).fond))),
       Positioned(left: 28, right: 28, top: haut, child: dialogue),
     ];
 
@@ -259,7 +259,7 @@ class AssemblageScreen extends StatelessWidget {
     return Stack(children: [
       Positioned.fill(child: page),
       if (ouvert != null) Positioned(left: 0, right: 0, bottom: 0, child: MenuPartie(numero: ouvert.$1, partie: ouvert.$2)),
-      if (etat == EtatAssemblage.quitter) ...voileDialogue(const DialogueCombine(), haut: 515.5),
+      if (etat == EtatAssemblage.quitter) ...voileDialogue(const DialogueCombine(), haut: 515.5, fond: 263),
     ]);
   }
 }

@@ -12,6 +12,7 @@ import 'creation_screen.dart';
 import '../profil/personnes.dart' show PersonneVue;
 import 'galerie.dart' show NoticeCreation;
 import 'hashtags.dart';
+import 'lieux.dart';
 import 'mentions.dart';
 
 enum EtatLegende { normal, preparation, limite, brouillon }
@@ -52,7 +53,7 @@ class LegendeScreen extends StatefulWidget {
   final ImageProvider? avatar;
   final String? nom, pseudo;
   final int maximum;
-  final Future<void> Function(String legende)? onPublier;
+  final Future<void> Function(String legende, String? lieu)? onPublier;
   @override
   State<LegendeScreen> createState() => _LegendeScreenState();
 }
@@ -85,7 +86,7 @@ class _LegendeScreenState extends State<LegendeScreen> {
   Future<void> _envoyer() async {
     setState(() => confirmation = ConfirmationLegende.aucune);
     try {
-      await widget.onPublier?.call(legende.text);
+      await widget.onPublier?.call(legende.text, lieu?.nom);
     } catch (e) {
       if (mounted) showError(context, e);
     }
@@ -110,6 +111,13 @@ class _LegendeScreenState extends State<LegendeScreen> {
     setState(() => legende.text = legende.text.trim().isEmpty ? ajout : '${legende.text.trim()} $ajout');
   }
 
+  LieuVue? lieu;
+
+  Future<void> _lieu() async {
+    final l = await Navigator.of(context).push<LieuVue>(MaterialPageRoute(builder: (_) => const Scaffold(body: LieuxScreen())));
+    if (mounted) setState(() => lieu = l);
+  }
+
   bool get _clavier => widget.clavier != null || focus.hasFocus;
 
   @override
@@ -124,7 +132,7 @@ class _LegendeScreenState extends State<LegendeScreen> {
     final options = <Widget>[
       LigneOption(icone: BrainetIcons.arobase, libelle: 'Mentionner une personne', precision: mention ?? widget.mention, onTap: _mentionner),
       LigneOption(icone: BrainetIcons.diese, libelle: 'Ajouter des hashtags', onTap: _hashtags),
-      const LigneOption(icone: BrainetIcons.repere, libelle: 'Ajouter une localisation'),
+      LigneOption(icone: BrainetIcons.repere, libelle: 'Ajouter une localisation', precision: lieu?.nom, onTap: _lieu),
       const LigneOption(icone: BrainetIcons.personnes, libelle: 'Inviter des collaborateurs'),
       const LigneOption(icone: BrainetIcons.etincelles, libelle: 'Assistance IA'),
       LigneOption(

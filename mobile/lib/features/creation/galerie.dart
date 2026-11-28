@@ -118,7 +118,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
           miniatures: [for (final m in choisis) m.image],
           position: 1,
           onSuivant: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => Scaffold(body: LegendeScreen(media: choisis.first.image, ordre: '1/${choisis.length}', onPublier: (l) => _publier(choisis, l))),
+            builder: (_) => Scaffold(body: LegendeScreen(media: choisis.first.image, ordre: '1/${choisis.length}', onPublier: (l, lieu) => _publier(choisis, l, lieu))),
           )),
         ),
       ),
@@ -126,7 +126,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
   }
 
   /// Envoi des médias puis de la publication (mêmes routes que l'ancien compositeur).
-  Future<void> _publier(List<MediaGalerie> choisis, String legende) async {
+  Future<void> _publier(List<MediaGalerie> choisis, String legende, String? lieu) async {
     final s = SessionScope.of(context);
     final nav = Navigator.of(context);
     final parts = <Map<String, dynamic>>[];
@@ -143,6 +143,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
       'content': legende.trim(),
       'mediaType': album ? 'album' : (parts.isEmpty ? 'text' : parts.first['mediaType'] ?? 'image'),
       'mediaUrl': album ? jsonEncode({'slides': parts, 'coverIndex': 0}) : (parts.isEmpty ? null : parts.first['mediaUrl']),
+      'location': ?lieu,
     });
     nav.popUntil((r) => r.isFirst);
   }

@@ -10,6 +10,7 @@ import 'package:brainet_app/features/creation/creation_screen.dart';
 import 'package:brainet_app/features/creation/galerie.dart';
 import 'package:brainet_app/features/creation/hashtags.dart';
 import 'package:brainet_app/features/creation/legende.dart';
+import 'package:brainet_app/features/creation/lieux.dart';
 import 'package:brainet_app/features/creation/mentions.dart';
 import 'package:brainet_app/features/profil/personnes.dart' show PersonneVue;
 import 'package:brainet_app/ui/icons.dart';
@@ -143,6 +144,17 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-94993', '151-95053'): (c) => const HashtagsScreen(etat: EtatHashtags.limite),
   ('151-95114', '151-95152'): (c) => const HashtagsScreen(etat: EtatHashtags.chargement),
   ('151-95255', '151-95313'): (c) => const HashtagsScreen(requete: '#photo Porto'),
+  // 66 — Ajouter une localisation.
+  ('151-95436', '151-95479'): (c) => const LieuxScreen(),
+  ('151-95523', '151-95565'): (c) => const LieuxScreen(etat: EtatLieux.autorisation),
+  ('151-95672', '151-95709'): (c) => const LieuxScreen(etat: EtatLieux.refusee),
+  ('151-95747', '151-95786'): (c) => const LieuxScreen(etat: EtatLieux.desactivee),
+  ('151-95842', '151-95958'): (c) => LieuxScreen(requete: 'Porto', etat: EtatLieux.resultats, clavier: Image(image: _f('clavier', c), width: 390, height: 291)),
+  ('151-96075', '151-96108'): (c) => const LieuxScreen(requete: 'Lieu introuvable', etat: EtatLieux.aucun),
+  ('151-96194', '151-96227'): (c) => const LieuxScreen(etat: EtatLieux.chargement),
+  ('151-96261', '151-96296'): (c) => const LieuxScreen(etat: EtatLieux.erreur),
+  ('151-96336', '151-96376'): (c) => const LieuxScreen(requete: 'Porto', etat: EtatLieux.choisi),
+  ('151-96417', '151-96464'): (c) => const LieuxScreen(etat: EtatLieux.autorisee),
 };
 
 void main() {

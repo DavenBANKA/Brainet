@@ -412,6 +412,9 @@ abstract final class BrainetIcons {
     'M6.0 12.0a3.0 3.0 0 1 0 6.0 0a3.0 3.0 0 1 0 -6.0 0',
     'M9.0 5.0h6.0a7.0 7.0 0 0 1 7.0 7.0v0.0a7.0 7.0 0 0 1 -7.0 7.0h-6.0a7.0 7.0 0 0 1 -7.0 -7.0v-0.0a7.0 7.0 0 0 1 7.0 -7.0z',
   ]);
+  /// lucide « navigation »
+  static const navigation = BrainetIconData([
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

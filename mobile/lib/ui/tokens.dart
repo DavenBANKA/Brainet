@@ -273,6 +273,8 @@ abstract final class BrainetText {
   static final titre26 = _s(26, 600, height: 1.2);
   static final texte15h218 = _s(15, 400, height: 1.45);
   static final semi13h189 = _s(13, 600, height: 1.45);
+  static final titre20h24 = _s(20, 600, height: 1.2);
+  static final citation15 = _s(15, 400, height: 1.5);
 }
 
 /// Mesures récurrentes du Figma (cadre iPhone 390 × 844).

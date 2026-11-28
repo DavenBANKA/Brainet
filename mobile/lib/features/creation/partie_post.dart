@@ -128,9 +128,11 @@ class ApercuPartie extends StatelessWidget {
 
 /// Avis d'état : préparation (icône de chargement) ou erreur (cercle d'alerte, encadré).
 class AvisPartie extends StatelessWidget {
-  const AvisPartie(this.texte, {super.key, this.erreur = false});
+  const AvisPartie(this.texte, {super.key, this.erreur = false, this.icone});
   final String texte;
   final bool erreur;
+  /// Icône de l'avis simple (chargement par défaut, coche pour un brouillon enregistré).
+  final BrainetIconData? icone;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -139,7 +141,7 @@ class AvisPartie extends StatelessWidget {
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(erreur ? 12 : 8)),
       foregroundDecoration: erreur ? BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)) : null,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        BrainetIcon(erreur ? BrainetIcons.alerte : BrainetIcons.chargement, taille: 18, couleur: erreur ? c.texteSecondaire : c.texte),
+        BrainetIcon(erreur ? BrainetIcons.alerte : (icone ?? BrainetIcons.chargement), taille: 18, couleur: erreur ? c.texteSecondaire : c.texte),
         SizedBox(width: erreur ? 12 : 8),
         Expanded(
           child: Text(texte,
@@ -384,14 +386,14 @@ class _CadragePartieScreenState extends State<CadragePartieScreen> {
         height: 330,
         child: Stack(fit: StackFit.expand, children: [
           RotatedBox(quarterTurns: quarts, child: widget.image == null ? null : Image(image: widget.image!, fit: BoxFit.cover)),
-          const Positioned(top: 0, left: 0, right: 0, height: 36, child: ColoredBox(color: BrainetColors.mediaNoir)),
-          const Positioned(bottom: 0, left: 0, right: 0, height: 36, child: ColoredBox(color: BrainetColors.mediaNoir)),
+          Positioned(top: 0, left: 0, right: 0, height: 36, child: ColoredBox(color: c.fond)),
+          Positioned(bottom: 0, left: 0, right: 0, height: 36, child: ColoredBox(color: c.fond)),
           Positioned(
             top: 36,
             left: 0,
             right: 0,
             bottom: 36,
-            child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: BrainetColors.mediaBlanc))),
+            child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: c.texte))),
           ),
         ]),
       ),
@@ -405,9 +407,8 @@ class _CadragePartieScreenState extends State<CadragePartieScreen> {
               child: Container(
                 height: 44,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                alignment: Alignment.center,
                 decoration: BoxDecoration(color: f == format ? c.actionFond : c.surface, borderRadius: BorderRadius.circular(24)),
-                child: Text(f, style: BrainetText.regular13.copyWith(color: f == format ? c.actionTexte : c.texte)),
+                child: Center(widthFactor: 1, child: Text(f, style: BrainetText.regular13.copyWith(color: f == format ? c.actionTexte : c.texte))),
               ),
             ),
           ),

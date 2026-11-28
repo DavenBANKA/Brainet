@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/creation/combine.dart';
+import 'package:brainet_app/features/creation/partie_memo.dart';
 import 'package:brainet_app/features/creation/partie_post.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -35,6 +36,9 @@ List<MediaPartie> _galerie(bool c) => [
       for (var i = 0; i < 9; i++) MediaPartie(_f('galerie_$i', c), ordre: i < 3 ? i + 1 : null, duree: switch (i) { 1 => '00:18', 2 => '00:24', _ => null }),
     ];
 
+const _court = 'Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire : ne pas en avoir.';
+const _long = '$_court\n\nÀ Porto, les ruelles se découvrent au rythme des pas. Une façade d’azulejos, du linge aux fenêtres, un café qui ouvre : chaque détour invite à regarder autrement.\n\nJe range parfois l’appareil pour écouter la ville. Les voix montent des balcons, les pavés gardent la fraîcheur du matin. Rien ne presse.\n\nÀ l’atelier, Inès me montre ses gestes. Je retiens cette attention aux détails, ce plaisir de faire sans se dépêcher. La lumière change et nous restons encore un peu.\n\nCe que je rapporte tient en quelques images et quelques mots : ralentir, observer, puis laisser une place à l’imprévu.';
+
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 74 — Introduction.
   ('192-37651', '192-45689'): (c) => IntroCombineScreen(parties: _intro(c)),
@@ -60,6 +64,24 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('283-161705', '289-74897'): (c) => PartiePostScreen(image: _f('post_photo', c), legende: _porto, etat: EtatPartie.preparation),
   ('283-161752', '289-74847'): (c) => PartiePostScreen(image: _f('post_photo', c), legende: _porto, etat: EtatPartie.erreur),
   ('283-161800', '289-74780'): (c) => ChoixMediaPartieScreen(apercu: _f('choix_apercu', c), medias: _galerie(c), limite: true),
+  // 77 — Partie Mémo.
+  ('192-37930', '192-37988'): (c) => const PartieMemoScreen(premiere: true, titre: 'Prendre le temps', texte: _court),
+  ('283-161867', '289-74721'): (c) => const PartieMemoScreen(titre: 'Prendre le temps', texte: _long, hauteurTexte: 416),
+  ('283-161924', '289-74661'): (c) => const PartieMemoScreen(texte: _court),
+  ('283-161982', '289-74599'): (c) => const PartieMemoScreen(
+        titre: 'Une pensée en chemin',
+        texte: '« Mon meilleur itinéraire : ne pas en avoir. »\n\nUne pensée au détour d’une ruelle, à garder avec ces images.',
+        citation: 'Mon meilleur itinéraire : ne pas en avoir.',
+      ),
+  ('283-162042', '289-74540'): (c) => const PartieMemoScreen(
+        titre: 'Mes petits repères',
+        texte: '• Partir tôt pour la lumière.\n• Suivre les pavés sans itinéraire.\n• S’arrêter à l’atelier d’Inès.\n• Garder une place pour l’imprévu.',
+        hauteurTexte: 140,
+      ),
+  ('283-162099', '289-74412'): (c) => PartieMemoScreen(titre: 'Prendre le temps', clavier: Image(image: _f('clavier_memo', c), width: 390, height: 270)),
+  ('283-162225', '289-74349'): (c) => const PartieMemoScreen(titre: 'Prendre le temps', texte: _long, hauteurTexte: 416, avis: AvisMemo.limite),
+  ('283-162286', '289-74286'): (c) => const PartieMemoScreen(titre: 'Prendre le temps', texte: _court, avis: AvisMemo.enregistre),
+  ('283-162346', '289-74223'): (c) => const PartieMemoScreen(titre: 'Prendre le temps', texte: _court, avis: AvisMemo.echec),
 };
 
 void main() {

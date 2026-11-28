@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/creation/cadrage.dart';
+import 'package:brainet_app/features/creation/collaborateurs.dart';
 import 'package:brainet_app/features/creation/creation_screen.dart';
 import 'package:brainet_app/features/creation/galerie.dart';
 import 'package:brainet_app/features/creation/hashtags.dart';
@@ -155,7 +156,28 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-96261', '151-96296'): (c) => const LieuxScreen(etat: EtatLieux.erreur),
   ('151-96336', '151-96376'): (c) => const LieuxScreen(requete: 'Porto', etat: EtatLieux.choisi),
   ('151-96417', '151-96464'): (c) => const LieuxScreen(etat: EtatLieux.autorisee),
+  // 67 — Inviter des collaborateurs.
+  ('151-96576', '151-96672'): (c) => _collab(c),
+  ('151-96769', '151-96864'): (c) => _collab(c, selection: ['leo', 'ines']),
+  ('151-96964', '151-96997'): (c) => _collab(c, requete: 'sophie.porto', etat: EtatCollaborateurs.sansResultat),
+  ('151-97031', '151-97129'): (c) => _collab(c, etat: EtatCollaborateurs.nonEligible),
+  ('151-98332', '151-98430'): (c) => _collab(c, selection: ['leo', 'ines'], etat: EtatCollaborateurs.limite),
+  ('151-98529', '151-98596'): (c) => _collab(c, selection: ['leo'], etat: EtatCollaborateurs.attente),
+  ('151-98668', '151-98735'): (c) => _collab(c, selection: ['leo'], etat: EtatCollaborateurs.acceptee),
+  ('151-98803', '151-98870'): (c) => _collab(c, selection: ['leo'], etat: EtatCollaborateurs.refusee),
+  ('151-98942', '151-99110'): (c) => _collab(c, requete: 'Léo', clavier: true),
+  ('151-99279', '151-99311'): (c) => _collab(c, etat: EtatCollaborateurs.chargement),
+  ('151-99360', '151-99395'): (c) => _collab(c, etat: EtatCollaborateurs.echec),
 };
+
+CollaborateursScreen _collab(bool c, {List<String> selection = const [], String requete = '', EtatCollaborateurs etat = EtatCollaborateurs.pret, bool clavier = false}) => CollaborateursScreen(
+      recents: _recents(c).take(2).toList(),
+      selection: selection,
+      requete: requete,
+      etat: etat,
+      photo: _f('collab_photo', c),
+      clavier: clavier ? Image(image: _f('clavier', c), width: 390, height: 291) : null,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

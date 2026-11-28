@@ -11,6 +11,7 @@ import '../../ui/widgets.dart' show showError;
 import 'creation_screen.dart';
 import '../profil/personnes.dart' show PersonneVue;
 import 'galerie.dart' show NoticeCreation;
+import 'collaborateurs.dart';
 import 'hashtags.dart';
 import 'lieux.dart';
 import 'mentions.dart';
@@ -118,6 +119,13 @@ class _LegendeScreenState extends State<LegendeScreen> {
     if (mounted) setState(() => lieu = l);
   }
 
+  List<PersonneVue> collaborateurs = const [];
+
+  Future<void> _collaborateurs() async {
+    final l = await Navigator.of(context).push<List<PersonneVue>>(MaterialPageRoute(builder: (_) => Scaffold(body: CollaborateursScreen(selection: [for (final p in collaborateurs) p.id], recents: collaborateurs))));
+    if (mounted && l != null) setState(() => collaborateurs = l);
+  }
+
   bool get _clavier => widget.clavier != null || focus.hasFocus;
 
   @override
@@ -133,7 +141,7 @@ class _LegendeScreenState extends State<LegendeScreen> {
       LigneOption(icone: BrainetIcons.arobase, libelle: 'Mentionner une personne', precision: mention ?? widget.mention, onTap: _mentionner),
       LigneOption(icone: BrainetIcons.diese, libelle: 'Ajouter des hashtags', onTap: _hashtags),
       LigneOption(icone: BrainetIcons.repere, libelle: 'Ajouter une localisation', precision: lieu?.nom, onTap: _lieu),
-      const LigneOption(icone: BrainetIcons.personnes, libelle: 'Inviter des collaborateurs'),
+      LigneOption(icone: BrainetIcons.personnes, libelle: 'Inviter des collaborateurs', precision: collaborateurs.isEmpty ? null : collaborateurs.map((p) => '@${p.pseudo}').join(' '), onTap: _collaborateurs),
       const LigneOption(icone: BrainetIcons.etincelles, libelle: 'Assistance IA'),
       LigneOption(
         icone: BrainetIcons.reglagesHorizontaux,

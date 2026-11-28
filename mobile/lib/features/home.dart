@@ -3,6 +3,7 @@ import '../core/api.dart';
 import '../core/session.dart';
 import '../ui/social_kit.dart';
 import 'auth/auth_common.dart' show ouvrirDocument;
+import 'explorer/explorer_screen.dart';
 import 'fil/fil_screen.dart';
 import 'fil/commentaires.dart';
 import 'fil/detail.dart';
@@ -73,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
             ),
-          1 => const SafeArea(bottom: false, child: ExploreScreen()),
+          1 => const ExplorerScreen(),
           2 => const SafeArea(bottom: false, child: ReelsScreen()),
           3 => const SafeArea(bottom: false, child: MessagesScreen()),
           _ => ProfilScreen(

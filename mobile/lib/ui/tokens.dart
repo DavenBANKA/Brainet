@@ -262,6 +262,9 @@ abstract final class BrainetText {
   static final initiales10 = _s(10, 600, height: 1.4);
   /// 16 — Regular : « + » du badge d'ajout de Moment
   static final plus16 = _s(16, 400);
+  /// Explorer (03B) : 14 et 12 Regular, interligne auto.
+  static final regular14 = _s(14, 400);
+  static final regular12 = _s(12, 400);
   /// 12 — Regular : sous-titre, compteur de carrousel (16,8)
   static final petit12 = _s(12, 400, height: 1.4);
 }

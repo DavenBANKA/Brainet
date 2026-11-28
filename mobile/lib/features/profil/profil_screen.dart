@@ -39,10 +39,12 @@ class ProfilVue {
   final bool badge, momentActif, restreint;
 }
 
-enum FormatTuile { photo, carrousel, video, memo }
+enum FormatTuile { photo, carrousel, video, memo, combine }
 
 class TuileVue {
-  const TuileVue({required this.id, this.image, this.format = FormatTuile.photo, this.extrait = '', this.auteur = ''});
+  const TuileVue({required this.id, this.image, this.format = FormatTuile.photo, this.extrait = '', this.auteur = '', this.haute = false});
+  /// Tuile double hauteur (grille Explorer).
+  final bool haute;
   final String id;
   final ImageProvider? image;
   final FormatTuile format;

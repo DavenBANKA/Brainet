@@ -347,6 +347,18 @@ abstract final class BrainetIcons {
     'M22 8.82a15 15 0 0 0-11.288-3.764',
     'm2 2 20 20',
   ]);
+  /// lucide « circle-x »
+  static const cercleCroix = BrainetIconData([
+    'M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0',
+    'm15 9-6 6',
+    'm9 9 6 6',
+  ]);
+  /// lucide « history »
+  static const historique = BrainetIconData([
+    'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8',
+    'M3 3v5h5',
+    'M12 7v5l4 2',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

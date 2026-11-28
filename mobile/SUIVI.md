@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 04 Reels terminée → suivante : 03B Explorer
+- **Page en cours :** 03B Explorer
 - **Dernière CI verte :** 45743278497 (26/11/2026)
-- **Prochaine action :** 03B : recenser les cadres, ajouter la page à la CI, puis section par section
+- **Prochaine action :** 03B : lire la CI des sections 26-27, puis 28 Personnes
 
 ## Pages
 
@@ -18,10 +18,26 @@
 | 08A Profil & activité | 300 | ✅ terminée | 26/11/2026 | 295/300 < 1 % ; 3 références Figma défectueuses (90.4 ×2, 95.5 clair) ; 93.6 à 1,0-1,1 % |
 | 05 Messages, groupes & communautés | 400 | ✅ terminée | 26/11/2026 | 400/400 < 1 % (moyenne 0,30 %) ; dialogues 358 px du Figma masqués |
 | 04 Reels | 130 | ✅ terminée | 26/11/2026 | 130/130 < 1 % ; panneaux 33-35 hors cadre dans le Figma (zone masquée) |
-| 03B Explorer | 66 | à faire | | |
+| 03B Explorer | 66 | en cours (26-27) | | |
 | 07A Création | 346 | à faire | | |
 | 07B Combiné | 234 | à faire | | |
 | 08B Paramètres | 586 | à faire | | |
+
+## 03B Explorer — avancement par section
+
+Code : `lib/features/explorer/explorer_screen.dart`. Captures : `test/figma/explorer_figma_test.dart` (paires sombre ↔ clair).
+Médias des tuiles et clavier découpés dans les références (`tool/figma/extraire_tuiles_explorer.py`, badges opaques). Masques : tuiles « Photo » cassées (26, 27, 31A, 31C). Références recomposées : 31B (navigation placée en haut dans le Figma).
+
+| Section | Cadres | État |
+|---|---|---|
+| 26 Explorer, recherche active (4) | 8 | codé, CI à lire |
+| 27 Recherche — Publications (5) | 10 | codé, CI à lire |
+| 28 Recherche — Personnes (3) | 6 | [ ] |
+| 29 Recherche — Communautés (5) | 10 | [ ] |
+| 30 Recherche sans résultat (4) | 8 | [ ] |
+| 31A Profil depuis la recherche (5) | 10 | [ ] |
+| 31B Publication depuis la recherche (4) | 8 | [ ] |
+| 31C Retour aux résultats (3) | 6 | [ ] |
 
 ## 05 Messages — avancement par section
 
@@ -534,6 +550,8 @@ Méthode 08A :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 28/11/2026 — 03B : 66 cadres recensés, page ajoutée à la CI ; sections 26 (découverte, recherche active, historique) et 27 (Publications : grille, squelette, suite, erreur, fin).
 
 - 26/11/2026 — 08A terminée : sections 95 (accès Paramètres) et 96 (activité, 54/54 du premier coup, données générées depuis le Figma).
 

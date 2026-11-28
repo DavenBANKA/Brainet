@@ -36,11 +36,14 @@ class _Symbole extends CustomPainter {
 
 /// En-tête du Combiné : bouton gauche (86 × 44, icône 22 à [decalage]), titre centré, action.
 class EnTeteCombine extends StatelessWidget {
-  const EnTeteCombine(this.titre, {super.key, this.retour = false, this.decalage = 32, this.action, this.onFermer, this.onAction});
+  const EnTeteCombine(this.titre, {super.key, this.retour = false, this.decalage = 32, this.gauche, this.action, this.actionActive = true, this.onFermer, this.onAction});
   final String titre;
   final bool retour;
   final double decalage;
+  /// Libellé à la place de l'icône (« Fermer », « Annuler »), 12 Regular centré.
+  final String? gauche;
   final String? action;
+  final bool actionActive;
   final VoidCallback? onFermer, onAction;
   @override
   Widget build(BuildContext context) {
@@ -57,17 +60,23 @@ class EnTeteCombine extends StatelessWidget {
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
       child: Row(children: [
         zone(
-          Padding(
+          gauche != null
+              ? Center(child: Text(gauche!, style: BrainetText.regular12.copyWith(color: c.texte)))
+              : Padding(
             padding: EdgeInsets.only(left: decalage),
             child: Align(alignment: Alignment.centerLeft, child: BrainetIcon(retour ? BrainetIcons.retour : BrainetIcons.fermer, taille: 22, couleur: c.texte)),
           ),
-          retour ? 'Retour' : 'Fermer',
+          gauche ?? (retour ? 'Retour' : 'Fermer'),
           onFermer ?? () => Navigator.maybePop(context),
         ),
         const SizedBox(width: 4),
         Expanded(child: Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, maxLines: 1, style: BrainetText.semi15.copyWith(color: c.texte)))),
         const SizedBox(width: 4),
-        zone(action == null ? null : Center(child: Text(action!, style: BrainetText.semi13.copyWith(color: c.texte))), action ?? '', onAction),
+        zone(
+          action == null ? null : Opacity(opacity: actionActive ? 1 : 0.35, child: Center(child: Text(action!, style: BrainetText.semi13.copyWith(color: c.texte)))),
+          action ?? '',
+          actionActive ? onAction : null,
+        ),
       ]),
     );
   }
@@ -336,15 +345,19 @@ class ChoixPartieScreen extends StatelessWidget {
 
 /// Carte d'une partie ajoutée : numéro centré, miniature 48 × 60, trois lignes, menu.
 class CartePartie extends StatelessWidget {
-  const CartePartie(this.numero, this.partie, {super.key, this.onMenu});
+  const CartePartie(this.numero, this.partie, {super.key, this.hauteur = 84, this.icone = BrainetIcons.options, this.onMenu});
   final int numero;
   final PartieVue partie;
+  /// Hauteur fixe (84) ou selon le texte (null).
+  final double? hauteur;
+  /// Menu (options) ou poignée de réorganisation.
+  final BrainetIconData icone;
   final VoidCallback? onMenu;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     return Container(
-      height: 84,
+      height: hauteur,
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
       foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
@@ -358,24 +371,23 @@ class CartePartie extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: SizedBox(width: 48, height: 60, child: partie.miniature == null ? ColoredBox(color: c.fond) : Image(image: partie.miniature!, fit: BoxFit.cover)),
-        ),
-        const SizedBox(width: 12),
+        if (partie.miniature != null) ...[
+          ClipRRect(borderRadius: BorderRadius.circular(4), child: Image(image: partie.miniature!, width: 48, height: 60, fit: BoxFit.cover)),
+          const SizedBox(width: 12),
+        ],
         Expanded(
           child: Text('Partie $numero · ${partie.type}\n${partie.titre}\n${partie.nature}${partie.duree == null ? '' : ' · ${partie.duree}'}',
-              maxLines: 3, overflow: TextOverflow.ellipsis, style: BrainetText.regular13h189.copyWith(color: c.texte)),
+              maxLines: hauteur == null ? null : 3, overflow: hauteur == null ? null : TextOverflow.ellipsis, style: BrainetText.regular13h189.copyWith(color: c.texte)),
         ),
         const SizedBox(width: 12),
         Semantics(
           button: true,
-          label: 'Options de la partie $numero',
+          label: icone == BrainetIcons.options ? 'Options de la partie $numero' : 'Réorganiser la partie $numero',
           excludeSemantics: true,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onMenu,
-            child: SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.options, taille: 20, couleur: c.texte))),
+            child: SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(icone, taille: 20, couleur: c.texte))),
           ),
         ),
       ]),

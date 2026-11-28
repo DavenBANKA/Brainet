@@ -437,6 +437,21 @@ abstract final class BrainetIcons {
     'M9 14 4 9l5-5',
     'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11',
   ]);
+  /// lucide « arrow-up »
+  static const flecheHaut = BrainetIconData([
+    'm5 12 7-7 7 7',
+    'M12 19V5',
+  ]);
+  /// lucide « arrow-down »
+  static const flecheBas = BrainetIconData([
+    'M12 5v14',
+    'm19 12-7 7-7-7',
+  ]);
+  /// lucide « circle-minus »
+  static const cercleMoins = BrainetIconData([
+    'M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0',
+    'M8 12h8',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

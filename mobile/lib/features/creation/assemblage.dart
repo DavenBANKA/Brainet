@@ -1,0 +1,243 @@
+// 07B — section 79 : assemblage du Combiné (liste ordonnée des parties).
+import 'package:flutter/material.dart';
+
+import '../../ui/icons.dart';
+import '../../ui/tokens.dart';
+import 'combine.dart';
+import 'partie_post.dart';
+
+enum EtatAssemblage { normal, unePartie, limite, sauvegarde, sauvegardee, echec, menu, quitter, modification }
+
+/// Partie dans la liste organisable : carte (marge 16, fond) + poignée 76 × 76.
+class LignePartie extends StatelessWidget {
+  const LignePartie(this.numero, this.partie, {super.key, this.onMenu});
+  final int numero;
+  final PartieVue partie;
+  final VoidCallback? onMenu;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Row(children: [
+      Expanded(
+        child: Container(
+          color: c.fond,
+          padding: const EdgeInsets.all(16),
+          child: CartePartie(numero, partie, hauteur: null, onMenu: onMenu),
+        ),
+      ),
+      Semantics(
+        label: 'Réorganiser la partie $numero',
+        child: Container(
+          width: 76,
+          height: 76,
+          color: c.fond,
+          alignment: Alignment.center,
+          child: BrainetIcon(BrainetIcons.poignee, taille: 22, couleur: c.texte),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Panneau d'actions d'une partie (Modifier, Déplacer, Retirer).
+class MenuPartie extends StatelessWidget {
+  const MenuPartie({super.key, required this.numero, required this.partie, this.onModifier, this.onHaut, this.onBas, this.onRetirer});
+  final int numero;
+  final PartieVue partie;
+  final VoidCallback? onModifier, onHaut, onBas, onRetirer;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    Widget option(String libelle, BrainetIconData icone, VoidCallback? onTap, {bool danger = false}) => Semantics(
+          button: true,
+          label: libelle,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Container(
+              height: 48,
+              foregroundDecoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
+              child: Row(children: [
+                Expanded(child: Text(libelle, style: BrainetText.semi15.copyWith(color: danger ? c.erreur : c.texte))),
+                const SizedBox(width: 12),
+                BrainetIcon(icone, taille: 22, couleur: danger ? c.erreur : c.texte),
+              ]),
+            ),
+          ),
+        );
+    final items = <Widget>[
+      Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: c.texteSecondaire, borderRadius: BorderRadius.circular(2)))),
+      SizedBox(height: 25, child: Text('Partie $numero · ${partie.type}', style: BrainetText.semi15.copyWith(fontSize: 17, height: 1.45, color: c.texte))),
+      Text(partie.titre, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+      option('Modifier', BrainetIcons.crayonSimple, onModifier),
+      option('Déplacer vers le haut', BrainetIcons.flecheHaut, onHaut),
+      option('Déplacer vers le bas', BrainetIcons.flecheBas, onBas),
+      option('Retirer', BrainetIcons.cercleMoins, onRetirer, danger: true),
+    ];
+    return Container(
+      decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.bordure))),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 34),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (i, w) in items.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
+      ]),
+    );
+  }
+}
+
+/// Dialogue « Quitter la création du Combiné ? ».
+class DialogueQuitterCombine extends StatelessWidget {
+  const DialogueQuitterCombine({super.key, this.onContinuer, this.onBrouillon, this.onAbandonner});
+  final VoidCallback? onContinuer, onBrouillon, onAbandonner;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    Widget bouton(String libelle, VoidCallback? onTap, {bool principal = false, bool danger = false}) => Semantics(
+          button: true,
+          label: libelle,
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: principal ? c.actionFond : c.surface,
+                border: Border.all(color: principal ? c.actionFond : c.bordure),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(libelle, style: BrainetText.semi15.copyWith(color: principal ? c.actionTexte : (danger ? c.erreur : c.texte))),
+            ),
+          ),
+        );
+    final items = <Widget>[
+      Text('Quitter la création du Combiné ?', style: BrainetText.titre20.copyWith(color: c.texte)),
+      Text('Votre Combiné n’a pas été publié. Gardez-le comme brouillon ou abandonnez cette création.', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+      bouton('Continuer à modifier', onContinuer, principal: true),
+      bouton('Enregistrer comme brouillon', onBrouillon),
+      bouton('Abandonner', onAbandonner, danger: true),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+      foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (i, w) in items.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
+      ]),
+    );
+  }
+}
+
+/// 79 — Assemblage : vue 01 (cartes à poignée intégrée) ou liste organisable.
+class AssemblageScreen extends StatelessWidget {
+  const AssemblageScreen({
+    super.key,
+    required this.parties,
+    this.premiere = false,
+    this.etat = EtatAssemblage.normal,
+    this.total,
+    this.menu,
+    this.onAjouter,
+    this.onCouverture,
+    this.onSuivant,
+    this.onFermer,
+    this.onReessayer,
+    this.onMenu,
+  });
+  /// Parties affichées, avec leur numéro dans le Combiné.
+  final List<(int, PartieVue)> parties;
+  final bool premiere;
+  final EtatAssemblage etat;
+  /// Nombre total de parties (par défaut, celles affichées).
+  final int? total;
+  /// Numéro de la partie dont le menu est ouvert.
+  final int? menu;
+  final VoidCallback? onAjouter, onCouverture, onSuivant, onFermer, onReessayer;
+  final ValueChanged<int>? onMenu;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final n = total ?? parties.length;
+    final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final titre = n <= 1 ? '$n partie ajoutée' : '$n parties ajoutées';
+    final modification = etat == EtatAssemblage.modification;
+    final corps = premiere
+        ? <Widget>[
+            Text('Brouillon · Sauvegarde automatique', style: BrainetText.apercu12.copyWith(color: c.texteSecondaire)),
+            Text(titre, style: BrainetText.titre26.copyWith(color: c.texte)),
+            Column(children: [
+              for (final (i, (k, p)) in parties.indexed) ...[if (i > 0) const SizedBox(height: 8), CartePartie(k, p, icone: BrainetIcons.poignee)],
+            ]),
+            Container(
+              height: 43,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+              child: Row(children: [
+                BrainetIcon(BrainetIcons.coche, taille: 16, couleur: c.texte),
+                const SizedBox(width: 8),
+                Text('Brouillon enregistré', style: BrainetText.regular13h189.copyWith(color: c.texte)),
+              ]),
+            ),
+          ]
+        : <Widget>[
+            Text(modification ? 'Modifications non enregistrées' : 'Brouillon sur cet appareil', style: secondaire),
+            SizedBox(
+              height: 24,
+              child: Row(children: [
+                const SymboleCombine(),
+                const SizedBox(width: 8),
+                Text('Combiné · $n parties', style: secondaire),
+              ]),
+            ),
+            Text(titre, style: BrainetText.titre26.copyWith(height: 1.45, color: c.texte)),
+            ...switch (etat) {
+              EtatAssemblage.unePartie => [const AvisPartie('Ajoutez au moins une autre partie pour créer un Combiné.', icone: BrainetIcons.coche)],
+              EtatAssemblage.limite => [const AvisPartie('Limite de parties atteinte. Modifiez ou retirez une partie pour continuer.', icone: BrainetIcons.coche)],
+              EtatAssemblage.sauvegarde => [const AvisPartie('Sauvegarde du brouillon en cours…')],
+              EtatAssemblage.sauvegardee => [const AvisPartie('Brouillon sauvegardé sur cet appareil.', icone: BrainetIcons.coche)],
+              EtatAssemblage.echec => [
+                  const AvisPartie('La sauvegarde a échoué. Les parties et leurs textes sont conservés ici.', erreur: true),
+                  BoutonCombine('Réessayer', onTap: onReessayer),
+                ],
+              EtatAssemblage.modification => [
+                  AvisPartie('Vérifiez les $n parties avant de publier la mise à jour du Combiné complet. La version publiée reste inchangée.', icone: BrainetIcons.coche),
+                ],
+              _ => <Widget>[],
+            },
+            Column(children: [
+              for (final (i, (k, p)) in parties.indexed) ...[if (i > 0) const SizedBox(height: 4), LignePartie(k, p, onMenu: () => onMenu?.call(k))],
+            ]),
+          ];
+    final page = SafeArea(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        EnTeteCombine(
+          modification ? 'Modifier le Combiné' : 'Votre Combiné',
+          gauche: premiere ? null : (modification ? 'Annuler' : 'Fermer'),
+          action: modification ? 'Vérifier' : 'Suivant',
+          actionActive: etat != EtatAssemblage.unePartie,
+          onFermer: onFermer,
+          onAction: onSuivant,
+        ),
+        Expanded(
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
+            for (final (i, w) in corps.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
+          ]),
+        ),
+        PiedCombine([
+          BoutonCombine(premiere ? 'Ajouter une partie' : 'Ajouter la partie', principal: true, actif: etat != EtatAssemblage.limite, onTap: onAjouter),
+          BoutonCombine(modification ? 'Vérifier toutes les parties' : 'Définir la couverture', actif: etat != EtatAssemblage.unePartie, onTap: modification ? onSuivant : onCouverture),
+        ]),
+      ]),
+    );
+    final ouvert = menu == null ? null : parties.where((e) => e.$1 == menu).firstOrNull;
+    return Stack(children: [
+      Positioned.fill(child: page),
+      if (ouvert != null) Positioned(left: 0, right: 0, bottom: 0, child: MenuPartie(numero: ouvert.$1, partie: ouvert.$2)),
+      if (etat == EtatAssemblage.quitter) ...[
+        Positioned.fill(child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.6))),
+        Positioned(left: 28, right: 28, bottom: 8.5, child: DialogueQuitterCombine(onContinuer: () => Navigator.maybePop(context))),
+      ],
+    ]);
+  }
+}

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/creation/assemblage.dart';
 import 'package:brainet_app/features/creation/combine.dart';
 import 'package:brainet_app/features/creation/partie_memo.dart';
 import 'package:brainet_app/features/creation/partie_post.dart';
@@ -40,6 +41,18 @@ const _court = 'Partir tôt, suivre les pavés et s’arrêter là où la lumiè
 const _long = '$_court\n\nÀ Porto, les ruelles se découvrent au rythme des pas. Une façade d’azulejos, du linge aux fenêtres, un café qui ouvre : chaque détour invite à regarder autrement.\n\nJe range parfois l’appareil pour écouter la ville. Les voix montent des balcons, les pavés gardent la fraîcheur du matin. Rien ne presse.\n\nÀ l’atelier, Inès me montre ses gestes. Je retiens cette attention aux détails, ce plaisir de faire sans se dépêcher. La lumière change et nous restons encore un peu.\n\nCe que je rapporte tient en quelques images et quelques mots : ralentir, observer, puis laisser une place à l’imprévu.';
 
 PartieVue _ruelles(bool c, String image) => PartieVue(type: 'Post', titre: 'La lumière des ruelles', nature: 'Vidéo', duree: '00:24', miniature: _f(image, c));
+
+const _memo2 = PartieVue(type: 'Mémo', titre: 'Prendre le temps', nature: 'Partir tôt, suivre les pavés…');
+const _memo5 = PartieVue(type: 'Mémo', titre: 'Ce que je garde', nature: 'Ralentir et regarder autrement.');
+
+List<(int, PartieVue)> _six(bool c) => [
+      (1, PartieVue(type: 'Post', titre: 'Lumière des ruelles', nature: 'Photo', duree: 'Avec légende', miniature: _f('mini_ruelles', c))),
+      (2, _memo2),
+      (3, PartieVue(type: 'Post', titre: 'Une pause à l’atelier', nature: 'Vidéo', duree: '00:24', miniature: _f('mini_atelier', c))),
+      (4, PartieVue(type: 'Post', titre: 'Ribeira en mouvement', nature: 'Vidéo', duree: '00:18', miniature: _f('mini_ribeira', c))),
+      (5, _memo5),
+      (6, PartieVue(type: 'Post', titre: 'La ville une dernière fois', nature: 'Carrousel', duree: '3 médias', miniature: _f('mini_ruelles', c))),
+    ];
 
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 74 — Introduction.
@@ -91,6 +104,24 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('192-45074', '192-45340'): (c) => PartieAjouteeScreen(numero: 3, partie: _ruelles(c, 'ruelle_carte3'), etat: EtatAjout.sauvegarde),
   ('192-45118', '192-45384'): (c) => PartieAjouteeScreen(numero: 3, partie: _ruelles(c, 'ruelle_carte3')),
   ('192-45162', '192-45428'): (c) => PartieAjouteeScreen(numero: 3, partie: _ruelles(c, 'ruelle_carte3'), etat: EtatAjout.echec),
+  // 79 — Assemblage.
+  ('192-38140', '192-38195'): (c) => AssemblageScreen(premiere: true, parties: [
+        (1, PartieVue(type: 'Post', titre: 'La lumière des ruelles', nature: 'Photo', duree: 'Avec légende', miniature: _f('v1_ruelles', c))),
+        (2, _memo2),
+        (3, PartieVue(type: 'Post', titre: 'Une pause à l’atelier', nature: 'Vidéo', duree: '00:24', miniature: _f('v1_atelier', c))),
+      ]),
+  ('283-162407', '289-74153'): (c) => AssemblageScreen(parties: _six(c).take(2).toList()),
+  ('283-162509', '289-74096'): (c) => AssemblageScreen(parties: _six(c).take(1).toList(), etat: EtatAssemblage.unePartie),
+  ('283-162581', '289-73955'): (c) => AssemblageScreen(parties: _six(c)),
+  ('283-162815', '289-73848'): (c) => AssemblageScreen(parties: [for (final p in _six(c)) if (p.$2.type == 'Post') p]),
+  ('283-162983', '289-73779'): (c) => AssemblageScreen(parties: [for (final p in _six(c)) if (p.$2.type == 'Mémo') p]),
+  ('283-163085', '289-73634'): (c) => AssemblageScreen(parties: _six(c), etat: EtatAssemblage.limite),
+  ('283-163322', '289-73542'): (c) => AssemblageScreen(parties: _six(c).take(3).toList(), etat: EtatAssemblage.sauvegarde),
+  ('283-163460', '289-73450'): (c) => AssemblageScreen(parties: _six(c).take(3).toList(), etat: EtatAssemblage.sauvegardee),
+  ('283-163598', '289-73356'): (c) => AssemblageScreen(parties: _six(c).take(3).toList(), etat: EtatAssemblage.echec),
+  ('283-163739', '289-73246'): (c) => AssemblageScreen(parties: _six(c).take(3).toList(), menu: 2),
+  ('283-163892', '289-73146'): (c) => AssemblageScreen(parties: _six(c).take(3).toList(), etat: EtatAssemblage.quitter),
+  ('283-164039', '289-72995'): (c) => AssemblageScreen(parties: _six(c), etat: EtatAssemblage.modification),
 };
 
 void main() {

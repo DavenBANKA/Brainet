@@ -127,7 +127,7 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
     final c = BrainetColors.of(context);
     final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
     Widget compteur(int v, String l) => Expanded(
-          child: Column(children: [
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(milliers(v), maxLines: 1, style: BrainetText.compteur18.copyWith(color: c.texte)),
             const SizedBox(height: 4),
             Text(l, maxLines: 1, style: BrainetText.legende10.copyWith(color: c.texteSecondaire)),
@@ -164,7 +164,7 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
             SizedBox(
               height: 20,
               child: Row(children: [
-                Flexible(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14.copyWith(height: 20 / 14, color: c.texte))),
+                Expanded(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14.copyWith(height: 20 / 14, color: c.texte))),
                 if (p.badge) ...[
                   const SizedBox(width: 6),
                   const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(14, 14)))),

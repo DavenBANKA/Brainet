@@ -420,6 +420,7 @@ class ChampRecherche extends StatelessWidget {
             style: style,
             decoration: InputDecoration(
               isCollapsed: true,
+              contentPadding: EdgeInsets.zero,
               filled: false,
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
@@ -838,7 +839,8 @@ class LigneResultatPersonne extends StatelessWidget {
                     SizedBox(
                       height: 20,
                       child: Row(children: [
-                        Flexible(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14.copyWith(height: 20 / 14, color: c.texte))),
+                        // Badge calé à droite de la zone d'identité (Figma).
+                        Expanded(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14.copyWith(height: 20 / 14, color: c.texte))),
                         if (p.officiel) ...[
                           const SizedBox(width: 6),
                           const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(14, 14)))),

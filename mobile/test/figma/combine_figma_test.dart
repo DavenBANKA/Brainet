@@ -54,6 +54,9 @@ List<(int, PartieVue)> _six(bool c) => [
       (6, PartieVue(type: 'Post', titre: 'La ville une dernière fois', nature: 'Carrousel', duree: '3 médias', miniature: _f('mini_ruelles', c))),
     ];
 
+const _reveil = 'La lumière des ruelles de Porto, juste avant que la ville se réveille. @ines.cree #Porto';
+const _memo148 = 'Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire : ne pas en avoir. Prendre le temps de regarder, vraiment.';
+
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 74 — Introduction.
   ('192-37651', '192-45689'): (c) => IntroCombineScreen(parties: _intro(c)),
@@ -122,6 +125,26 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('283-163739', '289-73246'): (c) => AssemblageScreen(parties: _six(c).take(3).toList(), menu: 2),
   ('283-163892', '289-73146'): (c) => AssemblageScreen(parties: _six(c).take(3).toList(), etat: EtatAssemblage.quitter),
   ('283-164039', '289-72995'): (c) => AssemblageScreen(parties: _six(c), etat: EtatAssemblage.modification),
+  // 80 — Modifier une partie.
+  ('192-38255', '192-38313'): (c) => PartiePostScreen(premiere: true, modification: 2, image: _f('m80_v1', c), hauteurMedia: 100, indication: '1 / 3', legende: 'Une pause à l’atelier avec @ines.cree. #Porto'),
+  ('283-164281', '289-72947'): (c) => PartiePostScreen(modification: 1, image: _f('m80_200', c), legende: _reveil),
+  ('283-164326', '289-72895'): (c) => const PartieMemoScreen(modification: true, titre: 'Prendre le temps', texte: _memo148, hauteurTexte: 152),
+  ('283-164376', '289-72778'): (c) => PartiePostScreen(modification: 1, image: _f('m80_100', c), hauteurMedia: 100, hauteurChamp: 92, legende: _reveil, clavier: Image(image: _f('clavier80', c), width: 390, height: 270)),
+  ('283-164490', '289-72726'): (c) => PartiePostScreen(modification: 1, image: _f('m80_200', c), legende: _reveil, etat: EtatPartie.enregistrement),
+  ('283-164538', '289-72642'): (c) => AssemblageScreen(etat: EtatAssemblage.misAJour, misAJour: 1, total: 3, parties: [
+        (1, PartieVue(type: 'Post', titre: 'Lumière des ruelles', nature: 'Photo', duree: 'Légende modifiée', miniature: _f('maj_1', c))),
+        (2, _memo2),
+        (3, PartieVue(type: 'Post', titre: 'Une pause à l’atelier', nature: 'Vidéo', duree: '00:24', miniature: _f('maj_3', c))),
+      ]),
+  ('283-164668', '289-72590'): (c) => PartiePostScreen(modification: 1, image: _f('m80_200', c), legende: _reveil, etat: EtatPartie.erreur),
+  ('283-164717', '289-72531'): (c) => PartiePostScreen(modification: 1, image: _f('m80_200', c), legende: _reveil, abandon: true),
+  ('283-164775', '289-72439'): (c) => PartiePostScreen(modification: 6, nature: 'Carrousel', image: _f('m80_carrousel', c), hauteurMedia: 148, indication: '1 / 3', legende: _reveil, carrousel: [
+        MediaCarrousel(_f('m80_cmini', c), 'La ruelle au petit matin.'),
+        MediaCarrousel(_f('m80_cmini', c), 'La lumière sur les façades.'),
+        MediaCarrousel(_f('m80_cmini', c), 'Une dernière pause à l’atelier.'),
+      ]),
+  ('283-164859', '289-72378'): (c) => PartiePostScreen(modification: 3, nature: 'Vidéo', image: _f('m80_video', c), indication: '00:08 / 00:24', legende: 'Une pause à l’atelier avec @ines.cree. #Porto',
+        vignettes: [_f('vign_0', c), _f('vign_1', c), _f('vign_2', c)]),
 };
 
 void main() {

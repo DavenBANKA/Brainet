@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
+import 'assemblage.dart' show DialogueCombine, voileDialogue;
 import 'combine.dart';
 
 /// Option à chevron ou à icône, filet bas. [compacte] : version de la vue 01
@@ -152,7 +153,7 @@ class AvisPartie extends StatelessWidget {
   }
 }
 
-enum EtatPartie { pret, preparation, erreur }
+enum EtatPartie { pret, preparation, erreur, enregistrement }
 
 /// Média d'un carrousel : miniature, ordre, poignée et légende individuelle.
 class MediaCarrousel {
@@ -161,37 +162,50 @@ class MediaCarrousel {
   final String legende, nature;
 }
 
-/// 76 — Édition de la partie Post.
+/// 76 — Édition de la partie Post ; 80 — modification d'une partie existante ([modification]).
 class PartiePostScreen extends StatefulWidget {
   const PartiePostScreen({
     super.key,
     this.premiere = false,
+    this.modification,
     this.nature = 'Photo',
     this.image,
     this.hauteurMedia = 200,
+    this.hauteurChamp,
     this.indication,
     this.legende = '',
     this.mentions = '@ines.cree · #Porto',
     this.lieu = 'Porto, Portugal',
     this.couverture,
+    this.vignettes = const [],
+    this.vignetteChoisie = 1,
     this.carrousel = const [],
     this.etat = EtatPartie.pret,
     this.clavier,
+    this.abandon = false,
     this.onAjouter,
   });
-  /// Vue 01 : média de 220, champ « Légende », options compactes.
+  /// Vue 01 : champ centré, options compactes espacées.
   final bool premiere;
+  /// Numéro de la partie modifiée (section 80) ; null pour une nouvelle partie.
+  final int? modification;
   /// « Photo », « Vidéo » ou « Carrousel · 3 médias ».
   final String nature;
   final ImageProvider? image;
   final double hauteurMedia;
+  final double? hauteurChamp;
   final String? indication;
   final String legende, mentions, lieu;
   /// Vidéo : « Image à 00:08 ».
   final String? couverture;
+  /// Images de la vidéo proposées comme couverture (00:00, 00:08, 00:16).
+  final List<ImageProvider> vignettes;
+  final int vignetteChoisie;
   final List<MediaCarrousel> carrousel;
   final EtatPartie etat;
   final Widget? clavier;
+  /// Dialogue « Abandonner les modifications ? » ouvert.
+  final bool abandon;
   final ValueChanged<String>? onAjouter;
   @override
   State<PartiePostScreen> createState() => _PartiePostScreenState();
@@ -210,63 +224,118 @@ class _PartiePostScreenState extends State<PartiePostScreen> {
     super.dispose();
   }
 
+  Widget _medias(BrainetColors c, bool modif) => Column(children: [
+        for (final (i, m) in widget.carrousel.indexed) ...[
+          if (i > 0) const SizedBox(height: 12),
+          SizedBox(
+            height: 68,
+            child: Row(children: [
+              ClipRRect(borderRadius: BorderRadius.circular(4), child: SizedBox(width: 64, height: 68, child: m.miniature == null ? null : Image(image: m.miniature!, fit: BoxFit.cover))),
+              const SizedBox(width: 12),
+              Expanded(child: Text('Média ${i + 1} · ${m.nature}', style: BrainetText.semi13h189.copyWith(color: c.texte))),
+              const SizedBox(width: 12),
+              Semantics(
+                label: 'Réorganiser le média ${i + 1}',
+                child: SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.poignee, taille: 22, couleur: c.texte))),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          ChampPartie(libelle: 'Légende individuelle', controleur: individuelles[i], hauteur: 60),
+          if (modif) ...[const SizedBox(height: 8), const OptionPartie('Retirer ce média', icone: BrainetIcons.cercleMoins)],
+        ],
+      ]);
+
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
     final p = widget.premiere;
+    final modif = widget.modification != null;
     final n = legende.text.characters.length;
+    final avis = switch (widget.etat) {
+      EtatPartie.preparation => const AvisPartie('Préparation du média en cours… La légende est conservée.'),
+      EtatPartie.enregistrement => const AvisPartie('Enregistrement de la partie en cours…'),
+      EtatPartie.erreur => AvisPartie(
+          modif ? 'La partie n’a pas pu être enregistrée. Votre texte et vos médias sont conservés.' : 'Le média n’a pas pu être préparé. Votre sélection et votre légende sont conservées.',
+          erreur: true),
+      EtatPartie.pret => null,
+    };
     final sociales = [
       OptionPartie(p ? 'Mention et hashtags' : 'Mentions et hashtags', precision: widget.mentions, compacte: p),
       OptionPartie('Localisation facultative', precision: widget.lieu, icone: BrainetIcons.repere, compacte: p),
       OptionPartie('Texte alternatif', precision: 'Décrire ce média', compacte: p),
     ];
+    final List<Widget> options;
+    if (p && modif) {
+      options = [
+        const OptionPartie('Recadrer', precision: 'Original', icone: BrainetIcons.recadrer, compacte: true),
+        const OptionPartie('Ordre du carrousel', precision: 'Ruelle, façade, atelier · 3 médias', compacte: true),
+        const OptionPartie('Retirer un média', icone: BrainetIcons.cercleMoins, compacte: true),
+        OptionPartie('Couverture vidéo', precision: widget.couverture ?? 'Image à 00:08', compacte: true),
+        OptionPartie('Mentions, hashtags et localisation', precision: '${widget.mentions} · ${widget.lieu}', compacte: true),
+      ];
+    } else {
+      options = [
+        if (modif && widget.nature == 'Photo') const OptionPartie('Recadrer', precision: 'Original', icone: BrainetIcons.recadrer),
+        if (widget.couverture != null) OptionPartie('Couverture de la partie Post', precision: widget.couverture),
+        if (widget.nature == 'Vidéo' && !modif) const OptionPartie('Son', precision: 'Son original activé', icone: BrainetIcons.volume),
+        if (widget.vignettes.isNotEmpty) ...[
+          const AvisPartie('Nouvelle couverture sélectionnée à 00:08. La vidéo est conservée.', icone: BrainetIcons.coche),
+          SizedBox(height: 22, child: Text('Couverture de la partie Post', style: BrainetText.semi15.copyWith(height: 1.45, color: c.texte))),
+          Row(children: [
+            for (final (i, v) in widget.vignettes.indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    height: 64,
+                    foregroundDecoration: BoxDecoration(
+                      border: Border.all(color: i == widget.vignetteChoisie ? c.texte : c.bordure, width: i == widget.vignetteChoisie ? 2 : 1),
+                    ),
+                    child: Image(image: v, fit: BoxFit.cover, width: double.infinity),
+                  ),
+                  const SizedBox(height: 4),
+                  Text('00:${(i * 8).toString().padLeft(2, '0')}', style: BrainetText.apercu12.copyWith(color: c.texteSecondaire)),
+                ]),
+              ),
+            ],
+          ]),
+        ],
+        if (modif && widget.carrousel.isNotEmpty) _medias(c, true),
+        if (p) ...sociales else Column(children: sociales),
+        if (!modif && widget.carrousel.isNotEmpty) _medias(c, false),
+      ];
+    }
     final corps = <Widget>[
-      if (!p) Text('Post · ${widget.nature}', style: secondaire),
-      ApercuPartie(widget.image, hauteur: p ? 220 : widget.hauteurMedia, indication: widget.indication),
-      if (widget.etat == EtatPartie.preparation) const AvisPartie('Préparation du média en cours… La légende est conservée.'),
-      if (widget.etat == EtatPartie.erreur) const AvisPartie('Le média n’a pas pu être préparé. Votre sélection et votre légende sont conservées.', erreur: true),
+      if (modif)
+        Text('Partie ${widget.modification} · Post · Modifications non enregistrées', style: secondaire)
+      else if (!p)
+        Text('Post · ${widget.nature}', style: secondaire),
+      if (modif && avis != null) avis,
+      ApercuPartie(widget.image, hauteur: p && !modif ? 220 : widget.hauteurMedia, indication: widget.indication),
+      if (!modif && avis != null) avis,
       ChampPartie(
-        libelle: p ? 'Légende' : 'Légende de cette partie · Facultative',
+        libelle: modif ? 'Légende de la partie' : (p ? 'Légende' : 'Légende de cette partie · Facultative'),
         controleur: legende,
         indication: 'Ajouter une légende à cette partie…',
-        hauteur: widget.clavier != null ? 72 : 92,
+        hauteur: widget.hauteurChamp ?? (widget.clavier != null ? 72 : 92),
         marge: p ? 16 : 12,
         centre: p,
         focus: widget.clavier != null,
         onChanged: (_) => setState(() {}),
       ),
-      SizedBox(height: 17, child: Text('$n caractères', style: BrainetText.apercu12.copyWith(color: c.texteSecondaire))),
-      if (widget.couverture != null) OptionPartie('Couverture de la partie Post', precision: widget.couverture),
-      if (widget.nature == 'Vidéo') const OptionPartie('Son', precision: 'Son original activé', icone: BrainetIcons.volume),
-      // Vue 01 : options espacées de 12 ; ensuite groupées sans écart.
-      if (p) ...sociales else Column(children: sociales),
-      if (widget.carrousel.isNotEmpty)
-        Column(children: [
-          for (final (i, m) in widget.carrousel.indexed) ...[
-            if (i > 0) const SizedBox(height: 12),
-            SizedBox(
-              height: 68,
-              child: Row(children: [
-                ClipRRect(borderRadius: BorderRadius.circular(4), child: SizedBox(width: 64, height: 68, child: m.miniature == null ? null : Image(image: m.miniature!, fit: BoxFit.cover))),
-                const SizedBox(width: 12),
-                Expanded(child: Text('Média ${i + 1} · ${m.nature}', style: BrainetText.semi13h189.copyWith(color: c.texte))),
-                const SizedBox(width: 12),
-                Semantics(
-                  label: 'Réorganiser le média ${i + 1}',
-                  child: SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.poignee, taille: 22, couleur: c.texte))),
-                ),
-              ]),
-            ),
-            const SizedBox(height: 8),
-            ChampPartie(libelle: 'Légende individuelle', controleur: individuelles[i], hauteur: 60),
-          ],
-        ]),
+      if (!(p && modif)) SizedBox(height: 17, child: Text('$n caractères', style: BrainetText.apercu12.copyWith(color: c.texteSecondaire))),
+      ...options,
     ];
-    return SafeArea(
+    final enregistrement = widget.etat == EtatPartie.enregistrement;
+    final page = SafeArea(
       bottom: widget.clavier == null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const EnTeteCombine('Partie Post', retour: true, decalage: 27),
+        if (modif)
+          EnTeteCombine('Modifier la partie', gauche: 'Annuler', tailleGauche: p ? 13 : 12, action: 'Enregistrer', actionActive: !enregistrement, onAction: () => widget.onAjouter?.call(legende.text))
+        else
+          const EnTeteCombine('Partie Post', retour: true, decalage: 27),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
             for (final (i, w) in corps.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
@@ -275,12 +344,27 @@ class _PartiePostScreenState extends State<PartiePostScreen> {
         PiedCombine([
           if (widget.etat == EtatPartie.erreur)
             const BoutonCombine('Réessayer', principal: true)
+          else if (modif)
+            BoutonCombine(enregistrement ? 'Enregistrement…' : 'Enregistrer', principal: true, actif: !enregistrement, onTap: () => widget.onAjouter?.call(legende.text))
           else
             BoutonCombine('Ajouter la partie', principal: true, actif: widget.etat == EtatPartie.pret, onTap: () => widget.onAjouter?.call(legende.text)),
         ]),
         ?widget.clavier,
       ]),
     );
+    if (!widget.abandon) return page;
+    return Stack(children: [
+      Positioned.fill(child: page),
+      ...voileDialogue(
+        DialogueCombine(
+          titre: 'Abandonner les modifications ?',
+          texte: 'Vos modifications non enregistrées seront perdues.',
+          brouillon: false,
+          onContinuer: () => Navigator.maybePop(context),
+        ),
+        haut: 499,
+      ),
+    ]);
   }
 }
 

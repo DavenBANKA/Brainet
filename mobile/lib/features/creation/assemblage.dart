@@ -6,7 +6,13 @@ import '../../ui/tokens.dart';
 import 'combine.dart';
 import 'partie_post.dart';
 
-enum EtatAssemblage { normal, unePartie, limite, sauvegarde, sauvegardee, echec, menu, quitter, modification }
+/// Voile et dialogue posé à [haut] (ordonnée Figma de la carte).
+List<Widget> voileDialogue(Widget dialogue, {required double haut}) => [
+      Positioned.fill(child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.6))),
+      Positioned(left: 28, right: 28, top: haut, child: dialogue),
+    ];
+
+enum EtatAssemblage { normal, misAJour, unePartie, limite, sauvegarde, sauvegardee, echec, menu, quitter, modification }
 
 /// Partie dans la liste organisable : carte (marge 16, fond) + poignée 76 × 76.
 class LignePartie extends StatelessWidget {
@@ -85,9 +91,20 @@ class MenuPartie extends StatelessWidget {
   }
 }
 
-/// Dialogue « Quitter la création du Combiné ? ».
-class DialogueQuitterCombine extends StatelessWidget {
-  const DialogueQuitterCombine({super.key, this.onContinuer, this.onBrouillon, this.onAbandonner});
+/// Dialogue de confirmation du Combiné (quitter la création, abandonner des modifications).
+class DialogueCombine extends StatelessWidget {
+  const DialogueCombine({
+    super.key,
+    this.titre = 'Quitter la création du Combiné ?',
+    this.texte = 'Votre Combiné n’a pas été publié. Gardez-le comme brouillon ou abandonnez cette création.',
+    this.brouillon = true,
+    this.onContinuer,
+    this.onBrouillon,
+    this.onAbandonner,
+  });
+  final String titre, texte;
+  /// Propose « Enregistrer comme brouillon ».
+  final bool brouillon;
   final VoidCallback? onContinuer, onBrouillon, onAbandonner;
   @override
   Widget build(BuildContext context) {
@@ -111,10 +128,10 @@ class DialogueQuitterCombine extends StatelessWidget {
           ),
         );
     final items = <Widget>[
-      Text('Quitter la création du Combiné ?', style: BrainetText.titre20.copyWith(color: c.texte)),
-      Text('Votre Combiné n’a pas été publié. Gardez-le comme brouillon ou abandonnez cette création.', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+      Text(titre, style: BrainetText.titre20.copyWith(color: c.texte)),
+      Text(texte, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
       bouton('Continuer à modifier', onContinuer, principal: true),
-      bouton('Enregistrer comme brouillon', onBrouillon),
+      if (brouillon) bouton('Enregistrer comme brouillon', onBrouillon),
       bouton('Abandonner', onAbandonner, danger: true),
     ];
     return Container(
@@ -137,6 +154,7 @@ class AssemblageScreen extends StatelessWidget {
     this.etat = EtatAssemblage.normal,
     this.total,
     this.menu,
+    this.misAJour,
     this.onAjouter,
     this.onCouverture,
     this.onSuivant,
@@ -152,6 +170,8 @@ class AssemblageScreen extends StatelessWidget {
   final int? total;
   /// Numéro de la partie dont le menu est ouvert.
   final int? menu;
+  /// Numéro de la partie mise à jour (avis « Partie N mise à jour. »).
+  final int? misAJour;
   final VoidCallback? onAjouter, onCouverture, onSuivant, onFermer, onReessayer;
   final ValueChanged<int>? onMenu;
 
@@ -182,7 +202,8 @@ class AssemblageScreen extends StatelessWidget {
           ]
         : <Widget>[
             Text(modification ? 'Modifications non enregistrées' : 'Brouillon sur cet appareil', style: secondaire),
-            SizedBox(
+            if (etat != EtatAssemblage.misAJour)
+              SizedBox(
               height: 24,
               child: Row(children: [
                 const SymboleCombine(),
@@ -200,14 +221,18 @@ class AssemblageScreen extends StatelessWidget {
                   const AvisPartie('La sauvegarde a échoué. Les parties et leurs textes sont conservés ici.', erreur: true),
                   BoutonCombine('Réessayer', onTap: onReessayer),
                 ],
+              EtatAssemblage.misAJour => [AvisPartie('Partie ${misAJour ?? 1} mise à jour.', icone: BrainetIcons.coche)],
               EtatAssemblage.modification => [
                   AvisPartie('Vérifiez les $n parties avant de publier la mise à jour du Combiné complet. La version publiée reste inchangée.', icone: BrainetIcons.coche),
                 ],
               _ => <Widget>[],
             },
-            Column(children: [
-              for (final (i, (k, p)) in parties.indexed) ...[if (i > 0) const SizedBox(height: 4), LignePartie(k, p, onMenu: () => onMenu?.call(k))],
-            ]),
+            if (etat == EtatAssemblage.misAJour)
+              for (final (k, p) in parties) LignePartie(k, p, onMenu: () => onMenu?.call(k))
+            else
+              Column(children: [
+                for (final (i, (k, p)) in parties.indexed) ...[if (i > 0) const SizedBox(height: 4), LignePartie(k, p, onMenu: () => onMenu?.call(k))],
+              ]),
           ];
     final page = SafeArea(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -234,10 +259,7 @@ class AssemblageScreen extends StatelessWidget {
     return Stack(children: [
       Positioned.fill(child: page),
       if (ouvert != null) Positioned(left: 0, right: 0, bottom: 0, child: MenuPartie(numero: ouvert.$1, partie: ouvert.$2)),
-      if (etat == EtatAssemblage.quitter) ...[
-        Positioned.fill(child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.6))),
-        Positioned(left: 28, right: 28, bottom: 8.5, child: DialogueQuitterCombine(onContinuer: () => Navigator.maybePop(context))),
-      ],
+      if (etat == EtatAssemblage.quitter) ...voileDialogue(const DialogueCombine(), haut: 515.5),
     ]);
   }
 }

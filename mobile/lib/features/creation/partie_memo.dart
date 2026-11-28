@@ -62,6 +62,7 @@ class PartieMemoScreen extends StatefulWidget {
   const PartieMemoScreen({
     super.key,
     this.premiere = false,
+    this.modification = false,
     this.numero = 2,
     this.titre = '',
     this.texte = '',
@@ -73,6 +74,8 @@ class PartieMemoScreen extends StatefulWidget {
   });
   /// Vue 01 : champs centrés (marge 16), options compactes espacées.
   final bool premiere;
+  /// Modification d'une partie existante (section 80) : en-tête « Modifier la partie », sans aperçu.
+  final bool modification;
   final int numero;
   final String titre, texte;
   /// Hauteur de la zone de saisie du texte.
@@ -109,7 +112,10 @@ class _PartieMemoScreenState extends State<PartieMemoScreen> {
       OptionPartie('Assistance IA', precision: 'Confirmation avant insertion', icone: BrainetIcons.etincelles, compacte: p),
     ];
     final corps = <Widget>[
-      Text(p ? 'Mémo · Brouillon automatique' : 'Mémo · Brouillon sur cet appareil', style: p ? compteur : secondaire),
+      Text(
+        widget.modification ? 'Partie ${widget.numero} · Mémo · Modifications non enregistrées' : (p ? 'Mémo · Brouillon automatique' : 'Mémo · Brouillon sur cet appareil'),
+        style: p ? compteur : secondaire,
+      ),
       ...switch (widget.avis) {
         AvisMemo.limite => [const AvisPartie('Limite de caractères atteinte. Raccourcissez le texte pour ajouter cette partie.', erreur: true)],
         AvisMemo.enregistre => [const AvisPartie('Brouillon enregistré sur cet appareil.', icone: BrainetIcons.coche)],
@@ -148,15 +154,20 @@ class _PartieMemoScreenState extends State<PartieMemoScreen> {
           ]),
         ),
       if (p) ...sociales else Column(children: sociales),
-      Text('Aperçu du Mémo', style: secondaire),
-      ApercuMemo(numero: widget.numero, titre: titre.text, texte: texte.text),
+      if (!widget.modification) ...[
+        Text('Aperçu du Mémo', style: secondaire),
+        ApercuMemo(numero: widget.numero, titre: titre.text, texte: texte.text),
+      ],
     ];
     final bloque = widget.avis == AvisMemo.limite;
     void ajouter() => widget.onAjouter?.call(titre.text, texte.text);
     return SafeArea(
       bottom: widget.clavier == null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCombine('Partie Mémo', retour: true, decalage: 27, action: 'Ajouter', onAction: bloque ? null : ajouter),
+        if (widget.modification)
+          EnTeteCombine('Modifier la partie', gauche: 'Annuler', action: 'Enregistrer', onAction: ajouter)
+        else
+          EnTeteCombine('Partie Mémo', retour: true, decalage: 27, action: 'Ajouter', onAction: bloque ? null : ajouter),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
             for (final (i, w) in corps.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
@@ -166,7 +177,7 @@ class _PartieMemoScreenState extends State<PartieMemoScreen> {
           if (widget.avis == AvisMemo.echec)
             const BoutonCombine('Réessayer', principal: true)
           else
-            BoutonCombine('Ajouter la partie', principal: true, actif: !bloque, onTap: ajouter),
+            BoutonCombine(widget.modification ? 'Enregistrer' : 'Ajouter la partie', principal: true, actif: !bloque, onTap: ajouter),
         ]),
         ?widget.clavier,
       ]),

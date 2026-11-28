@@ -36,12 +36,13 @@ class _Symbole extends CustomPainter {
 
 /// En-tête du Combiné : bouton gauche (86 × 44, icône 22 à [decalage]), titre centré, action.
 class EnTeteCombine extends StatelessWidget {
-  const EnTeteCombine(this.titre, {super.key, this.retour = false, this.decalage = 32, this.gauche, this.action, this.actionActive = true, this.onFermer, this.onAction});
+  const EnTeteCombine(this.titre, {super.key, this.retour = false, this.decalage = 32, this.gauche, this.tailleGauche = 12, this.action, this.actionActive = true, this.onFermer, this.onAction});
   final String titre;
   final bool retour;
   final double decalage;
   /// Libellé à la place de l'icône (« Fermer », « Annuler »), 12 Regular centré.
   final String? gauche;
+  final double tailleGauche;
   final String? action;
   final bool actionActive;
   final VoidCallback? onFermer, onAction;
@@ -61,7 +62,7 @@ class EnTeteCombine extends StatelessWidget {
       child: Row(children: [
         zone(
           gauche != null
-              ? Center(child: Text(gauche!, style: BrainetText.regular12.copyWith(color: c.texte)))
+              ? Center(child: Text(gauche!, style: (tailleGauche == 12 ? BrainetText.regular12 : BrainetText.regular13).copyWith(color: c.texte)))
               : Padding(
             padding: EdgeInsets.only(left: decalage),
             child: Align(alignment: Alignment.centerLeft, child: BrainetIcon(retour ? BrainetIcons.retour : BrainetIcons.fermer, taille: 22, couleur: c.texte)),

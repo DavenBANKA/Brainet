@@ -427,6 +427,16 @@ abstract final class BrainetIcons {
     'M15 12H3',
     'M17 19H3',
   ]);
+  /// lucide « rotate-cw »
+  static const rotation = BrainetIconData([
+    'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8',
+    'M21 3v5h-5',
+  ]);
+  /// lucide « undo-2 »
+  static const annuler = BrainetIconData([
+    'M9 14 4 9l5-5',
+    'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

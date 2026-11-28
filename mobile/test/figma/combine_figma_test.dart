@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/creation/combine.dart';
+import 'package:brainet_app/features/creation/partie_post.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,12 @@ List<PartieVue> _exemple(bool c) => [
       PartieVue(type: 'Post', titre: 'Une pause à l’atelier', nature: 'Vidéo', miniature: _f('atelier_large', c), texte: 'Une pause à l’atelier · 0:42'),
     ];
 
+const _porto = 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. @ines.cree #Porto';
+
+List<MediaPartie> _galerie(bool c) => [
+      for (var i = 0; i < 9; i++) MediaPartie(_f('galerie_$i', c), ordre: i < 3 ? i + 1 : null, duree: switch (i) { 1 => '00:18', 2 => '00:24', _ => null }),
+    ];
+
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 74 — Introduction.
   ('192-37651', '192-45689'): (c) => IntroCombineScreen(parties: _intro(c)),
@@ -38,6 +45,21 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('255-48048', '255-48188'): (c) => const ChoixPartieScreen(nombre: 2),
   ('255-48083', '255-48223'): (c) => const ChoixPartieScreen(nombre: 2),
   ('255-48118', '255-48258'): (c) => const ChoixPartieScreen(nombre: 2),
+  // 76 — Partie Post.
+  ('192-37829', '192-37877'): (c) => PartiePostScreen(premiere: true, image: _f('post_vue01', c), legende: _porto),
+  ('283-161308', '289-75295'): (c) => ChoixMediaPartieScreen(apercu: _f('choix_apercu', c), medias: _galerie(c)),
+  ('283-161371', '289-75246'): (c) => CadragePartieScreen(image: _f('cadrage', c)),
+  ('283-161419', '289-75190'): (c) => PartiePostScreen(nature: 'Vidéo', image: _f('post_video', c), indication: '00:24', legende: 'Une pause à l’atelier avec @ines.cree. #Porto', couverture: 'Image à 00:08'),
+  ('283-161471', '289-75108'): (c) => PartiePostScreen(nature: 'Carrousel · 3 médias', image: _f('post_carrousel', c), indication: '1 / 3', legende: _porto, carrousel: [
+        MediaCarrousel(_f('carrousel_1', c), 'La ruelle au petit matin.'),
+        MediaCarrousel(_f('carrousel_1', c), 'La lumière sur les façades.'),
+        MediaCarrousel(_f('carrousel_1', c), 'Une dernière pause à l’atelier.'),
+      ]),
+  ('283-161548', '289-75062'): (c) => PartiePostScreen(image: _f('post_photo', c)),
+  ('283-161592', '289-74947'): (c) => PartiePostScreen(image: _f('post_photo120', c), hauteurMedia: 120, clavier: Image(image: _f('clavier', c), width: 390, height: 270)),
+  ('283-161705', '289-74897'): (c) => PartiePostScreen(image: _f('post_photo', c), legende: _porto, etat: EtatPartie.preparation),
+  ('283-161752', '289-74847'): (c) => PartiePostScreen(image: _f('post_photo', c), legende: _porto, etat: EtatPartie.erreur),
+  ('283-161800', '289-74780'): (c) => ChoixMediaPartieScreen(apercu: _f('choix_apercu', c), medias: _galerie(c), limite: true),
 };
 
 void main() {

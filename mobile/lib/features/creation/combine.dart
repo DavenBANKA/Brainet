@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
-import 'creation_screen.dart' show EnTeteCreation;
 
 /// Symbole du Combiné : deux cadres empilés (24 × 24, trait 1,6 intérieur).
 class SymboleCombine extends StatelessWidget {
@@ -34,6 +33,45 @@ class _Symbole extends CustomPainter {
   bool shouldRepaint(_Symbole old) => old.couleur != couleur;
 }
 
+/// En-tête du Combiné : bouton gauche (86 × 44, icône 22 à [decalage]), titre centré, action.
+class EnTeteCombine extends StatelessWidget {
+  const EnTeteCombine(this.titre, {super.key, this.retour = false, this.decalage = 32, this.action, this.onFermer, this.onAction});
+  final String titre;
+  final bool retour;
+  final double decalage;
+  final String? action;
+  final VoidCallback? onFermer, onAction;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    Widget zone(Widget? enfant, String libelle, VoidCallback? onTap) => Semantics(
+          button: onTap != null,
+          label: libelle,
+          excludeSemantics: true,
+          child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: SizedBox(width: 86, height: 44, child: enfant)),
+        );
+    return Container(
+      height: 56,
+      padding: const EdgeInsets.only(left: 8, right: 8),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
+      child: Row(children: [
+        zone(
+          Padding(
+            padding: EdgeInsets.only(left: decalage),
+            child: Align(alignment: Alignment.centerLeft, child: BrainetIcon(retour ? BrainetIcons.retour : BrainetIcons.fermer, taille: 22, couleur: c.texte)),
+          ),
+          retour ? 'Retour' : 'Fermer',
+          onFermer ?? () => Navigator.maybePop(context),
+        ),
+        const SizedBox(width: 4),
+        Expanded(child: Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, maxLines: 1, style: BrainetText.semi15.copyWith(color: c.texte)))),
+        const SizedBox(width: 4),
+        zone(action == null ? null : Center(child: Text(action!, style: BrainetText.semi13.copyWith(color: c.texte))), action ?? '', onAction),
+      ]),
+    );
+  }
+}
+
 /// Bouton du Combiné : 48 de haut, rayon 12 ; principal plein, secondaire sur le fond.
 class BoutonCombine extends StatelessWidget {
   const BoutonCombine(this.libelle, {super.key, this.principal = false, this.actif = true, this.onTap});
@@ -52,7 +90,7 @@ class BoutonCombine extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: actif ? onTap : null,
         child: Opacity(
-          opacity: actif ? 1 : 0.4,
+          opacity: actif ? 1 : 0.35,
           child: Container(
             height: 48,
             alignment: Alignment.center,
@@ -191,7 +229,7 @@ class _IntroCombineScreenState extends State<IntroCombineScreen> {
           ]);
     return SafeArea(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCreation(exemple ? 'Exemple de Combiné' : 'Combiné', retour: exemple, onFermer: exemple ? () => setState(() => exemple = false) : widget.onFermer),
+        EnTeteCombine(exemple ? 'Exemple de Combiné' : 'Combiné', retour: exemple, onFermer: exemple ? () => setState(() => exemple = false) : widget.onFermer),
         Expanded(child: corps),
         PiedCombine([
           BoutonCombine('Créer un Combiné', principal: true, onTap: widget.onCreer),
@@ -267,7 +305,7 @@ class ChoixPartieScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(titre, style: BrainetText.titre26.copyWith(color: c.texte)),
                 const SizedBox(height: 16),
-                Text(texte, style: BrainetText.texte15.copyWith(color: c.texte)),
+                Text(texte, style: BrainetText.texte15h218.copyWith(color: c.texte)),
                 const SizedBox(height: 16),
                 Text(precision, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
               ]),
@@ -276,7 +314,7 @@ class ChoixPartieScreen extends StatelessWidget {
         );
     return SafeArea(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCreation('Ajouter une partie', retour: nombre > 0, onFermer: onFermer),
+        EnTeteCombine('Ajouter une partie', retour: nombre > 0, onFermer: onFermer),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
             const Align(alignment: Alignment.centerLeft, child: SymboleCombine()),

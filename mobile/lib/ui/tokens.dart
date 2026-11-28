@@ -271,7 +271,7 @@ abstract final class BrainetText {
   static final petit12 = _s(12, 400, height: 1.4);
   /// Combiné (07B) : titre 26/31,2, texte 15/21,8, intitulé 13/18,9 Semi Bold.
   static final titre26 = _s(26, 600, height: 1.2);
-  static final texte15 = _s(15, 400, height: 1.45);
+  static final texte15h218 = _s(15, 400, height: 1.45);
   static final semi13h189 = _s(13, 600, height: 1.45);
 }
 

@@ -9,8 +9,9 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/explorer/explorer_screen.dart';
+import 'package:brainet_app/features/explorer/profil_recherche.dart';
 import 'package:brainet_app/features/profil/personnes.dart' show PersonneVue, SuiviLigne;
-import 'package:brainet_app/features/profil/profil_screen.dart' show FormatTuile, TuileVue;
+import 'package:brainet_app/features/profil/profil_screen.dart' show FormatTuile, ProfilVue, TuileVue;
 import 'package:brainet_app/ui/social_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +20,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'fil_figma_test.dart' show cadreFil, JetonsTest;
+import 'fil_figma_test.dart' show cadreFil, detailDemo, JetonsTest;
 
 ImageProvider _f(String nom, bool clair) => MemoryImage(File('test/figma/fixtures/03B/${nom}_${clair ? 'clair' : 'sombre'}.png').readAsBytesSync());
 
@@ -88,6 +89,31 @@ ExplorerScreen _cat(bool c, CategorieRecherche k, {String requete = 'Porto', Eta
       curseur: false,
     );
 
+ProfilVue _profil(bool c, String pseudo, String nom, String bio, (int, int, int) n, {String? avatar, String initiales = '', bool badge = false}) => ProfilVue(
+      id: pseudo,
+      pseudo: pseudo,
+      nom: nom,
+      initiales: initiales,
+      avatar: avatar == null ? null : _f('${avatar}_80', c),
+      publications: n.$1,
+      abonnes: n.$2,
+      abonnements: n.$3,
+      bio: bio,
+      badge: badge,
+    );
+
+ProfilRecherche _claire(bool c) => ProfilRecherche(
+      profil: _profil(c, 'claire.photo', 'Claire Martin', 'Photographe. Suivre la lumière, à Porto et ailleurs.', (128, 2416, 312), avatar: 'bb5f297578', badge: true),
+      suivi: SuiviLigne.suivre,
+      tuiles: [_p(c), _v(c, '7344f8d013'), _p(c), _comb(c), _texte, _car(c, '2ada0586c2'), _p(c), _v(c, 'fb14f85360'), _p(c)],
+    );
+
+ProfilRecherche _ines(bool c, SuiviLigne s) => ProfilRecherche(
+      profil: _profil(c, 'ines.cree', 'Inès Moreau', 'Céramique, carnets et idées en chemin. Porto.', (36, 284, 196), avatar: 'ca1635cb4f'),
+      suivi: s,
+      prive: true,
+    );
+
 /// Écran : (avec clavier, constructeur selon le thème).
 typedef Ecran = (bool clavier, Widget Function(bool clair));
 
@@ -117,6 +143,39 @@ final Map<(String, String), Ecran> ecrans = {
   ('109-41514', '113-11751'): (false, (c) => _cat(c, CategorieRecherche.personnes, requete: 'portoxyz', vide: true)),
   ('109-42811', '113-11817'): (false, (c) => _cat(c, CategorieRecherche.communautes, requete: 'portoxyz', vide: true)),
   ('109-43359', '113-11883'): (false, (c) => _cat(c, CategorieRecherche.publications, etat: EtatRecherche.erreur, vide: true)),
+  // 31A — Profil ouvert depuis la recherche.
+  ('109-40642', '113-11947'): (false, _claire),
+  ('109-41600', '113-12078'): (false, (c) => ProfilRecherche(
+        profil: _profil(c, 'leo.vagabond', 'Léo Dubois', 'À pied, de Porto à ailleurs. Les détours font les plus beaux souvenirs.', (86, 1206, 348), avatar: '5bebceba9d'),
+        suivi: SuiviLigne.abonne,
+        tuiles: [_p(c), _v(c, 'fb14f85360'), _p(c), _car(c, '51fa713186'), _p(c), _p(c), _p(c), _v(c, '7344f8d013'), _p(c)],
+      )),
+  ('109-42897', '113-12210'): (false, (c) => _ines(c, SuiviLigne.demander)),
+  ('109-43443', '113-12281'): (false, (c) => _ines(c, SuiviLigne.demande)),
+  ('109-43938', '113-12352'): (false, (c) => ProfilRecherche(
+        profil: _profil(c, 'camille.martin', 'Camille Martin', 'Balades, images et petits instants du quotidien. Porto, souvent.', (24, 182, 214), initiales: 'CM'),
+        tuiles: [_comb(c), _texte, _car(c, '2ada0586c2'), _p(c), _v(c, 'fb14f85360'), _p(c), _car(c, '51fa713186'), _p(c), _p(c)],
+      )),
+  // 31B — Publication ouverte depuis la recherche (références recomposées).
+  ('111-8770', '113-12520'): (false, (c) => detailDemo(c)),
+  ('111-8899', '113-12627'): (false, (c) => detailDemo(c, combine: true)),
+  ('111-9032', '113-12738'): (false, (c) => detailDemo(c, indisponible: true)),
+  ('111-9102', '113-12786'): (false, (c) => detailDemo(c, enregistre: true)),
+  // 31C — Retour aux résultats (défilement et états conservés).
+  ('111-9261', '113-12893'): (false, (c) => _porto(c)),
+  ('111-9396', '113-13028'): (false, (c) => ExplorerScreen(
+        requete: 'Porto',
+        categorie: CategorieRecherche.personnes,
+        decouverte: const [],
+        historique: const [],
+        personnes: [
+          for (final p in _personnes(c))
+            p.id == 'ines' ? PersonneVue(id: p.id, nom: p.nom, pseudo: p.pseudo, avatar: p.avatar, suivi: SuiviLigne.demande) : p,
+        ],
+        idMoi: 'moi',
+        curseur: false,
+      )),
+  ('111-9534', '113-13166'): (false, (c) => _cat(c, CategorieRecherche.communautes)),
 };
 
 void main() {

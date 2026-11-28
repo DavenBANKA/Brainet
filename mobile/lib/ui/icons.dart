@@ -359,6 +359,14 @@ abstract final class BrainetIcons {
     'M3 3v5h5',
     'M12 7v5l4 2',
   ]);
+  /// lucide « grid-3x3 »
+  static const grille = BrainetIconData([
+    'M5.0 3.0h14.0a2.0 2.0 0 0 1 2.0 2.0v14.0a2.0 2.0 0 0 1 -2.0 2.0h-14.0a2.0 2.0 0 0 1 -2.0 -2.0v-14.0a2.0 2.0 0 0 1 2.0 -2.0z',
+    'M3 9h18',
+    'M3 15h18',
+    'M9 3v18',
+    'M15 3v18',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

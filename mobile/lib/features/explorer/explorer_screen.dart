@@ -13,6 +13,7 @@ import '../../ui/tokens.dart';
 import '../../ui/pictos.dart';
 import '../profil/personnes.dart' show PersonneVue, SuiviLigne;
 import '../profil/profil_screen.dart' show FormatTuile, TuileVue, tuileDepuisApi;
+import 'profil_recherche.dart';
 
 enum CategorieRecherche { publications, personnes, communautes }
 
@@ -44,6 +45,7 @@ class ExplorerScreen extends StatefulWidget {
     this.clavier,
     this.curseur = true,
     this.onTuile,
+    this.onCommunaute,
   });
 
   /// Données fournies (captures) ; null : chargées depuis l'API.
@@ -64,6 +66,7 @@ class ExplorerScreen extends StatefulWidget {
   final Widget? clavier;
   final bool curseur;
   final void Function(TuileVue t)? onTuile;
+  final void Function(CommunauteVue k)? onCommunaute;
 
   @override
   State<ExplorerScreen> createState() => ExplorerScreenState();
@@ -178,6 +181,18 @@ class ExplorerScreenState extends State<ExplorerScreen> {
       setState(() => echecSuivi = true);
     }
   }
+
+  /// 31A : profil ouvert depuis les résultats ; le retour garde la recherche (31C).
+  void _ouvrirPersonne(PersonneVue p) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (context) => Scaffold(
+          body: ProfilRecherche(membreId: p.id, onTuile: widget.onTuile),
+          bottomNavigationBar: NavigationInferieure(
+            active: Destination.explorer,
+            initiales: initialesDe(SessionScope.of(context).name),
+            onChoisir: (_) => Navigator.of(context).popUntil((r) => r.isFirst),
+          ),
+        ),
+      ));
 
   void _modifier() {
     requete.selection = TextSelection(baseOffset: 0, extentOffset: requete.text.length);
@@ -361,13 +376,13 @@ class ExplorerScreenState extends State<ExplorerScreen> {
       case CategorieRecherche.personnes:
         if (etat == EtatRecherche.chargement) return const SqueletteListe(hauteur: 72);
         return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), children: [
-          for (final p in personnes) LigneResultatPersonne(p, bouton: p.id != moi, onSuivre: () => _suivre(p)),
+          for (final p in personnes) LigneResultatPersonne(p, bouton: p.id != moi, onSuivre: () => _suivre(p), onOuvrir: () => _ouvrirPersonne(p)),
           if (echecSuivi) const Padding(padding: EdgeInsets.only(top: 12), child: Confirmation('Le suivi n’a pas pu être mis à jour. Réessayez.', erreur: true)),
         ]);
       case CategorieRecherche.communautes:
         if (etat == EtatRecherche.chargement) return const SqueletteListe(hauteur: 104);
         return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), children: [
-          for (final k in communautes) LigneCommunaute(k),
+          for (final k in communautes) LigneCommunaute(k, onVoir: widget.onCommunaute == null ? null : () => widget.onCommunaute!(k)),
         ]);
     }
   }

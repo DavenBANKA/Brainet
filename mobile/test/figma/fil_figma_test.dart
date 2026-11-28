@@ -401,6 +401,13 @@ final Map<String, (bool, Widget Function(bool))> details = {
   '91-2867': (false, (c) => const DetailPublication(id: 'porto', indisponible: true)),
 };
 
+/// Détail réutilisé par 03B (31B : publication ouverte depuis la recherche).
+Widget detailDemo(bool c, {bool combine = false, bool indisponible = false, bool enregistre = false}) {
+  if (indisponible) return const DetailPublication(id: 'porto', indisponible: true);
+  if (combine) return details['91-2782']!.$2(c);
+  return DetailPublication(id: 'porto', p: _claireDetail(c).copie(enregistre: enregistre), apercu: _apercu);
+}
+
 const _apercu = [
   ApercuCommentaire('leo.vagabond', 'On dirait que la ville se réveille.', initiales: 'LV'),
   ApercuCommentaire('ines.cree', 'Ces façades, quelle inspiration !', initiales: 'IC'),

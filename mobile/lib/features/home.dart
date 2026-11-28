@@ -14,7 +14,6 @@ import 'profil/profil_screen.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'media.dart';
-import 'compose.dart';
 import 'messages.dart';
 import 'profile.dart';
 import 'settings.dart';

@@ -8,6 +8,7 @@ import 'package:brainet_app/features/creation/assemblage.dart';
 import 'package:brainet_app/features/creation/combine.dart';
 import 'package:brainet_app/features/creation/partie_memo.dart';
 import 'package:brainet_app/features/creation/partie_post.dart';
+import 'package:brainet_app/features/creation/presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -174,6 +175,20 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('233-43078', '233-43123'): (c) => RetirerPartieScreen(parties: [_trois(c)[0], (2, _atelier(c, 'x_atelier2'))], retiree: (2, _memo2), etat: EtatRetrait.succes),
   ('233-43169', '233-43236'): (c) => RetirerPartieScreen(parties: _trois(c), retiree: (2, _memo2), etat: EtatRetrait.echec),
   ('233-43304', '233-43366'): (c) => RetirerPartieScreen(parties: [_trois(c)[0], (2, _atelier(c, 'x_atelier2'))], retiree: (2, _atelier(c, 'x_atelier_p')), etat: EtatRetrait.dernierePartie),
+  // 83 — Couverture et présentation.
+  ('192-38614', '192-38661'): (c) => PresentationScreen(premiere: true, couverture: _f('couv_v1', c), presentation: ''),
+  ('283-164917', '289-72276'): (c) => PresentationScreen(etat: EtatPresentation.sansCouverture, medias: [_f('couv_m0', c), _f('couv_m1', c), _f('couv_m2', c)]),
+  ('283-165034', '289-72168'): (c) => PresentationScreen(couverture: _f('couv_148', c), titre: '', etat: EtatPresentation.titreVide),
+  ('283-165158', '289-72057'): (c) => PresentationScreen(
+        couverture: _f('couv_148', c),
+        titre: 'Porto, au fil des ruelles : toutes les lumières du matin, les rencontres à l’atelier et les promenades au bord du Douro, un carnet pour ne rien oublier',
+        hauteurTitre: 112,
+        etat: EtatPresentation.titreLong,
+      ),
+  ('283-165285', '289-71950'): (c) => PresentationScreen(couverture: _f('couv_148', c)),
+  ('283-165408', '289-71778'): (c) => PresentationScreen(couverture: _f('couv_56', c), clavier: Image(image: _f('clavier83', c), width: 390, height: 270)),
+  ('283-165597', '289-71667'): (c) => PresentationScreen(couverture: _f('couv_148', c), etat: EtatPresentation.invitation),
+  ('283-165723', '289-71556'): (c) => PresentationScreen(couverture: _f('couv_148', c), etat: EtatPresentation.erreurMedia),
 };
 
 void main() {

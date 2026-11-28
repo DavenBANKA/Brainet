@@ -127,7 +127,19 @@ class LectureCombineScreen extends StatelessWidget {
     this.centre,
     this.pied = true,
     this.espacement = 12,
+    this.titre = 'Combiné',
+    this.gauche,
+    this.voirCombine = false,
+    this.progression = true,
   });
+  /// Titre de l'en-tête (« Partie 3 sur 6 » pour la lecture d'une partie).
+  final String titre;
+  /// Libellé à gauche (« Retour Combiné ») à la place de la flèche.
+  final String? gauche;
+  /// Ligne « Voir le Combiné complet » au-dessus de la progression (section 87).
+  final bool voirCombine;
+  /// Progression par segments ; sinon navigation « Précédente · Retour au sommaire · Suivante ».
+  final bool progression;
   final List<BlocLecture> blocs;
   final int partie, total;
   /// Navigation « Précédent · Sommaire · Suivant » en texte (sinon chevrons).
@@ -178,7 +190,7 @@ class LectureCombineScreen extends StatelessWidget {
     );
     final page = SafeArea(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCombine('Combiné', retour: true, decalage: 27, action: favori ? '☆   …' : '…'),
+        EnTeteCombine(titre, retour: true, decalage: 27, gauche: gauche, action: favori ? '☆   …' : '…'),
         Expanded(
           child: centre ??
               ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
@@ -190,11 +202,26 @@ class LectureCombineScreen extends StatelessWidget {
             decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SizedBox(height: 19, child: Text('Partie $partie sur $total', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire))),
-              const SizedBox(height: 8),
-              segments,
-              const SizedBox(height: 8),
-              navigation,
+              if (voirCombine && progression) ...[
+                SizedBox(height: 19, child: Text('Voir le Combiné complet', style: BrainetText.semi13h189.copyWith(color: c.texte))),
+                const SizedBox(height: 8),
+              ],
+              if (voirCombine && !progression) ...[
+                const OptionPartie('Voir le Combiné complet', icone: BrainetIcons.retour),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 44,
+                  child: Row(children: [
+                    for (final t in ['Précédente', 'Retour au sommaire', 'Suivante']) Expanded(child: Text(t, style: BrainetText.apercu12.copyWith(color: c.texte))),
+                  ]),
+                ),
+              ] else ...[
+                SizedBox(height: 19, child: Text('Partie $partie sur $total', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire))),
+                const SizedBox(height: 8),
+                segments,
+                const SizedBox(height: 8),
+                navigation,
+              ],
             ]),
           ),
       ]),
@@ -210,12 +237,41 @@ class LectureCombineScreen extends StatelessWidget {
 
 /// Barre d'interactions du Combiné (J'aime, commentaires, republications, partage, enregistrement).
 class InteractionsCombine extends StatelessWidget {
-  const InteractionsCombine({super.key});
+  const InteractionsCombine({super.key, this.jaime = 128, this.commentaires = 12, this.republications = 24, this.enregistre = false});
+  final int jaime, commentaires, republications;
+  final bool enregistre;
   @override
-  Widget build(BuildContext context) => const ActionsSociales(
-        p: PublicationVue(id: 'combine', nom: 'Claire Martin', pseudo: 'claire.photo', date: '3 octobre', jaime: 128, commentaires: 12, republications: 24),
+  Widget build(BuildContext context) => ActionsSociales(
+        p: PublicationVue(
+          id: 'combine',
+          nom: 'Claire Martin',
+          pseudo: 'claire.photo',
+          date: '3 octobre',
+          jaime: jaime,
+          commentaires: commentaires,
+          republications: republications,
+          enregistre: enregistre,
+        ),
       );
 }
 
 /// Auteur du Combiné réutilisé hors de l'aperçu final.
 Widget auteurLecture(ImageProvider avatar, {bool options = false}) => AuteurCombine(avatar: avatar, options: options);
+
+/// En-tête d'une partie lue seule : filet de continuité et « Partie N · Type ».
+class NumeroPartie extends StatelessWidget {
+  const NumeroPartie(this.texte, {super.key});
+  final String texte;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return SizedBox(
+      height: 24,
+      child: Row(children: [
+        Container(width: 1, color: c.bordure),
+        const SizedBox(width: 8),
+        Text(texte, style: BrainetText.semi13h189.copyWith(color: c.texte)),
+      ]),
+    );
+  }
+}

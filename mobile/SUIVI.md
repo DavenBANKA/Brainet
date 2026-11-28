@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 07A Création
-- **Dernière CI verte :** 46136349391 (28/11/2026)
-- **Prochaine action :** 07A : lire la CI de 73 et des corrections de 71, puis clôture B4 de 07A
+- **Page en cours :** 07A Création terminée → suivante : 07B Combiné
+- **Dernière CI verte :** 46172671418 (28/11/2026)
+- **Prochaine action :** 07B : recenser les cadres, ajouter la page à la CI, puis section par section
 
 ## Pages
 
@@ -19,7 +19,7 @@
 | 05 Messages, groupes & communautés | 400 | ✅ terminée | 26/11/2026 | 400/400 < 1 % (moyenne 0,30 %) ; dialogues 358 px du Figma masqués |
 | 04 Reels | 130 | ✅ terminée | 26/11/2026 | 130/130 < 1 % ; panneaux 33-35 hors cadre dans le Figma (zone masquée) |
 | 03B Explorer | 66 | ✅ terminée | 28/11/2026 | 63/66 < 1 % (moyenne 0,50 %) ; 3 à 1,01-1,04 % |
-| 07A Création | 346 | en cours (recensée, ajoutée à la CI) | | |
+| 07A Création | 346 | ✅ terminée | 28/11/2026 | 336/346 < 1 % (moyenne 0,40 %) ; 10 entre 1,08 et 1,99 % (rendu du texte) |
 | 07B Combiné | 234 | à faire | | |
 | 08B Paramètres | 586 | à faire | | |
 
@@ -40,9 +40,9 @@
 | 68 Aide à la rédaction | 11 | 16/22 ; aperçu de proposition et confirmations à 1,1-1,25 % (rendu du texte, ±1 px) |
 | 69 Nouveau Mémo | 12 | 22/24 ; texte long clair à 1,08 % |
 | 70 Nouveau Reel | 14 | ✅ 28/28 (CI 46169805805) |
-| 71 Nouveau Moment | 17 | 30/34 ; préparation et brouillon à 36 % (encadré étiré, corrigé) |
+| 71 Nouveau Moment | 17 | ✅ 34/34 |
 | 72 Préparation et publication | 37 | ✅ 74/74 (CI 46171759392) |
-| 73 Abandon et sauvegarde | 11 | codé, CI à lire |
+| 73 Abandon et sauvegarde | 11 | ✅ 22/22 (CI 46172671418) |
 
 ## 03B Explorer — avancement par section
 
@@ -572,6 +572,8 @@ Méthode 08A :
 - Google sur mobile : fournir les valeurs Firebase au build (`--dart-define=FIREBASE_*`).
 
 ## Journal
+
+- 28/11/2026 — 07A terminée : 336/346 < 1 %. Parcours réels : Créer → médias → cadrage → légende (mentions, hashtags, lieu, collaborateurs, assistance) → publication ; Mémo et Moment texte publiés. Reel : l'ancien compositeur reste branché (pas de vignette vidéo sans extension) ; écrans 70 prêts.
 
 - 28/11/2026 — 03B terminée : 63/66 < 1 % ; test de bout en bout `test/explorer_flow_test.dart` ; onglet Explorer, profils et publications ouverts depuis la recherche branchés.
 

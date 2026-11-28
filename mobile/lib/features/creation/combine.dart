@@ -346,7 +346,9 @@ class ChoixPartieScreen extends StatelessWidget {
 
 /// Carte d'une partie ajoutée : numéro centré, miniature 48 × 60, trois lignes, menu.
 class CartePartie extends StatelessWidget {
-  const CartePartie(this.numero, this.partie, {super.key, this.hauteur = 84, this.icone = BrainetIcons.options, this.onMenu});
+  const CartePartie(this.numero, this.partie, {super.key, this.hauteur = 84, this.icone = BrainetIcons.options, this.deplacement = false, this.onMenu});
+  /// Carte en cours de déplacement : sans marges latérales, éléments alignés en haut.
+  final bool deplacement;
   final int numero;
   final PartieVue partie;
   /// Hauteur fixe (84) ou selon le texte (null).
@@ -357,6 +359,44 @@ class CartePartie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
+    if (deplacement) {
+      return Container(
+        height: 84,
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
+        foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: 20,
+            child: Column(children: [
+              SizedBox(height: 15, child: Text('$numero', style: BrainetText.regular12.copyWith(color: c.texte))),
+              const SizedBox(height: 4),
+              Container(width: 1, height: 44, color: c.bordure),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          if (partie.miniature != null) ...[
+            SizedBox(
+              height: 68,
+              child: Center(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: Image(image: partie.miniature!, width: 48, height: 60, fit: BoxFit.cover))),
+            ),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: SizedBox(
+              height: 68,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Partie $numero · ${partie.type}\n${partie.titre}\n${partie.nature}${partie.duree == null ? '' : ' · ${partie.duree}'}',
+                    maxLines: 3, style: BrainetText.regular13h189.copyWith(color: c.texte)),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(icone, taille: 20, couleur: c.texte))),
+        ]),
+      );
+    }
     return Container(
       height: hauteur,
       padding: const EdgeInsets.all(8),

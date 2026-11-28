@@ -57,6 +57,12 @@ List<(int, PartieVue)> _six(bool c) => [
 const _reveil = 'La lumière des ruelles de Porto, juste avant que la ville se réveille. @ines.cree #Porto';
 const _memo148 = 'Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire : ne pas en avoir. Prendre le temps de regarder, vraiment.';
 
+List<(int, PartieVue)> _ordre(bool c, String atelier) => [
+      (1, PartieVue(type: 'Post', titre: 'La lumière des ruelles', nature: 'Photo', duree: 'Avec légende', miniature: _f('r_ruelles', c))),
+      (2, _memo2),
+      if (atelier.isNotEmpty) (3, PartieVue(type: 'Post', titre: 'Une pause à l’atelier', nature: 'Vidéo', duree: '00:24', miniature: _f(atelier, c))),
+    ];
+
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 74 — Introduction.
   ('192-37651', '192-45689'): (c) => IntroCombineScreen(parties: _intro(c)),
@@ -145,6 +151,15 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
       ]),
   ('283-164859', '289-72378'): (c) => PartiePostScreen(modification: 3, nature: 'Vidéo', image: _f('m80_video', c), indication: '00:08 / 00:24', legende: 'Une pause à l’atelier avec @ines.cree. #Porto',
         vignettes: [_f('vign_0', c), _f('vign_1', c), _f('vign_2', c)]),
+  // 81 — Réorganiser.
+  ('192-38376', '192-38427'): (c) => ReorganiserScreen(parties: _ordre(c, 'r_atelier')),
+  ('255-47479', '255-47746'): (c) => ReorganiserScreen(parties: _ordre(c, 'r_atelier_d'), deplacement: 3),
+  for (final k in [('255-47534', '255-47801'), ('255-47587', '255-47854'), ('255-47640', '255-47907'), ('255-47693', '255-47960')])
+    k: (c) => ReorganiserScreen(parties: [
+          _ordre(c, '')[0],
+          (2, PartieVue(type: 'Post', titre: 'Une pause à l’atelier', nature: 'Vidéo', duree: '00:24', miniature: _f('r_atelier2', c))),
+          (3, _memo2),
+        ]),
 };
 
 void main() {

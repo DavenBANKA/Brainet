@@ -263,3 +263,38 @@ class AssemblageScreen extends StatelessWidget {
     ]);
   }
 }
+
+/// 81 — Réorganiser les parties (poignées ; [deplacement] : numéro de la carte saisie).
+class ReorganiserScreen extends StatelessWidget {
+  const ReorganiserScreen({super.key, required this.parties, this.deplacement, this.onTerminer, this.onAnnuler});
+  final List<(int, PartieVue)> parties;
+  final int? deplacement;
+  final VoidCallback? onTerminer, onAnnuler;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final corps = <Widget>[
+      Text('Faites glisser les poignées pour choisir l’ordre des parties.', style: BrainetText.texte15h218.copyWith(color: c.texte)),
+      Text('${parties.length} parties ajoutées · Contenus inchangés', style: secondaire),
+      Column(children: [
+        for (final (i, (k, p)) in parties.indexed) ...[
+          if (i > 0) const SizedBox(height: 8),
+          CartePartie(k, p, icone: BrainetIcons.poignee, deplacement: k == deplacement),
+        ],
+      ]),
+      Text('Vous pouvez aussi déplacer une partie avec son menu.', style: secondaire),
+    ];
+    return SafeArea(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        EnTeteCombine('Réorganiser', gauche: 'Annuler', tailleGauche: 13, action: 'Terminer', onFermer: onAnnuler, onAction: onTerminer),
+        Expanded(
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
+            for (final (i, w) in corps.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
+          ]),
+        ),
+        PiedCombine([BoutonCombine('Terminer', principal: true, onTap: onTerminer)]),
+      ]),
+    );
+  }
+}

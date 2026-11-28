@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/creation/abandon.dart';
 import 'package:brainet_app/features/creation/assistance.dart';
 import 'package:brainet_app/features/creation/cadrage.dart';
 import 'package:brainet_app/features/creation/collaborateurs.dart';
@@ -276,7 +277,29 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-112618', '151-112651'): (c) => _envoi(c, TypeEnvoi.reel, EtapeEnvoi.horsConnexion, progression: 0.42),
   ('151-112685', '151-112716'): (c) => _envoi(c, TypeEnvoi.moment, EtapeEnvoi.horsConnexion, progression: 0.42),
   ('151-112770', '151-112803'): (c) => _envoi(c, TypeEnvoi.combine, EtapeEnvoi.horsConnexion, progression: 0.42),
+  // 73 — Abandon et sauvegarde.
+  ('151-112847', '151-112903'): (c) => _abandon(c, TypeAbandon.memo),
+  ('151-112960', '151-113017'): (c) => _abandon(c, TypeAbandon.publication),
+  ('151-113115', '151-113174'): (c) => _abandon(c, TypeAbandon.carrousel),
+  ('151-113234', '151-113288'): (c) => _abandon(c, TypeAbandon.reel),
+  ('151-113389', '151-113441'): (c) => _abandon(c, TypeAbandon.moment),
+  ('151-113494', '151-113559'): (c) => _abandon(c, TypeAbandon.combine),
+  ('151-113689', '151-113749'): (c) => _abandon(c, TypeAbandon.publication, etat: EtatAbandon.brouillon),
+  ('151-113810', '151-113870'): (c) => _abandon(c, TypeAbandon.publication, etat: EtatAbandon.echecBrouillon),
+  ('151-113971', '151-114031'): (c) => _abandon(c, TypeAbandon.publication, etat: EtatAbandon.envoi),
+  ('151-114092', '151-114143'): (c) => _abandon(c, TypeAbandon.publication, etat: EtatAbandon.sauvegardeLocale),
+  ('151-114235', '151-114287'): (c) => _abandon(c, TypeAbandon.publication, etat: EtatAbandon.reprise),
 };
+
+AbandonScreen _abandon(bool c, TypeAbandon t, {EtatAbandon etat = EtatAbandon.dialogue}) => AbandonScreen(
+      type: t,
+      etat: etat,
+      media: _f(switch (t) { TypeAbandon.reel => 'abandon_reel', TypeAbandon.moment => 'abandon_moment', _ => 'abandon_photo' }, c),
+      texte: t == TypeAbandon.memo ? _memoCourt : _texte,
+      avatar: _f('claire40', c),
+      nom: 'Claire Martin',
+      pseudo: 'claire.photo',
+    );
 
 EnvoiScreen _envoi(bool c, TypeEnvoi t, EtapeEnvoi e, {double progression = 0.42}) {
   final reel = t == TypeEnvoi.reel;

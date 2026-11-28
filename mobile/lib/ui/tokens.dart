@@ -58,6 +58,8 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
 
   /// Couleurs des médias (lecteur Reels, visionneuse) : identiques dans les deux thèmes.
   static const mediaBlanc = Color(0xFFFFFFFF);
+  /// Action destructive des dialogues de création (07A) : #E5484D, identique dans les deux thèmes.
+  static const abandon = Color(0xFFE5484D);
   static const mediaNoir = Color(0xFF000000);
   static const mediaSecondaire = Color(0xFFA3A3A3);
 

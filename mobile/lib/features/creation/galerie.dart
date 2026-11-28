@@ -372,7 +372,7 @@ class NoticeCreation extends StatelessWidget {
         // Bord en avant-plan : il ne s'ajoute pas à la marge intérieure (Figma).
         decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
         foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(titre, style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
           if (texte.isNotEmpty) ...[
             const SizedBox(height: 4),

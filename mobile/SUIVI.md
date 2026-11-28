@@ -7,7 +7,7 @@
 
 - **Page en cours :** 07A Création
 - **Dernière CI verte :** 46136349391 (28/11/2026)
-- **Prochaine action :** 07A : lire la CI de 71-72, puis 73 (publication texte)
+- **Prochaine action :** 07A : lire la CI de 73 et des corrections de 71, puis clôture B4 de 07A
 
 ## Pages
 
@@ -40,9 +40,9 @@
 | 68 Aide à la rédaction | 11 | 16/22 ; aperçu de proposition et confirmations à 1,1-1,25 % (rendu du texte, ±1 px) |
 | 69 Nouveau Mémo | 12 | 22/24 ; texte long clair à 1,08 % |
 | 70 Nouveau Reel | 14 | ✅ 28/28 (CI 46169805805) |
-| 71 Nouveau Moment | 17 | codé, CI à lire |
-| 72 Préparation et publication | 37 | codé, CI à lire |
-| 73 Publication texte | 11 | [ ] |
+| 71 Nouveau Moment | 17 | 30/34 ; préparation et brouillon à 36 % (encadré étiré, corrigé) |
+| 72 Préparation et publication | 37 | ✅ 74/74 (CI 46171759392) |
+| 73 Abandon et sauvegarde | 11 | codé, CI à lire |
 
 ## 03B Explorer — avancement par section
 

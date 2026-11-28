@@ -34,34 +34,7 @@ class ApercuFinalScreen extends StatelessWidget {
     final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
     final n = parties.length;
     final publiable = etat == EtatApercu.pret || etat == EtatApercu.invitation;
-    final auteur = SizedBox(
-      height: 64,
-      child: Row(children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(shape: BoxShape.circle, image: DecorationImage(image: avatar, fit: BoxFit.cover)),
-          foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.bordure)),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(height: 20, child: Text('Claire Martin', style: BrainetText.nom14.copyWith(color: c.texte))),
-            const SizedBox(height: 4),
-            SizedBox(
-              height: 18,
-              child: Row(children: [
-                for (final (i, t) in ['@claire.photo', '·', '3 octobre'].indexed) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  Text(t, style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
-                ],
-              ]),
-            ),
-          ]),
-        ),
-        if (premiere) SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.options, taille: 23, couleur: c.texteSecondaire))),
-      ]),
-    );
+    final auteur = AuteurCombine(avatar: avatar, options: premiere);
     final presentation = Text('Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir.',
         style: BrainetText.texte15h218.copyWith(color: c.texte));
     final List<Widget> corps;
@@ -275,6 +248,45 @@ class PublicationCombineScreen extends StatelessWidget {
           ]),
         ),
         PiedCombine([for (final (i, a) in actions.indexed) BoutonCombine(a, principal: i == 0)]),
+      ]),
+    );
+  }
+}
+
+/// Auteur du Combiné : avatar 40, nom 14 Medium, « @pseudo · date », options.
+class AuteurCombine extends StatelessWidget {
+  const AuteurCombine({super.key, required this.avatar, this.options = false});
+  final ImageProvider avatar;
+  final bool options;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return SizedBox(
+      height: 64,
+      child: Row(children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(shape: BoxShape.circle, image: DecorationImage(image: avatar, fit: BoxFit.cover)),
+          foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.bordure)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(height: 20, child: Text('Claire Martin', style: BrainetText.nom14.copyWith(color: c.texte))),
+            const SizedBox(height: 4),
+            SizedBox(
+              height: 18,
+              child: Row(children: [
+                for (final (i, t) in ['@claire.photo', '·', '3 octobre'].indexed) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Text(t, style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
+                ],
+              ]),
+            ),
+          ]),
+        ),
+        if (options) SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.options, taille: 23, couleur: c.texteSecondaire))),
       ]),
     );
   }

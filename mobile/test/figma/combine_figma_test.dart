@@ -7,8 +7,11 @@ import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/creation/apercu_final.dart';
 import 'package:brainet_app/features/creation/assemblage.dart';
 import 'package:brainet_app/features/creation/combine.dart';
+import 'package:brainet_app/features/creation/lecture.dart';
 import 'package:brainet_app/features/creation/partie_memo.dart';
 import 'package:brainet_app/features/creation/partie_post.dart';
+import 'package:brainet_app/ui/icons.dart';
+import 'package:brainet_app/ui/tokens.dart';
 import 'package:brainet_app/features/creation/presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -80,6 +83,45 @@ List<(int, PartieVue)> _apercu(bool c) => [
       (1, PartieVue(type: 'Post', titre: 'La lumière des ruelles', nature: 'Photo', duree: 'Avec légende', miniature: _f('af_mini', c))),
       (2, _memo2),
     ];
+
+
+List<BlocLecture> _couverture(bool c) => [
+      BlocMedia(_f('l_couv', c)),
+      BlocWidget(Builder(builder: (ctx) => SizedBox(
+            height: 20,
+            child: Row(children: [
+              const SymboleCombine(taille: 20),
+              const SizedBox(width: 8),
+              Text('Combiné · 6 parties · Posts et Mémos', style: BrainetText.medium13.copyWith(color: BrainetColors.of(ctx).texteSecondaire)),
+            ]),
+          ))),
+      const BlocTitre('Porto, au fil des ruelles'),
+      const BlocTexte('Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir.'),
+      BlocWidget(auteurLecture(_f('l_avatar', c), options: true)),
+      const BlocTexte('Avec Inès Moreau · 3 octobre · 6 parties', secondaire: true),
+      const BlocWidget(BoutonCombine('Suivre', principal: true)),
+      const BlocWidget(InteractionsCombine()),
+      BlocCarte(1, PartieVue(type: 'Post', titre: 'La lumière des ruelles', nature: 'Photo', duree: 'Avec légende', miniature: _f('l_mini1', c))),
+    ];
+
+List<BlocLecture> _parties12(bool c) => [
+      const BlocEtiquette('Partie 1 sur 6 · Post photo'),
+      BlocMedia(_f('l_p1', c)),
+      const BlocTexte('Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Des pavés, des façades, et l’envie de ralentir. #Porto'),
+      const BlocEtiquette('Partie 2 sur 6 · Mémo'),
+      const BlocTitre('Prendre le temps'),
+      const BlocTexte('Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire : ne pas en avoir.'),
+      BlocCarte(3, PartieVue(type: 'Post', titre: 'Une pause à l’atelier', nature: 'Vidéo', duree: '00:24', miniature: _f('l_mini3', c))),
+    ];
+
+const _actionsLecteur = [
+  ActionLecture('Ajouter aux favoris', BrainetIcons.favori),
+  ActionLecture('Copier le lien', BrainetIcons.lien),
+  ActionLecture('Partager via…', BrainetIcons.partage),
+  ActionLecture('Masquer ce Combiné', BrainetIcons.oeilBarre),
+  ActionLecture('Ne plus suivre Claire Martin', BrainetIcons.retirerPersonne),
+  ActionLecture('Signaler', BrainetIcons.drapeau, danger: true),
+];
 
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 74 — Introduction.
@@ -210,6 +252,206 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('255-46945', '255-46991'): (c) => PublicationCombineScreen(etape: EtapePublication.succes, partie: (1, _ruellesPub(c, 'pub_succes'))),
   ('255-47037', '255-47107'): (c) => PublicationCombineScreen(etape: EtapePublication.echec, partie: (5, _ruellesPub(c, 'pub_mini'))),
   ('255-47177', '255-47247'): (c) => PublicationCombineScreen(etape: EtapePublication.echecPartiel, partie: (1, _ruellesPub(c, 'pub_mini', entete: 'Brouillon conservé · 6 parties'))),
+  // 86 — Lecture du Combiné.
+  ('192-38933', '192-39036'): (c) => LectureCombineScreen(blocs: _couverture(c), espacement: 8),
+  ('258-45864', '258-45941'): (c) => LectureCombineScreen(
+        blocs: _couverture(c),
+        espacement: 8,
+        panneau: PanneauLecture(titre: 'Sommaire', sousTitre: '6 parties', fermer: false, actions: const [
+          ActionLecture('Partie 1 · Post photo — La lumière des ruelles', BrainetIcons.image),
+          ActionLecture('Partie 2 · Mémo — Prendre le temps', BrainetIcons.lignesTexte),
+          ActionLecture('Partie 3 · Post vidéo — Une pause à l’atelier', BrainetIcons.video),
+          ActionLecture('Partie 4 · Post vidéo — La Ribeira en mouvement', BrainetIcons.video),
+          ActionLecture('Partie 5 · Mémo — Ce que je garde', BrainetIcons.lignesTexte),
+          ActionLecture('Partie 6 · Post carrousel — La ville, une dernière fois', BrainetIcons.images),
+        ]),
+      ),
+  ('258-46018', '258-46116'): (c) => LectureCombineScreen(
+        blocs: _couverture(c),
+        espacement: 8,
+        panneau: const PanneauLecture(titre: 'Commentaires du Combiné', sousTitre: '48', fermer: false, actions: [
+          ActionLecture('@claire.photo — Cette lumière est magnifique.', BrainetIcons.coeur, aDroite: true),
+          ActionLecture('@leo.vagabond — On dirait que la ville se réveille.', BrainetIcons.coeur, aDroite: true),
+          ActionLecture('@ines.cree — Ces façades, quelle inspiration pour l’atelier !', BrainetIcons.coeur, aDroite: true),
+        ]),
+      ),
+  ('192-39139', '192-39191'): (c) => LectureCombineScreen(blocs: _parties12(c)),
+  ('258-46214', '258-46269'): (c) => LectureCombineScreen(blocs: _parties12(c), panneau: const PanneauLecture(titre: 'Options du Combiné', actions: _actionsLecteur)),
+  ('258-46324', '258-46380'): (c) => LectureCombineScreen(
+        blocs: _parties12(c),
+        panneau: const PanneauLecture(titre: 'Options du Combiné', actions: [
+          ActionLecture('Modifier la présentation', BrainetIcons.crayonSimple),
+          ActionLecture('Modifier les parties', BrainetIcons.calques),
+          ActionLecture('Réorganiser les parties', BrainetIcons.poignee),
+          ActionLecture('Copier le lien', BrainetIcons.lien),
+          ActionLecture('Partager', BrainetIcons.partage),
+          ActionLecture('Supprimer ce Combiné', BrainetIcons.poubelle, danger: true),
+        ]),
+      ),
+  ('192-39244', '192-39293'): (c) => LectureCombineScreen(partie: 3, blocs: [
+        const BlocEtiquette('Partie 3 sur 6 · Post vidéo'),
+        BlocMedia(_f('l_p3', c), hauteur: 180, indication: '▶  00:24'),
+        const BlocTexte('Une pause à l’atelier avec @ines.cree. Les gestes, la lumière, le quotidien.'),
+        const BlocEtiquette('Partie 4 sur 6 · Post vidéo'),
+        BlocMedia(_f('l_p4', c), hauteur: 170, indication: '▶  00:24'),
+        const BlocTexte('La Ribeira en mouvement, au bord du Douro. #Porto'),
+      ]),
+  ('192-39342', '192-39389'): (c) => LectureCombineScreen(partie: 6, blocs: [
+        const BlocEtiquette('Partie 5 sur 6 · Mémo'),
+        const BlocTitre('Ce que je garde'),
+        const BlocTexte('Ralentir, regarder, partager. Merci @ines.cree pour la rencontre. Si vous passez à Porto, laissez une place à l’imprévu. #Porto'),
+        const BlocEtiquette('Partie 6 sur 6 · Post carrousel'),
+        BlocMedia(_f('l_p6', c), hauteur: 230, indication: '1 / 3'),
+        const BlocTexte('La ville, une dernière fois. Trois images avant de repartir.'),
+        const BlocEtiquette('Vous avez lu toutes les parties.'),
+      ]),
+  ('258-46437', '258-46468'): (c) => LectureCombineScreen(
+        blocs: _parties12(c),
+        dialogue: Builder(builder: (ctx) {
+          final k = BrainetColors.of(ctx);
+          return Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: k.bordure)),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('Supprimer ce Combiné ?', style: BrainetText.semi15.copyWith(fontSize: 17, color: k.texte)),
+              const SizedBox(height: 12),
+              Text('Le Combiné et l’accès à toutes ses parties seront retirés de Brainet. Cette action est irréversible.', style: BrainetText.regular13h189.copyWith(color: k.texteSecondaire)),
+              const SizedBox(height: 12),
+              Container(height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: BrainetEtat.danger, borderRadius: BorderRadius.circular(8)),
+                  child: Text('Supprimer', style: BrainetText.semi15.copyWith(color: BrainetColors.mediaBlanc))),
+              SizedBox(height: 44, child: Center(child: Text('Annuler', style: BrainetText.semi13.copyWith(color: k.texte)))),
+            ]),
+          );
+        }),
+      ),
+  ('258-46499', '258-46577'): (c) => LectureCombineScreen(
+        blocs: _parties12(c),
+        panneau: const PanneauLecture(titre: 'Partager', fermer: false, actions: [
+          ActionLecture('Claire · @claire.photo', BrainetIcons.utilisateur),
+          ActionLecture('Léo · @leo.vagabond', BrainetIcons.utilisateur),
+          ActionLecture('Inès · @ines.cree', BrainetIcons.utilisateur),
+          ActionLecture('Copier le lien', BrainetIcons.lien),
+          ActionLecture('Partager via…', BrainetIcons.partage),
+        ]),
+      ),
+  ('258-46656', '258-46685'): (c) => LectureCombineScreen(
+        favori: true,
+        pied: false,
+        centre: Builder(builder: (ctx) {
+          final k = BrainetColors.of(ctx);
+          return Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Column(children: [
+              BrainetIcon(BrainetIcons.wifiCoupe, taille: 32, couleur: k.texteSecondaire),
+              const SizedBox(height: 12),
+              Text('Impossible de charger', style: BrainetText.semi15.copyWith(color: k.texte)),
+              const SizedBox(height: 8),
+              Text('Vérifiez votre connexion et réessayez.', style: BrainetText.regular13h189.copyWith(color: k.texteSecondaire)),
+              const SizedBox(height: 12),
+              const SizedBox(width: 128, child: BoutonCombine('Réessayer', principal: true)),
+            ]),
+          );
+        }),
+      ),
+  ('258-46714', '258-46754'): (c) => LectureCombineScreen(
+        pied: false,
+        blocs: [
+          for (final h in [220.0, 22, 22, 64, 44])
+            BlocWidget(Builder(builder: (ctx) => Container(height: h, decoration: BoxDecoration(color: BrainetColors.of(ctx).surface, borderRadius: BorderRadius.circular(8))))),
+        ],
+      ),
+  ('258-46795', '258-46873'): (c) => LectureCombineScreen(blocs: [
+        const BlocEtiquette('Partie 1 sur 6 · Post photo'),
+        BlocMedia(_f('l_p1', c)),
+        const BlocTexte('Ce matin, j’ai suivi la lumière dans les ruelles de Porto.'),
+        const BlocWidget(InteractionsCombine()),
+        const BlocWidget(AvisPartie('Les commentaires sont désactivés pour ce Combiné.', icone: BrainetIcons.bulle)),
+      ]),
+  ('258-46951', '258-47002'): (c) => LectureCombineScreen(partie: 3, blocs: [
+        const BlocEtiquette('Partie 3 sur 6'),
+        BlocWidget(Builder(builder: (ctx) {
+          final k = BrainetColors.of(ctx);
+          return Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(color: k.surface, border: Border.all(color: k.bordure), borderRadius: BorderRadius.circular(8)),
+            child: Column(children: [
+              BrainetIcon(BrainetIcons.cadenas, taille: 32, couleur: k.texte),
+              const SizedBox(height: 8),
+              Text('Partie indisponible', style: BrainetText.semi15.copyWith(height: 1.45, color: k.texte)),
+              const SizedBox(height: 8),
+              Text('Cette partie a été retirée ou n’est plus accessible.', textAlign: TextAlign.center, style: BrainetText.regular13h189.copyWith(color: k.texteSecondaire)),
+            ]),
+          );
+        })),
+        const BlocEtiquette('Partie 4 sur 6 · Post vidéo'),
+        BlocMedia(_f('l_p4b', c), hauteur: 170, indication: '▶  00:24'),
+        const BlocTexte('La Ribeira en mouvement, au bord du Douro. #Porto'),
+      ]),
+  for (final (k, n) in [(('283-167119', '289-70546'), 3), (('283-167257', '289-70423'), 2), (('283-167554', '289-70048'), 10)])
+    k: (c) => LectureCombineScreen(partie: 1, total: n, navigationTexte: true, favori: false, blocs: [
+          BlocWidget(Builder(builder: (ctx) => SizedBox(
+                height: 24,
+                child: Row(children: [
+                  const SymboleCombine(),
+                  const SizedBox(width: 8),
+                  Text('Combiné · $n parties', style: BrainetText.regular13h189.copyWith(color: BrainetColors.of(ctx).texteSecondaire)),
+                ]),
+              ))),
+          BlocWidget(Builder(builder: (ctx) => Container(
+                color: BrainetColors.of(ctx).fond,
+                padding: const EdgeInsets.all(16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  ApercuPartie(_f('l_couv2', c), hauteur: 148),
+                  const SizedBox(height: 12),
+                  Text('Porto, au fil des ruelles', style: BrainetText.titre26.copyWith(color: BrainetColors.of(ctx).texte)),
+                ]),
+              ))),
+          const BlocTexte('Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir.'),
+          BlocWidget(auteurLecture(_f('l_avatar', c))),
+        ]),
+  ('283-167388', '289-70261'): (c) => LectureCombineScreen(partie: 3, navigationTexte: true, favori: false, blocs: [
+        const BlocTexte('lumière entre. Mon meilleur itinéraire : ne pas en avoir.'),
+        const BlocTexte('Porto, Portugal', secondaire: true),
+        const BlocEtiquette('Partie 3 · Post'),
+        BlocMedia(_f('l_p3', c), hauteur: 180, indication: '00:24'),
+        const BlocTexte('Une pause à l’atelier avec @ines.cree. Des gestes précis, une lumière douce. #Porto'),
+      ]),
+  ('283-167772', '289-70020'): (c) => LectureCombineScreen(
+        pied: false,
+        favori: false,
+        centre: Builder(builder: (ctx) => Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Ce Combiné n’est plus disponible', style: BrainetText.titre26.copyWith(color: BrainetColors.of(ctx).texte)),
+                  const SizedBox(height: 12),
+                  Text('Il a pu être retiré ou son accès a changé.', style: BrainetText.regular13h189.copyWith(color: BrainetColors.of(ctx).texteSecondaire)),
+                ]),
+              ),
+            )),
+      ),
+  ('283-167801', '289-69943'): (c) => LectureCombineScreen(partie: 6, navigationTexte: true, favori: false, blocs: [
+        const BlocTitre('Porto, au fil des ruelles'),
+        const BlocWidget(AvisPartie('Vous avez lu les 6 parties du Combiné.', icone: BrainetIcons.coche)),
+        BlocWidget(auteurLecture(_f('l_avatar', c))),
+        const BlocWidget(BoutonCombine('Suivre Claire Martin', principal: true)),
+        const BlocWidget(BoutonCombine('Voir le profil')),
+        const BlocEtiquette('D’autres Combinés à découvrir'),
+        BlocMedia(_f('l_couv2', c), hauteur: 100),
+      ]),
+  ('283-167883', '289-69753'): (c) => LectureCombineScreen(
+        navigationTexte: true,
+        favori: false,
+        blocs: _couverture(c),
+        panneau: const PanneauLecture(titre: 'Combiné enregistré', fermer: false, actions: [
+          ActionLecture('Retirer des favoris', BrainetIcons.favori, aDroite: true),
+          ActionLecture('Copier le lien', BrainetIcons.lien, aDroite: true),
+          ActionLecture('Partager', BrainetIcons.envoyer, aDroite: true),
+          ActionLecture('Masquer ce Combiné', BrainetIcons.oeilBarre, aDroite: true),
+          ActionLecture('Ne plus suivre Claire Martin', BrainetIcons.retirerPersonne, aDroite: true),
+          ActionLecture('Signaler', BrainetIcons.drapeau, danger: true, aDroite: true),
+        ]),
+      ),
 };
 
 void main() {

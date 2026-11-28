@@ -469,6 +469,10 @@ abstract final class BrainetIcons {
     'M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5',
     'M12 17h.01',
   ]);
+  /// lucide « chevron-left »
+  static const chevronGauche = BrainetIconData([
+    'm15 18-6-6 6-6',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

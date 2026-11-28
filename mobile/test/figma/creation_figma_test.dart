@@ -15,6 +15,7 @@ import 'package:brainet_app/features/creation/legende.dart';
 import 'package:brainet_app/features/creation/lieux.dart';
 import 'package:brainet_app/features/creation/memo.dart';
 import 'package:brainet_app/features/creation/mentions.dart';
+import 'package:brainet_app/features/creation/reel_creation.dart';
 import 'package:brainet_app/features/profil/personnes.dart' show PersonneVue;
 import 'package:brainet_app/ui/icons.dart';
 import 'package:flutter/material.dart';
@@ -202,7 +203,34 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-103625', '151-103695'): (c) => _memo(c, etat: EtatMemo.chargement),
   ('151-103926', '151-104004'): (c) => _memo(c, miseEnForme: true),
   ('151-104083', '151-104133'): (c) => _memo(c, etat: EtatMemo.confirmation),
+  // 70 — Nouveau Reel.
+  ('151-104272', '151-104311'): (c) => _reel(c),
+  ('151-104351', '151-104392'): (c) => ReelApercuScreen(image: _f('reel_horizontal', c), horizontal: true),
+  ('151-104510', '151-104552'): (c) => _reel(c, etat: EtatReelCreation.tropCourte),
+  ('151-104595', '151-104637'): (c) => _reel(c, etat: EtatReelCreation.tropLongue),
+  ('151-104756', '151-104795'): (c) => _reel(c),
+  ('151-104835', '151-104874'): (c) => ReelApercuScreen(image: _f('reel_vertical', c), son: false),
+  ('151-104990', '151-105032'): (c) => _reel(c, etat: EtatReelCreation.sousTitres),
+  ('151-105075', '151-105116'): (c) => _reel(c, etat: EtatReelCreation.preparation),
+  ('151-105234', '151-105278'): (c) => _reel(c, etat: EtatReelCreation.erreur),
+  ('151-105323', '151-105365'): (c) => _reel(c, etat: EtatReelCreation.brouillon),
+  ('151-105484', '151-105532'): (c) => ReelApercuScreen(image: _f('reel_vertical', c), outils: true),
+  ('151-105581', '151-105663'): (c) => _reelLegende(c),
+  ('151-105870', '151-105994'): (c) => _reelLegende(c, clavier: Image(image: _f('clavier', c), width: 390, height: 291)),
+  ('151-106119', '151-106176'): (c) => _reelLegende(c, confirmation: true),
 };
+
+ReelApercuScreen _reel(bool c, {EtatReelCreation etat = EtatReelCreation.normal}) => ReelApercuScreen(image: _f('reel_vertical', c), etat: etat);
+
+ReelLegendeScreen _reelLegende(bool c, {bool confirmation = false, Widget? clavier}) => ReelLegendeScreen(
+      miniature: _f('reel_mini', c),
+      legende: 'Le Douro au petit matin. Une pause avant que la ville s’éveille.',
+      confirmation: confirmation,
+      clavier: clavier,
+      avatar: _f('claire40', c),
+      nom: 'Claire Martin',
+      pseudo: 'claire.photo',
+    );
 
 const _memoCourt = 'Créer, c’est aussi prendre le temps.\n\nCe sont souvent ces détours qui font naître les choses que je préfère.';
 const _memoLong = 'Créer, c’est aussi prendre le temps.\n\nCe sont souvent ces détours qui font naître les choses que je préfère.\n\nÀ chaque promenade, je garde une place pour les détails : une porte entrouverte, une façade, une ombre sur les pavés. Rien de spectaculaire, seulement une autre façon de regarder.\n\nAujourd’hui, je laisse mon carnet ouvert.';

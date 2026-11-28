@@ -298,3 +298,126 @@ class ReorganiserScreen extends StatelessWidget {
     );
   }
 }
+
+enum EtatRetrait { confirmation, enCours, succes, echec, dernierePartie }
+
+/// 82 — Retirer une partie : panneau de confirmation sur fond masqué, toast d'annulation.
+class RetirerPartieScreen extends StatelessWidget {
+  const RetirerPartieScreen({super.key, required this.parties, required this.retiree, this.etat = EtatRetrait.confirmation, this.onRetirer, this.onAnnuler});
+  /// Parties du Combiné (avant retrait, sauf après succès).
+  final List<(int, PartieVue)> parties;
+  final (int, PartieVue) retiree;
+  final EtatRetrait etat;
+  final VoidCallback? onRetirer, onAnnuler;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final panneau = etat != EtatRetrait.succes;
+    final page = SafeArea(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        EnTeteCombine('Votre Combiné', action: 'Suivant', actionGrisee: panneau && etat != EtatRetrait.confirmation),
+        Expanded(
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
+            Text('Brouillon · ${parties.length} parties ajoutées', style: BrainetText.texte15h218.copyWith(color: c.texteSecondaire)),
+            const SizedBox(height: 12),
+            for (final (i, (k, p)) in parties.indexed) ...[
+              if (i > 0) const SizedBox(height: 8),
+              Opacity(opacity: etat == EtatRetrait.enCours && k == retiree.$1 ? 0.4 : 1, child: CartePartie(k, p)),
+            ],
+          ]),
+        ),
+      ]),
+    );
+    Widget bouton(String libelle, {bool principal = false, bool danger = false, bool attente = false, VoidCallback? onTap}) => Semantics(
+          button: true,
+          label: libelle,
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: danger ? BrainetEtat.danger : (principal ? c.actionFond : c.fond),
+                border: Border.all(color: danger ? BrainetEtat.danger : (principal ? c.actionFond : c.bordure)),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(libelle,
+                  style: BrainetText.semi15.copyWith(color: danger ? BrainetColors.mediaNoir : (principal ? c.actionTexte : (attente ? c.texteSecondaire : c.texte)))),
+            ),
+          ),
+        );
+    Widget bandeau(BrainetIconData icone, String texte, Color fond, Color bord, Color couleur) => Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: fond, border: Border.all(color: bord), borderRadius: BorderRadius.circular(8)),
+          child: Row(children: [
+            BrainetIcon(icone, taille: 16, couleur: couleur),
+            const SizedBox(width: 8),
+            Expanded(child: Text(texte, style: BrainetText.regular13.copyWith(color: couleur))),
+          ]),
+        );
+    final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final contenu = <Widget>[
+      Align(alignment: Alignment.centerLeft, child: Container(width: 36, height: 4, decoration: BoxDecoration(color: c.texteSecondaire, borderRadius: BorderRadius.circular(2)))),
+      Text(switch (etat) { EtatRetrait.enCours => 'Retrait en cours…', EtatRetrait.echec => 'Retrait impossible', _ => 'Retirer cette partie ?' },
+          style: BrainetText.titre20.copyWith(color: c.texte)),
+      Opacity(opacity: etat == EtatRetrait.enCours ? 0.5 : 1, child: CartePartie(retiree.$1, retiree.$2, menu: false)),
+      if (etat == EtatRetrait.confirmation || etat == EtatRetrait.dernierePartie) ...[
+        Text('Elle sera retirée de ce Combiné.', style: BrainetText.texte15h218.copyWith(color: c.texte)),
+        Text('Cette action ne supprime pas le média original de votre appareil.', style: secondaire),
+      ],
+      if (etat == EtatRetrait.echec)
+        bandeau(BrainetIcons.alerte, 'Une erreur est survenue. Veuillez réessayer.', BrainetEtat.dangerFond, BrainetEtat.danger, BrainetEtat.danger),
+      if (etat == EtatRetrait.dernierePartie)
+        bandeau(BrainetIcons.triangleAlerte, 'Un Combiné doit contenir au moins deux parties avant sa publication.', BrainetEtat.avertissementFond, BrainetEtat.avertissementBord,
+            BrainetEtat.avertissement),
+      ...switch (etat) {
+        EtatRetrait.enCours => [bouton('Chargement…', principal: true), bouton('Chargement…', attente: true)],
+        EtatRetrait.echec => [bouton('Réessayer', principal: true, onTap: onRetirer), bouton('Annuler', onTap: onAnnuler)],
+        EtatRetrait.dernierePartie => [bouton('Retirer quand même', danger: true, onTap: onRetirer), bouton('Annuler', onTap: onAnnuler)],
+        _ => [bouton('Retirer', danger: true, onTap: onRetirer), bouton('Annuler', onTap: onAnnuler)],
+      },
+    ];
+    return Stack(children: [
+      Positioned.fill(child: page),
+      if (panneau) ...[
+        Positioned(left: 0, right: 0, top: 100, bottom: 34, child: ColoredBox(color: c.fond)),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 34,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: c.surface,
+              border: Border.all(color: c.bordure),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final (i, w) in contenu.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
+            ]),
+          ),
+        ),
+      ] else
+        Positioned(
+          left: 16,
+          right: 16,
+          top: 744,
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: c.surface,
+              border: Border.all(color: c.bordure),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [BoxShadow(color: BrainetColors.mediaNoir.withValues(alpha: 0.25), blurRadius: 12, offset: const Offset(0, 4))],
+            ),
+            child: Row(children: [
+              Expanded(child: Text('Partie retirée', style: BrainetText.regular13.copyWith(color: c.texte))),
+              GestureDetector(onTap: onAnnuler, child: Text('Annuler', style: BrainetText.semi13.copyWith(color: c.texte))),
+            ]),
+          ),
+        ),
+    ]);
+  }
+}

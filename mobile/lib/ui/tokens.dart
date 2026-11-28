@@ -157,6 +157,16 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
 /// La couleur est appliquée par l'écran (BrainetColors), pas ici.
 /// `height: null` = interligne « auto » de Figma (métriques typo d'Inter, 1,21 ;
 /// les métriques « win » du fichier ont été alignées sur celles-ci).
+/// Couleurs d'état du Combiné (07B), identiques dans les deux thèmes du Figma.
+abstract final class BrainetEtat {
+  /// Action destructrice (« Retirer »).
+  static const danger = Color(0xFFEF4444);
+  static const dangerFond = Color(0xFF2A1A1A);
+  static const avertissement = Color(0xFFD4A017);
+  static const avertissementBord = Color(0xFFA3890A);
+  static const avertissementFond = Color(0xFF1A1800);
+}
+
 abstract final class BrainetText {
   static const _f = 'Inter';
   /// Interligne « auto » de Figma pour Inter (ascendante + descendante = 1,21).

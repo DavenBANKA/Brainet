@@ -457,6 +457,12 @@ abstract final class BrainetIcons {
     'M6 2v14a2 2 0 0 0 2 2h14',
     'M18 22V8a2 2 0 0 0-2-2H2',
   ]);
+  /// lucide « triangle-alert »
+  static const triangleAlerte = BrainetIconData([
+    'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3',
+    'M12 9v4',
+    'M12 17h.01',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

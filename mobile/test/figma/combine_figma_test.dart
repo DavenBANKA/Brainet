@@ -63,6 +63,14 @@ List<(int, PartieVue)> _ordre(bool c, String atelier) => [
       if (atelier.isNotEmpty) (3, PartieVue(type: 'Post', titre: 'Une pause à l’atelier', nature: 'Vidéo', duree: '00:24', miniature: _f(atelier, c))),
     ];
 
+PartieVue _atelier(bool c, String image) => PartieVue(type: 'Post', titre: 'Une pause à l’atelier', nature: 'Vidéo', duree: '00:24', miniature: _f(image, c));
+
+List<(int, PartieVue)> _trois(bool c) => [
+      (1, PartieVue(type: 'Post', titre: 'La lumière des ruelles', nature: 'Photo', duree: 'Avec légende', miniature: _f('x_ruelles', c))),
+      (2, _memo2),
+      (3, _atelier(c, 'x_atelier')),
+    ];
+
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 74 — Introduction.
   ('192-37651', '192-45689'): (c) => IntroCombineScreen(parties: _intro(c)),
@@ -160,6 +168,12 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
           (2, PartieVue(type: 'Post', titre: 'Une pause à l’atelier', nature: 'Vidéo', duree: '00:24', miniature: _f('r_atelier2', c))),
           (3, _memo2),
         ]),
+  // 82 — Retirer une partie.
+  ('192-38483', '192-38546'): (c) => RetirerPartieScreen(parties: _trois(c), retiree: (2, _memo2)),
+  ('233-42950', '233-43015'): (c) => RetirerPartieScreen(parties: _trois(c), retiree: (2, _memo2), etat: EtatRetrait.enCours),
+  ('233-43078', '233-43123'): (c) => RetirerPartieScreen(parties: [_trois(c)[0], (2, _atelier(c, 'x_atelier2'))], retiree: (2, _memo2), etat: EtatRetrait.succes),
+  ('233-43169', '233-43236'): (c) => RetirerPartieScreen(parties: _trois(c), retiree: (2, _memo2), etat: EtatRetrait.echec),
+  ('233-43304', '233-43366'): (c) => RetirerPartieScreen(parties: [_trois(c)[0], (2, _atelier(c, 'x_atelier2'))], retiree: (2, _atelier(c, 'x_atelier_p')), etat: EtatRetrait.dernierePartie),
 };
 
 void main() {

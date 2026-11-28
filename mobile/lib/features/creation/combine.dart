@@ -36,7 +36,7 @@ class _Symbole extends CustomPainter {
 
 /// En-tête du Combiné : bouton gauche (86 × 44, icône 22 à [decalage]), titre centré, action.
 class EnTeteCombine extends StatelessWidget {
-  const EnTeteCombine(this.titre, {super.key, this.retour = false, this.decalage = 32, this.gauche, this.tailleGauche = 12, this.action, this.actionActive = true, this.onFermer, this.onAction});
+  const EnTeteCombine(this.titre, {super.key, this.retour = false, this.decalage = 32, this.gauche, this.tailleGauche = 12, this.action, this.actionActive = true, this.actionGrisee = false, this.onFermer, this.onAction});
   final String titre;
   final bool retour;
   final double decalage;
@@ -45,6 +45,8 @@ class EnTeteCombine extends StatelessWidget {
   final double tailleGauche;
   final String? action;
   final bool actionActive;
+  /// Action affichée en couleur secondaire (indisponible pendant un panneau).
+  final bool actionGrisee;
   final VoidCallback? onFermer, onAction;
   @override
   Widget build(BuildContext context) {
@@ -74,7 +76,7 @@ class EnTeteCombine extends StatelessWidget {
         Expanded(child: Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, maxLines: 1, style: BrainetText.semi15.copyWith(color: c.texte)))),
         const SizedBox(width: 4),
         zone(
-          action == null ? null : Opacity(opacity: actionActive ? 1 : 0.35, child: Center(child: Text(action!, style: BrainetText.semi13.copyWith(color: c.texte)))),
+          action == null ? null : Opacity(opacity: actionActive ? 1 : 0.35, child: Center(child: Text(action!, style: BrainetText.semi13.copyWith(color: actionGrisee ? c.texteSecondaire : c.texte)))),
           action ?? '',
           actionActive ? onAction : null,
         ),
@@ -346,7 +348,9 @@ class ChoixPartieScreen extends StatelessWidget {
 
 /// Carte d'une partie ajoutée : numéro centré, miniature 48 × 60, trois lignes, menu.
 class CartePartie extends StatelessWidget {
-  const CartePartie(this.numero, this.partie, {super.key, this.hauteur = 84, this.icone = BrainetIcons.options, this.deplacement = false, this.onMenu});
+  const CartePartie(this.numero, this.partie, {super.key, this.hauteur = 84, this.icone = BrainetIcons.options, this.deplacement = false, this.menu = true, this.onMenu});
+  /// Bouton de menu (absent dans le panneau de retrait).
+  final bool menu;
   /// Carte en cours de déplacement : sans marges latérales, éléments alignés en haut.
   final bool deplacement;
   final int numero;
@@ -406,7 +410,9 @@ class CartePartie extends StatelessWidget {
         SizedBox(
           width: 20,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            SizedBox(height: 15, child: Text('$numero', style: BrainetText.regular12.copyWith(color: c.texte))),
+            menu
+                ? SizedBox(height: 15, child: Text('$numero', style: BrainetText.regular12.copyWith(color: c.texte)))
+                : SizedBox(height: 16, child: Text('$numero', style: BrainetText.medium13.copyWith(color: c.texte))),
             const SizedBox(height: 4),
             Container(width: 1, height: 44, color: c.bordure),
           ]),
@@ -420,8 +426,8 @@ class CartePartie extends StatelessWidget {
           child: Text('Partie $numero · ${partie.type}\n${partie.titre}\n${partie.nature}${partie.duree == null ? '' : ' · ${partie.duree}'}',
               maxLines: hauteur == null ? null : 3, overflow: hauteur == null ? null : TextOverflow.ellipsis, style: BrainetText.regular13h189.copyWith(color: c.texte)),
         ),
-        const SizedBox(width: 12),
-        Semantics(
+        if (menu) const SizedBox(width: 12),
+        if (menu) Semantics(
           button: true,
           label: icone == BrainetIcons.options ? 'Options de la partie $numero' : 'Réorganiser la partie $numero',
           excludeSemantics: true,

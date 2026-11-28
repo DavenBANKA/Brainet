@@ -99,14 +99,15 @@ class EnTeteReels extends StatelessWidget {
   }
 }
 
-/// Bouton d'action vertical du lecteur (44 + compteur 11/500).
+/// Bouton d'action du lecteur, façon TikTok : pictogramme centré (44) et
+/// compteur centré dessous (12 Semi Bold, ombre de lisibilité).
+/// Écart volontaire au Figma 04 (compteur à droite), demandé par Daven le 28/11.
 class ActionReel extends StatelessWidget {
-  const ActionReel(this.pic, {super.key, required this.libelle, this.compteur, this.onTap, this.hauteur = 56});
+  const ActionReel(this.pic, {super.key, required this.libelle, this.compteur, this.onTap});
   final BrainetPictogramme pic;
   final String libelle;
   final int? compteur;
   final VoidCallback? onTap;
-  final double hauteur;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -118,14 +119,19 @@ class ActionReel extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          width: 80,
-          height: hauteur,
-          child: Row(children: [
+          width: 64,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
             SizedBox.square(dimension: 44, child: Center(child: Pictogramme(pic))),
-            if (compteur != null) ...[
-              const SizedBox(width: 4),
-              Text(formatCompteur(compteur!), style: BrainetText.medium13.copyWith(fontSize: 11, color: c.texte)),
-            ],
+            if (compteur != null)
+              Text(
+                formatCompteur(compteur!),
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: BrainetText.semi12Auto.copyWith(
+                  color: c.texte,
+                  shadows: [Shadow(color: BrainetColors.mediaNoir.withValues(alpha: 0.45), blurRadius: 4)],
+                ),
+              ),
           ]),
         ),
       ),
@@ -253,21 +259,20 @@ class LecteurReel extends StatelessWidget {
             Text(r.date, style: BrainetText.regular10.copyWith(color: c.texteSecondaire)),
           ]),
         ),
-        // Actions.
+        // Actions : colonne centrée façon TikTok (icône puis compteur dessous).
         Positioned(
-          left: 298,
-          top: 160,
-          width: 80,
+          right: 6,
+          bottom: 14,
+          width: 64,
           child: Opacity(opacity: actionsAttenuees ? 0.38 : 1, child: Column(children: [
             SizedBox(
-              width: 44,
-              height: 44,
-              child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-                AvatarBrainet(taille: 34, image: mien ? null : r.avatar, initiales: mien || r.avatar == null ? r.initiales : '', styleInitiales: BrainetText.regular11),
+              width: 48,
+              height: 52,
+              child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
+                AvatarBrainet(taille: 44, image: mien ? null : r.avatar, initiales: mien || r.avatar == null ? r.initiales : '', styleInitiales: BrainetText.regular11),
                 if (!mien && r.suivi == SuiviReel.suivre)
                   Positioned(
-                    left: 14,
-                    top: 31,
+                    top: 36,
                     child: Container(
                       width: 16,
                       height: 16,
@@ -277,28 +282,24 @@ class LecteurReel extends StatelessWidget {
                     ),
                   ),
               ]),
-            ).alignerAGauche(18),
-            const SizedBox(height: 4),
+            ),
+            const SizedBox(height: 12),
             ActionReel(r.aime ? picJaimeActif : picJaime, libelle: 'J’aime', compteur: r.jaime),
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
             ActionReel(picCommenter, libelle: 'Commenter', compteur: r.commentaires),
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
             ActionReel(r.republie ? picRepublierActif : picRepublier, libelle: 'Republier', compteur: r.republications),
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
+            ActionReel(r.enregistre ? picFavoriActif : picFavori, libelle: 'Enregistrer'),
+            const SizedBox(height: 12),
             const ActionReel(picPartager, libelle: 'Partager'),
-            const SizedBox(height: 4),
-            ActionReel(r.enregistre ? picFavoriActif : picFavori, libelle: 'Enregistrer', hauteur: 44),
-            const SizedBox(height: 4),
-            Touche(libelle: 'Options du Reel', child: BrainetIcon(BrainetIcons.options, taille: 24, couleur: c.texte)).alignerAGauche(18),
+            const SizedBox(height: 8),
+            Touche(libelle: 'Options du Reel', child: BrainetIcon(BrainetIcons.options, taille: 24, couleur: c.texte)),
           ])),
         ),
       ]),
     );
   }
-}
-
-extension _Aligner on Widget {
-  Widget alignerAGauche(double gauche) => Align(alignment: Alignment.centerLeft, child: Padding(padding: EdgeInsets.only(left: gauche), child: this));
 }
 
 /// Toast « Confirmation » (surface, rayon 8) sous l'en-tête.

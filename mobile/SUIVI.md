@@ -62,6 +62,7 @@ Code : `lib/features/reels/` (`reels_screen` : lecteur toujours sombre, états 3
 Couverture vidéo : reconstituée depuis la référence 32.1 (`tool/figma/reel_fond.py` : retrait des dégradés + inpainting des textes), le quota MCP Figma étant épuisé.
 Défaut Figma : panneaux des sections 33-35 placés hors cadre (y = 844) → zone du panneau masquée, voir `figma-exports/04-reels/ref/LISEZMOI-masques.md`.
 Toasts et dialogues suivent le thème clair ; le lecteur et la barre restent sombres.
+**Écart volontaire (28/11, demande de Daven)** : colonne d'actions façon TikTok — icônes centrées, compteur sous l'icône, ordre J'aime · Commenter · Republier · Enregistrer · Partager, colonne calée en bas sur la légende. Les écrans 32 du lecteur ne suivent plus le Figma sur cette zone.
 
 ## 02 Authentification — détail (terminée)
 

@@ -1,14 +1,18 @@
 // 07A — section 61 : « Nouvelle publication », étape 1 · Choisir les médias
 // (autorisation, permission limitée ou refusée, galerie vide, chargement,
 // sélection simple ou multiple, limite atteinte, média non pris en charge).
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/session.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import '../compose.dart' show ComposerScreen;
 import 'cadrage.dart';
 import 'creation_screen.dart';
+import 'legende.dart';
 
 class MediaGalerie {
   const MediaGalerie({required this.image, this.duree, this.fichier});
@@ -113,10 +117,34 @@ class _GalerieScreenState extends State<GalerieScreen> {
           type: video ? TypeCadrage.video : (choisis.length > 1 ? TypeCadrage.carrousel : TypeCadrage.photo),
           miniatures: [for (final m in choisis) m.image],
           position: 1,
-          onSuivant: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ComposerScreen(format: 'post'))),
+          onSuivant: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => Scaffold(body: LegendeScreen(media: choisis.first.image, ordre: '1/${choisis.length}', onPublier: (l) => _publier(choisis, l))),
+          )),
         ),
       ),
     ));
+  }
+
+  /// Envoi des médias puis de la publication (mêmes routes que l'ancien compositeur).
+  Future<void> _publier(List<MediaGalerie> choisis, String legende) async {
+    final s = SessionScope.of(context);
+    final nav = Navigator.of(context);
+    final parts = <Map<String, dynamic>>[];
+    for (final m in choisis) {
+      final f = m.fichier;
+      if (f == null) continue;
+      final r = await s.api.upload(await f.readAsBytes(), f.name, mime: f.mimeType);
+      parts.add({'type': r['type'], 'mediaType': r['type'], 'mediaUrl': r['url'], 'filename': f.name, 'content': ''});
+    }
+    final album = parts.length > 1;
+    await s.api.post('/api/social/posts', {
+      'authorId': s.id,
+      'authorType': s.role,
+      'content': legende.trim(),
+      'mediaType': album ? 'album' : (parts.isEmpty ? 'text' : parts.first['mediaType'] ?? 'image'),
+      'mediaUrl': album ? jsonEncode({'slides': parts, 'coverIndex': 0}) : (parts.isEmpty ? null : parts.first['mediaUrl']),
+    });
+    nav.popUntil((r) => r.isFirst);
   }
 
   void _texte() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ComposerScreen(format: 'text')));

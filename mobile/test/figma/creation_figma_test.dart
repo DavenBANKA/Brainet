@@ -8,6 +8,7 @@ import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/creation/cadrage.dart';
 import 'package:brainet_app/features/creation/creation_screen.dart';
 import 'package:brainet_app/features/creation/galerie.dart';
+import 'package:brainet_app/features/creation/legende.dart';
 import 'package:brainet_app/ui/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -47,6 +48,24 @@ GalerieScreen _galerie(bool c, {List<int> selection = const [], bool multiple = 
       alerte: alerte,
     );
 
+const _texte = 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Des pavés, des façades, et le plaisir de prendre le temps.';
+
+LegendeScreen _legende(bool c, {String legende = _texte, int caracteres = 128, String? mention, EtatLegende etat = EtatLegende.normal, bool commentairesDesactives = false, bool avances = false, ConfirmationLegende confirmation = ConfirmationLegende.aucune, bool clavier = false}) => LegendeScreen(
+      media: _f('legende_media', c),
+      legende: legende,
+      caracteres: caracteres,
+      mention: mention,
+      etat: etat,
+      commentairesDesactives: commentairesDesactives,
+      avances: avances,
+      texteAlternatif: 'Une rue pavée de Porto bordée de façades anciennes, avec une personne marchant au centre.',
+      confirmation: confirmation,
+      clavier: clavier ? Image(image: _f('clavier', c), width: 390, height: 291) : null,
+      avatar: _f('claire40', c),
+      nom: 'Claire Martin',
+      pseudo: 'claire.photo',
+    );
+
 /// (id sombre, id clair) → écran selon le thème.
 final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 60 — Créer.
@@ -76,6 +95,18 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('151-88917', '151-88956'): (c) => CadrageScreen(image: _f('cadrage_photo', c), etat: EtatCadrage.erreurLecture),
   ('151-88996', '151-89035'): (c) => CadrageScreen(image: _f('cadrage_photo', c), etat: EtatCadrage.incompatible),
   ('151-89079', '151-89126'): (c) => CadrageScreen(image: _f('cadrage_video', c), type: TypeCadrage.video, decoupage: true, progression: 115 / 358),
+  // 63 — Légende et options.
+  ('151-89208', '151-89284'): (c) => _legende(c, legende: ''),
+  ('151-89361', '151-89437'): (c) => _legende(c),
+  ('151-89662', '151-89788'): (c) => _legende(c, clavier: true),
+  ('151-89915', '151-89991'): (c) => _legende(c, legende: '$_texte Avec @leo.vagabond #photographie #voyage', caracteres: 156, mention: '@leo.vagabond'),
+  ('151-90156', '151-90235'): (c) => _legende(c, etat: EtatLegende.preparation),
+  ('151-90315', '151-90391'): (c) => _legende(c, etat: EtatLegende.limite),
+  ('151-90616', '151-90692'): (c) => _legende(c, commentairesDesactives: true),
+  ('151-90769', '151-90848'): (c) => _legende(c, etat: EtatLegende.brouillon),
+  ('151-91076', '151-91145'): (c) => _legende(c, avances: true),
+  ('151-91215', '151-91307'): (c) => _legende(c, confirmation: ConfirmationLegende.verifiee),
+  ('151-91536', '151-91628'): (c) => _legende(c, confirmation: ConfirmationLegende.personnesAVerifier),
 };
 
 void main() {

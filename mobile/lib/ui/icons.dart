@@ -371,6 +371,47 @@ abstract final class BrainetIcons {
   static const rectangleVertical = BrainetIconData([
     'M7.0 2.0h10.0a2.0 2.0 0 0 1 2.0 2.0v16.0a2.0 2.0 0 0 1 -2.0 2.0h-10.0a2.0 2.0 0 0 1 -2.0 -2.0v-16.0a2.0 2.0 0 0 1 2.0 -2.0z',
   ]);
+  /// lucide « at-sign »
+  static const arobase = BrainetIconData([
+    'M8.0 12.0a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0',
+    'M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8',
+  ]);
+  /// lucide « hash »
+  static const diese = BrainetIconData([
+    'M4 9L20 9',
+    'M4 15L20 15',
+    'M10 3L8 21',
+    'M16 3L14 21',
+  ]);
+  /// lucide « sparkles »
+  static const etincelles = BrainetIconData([
+    'M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z',
+    'M20 2v4',
+    'M22 4h-4',
+    'M2.0 20.0a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0',
+  ]);
+  /// lucide « sliders-horizontal »
+  static const reglagesHorizontaux = BrainetIconData([
+    'M10 5H3',
+    'M12 19H3',
+    'M14 3v4',
+    'M16 17v4',
+    'M21 12h-9',
+    'M21 19h-5',
+    'M21 5h-7',
+    'M8 10v4',
+    'M8 12H3',
+  ]);
+  /// lucide « toggle-right »
+  static const interrupteurActif = BrainetIconData([
+    'M12.0 12.0a3.0 3.0 0 1 0 6.0 0a3.0 3.0 0 1 0 -6.0 0',
+    'M9.0 5.0h6.0a7.0 7.0 0 0 1 7.0 7.0v0.0a7.0 7.0 0 0 1 -7.0 7.0h-6.0a7.0 7.0 0 0 1 -7.0 -7.0v-0.0a7.0 7.0 0 0 1 7.0 -7.0z',
+  ]);
+  /// lucide « toggle-left »
+  static const interrupteur = BrainetIconData([
+    'M6.0 12.0a3.0 3.0 0 1 0 6.0 0a3.0 3.0 0 1 0 -6.0 0',
+    'M9.0 5.0h6.0a7.0 7.0 0 0 1 7.0 7.0v0.0a7.0 7.0 0 0 1 -7.0 7.0h-6.0a7.0 7.0 0 0 1 -7.0 -7.0v-0.0a7.0 7.0 0 0 1 7.0 -7.0z',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

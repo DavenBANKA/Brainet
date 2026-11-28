@@ -66,7 +66,9 @@ extension on Widget {
 
 /// Ligne d'option : icône 20, libellé 14 et précision 12 (interligne 145 %), chevron ; filet bas.
 class LigneOption extends StatelessWidget {
-  const LigneOption({super.key, required this.icone, required this.libelle, this.precision, this.onTap});
+  const LigneOption({super.key, required this.icone, required this.libelle, this.precision, this.onTap, this.fin});
+  /// Élément de fin (interrupteur, coche) ; par défaut, chevron.
+  final Widget? fin;
   final BrainetIconData icone;
   final String libelle;
   final String? precision;
@@ -97,7 +99,7 @@ class LigneOption extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            BrainetIcon(BrainetIcons.chevronDroite, taille: 20, epaisseur: 1.4583, couleur: c.texteSecondaire),
+            fin ?? BrainetIcon(BrainetIcons.chevronDroite, taille: 20, epaisseur: 1.4583, couleur: c.texteSecondaire),
           ]),
         ),
       ),

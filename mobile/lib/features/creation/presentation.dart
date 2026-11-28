@@ -31,7 +31,7 @@ class PresentationScreen extends StatefulWidget {
   final double hauteurTitre;
   final EtatPresentation etat;
   final Widget? clavier;
-  final VoidCallback? onSuivant;
+  final void Function(String titre, String presentation)? onSuivant;
   @override
   State<PresentationScreen> createState() => _PresentationScreenState();
 }
@@ -117,7 +117,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
     return SafeArea(
       bottom: !clavier,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCombine('Présenter le Combiné', retour: true, decalage: 27, action: 'Suivant', actionActive: !bloque, onAction: widget.onSuivant),
+        EnTeteCombine('Présenter le Combiné', retour: true, decalage: 27, action: 'Suivant', actionActive: !bloque, onAction: () => widget.onSuivant?.call(titre.text.trim(), presentation.text.trim())),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
             for (final (i, w) in corps.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
@@ -127,7 +127,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
           if (widget.etat == EtatPresentation.erreurMedia)
             const BoutonCombine('Réessayer', principal: true)
           else
-            BoutonCombine('Suivant', principal: true, actif: !bloque, onTap: widget.onSuivant),
+            BoutonCombine('Suivant', principal: true, actif: !bloque, onTap: () => widget.onSuivant?.call(titre.text.trim(), presentation.text.trim())),
         ]),
         ?widget.clavier,
       ]),

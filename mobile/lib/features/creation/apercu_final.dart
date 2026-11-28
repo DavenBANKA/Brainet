@@ -13,14 +13,18 @@ class ApercuFinalScreen extends StatelessWidget {
   const ApercuFinalScreen({
     super.key,
     required this.couverture,
-    required this.avatar,
+    this.avatar,
     required this.parties,
     this.premiere = false,
     this.titre = 'Porto, au fil des ruelles',
+    this.presentation = 'Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir.',
+    this.nom = 'Claire Martin',
+    this.pseudo = 'claire.photo',
     this.etat = EtatApercu.pret,
     this.onPublier,
   });
-  final ImageProvider couverture, avatar;
+  final ImageProvider? couverture, avatar;
+  final String presentation, nom, pseudo;
   final List<(int, PartieVue)> parties;
   /// Vue 01 : couverture pleine largeur, première partie et « Voir les 6 parties ».
   final bool premiere;
@@ -34,9 +38,8 @@ class ApercuFinalScreen extends StatelessWidget {
     final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
     final n = parties.length;
     final publiable = etat == EtatApercu.pret || etat == EtatApercu.invitation;
-    final auteur = AuteurCombine(avatar: avatar, options: premiere);
-    final presentation = Text('Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir.',
-        style: BrainetText.texte15h218.copyWith(color: c.texte));
+    final auteur = AuteurCombine(avatar: avatar, nom: nom, pseudo: pseudo, options: premiere);
+    final presentation = Text(this.presentation, style: BrainetText.texte15h218.copyWith(color: c.texte));
     final List<Widget> corps;
     if (premiere) {
       corps = [
@@ -63,14 +66,15 @@ class ApercuFinalScreen extends StatelessWidget {
       ];
     } else {
       corps = [
-        switch (etat) {
+        if (etat != EtatApercu.pret) switch (etat) {
           EtatApercu.titreManquant => const AvisPartie('Le titre du Combiné est manquant. Ajoutez-le avant de publier.', erreur: true),
           EtatApercu.invitation => const AvisPartie('Inès · @ines.cree — Invitation en attente', icone: BrainetIcons.coche),
           EtatApercu.preparation => const AvisPartie('La vidéo de la partie 3 est en préparation. Le Combiné reste en brouillon.', icone: BrainetIcons.coche),
           _ => const AvisPartie('La vidéo de la partie 4 doit être préparée de nouveau.', erreur: true),
         },
         Text('Public · Commentaires autorisés · Partage autorisé', style: secondaire),
-        Text(etat == EtatApercu.invitation ? 'Porto, Portugal · 0 collaborateur confirmé · 1 invitation' : 'Porto, Portugal · Inès · Collaboration confirmée', style: secondaire),
+        if (etat != EtatApercu.pret)
+          Text(etat == EtatApercu.invitation ? 'Porto, Portugal · 0 collaborateur confirmé · 1 invitation' : 'Porto, Portugal · Inès · Collaboration confirmée', style: secondaire),
         SizedBox(height: 24, child: Row(children: [const SymboleCombine(), const SizedBox(width: 8), Text('Combiné · $n parties', style: secondaire)])),
         Container(
           color: c.fond,
@@ -119,7 +123,9 @@ enum EtapePublication { preparation, televersement, succes, echec, echecPartiel 
 
 /// 85 — Publication du Combiné : étapes, progression, partie concernée.
 class PublicationCombineScreen extends StatelessWidget {
-  const PublicationCombineScreen({super.key, required this.etape, required this.partie, this.progression = 0.5});
+  const PublicationCombineScreen({super.key, required this.etape, required this.partie, this.progression = 0.5, this.actions = const []});
+  /// Rappels des boutons du pied, dans l'ordre.
+  final List<VoidCallback?> actions;
   final EtapePublication etape;
   final (int, PartieVue) partie;
   final double progression;
@@ -175,7 +181,7 @@ class PublicationCombineScreen extends StatelessWidget {
           const SizedBox(height: 4),
           CartePartie(partie.$1, partie.$2),
         ]);
-    final (entete, corps, actions) = switch (etape) {
+    final (entete, corps, libelles) = switch (etape) {
       EtapePublication.preparation || EtapePublication.televersement => (
           etape == EtapePublication.preparation ? 'Préparation' : 'Téléversement',
           <Widget>[
@@ -247,7 +253,7 @@ class PublicationCombineScreen extends StatelessWidget {
             for (final (i, w) in corps.indexed) ...[if (i > 0) const SizedBox(height: 4), w],
           ]),
         ),
-        PiedCombine([for (final (i, a) in actions.indexed) BoutonCombine(a, principal: i == 0)]),
+        PiedCombine([for (final (i, a) in libelles.indexed) BoutonCombine(a, principal: i == 0, onTap: i < this.actions.length ? this.actions[i] : null)]),
       ]),
     );
   }
@@ -255,8 +261,9 @@ class PublicationCombineScreen extends StatelessWidget {
 
 /// Auteur du Combiné : avatar 40, nom 14 Medium, « @pseudo · date », options.
 class AuteurCombine extends StatelessWidget {
-  const AuteurCombine({super.key, required this.avatar, this.options = false});
-  final ImageProvider avatar;
+  const AuteurCombine({super.key, this.avatar, this.nom = 'Claire Martin', this.pseudo = 'claire.photo', this.date = '3 octobre', this.options = false});
+  final ImageProvider? avatar;
+  final String nom, pseudo, date;
   final bool options;
   @override
   Widget build(BuildContext context) {
@@ -267,18 +274,18 @@ class AuteurCombine extends StatelessWidget {
         Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(shape: BoxShape.circle, image: DecorationImage(image: avatar, fit: BoxFit.cover)),
+          decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle, image: avatar == null ? null : DecorationImage(image: avatar!, fit: BoxFit.cover)),
           foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.bordure)),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(height: 20, child: Text('Claire Martin', style: BrainetText.nom14.copyWith(color: c.texte))),
+            SizedBox(height: 20, child: Text(nom, style: BrainetText.nom14.copyWith(color: c.texte))),
             const SizedBox(height: 4),
             SizedBox(
               height: 18,
               child: Row(children: [
-                for (final (i, t) in ['@claire.photo', '·', '3 octobre'].indexed) ...[
+                for (final (i, t) in ['@$pseudo', '·', date].indexed) ...[
                   if (i > 0) const SizedBox(width: 6),
                   Text(t, style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
                 ],

@@ -24,6 +24,8 @@ ref_dir = os.path.join(racine, 'ref', page)
 # Zones exclues (défauts du Figma documentés dans figma-exports/<page>/ref/LISEZMOI-masques.md).
 masques_p = os.path.join(ref_dir, 'masques.json')
 masques = json.load(open(masques_p)) if os.path.exists(masques_p) else {}
+# Cadres entièrement faux dans le Figma (ex. cadre « Clair » dessiné en sombre) : mesurés mais hors décompte.
+exclus = masques.pop('_exclus', {})
 for f in sorted(os.listdir(ref_dir)):
     if not f.endswith('.png'): continue
     ref = np.asarray(Image.open(os.path.join(ref_dir, f)).convert('RGB')).astype(int)
@@ -49,10 +51,13 @@ for f in sorted(os.listdir(ref_dir)):
         fond[strict] = (fond[strict] * 0.5 + np.array([60, 60, 0])).astype('uint8')
         fond[tol] = [255, 0, 64]
         Image.fromarray(fond).save(os.path.join(diffs, f))
-ok = [l for l in lignes if l[2] is not None and l[2] < OBJECTIF]
-moy = lambda i: sum(l[i] for l in lignes if l[i] is not None) / max(1, len(lignes))
-print(f'### Figma {page} — {len(ok)}/{len(lignes)} écrans sous {OBJECTIF} % (tolérance 1 px, moyenne {moy(2):.2f} % ; strict {moy(1):.2f} %)\n')
+compte = [l for l in lignes if l[0] not in exclus]
+ok = [l for l in compte if l[2] is not None and l[2] < OBJECTIF]
+moy = lambda i: sum(l[i] for l in compte if l[i] is not None) / max(1, len(compte))
+note = f' ; {len(lignes) - len(compte)} cadres exclus, défaut Figma' if exclus else ''
+print(f'### Figma {page} — {len(ok)}/{len(compte)} écrans sous {OBJECTIF} % (tolérance 1 px, moyenne {moy(2):.2f} % ; strict {moy(1):.2f} %{note})\n')
 print('| Écran | Tolérance 1 px | Strict |\n|---|---|---|')
 for k, s, t in lignes:
-    print(f'| {k} | ' + ('absent | — |' if t is None else f'{t:.2f} %{" ✅" if t < OBJECTIF else ""} | {s:.2f} % |'))
+    marque = f' (exclu : {exclus[k]})' if k in exclus else ''
+    print(f'| {k} | ' + ('absent | — |' if t is None else f'{t:.2f} %{" ✅" if t < OBJECTIF else ""}{marque} | {s:.2f} % |'))
 json.dump({k: {'tolerance': t, 'strict': s} for k, s, t in lignes}, open(os.path.join(racine, f'ecarts-{page}.json'), 'w'), indent=1)

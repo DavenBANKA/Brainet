@@ -1,0 +1,6 @@
+node_modules
+dist
+dist-hostinger
+dist-hostinger.zip
+tools
+.env*

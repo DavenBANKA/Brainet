@@ -499,15 +499,15 @@ class ChoixParametre extends StatelessWidget {
 }
 
 /// Squelette de chargement : barres de 20 alternées (pleine largeur, 230).
-List<Widget> squeletteParametres(BuildContext context, int n) {
+List<Widget> squeletteParametres(BuildContext context, int n, {double court = 230, double rayon = 4}) {
   final c = BrainetColors.of(context);
   return [
     for (var i = 0; i < n; i++)
       Align(
         alignment: Alignment.centerLeft,
         child: FractionallySizedBox(
-          widthFactor: i.isEven ? 1 : 230 / 358,
-          child: Container(height: 20, decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(4))),
+          widthFactor: i.isEven ? 1 : court / 358,
+          child: Container(height: 20, decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(rayon))),
         ),
       ),
   ];

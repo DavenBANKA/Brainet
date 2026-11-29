@@ -19,6 +19,7 @@ import 'package:brainet_app/features/parametres/parametres_screen.dart';
 import 'package:brainet_app/features/parametres/filleuls.dart';
 import 'package:brainet_app/features/parametres/parrainage.dart';
 import 'package:brainet_app/features/parametres/remises.dart';
+import 'package:brainet_app/features/parametres/resultat_paiement.dart';
 import 'package:brainet_app/features/parametres/utiliser_remise.dart';
 import 'package:brainet_app/features/parametres/securite.dart';
 import 'package:flutter/material.dart';
@@ -232,10 +233,21 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-59182', '253-80213'): (c) => const PaiementScreen(vue: VuePaiement.sessionExpiree),
   ('253-59247', '253-80240'): (c) => const PaiementScreen(vue: VuePaiement.remiseExpiree),
   ('253-59317', '253-80272'): (c) => const PaiementScreen(vue: VuePaiement.montantActualise),
+  // 115 — Résultat du paiement.
+  ('250-48030', '253-80304'): (c) => const ResultatPaiementScreen(vue: VueResultat.principale),
+  ('250-48092', '253-80373'): (c) => const ResultatPaiementScreen(vue: VueResultat.principaleSuite),
+  ('253-59386', '253-80414'): (c) => const ResultatPaiementScreen(vue: VueResultat.succes),
+  ('253-59491', '253-80482'): (c) => const ResultatPaiementScreen(vue: VueResultat.succesSuite),
+  ('253-59546', '253-80507'): (c) => const ResultatPaiementScreen(vue: VueResultat.attente),
+  ('253-59617', '253-80547'): (c) => const ResultatPaiementScreen(vue: VueResultat.refuse),
+  ('253-59686', '253-80585'): (c) => const ResultatPaiementScreen(vue: VueResultat.authentification),
+  ('253-59755', '253-80623'): (c) => const ResultatPaiementScreen(vue: VueResultat.moyenExpire),
+  ('253-59824', '253-80661'): (c) => const ResultatPaiementScreen(vue: VueResultat.connexion),
+  ('253-59893', '253-80699'): (c) => const ResultatPaiementScreen(vue: VueResultat.annule),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.
-const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5, '250-47927': 818.5, '253-79741': 818.5, '250-47982': 443.5, '253-79806': 443.5};
+const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5, '250-47927': 818.5, '253-79741': 818.5, '250-47982': 443.5, '253-79806': 443.5, '250-48030': 783.5, '253-80304': 783.5, '250-48092': 334.5, '253-80373': 334.5};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

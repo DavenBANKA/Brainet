@@ -123,6 +123,11 @@ class _PictoPainter extends CustomPainter {
 }
 
 abstract final class BrainetIcons {
+  /// lucide « clock »
+  static const horloge = BrainetIconData([
+    'M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0',
+    'M12 6v6l4 2',
+  ]);
   /// lucide « receipt »
   static const recu = BrainetIconData([
     'M12 17V7',

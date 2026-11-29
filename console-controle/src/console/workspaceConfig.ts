@@ -4,8 +4,7 @@ import {
   Cookie, Copyright, Eye, FileSignature, FileText, Flag, Gavel, GraduationCap, HandCoins, HeartHandshake, KeyRound, Laptop, LayoutGrid,
   Hourglass, ListChecks, Megaphone, MessageSquareQuote, MessageSquareWarning, Network, Newspaper, NotebookPen, Rocket, Scale, ServerCog,
   ShieldAlert, ShieldCheck, Siren, Sparkles, Tags, ToggleRight, Truck, UserCheck, UserPlus, Users, UsersRound, Wallet, Wrench,
-  type LucideIcon,
-} from 'lucide-react'
+  type LucideIcon, BellRing } from 'lucide-react'
 
 export type FieldDef = { key: string; label: string; type?: 'text' | 'textarea' | 'select' | 'date' | 'number' | 'email' | 'tel' | 'url' | 'money' | 'media'; options?: string[]; required?: boolean; wide?: boolean }
 export type ToolDef = {
@@ -18,7 +17,7 @@ export type ToolDef = {
   statuses: [string, string][]
   fields: FieldDef[]
   /** Outil spécial (fonction réelle de la plateforme) au lieu de la fiche générique. */
-  special?: 'reports' | 'badges' | 'announcements' | 'members' | 'link' | 'cookies'
+  special?: 'reports' | 'badges' | 'announcements' | 'members' | 'link' | 'cookies' | 'firebase'
   to?: string
 }
 export type Workspace = { id: 'moderation' | 'office' | 'platform'; title: string; base: string; tools: ToolDef[] }
@@ -86,6 +85,7 @@ export const PLATFORM: Workspace = {
     { slug: 'verifications', label: 'Vérifications d’identité', icon: ShieldCheck, desc: 'Demandes de vérification de comptes publics.', item: 'demande', titleLabel: 'Compte demandeur', statuses: [['pending', 'À examiner'], ['approved', 'Approuvée'], ['rejected', 'Refusée']], fields: [{ key: 'kind', label: 'Profil', type: 'select', options: ['Personnalité', 'Créateur', 'Entreprise', 'Institution', 'Média'] }, { key: 'proof', label: 'Justificatif', type: 'media', wide: true }, NOTES] },
     { slug: 'partenariats', label: 'Partenariats', icon: HeartHandshake, desc: 'Écoles, marques et organisations partenaires.', item: 'partenaire', titleLabel: 'Partenaire', statuses: [['lead', 'Contact'], ['negotiation', 'Négociation'], ['active', 'Actif'], ['ended', 'Terminé']], fields: [{ key: 'contact', label: 'Contact' }, { key: 'email', label: 'E-mail', type: 'email' }, { key: 'value', label: 'Valeur', type: 'money' }, NOTES] },
     { slug: 'maintenance', label: 'Maintenance et statut', icon: Wrench, desc: 'Interruptions prévues et statut des services.', item: 'opération', titleLabel: 'Opération', statuses: [['planned', 'Prévue'], ['ongoing', 'En cours'], ['done', 'Terminée']], fields: [{ key: 'service', label: 'Service', type: 'select', options: ['Site web', 'Application', 'API', 'Médias', 'Messagerie', 'Paiements'] }, { key: 'date', label: 'Date', type: 'date' }, { key: 'impact', label: 'Impact', type: 'select', options: ['Aucun', 'Ralentissements', 'Interruption partielle', 'Interruption totale'] }, NOTES] },
+    { slug: 'notifications-push', label: 'Notifications push (Firebase)', icon: BellRing, desc: 'Compte de service Firebase qui permet d’envoyer les notifications.', item: 'compte', statuses: [], fields: [], special: 'firebase' },
     { slug: 'infrastructure', label: 'Infrastructure', icon: ServerCog, desc: 'Serveurs, domaines, certificats et coûts.', item: 'ressource', titleLabel: 'Ressource', statuses: [['ok', 'Opérationnelle'], ['warning', 'À surveiller'], ['down', 'Hors service']], fields: [{ key: 'provider', label: 'Fournisseur' }, { key: 'cost', label: 'Coût mensuel', type: 'money' }, { key: 'renewal', label: 'Renouvellement', type: 'date' }, NOTES] },
     { slug: 'securite', label: 'Sécurité', icon: KeyRound, desc: 'Vulnérabilités, accès sensibles et audits.', item: 'sujet', titleLabel: 'Sujet', statuses: [['open', 'Ouvert'], ['fixing', 'En correction'], ['closed', 'Clos']], fields: [{ key: 'severity', label: 'Gravité', type: 'select', options: ['Faible', 'Moyenne', 'Élevée', 'Critique'] }, OWNER, NOTES] },
     { slug: 'pages-legales', label: 'Pages légales', icon: FileText, desc: 'Conditions, confidentialité, mentions et leurs versions.', item: 'page', titleLabel: 'Page', statuses: [['draft', 'Brouillon'], ['published', 'Publiée']], fields: [{ key: 'version', label: 'Version' }, { key: 'effective', label: 'Entrée en vigueur', type: 'date' }, { key: 'text', label: 'Texte', type: 'textarea', wide: true }] },

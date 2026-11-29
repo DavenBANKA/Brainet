@@ -11,11 +11,14 @@
  * cryptographiquement le token (fini le `jwt.decode` sans signature).
  */
 // API modulaire : depuis firebase-admin 13/14, l'export par défaut n'a plus `apps`, `auth()`, `credential`…
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { cert, deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { logger } from './logger.js';
 
 let firebaseReady = false;
+/** Compte de service enregistré depuis la console (coffre chiffré), si pas de variable d'environnement. */
+let compteConsole = null;
+let avecCompte = false;
 
 /** Projet Firebase de Yann (identifiant public, pas un secret). */
 const DEFAULT_PROJECT_ID = 'brainet-de5f7';
@@ -23,7 +26,7 @@ const DEFAULT_PROJECT_ID = 'brainet-de5f7';
 /** Parse le compte de service (JSON brut ou base64) ; renvoie null si absent/invalide. */
 function loadServiceAccount() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (!raw || !raw.trim()) return null;
+  if (!raw || !raw.trim()) return compteConsole;
   const trimmed = raw.trim();
   const candidate = trimmed.startsWith('{')
     ? trimmed
@@ -47,6 +50,7 @@ export function initFirebaseAdmin() {
   try {
     if (cred) {
       initializeApp({ credential: cert(cred) });
+      avecCompte = true;
       logger.info('[firebase] SDK admin initialisé (compte de service)');
     } else {
       // Sans compte de service, la vérification des ID tokens reste possible et
@@ -82,4 +86,49 @@ export async function verifyFirebaseToken(idToken) {
     throw err;
   }
   return getAuth().verifyIdToken(idToken);
+}
+
+/** true si un compte de service est chargé (notifications push possibles). */
+export function hasServiceAccount() {
+  initFirebaseAdmin();
+  return avecCompte;
+}
+
+/** Contrôle minimal d'un compte de service Firebase ; renvoie l'objet réduit. */
+export function validerCompteService(brut) {
+  let j = brut;
+  if (typeof j === 'string') {
+    const t = j.trim();
+    try {
+      j = JSON.parse(t.startsWith('{') ? t : Buffer.from(t, 'base64').toString('utf8'));
+    } catch {
+      j = null;
+    }
+  }
+  if (!j || j.type !== 'service_account' || !j.client_email || !String(j.private_key || '').includes('PRIVATE KEY') || !j.project_id) {
+    throw Object.assign(new Error('Ce fichier n’est pas un compte de service Firebase valide.'), { status: 400 });
+  }
+  return { type: 'service_account', project_id: j.project_id, client_email: j.client_email, private_key: j.private_key };
+}
+
+/** Remplace le compte de service (depuis la console) et réinitialise le SDK. */
+export async function utiliserCompteService(cred) {
+  compteConsole = cred;
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim()) return hasServiceAccount();
+  await Promise.all(getApps().map((a) => deleteApp(a)));
+  firebaseReady = false;
+  avecCompte = false;
+  return initFirebaseAdmin() && avecCompte;
+}
+
+/** Au démarrage : charge le compte enregistré depuis la console, s'il existe. */
+export async function chargerCompteConsole() {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim()) return;
+  try {
+    const { lireSecret } = await import('./secretStore.js');
+    const s = await lireSecret('firebase_service_account');
+    if (s) await utiliserCompteService(JSON.parse(s.valeur));
+  } catch (e) {
+    logger.warn({ err: e.message }, '[firebase] compte de service de la console illisible');
+  }
 }

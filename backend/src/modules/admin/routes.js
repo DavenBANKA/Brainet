@@ -193,6 +193,29 @@ async function assertAccessChangeAllowed({ actorId, target, updates }) {
 
 router.get('/management/admins', superAdminOnly, handler((req) => adminService.admins(parsePagination(req.query))));
 router.get('/management/admins/:id', superAdminOnly, handler((req) => adminService.detail('super_admins', req.params.id, 'id,email,name,role,status,last_login_at,created_at,updated_at')));
+// Intégrations : compte de service Firebase (notifications push), chiffré en base.
+router.get('/integrations/firebase', superAdminOnly, handler(async () => {
+  const { hasServiceAccount } = await import('../../platform/firebaseAdmin.js');
+  const { lireSecret } = await import('../../platform/secretStore.js');
+  const s = await lireSecret('firebase_service_account').catch(() => null);
+  const c = s ? JSON.parse(s.valeur) : null;
+  return {
+    pushActif: hasServiceAccount(),
+    source: process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim() ? 'environnement' : (c ? 'console' : null),
+    compte: c ? { projectId: c.project_id, clientEmail: c.client_email, majLe: s.majLe } : null,
+  };
+}));
+router.put('/integrations/firebase', superAdminOnly, handler(async (req) => {
+  const { validerCompteService, utiliserCompteService } = await import('../../platform/firebaseAdmin.js');
+  const { ecrireSecret } = await import('../../platform/secretStore.js');
+  const cred = validerCompteService(req.body?.serviceAccount);
+  if (cred.project_id !== 'brainet-de5f7') throw Object.assign(new Error(`Ce compte appartient au projet ${cred.project_id}, pas à brainet-de5f7.`), { status: 400 });
+  await ecrireSecret('firebase_service_account', JSON.stringify(cred), req.user.userId);
+  const ok = await utiliserCompteService(cred);
+  await adminService.audit({ adminId: req.user.userId, action: 'integration.firebase', targetType: 'integration', targetId: 'firebase', reason: 'Compte de service mis à jour', metadata: { clientEmail: cred.client_email } });
+  return { pushActif: ok, compte: { projectId: cred.project_id, clientEmail: cred.client_email } };
+}));
+
 router.post('/management/admins', requireRecentReauth, superAdminOnly, handler(async (req) => {
   const role = req.body.role;
   if (!isAdminRole(role)) {

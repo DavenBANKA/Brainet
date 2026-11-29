@@ -6,7 +6,7 @@
 import { useRealtime } from '../lib/realtime'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ArrowRight, BadgeCheck, Building2, CircleAlert, Cookie, Globe2, ImagePlus, Inbox, Megaphone, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, BellRing, CheckCircle2, FileKey2, Building2, CircleAlert, Cookie, Globe2, ImagePlus, Inbox, Megaphone, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
 import { api, uploadMedia, type ApiError } from '../lib/api'
 import { n, shortDateTime } from '../lib/format'
 import { Button, Lucide, Spinner } from '../components/ui'
@@ -485,6 +485,62 @@ function CookiesTool() {
   )
 }
 
+/* ───────── Notifications push : compte de service Firebase ───────── */
+
+type EtatFirebase = { pushActif: boolean; source: 'environnement' | 'console' | null; compte: { projectId: string; clientEmail: string; majLe?: string } | null }
+
+function FirebaseTool() {
+  const [etat, setEtat] = useState<EtatFirebase | null>(null)
+  const [error, setError] = useState<unknown>(null)
+  const [envoi, setEnvoi] = useState(false)
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+  const charger = useCallback(() => { setError(null); api<EtatFirebase>('/admin/integrations/firebase').then(setEtat, setError) }, [])
+  useEffect(() => { charger() }, [charger])
+  const choisir = async (f: File | undefined) => {
+    if (!f) return
+    setMessage(null)
+    if (f.size > 20_000) { setMessage({ ok: false, text: 'Ce fichier est trop grand pour être un compte de service.' }); return }
+    setEnvoi(true)
+    try {
+      const texte = await f.text()
+      const r = await send<{ pushActif: boolean }>('/admin/integrations/firebase', 'PUT', { serviceAccount: texte })
+      setMessage(r.pushActif ? { ok: true, text: 'Compte enregistré : les notifications push sont actives.' } : { ok: false, text: 'Compte enregistré, mais Firebase ne l’a pas accepté. Vérifiez le fichier.' })
+      charger()
+    } catch (e) {
+      setMessage({ ok: false, text: errText(e, 'Le fichier n’a pas pu être enregistré.') })
+    } finally {
+      setEnvoi(false)
+    }
+  }
+  return (
+    <div className="ws-page">
+      <header className="ws-head">
+        <div><p className="ws-kicker">Gestion de la plateforme</p><h1>Notifications push (Firebase)</h1><p className="ws-desc">Le compte de service Firebase permet au serveur d’envoyer les notifications aux téléphones. Il est chiffré avant d’être enregistré et n’est jamais réaffiché.</p></div>
+      </header>
+      {error ? <FullState icon={<Lucide icon={CircleAlert} size={32} />} title="État indisponible" text={errText(error, 'Réservé au super administrateur.')} />
+        : !etat ? <div className="table-loading"><Spinner size={32} /></div>
+        : (
+          <>
+            <dl className="ws-stats">
+              <div><dt>Notifications push</dt><dd>{etat.pushActif ? 'Actives' : 'Inactives'}</dd></div>
+              <div><dt>Compte de service</dt><dd>{etat.compte ? etat.compte.clientEmail : etat.source === 'environnement' ? 'Variable du serveur' : 'Aucun'}</dd></div>
+              <div><dt>Mis à jour</dt><dd>{etat.compte?.majLe ? shortDateTime(etat.compte.majLe) : '—'}</dd></div>
+            </dl>
+            <div className="ws-card" style={{ display: 'grid', gap: 12, maxWidth: 560 }}>
+              <h2 className="ws-subtitle" style={{ margin: 0 }}><Lucide icon={FileKey2} size={18} /> {etat.compte ? 'Remplacer le compte de service' : 'Ajouter le compte de service'}</h2>
+              <p className="ws-desc" style={{ margin: 0 }}>Firebase › Paramètres du projet › Comptes de service › « Générer une nouvelle clé privée », puis choisissez le fichier .json téléchargé. Supprimez-le ensuite de votre ordinateur.</p>
+              <label className="btn btn--primary" style={{ justifySelf: 'start', width: 'auto', height: 44, cursor: envoi ? 'progress' : 'pointer' }}>
+                {envoi ? <Spinner size={16} /> : <Lucide icon={BellRing} size={16} />} Choisir le fichier .json
+                <input type="file" accept="application/json,.json" hidden disabled={envoi} onChange={(e) => { void choisir(e.target.files?.[0]); e.target.value = '' }} />
+              </label>
+              {message ? <p role="status" style={{ margin: 0, display: 'flex', gap: 8, alignItems: 'center', color: message.ok ? 'var(--success, #16a34a)' : 'var(--danger, #dc2626)' }}>{message.ok ? <Lucide icon={CheckCircle2} size={16} /> : <Lucide icon={CircleAlert} size={16} />}{message.text}</p> : null}
+            </div>
+          </>
+        )}
+    </div>
+  )
+}
+
 /* ───────── Pages ───────── */
 
 function WorkspaceView({ ws }: { ws: Workspace }) {
@@ -499,6 +555,7 @@ function WorkspaceView({ ws }: { ws: Workspace }) {
   else if (tool.special === 'badges') body = <BadgesTool />
   else if (tool.special === 'announcements') body = <AnnouncementsTool />
   else if (tool.special === 'cookies') body = <CookiesTool />
+  else if (tool.special === 'firebase') body = <FirebaseTool />
   else body = <RecordTool key={tool.slug} ws={ws} tool={tool} onChanged={refresh} />
   return <div className="page ws">{body}<ToolRail ws={ws} counts={counts} /></div>
 }

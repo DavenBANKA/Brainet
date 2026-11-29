@@ -1,5 +1,5 @@
 import { getMessaging } from 'firebase-admin/messaging';
-import { initFirebaseAdmin as initShared } from '../platform/firebaseAdmin.js';
+import { hasServiceAccount } from '../platform/firebaseAdmin.js';
 import { supabase } from '../config/supabase.js';
 import { byStudentKey } from '../platform/identity.js';
 
@@ -7,10 +7,7 @@ let firebaseReady = false;
 
 // Le push exige un compte de service (sans lui, l'app Firebase ne sert qu'à vérifier les connexions).
 function initFirebaseAdmin() {
-  if (firebaseReady) return true;
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (!raw || !raw.trim()) return false;
-  firebaseReady = initShared();
+  firebaseReady = hasServiceAccount();
   return firebaseReady;
 }
 

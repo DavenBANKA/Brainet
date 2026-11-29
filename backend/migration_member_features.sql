@@ -317,3 +317,13 @@ CREATE TABLE IF NOT EXISTS cookie_consents (
 );
 CREATE INDEX IF NOT EXISTS idx_cookie_consents_created ON cookie_consents (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_cookie_consents_consent ON cookie_consents (consent_id, created_at DESC);
+
+-- Secrets de la plateforme saisis depuis la console (ex. compte de service
+-- Firebase), chiffrés par l'API (AES-256-GCM) ; lisibles par service_role seul.
+CREATE TABLE IF NOT EXISTS platform_secrets (
+  name text PRIMARY KEY,
+  value text NOT NULL,
+  updated_by text,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+REVOKE ALL ON platform_secrets FROM PUBLIC;

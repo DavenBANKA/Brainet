@@ -17,6 +17,8 @@ import 'media.dart';
 import 'messages.dart';
 import 'profile.dart';
 import 'settings.dart';
+import 'parametres/badge.dart' show BadgeScreen;
+import 'parametres/parcours_parametres.dart';
 import 'groups.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -34,6 +36,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Profil d'un membre : écran 08A avec la barre du bas (Profil actif comme dans le Figma).
+  void _voirProfil() {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() => tab = 4);
+  }
+
   void _ouvrirMembre(String id) => Navigator.of(context).push(MaterialPageRoute(
         builder: (context) => Scaffold(
           body: ProfilScreen(membreId: id),
@@ -58,9 +65,9 @@ class _HomeScreenState extends State<HomeScreen> {
               navigation: NavigationFil(
                 creer: (_) => _ouvrir(const Scaffold(body: CreationScreen()), rafraichir: true),
                 notifications: () => _ouvrir(const NotificationsScreen()),
-                parametres: () => _ouvrir(const SettingsScreen()),
+                parametres: () => _ouvrir(ParcoursParametres(onVoirProfil: _voirProfil)),
                 favoris: () => _ouvrir(const FavoritesScreen()),
-                badge: () => _ouvrir(const SettingsScreen()),
+                badge: () => _ouvrir(const Scaffold(body: BadgeScreen())),
                 aide: () => _ouvrir(const ContactScreen()),
                 regles: () => ouvrirDocument('/terms'),
                 conditions: () => ouvrirDocument('/terms'),
@@ -80,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _ => ProfilScreen(
               onCreer: () => _ouvrir(const Scaffold(body: CreationScreen()), rafraichir: true),
               onNotifications: () => _ouvrir(const ActiviteScreen()),
-              onParametres: () => _ouvrir(const SettingsScreen()),
+              onParametres: () => _ouvrir(ParcoursParametres(onVoirProfil: _voirProfil)),
             ),
         },
       ),

@@ -7,7 +7,7 @@ import '../core/session.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'messages.dart';
-import 'settings.dart';
+import 'parametres/parcours_parametres.dart';
 import 'auth.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -52,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (mine)
             IconButton(
               tooltip: 'Paramètres',
-              onPressed: () => openScreen(context, const SettingsScreen()),
+              onPressed: () => openScreen(context, const ParcoursParametres()),
               icon: const FigmaIcon('imgSettings'),
             )
           else

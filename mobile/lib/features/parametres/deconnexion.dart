@@ -12,8 +12,9 @@ const _reconnexion = 'Vous devrez vous reconnecter pour accéder à votre compte
 
 /// 123 — Déconnexion.
 class DeconnexionScreen extends StatelessWidget {
-  const DeconnexionScreen({super.key, this.vue = VueDeconnexion.principale});
+  const DeconnexionScreen({super.key, this.vue = VueDeconnexion.principale, this.onAnnuler, this.onConfirmer});
   final VueDeconnexion vue;
+  final VoidCallback? onAnnuler, onConfirmer;
 
   @override
   Widget build(BuildContext context) {
@@ -36,11 +37,14 @@ class DeconnexionScreen extends StatelessWidget {
           LigneParametre('Déconnexion', icone: BrainetIcons.deconnexion, danger: true),
           LigneParametre('Retour aux paramètres'),
         ]);
-        Widget action(String libelle, {bool danger = false}) => Container(
+        Widget action(String libelle, {bool danger = false}) => GestureDetector(
+              onTap: danger ? onConfirmer : onAnnuler,
+              child: Container(
               height: 52,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: danger ? BrainetEtat.dangerFonce : c.fond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
               child: Text(libelle, style: (danger ? BrainetText.semi13 : BrainetText.semi15).copyWith(color: danger ? BrainetColors.mediaBlanc : c.texte)),
+            ),
             );
         return Stack(children: [
           Positioned.fill(child: page),
@@ -110,8 +114,8 @@ class DeconnexionScreen extends StatelessWidget {
         return PageParametre(titre: 'Paramètres', corps: [
           titreParametre(context, 'La déconnexion a échoué'),
           t('Vous êtes toujours connecté à votre compte.'),
-          const BoutonParametre('Réessayer'),
-          const BoutonParametre('Retour aux paramètres'),
+          BoutonParametre('Réessayer', onTap: onConfirmer),
+          BoutonParametre('Retour aux paramètres', onTap: onAnnuler),
         ]);
     }
   }

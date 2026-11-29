@@ -64,7 +64,8 @@ class _Apercus extends StatelessWidget {
 
 /// 103 — Apparence.
 class ApparenceScreen extends StatelessWidget {
-  const ApparenceScreen({super.key, this.vue = VueApparence.principale, this.theme = ThemeChoisi.sombre, this.onEnregistrer});
+  const ApparenceScreen({super.key, this.vue = VueApparence.principale, this.theme = ThemeChoisi.sombre, this.onEnregistrer, this.onChoisir});
+  final ValueChanged<ThemeChoisi>? onChoisir;
   final VueApparence vue;
   final ThemeChoisi theme;
   final VoidCallback? onEnregistrer;
@@ -77,7 +78,10 @@ class ApparenceScreen extends StatelessWidget {
     final choix = [for (final t in ThemeChoisi.values) ChoixParametre(_noms[t]!, choisi: t == theme)];
     switch (vue) {
       case VueApparence.principale:
-        Widget carte(ThemeChoisi t) => Container(
+        Widget carte(ThemeChoisi t) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onChoisir == null ? null : () => onChoisir!(t),
+              child: Container(
               height: 132,
               foregroundDecoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
               child: Row(children: [
@@ -86,6 +90,7 @@ class ApparenceScreen extends StatelessWidget {
                 Expanded(child: Text(_noms[t]!, style: BrainetText.regular14.copyWith(color: c.texte))),
                 BrainetIcon(t == theme ? BrainetIcons.cercleCoche : BrainetIcons.cercle, taille: 24, couleur: c.texte),
               ]),
+            ),
             );
         return SafeArea(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

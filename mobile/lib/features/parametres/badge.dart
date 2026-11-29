@@ -9,8 +9,10 @@ enum VueBadge { principale, principaleSuite, detail, actif, chargement, indispon
 
 /// Ligne de valeurs officielles : lignes 14/20 espacées de 4, chevron centré, filet bas.
 class LigneOfficielle extends StatelessWidget {
-  const LigneOfficielle(this.lignes, {super.key});
+  const LigneOfficielle(this.lignes, {super.key, this.fin = BrainetIcons.chevronDroite});
   final List<String> lignes;
+  /// Icône de fin (chevron, ou cercle d'un sélecteur unique).
+  final BrainetIconData fin;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -26,10 +28,29 @@ class LigneOfficielle extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 12),
-        Padding(padding: const EdgeInsets.only(bottom: 8), child: BrainetIcon(BrainetIcons.chevronDroite, taille: 24, couleur: c.texteSecondaire)),
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: BrainetIcon(fin, taille: 24, couleur: fin == BrainetIcons.chevronDroite ? c.texteSecondaire : c.texte)),
       ]),
     );
   }
+}
+
+/// Barre d'actions fixe (68) : bouton plein 52, rayon 8, libellé 13 SemiBold.
+Widget piedBadge(BuildContext context, String libelle, {bool actif = true}) {
+  final c = BrainetColors.of(context);
+  return Container(
+    height: 68,
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    color: c.fond,
+    child: Opacity(
+      opacity: actif ? 1 : 0.35,
+      child: Container(
+        height: 52,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: c.actionFond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+        child: Text(libelle, style: BrainetText.semi13.copyWith(color: c.actionTexte)),
+      ),
+    ),
+  );
 }
 
 /// 111 — Badge Brainet.
@@ -40,17 +61,7 @@ class BadgeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
-    final pied = Container(
-      height: 68,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      color: c.fond,
-      child: Container(
-        height: 52,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: c.actionFond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-        child: Text('Voir les offres', style: BrainetText.semi13.copyWith(color: c.actionTexte)),
-      ),
-    );
+    final pied = piedBadge(context, 'Voir les offres');
     final detail = <Widget>[
       titreParametre(context, 'Affirmez votre présence sur Brainet'),
       const LigneParametre('Camille Martin · @camille.martin', precision: 'Badge Brainet', recherche: true),

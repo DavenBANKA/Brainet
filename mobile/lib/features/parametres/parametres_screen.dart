@@ -477,9 +477,11 @@ class DialogueParametre extends StatelessWidget {
 
 /// Choix d'un sélecteur unique : « ● » choisi (cercle coché, 40), « ○ » sinon (36), dans 44.
 class ChoixParametre extends StatelessWidget {
-  const ChoixParametre(this.libelle, {super.key, this.choisi = false, this.onTap});
+  const ChoixParametre(this.libelle, {super.key, this.choisi = false, this.compact = false, this.onTap});
   final String libelle;
   final bool choisi;
+  /// Sans la boîte de 44 (ligne de 36 ou 40 seule).
+  final bool compact;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
@@ -493,7 +495,7 @@ class ChoixParametre extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          height: 44,
+          height: compact ? (choisi ? 40 : 36) : 44,
           child: Align(
             alignment: Alignment.topCenter,
             child: Container(

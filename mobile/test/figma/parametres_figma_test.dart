@@ -13,6 +13,7 @@ import 'package:brainet_app/features/parametres/favoris.dart';
 import 'package:brainet_app/features/parametres/favoris_video.dart';
 import 'package:brainet_app/features/parametres/langue.dart';
 import 'package:brainet_app/features/parametres/notifications.dart';
+import 'package:brainet_app/features/parametres/offre.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
 import 'package:brainet_app/features/parametres/filleuls.dart';
 import 'package:brainet_app/features/parametres/parrainage.dart';
@@ -194,6 +195,16 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-57197', '253-78845'): (c) => const BadgeScreen(vue: VueBadge.chargement),
   ('253-57289', '253-78900'): (c) => const BadgeScreen(vue: VueBadge.indisponible),
   ('253-57377', '253-78951'): (c) => const BadgeScreen(vue: VueBadge.erreur),
+  // 112 — Choix de l'offre.
+  ('250-47818', '253-79003'): (c) => const OffreScreen(vue: VueOffre.sansChoix),
+  ('253-57465', '253-79067'): (c) => const OffreScreen(vue: VueOffre.aucune),
+  ('253-57568', '253-79132'): (c) => const OffreScreen(vue: VueOffre.aucuneSuite),
+  ('253-57624', '253-79157'): (c) => const OffreScreen(vue: VueOffre.mensuelle),
+  ('253-57727', '253-79223'): (c) => const OffreScreen(vue: VueOffre.mensuelleSuite),
+  ('253-57783', '253-79248'): (c) => const OffreScreen(vue: VueOffre.annuelle),
+  ('253-57886', '253-79314'): (c) => const OffreScreen(vue: VueOffre.annuelleSuite),
+  ('253-57942', '253-79339'): (c) => const OffreScreen(vue: VueOffre.chargement),
+  ('253-58008', '253-79374'): (c) => const OffreScreen(vue: VueOffre.erreur),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.

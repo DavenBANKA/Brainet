@@ -447,7 +447,7 @@ class PageParametre extends StatelessWidget {
           EnTeteParametres(titre, action: action),
           _corps(context),
           ?pied,
-          if (hauteurCorps != null) const Spacer(),
+          if (hauteurCorps != null && clavier == null) const Spacer(),
           ?clavier,
         ]),
       );
@@ -568,8 +568,10 @@ class BlocCompte extends StatelessWidget {
 
 /// Recherche de la vue principale : libellé 13 Medium, zone 52 « Rechercher » (bloc de 88).
 class RechercheSimple extends StatelessWidget {
-  const RechercheSimple(this.libelle, {super.key, this.indication = 'Rechercher'});
+  const RechercheSimple(this.libelle, {super.key, this.indication = 'Rechercher', this.oeil = false});
   final String libelle, indication;
+  /// Accessoire « œil » (44) à droite (champ sensible).
+  final bool oeil;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -580,11 +582,14 @@ class RechercheSimple extends StatelessWidget {
         const SizedBox(height: 8),
         Container(
           height: 52,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.only(left: 16, right: oeil ? 4 : 16),
           alignment: Alignment.centerLeft,
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
           foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
-          child: Text(indication, style: BrainetText.regular15.copyWith(color: c.texteSecondaire)),
+          child: Row(children: [
+            Expanded(child: Text(indication, style: BrainetText.regular15.copyWith(color: c.texteSecondaire))),
+            if (oeil) SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.oeil, taille: 20, couleur: c.texte))),
+          ]),
         ),
       ]),
     );
@@ -599,3 +604,21 @@ Widget explicationParametre(BuildContext context, String texte, {int lignes = 1}
         child: Text(texte, style: BrainetText.regular13.copyWith(height: 20 / 13, color: BrainetColors.of(context).texteSecondaire)),
       ),
     );
+
+/// Bloc de statut : icône 24, titre 22/26.4, description 13/18 (16 au-dessus et au-dessous).
+Widget statutParametre(BuildContext context, BrainetIconData icone, String titre, {String? description, bool danger = false}) {
+  final c = BrainetColors.of(context);
+  final couleur = danger ? c.erreur : c.texte;
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 16),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      BrainetIcon(icone, taille: 24, couleur: couleur),
+      const SizedBox(height: 12),
+      Text(titre, style: BrainetText.titre22.copyWith(height: 26.4 / 22, color: couleur)),
+      if (description != null) ...[
+        const SizedBox(height: 12),
+        Text(description, style: BrainetText.regular13.copyWith(height: 18 / 13, color: c.texteSecondaire)),
+      ],
+    ]),
+  );
+}

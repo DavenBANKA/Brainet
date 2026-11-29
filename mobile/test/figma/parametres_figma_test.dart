@@ -26,6 +26,7 @@ import 'package:brainet_app/features/parametres/filleuls.dart';
 import 'package:brainet_app/features/parametres/parrainage.dart';
 import 'package:brainet_app/features/parametres/remises.dart';
 import 'package:brainet_app/features/parametres/suppression_compte.dart';
+import 'package:brainet_app/features/parametres/suppression_finale.dart';
 import 'package:brainet_app/features/parametres/resultat_paiement.dart';
 import 'package:brainet_app/features/parametres/utiliser_remise.dart';
 import 'package:brainet_app/features/parametres/securite.dart';
@@ -334,10 +335,33 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-64854', '253-84529'): (c) => const SuppressionCompteScreen(vue: VueSuppression.badgeActifSuite),
   ('253-64927', '253-84561'): (c) => const SuppressionCompteScreen(vue: VueSuppression.chargement),
   ('253-65006', '253-84599'): (c) => const SuppressionCompteScreen(vue: VueSuppression.erreur),
+  // 125 — Suppression du compte.
+  ('250-48937', '253-84628'): (c) => SuppressionFinaleScreen(vue: VueSuppressionFinale.motDePasseClavier, clavier: Image(image: _f('clavier125', c), width: 390, height: 294)),
+  ('250-48998', '253-84694'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.saisieExacte),
+  ('250-49056', '253-84750'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.enCoursPrincipale),
+  ('250-49084', '253-84781'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.enregistreePrincipale),
+  ('253-65075', '253-84824'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.motDePasse),
+  ('253-65142', '253-84861'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.code),
+  ('253-65209', '253-84897'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.prestataire),
+  ('253-65274', '253-84931'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.verification),
+  ('253-65339', '253-84966'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.identiteConfirmee),
+  ('253-65395', '253-84992'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.motDePasseIncorrect),
+  ('253-65463', '253-85030'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.codeIncorrect),
+  ('253-65531', '253-85067'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.codeExpire),
+  ('253-65599', '253-85104'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.tropDeTentatives),
+  ('253-65658', '253-85133'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.sessionExpiree),
+  ('253-65716', '253-85161'): (c) => SuppressionFinaleScreen(vue: VueSuppressionFinale.clavierMotDePasse, clavier: Image(image: _f('clavier', c), width: 390, height: 240)),
+  ('253-65850', '253-85265'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.confirmationVide),
+  ('253-65920', '253-85304'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.confirmationPartielle),
+  ('253-65990', '253-85343'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.supprimerExact),
+  ('253-66060', '253-85382'): (c) => SuppressionFinaleScreen(vue: VueSuppressionFinale.clavierConfirmation, clavier: Image(image: _f('clavier', c), width: 390, height: 240)),
+  ('253-66197', '253-85488'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.enCours),
+  ('253-66254', '253-85515'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.enregistree),
+  ('253-66322', '253-85553'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.echec),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.
-const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5, '250-47927': 818.5, '253-79741': 818.5, '250-47982': 443.5, '253-79806': 443.5, '250-48030': 783.5, '253-80304': 783.5, '250-48092': 334.5, '253-80373': 334.5, '250-48351': 675.5, '253-82130': 675.5, '250-48404': 363.5, '253-82191': 363.5, '250-48445': 710.5, '253-82566': 710.5, '250-48501': 638.5, '253-82632': 638.5, '250-48831': 773.5, '253-84217': 773.5, '250-48888': 434.5, '253-84288': 434.5};
+const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5, '250-47927': 818.5, '253-79741': 818.5, '250-47982': 443.5, '253-79806': 443.5, '250-48030': 783.5, '253-80304': 783.5, '250-48092': 334.5, '253-80373': 334.5, '250-48351': 675.5, '253-82130': 675.5, '250-48404': 363.5, '253-82191': 363.5, '250-48445': 710.5, '253-82566': 710.5, '250-48501': 638.5, '253-82632': 638.5, '250-48831': 773.5, '253-84217': 773.5, '250-48888': 434.5, '253-84288': 434.5, '250-48937': 710.5, '253-84628': 710.5, '250-48998': 762.5, '253-84694': 762.5, '250-49056': 340.5, '253-84750': 340.5, '250-49084': 507.5, '253-84781': 507.5};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

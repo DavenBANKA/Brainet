@@ -11,6 +11,7 @@ import 'package:brainet_app/features/parametres/comptes_bloques.dart';
 import 'package:brainet_app/features/parametres/confidentialite.dart';
 import 'package:brainet_app/features/parametres/favoris.dart';
 import 'package:brainet_app/features/parametres/favoris_video.dart';
+import 'package:brainet_app/features/parametres/gestion_badge.dart';
 import 'package:brainet_app/features/parametres/langue.dart';
 import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/offre.dart';
@@ -244,6 +245,21 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-59755', '253-80623'): (c) => const ResultatPaiementScreen(vue: VueResultat.moyenExpire),
   ('253-59824', '253-80661'): (c) => const ResultatPaiementScreen(vue: VueResultat.connexion),
   ('253-59893', '253-80699'): (c) => const ResultatPaiementScreen(vue: VueResultat.annule),
+  // 116 — Gestion du badge.
+  ('250-48135', '253-80729'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.principale),
+  ('250-48197', '253-80799'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.principaleSuite),
+  ('253-59952', '253-80855'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.actif),
+  ('253-60055', '253-80921'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.renouvellement),
+  ('253-60158', '253-80987'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.attente),
+  ('253-60261', '253-81053'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.annulationProgrammee),
+  ('253-60364', '253-81119'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.renouvellementAnnule),
+  ('253-60467', '253-81185'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.retard),
+  ('253-60570', '253-81251'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.expire),
+  ('253-60673', '253-81317'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.aucunJustificatif),
+  ('253-60730', '253-81342'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.historique),
+  ('253-60794', '253-81374'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.chargement),
+  ('253-60861', '253-81409'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.erreur),
+  ('253-60919', '253-81435'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.confirmationAnnulation),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.

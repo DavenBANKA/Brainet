@@ -9,8 +9,10 @@ enum VueBadge { principale, principaleSuite, detail, actif, chargement, indispon
 
 /// Ligne de valeurs officielles : lignes 14/20 espacées de 4, chevron centré, filet bas.
 class LigneOfficielle extends StatelessWidget {
-  const LigneOfficielle(this.lignes, {super.key, this.fin = BrainetIcons.chevronDroite});
+  const LigneOfficielle(this.lignes, {super.key, this.fin = BrainetIcons.chevronDroite, this.icone});
+  /// Une entrée par ligne officielle ; « \n » : ligne repliée sur deux.
   final List<String> lignes;
+  final BrainetIconData? icone;
   /// Icône de fin (chevron, ou cercle d'un sélecteur unique).
   final BrainetIconData fin;
   @override
@@ -18,13 +20,14 @@ class LigneOfficielle extends StatelessWidget {
     final c = BrainetColors.of(context);
     final style = BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte);
     return Container(
-      height: 16 + 20.0 * lignes.length + 4 * (lignes.length - 1),
+      height: 16 + 20.0 * lignes.fold<int>(0, (n, l) => n + '\n'.allMatches(l).length + 1) + 4 * (lignes.length - 1),
       padding: const EdgeInsets.only(top: 8),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
       child: Row(children: [
+        if (icone != null) ...[Padding(padding: const EdgeInsets.only(bottom: 8), child: BrainetIcon(icone!, taille: 24, couleur: c.texte)), const SizedBox(width: 12)],
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final (i, l) in lignes.indexed) ...[if (i > 0) const SizedBox(height: 4), SizedBox(height: 20, child: Text(l, style: style))],
+            for (final (i, l) in lignes.indexed) ...[if (i > 0) const SizedBox(height: 4), l.contains('\n') ? Text(l, style: style) : SizedBox(height: 20, child: Text(l, style: style, softWrap: false, overflow: TextOverflow.visible))],
           ]),
         ),
         const SizedBox(width: 12),

@@ -188,6 +188,8 @@ export const messagingService = {
                             first_name: profile.first_name || '',
                             last_name: profile.last_name || '',
                             avatar_url: profile.avatar_url || null,
+                            // Pseudo public (réglages) : sert aux liens de profil (/u/:pseudo).
+                            username: profile.username || profile.settings?.username || null,
                             is_verified: Boolean(profile.is_premium),
                             user_type: isOrg ? 'organization' : 'student'
                         };

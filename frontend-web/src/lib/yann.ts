@@ -123,7 +123,7 @@ export function toPerson(a?: ApiAuthor | null, fallbackId = ''): Person {
     id,
     name,
     firstName: a?.first_name || name.split(' ')[0] || name,
-    handle: a?.username || name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || id.slice(0, 8),
+    handle: a?.username || (a as { settings?: { username?: string } } | null)?.settings?.username || name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || id.slice(0, 8),
     verified: Boolean(a?.is_verified ?? (a as { isVerified?: boolean } | null)?.isVerified),
     sizes: [],
     avatarUrl: mediaUrl(a?.avatar_url || a?.avatarUrl) || null,

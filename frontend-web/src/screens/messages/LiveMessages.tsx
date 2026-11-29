@@ -58,6 +58,9 @@ function Chat({ id }: { id: string }) {
   }, [refresh])
   const conv = convs.data?.find((c) => c.id === id)
   const person = conv ? toPerson(conv.otherParticipant, conv.otherParticipant?.id) : toPerson({ name: '…' }, id)
+  // Lien du profil : pseudo réel, sinon identifiant (le profil sait le résoudre) — jamais un pseudo deviné du nom.
+  const other = conv?.otherParticipant as { username?: string | null; settings?: { username?: string } ; id?: string } | undefined
+  const profileHref = other ? `/u/${encodeURIComponent(other.username || other.settings?.username || String(other.id || ''))}` : ''
   const list: ChatMessage[] = (msgs.data || []).map((m) => ({
     id: m.id, mine: isMe(m.sender_id), text: m.content, time: m.created_at, read: Boolean(m.is_read),
     mediaUrl: m.media_url ? mediaUrl(m.media_url) : null, mediaType: m.media_url ? m.media_type : null,
@@ -82,8 +85,8 @@ function Chat({ id }: { id: string }) {
       person={person}
       title={person.name}
       subtitle={person.handle ? `@${person.handle}` : undefined}
-      onTitle={person.handle ? () => navigate(`/u/${person.handle}`) : undefined}
-      actions={person.handle ? <button type="button" className="bn-wa-icon" aria-label="Voir le profil" title="Voir le profil" onClick={() => navigate(`/u/${person.handle}`)}><UserRound size={20} /></button> : null}
+      onTitle={profileHref ? () => navigate(profileHref) : undefined}
+      actions={profileHref ? <button type="button" className="bn-wa-icon" aria-label="Voir le profil" title="Voir le profil" onClick={() => navigate(profileHref)}><UserRound size={20} /></button> : null}
       messages={list}
       loading={msgs.loading}
       error={Boolean(msgs.error)}

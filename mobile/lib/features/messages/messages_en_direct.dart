@@ -20,6 +20,7 @@ import 'creation_espaces.dart';
 import 'groupes.dart';
 import 'messages_screen.dart';
 import 'nouveau_message.dart';
+import '../profil/profil_screen.dart' show ProfilScreen;
 import 'reglages_espace.dart';
 
 Future<T?> _ouvrir<T>(BuildContext context, Widget ecran) =>
@@ -119,6 +120,7 @@ Future<void> _ouvrirConversation(BuildContext context, _Conv c) => _ouvrir(
         nom: c.vue.nom,
         pseudo: c.vue.pseudo,
         bloquee: c.brut['blockedByMe'] == true,
+        autreId: c.autre['id'] == null ? null : '${c.autre['id']}',
       ),
     );
 
@@ -135,7 +137,7 @@ Future<void> demarrerConversation(BuildContext context, Map<String, dynamic> per
     if (!context.mounted) return;
     final nom = displayName(personne).trim().isEmpty ? '${personne['name'] ?? 'Membre'}' : displayName(personne);
     final pseudo = '${personne['username'] ?? ''}';
-    await _ouvrir(context, ConversationEnDirect(conversationId: '${r['conversationId'] ?? r['id']}', nom: nom, pseudo: pseudo.isEmpty ? null : '@$pseudo'));
+    await _ouvrir(context, ConversationEnDirect(conversationId: '${r['conversationId'] ?? r['id']}', nom: nom, pseudo: pseudo.isEmpty ? null : '@$pseudo', autreId: '${personne['id'] ?? personne['uid']}'));
   } catch (e) {
     if (context.mounted) showError(context, e);
   }
@@ -144,7 +146,7 @@ Future<void> demarrerConversation(BuildContext context, Map<String, dynamic> per
 /// Conversation existante ouverte depuis une notification.
 Widget conversationDepuisApi(BuildContext context, Map<String, dynamic> ligne) {
   final c = _conversationDe(SessionScope.of(context), ligne);
-  return Scaffold(body: ConversationEnDirect(conversationId: c.vue.id, nom: c.vue.nom, pseudo: c.vue.pseudo, bloquee: ligne['blockedByMe'] == true));
+  return Scaffold(body: ConversationEnDirect(conversationId: c.vue.id, nom: c.vue.nom, pseudo: c.vue.pseudo, bloquee: ligne['blockedByMe'] == true, autreId: c.autre['id'] == null ? null : '${c.autre['id']}'));
 }
 
 // ───────────────────────────── Hub ─────────────────────────────
@@ -349,8 +351,10 @@ List<MessageVue> messagesDepuisApi(Session s, List<Map<String, dynamic>> lignes,
 }
 
 class ConversationEnDirect extends StatefulWidget {
-  const ConversationEnDirect({super.key, required this.conversationId, required this.nom, this.pseudo, this.bloquee = false, this.intervalle = const Duration(seconds: 5)});
+  const ConversationEnDirect({super.key, required this.conversationId, required this.nom, this.pseudo, this.bloquee = false, this.intervalle = const Duration(seconds: 5), this.autreId});
   final String conversationId, nom;
+  /// Identifiant de l'interlocuteur : ouvre son profil depuis l'en-tête.
+  final String? autreId;
   final String? pseudo;
   final bool bloquee;
   final Duration intervalle;
@@ -544,6 +548,9 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
         showMessage(context, 'Les appels arrivent bientôt.');
       case 'emoji':
         _champ.text += '🙂';
+      case 'profil':
+        final id = widget.autreId;
+        if (id != null && id.isNotEmpty) Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: ProfilScreen(membreId: id))));
     }
   }
 
@@ -660,7 +667,7 @@ class _NouveauMessageEnDirectState extends State<NouveauMessageEnDirect> {
       });
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => Scaffold(body: ConversationEnDirect(conversationId: '${r['conversationId'] ?? r['id']}', nom: p.nom, pseudo: p.pseudo.isEmpty ? null : p.pseudo)),
+        builder: (_) => Scaffold(body: ConversationEnDirect(conversationId: '${r['conversationId'] ?? r['id']}', nom: p.nom, pseudo: p.pseudo.isEmpty ? null : p.pseudo, autreId: p.id)),
       ));
     } catch (e) {
       if (mounted) showError(context, e);

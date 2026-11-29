@@ -90,7 +90,16 @@ function PostsGrid({ userId, reels }: { userId: string; reels?: boolean }) {
 function useSubject(view: View) {
   const { me } = useMe()
   const { handle } = useParams()
-  const lookup = useApi<{ id: string }>(view === 'me' || !handle ? null : `user-by-handle:${handle}`, () => api(`/students/by-username/${encodeURIComponent(handle!)}`))
+  // Pseudo d'abord ; à défaut (ancien lien, compte sans pseudo), identifiant du membre.
+  const lookup = useApi<{ id: string }>(view === 'me' || !handle ? null : `user-by-handle:${handle}`, async () => {
+    try {
+      return await api<{ id: string }>(`/students/by-username/${encodeURIComponent(handle!)}`)
+    } catch (e) {
+      const s = await api<{ id?: string; uid?: string }>(`/students/${encodeURIComponent(handle!)}`).catch(() => null)
+      if (s?.id || s?.uid) return { id: String(s.id || s.uid) }
+      throw e
+    }
+  })
   const id = view === 'me' || !handle ? me?.id : lookup.data?.id
   return { id, me, handle, lookupError: lookup.error, lookupLoading: lookup.loading }
 }

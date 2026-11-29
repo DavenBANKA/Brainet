@@ -180,7 +180,11 @@ class ConversationScreen extends StatelessWidget {
     this.controleur,
     this.defilement,
     this.enregistrement = false,
+    this.appels,
   });
+
+  /// Boutons d'appel dans l'en-tête ; par défaut seulement en tête-à-tête (Figma).
+  final bool? appels;
 
   /// Saisie réelle du composeur (bouton Envoyer dès qu'il y a du texte).
   final TextEditingController? controleur;
@@ -235,16 +239,20 @@ class ConversationScreen extends StatelessWidget {
         Padding(padding: const EdgeInsets.fromLTRB(16, 4, 0, 0), child: BoutonIcone(YannIcons.retour, libelle: 'Retour', onTap: onRetour)),
         const SizedBox(width: 4),
         Expanded(
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Semantics(header: true, child: Text(nom, maxLines: 1, style: YannText.titre16.copyWith(color: c.texte))),
-            if (sousTitre != null) ...[
-              const SizedBox(height: 2),
-              Text(sousTitre!, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.regular11.copyWith(color: c.texteSecondaire)),
-            ],
-          ]),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onAction?.call('profil'),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Semantics(header: true, child: Text(nom, maxLines: 1, style: YannText.titre16.copyWith(color: c.texte))),
+              if (sousTitre != null) ...[
+                const SizedBox(height: 2),
+                Text(sousTitre!, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.regular11.copyWith(color: c.texteSecondaire)),
+              ],
+            ]),
+          ),
         ),
         const SizedBox(width: 4),
-        if (!groupe) ...[
+        if (appels ?? !groupe) ...[
           BoutonIcone(YannIcons.telephone, libelle: 'Appel audio', onTap: () => onAction?.call('appel')),
           const SizedBox(width: 4),
           BoutonIcone(YannIcons.video, libelle: 'Appel vidéo', onTap: () => onAction?.call('video')),

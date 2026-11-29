@@ -18,6 +18,7 @@ import 'package:brainet_app/features/parametres/parametres_screen.dart';
 import 'package:brainet_app/features/parametres/filleuls.dart';
 import 'package:brainet_app/features/parametres/parrainage.dart';
 import 'package:brainet_app/features/parametres/remises.dart';
+import 'package:brainet_app/features/parametres/utiliser_remise.dart';
 import 'package:brainet_app/features/parametres/securite.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -205,10 +206,20 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-57886', '253-79314'): (c) => const OffreScreen(vue: VueOffre.annuelleSuite),
   ('253-57942', '253-79339'): (c) => const OffreScreen(vue: VueOffre.chargement),
   ('253-58008', '253-79374'): (c) => const OffreScreen(vue: VueOffre.erreur),
+  // 113 — Utiliser une remise.
+  ('250-47882', '253-79401'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.principale),
+  ('253-58065', '253-79441'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.aucune),
+  ('253-58107', '253-79473'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.detail),
+  ('253-58160', '253-79513'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.selectionnee),
+  ('253-58220', '253-79561'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.expirationProche),
+  ('253-58274', '253-79603'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.reservee),
+  ('253-58320', '253-79638'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.expiree),
+  ('253-58362', '253-79669'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.erreurReservation),
+  ('253-58411', '253-79706'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.sansRemise),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.
-const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5};
+const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

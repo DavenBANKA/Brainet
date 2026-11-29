@@ -53,7 +53,7 @@ class BrainetApi {
       final response = await http.Response.fromStream(
         await client.send(req).timeout(const Duration(seconds: 25)),
       );
-      return decode(response);
+      return decode(response, path);
     } on TimeoutException {
       throw const ApiException(
         'Le serveur met trop de temps à répondre. Réessayez.',
@@ -65,7 +65,9 @@ class BrainetApi {
     }
   }
 
-  dynamic decode(http.Response response) {
+  /// [chemin] : un 401 sur une vérification de mot de passe (mot de passe actuel faux)
+  /// ne ferme pas la session.
+  dynamic decode(http.Response response, [String? chemin]) {
     dynamic data;
     try {
       data = response.body.isEmpty
@@ -75,7 +77,9 @@ class BrainetApi {
       throw ApiException('Réponse du serveur invalide.', response.statusCode);
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
+      final verificationMotDePasse = chemin != null && chemin.endsWith('/change-password');
       if (token != null &&
+          !verificationMotDePasse &&
           (response.statusCode == 401 ||
               (response.statusCode == 403 &&
                   data is Map &&

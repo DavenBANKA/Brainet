@@ -231,4 +231,60 @@ void main() {
     expect((retrait as Map)['itemId'], 'p1');
     expect(find.text('Aucun favori'), findsOneWidget);
   });
+
+  testWidgets('sécurité : sessions, déconnexion des autres appareils', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    String? revoque;
+    await tester.pumpWidget(ecran(
+      const SecuriteEnDirect(),
+      MockClient((r) async {
+        if (r.method == 'POST') {
+          revoque = r.url.path;
+          return _r({'revoked': 1});
+        }
+        return _r([
+          {'id': 's1', 'device': 'iPhone · iOS', 'current': true, 'lastSeenAt': DateTime.now().toIso8601String()},
+          {'id': 's2', 'device': 'Navigateur · Chrome', 'current': false, 'lastSeenAt': '2026-11-01T10:00:00Z'},
+        ]);
+      }),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cet appareil', findRichText: true), findsOneWidget);
+    await tester.tap(find.textContaining('Déconnecter tous les autres appareils', findRichText: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Déconnecter les autres appareils'));
+    await tester.pumpAndSettle();
+    expect(revoque, '/api/me/sessions/revoke-others');
+  });
+
+  testWidgets('mot de passe : actuel incorrect (401) sans fermer la session', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final session = Session(
+      BrainetApi(client: MockClient((r) async {
+        if (r.url.path.endsWith('/change-password')) return _r({'error': 'Le mot de passe actuel est incorrect'}, 401);
+        return _r([{'id': 's1', 'device': 'iPhone', 'current': true}]);
+      })),
+      tokenStore: MemoryTokens(),
+    )..user = {'id': 'me', 'first_name': 'Camille'};
+    var deconnecte = false;
+    session.api.token = 'jeton';
+    session.api.onUnauthorized = () => deconnecte = true;
+    await tester.pumpWidget(SessionScope(session: session, child: MaterialApp(theme: brainetTheme(Brightness.dark), home: const Scaffold(body: SecuriteEnDirect()))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Modifier le mot de passe', findRichText: true));
+    await tester.pumpAndSettle();
+    final champs = find.byType(TextField);
+    await tester.enterText(champs.at(0), 'ancien123');
+    await tester.enterText(champs.at(1), 'nouveau123');
+    await tester.enterText(champs.at(2), 'nouveau123');
+    await tester.pump();
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Le mot de passe actuel est incorrect.'), findsOneWidget);
+    expect(deconnecte, isFalse);
+  });
 }

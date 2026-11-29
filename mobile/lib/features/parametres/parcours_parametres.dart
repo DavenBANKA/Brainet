@@ -11,7 +11,6 @@ import 'deconnexion.dart';
 import 'documents.dart';
 import 'parametres_donnees.dart';
 import 'parametres_screen.dart';
-import 'securite.dart';
 
 /// Écran des paramètres branché : chaque entrée ouvre sa section.
 class ParcoursParametres extends StatelessWidget {
@@ -21,7 +20,7 @@ class ParcoursParametres extends StatelessWidget {
   /// Écran d'une entrée de la liste (null : entrée gérée à part).
   static Widget? ecranDe(String entree, Session s) => switch (entree) {
         'Informations personnelles' => InfosPersonnellesScreen(nom: s.name, pseudo: s.username, email: '${s.user?['email'] ?? ''}'),
-        'Sécurité' => const SecuriteScreen(),
+        'Sécurité' => const SecuriteEnDirect(),
         'Confidentialité' => const ConfidentialiteEnDirect(),
         'Comptes bloqués' => const BloquesEnDirect(),
         'Notifications' => const NotificationsEnDirect(),

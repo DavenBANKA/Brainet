@@ -786,3 +786,176 @@ class _FavorisEnDirectState extends State<FavorisEnDirect> {
     );
   }
 }
+
+// --- 98 · Sécurité (/api/me/sessions, /api/auth/change-password) -------------
+
+class SecuriteEnDirect extends StatefulWidget {
+  const SecuriteEnDirect({super.key});
+  @override
+  State<SecuriteEnDirect> createState() => _SecuriteEnDirectState();
+}
+
+class _SecuriteEnDirectState extends State<SecuriteEnDirect> {
+  List<Map<String, dynamic>>? _sessions;
+  bool _erreur = false;
+  Map<String, dynamic>? _confirmer; // session à fermer ; {'tous': true} pour toutes les autres
+  bool _envoi = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_sessions == null && !_erreur) _charger();
+  }
+
+  Future<void> _charger() async {
+    setState(() => _erreur = false);
+    try {
+      final r = rows(await SessionScope.of(context).api.get('/api/me/sessions'));
+      if (mounted) setState(() => _sessions = r);
+    } catch (_) {
+      if (mounted) setState(() => _erreur = true);
+    }
+  }
+
+  String _derniere(dynamic v) {
+    final d = DateTime.tryParse('${v ?? ''}')?.toLocal();
+    if (d == null) return '';
+    final ecart = DateTime.now().difference(d);
+    if (ecart.inMinutes < 5) return 'Actif maintenant';
+    if (ecart.inHours < 1) return 'Il y a ${ecart.inMinutes} min';
+    if (ecart.inDays < 1) return 'Il y a ${ecart.inHours} h';
+    return 'Dernière activité : ${_date(v)}';
+  }
+
+  Future<void> _fermer(Map<String, dynamic> cible) async {
+    final s = SessionScope.of(context);
+    setState(() => _envoi = true);
+    try {
+      if (cible['tous'] == true) {
+        await s.api.post('/api/me/sessions/revoke-others', {});
+      } else {
+        await s.api.delete('/api/me/sessions/${cible['id']}');
+      }
+      if (!mounted) return;
+      setState(() => (_confirmer = null, _envoi = false));
+      _avis(context, cible['tous'] == true ? 'Les autres appareils ont été déconnectés.' : 'L’appareil a été déconnecté.');
+      _charger();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _envoi = false);
+      _avis(context, '$e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_erreur) return PageParametre(titre: 'Sécurité', corps: [titreParametre(context, 'La sécurité n’a pas pu être chargée'), BoutonParametre('Réessayer', onTap: _charger)]);
+    final sessions = _sessions;
+    if (sessions == null) return PageParametre(titre: 'Sécurité', corps: squeletteParametres(context, 10));
+    final autres = sessions.where((x) => x['current'] != true).toList();
+    final c = _confirmer;
+    return PageParametre(
+      titre: 'Sécurité',
+      hautCorps: 8,
+      corps: [
+        const SectionParametres('Mot de passe'),
+        LigneParametre('Modifier le mot de passe', icone: BrainetIcons.cle2, onTap: () => _ouvrir(context, const _MotDePasse())),
+        const SectionParametres('Sessions actives'),
+        for (final x in sessions)
+          LigneParametre(
+            x['current'] == true ? 'Cet appareil' : '${x['device'] ?? 'Appareil'}',
+            icone: '${x['device'] ?? ''}'.toLowerCase().contains('navigateur') || '${x['device'] ?? ''}'.toLowerCase().contains('web') ? BrainetIcons.ecran : BrainetIcons.smartphone,
+            precision: [if (x['current'] == true) '${x['device'] ?? 'Appareil'}', _derniere(x['lastSeenAt'] ?? x['createdAt'])].where((t) => t.isNotEmpty).join('\n'),
+            onTap: x['current'] == true ? null : () => setState(() => _confirmer = x),
+          ),
+        if (autres.isNotEmpty)
+          LigneParametre('Déconnecter tous les autres appareils', icone: BrainetIcons.deconnexion, danger: true, onTap: () => setState(() => _confirmer = {'tous': true})),
+        texteParametre(context, 'Touchez un appareil pour le déconnecter. Pour fermer cette session, utilisez « Déconnexion ».'),
+      ],
+      hautDialogue: 312,
+      dialogue: c == null
+          ? null
+          : DialogueParametre(
+              titre: c['tous'] == true ? 'Déconnecter tous les autres appareils ?' : 'Déconnecter cet appareil ?',
+              texte: c['tous'] == true ? 'Cet appareil restera connecté.' : 'Cette session devra se reconnecter pour accéder à votre compte.',
+              action: _envoi ? 'Déconnexion…' : (c['tous'] == true ? 'Déconnecter les autres appareils' : 'Déconnecter cet appareil'),
+              onAnnuler: () => setState(() => _confirmer = null),
+              onConfirmer: _envoi ? null : () => _fermer(c),
+            ),
+    );
+  }
+}
+
+class _MotDePasse extends StatefulWidget {
+  const _MotDePasse();
+  @override
+  State<_MotDePasse> createState() => _MotDePasseState();
+}
+
+class _MotDePasseState extends State<_MotDePasse> {
+  final _actuel = TextEditingController();
+  final _nouveau = TextEditingController();
+  final _confirmation = TextEditingController();
+  String? _erreur;
+  bool _envoi = false;
+  bool _fait = false;
+
+  @override
+  void dispose() {
+    _actuel.dispose();
+    _nouveau.dispose();
+    _confirmation.dispose();
+    super.dispose();
+  }
+
+  Future<void> _enregistrer() async {
+    final n = _nouveau.text;
+    String? e;
+    if (_actuel.text.isEmpty) {
+      e = 'Saisissez votre mot de passe actuel.';
+    } else if (n.length < 8 || !RegExp(r'[A-Za-z]').hasMatch(n) || !RegExp(r'\d').hasMatch(n)) {
+      e = 'Le nouveau mot de passe ne satisfait pas les critères requis.';
+    } else if (n != _confirmation.text) {
+      e = 'Les deux nouveaux mots de passe sont différents.';
+    } else if (n == _actuel.text) {
+      e = 'Choisissez un mot de passe différent de l’actuel.';
+    }
+    setState(() => _erreur = e);
+    if (e != null) return;
+    final s = SessionScope.of(context);
+    setState(() => _envoi = true);
+    try {
+      final r = await s.api.post('/api/auth/change-password', {'currentPassword': _actuel.text, 'newPassword': n});
+      if (r is Map && r['token'] != null) await s.accept('${r['token']}', s.user!, s.role);
+      if (mounted) setState(() => (_envoi = false, _fait = true));
+    } on ApiException catch (x) {
+      if (mounted) setState(() => (_envoi = false, _erreur = x.status == 401 ? 'Le mot de passe actuel est incorrect.' : 'Le mot de passe n’a pas pu être modifié. Vos champs sont conservés.'));
+    } catch (_) {
+      if (mounted) setState(() => (_envoi = false, _erreur = 'Le mot de passe n’a pas pu être modifié. Vos champs sont conservés.'));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_fait) {
+      return PageParametre(titre: 'Sécurité', corps: [
+        titreParametre(context, 'Votre mot de passe a été modifié'),
+        texteParametre(context, 'Utilisez-le lors de votre prochaine connexion.'),
+        BoutonParametre('Retour à la sécurité', onTap: () => Navigator.maybePop(context)),
+      ]);
+    }
+    final n = _nouveau.text;
+    Widget critere(bool ok, String t) => texteParametre(context, '${ok ? '✓' : '○'} $t', secondaire: !ok);
+    return PageParametre(titre: 'Sécurité', corps: [
+      titreParametre(context, 'Modifier le mot de passe'),
+      ChampParametre('Mot de passe actuel', controleur: _actuel, masque: true),
+      ChampParametre('Nouveau mot de passe', controleur: _nouveau, masque: true, onChanged: (_) => setState(() {})),
+      critere(n.length >= 8, 'Au moins 8 caractères'),
+      critere(RegExp(r'[A-Za-z]').hasMatch(n) && RegExp(r'\d').hasMatch(n), 'Des lettres et des chiffres'),
+      ChampParametre('Confirmer le nouveau mot de passe', controleur: _confirmation, masque: true, onChanged: (_) => setState(() {})),
+      if (_erreur != null) texteParametre(context, _erreur!, erreur: true),
+      BoutonParametre(_envoi ? 'Enregistrement…' : 'Enregistrer', actif: !_envoi, onTap: _enregistrer),
+      texteParametre(context, 'Compte Google : gérez le mot de passe depuis votre compte Google.'),
+    ]);
+  }
+}

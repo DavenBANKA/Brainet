@@ -11,7 +11,7 @@
 ## 1. Le projet en une minute
 
 **Yann** (nom de code *Yann*) est un réseau social. Un seul dépôt GitHub :
-`DavenBANKA/Yann`. Chaque partie vit sur sa **propre branche** :
+`DavenBANKA/Brainet`. Chaque partie vit sur sa **propre branche** :
 
 | Partie | Branche | Dossier | Production |
 |---|---|---|---|
@@ -60,9 +60,9 @@ concernée. Ne jamais fusionner les branches entre elles sans demande de Daven.
   5. APK de debug (`apk-debug`, artefact) pointant sur `https://api.horyzonshq.tech`.
 - Lire le résultat :
   ```bash
-  gh run list -R DavenBANKA/Yann --branch Daven-mobile --limit 1
-  gh run view <id> -R DavenBANKA/Yann --log | grep "Écart avec le Figma"   # tableau
-  gh run view <id> -R DavenBANKA/Yann --log-failed                         # erreurs
+  gh run list -R DavenBANKA/Brainet --branch Daven-mobile --limit 1
+  gh run view <id> -R DavenBANKA/Brainet --log | grep "Écart avec le Figma"   # tableau
+  gh run view <id> -R DavenBANKA/Brainet --log-failed                         # erreurs
   git fetch origin Daven-mobile-captures && git archive origin/Daven-mobile-captures | tar -x -C /tmp/caps
   ```
   (Si les artefacts GitHub ne sont pas téléchargeables depuis ton environnement,

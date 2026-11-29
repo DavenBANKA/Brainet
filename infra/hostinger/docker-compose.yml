@@ -54,7 +54,7 @@ services:
       - -c
       - |
         set -e; rm -rf /src/new /src/old
-        git clone -q --depth 1 -b "$$BRANCH" "https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Yann.git" /src/new
+        git clone -q --depth 1 -b "$$BRANCH" "https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Brainet.git" /src/new
         rm -rf /src/new/.git; [ -d /src/repo ] && mv /src/repo /src/old; mv /src/new /src/repo; rm -rf /src/old
         sh /src/repo/infra/hostinger/run/prepare.sh
 

@@ -15,7 +15,7 @@
 - Ne jamais écrire d’identifiants réels (e-mail, mot de passe) dans le dépôt ou dans une commande.
 
 ## Dépôt
-- GitHub `DavenBANKA/Yann`. Branche de travail : **`Daven-admin`** (partie de `console-control`).
+- GitHub `DavenBANKA/Brainet`. Branche de travail : **`Daven-admin`** (partie de `console-control`).
 - Push : `git -c push.negotiate=true push origin Daven-admin`. Commits terminés par les lignes d’attribution.
 - `backend/` : Node/Express + Supabase. Admin dans `src/modules/admin/` (`auth.js`, `security.js`,
   `routes.js`, `service.js`, `validation.js`). Schéma : `backend/supabase_schema.sql`

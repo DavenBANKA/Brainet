@@ -11,7 +11,7 @@
 
 1. Se placer sur la bonne branche : `git checkout Daven-mobile && git pull`.
 2. Lire `SUIVI.md` : quelle page est en cours, quel écran, ce qui reste.
-3. Regarder la dernière CI : `gh run list -R DavenBANKA/Yann --branch Daven-mobile --limit 1`.
+3. Regarder la dernière CI : `gh run list -R DavenBANKA/Brainet --branch Daven-mobile --limit 1`.
    - Si elle est **rouge** : la réparer **avant** toute nouvelle chose (`gh run view <id> --log-failed`).
 4. Récupérer les données Figma si ce n'est pas déjà fait :
    `git fetch origin figma-exports && git worktree add /tmp/fx origin/figma-exports`.

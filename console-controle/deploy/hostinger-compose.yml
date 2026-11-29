@@ -14,7 +14,7 @@ services:
       - /bin/sh
       - -c
       - |
-        apk add --no-cache git bash zip >/dev/null && rm -rf /w && git clone --depth 1 -b Daven-admin https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Yann.git /w && cd /w/console-controle && npm ci --no-audit --no-fund && DEMO_SHA256=$${DEMO_SHA256} ./scripts/build-hostinger.sh demo && rm -rf /out/* && cp -r dist-hostinger/. /out/ && rm -f /out/.htaccess && rm -rf /w && echo SITE_OK
+        apk add --no-cache git bash zip >/dev/null && rm -rf /w && git clone --depth 1 -b Daven-admin https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Brainet.git /w && cd /w/console-controle && npm ci --no-audit --no-fund && DEMO_SHA256=$${DEMO_SHA256} ./scripts/build-hostinger.sh demo && rm -rf /out/* && cp -r dist-hostinger/. /out/ && rm -f /out/.htaccess && rm -rf /w && echo SITE_OK
   web:
     image: caddy:2-alpine
     restart: unless-stopped

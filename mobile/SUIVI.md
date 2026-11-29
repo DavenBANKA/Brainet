@@ -211,7 +211,7 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 - Texte introductif : graisse 400 dans 20 cadres, 600 dans 4 anciens (91-1194, 91-1540, 91-1660, 93-6276) → on suit 400.
 
 Méthode établie pour 03A (à réutiliser) :
-- Boucle rapide : l'APK est dans un job parallèle ; lire l'écart dès la fin du job « flutter » (≈ 2 min 30) via `gh api repos/DavenBANKA/Yann/actions/jobs/<id>/logs` (les journaux du run complet ne sont disponibles qu'à la fin de l'APK).
+- Boucle rapide : l'APK est dans un job parallèle ; lire l'écart dès la fin du job « flutter » (≈ 2 min 30) via `gh api repos/DavenBANKA/Brainet/actions/jobs/<id>/logs` (les journaux du run complet ne sont disponibles qu'à la fin de l'APK).
 - Captures plein écran (section 16) : boucle `immersifs` ; panneaux au-dessus du fil (section 18) : boucle `panneaux` (paramètre `dessus` de `cadreFil`) ; clavier iOS = image de référence `fixtures/03A/clavier.png` + `viewInsets` 278.
 - Icônes du Figma extraites des SVG de composants : `tool/figma/extraire_picto.py` → `lib/ui/pictos.dart` (jamais tracées à la main).
 - Photos de démonstration des captures découpées dans les références : `test/figma/fixtures/<page>/`.

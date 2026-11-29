@@ -1,0 +1,102 @@
+import 'dart:convert';
+
+import 'package:brainet_app/core/api.dart';
+import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/parametres/parametres_donnees.dart';
+import 'package:brainet_app/ui/theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'widget_test.dart' show MemoryTokens;
+
+http.Response _r(Object corps, [int code = 200]) =>
+    http.Response.bytes(utf8.encode(jsonEncode(corps)), code, headers: {'content-type': 'application/json; charset=utf-8'});
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+  Widget ecran(Widget child, MockClient client) => SessionScope(
+        session: Session(BrainetApi(client: client), tokenStore: MemoryTokens())
+          ..user = {'id': 'me', 'first_name': 'Camille', 'last_name': 'Martin', 'username': 'camille.martin'},
+        child: MaterialApp(theme: brainetTheme(Brightness.dark), home: Scaffold(body: child)),
+      );
+
+  Future<void> taille(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets('parrainage : code et lien de l’API', (tester) async {
+    await taille(tester);
+    await tester.pumpWidget(ecran(const ParrainageEnDirect(), MockClient((r) async => _r({'code': 'CAMI42', 'invitationUrl': 'https://brainet.app/i/CAMI42'}))));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('CAMI42'), findsWidgets);
+    expect(find.text('Copier le code'), findsOneWidget);
+  });
+
+  testWidgets('comptes bloqués : confirmation puis déblocage', (tester) async {
+    await taille(tester);
+    var bloques = [
+      {'name': 'Claire Martin', 'username': 'claire.photo', 'conversation_id': 'conv1'},
+    ];
+    String? debloque;
+    await tester.pumpWidget(ecran(
+      const BloquesEnDirect(),
+      MockClient((r) async {
+        if (r.method == 'POST') {
+          debloque = r.url.path;
+          bloques = [];
+          return _r({'ok': true});
+        }
+        return _r(bloques);
+      }),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Débloquer @claire.photo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Débloquer @claire.photo ?'), findsOneWidget);
+    await tester.tap(find.text('Débloquer'));
+    await tester.pumpAndSettle();
+    expect(debloque, '/api/messages/conversations/conv1/unblock');
+    expect(find.text('Aucun compte bloqué'), findsOneWidget);
+  });
+
+  testWidgets('suppression : case, SUPPRIMER exact, requête confirmée', (tester) async {
+    await taille(tester);
+    Object? corps;
+    await tester.pumpWidget(ecran(
+      const SuppressionEnDirect(),
+      MockClient((r) async {
+        if (r.method == 'DELETE') {
+          corps = jsonDecode(r.body);
+          return _r({'deleted': true});
+        }
+        if (r.url.path.endsWith('/consequences')) return _r({'posts': 3, 'comments': 5, 'groups': 2, 'activeSubscriptions': 0});
+        return _r({});
+      }),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('3 publication(s)'), findsOneWidget);
+    await tester.tap(find.text('Continuer'));
+    await tester.pump();
+    expect(find.text('Supprimer définitivement le compte ?'), findsNothing);
+    await tester.tap(find.textContaining('Je comprends'));
+    await tester.pump();
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supprimer définitivement le compte ?'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'SUPP');
+    await tester.pump();
+    await tester.tap(find.text('Supprimer définitivement mon compte'));
+    await tester.pump();
+    expect(corps, isNull);
+    await tester.enterText(find.byType(TextField), 'SUPPRIMER');
+    await tester.pump();
+    await tester.tap(find.text('Supprimer définitivement mon compte'));
+    await tester.pumpAndSettle();
+    expect(corps, {'confirmation': 'SUPPRIMER'});
+  });
+}

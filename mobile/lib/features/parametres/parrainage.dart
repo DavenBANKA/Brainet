@@ -9,8 +9,22 @@ enum VueParrainage { principale, principaleSuite, detail, detailSuite, codeCopie
 
 /// 108 — Parrainage.
 class ParrainageScreen extends StatelessWidget {
-  const ParrainageScreen({super.key, this.vue = VueParrainage.principale});
+  const ParrainageScreen({
+    super.key,
+    this.vue = VueParrainage.principale,
+    this.code = '[CODE_PERSONNEL]',
+    this.lien = '[LIEN_PERSONNEL]',
+    this.remises = '1 remise disponible',
+    this.onCopierCode,
+    this.onCopierLien,
+    this.onPartager,
+    this.onFilleuls,
+    this.onRemises,
+    this.onReessayer,
+  });
   final VueParrainage vue;
+  final String code, lien, remises;
+  final VoidCallback? onCopierCode, onCopierLien, onPartager, onFilleuls, onRemises, onReessayer;
 
   @override
   Widget build(BuildContext context) {
@@ -38,11 +52,11 @@ class ParrainageScreen extends StatelessWidget {
     final codeLien = [
       titreParametre(context, 'Invitez vos proches sur Brainet'),
       texteParametre(context, accroche),
-      const LigneParametre('Votre code', precision: '[CODE_PERSONNEL]', recherche: true),
-      const BoutonParametre('Copier le code'),
-      const LigneParametre('Votre lien', precision: '[LIEN_PERSONNEL]', recherche: true),
-      const BoutonParametre('Copier le lien'),
-      const BoutonParametre('Partager'),
+      LigneParametre('Votre code', precision: code, recherche: true),
+      BoutonParametre('Copier le code', onTap: onCopierCode),
+      LigneParametre('Votre lien', precision: lien, recherche: true),
+      BoutonParametre('Copier le lien', onTap: onCopierLien),
+      BoutonParametre('Partager', onTap: onPartager),
     ];
     final fonctionnement = [
       titreParametre(context, 'Comment fonctionne le parrainage ?'),
@@ -68,11 +82,11 @@ class ParrainageScreen extends StatelessWidget {
               ]),
             ),
           ),
-          champ('Votre code personnel', '[CODE_PERSONNEL]'),
-          const LigneParametre('Copier le code', icone: BrainetIcons.copier),
-          champ('Votre lien personnel', '[LIEN_PERSONNEL]'),
-          const LigneParametre('Copier le lien', icone: BrainetIcons.lien),
-          const LigneParametre('Partager l’invitation', icone: BrainetIcons.partage),
+          champ('Votre code personnel', code),
+          LigneParametre('Copier le code', icone: BrainetIcons.copier, onTap: onCopierCode),
+          champ('Votre lien personnel', lien),
+          LigneParametre('Copier le lien', icone: BrainetIcons.lien, onTap: onCopierLien),
+          LigneParametre('Partager l’invitation', icone: BrainetIcons.partage, onTap: onPartager),
           const SectionParametres('Comment ça fonctionne'),
           explication('Votre proche utilise votre code ou votre lien lors de son inscription.'),
         ]);
@@ -82,8 +96,8 @@ class ParrainageScreen extends StatelessWidget {
           explication('Lorsqu’un filleul est validé, une remise de 10 % est attribuée au parrain seulement.'),
           explication('Une remise par paiement. Les remises ne sont pas cumulables.'),
           explication('Aucun avantage n’est attribué au filleul dans ce programme.'),
-          const LigneParametre('Mes filleuls', precision: '→ 109'),
-          const LigneParametre('Mes remises', precision: '1 remise disponible → 110'),
+          LigneParametre('Mes filleuls', precision: onFilleuls == null ? '→ 109' : null, onTap: onFilleuls),
+          LigneParametre('Mes remises', precision: onRemises == null ? '$remises → 110' : remises, onTap: onRemises),
         ]);
       case VueParrainage.detail:
         return PageParametre(titre: 'Parrainage', corps: [...codeLien, ...fonctionnement]);
@@ -117,7 +131,7 @@ class ParrainageScreen extends StatelessWidget {
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 for (final (i, w) in [
                   titreParametre(context, 'Partager votre invitation'),
-                  texteParametre(context, '[LIEN_PERSONNEL]', secondaire: false),
+                  texteParametre(context, lien, secondaire: false),
                   texteParametre(context, 'Applications proposées par le système', secondaire: false),
                   texteParametre(context, '[APPLICATIONS_COMPATIBLES]', secondaire: false),
                   bouton('Copier le lien'),
@@ -130,7 +144,7 @@ class ParrainageScreen extends StatelessWidget {
       case VueParrainage.partageBrainet:
         return PageParametre(titre: 'Parrainage', corps: [
           titreParametre(context, 'Partager sur Brainet'),
-          const LigneParametre('Invitation', precision: '[LIEN_PERSONNEL]', recherche: true),
+          LigneParametre('Invitation', precision: lien, recherche: true),
           const ChampParametre('Rechercher un destinataire', oeil: false),
           const LigneParametre('@claire.photo', precision: 'Sélectionner', recherche: true),
           const LigneParametre('@leo.vagabond', precision: 'Sélectionner', recherche: true),
@@ -145,7 +159,7 @@ class ParrainageScreen extends StatelessWidget {
           const BoutonParametre('Retour aux paramètres'),
         ]);
       case VueParrainage.erreur:
-        return PageParametre(titre: 'Parrainage', corps: [titreParametre(context, 'Votre invitation n’a pas pu être chargée'), const BoutonParametre('Réessayer')]);
+        return PageParametre(titre: 'Parrainage', corps: [titreParametre(context, 'Votre invitation n’a pas pu être chargée'), BoutonParametre('Réessayer', onTap: onReessayer)]);
     }
   }
 }

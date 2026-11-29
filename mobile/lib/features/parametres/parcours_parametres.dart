@@ -8,7 +8,6 @@ import 'apparence.dart';
 import 'assistance.dart';
 import 'badge.dart';
 import 'compte.dart';
-import 'comptes_bloques.dart';
 import 'confidentialite.dart';
 import 'deconnexion.dart';
 import 'documents.dart';
@@ -16,10 +15,9 @@ import 'favoris.dart';
 import 'feedback.dart';
 import 'langue.dart';
 import 'notifications.dart';
+import 'parametres_donnees.dart';
 import 'parametres_screen.dart';
-import 'parrainage.dart';
 import 'securite.dart';
-import 'suppression_compte.dart';
 
 /// Écran des paramètres branché : chaque entrée ouvre sa section.
 class ParcoursParametres extends StatelessWidget {
@@ -31,12 +29,12 @@ class ParcoursParametres extends StatelessWidget {
         'Informations personnelles' => InfosPersonnellesScreen(nom: s.name, pseudo: s.username, email: '${s.user?['email'] ?? ''}'),
         'Sécurité' => const SecuriteScreen(),
         'Confidentialité' => const ConfidentialiteScreen(),
-        'Comptes bloqués' => const ComptesBloquesScreen(),
+        'Comptes bloqués' => const BloquesEnDirect(),
         'Notifications' => const NotificationsScreen(),
         'Apparence' => const _Apparence(),
         'Langue' => const LangueScreen(),
         'Favoris' => const FavorisScreen(),
-        'Parrainage' => const ParrainageScreen(),
+        'Parrainage' => const ParrainageEnDirect(),
         'Badge Brainet' => const BadgeScreen(),
         'Centre d’aide' => const AideScreen(),
         'Envoyer un feedback' => const FeedbackScreen(),
@@ -45,7 +43,7 @@ class ParcoursParametres extends StatelessWidget {
         'Conditions d’utilisation' => const DocumentScreen(conditionsUtilisation),
         'Politique de confidentialité' => const DocumentScreen(politiqueConfidentialite),
         'Déconnexion' => const _Deconnexion(),
-        'Supprimer le compte' => const SuppressionCompteScreen(),
+        'Supprimer le compte' => const SuppressionEnDirect(),
         _ => null,
       };
 

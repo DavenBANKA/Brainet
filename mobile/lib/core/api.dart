@@ -100,8 +100,8 @@ class BrainetApi {
       request('PUT', path, body: body);
   Future<dynamic> patch(String path, Object body) =>
       request('PATCH', path, body: body);
-  Future<dynamic> delete(String path, [Map<String, dynamic>? query]) =>
-      request('DELETE', path, query: query);
+  Future<dynamic> delete(String path, [Map<String, dynamic>? query, Object? body]) =>
+      request('DELETE', path, query: query, body: body);
 
   Future<Map<String, dynamic>> upload(
     Uint8List bytes,

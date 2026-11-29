@@ -303,7 +303,8 @@ class ParametresScreen extends StatelessWidget {
 
 /// Champ des paramètres : libellé 14/20, zone 52 (rayon 12), œil à droite.
 class ChampParametre extends StatelessWidget {
-  const ChampParametre(this.libelle, {super.key, this.valeur = '', this.indication = '', this.oeil = true, this.focus = false, this.controleur, this.masque = false, this.lignes = 1});
+  const ChampParametre(this.libelle, {super.key, this.valeur = '', this.indication = '', this.oeil = true, this.focus = false, this.controleur, this.masque = false, this.lignes = 1, this.onChanged});
+  final ValueChanged<String>? onChanged;
   /// Lignes de la valeur (texte replié dans la zone de 52).
   final int lignes;
   final String libelle, valeur, indication;
@@ -325,7 +326,7 @@ class ChampParametre extends StatelessWidget {
           Expanded(
             child: controleur == null
                 ? Text(valeur.isEmpty ? indication : valeur, maxLines: lignes, style: style.copyWith(color: valeur.isEmpty ? c.texteSecondaire : c.texte))
-                : TextField(controller: controleur, obscureText: masque, style: style, cursorColor: c.texte, decoration: InputDecoration.collapsed(hintText: indication, hintStyle: style.copyWith(color: c.texteSecondaire))),
+                : TextField(controller: controleur, obscureText: masque, onChanged: onChanged, style: style, cursorColor: c.texte, decoration: InputDecoration.collapsed(hintText: indication, hintStyle: style.copyWith(color: c.texteSecondaire))),
           ),
           if (oeil) SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.oeil, taille: 20, couleur: c.texte))),
         ]),

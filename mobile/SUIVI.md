@@ -573,6 +573,8 @@ Méthode 08A :
 
 ## Journal
 
+- 29/11/2026 — Appels et lives : moteur WebRTC (`lib/features/appels/rtc.dart`, flutter_webrtc, même protocole que le site), écran d'appel façon WhatsApp et appels entrants partout (`appels.dart`, installé dans `main.dart`), boutons d'appel des conversations et des espaces branchés, onglet « Live » des Reels → `lives.dart` (liste, studio, salle). Badge masqué (`badgeOuvert = false`), réponses aux Moments, assistance IA (/api/ai/rewrite), lien profil depuis les messages. Android : minSdk 23, signature par `android/key.properties` (hors dépôt). Test `screens_test` 390 px : golden `welcome.png` à régénérer depuis le renommage (échouait déjà avant).
+
 - 28/11/2026 (soir) — 07B : masques sur figma-exports (50 cadres « Clair » dessinés en sombre exclus du décompte, cartes non thémées masquées) ; figma_diff gère `_exclus` ; panneaux de lecture recalés ; parcours du Combiné branché dans « Créer » (galerie, Mémo, assemblage, réorganisation, présentation, aperçu, POST /api/social/combined). 08B : CI ajoutée, section 97 (paramètres) 16/16. CI : envoi d'artefacts non bloquant (quota de stockage GitHub atteint).
 
 - 28/11/2026 — 07B Combiné, sections 74 à 87 (234 écrans) : introduction, choix de partie, parties Post et Mémo, partie ajoutée, assemblage, modification, réorganisation, retrait, présentation, aperçu final, publication, lecture du Combiné et d'une partie. CI : 118/234 sous 1 %. Défauts Figma relevés : 50 cadres « Clair » rendus en sombre (vues 01 de 74-81, 75 vues 02-05, toute la section 78 et 82), cartes de partie de 79 non thémées en clair, dialogues 79/80 décalés (contenu remonté). Restent approximatifs : panneaux et dialogues de 86/87, Long Combiné, Fin de lecture.

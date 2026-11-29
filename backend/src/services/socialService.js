@@ -144,6 +144,40 @@ export const socialService = {
      * découverte favorisée (comptes non suivis), ses propres publications en retrait,
      * et pas plus de deux publications d'un même auteur à la suite.
      */
+    /**
+     * Identifications d'un membre : publications d'autres comptes qui le mentionnent
+     * (@pseudo) ou l'invitent comme collaborateur. Mêmes règles de visibilité que le fil.
+     */
+    async getTaggedPosts(profileUserId, viewerId, viewerType = 'student', limit = 30, offset = 0) {
+        const keys = (await this._resolveIdentityKeys(profileUserId, 'student')).map(String);
+        if (!keys.length) return [];
+        let query = supabase.from('students').select('id, uid, username, settings');
+        query = byStudentKey(query, keys[0]);
+        const { data: row } = await query.maybeSingle();
+        const pseudo = String(row?.username || row?.settings?.username || '').trim().toLowerCase().replace(/^@/, '');
+        const or = keys.filter((k) => /^[\w-]+$/.test(k)).map((k) => `media_url.ilike.*"id":"${k}"*`);
+        if (/^[a-z0-9._-]{2,40}$/.test(pseudo)) or.push(`content.ilike.*@${pseudo}*`);
+        if (!or.length) return [];
+        const { data, error } = await supabase
+            .from('social_posts')
+            .select('*, original_post: social_posts!original_post_id (id, content, media_type, media_url, author_id, author_type, created_at, group_id, views_count, likes_count, comments_count)')
+            .is('deleted_at', null)
+            .not('author_id', 'in', `(${keys.map((k) => `"${k}"`).join(',')})`)
+            .or(or.join(','))
+            .order('created_at', { ascending: false })
+            .range(Number(offset) || 0, (Number(offset) || 0) + Math.min(Number(limit) || 30, 60) - 1);
+        if (error) throw error;
+        // « @pseudo » ne doit pas correspondre à « @pseudo2 » ; un collab non publié reste masqué.
+        const mot = new RegExp(`@${pseudo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9._-])`, 'i');
+        const posts = (data || []).filter((p) => {
+            if (p.media_type === 'collab') {
+                try { const c = typeof p.media_url === 'string' ? JSON.parse(p.media_url) : p.media_url; return c?.published === true; } catch { return false; }
+            }
+            return !pseudo || mot.test(String(p.content || '')) || String(p.media_url || '').includes('"id":"');
+        });
+        return this._enrichPosts(posts, viewerId, viewerType, { skipGroupFilter: false, profileView: true });
+    },
+
     async _rankForYou(posts, viewerId, viewerType) {
         const mine = new Set((await this._resolveIdentityKeys(viewerId, viewerType)).map(String));
         let followed = new Set();

@@ -19,6 +19,7 @@ import 'creation_espaces.dart';
 import 'groupes.dart';
 import 'messages_screen.dart';
 import 'nouveau_message.dart';
+import 'reglages_espace.dart';
 
 Future<T?> _ouvrir<T>(BuildContext context, Widget ecran) =>
     Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => Scaffold(body: ecran)));
@@ -327,7 +328,7 @@ List<MessageVue> messagesDepuisApi(Session s, List<Map<String, dynamic>> lignes,
     final contenu = '${m['content'] ?? ''}';
     sortie.add(switch (m['media_type']) {
       'image' => MessageVue.photo(NetworkImage(s.api.mediaUrl(contenu)), texte: '', heure: heure, moi: moi),
-      'audio' => MessageVue.vocal(heure: heure, moi: moi),
+      'audio' => MessageVue.vocal(heure: heure, moi: moi, source: s.api.mediaUrl(contenu)),
       'video' => MessageVue.texte('🎬 Vidéo', heure: heure, moi: moi),
       _ => MessageVue.texte(contenu, heure: heure, moi: moi),
     });
@@ -965,10 +966,23 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
     final choix = await _panneau<String>(
       context,
       (c) => PanneauLignes(titre: '${widget.groupe['name'] ?? ''}', lignes: [
+        LigneAction('Membres', BrainetIcons.personnes, onTap: () => Navigator.pop(c, 'membres')),
+        LigneAction('Paramètres du groupe', BrainetIcons.reglages, onTap: () => Navigator.pop(c, 'parametres')),
         LigneAction('Quitter', BrainetIcons.deconnexion, danger: true, onTap: () => Navigator.pop(c, 'quitter')),
       ]),
     );
-    if (choix != 'quitter' || !mounted) return;
+    if (!mounted) return;
+    if (choix == 'membres' || choix == 'parametres') {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          body: choix == 'membres'
+              ? MembresEspaceEnDirect(groupeId: _id, nom: '${widget.groupe['name'] ?? ''}')
+              : ReglagesEspaceEnDirect(groupeId: _id, communaute: false),
+        ),
+      ));
+      return;
+    }
+    if (choix != 'quitter') return;
     if (!await _confirmer(context, titre: 'Quitter ${widget.groupe['name'] ?? 'cet espace'} ?', texte: 'Vous ne verrez plus ses échanges.', action: 'Quitter')) return;
     try {
       await _s.api.delete('/api/groups/$_id/membership');
@@ -1124,12 +1138,24 @@ class _CommunauteEnDirectState extends State<CommunauteEnDirect> {
           child: PanneauLignes(titre: '${_g['name'] ?? 'Communauté'}', lignes: [
             if ('${_g['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: EncadreInfo('${_g['description']}')),
             for (final (i, r) in regles.indexed) Padding(padding: const EdgeInsets.only(top: 8), child: CarteRegle(titre: 'Règle ${i + 1}', description: r)),
+            if (_membre) LigneAction('Membres', BrainetIcons.personnes, info: '${_g['membersCount'] ?? 0} membres', onTap: () => Navigator.pop(c, 'membres')),
+            if (['owner', 'moderator'].contains(_role)) LigneAction('Paramètres de la communauté', BrainetIcons.reglages, onTap: () => Navigator.pop(c, 'parametres')),
             if (_membre) LigneAction('Quitter la communauté', BrainetIcons.deconnexion, danger: true, onTap: () => Navigator.pop(c, 'quitter')),
           ]),
         ),
       ),
     );
-    if (choix != 'quitter' || !mounted) return;
+    if (!mounted) return;
+    if (choix == 'membres' || choix == 'parametres') {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          body: choix == 'membres' ? MembresEspaceEnDirect(groupeId: _id, nom: '${_g['name'] ?? ''}') : ReglagesEspaceEnDirect(groupeId: _id),
+        ),
+      ));
+      if (mounted) _charger();
+      return;
+    }
+    if (choix != 'quitter') return;
     if (!await _confirmer(context, titre: 'Quitter ${_g['name'] ?? 'la communauté'} ?', texte: 'Vous ne verrez plus ses publications dans votre liste.', action: 'Quitter')) return;
     try {
       await _s.api.delete('/api/groups/$_id/membership');

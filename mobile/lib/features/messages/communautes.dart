@@ -199,9 +199,11 @@ class CommunautesScreen extends StatelessWidget {
 
 /// Carte de règle (surface, rayon 12) : édition (poignée, supprimer, champs) ou lecture.
 class CarteRegle extends StatelessWidget {
-  const CarteRegle({super.key, required this.titre, required this.description, this.edition = false});
+  const CarteRegle({super.key, required this.titre, required this.description, this.edition = false, this.onSupprimer});
   final String titre, description;
   final bool edition;
+  /// Lecture : poubelle à droite du titre (réglages branchés).
+  final VoidCallback? onSupprimer;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -221,7 +223,12 @@ class CarteRegle extends StatelessWidget {
               ChampLibelle(libelle: 'Description', texte: description, lignes: 2),
             ]
           : [
-              Text(titre, style: BrainetText.nomConversation.copyWith(color: c.texte)),
+              onSupprimer == null
+                  ? Text(titre, style: BrainetText.nomConversation.copyWith(color: c.texte))
+                  : Row(children: [
+                      Expanded(child: Text(titre, style: BrainetText.nomConversation.copyWith(color: c.texte))),
+                      BoutonIcone(BrainetIcons.poubelle, libelle: 'Supprimer la règle', onTap: onSupprimer),
+                    ]),
               const SizedBox(height: 8),
               Text(description, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
             ]),
@@ -361,8 +368,9 @@ class FilCommunaute extends StatelessWidget {
 
 /// Demande d'adhésion (surface, rayon 12) : personne, puis décision ou statut.
 class CarteDemande extends StatelessWidget {
-  const CarteDemande(this.p, {super.key, this.statut});
+  const CarteDemande(this.p, {super.key, this.statut, this.onAccepter, this.onRefuser});
   final PersonneVue p;
+  final VoidCallback? onAccepter, onRefuser;
 
   /// Décision prise (« Acceptée · Membre ») ; sinon boutons Accepter / Refuser.
   final String? statut;
@@ -378,10 +386,10 @@ class CarteDemande extends StatelessWidget {
         if (statut != null)
           Text(statut!, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire))
         else
-          const Row(children: [
-            Expanded(child: BoutonInverse('Accepter')),
-            SizedBox(width: 8),
-            Expanded(child: BoutonContour('Refuser')),
+          Row(children: [
+            Expanded(child: BoutonInverse('Accepter', onTap: onAccepter)),
+            const SizedBox(width: 8),
+            Expanded(child: BoutonContour('Refuser', onTap: onRefuser)),
           ]),
       ]),
     );

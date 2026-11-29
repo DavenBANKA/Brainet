@@ -1,4 +1,7 @@
 // Section 42 — Messages vocaux : enregistrement, aperçu, envoi, lecteur.
+import 'dart:async';
+
+import 'package:just_audio/just_audio.dart';
 import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
@@ -41,10 +44,13 @@ class _Onde extends CustomPainter {
 
 /// Lecteur vocal (bulle 278 × 89) : lecture, onde, vitesse, durée et état d'écoute.
 class LecteurVocal extends StatelessWidget {
-  const LecteurVocal({super.key, this.position = '0:08', this.duree = '0:24', this.ecoute = 'Non écouté', this.vitesse = '1×', this.largeur = 278, this.onLire});
+  const LecteurVocal({super.key, this.position = '0:08', this.duree = '0:24', this.ecoute = 'Non écouté', this.vitesse = '1×', this.largeur = 278, this.onLire, this.enLecture = false, this.onVitesse, this.progression});
   final String position, duree, ecoute, vitesse;
   final double largeur;
-  final VoidCallback? onLire;
+  final VoidCallback? onLire, onVitesse;
+  final bool enLecture;
+  /// Avancement 0-1 (onde remplie jusque-là) ; null : onde du Figma.
+  final double? progression;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -58,16 +64,104 @@ class LecteurVocal extends StatelessWidget {
         SizedBox(
           height: 44,
           child: Row(children: [
-            BoutonIcone(BrainetIcons.lecture, libelle: 'Lire le message vocal', onTap: onLire),
+            BoutonIcone(enLecture ? BrainetIcons.pause : BrainetIcons.lecture, libelle: enLecture ? 'Mettre en pause' : 'Lire le message vocal', onTap: onLire),
             const SizedBox(width: 8),
-            FormeOnde(largeur: largeur - 104),
+            FormeOnde(largeur: largeur - 104, lues: progression == null ? 11 : (progression! * ((largeur - 104) / 6).floor()).round()),
             const Spacer(),
-            Text(vitesse, style: BrainetText.apercu12.copyWith(height: 14.5 / 12, color: c.texte)),
+            GestureDetector(
+              onTap: onVitesse,
+              child: Semantics(button: onVitesse != null, label: 'Vitesse $vitesse', child: Text(vitesse, style: BrainetText.apercu12.copyWith(height: 14.5 / 12, color: c.texte))),
+            ),
           ]),
         ),
         const SizedBox(height: 8),
         Row(children: [Text('$position / $duree', style: st), const Spacer(), Text(ecoute, style: st)]),
       ]),
+    );
+  }
+}
+
+/// Lecteur vocal branché : lecture du fichier audio (just_audio), position,
+/// durée, vitesse 1× / 1,5× / 2× et état « Écouté ».
+class LecteurVocalEnDirect extends StatefulWidget {
+  const LecteurVocalEnDirect(this.url, {super.key, this.largeur = 262, this.moi = false});
+  final String url;
+  final double largeur;
+  final bool moi;
+  @override
+  State<LecteurVocalEnDirect> createState() => _LecteurVocalEnDirectState();
+}
+
+class _LecteurVocalEnDirectState extends State<LecteurVocalEnDirect> {
+  AudioPlayer? _lecteur;
+  Duration _position = Duration.zero, _duree = Duration.zero;
+  bool _lecture = false, _ecoute = false, _erreur = false;
+  double _vitesse = 1;
+  final _abonnements = <StreamSubscription<Object?>>[];
+
+  Future<AudioPlayer> _pret() async {
+    final l = _lecteur;
+    if (l != null) return l;
+    final n = _lecteur = AudioPlayer();
+    _abonnements
+      ..add(n.positionStream.listen((p) => mounted ? setState(() => _position = p) : null))
+      ..add(n.durationStream.listen((d) => mounted ? setState(() => _duree = d ?? Duration.zero) : null))
+      ..add(n.playerStateStream.listen((s) {
+        if (!mounted) return;
+        setState(() => _lecture = s.playing && s.processingState != ProcessingState.completed);
+        if (s.processingState == ProcessingState.completed) {
+          n.pause();
+          n.seek(Duration.zero);
+        }
+      }));
+    await n.setUrl(widget.url);
+    return n;
+  }
+
+  Future<void> _basculer() async {
+    try {
+      final l = await _pret();
+      if (l.playing) {
+        await l.pause();
+      } else {
+        setState(() => _ecoute = true);
+        await l.play();
+      }
+    } catch (_) {
+      if (mounted) setState(() => _erreur = true);
+    }
+  }
+
+  void _changerVitesse() {
+    final v = _vitesse == 1 ? 1.5 : (_vitesse == 1.5 ? 2.0 : 1.0);
+    setState(() => _vitesse = v);
+    _lecteur?.setSpeed(v);
+  }
+
+  String _t(Duration d) => '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
+  @override
+  void dispose() {
+    for (final a in _abonnements) {
+      a.cancel();
+    }
+    _lecteur?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = _duree.inMilliseconds;
+    return LecteurVocal(
+      largeur: widget.largeur,
+      position: _t(_position),
+      duree: total == 0 ? '–:––' : _t(_duree),
+      vitesse: _vitesse == 1 ? '1×' : (_vitesse == 1.5 ? '1,5×' : '2×'),
+      ecoute: _erreur ? 'Lecture impossible' : (widget.moi ? 'Envoyé' : (_ecoute ? 'Écouté' : 'Non écouté')),
+      enLecture: _lecture,
+      progression: total == 0 ? 0 : (_position.inMilliseconds / total).clamp(0, 1).toDouble(),
+      onLire: _basculer,
+      onVitesse: _changerVitesse,
     );
   }
 }

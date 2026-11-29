@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/messages/messages_en_direct.dart';
+import 'package:brainet_app/features/messages/reglages_espace.dart';
+import 'package:brainet_app/features/messages/messages_screen.dart' show BoutonIcone;
 import 'package:brainet_app/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,7 +34,7 @@ void main() {
     ];
     await tester.pumpWidget(SessionScope(
       session: Session(BrainetApi(client: MockClient((r) async {
-        appels.add('${r.method} ${r.url.path}${r.method == 'POST' ? ' ${r.body}' : ''}');
+        appels.add('${r.method} ${r.url.path}${r.method == 'POST' || r.method == 'PATCH' ? ' ${r.body}' : ''}');
         final p = r.url.path;
         if (p == '/api/messages/conversations/me') {
           return _r([
@@ -56,6 +58,8 @@ void main() {
           ]);
         }
         if (p == '/api/students/groups/public') return _r([{'id': 'g3', 'name': 'Jardins urbains', 'description': 'Potagers en ville'}]);
+        if (p == '/api/groups/g9' && r.method == 'GET') return _r({'id': 'g9', 'name': 'Atelier', 'myRole': 'owner', 'membersCount': 3, 'joinPolicy': 'open', 'rules': ['Bienveillance']});
+        if (p == '/api/groups/g9' && r.method == 'PATCH') return _r(jsonDecode(r.body) as Map<String, dynamic>);
         if (p == '/api/groups/g2') return _r({'id': 'g2', 'name': 'Passion céramique', 'type': 'public', 'myRole': 'member', 'membersCount': 12, 'rules': ['Bienveillance']});
         if (p == '/api/students/me/groups/g2/feed' && r.method == 'GET') {
           return _r([
@@ -126,5 +130,23 @@ void main() {
     await tester.tap(find.text('Publier'));
     await tester.pumpAndSettle();
     expect(appels, contains('POST /api/students/me/groups/g2/feed {"content":"Nouvelle fournée"}'));
+  });
+
+  testWidgets('Paramètres d’une communauté : modifier, ajouter une règle, enregistrer', (tester) async {
+    final appels = await monter(tester, const ReglagesEspaceEnDirect(groupeId: 'g9'));
+    expect(find.text('Paramètres communauté'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Atelier céramique');
+    await tester.pump();
+    await tester.scrollUntilVisible(find.text('Règle 1'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byWidgetPredicate((w) => w is BoutonIcone && w.libelle == 'Supprimer la règle'));
+    await tester.pump();
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    final patch = appels.singleWhere((a) => a.startsWith('PATCH /api/groups/g9'));
+    expect(patch, contains('"name":"Atelier céramique"'));
+    expect(patch, contains('"rules":[]'));
+    await tester.scrollUntilVisible(find.text('Les paramètres de la communauté ont été enregistrés.'), -300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Les paramètres de la communauté ont été enregistrés.'), findsOneWidget);
   });
 }

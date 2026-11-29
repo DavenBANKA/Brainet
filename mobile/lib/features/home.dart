@@ -88,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _ => ProfilScreen(
               onCreer: () => _ouvrir(const Scaffold(body: CreationScreen()), rafraichir: true),
               onNotifications: () => _ouvrir(const ActiviteScreen()),
-              onParametres: () => _ouvrir(ParcoursParametres(onVoirProfil: _voirProfil)),
+              onParametres: () => _ouvrir(Scaffold(body: ApercuParametresEnDirect(onVoirProfil: _voirProfil))),
             ),
         },
       ),

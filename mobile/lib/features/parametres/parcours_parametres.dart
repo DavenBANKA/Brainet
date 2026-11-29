@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/session.dart';
 import '../../ui/tokens.dart';
+import '../../ui/icons.dart';
+import '../profil/parametres_apercu.dart';
 import 'aide.dart';
 import 'apparence.dart';
 import 'deconnexion.dart';
@@ -62,6 +64,49 @@ class ParcoursParametres extends StatelessWidget {
           if (ecran != null) ouvrir(context, ecran);
         },
       ),
+    );
+  }
+}
+
+/// 08A — section 95 : aperçu des paramètres ouvert depuis le profil ; chaque
+/// entrée ouvre la section branchée, « Tous les paramètres » la liste complète.
+class ApercuParametresEnDirect extends StatelessWidget {
+  const ApercuParametresEnDirect({super.key, this.onVoirProfil});
+  final VoidCallback? onVoirProfil;
+
+  static const _sections = {
+    'compte': 'Informations personnelles',
+    'confidentialite': 'Confidentialité',
+    'securite': 'Sécurité',
+    'notifications': 'Notifications',
+    'apparence': 'Apparence',
+    'favoris': 'Favoris',
+    'badge': 'Badge Brainet',
+    'parrainage': 'Parrainage',
+    'aide': 'Centre d’aide',
+    'a-propos': 'À propos',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SessionScope.of(context);
+    void ouvrir(String cle) {
+      final ecran = ParcoursParametres.ecranDe(_sections[cle] ?? '', s);
+      if (ecran != null) ParcoursParametres.ouvrir(context, ecran);
+    }
+
+    return ApercuParametres(
+      version: versionApplication,
+      groupes: [
+        ...ApercuParametres.groupesParDefaut(ouvrir: ouvrir, onDeconnexion: () => ParcoursParametres.ouvrir(context, const _Deconnexion())),
+        [
+          EntreeParametres(
+            BrainetIcons.reglages,
+            'Tous les paramètres',
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ParcoursParametres(onVoirProfil: onVoirProfil))),
+          ),
+        ],
+      ],
     );
   }
 }

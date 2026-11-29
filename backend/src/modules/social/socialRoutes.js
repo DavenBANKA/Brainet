@@ -307,6 +307,16 @@ router.delete('/posts/:id', async (req, res) => {
 });
 
 // Get User Profile with Stats
+// Identifications d'un profil (mentions @pseudo et collaborations publiées).
+router.get('/profile/:id/tagged', async (req, res) => {
+    try {
+        const { viewerId, viewerType, limit, offset } = req.query;
+        res.json(await socialService.getTaggedPosts(req.params.id, viewerId, viewerType || 'student', limit, offset));
+    } catch (error) {
+        res.status(error.status || 500).json({ error: error.message });
+    }
+});
+
 router.get('/profile/:id', async (req, res) => {
     try {
         let { userType, viewerId } = req.query;

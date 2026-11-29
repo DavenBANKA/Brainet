@@ -130,6 +130,7 @@ class ProfilScreenState extends State<ProfilScreen> {
   late List<TuileVue> tuiles = widget.tuiles ?? const [];
   /// Contenus chargés depuis l'API (onglets Reels et Combinés) ; null pour les captures.
   List<Map<String, dynamic>>? _lignes;
+  List<TuileVue>? _identifications;
   late EtatProfil etat = widget.etat ?? (widget.profil == null ? EtatProfil.chargement : EtatProfil.charge);
   late VueProfil vue = widget.vue;
   OngletProfil onglet = OngletProfil.publications;
@@ -153,6 +154,12 @@ class ProfilScreenState extends State<ProfilScreen> {
       final p = profilDepuisApi(Map<String, dynamic>.from(r), _s.api.mediaUrl);
       if (r['isFollowing'] == true) relation = Relation.suivi;
       final f = await _s.api.get('/api/social/feed', {..._s.identity, 'profileUserId': cible, 'limit': 60});
+      // Identifications : chargées à part, un échec ne bloque pas le profil.
+      _s.api.get('/api/social/profile/$cible/tagged', {'viewerId': _s.id, 'viewerType': _s.identity['userType'] ?? 'student'}).then((t) {
+        if (mounted) setState(() => _identifications = [for (final l in (t is List ? t : const [])) if (l is Map) tuileDepuisApi(Map<String, dynamic>.from(l), _s.api.mediaUrl)]);
+      }, onError: (_) {
+        if (mounted) setState(() => _identifications = const []);
+      });
       final lignes = f is List ? f : const [];
       if (!mounted) return;
       setState(() {
@@ -397,7 +404,17 @@ class ProfilScreenState extends State<ProfilScreen> {
         ];
       case OngletProfil.identifications:
       case OngletProfil.publications:
-        return [const EtatProfilVide(titre: 'Aucune identification visible', texte: 'Les publications où ce compte est identifié apparaîtront ici.')];
+        final ids = _identifications;
+        if (ids == null) return [const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator.adaptive()))];
+        if (ids.isEmpty) {
+          return [
+            EtatProfilVide(
+              titre: 'Aucune identification visible',
+              texte: membre ? 'Les publications où ce compte est identifié apparaîtront ici.' : 'Les publications où vous êtes identifié apparaîtront ici.',
+            ),
+          ];
+        }
+        return [GrilleProfil(tuiles: ids, onTuile: widget.onTuile)];
     }
   }
 

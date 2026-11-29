@@ -26,7 +26,11 @@ class MessageVue {
     this.serie = const [],
     this.initiales = '',
     this.reactions,
+    this.source,
   });
+
+  /// Adresse du fichier audio d'un vocal (lecture réelle) ; null dans les captures.
+  final String? source;
 
   /// Séparateur ou événement centré (11, secondaire).
   const MessageVue.date(String texte) : this._(TypeMessage.date, texte: texte);
@@ -34,8 +38,8 @@ class MessageVue {
       : this._(TypeMessage.texte, texte: texte, heure: heure, moi: moi, droite: droite ?? moi, contexte: contexte, auteur: auteur);
   const MessageVue.photo(ImageProvider image, {required String texte, required String heure, bool moi = false, double hauteur = 148})
       : this._(TypeMessage.photo, image: image, texte: texte, heure: heure, moi: moi, hauteurImage: hauteur);
-  const MessageVue.vocal({required String heure, bool moi = true, String? auteur, String vitesse = '1×', String ecoute = 'Non écouté'})
-      : this._(TypeMessage.vocal, heure: heure, moi: moi, droite: moi, auteur: auteur, vitesse: vitesse, ecoute: ecoute);
+  const MessageVue.vocal({required String heure, bool moi = true, String? auteur, String vitesse = '1×', String ecoute = 'Non écouté', String? source})
+      : this._(TypeMessage.vocal, heure: heure, moi: moi, droite: moi, auteur: auteur, vitesse: vitesse, ecoute: ecoute, source: source);
 
   /// Série d'un membre (groupe) : avatar 28 + bulles, réactions facultatives.
   const MessageVue.serie(List<MessageVue> serie, {ImageProvider? avatar, String initiales = '', String? reactions})
@@ -94,7 +98,7 @@ class BulleMessage extends StatelessWidget {
         width: 262,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (auteur != null) ...[auteur, const SizedBox(height: 8)],
-          LecteurVocal(largeur: 262, vitesse: m.vitesse, ecoute: m.ecoute),
+          m.source == null ? LecteurVocal(largeur: 262, vitesse: m.vitesse, ecoute: m.ecoute) : LecteurVocalEnDirect(m.source!, largeur: 262, moi: m.moi),
           const SizedBox(height: 8),
           heure,
         ]),

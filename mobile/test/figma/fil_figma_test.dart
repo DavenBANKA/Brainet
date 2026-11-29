@@ -444,7 +444,11 @@ void main() {
   final favoris08B = <String, (bool, Widget Function(bool), Widget Function()?)>{
     '253-55067': (false, (c) => _format(c, _claire(c, format: FormatPublication.combine)), null),
     '253-77129': (true, (c) => _format(c, _claire(c, format: FormatPublication.combine)), null),
+    '253-54848': (false, (c) => DetailPublication(id: 'porto', p: _claireDetail(c), apercu: _apercu), null),
+    '253-76928': (true, (c) => DetailPublication(id: 'porto', p: _claireDetail(c), apercu: _apercu), null),
   };
+  // Cadres 08B sans barre de navigation.
+  const sansNavigation = {'253-54848', '253-76928'};
   for (final (page, e) in [for (final e in tous.entries) ('03A', e), for (final e in favoris08B.entries) ('08B', e)]) {
     testWidgets('Figma $page · ${e.key}', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -455,7 +459,7 @@ void main() {
         BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
         tokenStore: JetonsTest(),
       )..loading = false;
-      await tester.pumpWidget(RepaintBoundary(key: const ValueKey('ecran'), child: cadreFil(session, ecran(clair), clair: clair, dessus: dessus?.call())));
+      await tester.pumpWidget(RepaintBoundary(key: const ValueKey('ecran'), child: cadreFil(session, ecran(clair), clair: clair, dessus: dessus?.call(), navigation: !sansNavigation.contains(e.key))));
       await tester.runAsync(() async {
         final ctx = tester.element(find.byType(Scaffold).first);
         await precacheImage(const AssetImage(symboleBrainet), ctx);

@@ -6,6 +6,7 @@
  * stockées sous forme d'empreinte SHA-256 : la base ne contient jamais la valeur.
  * Le stockage passe par `store` (Supabase par défaut) pour rester testable.
  */
+import { publish } from '../../platform/realtime.js';
 import crypto from 'node:crypto';
 import { supabase } from '../../config/supabase.js';
 
@@ -71,6 +72,7 @@ const supabaseStore = {
   async audit(entry) {
     const { error } = await supabase.from('admin_audit_log').insert(entry);
     if (error) throw error;
+    publish({ type: 'admin:activity', audience: 'admins', data: { action: entry.action, actor: entry.admin_id || entry.actor_id || null, at: new Date().toISOString() } });
   },
   async findAdminByEmail(email) {
     const { data, error } = await supabase.from('super_admins').select('*').eq('email', email).maybeSingle();

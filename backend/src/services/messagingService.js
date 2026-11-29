@@ -1,3 +1,4 @@
+import { publish } from '../platform/realtime.js';
 import { supabase } from '../config/supabase.js';
 import { shouldNotify } from '../modules/member/policy.js';
 import { notifyStudentPush } from './pushNotificationService.js';
@@ -246,6 +247,14 @@ export const messagingService = {
             .single();
 
         if (mError) throw mError;
+
+        // Temps réel : tous les participants (le sens « moi » est décidé par le client).
+        supabase.from('conversation_participants').select('user_id').eq('conversation_id', conversationId)
+            .then(({ data }) => publish({
+                type: 'message:new',
+                to: (data || []).map((p) => String(p.user_id)),
+                data: { conversationId, message: { id: message.id, sender_id: message.sender_id, content: String(message.content || '').slice(0, 2000), media_type: message.media_type, created_at: message.created_at } },
+            }), () => null);
 
         // 2. Mettre à jour last_message_at de la conversation
         await supabase

@@ -1,6 +1,7 @@
 import { publicProfile } from '../platform/publicProfile.js';
 import { byStudentKey } from '../platform/identity.js';
 import { readerContext, rankFeed } from '../modules/social/discovery.js';
+import { publish } from '../platform/realtime.js';
 /** Appel RPC sans exception (supabase-js renvoie { data, error }). */
 async function rpcSafe(name, args) {
     try { return await supabase.rpc(name, args); } catch (error) { return { data: null, error }; }
@@ -606,6 +607,12 @@ export const socialService = {
 
         // Enrichir le post avec les données de l'auteur avant de le retourner
         const enrichedPosts = await this._enrichPosts([data], authorId, authorType);
+        // Temps réel : les abonnés de l'auteur voient « Nouvelles publications » sans rafraîchir.
+        if (!data.group_id && mediaType !== 'moment') {
+            publish({ type: 'post:new', followersOf: String(authorId), exclude: [String(authorId)], data: { id: data.id, author_id: authorId, media_type: mediaType } });
+        } else if (data.group_id) {
+            publish({ type: 'group:post', audience: 'all', data: { groupId: data.group_id, id: data.id } });
+        }
         return enrichedPosts[0] || data;
     },
 
@@ -729,6 +736,7 @@ export const socialService = {
                 .select('likes_count')
                 .eq('id', postId)
                 .maybeSingle();
+            publish({ type: 'post:counts', audience: 'all', data: { id: postId, likes_count: row?.likes_count ?? null } });
             return { liked: false, likes_count: row?.likes_count ?? null };
         }
 
@@ -775,6 +783,7 @@ export const socialService = {
             .eq('id', postId)
             .maybeSingle();
 
+        publish({ type: 'post:counts', audience: 'all', data: { id: postId, likes_count: countRow?.likes_count ?? post?.likes_count ?? null } });
         return { liked: true, likes_count: countRow?.likes_count ?? post?.likes_count ?? null };
     },
 
@@ -843,6 +852,8 @@ export const socialService = {
 
         // Renvoyer l'auteur avec le commentaire : l'affichage immédiat montre le vrai nom.
         const author = await this._fetchAuthorProfile(authorId, authorType).catch(() => null);
+        // Contenu non diffusé (visibilité vérifiée par l'API) : le client relit les commentaires ouverts.
+        publish({ type: 'comment:new', audience: 'all', data: { postId, commentId: data.id, comments_count: (postCheck.comments_count || 0) + 1 } });
         return { ...data, likes_count: data.likes_count || 0, is_liked: false, author };
     },
 
@@ -1134,6 +1145,7 @@ export const socialService = {
                 });
 
             if (error) throw error;
+            publish({ type: 'notification:new', to: [recipientId], data: { type, title, message, actorId, resourceId, resourceType } });
             try {
                 await notifyStudentPush({
                     recipientId,

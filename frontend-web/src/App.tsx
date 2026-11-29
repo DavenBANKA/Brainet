@@ -25,6 +25,8 @@ import {
   WelcomePage,
 } from './pages/AuthPages'
 import { authToken } from './lib/api'
+import { onRealtime, startRealtime } from './lib/realtime'
+import { toast } from './lib/store'
 import { HomeFeed } from './screens/home/HomeFeed'
 import { CookiePolicyPage } from './pages/CookiePolicy'
 
@@ -78,6 +80,14 @@ function RouteLoading() {
 function ThemeByRoute() {
   const { pathname } = useLocation()
   useEffect(() => { applyTheme(undefined, pathname) }, [pathname])
+  // Temps réel dès qu'une session existe (hors pages de recette visuelle).
+  useEffect(() => { if (authToken() && !pathname.startsWith('/screen')) startRealtime() }, [pathname])
+  useEffect(() => onRealtime((e) => {
+    if (e.type !== 'notification:new' || window.location.pathname.startsWith('/notifications')) return
+    const conv = e.data.resourceType === 'conversation' ? String(e.data.resourceId) : ''
+    if (conv && window.location.pathname.includes(conv)) return
+    toast(String(e.data.message || e.data.title || 'Nouvelle notification'))
+  }), [])
   return null
 }
 

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/session.dart';
+import '../../core/temps_reel.dart';
 import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
@@ -99,12 +100,19 @@ class FilScreenState extends State<FilScreen> {
   final _defilement = ScrollController();
   bool _fin = false, _suite = false;
   static const _page = 20;
+  /// Temps réel : nouvelles publications annoncées, compteurs mis à jour.
+  StreamSubscription<EvenementTempsReel>? _direct;
+  int _nouvelles = 0;
 
   @override
   void initState() {
     super.initState();
     if (widget.etat == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => charger());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        charger();
+        if (!mounted) return;
+        _direct = _s.tempsReel.ecouter(['post:new', 'post:counts', 'comment:new'], _evenement);
+      });
       _defilement.addListener(() {
         final pos = _defilement.position;
         if (pos.pixels > pos.maxScrollExtent - 1200) chargerSuite();
@@ -112,8 +120,29 @@ class FilScreenState extends State<FilScreen> {
     }
   }
 
+  void _evenement(EvenementTempsReel e) {
+    final d = e.donnees;
+    if (e.type == 'post:new') {
+      setState(() => _nouvelles++);
+      return;
+    }
+    final id = '${d['id'] ?? d['postId']}';
+    final i = publications.indexWhere((p) => p.id == id);
+    if (i < 0) return;
+    final n = d[e.type == 'post:counts' ? 'likes_count' : 'comments_count'];
+    if (n is! num) return;
+    _maj(i, e.type == 'post:counts' ? publications[i].copie(jaime: n.toInt()) : publications[i].copie(commentaires: n.toInt()));
+  }
+
+  Future<void> _voirNouvelles() async {
+    setState(() => _nouvelles = 0);
+    if (_defilement.hasClients) _defilement.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    await charger();
+  }
+
   @override
   void dispose() {
+    _direct?.cancel();
     _toast?.cancel();
     _defilement.dispose();
     _reco?.dispose();
@@ -414,6 +443,35 @@ class FilScreenState extends State<FilScreen> {
               ),
             ],
           ),
+          if (_nouvelles > 0 && !ouvert)
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 64,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Semantics(
+                  button: true,
+                  liveRegion: true,
+                  child: Material(
+                    color: c.actionFond,
+                    shape: const StadiumBorder(),
+                    elevation: 6,
+                    child: InkWell(
+                      customBorder: const StadiumBorder(),
+                      onTap: _voirNouvelles,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          BrainetIcon(BrainetIcons.flecheHaut, taille: 16, couleur: c.actionTexte),
+                          const SizedBox(width: 6),
+                          Text(_nouvelles > 1 ? '$_nouvelles nouvelles publications' : 'Nouvelle publication', style: BrainetText.semi13.copyWith(color: c.actionTexte)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (ouvert) Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: fermer)),
           if (superposition == SuperpositionFil.creation)
             Positioned(

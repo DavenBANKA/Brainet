@@ -53,6 +53,12 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ));
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    SessionScope.of(context).tempsReel.demarrer();
+  }
+
   Map<String, dynamic>? _brut(PublicationVue p) => p.source is Map<String, dynamic> ? p.source as Map<String, dynamic> : null;
 
   @override

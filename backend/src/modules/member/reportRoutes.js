@@ -2,6 +2,7 @@
  * POST /api/reports — signaler n'importe quel contenu.
  * Alimente `moderation_reports`, la file de la console d'administration.
  */
+import { publish } from '../../platform/realtime.js';
 import express from 'express';
 import { db, handler, httpError, isUuid, must } from './db.js';
 import { requireMember, findStudent } from './context.js';
@@ -70,6 +71,7 @@ router.post('/', requireMember, handler(async (req, res) => {
     priority: SENSITIVE.test(`${reason} ${description || ''}`) ? 'sensitive' : 'normal',
     metadata: found.metadata,
   }).select('*').single());
+  publish({ type: 'admin:report', audience: 'admins', data: { id: row.id, target_type: row.target_type, reason: row.reason, priority: row.priority } });
   res.status(201);
   return row;
 }));

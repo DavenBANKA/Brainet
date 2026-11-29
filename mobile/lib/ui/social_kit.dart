@@ -267,7 +267,7 @@ class PublicationVue {
   /// Données d'origine (API) pour ouvrir le détail.
   final Object? source;
 
-  PublicationVue copie({bool? aime, bool? republie, bool? enregistre, int? jaime, int? republications, bool? sonActif}) => PublicationVue(
+  PublicationVue copie({bool? aime, bool? republie, bool? enregistre, int? jaime, int? republications, bool? sonActif, int? commentaires}) => PublicationVue(
         id: id,
         nom: nom,
         pseudo: pseudo,
@@ -287,7 +287,7 @@ class PublicationVue {
         sousTitre: sousTitre,
         legende: legende,
         jaime: jaime ?? this.jaime,
-        commentaires: commentaires,
+        commentaires: commentaires ?? this.commentaires,
         republications: republications ?? this.republications,
         aime: aime ?? this.aime,
         republie: republie ?? this.republie,

@@ -63,7 +63,7 @@ function ListPane({ tab, activeId }: { tab: MessengerTab; activeId?: string }) {
   const refreshConvs = convs.refresh
   useEffect(() => {
     if (tab !== 'messages') return
-    const t = window.setInterval(refreshConvs, 15_000)
+    const t = window.setInterval(refreshConvs, 60_000) // secours du temps réel
     return () => window.clearInterval(t)
   }, [tab, refreshConvs])
   const needle = q.trim().toLocaleLowerCase('fr')

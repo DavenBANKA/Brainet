@@ -10,7 +10,7 @@
     "worker:maintenance": "node workers/memberMaintenanceWorker.js",
     "dev:utf8": "node --watch src/server.js",
     "start:utf8": "node src/server.js",
-    "test": "node --test src/platform/firebaseAdmin.test.js src/platform/auth.test.js src/platform/security.test.js src/services/referralService.test.js src/modules/admin/admin.test.js src/modules/admin/schema.test.js src/modules/admin/analytics.test.js src/modules/member/member.test.js src/services/media.test.js src/server.test.js src/modules/social/discovery.test.js",
+    "test": "node --test src/platform/firebaseAdmin.test.js src/platform/auth.test.js src/platform/security.test.js src/services/referralService.test.js src/modules/admin/admin.test.js src/modules/admin/schema.test.js src/modules/admin/analytics.test.js src/modules/member/member.test.js src/services/media.test.js src/server.test.js src/modules/social/discovery.test.js src/platform/realtime.test.js",
     "admin:create": "node scripts/create-admin.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

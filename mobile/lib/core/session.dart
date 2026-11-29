@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'api.dart';
 import 'firebase.dart';
+import 'temps_reel.dart';
 import 'push.dart';
 
 abstract class TokenStore {
@@ -34,6 +35,8 @@ class Session extends ChangeNotifier {
   final TokenStore tokenStore;
   final DeviceNotifications notifications;
   Map<String, dynamic>? user;
+  /// Flux temps réel (messages, notifications, fil, espaces).
+  late final TempsReel tempsReel = TempsReel(api);
   String role = 'student';
   bool loading = true;
   String? startupError;
@@ -148,6 +151,7 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    tempsReel.arreter();
     if (_signingOut) return;
     _signingOut = true;
     try {

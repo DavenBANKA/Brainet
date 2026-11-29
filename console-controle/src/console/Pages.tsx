@@ -1,4 +1,5 @@
 /** Écrans sans maquette dédiée, harmonisés sur le langage du Figma : Modération, Gestion, Comptes administrateurs, Journal, Paramètres, Profil, Documents. */
+import { useRealtime } from '../lib/realtime'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, CircleAlert, CreditCard, FileText, Gift, Inbox, LifeBuoy, ListChecks, Lock, LogIn, Shield, UserCog, UserRound, Users, UsersRound, X, type LucideIcon } from 'lucide-react'
@@ -162,6 +163,7 @@ export function ModerationPage() {
   const id = params.get('id')
   const [summary, setSummary] = useState<Record<string, number> | null>(null)
   const list = useList(tab === 'appeals' ? '/admin/moderation/appeals?status=pending' : `/admin/moderation/reports?status=${tab}`, [tab])
+  useRealtime(['admin:report'], () => { if (tab === 'pending') list.refresh() }, 1500)
   useEffect(() => { api<Record<string, number>>('/admin/moderation/summary').then(setSummary).catch(() => setSummary(null)) }, [list.data])
   const open = (rowId: string | null) => { const p = new URLSearchParams(params); if (rowId) p.set('id', rowId); else p.delete('id'); setParams(p) }
   const columns: Column[] = tab === 'appeals'

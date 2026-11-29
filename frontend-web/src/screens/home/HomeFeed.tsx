@@ -11,6 +11,7 @@ import { MomentsViewer } from '../../features/feed/MomentsViewer'
 import { LiveMoments } from '../../features/feed/LiveMoments'
 import { DeletePostDialog, EditPostDialog, ReportDialog } from '../../features/feed/PostDialogs'
 import { FeedAside } from '../../features/feed/FeedAside'
+import { onRealtime } from '../../lib/realtime'
 import { AccountsCarousel, CommunitiesCarousel, useSuggestions } from '../../features/feed/FeedSuggestions'
 import { FeedHeader, FeedTabs, MomentsRow, PostCard } from '../../features/feed/FeedParts'
 import { useFeedState } from '../../features/feed/feedState'
@@ -122,6 +123,9 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
   const [menuPost, setMenuPost] = useState(preview ? feedPosts[0].id : '')
   const [viewerPost, setViewerPost] = useState<FeedPost | null>(null)
   const reco = useSuggestions()
+  // Temps réel : nouvelles publications des comptes suivis, annoncées sans recharger le fil.
+  const [fresh, setFresh] = useState(0)
+  useEffect(() => (preview ? undefined : onRealtime((e) => { if (e.type === 'post:new') setFresh((n) => n + 1) })), [preview])
   const activePost = livePosts.find((p) => p.id === menuPost)
   const hiddenList = useHidden()
   const [myPosts] = useMyPosts()
@@ -171,6 +175,11 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
         <p className="bn-feed-offline" role="status">
           Hors connexion · Les publications déjà chargées restent visibles.
         </p>
+      ) : null}
+      {fresh > 0 ? (
+        <button type="button" className="bn-fresh-pill" onClick={() => { setFresh(0); feed.refresh(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+          {fresh > 1 ? `${fresh} nouvelles publications` : 'Nouvelle publication'}
+        </button>
       ) : null}
       <div className="bn-post-list" role="feed" aria-label="Publications" hidden={!!panel}>
         {(preview ? (variant === 'reading' && !video ? readingPosts : [...(st ? [] : myPosts.map(toPost)), ...feedPosts]) : livePosts).filter((p) => !hidden.includes(p.id)).map((post, i) => (

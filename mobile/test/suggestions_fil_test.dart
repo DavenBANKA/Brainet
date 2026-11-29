@@ -75,5 +75,11 @@ void main() {
     expect(appels, contains('POST /api/groups/g1/join'));
     await tester.scrollUntilVisible(find.text('Publication 25'), 600, scrollable: find.byType(Scrollable).first);
     expect(pages, containsAll(['0', '20']));
+    SessionScope.of(tester.element(find.byType(FilScreen))).tempsReel
+      ..emettre('post:counts', {'id': 'p25', 'likes_count': 42})
+      ..emettre('post:new', {'id': 'p99', 'author_id': 'a1'});
+    await tester.pump();
+    expect(find.text('Nouvelle publication'), findsOneWidget);
+    expect(find.text('42'), findsWidgets);
   });
 }

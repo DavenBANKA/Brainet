@@ -10,6 +10,7 @@ import 'package:record/record.dart';
 
 import '../../core/api.dart';
 import '../../core/session.dart';
+import '../../core/temps_reel.dart';
 import '../../ui/icons.dart';
 import '../../ui/social_kit.dart' show PublicationVue, FormatPublication;
 import '../../ui/widgets.dart' show showError, showMessage;
@@ -158,11 +159,19 @@ class _MessagesEnDirectState extends State<MessagesEnDirect> {
   late final Session _s = SessionScope.of(context);
   List<_Conv>? _convs;
   bool _erreur = false;
+  StreamSubscription<EvenementTempsReel>? _direct;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_convs == null && !_erreur) _charger();
+    _direct ??= _s.tempsReel.ecouter(['message:new'], (_) => _charger());
+  }
+
+  @override
+  void dispose() {
+    _direct?.cancel();
+    super.dispose();
   }
 
   Future<void> _charger() async {
@@ -238,15 +247,18 @@ class _ConversationsEnDirectState extends State<ConversationsEnDirect> {
   List<_Conv>? _convs;
   bool _erreur = false;
   _Conv? _actions;
+  StreamSubscription<EvenementTempsReel>? _direct;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_convs == null && !_erreur) _charger();
+    _direct ??= _s.tempsReel.ecouter(['message:new'], (_) => _charger());
   }
 
   @override
   void dispose() {
+    _direct?.cancel();
     _champ.dispose();
     super.dispose();
   }
@@ -352,6 +364,7 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
   final _defilement = ScrollController();
   AudioRecorder? _micro;
   Timer? _minuterie;
+  StreamSubscription<EvenementTempsReel>? _direct;
   List<Map<String, dynamic>>? _lignes;
   bool _erreur = false, _echec = false, _envoi = false, _enregistre = false, _lecture = false;
   late bool _bloquee = widget.bloquee;
@@ -362,12 +375,17 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
     super.didChangeDependencies();
     if (_lignes == null && !_lecture) {
       _charger();
-      _minuterie = Timer.periodic(widget.intervalle, (_) => _charger());
+      // Temps réel : relecture à chaque message de cette conversation ; relève lente en secours.
+      _direct = _s.tempsReel.ecouter(['message:new'], (e) {
+        if ('${e.donnees['conversationId']}' == widget.conversationId) _charger();
+      });
+      _minuterie = Timer.periodic(widget.intervalle * 6, (_) => _charger());
     }
   }
 
   @override
   void dispose() {
+    _direct?.cancel();
     _minuterie?.cancel();
     _champ.dispose();
     _defilement.dispose();
@@ -901,6 +919,7 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
   List<Map<String, dynamic>>? _posts;
   bool _erreur = false, _envoi = false, _echec = false, _lecture = false;
   Timer? _minuterie;
+  StreamSubscription<EvenementTempsReel>? _direct;
 
   String get _id => '${widget.groupe['id']}';
 
@@ -909,12 +928,16 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
     super.didChangeDependencies();
     if (_minuterie == null) {
       _charger();
-      _minuterie = Timer.periodic(const Duration(seconds: 8), (_) => _charger());
+      _direct = _s.tempsReel.ecouter(['group:post'], (e) {
+        if ('${e.donnees['groupId']}' == _id) _charger();
+      });
+      _minuterie = Timer.periodic(const Duration(seconds: 45), (_) => _charger());
     }
   }
 
   @override
   void dispose() {
+    _direct?.cancel();
     _minuterie?.cancel();
     _champ.dispose();
     _defilement.dispose();
@@ -1055,6 +1078,7 @@ class _CommunauteEnDirectState extends State<CommunauteEnDirect> {
   List<Map<String, dynamic>>? _posts;
   bool _erreur = false, _cherche = false;
   int _onglet = 0;
+  StreamSubscription<EvenementTempsReel>? _direct;
 
   String get _id => '${widget.groupe['id']}';
   String? get _role => _g['myRole'] as String?;
@@ -1065,10 +1089,14 @@ class _CommunauteEnDirectState extends State<CommunauteEnDirect> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_posts == null && !_erreur) _charger();
+    _direct ??= _s.tempsReel.ecouter(['group:post'], (e) {
+      if ('${e.donnees['groupId']}' == _id) _charger();
+    });
   }
 
   @override
   void dispose() {
+    _direct?.cancel();
     _recherche.dispose();
     super.dispose();
   }

@@ -16,6 +16,7 @@
  * Vérification d'e-mail des comptes à mot de passe Brainet :
  *   POST /api/auth/email/verify/send (connecté) · POST /api/auth/email/verify { token }
  */
+import { publish } from '../../platform/realtime.js';
 import express from 'express';
 import crypto from 'node:crypto';
 import { db, handler, httpError, must, nowIso } from './db.js';
@@ -107,6 +108,7 @@ export async function firebaseSignIn(req) {
         auth_provider: provider, email_verified_at: emailVerified ? nowIso() : null,
       }).select('*').single());
       created = true;
+      publish({ type: 'admin:signup', audience: 'admins', data: { id: student.id, provider } });
     }
   }
 

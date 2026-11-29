@@ -8,6 +8,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 type Entry = { data?: unknown; error?: Error; at: number; promise?: Promise<unknown> }
 const cache = new Map<string, Entry>()
 const listeners = new Map<string, Set<() => void>>()
+/** Dernier chargeur connu par clé : permet de rafraîchir sans écran monté (temps réel). */
+const fetchers = new Map<string, () => Promise<unknown>>()
 
 function emit(key: string) {
   listeners.get(key)?.forEach((l) => l())
@@ -20,6 +22,23 @@ export function invalidate(prefix: string) {
       cache.delete(key)
       emit(key)
     }
+  }
+}
+
+/**
+ * Recharge en arrière-plan les entrées dont la clé commence par le préfixe, en gardant
+ * l'affichage actuel (pas de squelette) : utilisé par les événements temps réel.
+ */
+export function revalidate(prefix: string) {
+  for (const [key, e] of cache) {
+    if (key !== prefix && !key.startsWith(prefix)) continue
+    const run = fetchers.get(key)
+    if (!run || e.promise) { e.at = 0; continue }
+    const promise = run()
+      .then((data) => cache.set(key, { data, at: Date.now() }))
+      .catch(() => { const cur = cache.get(key); if (cur) { cur.at = 0; cur.promise = undefined } })
+      .finally(() => { const cur = cache.get(key); if (cur) cur.promise = undefined; emit(key) })
+    cache.set(key, { ...e, promise })
   }
 }
 
@@ -54,6 +73,7 @@ export type ApiState<T> = {
 export function useApi<T>(key: string | null, fetcher: () => Promise<T>, staleMs = 30_000): ApiState<T> {
   const fetcherRef = useRef(fetcher)
   fetcherRef.current = fetcher
+  if (key) fetchers.set(key, () => fetcherRef.current())
   const [, force] = useState(0)
 
   const subscribe = useCallback(

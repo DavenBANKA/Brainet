@@ -1,3 +1,4 @@
+import { publish } from '../platform/realtime.js';
 import { supabase } from '../config/supabase.js';
 import bcrypt from 'bcrypt';
 
@@ -266,6 +267,7 @@ export const organizationService = {
       .single();
 
     if (error) throw error;
+    publish({ type: 'group:post', audience: 'all', data: { groupId } });
     return data;
   },
 

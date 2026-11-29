@@ -1,3 +1,4 @@
+import { ouvrirFlux, connexionsOuvertes } from '../../platform/realtime.js';
 import express from 'express';
 import bcrypt from 'bcrypt';
 import { supabase } from '../../config/supabase.js';
@@ -59,6 +60,10 @@ function requireRecentReauth(req, res, next) {
 
 router.use(createAdminAuthRouter());
 router.use(requireAdminSession);
+
+// Flux temps réel de la console (signalements, inscriptions, demandes, activité).
+router.get('/realtime/stream', (req, res) => ouvrirFlux(req, res, { keys: [String(req.user.userId)], admin: true }));
+router.get('/realtime/status', (req, res) => res.json(connexionsOuvertes()));
 registerSessionRoutes(router, { audit: (entry) => adminService.audit(entry) });
 
 router.get('/me', handler(async (req) => {

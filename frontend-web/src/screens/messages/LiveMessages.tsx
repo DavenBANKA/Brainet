@@ -52,7 +52,8 @@ function Chat({ id }: { id: string }) {
   const msgs = useApi(`messages:${id}`, () => fetchMessages(id), 3_000)
   const refresh = msgs.refresh
   useEffect(() => {
-    const t = window.setInterval(refresh, 4_000)
+    // Temps réel par le flux SSE ; relecture lente de secours si le flux est coupé.
+    const t = window.setInterval(refresh, 30_000)
     return () => window.clearInterval(t)
   }, [refresh])
   const conv = convs.data?.find((c) => c.id === id)

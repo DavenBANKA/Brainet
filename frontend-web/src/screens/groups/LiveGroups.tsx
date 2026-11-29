@@ -151,7 +151,7 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
   const refresh = feed.refresh
   useEffect(() => {
     if (!canRead) return
-    const t = window.setInterval(refresh, 5_000)
+    const t = window.setInterval(refresh, 30_000) // secours : le flux SSE rafraîchit à chaque publication
     return () => window.clearInterval(t)
   }, [canRead, refresh])
   const join = async () => {

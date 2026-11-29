@@ -1,4 +1,5 @@
 /** Flux en direct A036–A051. */
+import { useRealtime } from '../lib/realtime'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CircleAlert, Users } from 'lucide-react'
@@ -54,9 +55,12 @@ export function LivePage() {
   }, [filter])
   useEffect(() => { setItems(null); setEvents(null); load() }, [load])
 
-  // Nouvelles activités toutes les 10 s ; en pause elles sont mises de côté (A043/A044).
+  // Nouvelles activités : à chaque événement temps réel (et toutes les 30 s en secours) ;
+  // en pause elles sont mises de côté (A043/A044).
+  const [nudge, setNudge] = useState(0)
+  useRealtime(['post:', 'comment:', 'admin:', 'group:'], () => setNudge((n) => n + 1), 800)
   useEffect(() => {
-    const timer = setInterval(() => {
+    const tick = () => {
       api<{ items: LiveEvent[] }>(`/admin/live/events?limit=12${filter === 'all' ? '' : `&type=${filter}`}`).then(({ items: fresh }) => {
         setUpdatedAt(new Date())
         setEvents((current) => {
@@ -67,9 +71,11 @@ export function LivePage() {
           return [...added, ...(current || [])].slice(0, 12)
         })
       }).catch(() => {})
-    }, 10_000)
+    }
+    if (nudge) tick()
+    const timer = setInterval(tick, 30_000)
     return () => clearInterval(timer)
-  }, [filter])
+  }, [filter, nudge])
 
   function resume() {
     setEvents((current) => [...pending, ...(current || [])].slice(0, 12))

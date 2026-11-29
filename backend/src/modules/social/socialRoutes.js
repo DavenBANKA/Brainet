@@ -1,3 +1,4 @@
+import { publish } from '../../platform/realtime.js';
 import express from 'express';
 import { socialService } from '../../services/socialService.js';
 import { supabase } from '../../config/supabase.js';
@@ -155,6 +156,7 @@ router.post('/posts/:id/report', async (req, res) => {
             metadata: { authorId: post.author_id, createdAt: post.created_at, excerpt: String(post.content || '').slice(0, 500) }
         }).select().single();
         if (error) throw error;
+        publish({ type: 'admin:report', audience: 'admins', data: { id: data.id, target_type: data.target_type, reason: data.reason } });
         res.status(201).json(data);
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message });
@@ -276,6 +278,7 @@ router.post('/follow', async (req, res) => {
             }
         }
         const result = await socialService.toggleFollow(followerId, followerType, followingId, followingType);
+        publish({ type: 'follow:changed', to: [String(req.body.followerId), String(req.body.followingId)], data: { followerId: req.body.followerId, followingId: req.body.followingId } });
         res.json(result);
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message });

@@ -1,4 +1,5 @@
 /** Accueil A024–A035. */
+import { useRealtime } from '../lib/realtime'
 import { useCallback, useEffect, useState } from 'react'
 import { CircleAlert, CloudOff } from 'lucide-react'
 import { api, type ApiError } from '../lib/api'
@@ -40,7 +41,9 @@ export function HomePage() {
     setError(null)
     api<Dashboard>('/admin/dashboard').then((d) => { setData(d); setLastOk(d.updatedAt) }).catch(setError)
   }, [])
-  useEffect(() => { load(); const t = setInterval(load, 60_000); return () => clearInterval(t) }, [load])
+  useEffect(() => { load(); const t = setInterval(load, 120_000); return () => clearInterval(t) }, [load])
+  // Temps réel : chaque inscription, signalement, demande ou publication relance le tableau (rafales regroupées).
+  useRealtime(['admin:', 'post:new', 'message:new'], () => load(), 3000)
 
   const loadMetric = useCallback((key: Key, m = mode) => {
     setMetric(null)

@@ -1,3 +1,4 @@
+import { publish } from '../../platform/realtime.js';
 import express from 'express';
 import { byStudentKey } from '../../platform/identity.js';
 import bcrypt from 'bcrypt';
@@ -109,6 +110,7 @@ router.post('/register', async (req, res) => {
       .single();
 
     if (error) throw error;
+    publish({ type: 'admin:signup', audience: 'admins', data: { id: student.id, provider: 'password' } });
 
     // Générer un token JWT
     const token = await issueMemberToken(req, student);

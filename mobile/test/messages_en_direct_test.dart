@@ -18,6 +18,8 @@ import 'widget_test.dart' show MemoryTokens;
 http.Response _r(Object corps, [int code = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(corps)), code, headers: {'content-type': 'application/json; charset=utf-8'});
 
+final messagesExternes = <Map<String, dynamic>>[];
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   setUpAll(() async {
@@ -29,9 +31,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final appels = <String>[];
-    final messages = <Map<String, dynamic>>[
+    final messages = messagesExternes..clear();
+    messages.addAll(<Map<String, dynamic>>[
       {'id': 'm1', 'sender_id': 'leo', 'content': 'On se retrouve à 18 h ?', 'media_type': 'text', 'created_at': '2026-11-20T10:00:00Z'},
-    ];
+    ]);
     await tester.pumpWidget(SessionScope(
       session: Session(BrainetApi(client: MockClient((r) async {
         appels.add('${r.method} ${r.url.path}${r.method == 'POST' || r.method == 'PATCH' ? ' ${r.body}' : ''}');
@@ -92,6 +95,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(appels.where((a) => a.startsWith('POST /api/messages/messages ')).single, contains('J’y serai'));
     expect(find.text('J’y serai'), findsOneWidget);
+    // Temps réel : un message reçu apparaît sans rafraîchir.
+    messagesExternes.add({'id': 'm3', 'sender_id': 'leo', 'content': 'Parfait, à tout à l’heure', 'media_type': 'text', 'created_at': '2026-11-20T10:06:00Z'});
+    SessionScope.of(tester.element(find.byType(ConversationEnDirect))).tempsReel.emettre('message:new', {'conversationId': 'c1'});
+    await tester.pumpAndSettle();
+    expect(find.text('Parfait, à tout à l’heure'), findsOneWidget);
   });
 
   testWidgets('Groupes privés et communautés', (tester) async {

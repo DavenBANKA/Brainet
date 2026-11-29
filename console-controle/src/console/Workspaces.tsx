@@ -3,6 +3,7 @@
  * Gestion administrative et Gestion de la plateforme. Chaque outil est un vrai
  * poste de travail : ajout, modification, suppression, recherche, filtres d'état.
  */
+import { useRealtime } from '../lib/realtime'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { NavLink, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ArrowRight, BadgeCheck, Building2, CircleAlert, Cookie, Globe2, ImagePlus, Inbox, Megaphone, Pencil, Plus, Search, Trash2, Users, X } from 'lucide-react'
@@ -489,6 +490,7 @@ function CookiesTool() {
 function WorkspaceView({ ws }: { ws: Workspace }) {
   const { tool: slug } = useParams()
   const { counts, refresh } = useCounts(ws.id)
+  useRealtime(['admin:report', 'admin:ticket', 'admin:signup'], () => refresh(), 1500)
   const tool = ws.tools.find((t) => t.slug === slug)
   if (slug && !tool) return <Navigate to={ws.base} replace />
   let body

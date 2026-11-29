@@ -438,3 +438,204 @@ class FeedbackEnDirect extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const _Formulaire(assistance: false);
 }
+
+// --- 99 / 100 / 103 · Réglages du compte (/api/me/settings) ------------------
+
+const audiencesLibelles = {
+  'everyone': 'Tout le monde',
+  'followers': 'Abonnés',
+  'following': 'Comptes suivis',
+  'mutuals': 'Abonnements mutuels',
+  'nobody': 'Personne',
+};
+
+const confidentialiteLibelles = {
+  'follow': 'Me suivre',
+  'message': 'M’envoyer un message',
+  'comment': 'Commenter mes publications',
+  'moment_reply': 'Répondre à mes Moments',
+  'mention': 'Me mentionner',
+  'tag': 'M’identifier',
+  'collab': 'M’inviter comme collaborateur',
+  'group_add': 'M’ajouter à un groupe privé',
+  'see_connections': 'Voir mes abonnés et abonnements',
+};
+
+const notificationsLibelles = {
+  'likes': 'J’aime',
+  'comments': 'Commentaires',
+  'followers': 'Nouveaux abonnés',
+  'follow_requests': 'Demandes d’abonnement',
+  'mentions': 'Mentions',
+  'tags': 'Identifications',
+  'collaborations': 'Collaborations',
+  'messages': 'Messages',
+  'private_groups': 'Groupes privés',
+  'communities': 'Communautés',
+  'reels_moments': 'Reels et Moments',
+  'referral': 'Parrainage',
+  'badge': 'Badge Brainet',
+  'brainet': 'Annonces Brainet',
+};
+
+/// Réglages chargés une fois puis modifiés par PATCH /api/me/settings (avec retour en arrière si l'envoi échoue).
+abstract class _ReglagesState<T extends StatefulWidget> extends State<T> {
+  Map<String, dynamic>? reglages;
+  Object? erreur;
+  bool envoi = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (reglages == null && erreur == null) charger();
+  }
+
+  Future<void> charger() async {
+    setState(() => erreur = null);
+    try {
+      final r = Map<String, dynamic>.from(await SessionScope.of(context).api.get('/api/me/settings'));
+      if (mounted) setState(() => reglages = r);
+    } catch (e) {
+      if (mounted) setState(() => erreur = e);
+    }
+  }
+
+  /// Modifie localement puis envoie ; rétablit l'ancienne valeur si l'envoi échoue.
+  Future<bool> enregistrer(Map<String, dynamic> corps, void Function(Map<String, dynamic> r) local) async {
+    final avant = jsonCopie(reglages!);
+    setState(() {
+      local(reglages!);
+      envoi = true;
+    });
+    try {
+      await SessionScope.of(context).api.patch('/api/me/settings', corps);
+      if (mounted) setState(() => envoi = false);
+      return true;
+    } catch (e) {
+      if (mounted) {
+        setState(() => (reglages = avant, envoi = false));
+        _avis(context, 'Le réglage n’a pas pu être enregistré.');
+      }
+      return false;
+    }
+  }
+
+  Widget page(String titre, List<Widget> Function(Map<String, dynamic> r) corps) {
+    if (erreur != null) return PageParametre(titre: titre, corps: [titreParametre(context, 'Vos réglages n’ont pas pu être chargés'), BoutonParametre('Réessayer', onTap: charger)]);
+    if (reglages == null) return PageParametre(titre: titre, corps: squeletteParametres(context, 10));
+    return PageParametre(titre: titre, hautCorps: 8, corps: corps(reglages!));
+  }
+}
+
+Map<String, dynamic> jsonCopie(Map<String, dynamic> m) => {
+      for (final e in m.entries) e.key: e.value is Map ? jsonCopie(Map<String, dynamic>.from(e.value)) : e.value,
+    };
+
+class ConfidentialiteEnDirect extends StatefulWidget {
+  const ConfidentialiteEnDirect({super.key});
+  @override
+  State<ConfidentialiteEnDirect> createState() => _ConfidentialiteEnDirectState();
+}
+
+class _ConfidentialiteEnDirectState extends _ReglagesState<ConfidentialiteEnDirect> {
+  Future<void> _choisir(String cle, String actuelle) async {
+    final v = await Navigator.of(context).push<String>(MaterialPageRoute(
+      builder: (context) => Scaffold(
+        backgroundColor: BrainetColors.of(context).fond,
+        body: _ChoixAudience(titre: 'Qui peut ${confidentialiteLibelles[cle]!.replaceFirst(RegExp(r'^M’|^Me |^Voir '), '').toLowerCase()} ?', actuelle: actuelle),
+      ),
+    ));
+    if (v != null && v != actuelle) await enregistrer({'privacy': {cle: v}}, (r) => (r['privacy'] as Map)[cle] = v);
+  }
+
+  @override
+  Widget build(BuildContext context) => page('Confidentialité', (r) {
+        final prive = r['isPrivate'] == true;
+        final p = Map<String, dynamic>.from(r['privacy'] ?? {});
+        return [
+          const SectionParametres('Visibilité du compte'),
+          LigneParametre('Public',
+              precision: 'Vos contenus publics sont visibles sur Brainet.',
+              fin: prive ? BrainetIcons.cercle : BrainetIcons.cercleCoche,
+              onTap: !prive || envoi ? null : () => enregistrer({'isPrivate': false}, (r) => r['isPrivate'] = false)),
+          LigneParametre('Privé',
+              precision: 'Seuls les abonnés approuvés voient vos contenus privés.',
+              lignesPrecision: 2,
+              fin: prive ? BrainetIcons.cercleCoche : BrainetIcons.cercle,
+              onTap: prive || envoi ? null : () => enregistrer({'isPrivate': true}, (r) => r['isPrivate'] = true)),
+          const SectionParametres('Qui peut…'),
+          for (final e in confidentialiteLibelles.entries)
+            LigneParametre(e.value,
+                precision: audiencesLibelles['${p[e.key] ?? 'everyone'}'] ?? '${p[e.key]}',
+                onTap: envoi ? null : () => _choisir(e.key, '${p[e.key] ?? 'everyone'}')),
+        ];
+      });
+}
+
+class _ChoixAudience extends StatefulWidget {
+  const _ChoixAudience({required this.titre, required this.actuelle});
+  final String titre, actuelle;
+  @override
+  State<_ChoixAudience> createState() => _ChoixAudienceState();
+}
+
+class _ChoixAudienceState extends State<_ChoixAudience> {
+  late String _v = widget.actuelle;
+  @override
+  Widget build(BuildContext context) => PageParametre(titre: 'Confidentialité', corps: [
+        titreParametre(context, widget.titre),
+        for (final e in audiencesLibelles.entries) ChoixParametre(e.value, choisi: e.key == _v, onTap: () => setState(() => _v = e.key)),
+        BoutonParametre('Enregistrer', onTap: () => Navigator.pop(context, _v)),
+      ]);
+}
+
+class NotificationsEnDirect extends StatefulWidget {
+  const NotificationsEnDirect({super.key});
+  @override
+  State<NotificationsEnDirect> createState() => _NotificationsEnDirectState();
+}
+
+class _NotificationsEnDirectState extends _ReglagesState<NotificationsEnDirect> {
+  @override
+  Widget build(BuildContext context) => page('Notifications', (r) {
+        final n = Map<String, dynamic>.from(r['notifications'] ?? {});
+        final toutes = notificationsLibelles.keys.every((k) => n[k] != false);
+        return [
+          LigneParametre('Toutes les notifications',
+              interrupteur: toutes,
+              onTap: () => enregistrer({
+                    'notifications': {for (final k in notificationsLibelles.keys) k: !toutes},
+                  }, (r) {
+                    for (final k in notificationsLibelles.keys) {
+                      (r['notifications'] as Map)[k] = !toutes;
+                    }
+                  })),
+          const SectionParametres('Catégories'),
+          for (final e in notificationsLibelles.entries)
+            LigneParametre(e.value,
+                interrupteur: n[e.key] != false,
+                onTap: () => enregistrer({'notifications': {e.key: n[e.key] == false}}, (r) => (r['notifications'] as Map)[e.key] = n[e.key] == false)),
+          texteParametre(context, 'Les alertes de sécurité restent toujours actives.'),
+        ];
+      });
+}
+
+class LangueEnDirect extends StatefulWidget {
+  const LangueEnDirect({super.key});
+  @override
+  State<LangueEnDirect> createState() => _LangueEnDirectState();
+}
+
+class _LangueEnDirectState extends _ReglagesState<LangueEnDirect> {
+  static const _langues = {'fr': 'Français', 'en': 'English'};
+  @override
+  Widget build(BuildContext context) => page('Langue', (r) {
+        final l = '${r['language'] ?? 'fr'}';
+        return [
+          titreParametre(context, 'Langue de l’application'),
+          for (final e in _langues.entries)
+            ChoixParametre(e.value, choisi: e.key == l, onTap: e.key == l || envoi ? null : () => enregistrer({'language': e.key}, (r) => r['language'] = e.key)),
+          texteParametre(context, 'Les contenus publiés par les membres restent dans leur langue d’origine.'),
+        ];
+      });
+}

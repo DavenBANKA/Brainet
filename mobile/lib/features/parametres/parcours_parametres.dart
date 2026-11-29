@@ -7,12 +7,9 @@ import 'aide.dart';
 import 'apparence.dart';
 import 'badge.dart';
 import 'compte.dart';
-import 'confidentialite.dart';
 import 'deconnexion.dart';
 import 'documents.dart';
 import 'favoris.dart';
-import 'langue.dart';
-import 'notifications.dart';
 import 'parametres_donnees.dart';
 import 'parametres_screen.dart';
 import 'securite.dart';
@@ -26,11 +23,11 @@ class ParcoursParametres extends StatelessWidget {
   static Widget? ecranDe(String entree, Session s) => switch (entree) {
         'Informations personnelles' => InfosPersonnellesScreen(nom: s.name, pseudo: s.username, email: '${s.user?['email'] ?? ''}'),
         'Sécurité' => const SecuriteScreen(),
-        'Confidentialité' => const ConfidentialiteScreen(),
+        'Confidentialité' => const ConfidentialiteEnDirect(),
         'Comptes bloqués' => const BloquesEnDirect(),
-        'Notifications' => const NotificationsScreen(),
+        'Notifications' => const NotificationsEnDirect(),
         'Apparence' => const _Apparence(),
-        'Langue' => const LangueScreen(),
+        'Langue' => const LangueEnDirect(),
         'Favoris' => const FavorisScreen(),
         'Parrainage' => const ParrainageEnDirect(),
         'Badge Brainet' => const BadgeScreen(),
@@ -99,6 +96,16 @@ class _ApparenceState extends State<_Apparence> {
           ThemeChoisi.sombre => ThemeMode.dark,
           ThemeChoisi.systeme => ThemeMode.system,
         });
+        // Synchronisé avec le compte (web, autres appareils) ; le choix local reste appliqué hors ligne.
+        try {
+          await s.api.patch('/api/me/settings', {
+            'theme': switch (choix) {
+              ThemeChoisi.clair => 'light',
+              ThemeChoisi.sombre => 'dark',
+              ThemeChoisi.systeme => 'system',
+            },
+          });
+        } catch (_) {}
         if (context.mounted) Navigator.maybePop(context);
       },
     );

@@ -142,4 +142,59 @@ void main() {
     expect(find.text('Décrivez votre demande.'), findsOneWidget);
     expect(envois, 0);
   });
+
+  testWidgets('confidentialité : compte privé et audience des commentaires', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final envois = <Object?>[];
+    await tester.pumpWidget(ecran(
+      const ConfidentialiteEnDirect(),
+      MockClient((r) async {
+        if (r.method == 'PATCH') {
+          envois.add(jsonDecode(r.body));
+          return _r({'ok': true});
+        }
+        return _r({'isPrivate': false, 'privacy': {'comment': 'everyone'}, 'notifications': {}});
+      }),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Privé', findRichText: true).first);
+    await tester.pumpAndSettle();
+    expect(envois.last, {'isPrivate': true});
+    await tester.tap(find.textContaining('Commenter mes publications', findRichText: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('○ Abonnés'));
+    await tester.pump();
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    expect(envois.last, {'privacy': {'comment': 'followers'}});
+  });
+
+  testWidgets('notifications : bascule envoyée, retour en arrière si échec', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var echec = false;
+    Object? envoi;
+    await tester.pumpWidget(ecran(
+      const NotificationsEnDirect(),
+      MockClient((r) async {
+        if (r.method == 'PATCH') {
+          envoi = jsonDecode(r.body);
+          return echec ? _r({'error': 'non'}, 500) : _r({'ok': true});
+        }
+        return _r({'notifications': {'likes': true}, 'privacy': {}});
+      }),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('J’aime', findRichText: true));
+    await tester.pumpAndSettle();
+    expect(envoi, {'notifications': {'likes': false}});
+    echec = true;
+    await tester.tap(find.textContaining('J’aime', findRichText: true));
+    await tester.pumpAndSettle();
+    expect(envoi, {'notifications': {'likes': true}});
+    expect(find.text('Le réglage n’a pas pu être enregistré.'), findsOneWidget);
+  });
 }

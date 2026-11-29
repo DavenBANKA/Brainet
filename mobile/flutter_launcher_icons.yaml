@@ -2,11 +2,11 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/branding/yann-icon.png
-  adaptive_icon_background: '#FFFFFF'
+  adaptive_icon_background: '#000000'
   adaptive_icon_foreground: assets/branding/yann-foreground.png
   adaptive_icon_foreground_inset: 16
   remove_alpha_ios: true
-  background_color_ios: '#FFFFFF'
+  background_color_ios: '#000000'
   web:
     generate: true
     image_path: assets/branding/yann-icon.png

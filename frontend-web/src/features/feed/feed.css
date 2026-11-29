@@ -1,0 +1,1135 @@
+/* ───────── Fil d’actualité — composants « Brainet Social » ───────── */
+
+/* En-tête du fil : h 88, logo 72 × 54 centré, chevron 16 à x 68 (rogné par le cadre, comme dans le Figma). */
+.bn-feed-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88px;
+}
+
+.bn-feed-header__actions {
+  display: flex;
+}
+
+.bn-feed-header__brand {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 54px;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+}
+
+.bn-feed-header__logo {
+  position: absolute;
+  inset: 0;
+  background: var(--logo) center / cover no-repeat;
+}
+
+.bn-feed-header__chevron {
+  position: absolute;
+  top: 19px;
+  left: 68px;
+  display: flex;
+  width: 16px;
+  height: 16px;
+  color: var(--texte-principal);
+}
+
+/* Ligne des Moments : h 123, py 18, gap 24 */
+.bn-moments {
+  display: flex;
+  gap: 24px;
+  height: 123px;
+  padding: 18px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.bn-moments::-webkit-scrollbar { display: none; }
+.bn-moments > * { flex-shrink: 0; scroll-snap-align: start; }
+
+.bn-moment {
+  position: relative;
+  display: flex;
+  flex: 0 0 72px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 72px;
+  min-width: 0;
+  height: 87px;
+}
+
+.bn-moment__ring {
+  /* Contour de visibilité 64 × 64, trait intérieur 1 px (le trait n’agrandit pas le cadre, comme dans Figma) */
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  padding: 3px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--contour-18);
+}
+
+.bn-moment__ring.is-unseen {
+  box-shadow: inset 0 0 0 1px var(--action-fond);
+}
+
+.bn-moment__inner {
+  display: flex;
+  width: 58px;
+  height: 58px;
+  padding: 3px;
+  border-radius: 50%;
+}
+
+.bn-moment__ring.is-unseen .bn-moment__inner {
+  box-shadow: inset 0 0 0 1px var(--texte-secondaire);
+}
+
+.bn-moment__add {
+  position: absolute;
+  top: 43px;
+  left: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--contour-18);
+  border-radius: 50%;
+  background: var(--surface-fond);
+  color: var(--texte-principal);
+}
+
+.bn-moment__label {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.bn-moment__activity {
+  position: absolute;
+  top: 49px;
+  left: 58px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--texte-principal);
+}
+
+/* Sélecteur du fil : h 69, pt 14, pb 26, gap 32 */
+.bn-feed-tabs {
+  display: flex;
+  gap: 32px;
+  height: 69px;
+  padding: 14px 0 26px;
+  overflow: hidden;
+}
+
+.bn-feed-tabs__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--texte-secondaire);
+  font-size: 15px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-feed-tabs__tab.is-active {
+  color: var(--texte-principal);
+  font-weight: 500;
+}
+
+.bn-feed-tabs__indicator {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--action-fond);
+}
+
+/* Publication */
+.bn-post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding-bottom: 40px;
+}
+
+.bn-post {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bn-post__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+}
+
+.bn-post__identity {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 1px;
+  overflow: hidden;
+}
+
+.bn-post__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-post__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.bn-post__meta {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-post__rail {
+  position: absolute;
+  top: 56px;
+  left: 20px;
+  width: 1px;
+  height: 50px;
+  background: var(--opacite-18);
+}
+
+.bn-post__content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 56px;
+}
+
+.bn-post__text {
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.bn-post__quote {
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.bn-post__excerpt {
+  color: var(--texte-secondaire);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.bn-post__more {
+  width: 72px;
+  height: 44px;
+  border: 1px solid var(--texte-principal);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: normal;
+  /* Libellé collé en haut du cadre, comme dans la maquette */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.bn-post__media {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  overflow: hidden;
+}
+
+.bn-post__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bn-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 48px;
+  padding: 2px 0;
+}
+
+.bn-actions__group {
+  display: flex;
+  gap: 10px;
+}
+
+.bn-post__likes {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.bn-post__caption,
+.bn-post__all-comments {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.bn-post__comment {
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-wrap;
+}
+
+.bn-post__date {
+  color: var(--texte-secondaire);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+/* Colonne « Découvertes et activité » */
+.bn-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.bn-rail__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bn-rail__section--people {
+  gap: 20px;
+}
+
+.bn-rail__section--activity {
+  gap: 12px;
+}
+
+.bn-rail__title {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.bn-rail__account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bn-rail__account-id {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  min-width: 1px;
+}
+
+.bn-rail__account-name {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.bn-rail__account-sub,
+.bn-rail__small {
+  color: var(--texte-secondaire);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.bn-rail__follow {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.bn-rail__cover {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+}
+
+.bn-rail__body {
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.bn-rail__name {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bn-rail__meta {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.bn-rail__muted {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* ── Téléphone (< 820 px) : en-tête compact, Moments défilants, contenu pleine largeur ── */
+@media (max-width: 819px) {
+  .bn-feed-header {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    height: 56px;
+    margin: 0 -16px;
+    padding: 0 6px;
+    background: var(--surface-fond);
+  }
+
+  .bn-feed-header__brand {
+    width: 48px;
+    height: 36px;
+  }
+
+  .bn-feed-header__chevron {
+    display: none;
+  }
+
+  .bn-feed-header__actions .bn-icon-button:nth-child(n + 2) {
+    display: none;
+  }
+
+  .bn-moments {
+    gap: 16px;
+    margin: 0 -16px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bn-feed-tabs {
+    gap: 24px;
+    height: 56px;
+    padding: 10px 0 18px;
+  }
+
+  .bn-post-list {
+    gap: 40px;
+  }
+
+  .bn-post__rail {
+    display: none;
+  }
+
+  .bn-post__content {
+    padding-left: 0;
+  }
+
+  .bn-post__media {
+    width: calc(100% + 32px);
+    max-width: none;
+    height: auto;
+    margin: 0 -16px;
+    border-radius: 0;
+  }
+
+  .bn-post__media video {
+    width: 100%;
+    height: auto;
+  }
+
+  .bn-post__media img {
+    height: auto;
+  }
+}
+
+/* W-014 — menu du logo : 272 × 124, centré sous le logo (y 76) */
+.bn-logo-menu {
+  top: 76px;
+  left: calc(50% - 136px);
+  width: 272px;
+}
+
+/* ───────── W-017 — Détail de publication ───────── */
+.bn-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 0 40px;
+}
+
+.bn-detail__back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+}
+
+.bn-detail__title {
+  font-size: 22px;
+  line-height: normal;
+}
+
+.bn-detail__footer {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.bn-post--detail .bn-post__media {
+  height: 280px;
+}
+
+.bn-post--detail .bn-post__media img {
+  object-fit: cover;
+}
+
+.bn-discussion {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+  padding: 36px 28px 24px 0;
+}
+
+.bn-discussion__title {
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.bn-discussion__spacer {
+  flex: 1 0 0;
+  min-height: 1px;
+}
+
+/* ───────── Panneaux du fil (W-018 → W-020) ───────── */
+.bn-thread-toggle {
+  flex-shrink: 0;
+  height: 32px;
+  padding-left: 44px;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+}
+
+.bn-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bn-sheet .bn-comment {
+  flex-shrink: 0;
+}
+
+.bn-share__preview {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+}
+
+.bn-share__preview img {
+  object-fit: cover;
+}
+
+.bn-share__preview-id {
+  display: flex;
+  flex-direction: column;
+}
+
+.bn-share__name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.bn-share__excerpt {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bn-sheet .bn-field {
+  flex-shrink: 0;
+  height: 76px;
+}
+
+.bn-share__section {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.bn-recipient {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 8px;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.bn-recipient:hover {
+  background: var(--etat-survol);
+}
+
+.bn-recipient__id {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  min-width: 1px;
+}
+
+.bn-recipient__name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.bn-recipient__sub {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.bn-recipient__check {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--contour-18);
+  border-radius: 50%;
+}
+
+.bn-recipient.is-selected .bn-recipient__check {
+  border: 6px solid var(--action-fond);
+}
+
+.bn-share__options {
+  display: flex;
+  flex-shrink: 0;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.bn-share__option {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-share__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 89px;
+}
+
+.bn-share__send {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bn-share__status {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bn-share__button {
+  width: 116px;
+}
+
+/* W-021 — menu de publication : 326 px, aligné à droite, 8 px sous l’en-tête */
+.bn-post__menu {
+  top: 52px;
+  right: 0;
+  width: 326px;
+}
+
+.bn-menu__item.is-danger .lucide {
+  color: var(--etat-erreur);
+}
+
+/* Inter 400 du Figma ≈ 0,5 % plus étroit que @fontsource/inter : resserrement mesuré (W-013, W-015). */
+.bn-post__text,
+.bn-post__excerpt,
+.bn-post__caption,
+.bn-post__comment {
+  letter-spacing: -0.04px;
+}
+
+.bn-post__quote {
+  letter-spacing: -0.02px;
+}
+
+/* ── États du fil (W-013, W-015, W-017) ── */
+.bn-feed [hidden],
+.bn-post-list[hidden] {
+  display: none !important;
+}
+
+.bn-spinner {
+  display: block;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--texte-principal);
+  border-radius: 50%;
+}
+
+.bn-spinner--32 {
+  width: 32px;
+  height: 32px;
+}
+
+.bn-spinner--36 {
+  width: 36px;
+  height: 36px;
+}
+
+.bn-feed-state {
+  display: flex;
+  flex-direction: column;
+  padding: 72px 48px 32px;
+}
+
+.bn-feed-state__title {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 35px;
+}
+
+.bn-feed-state__text {
+  margin-top: 20px;
+  color: var(--texte-secondaire);
+  font-size: 16px;
+  line-height: 23px;
+}
+
+.bn-feed-state__actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.bn-feed-state__btn {
+  height: 44px;
+  border: 1px solid var(--texte-principal);
+  border-radius: 8px;
+  background: none;
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.bn-feed-offline {
+  width: 674px;
+  max-width: 100%;
+  padding: 18px 0 18px 1px;
+  border: 1px solid var(--texte-principal);
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.04px;
+}
+
+.bn-post__video {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 282px;
+  background: var(--surface-fond);
+}
+
+.bn-post__video-title {
+  width: 580px;
+  max-width: 100%;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: 0px;
+  text-align: center;
+}
+
+.bn-post__video-back {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 14px;
+  line-height: 17px;
+  letter-spacing: -0.04px;
+  cursor: pointer;
+}
+
+/* « Brainet Social / Lecteur vidéo » (immersif : toujours blanc sur noir) */
+.bn-video {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 60px;
+  background: #000;
+  color: #fff;
+}
+
+.bn-video__track {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.bn-video__track span {
+  display: block;
+  height: 4px;
+  background: #fff;
+}
+
+.bn-video__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bn-video__group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bn-video__group--end {
+  gap: 16px;
+}
+
+.bn-video__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bn-video__pause {
+  width: 11px;
+  height: 16px;
+  border-right: 3px solid currentColor;
+  border-left: 3px solid currentColor;
+}
+
+.bn-video__time {
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.bn-video__volume {
+  width: 64px;
+  height: 3px;
+  background: #fff;
+}
+
+.bn-detail-state {
+  padding: 40px 28px 0;
+}
+
+.bn-detail-state__title {
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 27px;
+}
+
+.bn-detail-state__text {
+  margin-top: 16px;
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-detail-state__retry {
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.bn-discussion__loading {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.bn-video__group:first-child .bn-video__time {
+  width: 80px;
+}
+
+.bn-viewer__video .bn-video__group:first-child .bn-video__time {
+  width: 82px;
+}
+
+/* W-018 / W-019 — états du panneau des commentaires */
+.bn-sheet-state {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bn-sheet-state__title {
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.bn-sheet-state__text {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-sheet-state--thread {
+  gap: 4px;
+}
+
+.bn-sheet-state__line {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.bn-sheet-state__lead {
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bn-sheet-state__lead.is-error,
+.bn-sheet-state__error {
+  color: var(--etat-erreur);
+}
+
+.bn-sheet-state__error {
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-sheet-state__retry {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.bn-sheet-state--thread .bn-sheet-state__text {
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.bn-thread-toggle--state {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.bn-share__status.is-error {
+  color: var(--etat-erreur);
+}
+
+.bn-share__footer.is-failed {
+  gap: 18px;
+}
+
+.bn-share__footer.is-failed .bn-field__input {
+  color: var(--texte-secondaire);
+}
+
+.bn-share__note {
+  font-size: 14px;
+  line-height: 17px;
+}
+
+.bn-recipient.is-selected {
+  background: var(--etat-selection);
+}
+
+.bn-recipient.is-selected .bn-recipient__check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--action-fond);
+  color: var(--action-texte);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@media (max-width: 819px) {
+  .bn-feed-state {
+    padding: 40px 0 24px;
+  }
+
+  .bn-feed-state__actions {
+    flex-wrap: wrap;
+  }
+
+  .bn-post__video {
+    height: auto;
+    aspect-ratio: 664 / 282;
+  }
+
+  .bn-video__group--end {
+    gap: 4px;
+  }
+
+  .bn-detail-state {
+    padding: 24px 0 0;
+  }
+}
+
+/* ── Interactions (j’aime, republier, favori, texte déplié) ── */
+.bn-icon-button.is-liked { color: var(--etat-danger, #ff4f4f); }
+.bn-icon-button.is-liked svg { fill: currentColor; }
+.bn-icon-button.is-saved svg,
+.bn-icon-button.is-on svg { fill: currentColor; }
+.bn-icon-button.is-on { color: var(--texte-principal); }
+.bn-video__btn.is-on { color: var(--texte-principal); opacity: 1; }
+.bn-video__speed { border: 0; background: none; cursor: pointer; }
+.bn-post.is-expanded .bn-post__text,
+.bn-post.is-expanded .bn-post__excerpt { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; max-height: none; }
+.bn-post__author-link { color: inherit; text-decoration: none; }
+.bn-post__author-link:hover { text-decoration: underline; }
+.bn-rail__follow.is-following { color: var(--texte-secondaire); font-weight: 400; }
+.bn-rail__link { color: inherit; text-decoration: none; }
+.bn-rail__link:hover { text-decoration: underline; }
+a.bn-rail__name, a.bn-rail__muted, a.bn-rail__account-name { display: block; }
+
+/* Aperçu du contenu du Moment dans la rangée (au lieu de la photo de profil) */
+.bn-moment__inner {
+  position: relative;
+}
+.bn-moment__thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #111;
+}
+.bn-moment__mini {
+  /* Hors du rond (qui coupe ce qui dépasse) : petit avatar entier en bas à droite. */
+  position: absolute;
+  top: 44px;
+  left: 48px;
+  z-index: 1;
+  display: flex;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--surface-fond);
+}
+
+.bn-post__repost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px 52px;
+  font-size: 12.5px;
+  color: var(--texte-secondaire);
+}
+
+/* Vidéo du fil : bouton « Agrandir » (ouvre la publication + commentaires) */
+.bn-feedvideo {
+  position: relative;
+}
+.bn-feedvideo__expand {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.bn-feedvideo:hover .bn-feedvideo__expand,
+.bn-feedvideo__expand:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .bn-feedvideo__expand { opacity: 1; }
+}
+.bn-feedvideo video::-webkit-media-controls-fullscreen-button,
+.bn-feedvideo video::-internal-media-controls-download-button {
+  display: none;
+}
+
+.bn-rail__combined {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bn-rail__cover {
+  border-radius: 10px;
+}
+.bn-rail__cover--empty {
+  display: grid;
+  place-items: center;
+  background: var(--etat-selection);
+  color: var(--texte-secondaire);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.bn-rail__linkbtn { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }

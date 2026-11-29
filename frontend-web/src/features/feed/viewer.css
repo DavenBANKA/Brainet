@@ -1,0 +1,199 @@
+/* W-016 — Visionneuse : toujours noire et blanche, quel que soit le thème. */
+.bn-viewer {
+  --texte-principal: #ffffff;
+  --texte-secondaire: rgba(255, 255, 255, 0.66);
+  --etat-survol: rgba(255, 255, 255, 0.06);
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: #000;
+  color: #fff;
+  outline: none;
+}
+
+.bn-viewer__header {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  left: 32px;
+  height: 56px;
+}
+
+.bn-viewer__author {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 340px;
+  height: 44px;
+}
+
+.bn-viewer__muted {
+  color: var(--texte-secondaire);
+  font-size: 13px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-viewer__meta {
+  font-size: 12px;
+}
+
+.bn-viewer__logo {
+  position: absolute;
+  top: 4px;
+  left: calc(50% - 32px);
+  width: 64px;
+  height: 48px;
+  background: var(--logo-blanc) center / contain no-repeat;
+}
+
+.bn-viewer__position {
+  position: absolute;
+  top: 20px;
+  right: 64px;
+}
+
+.bn-viewer__close {
+  position: absolute;
+  top: 6px;
+  right: 0;
+}
+
+.bn-viewer__stage {
+  position: absolute;
+  top: 104px;
+  right: 32px;
+  bottom: 120px;
+  left: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+}
+
+.bn-viewer__stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.bn-viewer__prev,
+.bn-viewer__next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.bn-viewer__prev {
+  left: 0;
+}
+
+.bn-viewer__next {
+  right: 0;
+}
+
+.bn-viewer__footer {
+  position: absolute;
+  right: 32px;
+  bottom: 32px;
+  left: 32px;
+  height: 56px;
+}
+
+.bn-viewer__caption {
+  position: absolute;
+  top: 20px;
+  left: 0;
+}
+
+.bn-viewer__zoom {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.bn-viewer__zoom-value {
+  font-size: 14px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+@media (max-width: 819px) {
+  .bn-viewer__header {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+  }
+
+  .bn-viewer__author {
+    width: auto;
+  }
+
+  .bn-viewer__author .bn-icon-button,
+  .bn-viewer__logo {
+    display: none;
+  }
+
+  .bn-viewer__stage {
+    top: 72px;
+    right: 0;
+    bottom: 88px;
+    left: 0;
+  }
+
+  .bn-viewer__footer {
+    right: 8px;
+    bottom: 16px;
+    left: 8px;
+  }
+}
+
+/* W-016 — états vidéo */
+.bn-viewer__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 600px;
+  text-align: center;
+}
+
+.bn-viewer__state-title {
+  font-size: 19px;
+  line-height: 27px;
+}
+
+.bn-viewer__state-hint {
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bn-viewer__retry {
+  width: 160px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  line-height: 17px;
+  cursor: pointer;
+}
+
+.bn-viewer__video {
+  position: absolute;
+  right: 32px;
+  bottom: 28px;
+  left: 32px;
+}
+
+.bn-viewer__menu { position: absolute; z-index: 5; top: 64px; left: 260px; min-width: 240px; }

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.npm-cache/
+!package-lock.json
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
+.env
+.env.local
+
+visual-tests/out/

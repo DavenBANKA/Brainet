@@ -1,0 +1,85 @@
+/* ── Aide & légal (W-117 → W-122) : corps en colonne pleine largeur dans l’espace de travail ── */
+.bn-help {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+}
+
+.bn-help-h {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 36px;
+  color: var(--texte-principal);
+}
+
+.bn-help-h--sm {
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.bn-help-lead {
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--texte-principal);
+}
+
+.bn-help-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bn-help-form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.bn-help-answer {
+  padding: 0 0 12px;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--texte-secondaire);
+}
+
+.bn-help-link {
+  align-self: flex-start;
+  color: var(--texte-principal);
+  text-decoration: underline;
+  font-size: 13px;
+}
+
+.bn-help-toggle__labels {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bn-help-warn {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-principal);
+}
+
+.bn-help-logo {
+  width: 88px;
+  height: 66px;
+  background: var(--logo) center / contain no-repeat;
+}
+
+.bn-help-brand {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 48px;
+  color: var(--texte-principal);
+}
+
+.bn-help-legal {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 36px;
+  color: var(--texte-principal);
+}
+.bn-help .bn-pro-btn.is-primary:disabled { opacity: 0.28; }

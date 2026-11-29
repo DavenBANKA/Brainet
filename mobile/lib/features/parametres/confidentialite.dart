@@ -37,7 +37,7 @@ class ConfidentialiteScreen extends StatelessWidget {
         return PageParametre(titre: 'Confidentialité', hautCorps: 8, page: '1 / 2', corps: [
           const SectionParametres('Visibilité du compte'),
           LigneParametre('Public', precision: 'Vos contenus publics sont visibles sur Brainet.', fin: prive ? BrainetIcons.cercle : BrainetIcons.cercleCoche),
-          LigneParametre('Privé', precision: 'Seuls les abonnés approuvés voient vos contenus privés.', fin: prive ? BrainetIcons.cercleCoche : BrainetIcons.cercle),
+          LigneParametre('Privé', precision: 'Seuls les abonnés approuvés voient vos contenus privés.', lignesPrecision: 2, fin: prive ? BrainetIcons.cercleCoche : BrainetIcons.cercle),
           const SectionParametres('Qui peut…'),
           for (final l in ['Me suivre', 'M’envoyer un message', 'Commenter mes publications', 'Répondre à mes Moments', 'Me mentionner', 'M’identifier', 'M’inviter comme collaborateur'])
             LigneParametre(l, precision: audience),

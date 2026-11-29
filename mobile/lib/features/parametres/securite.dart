@@ -37,7 +37,7 @@ class SecuriteScreen extends StatelessWidget {
           const LigneParametre('Modifier le mot de passe', icone: BrainetIcons.cle2, precision: 'Dernière modification : [DATE_OFFICIELLE]'),
           const SectionParametres('Sessions actives'),
           const LigneParametre('Cet appareil', icone: BrainetIcons.smartphone, precision: 'iPhone · iOS\nPorto, Portugal · Actif maintenant'),
-          const LigneParametre('Session Web', icone: BrainetIcons.ecran, precision: 'Navigateur · [PLATEFORME]\nLocalisation approximative : [RÉGION] · [DERNIÈRE_ACTIVITÉ]'),
+          const LigneParametre('Session Web', icone: BrainetIcons.ecran, precision: 'Navigateur · [PLATEFORME]\nLocalisation approximative : [RÉGION] · [DERNIÈRE_ACTIVITÉ]', lignesPrecision: 3),
           const LigneParametre('Déconnecter cette session', icone: BrainetIcons.deconnexion, danger: true),
           const LigneParametre('Déconnecter tous les autres appareils', icone: BrainetIcons.deconnexion, danger: true),
           const SectionParametres('Protection du compte'),

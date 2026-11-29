@@ -15,8 +15,9 @@ class EnTeteParametres extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
-    return SizedBox(
+    return Container(
       height: 56,
+      foregroundDecoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
       child: Row(children: [
         Semantics(
           button: true,
@@ -42,7 +43,9 @@ class EnTeteParametres extends StatelessWidget {
 
 /// Ligne de paramètre : icône 24, libellé 14/18 (précision 12 secondaire), chevron, filet bas.
 class LigneParametre extends StatelessWidget {
-  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.interrupteur, this.fin, this.onTap});
+  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.interrupteur, this.fin, this.lignesPrecision, this.onTap});
+  /// Nombre de lignes de la précision quand elle passe à la ligne (sinon : ses retours à la ligne).
+  final int? lignesPrecision;
   /// Interrupteur à la place du chevron (null : chevron).
   final bool? interrupteur;
   /// Icône de fin à la place du chevron (sélecteur : cercle coché ou vide).
@@ -59,7 +62,7 @@ class LigneParametre extends StatelessWidget {
     final c = BrainetColors.of(context);
     final couleur = danger ? c.erreur : c.texte;
     final h = recherche ? 20.0 : 18.0;
-    final lignes = precision == null ? 0 : '\n'.allMatches(precision!).length + 1;
+    final lignes = precision == null ? 0 : (lignesPrecision ?? '\n'.allMatches(precision!).length + 1);
     final hauteur = precision == null ? (interrupteur != null ? 42.0 : 40.0) : (recherche ? 16.0 + 20 * (lignes + 1) : 17.0 + 18 * (lignes + 1));
     final ligne = _ligne(context, c, couleur, h, hauteur);
     return recherche && precision == null ? SizedBox(height: 44, child: Align(alignment: Alignment.topCenter, child: ligne)) : ligne;
@@ -214,16 +217,7 @@ class ParametresScreen extends StatelessWidget {
         ]);
     final List<Widget> corps;
     if (etat == EtatParametresListe.chargement) {
-      corps = [
-        for (var i = 0; i < 12; i++)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FractionallySizedBox(
-              widthFactor: i.isEven ? 1 : 230 / 358,
-              child: Container(height: 20, decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(4))),
-            ),
-          ),
-      ];
+      corps = squeletteParametres(context, 12);
     } else if (etat == EtatParametresListe.erreur) {
       corps = [
         Text('Les paramètres ne sont pas disponibles', style: titre18),
@@ -382,7 +376,7 @@ class InfoParametre extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, principal ? 12 : 16),
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
       foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -500,6 +494,55 @@ class ChoixParametre extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Squelette de chargement : barres de 20 alternées (pleine largeur, 230).
+List<Widget> squeletteParametres(BuildContext context, int n) {
+  final c = BrainetColors.of(context);
+  return [
+    for (var i = 0; i < n; i++)
+      Align(
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: i.isEven ? 1 : 230 / 358,
+          child: Container(height: 20, decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(4))),
+        ),
+      ),
+  ];
+}
+
+/// Bloc de compte : avatar 40 (photo ou initiales), nom 14/20 Medium, « @pseudo · ».
+class BlocCompte extends StatelessWidget {
+  const BlocCompte({super.key, required this.nom, required this.pseudo, this.avatar});
+  final String nom, pseudo;
+  final ImageProvider? avatar;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final initiales = nom.split(' ').where((m) => m.isNotEmpty).map((m) => m[0]).take(2).join();
+    return Container(
+      height: 80,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(children: [
+        Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle, image: avatar == null ? null : DecorationImage(image: avatar!, fit: BoxFit.cover)),
+          foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.bordure)),
+          child: avatar == null ? Text(initiales, style: BrainetText.medium13.copyWith(color: c.texte)) : null,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(height: 20, child: Text(nom, style: BrainetText.nom14.copyWith(color: c.texte))),
+            const SizedBox(height: 4),
+            SizedBox(height: 18, child: Text('@$pseudo  ·', style: BrainetText.meta12.copyWith(color: c.texteSecondaire))),
+          ]),
+        ),
+      ]),
     );
   }
 }

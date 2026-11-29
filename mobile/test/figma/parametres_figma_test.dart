@@ -13,6 +13,7 @@ import 'package:brainet_app/features/parametres/favoris_video.dart';
 import 'package:brainet_app/features/parametres/langue.dart';
 import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
+import 'package:brainet_app/features/parametres/parrainage.dart';
 import 'package:brainet_app/features/parametres/securite.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -150,6 +151,18 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-54595', '253-76751'): (c) => const FavorisVideoScreen(vue: VueFavorisVideo.aucunReel),
   ('253-54680', '253-76782'): (c) => const FavorisVideoScreen(vue: VueFavorisVideo.chargement),
   ('253-54769', '253-76818'): (c) => const FavorisVideoScreen(vue: VueFavorisVideo.erreur),
+  // 108 — Parrainage.
+  ('250-47442', '253-77398'): (c) => const ParrainageScreen(vue: VueParrainage.principale),
+  ('250-47498', '253-77465'): (c) => const ParrainageScreen(vue: VueParrainage.principaleSuite),
+  ('253-55400', '253-77505'): (c) => const ParrainageScreen(vue: VueParrainage.detail),
+  ('253-55510', '253-77573'): (c) => const ParrainageScreen(vue: VueParrainage.detailSuite),
+  ('253-55569', '253-77597'): (c) => const ParrainageScreen(vue: VueParrainage.codeCopie),
+  ('253-55650', '253-77641'): (c) => const ParrainageScreen(vue: VueParrainage.lienCopie),
+  ('253-55731', '253-77685'): (c) => const ParrainageScreen(vue: VueParrainage.partageSysteme),
+  ('253-55806', '253-77723'): (c) => const ParrainageScreen(vue: VueParrainage.partageBrainet),
+  ('253-55892', '253-77771'): (c) => const ParrainageScreen(vue: VueParrainage.chargement),
+  ('253-55959', '253-77803'): (c) => const ParrainageScreen(vue: VueParrainage.indisponible),
+  ('253-56021', '253-77830'): (c) => const ParrainageScreen(vue: VueParrainage.erreur),
 };
 
 void main() {

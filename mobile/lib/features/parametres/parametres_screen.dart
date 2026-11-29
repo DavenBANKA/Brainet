@@ -43,7 +43,9 @@ class EnTeteParametres extends StatelessWidget {
 
 /// Ligne de paramètre : icône 24, libellé 14/18 (précision 12 secondaire), chevron, filet bas.
 class LigneParametre extends StatelessWidget {
-  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.interrupteur, this.fin, this.lignesPrecision, this.onTap});
+  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.interrupteur, this.fin, this.lignesPrecision, this.lignesLibelle = 1, this.onTap});
+  /// Libellé sur plusieurs lignes (texte long, sans précision).
+  final int lignesLibelle;
   /// Nombre de lignes de la précision quand elle passe à la ligne (sinon : ses retours à la ligne).
   final int? lignesPrecision;
   /// Interrupteur à la place du chevron (null : chevron).
@@ -63,9 +65,9 @@ class LigneParametre extends StatelessWidget {
     final couleur = danger ? c.erreur : c.texte;
     final h = recherche ? 20.0 : 18.0;
     final lignes = precision == null ? 0 : (lignesPrecision ?? '\n'.allMatches(precision!).length + 1);
-    final hauteur = precision == null ? (interrupteur != null ? 42.0 : 40.0) : (recherche ? 16.0 + 20 * (lignes + 1) : 17.0 + 18 * (lignes + 1));
+    final hauteur = precision == null ? (lignesLibelle > 1 ? 16.0 + 20 * lignesLibelle : (interrupteur != null ? 42.0 : 40.0)) : (recherche ? 16.0 + 20 * (lignes + 1) : 17.0 + 18 * (lignes + 1));
     final ligne = _ligne(context, c, couleur, h, hauteur);
-    return recherche && precision == null ? SizedBox(height: 44, child: Align(alignment: Alignment.topCenter, child: ligne)) : ligne;
+    return recherche && precision == null && lignesLibelle == 1 ? SizedBox(height: 44, child: Align(alignment: Alignment.topCenter, child: ligne)) : ligne;
   }
 
   Widget _ligne(BuildContext context, BrainetColors c, Color couleur, double h, double hauteur) {

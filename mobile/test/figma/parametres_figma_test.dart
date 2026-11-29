@@ -6,6 +6,7 @@ import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/parametres/apparence.dart';
 import 'package:brainet_app/features/parametres/compte.dart';
+import 'package:brainet_app/features/parametres/badge.dart';
 import 'package:brainet_app/features/parametres/comptes_bloques.dart';
 import 'package:brainet_app/features/parametres/confidentialite.dart';
 import 'package:brainet_app/features/parametres/favoris.dart';
@@ -185,7 +186,18 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-56865', '253-78536'): (c) => const RemisesScreen(vue: VueRemises.aucune),
   ('253-56911', '253-78563'): (c) => const RemisesScreen(vue: VueRemises.chargement),
   ('253-56964', '253-78597'): (c) => const RemisesScreen(vue: VueRemises.erreur),
+  // 111 — Badge Brainet.
+  ('250-47714', '253-78625'): (c) => const BadgeScreen(vue: VueBadge.principale),
+  ('250-47777', '253-78697'): (c) => const BadgeScreen(vue: VueBadge.principaleSuite),
+  ('253-57010', '253-78732'): (c) => const BadgeScreen(vue: VueBadge.detail),
+  ('253-57109', '253-78794'): (c) => const BadgeScreen(vue: VueBadge.actif),
+  ('253-57197', '253-78845'): (c) => const BadgeScreen(vue: VueBadge.chargement),
+  ('253-57289', '253-78900'): (c) => const BadgeScreen(vue: VueBadge.indisponible),
+  ('253-57377', '253-78951'): (c) => const BadgeScreen(vue: VueBadge.erreur),
 };
+
+/// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.
+const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -207,7 +219,7 @@ void main() {
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(
           key: const ValueKey('ecran'),
-          child: cadreFil(session, e.value(clair), clair: clair, navigation: false),
+          child: cadreFil(session, e.value(clair), clair: clair, navigation: false, indicateur: _indicateurs[id] ?? 824.5),
         ));
         await tester.runAsync(() async {
           final ctx = tester.element(find.byType(Scaffold).first);

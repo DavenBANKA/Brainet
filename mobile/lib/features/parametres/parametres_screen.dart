@@ -402,8 +402,12 @@ Widget titreParametre(BuildContext context, String t) => Text(t, style: BrainetT
 
 /// Squelette commun : en-tête, corps défilant (marges 16, écart 8), clavier éventuel.
 class PageParametre extends StatelessWidget {
-  const PageParametre({super.key, required this.titre, required this.corps, this.hautCorps = 16, this.clavier, this.ecart = 8, this.dialogue, this.hautDialogue = 316, this.action, this.page});
+  const PageParametre({super.key, required this.titre, required this.corps, this.hautCorps = 16, this.clavier, this.ecart = 8, this.dialogue, this.hautDialogue = 316, this.action, this.page, this.hauteurCorps, this.pied});
   final String? action;
+  /// Hauteur fixe du corps (cadre du Figma plus court que l'écran) ; null : tout l'espace.
+  final double? hauteurCorps;
+  /// Barre d'actions fixe sous le corps.
+  final Widget? pied;
   /// Position « n / total » en bas à droite.
   final String? page;
   final String titre;
@@ -424,17 +428,22 @@ class PageParametre extends StatelessWidget {
     ]);
   }
 
+  Widget _corps(BuildContext context) {
+    final contenu = Stack(children: [
+      ListView(padding: EdgeInsets.fromLTRB(16, hautCorps, 16, 16), children: [
+        for (final (i, w) in corps.indexed) ...[if (i > 0) SizedBox(height: ecart), w],
+      ]),
+      if (page != null) Positioned(right: 16, bottom: 4, child: Text(page!, style: BrainetText.regular10.copyWith(color: BrainetColors.of(context).texteSecondaire))),
+    ]);
+    return hauteurCorps == null ? Expanded(child: contenu) : SizedBox(height: hauteurCorps, child: contenu);
+  }
+
   Widget _page(BuildContext context) => SafeArea(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           EnTeteParametres(titre, action: action),
-          Expanded(
-            child: Stack(children: [
-              ListView(padding: EdgeInsets.fromLTRB(16, hautCorps, 16, 16), children: [
-                for (final (i, w) in corps.indexed) ...[if (i > 0) SizedBox(height: ecart), w],
-              ]),
-              if (page != null) Positioned(right: 16, bottom: 4, child: Text(page!, style: BrainetText.regular10.copyWith(color: BrainetColors.of(context).texteSecondaire))),
-            ]),
-          ),
+          _corps(context),
+          ?pied,
+          if (hauteurCorps != null) const Spacer(),
           ?clavier,
         ]),
       );

@@ -82,7 +82,7 @@ List<PublicationVue> publicationsDemo(bool clair, {bool aime = false, bool enreg
     ];
 
 /// Écran d'accueil (fil + barre du bas) dans le cadre iPhone du Figma.
-Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus, Destination actif = Destination.accueil, bool navigation = true}) => SessionScope(
+Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus, Destination actif = Destination.accueil, bool navigation = true, double indicateur = 824.5}) => SessionScope(
       session: session,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -100,7 +100,7 @@ Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus
               top: 0,
               child: IgnorePointer(child: BrainetPicto(barreSystemeFigma, couleur: clair ? const Color(0xFF111111) : null)),
             ),
-            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Indicateur(clair)))),
+            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Indicateur(clair, indicateur)))),
           ]),
         ),
         home: Scaffold(
@@ -111,11 +111,13 @@ Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus
     );
 
 class _Indicateur extends CustomPainter {
-  _Indicateur(this.clair);
+  _Indicateur(this.clair, [this.haut = 824.5]);
   final bool clair;
+  /// Position de l'indicateur d'accueil (cadre Figma plus court : plus haut).
+  final double haut;
   @override
   void paint(Canvas canvas, Size size) => canvas.drawRRect(
-        RRect.fromRectAndRadius(const Rect.fromLTWH(128, 824.5, 134, 5), const Radius.circular(2.5)),
+        RRect.fromRectAndRadius(Rect.fromLTWH(128, haut, 134, 5), const Radius.circular(2.5)),
         Paint()..color = clair ? const Color(0xFF111111) : const Color(0xFFFFFFFF),
       );
   @override

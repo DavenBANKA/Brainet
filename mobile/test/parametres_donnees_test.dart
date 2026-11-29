@@ -197,4 +197,37 @@ void main() {
     expect(envoi, {'notifications': {'likes': true}});
     expect(find.text('Le réglage n’a pas pu être enregistré.'), findsOneWidget);
   });
+
+  testWidgets('favoris : liste de l’API et retrait', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Object? retrait;
+    await tester.pumpWidget(ecran(
+      const FavorisEnDirect(),
+      MockClient((r) async {
+        if (r.method == 'POST') {
+          retrait = jsonDecode(r.body);
+          return _r({'status': 'removed'});
+        }
+        return _r([
+          {
+            'item_id': 'p1',
+            'details': {
+              'id': 'p1',
+              'content': 'Ce matin à Porto',
+              'created_at': '2026-11-20T10:00:00Z',
+              'author': {'first_name': 'Claire', 'last_name': 'Martin', 'username': 'claire.photo'},
+            },
+          },
+        ]);
+      }),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Ce matin à Porto'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Retirer des favoris'));
+    await tester.pumpAndSettle();
+    expect((retrait as Map)['itemId'], 'p1');
+    expect(find.text('Aucun favori'), findsOneWidget);
+  });
 }

@@ -12,9 +12,10 @@ sealed class Favori {
 
 /// Publication, Reel ou Combiné : couverture, titre, métadonnées.
 class FavoriMedia extends Favori {
-  const FavoriMedia(this.image, this.titre, this.meta);
+  const FavoriMedia(this.image, this.titre, this.meta, {this.onOuvrir, this.onRetirer});
   final ImageProvider? image;
   final String titre, meta;
+  final VoidCallback? onOuvrir, onRetirer;
 }
 
 /// Mémo affiché en carte (extrait 22 Semi Bold).
@@ -47,7 +48,9 @@ class FavorisScreen extends StatelessWidget {
     this.vide = false,
     this.clavier,
     this.entete = true,
+    this.onReessayer,
   });
+  final VoidCallback? onReessayer;
   /// Recherche, filtres et tri en tête (premier écran de la vue principale).
   final bool entete;
   final List<Favori> favoris;
@@ -64,7 +67,7 @@ class FavorisScreen extends StatelessWidget {
   Widget _carte(BuildContext context, Favori f) {
     final c = BrainetColors.of(context);
     switch (f) {
-      case FavoriMedia(:final image, :final titre, :final meta):
+      case FavoriMedia(:final image, :final titre, :final meta, :final onOuvrir, :final onRetirer):
         if (detaillee) {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SizedBox(height: 150, child: image == null ? ColoredBox(color: c.surface) : Image(image: image, fit: BoxFit.cover)),
@@ -74,7 +77,10 @@ class FavorisScreen extends StatelessWidget {
             Text(meta, style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texteSecondaire)),
           ]);
         }
-        return Container(
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onOuvrir,
+          child: Container(
           height: 194,
           padding: const EdgeInsets.only(top: 8),
           foregroundDecoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
@@ -89,6 +95,8 @@ class FavorisScreen extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     label: 'Retirer des favoris',
+                    child: GestureDetector(
+                    onTap: onRetirer,
                     child: Container(
                       width: 44,
                       height: 44,
@@ -96,15 +104,17 @@ class FavorisScreen extends StatelessWidget {
                       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
                       child: BrainetIcon(BrainetIcons.favoriCoche, taille: 24, couleur: c.texte),
                     ),
+                    ),
                   ),
                 ),
               ]),
             ),
             const SizedBox(height: 8),
-            SizedBox(height: 17, child: Text(titre, maxLines: 1, style: BrainetText.semi14Serre.copyWith(height: 16.9 / 14, color: c.texte))),
+            SizedBox(height: 17, child: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14Serre.copyWith(height: 16.9 / 14, color: c.texte))),
             const SizedBox(height: 8),
             Text(meta, maxLines: 1, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
           ]),
+          ),
         );
       case FavoriMemo(:final extrait, :final auteur):
         return Container(
@@ -154,7 +164,7 @@ class FavorisScreen extends StatelessWidget {
         if (tri != null) LigneParametre('Tri', precision: tri, recherche: true),
       ],
       if (chargement) ...squeletteParametres(context, 12, court: 240, rayon: 0),
-      if (erreur) ...[titreParametre(context, 'Vos favoris n’ont pas pu être chargés'), const BoutonParametre('Réessayer')],
+      if (erreur) ...[titreParametre(context, 'Vos favoris n’ont pas pu être chargés'), BoutonParametre('Réessayer', onTap: onReessayer)],
       if (vide) ...[titreParametre(context, 'Aucun favori'), texteParametre(context, 'Les publications, Reels et Combinés que vous enregistrez apparaîtront ici.')],
       for (final f in favoris) _carte(context, f),
       if (pagination) ...[...squeletteParametres(context, 3, court: 240, rayon: 0), texteParametre(context, 'Chargement des favoris suivants…')],

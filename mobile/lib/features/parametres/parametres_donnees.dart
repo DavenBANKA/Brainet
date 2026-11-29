@@ -7,6 +7,10 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/api.dart';
 import '../../core/session.dart';
 import '../../ui/icons.dart';
+import '../../ui/social_kit.dart' show PublicationVue;
+import '../fil/detail.dart' show DetailPublication;
+import '../fil/fil_screen.dart' show publicationDepuisApi;
+import 'favoris.dart';
 import '../../ui/tokens.dart';
 import 'parametres_screen.dart';
 import 'parrainage.dart';
@@ -638,4 +642,74 @@ class _LangueEnDirectState extends _ReglagesState<LangueEnDirect> {
           texteParametre(context, 'Les contenus publiés par les membres restent dans leur langue d’origine.'),
         ];
       });
+}
+
+// --- 105 · Favoris (/api/favorites) ------------------------------------------
+
+class FavorisEnDirect extends StatefulWidget {
+  const FavorisEnDirect({super.key});
+  @override
+  State<FavorisEnDirect> createState() => _FavorisEnDirectState();
+}
+
+class _FavorisEnDirectState extends State<FavorisEnDirect> {
+  List<PublicationVue>? _liste;
+  bool _erreur = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_liste == null && !_erreur) _charger();
+  }
+
+  Future<void> _charger() async {
+    final s = SessionScope.of(context);
+    setState(() => _erreur = false);
+    try {
+      final d = await s.api.get('/api/favorites/${s.id}/${s.role}', {'filter': 'all'});
+      final liste = [
+        for (final f in rows(d))
+          if (publicationDepuisApi(Map<String, dynamic>.from(f['details'] ?? f), s.api.mediaUrl) case final p?) p,
+      ];
+      if (mounted) setState(() => _liste = liste);
+    } catch (_) {
+      if (mounted) setState(() => _erreur = true);
+    }
+  }
+
+  Future<void> _retirer(PublicationVue p) async {
+    final s = SessionScope.of(context);
+    final avant = _liste!;
+    setState(() => _liste = [for (final x in avant) if (x.id != p.id) x]);
+    try {
+      await s.api.post('/api/favorites/toggle', {'userId': s.id, 'userType': s.role, 'itemId': p.id, 'itemType': 'post'});
+      if (mounted) _avis(context, 'Retiré des favoris');
+    } catch (_) {
+      if (mounted) {
+        setState(() => _liste = avant);
+        _avis(context, 'Le favori n’a pas pu être retiré.');
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = _liste;
+    if (_erreur) return FavorisScreen(erreur: true, entete: false, onReessayer: _charger);
+    if (l == null) return const FavorisScreen(chargement: true, entete: false);
+    if (l.isEmpty) return const FavorisScreen(vide: true, entete: false);
+    return FavorisScreen(
+      entete: false,
+      favoris: [
+        for (final p in l)
+          FavoriMedia(
+            p.media,
+            p.texte.isNotEmpty ? p.texte.split('\n').first : (p.titre.isNotEmpty ? p.titre : 'Publication'),
+            '${p.nom} · @${p.pseudo.replaceFirst('@', '')} · ${p.date}',
+            onOuvrir: () => DetailPublication.ouvrir(context, p),
+            onRetirer: () => _retirer(p),
+          ),
+      ],
+    );
+  }
 }

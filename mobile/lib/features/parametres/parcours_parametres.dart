@@ -9,7 +9,6 @@ import 'badge.dart';
 import 'compte.dart';
 import 'deconnexion.dart';
 import 'documents.dart';
-import 'favoris.dart';
 import 'parametres_donnees.dart';
 import 'parametres_screen.dart';
 import 'securite.dart';
@@ -28,7 +27,7 @@ class ParcoursParametres extends StatelessWidget {
         'Notifications' => const NotificationsEnDirect(),
         'Apparence' => const _Apparence(),
         'Langue' => const LangueEnDirect(),
-        'Favoris' => const FavorisScreen(),
+        'Favoris' => const FavorisEnDirect(),
         'Parrainage' => const ParrainageEnDirect(),
         'Badge Brainet' => const BadgeScreen(),
         'Centre d’aide' => const AideScreen(),

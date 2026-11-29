@@ -19,6 +19,7 @@ import 'profile.dart';
 import 'settings.dart';
 import 'parametres/badge.dart' show BadgeScreen;
 import 'parametres/parcours_parametres.dart';
+import 'parametres/parametres_donnees.dart' show FavorisEnDirect;
 import 'groups.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -66,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 creer: (_) => _ouvrir(const Scaffold(body: CreationScreen()), rafraichir: true),
                 notifications: () => _ouvrir(const NotificationsScreen()),
                 parametres: () => _ouvrir(ParcoursParametres(onVoirProfil: _voirProfil)),
-                favoris: () => _ouvrir(const FavoritesScreen()),
+                favoris: () => _ouvrir(const Scaffold(body: FavorisEnDirect())),
                 badge: () => _ouvrir(const Scaffold(body: BadgeScreen())),
                 aide: () => _ouvrir(const ContactScreen()),
                 regles: () => ouvrirDocument('/terms'),

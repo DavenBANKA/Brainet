@@ -141,8 +141,31 @@ class ActionReel extends StatelessWidget {
 
 /// Lecteur Reels : couverture, dégradés de lisibilité, auteur, légende, actions.
 class LecteurReel extends StatelessWidget {
-  const LecteurReel({super.key, required this.r, this.pause = false, this.developpe = false, this.mien = false, this.tampon = false, this.actionsAttenuees = false});
+  const LecteurReel({
+    super.key,
+    required this.r,
+    this.pause = false,
+    this.developpe = false,
+    this.mien = false,
+    this.tampon = false,
+    this.actionsAttenuees = false,
+    this.fond,
+    this.onTouche,
+    this.onAuteur,
+    this.onSuivre,
+    this.onPlus,
+    this.onJaime,
+    this.onCommenter,
+    this.onRepublier,
+    this.onEnregistrer,
+    this.onPartager,
+    this.onOptions,
+  });
   final ReelVue r;
+
+  /// Vidéo en lecture (sous les dégradés) à la place de la couverture.
+  final Widget? fond;
+  final VoidCallback? onTouche, onAuteur, onSuivre, onPlus, onJaime, onCommenter, onRepublier, onEnregistrer, onPartager, onOptions;
   final bool pause, developpe, mien;
 
   /// Mise en mémoire tampon : indicateur de chargement au centre.
@@ -159,7 +182,11 @@ class LecteurReel extends StatelessWidget {
     return ColoredBox(
       color: noir,
       child: Stack(children: [
-        if (r.couverture != null) Positioned.fill(child: Image(image: r.couverture!, fit: BoxFit.cover, alignment: Alignment.bottomCenter)),
+        if (fond != null)
+          Positioned.fill(child: fond!)
+        else if (r.couverture != null)
+          Positioned.fill(child: Image(image: r.couverture!, fit: BoxFit.cover, alignment: Alignment.bottomCenter)),
+        if (onTouche != null) Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTap: onTouche)),
         // Lisibilité des commandes (droite) et des informations (bas).
         Positioned(
           right: 0,
@@ -208,7 +235,9 @@ class LecteurReel extends StatelessWidget {
           width: 268,
           bottom: 14,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            SizedBox(
+            GestureDetector(
+              onTap: onAuteur,
+              child: SizedBox(
               height: 56,
               child: Row(children: [
                 AvatarBrainet(taille: 40, image: r.avatar, initiales: r.initiales),
@@ -224,7 +253,7 @@ class LecteurReel extends StatelessWidget {
                     ]),
                     const SizedBox(height: 4),
                     Row(children: [
-                      Text(r.pseudo, style: BrainetText.regular13.copyWith(fontSize: 12, height: 1.5, color: c.texteSecondaire)),
+                      Flexible(child: Text(r.pseudo, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular13.copyWith(fontSize: 12, height: 1.5, color: c.texteSecondaire))),
                       const SizedBox(width: 6),
                       Text('·', style: BrainetText.regular13.copyWith(fontSize: 12, height: 1.5, color: c.texteSecondaire)),
                     ]),
@@ -232,27 +261,31 @@ class LecteurReel extends StatelessWidget {
                 ),
               ]),
             ),
+            ),
             if (!mien && r.suivi != SuiviReel.aucun) ...[
               const SizedBox(height: 6),
-              SizedBox(
+              GestureDetector(
+                onTap: r.suivi == SuiviReel.suivre ? onSuivre : null,
+                child: SizedBox(
                 height: 44,
                 child: Row(children: [
                   if (r.prive) ...[BrainetIcon(BrainetIcons.cadenasSimple, taille: 14, couleur: c.texte), const SizedBox(width: 6)],
                   Text(r.suivi == SuiviReel.abonne ? 'Abonné' : 'Suivre', style: sec),
                 ]),
               ),
+              ),
             ],
             const SizedBox(height: 6),
             Text(legende, style: BrainetText.regular13h189.copyWith(color: c.texte)),
             const SizedBox(height: 6),
-            Text(developpe ? 'moins' : 'plus', style: sec),
+            GestureDetector(onTap: onPlus, child: Text(developpe ? 'moins' : 'plus', style: sec)),
             const SizedBox(height: 6),
             SizedBox(
               height: 26,
               child: Row(children: [
                 BrainetIcon(BrainetIcons.musique, taille: 14, couleur: c.texte),
                 const SizedBox(width: 6),
-                Text('Son original · ${r.nom}', style: BrainetText.regular11.copyWith(color: c.texte)),
+                Flexible(child: Text('Son original · ${r.nom}', maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular11.copyWith(color: c.texte))),
               ]),
             ),
             const SizedBox(height: 6),
@@ -265,7 +298,9 @@ class LecteurReel extends StatelessWidget {
           bottom: 14,
           width: 64,
           child: Opacity(opacity: actionsAttenuees ? 0.38 : 1, child: Column(children: [
-            SizedBox(
+            GestureDetector(
+              onTap: !mien && r.suivi == SuiviReel.suivre ? onSuivre : onAuteur,
+              child: SizedBox(
               width: 48,
               height: 52,
               child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
@@ -283,18 +318,19 @@ class LecteurReel extends StatelessWidget {
                   ),
               ]),
             ),
+            ),
             const SizedBox(height: 12),
-            ActionReel(r.aime ? picJaimeActif : picJaime, libelle: 'J’aime', compteur: r.jaime),
+            ActionReel(r.aime ? picJaimeActif : picJaime, libelle: 'J’aime', compteur: r.jaime, onTap: onJaime),
             const SizedBox(height: 12),
-            ActionReel(picCommenter, libelle: 'Commenter', compteur: r.commentaires),
+            ActionReel(picCommenter, libelle: 'Commenter', compteur: r.commentaires, onTap: onCommenter),
             const SizedBox(height: 12),
-            ActionReel(r.republie ? picRepublierActif : picRepublier, libelle: 'Republier', compteur: r.republications),
+            ActionReel(r.republie ? picRepublierActif : picRepublier, libelle: 'Republier', compteur: r.republications, onTap: onRepublier),
             const SizedBox(height: 12),
-            ActionReel(r.enregistre ? picFavoriActif : picFavori, libelle: 'Enregistrer'),
+            ActionReel(r.enregistre ? picFavoriActif : picFavori, libelle: 'Enregistrer', onTap: onEnregistrer),
             const SizedBox(height: 12),
-            const ActionReel(picPartager, libelle: 'Partager'),
+            ActionReel(picPartager, libelle: 'Partager', onTap: onPartager),
             const SizedBox(height: 8),
-            Touche(libelle: 'Options du Reel', child: BrainetIcon(BrainetIcons.options, taille: 24, couleur: c.texte)),
+            Touche(libelle: 'Options du Reel', onTap: onOptions, child: BrainetIcon(BrainetIcons.options, taille: 24, couleur: c.texte)),
           ])),
         ),
       ]),
@@ -327,9 +363,12 @@ class ConfirmationReel extends StatelessWidget {
 
 /// Écran Reels : force le thème sombre ; [surcouche] garde le thème de l'appelant.
 class ReelsScreen extends StatelessWidget {
-  const ReelsScreen({super.key, required this.lecteur, this.son = false, this.toast, this.surcouche, this.themeSurcouche, this.bannieres = const []});
+  const ReelsScreen({super.key, required this.lecteur, this.son = false, this.toast, this.surcouche, this.themeSurcouche, this.bannieres = const [], this.flux = 0, this.onSon, this.onCamera, this.onFlux});
   final Widget lecteur;
   final bool son;
+  final int flux;
+  final VoidCallback? onSon, onCamera;
+  final ValueChanged<int>? onFlux;
   final Widget? toast, surcouche;
 
   /// Bannières empilées à partir de y = 156 (écart 33).
@@ -349,7 +388,7 @@ class ReelsScreen extends StatelessWidget {
           color: BrainetColors.mediaNoir,
           child: Column(children: [
             SizedBox(height: haut),
-            EnTeteReels(son: son),
+            EnTeteReels(son: son, flux: flux, onSon: onSon, onCamera: onCamera, onFlux: onFlux),
             Expanded(child: lecteur),
           ]),
         ),
@@ -462,21 +501,25 @@ class ChargementReel extends StatelessWidget {
 
 /// État plein lecteur : icône 36, titre 22, texte 14, actions 48.
 class EtatReel extends StatelessWidget {
-  const EtatReel({super.key, required this.icone, required this.titre, this.texte, this.principal, this.secondaire});
+  const EtatReel({super.key, required this.icone, required this.titre, this.texte, this.principal, this.secondaire, this.onPrincipal, this.onSecondaire});
   final BrainetIconData icone;
   final String titre;
   final String? texte, principal, secondaire;
+  final VoidCallback? onPrincipal, onSecondaire;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     Widget bouton(String t, bool plein) => Semantics(
           button: true,
-          child: Container(
+          child: GestureDetector(
+            onTap: plein ? onPrincipal : onSecondaire,
+            child: Container(
             height: 48,
             decoration: BoxDecoration(color: plein ? c.actionFond : c.surface, borderRadius: BorderRadius.circular(12)),
             foregroundDecoration: plein ? null : BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: c.bordure)),
             alignment: Alignment.center,
             child: Text(t, style: BrainetText.semi15.copyWith(color: plein ? c.actionTexte : c.texte)),
+          ),
           ),
         );
     return ColoredBox(

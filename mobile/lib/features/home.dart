@@ -18,6 +18,7 @@ import 'messages.dart';
 import 'profile.dart';
 import 'settings.dart';
 import 'parametres/parcours_parametres.dart';
+import 'reels/reels_en_direct.dart';
 import 'parametres/parametres_donnees.dart' show BadgeEnDirect, FavorisEnDirect;
 import 'groups.dart';
 
@@ -82,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           1 => const ExplorerScreen(),
-          2 => const SafeArea(bottom: false, child: ReelsScreen()),
+          2 => const ReelsEnDirect(),
           3 => const SafeArea(bottom: false, child: MessagesScreen()),
           _ => ProfilScreen(
               onCreer: () => _ouvrir(const Scaffold(body: CreationScreen()), rafraichir: true),

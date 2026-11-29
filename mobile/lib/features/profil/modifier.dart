@@ -163,7 +163,7 @@ class _ModifierProfilState extends State<ModifierProfil> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final mq = MediaQuery.of(context);
     return ColoredBox(
       color: c.fond,
@@ -174,16 +174,16 @@ class _ModifierProfilState extends State<ModifierProfil> {
             height: 56,
             child: Row(children: [
               const SizedBox(width: 8),
-              _Lien('Annuler', _annuler, Text('Annuler', style: BrainetText.regular13.copyWith(color: c.texte))),
+              _Lien('Annuler', _annuler, Text('Annuler', style: YannText.regular13.copyWith(color: c.texte))),
               const SizedBox(width: 4),
-              Expanded(child: Semantics(header: true, child: Text('Modifier le profil', style: BrainetText.titre17.copyWith(height: 20.6 / 17, color: c.texte)))),
+              Expanded(child: Semantics(header: true, child: Text('Modifier le profil', style: YannText.titre17.copyWith(height: 20.6 / 17, color: c.texte)))),
               const SizedBox(width: 4),
               Opacity(
                 opacity: envoi == EnvoiModif.enCours ? 0.6 : (modifie ? 1 : 0.4),
                 child: _Lien(
                   'Enregistrer',
                   modifie ? _enregistrer : null,
-                  Text(envoi == EnvoiModif.enCours ? 'En cours…' : 'Enregistrer', style: BrainetText.semi12Auto.copyWith(color: c.texte)),
+                  Text(envoi == EnvoiModif.enCours ? 'En cours…' : 'Enregistrer', style: YannText.semi12Auto.copyWith(color: c.texte)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -196,7 +196,7 @@ class _ModifierProfilState extends State<ModifierProfil> {
             top: mq.padding.top + 56,
             child: GestureDetector(
               onTap: () => setState(() => feuille = FeuilleModif.aucune),
-              child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.55)),
+              child: ColoredBox(color: YannColors.mediaNoir.withValues(alpha: 0.55)),
             ),
           ),
           Positioned(left: 0, right: 0, bottom: 0, child: _feuille()),
@@ -248,7 +248,7 @@ class _ModifierProfilState extends State<ModifierProfil> {
     };
   }
 
-  List<Widget> _contenu(BrainetColors c) {
+  List<Widget> _contenu(YannColors c) {
     final p = widget.profil;
     Widget bloc(List<Widget> enfants, {double haut = 16, double gap = 12, double cote = 16}) => Padding(
           padding: EdgeInsets.fromLTRB(cote, haut, cote, 16),
@@ -291,13 +291,13 @@ class _ModifierProfilState extends State<ModifierProfil> {
                 ),
               ),
             ),
-            Text(p.initiales, textAlign: TextAlign.center, style: BrainetText.initiales64.copyWith(color: c.texte)),
+            Text(p.initiales, textAlign: TextAlign.center, style: YannText.initiales64.copyWith(color: c.texte)),
             if (recadrage) ...[
-              Text('Déplacez la photo pour la repositionner.', style: BrainetText.texte14.copyWith(color: c.texteSecondaire)),
+              Text('Déplacez la photo pour la repositionner.', style: YannText.texte14.copyWith(color: c.texteSecondaire)),
               SizedBox(
                 height: 22,
                 child: Row(children: [
-                  Text('Zoom   ', style: BrainetText.zoom16.copyWith(color: c.texte)),
+                  Text('Zoom   ', style: YannText.zoom16.copyWith(color: c.texte)),
                   SizedBox(
                     width: 110,
                     child: Semantics(
@@ -308,7 +308,7 @@ class _ModifierProfilState extends State<ModifierProfil> {
                         onHorizontalDragUpdate: (d) => setState(() => zoom = borne(zoom + d.delta.dx / 110, 0, 1)),
                         child: Text(
                           '${'━' * (zoom * 10).round().clamp(0, 10)}●${'━' * (10 - (zoom * 10).round().clamp(0, 10))}',
-                          style: BrainetText.zoom16.copyWith(color: c.texte),
+                          style: YannText.zoom16.copyWith(color: c.texte),
                         ),
                       ),
                     ),
@@ -335,7 +335,7 @@ class _ModifierProfilState extends State<ModifierProfil> {
         return [
           bloc(haut: 24, gap: 16, [
             _ChampSimple('@pseudo · ${pseudo.text.length}/30', pseudo),
-            Semantics(liveRegion: true, child: Text(message, style: BrainetText.texte14.copyWith(color: erreur ? BrainetColors.destructif : c.texteSecondaire))),
+            Semantics(liveRegion: true, child: Text(message, style: YannText.texte14.copyWith(color: erreur ? YannColors.destructif : c.texteSecondaire))),
           ]),
         ];
       case VueModif.apercu:
@@ -356,19 +356,19 @@ class _ModifierProfilState extends State<ModifierProfil> {
             ),
             actions: [BoutonProfil('Modifier le profil', compact: true, onTap: () => setState(() => vue = VueModif.formulaire)), const BoutonProfil('Partager le profil', compact: true)],
           ),
-          Text('Aperçu des informations publiques', style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
+          Text('Aperçu des informations publiques', style: YannText.meta12.copyWith(color: c.texteSecondaire)),
         ];
       case VueModif.liens:
       case VueModif.reordonner:
         final ordre = vue == VueModif.reordonner;
         return [
           bloc(haut: 24, gap: 16, [
-            Semantics(header: true, child: Text(ordre ? 'Réordonner les liens' : 'Site et liens', style: BrainetText.titre20Serre.copyWith(color: c.texte))),
+            Semantics(header: true, child: Text(ordre ? 'Réordonner les liens' : 'Site et liens', style: YannText.titre20Serre.copyWith(color: c.texte))),
             for (var i = 0; i < liens.length; i++)
               SizedBox(
                 height: 42,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${ordre ? '≡  ' : ''}${liens[i].$1}', maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.texte14.copyWith(color: c.texte)),
+                  Text('${ordre ? '≡  ' : ''}${liens[i].$1}', maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.texte14.copyWith(color: c.texte)),
                   const SizedBox(height: 4),
                   Row(children: [
                     _Lien('Modifier ${liens[i].$1}', () {
@@ -378,12 +378,12 @@ class _ModifierProfilState extends State<ModifierProfil> {
                         liens = [...liens]..removeAt(i);
                         vue = VueModif.ajoutLien;
                       });
-                    }, Text('Modifier', style: BrainetText.meta12.copyWith(color: c.texteSecondaire))),
-                    Text('     ·     ', style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
+                    }, Text('Modifier', style: YannText.meta12.copyWith(color: c.texteSecondaire))),
+                    Text('     ·     ', style: YannText.meta12.copyWith(color: c.texteSecondaire)),
                     _Lien('Retirer ${liens[i].$1}', () => setState(() {
                           liens = [...liens]..removeAt(i);
                           modifie = true;
-                        }), Text('Retirer', style: BrainetText.meta12.copyWith(color: c.texteSecondaire))),
+                        }), Text('Retirer', style: YannText.meta12.copyWith(color: c.texteSecondaire))),
                   ]),
                 ]),
               ),
@@ -393,10 +393,10 @@ class _ModifierProfilState extends State<ModifierProfil> {
       case VueModif.ajoutLien:
         return [
           bloc(haut: 24, gap: 16, [
-            Semantics(header: true, child: Text('Site et liens', style: BrainetText.titre20Serre.copyWith(color: c.texte))),
+            Semantics(header: true, child: Text('Site et liens', style: YannText.titre20Serre.copyWith(color: c.texte))),
             _ChampSimple('Nom du lien', lienNom),
             _ChampSimple('Adresse', lienAdresse, clavier: TextInputType.url),
-            if (lienInvalide) Semantics(liveRegion: true, child: Text('Saisissez une URL valide commençant par https://.', style: BrainetText.texte14.copyWith(color: BrainetColors.destructif))),
+            if (lienInvalide) Semantics(liveRegion: true, child: Text('Saisissez une URL valide commençant par https://.', style: YannText.texte14.copyWith(color: YannColors.destructif))),
             BoutonProfil('Ajouter le lien', onTap: _ajouterLien),
           ]),
         ];
@@ -416,15 +416,15 @@ class _ModifierProfilState extends State<ModifierProfil> {
               child: SizedBox(
                 height: 104,
                 child: Column(children: [
-                  AvatarBrainet(taille: 80, image: avecPhoto ? p.avatar : null, initiales: p.initiales, styleInitiales: BrainetText.initiales24),
+                  AvatarYann(taille: 80, image: avecPhoto ? p.avatar : null, initiales: p.initiales, styleInitiales: YannText.initiales24),
                   const SizedBox(height: 8),
-                  Text('Modifier la photo', style: BrainetText.semi13.copyWith(color: c.texte)),
+                  Text('Modifier la photo', style: YannText.semi13.copyWith(color: c.texte)),
                 ]),
               ),
             ),
           ),
           const SizedBox(height: 12),
-          Text('Ces informations sont visibles sur votre profil.', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+          Text('Ces informations sont visibles sur votre profil.', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
           const SizedBox(height: 12),
           _Champ('Nom affiché · ${nom.text.length}/50', nom),
           const SizedBox(height: 12),
@@ -438,20 +438,20 @@ class _ModifierProfilState extends State<ModifierProfil> {
             Expanded(child: _Champ('Localisation publique', lieu)),
           ]),
           const SizedBox(height: 12),
-          _Action(BrainetIcons.lien, 'Site et liens', liens.length == 1 ? '1 lien' : '${liens.length} liens', () => setState(() => vue = VueModif.liens)),
+          _Action(YannIcons.lien, 'Site et liens', liens.length == 1 ? '1 lien' : '${liens.length} liens', () => setState(() => vue = VueModif.liens)),
           const SizedBox(height: 12),
-          _Action(BrainetIcons.oeil, 'Aperçu du profil', null, () => setState(() => vue = VueModif.apercu)),
+          _Action(YannIcons.oeil, 'Aperçu du profil', null, () => setState(() => vue = VueModif.apercu)),
           if (envoi == EnvoiModif.enCours) ...[
             const SizedBox(height: 12),
-            Semantics(liveRegion: true, child: Text('Enregistrement de vos modifications…', style: BrainetText.meta12.copyWith(color: c.texteSecondaire))),
+            Semantics(liveRegion: true, child: Text('Enregistrement de vos modifications…', style: YannText.meta12.copyWith(color: c.texteSecondaire))),
           ],
           if (envoi == EnvoiModif.televersement) ...[
             const SizedBox(height: 12),
-            Semantics(liveRegion: true, child: Text('Téléversement de la photo…', style: BrainetText.texte14.copyWith(color: c.texteSecondaire))),
+            Semantics(liveRegion: true, child: Text('Téléversement de la photo…', style: YannText.texte14.copyWith(color: c.texteSecondaire))),
           ],
           if (envoi == EnvoiModif.echec) ...[
             const SizedBox(height: 12),
-            Semantics(liveRegion: true, child: Text('Enregistrement impossible. Vos modifications sont conservées.', style: BrainetText.meta12.copyWith(color: BrainetColors.destructif))),
+            Semantics(liveRegion: true, child: Text('Enregistrement impossible. Vos modifications sont conservées.', style: YannText.meta12.copyWith(color: YannColors.destructif))),
             const SizedBox(height: 12),
             BoutonProfil('Réessayer', onTap: _enregistrer),
           ],
@@ -485,9 +485,9 @@ class _Champ extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.medium13.copyWith(color: c.texte)),
+      Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.medium13.copyWith(color: c.texte)),
       const SizedBox(height: 8),
       Container(
         height: 52,
@@ -500,7 +500,7 @@ class _Champ extends StatelessWidget {
           onTap: onTap,
           maxLines: lignes,
           minLines: 1,
-          style: BrainetText.regular15.copyWith(color: c.texte),
+          style: YannText.regular15.copyWith(color: c.texte),
           cursorColor: c.texte,
           decoration: const InputDecoration.collapsed(hintText: null).copyWith(isDense: true, filled: false),
         ),
@@ -517,9 +517,9 @@ class _ChampSimple extends StatelessWidget {
   final TextInputType? clavier;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(libelle, style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
+      Text(libelle, style: YannText.meta12.copyWith(color: c.texteSecondaire)),
       const SizedBox(height: 8),
       Container(
         height: 48,
@@ -530,7 +530,7 @@ class _ChampSimple extends StatelessWidget {
           controller: controleur,
           keyboardType: clavier,
           maxLines: 1,
-          style: BrainetText.texte14.copyWith(color: c.texte),
+          style: YannText.texte14.copyWith(color: c.texte),
           cursorColor: c.texte,
           decoration: const InputDecoration.collapsed(hintText: null).copyWith(isDense: true, filled: false),
         ),
@@ -541,13 +541,13 @@ class _ChampSimple extends StatelessWidget {
 
 class _Action extends StatelessWidget {
   const _Action(this.icone, this.libelle, this.etat, this.onTap);
-  final BrainetIconData icone;
+  final YannIconData icone;
   final String libelle;
   final String? etat;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       label: etat == null ? libelle : '$libelle, $etat',
@@ -558,10 +558,10 @@ class _Action extends StatelessWidget {
         child: SizedBox(
           height: 44,
           child: Row(children: [
-            SizedBox.square(dimension: 24, child: Center(child: BrainetIcon(icone, taille: 22, couleur: c.texte))),
+            SizedBox.square(dimension: 24, child: Center(child: YannIcon(icone, taille: 22, couleur: c.texte))),
             const SizedBox(width: 12),
-            Expanded(child: Text(libelle, style: BrainetText.menu15.copyWith(color: c.texte))),
-            if (etat != null) ...[const SizedBox(width: 12), Text(etat!, style: BrainetText.regular13.copyWith(color: c.texteSecondaire))],
+            Expanded(child: Text(libelle, style: YannText.menu15.copyWith(color: c.texte))),
+            if (etat != null) ...[const SizedBox(width: 12), Text(etat!, style: YannText.regular13.copyWith(color: c.texteSecondaire))],
           ]),
         ),
       ),

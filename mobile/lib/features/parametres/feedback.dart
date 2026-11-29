@@ -18,7 +18,7 @@ class FeedbackScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget t(String s) => texteParametre(context, s);
     PageParametre page(List<Widget> corps, {Widget? clavier}) => PageParametre(titre: 'Envoyer un feedback', corps: corps, clavier: clavier);
     final champs = <Widget>[
@@ -35,7 +35,7 @@ class FeedbackScreen extends StatelessWidget {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(width: 24, height: 24, decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure))),
               const SizedBox(width: 8),
-              Expanded(child: Text('J’accepte de joindre les informations techniques minimales.', style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte))),
+              Expanded(child: Text('J’accepte de joindre les informations techniques minimales.', style: YannText.regular14.copyWith(height: 20 / 14, color: c.texte))),
             ]),
           ),
           t('Version de l’application et appareil, uniquement avec votre consentement. Ces informations facilitent l’analyse du retour.'),
@@ -45,13 +45,13 @@ class FeedbackScreen extends StatelessWidget {
       case VueFeedback.principale:
         return PageParametre(titre: 'Envoyer un feedback', hautCorps: 8, page: '1 / 2', hauteurCorps: 493, pied: piedBadge(context, 'Envoyer'), corps: const [
           SectionParametres('Type de retour'),
-          LigneParametre('Idée ou suggestion', fin: BrainetIcons.cercleCoche),
-          LigneParametre('Problème rencontré', fin: BrainetIcons.cercle),
-          LigneParametre('Expérience générale', fin: BrainetIcons.cercle),
-          LigneParametre('Autre', fin: BrainetIcons.cercle),
+          LigneParametre('Idée ou suggestion', fin: YannIcons.cercleCoche),
+          LigneParametre('Problème rencontré', fin: YannIcons.cercle),
+          LigneParametre('Expérience générale', fin: YannIcons.cercle),
+          LigneParametre('Autre', fin: YannIcons.cercle),
           RechercheSimple('Sujet', indication: 'Retrouver mes favoris plus facilement'),
           RechercheSimple('Description', indication: 'Une recherche par type serait utile dans mes favoris.'),
-          LigneParametre('Joindre une capture d’écran', icone: BrainetIcons.trombone, precision: 'Facultatif'),
+          LigneParametre('Joindre une capture d’écran', icone: YannIcons.trombone, precision: 'Facultatif'),
         ]);
       case VueFeedback.principaleSuite:
         return PageParametre(titre: 'Envoyer un feedback', hautCorps: 8, page: '2 / 2', hauteurCorps: 181, pied: piedBadge(context, 'Envoyer'), corps: const [

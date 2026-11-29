@@ -1,7 +1,7 @@
 /** État d'une discussion réelle (commentaires d'une publication) partagé par le panneau et la page détail. */
 import { useState } from 'react'
 import type { Comment } from '../data/feed'
-import { addComment, deleteComment, fetchComments, toggleCommentLike } from './brainet'
+import { addComment, deleteComment, fetchComments, toggleCommentLike } from './yann'
 import { toast } from './store'
 import { useApi } from './useApi'
 

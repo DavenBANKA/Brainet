@@ -1,5 +1,5 @@
 import type { Tile } from '../data/profile'
-import type { FeedPost } from './brainet'
+import type { FeedPost } from './yann'
 
 /** Tuile de grille (Explorer, Favoris, profil) à partir d’une publication réelle. */
 export function postTile(p: FeedPost): Tile & { id: string } {

@@ -7,7 +7,7 @@ import { Dialog } from '../../ui/Dialog'
 import { Icon } from '../../ui/Icon'
 import { IconButton } from '../../ui/IconButton'
 import { useFeedState } from './feedState'
-import { updatePost, type FeedPost } from '../../lib/brainet'
+import { updatePost, type FeedPost } from '../../lib/yann'
 import './dialogs.css'
 import { VerifiedMark } from '../../ui/VerifiedMark'
 

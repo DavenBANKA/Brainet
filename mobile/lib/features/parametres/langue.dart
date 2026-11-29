@@ -18,7 +18,7 @@ class LangueScreen extends StatelessWidget {
       case VueLangue.principale:
         return const PageParametre(titre: 'Langue', hautCorps: 8, corps: [
           RechercheSimple('Rechercher une langue'),
-          LigneParametre('Français', fin: BrainetIcons.cercleCoche),
+          LigneParametre('Français', fin: YannIcons.cercleCoche),
           InfoParametre('Français est la seule langue confirmée pour l’application.'),
         ]);
       case VueLangue.detail:

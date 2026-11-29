@@ -1,4 +1,4 @@
-# Architecture du backend Brainet
+# Architecture du backend Yann
 
 Le dépôt fournit les services du réseau social indépendamment de son interface utilisateur.
 

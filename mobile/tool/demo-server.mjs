@@ -14,8 +14,8 @@ export function createDemoServer() {
     id: '10000000-0000-4000-8000-000000000001',
     firstName: 'Camille',
     lastName: 'Martin',
-    email: 'demo@brainet.local',
-    password: 'BrainetDemo2026!',
+    email: 'demo@yann.local',
+    password: 'YannDemo2026!',
     bio: 'Balades, images et petits instants du quotidien. Porto, souvent.',
     location: 'Porto, Portugal',
     settings: { username: 'camille.martin', onboarding_completed: true },
@@ -24,8 +24,8 @@ export function createDemoServer() {
     id: '10000000-0000-4000-8000-000000000002',
     firstName: 'Claire',
     lastName: 'Martin',
-    email: 'claire@brainet.local',
-    password: 'BrainetDemo2026!',
+    email: 'claire@yann.local',
+    password: 'YannDemo2026!',
     bio: 'Photographie et voyages',
     settings: { username: 'claire.photo', onboarding_completed: true },
   };
@@ -39,7 +39,7 @@ export function createDemoServer() {
   function issueToken(user, req) {
     const token = randomUUID();
     tokens.set(token, user.id);
-    sessions.set(token, { id: randomUUID(), device: req.headers['user-agent'] || 'Application Brainet', created_at: now(), last_seen_at: now() });
+    sessions.set(token, { id: randomUUID(), device: req.headers['user-agent'] || 'Application Yann', created_at: now(), last_seen_at: now() });
     return token;
   }
   const groups = [
@@ -71,7 +71,7 @@ export function createDemoServer() {
       author_id: me.id,
       author_type: 'student',
       content:
-        'Bienvenue dans cet aperçu local de Brainet. Quel sera votre prochain projet créatif ?',
+        'Bienvenue dans cet aperçu local de Yann. Quel sera votre prochain projet créatif ?',
       media_type: 'text',
       media_url: null,
       created_at: now(),
@@ -109,7 +109,7 @@ export function createDemoServer() {
     {
       id: randomUUID(),
       student_id: me.id,
-      title: 'Bienvenue sur Brainet',
+      title: 'Bienvenue sur Yann',
       message: 'Cet aperçu utilise uniquement des données de démonstration.',
       read: false,
       created_at: now(),
@@ -820,6 +820,6 @@ export function createDemoServer() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.DEMO_PORT || 18080);
   createDemoServer().listen(port, '127.0.0.1', () =>
-    console.log(`Aperçu isolé sur http://127.0.0.1:${port} — demo@brainet.local / BrainetDemo2026!`)
+    console.log(`Aperçu isolé sur http://127.0.0.1:${port} — demo@yann.local / YannDemo2026!`)
   );
 }

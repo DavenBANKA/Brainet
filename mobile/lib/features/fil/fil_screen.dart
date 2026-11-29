@@ -1,6 +1,6 @@
 // Figma 03A — 13 Fil d'actualité : fil, chargement, vide, erreur, création
 // ouverte, publication enregistrée, informations ouvertes, republier,
-// publication republiée, J'aime actif (sombre et clair) ; 14 Menu Brainet.
+// publication republiée, J'aime actif (sombre et clair) ; 14 Menu Yann.
 import 'dart:async';
 import 'dart:convert';
 
@@ -20,7 +20,7 @@ import 'visionneuse.dart';
 
 enum EtatFil { charge, chargement, vide, erreur }
 
-enum SuperpositionFil { aucune, creation, menuBrainet, informations, republier, options }
+enum SuperpositionFil { aucune, creation, menuYann, informations, republier, options }
 
 enum ToastFil { aucun, enregistree, republiee }
 
@@ -339,7 +339,7 @@ class FilScreenState extends State<FilScreen> {
 
   Future<void> copierLien(int i) async {
     fermer();
-    await Clipboard.setData(ClipboardData(text: '$siteBrainetFil/publication/${publications[i].id}'));
+    await Clipboard.setData(ClipboardData(text: '$siteYannFil/publication/${publications[i].id}'));
   }
 
   void masquer(int i) {
@@ -349,7 +349,7 @@ class FilScreenState extends State<FilScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final nav = widget.navigation;
     final List<Widget> contenu = switch (etat) {
       EtatFil.chargement => const [SqueletteFil()],
@@ -358,7 +358,7 @@ class FilScreenState extends State<FilScreen> {
             height: 450,
             child: Center(
               child: EtatContenu(
-                icone: BrainetIcons.personnes,
+                icone: YannIcons.personnes,
                 titre: 'Votre fil prend vie ici',
                 texte: 'Suivez des personnes qui vous inspirent pour découvrir leurs publications.',
               ),
@@ -376,7 +376,7 @@ class FilScreenState extends State<FilScreen> {
             height: 450,
             child: Center(
               child: EtatContenu(
-                icone: BrainetIcons.wifiCoupe,
+                icone: YannIcons.wifiCoupe,
                 titre: 'Le fil n’a pas pu être chargé',
                 alerte: 'Vérifiez votre connexion et réessayez.',
                 action: 'Réessayer',
@@ -420,7 +420,7 @@ class FilScreenState extends State<FilScreen> {
               SizedBox(height: MediaQuery.paddingOf(context).top),
               EnTeteFil(
                 onCreer: () => setState(() => superposition = superposition == SuperpositionFil.creation ? SuperpositionFil.aucune : SuperpositionFil.creation),
-                onBrainet: () => setState(() => superposition = superposition == SuperpositionFil.menuBrainet ? SuperpositionFil.aucune : SuperpositionFil.menuBrainet),
+                onYann: () => setState(() => superposition = superposition == SuperpositionFil.menuYann ? SuperpositionFil.aucune : SuperpositionFil.menuYann),
                 onNotifications: nav.notifications,
                 onParametres: nav.parametres,
                 onInformations: () => setState(() => superposition = SuperpositionFil.informations),
@@ -462,9 +462,9 @@ class FilScreenState extends State<FilScreen> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          BrainetIcon(BrainetIcons.flecheHaut, taille: 16, couleur: c.actionTexte),
+                          YannIcon(YannIcons.flecheHaut, taille: 16, couleur: c.actionTexte),
                           const SizedBox(width: 6),
-                          Text(_nouvelles > 1 ? '$_nouvelles nouvelles publications' : 'Nouvelle publication', style: BrainetText.semi13.copyWith(color: c.actionTexte)),
+                          Text(_nouvelles > 1 ? '$_nouvelles nouvelles publications' : 'Nouvelle publication', style: YannText.semi13.copyWith(color: c.actionTexte)),
                         ]),
                       ),
                     ),
@@ -478,13 +478,13 @@ class FilScreenState extends State<FilScreen> {
               left: 16,
               top: MediaQuery.paddingOf(context).top + 56,
               child: MenuFlottant(largeur: 210, elements: [
-                ElementMenu('Publication', icone: BrainetIcons.image, onTap: () => _creer('publication')),
-                ElementMenu('Moment', icone: BrainetIcons.cerclePlus, onTap: () => _creer('moment')),
-                ElementMenu('Reel', icone: BrainetIcons.clap, onTap: () => _creer('reel')),
-                ElementMenu('Combiné', icone: BrainetIcons.calques, onTap: () => _creer('combine')),
+                ElementMenu('Publication', icone: YannIcons.image, onTap: () => _creer('publication')),
+                ElementMenu('Moment', icone: YannIcons.cerclePlus, onTap: () => _creer('moment')),
+                ElementMenu('Reel', icone: YannIcons.clap, onTap: () => _creer('reel')),
+                ElementMenu('Combiné', icone: YannIcons.calques, onTap: () => _creer('combine')),
               ]),
             ),
-          if (superposition == SuperpositionFil.menuBrainet)
+          if (superposition == SuperpositionFil.menuYann)
             Positioned(
               left: 0,
               right: 0,
@@ -492,7 +492,7 @@ class FilScreenState extends State<FilScreen> {
               child: Center(
                 child: MenuFlottant(largeur: 244, retraitTexte: 8, elements: [
                   ElementMenu('Favoris', picto: picFavori, onTap: () => _aller(nav.favoris)),
-                  ElementMenu('S’abonner au badge', icone: BrainetIcons.badgeCoche, onTap: () => _aller(nav.badge)),
+                  ElementMenu('S’abonner au badge', icone: YannIcons.badgeCoche, onTap: () => _aller(nav.badge)),
                 ]),
               ),
             ),
@@ -502,10 +502,10 @@ class FilScreenState extends State<FilScreen> {
               right: 16,
               top: MediaQuery.paddingOf(context).top + 56,
               child: Panneau(enfants: [
-                EnTetePanneau('À propos de Brainet', onFermer: fermer),
+                EnTetePanneau('À propos de Yann', onFermer: fermer),
                 Text(
-                  'Brainet vous rapproche. Partagez vos publications, Moments, Reels et Combinés, et créez des connexions autour de ce qui vous inspire.',
-                  style: BrainetText.regular13.copyWith(color: c.texteSecondaire),
+                  'Yann vous rapproche. Partagez vos publications, Moments, Reels et Combinés, et créez des connexions autour de ce qui vous inspire.',
+                  style: YannText.regular13.copyWith(color: c.texteSecondaire),
                 ),
                 Column(children: [
                   LienUtile('Aide', onTap: () => _aller(nav.aide)),
@@ -521,7 +521,7 @@ class FilScreenState extends State<FilScreen> {
               top: MediaQuery.paddingOf(context).top + 280,
               child: Panneau(enfants: [
                 EnTetePanneau('Republier', onFermer: fermer),
-                Text('Partagez cette publication avec vos abonnés.', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                Text('Partagez cette publication avec vos abonnés.', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
                 BoutonPlein('Republier', onTap: republier),
                 BoutonPlein('Annuler', secondaire: true, onTap: fermer),
               ]),
@@ -585,7 +585,7 @@ List<Map<String, dynamic>> lignes(dynamic r) {
 }
 
 /// Site public (liens de partage).
-const siteBrainetFil = String.fromEnvironment('BRAINET_SITE_URL', defaultValue: 'https://yann.horyzonshq.tech');
+const siteYannFil = String.fromEnvironment('YANN_SITE_URL', defaultValue: 'https://yann.horyzonshq.tech');
 
 const _mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
@@ -643,7 +643,7 @@ PublicationVue? publicationDepuisApi(Map<String, dynamic> p, String Function(Str
   }
   final a = p['author'] is Map ? Map<String, dynamic>.from(p['author']) : <String, dynamic>{};
   final nom = '${a['displayName'] ?? a['name'] ?? [a['first_name'], a['last_name']].where((e) => e != null && '$e'.isNotEmpty).join(' ')}'.trim();
-  final affiche = nom.isEmpty ? 'Membre Brainet' : nom;
+  final affiche = nom.isEmpty ? 'Membre Yann' : nom;
   final cree = DateTime.tryParse('${p['created_at'] ?? ''}')?.toLocal() ?? DateTime.now();
   final type = '${p['media_type'] ?? ''}'.toLowerCase();
   final urls = _medias(p);

@@ -16,7 +16,7 @@ class FavoriDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget t(String s, {bool principal = false}) => texteParametre(context, s, secondaire: !principal);
     PageParametre page(List<Widget> corps) => PageParametre(titre: 'Publication', corps: corps);
     Widget media() => SizedBox(
@@ -57,7 +57,7 @@ class FavoriDetailScreen extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Text(
                           'claire.photo Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Des pavés, des façades et le temps de regarder. Une ville qui se découvre à pied, sans itinéraire précis.',
-                          style: BrainetText.intro16.copyWith(color: c.texte, fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]),
+                          style: YannText.intro16.copyWith(color: c.texte, fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]),
                         ),
                       ),
                     ]),
@@ -72,7 +72,7 @@ class FavoriDetailScreen extends StatelessWidget {
               ),
             ),
           ),
-          const LigneParametre('Favori actif', icone: BrainetIcons.favoriCoche, precision: 'Enregistré'),
+          const LigneParametre('Favori actif', icone: YannIcons.favoriCoche, precision: 'Enregistré'),
           const LigneParametre('Options …'),
         ]);
       case VueFavoriDetail.partieCombine:

@@ -69,7 +69,7 @@ async function openSession(req, admin, remember) {
 async function sendCode(admin, code) {
   return sendMail({
     to: admin.email,
-    subject: 'Votre code de sécurité Brainet Admin',
+    subject: 'Votre code de sécurité Yann Admin',
     text: `Votre code de sécurité : ${code}\n\nIl expire dans 10 minutes. Si vous n’êtes pas à l’origine de cette connexion, contactez un responsable.`,
   });
 }
@@ -189,7 +189,7 @@ export function createAdminAuthRouter() {
       await store.createReset({ admin_id: admin.id, token_hash: sha256(token), expires_at: new Date(Date.now() + RESET_TTL_MS).toISOString() });
       const sent = await sendMail({
         to: admin.email,
-        subject: 'Réinitialisation de votre mot de passe Brainet Admin',
+        subject: 'Réinitialisation de votre mot de passe Yann Admin',
         text: `Pour choisir un nouveau mot de passe, ouvrez ce lien sécurisé (valable 30 minutes) :\n${consoleUrl()}/mot-de-passe?jeton=${token}\n\nSi vous n’êtes pas à l’origine de cette demande, ignorez ce message.`,
       });
       if (!sent) return reply(res, 503, 'MAIL_UNAVAILABLE', 'Le lien n’a pas pu être envoyé. Réessayez.');

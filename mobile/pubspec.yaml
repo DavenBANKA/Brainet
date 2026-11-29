@@ -1,5 +1,5 @@
-name: brainet_app
-description: "Application mobile du réseau social Brainet."
+name: yann_app
+description: "Application mobile du réseau social Yann."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -83,7 +83,7 @@ flutter:
     - assets/Emblème abstrait noir sur fond transparent.png
     - assets/Logo abstrait blanc sur fond transparent.png
   # Inter 4 variable (axes wght et opsz) : la graisse est appliquée par
-  # FontVariation dans BrainetText (lib/ui/tokens.dart).
+  # FontVariation dans YannText (lib/ui/tokens.dart).
   fonts:
     - family: Inter
       fonts:

@@ -1,6 +1,6 @@
 # Retours Gestion / Permissions et Paramètres
 
-Référence visuelle : [Brainet Administration design](https://www.figma.com/design/qUE606Pz6GmpT4tIqMncUD/Brainet-Administration-design?node-id=2-2). Le fichier est verrouillé en lecture. La couverture confirme le thème déjà en place : fond sombre, texte blanc, interface tablette en français. Les couleurs du design system ne sont pas remplacées.
+Référence visuelle : [Yann Administration design](https://www.figma.com/design/qUE606Pz6GmpT4tIqMncUD/Yann-Administration-design?node-id=2-2). Le fichier est verrouillé en lecture. La couverture confirme le thème déjà en place : fond sombre, texte blanc, interface tablette en français. Les couleurs du design system ne sont pas remplacées.
 
 Le retour de revue porte d’abord sur les icônes et leur espacement, puis sur les dix points de la page Gestion / Permissions et de la page Paramètres.
 
@@ -18,7 +18,7 @@ Le retour de revue porte d’abord sur les icônes et leur espacement, puis sur 
 - La langue se choisit entre français et anglais. Le choix traduit la navigation, la gestion, les accès, les paramètres et le profil.
 - La densité confortable ou compacte s’applique aux rangées de gestion.
 - L’enregistrement envoie toujours `language`, `reducedMotion` et `dataDensity` à `PATCH /api/admin/settings/preferences`.
-- `admin@brainet.com` et le code `super_admin` ne sont plus affichés comme identité de démonstration. Un rôle réel reste affiché par son libellé.
+- `admin@yann.com` et le code `super_admin` ne sont plus affichés comme identité de démonstration. Un rôle réel reste affiché par son libellé.
 
 ## À ne pas refaire
 

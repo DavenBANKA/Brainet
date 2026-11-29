@@ -2,7 +2,7 @@
  * Connexion par Firebase Authentication — tous fournisseurs :
  * Google, Apple, Microsoft, Facebook, GitHub, e-mail + mot de passe (Firebase).
  *
- *   POST /api/auth/firebase   { idToken, firstName?, lastName? }  → JWT Brainet
+ *   POST /api/auth/firebase   { idToken, firstName?, lastName? }  → JWT Yann
  *   POST /api/auth/google     (alias historique)
  *
  * Règles :
@@ -13,7 +13,7 @@
  * Un compte « e-mail + mot de passe » Firebase doit avoir vérifié son adresse.
  *
  * Moyens de connexion du membre : GET/POST/DELETE /api/me/identities.
- * Vérification d'e-mail des comptes à mot de passe Brainet :
+ * Vérification d'e-mail des comptes à mot de passe Yann :
  *   POST /api/auth/email/verify/send (connecté) · POST /api/auth/email/verify { token }
  */
 import { publish } from '../../platform/realtime.js';
@@ -136,7 +136,7 @@ authRouter.post(['/firebase', '/google'], handler(async (req, res) => {
   return body;
 }));
 
-// --- Vérification d'e-mail (comptes à mot de passe Brainet) -------------------------
+// --- Vérification d'e-mail (comptes à mot de passe Yann) -------------------------
 /** Envoie un lien de vérification (24 h) à l'adresse actuelle du membre. */
 export async function sendVerificationEmail(student) {
   const token = crypto.randomBytes(32).toString('base64url');
@@ -174,7 +174,7 @@ async function identitiesOf(member) {
   const list = rows.map((r) => ({ provider: r.provider, label: providerLabel(r.provider), email: r.email, linkedAt: r.created_at, lastUsedAt: r.last_used_at }));
   const me = must(await db().from('students').select('password_hash').eq('id', member.id).single());
   const hasPassword = String(me?.password_hash || '').startsWith('$2');
-  if (hasPassword) list.unshift({ provider: 'brainet-password', label: 'Mot de passe Brainet', email: member.student.email, linkedAt: null, lastUsedAt: null });
+  if (hasPassword) list.unshift({ provider: 'brainet-password', label: 'Mot de passe Yann', email: member.student.email, linkedAt: null, lastUsedAt: null });
   return list;
 }
 
@@ -188,7 +188,7 @@ meIdentityRouter.post('/', handler(async (req) => {
   if (!decoded?.uid) throw httpError(401, 'Connexion invalide ou expirée.');
   const provider = decoded.firebase?.sign_in_provider || 'unknown';
   const taken = must(await db().from('member_identities').select('member_id').eq('provider', provider).eq('provider_uid', decoded.uid).maybeSingle());
-  if (taken && taken.member_id !== req.member.id) throw httpError(409, 'Ce compte est déjà relié à un autre profil Brainet.', 'IDENTITY_TAKEN');
+  if (taken && taken.member_id !== req.member.id) throw httpError(409, 'Ce compte est déjà relié à un autre profil Yann.', 'IDENTITY_TAKEN');
   await linkIdentity(req.member.id, provider, decoded.uid, decoded.email ? String(decoded.email).toLowerCase() : null);
   if (!taken) emails.providerLinked({ to: req.member.student.email, firstName: req.member.student.first_name, provider: providerLabel(provider) }).catch(() => {});
   return identitiesOf(req.member);

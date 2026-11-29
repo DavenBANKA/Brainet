@@ -70,7 +70,7 @@ class _ContenusProfilState extends State<ContenusProfil> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final p = widget.profil;
     return ColoredBox(
       color: c.fond,
@@ -90,17 +90,17 @@ class _ContenusProfilState extends State<ContenusProfil> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                 child: Row(children: [
-                  AvatarBrainet(taille: 40, image: p.avatar, initiales: p.initiales, styleInitiales: BrainetText.medium13),
+                  AvatarYann(taille: 40, image: p.avatar, initiales: p.initiales, styleInitiales: YannText.medium13),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi15.copyWith(color: c.texte)),
+                      Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi15.copyWith(color: c.texte)),
                       const SizedBox(height: 4),
                       Text(
                         '${p.publications} publication${p.publications > 1 ? 's' : ''} · ${p.abonnes} abonné${p.abonnes > 1 ? 's' : ''}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: BrainetText.regular13.copyWith(color: c.texteSecondaire),
+                        style: YannText.regular13.copyWith(color: c.texteSecondaire),
                       ),
                     ]),
                   ),
@@ -122,7 +122,7 @@ class _ContenusProfilState extends State<ContenusProfil> {
     );
   }
 
-  List<Widget> _contenu(BrainetColors c) {
+  List<Widget> _contenu(YannColors c) {
     final membre = widget.membre;
     switch (widget.etat) {
       case EtatContenus.chargement:
@@ -181,7 +181,7 @@ class _ContenusProfilState extends State<ContenusProfil> {
           _GrilleEpinglee(tuiles: widget.tuiles, epingle: widget.epingle),
           if (widget.etat == EtatContenus.pagination) ...[
             const SizedBox(height: 4),
-            Semantics(liveRegion: true, child: Text('Chargement des contenus suivants…', style: BrainetText.meta12.copyWith(color: c.texteSecondaire))),
+            Semantics(liveRegion: true, child: Text('Chargement des contenus suivants…', style: YannText.meta12.copyWith(color: c.texteSecondaire))),
           ],
         ],
       OngletProfil.identifications => [GrilleProfil(tuiles: widget.identifications)],
@@ -218,8 +218,8 @@ class _GrilleEpinglee extends StatelessWidget {
             child: Container(
               width: 116,
               height: 24,
-              color: BrainetColors.mediaNoir,
-              child: Text('Épinglé', style: BrainetText.onglet11.copyWith(height: 17 / 11, color: BrainetColors.mediaBlanc)),
+              color: YannColors.mediaNoir,
+              child: Text('Épinglé', style: YannText.onglet11.copyWith(height: 17 / 11, color: YannColors.mediaBlanc)),
             ),
           ),
     ]);
@@ -233,7 +233,7 @@ class GrilleReels extends StatelessWidget {
   final ValueChanged<ReelTuileVue>? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final rangees = <List<ReelTuileVue>>[for (var i = 0; i < reels.length; i += 3) reels.sublist(i, i + 3 > reels.length ? reels.length : i + 3)];
     return Column(children: [
       for (var r = 0; r < rangees.length; r++) ...[
@@ -262,7 +262,7 @@ class GrilleReels extends StatelessWidget {
                             width: 127,
                             height: 32,
                             color: c.fond,
-                            child: Text('▷ ${rangees[r][i].vues}', style: BrainetText.meta12.copyWith(color: c.texte)),
+                            child: Text('▷ ${rangees[r][i].vues}', style: YannText.meta12.copyWith(color: c.texte)),
                           ),
                          ),
                         ),
@@ -283,7 +283,7 @@ class CarteCombine extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       label: 'Combiné ${k.titre}, ${k.parties} parties',
@@ -296,9 +296,9 @@ class CarteCombine extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Container(height: 76, decoration: BoxDecoration(color: c.bordure, image: k.couverture == null ? null : DecorationImage(image: k.couverture!, fit: BoxFit.cover))),
           const SizedBox(height: 8),
-          Text(k.titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi15.copyWith(height: 21 / 15, color: c.texte)),
+          Text(k.titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi15.copyWith(height: 21 / 15, color: c.texte)),
           const SizedBox(height: 8),
-          Text('Combiné · ${k.parties} parties', style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
+          Text('Combiné · ${k.parties} parties', style: YannText.meta12.copyWith(color: c.texteSecondaire)),
         ]),
        ),
       ),

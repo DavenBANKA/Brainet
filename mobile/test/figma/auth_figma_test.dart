@@ -3,12 +3,12 @@
 // par tool/figma_diff.py. Les captures sont écrites dans test/figma/goldens/02.
 import 'dart:convert';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/auth.dart';
-import 'package:brainet_app/features/auth/auth_ui.dart';
-import 'package:brainet_app/ui/icons.dart';
-import 'package:brainet_app/ui/theme.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/auth.dart';
+import 'package:yann_app/features/auth/auth_ui.dart';
+import 'package:yann_app/ui/icons.dart';
+import 'package:yann_app/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +37,7 @@ Widget cadre(Session session, Widget ecran) => SessionScope(
       session: session,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: brainetTheme(Brightness.dark),
+        theme: yannTheme(Brightness.dark),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             padding: const EdgeInsets.only(top: 44, bottom: 34),
@@ -46,7 +46,7 @@ Widget cadre(Session session, Widget ecran) => SessionScope(
           child: Stack(
             children: [
               child!,
-              const Positioned(left: 0, top: 0, child: IgnorePointer(child: BrainetPicto(barreSystemeFigma))),
+              const Positioned(left: 0, top: 0, child: IgnorePointer(child: YannPicto(barreSystemeFigma))),
               Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _IndicateurAccueil()))),
             ],
           ),
@@ -72,7 +72,7 @@ final Map<String, Widget Function()> etats = {
   '6-682': () => const BienvenueScreen(),
   '6-706': () => const ConnexionScreen(),
   '6-755': () => const InscriptionScreen(),
-  '6-811': () => const ProfilEtapeScreen(email: _email, motDePasse: 'Brainet2026!'),
+  '6-811': () => const ProfilEtapeScreen(email: _email, motDePasse: 'Yann2026!'),
   '12-6513': () => const ConditionsScreen(),
   '12-6559': () => const ConditionsScreen(accepte: true),
   '12-6606': () => const PseudoScreen(),
@@ -105,11 +105,11 @@ final Map<String, Widget Function()> etats = {
   '12-7432': () => const NouveauMotDePasseScreen(
         etat: EtatNouveauMotDePasse.saisie,
         motDePasse: 'brain',
-        confirmation: 'Brainet2026!',
+        confirmation: 'Yann2026!',
         erreurCriteres: true,
       ),
-  '12-7481': () => const NouveauMotDePasseScreen(etat: EtatNouveauMotDePasse.saisie, motDePasse: 'Brainet2026!', confirmation: 'Brainet2026?'),
-  '12-7530': () => const NouveauMotDePasseScreen(etat: EtatNouveauMotDePasse.enregistrement, motDePasse: 'Brainet2026!', confirmation: 'Brainet2026!'),
+  '12-7481': () => const NouveauMotDePasseScreen(etat: EtatNouveauMotDePasse.saisie, motDePasse: 'Yann2026!', confirmation: 'Yann2026?'),
+  '12-7530': () => const NouveauMotDePasseScreen(etat: EtatNouveauMotDePasse.enregistrement, motDePasse: 'Yann2026!', confirmation: 'Yann2026!'),
   '12-7573': () => const NouveauMotDePasseScreen(etat: EtatNouveauMotDePasse.termine),
   '12-7597': () => const NouveauMotDePasseScreen(etat: EtatNouveauMotDePasse.indisponible),
 };
@@ -130,13 +130,13 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final session = Session(
-        BrainetApi(client: MockClient((r) async => http.Response(jsonEncode({}), 200))),
+        YannApi(client: MockClient((r) async => http.Response(jsonEncode({}), 200))),
         tokenStore: _Jetons(),
       )..loading = false;
       await tester.pumpWidget(RepaintBoundary(key: const ValueKey('ecran'), child: cadre(session, e.value())));
       await tester.runAsync(() async {
         final context = tester.element(find.byType(Scaffold).first);
-        await precacheImage(const AssetImage(brainetSymbole), context);
+        await precacheImage(const AssetImage(yannSymbole), context);
       });
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));

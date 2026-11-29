@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Test de fumée de l'API Brainet déployée (base vide).
+ * Test de fumée de l'API Yann déployée (base vide).
  * Usage : node infra/smoke-test.mjs https://api.horyzonshq.tech [email-admin mot-de-passe-admin]
  * Crée deux comptes de test (smoke.*@exemple.test) puis parcourt les fonctions principales.
  */
@@ -50,7 +50,7 @@ await step('/api/me', async () => expect(await call(a.token, 'GET', '/api/me'), 
 await step('paramètres', async () => expect(await call(a.token, 'PATCH', '/api/me/settings', { theme: 'dark', notifications: { mentions: false } }), 200).theme);
 await step('profil', async () => expect(await call(a.token, 'PATCH', '/api/me/profile', { username: `smoke_${tag}`, bio: 'Test' }), 200).username);
 await step('publication', async () => {
-  const r = expect(await call(a.token, 'POST', '/api/social/posts', { authorId: a.id, authorType: 'student', content: `Bonjour Brainet ${tag}`, mediaType: 'text' }), 201);
+  const r = expect(await call(a.token, 'POST', '/api/social/posts', { authorId: a.id, authorType: 'student', content: `Bonjour Yann ${tag}`, mediaType: 'text' }), 201);
   postId = r.id;
   return postId;
 });

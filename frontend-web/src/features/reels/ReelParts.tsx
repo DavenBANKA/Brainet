@@ -28,7 +28,7 @@ type ActionProps = {
   expanded?: boolean
 }
 
-/** « Brainet Reels / Action » 104 × 68. */
+/** « Yann Reels / Action » 104 × 68. */
 export function ReelAction({ label, icon, count, pressed, onClick, ariaLabel, hasPopup, hasDialog, expanded }: ActionProps) {
   const Glyph = icon === 'menu' ? null : icon
   return (
@@ -60,7 +60,7 @@ type ButtonProps = {
   ariaLabel?: string
 }
 
-/** « Brainet Reels / Bouton » 44 px : icône à 12 px, libellé 12/18 moyen à 42 px. */
+/** « Yann Reels / Bouton » 44 px : icône à 12 px, libellé 12/18 moyen à 42 px. */
 export function ReelButton({ icon, children, className, onClick, pressed, ariaLabel }: ButtonProps) {
   return (
     // Bouton à icône : l’icône seule est affichée, le libellé reste lu par les lecteurs d’écran et en info-bulle.

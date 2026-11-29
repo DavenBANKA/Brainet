@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Génère les entrées Dart `BrainetIcons` (lib/ui/icons.dart) depuis lucide-static.
+"""Génère les entrées Dart `YannIcons` (lib/ui/icons.dart) depuis lucide-static.
 
   mkdir -p /tmp/luc && cd /tmp/luc && npm pack lucide-static && tar xzf lucide-static-*.tgz
   python3 tool/figma/generer_icones.py /tmp/luc/package/icons arrow-left:retour eye:oeil …
 
 Chaque argument = <nom du cadre dans Figma>:<nom Dart>. Colle la sortie dans la
-classe BrainetIcons. Les cercles/rectangles/lignes sont convertis en chemins.
+classe YannIcons. Les cercles/rectangles/lignes sont convertis en chemins.
 """
 import re, sys
 
@@ -31,4 +31,4 @@ for arg in sys.argv[2:]:
         elif t == 'rect': ds.append(rect(at['x'], at['y'], at['width'], at['height'], at.get('rx', 0)))
         elif t == 'line': ds.append(f"M{at['x1']} {at['y1']}L{at['x2']} {at['y2']}")
         elif t == 'polyline': ds.append('M' + ' L'.join(at['points'].split()))
-    print(f"  /// lucide « {fichier} »\n  static const {nom} = BrainetIconData([\n" + ''.join(f"    '{d}',\n" for d in ds) + "  ]);")
+    print(f"  /// lucide « {fichier} »\n  static const {nom} = YannIconData([\n" + ''.join(f"    '{d}',\n" for d in ds) + "  ]);")

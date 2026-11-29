@@ -1,4 +1,4 @@
-/* ───────── Fil d’actualité — composants « Brainet Social » ───────── */
+/* ───────── Fil d’actualité — composants « Yann Social » ───────── */
 
 /* En-tête du fil : h 88, logo 72 × 54 centré, chevron 16 à x 68 (rogné par le cadre, comme dans le Figma). */
 .bn-feed-header {
@@ -799,7 +799,7 @@
   cursor: pointer;
 }
 
-/* « Brainet Social / Lecteur vidéo » (immersif : toujours blanc sur noir) */
+/* « Yann Social / Lecteur vidéo » (immersif : toujours blanc sur noir) */
 .bn-video {
   display: flex;
   flex-direction: column;

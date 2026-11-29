@@ -1,4 +1,4 @@
-# Brainet — état au 23 octobre 2026
+# Yann — état au 23 octobre 2026
 
 L’application Flutter est maintenant présente dans `mobile/`. Le paiement reste explicitement en attente. Le backend de l’équipe n’a pas été déployé ni connecté à une base distante pendant ce travail. L’aperçu et l’APK configurés avec `demo.json` utilisent un serveur local en mémoire, distinct du vrai backend Node.
 
@@ -10,7 +10,7 @@ L’application Flutter est maintenant présente dans `mobile/`. Le paiement res
 - Hashtags recherchés dans les contenus accessibles, création et historique local ; assistance par catégorie et lecture de l’historique privé des tickets ; parrainage raccordé aux routes existantes.
 - Contrôles serveur renforcés : identité canonique/Firebase, accès aux contenus privés, permissions des fichiers de groupes, sessions révoquées, préférences de notifications et opérations SQL atomiques.
 - Notifications Android/iOS raccordées au serveur : permission explicite, renouvellement, changement de compte, suppression à la déconnexion, filtrage des sessions et ouverture de la destination. Configuration Firebase/APNs réelle encore nécessaire.
-- Logo Brainet pour les icônes Android/iOS/PWA et favicon. Bandeau « DÉMO LOCALE » retiré à la demande de l’utilisateur. Cette modification est visuelle, les données restent celles de la configuration choisie.
+- Logo Yann pour les icônes Android/iOS/PWA et favicon. Bandeau « DÉMO LOCALE » retiré à la demande de l’utilisateur. Cette modification est visuelle, les données restent celles de la configuration choisie.
 
 ## Vérifications constatées
 

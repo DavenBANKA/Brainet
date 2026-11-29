@@ -1,4 +1,4 @@
-# Brainet — dépôt multi-branches
+# Yann — dépôt multi-branches
 
 Sur cette branche (`Daven-mobile`), le travail porte sur l'application mobile Flutter.
 Avant toute action, lire dans cet ordre :

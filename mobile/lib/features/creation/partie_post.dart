@@ -9,29 +9,29 @@ import 'combine.dart';
 /// Option à chevron ou à icône, filet bas. [compacte] : version de la vue 01
 /// (57 de haut, libellé et précision séparés de 4).
 class OptionPartie extends StatelessWidget {
-  const OptionPartie(this.libelle, {super.key, this.precision, this.icone = BrainetIcons.chevronDroite, this.compacte = false, this.danger = false, this.onTap});
+  const OptionPartie(this.libelle, {super.key, this.precision, this.icone = YannIcons.chevronDroite, this.compacte = false, this.danger = false, this.onTap});
   /// Action destructrice (« Signaler ») en couleur d'erreur.
   final bool danger;
   final String libelle;
   final String? precision;
-  final BrainetIconData icone;
+  final YannIconData icone;
   final bool compacte;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final titre = BrainetText.semi15.copyWith(color: danger ? c.erreur : c.texte);
+    final c = YannColors.of(context);
+    final titre = YannText.semi15.copyWith(color: danger ? c.erreur : c.texte);
     final Widget texte = switch ((precision, compacte)) {
       (null, _) => Text(libelle, maxLines: 1, style: titre),
       (final p?, true) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(libelle, maxLines: 1, style: titre),
           const SizedBox(height: 4),
-          Text(p, maxLines: 1, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+          Text(p, maxLines: 1, style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
         ]),
       (final p?, false) => Text.rich(
           TextSpan(children: [
             TextSpan(text: libelle, style: titre),
-            TextSpan(text: '\n$p', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+            TextSpan(text: '\n$p', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
           ]),
           maxLines: 2,
         ),
@@ -54,7 +54,7 @@ class OptionPartie extends StatelessWidget {
                   : Align(alignment: Alignment.topLeft, child: Padding(padding: EdgeInsets.only(top: compacte ? 8 : 12), child: texte)),
             ),
             const SizedBox(width: 12),
-            BrainetIcon(icone, taille: 22, couleur: icone == BrainetIcons.chevronDroite ? c.texteSecondaire : c.texte),
+            YannIcon(icone, taille: 22, couleur: icone == YannIcons.chevronDroite ? c.texteSecondaire : c.texte),
           ]),
         ),
       ),
@@ -74,10 +74,10 @@ class ChampPartie extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final style = BrainetText.regular15.copyWith(color: c.texte);
+    final c = YannColors.of(context);
+    final style = YannText.regular15.copyWith(color: c.texte);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SizedBox(height: 16, child: Text(libelle, style: BrainetText.medium13.copyWith(color: c.texte))),
+      SizedBox(height: 16, child: Text(libelle, style: YannText.medium13.copyWith(color: c.texte))),
       const SizedBox(height: 8),
       Container(
         height: hauteur,
@@ -111,7 +111,7 @@ class ApercuPartie extends StatelessWidget {
         child: SizedBox(
           height: hauteur,
           child: Stack(fit: StackFit.expand, children: [
-            if (image != null) Image(image: image!, fit: BoxFit.cover) else ColoredBox(color: BrainetColors.of(context).surface),
+            if (image != null) Image(image: image!, fit: BoxFit.cover) else ColoredBox(color: YannColors.of(context).surface),
             if (indication != null)
               Positioned(
                 top: 12,
@@ -120,8 +120,8 @@ class ApercuPartie extends StatelessWidget {
                   height: 32,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: BrainetColors.mediaNoir, borderRadius: BorderRadius.circular(4)),
-                  child: Text(indication!, style: BrainetText.regular13.copyWith(color: BrainetColors.mediaBlanc)),
+                  decoration: BoxDecoration(color: YannColors.mediaNoir, borderRadius: BorderRadius.circular(4)),
+                  child: Text(indication!, style: YannText.regular13.copyWith(color: YannColors.mediaBlanc)),
                 ),
               ),
           ]),
@@ -135,20 +135,20 @@ class AvisPartie extends StatelessWidget {
   final String texte;
   final bool erreur;
   /// Icône (chargement par défaut ; alerte pour une erreur).
-  final BrainetIconData? icone;
+  final YannIconData? icone;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       padding: EdgeInsets.all(erreur ? 16 : 12),
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(erreur ? 12 : 8)),
       foregroundDecoration: erreur ? BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)) : null,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        BrainetIcon(icone ?? (erreur ? BrainetIcons.alerte : BrainetIcons.chargement), taille: 18, couleur: c.texte),
+        YannIcon(icone ?? (erreur ? YannIcons.alerte : YannIcons.chargement), taille: 18, couleur: c.texte),
         SizedBox(width: erreur ? 12 : 8),
         Expanded(
           child: Text(texte,
-              style: erreur ? BrainetText.regular13.copyWith(color: c.texteSecondaire) : BrainetText.regular13h189.copyWith(color: c.texte)),
+              style: erreur ? YannText.regular13.copyWith(color: c.texteSecondaire) : YannText.regular13h189.copyWith(color: c.texte)),
         ),
       ]),
     );
@@ -226,7 +226,7 @@ class _PartiePostScreenState extends State<PartiePostScreen> {
     super.dispose();
   }
 
-  Widget _medias(BrainetColors c, bool modif) => Column(children: [
+  Widget _medias(YannColors c, bool modif) => Column(children: [
         for (final (i, m) in widget.carrousel.indexed) ...[
           if (i > 0) const SizedBox(height: 12),
           SizedBox(
@@ -234,24 +234,24 @@ class _PartiePostScreenState extends State<PartiePostScreen> {
             child: Row(children: [
               ClipRRect(borderRadius: BorderRadius.circular(4), child: SizedBox(width: 64, height: 68, child: m.miniature == null ? null : Image(image: m.miniature!, fit: BoxFit.cover))),
               const SizedBox(width: 12),
-              Expanded(child: Text('Média ${i + 1} · ${m.nature}', style: BrainetText.semi13h189.copyWith(color: c.texte))),
+              Expanded(child: Text('Média ${i + 1} · ${m.nature}', style: YannText.semi13h189.copyWith(color: c.texte))),
               const SizedBox(width: 12),
               Semantics(
                 label: 'Réorganiser le média ${i + 1}',
-                child: SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.poignee, taille: 22, couleur: c.texte))),
+                child: SizedBox.square(dimension: 44, child: Center(child: YannIcon(YannIcons.poignee, taille: 22, couleur: c.texte))),
               ),
             ]),
           ),
           const SizedBox(height: 8),
           ChampPartie(libelle: 'Légende individuelle', controleur: individuelles[i], hauteur: 60),
-          if (modif) ...[const SizedBox(height: 8), const OptionPartie('Retirer ce média', icone: BrainetIcons.cercleMoins)],
+          if (modif) ...[const SizedBox(height: 8), const OptionPartie('Retirer ce média', icone: YannIcons.cercleMoins)],
         ],
       ]);
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final secondaire = YannText.regular13h189.copyWith(color: c.texteSecondaire);
     final p = widget.premiere;
     final modif = widget.modification != null;
     final n = legende.text.characters.length;
@@ -265,26 +265,26 @@ class _PartiePostScreenState extends State<PartiePostScreen> {
     };
     final sociales = [
       OptionPartie(p ? 'Mention et hashtags' : 'Mentions et hashtags', precision: widget.mentions, compacte: p),
-      OptionPartie('Localisation facultative', precision: widget.lieu, icone: BrainetIcons.repere, compacte: p),
+      OptionPartie('Localisation facultative', precision: widget.lieu, icone: YannIcons.repere, compacte: p),
       OptionPartie('Texte alternatif', precision: 'Décrire ce média', compacte: p),
     ];
     final List<Widget> options;
     if (p && modif) {
       options = [
-        const OptionPartie('Recadrer', precision: 'Original', icone: BrainetIcons.recadrer, compacte: true),
+        const OptionPartie('Recadrer', precision: 'Original', icone: YannIcons.recadrer, compacte: true),
         const OptionPartie('Ordre du carrousel', precision: 'Ruelle, façade, atelier · 3 médias', compacte: true),
-        const OptionPartie('Retirer un média', icone: BrainetIcons.cercleMoins, compacte: true),
+        const OptionPartie('Retirer un média', icone: YannIcons.cercleMoins, compacte: true),
         OptionPartie('Couverture vidéo', precision: widget.couverture ?? 'Image à 00:08', compacte: true),
         OptionPartie('Mentions, hashtags et localisation', precision: '${widget.mentions} · ${widget.lieu}', compacte: true),
       ];
     } else {
       options = [
-        if (modif && widget.nature == 'Photo') const OptionPartie('Recadrer', precision: 'Original', icone: BrainetIcons.recadrer),
+        if (modif && widget.nature == 'Photo') const OptionPartie('Recadrer', precision: 'Original', icone: YannIcons.recadrer),
         if (widget.couverture != null) OptionPartie('Couverture de la partie Post', precision: widget.couverture),
-        if (widget.nature == 'Vidéo' && !modif) const OptionPartie('Son', precision: 'Son original activé', icone: BrainetIcons.volume),
+        if (widget.nature == 'Vidéo' && !modif) const OptionPartie('Son', precision: 'Son original activé', icone: YannIcons.volume),
         if (widget.vignettes.isNotEmpty) ...[
-          const AvisPartie('Nouvelle couverture sélectionnée à 00:08. La vidéo est conservée.', icone: BrainetIcons.coche),
-          SizedBox(height: 22, child: Text('Couverture de la partie Post', style: BrainetText.semi15.copyWith(height: 1.45, color: c.texte))),
+          const AvisPartie('Nouvelle couverture sélectionnée à 00:08. La vidéo est conservée.', icone: YannIcons.coche),
+          SizedBox(height: 22, child: Text('Couverture de la partie Post', style: YannText.semi15.copyWith(height: 1.45, color: c.texte))),
           Row(children: [
             for (final (i, v) in widget.vignettes.indexed) ...[
               if (i > 0) const SizedBox(width: 8),
@@ -298,7 +298,7 @@ class _PartiePostScreenState extends State<PartiePostScreen> {
                     child: Image(image: v, fit: BoxFit.cover, width: double.infinity),
                   ),
                   const SizedBox(height: 4),
-                  Text('00:${(i * 8).toString().padLeft(2, '0')}', style: BrainetText.apercu12.copyWith(color: c.texteSecondaire)),
+                  Text('00:${(i * 8).toString().padLeft(2, '0')}', style: YannText.apercu12.copyWith(color: c.texteSecondaire)),
                 ]),
               ),
             ],
@@ -327,7 +327,7 @@ class _PartiePostScreenState extends State<PartiePostScreen> {
         focus: widget.clavier != null,
         onChanged: (_) => setState(() {}),
       ),
-      if (!(p && modif)) SizedBox(height: 17, child: Text('$n caractères', style: BrainetText.apercu12.copyWith(color: c.texteSecondaire))),
+      if (!(p && modif)) SizedBox(height: 17, child: Text('$n caractères', style: YannText.apercu12.copyWith(color: c.texteSecondaire))),
       ...options,
     ];
     final enregistrement = widget.etat == EtatPartie.enregistrement;
@@ -391,11 +391,11 @@ class _Tuile extends StatelessWidget {
                 width: 24,
                 height: 24,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(color: BrainetColors.mediaBlanc, shape: BoxShape.circle),
-                child: Text('$ordre', style: BrainetText.regular12.copyWith(color: BrainetColors.mediaNoir)),
+                decoration: const BoxDecoration(color: YannColors.mediaBlanc, shape: BoxShape.circle),
+                child: Text('$ordre', style: YannText.regular12.copyWith(color: YannColors.mediaNoir)),
               ),
             ),
-          if (duree != null) Positioned(left: 6, bottom: 6, child: Text(duree!, style: BrainetText.regular11.copyWith(color: BrainetColors.mediaBlanc))),
+          if (duree != null) Positioned(left: 6, bottom: 6, child: Text(duree!, style: YannText.regular11.copyWith(color: YannColors.mediaBlanc))),
         ]),
       );
 }
@@ -417,21 +417,21 @@ class ChoixMediaPartieScreen extends StatelessWidget {
   final VoidCallback? onSuivant, onAppareil;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final choisis = medias.where((m) => m.ordre != null).length;
     final corps = <Widget>[
       ApercuPartie(apercu, hauteur: 160),
       SizedBox(
         height: 44,
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('Récents⌄', style: BrainetText.semi15.copyWith(color: c.texte)),
-          Text('Simple', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
-          Text('✓ Multiple', style: BrainetText.regular13.copyWith(color: c.texte)),
+          Text('Récents⌄', style: YannText.semi15.copyWith(color: c.texte)),
+          Text('Simple', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
+          Text('✓ Multiple', style: YannText.regular13.copyWith(color: c.texte)),
         ]),
       ),
-      OptionPartie('Appareil photo', icone: BrainetIcons.appareilPhoto, onTap: onAppareil),
+      OptionPartie('Appareil photo', icone: YannIcons.appareilPhoto, onTap: onAppareil),
       Wrap(spacing: 2, runSpacing: 2, children: [for (final m in medias) _Tuile(m.image, ordre: m.ordre, duree: m.duree)]),
-      Text('$choisis médias sélectionnés pour cette partie', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+      Text('$choisis médias sélectionnés pour cette partie', style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
       if (limite) const AvisPartie('Limite de médias atteinte. Retirez un média pour en sélectionner un autre.', erreur: true),
     ];
     return SafeArea(
@@ -464,8 +464,8 @@ class _CadragePartieScreenState extends State<CadragePartieScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final secondaire = YannText.regular13h189.copyWith(color: c.texteSecondaire);
     final corps = <Widget>[
       Text('Ajuster sans modifier l’original', style: secondaire),
       Text('Pincez pour zoomer · Glissez pour repositionner', style: secondaire),
@@ -495,13 +495,13 @@ class _CadragePartieScreenState extends State<CadragePartieScreen> {
                 height: 44,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(color: f == format ? c.actionFond : c.surface, borderRadius: BorderRadius.circular(24)),
-                child: Center(widthFactor: 1, child: Text(f, style: BrainetText.regular13.copyWith(color: f == format ? c.actionTexte : c.texte))),
+                child: Center(widthFactor: 1, child: Text(f, style: YannText.regular13.copyWith(color: f == format ? c.actionTexte : c.texte))),
               ),
             ),
           ),
       ]),
-      OptionPartie('Rotation 90°', icone: BrainetIcons.rotation, onTap: () => setState(() => quarts = (quarts + 1) % 4)),
-      OptionPartie('Réinitialiser', icone: BrainetIcons.annuler, onTap: () => setState(() {
+      OptionPartie('Rotation 90°', icone: YannIcons.rotation, onTap: () => setState(() => quarts = (quarts + 1) % 4)),
+      OptionPartie('Réinitialiser', icone: YannIcons.annuler, onTap: () => setState(() {
             quarts = 0;
             format = formats.first;
           })),

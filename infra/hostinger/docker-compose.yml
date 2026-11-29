@@ -1,4 +1,4 @@
-# Brainet API (api.horyzonshq.tech). Voir infra/hostinger/README.md.
+# Yann API (api.horyzonshq.tech). Voir infra/hostinger/README.md.
 # Code cloné par « src » ; services sur images officielles ; scripts dans infra/hostinger/run.
 x-env: &env
   NODE_ENV: production
@@ -12,7 +12,7 @@ x-env: &env
   ADMIN_CONSOLE_URL: ${ADMIN_CONSOLE_URL:-https://control.horyzonshq.tech}
   ADMIN_MFA_REQUIRED: ${ADMIN_MFA_REQUIRED:-false}
   RESEND_API_KEY: ${RESEND_API_KEY:-}
-  MAIL_FROM: ${MAIL_FROM:-Brainet <noreply@horyzonshq.tech>}
+  MAIL_FROM: ${MAIL_FROM:-Yann <noreply@horyzonshq.tech>}
   MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
   SUPPORT_EMAIL: ${SUPPORT_EMAIL:-support@horyzonshq.tech}
   SECURITY_ALERT_EMAIL: ${SECURITY_ALERT_EMAIL:-}
@@ -34,7 +34,7 @@ x-env: &env
   PAYMENT_CHECKOUT_URL: ${PAYMENT_CHECKOUT_URL:-}
   PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
   ACCOUNT_DELETION_GRACE_DAYS: ${ACCOUNT_DELETION_GRACE_DAYS:-30}
-  ADMIN_BOOTSTRAP_NAME: ${ADMIN_BOOTSTRAP_NAME:-Administrateur Brainet}
+  ADMIN_BOOTSTRAP_NAME: ${ADMIN_BOOTSTRAP_NAME:-Administrateur Yann}
   ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@horyzonshq.tech}
   ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
 
@@ -54,7 +54,7 @@ services:
       - -c
       - |
         set -e; rm -rf /src/new /src/old
-        git clone -q --depth 1 -b "$$BRANCH" "https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Brainet.git" /src/new
+        git clone -q --depth 1 -b "$$BRANCH" "https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Yann.git" /src/new
         rm -rf /src/new/.git; [ -d /src/repo ] && mv /src/repo /src/old; mv /src/new /src/repo; rm -rf /src/old
         sh /src/repo/infra/hostinger/run/prepare.sh
 

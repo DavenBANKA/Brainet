@@ -38,7 +38,7 @@ type ExploreTileProps = {
   fullSource?: boolean
 }
 
-/** Tuile éditoriale « Brainet Explorer / Tuile » (photo, vidéo, reel, carrousel, mémo, combiné). */
+/** Tuile éditoriale « Yann Explorer / Tuile » (photo, vidéo, reel, carrousel, mémo, combiné). */
 export function ExploreTile({ tile, variant = 'grid', state, fullSource }: ExploreTileProps) {
   if (state) {
     const loading = state === 'loading'

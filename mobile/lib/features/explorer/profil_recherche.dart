@@ -97,7 +97,7 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final p = profil;
     return SafeArea(
       bottom: false,
@@ -106,9 +106,9 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
           height: 56,
           child: Row(children: [
             const SizedBox(width: 16),
-            Touche(libelle: 'Retour', onTap: widget.onRetour ?? () => Navigator.maybePop(context), child: BrainetIcon(BrainetIcons.retour, taille: 22, couleur: c.texte)),
+            Touche(libelle: 'Retour', onTap: widget.onRetour ?? () => Navigator.maybePop(context), child: YannIcon(YannIcons.retour, taille: 22, couleur: c.texte)),
             const SizedBox(width: 12),
-            Expanded(child: Semantics(header: true, child: Text(p == null ? '' : '@${p.pseudo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi15.copyWith(color: c.texte)))),
+            Expanded(child: Semantics(header: true, child: Text(p == null ? '' : '@${p.pseudo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi15.copyWith(color: c.texte)))),
           ]),
         ),
         Expanded(
@@ -125,9 +125,9 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
                         height: 44,
                         decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: c.bordure))),
                         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          BrainetIcon(BrainetIcons.grille, taille: 20, couleur: c.texte),
+                          YannIcon(YannIcons.grille, taille: 20, couleur: c.texte),
                           const SizedBox(width: 8),
-                          Text('Publications', style: BrainetText.semi13.copyWith(color: c.texte)),
+                          Text('Publications', style: YannText.semi13.copyWith(color: c.texte)),
                         ]),
                       ),
                       const SizedBox(height: 3),
@@ -141,13 +141,13 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
   }
 
   Widget _apercu(BuildContext context, ProfilVue p) {
-    final c = BrainetColors.of(context);
-    final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final meta = YannText.meta12.copyWith(color: c.texteSecondaire);
     Widget compteur(int v, String l) => Expanded(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(milliers(v), maxLines: 1, style: BrainetText.compteur18.copyWith(color: c.texte)),
+            Text(milliers(v), maxLines: 1, style: YannText.compteur18.copyWith(color: c.texte)),
             const SizedBox(height: 4),
-            Text(l, maxLines: 1, style: BrainetText.legende10.copyWith(color: c.texteSecondaire)),
+            Text(l, maxLines: 1, style: YannText.legende10.copyWith(color: c.texteSecondaire)),
           ]),
         );
     final s = suivi;
@@ -155,11 +155,11 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
       SizedBox(
         height: 80,
         child: Row(children: [
-          AvatarBrainet(
+          AvatarYann(
             taille: 80,
             image: p.avatar,
             initiales: p.initiales,
-            styleInitiales: BrainetText.titre24,
+            styleInitiales: YannText.titre24,
             bord: p.avatar == null ? null : Colors.transparent,
           ),
           const SizedBox(width: 16),
@@ -181,7 +181,7 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
             SizedBox(
               height: 20,
               child: Row(children: [
-                Expanded(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14.copyWith(height: 20 / 14, color: c.texte))),
+                Expanded(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi14.copyWith(height: 20 / 14, color: c.texte))),
                 if (p.badge) ...[
                   const SizedBox(width: 6),
                   const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(14, 14)))),
@@ -198,7 +198,7 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
       ),
       if (p.bio.isNotEmpty) ...[
         const SizedBox(height: 16),
-        Text(p.bio, style: BrainetText.menu14.copyWith(color: c.texte)),
+        Text(p.bio, style: YannText.menu14.copyWith(color: c.texte)),
       ],
       if (s != null) ...[
         const SizedBox(height: 16),
@@ -214,7 +214,7 @@ class _BoutonSuivi extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final (libelle, plein) = switch (s) {
       SuiviLigne.suivre => ('Suivre', true),
       SuiviLigne.abonne => ('Abonné', false),
@@ -236,7 +236,7 @@ class _BoutonSuivi extends StatelessWidget {
             border: Border.all(color: plein ? c.actionFond : c.bordure),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(libelle, style: (plein ? BrainetText.semi13 : BrainetText.semi15).copyWith(color: plein ? c.actionTexte : c.texte)),
+          child: Text(libelle, style: (plein ? YannText.semi13 : YannText.semi15).copyWith(color: plein ? c.actionTexte : c.texte)),
         ),
       ),
     );
@@ -247,15 +247,15 @@ class _BoutonSuivi extends StatelessWidget {
 class _Prive extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 64, 32, 0),
       child: Column(children: [
-        BrainetIcon(BrainetIcons.cadenas, taille: 32, couleur: c.texte),
+        YannIcon(YannIcons.cadenas, taille: 32, couleur: c.texte),
         const SizedBox(height: 16),
-        Semantics(header: true, child: Text('Ce compte est privé', textAlign: TextAlign.center, style: BrainetText.titre20.copyWith(color: c.texte))),
+        Semantics(header: true, child: Text('Ce compte est privé', textAlign: TextAlign.center, style: YannText.titre20.copyWith(color: c.texte))),
         const SizedBox(height: 16),
-        Text('Ses publications sont réservées aux abonnés approuvés.', textAlign: TextAlign.center, style: BrainetText.menu14.copyWith(color: c.texteSecondaire)),
+        Text('Ses publications sont réservées aux abonnés approuvés.', textAlign: TextAlign.center, style: YannText.menu14.copyWith(color: c.texteSecondaire)),
       ]),
     );
   }

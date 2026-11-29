@@ -16,7 +16,7 @@ type ReelPanelProps = {
   bare?: boolean
 }
 
-/** « Brainet Reels / Panneau » : 840 px centré en bas, rayon 16, poignée 44 × 4, titre 22/32, Agrandir · Fermer en texte. */
+/** « Yann Reels / Panneau » : 840 px centré en bas, rayon 16, poignée 44 × 4, titre 22/32, Agrandir · Fermer en texte. */
 export function ReelPanel({ title, children, footer, onClose, expanded = false, onToggleExpand, height, className, bare = false }: ReelPanelProps) {
   const ref = useRef<HTMLDivElement>(null)
   useFocusTrap(ref, onClose)

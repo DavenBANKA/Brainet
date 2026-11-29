@@ -22,7 +22,7 @@ class AideScreen extends StatelessWidget {
     Widget t(String s, {bool principal = false}) => texteParametre(context, s, secondaire: !principal);
     PageParametre page(List<Widget> corps, {Widget? clavier}) => PageParametre(titre: 'Centre d’aide', corps: corps, clavier: clavier);
     ChampParametre champ(String v) => ChampParametre('Rechercher dans le centre d’aide', valeur: v, oeil: false);
-    const remise = LigneParametre('Comment obtenir une remise ?', icone: BrainetIcons.cercleQuestion, precision: 'Parrainage', recherche: true);
+    const remise = LigneParametre('Comment obtenir une remise ?', icone: YannIcons.cercleQuestion, precision: 'Parrainage', recherche: true);
     List<Widget> article(List<Widget> avis) => [
           titreParametre(context, 'Comment obtenir une remise ?'),
           const LigneParametre('Parrainage · [DATE_MISE_À_JOUR]', recherche: true),
@@ -76,7 +76,7 @@ class AideScreen extends StatelessWidget {
         return page([
           champ('remise'),
           remise,
-          const LigneParametre('Utiliser une remise pour le badge', icone: BrainetIcons.cercleQuestion, precision: 'Badge et paiement', recherche: true),
+          const LigneParametre('Utiliser une remise pour le badge', icone: YannIcons.cercleQuestion, precision: 'Badge et paiement', recherche: true),
         ]);
       case VueAide.aucunResultat:
         return page([champ('inexistant'), titreParametre(context, 'Aucun résultat'), const BoutonParametre('Contacter l’assistance')]);

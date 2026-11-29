@@ -9,7 +9,7 @@ import '../../core/session.dart';
 import '../../ui/icons.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
-import 'fil_screen.dart' show siteBrainetFil;
+import 'fil_screen.dart' show siteYannFil;
 
 class DestinataireVue {
   const DestinataireVue({required this.id, required this.nom, required this.pseudo, this.initiales = '', this.avatar});
@@ -29,7 +29,7 @@ DestinataireVue? destinataireDepuisApi(Object? brut, String Function(String) abs
   final av = a['avatar_url'] ?? a['avatarUrl'];
   return DestinataireVue(
     id: '$id',
-    nom: nom.isEmpty ? (pseudo.isEmpty ? 'Membre Brainet' : pseudo) : nom,
+    nom: nom.isEmpty ? (pseudo.isEmpty ? 'Membre Yann' : pseudo) : nom,
     pseudo: pseudo,
     initiales: initialesDe(nom.isEmpty ? pseudo : nom),
     avatar: av is String && av.isNotEmpty ? NetworkImage(absolue(av)) : null,
@@ -152,7 +152,7 @@ class _PanneauPartageState extends State<PanneauPartage> {
         }
       });
 
-  String get _lien => '$siteBrainetFil/publication/${widget.postId}';
+  String get _lien => '$siteYannFil/publication/${widget.postId}';
 
   Future<void> _envoyer() async {
     if (selection.isEmpty || etat == EtatPartage.envoi) return;
@@ -203,7 +203,7 @@ class _PanneauPartageState extends State<PanneauPartage> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final mq = MediaQuery.of(context);
     final clavier = mq.viewInsets.bottom;
     final avis = etat == EtatPartage.envoye || etat == EtatPartage.echec || etat == EtatPartage.lienCopie || widget.accesLimite;
@@ -215,7 +215,7 @@ class _PanneauPartageState extends State<PanneauPartage> {
     return Stack(children: [
       Positioned.fill(
         top: mq.padding.top,
-        child: GestureDetector(onTap: () => Navigator.maybePop(context), child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: widget.opaciteVoile))),
+        child: GestureDetector(onTap: () => Navigator.maybePop(context), child: ColoredBox(color: YannColors.mediaNoir.withValues(alpha: widget.opaciteVoile))),
       ),
       Positioned(
         left: 0,
@@ -244,10 +244,10 @@ class _PanneauPartageState extends State<PanneauPartage> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(children: [
-                    Semantics(header: true, child: Text('Partager', style: BrainetText.titre17.copyWith(color: c.texte))),
+                    Semantics(header: true, child: Text('Partager', style: YannText.titre17.copyWith(color: c.texte))),
                     if (n > 0) ...[
                       const SizedBox(width: 8),
-                      Text(n == 1 ? '1 sélectionné' : '$n sélectionnés', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                      Text(n == 1 ? '1 sélectionné' : '$n sélectionnés', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
                     ],
                   ]),
                 ),
@@ -261,7 +261,7 @@ class _PanneauPartageState extends State<PanneauPartage> {
                 child: enRecherche && liste.isEmpty
                     ? Align(
                         alignment: Alignment.topCenter,
-                        child: EtatContenu(icone: BrainetIcons.recherche, titre: 'Aucun résultat', texte: 'Essayez un autre nom ou pseudo.'),
+                        child: EtatContenu(icone: YannIcons.recherche, titre: 'Aucun résultat', texte: 'Essayez un autre nom ou pseudo.'),
                       )
                     : ListView(padding: EdgeInsets.zero, children: [
                         SizedBox(
@@ -270,7 +270,7 @@ class _PanneauPartageState extends State<PanneauPartage> {
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Align(
                               alignment: Alignment.centerLeft,
-                              child: Text(enRecherche ? 'Résultats' : 'Destinataires récents', style: BrainetText.onglet11.copyWith(color: c.texteSecondaire)),
+                              child: Text(enRecherche ? 'Résultats' : 'Destinataires récents', style: YannText.onglet11.copyWith(color: c.texteSecondaire)),
                             ),
                           ),
                         ),
@@ -282,11 +282,11 @@ class _PanneauPartageState extends State<PanneauPartage> {
                 decoration: BoxDecoration(color: c.surface),
                 foregroundDecoration: BoxDecoration(border: Border(top: BorderSide(color: c.bordure))),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                  if (etat == EtatPartage.envoye) ...[_Avis(BrainetIcons.info, 'Publication envoyée à ${_noms()}.', hauteur: 52), const SizedBox(height: 10)],
-                  if (etat == EtatPartage.lienCopie) ...[_Avis(BrainetIcons.info, 'Lien copié', hauteur: 52), const SizedBox(height: 10)],
-                  if (etat == EtatPartage.echec) ...[_Avis(BrainetIcons.alerte, 'Le partage n’a pas pu être envoyé.', hauteur: 50), const SizedBox(height: 10)],
+                  if (etat == EtatPartage.envoye) ...[_Avis(YannIcons.info, 'Publication envoyée à ${_noms()}.', hauteur: 52), const SizedBox(height: 10)],
+                  if (etat == EtatPartage.lienCopie) ...[_Avis(YannIcons.info, 'Lien copié', hauteur: 52), const SizedBox(height: 10)],
+                  if (etat == EtatPartage.echec) ...[_Avis(YannIcons.alerte, 'Le partage n’a pas pu être envoyé.', hauteur: 50), const SizedBox(height: 10)],
                   if (widget.accesLimite && !avisEtat) ...[
-                    Text('Seules les personnes autorisées pourront voir cette publication.', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                    Text('Seules les personnes autorisées pourront voir cette publication.', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
                     const SizedBox(height: 10),
                   ],
                   _Champ(controleur: message, indication: 'Ajouter un message…', libelle: 'Message facultatif'),
@@ -303,8 +303,8 @@ class _PanneauPartageState extends State<PanneauPartage> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  _Mode(BrainetIcons.lien, 'Copier le lien', _copier),
-                  _Mode(BrainetIcons.partagerSysteme, 'Partager via…', _systeme),
+                  _Mode(YannIcons.lien, 'Copier le lien', _copier),
+                  _Mode(YannIcons.partagerSysteme, 'Partager via…', _systeme),
                 ]),
               ),
             ]),
@@ -324,7 +324,7 @@ class _Champ extends StatelessWidget {
   final TextInputAction? action;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       height: 52,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -337,9 +337,9 @@ class _Champ extends StatelessWidget {
           controller: controleur,
           maxLines: 1,
           textInputAction: action,
-          style: BrainetText.regular15.copyWith(color: c.texteSecondaire),
+          style: YannText.regular15.copyWith(color: c.texteSecondaire),
           cursorColor: c.texte,
-          decoration: InputDecoration.collapsed(hintText: indication, hintStyle: BrainetText.regular15.copyWith(color: c.texteSecondaire)).copyWith(isDense: true, filled: false),
+          decoration: InputDecoration.collapsed(hintText: indication, hintStyle: YannText.regular15.copyWith(color: c.texteSecondaire)).copyWith(isDense: true, filled: false),
         ),
       ),
     );
@@ -354,7 +354,7 @@ class _Ligne extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       checked: choisi,
       button: true,
@@ -368,13 +368,13 @@ class _Ligne extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(left: 16, right: 16),
             child: Row(children: [
-              AvatarBrainet(taille: 40, image: d.avatar, initiales: d.initiales, styleInitiales: BrainetText.medium13),
+              AvatarYann(taille: 40, image: d.avatar, initiales: d.initiales, styleInitiales: YannText.medium13),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(d.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14.copyWith(color: c.texte)),
+                  Text(d.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi14.copyWith(color: c.texte)),
                   const SizedBox(height: 2),
-                  Text('@${d.pseudo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.petit12.copyWith(color: c.texteSecondaire)),
+                  Text('@${d.pseudo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.petit12.copyWith(color: c.texteSecondaire)),
                 ]),
               ),
               SizedBox.square(
@@ -389,7 +389,7 @@ class _Ligne extends StatelessWidget {
                       color: choisi ? c.texte : c.surface,
                       border: Border.all(color: choisi ? c.texte : c.bordure, width: 1.4),
                     ),
-                    child: choisi ? Text('✓', style: BrainetText.semi14.copyWith(fontSize: 14, height: 16.9 / 14, color: c.fond, fontVariations: const [FontVariation.weight(700)])) : null,
+                    child: choisi ? Text('✓', style: YannText.semi14.copyWith(fontSize: 14, height: 16.9 / 14, color: c.fond, fontVariations: const [FontVariation.weight(700)])) : null,
                   ),
                 ),
               ),
@@ -403,12 +403,12 @@ class _Ligne extends StatelessWidget {
 
 class _Avis extends StatelessWidget {
   const _Avis(this.icone, this.texte, {required this.hauteur});
-  final BrainetIconData icone;
+  final YannIconData icone;
   final String texte;
   final double hauteur;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -416,9 +416,9 @@ class _Avis extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
-          BrainetIcon(icone, taille: 18, epaisseur: 1.6, couleur: c.texte),
+          YannIcon(icone, taille: 18, epaisseur: 1.6, couleur: c.texte),
           const SizedBox(width: 12),
-          Expanded(child: Text(texte, maxLines: 2, overflow: TextOverflow.ellipsis, style: BrainetText.regular13.copyWith(color: c.texteSecondaire))),
+          Expanded(child: Text(texte, maxLines: 2, overflow: TextOverflow.ellipsis, style: YannText.regular13.copyWith(color: c.texteSecondaire))),
         ]),
       ),
     );
@@ -427,12 +427,12 @@ class _Avis extends StatelessWidget {
 
 class _Mode extends StatelessWidget {
   const _Mode(this.icone, this.libelle, this.onTap);
-  final BrainetIconData icone;
+  final YannIconData icone;
   final String libelle;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       label: libelle,
@@ -443,9 +443,9 @@ class _Mode extends StatelessWidget {
         child: SizedBox(
           height: 44,
           child: Row(children: [
-            BrainetIcon(icone, taille: 20, couleur: c.texte),
+            YannIcon(icone, taille: 20, couleur: c.texte),
             const SizedBox(width: 12),
-            Text(libelle, style: BrainetText.menu14.copyWith(color: c.texte)),
+            Text(libelle, style: YannText.menu14.copyWith(color: c.texte)),
           ]),
         ),
       ),

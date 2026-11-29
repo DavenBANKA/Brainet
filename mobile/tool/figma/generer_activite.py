@@ -53,7 +53,7 @@ def notif(nodes,i,f,clair,k):
             vign=nom
     parts=[f"texte: '{esc(desc)}'"]
     if ini: parts.append(f"initiales: '{ini}'")
-    if icone: parts.append(f"icone: BrainetIcons.{icone}")
+    if icone: parts.append(f"icone: YannIcons.{icone}")
     if badge: parts.append(f"badge: '{esc(badge)}'")
     if temps: parts.append(f"temps: '{esc(temps)}'")
     if etat: parts.append(f"etat: '{esc(etat)}'")
@@ -83,7 +83,7 @@ for k,(a,b) in enumerate(pairs):
             if nm=='Groupe de notifications': walk(j,lvl+1); continue
             if nm=='Période':
                 blocs.append(f"BlocActivite.periode('{esc(next(nodes[q]['txt'] for q in enfants(nodes,j) if nodes[q]['typ']=='TEXT'))}')")
-            elif nm in ('Notification','Brainet/Profil/Notification'):
+            elif nm in ('Notification','Yann/Profil/Notification'):
                 blocs.append(f"BlocActivite.notif({notif(nodes,j,a,False,len(blocs))})")
             elif nm=='Actions rapides':
                 acts=[]
@@ -93,10 +93,10 @@ for k,(a,b) in enumerate(pairs):
                         lab=next(nodes[r]['txt'] for r in enfants(nodes,q) if nodes[r]['typ']=='TEXT')
                         acts.append(f"('{esc(lab)}', {'true' if m['fill']=='#FFFFFF' else 'false'})")
                 blocs.append("BlocActivite.actions(["+', '.join(acts)+"])")
-            elif nm=='Brainet/Profil/Bouton action':
+            elif nm=='Yann/Profil/Bouton action':
                 lab=next(nodes[r]['txt'] for r in enfants(nodes,j) if nodes[r]['typ']=='TEXT')
                 blocs.append(f"BlocActivite.actions([('{esc(lab)}', {'true' if n['fill']=='#FFFFFF' else 'false'})])")
-            elif nm=='Brainet/Profil/État vide':
+            elif nm=='Yann/Profil/État vide':
                 tx=[nodes[q]['txt'] for q in enfants(nodes,j) if nodes[q]['typ']=='TEXT']
                 blocs.append(f"BlocActivite.vide('{esc(tx[0])}', '{esc(tx[1])}')")
             elif nm.startswith('Squelette'):

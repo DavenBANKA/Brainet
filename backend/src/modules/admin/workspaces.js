@@ -216,7 +216,7 @@ export function registerWorkspaceRoutes(router, { can, handler, permissionsOf })
     await supabase.from('admin_badge_grants').update({ revoked_at: now(), revoked_by: req.user.userId, revoke_reason: 'Remplacé par une nouvelle attribution' }).eq('member_id', m.id).is('revoked_at', null);
     const g = must(await supabase.from('admin_badge_grants').insert({ member_id: m.id, reason, granted_by: req.user.userId, expires_at: expiresAt ? expiresAt.toISOString() : null }).select('*').single());
     must(await supabase.from('students').update({ is_premium: true }).eq('id', m.id).select('id'));
-    await supabase.from('student_notifications').insert({ student_id: m.uid || m.id, type: 'badge', title: 'Badge Brainet', message: 'L’équipe Brainet vous a attribué le badge.', read: false }).then(() => null, () => null);
+    await supabase.from('student_notifications').insert({ student_id: m.uid || m.id, type: 'badge', title: 'Badge Yann', message: 'L’équipe Yann vous a attribué le badge.', read: false }).then(() => null, () => null);
     await audit(req, 'platform.badge.grant', 'user', m.id, { reason, expiresAt: g.expires_at });
     res.status(201);
     return { ...g, active: true, member: memberOut({ ...m, is_premium: true }) };
@@ -231,7 +231,7 @@ export function registerWorkspaceRoutes(router, { can, handler, permissionsOf })
     return { revoked: true, member: memberOut({ ...m, is_premium: false }) };
   }));
 
-  /* ── Annonces officielles (« publicités » de Brainet dans le fil) ──── */
+  /* ── Annonces officielles (« publicités » de Yann dans le fil) ──── */
   const annOut = (a) => ({ ...a, ctr: a.impressions ? Math.round((a.clicks / a.impressions) * 1000) / 10 : 0 });
   const annPatch = (b = {}) => {
     const p = {};

@@ -3,7 +3,7 @@ import { Clapperboard, CircleDashed, FileText, Image as ImageIcon, Blocks, Trash
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DRAFT_LABEL, deleteDraft, fetchDrafts, resumeDraft, type ServerDraft } from '../../lib/drafts'
-import { relativeTime } from '../../lib/brainet'
+import { relativeTime } from '../../lib/yann'
 import { toast } from '../../lib/store'
 import { useApi } from '../../lib/useApi'
 import { Btn, Title, Workspace } from '../../features/profile/ProfileParts'

@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/reels/reels_en_direct.dart';
-import 'package:brainet_app/ui/theme.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/reels/reels_en_direct.dart';
+import 'package:yann_app/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +29,7 @@ void main() {
     final appels = <String>[];
     final requetes = <Map<String, String>>[];
     await tester.pumpWidget(SessionScope(
-      session: Session(BrainetApi(client: MockClient((r) async {
+      session: Session(YannApi(client: MockClient((r) async {
         appels.add('${r.method} ${r.url.path}');
         if (r.url.path == '/api/social/feed') {
           requetes.add(r.url.queryParameters);
@@ -49,7 +49,7 @@ void main() {
         return _r({'ok': true});
       })), tokenStore: MemoryTokens())
         ..user = {'id': 'me', 'first_name': 'Camille'},
-      child: MaterialApp(theme: brainetTheme(Brightness.dark), home: const Scaffold(body: ReelsEnDirect())),
+      child: MaterialApp(theme: yannTheme(Brightness.dark), home: const Scaffold(body: ReelsEnDirect())),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Le Douro au petit matin.'), findsOneWidget);

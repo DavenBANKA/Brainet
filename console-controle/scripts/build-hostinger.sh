@@ -12,7 +12,7 @@ if [ "$mode" = demo ]; then
   export VITE_DEMO=1 VITE_DEMO_CREDENTIALS_SHA256="$DEMO_SHA256"
 elif [ "$mode" = api ]; then
   : "${API_URL:?Définir API_URL (URL du backend, terminée par /api)}"
-  export VITE_DEMO=0 VITE_BRAINET_API_URL="$API_URL"
+  export VITE_DEMO=0 VITE_YANN_API_URL="$API_URL"
 else
   echo "Mode inconnu : $mode (demo | api)" >&2; exit 1
 fi

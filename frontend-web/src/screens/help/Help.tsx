@@ -7,7 +7,7 @@ import '../../features/help/help.css'
 import { AppLayout } from '../../layout/AppLayout'
 import { toast, useFlag } from '../../lib/store'
 import { api } from '../../lib/api'
-import { uploadFile } from '../../lib/brainet'
+import { uploadFile } from '../../lib/yann'
 import { figStates } from '../../data/figStates'
 import { FigStateBlock } from '../../features/states/FigState'
 
@@ -17,14 +17,14 @@ const titles: Record<HelpView, string> = {
   home: 'Centre d’aide',
   feedback: 'Envoyer un feedback',
   assist: 'Contacter l’assistance',
-  about: 'À propos de Brainet',
+  about: 'À propos de Yann',
   terms: 'Conditions d’utilisation',
   privacy: 'Politique de confidentialité',
 }
 
 const asides: Record<HelpView, string> = {
   home: 'Besoin d’une réponse adaptée à votre situation ? Contactez l’assistance. Les explications proposées sont à valider avant publication.',
-  feedback: 'Votre retour aide à améliorer Brainet. Pour un problème de compte ou de paiement, utilisez l’assistance.',
+  feedback: 'Votre retour aide à améliorer Yann. Pour un problème de compte ou de paiement, utilisez l’assistance.',
   assist: 'Après l’envoi, la référence de votre demande et le canal de réponse confirmés seront affichés. Aucun délai de réponse n’est promis.',
   about: 'Les informations de version et le site officiel sont renseignés depuis les données officielles.',
   terms: 'Document officiel. Aucun texte juridique de remplacement n’est proposé dans cette maquette.',

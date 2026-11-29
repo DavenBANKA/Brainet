@@ -30,11 +30,11 @@ class GestionBadgeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget t(String s, {bool principal = false}) => texteParametre(context, s, secondaire: !principal);
     PageParametre page(List<Widget> corps, {Widget? dialogue}) => PageParametre(titre: 'Gestion du badge', corps: corps, dialogue: dialogue, hautDialogue: 302);
     final abonnement = <Widget>[
-      const LigneParametre('Offre mensuelle · Badge Brainet', recherche: true),
+      const LigneParametre('Offre mensuelle · Badge Yann', recherche: true),
       t('Offre mensuelle · par mois'),
       t('[PRIX_MENSUEL_OFFICIEL]', principal: true),
       t('Devise'),
@@ -61,11 +61,11 @@ class GestionBadgeScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                BrainetIcon(BrainetIcons.badgeCoche, taille: 24, couleur: c.texte),
+                YannIcon(YannIcons.badgeCoche, taille: 24, couleur: c.texte),
                 const SizedBox(height: 12),
-                Text('Actif', style: BrainetText.titre22.copyWith(height: 26.4 / 22, color: c.texte)),
+                Text('Actif', style: YannText.titre22.copyWith(height: 26.4 / 22, color: c.texte)),
                 const SizedBox(height: 12),
-                Text('Actif jusqu’au [DATE_DE_FIN]', style: BrainetText.regular13.copyWith(height: 18 / 13, color: c.texteSecondaire)),
+                Text('Actif jusqu’au [DATE_DE_FIN]', style: YannText.regular13.copyWith(height: 18 / 13, color: c.texteSecondaire)),
               ]),
             ),
           ),
@@ -79,12 +79,12 @@ class GestionBadgeScreen extends StatelessWidget {
         ]);
       case VueGestionBadge.principaleSuite:
         return PageParametre(titre: 'Gestion du badge', hautCorps: 8, page: '2 / 2', corps: const [
-          LigneParametre('Annuler le renouvellement', icone: BrainetIcons.cercleCroix, danger: true),
+          LigneParametre('Annuler le renouvellement', icone: YannIcons.cercleCroix, danger: true),
           SectionParametres('Justificatifs'),
-          LigneOfficielle(['Paiement confirmé', '[DATE_PAIEMENT] · [MONTANT_OFFICIEL]\n[DEVISE]', 'Remise : 10 % · [RÉFÉRENCE_PAIEMENT]'], icone: BrainetIcons.recu),
-          LigneParametre('Télécharger le justificatif', icone: BrainetIcons.telecharger),
-          LigneOfficielle(['Paiement confirmé', '[DATE_PAIEMENT] · [MONTANT_OFFICIEL]\n[DEVISE]', 'Sans remise · [RÉFÉRENCE_PAIEMENT]'], icone: BrainetIcons.recu),
-          LigneParametre('Télécharger le justificatif', icone: BrainetIcons.telecharger),
+          LigneOfficielle(['Paiement confirmé', '[DATE_PAIEMENT] · [MONTANT_OFFICIEL]\n[DEVISE]', 'Remise : 10 % · [RÉFÉRENCE_PAIEMENT]'], icone: YannIcons.recu),
+          LigneParametre('Télécharger le justificatif', icone: YannIcons.telecharger),
+          LigneOfficielle(['Paiement confirmé', '[DATE_PAIEMENT] · [MONTANT_OFFICIEL]\n[DEVISE]', 'Sans remise · [RÉFÉRENCE_PAIEMENT]'], icone: YannIcons.recu),
+          LigneParametre('Télécharger le justificatif', icone: YannIcons.telecharger),
         ]);
       case VueGestionBadge.actif:
         return page(detail('Votre badge est actif.'));
@@ -104,12 +104,12 @@ class GestionBadgeScreen extends StatelessWidget {
         return page([titreParametre(context, 'Historique des paiements'), t('Aucun justificatif disponible.')]);
       case VueGestionBadge.historique:
         return page([
-          const LigneParametre('Paiement confirmé', icone: BrainetIcons.recu, precision: '[DATE_PAIEMENT]\nRemise : 10 % · [RÉFÉRENCE_PAIEMENT]', recherche: true),
+          const LigneParametre('Paiement confirmé', icone: YannIcons.recu, precision: '[DATE_PAIEMENT]\nRemise : 10 % · [RÉFÉRENCE_PAIEMENT]', recherche: true),
           Container(
             height: 52,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: c.actionFond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-            child: Text('Télécharger le justificatif', style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.actionTexte)),
+            child: Text('Télécharger le justificatif', style: YannText.regular14.copyWith(height: 20 / 14, color: c.actionTexte)),
           ),
           t('Montant payé', principal: true),
           t('[MONTANT_OFFICIEL]', principal: true),

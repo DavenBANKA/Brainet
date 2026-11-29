@@ -30,12 +30,12 @@ class InfosPersonnellesScreen extends StatelessWidget {
       case EtatEmail.apercu:
         return PageParametre(titre: 'Informations personnelles', hautCorps: 8, corps: [
           const SectionParametres('Informations publiques'),
-          LigneParametre(nom, icone: BrainetIcons.utilisateur, precision: '@$pseudo\nModifier le profil → écran 93'),
+          LigneParametre(nom, icone: YannIcons.utilisateur, precision: '@$pseudo\nModifier le profil → écran 93'),
           const SectionParametres('Informations privées'),
-          LigneParametre('Adresse e-mail', icone: BrainetIcons.courrierCoche, precision: '$email\n${verifie ? 'Vérifiée' : 'Non vérifiée'}'),
+          LigneParametre('Adresse e-mail', icone: YannIcons.courrierCoche, precision: '$email\n${verifie ? 'Vérifiée' : 'Non vérifiée'}'),
           const LigneParametre('Modifier l’adresse e-mail'),
-          const LigneParametre('Date de naissance', icone: BrainetIcons.calendrier, precision: '[DATE_DE_NAISSANCE]\nModification soumise aux restrictions officielles'),
-          const LigneParametre('Pays / région', icone: BrainetIcons.repere, precision: '[PAYS_RÉGION]'),
+          const LigneParametre('Date de naissance', icone: YannIcons.calendrier, precision: '[DATE_DE_NAISSANCE]\nModification soumise aux restrictions officielles'),
+          const LigneParametre('Pays / région', icone: YannIcons.repere, precision: '[PAYS_RÉGION]'),
           const LigneParametre('Création du compte', precision: '[DATE_CRÉATION]'),
           const InfoParametre(note),
         ]);

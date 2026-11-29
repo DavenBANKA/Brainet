@@ -24,7 +24,7 @@ export function Workspace({ header, aside, children, section }: { header: ReactN
         <p className="bn-pro__aside-title">{aside.title ?? 'Votre espace'}</p>
         <p className="bn-pro__aside-text">{aside.text}</p>
         <SettingRow icon={CircleHelp} label="Centre d’aide" small to="/help" />
-        <p className="bn-pro__aside-foot">Brainet · Web</p>
+        <p className="bn-pro__aside-foot">Yann · Web</p>
       </aside>
     </div>
   )

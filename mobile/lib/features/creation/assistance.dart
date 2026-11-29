@@ -89,13 +89,13 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final info = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
-    final petit = BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire);
-    final titre = BrainetText.semi13.copyWith(height: 1.45, color: c.texte);
+    final c = YannColors.of(context);
+    final info = YannText.regular13h189.copyWith(color: c.texteSecondaire);
+    final petit = YannText.regular12.copyWith(height: 1.45, color: c.texteSecondaire);
+    final titre = YannText.semi13.copyWith(height: 1.45, color: c.texte);
     final actif = widget.clavier != null || focus.hasFocus;
     Widget champ(String libelle, Widget contenu, {bool actif = false}) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(libelle, style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+          Text(libelle, style: YannText.medium13.copyWith(color: c.texteSecondaire)),
           const SizedBox(height: 8),
           Container(
             height: actif ? 136 : 124,
@@ -105,7 +105,7 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
             child: contenu,
           ),
         ]);
-    final style = BrainetText.regular15.copyWith(color: c.texte);
+    final style = YannText.regular15.copyWith(color: c.texte);
     final original = champ(
       'Votre texte original',
       TextField(
@@ -141,9 +141,9 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
       else
         ...switch (etat) {
           EtatAssistance.actions => [
-              for (final (l, a, consigne) in actions) LigneOption(icone: BrainetIcons.etincelles, libelle: l, onTap: () => _proposer(a, consigne)),
-              LigneOption(icone: BrainetIcons.etincelles, libelle: 'Changer le ton', onTap: () => setState(() => etat = EtatAssistance.ton)),
-              LigneOption(icone: BrainetIcons.etincelles, libelle: 'Proposer des hashtags', onTap: () => _proposer('Hashtags', _hashtags)),
+              for (final (l, a, consigne) in actions) LigneOption(icone: YannIcons.etincelles, libelle: l, onTap: () => _proposer(a, consigne)),
+              LigneOption(icone: YannIcons.etincelles, libelle: 'Changer le ton', onTap: () => setState(() => etat = EtatAssistance.ton)),
+              LigneOption(icone: YannIcons.etincelles, libelle: 'Proposer des hashtags', onTap: () => _proposer('Hashtags', _hashtags)),
               Text('Vérifiez la proposition avant de l’utiliser.', style: petit),
             ],
           EtatAssistance.vide => [
@@ -174,9 +174,9 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
               Text('Changer le ton', style: titre),
               for (final t in const ['Naturel', 'Professionnel', 'Chaleureux', 'Inspirant', 'Humoristique'])
                 LigneOption(
-                  icone: BrainetIcons.texte,
+                  icone: YannIcons.texte,
                   libelle: t,
-                  fin: BrainetIcon(t == ton ? BrainetIcons.coche : BrainetIcons.cercle, taille: 20, couleur: c.texte),
+                  fin: YannIcon(t == ton ? YannIcons.coche : YannIcons.cercle, taille: 20, couleur: c.texte),
                   onTap: () => setState(() => ton = t),
                 ),
               ActionCreation('Proposer avec ce ton', principale: true, onTap: () => _proposer('Ton ${ton.toLowerCase()}', switch (ton) { 'Professionnel' => 'professional', 'Inspirant' => 'inspiring', _ => 'casual' })),

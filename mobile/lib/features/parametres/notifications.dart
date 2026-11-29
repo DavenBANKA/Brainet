@@ -18,7 +18,7 @@ const categoriesNotifications = [
   'Parrainage',
   'Badge et paiement',
   'Sécurité',
-  'Informations Brainet',
+  'Informations Yann',
 ];
 
 enum VueNotifications { proposition, categories, pushRefusees, silence, detail }
@@ -53,11 +53,11 @@ class NotificationsScreen extends StatelessWidget {
     final List<Widget> corps;
     switch (vue) {
       case VueNotifications.proposition:
-        // Libellés courts de la proposition (« Demandes de suivi », « Informations de Brainet »).
+        // Libellés courts de la proposition (« Demandes de suivi », « Informations de Yann »).
         const noms = [
           'J’aime et réactions', 'Commentaires et réponses', 'Nouveaux abonnés', 'Demandes de suivi', 'Mentions et identifications',
           'Collaborations', 'Messages privés', 'Groupes privés', 'Communautés', 'Reels et Moments', 'Parrainage', 'Badge et paiement',
-          'Sécurité', 'Informations de Brainet',
+          'Sécurité', 'Informations de Yann',
         ];
         final premier = debut == 0;
         corps = [

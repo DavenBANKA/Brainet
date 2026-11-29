@@ -16,4 +16,4 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(await readFile(file));
   } catch { res.writeHead(500); res.end('Compilez mobile avec flutter build web avant de lancer cet aperçu.'); }
-}).listen(8081, '127.0.0.1', () => process.stdout.write('Aperçu Brainet : http://127.0.0.1:8081\n'));
+}).listen(8081, '127.0.0.1', () => process.stdout.write('Aperçu Yann : http://127.0.0.1:8081\n'));

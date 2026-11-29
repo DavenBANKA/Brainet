@@ -133,7 +133,7 @@ export function CreateShell({ title, leading = 'back', leadingLabel, action, onA
             {action}
           </button>
         ) : null}
-        <Link to="/home" className="bn-create__logo" aria-label="Brainet — accueil" />
+        <Link to="/home" className="bn-create__logo" aria-label="Yann — accueil" />
       </header>
       {status ? <CreateStatusBanner status={status} /> : null}
       <main className={`bn-create__body ${bodyClassName}`}>{children}</main>

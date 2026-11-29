@@ -10,7 +10,7 @@ import { ArrowLeft, Check, CheckCheck, Compass, MessageSquarePlus, Paperclip, Pl
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { fetchMyGroups } from '../../lib/groups'
-import { fetchConversations, isMe, toPerson, type ApiAuthor } from '../../lib/brainet'
+import { fetchConversations, isMe, toPerson, type ApiAuthor } from '../../lib/yann'
 import { useApi } from '../../lib/useApi'
 import type { Person } from '../../data/people'
 import { AppLayout } from '../../layout/AppLayout'

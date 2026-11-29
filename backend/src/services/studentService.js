@@ -2,7 +2,7 @@ import { engagement, textRelevance } from '../modules/social/discovery.js';
 import { supabase } from '../config/supabase.js';
 import { byStudentKey } from '../platform/identity.js';
 import { getPgPool } from '../config/dbPool.js';
-import { normalizeUuid } from '../config/brainetOrg.js';
+import { normalizeUuid } from '../config/yannOrg.js';
 
 /** Valeur pour colonnes id / FK : UUID canonique, sinon chaîne (schémas students.id en VARCHAR). */
 function sqlIdForFk(value) {
@@ -491,7 +491,7 @@ export const studentService = {
     }
 
     if (!target?.id) {
-      throw new Error('Aucun compte Brainet trouvé : la personne doit d’abord créer un compte.');
+      throw new Error('Aucun compte Yann trouvé : la personne doit d’abord créer un compte.');
     }
 
     const admin = await resolveStudentRowForGroupMembership(supabase, adminUserId);
@@ -893,7 +893,7 @@ export const studentService = {
     }
   },
 
-  // Lister les communautés publiques disponibles sur Brainet avec stats
+  // Lister les communautés publiques disponibles sur Yann avec stats
   async getPublicGroups() {
     try {
       // member_count est maintenu par trigger — lecture directe, pas de JOIN

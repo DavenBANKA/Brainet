@@ -62,7 +62,7 @@ const RULES: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^(.+) : (Tout le monde|Abonnés|Comptes suivis|Mutuels|Personne)$/, (m) => `${tr(m[1])}: ${tr(m[2])}`],
   [/^Ouvrir la photo : (.*)$/, (m) => `Open photo: ${m[1]}`],
   [/^Couverture du Combiné « (.*) »$/, (m) => `Cover of the Combo “${m[1]}”`],
-  [/^(.+) sur Brainet$/, (m) => `${m[1]} on Brainet`],
+  [/^(.+) sur Yann$/, (m) => `${m[1]} on Yann`],
   [/^Partie (\d+) sur (\d+)$/, (m) => `Part ${m[1]} of ${m[2]}`],
   [/^(\d+) min de lecture$/, (m) => `${m[1]} min read`],
 ]
@@ -121,7 +121,7 @@ export function startI18n() {
   if (lang !== 'en') return
   const run = () => {
     translateNode(document.body)
-    if (!document.title.startsWith('Brainet')) document.title = tr(document.title)
+    if (!document.title.startsWith('Yann')) document.title = tr(document.title)
   }
   run()
   new MutationObserver((records) => {

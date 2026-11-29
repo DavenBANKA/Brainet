@@ -54,7 +54,7 @@ class _ChargeState<T> extends State<_Charge<T>> {
 }
 
 void _ouvrir(BuildContext context, Widget ecran) => Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (context) => Scaffold(backgroundColor: BrainetColors.of(context).fond, body: ecran)),
+      MaterialPageRoute<void>(builder: (context) => Scaffold(backgroundColor: YannColors.of(context).fond, body: ecran)),
     );
 
 void _avis(BuildContext context, String texte) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(texte)));
@@ -93,7 +93,7 @@ class ParrainageEnDirect extends StatelessWidget {
               Clipboard.setData(ClipboardData(text: lien));
               _avis(context, 'Lien copié dans le presse-papiers.');
             },
-            onPartager: () => SharePlus.instance.share(ShareParams(text: 'Rejoignez-moi sur Brainet : $lien')),
+            onPartager: () => SharePlus.instance.share(ShareParams(text: 'Rejoignez-moi sur Yann : $lien')),
             onFilleuls: () => _ouvrir(context, const _ListeParrainage(remises: false)),
             onRemises: () => _ouvrir(context, const _ListeParrainage(remises: true)),
           );
@@ -134,12 +134,12 @@ class _ListeParrainage extends StatelessWidget {
           ]);
         }
         return PageParametre(titre: titre, corps: [
-          if (remises) const SectionParametres('10 % sur le badge Brainet'),
+          if (remises) const SectionParametres('10 % sur le badge Yann'),
           for (final r in liste)
             remises
                 ? LigneParametre(
                     _statut('${r['status'] ?? ''}'),
-                    icone: BrainetIcons.ticketPourcent,
+                    icone: YannIcons.ticketPourcent,
                     precision: [
                       'Remise de ${r['discount_percent'] ?? 10} %',
                       if (r['expires_at'] != null) 'Expire : ${_date(r['expires_at'])}',
@@ -236,7 +236,7 @@ class _BloquesEnDirectState extends State<BloquesEnDirect> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     if (_erreur) return PageParametre(titre: 'Comptes bloqués', corps: [titreParametre(context, 'La liste n’a pas pu être chargée'), BoutonParametre('Réessayer', onTap: _charger)]);
     if (_comptes == null) return PageParametre(titre: 'Comptes bloqués', corps: squeletteParametres(context, 10));
     Widget onglet(String t, bool actif, VoidCallback onTap) => GestureDetector(
@@ -246,7 +246,7 @@ class _BloquesEnDirectState extends State<BloquesEnDirect> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             alignment: Alignment.center,
             foregroundDecoration: actif ? BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))) : null,
-            child: Text(t, style: (actif ? BrainetText.semi12Auto : BrainetText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
+            child: Text(t, style: (actif ? YannText.semi12Auto : YannText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
           ),
         );
     final liste = _conversations ? _convs! : _comptes!;
@@ -447,7 +447,7 @@ class _FormulaireState extends State<_Formulaire> {
               'content': [
                 '[$_choix] ${_sujet.text.trim()}',
                 _description.text.trim(),
-                if (_technique) 'Informations techniques partagées avec l’accord du membre : application mobile Brainet.',
+                if (_technique) 'Informations techniques partagées avec l’accord du membre : application mobile Yann.',
               ].join('\n\n'),
             });
       if (mounted) setState(() => (_resultat = r is Map ? Map<String, dynamic>.from(r) : {}, _envoi = false));
@@ -479,7 +479,7 @@ class _FormulaireState extends State<_Formulaire> {
       if (_echec) texteParametre(context, widget.assistance ? 'Votre demande n’a pas pu être envoyée.' : 'Votre retour n’a pas pu être envoyé.', erreur: true),
       titreParametre(context, widget.assistance ? 'Votre demande' : 'Donner votre avis'),
       SectionParametres(widget.assistance ? 'Catégorie' : 'Type de retour'),
-      for (final c in choix) LigneParametre(c, fin: c == _choix ? BrainetIcons.cercleCoche : BrainetIcons.cercle, onTap: () => setState(() => _choix = c)),
+      for (final c in choix) LigneParametre(c, fin: c == _choix ? YannIcons.cercleCoche : YannIcons.cercle, onTap: () => setState(() => _choix = c)),
       ChampParametreSaisie(libelle: 'Sujet', controleur: _sujet, onChanged: (_) => setState(() {})),
       if (erreurSujet) texteParametre(context, 'Renseignez un sujet.', erreur: true),
       ChampParametreSaisie(libelle: 'Description', controleur: _description, onChanged: (_) => setState(() {})),
@@ -553,8 +553,8 @@ const notificationsLibelles = {
   'communities': 'Communautés',
   'reels_moments': 'Reels et Moments',
   'referral': 'Parrainage',
-  'badge': 'Badge Brainet',
-  'brainet': 'Annonces Brainet',
+  'badge': 'Badge Yann',
+  'brainet': 'Annonces Yann',
 };
 
 /// Réglages chargés une fois puis modifiés par PATCH /api/me/settings (avec retour en arrière si l'envoi échoue).
@@ -620,7 +620,7 @@ class _ConfidentialiteEnDirectState extends _ReglagesState<ConfidentialiteEnDire
   Future<void> _choisir(String cle, String actuelle) async {
     final v = await Navigator.of(context).push<String>(MaterialPageRoute(
       builder: (context) => Scaffold(
-        backgroundColor: BrainetColors.of(context).fond,
+        backgroundColor: YannColors.of(context).fond,
         body: _ChoixAudience(titre: 'Qui peut ${confidentialiteLibelles[cle]!.replaceFirst(RegExp(r'^M’|^Me |^Voir '), '').toLowerCase()} ?', actuelle: actuelle),
       ),
     ));
@@ -634,13 +634,13 @@ class _ConfidentialiteEnDirectState extends _ReglagesState<ConfidentialiteEnDire
         return [
           const SectionParametres('Visibilité du compte'),
           LigneParametre('Public',
-              precision: 'Vos contenus publics sont visibles sur Brainet.',
-              fin: prive ? BrainetIcons.cercle : BrainetIcons.cercleCoche,
+              precision: 'Vos contenus publics sont visibles sur Yann.',
+              fin: prive ? YannIcons.cercle : YannIcons.cercleCoche,
               onTap: !prive || envoi ? null : () => enregistrer({'isPrivate': false}, (r) => r['isPrivate'] = false)),
           LigneParametre('Privé',
               precision: 'Seuls les abonnés approuvés voient vos contenus privés.',
               lignesPrecision: 2,
-              fin: prive ? BrainetIcons.cercleCoche : BrainetIcons.cercle,
+              fin: prive ? YannIcons.cercleCoche : YannIcons.cercle,
               onTap: prive || envoi ? null : () => enregistrer({'isPrivate': true}, (r) => r['isPrivate'] = true)),
           const SectionParametres('Qui peut…'),
           for (final e in confidentialiteLibelles.entries)
@@ -861,17 +861,17 @@ class _SecuriteEnDirectState extends State<SecuriteEnDirect> {
       hautCorps: 8,
       corps: [
         const SectionParametres('Mot de passe'),
-        LigneParametre('Modifier le mot de passe', icone: BrainetIcons.cle2, onTap: () => _ouvrir(context, const _MotDePasse())),
+        LigneParametre('Modifier le mot de passe', icone: YannIcons.cle2, onTap: () => _ouvrir(context, const _MotDePasse())),
         const SectionParametres('Sessions actives'),
         for (final x in sessions)
           LigneParametre(
             x['current'] == true ? 'Cet appareil' : '${x['device'] ?? 'Appareil'}',
-            icone: '${x['device'] ?? ''}'.toLowerCase().contains('navigateur') || '${x['device'] ?? ''}'.toLowerCase().contains('web') ? BrainetIcons.ecran : BrainetIcons.smartphone,
+            icone: '${x['device'] ?? ''}'.toLowerCase().contains('navigateur') || '${x['device'] ?? ''}'.toLowerCase().contains('web') ? YannIcons.ecran : YannIcons.smartphone,
             precision: [if (x['current'] == true) '${x['device'] ?? 'Appareil'}', _derniere(x['lastSeenAt'] ?? x['createdAt'])].where((t) => t.isNotEmpty).join('\n'),
             onTap: x['current'] == true ? null : () => setState(() => _confirmer = x),
           ),
         if (autres.isNotEmpty)
-          LigneParametre('Déconnecter tous les autres appareils', icone: BrainetIcons.deconnexion, danger: true, onTap: () => setState(() => _confirmer = {'tous': true})),
+          LigneParametre('Déconnecter tous les autres appareils', icone: YannIcons.deconnexion, danger: true, onTap: () => setState(() => _confirmer = {'tous': true})),
         texteParametre(context, 'Touchez un appareil pour le déconnecter. Pour fermer cette session, utilisez « Déconnexion ».'),
       ],
       hautDialogue: 312,
@@ -1040,7 +1040,7 @@ class _InfosEnDirectState extends State<InfosEnDirect> {
       ]);
 }
 
-// --- 111 à 116 · Badge Brainet (/api/member/badge/*) --------------------------
+// --- 111 à 116 · Badge Yann (/api/member/badge/*) --------------------------
 
 String _xof(num v) {
   final s = v.round().toString();
@@ -1120,25 +1120,25 @@ class _BadgeEnDirectState extends State<BadgeEnDirect> {
 
   @override
   Widget build(BuildContext context) {
-    if (_erreur) return PageParametre(titre: 'Badge Brainet', corps: [titreParametre(context, 'Les offres n’ont pas pu être chargées'), BoutonParametre('Réessayer', onTap: _charger)]);
+    if (_erreur) return PageParametre(titre: 'Badge Yann', corps: [titreParametre(context, 'Les offres n’ont pas pu être chargées'), BoutonParametre('Réessayer', onTap: _charger)]);
     final st = _statut;
-    if (st == null) return PageParametre(titre: 'Badge Brainet', corps: squeletteParametres(context, 8, court: 240, rayon: 0));
+    if (st == null) return PageParametre(titre: 'Badge Yann', corps: squeletteParametres(context, 8, court: 240, rayon: 0));
     final s = SessionScope.of(context);
     final presentation = [
-      titreParametre(context, 'Affirmez votre présence sur Brainet'),
-      LigneParametre('${s.name} · @${s.username}', precision: 'Badge Brainet', recherche: true),
-      const LigneParametre('Badge visible sur votre profil', icone: BrainetIcons.badgeCoche),
-      const LigneParametre('Un profil clairement identifiable', icone: BrainetIcons.utilisateur),
-      const LigneParametre('Un abonnement que vous pouvez gérer', icone: BrainetIcons.recu),
+      titreParametre(context, 'Affirmez votre présence sur Yann'),
+      LigneParametre('${s.name} · @${s.username}', precision: 'Badge Yann', recherche: true),
+      const LigneParametre('Badge visible sur votre profil', icone: YannIcons.badgeCoche),
+      const LigneParametre('Un profil clairement identifiable', icone: YannIcons.utilisateur),
+      const LigneParametre('Un abonnement que vous pouvez gérer', icone: YannIcons.recu),
     ];
     if (st['active'] == true) {
       final sub = st['subscription'] is Map ? Map<String, dynamic>.from(st['subscription']) : null;
       final renouvele = st['autoRenew'] == true;
-      return PageParametre(titre: 'Badge Brainet', corps: [
+      return PageParametre(titre: 'Badge Yann', corps: [
         ...presentation,
         texteParametre(context, 'Votre badge est actif.'),
         if (st['endsAt'] != null) LigneParametre(renouvele ? 'Prochaine échéance' : 'Actif jusqu’au', precision: _date(st['endsAt']), recherche: true),
-        if (st['source'] == 'grant') texteParametre(context, 'Badge attribué par l’équipe Brainet.'),
+        if (st['source'] == 'grant') texteParametre(context, 'Badge attribué par l’équipe Yann.'),
         if (sub != null && st['source'] == 'subscription')
           renouvele
               ? BoutonParametre(_envoi ? 'Annulation…' : 'Annuler le renouvellement',
@@ -1150,9 +1150,9 @@ class _BadgeEnDirectState extends State<BadgeEnDirect> {
     final offres = [for (final o in (_offres?['offers'] as List? ?? const [])) Map<String, dynamic>.from(o)];
     if (st['salesOpen'] != true || offres.isEmpty) {
       final inscrit = _attente == true;
-      return PageParametre(titre: 'Badge Brainet', corps: [
+      return PageParametre(titre: 'Badge Yann', corps: [
         ...presentation,
-        texteParametre(context, 'Le badge Brainet sera bientôt disponible.'),
+        texteParametre(context, 'Le badge Yann sera bientôt disponible.'),
         texteParametre(context, inscrit ? 'Vous êtes sur la liste d’attente : nous vous préviendrons à l’ouverture.' : 'Inscrivez-vous pour être prévenu à l’ouverture.'),
         BoutonParametre(
           _envoi ? 'Envoi…' : inscrit ? 'Quitter la liste d’attente' : 'Me prévenir à l’ouverture',
@@ -1164,7 +1164,7 @@ class _BadgeEnDirectState extends State<BadgeEnDirect> {
         ),
       ]);
     }
-    return PageParametre(titre: 'Badge Brainet', corps: [
+    return PageParametre(titre: 'Badge Yann', corps: [
       ...presentation,
       titreParametre(context, 'Choisir une offre'),
       for (final o in offres)

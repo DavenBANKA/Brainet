@@ -17,8 +17,8 @@ class LancementScreen extends StatelessWidget {
   const LancementScreen({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: BrainetColors.of(context).fond,
-        body: const Center(child: SymboleBrainet(largeur: 116, hauteur: 87)),
+        backgroundColor: YannColors.of(context).fond,
+        body: const Center(child: SymboleYann(largeur: 116, hauteur: 87)),
       );
 }
 
@@ -28,9 +28,9 @@ class BienvenueScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final safe = MediaQuery.paddingOf(context);
-    final lien = BrainetText.legal11.copyWith(color: c.texte, decoration: TextDecoration.underline, decorationColor: c.texte);
+    final lien = YannText.legal11.copyWith(color: c.texte, decoration: TextDecoration.underline, decorationColor: c.texte);
     return Scaffold(
       backgroundColor: c.fond,
       body: Padding(
@@ -39,24 +39,24 @@ class BienvenueScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Align(alignment: Alignment.centerLeft, child: SymboleBrainet()),
+            const Align(alignment: Alignment.centerLeft, child: SymboleYann()),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Votre monde.\nVos connexions.', style: BrainetText.titre40.copyWith(color: c.texte)),
+                Text('Votre monde.\nVos connexions.', style: YannText.titre40.copyWith(color: c.texte)),
                 const SizedBox(height: 20),
                 Text(
                   'Partagez vos moments, découvrez de nouvelles idées et échangez avec votre communauté.',
-                  style: BrainetText.texte16.copyWith(color: c.texteSecondaire),
+                  style: YannText.texte16.copyWith(color: c.texteSecondaire),
                 ),
               ],
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BoutonBrainet('Créer un compte', onPressed: () => Navigator.push(context, versEcran(const InscriptionScreen()))),
+                BoutonYann('Créer un compte', onPressed: () => Navigator.push(context, versEcran(const InscriptionScreen()))),
                 const SizedBox(height: 12),
-                BoutonBrainet('Se connecter', secondaire: true, onPressed: () => Navigator.push(context, versEcran(const ConnexionScreen()))),
+                BoutonYann('Se connecter', secondaire: true, onPressed: () => Navigator.push(context, versEcran(const ConnexionScreen()))),
                 const SizedBox(height: 24),
                 Text.rich(
                   TextSpan(children: [
@@ -69,7 +69,7 @@ class BienvenueScreen extends StatelessWidget {
                     const TextSpan(text: '.'),
                   ]),
                   textAlign: TextAlign.center,
-                  style: BrainetText.legal11.copyWith(color: c.texteSecondaire),
+                  style: YannText.legal11.copyWith(color: c.texteSecondaire),
                 ),
               ],
             ),
@@ -139,16 +139,16 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return AutofillGroup(
       child: AuthPage(
         epaisseurRetour: 1.7,
         contenu: [
-          const Introduction('Heureux de vous retrouver', description: 'Connectez-vous à Brainet.'),
+          const Introduction('Heureux de vous retrouver', description: 'Connectez-vous à Yann.'),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ChampBrainet(
+              ChampYann(
                 libelle: 'Adresse e-mail',
                 controller: email,
                 indication: 'vous@exemple.fr',
@@ -157,12 +157,12 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                 actionClavier: TextInputAction.next,
               ),
               const SizedBox(height: 16),
-              ChampBrainet(
+              ChampYann(
                 libelle: 'Mot de passe',
                 controller: motDePasse,
                 indication: 'Votre mot de passe',
                 masque: masque,
-                accessoire: masque ? BrainetIcons.oeil : BrainetIcons.oeilBarre,
+                accessoire: masque ? YannIcons.oeil : YannIcons.oeilBarre,
                 onAccessoire: () => setState(() => masque = !masque),
                 autofill: const [AutofillHints.password],
                 erreur: erreur,
@@ -176,7 +176,7 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                 onTap: () => Navigator.push(context, versEcran(RecuperationScreen(email: email.text))),
               ),
               const SizedBox(height: 8),
-              BoutonBrainet('Se connecter', onPressed: connecter, enCours: occupe ? 'Connexion en cours…' : null),
+              BoutonYann('Se connecter', onPressed: connecter, enCours: occupe ? 'Connexion en cours…' : null),
             ],
           ),
           Column(
@@ -188,7 +188,7 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                   children: [
                     Expanded(child: Container(height: 1, color: c.bordure)),
                     const SizedBox(width: 16),
-                    Text('ou', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                    Text('ou', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
                     const SizedBox(width: 16),
                     Expanded(child: Container(height: 1, color: c.bordure)),
                   ],
@@ -202,7 +202,7 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
         margeActions: const EdgeInsets.fromLTRB(24, 0, 24, 20),
         actions: [
           LienCompte(
-            'Nouveau sur Brainet ? ',
+            'Nouveau sur Yann ? ',
             'Créer un compte',
             onTap: () => Navigator.pushReplacement(context, versEcran(const InscriptionScreen())),
           ),
@@ -274,17 +274,17 @@ class _InscriptionScreenState extends State<InscriptionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final lien = BrainetText.legal11.copyWith(color: c.texte, decoration: TextDecoration.underline, decorationColor: c.texte);
+    final c = YannColors.of(context);
+    final lien = YannText.legal11.copyWith(color: c.texte, decoration: TextDecoration.underline, decorationColor: c.texte);
     return AutofillGroup(
       child: AuthPage(
         epaisseurRetour: 1.7,
         contenu: [
-          const Introduction('Rejoignez Brainet', description: 'Vos premières connexions commencent ici.'),
+          const Introduction('Rejoignez Yann', description: 'Vos premières connexions commencent ici.'),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: espaces(14, [
-              ChampBrainet(
+              ChampYann(
                 libelle: 'Adresse e-mail',
                 controller: email,
                 indication: 'vous@exemple.fr',
@@ -292,22 +292,22 @@ class _InscriptionScreenState extends State<InscriptionScreen> {
                 autofill: const [AutofillHints.email],
                 erreur: erreurEmail,
               ),
-              ChampBrainet(
+              ChampYann(
                 libelle: 'Mot de passe',
                 controller: motDePasse,
                 indication: 'Créez un mot de passe',
                 masque: masque1,
-                accessoire: masque1 ? BrainetIcons.oeil : BrainetIcons.oeilBarre,
+                accessoire: masque1 ? YannIcons.oeil : YannIcons.oeilBarre,
                 onAccessoire: () => setState(() => masque1 = !masque1),
                 autofill: const [AutofillHints.newPassword],
                 erreur: erreurMotDePasse,
               ),
-              ChampBrainet(
+              ChampYann(
                 libelle: 'Confirmation du mot de passe',
                 controller: confirmation,
                 indication: 'Confirmez votre mot de passe',
                 masque: masque2,
-                accessoire: masque2 ? BrainetIcons.oeil : BrainetIcons.oeilBarre,
+                accessoire: masque2 ? YannIcons.oeil : YannIcons.oeilBarre,
                 onAccessoire: () => setState(() => masque2 = !masque2),
                 autofill: const [AutofillHints.newPassword],
                 erreur: erreurConfirmation,
@@ -327,7 +327,7 @@ class _InscriptionScreenState extends State<InscriptionScreen> {
                   ),
                 )
               else
-                ChampBrainet(
+                ChampYann(
                   libelle: 'Code de parrainage',
                   controller: code,
                   indication: 'Saisissez votre code',
@@ -335,7 +335,7 @@ class _InscriptionScreenState extends State<InscriptionScreen> {
                 ),
               Row(
                 children: [
-                  CaseBrainet(coche: accepte, onChanged: (v) => setState(() => accepte = v)),
+                  CaseYann(coche: accepte, onChanged: (v) => setState(() => accepte = v)),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text.rich(
@@ -348,7 +348,7 @@ class _InscriptionScreenState extends State<InscriptionScreen> {
                         TextSpan(text: 'cookies', style: lien, recognizer: TapGestureRecognizer()..onTap = () => ouvrirDocument('/cookies')),
                         const TextSpan(text: '.'),
                       ]),
-                      style: BrainetText.legal11.copyWith(color: c.texteSecondaire),
+                      style: YannText.legal11.copyWith(color: c.texteSecondaire),
                     ),
                   ),
                 ],
@@ -358,8 +358,8 @@ class _InscriptionScreenState extends State<InscriptionScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: espaces(12, [
-              if (erreur != null) AlerteBrainet(erreur!, erreur: true),
-              BoutonBrainet('Créer mon compte', onPressed: continuer),
+              if (erreur != null) AlerteYann(erreur!, erreur: true),
+              BoutonYann('Créer mon compte', onPressed: continuer),
               BoutonGoogle(onPressed: viaGoogle, enCours: google ? 'Connexion en cours…' : null),
               LienCompte(
                 'Déjà inscrit ? ',
@@ -421,7 +421,7 @@ class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
   }
 
   Future<void> choisirGenre() async {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final g = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: c.fond,
@@ -431,8 +431,8 @@ class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
           children: [
             for (final g in genres)
               ListTile(
-                title: Text(g, style: BrainetText.regular15.copyWith(color: c.texte)),
-                trailing: g == genre ? BrainetIcon(BrainetIcons.coche, couleur: c.texte) : null,
+                title: Text(g, style: YannText.regular15.copyWith(color: c.texte)),
+                trailing: g == genre ? YannIcon(YannIcons.coche, couleur: c.texte) : null,
                 onTap: () => Navigator.pop(context, g),
               ),
           ],
@@ -449,7 +449,7 @@ class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
     setState(() {
       erreurPrenom = prenom.text.trim().isEmpty ? 'Saisissez votre prénom.' : null;
       erreurNom = nom.text.trim().isEmpty ? 'Saisissez votre nom.' : null;
-      erreurDate = d == null ? 'Indiquez votre date de naissance.' : age < 13 ? 'Brainet est réservé aux personnes de 13 ans et plus.' : null;
+      erreurDate = d == null ? 'Indiquez votre date de naissance.' : age < 13 ? 'Yann est réservé aux personnes de 13 ans et plus.' : null;
       erreur = null;
     });
     if (erreurPrenom != null || erreurNom != null || erreurDate != null) return;
@@ -484,7 +484,7 @@ class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return AuthPage(
       epaisseurRetour: 1.7,
       hautContenu: 16,
@@ -492,7 +492,7 @@ class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Étape 1 sur 4', style: BrainetText.medium12.copyWith(color: c.texteSecondaire)),
+            Text('Étape 1 sur 4', style: YannText.medium12.copyWith(color: c.texteSecondaire)),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -508,22 +508,22 @@ class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: espaces(18, [
-            ChampBrainet(libelle: 'Prénom', controller: prenom, indication: 'Votre prénom', autofill: const [AutofillHints.givenName], erreur: erreurPrenom),
-            ChampBrainet(libelle: 'Nom', controller: nom, indication: 'Votre nom', autofill: const [AutofillHints.familyName], erreur: erreurNom),
-            ChampBrainet(
+            ChampYann(libelle: 'Prénom', controller: prenom, indication: 'Votre prénom', autofill: const [AutofillHints.givenName], erreur: erreurPrenom),
+            ChampYann(libelle: 'Nom', controller: nom, indication: 'Votre nom', autofill: const [AutofillHints.familyName], erreur: erreurNom),
+            ChampYann(
               libelle: 'Date de naissance',
               indication: 'JJ / MM / AAAA',
               valeur: dateAffichee,
-              accessoire: BrainetIcons.calendrier,
+              accessoire: YannIcons.calendrier,
               onTap: choisirDate,
               erreur: erreurDate,
             ),
-            ChampBrainet(libelle: 'Genre', indication: 'Sélectionner', valeur: genre, accessoire: BrainetIcons.chevronBas, onTap: choisirGenre),
-            if (erreur != null) AlerteBrainet(erreur!, erreur: true),
+            ChampYann(libelle: 'Genre', indication: 'Sélectionner', valeur: genre, accessoire: YannIcons.chevronBas, onTap: choisirGenre),
+            if (erreur != null) AlerteYann(erreur!, erreur: true),
           ]),
         ),
       ],
-      actions: [BoutonBrainet('Continuer', onPressed: continuer, enCours: occupe ? 'Création du compte…' : null)],
+      actions: [BoutonYann('Continuer', onPressed: continuer, enCours: occupe ? 'Création du compte…' : null)],
     );
   }
 }

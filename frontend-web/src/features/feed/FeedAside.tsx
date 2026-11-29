@@ -5,7 +5,7 @@ import { toast, useFollow } from '../../lib/store'
 import { useState, useSyncExternalStore } from 'react'
 import { api } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
-import { fetchFeed, fetchNotifications, setAuthorFollowing, toggleFollow, toPerson, unfollowedStore, type ApiAuthor } from '../../lib/brainet'
+import { fetchFeed, fetchNotifications, setAuthorFollowing, toggleFollow, toPerson, unfollowedStore, type ApiAuthor } from '../../lib/yann'
 import { parseCombined } from '../../lib/combined'
 import { Avatar } from '../../ui/Avatar'
 import { VerifiedMark } from '../../ui/VerifiedMark'
@@ -106,7 +106,7 @@ function LiveAside() {
           <Link to="/cookies" className="bn-rail__link">Cookies</Link> ·{' '}
           <button type="button" className="bn-rail__link bn-rail__linkbtn" onClick={openCookieSettings}>Gérer les cookies</button>
         </p>
-        <p className="bn-rail__small">© {new Date().getFullYear()} Brainet</p>
+        <p className="bn-rail__small">© {new Date().getFullYear()} Yann</p>
       </section>
     </div>
   )
@@ -161,7 +161,7 @@ export function FeedAside() {
           <Link to="/cookies" className="bn-rail__link">Cookies</Link> ·{' '}
           <button type="button" className="bn-rail__link bn-rail__linkbtn" onClick={openCookieSettings}>Gérer les cookies</button>
         </p>
-        <p className="bn-rail__small">© 2026 Brainet</p>
+        <p className="bn-rail__small">© 2026 Yann</p>
       </section>
     </div>
   )

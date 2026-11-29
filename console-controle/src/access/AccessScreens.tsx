@@ -1,5 +1,5 @@
 /**
- * Écrans d'accès A001–A012, fidèles au Figma « Brainet Administration design ».
+ * Écrans d'accès A001–A012, fidèles au Figma « Yann Administration design ».
  * Chaque état de la maquette correspond à une réponse réelle du serveur (codes d'erreur stables).
  */
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
@@ -11,7 +11,7 @@ import { LAUNCH_LOGO } from '../lib/brandLogo'
 import { Button, Checkbox, CodeInput, Field, LinkButton, Lucide, PasswordField, Spinner, useCountdown } from '../components/ui'
 
 const LAST_EMAIL = 'brainet_admin_email'
-const SUPPORT_MAIL = 'mailto:support@brainet.com'
+const SUPPORT_MAIL = 'mailto:support@yann.com'
 const mask = (email = '') => { const [a, d] = email.split('@'); return d ? `${a.slice(0, 1)}•••@${d}` : '' }
 const rememberEmail = (email: string) => localStorage.setItem(LAST_EMAIL, email)
 export const lastEmail = () => localStorage.getItem(LAST_EMAIL) || ''
@@ -23,7 +23,7 @@ export function AccessLayout({ children, subtitle = 'Administration · Accès s�
     <main className="access">
       <div className="access__brand">
         <img src={LOGO} alt="" />
-        <p>Brainet Admin<small>{subtitle}</small></p>
+        <p>Yann Admin<small>{subtitle}</small></p>
       </div>
       <section className="access__column">{children}</section>
     </main>
@@ -65,7 +65,7 @@ export function LaunchPage() {
   // En quittant la page de garde, on retire l’écran de démarrage d’index.html (même logo, même place).
   useEffect(() => () => { document.getElementById('boot')?.remove() }, [])
   // Page de garde : symbole seul (A001A) pendant 3 s avant l’ouverture.
-  return <main className="launch"><img src={LAUNCH_LOGO} alt="Brainet" /></main>
+  return <main className="launch"><img src={LAUNCH_LOGO} alt="Yann" /></main>
 }
 
 /* A002 — Connexion -------------------------------------------------- */
@@ -108,7 +108,7 @@ export function LoginPage() {
   return (
     <AccessLayout>
       <Title>Connexion administrateur</Title>
-      <Text>Accédez à la supervision sécurisée de Brainet.</Text>
+      <Text>Accédez à la supervision sécurisée de Yann.</Text>
       {error && <Status tone={tone}>{error.message}</Status>}
       <form id="login" className="access__form" onSubmit={submit} noValidate>
         <Field label="Adresse e-mail professionnelle" type="email" autoComplete="username" placeholder="nom@entreprise.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading || locked} />
@@ -489,7 +489,7 @@ export function AccountPage() {
   const navigate = useNavigate()
   const etat = useSearchParams()[0].get('etat')
   const copy = etat === 'desactive'
-    ? { icon: LockKeyhole, title: 'Accès administrateur désactivé', text: 'Ce compte ne peut plus accéder à l’administration Brainet.' }
+    ? { icon: LockKeyhole, title: 'Accès administrateur désactivé', text: 'Ce compte ne peut plus accéder à l’administration Yann.' }
     : etat === 'examen'
       ? { icon: Shield, title: 'Accès en cours de vérification', text: 'Votre accès à l’administration ne peut pas être ouvert pour le moment.' }
       : { icon: LockKeyhole, title: 'Accès administrateur suspendu', text: 'Votre accès à l’administration est temporairement indisponible.' }
@@ -631,8 +631,8 @@ export function FirstLoginPage() {
   }
   if (step === 'welcome') return (
     <AccessLayout subtitle="Accès sécurisé">
-      <Title>Bienvenue dans Brainet Admin</Title>
-      <Text>Cet espace permet de superviser et gérer Brainet selon les permissions qui vous ont été attribuées.</Text>
+      <Title>Bienvenue dans Yann Admin</Title>
+      <Text>Cet espace permet de superviser et gérer Yann selon les permissions qui vous ont été attribuées.</Text>
       <Button onClick={() => setStep('rules')}>Continuer</Button>
     </AccessLayout>
   )
@@ -661,7 +661,7 @@ export function FirstLoginPage() {
       <Text>Consultez les documents avant d’accéder à l’administration.</Text>
       {failed && <Status tone="error">Votre acceptation n’a pas pu être enregistrée. Réessayez pour continuer.</Status>}
       <div className="access__actions">{docs.map(([label, href]) => <a key={label} className="link" href={href} target="_blank" rel="noreferrer">{label}</a>)}</div>
-      <Checkbox checked={accepted} onChange={setAccepted} disabled={saving}>J’ai lu et j’accepte les règles d’utilisation de Brainet Admin.</Checkbox>
+      <Checkbox checked={accepted} onChange={setAccepted} disabled={saving}>J’ai lu et j’accepte les règles d’utilisation de Yann Admin.</Checkbox>
       <div className="access__actions">
         <Button disabled={!accepted} loading={saving} loadingLabel="Enregistrement en cours…" onClick={accept}>{failed ? 'Réessayer' : 'Accéder à l’administration'}</Button>
         {!saving && <LinkButton onClick={() => setStep('rules')}>Retour</LinkButton>}

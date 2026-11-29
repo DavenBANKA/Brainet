@@ -17,8 +17,8 @@ export function CookieConsentHost() {
   useEffect(() => subscribeConsent(setRecord), [])
   useEffect(() => {
     const open = () => setCenter(true)
-    window.addEventListener('brainet:cookies', open)
-    return () => window.removeEventListener('brainet:cookies', open)
+    window.addEventListener('yann:cookies', open)
+    return () => window.removeEventListener('yann:cookies', open)
   }, [])
   // Pages de recette visuelle : aucun bandeau (captures comparées au Figma).
   if (pathname.startsWith('/screen')) return null
@@ -44,7 +44,7 @@ function CookieCenter({ record, onClose }: { record: ConsentRecord | null; onClo
         <button type="button" className="bn-ck-center__close" aria-label="Fermer" onClick={onClose}><X size={20} /></button>
       </header>
       <div className="bn-ck-center__body">
-        <p className="bn-ck-center__lead">Choisissez ce que Brainet peut conserver sur cet appareil. Vos choix s’appliquent immédiatement et sont valables 6 mois.</p>
+        <p className="bn-ck-center__lead">Choisissez ce que Yann peut conserver sur cet appareil. Vos choix s’appliquent immédiatement et sont valables 6 mois.</p>
         {gpc ? <p className="bn-ck-note">Votre navigateur envoie le signal « Global Privacy Control » : la mesure d’audience reste désactivée par défaut.</p> : null}
         {COOKIE_CATEGORIES.map((cat) => {
           const on = cat.required ? true : choices[cat.id]

@@ -14,13 +14,13 @@ class ApiException implements Exception {
 
 /// API URLs are configuration, never credentials. Tests inject a real HTTP
 /// transport against the isolated local fixture server.
-class BrainetApi {
+class YannApi {
   final String baseUrl;
   final http.Client client;
   String? token;
   Future<String?> Function()? refreshToken;
   void Function()? onUnauthorized;
-  BrainetApi({String? baseUrl, http.Client? client})
+  YannApi({String? baseUrl, http.Client? client})
     : baseUrl =
           (baseUrl ??
                   const String.fromEnvironment(

@@ -6,20 +6,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/crop.dart';
-import 'package:brainet_app/features/security.dart';
-import 'package:brainet_app/features/invitations.dart';
-import 'package:brainet_app/ui/theme.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/crop.dart';
+import 'package:yann_app/features/security.dart';
+import 'package:yann_app/features/invitations.dart';
+import 'package:yann_app/ui/theme.dart';
 import 'widget_test.dart' show MemoryTokens;
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   Widget screen(Widget child, MockClient client) => SessionScope(
-    session: Session(BrainetApi(client: client), tokenStore: MemoryTokens())
+    session: Session(YannApi(client: client), tokenStore: MemoryTokens())
       ..user = {'id': 'me', 'hasPassword': true},
-    child: MaterialApp(theme: brainetTheme(Brightness.dark), home: child),
+    child: MaterialApp(theme: yannTheme(Brightness.dark), home: child),
   );
 
   testWidgets('revoking other sessions preserves the current device', (
@@ -129,7 +129,7 @@ void main() {
         CropResult? result;
         await tester.pumpWidget(
           MaterialApp(
-            theme: brainetTheme(Brightness.dark),
+            theme: yannTheme(Brightness.dark),
             home: Builder(
               builder: (context) => Scaffold(
                 body: TextButton(
@@ -191,7 +191,7 @@ void main() {
     'offline sign-out clears credentials and permits a later sign-out',
     () async {
       final store = MemoryTokens()..value = 'old';
-      final api = BrainetApi(
+      final api = YannApi(
         client: MockClient((_) async => throw http.ClientException('offline')),
       )..token = 'old';
       final session = Session(api, tokenStore: store)..user = {'id': 'me'};

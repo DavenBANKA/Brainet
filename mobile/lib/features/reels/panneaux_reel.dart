@@ -7,7 +7,7 @@ import '../../ui/tokens.dart';
 
 /// Rouge des libellés destructeurs (sombre #FF6B6B, clair #B42318).
 Color _rouge(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? BrainetColors.rougeSombre : BrainetColors.dangerPlein;
+    Theme.of(context).brightness == Brightness.dark ? YannColors.rougeSombre : YannColors.dangerPlein;
 
 /// Panneau bas des Reels : voile 55 %, poignée, titre 17 + fermer, contenu.
 class PanneauReel extends StatelessWidget {
@@ -18,10 +18,10 @@ class PanneauReel extends StatelessWidget {
   final VoidCallback? onFermer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final mq = MediaQuery.of(context);
     return Stack(children: [
-      Positioned.fill(top: mq.padding.top, child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.55))),
+      Positioned.fill(top: mq.padding.top, child: ColoredBox(color: YannColors.mediaNoir.withValues(alpha: 0.55))),
       Positioned(
         left: 0,
         right: 0,
@@ -44,8 +44,8 @@ class PanneauReel extends StatelessWidget {
               SizedBox(
                 height: 44,
                 child: Row(children: [
-                  Expanded(child: Semantics(header: true, child: Text(titre, style: BrainetText.titre17.copyWith(color: c.texte)))),
-                  Touche(libelle: 'Fermer', onTap: onFermer, child: BrainetIcon(BrainetIcons.fermer, taille: 24, couleur: c.texte)),
+                  Expanded(child: Semantics(header: true, child: Text(titre, style: YannText.titre17.copyWith(color: c.texte)))),
+                  Touche(libelle: 'Fermer', onTap: onFermer, child: YannIcon(YannIcons.fermer, taille: 24, couleur: c.texte)),
                 ]),
               ),
               for (final e in enfants) ...[const SizedBox(height: 12), e],
@@ -60,14 +60,14 @@ class PanneauReel extends StatelessWidget {
 /// Ligne de menu 44 : icône 22 + libellé 14/19.6 (rouge si [danger]).
 class ActionMenuReel extends StatelessWidget {
   const ActionMenuReel(this.icone, this.libelle, {super.key, this.danger = false, this.hauteur = 44, this.onTap});
-  final BrainetIconData icone;
+  final YannIconData icone;
   final String libelle;
   final bool danger;
   final double hauteur;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final coul = danger ? _rouge(context) : BrainetColors.of(context).texte;
+    final coul = danger ? _rouge(context) : YannColors.of(context).texte;
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -75,9 +75,9 @@ class ActionMenuReel extends StatelessWidget {
         child: SizedBox(
           height: hauteur,
           child: Row(children: [
-            BrainetIcon(icone, taille: 22, couleur: coul),
+            YannIcon(icone, taille: 22, couleur: coul),
             const SizedBox(width: 12),
-            Expanded(child: Text(libelle, style: BrainetText.regular13.copyWith(fontSize: 14, height: 1.4, color: coul))),
+            Expanded(child: Text(libelle, style: YannText.regular13.copyWith(fontSize: 14, height: 1.4, color: coul))),
           ]),
         ),
       ),
@@ -101,8 +101,8 @@ class TexteReel extends StatelessWidget {
   final double taille;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    var st = BrainetText.regular13.copyWith(fontSize: taille, height: 1.45, color: secondaire ? c.texteSecondaire : c.texte);
+    final c = YannColors.of(context);
+    var st = YannText.regular13.copyWith(fontSize: taille, height: 1.45, color: secondaire ? c.texteSecondaire : c.texte);
     if (gras) st = st.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]);
     return Text(texte, textAlign: centre ? TextAlign.center : TextAlign.start, style: st);
   }
@@ -116,9 +116,9 @@ class BoutonReel extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final fond = danger ? BrainetColors.dangerPlein : (plein ? c.actionFond : c.surface);
-    final texte = danger ? BrainetColors.mediaBlanc : (plein ? c.actionTexte : c.texte);
+    final c = YannColors.of(context);
+    final fond = danger ? YannColors.dangerPlein : (plein ? c.actionFond : c.surface);
+    final texte = danger ? YannColors.mediaBlanc : (plein ? c.actionTexte : c.texte);
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -128,7 +128,7 @@ class BoutonReel extends StatelessWidget {
           decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(12)),
           foregroundDecoration: plein || danger ? null : BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: c.bordure)),
           alignment: Alignment.center,
-          child: Text(libelle, style: BrainetText.semi15.copyWith(color: texte)),
+          child: Text(libelle, style: YannText.semi15.copyWith(color: texte)),
         ),
       ),
     );

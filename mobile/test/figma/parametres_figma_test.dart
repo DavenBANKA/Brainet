@@ -2,35 +2,35 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/parametres/aide.dart';
-import 'package:brainet_app/features/parametres/apparence.dart';
-import 'package:brainet_app/features/parametres/assistance.dart';
-import 'package:brainet_app/features/parametres/compte.dart';
-import 'package:brainet_app/features/parametres/badge.dart';
-import 'package:brainet_app/features/parametres/comptes_bloques.dart';
-import 'package:brainet_app/features/parametres/confidentialite.dart';
-import 'package:brainet_app/features/parametres/deconnexion.dart';
-import 'package:brainet_app/features/parametres/documents.dart';
-import 'package:brainet_app/features/parametres/favori_detail.dart';
-import 'package:brainet_app/features/parametres/favoris.dart';
-import 'package:brainet_app/features/parametres/favoris_video.dart';
-import 'package:brainet_app/features/parametres/gestion_badge.dart';
-import 'package:brainet_app/features/parametres/langue.dart';
-import 'package:brainet_app/features/parametres/notifications.dart';
-import 'package:brainet_app/features/parametres/offre.dart';
-import 'package:brainet_app/features/parametres/paiement.dart';
-import 'package:brainet_app/features/parametres/parametres_screen.dart';
-import 'package:brainet_app/features/parametres/feedback.dart';
-import 'package:brainet_app/features/parametres/filleuls.dart';
-import 'package:brainet_app/features/parametres/parrainage.dart';
-import 'package:brainet_app/features/parametres/remises.dart';
-import 'package:brainet_app/features/parametres/suppression_compte.dart';
-import 'package:brainet_app/features/parametres/suppression_finale.dart';
-import 'package:brainet_app/features/parametres/resultat_paiement.dart';
-import 'package:brainet_app/features/parametres/utiliser_remise.dart';
-import 'package:brainet_app/features/parametres/securite.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/parametres/aide.dart';
+import 'package:yann_app/features/parametres/apparence.dart';
+import 'package:yann_app/features/parametres/assistance.dart';
+import 'package:yann_app/features/parametres/compte.dart';
+import 'package:yann_app/features/parametres/badge.dart';
+import 'package:yann_app/features/parametres/comptes_bloques.dart';
+import 'package:yann_app/features/parametres/confidentialite.dart';
+import 'package:yann_app/features/parametres/deconnexion.dart';
+import 'package:yann_app/features/parametres/documents.dart';
+import 'package:yann_app/features/parametres/favori_detail.dart';
+import 'package:yann_app/features/parametres/favoris.dart';
+import 'package:yann_app/features/parametres/favoris_video.dart';
+import 'package:yann_app/features/parametres/gestion_badge.dart';
+import 'package:yann_app/features/parametres/langue.dart';
+import 'package:yann_app/features/parametres/notifications.dart';
+import 'package:yann_app/features/parametres/offre.dart';
+import 'package:yann_app/features/parametres/paiement.dart';
+import 'package:yann_app/features/parametres/parametres_screen.dart';
+import 'package:yann_app/features/parametres/feedback.dart';
+import 'package:yann_app/features/parametres/filleuls.dart';
+import 'package:yann_app/features/parametres/parrainage.dart';
+import 'package:yann_app/features/parametres/remises.dart';
+import 'package:yann_app/features/parametres/suppression_compte.dart';
+import 'package:yann_app/features/parametres/suppression_finale.dart';
+import 'package:yann_app/features/parametres/resultat_paiement.dart';
+import 'package:yann_app/features/parametres/utiliser_remise.dart';
+import 'package:yann_app/features/parametres/securite.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,7 +43,7 @@ import 'fil_figma_test.dart' show cadreFil, JetonsTest;
 ImageProvider _f(String nom, bool clair) => MemoryImage(File('test/figma/fixtures/08B/${nom}_${clair ? 'clair' : 'sombre'}.png').readAsBytesSync());
 
 const _badge = <ResultatParametre>[
-  ('Badge Brainet', 'Voir les offres et gérer votre abonnement'),
+  ('Badge Yann', 'Voir les offres et gérer votre abonnement'),
   ('Remises de parrainage', 'Une remise disponible'),
   ('Badge et paiement', 'Centre d’aide'),
 ];
@@ -175,7 +175,7 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-55569', '253-77597'): (c) => const ParrainageScreen(vue: VueParrainage.codeCopie),
   ('253-55650', '253-77641'): (c) => const ParrainageScreen(vue: VueParrainage.lienCopie),
   ('253-55731', '253-77685'): (c) => const ParrainageScreen(vue: VueParrainage.partageSysteme),
-  ('253-55806', '253-77723'): (c) => const ParrainageScreen(vue: VueParrainage.partageBrainet),
+  ('253-55806', '253-77723'): (c) => const ParrainageScreen(vue: VueParrainage.partageYann),
   ('253-55892', '253-77771'): (c) => const ParrainageScreen(vue: VueParrainage.chargement),
   ('253-55959', '253-77803'): (c) => const ParrainageScreen(vue: VueParrainage.indisponible),
   ('253-56021', '253-77830'): (c) => const ParrainageScreen(vue: VueParrainage.erreur),
@@ -199,7 +199,7 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-56865', '253-78536'): (c) => const RemisesScreen(vue: VueRemises.aucune),
   ('253-56911', '253-78563'): (c) => const RemisesScreen(vue: VueRemises.chargement),
   ('253-56964', '253-78597'): (c) => const RemisesScreen(vue: VueRemises.erreur),
-  // 111 — Badge Brainet.
+  // 111 — Badge Yann.
   ('250-47714', '253-78625'): (c) => const BadgeScreen(vue: VueBadge.principale),
   ('250-47777', '253-78697'): (c) => const BadgeScreen(vue: VueBadge.principaleSuite),
   ('253-57010', '253-78732'): (c) => const BadgeScreen(vue: VueBadge.detail),
@@ -386,7 +386,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final session = Session(
-          BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
+          YannApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
           tokenStore: JetonsTest(),
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(

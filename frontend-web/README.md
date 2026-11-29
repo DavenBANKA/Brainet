@@ -1,6 +1,6 @@
-# Brainet Web
+# Yann Web
 
-Interface web de Brainet construite à partir du fichier Figma « Brainet — Web App / Desktop App ».
+Interface web de Yann construite à partir du fichier Figma « Yann — Web App / Desktop App ».
 
 ## Démarrer
 
@@ -18,7 +18,7 @@ L’API est attendue sur `http://localhost:5000/api`. Pour utiliser une autre ad
 3. Créez `.env.local` à partir de `.env.example` et copiez-y la configuration publique de l’application Web Firebase.
 4. Configurez le backend avec `FIREBASE_SERVICE_ACCOUNT_JSON`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` et `JWT_SECRET`. Les comptes de service restent uniquement côté serveur.
 
-Après la fenêtre Google, le frontend transmet l’ID token Firebase au backend. Firebase Admin le vérifie, le backend crée le membre dans la base Supabase si nécessaire, puis renvoie le JWT Brainet utilisé par le fil, les messages, les favoris, les publications et les paramètres.
+Après la fenêtre Google, le frontend transmet l’ID token Firebase au backend. Firebase Admin le vérifie, le backend crée le membre dans la base Supabase si nécessaire, puis renvoie le JWT Yann utilisé par le fil, les messages, les favoris, les publications et les paramètres.
 
 ## Parcours disponibles
 

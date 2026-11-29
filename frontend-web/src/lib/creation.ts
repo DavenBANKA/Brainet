@@ -3,7 +3,7 @@
  * (téléversement des médias + publication via l'API) depuis l'écran « Envoi ».
  */
 import { useSyncExternalStore } from 'react'
-import { createPost, uploadFile } from './brainet'
+import { createPost, uploadFile } from './yann'
 import { invalidate } from './useApi'
 
 export type Picked = { id: string; file: File; url: string; kind: 'image' | 'video' }

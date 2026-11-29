@@ -5,16 +5,16 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/fil/commentaires.dart';
-import 'package:brainet_app/features/fil/detail.dart';
-import 'package:brainet_app/features/fil/fil_screen.dart';
-import 'package:brainet_app/features/fil/partage.dart';
-import 'package:brainet_app/features/fil/visionneuse.dart';
-import 'package:brainet_app/ui/icons.dart' show BrainetPicto;
-import 'package:brainet_app/ui/social_kit.dart';
-import 'package:brainet_app/ui/theme.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/fil/commentaires.dart';
+import 'package:yann_app/features/fil/detail.dart';
+import 'package:yann_app/features/fil/fil_screen.dart';
+import 'package:yann_app/features/fil/partage.dart';
+import 'package:yann_app/features/fil/visionneuse.dart';
+import 'package:yann_app/ui/icons.dart' show YannPicto;
+import 'package:yann_app/ui/social_kit.dart';
+import 'package:yann_app/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,7 +86,7 @@ Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus
       session: session,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: brainetTheme(clair ? Brightness.light : Brightness.dark),
+        theme: yannTheme(clair ? Brightness.light : Brightness.dark),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             padding: const EdgeInsets.only(top: 44, bottom: 34),
@@ -98,7 +98,7 @@ Widget cadreFil(Session session, Widget fil, {bool clair = false, Widget? dessus
             Positioned(
               left: 0,
               top: 0,
-              child: IgnorePointer(child: BrainetPicto(barreSystemeFigma, couleur: clair ? const Color(0xFF111111) : null)),
+              child: IgnorePointer(child: YannPicto(barreSystemeFigma, couleur: clair ? const Color(0xFF111111) : null)),
             ),
             Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Indicateur(clair, indicateur)))),
           ]),
@@ -245,9 +245,9 @@ final Map<String, (bool, FilScreen Function(bool))> etats = {
   '97-14851': (true, (c) => _fil(c, sup: SuperpositionFil.republier)),
   '97-15009': (true, (c) => _fil(c, toast: ToastFil.republiee, republie: true)),
   '97-15194': (true, (c) => _fil(c, aime: true)),
-  // 14 — Menu Brainet
-  '91-1772': (false, (c) => _fil(c, sup: SuperpositionFil.menuBrainet)),
-  '93-6344': (true, (c) => _fil(c, sup: SuperpositionFil.menuBrainet)),
+  // 14 — Menu Yann
+  '91-1772': (false, (c) => _fil(c, sup: SuperpositionFil.menuYann)),
+  '93-6344': (true, (c) => _fil(c, sup: SuperpositionFil.menuYann)),
 };
 
 ImageProvider _fixe(String nom) => MemoryImage(File('test/figma/fixtures/03A/$nom.png').readAsBytesSync());
@@ -456,13 +456,13 @@ void main() {
       addTearDown(tester.view.reset);
       final (clair, ecran, dessus) = e.value;
       final session = Session(
-        BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
+        YannApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
         tokenStore: JetonsTest(),
       )..loading = false;
       await tester.pumpWidget(RepaintBoundary(key: const ValueKey('ecran'), child: cadreFil(session, ecran(clair), clair: clair, dessus: dessus?.call(), navigation: !sansNavigation.contains(e.key))));
       await tester.runAsync(() async {
         final ctx = tester.element(find.byType(Scaffold).first);
-        await precacheImage(const AssetImage(symboleBrainet), ctx);
+        await precacheImage(const AssetImage(symboleYann), ctx);
         for (final w in tester.widgetList<Image>(find.byType(Image))) {
           await precacheImage(w.image, ctx);
         }
@@ -489,7 +489,7 @@ void main() {
         key: const ValueKey('ecran'),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: brainetTheme(clair ? Brightness.light : Brightness.dark),
+          theme: yannTheme(clair ? Brightness.light : Brightness.dark),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
               padding: const EdgeInsets.only(top: 44, bottom: 34),
@@ -497,7 +497,7 @@ void main() {
             ),
             child: Stack(children: [
               child!,
-              Positioned(left: 0, top: 0, child: IgnorePointer(child: BrainetPicto(barreSystemeFigma))),
+              Positioned(left: 0, top: 0, child: IgnorePointer(child: YannPicto(barreSystemeFigma))),
             ]),
           ),
           home: Scaffold(body: ecran()),

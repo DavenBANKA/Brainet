@@ -12,14 +12,14 @@ enum VueApparence { principale, detail, transition, echec }
 /// Miniature d'un thème (64 × 92) : en-tête et trois lignes.
 class _Miniature extends StatelessWidget {
   const _Miniature(this.palette);
-  final BrainetColors palette;
+  final YannColors palette;
   @override
   Widget build(BuildContext context) => Container(
         width: 64,
         height: 92,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(color: palette.fond, borderRadius: BorderRadius.circular(8)),
-        foregroundDecoration: BoxDecoration(border: Border.all(color: BrainetColors.of(context).bordure), borderRadius: BorderRadius.circular(8)),
+        foregroundDecoration: BoxDecoration(border: Border.all(color: YannColors.of(context).bordure), borderRadius: BorderRadius.circular(8)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(width: 32, height: 4, color: palette.texte),
           for (var i = 0; i < 3; i++) ...[
@@ -41,9 +41,9 @@ class _Apercus extends StatelessWidget {
             color: fond,
             padding: const EdgeInsets.all(12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (final (i, l) in [t, 'Brainet', 'Paramètres'].indexed) ...[
+              for (final (i, l) in [t, 'Yann', 'Paramètres'].indexed) ...[
                 if (i > 0) const SizedBox(height: 8),
-                Text(l, style: BrainetText.regular14.copyWith(height: 20 / 14, color: texte)),
+                Text(l, style: YannText.regular14.copyWith(height: 20 / 14, color: texte)),
               ],
             ]),
           ),
@@ -53,9 +53,9 @@ class _Apercus extends StatelessWidget {
       child: Align(
         alignment: Alignment.topCenter,
         child: Row(children: [
-          carte('Sombre', BrainetColors.sombre.surface, BrainetColors.sombre.texte),
+          carte('Sombre', YannColors.sombre.surface, YannColors.sombre.texte),
           const SizedBox(width: 16),
-          carte('Clair', BrainetColors.clair.surface, BrainetColors.clair.texte),
+          carte('Clair', YannColors.clair.surface, YannColors.clair.texte),
         ]),
       ),
     );
@@ -74,7 +74,7 @@ class ApparenceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final choix = [for (final t in ThemeChoisi.values) ChoixParametre(_noms[t]!, choisi: t == theme)];
     switch (vue) {
       case VueApparence.principale:
@@ -85,10 +85,10 @@ class ApparenceScreen extends StatelessWidget {
               height: 132,
               foregroundDecoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
               child: Row(children: [
-                _Miniature(t == ThemeChoisi.clair ? BrainetColors.clair : BrainetColors.sombre),
+                _Miniature(t == ThemeChoisi.clair ? YannColors.clair : YannColors.sombre),
                 const SizedBox(width: 12),
-                Expanded(child: Text(_noms[t]!, style: BrainetText.regular14.copyWith(color: c.texte))),
-                BrainetIcon(t == theme ? BrainetIcons.cercleCoche : BrainetIcons.cercle, taille: 24, couleur: c.texte),
+                Expanded(child: Text(_noms[t]!, style: YannText.regular14.copyWith(color: c.texte))),
+                YannIcon(t == theme ? YannIcons.cercleCoche : YannIcons.cercle, taille: 24, couleur: c.texte),
               ]),
             ),
             );
@@ -113,7 +113,7 @@ class ApparenceScreen extends StatelessWidget {
                   height: 52,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: c.actionFond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-                  child: Text('Enregistrer', style: BrainetText.semi13.copyWith(color: c.actionTexte)),
+                  child: Text('Enregistrer', style: YannText.semi13.copyWith(color: c.actionTexte)),
                 ),
               ),
             ),

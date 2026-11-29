@@ -33,22 +33,22 @@ class SecuriteScreen extends StatelessWidget {
       if (clavier == null)
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final l in ['Critères : [CRITÈRES_OFFICIELS_DU_MOT_DE_PASSE]', 'Robustesse : [ÉVALUATION_OFFICIELLE]'])
-            Text(l, softWrap: false, overflow: TextOverflow.visible, style: BrainetText.regular14.copyWith(height: 20 / 14, color: BrainetColors.of(context).texteSecondaire)),
+            Text(l, softWrap: false, overflow: TextOverflow.visible, style: YannText.regular14.copyWith(height: 20 / 14, color: YannColors.of(context).texteSecondaire)),
         ]),
     ];
     Widget erreur(String t) => texteParametre(context, t, erreur: true);
     return switch (vue) {
       VueSecurite.accueil => PageParametre(titre: 'Sécurité', hautCorps: 8, corps: [
           const SectionParametres('Mot de passe'),
-          const LigneParametre('Modifier le mot de passe', icone: BrainetIcons.cle2, precision: 'Dernière modification : [DATE_OFFICIELLE]'),
+          const LigneParametre('Modifier le mot de passe', icone: YannIcons.cle2, precision: 'Dernière modification : [DATE_OFFICIELLE]'),
           const SectionParametres('Sessions actives'),
-          const LigneParametre('Cet appareil', icone: BrainetIcons.smartphone, precision: 'iPhone · iOS\nPorto, Portugal · Actif maintenant'),
-          const LigneParametre('Session Web', icone: BrainetIcons.ecran, precision: 'Navigateur · [PLATEFORME]\nLocalisation approximative : [RÉGION] · [DERNIÈRE_ACTIVITÉ]', lignesPrecision: 3),
-          const LigneParametre('Déconnecter cette session', icone: BrainetIcons.deconnexion, danger: true),
-          const LigneParametre('Déconnecter tous les autres appareils', icone: BrainetIcons.deconnexion, danger: true),
+          const LigneParametre('Cet appareil', icone: YannIcons.smartphone, precision: 'iPhone · iOS\nPorto, Portugal · Actif maintenant'),
+          const LigneParametre('Session Web', icone: YannIcons.ecran, precision: 'Navigateur · [PLATEFORME]\nLocalisation approximative : [RÉGION] · [DERNIÈRE_ACTIVITÉ]', lignesPrecision: 3),
+          const LigneParametre('Déconnecter cette session', icone: YannIcons.deconnexion, danger: true),
+          const LigneParametre('Déconnecter tous les autres appareils', icone: YannIcons.deconnexion, danger: true),
           const SectionParametres('Protection du compte'),
           LigneParametre('Alertes de connexion', precision: 'Être informé des nouvelles connexions', interrupteur: alertes),
-          const LigneParametre('Appareils reconnus', icone: BrainetIcons.bouclierCoche),
+          const LigneParametre('Appareils reconnus', icone: YannIcons.bouclierCoche),
         ]),
       VueSecurite.sessions => const PageParametre(titre: 'Sécurité', corps: sessions),
       VueSecurite.deconnecterAppareil => const PageParametre(

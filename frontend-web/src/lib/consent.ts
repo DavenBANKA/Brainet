@@ -116,7 +116,7 @@ export const dismissConsent = () => saveConsent({ preferences: false, analytics:
 
 /** Ouvre le centre de préférences depuis n’importe quel lien « Gérer les cookies ». */
 export function openCookieSettings() {
-  window.dispatchEvent(new CustomEvent('brainet:cookies'))
+  window.dispatchEvent(new CustomEvent('yann:cookies'))
 }
 
 /**

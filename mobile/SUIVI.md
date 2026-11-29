@@ -1,4 +1,4 @@
-# Suivi d'avancement — application mobile Brainet
+# Suivi d'avancement — application mobile Yann
 
 > À mettre à jour **après chaque étape** (voir `ETAPES.md`).
 > Format : `[x]` fait · `[ ]` à faire · date · n° de CI · écart (tolérance 1 px).
@@ -121,10 +121,10 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 - [ ] `97:15009` — Publication republiée — Clair
 - [ ] `97:15194` — J'aime actif — Clair
 
-### 14 — Menu Brainet (2)
+### 14 — Menu Yann (2)
 
-- [ ] `91:1772` — Menu Brainet
-- [ ] `93:6344` — Menu Brainet — Clair
+- [ ] `91:1772` — Menu Yann
+- [ ] `93:6344` — Menu Yann — Clair
 
 ### 15 — Formats de publication (12)
 
@@ -196,7 +196,7 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 ## 03A — avancement par section
 
 - [x] 13 Fil d'actualité (15 cadres) — fil, chargement, vide, erreur, création ouverte, publication enregistrée, informations, republier, republiée, J'aime actif ; sombre + clair
-- [x] 14 Menu Brainet (2 cadres)
+- [x] 14 Menu Yann (2 cadres)
 - [x] 15 Formats de publication (12 cadres) — photo, texte, carrousel, vidéo (lecture, chargement, indisponible), Combiné, badge officiel, menu d'options ; liste sans Moments avec filets ; 11/12 < 1 % (la 12e est la référence défectueuse 97-15372)
 - [x] 16 Visionneuse photo et lecteur vidéo (9 cadres) — 9/9 < 1 % ; `lib/features/fil/visionneuse.dart`
 - [x] 17 Détail de publication (4 cadres) — `lib/features/fil/detail.dart` ; 2/4 < 1 %, 91-2701 et 91-2782 à 1,0-1,1 % (« Profil » actif dans la barre du Figma)
@@ -211,7 +211,7 @@ Au-dessus de 1 % : 12-6559 (1,10 %, anticrénelage), 12-6963 (1,01 %, texte remp
 - Texte introductif : graisse 400 dans 20 cadres, 600 dans 4 anciens (91-1194, 91-1540, 91-1660, 93-6276) → on suit 400.
 
 Méthode établie pour 03A (à réutiliser) :
-- Boucle rapide : l'APK est dans un job parallèle ; lire l'écart dès la fin du job « flutter » (≈ 2 min 30) via `gh api repos/DavenBANKA/Brainet/actions/jobs/<id>/logs` (les journaux du run complet ne sont disponibles qu'à la fin de l'APK).
+- Boucle rapide : l'APK est dans un job parallèle ; lire l'écart dès la fin du job « flutter » (≈ 2 min 30) via `gh api repos/DavenBANKA/Yann/actions/jobs/<id>/logs` (les journaux du run complet ne sont disponibles qu'à la fin de l'APK).
 - Captures plein écran (section 16) : boucle `immersifs` ; panneaux au-dessus du fil (section 18) : boucle `panneaux` (paramètre `dessus` de `cadreFil`) ; clavier iOS = image de référence `fixtures/03A/clavier.png` + `viewInsets` 278.
 - Icônes du Figma extraites des SVG de composants : `tool/figma/extraire_picto.py` → `lib/ui/pictos.dart` (jamais tracées à la main).
 - Photos de démonstration des captures découpées dans les références : `test/figma/fixtures/<page>/`.
@@ -553,7 +553,7 @@ Méthode 08A :
 - Figma défectueux : 95.5 Clair (174-56107) — bouton « Réessayer » blanc sur blanc, libellé invisible.
 - Figma défectueux : 90.4 « Identifications » (268-62724 / 268-62839) — en-tête réduit cassé (nom compressé à 64 de large, « 24 publicati ons » sur 4 lignes) → l'app garde l'en-tête réduit normal (≈ 7 %).
 - Onglets « encadrés » (actif 100,5 bordé de 2) dans 90.2-90.13 : `OngletsProfil(encadre: true)`.
-- Figma corrigé par le design system : 89.4 « Suivi » et 89.5 « Demande en attente » et 89.7 « Suivi mutuel » gardent par erreur « Suivre » / « Demander ». Le composant `Brainet/Recherche/Résultat personne` (112:10423, 112:10431) définit « Abonné » / « Demandé » en bouton surface → l'app suit le design system ; le bouton est exclu de la mesure (`masques.json`).
+- Figma corrigé par le design system : 89.4 « Suivi » et 89.5 « Demande en attente » et 89.7 « Suivi mutuel » gardent par erreur « Suivre » / « Demander ». Le composant `Yann/Recherche/Résultat personne` (112:10423, 112:10431) définit « Abonné » / « Demandé » en bouton surface → l'app suit le design system ; le bouton est exclu de la mesure (`masques.json`).
 - Grille de contenus : la « Tuile de publication » du Figma est une instance de publication écrasée (défaut) → l'app affiche une vraie tuile ; zones exclues de la mesure par `figma-exports/08A-profil/ref/masques.json`.
 - Captures : `test/figma/profil_figma_test.dart`, une entrée par paire (sombre, clair).
 

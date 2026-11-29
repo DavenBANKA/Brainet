@@ -8,7 +8,7 @@ async function updateAdmin() {
     try {
         const email = String(process.env.ADMIN_BOOTSTRAP_EMAIL || '').trim().toLowerCase();
         const password = String(process.env.ADMIN_BOOTSTRAP_PASSWORD || '');
-        const name = String(process.env.ADMIN_BOOTSTRAP_NAME || 'Administrateur Brainet').trim();
+        const name = String(process.env.ADMIN_BOOTSTRAP_NAME || 'Administrateur Yann').trim();
         if (!email || password.length < 12) {
             throw new Error('ADMIN_BOOTSTRAP_EMAIL et ADMIN_BOOTSTRAP_PASSWORD (12 caractères minimum) sont requis');
         }

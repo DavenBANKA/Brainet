@@ -49,7 +49,7 @@ class _CadrageScreenState extends State<CadrageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final video = widget.type == TypeCadrage.video;
     final info = switch (widget.type) {
       TypeCadrage.video => 'Vidéo · Choisir la couverture',
@@ -57,15 +57,15 @@ class _CadrageScreenState extends State<CadrageScreen> {
       TypeCadrage.photo => 'Pincez pour zoomer · Glissez pour repositionner',
     };
     final corps = <Widget>[
-      Text(info, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+      Text(info, style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
       AspectRatio(aspectRatio: 1, child: _Apercu(image: widget.image, video: video)),
       if (video) ...[
         BarreProgression(widget.progression),
-        const LigneOption(icone: BrainetIcons.image, libelle: 'Couverture', precision: 'Image sélectionnée dans la vidéo'),
-        const LigneOption(icone: BrainetIcons.volume, libelle: 'Son activé'),
+        const LigneOption(icone: YannIcons.image, libelle: 'Couverture', precision: 'Image sélectionnée dans la vidéo'),
+        const LigneOption(icone: YannIcons.volume, libelle: 'Son activé'),
         if (widget.decoupage) ...[
           const Wrap(spacing: 8, children: [PastilleCreation('Début 0:00'), PastilleCreation('Fin 0:18')]),
-          Text('Déplacez les poignées pour ajuster le passage.', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+          Text('Déplacez les poignées pour ajuster le passage.', style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
         ],
       ] else if (etat == EtatCadrage.preparation) ...[
         const NoticeCreation('Préparation du média…', 'Application de vos réglages. L’original est conservé.'),
@@ -97,8 +97,8 @@ class _CadrageScreenState extends State<CadrageScreen> {
                         width: 32,
                         height: 32,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(color: BrainetColors.mediaNoir, shape: BoxShape.circle),
-                        child: Text('${i + 1}', style: BrainetText.semi13.copyWith(color: BrainetColors.mediaBlanc)),
+                        decoration: const BoxDecoration(color: YannColors.mediaNoir, shape: BoxShape.circle),
+                        child: Text('${i + 1}', style: YannText.semi13.copyWith(color: YannColors.mediaBlanc)),
                       ),
                     ),
                   ]),
@@ -106,7 +106,7 @@ class _CadrageScreenState extends State<CadrageScreen> {
               ],
             ]),
           ),
-          Text('Réorganiser · Maintenir une miniature', style: BrainetText.regular13h189.copyWith(color: c.texte)),
+          Text('Réorganiser · Maintenir une miniature', style: YannText.regular13h189.copyWith(color: c.texte)),
         ],
       ],
     ];
@@ -116,7 +116,7 @@ class _CadrageScreenState extends State<CadrageScreen> {
         Container(
           height: 24,
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Text('2 · Ajuster sans modifier l’original', style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+          child: Text('2 · Ajuster sans modifier l’original', style: YannText.regular11h16.copyWith(color: c.texteSecondaire)),
         ),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
@@ -148,15 +148,15 @@ class _Apercu extends StatelessWidget {
                   width: 48,
                   height: 48,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: BrainetColors.mediaNoir.withValues(alpha: 0.7), shape: BoxShape.circle),
-                  child: const BrainetIcon(BrainetIcons.lecture, taille: 20, couleur: BrainetColors.mediaBlanc),
+                  decoration: BoxDecoration(color: YannColors.mediaNoir.withValues(alpha: 0.7), shape: BoxShape.circle),
+                  child: const YannIcon(YannIcons.lecture, taille: 20, couleur: YannColors.mediaBlanc),
                 ),
               ),
             )
           else ...[
-            Positioned(left: 0, right: 0, top: 0, height: bande, child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.6))),
-            Positioned(left: 0, right: 0, bottom: 0, height: bande, child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.6))),
-            Positioned(left: 0, right: 0, top: bande, bottom: bande, child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: BrainetColors.mediaBlanc)))),
+            Positioned(left: 0, right: 0, top: 0, height: bande, child: ColoredBox(color: YannColors.mediaNoir.withValues(alpha: 0.6))),
+            Positioned(left: 0, right: 0, bottom: 0, height: bande, child: ColoredBox(color: YannColors.mediaNoir.withValues(alpha: 0.6))),
+            Positioned(left: 0, right: 0, top: bande, bottom: bande, child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: YannColors.mediaBlanc)))),
           ],
         ]);
       });

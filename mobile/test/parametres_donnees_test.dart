@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/parametres/parametres_donnees.dart';
-import 'package:brainet_app/ui/theme.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/parametres/parametres_donnees.dart';
+import 'package:yann_app/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -18,9 +18,9 @@ http.Response _r(Object corps, [int code = 200]) =>
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   Widget ecran(Widget child, MockClient client) => SessionScope(
-        session: Session(BrainetApi(client: client), tokenStore: MemoryTokens())
+        session: Session(YannApi(client: client), tokenStore: MemoryTokens())
           ..user = {'id': 'me', 'first_name': 'Camille', 'last_name': 'Martin', 'username': 'camille.martin'},
-        child: MaterialApp(theme: brainetTheme(Brightness.dark), home: Scaffold(body: child)),
+        child: MaterialApp(theme: yannTheme(Brightness.dark), home: Scaffold(body: child)),
       );
 
   Future<void> taille(WidgetTester tester) async {
@@ -264,7 +264,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final session = Session(
-      BrainetApi(client: MockClient((r) async {
+      YannApi(client: MockClient((r) async {
         if (r.url.path.endsWith('/change-password')) return _r({'error': 'Le mot de passe actuel est incorrect'}, 401);
         return _r([{'id': 's1', 'device': 'iPhone', 'current': true}]);
       })),
@@ -273,7 +273,7 @@ void main() {
     var deconnecte = false;
     session.api.token = 'jeton';
     session.api.onUnauthorized = () => deconnecte = true;
-    await tester.pumpWidget(SessionScope(session: session, child: MaterialApp(theme: brainetTheme(Brightness.dark), home: const Scaffold(body: SecuriteEnDirect()))));
+    await tester.pumpWidget(SessionScope(session: session, child: MaterialApp(theme: yannTheme(Brightness.dark), home: const Scaffold(body: SecuriteEnDirect()))));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Modifier le mot de passe', findRichText: true));
     await tester.pumpAndSettle();
@@ -295,7 +295,7 @@ void main() {
     Object? profil;
     var deconnecte = false;
     final session = Session(
-      BrainetApi(client: MockClient((r) async {
+      YannApi(client: MockClient((r) async {
         if (r.method == 'PATCH') {
           profil = jsonDecode(r.body);
           return _r({'ok': true});
@@ -307,7 +307,7 @@ void main() {
     )..user = {'id': 'me', 'first_name': 'Camille', 'last_name': 'Martin', 'username': 'camille.martin', 'email': 'c@exemple.fr'};
     session.api.token = 'jeton';
     session.api.onUnauthorized = () => deconnecte = true;
-    await tester.pumpWidget(SessionScope(session: session, child: MaterialApp(theme: brainetTheme(Brightness.dark), home: const Scaffold(body: InfosEnDirect()))));
+    await tester.pumpWidget(SessionScope(session: session, child: MaterialApp(theme: yannTheme(Brightness.dark), home: const Scaffold(body: InfosEnDirect()))));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(2), 'camille.m');
     await tester.tap(find.text('Enregistrer'));
@@ -339,7 +339,7 @@ void main() {
       }),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Le badge Brainet sera bientôt disponible.'), findsOneWidget);
+    expect(find.text('Le badge Yann sera bientôt disponible.'), findsOneWidget);
     await tester.tap(find.text('Me prévenir à l’ouverture'));
     await tester.pumpAndSettle();
     expect(inscrit, isTrue);

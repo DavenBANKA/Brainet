@@ -60,7 +60,7 @@ class _LectureCombineEnDirectState extends State<LectureCombineEnDirect> {
                 for (var k = 0; k < n; k++)
                   ActionLecture(
                     '${k + 1}. ${widget.parties[k].titre.isNotEmpty ? widget.parties[k].titre : widget.parties[k].type}',
-                    widget.parties[k].type == 'Mémo' ? BrainetIcons.journal : BrainetIcons.image,
+                    widget.parties[k].type == 'Mémo' ? YannIcons.journal : YannIcons.image,
                     onTap: () => _aller(k),
                   ),
               ],

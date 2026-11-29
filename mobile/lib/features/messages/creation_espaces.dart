@@ -68,10 +68,10 @@ class ChampSaisie extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final style = BrainetText.regular15.copyWith(color: c.texte);
+    final c = YannColors.of(context);
+    final style = YannText.regular15.copyWith(color: c.texte);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(libelle, style: BrainetText.medium13.copyWith(color: c.texte)),
+      Text(libelle, style: YannText.medium13.copyWith(color: c.texte)),
       const SizedBox(height: 8),
       Container(
         constraints: BoxConstraints(minHeight: lignes > 1 ? 52.0 + 20 * (lignes - 1) : 52),
@@ -79,7 +79,7 @@ class ChampSaisie extends StatelessWidget {
         decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
         foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: erreur != null ? BrainetColors.dangerPlein : c.bordure),
+          border: Border.all(color: erreur != null ? YannColors.dangerPlein : c.bordure),
         ),
         child: TextField(
           controller: controleur,
@@ -99,10 +99,10 @@ class ChampSaisie extends StatelessWidget {
       ),
       if (erreur != null) ...[
         const SizedBox(height: 8),
-        Text(erreur!, style: BrainetText.apercu12.copyWith(height: 1.5, color: rougeMessages(context))),
+        Text(erreur!, style: YannText.apercu12.copyWith(height: 1.5, color: rougeMessages(context))),
       ] else if (aide != null) ...[
         const SizedBox(height: 8),
-        Text(aide!, style: BrainetText.apercu12.copyWith(height: 1.5, color: c.texteSecondaire)),
+        Text(aide!, style: YannText.apercu12.copyWith(height: 1.5, color: c.texteSecondaire)),
       ],
     ]);
   }
@@ -130,7 +130,7 @@ class ApercuImageEspace extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
@@ -141,7 +141,7 @@ class ApercuImageEspace extends StatelessWidget {
                 height: hauteur,
                 color: c.surface,
                 alignment: Alignment.center,
-                child: BrainetIcon(BrainetIcons.appareilPhoto, taille: 28, couleur: c.texteSecondaire),
+                child: YannIcon(YannIcons.appareilPhoto, taille: 28, couleur: c.texteSecondaire),
               ),
       ),
     );
@@ -170,7 +170,7 @@ class PucesRetirables extends StatelessWidget {
   final ValueChanged<PersonneVue>? onRetirer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Wrap(spacing: 8, runSpacing: 8, children: [
       for (final p in personnes)
         Semantics(
@@ -183,14 +183,14 @@ class PucesRetirables extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
               decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                AvatarBrainet(taille: 24, image: p.avatar, initiales: p.initiales, styleInitiales: BrainetText.medium13.copyWith(fontSize: 10)),
+                AvatarYann(taille: 24, image: p.avatar, initiales: p.initiales, styleInitiales: YannText.medium13.copyWith(fontSize: 10)),
                 const SizedBox(width: 6),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 140),
-                  child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular11h16.copyWith(color: c.texte)),
+                  child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.regular11h16.copyWith(color: c.texte)),
                 ),
                 const SizedBox(width: 4),
-                BrainetIcon(BrainetIcons.fermer, taille: 16, couleur: c.texteSecondaire),
+                YannIcon(YannIcons.fermer, taille: 16, couleur: c.texteSecondaire),
               ]),
             ),
           ),
@@ -374,7 +374,7 @@ class _ParcoursCreationGroupeState extends State<ParcoursCreationGroupe> with _C
       onPopInvokedWithResult: (pop, _) {
         if (!pop) _retour();
       },
-      child: Scaffold(backgroundColor: BrainetColors.of(context).fond, body: page),
+      child: Scaffold(backgroundColor: YannColors.of(context).fond, body: page),
     );
   }
 
@@ -386,8 +386,8 @@ class _ParcoursCreationGroupeState extends State<ParcoursCreationGroupe> with _C
         enfants: [
           const InfoTexte('Étape 1 sur 2 · Informations', petit: true),
           ApercuImageEspace(image: image, hauteur: 156, onTap: _image),
-          LigneAction(image == null ? 'Ajouter une image' : 'Modifier l’image', BrainetIcons.appareilPhoto, info: 'Facultatif', onTap: _image),
-          if (image != null) LigneAction('Retirer l’image', BrainetIcons.poubelle, onTap: () => setState(() => image = null)),
+          LigneAction(image == null ? 'Ajouter une image' : 'Modifier l’image', YannIcons.appareilPhoto, info: 'Facultatif', onTap: _image),
+          if (image != null) LigneAction('Retirer l’image', YannIcons.poubelle, onTap: () => setState(() => image = null)),
           ChampSaisie(libelle: 'Nom du groupe', controleur: nom, indication: 'Ex. Créateurs du week-end', erreur: erreurNom, longueurMax: 80, onChanged: (_) => setState(() => erreurNom = null)),
           ChampSaisie(libelle: 'Description (facultatif)', controleur: description, indication: 'Un espace privé pour partager nos idées et références.', lignes: 2, longueurMax: 1000),
           InfoTexte('Vous serez responsable du groupe. ${SessionScope.of(context).name} · @${SessionScope.of(context).username}'),
@@ -402,7 +402,7 @@ class _ParcoursCreationGroupeState extends State<ParcoursCreationGroupe> with _C
   }
 
   Widget _membres() {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final creation = etat == _EtatCreation.creation;
     final liste = resultats ?? suivis;
     final limite = choisis.length >= limiteMembresGroupe;
@@ -432,8 +432,8 @@ class _ParcoursCreationGroupeState extends State<ParcoursCreationGroupe> with _C
           EncadreInfo(erreurPersonnes!, erreur: true)
         else if (liste.isEmpty)
           resultats != null
-              ? const VideCompact(icone: BrainetIcons.recherche, titre: 'Aucun résultat', texte: 'Essayez un autre nom ou pseudo.')
-              : const VideCompact(icone: BrainetIcons.personnes, titre: 'Aucun abonnement', texte: 'Recherchez une personne par son nom ou son pseudo.')
+              ? const VideCompact(icone: YannIcons.recherche, titre: 'Aucun résultat', texte: 'Essayez un autre nom ou pseudo.')
+              : const VideCompact(icone: YannIcons.personnes, titre: 'Aucun abonnement', texte: 'Recherchez une personne par son nom ou son pseudo.')
         else ...[
           TitreBloc(resultats != null ? 'Résultats' : 'Comptes suivis'),
           Column(children: [
@@ -659,7 +659,7 @@ class _ParcoursCreationCommunauteState extends State<ParcoursCreationCommunaute>
         onPopInvokedWithResult: (pop, _) {
           if (!pop) _retour();
         },
-        child: Scaffold(backgroundColor: BrainetColors.of(context).fond, body: etat == _EtatCreation.succes ? _succes() : _etape()),
+        child: Scaffold(backgroundColor: YannColors.of(context).fond, body: etat == _EtatCreation.succes ? _succes() : _etape()),
       );
 
   static const _etapes = ['Identité', 'Visibilité', 'Règles', 'Revue'];
@@ -698,8 +698,8 @@ class _ParcoursCreationCommunauteState extends State<ParcoursCreationCommunaute>
     final formatOk = _formatIdentifiant.hasMatch(id);
     return [
       ApercuImageEspace(image: image, hauteur: 120, onTap: _image),
-      LigneAction(image == null ? 'Ajouter une image' : 'Modifier l’image', BrainetIcons.appareilPhoto, info: 'Image et couverture · Facultatives', onTap: _image),
-      if (image != null) LigneAction('Retirer l’image', BrainetIcons.poubelle, onTap: () => setState(() => image = null)),
+      LigneAction(image == null ? 'Ajouter une image' : 'Modifier l’image', YannIcons.appareilPhoto, info: 'Image et couverture · Facultatives', onTap: _image),
+      if (image != null) LigneAction('Retirer l’image', YannIcons.poubelle, onTap: () => setState(() => image = null)),
       ChampSaisie(
         libelle: 'Nom de la communauté',
         controleur: nom,
@@ -743,9 +743,9 @@ class _ParcoursCreationCommunauteState extends State<ParcoursCreationCommunaute>
   List<Widget> _visibilite() => [
         const TitreBloc('Qui peut rejoindre ?'),
         const InfoTexte('La communauté sera publique : elle apparaît dans la découverte.'),
-        LigneAction('Publique · Adhésion ouverte', adhesion == Adhesion.ouverte ? BrainetIcons.cercleCoche : BrainetIcons.cercle,
+        LigneAction('Publique · Adhésion ouverte', adhesion == Adhesion.ouverte ? YannIcons.cercleCoche : YannIcons.cercle,
             info: 'Visible à tous. Tout le monde peut la rejoindre.', onTap: () => setState(() => adhesion = Adhesion.ouverte)),
-        LigneAction('Publique · Adhésion sur demande', adhesion == Adhesion.surDemande ? BrainetIcons.cercleCoche : BrainetIcons.cercle,
+        LigneAction('Publique · Adhésion sur demande', adhesion == Adhesion.surDemande ? YannIcons.cercleCoche : YannIcons.cercle,
             info: 'Visible à tous. L’adhésion doit être approuvée.', onTap: () => setState(() => adhesion = Adhesion.surDemande)),
         const EncadreInfo('Vous pourrez modifier ce choix dans les paramètres de la communauté.'),
       ];
@@ -756,7 +756,7 @@ class _ParcoursCreationCommunauteState extends State<ParcoursCreationCommunaute>
       });
 
   List<Widget> _regles() {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return [
       const TitreBloc('Un cadre pour créer ensemble'),
       const InfoTexte('Les règles sont affichées aux membres et aux personnes qui découvrent la communauté.'),
@@ -768,14 +768,14 @@ class _ParcoursCreationCommunauteState extends State<ParcoursCreationCommunaute>
             decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Text('Règle ${i + 1}', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+                Text('Règle ${i + 1}', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
                 const Spacer(),
-                Opacity(opacity: i == 0 ? 0.3 : 1, child: BoutonIcone(BrainetIcons.flecheHaut, libelle: 'Monter la règle ${i + 1}', onTap: i == 0 ? null : () => _deplacer(i, -1))),
+                Opacity(opacity: i == 0 ? 0.3 : 1, child: BoutonIcone(YannIcons.flecheHaut, libelle: 'Monter la règle ${i + 1}', onTap: i == 0 ? null : () => _deplacer(i, -1))),
                 Opacity(
                   opacity: i == regles.length - 1 ? 0.3 : 1,
-                  child: BoutonIcone(BrainetIcons.flecheBas, libelle: 'Descendre la règle ${i + 1}', onTap: i == regles.length - 1 ? null : () => _deplacer(i, 1)),
+                  child: BoutonIcone(YannIcons.flecheBas, libelle: 'Descendre la règle ${i + 1}', onTap: i == regles.length - 1 ? null : () => _deplacer(i, 1)),
                 ),
-                BoutonIcone(BrainetIcons.poubelle, libelle: 'Supprimer la règle ${i + 1}', onTap: () => setState(() => regles.removeAt(i).dispose())),
+                BoutonIcone(YannIcons.poubelle, libelle: 'Supprimer la règle ${i + 1}', onTap: () => setState(() => regles.removeAt(i).dispose())),
               ]),
               const SizedBox(height: 8),
               ChampSaisie(libelle: 'Titre de la règle', controleur: r.titre, indication: 'Ex. Respecter chaque regard', longueurMax: 120, onChanged: (_) => setState(() => erreurRegles = null)),
@@ -800,8 +800,8 @@ class _ParcoursCreationCommunauteState extends State<ParcoursCreationCommunaute>
       TitreBloc(nom.text.trim()),
       InfoTexte('@$_id · ${categorie ?? ''}'),
       InfoTexte(description.text.trim(), fort: true),
-      LigneAction('Visibilité', BrainetIcons.globe, info: adhesion == Adhesion.ouverte ? 'Publique · Adhésion ouverte' : 'Publique · Adhésion sur demande', onTap: () => setState(() => etape = 1)),
-      LigneAction('Responsable', BrainetIcons.bouclierSimple, info: s.name),
+      LigneAction('Visibilité', YannIcons.globe, info: adhesion == Adhesion.ouverte ? 'Publique · Adhésion ouverte' : 'Publique · Adhésion sur demande', onTap: () => setState(() => etape = 1)),
+      LigneAction('Responsable', YannIcons.bouclierSimple, info: s.name),
       Column(children: [
         for (final (i, r) in regles.indexed) ...[
           if (i > 0) const SizedBox(height: 12),
@@ -841,14 +841,14 @@ class _Categorie extends StatelessWidget {
   final ValueChanged<String> onChoisir;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('Catégorie', style: BrainetText.medium13.copyWith(color: c.texte)),
+      Text('Catégorie', style: YannText.medium13.copyWith(color: c.texte)),
       const SizedBox(height: 8),
       ChampMessages(
         texte: valeur ?? 'Choisir une catégorie',
         saisi: valeur != null,
-        accessoire: BrainetIcons.chevronBas,
+        accessoire: YannIcons.chevronBas,
         onTap: () async {
           final v = await showModalBottomSheet<String>(
             context: context,
@@ -862,7 +862,7 @@ class _Categorie extends StatelessWidget {
                   const TitreBloc('Catégorie'),
                   const SizedBox(height: 8),
                   for (final cat in categoriesCommunaute)
-                    LigneAction(cat, cat == valeur ? BrainetIcons.cercleCoche : BrainetIcons.cercle, onTap: () => Navigator.pop(context, cat)),
+                    LigneAction(cat, cat == valeur ? YannIcons.cercleCoche : YannIcons.cercle, onTap: () => Navigator.pop(context, cat)),
                 ]),
               ),
             ),

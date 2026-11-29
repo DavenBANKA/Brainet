@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/messages/messages_en_direct.dart';
-import 'package:brainet_app/features/messages/reglages_espace.dart';
-import 'package:brainet_app/features/messages/messages_screen.dart' show BoutonIcone;
-import 'package:brainet_app/ui/theme.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/messages/messages_en_direct.dart';
+import 'package:yann_app/features/messages/reglages_espace.dart';
+import 'package:yann_app/features/messages/messages_screen.dart' show BoutonIcone;
+import 'package:yann_app/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +36,7 @@ void main() {
       {'id': 'm1', 'sender_id': 'leo', 'content': 'On se retrouve à 18 h ?', 'media_type': 'text', 'created_at': '2026-11-20T10:00:00Z'},
     ]);
     await tester.pumpWidget(SessionScope(
-      session: Session(BrainetApi(client: MockClient((r) async {
+      session: Session(YannApi(client: MockClient((r) async {
         appels.add('${r.method} ${r.url.path}${r.method == 'POST' || r.method == 'PATCH' ? ' ${r.body}' : ''}');
         final p = r.url.path;
         if (p == '/api/messages/conversations/me') {
@@ -77,7 +77,7 @@ void main() {
         return _r({'ok': true});
       })), tokenStore: MemoryTokens())
         ..user = {'id': 'me', 'first_name': 'Camille'},
-      child: MaterialApp(theme: brainetTheme(Brightness.dark), home: Scaffold(body: ecran)),
+      child: MaterialApp(theme: yannTheme(Brightness.dark), home: Scaffold(body: ecran)),
     ));
     await tester.pumpAndSettle();
     return appels;

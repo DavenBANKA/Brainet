@@ -4,7 +4,7 @@ import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
-import { fetchFeed, globalSearch, searchUsers, toPost, type ApiPost, type FeedPost } from '../../lib/brainet'
+import { fetchFeed, globalSearch, searchUsers, toPost, type ApiPost, type FeedPost } from '../../lib/yann'
 import { Btn, ContentTile, Tabs, Title, Workspace } from '../../features/profile/ProfileParts'
 import { postTile } from '../../lib/tiles'
 import { PersonRow } from '../profile/LiveProfile'
@@ -97,7 +97,7 @@ export function LiveExplore() {
       <Workspace header={<Title>Explorer</Title>} aside={{ title: 'Découvertes', text: 'Recherchez des publications, des personnes et des communautés publiques.' }}>
         <form className="bn-pro-field" role="search" onSubmit={(e) => { e.preventDefault(); go(value) }} style={{ position: 'relative' }}>
           <span className="bn-pro-field__label">Rechercher</span>
-          <input className="bn-pro-field__input" type="search" value={value} placeholder="Personnes, publications, communautés…" onChange={(e) => setValue(e.target.value)} aria-label="Rechercher sur Brainet" />
+          <input className="bn-pro-field__input" type="search" value={value} placeholder="Personnes, publications, communautés…" onChange={(e) => setValue(e.target.value)} aria-label="Rechercher sur Yann" />
           <button type="submit" aria-label="Lancer la recherche" style={{ position: 'absolute', right: 12, bottom: 10, background: 'none', border: 0, color: 'inherit', cursor: 'pointer' }}><Search size={20} /></button>
         </form>
         {q ? (

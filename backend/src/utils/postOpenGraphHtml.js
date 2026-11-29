@@ -4,7 +4,7 @@
  */
 import { supabase } from '../config/supabase.js';
 
-const DEFAULT_OG_IMAGE = process.env.OG_DEFAULT_IMAGE || 'https://www.lebrainet.com/blo.png';
+const DEFAULT_OG_IMAGE = process.env.OG_DEFAULT_IMAGE || 'https://yann.horyzonshq.tech/blo.png';
 
 function escapeHtml(s) {
     if (s == null) return '';
@@ -134,7 +134,7 @@ function generateDynamicOgImage(post, type, siteUrl) {
     // Tu pourras implémenter un service de génération d'image plus tard
     const params = new URLSearchParams({
         type: type,
-        author: post.author ? `${post.author.first_name || ''} ${post.author.last_name || ''}`.trim() : 'Brainet',
+        author: post.author ? `${post.author.first_name || ''} ${post.author.last_name || ''}`.trim() : 'Yann',
         content: (post.content || '').substring(0, 150),
         group: post.group?.name || ''
     });
@@ -151,18 +151,18 @@ export function buildOpenGraphHtml(post, opts) {
     console.log('[OG] API Public Base:', apiPublicBase);
 
     const authorName = post.author
-        ? `${post.author.first_name || ''} ${post.author.last_name || ''}`.trim() || 'Brainet'
-        : 'Brainet';
+        ? `${post.author.first_name || ''} ${post.author.last_name || ''}`.trim() || 'Yann'
+        : 'Yann';
 
     const titleBase = post.group?.name
         ? `${post.group.name} · ${authorName}`
-        : `${authorName} sur Brainet`;
+        : `${authorName} sur Yann`;
 
     const rawContent = stripHtml(post.content || '');
     const description =
         rawContent.length > 0
             ? rawContent.slice(0, 220) + (rawContent.length > 220 ? '…' : '')
-            : 'Publication sur Brainet — le réseau social professionnel.';
+            : 'Publication sur Yann — le réseau social professionnel.';
 
     const mediaType = (post.media_type || 'text').toLowerCase();
     let ogType = 'article';
@@ -174,8 +174,8 @@ export function buildOpenGraphHtml(post, opts) {
 
     const authorPic = resolveMediaUrl(post.author?.avatar_url, apiPublicBase);
     const authorNameForOg = post.author
-        ? `${post.author.first_name || ''} ${post.author.last_name || ''}`.trim() || 'Brainet'
-        : 'Brainet';
+        ? `${post.author.first_name || ''} ${post.author.last_name || ''}`.trim() || 'Yann'
+        : 'Yann';
 
     // Helper : construit l'URL de l'image OG dynamique (PNG) pour les posts sans media
     function buildDynamicOgImageUrl(type, extra = {}) {
@@ -337,7 +337,7 @@ export function buildOpenGraphHtml(post, opts) {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="${safeTitle}" />
-    <meta property="og:site_name" content="Brainet" />
+    <meta property="og:site_name" content="Yann" />
     <meta property="og:locale" content="fr_FR" />
     ${videoTags}${additionalMeta}
 
@@ -347,7 +347,7 @@ export function buildOpenGraphHtml(post, opts) {
     <meta name="twitter:description" content="${safeDesc}" />
     <meta name="twitter:image" content="${safeImage}" />
     <meta name="twitter:image:alt" content="${safeTitle}" />
-    <meta name="twitter:site" content="@Brainet" />
+    <meta name="twitter:site" content="@Yann" />
 
     <!-- Additional Meta Tags -->
     <meta name="author" content="${escapeHtml(authorName)}" />
@@ -463,7 +463,7 @@ export function buildOpenGraphHtml(post, opts) {
 <body>
     <div class="card">
         <div class="header">
-            <div class="logo">Brainet</div>
+            <div class="logo">Yann</div>
             <span class="content-type">
                 <span>${contentIcon}</span>
                 <span>${contentLabel}</span>
@@ -474,17 +474,17 @@ export function buildOpenGraphHtml(post, opts) {
                 <div class="author-avatar">${escapeHtml(authorName.charAt(0).toUpperCase())}</div>
                 <div class="author-info">
                     <div class="author-name">${escapeHtml(authorName)}</div>
-                    <div class="post-meta">${post.group?.name ? escapeHtml(post.group.name) + ' · ' : ''}Brainet</div>
+                    <div class="post-meta">${post.group?.name ? escapeHtml(post.group.name) + ' · ' : ''}Yann</div>
                 </div>
             </div>
             <div class="description">${safeDesc}</div>
             <a href="${escapeHtml(redirectTarget)}" class="cta">
-                <span>Voir sur Brainet</span>
+                <span>Voir sur Yann</span>
                 <span>→</span>
             </a>
         </div>
         <div class="footer">
-            Rejoignez la communauté professionnelle · lebrainet.com
+            Rejoignez la communauté professionnelle · yann.horyzonshq.tech
         </div>
     </div>
 </body>

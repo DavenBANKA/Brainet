@@ -2,7 +2,7 @@
 import { Image as ImageIcon, X as Close } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { cachedMe, meToPerson, repostPost, type FeedPost } from '../../lib/brainet'
+import { cachedMe, meToPerson, repostPost, type FeedPost } from '../../lib/yann'
 import { toast } from '../../lib/store'
 import { invalidate } from '../../lib/useApi'
 import { Avatar } from '../../ui/Avatar'
@@ -39,8 +39,8 @@ export function QuoteHost() {
   const ref = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     const on = (e: Event) => { setText(''); setPost((e as CustomEvent<FeedPost>).detail) }
-    window.addEventListener('brainet:quote', on)
-    return () => window.removeEventListener('brainet:quote', on)
+    window.addEventListener('yann:quote', on)
+    return () => window.removeEventListener('yann:quote', on)
   }, [])
   useEffect(() => {
     if (!post) return

@@ -1,7 +1,7 @@
 /**
- * Organisation Brainet — même référence que createCommunity / organization_groups.
+ * Organisation Yann — même référence que createCommunity / organization_groups.
  */
-export const DEFAULT_BRAINET_ORG_ID = 'a86c13d9-2afd-4eb4-a8de-df7642878234';
+export const DEFAULT_YANN_ORG_ID = 'a86c13d9-2afd-4eb4-a8de-df7642878234';
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -24,5 +24,5 @@ export function normalizeUuid(value) {
  */
 export function organizationIdForInsert(candidate) {
   const u = normalizeUuid(candidate);
-  return u || DEFAULT_BRAINET_ORG_ID;
+  return u || DEFAULT_YANN_ORG_ID;
 }

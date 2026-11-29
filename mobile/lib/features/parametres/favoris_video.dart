@@ -27,13 +27,13 @@ class FavorisVideoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget favori(double r) => Container(
           width: 44,
           height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(r)),
-          child: BrainetIcon(BrainetIcons.favoriCoche, taille: 24, couleur: c.texte),
+          child: YannIcon(YannIcons.favoriCoche, taille: 24, couleur: c.texte),
         );
     switch (vue) {
       case VueFavorisVideo.principale:
@@ -42,7 +42,7 @@ class FavorisVideoScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.center,
               foregroundDecoration: actif ? BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))) : null,
-              child: Text(t, style: (actif ? BrainetText.semi12Auto : BrainetText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
+              child: Text(t, style: (actif ? YannText.semi12Auto : YannText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
             );
         Widget carte(VideoFavorite v) => SizedBox(
               height: 172,
@@ -52,13 +52,13 @@ class FavorisVideoScreen extends StatelessWidget {
                   child: Stack(fit: StackFit.expand, children: [
                     if (v.image != null) Image(image: v.image!, fit: BoxFit.cover) else ColoredBox(color: c.surface),
                     Positioned(top: 4, right: 4, child: favori(4)),
-                    Positioned(left: 8, bottom: 8, child: Text('[DURÉE]', style: BrainetText.regular11.copyWith(color: BrainetColors.mediaBlanc))),
+                    Positioned(left: 8, bottom: 8, child: Text('[DURÉE]', style: YannText.regular11.copyWith(color: YannColors.mediaBlanc))),
                   ]),
                 ),
                 const SizedBox(height: 8),
-                Text(v.type, maxLines: 1, style: BrainetText.semi12Auto.copyWith(color: c.texte)),
+                Text(v.type, maxLines: 1, style: YannText.semi12Auto.copyWith(color: c.texte)),
                 const SizedBox(height: 8),
-                Text(v.auteur, maxLines: 1, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
+                Text(v.auteur, maxLines: 1, style: YannText.regular11.copyWith(color: c.texteSecondaire)),
               ]),
             );
         return PageParametre(titre: 'Favoris vidéo', hautCorps: 8, corps: [
@@ -79,7 +79,7 @@ class FavorisVideoScreen extends StatelessWidget {
               ]),
             ],
           ]),
-          const LigneParametre('Vidéo indisponible', icone: BrainetIcons.videoBarree, precision: 'Contenu privé ou supprimé'),
+          const LigneParametre('Vidéo indisponible', icone: YannIcons.videoBarree, precision: 'Contenu privé ou supprimé'),
         ]);
       case VueFavorisVideo.grille:
         Widget carte((ImageProvider?, String) g) => Container(
@@ -97,9 +97,9 @@ class FavorisVideoScreen extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(height: 8),
-                  Text(g.$2, style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte)),
+                  Text(g.$2, style: YannText.regular14.copyWith(height: 20 / 14, color: c.texte)),
                   const SizedBox(height: 8),
-                  Text('Favori actif · …', style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte)),
+                  Text('Favori actif · …', style: YannText.regular14.copyWith(height: 20 / 14, color: c.texte)),
                 ]),
               ),
             );

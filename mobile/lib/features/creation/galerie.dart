@@ -203,7 +203,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final sansMedia = etat == EtatGalerie.autorisation || etat == EtatGalerie.refusee || etat == EtatGalerie.vide;
     final apercu = widget.apercu ?? (selection.isEmpty || medias.isEmpty ? null : medias[selection.last].image);
     // Zone de sécurité du bas opaque : la grille s'arrête au-dessus (Figma).
@@ -213,7 +213,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
         Container(
           height: 24,
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Text('1 · Choisir les médias', style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+          child: Text('1 · Choisir les médias', style: YannText.regular11h16.copyWith(color: c.texteSecondaire)),
         ),
         Expanded(
           child: sansMedia
@@ -226,7 +226,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
                       color: c.surface,
                       alignment: Alignment.centerLeft,
                       child: etat == EtatGalerie.chargement
-                          ? Text('Chargement de vos médias…', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire))
+                          ? Text('Chargement de vos médias…', style: YannText.regular13h189.copyWith(color: c.texteSecondaire))
                           : (apercu == null ? null : SizedBox.expand(child: Image(image: apercu, fit: BoxFit.cover))),
                     ),
                     Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), child: _corps(context)),
@@ -239,22 +239,22 @@ class _GalerieScreenState extends State<GalerieScreen> {
   }
 
   List<Widget> _sansMedia(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final (titre, texte, action, faire) = switch (etat) {
-      EtatGalerie.refusee => ('Autorisez l’accès à vos médias', 'Brainet a besoin de votre autorisation pour afficher les photos et vidéos de votre appareil.', 'Ouvrir les paramètres', () => PhotoManager.openSetting()),
+      EtatGalerie.refusee => ('Autorisez l’accès à vos médias', 'Yann a besoin de votre autorisation pour afficher les photos et vidéos de votre appareil.', 'Ouvrir les paramètres', () => PhotoManager.openSetting()),
       EtatGalerie.vide => ('Aucun média dans cet album', 'Prenez une photo ou partagez une idée sous forme de texte.', 'Appareil photo', () => _choisir(camera: true)),
-      _ => ('Vos photos, votre choix', 'Autorisez Brainet à afficher les photos et vidéos que vous souhaitez partager.', 'Choisir les médias autorisés', () => _lire()),
+      _ => ('Vos photos, votre choix', 'Autorisez Yann à afficher les photos et vidéos que vous souhaitez partager.', 'Choisir les médias autorisés', () => _lire()),
     };
     final w = <Widget>[
       Container(
         height: 232,
         color: c.surface,
         alignment: Alignment.centerLeft,
-        child: Text('Choisissez un média pour commencer', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+        child: Text('Choisissez un média pour commencer', style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
       ),
-      LigneOption(icone: BrainetIcons.images, libelle: 'Récents', onTap: () => _lire()),
-      Semantics(header: true, child: Text(titre, style: BrainetText.titre20.copyWith(color: c.texte))),
-      Text(texte, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+      LigneOption(icone: YannIcons.images, libelle: 'Récents', onTap: () => _lire()),
+      Semantics(header: true, child: Text(titre, style: YannText.titre20.copyWith(color: c.texte))),
+      Text(texte, style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
       ActionCreation(action, principale: true, onTap: faire),
       ActionCreation('Créer un texte', onTap: _texte),
     ];
@@ -262,7 +262,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
   }
 
   Widget _corps(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget pastille(String l, bool actif, VoidCallback onTap) => Semantics(
           button: true,
           selected: actif,
@@ -275,7 +275,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               alignment: Alignment.center,
               decoration: BoxDecoration(color: actif ? c.actionFond : c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(24)),
-              child: Text(l, style: BrainetText.regular13.copyWith(color: actif ? c.actionTexte : c.texte)),
+              child: Text(l, style: YannText.regular13.copyWith(color: actif ? c.actionTexte : c.texte)),
             ),
           ),
         );
@@ -283,7 +283,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
       SizedBox(
         height: 44,
         child: Row(children: [
-          SizedBox(width: 67, child: Text('Récents⌄', maxLines: 1, softWrap: false, style: BrainetText.semi15.copyWith(color: c.texte))),
+          SizedBox(width: 67, child: Text('Récents⌄', maxLines: 1, softWrap: false, style: YannText.semi15.copyWith(color: c.texte))),
           pastille('Multiple', multiple, () => setState(() {
                 multiple = !multiple;
                 if (!multiple && selection.length > 1) selection = [selection.last];
@@ -292,7 +292,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
           pastille('Texte/Mémo', false, _texte),
         ]),
       ),
-      LigneOption(icone: BrainetIcons.appareilPhoto, libelle: 'Appareil photo', onTap: () => _choisir(camera: true)),
+      LigneOption(icone: YannIcons.appareilPhoto, libelle: 'Appareil photo', onTap: () => _choisir(camera: true)),
     ];
     final (titreAlerte, texteAlerte) = switch (alerte) {
       AlerteGalerie.limite => ('Limite de sélection atteinte', 'Retirez un média avant d’en ajouter un autre.'),
@@ -315,7 +315,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
             ],
           ]),
         ),
-        Text('${selection.length} sélectionné${selection.length > 1 ? 's' : ''} · Maintenir pour réorganiser', style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+        Text('${selection.length} sélectionné${selection.length > 1 ? 's' : ''} · Maintenir pour réorganiser', style: YannText.regular11h16.copyWith(color: c.texteSecondaire)),
       ],
     ];
     final tout = [...enTete, ...suite];
@@ -325,7 +325,7 @@ class _GalerieScreenState extends State<GalerieScreen> {
   }
 
   Widget _grille(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return LayoutBuilder(builder: (context, b) {
       final l = ((b.maxWidth - 4) / 3).floorToDouble();
       final n = etat == EtatGalerie.chargement ? 9 : medias.length;
@@ -359,7 +359,7 @@ class _Vignette extends StatelessWidget {
           child: Stack(fit: StackFit.expand, children: [
             Image(image: m.image, fit: BoxFit.cover),
             if (m.duree != null && m.duree!.isNotEmpty)
-              Positioned(left: 8, top: 79, child: Text(m.duree!, style: BrainetText.regular11.copyWith(height: 13.3 / 11, color: BrainetColors.mediaBlanc))),
+              Positioned(left: 8, top: 79, child: Text(m.duree!, style: YannText.regular11.copyWith(height: 13.3 / 11, color: YannColors.mediaBlanc))),
             if (ordre != null) Positioned(top: 8, right: 8, child: _Ordre(ordre!)),
           ]),
         ),
@@ -374,8 +374,8 @@ class _Ordre extends StatelessWidget {
         width: 32,
         height: 32,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(color: BrainetColors.mediaNoir, shape: BoxShape.circle),
-        child: Text('$n', style: BrainetText.semi13.copyWith(color: BrainetColors.mediaBlanc)),
+        decoration: const BoxDecoration(color: YannColors.mediaNoir, shape: BoxShape.circle),
+        child: Text('$n', style: YannText.semi13.copyWith(color: YannColors.mediaBlanc)),
       );
 }
 
@@ -386,7 +386,7 @@ class _MediaSelectionne extends StatelessWidget {
   final VoidCallback? onRetirer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return SizedBox(
       width: 72,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -402,7 +402,7 @@ class _MediaSelectionne extends StatelessWidget {
           button: true,
           label: 'Retirer le média $ordre',
           excludeSemantics: true,
-          child: GestureDetector(onTap: onRetirer, child: Text('Retirer ×', style: BrainetText.regular11.copyWith(height: 13.3 / 11, color: c.texte))),
+          child: GestureDetector(onTap: onRetirer, child: Text('Retirer ×', style: YannText.regular11.copyWith(height: 13.3 / 11, color: c.texte))),
         ),
       ]),
     );
@@ -415,7 +415,7 @@ class NoticeCreation extends StatelessWidget {
   final String titre, texte;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -424,10 +424,10 @@ class NoticeCreation extends StatelessWidget {
         decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
         foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(titre, style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
+          Text(titre, style: YannText.semi13.copyWith(height: 1.45, color: c.texte)),
           if (texte.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(texte, style: BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
+            Text(texte, style: YannText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
           ],
         ]),
       ),

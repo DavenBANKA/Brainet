@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { fetchNotifications, myId, unreadMessages } from './brainet'
+import { fetchNotifications, myId, unreadMessages } from './yann'
 import { useApi } from './useApi'
 
 const live = () => !window.location.pathname.startsWith('/screen') && Boolean(localStorage.getItem('brainet_token')) && Boolean(myId())

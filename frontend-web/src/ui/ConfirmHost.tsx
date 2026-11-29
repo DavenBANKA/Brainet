@@ -11,8 +11,8 @@ export function ConfirmHost() {
       const next = (e as CustomEvent<Pending>).detail
       setPending((prev) => { prev?.resolve(false); return next })
     }
-    window.addEventListener('brainet:confirm', on)
-    return () => window.removeEventListener('brainet:confirm', on)
+    window.addEventListener('yann:confirm', on)
+    return () => window.removeEventListener('yann:confirm', on)
   }, [])
   if (!pending) return null
   const close = (ok: boolean) => { pending.resolve(ok); setPending(null) }

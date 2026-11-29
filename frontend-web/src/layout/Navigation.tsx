@@ -58,7 +58,7 @@ const secondaryDestinations: Destination[] = [
   { id: 'help', label: 'Aide', to: '/help', icon: CircleHelp, rail: { label: 'Aide', icon: 'help' } },
 ]
 
-/** Navigation Web : barre de 240 px (≥ 1440) ou rail de 80 px (1024–1439), d’après « Brainet Social / Navigation Web ». */
+/** Navigation Web : barre de 240 px (≥ 1440) ou rail de 80 px (1024–1439), d’après « Yann Social / Navigation Web ». */
 export type NavTone = 'default' | 'explore' | 'public' | 'reels' | 'messages' | 'groups' | 'communities'
 
 /**

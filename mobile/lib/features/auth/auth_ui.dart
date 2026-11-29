@@ -1,4 +1,4 @@
-// Composants du parcours « 02 — Authentification » (Figma Brainet Mobile,
+// Composants du parcours « 02 — Authentification » (Figma Yann Mobile,
 // page 01 — Design System : Bouton principal / secondaire / Google, Champ texte,
 // Champ mot de passe, Champ date, Sélecteur, Alerte, Introduction, En-tête).
 // Mesures relevées dans le Figma (cadre 390 × 844).
@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 
-const brainetSymbole = 'assets/Logo abstrait blanc sur fond transparent.png';
+const yannSymbole = 'assets/Logo abstrait blanc sur fond transparent.png';
 
 /// Espace les enfants d'une colonne comme l'« espacement » d'une auto-layout Figma.
 List<Widget> espaces(double gap, Iterable<Widget?> children) {
@@ -19,15 +19,15 @@ List<Widget> espaces(double gap, Iterable<Widget?> children) {
   ];
 }
 
-/// Symbole Brainet (image du Figma, cadrage « remplir » centré).
-class SymboleBrainet extends StatelessWidget {
-  const SymboleBrainet({super.key, this.largeur = 72, this.hauteur = 54});
+/// Symbole Yann (image du Figma, cadrage « remplir » centré).
+class SymboleYann extends StatelessWidget {
+  const SymboleYann({super.key, this.largeur = 72, this.hauteur = 54});
   final double largeur, hauteur;
   @override
   Widget build(BuildContext context) => SizedBox(
         width: largeur,
         height: hauteur,
-        child: Image.asset(brainetSymbole, fit: BoxFit.cover, semanticLabel: 'Brainet', filterQuality: FilterQuality.medium),
+        child: Image.asset(yannSymbole, fit: BoxFit.cover, semanticLabel: 'Yann', filterQuality: FilterQuality.medium),
       );
 }
 
@@ -59,7 +59,7 @@ class AuthPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final safe = MediaQuery.paddingOf(context);
     final boutons = actions.whereType<Widget>().toList();
     return Scaffold(
@@ -68,7 +68,7 @@ class AuthPage extends StatelessWidget {
         children: [
           SizedBox(height: safe.top),
           SizedBox(
-            height: BrainetSize.enTete,
+            height: YannSize.enTete,
             child: switch (enTete) {
               EnTete.aucun => const SizedBox.expand(),
               EnTete.retour => Align(
@@ -80,7 +80,7 @@ class AuthPage extends StatelessWidget {
                 ),
               EnTete.identite => const Align(
                   alignment: Alignment.topLeft,
-                  child: Padding(padding: EdgeInsets.fromLTRB(24, 1, 0, 0), child: SymboleBrainet()),
+                  child: Padding(padding: EdgeInsets.fromLTRB(24, 1, 0, 0), child: SymboleYann()),
                 ),
             },
           ),
@@ -120,14 +120,14 @@ class BoutonRetour extends StatelessWidget {
           child: SizedBox.square(
             dimension: 44,
             child: Center(
-              child: BrainetIcon(BrainetIcons.retour, taille: 22, epaisseur: epaisseur, couleur: BrainetColors.of(context).texte),
+              child: YannIcon(YannIcons.retour, taille: 22, epaisseur: epaisseur, couleur: YannColors.of(context).texte),
             ),
           ),
         ),
       );
 }
 
-/// « Brainet/Introduction » : titre 30 + description 15, espacement 12.
+/// « Yann/Introduction » : titre 30 + description 15, espacement 12.
 class Introduction extends StatelessWidget {
   const Introduction(this.titre, {super.key, this.description, this.centre = false});
   final String titre;
@@ -135,13 +135,13 @@ class Introduction extends StatelessWidget {
   final bool centre;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final align = centre ? TextAlign.center : TextAlign.start;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: espaces(12, [
-        Semantics(header: true, child: Text(titre, textAlign: align, style: BrainetText.titre30.copyWith(color: c.texte))),
-        if (description != null) Text(description!, textAlign: align, style: BrainetText.texte15.copyWith(color: c.texteSecondaire)),
+        Semantics(header: true, child: Text(titre, textAlign: align, style: YannText.titre30.copyWith(color: c.texte))),
+        if (description != null) Text(description!, textAlign: align, style: YannText.texte15.copyWith(color: c.texteSecondaire)),
       ]),
     );
   }
@@ -154,15 +154,15 @@ class Aide extends StatelessWidget {
   final bool blanc;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    return Text(texte, style: BrainetText.regular13.copyWith(color: blanc ? c.texte : c.texteSecondaire));
+    final c = YannColors.of(context);
+    return Text(texte, style: YannText.regular13.copyWith(color: blanc ? c.texte : c.texteSecondaire));
   }
 }
 
 /// Bouton principal / secondaire du Figma (52, rayon 12, libellé 15 Semi Bold).
 /// Désactivé : opacité 0,32. En cours : libellé « … en cours… », non cliquable.
-class BoutonBrainet extends StatelessWidget {
-  const BoutonBrainet(
+class BoutonYann extends StatelessWidget {
+  const BoutonYann(
     this.libelle, {
     super.key,
     this.onPressed,
@@ -182,25 +182,25 @@ class BoutonBrainet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final fond = secondaire ? c.fond : c.actionFond;
     final bord = secondaire ? c.bordure : c.actionFond;
     final texte = secondaire ? c.texte : c.actionTexte;
     final occupe = enCours != null;
     final cliquable = actif && !occupe && onPressed != null;
     Widget bouton = Container(
-      height: BrainetSize.bouton,
+      height: YannSize.bouton,
       decoration: BoxDecoration(
         color: fond,
         border: Border.all(color: bord),
-        borderRadius: BorderRadius.circular(BrainetSize.rayonChamp),
+        borderRadius: BorderRadius.circular(YannSize.rayonChamp),
       ),
       alignment: Alignment.center,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icone != null) ...[icone!, const SizedBox(width: 12)],
-          Flexible(child: Text(enCours ?? libelle, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi15.copyWith(color: texte))),
+          Flexible(child: Text(enCours ?? libelle, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi15.copyWith(color: texte))),
         ],
       ),
     );
@@ -215,18 +215,18 @@ class BoutonBrainet extends StatelessWidget {
   }
 }
 
-/// « Brainet/Bouton Google ».
+/// « Yann/Bouton Google ».
 class BoutonGoogle extends StatelessWidget {
   const BoutonGoogle({super.key, this.onPressed, this.enCours});
   final VoidCallback? onPressed;
   final String? enCours;
   @override
-  Widget build(BuildContext context) => BoutonBrainet(
+  Widget build(BuildContext context) => BoutonYann(
         'Continuer avec Google',
         secondaire: true,
         onPressed: onPressed,
         enCours: enCours,
-        icone: const BrainetPicto(BrainetIcons.google),
+        icone: const YannPicto(YannIcons.google),
       );
 }
 
@@ -239,7 +239,7 @@ class LienAction extends StatelessWidget {
   final Alignment alignement;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -250,7 +250,7 @@ class LienAction extends StatelessWidget {
           height: 44,
           child: Align(
             alignment: alignement,
-            child: Text(libelle, style: BrainetText.medium13.copyWith(color: attenue ? c.texteSecondaire : c.texte)),
+            child: Text(libelle, style: YannText.medium13.copyWith(color: attenue ? c.texteSecondaire : c.texte)),
           ),
         ),
       ),
@@ -265,7 +265,7 @@ class LienCompte extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -277,9 +277,9 @@ class LienCompte extends StatelessWidget {
             child: Text.rich(
               TextSpan(children: [
                 TextSpan(text: question),
-                TextSpan(text: action, style: BrainetText.semi13.copyWith(color: c.texte)),
+                TextSpan(text: action, style: YannText.semi13.copyWith(color: c.texte)),
               ]),
-              style: BrainetText.regular13.copyWith(color: c.texteSecondaire),
+              style: YannText.regular13.copyWith(color: c.texteSecondaire),
             ),
           ),
         ),
@@ -290,11 +290,11 @@ class LienCompte extends StatelessWidget {
 
 enum EtatChamp { normal, erreur }
 
-/// « Brainet/Champ texte », « Champ mot de passe », « Champ date », « Sélecteur ».
+/// « Yann/Champ texte », « Champ mot de passe », « Champ date », « Sélecteur ».
 /// Libellé 13 Medium, zone 52 (fond surface, bord 1, rayon 12, marge 16),
 /// accessoire 44 × 44 à droite ; en erreur : bord blanc en tirets 4/3 et message 12.
-class ChampBrainet extends StatelessWidget {
-  const ChampBrainet({
+class ChampYann extends StatelessWidget {
+  const ChampYann({
     super.key,
     required this.libelle,
     this.controller,
@@ -321,7 +321,7 @@ class ChampBrainet extends StatelessWidget {
   /// Champ en lecture seule (date, sélecteur) : texte affiché.
   final String? valeur;
   final String? erreur;
-  final BrainetIconData? accessoire;
+  final YannIconData? accessoire;
   final VoidCallback? onAccessoire;
   final String? prefixe;
   final bool masque;
@@ -337,9 +337,9 @@ class ChampBrainet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     // Dans le Figma, la saisie et le texte indicatif sont tous deux en gris secondaire.
-    final style = BrainetText.regular15.copyWith(color: c.texteSecondaire);
+    final style = YannText.regular15.copyWith(color: c.texteSecondaire);
     Widget saisie;
     if (onTap != null || controller == null) {
       saisie = Text(valeur?.isNotEmpty == true ? valeur! : (indication ?? ''), style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
@@ -380,7 +380,7 @@ class ChampBrainet extends StatelessWidget {
     final zone = CustomPaint(
       painter: _BordChamp(enErreur: erreur != null, couleur: erreur != null ? c.texte : c.bordure, fond: c.surface),
       child: SizedBox(
-        height: BrainetSize.champ,
+        height: YannSize.champ,
         child: Row(
           children: [
             const SizedBox(width: 16),
@@ -392,7 +392,7 @@ class ChampBrainet extends StatelessWidget {
                 onTap: onAccessoire ?? onTap,
                 child: SizedBox.square(
                   dimension: 44,
-                  child: Center(child: BrainetIcon(accessoire!, taille: 20, couleur: c.texteSecondaire)),
+                  child: Center(child: YannIcon(accessoire!, taille: 20, couleur: c.texteSecondaire)),
                 ),
               ),
               const SizedBox(width: 4),
@@ -409,12 +409,12 @@ class ChampBrainet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(libelle, style: BrainetText.medium13.copyWith(color: c.texte)),
+          Text(libelle, style: YannText.medium13.copyWith(color: c.texte)),
           const SizedBox(height: 8),
           onTap == null ? zone : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: zone),
           if (erreur != null) ...[
             const SizedBox(height: 8),
-            Semantics(liveRegion: true, child: Text(erreur!, style: BrainetText.erreur12.copyWith(color: c.texteSecondaire))),
+            Semantics(liveRegion: true, child: Text(erreur!, style: YannText.erreur12.copyWith(color: c.texteSecondaire))),
           ],
         ],
       ),
@@ -428,7 +428,7 @@ class _BordChamp extends CustomPainter {
   final Color couleur, fond;
   @override
   void paint(Canvas canvas, Size size) {
-    final rr = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(BrainetSize.rayonChamp));
+    final rr = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(YannSize.rayonChamp));
     canvas.drawRRect(rr, Paint()..color = fond);
     final bord = Paint()
       ..color = couleur
@@ -453,14 +453,14 @@ class _BordChamp extends CustomPainter {
   bool shouldRepaint(_BordChamp old) => old.enErreur != enErreur || old.couleur != couleur || old.fond != fond;
 }
 
-/// « Brainet/Alerte » : cadre surface, icône 18, texte 13 gris (largeur 280).
-class AlerteBrainet extends StatelessWidget {
-  const AlerteBrainet(this.texte, {super.key, this.erreur = false});
+/// « Yann/Alerte » : cadre surface, icône 18, texte 13 gris (largeur 280).
+class AlerteYann extends StatelessWidget {
+  const AlerteYann(this.texte, {super.key, this.erreur = false});
   final String texte;
   final bool erreur;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       liveRegion: erreur,
       child: Container(
@@ -468,14 +468,14 @@ class AlerteBrainet extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.surface,
           border: Border.all(color: c.bordure),
-          borderRadius: BorderRadius.circular(BrainetSize.rayonChamp),
+          borderRadius: BorderRadius.circular(YannSize.rayonChamp),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            BrainetIcon(erreur ? BrainetIcons.alerte : BrainetIcons.info, taille: 18, couleur: c.texte),
+            YannIcon(erreur ? YannIcons.alerte : YannIcons.info, taille: 18, couleur: c.texte),
             const SizedBox(width: 12),
-            Expanded(child: Text(texte, style: BrainetText.regular13.copyWith(color: c.texteSecondaire))),
+            Expanded(child: Text(texte, style: YannText.regular13.copyWith(color: c.texteSecondaire))),
           ],
         ),
       ),
@@ -486,11 +486,11 @@ class AlerteBrainet extends StatelessWidget {
 /// « Symbole d'état » : cercle de 64 (surface, bord), icône de 28 ou progression.
 class SymboleEtat extends StatelessWidget {
   const SymboleEtat({super.key, this.icone, this.progression = false});
-  final BrainetIconData? icone;
+  final YannIconData? icone;
   final bool progression;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
@@ -500,7 +500,7 @@ class SymboleEtat extends StatelessWidget {
         alignment: Alignment.center,
         child: progression
             ? SizedBox.square(dimension: 28, child: CustomPaint(painter: _Arc(c.texte)))
-            : BrainetIcon(icone!, taille: 28, couleur: c.texte),
+            : YannIcon(icone!, taille: 28, couleur: c.texte),
       ),
     );
   }
@@ -529,13 +529,13 @@ class _Arc extends CustomPainter {
 }
 
 /// Case à cocher du Figma (20 × 20, rayon 4) dans une zone tactile de 44.
-class CaseBrainet extends StatelessWidget {
-  const CaseBrainet({super.key, required this.coche, this.onChanged});
+class CaseYann extends StatelessWidget {
+  const CaseYann({super.key, required this.coche, this.onChanged});
   final bool coche;
   final ValueChanged<bool>? onChanged;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       checked: coche,
       child: GestureDetector(
@@ -556,7 +556,7 @@ class CaseBrainet extends StatelessWidget {
               child: coche
                   ? Padding(
                       padding: const EdgeInsets.only(left: 2.5, top: 0.5),
-                      child: Text('✓', style: BrainetText.semi15.copyWith(fontSize: 14, color: c.actionTexte)),
+                      child: Text('✓', style: YannText.semi15.copyWith(fontSize: 14, color: c.actionTexte)),
                     )
                   : null,
             ),
@@ -573,20 +573,20 @@ class CadreValeur extends StatelessWidget {
   final String libelle, valeur;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: c.surface,
         border: Border.all(color: c.bordure),
-        borderRadius: BorderRadius.circular(BrainetSize.rayonChamp),
+        borderRadius: BorderRadius.circular(YannSize.rayonChamp),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(libelle, style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+          Text(libelle, style: YannText.regular13.copyWith(color: c.texteSecondaire)),
           const SizedBox(height: 8),
-          Text(valeur, style: BrainetText.semi15.copyWith(color: c.texte), maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(valeur, style: YannText.semi15.copyWith(color: c.texte), maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
       ),
     );
@@ -596,19 +596,19 @@ class CadreValeur extends StatelessWidget {
 /// Ligne « icône 16 + texte 13 » (vérification du pseudo, disponibilité).
 class LigneEtat extends StatelessWidget {
   const LigneEtat({super.key, required this.icone, required this.texte, this.blanc = false});
-  final BrainetIconData icone;
+  final YannIconData icone;
   final String texte;
   final bool blanc;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       liveRegion: true,
       child: Row(
         children: [
-          BrainetIcon(icone, taille: 16, couleur: c.texte),
+          YannIcon(icone, taille: 16, couleur: c.texte),
           const SizedBox(width: 8),
-          Expanded(child: Text(texte, style: BrainetText.regular13.copyWith(color: blanc ? c.texte : c.texteSecondaire))),
+          Expanded(child: Text(texte, style: YannText.regular13.copyWith(color: blanc ? c.texte : c.texteSecondaire))),
         ],
       ),
     );

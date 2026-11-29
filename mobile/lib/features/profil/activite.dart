@@ -30,7 +30,7 @@ class NotifVue {
   final String id, texte, categorie;
   final String? initiales, badge, temps, etat;
   final ImageProvider? avatar, vignette;
-  final BrainetIconData? icone;
+  final YannIconData? icone;
   final bool nonLu;
   /// (libellé, principal)
   final List<(String, bool)> actions;
@@ -106,7 +106,7 @@ class _ActiviteScreenState extends State<ActiviteScreen> {
         l.add(NotifVue(
           id: '${n['id']}',
           texte: '${n['message'] ?? n['content'] ?? n['title'] ?? ''}',
-          initiales: initialesDe(nom.isEmpty ? 'Brainet' : nom),
+          initiales: initialesDe(nom.isEmpty ? 'Yann' : nom),
           temps: momentCourt(DateTime.tryParse('${n['created_at'] ?? ''}')?.toLocal() ?? DateTime.now()),
           etat: lu ? 'Lue' : 'Non lue',
           nonLu: !lu,
@@ -166,7 +166,7 @@ class _ActiviteScreenState extends State<ActiviteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final liste = widget.variante == VarianteActivite.liste;
     return ColoredBox(
       color: c.fond,
@@ -176,9 +176,9 @@ class _ActiviteScreenState extends State<ActiviteScreen> {
           height: 56,
           child: Row(children: [
             const SizedBox(width: 8),
-            Touche(libelle: 'Retour', onTap: () => Navigator.maybePop(context), child: BrainetIcon(BrainetIcons.retour, taille: 22, couleur: c.texte)),
+            Touche(libelle: 'Retour', onTap: () => Navigator.maybePop(context), child: YannIcon(YannIcons.retour, taille: 22, couleur: c.texte)),
             const SizedBox(width: 4),
-            Expanded(child: Semantics(header: true, child: Text('Activité', style: BrainetText.titre17.copyWith(height: 20.6 / 17, color: c.texte)))),
+            Expanded(child: Semantics(header: true, child: Text('Activité', style: YannText.titre17.copyWith(height: 20.6 / 17, color: c.texte)))),
           ]),
         ),
         Expanded(child: liste ? _liste(c) : _cartes(c)),
@@ -187,14 +187,14 @@ class _ActiviteScreenState extends State<ActiviteScreen> {
   }
 
   // ——— Variante « liste » (96.1-96.6)
-  Widget _liste(BrainetColors c) => ListView(padding: EdgeInsets.zero, children: [
+  Widget _liste(YannColors c) => ListView(padding: EdgeInsets.zero, children: [
         SizedBox(
           height: 44,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(children: [
-              Expanded(child: Text('Votre activité', style: BrainetText.semi12Auto.copyWith(fontVariations: const [FontVariation.weight(400)], color: c.texteSecondaire))),
-              _Lien('Tout marquer comme lu', _toutLu, Text('Tout marquer comme lu', style: BrainetText.semi12Auto.copyWith(color: c.texte))),
+              Expanded(child: Text('Votre activité', style: YannText.semi12Auto.copyWith(fontVariations: const [FontVariation.weight(400)], color: c.texteSecondaire))),
+              _Lien('Tout marquer comme lu', _toutLu, Text('Tout marquer comme lu', style: YannText.semi12Auto.copyWith(color: c.texte))),
             ]),
           ),
         ),
@@ -211,7 +211,7 @@ class _ActiviteScreenState extends State<ActiviteScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: f == filtre ? c.actionFond : c.surface, borderRadius: BorderRadius.circular(18)),
-                  child: Text(f, style: BrainetText.semi12Auto.copyWith(fontVariations: const [FontVariation.weight(500)], color: f == filtre ? c.actionTexte : c.texteSecondaire)),
+                  child: Text(f, style: YannText.semi12Auto.copyWith(fontVariations: const [FontVariation.weight(500)], color: f == filtre ? c.actionTexte : c.texteSecondaire)),
                 ),
               ),
             ],
@@ -221,7 +221,7 @@ class _ActiviteScreenState extends State<ActiviteScreen> {
           switch (b.type) {
             TypeBloc.periode => SizedBox(
                 height: 40,
-                child: Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Text(b.texte, style: BrainetText.regular13.copyWith(color: c.texte))),
+                child: Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Text(b.texte, style: YannText.regular13.copyWith(color: c.texte))),
               ),
             TypeBloc.notif => _LigneListe(b.notif!, onAction: (a) => widget.onAction?.call(b.notif!, a)),
             _ => _blocCommun(c, b),
@@ -229,7 +229,7 @@ class _ActiviteScreenState extends State<ActiviteScreen> {
       ]);
 
   // ——— Variante « cartes » (96.7 et suivants)
-  Widget _cartes(BrainetColors c) {
+  Widget _cartes(YannColors c) {
     final rangees = <List<String>>[for (var i = 0; i < widget.filtres.length; i += 3) widget.filtres.sublist(i, i + 3 > widget.filtres.length ? widget.filtres.length : i + 3)];
     final enfants = <Widget>[
       _BoutonAction('Tout marquer comme lu', false, _toutLu),
@@ -247,7 +247,7 @@ class _ActiviteScreenState extends State<ActiviteScreen> {
                   height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: f == filtre ? c.actionFond : c.surfaceTertiaire, borderRadius: BorderRadius.circular(22)),
-                  child: Text(f, style: (f == filtre ? BrainetText.semi12 : BrainetText.meta12).copyWith(height: 1.5, color: f == filtre ? c.actionTexte : c.texteSecondaire)),
+                  child: Text(f, style: (f == filtre ? YannText.semi12 : YannText.meta12).copyWith(height: 1.5, color: f == filtre ? c.actionTexte : c.texteSecondaire)),
                 ),
               ),
             ],
@@ -261,7 +261,7 @@ class _ActiviteScreenState extends State<ActiviteScreen> {
     ]);
   }
 
-  Widget _blocCommun(BrainetColors c, BlocActivite b) => switch (b.type) {
+  Widget _blocCommun(YannColors c, BlocActivite b) => switch (b.type) {
         TypeBloc.actions => Row(children: [
             for (final (i, (l, p)) in b.actionsListe.indexed) ...[
               if (i > 0) const SizedBox(width: 8),
@@ -270,14 +270,14 @@ class _ActiviteScreenState extends State<ActiviteScreen> {
           ]),
         TypeBloc.texte => Semantics(
             liveRegion: true,
-            child: Text(b.texte, style: b.titre ? BrainetText.titre18.copyWith(color: c.texte) : BrainetText.texte14.copyWith(color: c.texteSecondaire)),
+            child: Text(b.texte, style: b.titre ? YannText.titre18.copyWith(color: c.texte) : YannText.texte14.copyWith(color: c.texteSecondaire)),
           ),
         TypeBloc.vide => Padding(
             padding: const EdgeInsets.all(24),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(b.texte, style: BrainetText.titre18.copyWith(color: c.texte)),
+              Text(b.texte, style: YannText.titre18.copyWith(color: c.texte)),
               const SizedBox(height: 12),
-              Text(b.texte2, style: BrainetText.texte14.copyWith(color: c.texteSecondaire)),
+              Text(b.texte2, style: YannText.texte14.copyWith(color: c.texteSecondaire)),
             ]),
           ),
         TypeBloc.squelette => Container(
@@ -315,7 +315,7 @@ class _BoutonAction extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return _Lien(
       libelle,
       onTap,
@@ -324,23 +324,23 @@ class _BoutonAction extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(color: principal ? c.actionFond : c.surfaceTertiaire, borderRadius: BorderRadius.circular(8)),
-        child: Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.bouton14.copyWith(color: principal ? c.actionTexte : c.texte)),
+        child: Text(libelle, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.bouton14.copyWith(color: principal ? c.actionTexte : c.texte)),
       ),
     );
   }
 }
 
-Widget _avatarOuIcone(BrainetColors c, NotifVue n) => n.icone != null
+Widget _avatarOuIcone(YannColors c, NotifVue n) => n.icone != null
     ? Container(
         width: 44,
         height: 44,
         decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
         alignment: Alignment.center,
-        child: BrainetIcon(n.icone!, taille: 22, couleur: c.texte),
+        child: YannIcon(n.icone!, taille: 22, couleur: c.texte),
       )
-    : AvatarBrainet(taille: 44, image: n.avatar, initiales: n.initiales ?? '', styleInitiales: BrainetText.medium13);
+    : AvatarYann(taille: 44, image: n.avatar, initiales: n.initiales ?? '', styleInitiales: YannText.medium13);
 
-Widget _point(BrainetColors c) => Semantics(label: 'Non lue', child: Container(width: 6, height: 6, decoration: BoxDecoration(color: c.texte, shape: BoxShape.circle)));
+Widget _point(YannColors c) => Semantics(label: 'Non lue', child: Container(width: 6, height: 6, decoration: BoxDecoration(color: c.texte, shape: BoxShape.circle)));
 
 /// Ligne de la variante « liste » : fond surface, actions dans la ligne, vignette 44 × 56.
 class _LigneListe extends StatelessWidget {
@@ -349,8 +349,8 @@ class _LigneListe extends StatelessWidget {
   final void Function(String a)? onAction;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final petit = BrainetText.semi12Auto.copyWith(fontSize: 11, height: 13.3 / 11, fontVariations: const [FontVariation.weight(400)], color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final petit = YannText.semi12Auto.copyWith(fontSize: 11, height: 13.3 / 11, fontVariations: const [FontVariation.weight(400)], color: c.texteSecondaire);
     return Container(
       color: c.surface,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -360,7 +360,7 @@ class _LigneListe extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Text(n.texte, style: BrainetText.regular13.copyWith(height: 18.2 / 13, color: c.texte))),
+              Expanded(child: Text(n.texte, style: YannText.regular13.copyWith(height: 18.2 / 13, color: c.texte))),
               if (n.nonLu) ...[const SizedBox(width: 8), Padding(padding: const EdgeInsets.only(top: 6), child: _point(c))],
             ]),
             if (n.badge != null) ...[const SizedBox(height: 4), Text(n.badge!, style: petit.copyWith(fontVariations: const [FontVariation.weight(600)]))],
@@ -382,7 +382,7 @@ class _LigneListe extends StatelessWidget {
                           border: Border.all(color: p ? c.actionFond : c.bordure),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(l, style: BrainetText.semi13.copyWith(color: p ? c.actionTexte : c.texte)),
+                        child: Text(l, style: YannText.semi13.copyWith(color: p ? c.actionTexte : c.texte)),
                       ),
                     ),
                   ),
@@ -400,13 +400,13 @@ class _LigneListe extends StatelessWidget {
   }
 }
 
-/// Carte « Brainet/Profil/Notification » : rayon 8, avatar 44, texte 14, temps et état 12, point non lu.
+/// Carte « Yann/Profil/Notification » : rayon 8, avatar 44, texte 14, temps et état 12, point non lu.
 class _Carte extends StatelessWidget {
   const _Carte(this.n);
   final NotifVue n;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
@@ -415,9 +415,9 @@ class _Carte extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(n.texte, style: BrainetText.texte14.copyWith(color: c.texte)),
-            if (n.temps != null) ...[const SizedBox(height: 4), Text(n.temps!, style: BrainetText.meta12.copyWith(color: c.texteSecondaire))],
-            if (n.etat != null) ...[const SizedBox(height: 4), Text(n.etat!, style: BrainetText.meta12.copyWith(color: c.texteSecondaire))],
+            Text(n.texte, style: YannText.texte14.copyWith(color: c.texte)),
+            if (n.temps != null) ...[const SizedBox(height: 4), Text(n.temps!, style: YannText.meta12.copyWith(color: c.texteSecondaire))],
+            if (n.etat != null) ...[const SizedBox(height: 4), Text(n.etat!, style: YannText.meta12.copyWith(color: c.texteSecondaire))],
           ]),
         ),
         const SizedBox(width: 12),

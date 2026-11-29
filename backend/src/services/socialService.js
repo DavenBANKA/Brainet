@@ -320,7 +320,7 @@ export const socialService = {
 
         // 6. Build enriched posts
         const enrichedPosts = await Promise.all(filteredPosts.map(async (post) => {
-            const author = authorsMap.get(post.author_id) || { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
+            const author = authorsMap.get(post.author_id) || { name: 'Utilisateur Yann', displayName: 'Utilisateur Yann' };
             const groupInfo = groupsMap.get(post.group_id) || null;
 
             if (!post.original_post && post.original_post_id) {
@@ -422,7 +422,7 @@ export const socialService = {
 
     // Helper pour récupérer l'auteur
     async _fetchAuthorProfile(id, type) {
-        if (!id) return { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
+        if (!id) return { name: 'Utilisateur Yann', displayName: 'Utilisateur Yann' };
 
         const isUuid = (val) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
 
@@ -445,8 +445,8 @@ export const socialService = {
                     const fullName = isOrgField ? data.name : (data.first_name ? `${data.first_name} ${data.last_name || ''}`.trim() : data.name);
                     return publicProfile({
                         ...data,
-                        name: fullName || 'Utilisateur Brainet',
-                        displayName: fullName || 'Utilisateur Brainet'
+                        name: fullName || 'Utilisateur Yann',
+                        displayName: fullName || 'Utilisateur Yann'
                     }, isOrgField ? 'organization' : 'student');
                 }
             } catch (e) {
@@ -462,9 +462,9 @@ export const socialService = {
             if (!profile) {
                 profile = await tryTable(isOrg ? 'students' : 'organizations', !isOrg);
             }
-            return profile || { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
+            return profile || { name: 'Utilisateur Yann', displayName: 'Utilisateur Yann' };
         } catch (e) {
-            return { name: 'Utilisateur Brainet', displayName: 'Utilisateur Brainet' };
+            return { name: 'Utilisateur Yann', displayName: 'Utilisateur Yann' };
         }
     },
 

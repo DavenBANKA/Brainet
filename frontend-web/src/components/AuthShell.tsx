@@ -21,15 +21,15 @@ type Props = {
 
 /**
  * Coque des écrans de connexion (W-002 → W-012), d’après les auto-layouts du Figma :
- * « Univers Brainet » 778 px (p 56 / 68 / 64 / 72, justifié entre) + « Zone de démarrage » 662 px
+ * « Univers Yann » 778 px (p 56 / 68 / 64 / 72, justifié entre) + « Zone de démarrage » 662 px
  * (p 40 × 101 ou 111, centrée verticalement, gap 24 ou 14).
  */
 export function AuthShell({ children, step, totalSteps = 4, back = true, narrow = false, tight = false, center = false }: Props) {
   const navigate = useNavigate()
   return (
     <main className="auth-page">
-      <aside className="auth-universe" aria-label="Univers Brainet">
-        <img className="auth-universe__logo" src={logoOfficiel} alt="Brainet" width={100} height={75} />
+      <aside className="auth-universe" aria-label="Univers Yann">
+        <img className="auth-universe__logo" src={logoOfficiel} alt="Yann" width={100} height={75} />
         <div className="auth-universe__story">
           <p className="auth-universe__quote">Les belles idées commencent par un échange.</p>
           <p className="auth-universe__author">Léa Martin</p>
@@ -37,7 +37,7 @@ export function AuthShell({ children, step, totalSteps = 4, back = true, narrow 
           <p className="auth-universe__post">« Et si on partageait les petites choses qui nous ont inspirés aujourd’hui ? Je commence : une conversation inattendue. »</p>
           <p className="auth-universe__meta auth-universe__stats">12 réactions{'     '}3 réponses</p>
         </div>
-        <p className="auth-universe__signature">Brainet · Des idées, des liens, votre monde.</p>
+        <p className="auth-universe__signature">Yann · Des idées, des liens, votre monde.</p>
         <button type="button" className="auth-lang" data-no-i18n onClick={() => setLang(getLang() === 'en' ? 'fr' : 'en')}>{getLang() === 'en' ? 'Français' : 'English'}</button>
       </aside>
       <section className={'auth-zone' + (narrow ? ' auth-zone--narrow' : '') + (tight ? ' auth-zone--tight' : '') + (center ? ' auth-zone--center' : '')}>

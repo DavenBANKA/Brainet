@@ -53,7 +53,7 @@ function Spaces() {
   )
 }
 
-/** « Brainet Communautés / Entrée Communauté » : 44 px, contour 18 %, rayon 6, texte 14 à gauche. */
+/** « Yann Communautés / Entrée Communauté » : 44 px, contour 18 %, rayon 6, texte 14 à gauche. */
 function Btn({ children, w, danger, focus, disabled, onClick, to }: { children: ReactNode; w?: number | string; danger?: boolean; focus?: boolean; disabled?: boolean; onClick?: () => void; to?: string }) {
   const cls = 'bn-com-btn' + (danger ? ' is-danger' : '') + (focus ? ' is-focus' : '')
   const style = { width: w }
@@ -287,7 +287,7 @@ function RuleEditor({ title, cancel, save, saveW = 240, onCancel, onSave }: { ti
   )
 }
 
-/** « Brainet Communautés / Chargement » : trois barres 280 / 235 / 190. */
+/** « Yann Communautés / Chargement » : trois barres 280 / 235 / 190. */
 function Bars() {
   return (
     <div className="bn-com-skel" role="status" aria-label="Chargement">

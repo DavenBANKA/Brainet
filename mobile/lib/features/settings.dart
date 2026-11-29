@@ -92,7 +92,7 @@ class SettingsScreen extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.verified_outlined),
-            title: const Text('Badge Brainet', style: TextStyle(fontSize: 14)),
+            title: const Text('Badge Yann', style: TextStyle(fontSize: 14)),
             subtitle: const Text(
               'Les offres et le paiement sont en attente.',
               style: TextStyle(fontSize: 12, color: Color(0xffa3a3a3)),
@@ -119,8 +119,8 @@ class SettingsScreen extends StatelessWidget {
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('À propos de Brainet'),
-            subtitle: const Text('Brainet · Version 1.0.0'),
+            title: const Text('À propos de Yann'),
+            subtitle: const Text('Yann · Version 1.0.0'),
           ),
           const Divider(),
           ListTile(
@@ -432,7 +432,7 @@ class _NotificationSettingsScreenState
                   notifications.error ??
                       (notifications.active
                           ? 'Les notifications du téléphone sont activées.'
-                          : 'Recevez vos nouvelles activités même lorsque Brainet est fermé.'),
+                          : 'Recevez vos nouvelles activités même lorsque Yann est fermé.'),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
@@ -549,7 +549,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             title: Text(value == 'public' ? 'Public' : 'Privé'),
             subtitle: Text(
               value == 'public'
-                  ? 'Vos contenus publics sont visibles sur Brainet.'
+                  ? 'Vos contenus publics sont visibles sur Yann.'
                   : 'Seuls les abonnés approuvés voient vos contenus privés.',
               style: const TextStyle(fontSize: 12),
             ),
@@ -851,7 +851,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
           const Icon(Icons.people_outline, size: 32),
           const SizedBox(height: 16),
           const Text(
-            'Invitez vos proches sur Brainet',
+            'Invitez vos proches sur Yann',
             style: TextStyle(fontSize: 23, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -893,7 +893,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
             title: const Text('Partager l’invitation'),
             onTap: () => SharePlus.instance.share(
               ShareParams(
-                text: 'Rejoignez-moi sur Brainet : ${data['invitationUrl']}',
+                text: 'Rejoignez-moi sur Yann : ${data['invitationUrl']}',
               ),
             ),
           ),
@@ -1201,7 +1201,7 @@ class _SupportHistoryScreenState extends State<SupportHistoryScreen> {
                     (message) => ListTile(
                       title: Text(
                         message['sender_type'] == 'admin'
-                            ? 'Assistance Brainet'
+                            ? 'Assistance Yann'
                             : 'Vous',
                         style: const TextStyle(
                           fontSize: 13,
@@ -1263,7 +1263,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   if (!await confirm(
                     context,
                     'Dernière confirmation',
-                    'Supprimer définitivement votre compte Brainet ?',
+                    'Supprimer définitivement votre compte Yann ?',
                   )) {
                     return;
                   }

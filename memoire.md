@@ -1,4 +1,4 @@
-# Memoire Projet - Brainet (vps-deploy)
+# Memoire Projet - Yann (vps-deploy)
 
 ## INSTALLATION LIVEKIT + OLLAMA (04 Juin 2026)
 
@@ -301,10 +301,10 @@ Reference: /memories/brainet_deployment.md for quick reference
 - Le probleme n'etait pas une perte de donnees: les posts, commentaires et media existaient bien en base, mais le front ne les resolvait pas correctement.
 
 ### Recuperation des Auteurs de Posts
-- Un second probleme a ete detecte sur certains posts: l'auteur affichait `Utilisateur Brainet` alors que le post existait bien.
+- Un second probleme a ete detecte sur certains posts: l'auteur affichait `Utilisateur Yann` alors que le post existait bien.
 - Cause: des anciens posts stockaient parfois `author_id` sous une forme differente du `students.id` (souvent Firebase UID), et la resolution serveur cherchait surtout la colonne `id`.
 - Correctif applique dans `backend/src/services/socialService.js`: `_fetchAuthorProfile()` teste maintenant l'auteur en `students.id` puis en `students.uid`, et fait un fallback inverse uniquement si necessaire.
-- Le code garde le fallback `Utilisateur Brainet` seulement pour les cas reellement orphelins ou sans correspondance fiable.
+- Le code garde le fallback `Utilisateur Yann` seulement pour les cas reellement orphelins ou sans correspondance fiable.
 - Les nouveaux posts sont valides si le profil auteur existe encore en base: ils remontent avec le vrai nom et ne devraient plus afficher le fallback.
 - Les anciens posts deja orphelins ne doivent pas etre remappes sans source de verite certaine, sinon on risque d'assigner le mauvais auteur.
 
@@ -315,14 +315,14 @@ Reference: /memories/brainet_deployment.md for quick reference
 
 ## Connexion PostgreSQL sur le VPS
 
-- DB prod: `brainet_db`, user applicatif: `brainet_app`
+- DB prod: `brainet_db`, user applicatif: `yann_app`
 - Depuis `root`, la peer-auth est refusee. Toujours utiliser TCP:
   ```bash
-  PGPASSWORD='...' psql -h 127.0.0.1 -U brainet_app -d brainet_db
+  PGPASSWORD='...' psql -h 127.0.0.1 -U yann_app -d brainet_db
   ```
 - Alternative: `sudo -u postgres psql -d brainet_db`
-- Le mot de passe est dans `/root/Brainet/backend/.env` (variable `POSTGRES_PASSWORD`)
-- Ne JAMAIS faire `psql -U brainet_app -d brainet_db` sans `-h 127.0.0.1` depuis root → FATAL peer auth
+- Le mot de passe est dans `/root/Yann/backend/.env` (variable `POSTGRES_PASSWORD`)
+- Ne JAMAIS faire `psql -U yann_app -d brainet_db` sans `-h 127.0.0.1` depuis root → FATAL peer auth
 
 ## Procedure de Validation E2E UI (a faire apres chaque deploiement)
 
@@ -362,12 +362,12 @@ DELETE FROM student_notifications WHERE student_id IN ('<student_id>');
 DELETE FROM students WHERE id IN ('<student_id>') OR uid IN ('<firebase_uid>');
 ```
 
-Executer via: `PGPASSWORD='...' psql -h 127.0.0.1 -U brainet_app -d brainet_db -f /tmp/qa_cleanup.sql`
+Executer via: `PGPASSWORD='...' psql -h 127.0.0.1 -U yann_app -d brainet_db -f /tmp/qa_cleanup.sql`
 
 Patterns QA a identifier: email `%brainetqa.com`, `%qa%@gmail.com`; nom groupe `UI %Test%`.
 
 Voir README.md pour le script complet avec verification post-cleanup.
-- Verifier aussi qu'aucun nouveau fallback runtime ne reintroduit une lecture author vers `Utilisateur Brainet` par defaut dans le frontend.
+- Verifier aussi qu'aucun nouveau fallback runtime ne reintroduit une lecture author vers `Utilisateur Yann` par defaut dans le frontend.
 - Si un post affiche encore le fallback, c'est en general un ancien enregistrement orphelin, pas un bug des nouveaux posts.
 
 ### Incident Groupes / Communautes 2026-05-10
@@ -546,7 +546,7 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
 
 ### Variables Clés a Préparer pour la Nouvelle Discussion
 - **VPS IP/User**: `212.227.79.78` / `root`
-- **VPS DB**: `brainet_db` / `brainet_app` (user applicatif)
+- **VPS DB**: `brainet_db` / `yann_app` (user applicatif)
 - **Token GitHub**: Consulter `.env.deployment` avant chaque merge (regenerer si expire)
 - **Branches Principales**: `main` (read-only collegue), `vps-deploy` (prod)
 - **Ordre Immutable**: main -> vps-deploy (jamais inverse)
@@ -741,7 +741,7 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
 
 ### Variables Clés a Préparer pour la Nouvelle Discussion
 - **VPS IP/User**: `212.227.79.78` / `root`
-- **VPS DB**: `brainet_db` / `brainet_app` (user applicatif)
+- **VPS DB**: `brainet_db` / `yann_app` (user applicatif)
 - **Token GitHub**: Consulter `.env.deployment` avant chaque merge (regenerer si expire)
 - **Branches Principales**: `main` (read-only collegue), `vps-deploy` (prod)
 - **Ordre Immutable**: main -> vps-deploy (jamais inverse)
@@ -806,7 +806,7 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
 - **Cause racine** : 
   1. **Frontend Crash** : La variable d'environnement \`process.env.REACT_APP_LIVEKIT_URL\` n'était pas passée correctement dans le bundle de production. La librairie \`livekit-client\` essayait d'appeler \`.endsWith('/')\` sur \`undefined\`, causant un crash brutal du composant \`LivePage.js\` avant même l'initialisation de la caméra.
   2. **Erreur 404 Groupes** : L'URL utilisée dans \`CreateLivePage.js\` pour récupérer les groupes était \`/student/groups\`, ce qui causait une erreur 404 car l'API attend un ID utilisateur.
-  3. **Vieux Cache PWA** : Le site Brainet est une Progressive Web App. Malgré le correctif, les utilisateurs voyaient toujours l'erreur car le Service Worker interceptait les requêtes et servait une ancienne version de Javascript stockée dans le cache du navigateur (visible via l'avertissement \`serviceWorkerRegistration.js:61 Content is cached for offline use.\`).
+  3. **Vieux Cache PWA** : Le site Yann est une Progressive Web App. Malgré le correctif, les utilisateurs voyaient toujours l'erreur car le Service Worker interceptait les requêtes et servait une ancienne version de Javascript stockée dans le cache du navigateur (visible via l'avertissement \`serviceWorkerRegistration.js:61 Content is cached for offline use.\`).
 - **Correctif appliqué** :
   - **Code (Frontend)** :
     - Ajout d'un fallback direct dans \`LivePage.js\` (\`process.env.REACT_APP_LIVEKIT_URL || 'wss://livekit.conseiluxlanguage.org'\`).
@@ -875,7 +875,7 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
 
 #### 2. Reconnaissance incomplète du diffuseur
 - `LivePage.js` considérait l'utilisateur comme auteur seulement si `post.author_id === user.id`.
-- Brainet possède deux identifiants possibles pour un étudiant : l'UUID PostgreSQL `students.id` et le Firebase UID `students.uid`.
+- Yann possède deux identifiants possibles pour un étudiant : l'UUID PostgreSQL `students.id` et le Firebase UID `students.uid`.
 - Selon l'ancienneté du post ou la forme du profil chargé, `post.author_id` pouvait correspondre à l'un tandis que le frontend comparait uniquement l'autre.
 - Le vrai auteur pouvait donc être connecté à LiveKit avec les droits d'un spectateur (`isPublisher: false`) et aucune piste caméra/micro n'était publiée.
 
@@ -998,15 +998,15 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
   - Nom du conteneur : `brainet-db`
   - Image officielle : `postgres:17`
   - Base de données : `brainet_db`
-  - Utilisateur : `brainet_app`
+  - Utilisateur : `yann_app`
   - Mot de passe : `ChangeMe_Strong_Only_Temp`
   - **Port hôte ajusté à 5433** (au lieu de 5432) pour éviter le conflit avec le relai réseau WSL (`wslrelay.exe`).
 
 - **Procédure de Restauration Exécutée sur WSL** :
   ```bash
   docker rm -f brainet-db 2>/dev/null
-  docker run -d --name brainet-db -p 5433:5432 -e POSTGRES_DB=brainet_db -e POSTGRES_USER=brainet_app -e POSTGRES_PASSWORD=ChangeMe_Strong_Only_Temp --restart always postgres:17
-  docker exec -i brainet-db pg_restore -h localhost -U brainet_app -d brainet_db --no-owner < /mnt/g/zen/projets/Brainet/ma_base.dump
+  docker run -d --name brainet-db -p 5433:5432 -e POSTGRES_DB=brainet_db -e POSTGRES_USER=yann_app -e POSTGRES_PASSWORD=ChangeMe_Strong_Only_Temp --restart always postgres:17
+  docker exec -i brainet-db pg_restore -h localhost -U yann_app -d brainet_db --no-owner < /mnt/g/zen/projets/Yann/ma_base.dump
   ```
 
 - **Validation des Données en Base** :
@@ -1042,7 +1042,7 @@ Avant d'ouvrir une nouvelle discussion avec l'agent:
   - Script créé et exécuté : `backend/scripts/setup-test-user.js`.
   - Mot de passe universel configuré : **`Password123!`**.
   - Comptes actifs vérifiés en base :
-    - 👤 **Étudiant (Principal / Démo)** : `demo@brainet.com` / `Password123!`
+    - 👤 **Étudiant (Principal / Démo)** : `demo@yann.com` / `Password123!`
     - 👤 **Étudiante (Interactions / Social)** : `sophie.martin@test.com` / `Password123!`
     - 🏢 **Organisation / Créateur** : `davenbankachor22@gmail.com` / `Password123!`
 - **Validation Backend** :
@@ -1080,13 +1080,13 @@ wsl -d OracleLinux_9_5 docker ps
 #### 🔹 Étape 2 : Démarrer le Backend (API Express — Port 5000)
 Dans un terminal dédié :
 ```powershell
-cd g:\zen\projets\Brainet\backend
+cd g:\zen\projets\Yann\backend
 npm start
 ```
 *Message attendu :*
 ```text
 🔑 2 clé(s) Mistral API configurée(s)
-Brainet API démarré sur le port 5000
+Yann API démarré sur le port 5000
 ```
 
 ---
@@ -1094,7 +1094,7 @@ Brainet API démarré sur le port 5000
 #### 🔹 Étape 3 : Démarrer le Frontend Web (React — Port 3000)
 Dans un deuxième terminal :
 ```powershell
-cd g:\zen\projets\Brainet\frontend
+cd g:\zen\projets\Yann\frontend
 npm start
 ```
 L'interface s'ouvre sur : [http://localhost:3000](http://localhost:3000)
@@ -1104,7 +1104,7 @@ L'interface s'ouvre sur : [http://localhost:3000](http://localhost:3000)
 #### 🔹 Étape 4 : Démarrer l'App Mobile React Native (Expo)
 Dans un troisième terminal (pour tester les maquettes mobiles) :
 ```powershell
-cd g:\zen\projets\Brainet\mobile-react-native
+cd g:\zen\projets\Yann\mobile-react-native
 npm start
 ```
 
@@ -1114,14 +1114,14 @@ npm start
 
 | Rôle | Email | Mot de passe | Utilisation & Périmètre |
 | :--- | :--- | :--- | :--- |
-| 👤 **Étudiant Démo** | `demo@brainet.com` | `Password123!` | Compte de test principal pour naviguer sur tout le feed social, profil, cours, notifications et messagerie. |
+| 👤 **Étudiant Démo** | `demo@yann.com` | `Password123!` | Compte de test principal pour naviguer sur tout le feed social, profil, cours, notifications et messagerie. |
 | 👤 **Étudiante Test** | `sophie.martin@test.com` | `Password123!` | Compte avec historique pour tester les interactions sociales (likes, partages, commentaires et follows). |
 | 🏢 **Organisation / Créateur** | `davenbankachor22@gmail.com` | `Password123!` | Accès portail créateur / organisation (`WABEK`) et gestion des formations et étudiants. |
 
 ---
 
 ### 4. Incident Splash Screen Bloqué & Résolution (08 Août 2026)
-- **Symptôme** : Au lancement de `http://localhost:3000`, la page restait figée indéfiniment sur l'écran blanc avec le logo "B" et la mention "from Brainet".
+- **Symptôme** : Au lancement de `http://localhost:3000`, la page restait figée indéfiniment sur l'écran blanc avec le logo "B" et la mention "from Yann".
 - **Causes racines** :
   1. **Verrou Splash HTML (`#html-splash`)** : `public/index.html` laissait le splash affiché si un reliquat de clé `firebase` ou token existait en localStorage, attendant que React appelle `window.__removeSplash()`.
   2. **Attente API distante en local** : `AuthContext.js` utilisait `https://www.lebrainet.com/api` par défaut au lieu de `http://localhost:5000/api` sur `localhost`, bloquant les requêtes en timeout réseau et maintenant l'état `loading: true`.
@@ -1175,19 +1175,19 @@ npm start
 ## REMISE EN SERVICE COMPLÈTE DE L'ENVIRONNEMENT LOCAL (10 Août 2026)
 
 ### Objectif de l'intervention
-- La production VPS étant temporairement en pause, l'objectif était de rendre Brainet entièrement accessible en local afin de consulter la plateforme web et de préparer les maquettes de l'application mobile React Native.
+- La production VPS étant temporairement en pause, l'objectif était de rendre Yann entièrement accessible en local afin de consulter la plateforme web et de préparer les maquettes de l'application mobile React Native.
 - L'environnement Docker, la copie locale de PostgreSQL et les comptes de test avaient déjà été préparés, mais l'utilisateur ne pouvait toujours pas se connecter après un redémarrage Windows.
 - Aucun changement de code source applicatif n'a été nécessaire pendant cette intervention.
 
 ### Audit initial constaté
-- Aucun service Brainet n'écoutait initialement sur les ports `3000`, `5000` ou `5433`.
-- Les seuls processus Node visibles appartenaient à Playwright et non au projet Brainet.
+- Aucun service Yann n'écoutait initialement sur les ports `3000`, `5000` ou `5433`.
+- Les seuls processus Node visibles appartenaient à Playwright et non au projet Yann.
 - WSL était installé avec la distribution par défaut `OracleLinux_9_5` en WSL2, mais la distribution n'était pas encore active.
 - Le premier accès WSL depuis l'environnement de diagnostic a nécessité une autorisation système ; une fois lancé, Oracle Linux et systemd fonctionnaient normalement.
 
 ### État Docker et PostgreSQL confirmé
 - Service Docker Oracle Linux : `active`.
-- Conteneur Brainet : `brainet-db`.
+- Conteneur Yann : `brainet-db`.
 - Image : `postgres:17`.
 - Publication Docker : `0.0.0.0:5433 -> 5432/tcp`.
 - Politique de redémarrage du conteneur : automatique.
@@ -1195,9 +1195,9 @@ npm start
 - Passerelle Windows vue depuis WSL : `172.23.144.1`.
 - IP privée Docker du conteneur `brainet-db` : `172.17.0.2`.
 - Base locale : `brainet_db`.
-- Utilisateur applicatif : `brainet_app`.
+- Utilisateur applicatif : `yann_app`.
 - Données vérifiées : **12 étudiants** et **4 publications sociales**.
-- Les comptes de test `demo@brainet.com`, `sophie.martin@test.com` et le compte organisation existaient bien avec un `password_hash` renseigné.
+- Les comptes de test `demo@yann.com`, `sophie.martin@test.com` et le compte organisation existaient bien avec un `password_hash` renseigné.
 
 ### Symptôme trompeur observé
 - Le backend pouvait démarrer et `/api/health` retournait `{ "status": "OK" }`, alors que PostgreSQL restait inaccessible.
@@ -1223,7 +1223,7 @@ npm start
 ### Solution réseau appliquée
 - Une règle Docker strictement limitée a été retenue :
   - source : passerelle Windows `172.23.144.1/32` ;
-  - destination : conteneur Brainet `172.17.0.2/32` ;
+  - destination : conteneur Yann `172.17.0.2/32` ;
   - protocole : TCP ;
   - port destination interne : `5432` ;
   - chaîne : `DOCKER-USER`.
@@ -1251,7 +1251,7 @@ iptables -I DOCKER-USER \
 Contenu de référence de l'unité :
 ```ini
 [Unit]
-Description=Allow Windows host to reach Brainet PostgreSQL container
+Description=Allow Windows host to reach Yann PostgreSQL container
 Requires=docker.service
 After=docker.service
 
@@ -1280,7 +1280,7 @@ Get-Process wsl
 wsl -d OracleLinux_9_5 -- docker ps --filter name=brainet-db
 ```
 
-### Services Brainet lancés
+### Services Yann lancés
 - Frontend React : actif sur `0.0.0.0:3000`.
 - Backend Express : actif sur `:::5000`.
 - Les services ont été lancés en fenêtre cachée afin de laisser les terminaux disponibles.
@@ -1291,15 +1291,15 @@ wsl -d OracleLinux_9_5 -- docker ps --filter name=brainet-db
 - `/api/health/postgres` :
   - `ok: true` ;
   - base : `brainet_db` ;
-  - utilisateur : `brainet_app`.
+  - utilisateur : `yann_app`.
 - `/api/auth/unified-login` avec le compte démo :
   - `userType=student` ;
-  - email retourné : `demo@brainet.com` ;
+  - email retourné : `demo@yann.com` ;
   - token JWT présent.
 - Frontend `http://localhost:3000` : **HTTP 200**.
 - Accès utilisateur livré :
   - URL : `http://localhost:3000` ;
-  - compte principal : `demo@brainet.com` ;
+  - compte principal : `demo@yann.com` ;
   - mot de passe de test : celui déjà documenté dans la section comptes de test.
 
 ### Procédure rapide pour une future discussion ou après redémarrage
@@ -1333,13 +1333,13 @@ wsl -d OracleLinux_9_5 -- docker inspect brainet-db --format "{{range .NetworkSe
 
 #### 4. Démarrer le backend
 ```powershell
-cd G:\zen\projets\Brainet\backend
+cd G:\zen\projets\Yann\backend
 npm start
 ```
 
 #### 5. Démarrer le frontend
 ```powershell
-cd G:\zen\projets\Brainet\frontend
+cd G:\zen\projets\Yann\frontend
 npm start
 ```
 
@@ -1358,13 +1358,13 @@ Invoke-WebRequest -UseBasicParsing http://localhost:3000
 - **`/api/health` OK mais `/api/health/postgres` en 503** : problème WSL/Docker/règle `DOCKER-USER`, pas problème Express.
 - **Login lent puis 401** : vérifier PostgreSQL avant de modifier le mot de passe.
 - **`ECONNREFUSED` sur `172.23.157.239:5433`** : conteneur arrêté, WSL redémarré, IP modifiée ou service réseau non relancé.
-- **`EADDRINUSE :::5000`** : un backend Brainet fonctionne déjà ; identifier son PID avant tout arrêt et ne jamais tuer tous les processus Node indistinctement.
+- **`EADDRINUSE :::5000`** : un backend Yann fonctionne déjà ; identifier son PID avant tout arrêt et ne jamais tuer tous les processus Node indistinctement.
 
 ### Règles de prudence pour les prochaines sessions
 - Ne pas supprimer ou recréer `brainet-db` : il contient la copie locale utile aux maquettes.
 - Ne pas exécuter de nettoyage SQL sans identifier précisément les données ciblées.
 - Ne pas utiliser un PID consigné dans ce document : les PID changent à chaque lancement.
-- Ne pas arrêter tous les processus Node ; cibler uniquement les processus Brainet identifiés.
+- Ne pas arrêter tous les processus Node ; cibler uniquement les processus Yann identifiés.
 - Conserver la branche `vps-deploy` et ne jamais pousser ces adaptations locales vers `main`.
 - Les identifiants de test ne doivent jamais être réutilisés en production.
 
@@ -1374,7 +1374,7 @@ Invoke-WebRequest -UseBasicParsing http://localhost:3000
 
 ### État prioritaire pour la prochaine reprise
 
-- Dépôt : `G:\zen\projets\Brainet` ; branche de travail/déploiement : `vps-deploy`.
+- Dépôt : `G:\zen\projets\Yann` ; branche de travail/déploiement : `vps-deploy`.
 - `origin/main` appartient au collègue et sert de source des évolutions produit. Ne jamais développer ni pousser directement sur `main` depuis cet environnement.
 - Dernier `main` intégré : `b6632719cde97b105bdb359fc25a8e8f8e17a55e`.
 - Commit local de fusion : `75183898ca3219bd7a72929482f99dcc621f2dc1` (`merge: integrate origin/main while preserving vps adaptations`).
@@ -1471,7 +1471,7 @@ Ne pas faire `git add -A` aveuglément. `mobile-app/` et `mobile-flutter/` sont 
 ### Reprise Git recommandée
 
 ```powershell
-cd G:\zen\projets\Brainet
+cd G:\zen\projets\Yann
 git branch --show-current
 git status --short
 git fetch origin
@@ -1535,7 +1535,7 @@ Audit de navigation réalisé pour supprimer les impasses principales. Nouvelles
 
 La création de groupe privé n’est plus une simulation : `create-private-group.tsx` appelle réellement `POST /api/students/:id/private-groups`. Test local réussi avec groupe de type `closed`, puis suppression ciblée du groupe, de son appartenance et du compte temporaire.
 
-Configuration Android : l’application Expo porte désormais le nom `Brainet`, le slug `brainet-mobile` et l’identifiant Android `com.brainet.mobile`. Le workflow `.github/workflows/android-build.yml` utilise `npm ci`, exécute TypeScript, génère Android avec Expo Prebuild, construit et vérifie APK + AAB, puis publie deux artefacts GitHub pendant 30 jours. L’URL API peut être fournie au lancement manuel et vaut par défaut `https://lebrainet.com/api`.
+Configuration Android : l’application Expo porte désormais le nom `Yann`, le slug `brainet-mobile` et l’identifiant Android `com.brainet.mobile`. Le workflow `.github/workflows/android-build.yml` utilise `npm ci`, exécute TypeScript, génère Android avec Expo Prebuild, construit et vérifie APK + AAB, puis publie deux artefacts GitHub pendant 30 jours. L’URL API peut être fournie au lancement manuel et vaut par défaut `https://lebrainet.com/api`.
 
 Validation : TypeScript réussi, syntaxe backend réussie, export Expo Web réussi pour les 25 routes. Expo Prebuild Android réussi. Le build Gradle local a téléchargé Gradle mais s’est arrêté uniquement parce que le SDK Android n’est pas installé/configuré sur cette machine Windows ; GitHub Actions installe l’environnement Android sur son runner et constitue la validation/production prévue des APK/AAB.
 
@@ -1544,7 +1544,7 @@ Validation : TypeScript réussi, syntaxe backend réussie, export Expo Web réus
 ## CHANTIER FRONTEND WEB — IMPLÉMENTATION TOTALE AU PIXEL PRÈS (28 OCTOBRE 2026)
 
 ### 1. Contexte & Décision Stratégique
-- **Objectif** : Implémenter l'intégralité du frontend web Brainet de bout en bout, de façon chirurgicale et au pixel près, en s'alignant strictement sur les maquettes Figma officielles.
+- **Objectif** : Implémenter l'intégralité du frontend web Yann de bout en bout, de façon chirurgicale et au pixel près, en s'alignant strictement sur les maquettes Figma officielles.
 - **Règle fondamentale** :
   1. Prendre chaque maquette Figma une à une.
   2. Inspecter ce que le collègue a déjà codé dans `frontend-web/`. Si l'écran est déjà conforme et complet, le conserver sans régression.
@@ -1554,7 +1554,7 @@ Validation : TypeScript réussi, syntaxe backend réussie, export Expo Web réus
 ### 2. Environnement & Source de Vérité
 - **Branche de travail** : `frontend-web` (synchronisée avec `origin/frontend-web`).
 - **Application Web** : `frontend-web/` (React 19, Vite, TypeScript, Lucide Icons).
-- **Fichier Figma de référence** : `VmY75MoTSANg3cmM4mGKAI` (*Brainet — Web App & Desktop App*).
+- **Fichier Figma de référence** : `VmY75MoTSANg3cmM4mGKAI` (*Yann — Web App & Desktop App*).
 - **Accès API Figma** : Authentification validée via Personal Access Token (`figd_...`).
   - Capacité d'inspection des nœuds (propriétés CSS, typographie, espacements flex/grid, couleurs, paddings, assets vectoriels).
   - Capacité d'export raster HD (`https://api.figma.com/v1/images/...`) pour audit visuel comparatif direct.
@@ -1578,7 +1578,7 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
 
 #### B. Accueil, Fil d'Actualité & Interactions (W-013 à W-025) — Page Figma `03`
 - **W-013** : Fil d’actualité principal (Barre de navigation latérale gauche, barre de Moments/Stories en haut, onglets *Pour vous* / *Abonnements* / *Combinés*, cartes de posts)
-- **W-014** : Menu déroulant du logo Brainet (Favoris, Badge, etc.)
+- **W-014** : Menu déroulant du logo Yann (Favoris, Badge, etc.)
 - **W-015** : Formats variés du fil (Post image, vidéo, carrousel, Combiné)
 - **W-016** : Visionneuse plein écran médias (zoom, navigation multi-photos/vidéos, commandes)
 - **W-017** : Vue détaillée d'une publication (permaliens, auteur, métadonnées complètes)
@@ -1628,8 +1628,8 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
 - **W-097 à W-104** : Paramètres du compte (informations personnelles, sécurité & mot de passe, préférences de notifications, confidentialité & visibilité, liste des comptes bloqués, apparence Dark/Light, langue)
 - **W-105 à W-107** : Gestion des Favoris (publications enregistrées, Reels sauvegardés, vue détaillée)
 - **W-108 à W-110** : Programme de Parrainage (code parrain, liste des filleuls, calcul des remises)
-- **W-111 à W-116** : Badge Brainet & Abonnement (présentation des avantages, grille tarifaire, application de remise 10 %, tunnel de paiement, statut de validation, gestion/résiliation)
-- **W-117 à W-122** : Support & Légal (centre d'aide avec recherche, envoi de feedback, formulaire d'assistance, à propos de Brainet, CGU, politique de confidentialité)
+- **W-111 à W-116** : Badge Yann & Abonnement (présentation des avantages, grille tarifaire, application de remise 10 %, tunnel de paiement, statut de validation, gestion/résiliation)
+- **W-117 à W-122** : Support & Légal (centre d'aide avec recherche, envoi de feedback, formulaire d'assistance, à propos de Yann, CGU, politique de confidentialité)
 - **W-123 à W-125** : Déconnexion et Clôture (dialogue de déconnexion, procédure de suppression de compte avec confirmation de mot de passe et saisie de validation « SUPPRIMER »)
 
 ### 4. Protocole d'Exécution & Vérification
@@ -1659,7 +1659,7 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
   - Rail de navigation gauche épuré, barre des Moments avec bordures circulaires et typographie conforme.
   - Onglets du flux ("Pour vous", "Abonnements", "Combinés") avec soulignement actif blanc.
   - Modale des Commentaires (`W-018`) et Réponses (`W-019`) : correspondance 100% avec l'export Figma `scratch/W019.png` (arborescence des réponses, indentations avec ligne repère, bouton cœur d'interaction, composeur avec champ arrondi `#111` et bouton d'envoi dynamique).
-  - Visionneuse média (`W-016`) : affichage plein écran, logo Brainet centré, compteur `1 / 4`, flèches de navigation circulaire avec flou de fond (`backdrop-filter`), commandes de zoom.
+  - Visionneuse média (`W-016`) : affichage plein écran, logo Yann centré, compteur `1 / 4`, flèches de navigation circulaire avec flou de fond (`backdrop-filter`), commandes de zoom.
   - Lecteur de Moments (`W-025`) : barre de progression supérieure, en-tête avec auteur et options, carte adjacente floutée, barre de réponse directe.
   - Validation technique : `tsc -b && vite build` réussi en 16.58s avec 0 erreur.
 
@@ -1698,10 +1698,10 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
   - Centre de notifications horodaté avec filtres (Toutes, Mentions, Abonnés, Badge).
 
 #### Lot 8 : Paramètres, Sécurité, Badge & Légal (W-097 à W-125) — [STATUT : TERMINÉ & VALIDÉ]
-- **Écrans couverts** : W-097 (Menu paramètres), W-098 (Informations personnelles), W-099 (Sécurité & 2FA), W-100 (Préférences notifications), W-101 (Confidentialité & compte privé), W-102 (Comptes bloqués), W-103 (Apparence Dark/Light/Système), W-104 (Langue), W-105 à W-107 (Favoris et collections), W-108 à W-110 (Programme parrainage & calcul remises 10%), W-111 à W-116 (Badge Brainet, sélection de formule, remise appliquée, paiement sécurisé Wave/OM/MoMo/Carte, confirmation et gestion), W-117 à W-122 (Centre d'aide FAQ, feedback avec note par étoiles, assistance ticket, à propos v1.4.0, CGU et confidentialité RGPD), W-123 à W-125 (Déconnexion, avertissement de suppression et confirmation finale avec saisie obligatoire « SUPPRIMER »).
+- **Écrans couverts** : W-097 (Menu paramètres), W-098 (Informations personnelles), W-099 (Sécurité & 2FA), W-100 (Préférences notifications), W-101 (Confidentialité & compte privé), W-102 (Comptes bloqués), W-103 (Apparence Dark/Light/Système), W-104 (Langue), W-105 à W-107 (Favoris et collections), W-108 à W-110 (Programme parrainage & calcul remises 10%), W-111 à W-116 (Badge Yann, sélection de formule, remise appliquée, paiement sécurisé Wave/OM/MoMo/Carte, confirmation et gestion), W-117 à W-122 (Centre d'aide FAQ, feedback avec note par étoiles, assistance ticket, à propos v1.4.0, CGU et confidentialité RGPD), W-123 à W-125 (Déconnexion, avertissement de suppression et confirmation finale avec saisie obligatoire « SUPPRIMER »).
 - **Réalisations** :
   - Composant dédié `SettingsScreens.tsx` couvrant exhaustivement tous les sous-parcours administratifs et financiers.
-  - Tunnel complet d'abonnement au Badge Brainet avec intégration des moyens de paiement locaux (Wave, Orange Money, MTN MoMo).
+  - Tunnel complet d'abonnement au Badge Yann avec intégration des moyens de paiement locaux (Wave, Orange Money, MTN MoMo).
   - Validation stricte par test d'intégrité : 125 écrans présents et opérationnels sur la route `/screen/:id`.
   - Résultat compilation : `npm run build` : 0 erreur, 1746 modules transformés, bundle de production généré.
 
@@ -1716,9 +1716,9 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
   - `/reels` : Lecteur vidéo vertical immersif avec contrôles son, likes réactifs et commentaires.
   - `/messages` : Hub de messagerie scindé (liste des discussions et fil de chat avec pièces jointes et mémos vocaux).
   - `/create` : Studio de création multi-format (Publication, Reel, Moment, Combiné) avec dropzone et options avancées.
-  - `/combined` : Récits Combinés Brainet avec diaporama interactif paginé.
+  - `/combined` : Récits Combinés Yann avec diaporama interactif paginé.
   - `/profile` & `/profile/:username` : Profil complet (bannière, avatar vérifié, compteurs 128 posts / 4,8 k abonnés, grille 3 colonnes, actions Suivre/Message).
-  - `/settings` : Hub complet de réglages (Sécurité, 2FA, Badge Brainet, Parrainage 10 %, thème Sombre/Clair, déconnexion).
+  - `/settings` : Hub complet de réglages (Sécurité, 2FA, Badge Yann, Parrainage 10 %, thème Sombre/Clair, déconnexion).
 - **Intégration In-Situ des Sous-Écrans** : Les commentaires (`W-018/W-019`), la visionneuse média plein écran (`W-016`), le lecteur de Moments temporel (`W-025`) et la feuille de partage (`W-020`) s'ouvrent désormais directement au-dessus du fil sans rechargement de page.
 - **Couche Données Résiliente (Offline-First)** : Élimination totale de l'erreur `"Failed to fetch"`. Lorsque l'API distante n'est pas déployée, le frontend bascule instantanément sur un jeu de données riche et réaliste (`mockData.ts`), garantissant un test local 100 % interactif et fluide.
 - **Résultat Technique** : Build de production `npm run build` exécuté en 23.57s avec 0 erreur (1 611 modules transformés). Test d'intégrité `scripts/verify-screens.mjs` validé.
@@ -1726,7 +1726,7 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
 ### 7. Consolidation Globale & Fluidification Totale (29 Octobre 2026)
 - **Harmonisation Intégrale des Écrans (W-001 à W-125)** :
   - Unification complète des routes sémantiques (`/home`, `/explore`, `/reels`, `/messages`, `/create`, `/combined`, `/profile`, `/settings`) et de la compatibilité `/screen/:id`.
-  - Chaque écran Figma W-013 à W-125 s'ouvre désormais dans l'environnement complet de production (avec le shell 3 colonnes desktop, navigation latérale et rail de droite), avec l'état ou le tiroir interactif pré-activé (ex: `/screen/16` ouvre la lightbox, `/screen/18` le tiroir de commentaires avec réponses imbriquées, `/screen/22` le dialogue de modification, `/screen/23` la confirmation de suppression, `/screen/24` le signalement avec motifs, `/screen/33` les commentaires Reels, `/screen/42` les pièces jointes de messagerie, `/screen/43` l'enregistreur vocal animé, `/screen/74` le studio Format Combiné, `/screen/93` l'éditeur de profil, `/screen/108` la souscription au Badge Brainet via Mobile Money, `/screen/125` la confirmation de suppression avec saisie « SUPPRIMER »).
+  - Chaque écran Figma W-013 à W-125 s'ouvre désormais dans l'environnement complet de production (avec le shell 3 colonnes desktop, navigation latérale et rail de droite), avec l'état ou le tiroir interactif pré-activé (ex: `/screen/16` ouvre la lightbox, `/screen/18` le tiroir de commentaires avec réponses imbriquées, `/screen/22` le dialogue de modification, `/screen/23` la confirmation de suppression, `/screen/24` le signalement avec motifs, `/screen/33` les commentaires Reels, `/screen/42` les pièces jointes de messagerie, `/screen/43` l'enregistreur vocal animé, `/screen/74` le studio Format Combiné, `/screen/93` l'éditeur de profil, `/screen/108` la souscription au Badge Yann via Mobile Money, `/screen/125` la confirmation de suppression avec saisie « SUPPRIMER »).
 - **Navigation et Routage 100% Fluides** :
   - Liens sémantiques réactifs reliant les créateurs (`/profile/:username`), les discussions (`/messages`), les formats narratifs (`/combined`), et les paramètres de monétisation.
   - Largeur adaptative desktop (`max-width: 1000px`) pour les interfaces scindées (Messagerie multi-colonnes, Studio de création, Tableau de bord des paramètres).
@@ -1791,7 +1791,7 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
       }
       ```
 - **Spécificités et Contraintes Serverless sur Vercel** :
-  1. **Stockage Stateless des Fichiers** : Vercel n'autorise pas l'écriture permanente sur le disque local (`public/uploads/`). **Atout Brainet** : Le backend intègre déjà `cloudflareR2Service.js` (Cloudflare R2 / AWS S3) avec génération d'URLs pré-signées, ce qui est 100 % conforme aux exigences cloud.
+  1. **Stockage Stateless des Fichiers** : Vercel n'autorise pas l'écriture permanente sur le disque local (`public/uploads/`). **Atout Yann** : Le backend intègre déjà `cloudflareR2Service.js` (Cloudflare R2 / AWS S3) avec génération d'URLs pré-signées, ce qui est 100 % conforme aux exigences cloud.
   2. **Connexions PostgreSQL Serverless** : Les fonctions serverless ouvrent et ferment rapidement des connexions. L'utilisation du **Connection Pooler de Neon** (`-pooler.neon.tech`) dans `DATABASE_URL` évite l'épuisement des sockets.
   3. **Workers d'Arrière-Plan & WebSockets** :
      - Les scripts daemons en boucle infinie (`notificationWorker.js`, WebSockets natifs purs) ne peuvent pas tourner 24h/24 dans une fonction serverless Vercel (timeout 10s–60s).
@@ -1840,7 +1840,7 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
      1. `backend/FINAL_SETUP.sql` (Tables fondamentales : `students`, `social_posts`, `social_likes`, `social_comments`, `social_follows`, triggers de compteurs).
      2. `backend/migration_groups_system.sql` (Communautés et espaces de discussion).
      3. `backend/src/config/messaging_tables.sql` (Messagerie instantanée, conversations et messages).
-     4. `backend/src/config/referral_system.sql` (Programme parrainage, codes promo, remises 10 % et abonnements Badge Brainet).
+     4. `backend/src/config/referral_system.sql` (Programme parrainage, codes promo, remises 10 % et abonnements Badge Yann).
      5. `backend/src/config/trending_algorithm.sql` (Calcul des tendances algorithmiques).
 3. **Configuration Vercel** :
    - Définir les variables d'environnement sur le dashboard Vercel :

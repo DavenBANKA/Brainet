@@ -19,7 +19,7 @@ Future<void> main() async {
   );
   await Directory('assets/branding').create(recursive: true);
   await File(
-    'assets/branding/brainet-foreground.png',
+    'assets/branding/yann-foreground.png',
   ).writeAsBytes(img.encodePng(foreground));
   final background = img.Image(
     width: foreground.width,
@@ -29,7 +29,7 @@ Future<void> main() async {
   img.fill(background, color: img.ColorRgb8(255, 255, 255));
   img.compositeImage(background, foreground);
   await File(
-    'assets/branding/brainet-icon.png',
+    'assets/branding/yann-icon.png',
   ).writeAsBytes(img.encodePng(background));
   await launcher.createIconsFromArguments([]);
 }

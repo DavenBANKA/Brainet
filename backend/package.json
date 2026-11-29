@@ -1,7 +1,7 @@
 {
   "name": "brainet-social-api",
   "version": "1.0.0",
-  "description": "API du réseau social Brainet",
+  "description": "API du réseau social Yann",
   "main": "src/server.js",
   "type": "module",
   "scripts": {

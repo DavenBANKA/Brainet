@@ -14,7 +14,7 @@ type BottomSheetProps = {
 }
 
 /**
- * « Brainet Social / Panneau inférieur » : 840 px, centré, collé en bas, rayon 20 en haut,
+ * « Yann Social / Panneau inférieur » : 840 px, centré, collé en bas, rayon 20 en haut,
  * poignée 40 × 4, titre 22 px, Agrandir/Réduire + Fermer. Échap ferme, focus piégé dans le panneau.
  */
 export function BottomSheet({ title, children, footer, onClose, height, expanded = false, onToggleExpand }: BottomSheetProps) {

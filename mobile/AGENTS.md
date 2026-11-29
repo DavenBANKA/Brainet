@@ -1,4 +1,4 @@
-# Guide de reprise — Application mobile Brainet (Flutter)
+# Guide de reprise — Application mobile Yann (Flutter)
 
 > À lire **en entier** avant toute modification. Il décrit exactement comment le
 > travail a été fait jusqu'ici (parcours « 02 — Authentification » terminé et
@@ -10,8 +10,8 @@
 
 ## 1. Le projet en une minute
 
-**Brainet** (nom de code *Yann*) est un réseau social. Un seul dépôt GitHub :
-`DavenBANKA/Brainet`. Chaque partie vit sur sa **propre branche** :
+**Yann** (nom de code *Yann*) est un réseau social. Un seul dépôt GitHub :
+`DavenBANKA/Yann`. Chaque partie vit sur sa **propre branche** :
 
 | Partie | Branche | Dossier | Production |
 |---|---|---|---|
@@ -24,7 +24,7 @@
 
 Le web et l'admin sont **terminés et en production**. Le chantier en cours est
 **l'application mobile**, qui doit reproduire **au pixel près** le Figma
-`m8sHJqCQtsIvw8mIlP8lwG` (« Brainet — the social network »), cadre iPhone **390 × 844**.
+`m8sHJqCQtsIvw8mIlP8lwG` (« Yann — the social network »), cadre iPhone **390 × 844**.
 
 Ne jamais travailler directement sur une autre branche que celle de la partie
 concernée. Ne jamais fusionner les branches entre elles sans demande de Daven.
@@ -60,9 +60,9 @@ concernée. Ne jamais fusionner les branches entre elles sans demande de Daven.
   5. APK de debug (`apk-debug`, artefact) pointant sur `https://api.horyzonshq.tech`.
 - Lire le résultat :
   ```bash
-  gh run list -R DavenBANKA/Brainet --branch Daven-mobile --limit 1
-  gh run view <id> -R DavenBANKA/Brainet --log | grep "Écart avec le Figma"   # tableau
-  gh run view <id> -R DavenBANKA/Brainet --log-failed                         # erreurs
+  gh run list -R DavenBANKA/Yann --branch Daven-mobile --limit 1
+  gh run view <id> -R DavenBANKA/Yann --log | grep "Écart avec le Figma"   # tableau
+  gh run view <id> -R DavenBANKA/Yann --log-failed                         # erreurs
   git fetch origin Daven-mobile-captures && git archive origin/Daven-mobile-captures | tar -x -C /tmp/caps
   ```
   (Si les artefacts GitHub ne sont pas téléchargeables depuis ton environnement,
@@ -119,9 +119,9 @@ limité à 20 appels/mois (compte Starter) : ne pas compter dessus.
 ```
 mobile/
   lib/core/            api.dart, session.dart, push.dart, firebase.dart   ← ON GARDE (branché au backend)
-  lib/ui/tokens.dart   BrainetColors (sombre/clair), BrainetText, BrainetSize ← SEULE source de style
+  lib/ui/tokens.dart   YannColors (sombre/clair), YannText, YannSize ← SEULE source de style
   lib/ui/theme.dart    ThemeData construit depuis les jetons
-  lib/ui/icons.dart    icônes Lucide tracées + pictos pleins (BrainetIcon, BrainetPicto)
+  lib/ui/icons.dart    icônes Lucide tracées + pictos pleins (YannIcon, YannPicto)
   lib/features/auth/   parcours 02 (modèle à suivre) :
       auth_ui.dart          kit de composants du parcours (champ, boutons, alerte…)
       auth_common.dart      logique partagée (validation, liens, Google)
@@ -136,12 +136,12 @@ mobile/
 - Jamais de couleur, taille de police ou mesure « en dur » hors `tokens.dart`
   (exception tolérée : valeurs géométriques lues dans le Figma pour un composant
   précis, ex. `width: 108` d'une puce, à mettre dans le composant).
-- Couleurs : `final c = BrainetColors.of(context);` puis `c.fond`, `c.surface`,
+- Couleurs : `final c = YannColors.of(context);` puis `c.fond`, `c.surface`,
   `c.bordure`, `c.texte`, `c.texteSecondaire`, `c.actionFond`, `c.actionTexte`,
   `c.jaime`, `c.erreur`.
-- Typo : `BrainetText.titre30`, `texte15`, `semi15`, `regular15`, `medium13`,
+- Typo : `YannText.titre30`, `texte15`, `semi15`, `regular15`, `medium13`,
   `regular13`, `semi13`, `medium12`, `erreur12`, `legal11`, `semi11`, `titre40`,
-  `texte16`… Ajouter un style manquant **dans `BrainetText`** avec `_s(taille, graisse, height:…, spacing:…)`.
+  `texte16`… Ajouter un style manquant **dans `YannText`** avec `_s(taille, graisse, height:…, spacing:…)`.
 - **Chaque écran = un `StatefulWidget` qui accepte un paramètre `etat` (enum)**
   pour imposer un état dans les captures (voir `PseudoScreen(etat: EtatPseudo.pris)`).
   La logique réelle (appels API) calcule l'état quand il n'est pas imposé.
@@ -156,10 +156,10 @@ mobile/
 
 Police : `assets/fonts/Inter.ttf` = **Inter 4 variable** (axes `wght` et `opsz`).
 1. **opsz = 14** (défaut du fichier) : c'est ce qu'utilise Figma (mesuré : largeur
-   de « Rejoignez Brainet » identique à 1 px près). Ne pas faire varier `opsz`.
+   de « Rejoignez Yann » identique à 1 px près). Ne pas faire varier `opsz`.
 2. **Graisse uniquement par `FontVariation.weight(…)`**, avec `fontWeight: w400`.
    Un `fontWeight` > 400 ajoute un **gras synthétique** par-dessus → texte trop gras.
-3. **Interligne « auto » de Figma = 1,2099609375** (`BrainetText.auto`), appliqué
+3. **Interligne « auto » de Figma = 1,2099609375** (`YannText.auto`), appliqué
    par défaut. Sans ça Flutter prend 1,43 → +3 px par ligne, tout l'écran glisse.
    Les métriques « win » du fichier ont aussi été alignées sur « typo » (1984/494).
 4. `leadingDistribution: TextLeadingDistribution.even` (comme Figma).
@@ -173,18 +173,18 @@ lettres en **px** (`letterSpacing: -0.8` pour 30, `-1.4` pour 40).
 ## 7. Icônes et images
 
 - Icônes : **Lucide** (`lucide-static` sur npm). Elles sont tracées par
-  `BrainetIcon(BrainetIcons.xxx, taille: 20, epaisseur: 1.6, couleur: …)`.
+  `YannIcon(YannIcons.xxx, taille: 20, epaisseur: 1.6, couleur: …)`.
   `epaisseur` = épaisseur du trait **en pixels écran comme dans Figma** (lire
   `strokeWeight` du vecteur dans le JSON : 1,6 pour 16–28 px, 1,7 pour la flèche
   retour de 03/04/05, 1,31 pour le chevron 18…).
 - Ajouter une icône : récupérer le SVG Lucide du même nom que le cadre Figma
   (`npm pack lucide-static`), convertir `circle/rect/line` en chemins (voir le
-  générateur décrit en tête de `icons.dart`) et l'ajouter à `BrainetIcons`.
-- Pictos pleins (logo, G Google, barre système) : `BrainetVector` + `BrainetShape`
+  générateur décrit en tête de `icons.dart`) et l'ajouter à `YannIcons`.
+- Pictos pleins (logo, G Google, barre système) : `YannVector` + `YannShape`
   avec les `d=` des SVG de `01-design-system/composants/`.
-- Logo Brainet : `assets/Logo abstrait blanc sur fond transparent.png` affiché en
+- Logo Yann : `assets/Logo abstrait blanc sur fond transparent.png` affiché en
   `BoxFit.cover` dans son cadre Figma (72 × 54 en-tête, 116 × 87 lancement) =
-  même recadrage que Figma (`SymboleBrainet`).
+  même recadrage que Figma (`SymboleYann`).
 - Rendu synchrone obligatoire pour les captures : pas de `flutter_svg` pour les
   icônes ; les images d'assets sont pré-chargées dans le test (`precacheImage` dans `runAsync`).
 
@@ -206,8 +206,8 @@ Pour chaque page (dans l'ordre §11) :
 5. **Capture** : `test/figma/<page>_figma_test.dart` sur le modèle de
    `auth_figma_test.dart` : une entrée par id → widget dans l'état voulu ; cadre
    iPhone (marges 44/34, barre système + indicateur d'accueil du Figma).
-   Pour le **thème clair** : `brainetTheme(Brightness.light)` et barre système en
-   noir (`BrainetPicto(barreSystemeFigma, couleur: …)`, indicateur noir).
+   Pour le **thème clair** : `yannTheme(Brightness.light)` et barre système en
+   noir (`YannPicto(barreSystemeFigma, couleur: …)`, indicateur noir).
    Copier les références de la page : `figma-exports/<page>/ref/*.png` →
    `mobile/test/figma/ref/<page>/` et ajouter la page dans la CI
    (`python3 tool/figma_diff.py <page> --diffs test/figma/diffs/<page>`).
@@ -223,7 +223,7 @@ réf/capture : un écart de ±1 px est acceptable, ≥ 2 px est un vrai défaut.
 
 **Pièges déjà rencontrés :**
 - `TextField` hérite du `inputDecorationTheme` (fond + bord) → toujours une
-  `InputDecoration` explicite sans fond ni bord (voir `ChampBrainet`).
+  `InputDecoration` explicite sans fond ni bord (voir `ChampYann`).
 - Dans Figma, la **valeur saisie** d'un champ est grise comme l'indication : on suit Figma.
 - `Border.all` d'un `BoxDecoration` est dessiné à l'intérieur (= `strokeAlign INSIDE` de Figma) ✔.
 - Bord en tirets `[4, 3]` : peintre `_BordChamp` (champ en erreur).
@@ -232,14 +232,14 @@ réf/capture : un écart de ±1 px est acceptable, ≥ 2 px est un vrai défaut.
   (sinon débordement pendant les transitions de page → test en échec).
 - Tests : ne pas faire `pumpAndSettle()` sur un écran avec compte à rebours
   (il va jusqu'à 0) → `pump(Duration(...))`.
-- Les champs « date » et « sélecteur » ne sont pas des TextField : `ChampBrainet(onTap: …)`.
+- Les champs « date » et « sélecteur » ne sont pas des TextField : `ChampYann(onTap: …)`.
 
 ---
 
 ## 9. Brancher au backend (règle d'or)
 
 **Le site web en production est la référence des appels API** : avant de coder
-une action, chercher comment le web la fait (`frontend-web/src/lib/brainet.ts`,
+une action, chercher comment le web la fait (`frontend-web/src/lib/yann.ts`,
 `src/lib/api.ts`, pages et écrans sur la branche `Daven-frontend-api`), puis
 vérifier la route dans le backend (`backend/src/modules/**`, `src/routes/**` sur
 `Daven-backend`). Toutes les routes sont préfixées `/api`.
@@ -278,7 +278,7 @@ simulée (`MockClient`) comme `test/auth_flow_test.dart`.
 |---|---|---|
 | 01 Design System | 9 + 392 composants | jetons et composants auth faits ; à compléter au fil des pages |
 | **02 Authentification** | 39 | ✅ **fait** — 37/39 < 1 % (tolérance 1 px), CI verte, test bout en bout |
-| 03A Fil & interactions | 66 | **prochaine** : fil (15 états), menu Brainet, formats de publication (12), visionneuse/lecteur (9), détail (4), commentaires (7), réponses (6), partage (11) |
+| 03A Fil & interactions | 66 | **prochaine** : fil (15 états), menu Yann, formats de publication (12), visionneuse/lecteur (9), détail (4), commentaires (7), réponses (6), partage (11) |
 | 08A Profil & activité | 300 (sombre + clair) | puis |
 | 05 Messages, groupes & communautés | 400 | puis |
 | 04 Reels | 130 | puis |
@@ -288,8 +288,8 @@ simulée (`MockClient`) comme `test/auth_flow_test.dart`.
 | 08B Paramètres | 586 | en dernier |
 
 Pour 03A : le fil a besoin de la **barre de navigation inférieure** (composant
-`Brainet/Social/Navigation inférieure`, 86 px, 5 onglets) et de l'**en-tête du fil**
-(`Brainet/Social/En-tête du fil`) : les construire dans le kit commun, ils
+`Yann/Social/Navigation inférieure`, 86 px, 5 onglets) et de l'**en-tête du fil**
+(`Yann/Social/En-tête du fil`) : les construire dans le kit commun, ils
 serviront à toutes les pages suivantes. Le web (`frontend-web/src/features/feed/`)
 montre les données disponibles (posts, médias, Combinés, Moments, annonces officielles).
 

@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { appUrl, copyText } from '../../lib/store'
 import { useApi } from '../../lib/useApi'
 import { api } from '../../lib/api'
-import { longDate } from '../../lib/brainet'
+import { longDate } from '../../lib/yann'
 import { howItWorks, refStates, type RefBlock, type RefState, referralAside, referrals, referralTabs, referralTitles, rewards, rewardTabs, type Referral as ReferralItem, type ReferralView, type Reward } from '../../data/referral'
 import '../../features/profile/profile.css'
 import { Btn, Field, SettingRow, Tabs } from '../../features/profile/ProfileParts'
@@ -99,14 +99,14 @@ function Body({ view, st }: { view: ReferralView; st?: RefState }) {
   const link = appUrl('/register?parrain=CAMILLE-EXEMPLE')
   return (
     <>
-      <h2 className="bn-ref-title">Partagez Brainet avec vos proches.</h2>
-      <p className="bn-ref-lead">Invitez vos proches sur Brainet et recevez une remise de 10 % sur le badge lorsqu’un filleul est validé.</p>
+      <h2 className="bn-ref-title">Partagez Yann avec vos proches.</h2>
+      <p className="bn-ref-lead">Invitez vos proches sur Yann et recevez une remise de 10 % sur le badge lorsqu’un filleul est validé.</p>
       <Group title="Votre invitation">
         <Field label="Code de parrainage · exemple fictif" value="CAMILLE-EXEMPLE" />
         <div className="bn-set-actions"><Btn primary width={141} onClick={() => void copyText('CAMILLE-EXEMPLE', 'Code copié')}>Copier le code</Btn></div>
         <Field label="Lien unique · exemple fictif" value="[LIEN_UNIQUE_DE_PARRAINAGE]" />
         <div className="bn-set-actions">
-          <Btn width={120} onClick={() => shareVia({ url: link, title: 'Rejoins-moi sur Brainet' })}>Partager</Btn>
+          <Btn width={120} onClick={() => shareVia({ url: link, title: 'Rejoins-moi sur Yann' })}>Partager</Btn>
           <Btn primary width={141} onClick={() => void copyText(link)}>Copier le lien</Btn>
         </div>
       </Group>
@@ -191,14 +191,14 @@ function LiveBody({ view }: { view: ReferralView }) {
   const link = me.data?.invitationUrl ? appUrl(`/invite?ref=${encodeURIComponent(me.data.code)}`) : ''
   return (
     <>
-      <h2 className="bn-ref-title">Partagez Brainet avec vos proches.</h2>
-      <p className="bn-ref-lead">Invitez vos proches sur Brainet et recevez une remise sur le badge lorsqu’un filleul est validé.</p>
+      <h2 className="bn-ref-title">Partagez Yann avec vos proches.</h2>
+      <p className="bn-ref-lead">Invitez vos proches sur Yann et recevez une remise sur le badge lorsqu’un filleul est validé.</p>
       <Group title="Votre invitation">
         <label className="bn-pro-field"><span className="bn-pro-field__label">Code de parrainage</span><input className="bn-pro-field__input" readOnly value={code} /></label>
         <div className="bn-set-actions"><Btn primary width={141} disabled={!me.data} onClick={() => void copyText(code, 'Code copié')}>Copier le code</Btn></div>
         <label className="bn-pro-field"><span className="bn-pro-field__label">Lien unique</span><input className="bn-pro-field__input" readOnly value={link} /></label>
         <div className="bn-set-actions">
-          <Btn width={120} disabled={!link} onClick={() => shareVia({ url: link, title: 'Rejoins-moi sur Brainet' })}>Partager</Btn>
+          <Btn width={120} disabled={!link} onClick={() => shareVia({ url: link, title: 'Rejoins-moi sur Yann' })}>Partager</Btn>
           <Btn primary width={141} disabled={!link} onClick={() => void copyText(link)}>Copier le lien</Btn>
         </div>
       </Group>

@@ -13,13 +13,13 @@ class _CompteBloque extends StatelessWidget {
   final bool debloquer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Row(children: [
       Container(
         width: 32,
         height: 20,
         decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16)),
-        child: Text(initiales, style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte)),
+        child: Text(initiales, style: YannText.regular14.copyWith(height: 20 / 14, color: c.texte)),
       ),
       const SizedBox(width: 12),
       Expanded(child: LigneParametre(nom, precision: '@$pseudo · [DATE_BLOCAGE]${debloquer ? '\nDébloquer' : ''}', recherche: true)),
@@ -35,7 +35,7 @@ class ComptesBloquesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final List<Widget> corps;
     switch (vue) {
       case VueBloques.liste:
@@ -44,7 +44,7 @@ class ComptesBloquesScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.center,
               foregroundDecoration: actif ? BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))) : null,
-              child: Text(t, style: (actif ? BrainetText.semi12Auto : BrainetText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
+              child: Text(t, style: (actif ? YannText.semi12Auto : YannText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
             );
         return PageParametre(titre: 'Comptes bloqués', hautCorps: 8, corps: [
           SizedBox(height: 88, child: Align(alignment: Alignment.topCenter, child: _rechercheSimple(c))),
@@ -94,8 +94,8 @@ class ComptesBloquesScreen extends StatelessWidget {
     return PageParametre(titre: 'Comptes bloqués', corps: corps);
   }
 
-  Widget _rechercheSimple(BrainetColors c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(height: 16, child: Text('Rechercher dans les comptes bloqués', style: BrainetText.medium13.copyWith(color: c.texte))),
+  Widget _rechercheSimple(YannColors c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(height: 16, child: Text('Rechercher dans les comptes bloqués', style: YannText.medium13.copyWith(color: c.texte))),
         const SizedBox(height: 8),
         Container(
           height: 52,
@@ -103,7 +103,7 @@ class ComptesBloquesScreen extends StatelessWidget {
           alignment: Alignment.centerLeft,
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
           foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
-          child: Text('Rechercher', style: BrainetText.regular15.copyWith(color: c.texteSecondaire)),
+          child: Text('Rechercher', style: YannText.regular15.copyWith(color: c.texteSecondaire)),
         ),
       ]);
 }

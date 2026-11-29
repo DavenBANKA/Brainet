@@ -246,7 +246,7 @@ function BadgesTool() {
   return (
     <div className="ws-page">
       <header className="ws-head">
-        <div><p className="ws-kicker">Gestion de la plateforme</p><h1>Badges</h1><p className="ws-desc">Attribuez le badge Brainet à un compte sans paiement, avec ou sans échéance, ou retirez-le. Le badge apparaît aussitôt sur le profil, le fil et les commentaires du membre.</p></div>
+        <div><p className="ws-kicker">Gestion de la plateforme</p><h1>Badges</h1><p className="ws-desc">Attribuez le badge Yann à un compte sans paiement, avec ou sans échéance, ou retirez-le. Le badge apparaît aussitôt sur le profil, le fil et les commentaires du membre.</p></div>
         <div className="ws-head__tools">{writable && <Button onClick={() => setGiving(true)}><Lucide icon={BadgeCheck} size={18} />Attribuer un badge</Button>}</div>
       </header>
       <dl className="ws-stats">
@@ -301,7 +301,7 @@ function GiveBadge({ onClose, onDone }: { onClose: () => void; onDone: () => voi
     catch (e) { setErr(errText(e, 'Attribution impossible')) } finally { setBusy(false) }
   }
   return (
-    <Dialog title="Attribuer le badge Brainet" onClose={onClose} wide>
+    <Dialog title="Attribuer le badge Yann" onClose={onClose} wide>
       {!picked ? (
         <>
           <label className="ws-search ws-search--block"><Lucide icon={Search} size={18} /><input autoFocus placeholder="Nom, e-mail ou pseudo du membre" value={q} onChange={(e) => setQ(e.target.value)} /></label>
@@ -356,7 +356,7 @@ function AnnouncementsTool() {
   return (
     <div className="ws-page">
       <header className="ws-head">
-        <div><p className="ws-kicker">Gestion de la plateforme</p><h1>Annonces officielles</h1><p className="ws-desc">Messages de Brainet affichés dans le fil comme une publicité, avec le logo officiel et sans profil. Ils apparaissent toutes les N publications pendant leur période de diffusion.</p></div>
+        <div><p className="ws-kicker">Gestion de la plateforme</p><h1>Annonces officielles</h1><p className="ws-desc">Messages de Yann affichés dans le fil comme une publicité, avec le logo officiel et sans profil. Ils apparaissent toutes les N publications pendant leur période de diffusion.</p></div>
         <div className="ws-head__tools">{writable && <Button onClick={() => setEditing('new')}><Lucide icon={Megaphone} size={18} />Nouvelle annonce</Button>}</div>
       </header>
       <dl className="ws-stats">
@@ -371,7 +371,7 @@ function AnnouncementsTool() {
           <div className="ws-ann-grid">
             {items.map((a) => (
               <article key={a.id} className="ws-ann">
-                {a.media_url ? (isVideo(a.media_url) ? <video src={a.media_url} muted playsInline /> : <img src={a.media_url} alt="" />) : <div className="ws-ann__ph">BRAINET</div>}
+                {a.media_url ? (isVideo(a.media_url) ? <video src={a.media_url} muted playsInline /> : <img src={a.media_url} alt="" />) : <div className="ws-ann__ph">YANN</div>}
                 <div className="ws-ann__body">
                   <span className={`ws-status ws-status--${a.status}`}>{ANN_STATUS.find(([k]) => k === a.status)?.[1]}</span>
                   <h3>{a.title}</h3>
@@ -421,7 +421,7 @@ function AnnouncementForm({ ann, onClose, onSaved }: { ann: Ann | null; onClose:
           <div className="ws-field"><span>État</span><div className="ws-seg">{ANN_STATUS.map(([k, l]) => <button key={k} type="button" className={f.status === k ? 'is-on' : ''} onClick={() => setF((x) => ({ ...x, status: k }))}>{l}</button>)}</div></div>
           <div className="ws-field is-wide"><span>Aperçu dans le fil</span>
             <div className="ws-preview">
-              <div className="ws-preview__head"><span className="ws-preview__logo">b</span><b>Brainet</b><span className="ws-preview__tag">Officiel · Sponsorisé</span></div>
+              <div className="ws-preview__head"><span className="ws-preview__logo">b</span><b>Yann</b><span className="ws-preview__tag">Officiel · Sponsorisé</span></div>
               {f.mediaUrl ? (isVideo(f.mediaUrl) ? <video src={f.mediaUrl} muted playsInline controls /> : <img src={f.mediaUrl} alt="" />) : null}
               <strong>{f.title || 'Titre de l’annonce'}</strong>
               <p>{f.body || 'Votre message apparaîtra ici.'}</p>

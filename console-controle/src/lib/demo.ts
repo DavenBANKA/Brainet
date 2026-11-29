@@ -10,7 +10,7 @@ const wave = (base: number, amp: number, len = 30, trend = 0) =>
   Array.from({ length: len }, (_, i) => ({ day: day(i + 30 - len), value: ((v: number) => (base < 100 ? Math.round(v * 100) / 100 : Math.round(v)))(base + trend * i + amp * Math.sin(i / 2.2) + amp * 0.4 * Math.cos(i / 1.3)) }))
 const cumul = (start: number, end: number) => Array.from({ length: 30 }, (_, i) => ({ day: day(i), value: Math.round(start + ((end - start) * (i / 29)) ** 1 + 900 * Math.sin(i / 4)) }))
 
-const admin = { id: 'demo', email: 'admin@brainet.com', name: 'Administrateur Brainet', role: 'super_admin', status: 'active', rulesAcceptedAt: now(), preferences: {} }
+const admin = { id: 'demo', email: 'admin@yann.com', name: 'Administrateur Yann', role: 'super_admin', status: 'active', rulesAcceptedAt: now(), preferences: {} }
 
 const analytics: Record<string, { kpis: Record<string, number | null>; series: Record<string, { day: string; value: number }[]>; available?: boolean }> = {
   global: { kpis: { membersTotal: 248760, present: 18492, newToday: 1284, dailyAverage: 1106 }, series: { members: cumul(216000, 248760), present: wave(16000, 800, 30, 80), newAccounts: wave(1050, 140), returning: wave(9000, 400) } },
@@ -84,7 +84,7 @@ export async function demoResponse<T>(path: string, init: RequestInit = {}): Pro
   }
   else if (p === '/auth/verify') body = { token: 'demo', admin, needsRules: false, expiresInSeconds: 300 }
   else if (p.startsWith('/auth/password/reset/')) body = { state: 'valid' }
-  else if (p.startsWith('/auth/')) body = { sent: true, destination: 'a•••@brainet.com', updated: true, closed: true }
+  else if (p.startsWith('/auth/')) body = { sent: true, destination: 'a•••@yann.com', updated: true, closed: true }
   else if (p === '/me') body = { admin: { ...admin, email: demoEmail || sessionStorage.getItem('brainet_demo_email') || admin.email }, permissions: ['*'] }
   else if (p === '/dashboard') body = { updatedAt: now(), members: { total: 248760, newToday: 1284 }, presence: { recent: 18492, windowMinutes: 15 }, accounts: { dailyAverage30d: 1106, changeVsPrevious30d: 8.4, newThisMonth: 31842 }, publications: { today: 9706, thisMonth: 286430 } }
   else if (p.startsWith('/dashboard/')) {
@@ -113,7 +113,7 @@ export async function demoResponse<T>(path: string, init: RequestInit = {}): Pro
   else if (/^\/management\/users\/[^/]+\/relationships$/.test(p)) body = { referrals: [], rewards: [], subscriptions: [{}], payments: [{}, {}] }
   else if (/^\/management\/[^/]+\/[^/]+$/.test(p)) body = { id: p.split('/')[3], first_name: 'Ali', last_name: 'Mensah', email: 'ali@exemple.tg', name: 'Ali Mensah', status: 'active', role: 'moderator', amount: 2500, currency: 'XOF', provider: 'Mobile Money', state: 'available', type: 'public', created_at: now() }
   else if (p.startsWith('/management/')) body = { items: people.map((name, i) => ({ id: `m${i}`, first_name: name, last_name: 'Mensah', email: `${name.toLowerCase()}@exemple.tg`, name: `Espace ${name}`, status: i === 3 ? 'restricted' : 'active', provider: 'Mobile Money', created_at: now(), role: 'moderator', amount: 2500, currency: 'XOF', state: 'available', subject: 'Accès au badge payant' })), total: people.length }
-  else if (p === '/audit') body = { items: [{ id: 'l1', action: 'auth.login', target_type: 'admin', target_id: 'admin@brainet.com', created_at: now(), result: 'success' }, { id: 'l2', action: 'moderation.decision', target_type: 'post', target_id: 'pub-8942', reason: 'Spam répété', created_at: now(), result: 'success' }], total: 2 }
+  else if (p === '/audit') body = { items: [{ id: 'l1', action: 'auth.login', target_type: 'admin', target_id: 'admin@yann.com', created_at: now(), result: 'success' }, { id: 'l2', action: 'moderation.decision', target_type: 'post', target_id: 'pub-8942', reason: 'Spam répété', created_at: now(), result: 'success' }], total: 2 }
   else if (p === '/settings/sessions') body = { sessions: [{ id: 's1', user_agent: 'Safari · iPad', ip_address: '102.64.•••', created_at: now(), expires_at: now(), current: true }] }
   else if (p === '/search') { const q = url.searchParams.get('q') || ''; body = { items: q ? [{ type: 'user', id: 'u1', first_name: 'Ali', last_name: 'Mensah', status: 'active' }, { type: 'community', id: 'g1', name: 'Regards du jour', created_at: now() }, { type: 'report', id: 'r1', target_type: 'post', reason: 'Spam répété', status: 'pending' }] : [], total: q ? 3 : 0 } }
   else if (method !== 'GET') body = { ok: true }

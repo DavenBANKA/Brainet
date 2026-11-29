@@ -4,17 +4,17 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/profil/activite.dart';
-import 'package:brainet_app/features/profil/contenus.dart';
-import 'package:brainet_app/features/profil/menu_profil.dart';
-import 'package:brainet_app/features/profil/modifier.dart';
-import 'package:brainet_app/features/profil/parametres_apercu.dart';
-import 'package:brainet_app/features/profil/personnes.dart';
-import 'package:brainet_app/features/profil/profil_screen.dart';
-import 'package:brainet_app/ui/icons.dart';
-import 'package:brainet_app/ui/social_kit.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/profil/activite.dart';
+import 'package:yann_app/features/profil/contenus.dart';
+import 'package:yann_app/features/profil/menu_profil.dart';
+import 'package:yann_app/features/profil/modifier.dart';
+import 'package:yann_app/features/profil/parametres_apercu.dart';
+import 'package:yann_app/features/profil/personnes.dart';
+import 'package:yann_app/features/profil/profil_screen.dart';
+import 'package:yann_app/ui/icons.dart';
+import 'package:yann_app/ui/social_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -400,7 +400,7 @@ ImageProvider _act(String nom, bool c) => _f08(nom, c);
 final Map<(String, String), Widget Function(bool)> activite = {
   ('174-50201', '174-50381'): (c) => ActiviteScreen(variante: VarianteActivite.liste, filtres: const ["Tout", "Interactions", "Abonnements"], filtre: 'Tout', blocs: [
       BlocActivite.periode('Aujourd’hui'),
-      BlocActivite.notif(NotifVue(texte: 'Ama a aimé votre publication.', initiales: 'AM', badge: '✓ Badge Brainet actif', temps: '2 min', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_0_1', c))),
+      BlocActivite.notif(NotifVue(texte: 'Ama a aimé votre publication.', initiales: 'AM', badge: '✓ Badge Yann actif', temps: '2 min', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_0_1', c))),
       BlocActivite.notif(NotifVue(texte: 'Koffi a commenté votre Reel.', initiales: 'KO', temps: '8 min', nonLu: true, actions: [('Voir commentaire', false)], vignette: _act('act_0_2', c))),
       BlocActivite.notif(NotifVue(texte: 'Sena a répondu à votre commentaire.', initiales: 'SE', temps: '12 min', nonLu: true, actions: [('Voir commentaire', false)])),
       BlocActivite.notif(NotifVue(texte: 'Yao a republié votre publication.', initiales: 'YA', temps: '25 min', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_0_4', c))),
@@ -421,21 +421,21 @@ final Map<(String, String), Widget Function(bool)> activite = {
     ]),
   ('174-51111', '174-51206'): (c) => ActiviteScreen(variante: VarianteActivite.liste, filtres: const ["Abonnements", "Mentions", "Communautés"], filtre: 'Communautés', blocs: [
       BlocActivite.periode('Aujourd’hui'),
-      BlocActivite.notif(NotifVue(texte: 'Vous avez été ajouté au groupe Créateurs de Lomé.', icone: BrainetIcons.personnes, temps: '2 h', nonLu: true, actions: [('Voir groupe', false)])),
-      BlocActivite.notif(NotifVue(texte: 'Une invitation à rejoindre un groupe vous a été envoyée.', icone: BrainetIcons.personnes, temps: '4 h', nonLu: true, actions: [('Accepter', true), ('Refuser', false)])),
-      BlocActivite.notif(NotifVue(texte: 'Votre demande d’adhésion a été acceptée.', icone: BrainetIcons.personnes, temps: 'Hier', nonLu: true, actions: [('Voir communauté', false)])),
-      BlocActivite.notif(NotifVue(texte: 'Une nouvelle publication a été épinglée.', icone: BrainetIcons.epingle, temps: 'Hier', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_3_4', c))),
-      BlocActivite.notif(NotifVue(texte: 'Votre publication a été approuvée.', icone: BrainetIcons.cercleCoche, temps: 'Hier', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_3_5', c))),
+      BlocActivite.notif(NotifVue(texte: 'Vous avez été ajouté au groupe Créateurs de Lomé.', icone: YannIcons.personnes, temps: '2 h', nonLu: true, actions: [('Voir groupe', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Une invitation à rejoindre un groupe vous a été envoyée.', icone: YannIcons.personnes, temps: '4 h', nonLu: true, actions: [('Accepter', true), ('Refuser', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Votre demande d’adhésion a été acceptée.', icone: YannIcons.personnes, temps: 'Hier', nonLu: true, actions: [('Voir communauté', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Une nouvelle publication a été épinglée.', icone: YannIcons.epingle, temps: 'Hier', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_3_4', c))),
+      BlocActivite.notif(NotifVue(texte: 'Votre publication a été approuvée.', icone: YannIcons.cercleCoche, temps: 'Hier', nonLu: true, actions: [('Ouvrir publication', false)], vignette: _act('act_3_5', c))),
     ]),
   ('174-51301', '174-51358'): (c) => ActiviteScreen(variante: VarianteActivite.liste, filtres: const ["Tout", "Interactions", "Abonnements"], filtre: 'Tout', blocs: [
       BlocActivite.periode('Aujourd’hui'),
-      BlocActivite.notif(NotifVue(texte: 'Votre badge Brainet est maintenant actif.', icone: BrainetIcons.badgeCoche, temps: 'Aujourd’hui', nonLu: true, actions: [('Voir badge', false)])),
-      BlocActivite.notif(NotifVue(texte: 'Votre filleul a été validé. Votre réduction de 10 % est disponible.', icone: BrainetIcons.cadeau, temps: 'Hier', nonLu: true, actions: [('Voir parrainage', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Votre badge Yann est maintenant actif.', icone: YannIcons.badgeCoche, temps: 'Aujourd’hui', nonLu: true, actions: [('Voir badge', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Votre filleul a été validé. Votre réduction de 10 % est disponible.', icone: YannIcons.cadeau, temps: 'Hier', nonLu: true, actions: [('Voir parrainage', false)])),
     ]),
   ('174-51415', '174-51472'): (c) => ActiviteScreen(variante: VarianteActivite.liste, filtres: const ["Tout", "Interactions", "Abonnements"], filtre: 'Tout', blocs: [
       BlocActivite.periode('Sécurité de votre compte'),
-      BlocActivite.notif(NotifVue(texte: 'Nouvelle connexion détectée.', icone: BrainetIcons.bouclier, temps: 'Aujourd’hui · 09:12', nonLu: true, actions: [('Vérifier la connexion', false)])),
-      BlocActivite.notif(NotifVue(texte: 'Votre mot de passe a été modifié.', icone: BrainetIcons.cle, temps: 'Hier · 18:40', nonLu: true, actions: [('Voir sécurité', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Nouvelle connexion détectée.', icone: YannIcons.bouclier, temps: 'Aujourd’hui · 09:12', nonLu: true, actions: [('Vérifier la connexion', false)])),
+      BlocActivite.notif(NotifVue(texte: 'Votre mot de passe a été modifié.', icone: YannIcons.cle, temps: 'Hier · 18:40', nonLu: true, actions: [('Voir sécurité', false)])),
     ]),
   ('328-92586', '328-92754'): (c) => ActiviteScreen(variante: VarianteActivite.cartes, filtres: const ["Tout", "Interactions", "Abonnements", "Mentions", "Communautés"], filtre: 'Tout', blocs: [
       BlocActivite.notif(NotifVue(texte: 'Ama a aimé votre publication.', initiales: 'AM', temps: '2 min', etat: 'Non lue', nonLu: true)),
@@ -556,7 +556,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final session = Session(
-          BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
+          YannApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
           tokenStore: JetonsTest(),
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(

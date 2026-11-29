@@ -3,16 +3,16 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/fil/commentaires.dart';
-import 'package:brainet_app/features/fil/partage.dart';
-import 'package:brainet_app/features/reels/panneaux_reel.dart';
-import 'package:brainet_app/features/reels/reels_screen.dart';
-import 'package:brainet_app/ui/icons.dart';
-import 'package:brainet_app/ui/social_kit.dart';
-import 'package:brainet_app/ui/theme.dart';
-import 'package:brainet_app/ui/tokens.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/fil/commentaires.dart';
+import 'package:yann_app/features/fil/partage.dart';
+import 'package:yann_app/features/reels/panneaux_reel.dart';
+import 'package:yann_app/features/reels/reels_screen.dart';
+import 'package:yann_app/ui/icons.dart';
+import 'package:yann_app/ui/social_kit.dart';
+import 'package:yann_app/ui/theme.dart';
+import 'package:yann_app/ui/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,27 +147,27 @@ final Map<(String, String), Ecran Function()> partage = {
 
 List<Widget> _menuLecteur({bool suivi = false, bool limite = false}) => [
       MenuReel([
-        ActionMenuReel(BrainetIcons.favori, suivi ? 'Retirer des favoris' : 'Ajouter aux favoris'),
-        const ActionMenuReel(BrainetIcons.lien, 'Copier le lien'),
-        const ActionMenuReel(BrainetIcons.partagerSysteme, 'Partager via…'),
-        ActionMenuReel(BrainetIcons.republier, suivi ? 'Annuler la republication' : 'Republier'),
-        const ActionMenuReel(BrainetIcons.utilisateur, 'Voir le profil'),
-        if (suivi) const ActionMenuReel(BrainetIcons.retirerPersonne, 'Ne plus suivre @leo.vagabond'),
-        const ActionMenuReel(BrainetIcons.oeilBarre, 'Masquer ce Reel'),
-        const ActionMenuReel(BrainetIcons.aide, 'Pourquoi je vois ce Reel ?'),
-        const ActionMenuReel(BrainetIcons.drapeau, 'Signaler', danger: true),
+        ActionMenuReel(YannIcons.favori, suivi ? 'Retirer des favoris' : 'Ajouter aux favoris'),
+        const ActionMenuReel(YannIcons.lien, 'Copier le lien'),
+        const ActionMenuReel(YannIcons.partagerSysteme, 'Partager via…'),
+        ActionMenuReel(YannIcons.republier, suivi ? 'Annuler la republication' : 'Republier'),
+        const ActionMenuReel(YannIcons.utilisateur, 'Voir le profil'),
+        if (suivi) const ActionMenuReel(YannIcons.retirerPersonne, 'Ne plus suivre @leo.vagabond'),
+        const ActionMenuReel(YannIcons.oeilBarre, 'Masquer ce Reel'),
+        const ActionMenuReel(YannIcons.aide, 'Pourquoi je vois ce Reel ?'),
+        const ActionMenuReel(YannIcons.drapeau, 'Signaler', danger: true),
       ]),
       if (limite) const TexteReel('Le partage de ce Reel est limité par son auteur.'),
     ];
 List<Widget> _menuProprio({bool telechargement = false}) => [
       MenuReel([
-        const ActionMenuReel(BrainetIcons.crayonSimple, 'Modifier la légende'),
-        const ActionMenuReel(BrainetIcons.lien, 'Copier le lien'),
-        const ActionMenuReel(BrainetIcons.partagerSysteme, 'Partager via…'),
-        const ActionMenuReel(BrainetIcons.statistiques, 'Voir l’activité'),
-        const ActionMenuReel(BrainetIcons.bulle, 'Gérer les commentaires'),
-        if (telechargement) const ActionMenuReel(BrainetIcons.telecharger, 'Enregistrer la vidéo sur l’appareil'),
-        const ActionMenuReel(BrainetIcons.poubelle, 'Supprimer le Reel', danger: true),
+        const ActionMenuReel(YannIcons.crayonSimple, 'Modifier la légende'),
+        const ActionMenuReel(YannIcons.lien, 'Copier le lien'),
+        const ActionMenuReel(YannIcons.partagerSysteme, 'Partager via…'),
+        const ActionMenuReel(YannIcons.statistiques, 'Voir l’activité'),
+        const ActionMenuReel(YannIcons.bulle, 'Gérer les commentaires'),
+        if (telechargement) const ActionMenuReel(YannIcons.telecharger, 'Enregistrer la vidéo sur l’appareil'),
+        const ActionMenuReel(YannIcons.poubelle, 'Supprimer le Reel', danger: true),
       ]),
     ];
 const _motifs = ['Spam ou arnaque', 'Harcèlement ou intimidation', 'Discours haineux', 'Violence ou contenu dangereux', 'Nudité ou contenu sexuel', 'Atteinte à la vie privée', 'Autre'];
@@ -195,9 +195,9 @@ final Map<(String, String), Ecran Function()> menus = {
   ('119-201408', '126-28203'): () => _menu('Votre Reel', 524, _menuProprio(telechargement: true)),
   ('119-201754', '126-28289'): () => _menu('Gérer les commentaires', 364, const [
         MenuReel([
-          ActionMenuReel(BrainetIcons.cercleCoche, 'Autoriser les commentaires', hauteur: 52),
-          ActionMenuReel(BrainetIcons.cercle, 'Limiter les commentaires', hauteur: 52),
-          ActionMenuReel(BrainetIcons.cercle, 'Désactiver les commentaires', hauteur: 44),
+          ActionMenuReel(YannIcons.cercleCoche, 'Autoriser les commentaires', hauteur: 52),
+          ActionMenuReel(YannIcons.cercle, 'Limiter les commentaires', hauteur: 52),
+          ActionMenuReel(YannIcons.cercle, 'Désactiver les commentaires', hauteur: 44),
         ]),
         BoutonReel('Enregistrer'),
       ]),
@@ -207,7 +207,7 @@ final Map<(String, String), Ecran Function()> menus = {
   ('119-203056', '126-28522'): () => _menu('Impossible de supprimer le Reel', 344, const [TexteReel('La suppression a échoué. Votre Reel est toujours visible.', taille: 14), BoutonReel('Réessayer'), BoutonReel('Annuler', plein: false)]),
   ('119-203388', '126-28587'): () => _menu('Signaler ce Reel', 644, [
         const TexteReel('Pourquoi signalez-vous ce Reel ?', secondaire: false, taille: 16, gras: true),
-        MenuReel([for (final (i, m) in _motifs.indexed) ActionMenuReel(i == 0 ? BrainetIcons.cercleCoche : BrainetIcons.cercle, m, hauteur: 50)]),
+        MenuReel([for (final (i, m) in _motifs.indexed) ActionMenuReel(i == 0 ? YannIcons.cercleCoche : YannIcons.cercle, m, hauteur: 50)]),
         const BoutonReel('Continuer'),
       ]),
   ('119-203738', '126-28677'): () => _menu('Signaler ce Reel', 584, _precisions(const BoutonReel('Envoyer le signalement'))),
@@ -218,7 +218,7 @@ final Map<(String, String), Ecran Function()> menus = {
         BoutonReel('Réessayer'),
       ]))),
   ('119-204771', '126-28912'): () => _menu('Signalement envoyé', 414, [
-        Center(child: Builder(builder: (ctx) => BrainetIcon(BrainetIcons.cercleCoche, taille: 38, couleur: BrainetColors.of(ctx).texte))),
+        Center(child: Builder(builder: (ctx) => YannIcon(YannIcons.cercleCoche, taille: 38, couleur: YannColors.of(ctx).texte))),
         const TexteReel('Signalement envoyé', secondaire: false, taille: 20, gras: true, centre: true),
         const TexteReel('Merci. Votre signalement sera examiné.', taille: 14, centre: true),
         const BoutonReel('Terminer'),
@@ -229,15 +229,15 @@ final Map<(String, String), Ecran Function()> menus = {
 final Map<(String, String), Ecran Function()> etats = {
   ('119-205102', '126-28977'): () => _e(const ChargementReel()),
   ('119-205183', '126-29008'): () => _e(LecteurReel(r: _leo(), tampon: true)),
-  ('119-205500', '126-29056'): () => _e(const EtatReel(icone: BrainetIcons.clap, titre: 'Aucun Reel pour le moment', texte: 'Suivez des personnes ou explorez de nouveaux contenus pour découvrir des Reels.', principal: 'Explorer les contenus', secondaire: 'Créer un Reel')),
-  ('119-205579', '126-29083'): () => _e(const EtatReel(icone: BrainetIcons.cercleCoche, titre: 'Vous êtes à jour', texte: 'Revenez plus tard pour découvrir de nouveaux Reels.', principal: 'Revoir les Reels précédents', secondaire: 'Explorer')),
-  ('119-205658', '126-29110'): () => _e(const EtatReel(icone: BrainetIcons.wifiCoupe, titre: 'Impossible de charger les Reels', texte: 'Vérifiez votre connexion puis réessayez.', principal: 'Réessayer', secondaire: 'Retour à l’accueil')),
-  ('119-205737', '126-29137'): () => _e(const EtatReel(icone: BrainetIcons.videoBarree, titre: 'Ce Reel n’est plus disponible.', principal: 'Reel suivant')),
-  ('119-205813', '126-29162'): () => _e(LecteurReel(r: _leo(), actionsAttenuees: true), bannieres: const [BanniereReel('Vous êtes hors connexion', icone: BrainetIcons.wifiCoupe)]),
-  ('119-206131', '126-29211'): () => _e(const EtatReel(icone: BrainetIcons.wifiCoupe, titre: 'Vous êtes hors connexion', texte: 'Connectez-vous pour découvrir les Reels.', principal: 'Réessayer'),
-      bannieres: const [BanniereReel('Vous êtes hors connexion', icone: BrainetIcons.wifiCoupe)]),
+  ('119-205500', '126-29056'): () => _e(const EtatReel(icone: YannIcons.clap, titre: 'Aucun Reel pour le moment', texte: 'Suivez des personnes ou explorez de nouveaux contenus pour découvrir des Reels.', principal: 'Explorer les contenus', secondaire: 'Créer un Reel')),
+  ('119-205579', '126-29083'): () => _e(const EtatReel(icone: YannIcons.cercleCoche, titre: 'Vous êtes à jour', texte: 'Revenez plus tard pour découvrir de nouveaux Reels.', principal: 'Revoir les Reels précédents', secondaire: 'Explorer')),
+  ('119-205658', '126-29110'): () => _e(const EtatReel(icone: YannIcons.wifiCoupe, titre: 'Impossible de charger les Reels', texte: 'Vérifiez votre connexion puis réessayez.', principal: 'Réessayer', secondaire: 'Retour à l’accueil')),
+  ('119-205737', '126-29137'): () => _e(const EtatReel(icone: YannIcons.videoBarree, titre: 'Ce Reel n’est plus disponible.', principal: 'Reel suivant')),
+  ('119-205813', '126-29162'): () => _e(LecteurReel(r: _leo(), actionsAttenuees: true), bannieres: const [BanniereReel('Vous êtes hors connexion', icone: YannIcons.wifiCoupe)]),
+  ('119-206131', '126-29211'): () => _e(const EtatReel(icone: YannIcons.wifiCoupe, titre: 'Vous êtes hors connexion', texte: 'Connectez-vous pour découvrir les Reels.', principal: 'Réessayer'),
+      bannieres: const [BanniereReel('Vous êtes hors connexion', icone: YannIcons.wifiCoupe)]),
   ('119-206211', '126-29241'): () => _e(LecteurReel(r: _leo(), actionsAttenuees: true),
-      bannieres: const [BanniereReel('Vous êtes hors connexion', icone: BrainetIcons.wifiCoupe), BanniereReel('Cette action nécessite une connexion.')]),
+      bannieres: const [BanniereReel('Vous êtes hors connexion', icone: YannIcons.wifiCoupe), BanniereReel('Cette action nécessite une connexion.')]),
 };
 
 void main() {
@@ -259,11 +259,11 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final session = Session(
-          BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
+          YannApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
           tokenStore: JetonsTest(),
         )..loading = false;
         final ecran = e.value();
-        final themeApp = brainetTheme(clair ? Brightness.light : Brightness.dark);
+        final themeApp = yannTheme(clair ? Brightness.light : Brightness.dark);
         await tester.pumpWidget(RepaintBoundary(
           key: const ValueKey('ecran'),
           child: cadreFil(
@@ -273,7 +273,7 @@ void main() {
             // Le cadre 08B (Reel en favori) n'a ni barre de navigation ni indicateur d'accueil : bas masqué en noir.
             indicateur: page == '08B' ? 2000 : 824.5,
             dessus: ecran.dialogue == null
-                ? (page == '08B' ? const Align(alignment: Alignment.bottomCenter, child: SizedBox(height: 86, width: double.infinity, child: ColoredBox(color: BrainetColors.mediaNoir))) : null)
+                ? (page == '08B' ? const Align(alignment: Alignment.bottomCenter, child: SizedBox(height: 86, width: double.infinity, child: ColoredBox(color: YannColors.mediaNoir))) : null)
                 : Theme(data: themeApp, child: ecran.dialogue is DialogueReel ? Padding(padding: const EdgeInsets.only(top: 44), child: ecran.dialogue!) : ecran.dialogue!),
           ),
         ));

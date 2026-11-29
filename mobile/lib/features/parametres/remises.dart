@@ -16,13 +16,13 @@ class RemisesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget onglet(String t, bool actif) => Container(
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           alignment: Alignment.center,
           foregroundDecoration: actif ? BoxDecoration(border: Border.all(color: c.bordure)) : null,
-          child: Text(t, style: (actif ? BrainetText.semi12Auto : BrainetText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
+          child: Text(t, style: (actif ? YannText.semi12Auto : YannText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
         );
     PageParametre page(List<Widget> corps, {bool principale = false}) => PageParametre(titre: 'Mes remises', corps: corps, hautCorps: principale ? 8 : 16);
     // Carte de remise du Figma : décalée de 16 et rognée au bord droit de l'écran.
@@ -38,16 +38,16 @@ class RemisesScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 0, 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SizedBox(height: 28, child: Text('10 % sur le badge Brainet', style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte))),
+              SizedBox(height: 28, child: Text('10 % sur le badge Yann', style: YannText.regular14.copyWith(height: 20 / 14, color: c.texte))),
               const SizedBox(height: 8),
-              LigneParametre(statut, icone: BrainetIcons.ticketPourcent, precision: details.join('\n'), recherche: true),
+              LigneParametre(statut, icone: YannIcons.ticketPourcent, precision: details.join('\n'), recherche: true),
               if (action != null) ...[
                 const SizedBox(height: 8),
                 Container(
                   height: 52,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: c.actionFond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-                  child: Text(action, style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.actionTexte)),
+                  child: Text(action, style: YannText.regular14.copyWith(height: 20 / 14, color: c.actionTexte)),
                 ),
               ],
             ]),
@@ -68,8 +68,8 @@ class RemisesScreen extends StatelessWidget {
               ]),
             ),
           ),
-          const SectionParametres('10 % sur le badge Brainet'),
-          const LigneParametre('Disponible', icone: BrainetIcons.ticketPourcent, precision: '[ID_REMISE] · Filleul validé\nObtenue : [DATE_OBTENTION] · Expire : [DATE_EXPIRATION]', lignesPrecision: 3),
+          const SectionParametres('10 % sur le badge Yann'),
+          const LigneParametre('Disponible', icone: YannIcons.ticketPourcent, precision: '[ID_REMISE] · Filleul validé\nObtenue : [DATE_OBTENTION] · Expire : [DATE_EXPIRATION]', lignesPrecision: 3),
           const LigneParametre('Utiliser pour le badge', precision: '→ Choix de l’offre'),
           const InfoParametre(_cumul),
         ]);

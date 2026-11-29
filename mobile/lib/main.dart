@@ -24,22 +24,22 @@ void main() {
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   if (holdLaunchScreen) binding.deferFirstFrame();
   runApp(
-    BrainetApp(
-      session: Session(BrainetApi()),
+    YannApp(
+      session: Session(YannApi()),
       onInitialized: holdLaunchScreen ? binding.allowFirstFrame : null,
     ),
   );
 }
 
-class BrainetApp extends StatefulWidget {
+class YannApp extends StatefulWidget {
   final Session session;
   final VoidCallback? onInitialized;
-  const BrainetApp({super.key, required this.session, this.onInitialized});
+  const YannApp({super.key, required this.session, this.onInitialized});
   @override
-  State<BrainetApp> createState() => _BrainetAppState();
+  State<YannApp> createState() => _YannAppState();
 }
 
-class _BrainetAppState extends State<BrainetApp> with WidgetsBindingObserver {
+class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
   final navigator = GlobalKey<NavigatorState>();
   bool signedIn = false;
   final messenger = GlobalKey<ScaffoldMessengerState>();
@@ -129,7 +129,7 @@ class _BrainetAppState extends State<BrainetApp> with WidgetsBindingObserver {
     child: AnimatedBuilder(
       animation: widget.session,
       builder: (context, _) => MaterialApp(
-        title: 'Brainet',
+        title: 'Yann',
         navigatorKey: navigator,
         scaffoldMessengerKey: messenger,
         onGenerateRoute: (settings) {
@@ -152,13 +152,13 @@ class _BrainetAppState extends State<BrainetApp> with WidgetsBindingObserver {
           }
           if (uri?.path == '/reset-password') {
             return MaterialPageRoute(
-              builder: (_) => Theme(data: brainetTheme(Brightness.dark), child: NouveauMotDePasseScreen(token: uri!.queryParameters['token'])),
+              builder: (_) => Theme(data: yannTheme(Brightness.dark), child: NouveauMotDePasseScreen(token: uri!.queryParameters['token'])),
               settings: settings,
             );
           }
           if (uri?.path == '/verify-email' || uri?.path == '/verify-email/result') {
             return MaterialPageRoute(
-              builder: (_) => Theme(data: brainetTheme(Brightness.dark), child: ResultatEmailScreen(token: uri!.queryParameters['token'])),
+              builder: (_) => Theme(data: yannTheme(Brightness.dark), child: ResultatEmailScreen(token: uri!.queryParameters['token'])),
               settings: settings,
             );
           }
@@ -173,8 +173,8 @@ class _BrainetAppState extends State<BrainetApp> with WidgetsBindingObserver {
           return null;
         },
         debugShowCheckedModeBanner: false,
-        theme: brainetTheme(Brightness.light),
-        darkTheme: brainetTheme(Brightness.dark),
+        theme: yannTheme(Brightness.light),
+        darkTheme: yannTheme(Brightness.dark),
         // Le parcours d'authentification n'existe qu'en sombre dans le Figma.
         themeMode: widget.session.user == null || widget.session.needsOnboarding
             ? ThemeMode.dark

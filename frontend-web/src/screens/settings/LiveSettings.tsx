@@ -8,7 +8,7 @@ import { useApi } from '../../lib/useApi'
 import {
   blockUser, changePassword, fetchBlocks, fetchPersonal, fetchSessions, fetchSettings, logout, longDate, relativeTime, requestEmailChange,
   revokeOtherSessions, revokeSession, saveSettings, savePersonal, toPerson, unblockUser, type MemberSettings,
-} from '../../lib/brainet'
+} from '../../lib/yann'
 import { clearSession } from '../../lib/api'
 import { useMe } from '../../lib/session'
 import { toast } from '../../lib/store'
@@ -49,7 +49,7 @@ function Home() {
     navigate(settingsRoutes[label] ?? '/settings')
   }
   const row = (label: string, extra: { value?: string; danger?: boolean } = {}) => <SettingRow key={label} label={label} {...extra} onClick={go(label)} />
-  const all = ['Informations personnelles', 'Sécurité', 'Confidentialité', 'Comptes bloqués', 'Notifications', 'Apparence', 'Langue', 'Favoris', 'Parrainage', 'Badge Brainet', 'Centre d’aide', 'Se déconnecter', 'Supprimer le compte']
+  const all = ['Informations personnelles', 'Sécurité', 'Confidentialité', 'Comptes bloqués', 'Notifications', 'Apparence', 'Langue', 'Favoris', 'Parrainage', 'Badge Yann', 'Centre d’aide', 'Se déconnecter', 'Supprimer le compte']
   const needle = q.trim().toLocaleLowerCase('fr')
   return (
     <>
@@ -67,7 +67,7 @@ function Home() {
       </label>
       {confirm ? (
         <section className="bn-vb is-confirm" role="alertdialog" aria-label="Se déconnecter ?">
-          <p className="bn-vb__title">Se déconnecter de Brainet ?</p>
+          <p className="bn-vb__title">Se déconnecter de Yann ?</p>
           <p className="bn-vb__text">Vous devrez vous reconnecter pour retrouver votre espace.</p>
           <button type="button" className="bn-vb__opt" onClick={() => setConfirm(false)}>Annuler</button>
           <button type="button" className="bn-vb__action" onClick={async () => { await logout(); clearSession(); navigate('/login', { replace: true }) }}>Se déconnecter</button>
@@ -85,7 +85,7 @@ function Home() {
             <Rubric title="CONTENUS">{row('Favoris')}</Rubric>
           </div>
           <div className="bn-set-rubrics__col">
-            <Rubric title="BRAINET">{row('Parrainage')}{row('Badge Brainet')}{row('Centre d’aide')}</Rubric>
+            <Rubric title="YANN">{row('Parrainage')}{row('Badge Yann')}{row('Centre d’aide')}</Rubric>
             <Rubric title="SESSION">{row('Se déconnecter')}{row('Supprimer le compte', { danger: true })}</Rubric>
           </div>
         </div>
@@ -221,7 +221,7 @@ function Security() {
 const notifLabels: [string, string][] = [
   ['likes', 'J’aime et réactions'], ['comments', 'Commentaires et réponses'], ['followers', 'Nouveaux abonnés'], ['follow_requests', 'Demandes de suivi'],
   ['mentions', 'Mentions'], ['tags', 'Identifications'], ['collaborations', 'Collaborations'], ['messages', 'Messages'], ['private_groups', 'Groupes privés'],
-  ['communities', 'Communautés'], ['reels_moments', 'Reels et Moments'], ['referral', 'Parrainage'], ['badge', 'Badge et paiement'], ['brainet', 'Informations Brainet'],
+  ['communities', 'Communautés'], ['reels_moments', 'Reels et Moments'], ['referral', 'Parrainage'], ['badge', 'Badge et paiement'], ['brainet', 'Informations Yann'],
 ]
 const privacyLabels: [string, string][] = [
   ['follow', 'Vous suivre'], ['message', 'Vous envoyer un message'], ['comment', 'Commenter vos publications'], ['moment_reply', 'Répondre à vos Moments'],
@@ -271,7 +271,7 @@ function Notifications() {
 function CookieGroup() {
   return (
     <Group title="Cookies et traceurs">
-      <SettingRow label="Gérer les cookies" sub="Choisir ce que Brainet garde sur cet appareil (préférences, mesure d’audience)." onClick={openCookieSettings} />
+      <SettingRow label="Gérer les cookies" sub="Choisir ce que Yann garde sur cet appareil (préférences, mesure d’audience)." onClick={openCookieSettings} />
       <SettingRow label="Politique de cookies" sub="Liste complète des cookies, finalités et durées." to="/cookies" />
     </Group>
   )
@@ -373,7 +373,7 @@ function Language() {
   return (
     <>
       <h2 className="bn-set-group__title">Langue de l’application</h2>
-      <p className="bn-set-lead">La langue utilisée pour les menus et les réglages de Brainet.</p>
+      <p className="bn-set-lead">La langue utilisée pour les menus et les réglages de Yann.</p>
       {langs.map(([k, l]) => (
         <button key={k} type="button" className="bn-set-lang" aria-current={k === current} onClick={() => { if (k === current) return; void patch({ language: k }).then(() => setLang(k as Lang)) }} style={{ width: '100%', background: 'none', border: 0, color: 'inherit', font: 'inherit', cursor: 'pointer', opacity: k === current ? 1 : 0.7 }}>
           <span className="bn-set-lang__name">{l}</span>

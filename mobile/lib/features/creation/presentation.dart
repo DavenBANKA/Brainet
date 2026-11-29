@@ -50,21 +50,21 @@ class _PresentationScreenState extends State<PresentationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final p = widget.premiere;
     final clavier = widget.clavier != null;
-    final compteur = BrainetText.apercu12.copyWith(color: c.texteSecondaire);
-    final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final compteur = YannText.apercu12.copyWith(color: c.texteSecondaire);
+    final secondaire = YannText.regular13h189.copyWith(color: c.texteSecondaire);
     final t = titre.text.trim();
     final bloque = t.isEmpty || t.characters.length > limiteTitre || widget.etat == EtatPresentation.erreurMedia;
     final corps = <Widget>[
       ...switch (widget.etat) {
         EtatPresentation.titreLong => [const AvisPartie('Le titre dépasse la longueur autorisée. Raccourcissez-le pour continuer.', erreur: true)],
-        EtatPresentation.invitation => [const AvisPartie('Inès · @ines.cree — Invitation en attente', icone: BrainetIcons.coche)],
+        EtatPresentation.invitation => [const AvisPartie('Inès · @ines.cree — Invitation en attente', icone: YannIcons.coche)],
         EtatPresentation.erreurMedia => [const AvisPartie('La couverture n’a pas pu être préparée. Votre titre et votre Présentation sont conservés.', erreur: true)],
         _ => <Widget>[],
       },
-      SizedBox(height: 22, child: Text('Couverture', style: BrainetText.semi15.copyWith(height: 1.45, color: c.texte))),
+      SizedBox(height: 22, child: Text('Couverture', style: YannText.semi15.copyWith(height: 1.45, color: c.texte))),
       if (widget.etat == EtatPresentation.sansCouverture) ...[
         const BoutonCombine('Choisir parmi les médias des parties'),
         Row(children: [
@@ -77,7 +77,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
       ] else ...[
         ApercuPartie(widget.couverture, hauteur: clavier ? 56 : 148),
         if (!clavier)
-          OptionPartie('Choisir ou cadrer la couverture', precision: p ? null : 'Médias existants des parties', icone: BrainetIcons.recadrer),
+          OptionPartie('Choisir ou cadrer la couverture', precision: p ? null : 'Médias existants des parties', icone: YannIcons.recadrer),
       ],
       ChampPartie(
         libelle: 'Titre du Combiné · Obligatoire',
@@ -89,7 +89,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
         onChanged: (_) => setState(() {}),
       ),
       SizedBox(height: 17, child: Text('${titre.text.characters.length} caractères', style: compteur)),
-      if (t.isEmpty) Text('Ajoutez un titre pour continuer.', style: BrainetText.regular13h189.copyWith(color: c.texte)),
+      if (t.isEmpty) Text('Ajoutez un titre pour continuer.', style: YannText.regular13h189.copyWith(color: c.texte)),
       ChampPartie(
         libelle: 'Présentation · Facultative, recommandée',
         controleur: presentation,
@@ -109,9 +109,9 @@ class _PresentationScreenState extends State<PresentationScreen> {
         const OptionPartie('Paramètres sociaux et collaborateurs')
       else ...[
         const OptionPartie('Mentions et hashtags du Combiné', precision: '@ines.cree · #Porto'),
-        const OptionPartie('Localisation du Combiné', precision: 'Porto, Portugal', icone: BrainetIcons.repere),
-        OptionPartie('Collaborateurs', precision: widget.etat == EtatPresentation.invitation ? 'Inès · invitation en attente' : 'Aucune invitation', icone: BrainetIcons.personnes),
-        const OptionPartie('Assistance IA', precision: 'Confirmation avant insertion', icone: BrainetIcons.etincelles),
+        const OptionPartie('Localisation du Combiné', precision: 'Porto, Portugal', icone: YannIcons.repere),
+        OptionPartie('Collaborateurs', precision: widget.etat == EtatPresentation.invitation ? 'Inès · invitation en attente' : 'Aucune invitation', icone: YannIcons.personnes),
+        const OptionPartie('Assistance IA', precision: 'Confirmation avant insertion', icone: YannIcons.etincelles),
       ],
     ];
     return SafeArea(

@@ -15,7 +15,7 @@ import { askConfirm } from '../../lib/confirm'
 export type BadgeView = 'home' | 'offers' | 'discount' | 'payment' | 'result' | 'manage'
 
 const titles: Record<BadgeView, string> = {
-  home: 'Badge Brainet',
+  home: 'Badge Yann',
   offers: 'Choisir une offre',
   discount: 'Utiliser une remise',
   payment: 'Paiement',
@@ -28,7 +28,7 @@ const asides: Record<BadgeView, string> = {
   offers: 'Choisissez une offre avant de continuer. Les prix, taxes et conditions de renouvellement sont ceux de l’offre officielle.',
   discount: 'La remise est temporairement réservée pour ce paiement. Elle n’est utilisée qu’après confirmation du paiement.',
   payment: 'Aucun paiement n’est effectué avant votre confirmation. Les données bancaires sont gérées par le prestataire sécurisé.',
-  result: 'Le badge est activé uniquement lorsque le prestataire et Brainet confirment le paiement.',
+  result: 'Le badge est activé uniquement lorsque le prestataire et Yann confirment le paiement.',
   manage: 'Vous gardez votre badge jusqu’à la fin de la période payée si le renouvellement est annulé.',
 }
 
@@ -58,7 +58,7 @@ function Home({ inactive }: { inactive?: boolean }) {
         </div>
       </div>
       <h2 className="bn-badge-xl">Un badge près de votre nom.</h2>
-      <p className="bn-acc-lead">Affichez le badge Brainet sur votre profil. Un repère visuel, simplement.</p>
+      <p className="bn-acc-lead">Affichez le badge Yann sur votre profil. Un repère visuel, simplement.</p>
       <div className="bn-badge-list">
         <h2 className="bn-acc-h">Les offres</h2>
         <p className="bn-acc-lead">[PRIX_MENSUEL_OFFICIEL] [DEVISE]</p>
@@ -114,7 +114,7 @@ function Discount({ firstUnavailable }: { firstUnavailable?: string }) {
           i === 0 && firstUnavailable ? (
             <div key={i} className="bn-badge-radio is-unavailable" aria-disabled="true">
               <span className="bn-badge-radio__text">
-                <span className="bn-badge-radio__title">10 % sur le badge Brainet</span>
+                <span className="bn-badge-radio__title">10 % sur le badge Yann</span>
                 <span className="bn-badge-radio__sub">Filleul validé · Expire le [DATE_EXPIRATION]</span>
                 <span className="bn-badge-radio__state">{firstUnavailable}</span>
               </span>
@@ -123,7 +123,7 @@ function Discount({ firstUnavailable }: { firstUnavailable?: string }) {
             <button key={i} type="button" role="radio" aria-checked={choice === i} className={'bn-badge-radio' + (choice === i ? ' is-selected' : '')} onClick={() => setChoice(i)}>
               {choice === i ? <CircleDot size={22} strokeWidth={1.6} absoluteStrokeWidth aria-hidden="true" /> : <Circle size={22} strokeWidth={1.6} absoluteStrokeWidth aria-hidden="true" />}
               <span className="bn-badge-radio__text">
-                <span className="bn-badge-radio__title">10 % sur le badge Brainet</span>
+                <span className="bn-badge-radio__title">10 % sur le badge Yann</span>
                 <span className="bn-badge-radio__sub">Filleul validé · Expire le [DATE_EXPIRATION]</span>
                 <span className="bn-badge-radio__state">{choice === i ? 'Sélectionnée' : 'Disponible'}</span>
               </span>
@@ -166,7 +166,7 @@ function Payment() {
       <div className="bn-badge-recap">
       <div className="bn-badge-recap">
         <h2 className="bn-acc-h">Votre offre</h2>
-        <SettingRow label="Badge Brainet" value="[PÉRIODICITÉ_OFFICIELLE]" onClick={() => navigate('/settings/badge/offres')} />
+        <SettingRow label="Badge Yann" value="[PÉRIODICITÉ_OFFICIELLE]" onClick={() => navigate('/settings/badge/offres')} />
         <SettingRow label="Prix de l’offre" value="[PRIX_OFFICIEL]" onClick={() => navigate('/settings/badge/offres')} />
         <SettingRow label="Remise" value={useDiscount ? '−10 %' : 'Aucune'} onClick={() => navigate('/settings/badge/remise')} />
         <SettingRow label="Sous-total" value="[SOUS_TOTAL_OFFICIEL]" onClick={() => toast('Sous-total calculé après remise')} />
@@ -207,7 +207,7 @@ function Result() {
       <AccountId />
       <div className="bn-badge-success">
         <CircleCheck size={36} strokeWidth={1.6} absoluteStrokeWidth aria-hidden="true" />
-        <h2 className="bn-badge-lg bn-badge-lg--xl">Votre badge Brainet est actif</h2>
+        <h2 className="bn-badge-lg bn-badge-lg--xl">Votre badge Yann est actif</h2>
         <p className="bn-badge-sub">Le paiement a été confirmé.</p>
       </div>
       <div className="bn-badge-recap">
@@ -279,12 +279,12 @@ export function Badge({ view, state }: { view: BadgeView; state?: string }) {
   const fs = state ? figStates[badgeScreen[view]]?.[state] : undefined
   if (fs?.only)
     return (
-      <SettingsShell category="Badge Brainet" title={titles[view]} aside={asides[view]}>
+      <SettingsShell category="Badge Yann" title={titles[view]} aside={asides[view]}>
         <FigStateBlock s={fs} slug={state!} />
       </SettingsShell>
     )
   return (
-    <SettingsShell category="Badge Brainet" title={titles[view]} aside={asides[view]}>
+    <SettingsShell category="Badge Yann" title={titles[view]} aside={asides[view]}>
       {fs && state ? <FigStateBlock s={fs} slug={state} /> : null}
       {view === 'home' ? <Home inactive={state === 'badge-non-actif'} /> : null}
       {view === 'offers' ? <Offers preset={state === 'offre-mensuelle' ? 'mensuelle' : state === 'offre-annuelle' ? 'annuelle' : undefined} /> : null}

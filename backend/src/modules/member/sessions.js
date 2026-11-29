@@ -74,7 +74,7 @@ export async function revokeSessions(memberId, { except = null, only = null, rea
 /** Libellé lisible d'un user-agent : « Chrome · Windows ». */
 export function deviceLabel(ua) {
   const s = String(ua || '');
-  const browser = /Edg\//.test(s) ? 'Edge' : /OPR\//.test(s) ? 'Opera' : /Firefox\//.test(s) ? 'Firefox' : /Chrome\//.test(s) ? 'Chrome' : /Safari\//.test(s) ? 'Safari' : /Dart|okhttp|Flutter/i.test(s) ? 'Application Brainet' : 'Navigateur';
+  const browser = /Edg\//.test(s) ? 'Edge' : /OPR\//.test(s) ? 'Opera' : /Firefox\//.test(s) ? 'Firefox' : /Chrome\//.test(s) ? 'Chrome' : /Safari\//.test(s) ? 'Safari' : /Dart|okhttp|Flutter/i.test(s) ? 'Application Yann' : 'Navigateur';
   const os = /Android/.test(s) ? 'Android' : /iPhone|iPad|iOS/.test(s) ? 'iOS' : /Windows/.test(s) ? 'Windows' : /Mac OS X|Macintosh/.test(s) ? 'macOS' : /Linux/.test(s) ? 'Linux' : null;
   return os ? `${browser} · ${os}` : browser;
 }

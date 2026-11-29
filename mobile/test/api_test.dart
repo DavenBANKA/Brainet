@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:brainet_app/core/api.dart';
+import 'package:yann_app/core/api.dart';
 
 void main() {
   test('API encodes query and sends bearer token and JSON', () async {
-    final api = BrainetApi(
+    final api = YannApi(
       baseUrl: 'http://localhost:8080/',
       client: MockClient((r) async {
         expect(r.headers['Authorization'], 'Bearer verified-token');
@@ -27,7 +27,7 @@ void main() {
   test('401 invalidates a session; a forbidden action does not', () async {
     var invalidations = 0, status = 401;
     final api =
-        BrainetApi(
+        YannApi(
             client: MockClient(
               (r) async => http.Response('{"error":"Denied"}', status),
             ),
@@ -45,7 +45,7 @@ void main() {
     expect(invalidations, 1);
   });
   test('invalid response is surfaced instead of empty success', () async {
-    final api = BrainetApi(
+    final api = YannApi(
       client: MockClient((r) async => http.Response('<html>Error</html>', 502)),
     );
     await expectLater(api.get('/feed'), throwsA(isA<ApiException>()));

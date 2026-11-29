@@ -41,7 +41,7 @@ class SuppressionFinaleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget t(String s) => texteParametre(context, s);
     Widget erreur(String s) => texteParametre(context, s, erreur: true);
     PageParametre page(List<Widget> corps, {Widget? clavier}) => PageParametre(titre: 'Suppression du compte', corps: corps, clavier: clavier);
@@ -70,8 +70,8 @@ class SuppressionFinaleScreen extends StatelessWidget {
         Widget action(String libelle, {bool danger = false}) => Container(
               height: 52,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: danger ? BrainetEtat.dangerFonce : c.fond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-              child: Text(libelle, style: (danger ? BrainetText.semi13 : BrainetText.semi15).copyWith(color: danger ? BrainetColors.mediaBlanc : c.texte)),
+              decoration: BoxDecoration(color: danger ? YannEtat.dangerFonce : c.fond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+              child: Text(libelle, style: (danger ? YannText.semi13 : YannText.semi15).copyWith(color: danger ? YannColors.mediaBlanc : c.texte)),
             );
         return PageParametre(
           titre: 'Suppression du compte',
@@ -85,7 +85,7 @@ class SuppressionFinaleScreen extends StatelessWidget {
           ),
           corps: [
             const BlocCompte(nom: 'Camille Martin', pseudo: 'camille.martin'),
-            statutParametre(context, BrainetIcons.poubelle, 'Supprimer définitivement le compte ?', description: 'Votre profil deviendra inaccessible. Les contenus seront traités selon les règles officielles.', danger: true),
+            statutParametre(context, YannIcons.poubelle, 'Supprimer définitivement le compte ?', description: 'Votre profil deviendra inaccessible. Les contenus seront traités selon les règles officielles.', danger: true),
             const InfoParametre(_delai),
             const RechercheSimple('Saisissez SUPPRIMER', indication: 'SUPPRIMER'),
             const InfoParametre('Cette action nécessite votre confirmation explicite.'),
@@ -93,11 +93,11 @@ class SuppressionFinaleScreen extends StatelessWidget {
         );
       case VueSuppressionFinale.enCoursPrincipale:
         return PageParametre(titre: 'Suppression du compte', hautCorps: 8, hauteurCorps: 158, pied: pied('Traitement en cours', actif: false), corps: [
-          statutParametre(context, BrainetIcons.chargement, 'Suppression du compte en cours', description: 'Votre demande est en cours de traitement. N’envoyez pas une seconde demande.'),
+          statutParametre(context, YannIcons.chargement, 'Suppression du compte en cours', description: 'Votre demande est en cours de traitement. N’envoyez pas une seconde demande.'),
         ]);
       case VueSuppressionFinale.enregistreePrincipale:
         return PageParametre(titre: 'Suppression du compte', hautCorps: 8, hauteurCorps: 325, pied: pied('Terminer'), corps: [
-          statutParametre(context, BrainetIcons.cercleCoche, 'Votre demande a été enregistrée', description: 'Votre demande a été confirmée par le service.'),
+          statutParametre(context, YannIcons.cercleCoche, 'Votre demande a été enregistrée', description: 'Votre demande a été confirmée par le service.'),
           const LigneParametre('Date d’effet', precision: '[DATE_EFFET_OFFICIELLE]'),
           const InfoParametre(_delai),
           const LigneParametre('Contacter l’assistance'),
@@ -152,7 +152,7 @@ class SuppressionFinaleScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  BrainetIcon(BrainetIcons.cercleCoche, taille: 24, couleur: c.texte),
+                  YannIcon(YannIcons.cercleCoche, taille: 24, couleur: c.texte),
                   const SizedBox(height: 12),
                   texteParametre(context, 'Votre demande a été enregistrée', secondaire: false),
                 ]),

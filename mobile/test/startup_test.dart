@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/main.dart';
-import 'package:brainet_app/ui/startup_screen.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/main.dart';
+import 'package:yann_app/ui/startup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -20,7 +20,7 @@ void main() {
     ) async {
       final response = Completer<http.Response>();
       final session = Session(
-        BrainetApi(
+        YannApi(
           client: MockClient((request) async {
             if (request.url.path == '/api/auth/me') return response.future;
             return http.Response('[]', 200);
@@ -30,7 +30,7 @@ void main() {
       );
       var releases = 0;
       await tester.pumpWidget(
-        BrainetApp(
+        YannApp(
           session: session,
           onInitialized: () {
             expect(session.loading, isFalse);

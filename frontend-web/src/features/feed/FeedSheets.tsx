@@ -13,7 +13,7 @@ import { LiveCommentList, LiveComposer } from '../comments/LiveComments'
 import { useDiscussion } from '../../lib/discussion'
 import { useFeedState } from './feedState'
 import { useApi } from '../../lib/useApi'
-import { isMe, fetchConversations, openConversation, repostPost, searchUsers, sendMessage, toPerson, type FeedPost } from '../../lib/brainet'
+import { isMe, fetchConversations, openConversation, repostPost, searchUsers, sendMessage, toPerson, type FeedPost } from '../../lib/yann'
 import type { Person } from '../../data/people'
 import { useEffect } from 'react'
 import { VerifiedMark } from '../../ui/VerifiedMark'
@@ -199,7 +199,7 @@ function LiveShareSheet({ post, onClose }: { post: FeedPost; onClose: () => void
       <div className="bn-share__options">
         <button type="button" className="bn-share__option" onClick={() => void copyText(link)}><Icon icon={LinkIcon} />Copier le lien</button>
         <button type="button" className="bn-share__option" onClick={() => { shareVia({ url: link, title: post.text?.slice(0, 80) || `Publication de ${post.author.name}` }); onClose() }}><Icon icon={Share} />Partager via…</button>
-        {post.mine ? null : <button type="button" className="bn-share__option" onClick={() => { repostPost(post.id).then(() => { toast('Publication republiée'); onClose() }, (e) => toast(e?.message || 'Republication impossible')) }}><Icon icon={Repeat2} />Republier sur Brainet</button>}
+        {post.mine ? null : <button type="button" className="bn-share__option" onClick={() => { repostPost(post.id).then(() => { toast('Publication republiée'); onClose() }, (e) => toast(e?.message || 'Republication impossible')) }}><Icon icon={Repeat2} />Republier sur Yann</button>}
       </div>
     </BottomSheet>
   )
@@ -290,7 +290,7 @@ function DemoShareSheet({ onClose }: { onClose: () => void }) {
           type="button"
           className="bn-share__option"
           onClick={() => {
-            if (navigator.share) void navigator.share({ title: 'Brainet', url: link }).catch(() => undefined)
+            if (navigator.share) void navigator.share({ title: 'Yann', url: link }).catch(() => undefined)
             else void copyText(link)
           }}
         >
@@ -307,7 +307,7 @@ function DemoShareSheet({ onClose }: { onClose: () => void }) {
           }}
         >
           <Icon icon={Repeat2} />
-          Republier sur Brainet
+          Republier sur Yann
         </button>
       </div>
       {noMatch ? (

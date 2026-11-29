@@ -47,16 +47,16 @@ function resolveStudentNames({ email, firstName, lastName, displayName }) {
     if (!fn || fn === 'Utilisateur') {
       fn = parts[0] || '';
     }
-    if ((!ln || ln === 'Brainet') && parts.length > 1) {
+    if ((!ln || ln === 'Yann') && parts.length > 1) {
       ln = parts.slice(1).join(' ');
-    } else if (ln === 'Brainet') {
+    } else if (ln === 'Yann') {
       ln = '';
     }
   }
 
   const badFirst = !fn || fn === 'Utilisateur';
   if (badFirst) fn = fromMail;
-  if (ln === 'Brainet') ln = '';
+  if (ln === 'Yann') ln = '';
   if (!fn) fn = 'membre';
 
   return { first_name: fn, last_name: ln };
@@ -251,7 +251,7 @@ router.post('/create-from-firebase', async (req, res) => {
       }
       const isPlaceholderName =
         existingStudent.first_name === 'Utilisateur' &&
-        (existingStudent.last_name === 'Brainet' || !existingStudent.last_name);
+        (existingStudent.last_name === 'Yann' || !existingStudent.last_name);
 
       if (displayName && (!existingStudent.first_name || !existingStudent.last_name)) {
         const names = displayName.split(/\s+/);
@@ -420,7 +420,7 @@ router.put('/:uid/profile', async (req, res) => {
 
 // --- COMMUNITIES & GROUPS ---
 
-// Lister TOUTES les communautés publiques disponibles sur Brainet
+// Lister TOUTES les communautés publiques disponibles sur Yann
 router.get('/groups/public', async (req, res) => {
   try {
     const publicGroups = await studentService.getPublicGroups();

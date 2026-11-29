@@ -2,7 +2,7 @@
 name = "media-service"
 version = "0.1.0"
 edition = "2021"
-description = "Brainet media-service — compression des images (WebP), vidéos, audios, PDF et documents Office."
+description = "Yann media-service — compression des images (WebP), vidéos, audios, PDF et documents Office."
 
 [dependencies]
 axum = "0.7"

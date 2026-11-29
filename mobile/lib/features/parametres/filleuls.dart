@@ -15,13 +15,13 @@ class FilleulsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget onglet(String t, bool actif) => Container(
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           alignment: Alignment.center,
           foregroundDecoration: actif ? BoxDecoration(border: Border.all(color: c.bordure)) : null,
-          child: Text(t, style: (actif ? BrainetText.semi12Auto : BrainetText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
+          child: Text(t, style: (actif ? YannText.semi12Auto : YannText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
         );
     // Ligne avec pastille d'initiales (32 x 20) à gauche.
     Widget compte(String initiales, String libelle, String precision) => Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -30,7 +30,7 @@ class FilleulsScreen extends StatelessWidget {
             height: 20,
             alignment: Alignment.centerLeft,
             decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16)),
-            child: Text(initiales, style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte)),
+            child: Text(initiales, style: YannText.regular14.copyWith(height: 20 / 14, color: c.texte)),
           ),
           const SizedBox(width: 12),
           Expanded(child: LigneParametre(libelle, precision: precision, recherche: true)),
@@ -39,7 +39,7 @@ class FilleulsScreen extends StatelessWidget {
     final leo = compte('LD', 'Léo · @leo.vagabond', 'Inscription : [DATE_INSCRIPTION]\nEn attente · Profil incomplet');
     final ines = compte('IC', 'Inès · @ines.crea', 'Inscription : [DATE_INSCRIPTION]\nValidation en cours');
     final filleul = compte('?', 'Filleul · @pseudo', 'Inscription : [DATE_INSCRIPTION]');
-    const valide = LigneParametre('Validé', icone: BrainetIcons.badgeCoche, precision: '[DATE_VALIDATION]\nRemise de 10 % générée', recherche: true);
+    const valide = LigneParametre('Validé', icone: YannIcons.badgeCoche, precision: '[DATE_VALIDATION]\nRemise de 10 % générée', recherche: true);
     const filtres = LigneParametre('Tous · En attente · Validés', recherche: true);
     PageParametre page(List<Widget> corps, {String? p}) => PageParametre(titre: 'Mes filleuls', corps: corps, hautCorps: p == null ? 16 : 8, page: p);
     switch (vue) {
@@ -58,7 +58,7 @@ class FilleulsScreen extends StatelessWidget {
           const LigneParametre('Profil à compléter', precision: 'Inscription : [DATE_INSCRIPTION]\nLa validation attend un profil complété.'),
           const LigneParametre('Validation en cours', precision: '[DATE_INSCRIPTION]\nLes conditions sont en cours de vérification.'),
           BlocCompte(nom: 'Inès Moreau', pseudo: 'ines.cree', avatar: avatarInes),
-          const LigneParametre('Validé', icone: BrainetIcons.badgeCoche, precision: '[DATE_VALIDATION]\nRemise de 10 % générée'),
+          const LigneParametre('Validé', icone: YannIcons.badgeCoche, precision: '[DATE_VALIDATION]\nRemise de 10 % générée'),
         ]);
       case VueFilleuls.listeSuite:
         return page(p: '2 / 2', [const LigneParametre('Non admissible', precision: '[DATE_INSCRIPTION]\nLes conditions du programme ne sont pas remplies.')]);

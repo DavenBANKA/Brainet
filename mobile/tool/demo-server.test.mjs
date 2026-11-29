@@ -13,14 +13,14 @@ async function fixture(t) {
       body: body === undefined ? undefined : JSON.stringify(body) });
     return { status: response.status, data: await response.json() };
   };
-  const login = async email => (await call(null, 'POST', '/api/auth/unified-login', { email, password: 'BrainetDemo2026!' })).data;
+  const login = async email => (await call(null, 'POST', '/api/auth/unified-login', { email, password: 'YannDemo2026!' })).data;
   return { base, call, login };
 }
 
 test('sessions are isolated by owner and revocation invalidates old tokens', async t => {
   const { call, login } = await fixture(t);
-  const first = await login('demo@brainet.local'), second = await login('demo@brainet.local');
-  const other = await login('claire@brainet.local');
+  const first = await login('demo@yann.local'), second = await login('demo@yann.local');
+  const other = await login('claire@yann.local');
   const sessions = (await call(first.token, 'GET', '/api/member/sessions')).data;
   assert.equal(sessions.length, 2);
   assert.equal(sessions.filter(s => s.current).length, 1);
@@ -29,7 +29,7 @@ test('sessions are isolated by owner and revocation invalidates old tokens', asy
   await call(first.token, 'POST', '/api/member/sessions/revoke-others', {});
   assert.equal((await call(second.token, 'GET', '/api/auth/me')).status, 401);
   assert.equal((await call(other.token, 'GET', '/api/auth/me')).status, 200);
-  const changed = await call(first.token, 'POST', '/api/auth/change-password', { currentPassword: 'BrainetDemo2026!', newPassword: 'UpdatedDemo2026!' });
+  const changed = await call(first.token, 'POST', '/api/auth/change-password', { currentPassword: 'YannDemo2026!', newPassword: 'UpdatedDemo2026!' });
   assert.equal(changed.status, 200);
   assert.equal((await call(first.token, 'GET', '/api/auth/me')).status, 401);
   await call(changed.data.token, 'POST', '/api/auth/logout', {});
@@ -38,7 +38,7 @@ test('sessions are isolated by owner and revocation invalidates old tokens', asy
 
 test('private follow requests and collaborative invitations require the recipient decision', async t => {
   const { call, login } = await fixture(t);
-  const camille = await login('demo@brainet.local'), claire = await login('claire@brainet.local');
+  const camille = await login('demo@yann.local'), claire = await login('claire@yann.local');
   await call(claire.token, 'PUT', '/api/member/privacy', { visibility: 'private' });
   assert.equal((await call(camille.token, 'POST', '/api/social/follow', { followingId: claire.user.id })).data.requested, true);
   const pending = (await call(claire.token, 'GET', '/api/member/follow-requests')).data;
@@ -57,7 +57,7 @@ test('private follow requests and collaborative invitations require the recipien
 
 test('hashtag suggestions use saved content and support history stays private', async t => {
   const { call, login } = await fixture(t);
-  const member = await login('demo@brainet.local'), other = await login('claire@brainet.local');
+  const member = await login('demo@yann.local'), other = await login('claire@yann.local');
   await call(member.token, 'POST', '/api/social/posts', { content: 'À #Lomé avec #création', mediaType: 'text' });
   const tags = (await call(member.token, 'GET', '/api/social/search/hashtags?q=lom')).data;
   assert.deepEqual(tags, [{ tag: 'lomé', count: 1 }]);
@@ -71,7 +71,7 @@ test('hashtag suggestions use saved content and support history stays private', 
 
 test('multipart avatar retains exact binary bytes when identity fields precede the file', async t => {
   const { base, login } = await fixture(t);
-  const member = await login('demo@brainet.local');
+  const member = await login('demo@yann.local');
   const bytes = Uint8Array.from([0, 255, 216, 13, 10, 65, 128, 0, 254]);
   const body = new FormData();
   body.append('studentId', member.user.id);
@@ -85,7 +85,7 @@ test('multipart avatar retains exact binary bytes when identity fields precede t
 
 test('comment replies retain the parent and deleting it removes its thread', async t => {
   const { call, login } = await fixture(t);
-  const member = await login('demo@brainet.local');
+  const member = await login('demo@yann.local');
   const post = (await call(member.token, 'POST', '/api/social/posts', { content: 'Discussion', mediaType: 'text' })).data;
   const route = `/api/social/posts/${post.id}/comments`;
   const parent = (await call(member.token, 'POST', route, { content: 'Question' })).data;
@@ -101,8 +101,8 @@ test('isolated fixture: authentication, publishing, comments, favorites, chat an
   const base=`http://127.0.0.1:${server.address().port}`;let token;
   async function call(method,path,body){const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:body?JSON.stringify(body):undefined});return {status:r.status,data:await r.json()};}
   assert.equal((await call('GET','/api/social/feed')).status,401);
-  assert.equal((await call('POST','/api/auth/unified-login',{email:'demo@brainet.local',password:'bad'})).status,401);
-  const login=await call('POST','/api/auth/unified-login',{email:'demo@brainet.local',password:'BrainetDemo2026!'});assert.equal(login.status,200);token=login.data.token;
+  assert.equal((await call('POST','/api/auth/unified-login',{email:'demo@yann.local',password:'bad'})).status,401);
+  const login=await call('POST','/api/auth/unified-login',{email:'demo@yann.local',password:'YannDemo2026!'});assert.equal(login.status,200);token=login.data.token;
   assert.equal((await call('GET','/api/auth/me')).data.user.password,undefined);
   const post=await call('POST','/api/social/posts',{content:'Test de publication',mediaType:'text'});assert.equal(post.status,201);
   assert.equal((await call('GET','/api/social/feed')).data[0].id,post.data.id);

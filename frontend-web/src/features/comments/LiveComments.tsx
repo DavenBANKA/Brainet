@@ -3,7 +3,7 @@ import { Copy, Ellipsis, Flag, Heart, Link2, MessageCircle, Reply, SendHorizonta
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { Comment } from '../../data/feed'
-import { cachedMe, isMe, meToPerson, reportContent } from '../../lib/brainet'
+import { cachedMe, isMe, meToPerson, reportContent } from '../../lib/yann'
 import type { useDiscussion } from '../../lib/discussion'
 import { copyText, toast } from '../../lib/store'
 import { Avatar } from '../../ui/Avatar'

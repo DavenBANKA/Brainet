@@ -2,7 +2,7 @@
 export type ShareRequest = { url: string; title?: string; text?: string }
 
 export function shareVia(req: ShareRequest) {
-  window.dispatchEvent(new CustomEvent<ShareRequest>('brainet:share', { detail: req }))
+  window.dispatchEvent(new CustomEvent<ShareRequest>('yann:share', { detail: req }))
 }
 
 export function absoluteUrl(path: string) {

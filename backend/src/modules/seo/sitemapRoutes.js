@@ -3,7 +3,7 @@ import { supabase } from '../../config/supabase.js';
 
 const router = express.Router();
 
-const SITE_URL = process.env.PUBLIC_SITE_URL || 'https://www.lebrainet.com';
+const SITE_URL = process.env.PUBLIC_SITE_URL || 'https://yann.horyzonshq.tech';
 
 /**
  * Génère un sitemap XML dynamique

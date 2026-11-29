@@ -11,7 +11,7 @@ type FieldProps = React.InputHTMLAttributes<HTMLInputElement> & {
   trailing?: ReactNode
 }
 
-/** « Brainet / Champ » : libellé 13/20 + contrôle 50 px (contour 18 %, rayon 12, p 14) + aide 12/18. */
+/** « Yann / Champ » : libellé 13/20 + contrôle 50 px (contour 18 %, rayon 12, p 14) + aide 12/18. */
 export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
   { label, hint, error, prefix, trailing, className = '', ...props }, ref,
 ) {
@@ -60,7 +60,7 @@ export function TextButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>)
   return <button type="button" {...props} className={`auth-btn auth-btn--text ${props.className || ''}`} />
 }
 
-/** « Brainet / Case à cocher » : case 18 px (contour 36 %, rayon 4), texte 12/18 secondaire. */
+/** « Yann / Case à cocher » : case 18 px (contour 36 %, rayon 4), texte 12/18 secondaire. */
 export function Check({ children, checked, onChange }: { children: ReactNode; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="auth-check">

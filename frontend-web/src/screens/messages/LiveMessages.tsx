@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
 import {
   fetchConversations, fetchMessages, isMe, mediaUrl, openConversation, searchUsers, sendMessage, toPerson, unblockUser, uploadFile,
-} from '../../lib/brainet'
+} from '../../lib/yann'
 import { toast } from '../../lib/store'
 import { ChatPane, Messenger, PaneScroll, type ChatMessage } from '../../features/messages/Messenger'
 import { Avatar } from '../../ui/Avatar'

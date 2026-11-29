@@ -1,6 +1,6 @@
 /** Membre connecté : profil réel depuis l'API (GET /api/me), gardé en cache. */
 import { useApi, invalidate } from './useApi'
-import { cachedMe, fetchMe, meToPerson, type Me } from './brainet'
+import { cachedMe, fetchMe, meToPerson, type Me } from './yann'
 import { authToken } from './api'
 import type { Person } from '../data/people'
 

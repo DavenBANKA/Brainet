@@ -5,16 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/ui/theme.dart';
-import 'package:brainet_app/features/auth.dart';
-import 'package:brainet_app/features/compose.dart';
-import 'package:brainet_app/features/profile.dart';
-import 'package:brainet_app/features/settings.dart';
-import 'package:brainet_app/features/invitations.dart';
-import 'package:brainet_app/features/hashtags.dart';
-import 'package:brainet_app/features/security.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/ui/theme.dart';
+import 'package:yann_app/features/auth.dart';
+import 'package:yann_app/features/compose.dart';
+import 'package:yann_app/features/profile.dart';
+import 'package:yann_app/features/settings.dart';
+import 'package:yann_app/features/invitations.dart';
+import 'package:yann_app/features/hashtags.dart';
+import 'package:yann_app/features/security.dart';
 import 'widget_test.dart' show MemoryTokens;
 
 void main() {
@@ -47,7 +47,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final session =
           Session(
-              BrainetApi(
+              YannApi(
                 client: MockClient((req) async {
                   final data = req.url.path.startsWith('/api/social/profile/')
                       ? member
@@ -95,7 +95,7 @@ void main() {
           SessionScope(
             session: session,
             child: MaterialApp(
-              theme: brainetTheme(Brightness.dark),
+              theme: yannTheme(Brightness.dark),
               home: RepaintBoundary(
                 key: const ValueKey('screen'),
                 child: entry.value,
@@ -131,7 +131,7 @@ void main() {
   test(
     'draft edits are serialized and publishing removes only the current draft',
     () async {
-      final session = Session(BrainetApi(), tokenStore: MemoryTokens())
+      final session = Session(YannApi(), tokenStore: MemoryTokens())
         ..user = member;
       await Future.wait([
         session.updateCreation('one', {'content': 'a'}),

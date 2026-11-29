@@ -136,5 +136,5 @@ export function startRealtime(opts: { path?: string } = {}) {
     }
   })
   window.addEventListener('online', () => { if (!controller) connect() })
-  window.addEventListener('brainet:auth', () => { stop(); retry = 1000; connect() })
+  window.addEventListener('yann:auth', () => { stop(); retry = 1000; connect() })
 }

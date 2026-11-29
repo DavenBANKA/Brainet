@@ -251,7 +251,7 @@ class _FeedLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = BrainetColors.of(context).surfaceSecondaire;
+    final color = YannColors.of(context).surfaceSecondaire;
     return Semantics(
       label: 'Chargement du fil',
       child: ListView(
@@ -311,21 +311,21 @@ class _FeedNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = BrainetColors.of(context);
+    final colors = YannColors.of(context);
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BrainetIcon(
-            failed ? _wifiOff : BrainetIcons.personnes,
+          YannIcon(
+            failed ? _wifiOff : YannIcons.personnes,
             taille: 36,
             couleur: colors.texteSecondaire,
           ),
           const SizedBox(height: 16),
           _line(
             failed ? "Le fil n'a pas pu être chargé" : 'Votre fil prend vie ici',
-            BrainetText.semi15.copyWith(fontSize: 20, height: 1.45, color: colors.texte),
+            YannText.semi15.copyWith(fontSize: 20, height: 1.45, color: colors.texte),
             minHeight: 29,
           ),
           const SizedBox(height: 16),
@@ -335,18 +335,18 @@ class _FeedNotice extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: colors.surfaceSecondaire,
-                  borderRadius: BorderRadius.circular(BrainetSize.rayonChamp),
+                  borderRadius: BorderRadius.circular(YannSize.rayonChamp),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   child: Row(
                     children: [
-                      BrainetIcon(BrainetIcons.info, taille: 18, couleur: colors.texteSecondaire),
+                      YannIcon(YannIcons.info, taille: 18, couleur: colors.texteSecondaire),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Vérifiez votre connexion et réessayez.',
-                          style: BrainetText.regular13.copyWith(color: colors.texteSecondaire),
+                          style: YannText.regular13.copyWith(color: colors.texteSecondaire),
                         ),
                       ),
                     ],
@@ -357,13 +357,13 @@ class _FeedNotice extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              height: BrainetSize.bouton,
+              height: YannSize.bouton,
               child: FilledButton(onPressed: retry, child: const Text('Réessayer')),
             ),
           ] else
             _line(
               'Suivez des personnes qui vous inspirent pour découvrir leurs publications.',
-              BrainetText.regular13.copyWith(fontSize: 14, height: 20 / 14, color: colors.texteSecondaire),
+              YannText.regular13.copyWith(fontSize: 14, height: 20 / 14, color: colors.texteSecondaire),
               minHeight: 40,
             ),
         ],
@@ -378,7 +378,7 @@ class _FeedNotice extends StatelessWidget {
       );
 }
 
-const _wifiOff = BrainetIconData([
+const _wifiOff = YannIconData([
   'M12 20h.01M2 8.82a15.9 15.9 0 0 1 4.2-2.64M22 8.82a15.9 15.9 0 0 0-11-3.8',
   'M5 12.86a11 11 0 0 1 4.14-2.13M19 12.86a11 11 0 0 0-4.75-2.5M8.5 16.43a5.5 5.5 0 0 1 7 0M2 2l20 20',
 ]);
@@ -540,7 +540,7 @@ class _PostCardState extends State<PostCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      name.isEmpty ? 'Membre Brainet' : name,
+                      name.isEmpty ? 'Membre Yann' : name,
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
@@ -670,12 +670,12 @@ String relativeTime(dynamic value) {
 Future<void> sharePost(BuildContext context, Map<String, dynamic> post) async {
   final base = const String.fromEnvironment(
     'PUBLIC_WEB_URL',
-    defaultValue: 'https://www.lebrainet.com',
+    defaultValue: 'https://yann.horyzonshq.tech',
   );
   await SharePlus.instance.share(
     ShareParams(
       text:
-          '${post['content'] ?? 'Publication Brainet'}\n$base/post/${post['id']}',
+          '${post['content'] ?? 'Publication Yann'}\n$base/post/${post['id']}',
     ),
   );
 }

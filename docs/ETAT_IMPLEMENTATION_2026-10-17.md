@@ -1,4 +1,4 @@
-# État d’implémentation de Brainet — 17 octobre 2026
+# État d’implémentation de Yann — 17 octobre 2026
 
 Analyse du dépôt au commit `e378481`, avant réception du fichier Figma.
 « Présent » signifie que des routes et du code existent ; cela ne certifie pas leur fonctionnement en production. Aucune base distante ni aucun déploiement n’a été modifié.
@@ -80,4 +80,4 @@ Référence : [documentation officielle MCP de Codex](https://learn.chatgpt.com/
 4. Implémenter les composants et les parcours, puis les connecter progressivement à l’API.
 5. Valider visuellement et tester les parcours complets avec les services configurés.
 
-Références produit existantes : `docs/MAQUETTES_MOBILE.md` et `docs/BRAINET_ADMIN_TABLET_INVENTAIRE_FIGMA.md`.
+Références produit existantes : `docs/MAQUETTES_MOBILE.md` et `docs/YANN_ADMIN_TABLET_INVENTAIRE_FIGMA.md`.

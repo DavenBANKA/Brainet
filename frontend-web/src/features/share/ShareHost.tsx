@@ -28,8 +28,8 @@ export function ShareHost() {
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     const on = (e: Event) => { setCopied(false); setReq((e as CustomEvent<ShareRequest>).detail) }
-    window.addEventListener('brainet:share', on)
-    return () => window.removeEventListener('brainet:share', on)
+    window.addEventListener('yann:share', on)
+    return () => window.removeEventListener('yann:share', on)
   }, [])
   useEffect(() => {
     if (!req) return
@@ -39,7 +39,7 @@ export function ShareHost() {
   }, [req])
   if (!req) return null
   const url = req.url
-  const text = req.text || req.title || 'Sur Brainet'
+  const text = req.text || req.title || 'Sur Yann'
   const e = encodeURIComponent
   const targets: Target[] = [
     { key: 'whatsapp', label: 'WhatsApp', icon: ICONS.whatsapp, href: (u, t) => `https://wa.me/?text=${e(`${t} ${u}`)}` },
@@ -53,7 +53,7 @@ export function ShareHost() {
     { key: 'sms', label: 'SMS', icon: <MessageSquareText size={22} />, href: (u, t) => `sms:?&body=${e(`${t} ${u}`)}` },
   ]
   if (typeof navigator.share === 'function') {
-    targets.push({ key: 'more', label: 'Plus…', icon: <Share2 size={22} />, run: () => void navigator.share({ title: req.title || 'Brainet', text, url }).catch(() => undefined) })
+    targets.push({ key: 'more', label: 'Plus…', icon: <Share2 size={22} />, run: () => void navigator.share({ title: req.title || 'Yann', text, url }).catch(() => undefined) })
   }
   const copy = () => { void copyText(url, 'Lien copié'); setCopied(true) }
   return (

@@ -110,5 +110,5 @@
 .card__stats { margin: 10px 0 0; color: var(--text-3); font-size: 12px; }
 .stage__side video { width: 100%; height: 100%; object-fit: cover; }
 
-/* Badge Brainet à côté d’un nom */
+/* Badge Yann à côté d’un nom */
 .vmark { display: inline-flex; flex: none; align-items: center; margin-left: 5px; vertical-align: -2px; color: currentColor; line-height: 0; }

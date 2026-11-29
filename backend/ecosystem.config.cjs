@@ -24,7 +24,7 @@ module.exports = {
   apps: [
     {
       // Serveur API principal
-      name: 'Brainet-api',
+      name: 'Yann-api',
       script: './src/server.js',
       instances: 1,
       exec_mode: 'fork',
@@ -48,7 +48,7 @@ module.exports = {
     },
     {
       // Maintenance membre : suppressions programmées, badges expirés (toutes les heures)
-      name: 'Brainet-maintenance',
+      name: 'Yann-maintenance',
       script: './workers/memberMaintenanceWorker.js',
       instances: 1,
       exec_mode: 'fork',

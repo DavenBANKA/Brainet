@@ -12,7 +12,7 @@ class SymboleCombine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
         dimension: taille,
-        child: CustomPaint(painter: _Symbole(BrainetColors.of(context).texte)),
+        child: CustomPaint(painter: _Symbole(YannColors.of(context).texte)),
       );
 }
 
@@ -50,7 +50,7 @@ class EnTeteCombine extends StatelessWidget {
   final VoidCallback? onFermer, onAction;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget zone(Widget? enfant, String libelle, VoidCallback? onTap) => Semantics(
           button: onTap != null,
           label: libelle,
@@ -64,19 +64,19 @@ class EnTeteCombine extends StatelessWidget {
       child: Row(children: [
         zone(
           gauche != null
-              ? Center(child: Text(gauche!, style: (tailleGauche == 12 ? BrainetText.regular12 : BrainetText.regular13).copyWith(color: c.texte)))
+              ? Center(child: Text(gauche!, style: (tailleGauche == 12 ? YannText.regular12 : YannText.regular13).copyWith(color: c.texte)))
               : Padding(
             padding: EdgeInsets.only(left: decalage),
-            child: Align(alignment: Alignment.centerLeft, child: BrainetIcon(retour ? BrainetIcons.retour : BrainetIcons.fermer, taille: 22, couleur: c.texte)),
+            child: Align(alignment: Alignment.centerLeft, child: YannIcon(retour ? YannIcons.retour : YannIcons.fermer, taille: 22, couleur: c.texte)),
           ),
           gauche ?? (retour ? 'Retour' : 'Fermer'),
           onFermer ?? () => Navigator.maybePop(context),
         ),
         const SizedBox(width: 4),
-        Expanded(child: Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, maxLines: 1, style: BrainetText.semi15.copyWith(color: c.texte)))),
+        Expanded(child: Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, maxLines: 1, style: YannText.semi15.copyWith(color: c.texte)))),
         const SizedBox(width: 4),
         zone(
-          action == null ? null : Opacity(opacity: actionActive ? 1 : 0.35, child: Center(child: Text(action!, style: BrainetText.semi13.copyWith(color: actionGrisee ? c.texteSecondaire : c.texte)))),
+          action == null ? null : Opacity(opacity: actionActive ? 1 : 0.35, child: Center(child: Text(action!, style: YannText.semi13.copyWith(color: actionGrisee ? c.texteSecondaire : c.texte)))),
           action ?? '',
           actionActive ? onAction : null,
         ),
@@ -93,7 +93,7 @@ class BoutonCombine extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       enabled: actif,
@@ -112,7 +112,7 @@ class BoutonCombine extends StatelessWidget {
               border: Border.all(color: principal ? c.actionFond : c.bordure),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(libelle, style: BrainetText.semi15.copyWith(color: principal ? c.actionTexte : c.texte)),
+            child: Text(libelle, style: YannText.semi15.copyWith(color: principal ? c.actionTexte : c.texte)),
           ),
         ),
       ),
@@ -126,7 +126,7 @@ class PiedCombine extends StatelessWidget {
   final List<Widget> actions;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -160,8 +160,8 @@ class CartePartieIntro extends StatelessWidget {
   final PartieVue partie;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final t = BrainetText.regular13h189.copyWith(color: c.texte);
+    final c = YannColors.of(context);
+    final t = YannText.regular13h189.copyWith(color: c.texte);
     return Container(
       height: 79,
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
@@ -171,7 +171,7 @@ class CartePartieIntro extends StatelessWidget {
         SizedBox(
           width: 20,
           child: Column(children: [
-            SizedBox(height: 15, child: Text('$numero', style: BrainetText.regular12.copyWith(color: c.texte))),
+            SizedBox(height: 15, child: Text('$numero', style: YannText.regular12.copyWith(color: c.texte))),
             const SizedBox(height: 4),
             Container(width: 1, height: 44, color: c.bordure),
           ]),
@@ -205,14 +205,14 @@ class _IntroCombineScreenState extends State<IntroCombineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final texte = BrainetText.regular13h189.copyWith(color: c.texte);
-    final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final texte = YannText.regular13h189.copyWith(color: c.texte);
+    final secondaire = YannText.regular13h189.copyWith(color: c.texteSecondaire);
     final corps = exemple
         ? ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: [
-            Text('Au fil des ruelles', style: BrainetText.titre26.copyWith(color: c.texte)),
+            Text('Au fil des ruelles', style: YannText.titre26.copyWith(color: c.texte)),
             const SizedBox(height: 8),
-            Text('Un exemple de Combiné consultable, sans publication. Trois parties : photo, texte, vidéo.', style: BrainetText.menu14.copyWith(color: c.texte)),
+            Text('Un exemple de Combiné consultable, sans publication. Trois parties : photo, texte, vidéo.', style: YannText.menu14.copyWith(color: c.texte)),
             const SizedBox(height: 8),
             _MiniCombine(widget.parties),
             const SizedBox(height: 8),
@@ -221,10 +221,10 @@ class _IntroCombineScreenState extends State<IntroCombineScreen> {
         : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
             const Align(alignment: Alignment.centerLeft, child: SymboleCombine()),
             const SizedBox(height: 12),
-            Text('Créez votre premier Combiné', style: BrainetText.titre26.copyWith(color: c.texte)),
+            Text('Créez votre premier Combiné', style: YannText.titre26.copyWith(color: c.texte)),
             const SizedBox(height: 12),
             Text('Rassemblez plusieurs Posts et Mémos dans une seule publication pour raconter, expliquer ou partager une idée en profondeur.',
-                style: BrainetText.menu14.copyWith(color: c.texte)),
+                style: YannText.menu14.copyWith(color: c.texte)),
             const SizedBox(height: 12),
             for (final (i, p) in widget.parties.indexed) ...[if (i > 0) const SizedBox(height: 8), CartePartieIntro(i + 1, p)],
             const SizedBox(height: 12),
@@ -261,8 +261,8 @@ class _MiniCombine extends StatelessWidget {
   final List<PartieVue> parties;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final texte = BrainetText.regular13h189.copyWith(color: c.texte);
+    final c = YannColors.of(context);
+    final texte = YannText.regular13h189.copyWith(color: c.texte);
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
@@ -276,9 +276,9 @@ class _MiniCombine extends StatelessWidget {
               SizedBox(
                 height: 19,
                 child: Row(children: [
-                  Expanded(child: Text('Partie ${i + 1} · ${p.type}', style: BrainetText.semi13h189.copyWith(color: c.texte))),
+                  Expanded(child: Text('Partie ${i + 1} · ${p.type}', style: YannText.semi13h189.copyWith(color: c.texte))),
                   const SizedBox(width: 8),
-                  Text(p.nature, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
+                  Text(p.nature, style: YannText.regular11.copyWith(color: c.texteSecondaire)),
                 ]),
               ),
               const SizedBox(height: 8),
@@ -302,8 +302,8 @@ class ChoixPartieScreen extends StatelessWidget {
   final VoidCallback? onPost, onMemo, onFermer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    Widget choix(BrainetIconData icone, String titre, String texte, String precision, VoidCallback? onTap) => Semantics(
+    final c = YannColors.of(context);
+    Widget choix(YannIconData icone, String titre, String texte, String precision, VoidCallback? onTap) => Semantics(
           button: true,
           label: '$titre. $texte',
           excludeSemantics: true,
@@ -316,13 +316,13 @@ class ChoixPartieScreen extends StatelessWidget {
               decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
               foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                BrainetIcon(icone, taille: 32, couleur: c.texte),
+                YannIcon(icone, taille: 32, couleur: c.texte),
                 const SizedBox(height: 16),
-                Text(titre, style: BrainetText.titre26.copyWith(color: c.texte)),
+                Text(titre, style: YannText.titre26.copyWith(color: c.texte)),
                 const SizedBox(height: 16),
-                Text(texte, style: BrainetText.texte15h218.copyWith(color: c.texte)),
+                Text(texte, style: YannText.texte15h218.copyWith(color: c.texte)),
                 const SizedBox(height: 16),
-                Text(precision, style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+                Text(precision, style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
               ]),
             ),
           ),
@@ -334,13 +334,13 @@ class ChoixPartieScreen extends StatelessWidget {
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
             const Align(alignment: Alignment.centerLeft, child: SymboleCombine()),
             const SizedBox(height: 12),
-            Text(nombre <= 1 ? '$nombre partie ajoutée' : '$nombre parties ajoutées', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+            Text(nombre <= 1 ? '$nombre partie ajoutée' : '$nombre parties ajoutées', style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
             const SizedBox(height: 12),
-            Text(nombre == 0 ? 'Commencez par un Post ou un Mémo.' : 'Ajoutez une nouvelle partie à votre Combiné.', style: BrainetText.titre26.copyWith(color: c.texte)),
+            Text(nombre == 0 ? 'Commencez par un Post ou un Mémo.' : 'Ajoutez une nouvelle partie à votre Combiné.', style: YannText.titre26.copyWith(color: c.texte)),
             const SizedBox(height: 12),
-            choix(BrainetIcons.image, 'Post', 'Ajoutez une photo, une vidéo ou plusieurs médias avec une légende.', 'Photo · Vidéo · Carrousel', onPost),
+            choix(YannIcons.image, 'Post', 'Ajoutez une photo, une vidéo ou plusieurs médias avec une légende.', 'Photo · Vidéo · Carrousel', onPost),
             const SizedBox(height: 16),
-            choix(BrainetIcons.lignesTexte, 'Mémo', 'Développez une idée avec du texte, des mentions et des hashtags.', 'Texte court ou long · Titre facultatif', onMemo),
+            choix(YannIcons.lignesTexte, 'Mémo', 'Développez une idée avec du texte, des mentions et des hashtags.', 'Texte court ou long · Titre facultatif', onMemo),
           ]),
         ),
       ]),
@@ -350,7 +350,7 @@ class ChoixPartieScreen extends StatelessWidget {
 
 /// Carte d'une partie ajoutée : numéro centré, miniature 48 × 60, trois lignes, menu.
 class CartePartie extends StatelessWidget {
-  const CartePartie(this.numero, this.partie, {super.key, this.hauteur = 84, this.icone = BrainetIcons.options, this.deplacement = false, this.menu = true, this.onMenu});
+  const CartePartie(this.numero, this.partie, {super.key, this.hauteur = 84, this.icone = YannIcons.options, this.deplacement = false, this.menu = true, this.onMenu});
   /// Bouton de menu (absent dans le panneau de retrait).
   final bool menu;
   /// Carte en cours de déplacement : sans marges latérales, éléments alignés en haut.
@@ -360,11 +360,11 @@ class CartePartie extends StatelessWidget {
   /// Hauteur fixe (84) ou selon le texte (null).
   final double? hauteur;
   /// Menu (options) ou poignée de réorganisation.
-  final BrainetIconData icone;
+  final YannIconData icone;
   final VoidCallback? onMenu;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     if (deplacement) {
       return Container(
         height: 84,
@@ -375,7 +375,7 @@ class CartePartie extends StatelessWidget {
           SizedBox(
             width: 20,
             child: Column(children: [
-              SizedBox(height: 15, child: Text('$numero', style: BrainetText.regular12.copyWith(color: c.texte))),
+              SizedBox(height: 15, child: Text('$numero', style: YannText.regular12.copyWith(color: c.texte))),
               const SizedBox(height: 4),
               Container(width: 1, height: 44, color: c.bordure),
             ]),
@@ -394,12 +394,12 @@ class CartePartie extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text('${partie.entete ?? 'Partie $numero · ${partie.type}'}\n${partie.titre}\n${partie.nature}${partie.duree == null ? '' : ' · ${partie.duree}'}',
-                    maxLines: 3, style: BrainetText.regular13h189.copyWith(color: c.texte)),
+                    maxLines: 3, style: YannText.regular13h189.copyWith(color: c.texte)),
               ),
             ),
           ),
           const SizedBox(width: 12),
-          SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(icone, taille: 20, couleur: c.texte))),
+          SizedBox.square(dimension: 44, child: Center(child: YannIcon(icone, taille: 20, couleur: c.texte))),
         ]),
       );
     }
@@ -413,8 +413,8 @@ class CartePartie extends StatelessWidget {
           width: 20,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             menu
-                ? SizedBox(height: 15, child: Text('$numero', style: BrainetText.regular12.copyWith(color: c.texte)))
-                : SizedBox(height: 16, child: Text('$numero', style: BrainetText.medium13.copyWith(color: c.texte))),
+                ? SizedBox(height: 15, child: Text('$numero', style: YannText.regular12.copyWith(color: c.texte)))
+                : SizedBox(height: 16, child: Text('$numero', style: YannText.medium13.copyWith(color: c.texte))),
             const SizedBox(height: 4),
             Container(width: 1, height: 44, color: c.bordure),
           ]),
@@ -426,17 +426,17 @@ class CartePartie extends StatelessWidget {
         ],
         Expanded(
           child: Text('${partie.entete ?? 'Partie $numero · ${partie.type}'}\n${partie.titre}\n${partie.nature}${partie.duree == null ? '' : ' · ${partie.duree}'}',
-              maxLines: hauteur == null ? null : 3, overflow: hauteur == null ? null : TextOverflow.ellipsis, style: BrainetText.regular13h189.copyWith(color: c.texte)),
+              maxLines: hauteur == null ? null : 3, overflow: hauteur == null ? null : TextOverflow.ellipsis, style: YannText.regular13h189.copyWith(color: c.texte)),
         ),
         if (menu) const SizedBox(width: 12),
         if (menu) Semantics(
           button: true,
-          label: icone == BrainetIcons.options ? 'Options de la partie $numero' : 'Réorganiser la partie $numero',
+          label: icone == YannIcons.options ? 'Options de la partie $numero' : 'Réorganiser la partie $numero',
           excludeSemantics: true,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onMenu,
-            child: SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(icone, taille: 20, couleur: c.texte))),
+            child: SizedBox.square(dimension: 44, child: Center(child: YannIcon(icone, taille: 20, couleur: c.texte))),
           ),
         ),
       ]),
@@ -455,11 +455,11 @@ class PartieAjouteeScreen extends StatelessWidget {
   final VoidCallback? onAutre, onOrganiser, onPlusTard, onReessayer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final corps = <Widget>[
-      Align(alignment: Alignment.centerLeft, child: BrainetIcon(BrainetIcons.cercleCoche, taille: 40, couleur: c.texte)),
-      Text('Partie ajoutée à votre Combiné', style: BrainetText.titre26.copyWith(color: c.texte)),
-      Text('Chaque partie rejoint la même publication.', style: BrainetText.texte15h218.copyWith(color: c.texteSecondaire)),
+      Align(alignment: Alignment.centerLeft, child: YannIcon(YannIcons.cercleCoche, taille: 40, couleur: c.texte)),
+      Text('Partie ajoutée à votre Combiné', style: YannText.titre26.copyWith(color: c.texte)),
+      Text('Chaque partie rejoint la même publication.', style: YannText.texte15h218.copyWith(color: c.texteSecondaire)),
       CartePartie(numero, partie),
       switch (etat) {
         EtatAjout.enregistree => Container(
@@ -467,12 +467,12 @@ class PartieAjouteeScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
             child: Row(children: [
-              BrainetIcon(BrainetIcons.coche, taille: 16, couleur: c.texte),
+              YannIcon(YannIcons.coche, taille: 16, couleur: c.texte),
               const SizedBox(width: 8),
-              Expanded(child: Text('Partie enregistrée · Brouillon enregistré', style: BrainetText.regular13h189.copyWith(color: c.texte))),
+              Expanded(child: Text('Partie enregistrée · Brouillon enregistré', style: YannText.regular13h189.copyWith(color: c.texte))),
             ]),
           ),
-        EtatAjout.sauvegarde => const AvisPartie('Sauvegarde en cours… Votre brouillon sera mis à jour dès que la connexion sera rétablie.', erreur: true, icone: BrainetIcons.info),
+        EtatAjout.sauvegarde => const AvisPartie('Sauvegarde en cours… Votre brouillon sera mis à jour dès que la connexion sera rétablie.', erreur: true, icone: YannIcons.info),
         EtatAjout.echec => const AvisPartie('Impossible d’ajouter la partie pour le moment. Vérifiez votre connexion et réessayez.', erreur: true),
       },
     ];

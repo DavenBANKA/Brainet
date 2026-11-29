@@ -76,26 +76,26 @@ class _LieuxScreenState extends State<LieuxScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final info = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final info = YannText.regular13h189.copyWith(color: c.texteSecondaire);
     final actif = widget.clavier != null || focus.hasFocus;
-    final style = BrainetText.regular15.copyWith(color: c.texte);
+    final style = YannText.regular15.copyWith(color: c.texte);
     final q = requete.text.trim().toLowerCase();
     final trouves = etat == EtatLieux.resultats && widget.clavier == null && q.isNotEmpty
         ? widget.lieux.where((l) => l.nom.toLowerCase().contains(q) || l.ville.toLowerCase().contains(q)).toList()
         : widget.lieux;
     Widget lieu(LieuVue l, {bool coche = false, String? prefixe}) => LigneOption(
-          icone: BrainetIcons.repere,
+          icone: YannIcons.repere,
           libelle: '${prefixe ?? ''}${l.nom}',
           precision: coche ? '${l.ville} · Lieu public' : l.ville,
-          fin: coche ? BrainetIcon(BrainetIcons.coche, taille: 20, couleur: c.texte) : null,
+          fin: coche ? YannIcon(YannIcons.coche, taille: 20, couleur: c.texte) : null,
           onTap: () => _choisir(l),
         );
     final recent = widget.lieux.isEmpty ? null : lieu(widget.lieux.first, prefixe: 'Récents · ');
     final sans = ActionCreation('Continuer sans localisation', onTap: () => _confirmer(null));
     final corps = <Widget>[
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Rechercher un lieu', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+        Text('Rechercher un lieu', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
         const SizedBox(height: 8),
         Container(
           constraints: const BoxConstraints(minHeight: 52),
@@ -118,7 +118,7 @@ class _LieuxScreenState extends State<LieuxScreen> {
         EtatLieux.recents => [Text('Lieux récents', style: info), for (final l in widget.lieux) lieu(l)],
         EtatLieux.resultats => [Text('Résultats', style: info), for (final l in trouves) lieu(l)],
         EtatLieux.autorisation => [
-            const LigneOption(icone: BrainetIcons.navigation, libelle: 'Afficher les lieux proches', precision: 'Votre autorisation sera demandée'),
+            const LigneOption(icone: YannIcons.navigation, libelle: 'Afficher les lieux proches', precision: 'Votre autorisation sera demandée'),
             ActionCreation('Autoriser la localisation', principale: true, onTap: () => setState(() => etat = EtatLieux.autorisee)),
             sans,
             ?recent,
@@ -147,7 +147,7 @@ class _LieuxScreenState extends State<LieuxScreen> {
             ActionCreation('Retirer la localisation', onTap: () => _confirmer(null)),
           ],
         EtatLieux.autorisee => [
-            const LigneOption(icone: BrainetIcons.navigation, libelle: 'Rechercher autour de moi', precision: 'Autorisation accordée · Aucun lieu ajouté'),
+            const LigneOption(icone: YannIcons.navigation, libelle: 'Rechercher autour de moi', precision: 'Autorisation accordée · Aucun lieu ajouté'),
             Text('Lieux récents', style: info),
             for (final l in widget.lieux) lieu(l),
           ],

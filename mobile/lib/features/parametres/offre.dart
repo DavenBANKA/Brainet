@@ -15,7 +15,7 @@ class OffreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     PageParametre page(List<Widget> corps) => PageParametre(titre: 'Choix de l’offre', corps: corps);
     List<Widget> valeur(String l, String v) => [texteParametre(context, l), texteParametre(context, v, secondaire: false)];
     // Détail commun : prix, devise, taxes, total, renouvellement, conditions.
@@ -27,7 +27,7 @@ class OffreScreen extends StatelessWidget {
               child: Container(
                 alignment: Alignment.centerLeft,
                 decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
-                child: Text('○ Mensuelle', style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte)),
+                child: Text('○ Mensuelle', style: YannText.regular14.copyWith(height: 20 / 14, color: c.texte)),
               ),
             )
           else
@@ -47,8 +47,8 @@ class OffreScreen extends StatelessWidget {
       case VueOffre.sansChoix:
         return PageParametre(titre: 'Choix de l’offre', hautCorps: 8, pied: piedBadge(context, 'Continuer', actif: false), corps: const [
           SectionParametres('Choisissez votre offre'),
-          LigneOfficielle(['Mensuelle', '[PRIX_MENSUEL_OFFICIEL]  [DEVISE]  · par mois'], fin: BrainetIcons.cercle),
-          LigneOfficielle(['Annuelle', '[PRIX_ANNUEL_OFFICIEL]  [DEVISE]  · par an'], fin: BrainetIcons.cercle),
+          LigneOfficielle(['Mensuelle', '[PRIX_MENSUEL_OFFICIEL]  [DEVISE]  · par mois'], fin: YannIcons.cercle),
+          LigneOfficielle(['Annuelle', '[PRIX_ANNUEL_OFFICIEL]  [DEVISE]  · par an'], fin: YannIcons.cercle),
           LigneOfficielle(['Taxes applicables', '[TAXES_APPLICABLES]']),
           LigneOfficielle(['Total de l’offre', '[PRIX_MENSUEL_OFFICIEL]']),
           LigneParametre('Renouvellement', precision: '[RENOUVELLEMENT_OFFICIEL]'),

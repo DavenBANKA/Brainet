@@ -204,12 +204,12 @@ class _ReelsEnDirectState extends State<ReelsEnDirect> {
     final reels = _reels;
     Widget lecteur;
     if (_erreur) {
-      lecteur = EtatReel(icone: BrainetIcons.alerte, titre: 'Les Reels n’ont pas pu être chargés', texte: 'Vérifiez votre connexion puis réessayez.', principal: 'Réessayer', onPrincipal: _charger);
+      lecteur = EtatReel(icone: YannIcons.alerte, titre: 'Les Reels n’ont pas pu être chargés', texte: 'Vérifiez votre connexion puis réessayez.', principal: 'Réessayer', onPrincipal: _charger);
     } else if (reels == null) {
       lecteur = const Center(child: SizedBox.square(dimension: 32, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)));
     } else if (reels.isEmpty) {
       lecteur = EtatReel(
-        icone: BrainetIcons.video,
+        icone: YannIcons.video,
         titre: _flux == 1 ? 'Aucun Reel de vos abonnements' : 'Aucun Reel pour le moment',
         texte: 'Créez une vidéo courte pour la partager ici.',
         principal: 'Créer un Reel',

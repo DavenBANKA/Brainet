@@ -7,7 +7,7 @@ import { AuthShell } from '../components/AuthShell'
 import { Check, Field, PasswordField, PrimaryButton, SecondaryButton, TextButton } from '../components/Form'
 import { api, ApiError, clearSession, persistSession } from '../lib/api'
 import { useMe } from '../lib/session'
-import { fetchMe, savePersonal, updateProfile } from '../lib/brainet'
+import { fetchMe, savePersonal, updateProfile } from '../lib/yann'
 import { TurnstileBox } from '../components/Turnstile'
 import { turnstileHeader } from '../lib/turnstile'
 import { logoOfficiel } from '../lib/brandAssets'
@@ -57,8 +57,8 @@ export function LaunchPage() {
   }, [navigate])
 
   return (
-    <main className="launch" aria-busy="true" aria-label="Chargement de Brainet">
-      <img className="launch__logo bn-logo-static" src={logoOfficiel} alt="Brainet" />
+    <main className="launch" aria-busy="true" aria-label="Chargement de Yann">
+      <img className="launch__logo bn-logo-static" src={logoOfficiel} alt="Yann" />
       <span className="sr-only">Vérification de la connexion</span>
     </main>
   )
@@ -106,7 +106,7 @@ export function LoginPage() {
   }
   return (
     <AuthShell narrow tight>
-      <Title subtitle="Connectez-vous pour continuer sur Brainet.">Heureux de vous retrouver</Title>
+      <Title subtitle="Connectez-vous pour continuer sur Yann.">Heureux de vous retrouver</Title>
       <form onSubmit={submit}>
         <div className="auth-group auth-group--16">
           <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" required />
@@ -150,7 +150,7 @@ export function RegisterPage() {
   const criterion = (met: boolean, label: string) => <span className={met ? 'met' : undefined}><b>{met ? '✓' : ''}</b>{'  '}{label}</span>
   return (
     <AuthShell narrow tight>
-      <Title small subtitle="Quelques informations suffisent pour commencer.">Créez votre compte Brainet</Title>
+      <Title small subtitle="Quelques informations suffisent pour commencer.">Créez votre compte Yann</Title>
       <form onSubmit={submit}>
         <div className="auth-group auth-group--12">
           <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="vous@exemple.com" required />
@@ -268,7 +268,7 @@ export function UsernamePage() {
   const usernameHint = availability === 'checking' ? 'Vérification…' : availability === 'available' ? '✓ Ce pseudo est disponible.' : 'Vous pourrez le modifier plus tard dans les paramètres.'
   return (
     <AuthShell step={3}>
-      <Title subtitle="Choisissez un pseudo unique pour votre profil Brainet.">Comment vous retrouver ?</Title>
+      <Title subtitle="Choisissez un pseudo unique pour votre profil Yann.">Comment vous retrouver ?</Title>
       <form onSubmit={async (event) => {
         event.preventDefault(); if (!valid) return
         try { await updateProfile({ username }); await fetchMe(); navigate('/welcome-final') }
@@ -292,14 +292,14 @@ export function ReferralPage() {
   }
   return (
     <AuthShell>
-      <Title subtitle="Ajoutez le code de la personne qui vous a fait découvrir Brainet.">Vous avez été invité ?</Title>
+      <Title subtitle="Ajoutez le code de la personne qui vous a fait découvrir Yann.">Vous avez été invité ?</Title>
       <Field label="Code de parrainage" name="referral" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Saisissez votre code" />
       <div className="auth-group auth-group--10">
         <PrimaryButton onClick={validate} disabled={!code || status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Valider le code</PrimaryButton>
         <TextButton onClick={() => navigate('/verify-email')}>Passer pour le moment</TextButton>
       </div>
       {message && <Feedback tone={status === 'success' ? 'success' : 'error'}>{message}</Feedback>}
-      <div className="auth-rules"><p>Une fois votre adresse e-mail vérifiée et votre profil complété, votre parrain recevra une remise de 10 % sur le badge Brainet.</p><p>Une seule remise peut être utilisée par paiement. Les remises ne sont pas cumulables.</p></div>
+      <div className="auth-rules"><p>Une fois votre adresse e-mail vérifiée et votre profil complété, votre parrain recevra une remise de 10 % sur le badge Yann.</p><p>Une seule remise peut être utilisée par paiement. Les remises ne sont pas cumulables.</p></div>
     </AuthShell>
   )
 }
@@ -322,7 +322,7 @@ export function VerificationPage() {
       <div className="auth-group auth-group--12">
         {sent ? (
           <>
-            <PrimaryButton onClick={() => navigate('/home')}>Continuer vers Brainet</PrimaryButton>
+            <PrimaryButton onClick={() => navigate('/home')}>Continuer vers Yann</PrimaryButton>
             <SecondaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Renvoyer l’e-mail</SecondaryButton>
           </>
         ) : (
@@ -356,8 +356,8 @@ export function VerificationResultPage() {
   return (
     <AuthShell center>
       <StatusIcon tone={success ? 'success' : 'error'}>{success ? <CheckIcon /> : <CircleAlert />}</StatusIcon>
-      <Title subtitle={success ? 'Votre adresse est confirmée. Votre compte Brainet est prêt.' : status === 'expired' ? 'Ce lien a expiré. Demandez un nouvel e-mail pour continuer.' : 'Ce lien est invalide ou a déjà été utilisé.'}>{success ? 'Adresse vérifiée' : 'Impossible de vérifier ce lien'}</Title>
-      <Link className="auth-btn auth-btn--primary" to={success ? '/home' : '/verify-email'}>{success ? 'Continuer vers Brainet' : 'Demander un nouveau lien'}</Link>
+      <Title subtitle={success ? 'Votre adresse est confirmée. Votre compte Yann est prêt.' : status === 'expired' ? 'Ce lien a expiré. Demandez un nouvel e-mail pour continuer.' : 'Ce lien est invalide ou a déjà été utilisé.'}>{success ? 'Adresse vérifiée' : 'Impossible de vérifier ce lien'}</Title>
+      <Link className="auth-btn auth-btn--primary" to={success ? '/home' : '/verify-email'}>{success ? 'Continuer vers Yann' : 'Demander un nouveau lien'}</Link>
     </AuthShell>
   )
 }
@@ -368,7 +368,7 @@ export function WelcomeFinalPage() {
     <AuthShell step={4} back={false} center>
       <img className="auth-final-logo" src={logoOfficiel} alt="" width={72} height={54} />
       <div className="auth-preview auth-preview--center"><div className="auth-avatar">{initialsOf(me?.name)}</div><div><p className="auth-preview__name">{me?.name}</p><p className="auth-preview__handle">@{me?.username || ''}</p></div></div>
-      <Title subtitle="Votre profil est prêt. Place aux rencontres et aux découvertes.">{`Bienvenue sur Brainet${me?.firstName ? `, ${me.firstName}` : ''}`}</Title>
+      <Title subtitle="Votre profil est prêt. Place aux rencontres et aux découvertes.">{`Bienvenue sur Yann${me?.firstName ? `, ${me.firstName}` : ''}`}</Title>
       <div className="auth-group auth-group--10">
         <Link className="auth-btn auth-btn--primary" to="/referral">Continuer</Link>
         <TextButton onClick={() => navigate('/profile')}>Voir mon profil</TextButton>

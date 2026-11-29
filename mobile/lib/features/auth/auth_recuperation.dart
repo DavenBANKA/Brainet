@@ -78,7 +78,7 @@ class _RecuperationScreenState extends State<RecuperationScreen> with CompteAReb
     if (etat == EtatRecuperation.envoyee) {
       return AuthPage(
         contenu: const [
-          SymboleEtat(icone: BrainetIcons.courrier),
+          SymboleEtat(icone: YannIcons.courrier),
           Introduction(
             'Consultez votre boîte mail',
             description: 'Si un compte correspond à cette adresse, vous recevrez un lien pour réinitialiser votre mot de passe.',
@@ -86,7 +86,7 @@ class _RecuperationScreenState extends State<RecuperationScreen> with CompteAReb
           Aide('Pensez à vérifier vos courriers indésirables. Vous pourrez demander un nouveau lien dans 60 secondes.'),
         ],
         actions: [
-          BoutonBrainet('Ouvrir ma messagerie', onPressed: ouvrirMessagerie),
+          BoutonYann('Ouvrir ma messagerie', onPressed: ouvrirMessagerie),
           LienAction(libelleRenvoi, attenue: secondes > 0, onTap: secondes > 0 ? null : envoyer),
           LienAction('Retour à la connexion', onTap: connexion),
         ],
@@ -96,7 +96,7 @@ class _RecuperationScreenState extends State<RecuperationScreen> with CompteAReb
     return AuthPage(
       contenu: [
         const Introduction('Mot de passe oublié ?', description: 'Saisissez votre adresse e-mail pour recevoir un lien de récupération.'),
-        ChampBrainet(
+        ChampYann(
           libelle: 'Adresse e-mail',
           controller: champ,
           focusNode: focus,
@@ -111,10 +111,10 @@ class _RecuperationScreenState extends State<RecuperationScreen> with CompteAReb
           erreur: etat == EtatRecuperation.invalide ? 'Saisissez une adresse e-mail valide, par exemple nom@exemple.fr.' : null,
         ),
         if (envoi) const Aide('Envoi de la demande…'),
-        if (erreur != null) AlerteBrainet(erreur!, erreur: true),
+        if (erreur != null) AlerteYann(erreur!, erreur: true),
       ],
       actions: [
-        BoutonBrainet(
+        BoutonYann(
           'Envoyer le lien',
           actif: emailValide(champ.text) && etat != EtatRecuperation.invalide,
           onPressed: envoyer,
@@ -208,7 +208,7 @@ class _NouveauMotDePasseScreenState extends State<NouveauMotDePasseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     switch (etat) {
       case EtatNouveauMotDePasse.chargement:
         return AuthPage(contenu: const [SymboleEtat(progression: true)]);
@@ -217,20 +217,20 @@ class _NouveauMotDePasseScreenState extends State<NouveauMotDePasseScreen> {
           enTete: EnTete.identite,
           hautContenu: 130,
           contenu: const [
-            SymboleEtat(icone: BrainetIcons.coche),
+            SymboleEtat(icone: YannIcons.coche),
             Introduction('Mot de passe mis à jour', description: 'Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.'),
           ],
-          actions: [BoutonBrainet('Se connecter', onPressed: connexion)],
+          actions: [BoutonYann('Se connecter', onPressed: connexion)],
         );
       case EtatNouveauMotDePasse.indisponible:
         return AuthPage(
           hautContenu: 130,
           contenu: const [
-            SymboleEtat(icone: BrainetIcons.lienRompu),
+            SymboleEtat(icone: YannIcons.lienRompu),
             Introduction('Ce lien n’est plus disponible', description: 'Demandez un nouveau lien pour réinitialiser votre mot de passe.'),
           ],
           actions: [
-            BoutonBrainet('Demander un nouveau lien', onPressed: () => Navigator.of(context).pushReplacement(versEcran(const RecuperationScreen()))),
+            BoutonYann('Demander un nouveau lien', onPressed: () => Navigator.of(context).pushReplacement(versEcran(const RecuperationScreen()))),
             LienAction('Retour à la connexion', onTap: connexion),
           ],
         );
@@ -243,7 +243,7 @@ class _NouveauMotDePasseScreenState extends State<NouveauMotDePasseScreen> {
     final enCours = etat == EtatNouveauMotDePasse.enregistrement;
     Widget critere(bool ok, String texte) => Text(
           '${ok ? '✓' : '○'}  $texte',
-          style: BrainetText.regular13.copyWith(color: ok ? c.texte : c.texteSecondaire),
+          style: YannText.regular13.copyWith(color: ok ? c.texte : c.texteSecondaire),
         );
     return AuthPage(
       contenu: [
@@ -251,20 +251,20 @@ class _NouveauMotDePasseScreenState extends State<NouveauMotDePasseScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ChampBrainet(
+            ChampYann(
               libelle: 'Nouveau mot de passe',
               controller: mdp,
               focusNode: focusMdp,
               indication: 'Votre nouveau mot de passe',
               masque: masque1,
-              accessoire: masque1 ? BrainetIcons.oeil : BrainetIcons.oeilBarre,
+              accessoire: masque1 ? YannIcons.oeil : YannIcons.oeilBarre,
               onAccessoire: () => setState(() => masque1 = !masque1),
               autofill: const [AutofillHints.newPassword],
               onChanged: (_) => setState(() {}),
               erreur: montrerCriteres && !k.ok ? 'Votre mot de passe ne remplit pas encore tous les critères.' : null,
             ),
             const SizedBox(height: 12),
-            Text('Votre mot de passe doit contenir :', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+            Text('Votre mot de passe doit contenir :', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
             const SizedBox(height: 8),
             ...espaces(8, [
               critere(k.longueur, 'Au moins 8 caractères'),
@@ -274,21 +274,21 @@ class _NouveauMotDePasseScreenState extends State<NouveauMotDePasseScreen> {
             ]),
           ],
         ),
-        ChampBrainet(
+        ChampYann(
           libelle: 'Confirmer le mot de passe',
           controller: confirmation,
           indication: 'Confirmez votre mot de passe',
           masque: masque2,
-          accessoire: masque2 ? BrainetIcons.oeil : BrainetIcons.oeilBarre,
+          accessoire: masque2 ? YannIcons.oeil : YannIcons.oeilBarre,
           onAccessoire: () => setState(() => masque2 = !masque2),
           autofill: const [AutofillHints.newPassword],
           onChanged: (_) => setState(() {}),
           erreur: differents ? 'Les mots de passe ne correspondent pas.' : null,
         ),
-        if (erreur != null) AlerteBrainet(erreur!, erreur: true),
+        if (erreur != null) AlerteYann(erreur!, erreur: true),
       ],
       actions: [
-        BoutonBrainet(
+        BoutonYann(
           'Enregistrer le mot de passe',
           actif: k.ok && confirmation.text == mdp.text,
           onPressed: enregistrer,

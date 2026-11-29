@@ -7,7 +7,7 @@ import path from 'path';
  * Usage: node test-watermark.mjs [path/to/video.mp4]
  */
 
-console.log('🎥 Test du Watermarking Vidéo Brainet');
+console.log('🎥 Test du Watermarking Vidéo Yann');
 console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
 // Étape 1: Vérifier FFmpeg
@@ -74,7 +74,7 @@ fs.copyFileSync(videoPath, testVideoPath);
 console.log(`   ✅ Copie créée: ${testVideoPath}\n`);
 
 // Étape 5: Ajouter le watermark
-console.log('5️⃣ Ajout du watermark Brainet...');
+console.log('5️⃣ Ajout du watermark Yann...');
 console.log('   ⏳ Traitement en cours (cela peut prendre quelques secondes)...\n');
 
 const startTime = Date.now();

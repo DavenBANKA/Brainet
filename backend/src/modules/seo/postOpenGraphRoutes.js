@@ -11,7 +11,7 @@ function getSiteUrl(req) {
     if (host.includes('localhost') || host.includes('127.0.0.1')) {
         return `${req.protocol}://${host}`.replace(/\/$/, '');
     }
-    return 'https://www.lebrainet.com';
+    return 'https://yann.horyzonshq.tech';
 }
 
 function getApiPublicBase(req) {
@@ -22,7 +22,7 @@ function getApiPublicBase(req) {
     if (host.includes('localhost') || host.includes('127.0.0.1')) {
         return `${req.protocol}://${host}`.replace(/\/$/, '');
     }
-    return 'https://www.lebrainet.com';
+    return 'https://yann.horyzonshq.tech';
 }
 
 /**

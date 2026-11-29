@@ -15,7 +15,7 @@ class ResultatPaiementScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     PageParametre page(List<Widget> corps) => PageParametre(titre: 'Résultat du paiement', corps: corps);
     Widget t(String s, {bool principal = false}) => texteParametre(context, s, secondaire: !principal);
     const reference = LigneParametre('Référence', precision: '[RÉFÉRENCE_PAIEMENT]', recherche: true);
@@ -36,11 +36,11 @@ class ResultatPaiementScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                BrainetIcon(BrainetIcons.badgeCoche, taille: 24, couleur: c.texte),
+                YannIcon(YannIcons.badgeCoche, taille: 24, couleur: c.texte),
                 const SizedBox(height: 12),
-                Text('Votre badge Brainet est actif', style: BrainetText.titre22.copyWith(height: 26.4 / 22, color: c.texte)),
+                Text('Votre badge Yann est actif', style: YannText.titre22.copyWith(height: 26.4 / 22, color: c.texte)),
                 const SizedBox(height: 12),
-                Text('Le paiement a été confirmé.', style: BrainetText.regular13.copyWith(height: 18 / 13, color: c.texteSecondaire)),
+                Text('Le paiement a été confirmé.', style: YannText.regular13.copyWith(height: 18 / 13, color: c.texteSecondaire)),
               ]),
             ),
           ),
@@ -54,14 +54,14 @@ class ResultatPaiementScreen extends StatelessWidget {
         ]);
       case VueResultat.principaleSuite:
         return PageParametre(titre: 'Résultat du paiement', hautCorps: 8, page: '2 / 2', hauteurCorps: 152, pied: piedBadge(context, 'Gérer mon abonnement'), corps: const [
-          LigneParametre('Télécharger le justificatif', icone: BrainetIcons.telecharger),
+          LigneParametre('Télécharger le justificatif', icone: YannIcons.telecharger),
           LigneParametre('Voir mon profil'),
           LigneParametre('Gérer mon abonnement'),
         ]);
       case VueResultat.succes:
         return page([
-          titreParametre(context, 'Votre badge Brainet est actif'),
-          const LigneParametre('Camille Martin · @camille.martin', precision: 'Badge Brainet', recherche: true),
+          titreParametre(context, 'Votre badge Yann est actif'),
+          const LigneParametre('Camille Martin · @camille.martin', precision: 'Badge Yann', recherche: true),
           const LigneParametre('Offre mensuelle', recherche: true),
           t('Devise'),
           t('[DEVISE]', principal: true),
@@ -84,7 +84,7 @@ class ResultatPaiementScreen extends StatelessWidget {
             height: 152,
             padding: const EdgeInsets.fromLTRB(16, 32, 0, 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              BrainetIcon(BrainetIcons.horloge, taille: 24, couleur: c.texte),
+              YannIcon(YannIcons.horloge, taille: 24, couleur: c.texte),
               const SizedBox(height: 12),
               t('Paiement en cours de confirmation', principal: true),
               const SizedBox(height: 12),

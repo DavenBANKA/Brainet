@@ -1,4 +1,4 @@
-import type { FeedPost } from './brainet'
+import type { FeedPost } from './yann'
 
 export type CombinedPart = { kind: 'text' | 'image' | 'video'; text?: string; url?: string }
 export type CombinedExtra = { combined: true; title: string; parts: CombinedPart[] }

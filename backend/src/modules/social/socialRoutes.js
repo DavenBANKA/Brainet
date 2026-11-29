@@ -187,7 +187,7 @@ router.post('/posts/:id/like', async (req, res) => {
     }
 });
 
-// Annonces officielles de Brainet affichées dans le fil.
+// Annonces officielles de Yann affichées dans le fil.
 router.get('/official', optionalAuth, async (req, res) => {
     try { res.json(await liveAnnouncements(String(req.query.placement || 'feed'))); }
     catch { res.json([]); }
@@ -330,9 +330,9 @@ router.get('/profile/:id', async (req, res) => {
         } else {
             // Auto-detect
             profile = await socialService._fetchAuthorProfile(req.params.id, 'student');
-            if (profile.name === 'Utilisateur Brainet') {
+            if (profile.name === 'Utilisateur Yann') {
                 const orgProfile = await socialService._fetchAuthorProfile(req.params.id, 'organization');
-                if (orgProfile.name !== 'Utilisateur Brainet') {
+                if (orgProfile.name !== 'Utilisateur Yann') {
                     profile = orgProfile;
                     userType = 'organization';
                 } else {

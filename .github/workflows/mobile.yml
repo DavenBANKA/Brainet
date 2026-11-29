@@ -134,7 +134,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: APK de test
-        run: flutter build apk --debug --dart-define=BRAINET_API_URL=https://api.horyzonshq.tech
+        run: flutter build apk --debug --dart-define=API_BASE_URL=https://api.horyzonshq.tech
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:

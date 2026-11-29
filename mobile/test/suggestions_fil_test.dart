@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/fil/fil_screen.dart';
-import 'package:brainet_app/ui/theme.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/fil/fil_screen.dart';
+import 'package:yann_app/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +36,7 @@ void main() {
           'author': {'id': 'a$i', 'first_name': 'Auteur', 'last_name': '$i', 'username': 'auteur$i'},
         };
     await tester.pumpWidget(SessionScope(
-      session: Session(BrainetApi(client: MockClient((r) async {
+      session: Session(YannApi(client: MockClient((r) async {
         appels.add('${r.method} ${r.url.path}');
         switch (r.url.path) {
           case '/api/social/feed':
@@ -57,7 +57,7 @@ void main() {
         return _r({'ok': true});
       })), tokenStore: MemoryTokens())
         ..user = {'id': 'me', 'first_name': 'Camille'},
-      child: MaterialApp(theme: brainetTheme(Brightness.dark), home: const Scaffold(body: FilScreen())),
+      child: MaterialApp(theme: yannTheme(Brightness.dark), home: const Scaffold(body: FilScreen())),
     ));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Suggestions pour vous'), 400, scrollable: find.byType(Scrollable).first);

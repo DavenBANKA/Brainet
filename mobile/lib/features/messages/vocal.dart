@@ -16,7 +16,7 @@ class FormeOnde extends StatelessWidget {
   static double hauteurBarre(int i) => i == 0 ? 8 : (i.isOdd ? 21 - (i - 1) / 2 : 34 - (i - 2) / 2);
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return ExcludeSemantics(child: CustomPaint(size: Size(largeur, 36), painter: _Onde(lues, c.texte, c.texteSecondaire)));
   }
 }
@@ -53,8 +53,8 @@ class LecteurVocal extends StatelessWidget {
   final double? progression;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final st = BrainetText.regular11.copyWith(color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final st = YannText.regular11.copyWith(color: c.texteSecondaire);
     return Container(
       width: largeur,
       padding: const EdgeInsets.all(12),
@@ -64,13 +64,13 @@ class LecteurVocal extends StatelessWidget {
         SizedBox(
           height: 44,
           child: Row(children: [
-            BoutonIcone(enLecture ? BrainetIcons.pause : BrainetIcons.lecture, libelle: enLecture ? 'Mettre en pause' : 'Lire le message vocal', onTap: onLire),
+            BoutonIcone(enLecture ? YannIcons.pause : YannIcons.lecture, libelle: enLecture ? 'Mettre en pause' : 'Lire le message vocal', onTap: onLire),
             const SizedBox(width: 8),
             FormeOnde(largeur: largeur - 104, lues: progression == null ? 11 : (progression! * ((largeur - 104) / 6).floor()).round()),
             const Spacer(),
             GestureDetector(
               onTap: onVitesse,
-              child: Semantics(button: onVitesse != null, label: 'Vitesse $vitesse', child: Text(vitesse, style: BrainetText.apercu12.copyWith(height: 14.5 / 12, color: c.texte))),
+              child: Semantics(button: onVitesse != null, label: 'Vitesse $vitesse', child: Text(vitesse, style: YannText.apercu12.copyWith(height: 14.5 / 12, color: c.texte))),
             ),
           ]),
         ),
@@ -173,7 +173,7 @@ class BoutonDanger extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -181,9 +181,9 @@ class BoutonDanger extends StatelessWidget {
         child: Container(
           height: 48,
           decoration: BoxDecoration(color: c.fond, borderRadius: BorderRadius.circular(12)),
-          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: BrainetColors.dangerPlein)),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: YannColors.dangerPlein)),
           alignment: Alignment.center,
-          child: Text(libelle, style: BrainetText.semi15.copyWith(color: rougeMessages(context))),
+          child: Text(libelle, style: YannText.semi15.copyWith(color: rougeMessages(context))),
         ),
       ),
     );
@@ -196,17 +196,17 @@ class PanneauVocal extends StatelessWidget {
   final String titre;
 
   /// Icône de la commande principale ; null : pas de ligne d'onde.
-  final BrainetIconData? commande;
+  final YannIconData? commande;
   final String duree;
   final List<Widget> enfants;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: c.surfaceTertiaire, borderRadius: BorderRadius.circular(16)),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Semantics(header: true, child: Text(titre, style: BrainetText.regular13h189.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)], color: c.texte))),
+        Semantics(header: true, child: Text(titre, style: YannText.regular13h189.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)], color: c.texte))),
         if (commande != null) ...[
           const SizedBox(height: 16),
           SizedBox(
@@ -216,7 +216,7 @@ class PanneauVocal extends StatelessWidget {
               const SizedBox(width: 12),
               const FormeOnde(),
               const SizedBox(width: 12),
-              Expanded(child: Text(duree, style: BrainetText.titre16.copyWith(height: 23.2 / 16, color: c.texte))),
+              Expanded(child: Text(duree, style: YannText.titre16.copyWith(height: 23.2 / 16, color: c.texte))),
             ]),
           ),
         ],

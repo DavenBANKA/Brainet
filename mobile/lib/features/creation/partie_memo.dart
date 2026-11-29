@@ -16,7 +16,7 @@ class OutilsMemo extends StatelessWidget {
   final ValueChanged<String>? onOutil;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final outils = ['Gras', 'Italique', 'Citation', 'Liste', separateurLong ? 'Séparateur' : '—'];
     return Container(
       height: 44,
@@ -28,7 +28,7 @@ class OutilsMemo extends StatelessWidget {
             button: true,
             label: o == '—' ? 'Séparateur' : o,
             excludeSemantics: true,
-            child: GestureDetector(onTap: () => onOutil?.call(o), child: Text(o, style: BrainetText.semi12Auto.copyWith(color: c.texte))),
+            child: GestureDetector(onTap: () => onOutil?.call(o), child: Text(o, style: YannText.semi12Auto.copyWith(color: c.texte))),
           ),
       ]),
     );
@@ -42,16 +42,16 @@ class ApercuMemo extends StatelessWidget {
   final String titre, texte;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       color: c.fond,
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Partie $numero · Mémo', style: BrainetText.apercu12.copyWith(color: c.texteSecondaire)),
+        Text('Partie $numero · Mémo', style: YannText.apercu12.copyWith(color: c.texteSecondaire)),
         const SizedBox(height: 12),
-        SizedBox(height: 24, child: Text(titre, maxLines: 1, style: BrainetText.titre20h24.copyWith(color: c.texte))),
+        SizedBox(height: 24, child: Text(titre, maxLines: 1, style: YannText.titre20h24.copyWith(color: c.texte))),
         const SizedBox(height: 12),
-        Text(texte, style: BrainetText.texte15h218.copyWith(color: c.texte)),
+        Text(texte, style: YannText.texte15h218.copyWith(color: c.texte)),
       ]),
     );
   }
@@ -102,14 +102,14 @@ class _PartieMemoScreenState extends State<PartieMemoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final p = widget.premiere;
-    final compteur = BrainetText.apercu12.copyWith(color: c.texteSecondaire);
-    final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final compteur = YannText.apercu12.copyWith(color: c.texteSecondaire);
+    final secondaire = YannText.regular13h189.copyWith(color: c.texteSecondaire);
     final sociales = [
       OptionPartie('Mentions et hashtags', precision: '@ines.cree · #Porto', compacte: p),
-      OptionPartie('Localisation facultative', precision: 'Porto, Portugal', icone: BrainetIcons.repere, compacte: p),
-      OptionPartie('Assistance IA', precision: 'Confirmation avant insertion', icone: BrainetIcons.etincelles, compacte: p),
+      OptionPartie('Localisation facultative', precision: 'Porto, Portugal', icone: YannIcons.repere, compacte: p),
+      OptionPartie('Assistance IA', precision: 'Confirmation avant insertion', icone: YannIcons.etincelles, compacte: p),
     ];
     final corps = <Widget>[
       Text(
@@ -118,7 +118,7 @@ class _PartieMemoScreenState extends State<PartieMemoScreen> {
       ),
       ...switch (widget.avis) {
         AvisMemo.limite => [const AvisPartie('Limite de caractères atteinte. Raccourcissez le texte pour ajouter cette partie.', erreur: true)],
-        AvisMemo.enregistre => [const AvisPartie('Brouillon enregistré sur cet appareil.', icone: BrainetIcons.coche)],
+        AvisMemo.enregistre => [const AvisPartie('Brouillon enregistré sur cet appareil.', icone: YannIcons.coche)],
         AvisMemo.echec => [const AvisPartie('Le brouillon n’a pas pu être enregistré. Votre texte reste dans l’éditeur.', erreur: true)],
         AvisMemo.aucun => <Widget>[],
       },
@@ -150,7 +150,7 @@ class _PartieMemoScreenState extends State<PartieMemoScreen> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Container(width: 2, color: c.texteSecondaire),
             const SizedBox(width: 12),
-            Expanded(child: Text(widget.citation!, style: BrainetText.citation15.copyWith(fontStyle: FontStyle.italic, color: c.texte))),
+            Expanded(child: Text(widget.citation!, style: YannText.citation15.copyWith(fontStyle: FontStyle.italic, color: c.texte))),
           ]),
         ),
       if (p) ...sociales else Column(children: sociales),

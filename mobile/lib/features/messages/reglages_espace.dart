@@ -33,7 +33,7 @@ Future<bool> _confirmer(BuildContext context, String titre, String texte, String
 Future<String?> _choisir(BuildContext context, String titre, Map<String, String> options, String actuel) => _panneau<String>(
       context,
       (c) => PanneauLignes(titre: titre, lignes: [
-        for (final e in options.entries) LigneAction(e.value, e.key == actuel ? BrainetIcons.cercleCoche : BrainetIcons.cercle, onTap: () => Navigator.pop(c, e.key)),
+        for (final e in options.entries) LigneAction(e.value, e.key == actuel ? YannIcons.cercleCoche : YannIcons.cercle, onTap: () => Navigator.pop(c, e.key)),
       ]),
     );
 
@@ -226,11 +226,11 @@ class _ReglagesEspaceEnDirectState extends State<ReglagesEspaceEnDirect> {
     if (!_admin) {
       return EcranPieceJointe(titre: _titreEcran, sousTitre: nom, fermer: false, onRetour: () => Navigator.maybePop(context), enfants: [
         EncadreInfo(widget.communaute ? 'Vous n’avez pas l’autorisation de modifier les paramètres de cette communauté.' : 'Seuls les administrateurs peuvent modifier les paramètres de ce groupe.'),
-        LigneAction(widget.communaute ? 'Nom de la communauté' : 'Nom du groupe', BrainetIcons.cadenas, info: nom),
-        LigneAction('Votre rôle', BrainetIcons.profil, info: _roles[_role] ?? 'Membre'),
+        LigneAction(widget.communaute ? 'Nom de la communauté' : 'Nom du groupe', YannIcons.cadenas, info: nom),
+        LigneAction('Votre rôle', YannIcons.profil, info: _roles[_role] ?? 'Membre'),
         LigneAction(
           'Membres',
-          BrainetIcons.personnes,
+          YannIcons.personnes,
           info: '${g['membersCount'] ?? 0} membres',
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: MembresEspaceEnDirect(groupeId: widget.groupeId, nom: nom)))),
         ),
@@ -244,7 +244,7 @@ class _ReglagesEspaceEnDirectState extends State<ReglagesEspaceEnDirect> {
             final v = await _choisir(context, libelle, options, valeur);
             if (v != null && v != valeur) _change(() => f(v));
           },
-          child: AbsorbPointer(child: ChampLibelle(libelle: libelle, texte: options[valeur] ?? valeur, accessoire: BrainetIcons.chevronBas)),
+          child: AbsorbPointer(child: ChampLibelle(libelle: libelle, texte: options[valeur] ?? valeur, accessoire: YannIcons.chevronBas)),
         );
     return PopScope(
       canPop: !_modifie,
@@ -262,7 +262,7 @@ class _ReglagesEspaceEnDirectState extends State<ReglagesEspaceEnDirect> {
           if (g['archived'] == true) const EncadreInfo('Cet espace est archivé : la publication de nouveaux contenus est arrêtée.'),
           const TitreBloc('Identité'),
           if (image != null) PhotoArrondie(image, hauteur: 120),
-          LigneAction('Modifier l’image', BrainetIcons.appareilPhoto, onTap: () async {
+          LigneAction('Modifier l’image', YannIcons.appareilPhoto, onTap: () async {
             final i = await choisirImage();
             if (i != null) _change(() => _image = i);
           }),
@@ -285,13 +285,13 @@ class _ReglagesEspaceEnDirectState extends State<ReglagesEspaceEnDirect> {
             const TitreBloc('Modération'),
             LigneAction(
               'Approbation des publications',
-              _approbation ? BrainetIcons.cercleCoche : BrainetIcons.cercle,
+              _approbation ? YannIcons.cercleCoche : YannIcons.cercle,
               info: _approbation ? 'Activée' : 'Désactivée',
               onTap: () => _change(() => _approbation = !_approbation),
             ),
             LigneAction(
               'Demandes d’adhésion',
-              BrainetIcons.personneValidee,
+              YannIcons.personneValidee,
               info: _demandes == 0 ? 'Aucune demande' : '$_demandes demande${_demandes > 1 ? 's' : ''} en attente',
               onTap: () async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: DemandesEspaceEnDirect(groupeId: widget.groupeId, nom: nom))));
@@ -302,7 +302,7 @@ class _ReglagesEspaceEnDirectState extends State<ReglagesEspaceEnDirect> {
           const TitreBloc('Rôles'),
           LigneAction(
             'Membres',
-            BrainetIcons.personnes,
+            YannIcons.personnes,
             info: '${g['membersCount'] ?? 0} membres',
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: MembresEspaceEnDirect(groupeId: widget.groupeId, nom: nom)))),
           ),
@@ -312,9 +312,9 @@ class _ReglagesEspaceEnDirectState extends State<ReglagesEspaceEnDirect> {
           if (_regles.length < 30) BoutonContour('Ajouter une règle', onTap: _ajouterRegle),
           if (_responsable) ...[
             const TitreBloc('Zone dangereuse'),
-            LigneAction('Transférer la responsabilité', BrainetIcons.echanger, onTap: () => _danger('transferer')),
-            LigneAction(g['archived'] == true ? 'Désarchiver' : 'Archiver', BrainetIcons.archive, danger: g['archived'] != true, onTap: () => _danger('archiver')),
-            LigneAction(widget.communaute ? 'Supprimer la communauté' : 'Supprimer le groupe', BrainetIcons.poubelle, danger: true, onTap: () => _danger('supprimer')),
+            LigneAction('Transférer la responsabilité', YannIcons.echanger, onTap: () => _danger('transferer')),
+            LigneAction(g['archived'] == true ? 'Désarchiver' : 'Archiver', YannIcons.archive, danger: g['archived'] != true, onTap: () => _danger('archiver')),
+            LigneAction(widget.communaute ? 'Supprimer la communauté' : 'Supprimer le groupe', YannIcons.poubelle, danger: true, onTap: () => _danger('supprimer')),
           ],
         ],
       ),
@@ -390,10 +390,10 @@ class _MembresEspaceEnDirectState extends State<MembresEspaceEnDirect> {
     final action = await _panneau<String>(
       context,
       (c) => PanneauLignes(titre: p.nom, lignes: [
-        LigneAction('Voir le profil', BrainetIcons.profil, onTap: () => Navigator.pop(c, 'profil')),
+        LigneAction('Voir le profil', YannIcons.profil, onTap: () => Navigator.pop(c, 'profil')),
         if (_monRole == 'owner' && role != 'owner')
-          LigneAction(role == 'moderator' ? 'Retirer le rôle d’administrateur' : 'Nommer administrateur', BrainetIcons.bouclierSimple, onTap: () => Navigator.pop(c, 'role')),
-        if (monRang >= 2 && (_rangs[role] ?? 1) < monRang) LigneAction('Retirer', BrainetIcons.retirerPersonne, danger: true, onTap: () => Navigator.pop(c, 'retirer')),
+          LigneAction(role == 'moderator' ? 'Retirer le rôle d’administrateur' : 'Nommer administrateur', YannIcons.bouclierSimple, onTap: () => Navigator.pop(c, 'role')),
+        if (monRang >= 2 && (_rangs[role] ?? 1) < monRang) LigneAction('Retirer', YannIcons.retirerPersonne, danger: true, onTap: () => Navigator.pop(c, 'retirer')),
       ]),
     );
     if (action == null || !mounted) return;

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rankFeed, scoreAccount, scoreCommunity, scorePost } from './discovery.js';
+process.env.SUPABASE_URL ||= 'http://localhost:54321';
+process.env.SUPABASE_KEY ||= 'cle-de-test';
+const { rankFeed, scoreAccount, scoreCommunity, scorePost, textRelevance } = await import('./discovery.js');
 
 const now = Date.parse('2026-11-29T12:00:00Z');
 const post = (id, author, heures, extra = {}) => ({ id, author_id: author, created_at: new Date(now - heures * 36e5).toISOString(), likes_count: 0, comments_count: 0, ...extra });
@@ -42,7 +44,6 @@ test('communautés : les amis membres passent devant la taille', () => {
   assert.equal(scoreCommunity({ categoryMatch: true, category: 'Photographie' }).reason, 'Pour vous : Photographie');
 });
 
-import { textRelevance } from './discovery.js';
 test('pertinence de recherche : exact, début, mot, contenu, accents', () => {
   assert.equal(textRelevance('leo', ['Léo']), 10);
   assert.equal(textRelevance('cer', ['Céramique du Douro']), 7);

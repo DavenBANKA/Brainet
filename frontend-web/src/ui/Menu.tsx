@@ -15,7 +15,7 @@ type MenuProps = {
 }
 
 /**
- * « Brainet Social / Menu contextuel » : fond surface, contour 18 %, rayon 14, p 8, entrées 52 px.
+ * « Yann Social / Menu contextuel » : fond surface, contour 18 %, rayon 14, p 8, entrées 52 px.
  * Clavier : flèches, Entrée ; Échap et clic extérieur ferment (annotation Figma).
  */
 export function Menu({ entries, label, onClose, style, className, compact = false }: MenuProps) {

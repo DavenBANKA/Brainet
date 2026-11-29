@@ -9,7 +9,7 @@ type DialogProps = {
 }
 
 /**
- * « Brainet Social / Dialogue » : centré, fond surface, contour 18 %, rayon 20, marge intérieure 32.
+ * « Yann Social / Dialogue » : centré, fond surface, contour 18 %, rayon 20, marge intérieure 32.
  * Échap ferme, focus piégé, focus restitué à l’élément d’origine.
  */
 export function Dialog({ label, children, onClose, width, className }: DialogProps) {

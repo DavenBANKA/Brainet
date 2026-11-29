@@ -17,7 +17,7 @@ import { logger } from './logger.js';
 
 let firebaseReady = false;
 
-/** Projet Firebase de Brainet (identifiant public, pas un secret). */
+/** Projet Firebase de Yann (identifiant public, pas un secret). */
 const DEFAULT_PROJECT_ID = 'brainet-de5f7';
 
 /** Parse le compte de service (JSON brut ou base64) ; renvoie null si absent/invalide. */

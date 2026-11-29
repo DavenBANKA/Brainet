@@ -8,7 +8,7 @@ async def main():
         pg=await b.new_page(viewport={"width":1366,"height":1024})
         errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)[:150]))
         await pg.goto(B+"/connexion")
-        await pg.evaluate("sessionStorage.setItem('brainet_admin_token','demo');localStorage.setItem('brainet_admin_email','ada@brainet.com')")
+        await pg.evaluate("sessionStorage.setItem('brainet_admin_token','demo');localStorage.setItem('brainet_admin_email','ada@yann.com')")
         for name,route in pairs:
             await pg.goto(B+route); await pg.wait_for_timeout(900)
             await pg.mouse.move(5,5); await pg.wait_for_timeout(100)

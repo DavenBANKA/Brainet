@@ -1,4 +1,4 @@
-# Parrainage Brainet
+# Parrainage Yann
 
 ## Règle retenue
 

@@ -5,7 +5,7 @@ import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'parametres_screen.dart';
 
-enum VueParrainage { principale, principaleSuite, detail, detailSuite, codeCopie, lienCopie, partageSysteme, partageBrainet, chargement, indisponible, erreur }
+enum VueParrainage { principale, principaleSuite, detail, detailSuite, codeCopie, lienCopie, partageSysteme, partageYann, chargement, indisponible, erreur }
 
 /// 108 — Parrainage.
 class ParrainageScreen extends StatelessWidget {
@@ -28,16 +28,16 @@ class ParrainageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     const accroche = 'Recevez une remise de 10 % sur le badge payant lorsqu’un filleul est validé.';
     Widget explication(String t) => SizedBox(
           height: 48,
-          child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(t, style: BrainetText.regular13.copyWith(height: 20 / 13, color: c.texteSecondaire))),
+          child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(t, style: YannText.regular13.copyWith(height: 20 / 13, color: c.texteSecondaire))),
         );
     Widget champ(String l, String v) => SizedBox(
           height: 88,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            SizedBox(height: 16, child: Text(l, style: BrainetText.medium13.copyWith(color: c.texte))),
+            SizedBox(height: 16, child: Text(l, style: YannText.medium13.copyWith(color: c.texte))),
             const SizedBox(height: 8),
             Container(
               height: 52,
@@ -45,12 +45,12 @@ class ParrainageScreen extends StatelessWidget {
               alignment: Alignment.centerLeft,
               decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
               foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
-              child: Text(v, style: BrainetText.regular15.copyWith(color: c.texteSecondaire)),
+              child: Text(v, style: YannText.regular15.copyWith(color: c.texteSecondaire)),
             ),
           ]),
         );
     final codeLien = [
-      titreParametre(context, 'Invitez vos proches sur Brainet'),
+      titreParametre(context, 'Invitez vos proches sur Yann'),
       texteParametre(context, accroche),
       LigneParametre('Votre code', precision: code, recherche: true),
       BoutonParametre('Copier le code', onTap: onCopierCode),
@@ -68,25 +68,25 @@ class ParrainageScreen extends StatelessWidget {
     switch (vue) {
       case VueParrainage.principale:
         return PageParametre(titre: 'Parrainage', hautCorps: 8, page: '1 / 2', corps: [
-          const LigneParametre('Informations', icone: BrainetIcons.info),
+          const LigneParametre('Informations', icone: YannIcons.info),
           SizedBox(
             height: 142,
             child: Padding(
               padding: const EdgeInsets.only(top: 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                BrainetIcon(BrainetIcons.personnes, taille: 24, couleur: c.texte),
+                YannIcon(YannIcons.personnes, taille: 24, couleur: c.texte),
                 const SizedBox(height: 12),
-                Text('Invitez vos proches sur Brainet', style: BrainetText.titre22.copyWith(height: 26.4 / 22, color: c.texte)),
+                Text('Invitez vos proches sur Yann', style: YannText.titre22.copyWith(height: 26.4 / 22, color: c.texte)),
                 const SizedBox(height: 12),
-                Text(accroche, style: BrainetText.regular13.copyWith(height: 18 / 13, color: c.texteSecondaire)),
+                Text(accroche, style: YannText.regular13.copyWith(height: 18 / 13, color: c.texteSecondaire)),
               ]),
             ),
           ),
           champ('Votre code personnel', code),
-          LigneParametre('Copier le code', icone: BrainetIcons.copier, onTap: onCopierCode),
+          LigneParametre('Copier le code', icone: YannIcons.copier, onTap: onCopierCode),
           champ('Votre lien personnel', lien),
-          LigneParametre('Copier le lien', icone: BrainetIcons.lien, onTap: onCopierLien),
-          LigneParametre('Partager l’invitation', icone: BrainetIcons.partage, onTap: onPartager),
+          LigneParametre('Copier le lien', icone: YannIcons.lien, onTap: onCopierLien),
+          LigneParametre('Partager l’invitation', icone: YannIcons.partage, onTap: onPartager),
           const SectionParametres('Comment ça fonctionne'),
           explication('Votre proche utilise votre code ou votre lien lors de son inscription.'),
         ]);
@@ -116,11 +116,11 @@ class ParrainageScreen extends StatelessWidget {
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: c.actionFond, border: Border.all(color: c.actionFond), borderRadius: BorderRadius.circular(12)),
-              child: Text(t, style: BrainetText.semi15.copyWith(color: c.actionTexte)),
+              child: Text(t, style: YannText.semi15.copyWith(color: c.actionTexte)),
             );
         return Stack(children: [
           Positioned.fill(child: page),
-          Positioned.fill(child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.64))),
+          Positioned.fill(child: ColoredBox(color: YannColors.mediaNoir.withValues(alpha: 0.64))),
           Positioned(
             left: 0,
             right: 0,
@@ -141,9 +141,9 @@ class ParrainageScreen extends StatelessWidget {
             ),
           ),
         ]);
-      case VueParrainage.partageBrainet:
+      case VueParrainage.partageYann:
         return PageParametre(titre: 'Parrainage', corps: [
-          titreParametre(context, 'Partager sur Brainet'),
+          titreParametre(context, 'Partager sur Yann'),
           LigneParametre('Invitation', precision: lien, recherche: true),
           const ChampParametre('Rechercher un destinataire', oeil: false),
           const LigneParametre('@claire.photo', precision: 'Sélectionner', recherche: true),

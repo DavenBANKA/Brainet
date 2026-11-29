@@ -1,5 +1,5 @@
 import { api } from './api'
-import { myId } from './brainet'
+import { myId } from './yann'
 
 export type ApiGroup = { id: string; name: string; description?: string | null; type?: string; member_count?: number; avatar_url?: string | null; archived_at?: string | null }
 

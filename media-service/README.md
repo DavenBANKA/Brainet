@@ -1,4 +1,4 @@
-# Brainet media-service (Rust) — Phase 2
+# Yann media-service (Rust) — Phase 2
 
 Pipeline média CPU-bound, extrait du core-api : images en **WebP** (métadonnées GPS/EXIF supprimées, orientation appliquée), vidéos H.264 optimisées, audio, PDF et documents Office.
 

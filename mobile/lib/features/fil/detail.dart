@@ -157,7 +157,7 @@ class _DetailPublicationState extends State<DetailPublication> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final q = p;
     final combine = q?.format == FormatPublication.combine;
     return ColoredBox(
@@ -171,9 +171,9 @@ class _DetailPublicationState extends State<DetailPublication> {
             Touche(
               libelle: 'Retour',
               onTap: () => Navigator.maybePop(context),
-              child: BrainetIcon(BrainetIcons.retour, taille: 22, epaisseur: 1.7, couleur: c.texte),
+              child: YannIcon(YannIcons.retour, taille: 22, epaisseur: 1.7, couleur: c.texte),
             ),
-            Expanded(child: Semantics(header: true, child: Text(combine ? 'Combiné' : 'Publication', style: BrainetText.semi15.copyWith(color: c.texte)))),
+            Expanded(child: Semantics(header: true, child: Text(combine ? 'Combiné' : 'Publication', style: YannText.semi15.copyWith(color: c.texte)))),
             Touche(libelle: 'Options', child: TroisPoints(couleur: c.texte)),
           ]),
         ),
@@ -185,7 +185,7 @@ class _DetailPublicationState extends State<DetailPublication> {
                       child: SizedBox(
                         height: 600,
                         child: Center(
-                          child: EtatContenu(icone: BrainetIcons.fichierBarre, titre: 'Publication indisponible', texte: 'Elle a été supprimée ou vous n’y avez plus accès.'),
+                          child: EtatContenu(icone: YannIcons.fichierBarre, titre: 'Publication indisponible', texte: 'Elle a été supprimée ou vous n’y avez plus accès.'),
                         ),
                       ),
                     )
@@ -201,28 +201,28 @@ class _DetailPublicationState extends State<DetailPublication> {
 
   ActionsSociales _actions(PublicationVue q) => ActionsSociales(p: q, onJaime: _jaime, onCommenter: _commentaires, onEnregistrer: _enregistrer);
 
-  List<Widget> _photo(BrainetColors c, PublicationVue q) => [
+  List<Widget> _photo(YannColors c, PublicationVue q) => [
         if (q.media != null)
           Container(height: 210, decoration: BoxDecoration(color: c.surface, image: DecorationImage(image: q.media!, fit: BoxFit.cover))),
         _actions(q),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${q.jaime} J’aime', style: BrainetText.medium13.copyWith(color: c.texte)),
+            Text('${q.jaime} J’aime', style: YannText.medium13.copyWith(color: c.texte)),
             if (q.texte.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text.rich(
-                TextSpan(children: [TextSpan(text: q.pseudo, style: BrainetText.semi13), TextSpan(text: ' ${q.texte}')]),
-                style: BrainetText.regular13.copyWith(color: c.texte),
+                TextSpan(children: [TextSpan(text: q.pseudo, style: YannText.semi13), TextSpan(text: ' ${q.texte}')]),
+                style: YannText.regular13.copyWith(color: c.texte),
               ),
             ],
             const SizedBox(height: 6),
             GestureDetector(
               onTap: _commentaires,
-              child: Text(q.commentaires == 0 ? 'Aucun commentaire' : 'Voir les ${q.commentaires} commentaires', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+              child: Text(q.commentaires == 0 ? 'Aucun commentaire' : 'Voir les ${q.commentaires} commentaires', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
             ),
             const SizedBox(height: 6),
-            Text([q.dateLongue, if (q.traduisible) 'Voir la traduction'].where((e) => e.isNotEmpty).join(' · '), style: BrainetText.moment10.copyWith(color: c.texteSecondaire)),
+            Text([q.dateLongue, if (q.traduisible) 'Voir la traduction'].where((e) => e.isNotEmpty).join(' · '), style: YannText.moment10.copyWith(color: c.texteSecondaire)),
           ]),
         ),
         if (apercu.isNotEmpty)
@@ -233,12 +233,12 @@ class _DetailPublicationState extends State<DetailPublication> {
                 SizedBox(
                   height: 42,
                   child: Row(children: [
-                    AvatarBrainet(taille: 28, image: a.avatar, initiales: a.initiales, styleInitiales: BrainetText.initiales10),
+                    AvatarYann(taille: 28, image: a.avatar, initiales: a.initiales, styleInitiales: YannText.initiales10),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('@${a.pseudo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.onglet11Actif.copyWith(color: c.texte)),
-                        Text(a.texte, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.petit12.copyWith(color: c.texte)),
+                        Text('@${a.pseudo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.onglet11Actif.copyWith(color: c.texte)),
+                        Text(a.texte, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.petit12.copyWith(color: c.texte)),
                       ]),
                     ),
                   ]),
@@ -250,25 +250,25 @@ class _DetailPublicationState extends State<DetailPublication> {
                 onTap: _commentaires,
                 child: SizedBox(
                   height: 44,
-                  child: Align(alignment: Alignment.centerLeft, child: Text('Voir tous les commentaires', style: BrainetText.medium13.copyWith(color: c.texte))),
+                  child: Align(alignment: Alignment.centerLeft, child: Text('Voir tous les commentaires', style: YannText.medium13.copyWith(color: c.texte))),
                 ),
               ),
             ]),
           ),
       ];
 
-  List<Widget> _combine(BrainetColors c, PublicationVue q) {
+  List<Widget> _combine(YannColors c, PublicationVue q) {
     final n = parties.length;
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(q.surtitre, style: BrainetText.onglet11.copyWith(color: c.texteSecondaire)),
+          Text(q.surtitre, style: YannText.onglet11.copyWith(color: c.texteSecondaire)),
           const SizedBox(height: 6),
-          Text(q.titre, style: BrainetText.titre23.copyWith(color: c.texte)),
+          Text(q.titre, style: YannText.titre23.copyWith(color: c.texte)),
           const SizedBox(height: 6),
           if (n > 0) ...[
-            Text('Partie 1 sur $n', style: BrainetText.petit12.copyWith(color: c.texteSecondaire)),
+            Text('Partie 1 sur $n', style: YannText.petit12.copyWith(color: c.texteSecondaire)),
             const SizedBox(height: 6),
             Row(children: [
               for (var i = 0; i < n; i++) ...[
@@ -294,22 +294,22 @@ class _DetailPublicationState extends State<DetailPublication> {
       _actions(q),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text('${q.jaime} J’aime · ${q.commentaires} commentaires', style: BrainetText.medium13.copyWith(color: c.texte)),
+        child: Text('${q.jaime} J’aime · ${q.commentaires} commentaires', style: YannText.medium13.copyWith(color: c.texte)),
       ),
       const SizedBox(height: 16),
     ];
   }
 
-  Widget _partie(BrainetColors c, int rang, PartieCombine p) {
+  Widget _partie(YannColors c, int rang, PartieCombine p) {
     final num = rang.toString().padLeft(2, '0');
     if (p.type == 'Mémo') {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('$num · Mémo', style: BrainetText.onglet11.copyWith(color: c.texteSecondaire)),
+          Text('$num · Mémo', style: YannText.onglet11.copyWith(color: c.texteSecondaire)),
           const SizedBox(height: 5),
-          if (p.titre.isNotEmpty) ...[Text(p.titre, style: BrainetText.titre16.copyWith(color: c.texte)), const SizedBox(height: 5)],
-          Text(p.texte, style: BrainetText.regular13.copyWith(color: c.texte)),
+          if (p.titre.isNotEmpty) ...[Text(p.titre, style: YannText.titre16.copyWith(color: c.texte)), const SizedBox(height: 5)],
+          Text(p.texte, style: YannText.regular13.copyWith(color: c.texte)),
         ]),
       );
     }
@@ -327,12 +327,12 @@ class _DetailPublicationState extends State<DetailPublication> {
             child: Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('$num · ${p.type}', style: BrainetText.onglet11.copyWith(color: c.texteSecondaire)),
+                Text('$num · ${p.type}', style: YannText.onglet11.copyWith(color: c.texteSecondaire)),
                 const SizedBox(height: 4),
-                Text(p.titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14.copyWith(color: c.texte)),
+                Text(p.titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi14.copyWith(color: c.texte)),
                 if (p.texte.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(p.texte, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.onglet11.copyWith(color: c.texteSecondaire)),
+                  Text(p.texte, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.onglet11.copyWith(color: c.texteSecondaire)),
                 ],
               ]),
             ),
@@ -343,7 +343,7 @@ class _DetailPublicationState extends State<DetailPublication> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(p.titre.isEmpty ? '$num · ${p.type}' : '$num · ${p.type} — ${p.titre}', maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.medium13.copyWith(color: c.texte)),
+        child: Text(p.titre.isEmpty ? '$num · ${p.type}' : '$num · ${p.type} — ${p.titre}', maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.medium13.copyWith(color: c.texte)),
       ),
       const SizedBox(height: 6),
       Container(height: 154, decoration: BoxDecoration(color: c.surface, image: p.image == null ? null : DecorationImage(image: p.image!, fit: BoxFit.cover))),

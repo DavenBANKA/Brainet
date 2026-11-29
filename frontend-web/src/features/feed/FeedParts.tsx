@@ -10,7 +10,7 @@ import { Bell, Bookmark, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Pe
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { appUrl, copyText, toast, useFlag, useFollow, useHidden } from '../../lib/store'
-import { deletePost, hidePost, reportContent, repostPost, setAuthorFollowing, toggleFavorite, toggleFollow, toggleLike as apiToggleLike, type FeedPost } from '../../lib/brainet'
+import { deletePost, hidePost, reportContent, repostPost, setAuthorFollowing, toggleFavorite, toggleFollow, toggleLike as apiToggleLike, type FeedPost } from '../../lib/yann'
 import { invalidate } from '../../lib/useApi'
 import { DeletePostDialog, EditPostDialog, ReportDialog } from './PostDialogs'
 import { ShareSheet } from './FeedSheets'
@@ -22,7 +22,7 @@ import { IconButton } from '../../ui/IconButton'
 import './feed.css'
 import { parseCombined } from '../../lib/combined'
 
-/** « Brainet Social / En-tête du fil » : Créer · logo centré (menu Brainet) · notifications, paramètres, informations. */
+/** « Yann Social / En-tête du fil » : Créer · logo centré (menu Yann) · notifications, paramètres, informations. */
 export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => void; logoMenuOpen?: boolean }) {
   const navigate = useNavigate()
   const [ownMenu, setOwnMenu] = useState(false)
@@ -36,7 +36,7 @@ export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => vo
       <button
         type="button"
         className="bn-feed-header__brand"
-        aria-label="Menu Brainet"
+        aria-label="Menu Yann"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={onLogoMenu ?? (() => setOwnMenu((o) => !o))}
@@ -57,7 +57,7 @@ export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => vo
       </div>
       {!onLogoMenu && ownMenu ? (
         <Menu
-          label="Menu Brainet"
+          label="Menu Yann"
           className="bn-logo-menu"
           onClose={() => setOwnMenu(false)}
           entries={[
@@ -70,7 +70,7 @@ export function FeedHeader({ onLogoMenu, logoMenuOpen }: { onLogoMenu?: () => vo
   )
 }
 
-/** « Brainet Social / Ligne des Moments ». */
+/** « Yann Social / Ligne des Moments ». */
 export function MomentsRow({ moments, onOpen }: { moments: Moment[]; onOpen?: (m: Moment) => void }) {
   return (
     <section className="bn-moments" aria-label="Moments">
@@ -99,7 +99,7 @@ export function MomentsRow({ moments, onOpen }: { moments: Moment[]; onOpen?: (m
   )
 }
 
-/** « Brainet Social / Sélecteur du fil ». */
+/** « Yann Social / Sélecteur du fil ». */
 export function FeedTabs({ active, onChange }: { active: FeedTab; onChange?: (tab: FeedTab) => void }) {
   return (
     <div className="bn-feed-tabs" role="tablist" aria-label="Fil">
@@ -120,7 +120,7 @@ export function FeedTabs({ active, onChange }: { active: FeedTab; onChange?: (ta
   )
 }
 
-/** « Brainet Social / Barre d’actions ». */
+/** « Yann Social / Barre d’actions ». */
 export function ActionBar({ postId = 'post', onComments, onShare, live, onLikes }: { postId?: string; onComments?: () => void; onShare?: () => void; live?: FeedPost; onLikes?: (likes: number, liked: boolean) => void }) {
   const [likedLocal, toggleLikeLocal] = useFlag(`aime:${postId}`)
   const [repostedLocal, toggleRepostLocal] = useFlag(`republie:${postId}`)
@@ -195,7 +195,7 @@ export function ActionBar({ postId = 'post', onComments, onShare, live, onLikes 
   )
 }
 
-/** « Brainet Social / Publication ». */
+/** « Yann Social / Publication ». */
 type PostCardProps = {
   post: Post
   variant?: 'feed' | 'detail'
@@ -318,7 +318,7 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
           <div className="bn-post__name">
             <Link to={`/u/${post.author.handle}`} className="bn-post__author-link">{post.author.name}</Link>
             {post.author.verified ? (
-              <span className="bn-post__badge" title="Badge Brainet">
+              <span className="bn-post__badge" title="Badge Yann">
                 <Icon icon={BadgeCheck} size={17} />
               </span>
             ) : null}
@@ -426,7 +426,7 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
   )
 }
 
-/** « Brainet Social / Lecteur vidéo » : progression 4 px + commandes (lecture, durée, son, vitesse, sous-titres, plein écran). */
+/** « Yann Social / Lecteur vidéo » : progression 4 px + commandes (lecture, durée, son, vitesse, sous-titres, plein écran). */
 export function VideoControls({ elapsed, time, paused = true, className }: { elapsed: number; time: string; paused?: boolean; className?: string }) {
   const [playing, setPlaying] = useState(!paused)
   const [muted, setMuted] = useState(false)

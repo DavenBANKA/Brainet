@@ -1,11 +1,11 @@
-/** Badge Brainet réel : statut, offres, remise de parrainage, paiement (prestataire externe), gestion du renouvellement. */
+/** Badge Yann réel : statut, offres, remise de parrainage, paiement (prestataire externe), gestion du renouvellement. */
 import { PageLoader } from '../../ui/PageLoader'
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, Bell, BellRing, HeartHandshake, Sparkles } from 'lucide-react'
 import { api } from '../../lib/api'
 import { useApi, invalidate } from '../../lib/useApi'
-import { longDate } from '../../lib/brainet'
+import { longDate } from '../../lib/yann'
 import { useMe } from '../../lib/session'
 import { toast } from '../../lib/store'
 import { Btn, SettingRow, VerifiedBadge } from '../../features/profile/ProfileParts'
@@ -23,7 +23,7 @@ type Reward = { id: string; discount_percent: number; state: string; expires_at:
 
 const money = (n: number, c = 'XOF') => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(n)
 const err = (e: unknown, f: string) => (e instanceof Error && e.message ? e.message : f)
-const titles: Record<BadgeView, string> = { home: 'Badge Brainet', offers: 'Choisir une offre', discount: 'Choisir une offre', payment: 'Choisir une offre', result: 'Résultat du paiement', manage: 'Gérer le badge' }
+const titles: Record<BadgeView, string> = { home: 'Badge Yann', offers: 'Choisir une offre', discount: 'Choisir une offre', payment: 'Choisir une offre', result: 'Résultat du paiement', manage: 'Gérer le badge' }
 
 function useStatus() { return useApi('badge:status', () => api<Status>('/member/badge/status')) }
 
@@ -45,8 +45,8 @@ function Home() {
           <p className="bn-badge-soon__pill is-on"><BadgeCheck size={15} aria-hidden="true" /> Badge actif</p>
           <h2 className="bn-badge-xl">Votre badge est actif.</h2>
           <p className="bn-acc-lead">
-            {st.data?.source === 'grant' ? 'Il vous a été attribué par l’équipe Brainet. ' : ''}
-            Il s’affiche près de votre nom partout sur Brainet{st.data?.endsAt ? `, jusqu’au ${longDate(st.data.endsAt)}` : ''}.
+            {st.data?.source === 'grant' ? 'Il vous a été attribué par l’équipe Yann. ' : ''}
+            Il s’affiche près de votre nom partout sur Yann{st.data?.endsAt ? `, jusqu’au ${longDate(st.data.endsAt)}` : ''}.
           </p>
           {st.data?.source === 'subscription' ? <div className="bn-set-actions"><Btn primary width={180} to="/settings/badge/gerer">Gérer le badge</Btn></div> : null}
         </>
@@ -58,8 +58,8 @@ function Home() {
 
 const PERKS = [
   { icon: BadgeCheck, title: 'Un repère près de votre nom', text: 'Visible sur votre profil, vos publications, vos commentaires et vos messages.' },
-  { icon: Sparkles, title: 'Une présence qui se remarque', text: 'Une touche distinctive pour les membres qui font vivre Brainet au quotidien.' },
-  { icon: HeartHandshake, title: 'Soutenir Brainet', text: 'Votre badge contribuera directement au développement de la plateforme.' },
+  { icon: Sparkles, title: 'Une présence qui se remarque', text: 'Une touche distinctive pour les membres qui font vivre Yann au quotidien.' },
+  { icon: HeartHandshake, title: 'Soutenir Yann', text: 'Votre badge contribuera directement au développement de la plateforme.' },
 ]
 
 /** Le badge n’est pas encore en vente : présentation et liste d’attente du lancement. */
@@ -78,7 +78,7 @@ function ComingSoon() {
   return (
     <section className="bn-badge-soon" aria-labelledby="bn-badge-soon-title">
       <p className="bn-badge-soon__pill">Bientôt disponible</p>
-      <h2 id="bn-badge-soon-title" className="bn-badge-xl">Le badge Brainet arrive bientôt.</h2>
+      <h2 id="bn-badge-soon-title" className="bn-badge-xl">Le badge Yann arrive bientôt.</h2>
       <p className="bn-acc-lead">Nous préparons son lancement avec soin. Il sera bientôt proposé à tous les membres, directement depuis cette page.</p>
       <ul className="bn-badge-soon__perks">
         {PERKS.map((p) => (
@@ -148,7 +148,7 @@ function Checkout() {
           <SettingRow label="Total" value={money(total, offers.data.currency)} />
         </>
       ) : null}
-      {!offers.data.providerConfigured ? <p className="bn-pro-note">Le paiement en ligne n’est pas encore ouvert. Il sera proposé ici dès son activation.</p> : <p className="bn-pro-note">Vous serez redirigé vers le prestataire de paiement sécurisé. Aucune donnée bancaire ne transite par Brainet.</p>}
+      {!offers.data.providerConfigured ? <p className="bn-pro-note">Le paiement en ligne n’est pas encore ouvert. Il sera proposé ici dès son activation.</p> : <p className="bn-pro-note">Vous serez redirigé vers le prestataire de paiement sécurisé. Aucune donnée bancaire ne transite par Yann.</p>}
       <div className="bn-set-actions">
         <Btn width={120} onClick={() => navigate('/settings/badge')}>Retour</Btn>
         <Btn primary width={216} disabled={!offer || busy || !offers.data.providerConfigured} onClick={() => void pay()}>{offer ? `Payer ${money(total, offers.data.currency)}` : 'Choisir une offre'}</Btn>
@@ -200,7 +200,7 @@ function Manage() {
 export function LiveBadge({ view }: { view: BadgeView }) {
   const body = view === 'home' ? <Home /> : view === 'result' ? <Result /> : view === 'manage' ? <Manage /> : <Checkout />
   return (
-    <SettingsShell category="Badge Brainet" title={titles[view]} aside="Le badge Brainet est un signe visuel affiché près de votre nom. Son ouverture à tous les membres est en préparation.">
+    <SettingsShell category="Badge Yann" title={titles[view]} aside="Le badge Yann est un signe visuel affiché près de votre nom. Son ouverture à tous les membres est en préparation.">
       {body}
     </SettingsShell>
   )

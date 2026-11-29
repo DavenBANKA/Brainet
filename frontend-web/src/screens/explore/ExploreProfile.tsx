@@ -24,7 +24,7 @@ export function ExploreProfile({ query = 'océan' }: ExploreProfileProps) {
           <h2 className="bn-public-context__title">À propos de ce profil</h2>
           <p className="bn-public-context__text">Ama partage publiquement ses photographies. Son badge correspond à un abonnement payant.</p>
           <p className="bn-public-context__legal">
-            <Link to="/help">Brainet</Link> · <Link to="/help/confidentialite">Confidentialité</Link> · <Link to="/help/conditions">Conditions</Link>
+            <Link to="/help">Yann</Link> · <Link to="/help/confidentialite">Confidentialité</Link> · <Link to="/help/conditions">Conditions</Link>
           </p>
         </div>
       }

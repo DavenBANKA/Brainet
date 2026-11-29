@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/push.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/push.dart';
 
 class FakeDevice implements PushDevice {
   bool available = true, allowed = true;
@@ -55,7 +55,7 @@ void main() {
     'permission requires an explicit action and denial registers nothing',
     () async {
       final device = FakeDevice()..allowed = false;
-      final api = BrainetApi(
+      final api = YannApi(
         client: MockClient(
           (_) async => throw StateError('No registration expected'),
         ),
@@ -83,7 +83,7 @@ void main() {
       final device = FakeDevice()
         ..initial = const PushMessage({'recipient_id': 'alice'}, 'Initial');
       final calls = <String>[];
-      final api = BrainetApi(
+      final api = YannApi(
         client: MockClient((req) async {
           calls.add(req.method);
           return http.Response('{}', 200);
@@ -132,7 +132,7 @@ void main() {
       final device = FakeDevice();
       final requests = <String>[];
       final rotated = Completer<void>();
-      final api = BrainetApi(
+      final api = YannApi(
         client: MockClient((req) async {
           final token = jsonDecode(req.body)['token'];
           requests.add('${req.method}:$token');
@@ -169,7 +169,7 @@ void main() {
     () async {
       final device = FakeDevice();
       var reject = true;
-      final api = BrainetApi(
+      final api = YannApi(
         client: MockClient(
           (_) async => http.Response(
             reject ? '{"error":"Unavailable"}' : '{}',
@@ -202,7 +202,7 @@ void main() {
     () async {
       final device = FakeDevice();
       final methods = <String>[];
-      final api = BrainetApi(
+      final api = YannApi(
         client: MockClient((req) async {
           methods.add(req.method);
           return http.Response('{}', 200);

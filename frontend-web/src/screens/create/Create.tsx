@@ -3,7 +3,7 @@ import { MomentCaption } from '../../features/feed/MomentCaption'
 import { useEffect, useRef, useState } from 'react'
 import { finalizePending, setPending } from '../../lib/publish'
 import { addFiles, appendToDraftText, clearPicked, isLive, patchLiveDraft, publishLiveDraft, removePicked, setLiveDraft, usePicked, getLiveDraft, type LiveDraft, type Picked } from '../../lib/creation'
-import { searchUsers } from '../../lib/brainet'
+import { searchUsers } from '../../lib/yann'
 import { useApi } from '../../lib/useApi'
 import { currentUser, avatarSrc } from '../../data/people'
 import { toast } from '../../lib/store'
@@ -223,7 +223,7 @@ export function Author() {
     <div className="bn-create-author">
       <img src={live ? avatarSrc(currentUser, 48) : '/media/creation/camille.webp'} alt="" />
       <div className="bn-create-author__id">
-        <span className="bn-create-author__name">{live ? currentUser.name : 'Camille Laurent'}{!live || currentUser.verified ? <span className="bn-create-author__badge" aria-label="Badge Brainet"><Glyph icon={BadgeCheck} size={17} /></span> : null}</span>
+        <span className="bn-create-author__name">{live ? currentUser.name : 'Camille Laurent'}{!live || currentUser.verified ? <span className="bn-create-author__badge" aria-label="Badge Yann"><Glyph icon={BadgeCheck} size={17} /></span> : null}</span>
         <span className="bn-create-author__handle">@{live ? currentUser.handle : 'camille.l'}</span>
       </div>
     </div>

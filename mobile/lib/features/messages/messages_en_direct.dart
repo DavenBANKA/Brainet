@@ -204,17 +204,17 @@ class _MessagesEnDirectState extends State<MessagesEnDirect> {
                   : EtatHub.activite,
       espaces: [
         EspaceHub(
-          icone: BrainetIcons.bulle,
+          icone: YannIcons.bulle,
           titre: 'Conversations',
           description: 'Échangez directement avec vos contacts.',
           derniere: convs.isEmpty ? null : '${convs.first.vue.nom} : ${convs.first.vue.apercu}',
           nonLus: nonLus,
         ),
-        const EspaceHub(icone: BrainetIcons.personnes, titre: 'Groupes privés', description: 'Discutez dans des espaces sur invitation.'),
-        const EspaceHub(icone: BrainetIcons.boussole, titre: 'Communautés', description: 'Rejoignez des espaces autour de vos centres d’intérêt.'),
+        const EspaceHub(icone: YannIcons.personnes, titre: 'Groupes privés', description: 'Discutez dans des espaces sur invitation.'),
+        const EspaceHub(icone: YannIcons.boussole, titre: 'Communautés', description: 'Rejoignez des espaces autour de vos centres d’intérêt.'),
       ],
       activites: [
-        for (final c in recentes) ActiviteHub(icone: BrainetIcons.bulle, type: 'Conversation', titre: c.vue.nom, message: c.vue.apercu, heure: c.vue.heure),
+        for (final c in recentes) ActiviteHub(icone: YannIcons.bulle, type: 'Conversation', titre: c.vue.nom, message: c.vue.apercu, heure: c.vue.heure),
       ],
       onReessayer: _charger,
       onNouveau: () => _apres(_ouvrir(context, const NouveauMessageEnDirect())),
@@ -451,9 +451,9 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
     final choix = await _panneau<String>(
       context,
       (c) => PanneauLignes(titre: 'Ajouter', lignes: [
-        LigneAction('Photo de la galerie', BrainetIcons.image, onTap: () => Navigator.pop(c, 'galerie')),
-        LigneAction('Prendre une photo', BrainetIcons.appareilPhoto, onTap: () => Navigator.pop(c, 'camera')),
-        LigneAction('Vidéo', BrainetIcons.video, onTap: () => Navigator.pop(c, 'video')),
+        LigneAction('Photo de la galerie', YannIcons.image, onTap: () => Navigator.pop(c, 'galerie')),
+        LigneAction('Prendre une photo', YannIcons.appareilPhoto, onTap: () => Navigator.pop(c, 'camera')),
+        LigneAction('Vidéo', YannIcons.video, onTap: () => Navigator.pop(c, 'video')),
       ]),
     );
     if (choix == null) return;
@@ -508,8 +508,8 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
     final choix = await _panneau<String>(
       context,
       (c) => PanneauLignes(titre: widget.nom, lignes: [
-        LigneAction(_bloquee ? 'Débloquer ce contact' : 'Bloquer ce contact', BrainetIcons.cadenas, onTap: () => Navigator.pop(c, 'bloquer')),
-        LigneAction('Supprimer la conversation', BrainetIcons.poubelle, danger: true, onTap: () => Navigator.pop(c, 'supprimer')),
+        LigneAction(_bloquee ? 'Débloquer ce contact' : 'Bloquer ce contact', YannIcons.cadenas, onTap: () => Navigator.pop(c, 'bloquer')),
+        LigneAction('Supprimer la conversation', YannIcons.poubelle, danger: true, onTap: () => Navigator.pop(c, 'supprimer')),
       ]),
     );
     if (!mounted || choix == null) return;
@@ -990,9 +990,9 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
     final choix = await _panneau<String>(
       context,
       (c) => PanneauLignes(titre: '${widget.groupe['name'] ?? ''}', lignes: [
-        LigneAction('Membres', BrainetIcons.personnes, onTap: () => Navigator.pop(c, 'membres')),
-        LigneAction('Paramètres du groupe', BrainetIcons.reglages, onTap: () => Navigator.pop(c, 'parametres')),
-        LigneAction('Quitter', BrainetIcons.deconnexion, danger: true, onTap: () => Navigator.pop(c, 'quitter')),
+        LigneAction('Membres', YannIcons.personnes, onTap: () => Navigator.pop(c, 'membres')),
+        LigneAction('Paramètres du groupe', YannIcons.reglages, onTap: () => Navigator.pop(c, 'parametres')),
+        LigneAction('Quitter', YannIcons.deconnexion, danger: true, onTap: () => Navigator.pop(c, 'quitter')),
       ]),
     );
     if (!mounted) return;
@@ -1043,7 +1043,7 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
       sousTitre: _membres(g).isEmpty ? null : _membres(g),
       groupe: true,
       etat: _erreur ? EtatConversation.inaccessible : (posts != null && posts.isEmpty ? EtatConversation.vide : EtatConversation.echanges),
-      vide: (BrainetIcons.personnes, 'Lancez la discussion', 'Le premier message donnera le ton de cet espace.'),
+      vide: (YannIcons.personnes, 'Lancez la discussion', 'Le premier message donnera le ton de cet espace.'),
       inaccessible: _erreur ? ('Espace indisponible', 'Vous n’avez pas accès à cet espace ou il n’a pas pu être chargé.', 'Retour') : null,
       chargementAnciens: posts == null && !_erreur,
       messages: _messages(),
@@ -1167,9 +1167,9 @@ class _CommunauteEnDirectState extends State<CommunauteEnDirect> {
           child: PanneauLignes(titre: '${_g['name'] ?? 'Communauté'}', lignes: [
             if ('${_g['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: EncadreInfo('${_g['description']}')),
             for (final (i, r) in regles.indexed) Padding(padding: const EdgeInsets.only(top: 8), child: CarteRegle(titre: 'Règle ${i + 1}', description: r)),
-            if (_membre) LigneAction('Membres', BrainetIcons.personnes, info: '${_g['membersCount'] ?? 0} membres', onTap: () => Navigator.pop(c, 'membres')),
-            if (['owner', 'moderator'].contains(_role)) LigneAction('Paramètres de la communauté', BrainetIcons.reglages, onTap: () => Navigator.pop(c, 'parametres')),
-            if (_membre) LigneAction('Quitter la communauté', BrainetIcons.deconnexion, danger: true, onTap: () => Navigator.pop(c, 'quitter')),
+            if (_membre) LigneAction('Membres', YannIcons.personnes, info: '${_g['membersCount'] ?? 0} membres', onTap: () => Navigator.pop(c, 'membres')),
+            if (['owner', 'moderator'].contains(_role)) LigneAction('Paramètres de la communauté', YannIcons.reglages, onTap: () => Navigator.pop(c, 'parametres')),
+            if (_membre) LigneAction('Quitter la communauté', YannIcons.deconnexion, danger: true, onTap: () => Navigator.pop(c, 'quitter')),
           ]),
         ),
       ),

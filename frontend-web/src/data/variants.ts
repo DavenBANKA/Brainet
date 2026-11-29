@@ -19,7 +19,7 @@ export const variants: Record<number, Record<string, Variant>> = {
     'sans-biographie': {"b": {"k": "info", "t": "Ajoutez une biographie", "d": "Votre présentation peut être modifiée à tout moment.", "size": "sm"}, "mods": ["noBio"]},
     'sans-contenu': {"b": {"k": "info", "t": "Aucune publication pour le moment", "d": "Partagez une photo, un Reel, un Combiné ou un Mémo.", "size": "sm"}, "mods": ["noGrid"]},
     'avec-moment': {"b": {"k": "info", "t": "Votre Moment est actif", "d": "Votre avatar permet d’ouvrir votre Moment.", "size": "sm"}, "mods": ["noMoment"]},
-    'avec-badge': {"b": {"k": "info", "t": "Badge Brainet", "d": "Badge payant affiché après votre nom.", "size": "sm"}},
+    'avec-badge': {"b": {"k": "info", "t": "Badge Yann", "d": "Badge payant affiché après votre nom.", "size": "sm"}},
     'sans-badge': {"mods": ["noNames"]},
     'plusieurs-liens': {"b": {"k": "info", "t": "Vos liens publics", "d": "Portfolio · Projet personnel · et 2 autres", "size": "sm"}},
     'profil-restreint': {"b": {"k": "info", "t": "Votre profil est restreint", "d": "Consultez les informations disponibles dans l’activité.", "size": "sm"}, "mods": ["noGrid"]},
@@ -116,7 +116,7 @@ export const variants: Record<number, Record<string, Variant>> = {
     'parrainage-et-badge': {"b": {"k": "notif", "g": "%", "t": "Votre filleul a été validé. Une remise de 10 % est disponible.", "d": "Voir la remise · Une seule remise par paiement, non cumulable.", "a": "Voir ma remise"}, "mods": ["tabs"]},
     'securite': {"b": {"k": "notif", "g": "!", "t": "Une activité de connexion nécessite votre attention.", "d": "Consulter les informations disponibles. Alerte non regroupée.", "a": "Ouvrir"}, "mods": ["tabs"]},
     'collaboration': {"b": {"k": "notif", "g": "•", "t": "Nora vous invite comme collaborateur.", "d": "Accepter · Refuser. Vous n’êtes pas coauteur avant acceptation.", "a": "Accepter · Refuser"}, "mods": ["tabs"]},
-    'badge': {"b": {"k": "notif", "g": "•", "t": "Un changement concerne votre badge Brainet.", "d": "Voir les informations officielles dans la gestion du badge.", "a": "Ouvrir"}, "mods": ["tabs"]},
+    'badge': {"b": {"k": "notif", "g": "•", "t": "Un changement concerne votre badge Yann.", "d": "Voir les informations officielles dans la gestion du badge.", "a": "Ouvrir"}, "mods": ["tabs"]},
   },
   97: {
     'recherche': {"b": {"k": "info", "t": "Résultats pour « sécurité »", "d": "Les rubriques correspondantes restent accessibles.", "size": "lg"}},
@@ -152,7 +152,7 @@ export const variants: Record<number, Record<string, Variant>> = {
     'echec': {"b": {"k": "act", "t": "Les préférences n’ont pas pu être enregistrées", "d": "Le choix précédent reste actif. Réessayez.", "a": "Réessayer", "tone": "error"}},
   },
   101: {
-    'compte-public': {"b": {"k": "info", "t": "Compte public", "d": "Vos contenus publics sont visibles selon les règles de Brainet.", "size": "lg"}},
+    'compte-public': {"b": {"k": "info", "t": "Compte public", "d": "Vos contenus publics sont visibles selon les règles de Yann.", "size": "lg"}},
     'passage-en-prive': {"b": {"k": "confirm", "t": "Passer à un compte privé ?", "d": "Seuls les abonnés approuvés pourront voir vos contenus privés.", "a": "Passer en privé"}, "only": true},
     'compte-prive': {"b": {"k": "info", "t": "Compte privé", "d": "Les contenus privés sont réservés aux abonnés approuvés.", "size": "lg"}, "mods": ["private"]},
     'qui-peut-me-suivre': {"b": {"k": "choice", "t": "Qui peut me suivre ?", "d": "Tout le monde · Selon les règles de votre compte", "opts": ["Tout le monde", "Abonnés", "Comptes suivis", "Abonnements mutuels", "Personne"]}, "only": true},

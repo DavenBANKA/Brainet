@@ -7,7 +7,7 @@
  * un profil sa photo, un Combiné sa couverture.
  *
  * Confidentialité : rien de privé n'est dévoilé — publication supprimée, de groupe fermé ou
- * d'un compte privé, profil privé : aperçu générique Brainet.
+ * d'un compte privé, profil privé : aperçu générique Yann.
  *
  *   GET /api/og/publication/:id   GET /api/og/u/:handle   GET /api/og/combine/lecture?id=
  */
@@ -26,7 +26,7 @@ const VIDEO = /\.(mp4|mov|webm|m4v|mkv)(\?|#|$)/i;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
-const fullName = (s) => [s?.first_name, s?.last_name].filter(Boolean).join(' ').trim() || 'Membre Brainet';
+const fullName = (s) => [s?.first_name, s?.last_name].filter(Boolean).join(' ').trim() || 'Membre Yann';
 
 /** URL absolue d'un média (chemin relatif servi par l'API, ou URL publique R2). */
 function abs(url) {
@@ -63,7 +63,7 @@ function page({ title, description, image, url, type = 'article', imageAlt }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(url)}">
-<meta property="og:site_name" content="Brainet">
+<meta property="og:site_name" content="Yann">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:type" content="${esc(type)}">
 <meta property="og:title" content="${esc(title)}">
@@ -84,7 +84,7 @@ function send(res, html, status = 200) {
   res.status(status).set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=600', 'X-Robots-Tag': 'noindex' }).send(html);
 }
 
-const generic = (url) => page({ title: 'Brainet', description: 'Des idées, des liens, votre monde. Rejoignez Brainet.', url, type: 'website' });
+const generic = (url) => page({ title: 'Yann', description: 'Des idées, des liens, votre monde. Rejoignez Yann.', url, type: 'website' });
 
 async function publicStudent(key) {
   const { data } = await byStudentKey(supabase.from('students').select('id, uid, first_name, last_name, avatar_url, bio, settings, is_private, status'), key).maybeSingle();
@@ -117,8 +117,8 @@ async function postPage(id, url) {
   const handle = author.settings?.username ? ` (@${author.settings.username})` : '';
   const isCombined = post.media_type === 'combined';
   const kind = isCombined ? 'Combiné' : post.media_type === 'reel' ? 'Reel' : VIDEO.test(post.media_url || '') || String(post.media_type || '').includes('video') ? 'Vidéo' : 'Publication';
-  const title = isCombined && extra?.title ? `${clip(extra.title, 80)} · Combiné de ${name}` : `${name}${handle} sur Brainet`;
-  const description = clip(post.content, 200) || `${kind} de ${name} sur Brainet.`;
+  const title = isCombined && extra?.title ? `${clip(extra.title, 80)} · Combiné de ${name}` : `${name}${handle} sur Yann`;
+  const description = clip(post.content, 200) || `${kind} de ${name} sur Yann.`;
   const image = ogImg(postImage(post, extra) || abs(author.avatar_url));
   return page({ title, description, image, url, imageAlt: description });
 }
@@ -129,8 +129,8 @@ async function profilePage(handle, url) {
   const { data } = await supabase.from('students').select('id, uid, first_name, last_name, avatar_url, bio, settings, is_private, status').eq('settings->>username', h).maybeSingle();
   if (!data || data.status === 'banned') return generic(url);
   const name = fullName(data);
-  const description = data.is_private ? `Compte privé sur Brainet.` : clip(data.bio, 200) || `Découvrez les publications de ${name} sur Brainet.`;
-  return page({ title: `${name} (@${h}) · Brainet`, description, image: ogImg(abs(data.avatar_url)), url, type: 'profile', imageAlt: name });
+  const description = data.is_private ? `Compte privé sur Yann.` : clip(data.bio, 200) || `Découvrez les publications de ${name} sur Yann.`;
+  return page({ title: `${name} (@${h}) · Yann`, description, image: ogImg(abs(data.avatar_url)), url, type: 'profile', imageAlt: name });
 }
 
 /* ───────── /api/og/img : conversion JPEG (ou image extraite d'une vidéo) ───────── */

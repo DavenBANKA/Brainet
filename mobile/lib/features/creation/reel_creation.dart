@@ -23,8 +23,8 @@ class _Lecture extends StatelessWidget {
           width: 48,
           height: 48,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: BrainetColors.mediaNoir.withValues(alpha: 0.7), shape: BoxShape.circle),
-          child: const BrainetIcon(BrainetIcons.lecture, taille: 20, couleur: BrainetColors.mediaBlanc),
+          decoration: BoxDecoration(color: YannColors.mediaNoir.withValues(alpha: 0.7), shape: BoxShape.circle),
+          child: const YannIcon(YannIcons.lecture, taille: 20, couleur: YannColors.mediaBlanc),
         ),
       );
 }
@@ -32,7 +32,7 @@ class _Lecture extends StatelessWidget {
 Widget _etape(BuildContext context, String t) => Container(
       height: 24,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-      child: Text(t, style: BrainetText.regular11h16.copyWith(color: BrainetColors.of(context).texteSecondaire)),
+      child: Text(t, style: YannText.regular11h16.copyWith(color: YannColors.of(context).texteSecondaire)),
     );
 
 class ReelApercuScreen extends StatefulWidget {
@@ -52,13 +52,13 @@ class _ReelApercuScreenState extends State<ReelApercuScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final e = widget.etat;
     final bloque = e == EtatReelCreation.tropCourte || e == EtatReelCreation.tropLongue || e == EtatReelCreation.preparation || e == EtatReelCreation.erreur;
     final hauteur = widget.outils ? 384.0 : 432.0;
     final apercu = Container(
       height: hauteur,
-      color: BrainetColors.mediaNoir,
+      color: YannColors.mediaNoir,
       child: widget.horizontal
           ? Stack(children: [
               SizedBox(height: 202, width: double.infinity, child: Image(image: widget.image, fit: BoxFit.cover)),
@@ -68,7 +68,7 @@ class _ReelApercuScreenState extends State<ReelApercuScreen> {
                   child: Container(
                     width: hauteur * 9 / 16,
                     height: hauteur,
-                    decoration: BoxDecoration(border: Border.all(color: BrainetColors.mediaBlanc)),
+                    decoration: BoxDecoration(border: Border.all(color: YannColors.mediaBlanc)),
                   ),
                 ),
               ),
@@ -84,11 +84,11 @@ class _ReelApercuScreenState extends State<ReelApercuScreen> {
               ),
             ),
     );
-    Widget interrupteur(bool v) => BrainetIcon(v ? BrainetIcons.interrupteurActif : BrainetIcons.interrupteur, taille: 20, couleur: c.texte);
+    Widget interrupteur(bool v) => YannIcon(v ? YannIcons.interrupteurActif : YannIcons.interrupteur, taille: 20, couleur: c.texte);
     final corps = <Widget>[
       apercu,
       const BarreProgression(115 / 358),
-      Text('0:06 / 0:18 · Lecture en pause', style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+      Text('0:06 / 0:18 · Lecture en pause', style: YannText.regular11h16.copyWith(color: c.texteSecondaire)),
       if (widget.outils)
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final o in const ['Ajouter un son', 'Texte', 'Sous-titres', 'Vitesse', 'Couper', 'Volume', 'Voix off', 'Filtres légers']) PastilleCreation(o),
@@ -103,14 +103,14 @@ class _ReelApercuScreenState extends State<ReelApercuScreen> {
           EtatReelCreation.brouillon => [const NoticeCreation('Brouillon enregistré', 'Dernière sauvegarde il y a quelques secondes')],
           EtatReelCreation.normal => const <Widget>[],
         },
-        const LigneOption(icone: BrainetIcons.image, libelle: 'Choisir la couverture'),
+        const LigneOption(icone: YannIcons.image, libelle: 'Choisir la couverture'),
         LigneOption(
-          icone: son ? BrainetIcons.volume : BrainetIcons.volumeCoupe,
+          icone: son ? YannIcons.volume : YannIcons.volumeCoupe,
           libelle: son ? 'Son original' : 'Son désactivé',
           fin: interrupteur(son),
           onTap: () => setState(() => son = !son),
         ),
-        if (widget.horizontal) Text('Ajustez le cadrage avant de continuer. L’original reste conservé.', style: BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
+        if (widget.horizontal) Text('Ajustez le cadrage avant de continuer. L’original reste conservé.', style: YannText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
       ],
     ];
     return SafeArea(
@@ -172,24 +172,24 @@ class _ReelLegendeScreenState extends State<ReelLegendeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final s = SessionScope.of(context);
     final nom = widget.nom ?? s.name;
     final pseudo = widget.pseudo ?? s.username;
-    final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
+    final meta = YannText.meta12.copyWith(color: c.texteSecondaire);
     final actif = widget.clavier != null || focus.hasFocus;
-    final style = BrainetText.regular15.copyWith(color: c.texte);
-    Widget interrupteur(bool v) => BrainetIcon(v ? BrainetIcons.interrupteurActif : BrainetIcons.interrupteur, taille: 20, couleur: c.texte);
+    final style = YannText.regular15.copyWith(color: c.texte);
+    Widget interrupteur(bool v) => YannIcon(v ? YannIcons.interrupteurActif : YannIcons.interrupteur, taille: 20, couleur: c.texte);
     final corps = <Widget>[
       Container(
         height: 64,
         padding: const EdgeInsets.only(left: 16),
         child: Row(children: [
-          AvatarBrainet(taille: 40, image: widget.avatar, initiales: initialesDe(nom), styleInitiales: BrainetText.medium13),
+          AvatarYann(taille: 40, image: widget.avatar, initiales: initialesDe(nom), styleInitiales: YannText.medium13),
           const SizedBox(width: 12),
           Expanded(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.nom14.copyWith(color: c.texte)),
+              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.nom14.copyWith(color: c.texte)),
               const SizedBox(height: 4),
               SizedBox(height: 18, child: Row(children: [Text('@$pseudo', style: meta), const SizedBox(width: 6), Text('·', style: meta)])),
             ]),
@@ -208,7 +208,7 @@ class _ReelLegendeScreenState extends State<ReelLegendeScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Légende', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+            Text('Légende', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
             const SizedBox(height: 8),
             Container(
               height: actif ? 156 : 88,
@@ -227,12 +227,12 @@ class _ReelLegendeScreenState extends State<ReelLegendeScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            Text('${legende.text.length} caractères', style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+            Text('${legende.text.length} caractères', style: YannText.regular11h16.copyWith(color: c.texteSecondaire)),
           ]),
         ),
       ]),
       if (actif)
-        Text('@ Mentionner · # Hashtag', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire))
+        Text('@ Mentionner · # Hashtag', style: YannText.regular13h189.copyWith(color: c.texteSecondaire))
       else if (confirmation) ...[
         const NoticeCreation('Confirmer la publication de ce Reel ?', 'Vérifiez vos droits sur la vidéo et le son, ainsi que les personnes mentionnées.'),
         ActionCreation('Confirmer et publier le Reel', principale: true, onTap: () async {
@@ -241,14 +241,14 @@ class _ReelLegendeScreenState extends State<ReelLegendeScreen> {
         }),
         ActionCreation('Continuer à modifier', onTap: () => setState(() => confirmation = false)),
       ] else ...[
-        LigneOption(icone: BrainetIcons.image, libelle: 'Couverture', precision: widget.couverture),
-        const LigneOption(icone: BrainetIcons.arobase, libelle: 'Mentionner une personne'),
-        const LigneOption(icone: BrainetIcons.diese, libelle: 'Ajouter des hashtags'),
-        const LigneOption(icone: BrainetIcons.repere, libelle: 'Ajouter une localisation'),
-        const LigneOption(icone: BrainetIcons.personnes, libelle: 'Inviter des collaborateurs'),
-        LigneOption(icone: BrainetIcons.bulle, libelle: 'Autoriser les commentaires', fin: interrupteur(commentaires), onTap: () => setState(() => commentaires = !commentaires)),
-        LigneOption(icone: BrainetIcons.envoyer, libelle: 'Partager dans le fil', fin: interrupteur(fil), onTap: () => setState(() => fil = !fil)),
-        LigneOption(icone: BrainetIcons.profil, libelle: 'Afficher sur le profil', fin: interrupteur(profil), onTap: () => setState(() => profil = !profil)),
+        LigneOption(icone: YannIcons.image, libelle: 'Couverture', precision: widget.couverture),
+        const LigneOption(icone: YannIcons.arobase, libelle: 'Mentionner une personne'),
+        const LigneOption(icone: YannIcons.diese, libelle: 'Ajouter des hashtags'),
+        const LigneOption(icone: YannIcons.repere, libelle: 'Ajouter une localisation'),
+        const LigneOption(icone: YannIcons.personnes, libelle: 'Inviter des collaborateurs'),
+        LigneOption(icone: YannIcons.bulle, libelle: 'Autoriser les commentaires', fin: interrupteur(commentaires), onTap: () => setState(() => commentaires = !commentaires)),
+        LigneOption(icone: YannIcons.envoyer, libelle: 'Partager dans le fil', fin: interrupteur(fil), onTap: () => setState(() => fil = !fil)),
+        LigneOption(icone: YannIcons.profil, libelle: 'Afficher sur le profil', fin: interrupteur(profil), onTap: () => setState(() => profil = !profil)),
       ],
     ];
     return SafeArea(

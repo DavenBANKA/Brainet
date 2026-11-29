@@ -9,7 +9,7 @@ export const figStates: Record<number, Record<string, FigState>> = {
     'chargement': {"i": [["t", "Chargement…"], ["p", "Les informations officielles de l’offre et du paiement sont en cours de récupération."], ["bar", ""]], "only": true},
     'vide': {"i": [["t", "Aucune information disponible"], ["p", "Aucun prix, montant, taxe ou renouvellement n’est inventé."]], "only": true},
     'erreur': {"i": [["t", "Cette section n’a pas pu être chargée"], ["p", "Aucun paiement ni changement de statut n’est confirmé."], ["a", "Réessayer"], ["o", "Retour"]], "err": true},
-    'badge-non-actif': {"i": [["t", "Badge Brainet"], ["p", "Un badge visuel lié à un abonnement, sans certification d’identité ni garantie de visibilité."]]},
+    'badge-non-actif': {"i": [["t", "Badge Yann"], ["p", "Un badge visuel lié à un abonnement, sans certification d’identité ni garantie de visibilité."]]},
     'badge-actif': {"i": [["t", "Votre badge est actif"], ["p", "Accéder aux informations officielles de votre abonnement."]]},
   },
   112: {
@@ -48,7 +48,7 @@ export const figStates: Record<number, Record<string, FigState>> = {
     'chargement': {"i": [["t", "Chargement…"], ["p", "Les informations officielles de l’offre et du paiement sont en cours de récupération."], ["bar", ""]], "only": true},
     'vide': {"i": [["t", "Aucune information disponible"], ["p", "Aucun prix, montant, taxe ou renouvellement n’est inventé."]], "only": true},
     'erreur': {"i": [["t", "Cette section n’a pas pu être chargée"], ["p", "Aucun paiement ni changement de statut n’est confirmé."], ["a", "Réessayer"], ["o", "Modifier le moyen de paiement"], ["o", "Retour"]], "err": true, "only": true},
-    '115a-succes-confirme': {"i": [["t", "Votre badge Brainet est actif"], ["p", "Le paiement a été confirmé par le prestataire et Brainet."]]},
+    '115a-succes-confirme': {"i": [["t", "Votre badge Yann est actif"], ["p", "Le paiement a été confirmé par le prestataire et Yann."]]},
     '115b-traitement': {"i": [["t", "Paiement en cours de confirmation"], ["p", "Le badge n’est pas actif tant que la confirmation n’est pas reçue."], ["bar", ""]], "only": true},
     '115c-refus': {"i": [["t", "Le paiement n’a pas abouti"], ["p", "Paiement refusé. La remise n’est pas utilisée."], ["a", "Réessayer"], ["o", "Modifier le moyen de paiement"], ["o", "Retour"]], "err": true, "only": true},
     '115c-authentification-incomplete': {"i": [["t", "Le paiement n’a pas abouti"], ["p", "Authentification incomplète. Vous pouvez reprendre le paiement."], ["a", "Réessayer"], ["o", "Modifier le moyen de paiement"], ["o", "Retour"]], "err": true, "only": true},
@@ -105,7 +105,7 @@ export const figStates: Record<number, Record<string, FigState>> = {
     'chargement': {"i": [["t", "Chargement…"], ["p", "Préparation des informations disponibles."], ["bar", ""]], "only": true},
     'vide': {"i": [["t", "Aucune information disponible"], ["p", "Revenez à l’aide ou réessayez plus tard."], ["o", "Contacter l’assistance"]], "only": true},
     'erreur': {"i": [["t", "Cette vue n’a pas pu être chargée"], ["p", "Aucune information officielle n’est remplacée par un contenu inventé."], ["a", "Réessayer"]], "err": true},
-    'version-web': {"i": [["t", "Brainet Web"], ["p", "Version : [VERSION_OFFICIELLE]\nSite : [SITE_OFFICIEL]"]]},
+    'version-web': {"i": [["t", "Yann Web"], ["p", "Version : [VERSION_OFFICIELLE]\nSite : [SITE_OFFICIEL]"]]},
   },
   121: {
     'chargement': {"i": [["t", "Chargement…"], ["p", "Préparation des informations disponibles."], ["bar", ""]], "only": true},

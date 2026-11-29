@@ -139,7 +139,7 @@ function SettingsHome() {
       <Field label="Rechercher dans les paramètres" value="Un réglage, une rubrique…" placeholder onChange={setQ} />
       {confirm ? (
         <section className="bn-vb is-confirm" role="alertdialog" aria-label={confirm === 'logout' ? 'Se déconnecter ?' : 'Supprimer le compte ?'}>
-          <p className="bn-vb__title">{confirm === 'logout' ? 'Se déconnecter de Brainet ?' : 'Supprimer définitivement votre compte ?'}</p>
+          <p className="bn-vb__title">{confirm === 'logout' ? 'Se déconnecter de Yann ?' : 'Supprimer définitivement votre compte ?'}</p>
           <p className="bn-vb__text">
             {confirm === 'logout' ? 'Vous devrez vous reconnecter pour retrouver votre espace.' : 'Vos publications, messages et abonnements seront supprimés. Cette action est irréversible.'}
           </p>
@@ -180,9 +180,9 @@ function SettingsHome() {
           </Rubric>
         </div>
         <div className="bn-set-rubrics__col">
-          <Rubric title="BRAINET">
+          <Rubric title="YANN">
             {row('Parrainage')}
-            {row('Badge Brainet', { value: 'Actif' })}
+            {row('Badge Yann', { value: 'Actif' })}
             {row('Centre d’aide')}
             {row('Envoyer un feedback')}
             {row('Assistance')}
@@ -394,7 +394,7 @@ function Body({ view, mods = [], theme }: { view: SettingsView; mods?: string[];
       return (
         <>
           <h2 className="bn-set-group__title">Langue de l’application</h2>
-          <p className="bn-set-lead">La langue utilisée pour les menus et les réglages de Brainet.</p>
+          <p className="bn-set-lead">La langue utilisée pour les menus et les réglages de Yann.</p>
           <div className="bn-set-lang" aria-current="true">
             <span className="bn-set-lang__name">Français</span>
             <span className="bn-set-lang__state">Sélectionné</span>

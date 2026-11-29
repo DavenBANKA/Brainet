@@ -106,11 +106,11 @@ class _CollaborateursScreenState extends State<CollaborateursScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final info = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
-    final titre = BrainetText.semi13.copyWith(height: 1.45, color: c.texte);
+    final c = YannColors.of(context);
+    final info = YannText.regular13h189.copyWith(color: c.texteSecondaire);
+    final titre = YannText.semi13.copyWith(height: 1.45, color: c.texte);
     final actif = widget.clavier != null || focus.hasFocus;
-    final style = BrainetText.regular15.copyWith(color: c.texte);
+    final style = YannText.regular15.copyWith(color: c.texte);
     PersonneVue invite(PersonneVue p) => PersonneVue(id: p.id, nom: p.nom, pseudo: p.pseudo, avatar: p.avatar, initiales: p.initiales, contexte: 'Sera invité');
     Widget ligne(PersonneVue p, String libelle, {VoidCallback? onTap}) => LigneResultatPersonne(p, libelleBouton: libelle, boutonPlein: true, onSuivre: onTap);
     final suivi = switch (etat) {
@@ -121,9 +121,9 @@ class _CollaborateursScreenState extends State<CollaborateursScreen> {
     };
     final selectionnes = choisis.isNotEmpty && widget.requete.isEmpty && etat != EtatCollaborateurs.nonEligible;
     final corps = <Widget>[
-      Text('Les collaborateurs apparaîtront comme coauteurs si leur invitation est acceptée.', style: BrainetText.regular13h189.copyWith(color: c.texte)),
+      Text('Les collaborateurs apparaîtront comme coauteurs si leur invitation est acceptée.', style: YannText.regular13h189.copyWith(color: c.texte)),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Rechercher une personne', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+        Text('Rechercher une personne', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
         const SizedBox(height: 8),
         Container(
           constraints: const BoxConstraints(minHeight: 52),

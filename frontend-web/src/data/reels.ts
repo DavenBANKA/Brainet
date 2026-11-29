@@ -14,7 +14,7 @@ export type Reel = {
   cover: string
   coverAlt: string
   counts: { likes: number; comments: number; reposts: number; shares: number }
-  /** Membre du badge Brainet. */
+  /** Membre du badge Yann. */
   badge: boolean
 }
 

@@ -109,10 +109,10 @@ class _MentionsScreenState extends State<MentionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final info = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final info = YannText.regular13h189.copyWith(color: c.texteSecondaire);
     final actif = widget.clavier != null || focus.hasFocus;
-    final style = BrainetText.regular15.copyWith(color: c.texte);
+    final style = YannText.regular15.copyWith(color: c.texte);
     final indisponible = etat == EtatMentions.nonMentionnable;
     final lignes = [
       for (final (i, p) in (etat == EtatMentions.chargement ? personnes.take(1) : personnes).indexed)
@@ -131,7 +131,7 @@ class _MentionsScreenState extends State<MentionsScreen> {
     ];
     final corps = <Widget>[
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Rechercher une personne', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+        Text('Rechercher une personne', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
         const SizedBox(height: 8),
         Container(
           constraints: const BoxConstraints(minHeight: 52),
@@ -166,7 +166,7 @@ class _MentionsScreenState extends State<MentionsScreen> {
                   width: 156,
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                   decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
-                  child: Text(widget.etiquette!, style: BrainetText.regular13h189.copyWith(color: c.texte)),
+                  child: Text(widget.etiquette!, style: YannText.regular13h189.copyWith(color: c.texte)),
                 ),
               ),
           ]),
@@ -183,7 +183,7 @@ class _MentionsScreenState extends State<MentionsScreen> {
       if (etat != EtatMentions.aucun && etat != EtatMentions.echec) ...lignes,
       if (indisponible) const NoticeCreation('Ce compte ne peut pas être mentionné', 'Ses paramètres ne permettent pas les mentions.'),
       if (etat == EtatMentions.limite) const NoticeCreation('Limite de mentions atteinte', 'Retirez une personne pour en sélectionner une autre.'),
-      Text('Les personnes sélectionnées seront mentionnées dans votre légende.', style: BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
+      Text('Les personnes sélectionnées seront mentionnées dans votre légende.', style: YannText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
     ];
     final page = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       EnTeteCreation(

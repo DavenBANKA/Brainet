@@ -164,7 +164,7 @@ function Composer({ onVoice, onAttach, kept, onSend }: { onVoice: () => void; on
   )
 }
 
-/** Blocs « BrainetMessages / État vide · Chargement · Erreur / UI ». */
+/** Blocs « YannMessages / État vide · Chargement · Erreur / UI ». */
 function StateBlock({ b, className }: { b: MsgBlock; className: string }) {
   const alert = b.kind === 'alert'
   return (
@@ -233,7 +233,7 @@ function MoreMenu() {
   )
 }
 
-/** « BrainetMessages / Dialogue dangereux / UI » (W-044) : action en cours ou échouée. */
+/** « YannMessages / Dialogue dangereux / UI » (W-044) : action en cours ou échouée. */
 function DangerDialog({ d }: { d: NonNullable<MsgState['dialog']> }) {
   return (
     <div className="bn-msg-danger" role="alertdialog" aria-labelledby="danger-title" aria-describedby="danger-text">

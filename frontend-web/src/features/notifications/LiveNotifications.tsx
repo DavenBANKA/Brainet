@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { logoOfficiel } from '../../lib/brandAssets'
-import { fetchNotifications, markAllNotificationsRead, mediaUrl, myId, relativeTime, toggleFollow, toPerson, type ApiNotification } from '../../lib/brainet'
+import { fetchNotifications, markAllNotificationsRead, mediaUrl, myId, relativeTime, toggleFollow, toPerson, type ApiNotification } from '../../lib/yann'
 import { toast } from '../../lib/store'
 import { useApi } from '../../lib/useApi'
 import { Avatar } from '../../ui/Avatar'
@@ -104,7 +104,7 @@ export function LiveNotifications() {
               <article key={n.id} className={'bn-notif' + (isRead ? '' : ' is-unread')}>
                 <button type="button" className="bn-notif__main" onClick={() => open(n)}>
                   <span className="bn-notif__avatar">
-                    {actor ? <Avatar person={actor} size={44} /> : (n.data as { official?: boolean } | null)?.official ? <span className="bn-notif__glyph bn-notif__glyph--brand"><img src={logoOfficiel} alt="Brainet" /></span> : <span className="bn-notif__glyph"><Bell size={20} /></span>}
+                    {actor ? <Avatar person={actor} size={44} /> : (n.data as { official?: boolean } | null)?.official ? <span className="bn-notif__glyph bn-notif__glyph--brand"><img src={logoOfficiel} alt="Yann" /></span> : <span className="bn-notif__glyph"><Bell size={20} /></span>}
                     <span className="bn-notif__type" aria-hidden="true"><Icon size={11} strokeWidth={2.4} /></span>
                   </span>
                   <span className="bn-notif__text">

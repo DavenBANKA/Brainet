@@ -257,12 +257,12 @@ async function processAndCompress(file, type = 'post') {
             
             const originalStats = fs.statSync(file.path);
             
-            // ÉTAPE 1: Ajouter le watermark Brainet
+            // ÉTAPE 1: Ajouter le watermark Yann
             let videoToUpload = file.path;
             let watermarkAdded = false;
             
             try {
-                console.log('[Watermark] Ajout du watermark Brainet...');
+                console.log('[Watermark] Ajout du watermark Yann...');
                 watermarkAdded = await videoWatermarkService.watermarkVideo(file.path, {
                     position: 'bottom-right',
                     opacity: 0.85,
@@ -305,7 +305,7 @@ async function processAndCompress(file, type = 'post') {
                         compressedSize: processedSize,
                         compressionRatio: Math.round((1 - processedSize / originalStats.size) * 1000) / 10,
                         message: watermarkAdded 
-                            ? 'Vidéo uploadée avec watermark Brainet' 
+                            ? 'Vidéo uploadée avec watermark Yann' 
                             : 'Vidéo uploadée sans watermark (FFmpeg non disponible)',
                         watermarked: watermarkAdded
                     },

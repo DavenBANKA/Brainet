@@ -95,7 +95,7 @@ class FirebasePushDevice implements PushDevice {
 /// Device permission is requested only by an explicit action in Settings.
 /// Operations are serialized so switching accounts cannot reassign a token late.
 class DeviceNotifications extends ChangeNotifier {
-  final BrainetApi api;
+  final YannApi api;
   final PushDevice device;
   DeviceNotifications(this.api, {PushDevice? device})
     : device = device ?? FirebasePushDevice();
@@ -163,7 +163,7 @@ class DeviceNotifications extends ChangeNotifier {
       await _stop();
       if (request) {
         throw const ApiException(
-          'Autorisez les notifications de Brainet dans les réglages du téléphone.',
+          'Autorisez les notifications de Yann dans les réglages du téléphone.',
         );
       }
       return;

@@ -34,12 +34,12 @@ class ApercuFinalScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final secondaire = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final secondaire = YannText.regular13h189.copyWith(color: c.texteSecondaire);
     final n = parties.length;
     final publiable = etat == EtatApercu.pret || etat == EtatApercu.invitation;
     final auteur = AuteurCombine(avatar: avatar, nom: nom, pseudo: pseudo, options: premiere);
-    final presentation = Text(this.presentation, style: BrainetText.texte15h218.copyWith(color: c.texte));
+    final presentation = Text(this.presentation, style: YannText.texte15h218.copyWith(color: c.texte));
     final List<Widget> corps;
     if (premiere) {
       corps = [
@@ -51,16 +51,16 @@ class ApercuFinalScreen extends StatelessWidget {
             child: Row(children: [
               const SymboleCombine(taille: 20),
               const SizedBox(width: 8),
-              Text('Combiné · $n parties · Posts et Mémos', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+              Text('Combiné · $n parties · Posts et Mémos', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
             ]),
           ),
           const SizedBox(height: 12),
-          Text(titre, style: BrainetText.titre26.copyWith(color: c.texte)),
+          Text(titre, style: YannText.titre26.copyWith(color: c.texte)),
         ]),
         presentation,
         auteur,
         Text('Avec Inès Moreau · Collaboration confirmée', style: secondaire),
-        SizedBox(height: 22, child: Text('Sommaire', style: BrainetText.semi15.copyWith(height: 1.45, color: c.texte))),
+        SizedBox(height: 22, child: Text('Sommaire', style: YannText.semi15.copyWith(height: 1.45, color: c.texte))),
         CartePartie(parties.first.$1, parties.first.$2),
         OptionPartie('Voir les $n parties'),
       ];
@@ -68,8 +68,8 @@ class ApercuFinalScreen extends StatelessWidget {
       corps = [
         if (etat != EtatApercu.pret) switch (etat) {
           EtatApercu.titreManquant => const AvisPartie('Le titre du Combiné est manquant. Ajoutez-le avant de publier.', erreur: true),
-          EtatApercu.invitation => const AvisPartie('Inès · @ines.cree — Invitation en attente', icone: BrainetIcons.coche),
-          EtatApercu.preparation => const AvisPartie('La vidéo de la partie 3 est en préparation. Le Combiné reste en brouillon.', icone: BrainetIcons.coche),
+          EtatApercu.invitation => const AvisPartie('Inès · @ines.cree — Invitation en attente', icone: YannIcons.coche),
+          EtatApercu.preparation => const AvisPartie('La vidéo de la partie 3 est en préparation. Le Combiné reste en brouillon.', icone: YannIcons.coche),
           _ => const AvisPartie('La vidéo de la partie 4 doit être préparée de nouveau.', erreur: true),
         },
         Text('Public · Commentaires autorisés · Partage autorisé', style: secondaire),
@@ -82,13 +82,13 @@ class ApercuFinalScreen extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             ApercuPartie(couverture, hauteur: 148),
             const SizedBox(height: 12),
-            Text(etat == EtatApercu.titreManquant ? 'Titre à compléter' : titre, style: BrainetText.titre26.copyWith(color: c.texte)),
+            Text(etat == EtatApercu.titreManquant ? 'Titre à compléter' : titre, style: YannText.titre26.copyWith(color: c.texte)),
           ]),
         ),
         presentation,
         auteur,
-        const OptionPartie('Modifier la couverture et la Présentation', icone: BrainetIcons.crayonSimple),
-        SizedBox(height: 22, child: Text('Sommaire · $n parties', style: BrainetText.semi15.copyWith(height: 1.45, color: c.texte))),
+        const OptionPartie('Modifier la couverture et la Présentation', icone: YannIcons.crayonSimple),
+        SizedBox(height: 22, child: Text('Sommaire · $n parties', style: YannText.semi15.copyWith(height: 1.45, color: c.texte))),
         Column(children: [
           for (final (i, (k, p)) in parties.indexed) ...[
             if (i > 0) const SizedBox(height: 4),
@@ -132,9 +132,9 @@ class PublicationCombineScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final texte = BrainetText.texte15h218.copyWith(color: c.texte);
-    final titre = BrainetText.titre26.copyWith(color: c.texte);
+    final c = YannColors.of(context);
+    final texte = YannText.texte15h218.copyWith(color: c.texte);
+    final titre = YannText.titre26.copyWith(color: c.texte);
     final echec = etape == EtapePublication.echec || etape == EtapePublication.echecPartiel;
     Widget etapeVue(int n, String libelle, bool faite) => Container(
           height: 44,
@@ -151,10 +151,10 @@ class PublicationCombineScreen extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: faite ? null : Border.all(color: c.bordure),
               ),
-              child: Text(faite ? '✓' : '$n', style: BrainetText.semi13.copyWith(color: faite ? c.fond : (echec ? c.erreur : c.texte))),
+              child: Text(faite ? '✓' : '$n', style: YannText.semi13.copyWith(color: faite ? c.fond : (echec ? c.erreur : c.texte))),
             ),
             const SizedBox(width: 12),
-            Text(libelle, style: BrainetText.semi13.copyWith(color: c.texte)),
+            Text(libelle, style: YannText.semi13.copyWith(color: c.texte)),
           ]),
         );
     final etapes = Column(children: [
@@ -170,14 +170,14 @@ class PublicationCombineScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              BrainetIcon(BrainetIcons.coche, taille: 16, couleur: c.texte),
+              YannIcon(YannIcons.coche, taille: 16, couleur: c.texte),
               const SizedBox(width: 8),
-              Text(t, style: BrainetText.regular13h189.copyWith(color: c.texte)),
+              Text(t, style: YannText.regular13h189.copyWith(color: c.texte)),
             ]),
           ),
         );
     Widget bloc(String libelle) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(height: 16, child: Text(libelle, style: BrainetText.semi13.copyWith(color: c.texte))),
+          SizedBox(height: 16, child: Text(libelle, style: YannText.semi13.copyWith(color: c.texte))),
           const SizedBox(height: 4),
           CartePartie(partie.$1, partie.$2),
         ]);
@@ -193,8 +193,8 @@ class PublicationCombineScreen extends StatelessWidget {
               SizedBox(
                 height: 16,
                 child: Row(children: [
-                  Expanded(child: Text('Progression générale', style: BrainetText.semi13.copyWith(color: c.texte))),
-                  Text('${(progression * 100).round()}%', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                  Expanded(child: Text('Progression générale', style: YannText.semi13.copyWith(color: c.texte))),
+                  Text('${(progression * 100).round()}%', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
                 ]),
               ),
               const SizedBox(height: 8),
@@ -217,7 +217,7 @@ class PublicationCombineScreen extends StatelessWidget {
       EtapePublication.succes => (
           'Publié',
           <Widget>[
-            Align(alignment: Alignment.centerLeft, child: BrainetIcon(BrainetIcons.cercleCoche, taille: 48, couleur: c.texte)),
+            Align(alignment: Alignment.centerLeft, child: YannIcon(YannIcons.cercleCoche, taille: 48, couleur: c.texte)),
             Text('Votre Combiné est publié', style: titre),
             Text('Toutes ses parties sont maintenant réunies dans une seule publication.', style: texte),
             CartePartie(partie.$1, partie.$2),
@@ -229,7 +229,7 @@ class PublicationCombineScreen extends StatelessWidget {
           etape == EtapePublication.echec ? 'Échec' : 'Échec partiel',
           <Widget>[
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Center(child: BrainetIcon(BrainetIcons.cercleQuestion, taille: 48, couleur: c.erreur)),
+              Center(child: YannIcon(YannIcons.cercleQuestion, taille: 48, couleur: c.erreur)),
               const SizedBox(height: 8),
               Text(etape == EtapePublication.echec ? 'Le Combiné n’a pas pu être publié' : 'Votre Combiné n’a pas été rendu public', style: titre),
               const SizedBox(height: 8),
@@ -267,7 +267,7 @@ class AuteurCombine extends StatelessWidget {
   final bool options;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return SizedBox(
       height: 64,
       child: Row(children: [
@@ -280,20 +280,20 @@ class AuteurCombine extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(height: 20, child: Text(nom, style: BrainetText.nom14.copyWith(color: c.texte))),
+            SizedBox(height: 20, child: Text(nom, style: YannText.nom14.copyWith(color: c.texte))),
             const SizedBox(height: 4),
             SizedBox(
               height: 18,
               child: Row(children: [
                 for (final (i, t) in ['@$pseudo', '·', date].indexed) ...[
                   if (i > 0) const SizedBox(width: 6),
-                  Text(t, style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
+                  Text(t, style: YannText.meta12.copyWith(color: c.texteSecondaire)),
                 ],
               ]),
             ),
           ]),
         ),
-        if (options) SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.options, taille: 23, couleur: c.texteSecondaire))),
+        if (options) SizedBox.square(dimension: 44, child: Center(child: YannIcon(YannIcons.options, taille: 23, couleur: c.texteSecondaire))),
       ]),
     );
   }

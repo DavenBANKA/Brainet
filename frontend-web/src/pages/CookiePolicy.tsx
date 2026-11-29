@@ -15,17 +15,17 @@ export function CookiePolicyPage() {
   const navigate = useNavigate()
   const [record, setRecord] = useState<ConsentRecord | null>(() => getConsent())
   useEffect(() => subscribeConsent(setRecord), [])
-  useEffect(() => { document.title = 'Politique de cookies · Brainet' }, [])
+  useEffect(() => { document.title = 'Politique de cookies · Yann' }, [])
   return (
     <main className="bn-cp">
       <header className="bn-cp__top">
         <button type="button" className="bn-cp__back" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate(authToken() ? '/home' : '/'))}><ArrowLeft size={18} aria-hidden="true" /> Retour</button>
-        <img src={logoOfficiel} alt="Brainet" width={48} height={36} className="bn-logo-static" />
+        <img src={logoOfficiel} alt="Yann" width={48} height={36} className="bn-logo-static" />
       </header>
       <article className="bn-cp__doc">
         <p className="bn-cp__kicker">Mise à jour le {INVENTORY_UPDATED}</p>
         <h1>Politique de cookies</h1>
-        <p className="bn-cp__lead">Cette page explique, en clair, ce que Brainet enregistre sur votre appareil, pourquoi, pour combien de temps, et comment vous gardez la main.</p>
+        <p className="bn-cp__lead">Cette page explique, en clair, ce que Yann enregistre sur votre appareil, pourquoi, pour combien de temps, et comment vous gardez la main.</p>
 
         <section className="bn-cp__status" aria-label="Vos choix actuels">
           <div>
@@ -44,7 +44,7 @@ export function CookiePolicyPage() {
         <p>Un cookie est un petit fichier déposé par un site dans votre navigateur. Le « stockage local », le « stockage de session » et les bases locales (IndexedDB) jouent un rôle proche : ils gardent des informations sur votre appareil. Dans cette page, nous appelons tout cela des « traceurs », comme le fait la loi.</p>
 
         <h2>2. Ce que nous utilisons</h2>
-        <p>La liste ci-dessous est complète et tenue à jour. Rien d’autre n’est déposé par Brainet.</p>
+        <p>La liste ci-dessous est complète et tenue à jour. Rien d’autre n’est déposé par Yann.</p>
         {COOKIE_CATEGORIES.map((cat) => (
           <section key={cat.id} className="bn-cp__cat">
             <h3>{cat.title} {cat.required ? <span className="bn-cp__tag">Sans consentement</span> : <span className="bn-cp__tag">Avec votre accord</span>}</h3>
@@ -74,7 +74,7 @@ export function CookiePolicyPage() {
         <ul>
           <li>À votre première visite, un bandeau vous laisse <b>tout accepter</b>, <b>tout refuser</b> ou <b>personnaliser</b>, avec la même facilité. « Continuer sans accepter » vaut refus.</li>
           <li>Tant que vous n’avez pas choisi, seuls les traceurs strictement nécessaires sont utilisés.</li>
-          <li>Si vous refusez les préférences, Brainet fonctionne normalement. Vos réglages (thème, langue…) sont simplement oubliés à la fermeture de l’onglet.</li>
+          <li>Si vous refusez les préférences, Yann fonctionne normalement. Vos réglages (thème, langue…) sont simplement oubliés à la fermeture de l’onglet.</li>
           <li>Votre choix est conservé {Math.round(CONSENT_DAYS / 30)} mois, puis nous vous le redemandons. Nous le redemandons aussi si la liste des traceurs soumis à votre accord change.</li>
           <li>Retirer votre accord est aussi simple que de le donner. Utilisez le bouton « Gérer les cookies » de cette page, ou le lien du même nom dans Paramètres › Confidentialité et en bas des pages. Les traceurs concernés sont effacés aussitôt.</li>
           <li>Le signal « Global Privacy Control » de votre navigateur est respecté.</li>
@@ -90,7 +90,7 @@ export function CookiePolicyPage() {
         <p>Ces preuves sont conservées 13 mois au plus.</p>
 
         <h2>6. Gérer les cookies depuis votre navigateur</h2>
-        <p>Vous pouvez aussi effacer ou bloquer les traceurs dans les réglages de votre navigateur (Chrome, Safari, Firefox, Edge…). Bloquer les traceurs strictement nécessaires empêche la connexion à Brainet.</p>
+        <p>Vous pouvez aussi effacer ou bloquer les traceurs dans les réglages de votre navigateur (Chrome, Safari, Firefox, Edge…). Bloquer les traceurs strictement nécessaires empêche la connexion à Yann.</p>
 
         <h2>7. Vos droits</h2>
         <p>Vous disposez d’un droit d’accès, de rectification, d’effacement, d’opposition et de portabilité sur vos données. Pour les exercer, écrivez-nous depuis le Centre d’aide (Aide › Assistance). Vous pouvez aussi adresser une réclamation à l’autorité de protection des données de votre pays (en France, la CNIL : cnil.fr).</p>

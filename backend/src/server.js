@@ -81,7 +81,7 @@ app.use('/uploads', express.static('public/uploads'));
 registerSeoRoutes(app);
 
 app.get('/api', (req, res) => {
-  res.json({ status: 'OK', message: 'Brainet API', version: '1.0.0' });
+  res.json({ status: 'OK', message: 'Yann API', version: '1.0.0' });
 });
 
 registerMemberRoutes(app);
@@ -118,7 +118,7 @@ app.use((err, req, res, next) => {
 export { app };
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
-    logger.info({ port: PORT }, 'Brainet API démarré');
+    logger.info({ port: PORT }, 'Yann API démarré');
     import('./services/cloudflareR2Service.js')
       .then(({ cloudflareR2 }) => cloudflareR2.selfCheck())
       .then((r) => (r.ok ? logger.info(r, '[r2] stockage Cloudflare R2 opérationnel') : logger.warn(r, '[r2] R2 indisponible — fichiers gardés sur le disque du serveur')))

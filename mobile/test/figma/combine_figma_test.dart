@@ -2,17 +2,17 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/creation/apercu_final.dart';
-import 'package:brainet_app/features/creation/assemblage.dart';
-import 'package:brainet_app/features/creation/combine.dart';
-import 'package:brainet_app/features/creation/lecture.dart';
-import 'package:brainet_app/features/creation/partie_memo.dart';
-import 'package:brainet_app/features/creation/partie_post.dart';
-import 'package:brainet_app/ui/icons.dart';
-import 'package:brainet_app/ui/tokens.dart';
-import 'package:brainet_app/features/creation/presentation.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/creation/apercu_final.dart';
+import 'package:yann_app/features/creation/assemblage.dart';
+import 'package:yann_app/features/creation/combine.dart';
+import 'package:yann_app/features/creation/lecture.dart';
+import 'package:yann_app/features/creation/partie_memo.dart';
+import 'package:yann_app/features/creation/partie_post.dart';
+import 'package:yann_app/ui/icons.dart';
+import 'package:yann_app/ui/tokens.dart';
+import 'package:yann_app/features/creation/presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,7 +92,7 @@ List<BlocLecture> _couverture(bool c) => [
             child: Row(children: [
               const SymboleCombine(taille: 20),
               const SizedBox(width: 8),
-              Text('Combiné · 6 parties · Posts et Mémos', style: BrainetText.medium13.copyWith(color: BrainetColors.of(ctx).texteSecondaire)),
+              Text('Combiné · 6 parties · Posts et Mémos', style: YannText.medium13.copyWith(color: YannColors.of(ctx).texteSecondaire)),
             ]),
           ))),
       const BlocTitre('Porto, au fil des ruelles'),
@@ -115,12 +115,12 @@ List<BlocLecture> _parties12(bool c) => [
     ];
 
 const _actionsLecteur = [
-  ActionLecture('Ajouter aux favoris', BrainetIcons.favori),
-  ActionLecture('Copier le lien', BrainetIcons.lien),
-  ActionLecture('Partager via…', BrainetIcons.partage),
-  ActionLecture('Masquer ce Combiné', BrainetIcons.oeilBarre),
-  ActionLecture('Ne plus suivre Claire Martin', BrainetIcons.retirerPersonne),
-  ActionLecture('Signaler', BrainetIcons.drapeau, danger: true),
+  ActionLecture('Ajouter aux favoris', YannIcons.favori),
+  ActionLecture('Copier le lien', YannIcons.lien),
+  ActionLecture('Partager via…', YannIcons.partage),
+  ActionLecture('Masquer ce Combiné', YannIcons.oeilBarre),
+  ActionLecture('Ne plus suivre Claire Martin', YannIcons.retirerPersonne),
+  ActionLecture('Signaler', YannIcons.drapeau, danger: true),
 ];
 
 const _carte = BlocTexte('@claire.photo · Porto, au fil des ruelles', secondaire: true);
@@ -131,7 +131,7 @@ List<BlocLecture> _partie(String type, String numero, List<BlocLecture> corps, {
       ...avant,
       BlocWidget(NumeroPartie(numero)),
       ...corps,
-      const BlocWidget(OptionPartie('Porto, Portugal', icone: BrainetIcons.repere)),
+      const BlocWidget(OptionPartie('Porto, Portugal', icone: YannIcons.repere)),
       if (interactions) ...[
         const BlocTexte('Interactions sur cette partie', secondaire: true),
         BlocWidget(InteractionsCombine(jaime: jaime, commentaires: commentaires, republications: 0, enregistre: enregistre)),
@@ -272,17 +272,17 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   // 86 — Lecture du Combiné.
   ('192-38933', '192-39036'): (c) => LectureCombineScreen(blocs: _couverture(c), espacement: 8),
   ('258-45864', '258-45941'): (c) => LectureCombineScreen(arrierePlan: 'Porto, au fil des ruelles', pied: false, hautPanneau: 100, panneau: const PanneauLecture(titre: 'Sommaire', sousTitre: '6 parties', fermer: false, actions: [
-        ActionLecture('Partie 1 · Post photo — La lumière des ruelles', BrainetIcons.image),
-        ActionLecture('Partie 2 · Mémo — Prendre le temps', BrainetIcons.lignesTexte),
-        ActionLecture('Partie 3 · Post vidéo — Une pause à l’atelier', BrainetIcons.video),
-        ActionLecture('Partie 4 · Post vidéo — La Ribeira en mouvement', BrainetIcons.video),
-        ActionLecture('Partie 5 · Mémo — Ce que je garde', BrainetIcons.lignesTexte),
-        ActionLecture('Partie 6 · Post carrousel — La ville, une dernière fois', BrainetIcons.images),
+        ActionLecture('Partie 1 · Post photo — La lumière des ruelles', YannIcons.image),
+        ActionLecture('Partie 2 · Mémo — Prendre le temps', YannIcons.lignesTexte),
+        ActionLecture('Partie 3 · Post vidéo — Une pause à l’atelier', YannIcons.video),
+        ActionLecture('Partie 4 · Post vidéo — La Ribeira en mouvement', YannIcons.video),
+        ActionLecture('Partie 5 · Mémo — Ce que je garde', YannIcons.lignesTexte),
+        ActionLecture('Partie 6 · Post carrousel — La ville, une dernière fois', YannIcons.images),
       ])),
   ('258-46018', '258-46116'): (c) => LectureCombineScreen(arrierePlan: 'Porto, au fil des ruelles', pied: false, hautPanneau: 320, panneau: const PanneauLecture(titre: 'Commentaires du Combiné', sousTitre: '48', fermer: false, actions: [
-        ActionLecture('@claire.photo — Cette lumière est magnifique.', BrainetIcons.coeur, aDroite: true),
-        ActionLecture('@leo.vagabond — On dirait que la ville se réveille.', BrainetIcons.coeur, aDroite: true),
-        ActionLecture('@ines.cree — Ces façades, quelle inspiration pour l’atelier !', BrainetIcons.coeur, aDroite: true),
+        ActionLecture('@claire.photo — Cette lumière est magnifique.', YannIcons.coeur, aDroite: true),
+        ActionLecture('@leo.vagabond — On dirait que la ville se réveille.', YannIcons.coeur, aDroite: true),
+        ActionLecture('@ines.cree — Ces façades, quelle inspiration pour l’atelier !', YannIcons.coeur, aDroite: true),
       ])),
   ('192-39139', '192-39191'): (c) => LectureCombineScreen(blocs: _parties12(c)),
   ('258-46214', '258-46269'): (c) => LectureCombineScreen(arrierePlan: 'Porto, au fil des ruelles', pied: false, hautPanneau: 320, panneau: const PanneauLecture(titre: 'Options du Combiné', actions: _actionsLecteur)),
@@ -290,12 +290,12 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         arrierePlan: 'Porto, au fil des ruelles', pied: false,
         hautPanneau: 220,
         panneau: const PanneauLecture(titre: 'Options du Combiné', actions: [
-          ActionLecture('Modifier la présentation', BrainetIcons.crayonSimple),
-          ActionLecture('Modifier les parties', BrainetIcons.calques),
-          ActionLecture('Réorganiser les parties', BrainetIcons.poignee),
-          ActionLecture('Copier le lien', BrainetIcons.lien),
-          ActionLecture('Partager', BrainetIcons.partage),
-          ActionLecture('Supprimer ce Combiné', BrainetIcons.poubelle, danger: true),
+          ActionLecture('Modifier la présentation', YannIcons.crayonSimple),
+          ActionLecture('Modifier les parties', YannIcons.calques),
+          ActionLecture('Réorganiser les parties', YannIcons.poignee),
+          ActionLecture('Copier le lien', YannIcons.lien),
+          ActionLecture('Partager', YannIcons.partage),
+          ActionLecture('Supprimer ce Combiné', YannIcons.poubelle, danger: true),
         ]),
       ),
   ('192-39244', '192-39293'): (c) => LectureCombineScreen(partie: 3, blocs: [
@@ -318,20 +318,20 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('258-46437', '258-46468'): (c) => LectureCombineScreen(
         arrierePlan: 'Porto, au fil des ruelles', pied: false,
         dialogue: Builder(builder: (ctx) {
-          final k = BrainetColors.of(ctx);
+          final k = YannColors.of(ctx);
           Widget bouton(String t, {bool danger = false}) => Container(
                 height: 52,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: danger ? BrainetEtat.danger : k.surface, border: danger ? null : Border.all(color: k.bordure), borderRadius: BorderRadius.circular(12)),
-                child: Text(t, style: BrainetText.semi15.copyWith(color: danger ? BrainetColors.mediaBlanc : k.texte)),
+                decoration: BoxDecoration(color: danger ? YannEtat.danger : k.surface, border: danger ? null : Border.all(color: k.bordure), borderRadius: BorderRadius.circular(12)),
+                child: Text(t, style: YannText.semi15.copyWith(color: danger ? YannColors.mediaBlanc : k.texte)),
               );
           return Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(color: k.surface, borderRadius: BorderRadius.circular(20)),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('Supprimer ce Combiné ?', style: BrainetText.semi15.copyWith(fontSize: 17, height: 1.45, color: k.texte)),
+              Text('Supprimer ce Combiné ?', style: YannText.semi15.copyWith(fontSize: 17, height: 1.45, color: k.texte)),
               const SizedBox(height: 16),
-              Text('Le Combiné et l’accès à toutes ses parties seront retirés de Brainet. Cette action est irréversible.', style: BrainetText.regular14.copyWith(height: 1.45, color: k.texteSecondaire)),
+              Text('Le Combiné et l’accès à toutes ses parties seront retirés de Yann. Cette action est irréversible.', style: YannText.regular14.copyWith(height: 1.45, color: k.texteSecondaire)),
               const SizedBox(height: 16),
               bouton('Supprimer', danger: true),
               const SizedBox(height: 8),
@@ -344,26 +344,26 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         arrierePlan: 'Porto, au fil des ruelles',
         hautPanneau: 180,
         panneau: const PanneauLecture(titre: 'Partager', fermer: false, actions: [
-          ActionLecture('Claire · @claire.photo', BrainetIcons.utilisateur),
-          ActionLecture('Léo · @leo.vagabond', BrainetIcons.utilisateur),
-          ActionLecture('Inès · @ines.cree', BrainetIcons.utilisateur),
-          ActionLecture('Copier le lien', BrainetIcons.lien),
-          ActionLecture('Partager via…', BrainetIcons.partage),
+          ActionLecture('Claire · @claire.photo', YannIcons.utilisateur),
+          ActionLecture('Léo · @leo.vagabond', YannIcons.utilisateur),
+          ActionLecture('Inès · @ines.cree', YannIcons.utilisateur),
+          ActionLecture('Copier le lien', YannIcons.lien),
+          ActionLecture('Partager via…', YannIcons.partage),
         ]),
       ),
   ('258-46656', '258-46685'): (c) => LectureCombineScreen(
         favori: true,
         pied: false,
         centre: Builder(builder: (ctx) {
-          final k = BrainetColors.of(ctx);
+          final k = YannColors.of(ctx);
           return Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Column(children: [
-              BrainetIcon(BrainetIcons.wifiCoupe, taille: 32, couleur: k.texteSecondaire),
+              YannIcon(YannIcons.wifiCoupe, taille: 32, couleur: k.texteSecondaire),
               const SizedBox(height: 12),
-              Text('Impossible de charger', style: BrainetText.semi15.copyWith(color: k.texte)),
+              Text('Impossible de charger', style: YannText.semi15.copyWith(color: k.texte)),
               const SizedBox(height: 8),
-              Text('Vérifiez votre connexion et réessayez.', style: BrainetText.regular13h189.copyWith(color: k.texteSecondaire)),
+              Text('Vérifiez votre connexion et réessayez.', style: YannText.regular13h189.copyWith(color: k.texteSecondaire)),
               const SizedBox(height: 12),
               const SizedBox(width: 128, child: BoutonCombine('Réessayer', principal: true)),
             ]),
@@ -374,7 +374,7 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         pied: false,
         blocs: [
           for (final h in <double>[220, 22, 22, 64, 44])
-            BlocWidget(Builder(builder: (ctx) => Container(height: h, decoration: BoxDecoration(color: BrainetColors.of(ctx).surface, borderRadius: BorderRadius.circular(8))))),
+            BlocWidget(Builder(builder: (ctx) => Container(height: h, decoration: BoxDecoration(color: YannColors.of(ctx).surface, borderRadius: BorderRadius.circular(8))))),
         ],
       ),
   ('258-46795', '258-46873'): (c) => LectureCombineScreen(blocs: [
@@ -382,21 +382,21 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         BlocMedia(_f('l_p1', c)),
         const BlocTexte('Ce matin, j’ai suivi la lumière dans les ruelles de Porto.'),
         const BlocWidget(InteractionsCombine()),
-        const BlocWidget(AvisPartie('Les commentaires sont désactivés pour ce Combiné.', icone: BrainetIcons.bulle)),
+        const BlocWidget(AvisPartie('Les commentaires sont désactivés pour ce Combiné.', icone: YannIcons.bulle)),
       ]),
   ('258-46951', '258-47002'): (c) => LectureCombineScreen(partie: 3, blocs: [
         const BlocEtiquette('Partie 3 sur 6'),
         BlocWidget(Builder(builder: (ctx) {
-          final k = BrainetColors.of(ctx);
+          final k = YannColors.of(ctx);
           return Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(color: k.surface, border: Border.all(color: k.bordure), borderRadius: BorderRadius.circular(8)),
             child: Column(children: [
-              BrainetIcon(BrainetIcons.cadenas, taille: 32, couleur: k.texte),
+              YannIcon(YannIcons.cadenas, taille: 32, couleur: k.texte),
               const SizedBox(height: 8),
-              Text('Partie indisponible', style: BrainetText.semi15.copyWith(height: 1.45, color: k.texte)),
+              Text('Partie indisponible', style: YannText.semi15.copyWith(height: 1.45, color: k.texte)),
               const SizedBox(height: 8),
-              Text('Cette partie a été retirée ou n’est plus accessible.', textAlign: TextAlign.center, style: BrainetText.regular13h189.copyWith(color: k.texteSecondaire)),
+              Text('Cette partie a été retirée ou n’est plus accessible.', textAlign: TextAlign.center, style: YannText.regular13h189.copyWith(color: k.texteSecondaire)),
             ]),
           );
         })),
@@ -411,16 +411,16 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
                 child: Row(children: [
                   const SymboleCombine(),
                   const SizedBox(width: 8),
-                  Text('Combiné · $n parties', style: BrainetText.regular13h189.copyWith(color: BrainetColors.of(ctx).texteSecondaire)),
+                  Text('Combiné · $n parties', style: YannText.regular13h189.copyWith(color: YannColors.of(ctx).texteSecondaire)),
                 ]),
               ))),
           BlocWidget(Builder(builder: (ctx) => Container(
-                color: BrainetColors.of(ctx).fond,
+                color: YannColors.of(ctx).fond,
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   ApercuPartie(_f('l_couv2', c), hauteur: 148),
                   const SizedBox(height: 12),
-                  Text('Porto, au fil des ruelles', style: BrainetText.titre26.copyWith(color: BrainetColors.of(ctx).texte)),
+                  Text('Porto, au fil des ruelles', style: YannText.titre26.copyWith(color: YannColors.of(ctx).texte)),
                 ]),
               ))),
           const BlocTexte('Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir.'),
@@ -440,16 +440,16 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Ce Combiné n’est plus disponible', style: BrainetText.titre26.copyWith(color: BrainetColors.of(ctx).texte)),
+                  Text('Ce Combiné n’est plus disponible', style: YannText.titre26.copyWith(color: YannColors.of(ctx).texte)),
                   const SizedBox(height: 12),
-                  Text('Il a pu être retiré ou son accès a changé.', style: BrainetText.regular13h189.copyWith(color: BrainetColors.of(ctx).texteSecondaire)),
+                  Text('Il a pu être retiré ou son accès a changé.', style: YannText.regular13h189.copyWith(color: YannColors.of(ctx).texteSecondaire)),
                 ]),
               ),
             )),
       ),
   ('283-167801', '289-69943'): (c) => LectureCombineScreen(partie: 6, navigationTexte: true, favori: false, blocs: [
         const BlocTitre('Porto, au fil des ruelles'),
-        const BlocWidget(AvisPartie('Vous avez lu les 6 parties du Combiné.', icone: BrainetIcons.coche)),
+        const BlocWidget(AvisPartie('Vous avez lu les 6 parties du Combiné.', icone: YannIcons.coche)),
         BlocWidget(auteurLecture(_f('l_avatar', c))),
         const BlocWidget(BoutonCombine('Suivre Claire Martin', principal: true)),
         const BlocWidget(BoutonCombine('Voir le profil')),
@@ -462,19 +462,19 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         blocs: _couverture(c),
         hautPanneau: 393,
         panneau: const PanneauLecture(titre: 'Combiné enregistré', simple: true, contenu: [
-          OptionPartie('Retirer des favoris', icone: BrainetIcons.favori),
-          OptionPartie('Copier le lien', icone: BrainetIcons.lien),
-          OptionPartie('Partager', icone: BrainetIcons.envoyer),
-          OptionPartie('Masquer ce Combiné', icone: BrainetIcons.oeilBarre),
-          OptionPartie('Ne plus suivre Claire Martin', icone: BrainetIcons.retirerPersonne),
-          OptionPartie('Signaler', icone: BrainetIcons.drapeau, danger: true),
+          OptionPartie('Retirer des favoris', icone: YannIcons.favori),
+          OptionPartie('Copier le lien', icone: YannIcons.lien),
+          OptionPartie('Partager', icone: YannIcons.envoyer),
+          OptionPartie('Masquer ce Combiné', icone: YannIcons.oeilBarre),
+          OptionPartie('Ne plus suivre Claire Martin', icone: YannIcons.retirerPersonne),
+          OptionPartie('Signaler', icone: YannIcons.drapeau, danger: true),
         ]),
       ),
   ('192-39441', '192-39518'): (c) => LectureCombineScreen(titre: 'Partie 3 sur 6', favori: false, voirCombine: true, progression: false, partie: 3, blocs: [
         const BlocTexte('Post · Claire Martin · 3 octobre', secondaire: true),
         BlocMedia(_f('p_v1', c), hauteur: 230),
         const BlocTexte('Ce matin, j’ai suivi la lumière dans les ruelles de Porto. Des pavés, des façades, et l’envie de ralentir. Merci @ines.cree. #Porto'),
-        const BlocWidget(OptionPartie('Porto, Portugal', icone: BrainetIcons.repere)),
+        const BlocWidget(OptionPartie('Porto, Portugal', icone: YannIcons.repere)),
         const BlocTexte('Interactions sur cette partie', secondaire: true),
         const BlocWidget(InteractionsCombine(jaime: 32, commentaires: 4, republications: 0)),
       ]),
@@ -499,9 +499,9 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         titre: 'Partie 3 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 3,
         blocs: _partie('Post', 'Partie 3 · Post', [BlocMedia(_f('p_video', c), hauteur: 210, indication: '00:24')]),
         panneau: const PanneauLecture(titre: 'Commentaires de la partie 3', sousTitre: '4', fermer: false, actions: [
-          ActionLecture('@claire.photo — Cette lumière est magnifique.', BrainetIcons.coeur, aDroite: true),
-          ActionLecture('@leo.vagabond — On dirait que la ville se réveille.', BrainetIcons.coeur, aDroite: true),
-          ActionLecture('@ines.cree — Ces façades, quelle inspiration pour l’atelier !', BrainetIcons.coeur, aDroite: true),
+          ActionLecture('@claire.photo — Cette lumière est magnifique.', YannIcons.coeur, aDroite: true),
+          ActionLecture('@leo.vagabond — On dirait que la ville se réveille.', YannIcons.coeur, aDroite: true),
+          ActionLecture('@ines.cree — Ces façades, quelle inspiration pour l’atelier !', YannIcons.coeur, aDroite: true),
         ]),
       ),
   ('283-168498', '289-69207'): (c) => LectureCombineScreen(
@@ -509,28 +509,28 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         blocs: _partie('Post', 'Partie 3 · Post', [BlocMedia(_f('p_video', c), hauteur: 210, indication: '00:24')]),
         hautPanneau: 237,
         panneau: PanneauLecture(titre: 'Partager une partie', simple: true, contenu: [
-          const OptionPartie('Partager cette partie', precision: 'Partie 3 · Post vidéo', icone: BrainetIcons.envoyer),
+          const OptionPartie('Partager cette partie', precision: 'Partie 3 · Post vidéo', icone: YannIcons.envoyer),
           ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: _f('p_video', c), height: 64, fit: BoxFit.cover)),
-          const OptionPartie('Partager le Combiné complet', precision: 'Porto, au fil des ruelles · 6 parties', icone: BrainetIcons.partage),
+          const OptionPartie('Partager le Combiné complet', precision: 'Porto, au fil des ruelles · 6 parties', icone: YannIcons.partage),
           ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: _f('l_p4', c), height: 64, fit: BoxFit.cover)),
         ]),
       ),
   ('283-168655', '289-69119'): (c) => LectureCombineScreen(titre: 'Partie 1 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 1, blocs: _partie(
         'Post', 'Partie 1 · Post', [BlocMedia(_f('p_fav', c), hauteur: 210), const BlocTexte(_porto76)],
         enregistre: true,
-        avant: [const BlocWidget(AvisPartie('Partie 1 enregistrée dans vos favoris.', icone: BrainetIcons.coche))],
+        avant: [const BlocWidget(AvisPartie('Partie 1 enregistrée dans vos favoris.', icone: YannIcons.coche))],
       )),
   ('283-168772', '289-69077'): (c) => LectureCombineScreen(titre: 'Partie 1 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 1, blocs: [
         const BlocTexte('Post · Claire Martin · 3 octobre', secondaire: true),
         _carte,
         BlocWidget(Builder(builder: (ctx) {
-          final k = BrainetColors.of(ctx);
+          final k = YannColors.of(ctx);
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 64, 16, 0),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('Cette partie n’est plus disponible', style: BrainetText.titre22.copyWith(height: 1.45, color: k.texte)),
+              Text('Cette partie n’est plus disponible', style: YannText.titre22.copyWith(height: 1.45, color: k.texte)),
               const SizedBox(height: 16),
-              Text('Vous pouvez continuer la lecture des autres parties du Combiné.', style: BrainetText.texte15h218.copyWith(color: k.texteSecondaire)),
+              Text('Vous pouvez continuer la lecture des autres parties du Combiné.', style: YannText.texte15h218.copyWith(color: k.texteSecondaire)),
               const SizedBox(height: 16),
               const BoutonCombine('Retour au Combiné'),
             ]),
@@ -546,8 +546,8 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         blocs: _partie('Post', 'Partie 1 · Post', [BlocMedia(_f('p_porto', c), hauteur: 210), const BlocTexte(_porto76)]),
         hautPanneau: 613,
         panneau: const PanneauLecture(titre: 'Enregistrer dans les favoris', simple: true, contenu: [
-          OptionPartie('Enregistrer cette partie', precision: 'Partie 1 · Post', icone: BrainetIcons.favori),
-          OptionPartie('Enregistrer le Combiné complet', precision: 'Porto, au fil des ruelles · 6 parties', icone: BrainetIcons.favori),
+          OptionPartie('Enregistrer cette partie', precision: 'Partie 1 · Post', icone: YannIcons.favori),
+          OptionPartie('Enregistrer le Combiné complet', precision: 'Porto, au fil des ruelles · 6 parties', icone: YannIcons.favori),
         ]),
       ),
   ('283-169084', '289-68725'): (c) => LectureCombineScreen(titre: 'Partie 1 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 1, blocs: [
@@ -573,7 +573,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final session = Session(
-          BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
+          YannApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
           tokenStore: JetonsTest(),
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(

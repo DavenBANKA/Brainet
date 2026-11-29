@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/messages/creation_espaces.dart';
-import 'package:brainet_app/ui/theme.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/messages/creation_espaces.dart';
+import 'package:yann_app/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -17,9 +17,9 @@ http.Response _r(String corps, int code) => http.Response.bytes(utf8.encode(corp
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   Widget ecran(Widget child, MockClient client) => SessionScope(
-        session: Session(BrainetApi(client: client), tokenStore: MemoryTokens())
+        session: Session(YannApi(client: client), tokenStore: MemoryTokens())
           ..user = {'id': 'me', 'first_name': 'Camille', 'last_name': 'Martin', 'username': 'camille.martin'},
-        child: MaterialApp(theme: brainetTheme(Brightness.dark), home: child),
+        child: MaterialApp(theme: yannTheme(Brightness.dark), home: child),
       );
 
   Future<void> taille(WidgetTester tester) async {

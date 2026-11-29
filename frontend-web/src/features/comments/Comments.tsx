@@ -1,4 +1,4 @@
-import { isMe } from '../../lib/brainet'
+import { isMe } from '../../lib/yann'
 import { Copy, Ellipsis, Flag, Smile, Trash2 } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { copyText, toast } from '../../lib/store'
@@ -9,7 +9,7 @@ import { Avatar } from '../../ui/Avatar'
 import { IconButton } from '../../ui/IconButton'
 import './comments.css'
 
-/** « Brainet Social / Commentaire » et « Réponse » (retrait de 40 px). */
+/** « Yann Social / Commentaire » et « Réponse » (retrait de 40 px). */
 export function CommentItem({ comment, onDelete }: { comment: Comment; onDelete?: () => void }) {
   const [menu, setMenu] = useState(false)
   const own = isMe(comment.author.id) || comment.author.id === currentUser.id
@@ -41,7 +41,7 @@ export function CommentItem({ comment, onDelete }: { comment: Comment; onDelete?
 }
 
 /**
- * « Brainet Social / Champ de rédaction » : Entrée envoie, Maj+Entrée saute une ligne,
+ * « Yann Social / Champ de rédaction » : Entrée envoie, Maj+Entrée saute une ligne,
  * un seul envoi tant que la requête est en cours (Fondations › Clavier & lecture).
  */
 type ComposerProps = {

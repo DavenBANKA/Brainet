@@ -8,7 +8,7 @@ import '../profil/parametres_apercu.dart';
 import 'aide.dart';
 import 'apparence.dart';
 import 'deconnexion.dart';
-import '../auth/auth_common.dart' show ouvrirDocument, siteBrainet;
+import '../auth/auth_common.dart' show ouvrirDocument, siteYann;
 import 'documents.dart';
 import 'parametres_donnees.dart';
 import 'parametres_screen.dart';
@@ -29,7 +29,7 @@ class ParcoursParametres extends StatelessWidget {
         'Langue' => const LangueEnDirect(),
         'Favoris' => const FavorisEnDirect(),
         'Parrainage' => const ParrainageEnDirect(),
-        'Badge Brainet' => const BadgeEnDirect(),
+        'Badge Yann' => const BadgeEnDirect(),
         'Centre d’aide' => const _Aide(),
         'Envoyer un feedback' => const FeedbackEnDirect(),
         'Contacter l’assistance' => const AssistanceEnDirect(),
@@ -40,14 +40,14 @@ class ParcoursParametres extends StatelessWidget {
       };
 
   static void ouvrir(BuildContext context, Widget ecran) => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (context) => Scaffold(backgroundColor: BrainetColors.of(context).fond, body: ecran)),
+        MaterialPageRoute<void>(builder: (context) => Scaffold(backgroundColor: YannColors.of(context).fond, body: ecran)),
       );
 
   @override
   Widget build(BuildContext context) {
     final s = SessionScope.of(context);
     return Scaffold(
-      backgroundColor: BrainetColors.of(context).fond,
+      backgroundColor: YannColors.of(context).fond,
       body: ParametresScreen(
         nom: s.name,
         pseudo: s.username,
@@ -81,7 +81,7 @@ class ApercuParametresEnDirect extends StatelessWidget {
     'notifications': 'Notifications',
     'apparence': 'Apparence',
     'favoris': 'Favoris',
-    'badge': 'Badge Brainet',
+    'badge': 'Badge Yann',
     'parrainage': 'Parrainage',
     'aide': 'Centre d’aide',
     'a-propos': 'À propos',
@@ -101,7 +101,7 @@ class ApercuParametresEnDirect extends StatelessWidget {
         ...ApercuParametres.groupesParDefaut(ouvrir: ouvrir, onDeconnexion: () => ParcoursParametres.ouvrir(context, const _Deconnexion())),
         [
           EntreeParametres(
-            BrainetIcons.reglages,
+            YannIcons.reglages,
             'Tous les paramètres',
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ParcoursParametres(onVoirProfil: onVoirProfil))),
           ),
@@ -118,7 +118,7 @@ const documentsWeb = {
   'Règles de la communauté': '/terms',
 };
 
-const versionApplication = String.fromEnvironment('BRAINET_VERSION', defaultValue: '1.0.0');
+const versionApplication = String.fromEnvironment('YANN_VERSION', defaultValue: '1.0.0');
 
 /// Centre d'aide : catégories et articles ouverts sur le site, assistance dans l'app.
 class _Aide extends StatelessWidget {
@@ -135,12 +135,12 @@ class _APropos extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AProposScreen(
         version: versionApplication,
-        numero: 'Brainet $versionApplication',
-        site: Uri.parse(siteBrainet).host,
+        numero: 'Yann $versionApplication',
+        site: Uri.parse(siteYann).host,
         onLigne: (l) => switch (l) {
           'Site officiel' => ouvrirDocument('/'),
           'Centre d’aide' => ParcoursParametres.ouvrir(context, const _Aide()),
-          'Licences' => showLicensePage(context: context, applicationName: 'Brainet', applicationVersion: versionApplication),
+          'Licences' => showLicensePage(context: context, applicationName: 'Yann', applicationVersion: versionApplication),
           _ => documentsWeb[l] == null ? null : ouvrirDocument(documentsWeb[l]!),
         },
       );

@@ -9,7 +9,7 @@
 export type Admin = { id: string; email: string; name: string; role: string; status?: string; rulesAcceptedAt?: string | null; preferences?: Record<string, unknown> }
 export type ApiError = Error & { status?: number; code?: string; network?: boolean; data?: Record<string, unknown> }
 
-const BASE_URL = (import.meta.env.VITE_BRAINET_API_URL || 'http://localhost:3000/api').replace(/\/$/, '')
+const BASE_URL = (import.meta.env.VITE_YANN_API_URL || import.meta.env.VITE_BRAINET_API_URL || 'http://localhost:3000/api').replace(/\/$/, '')
 export const DEMO = import.meta.env.VITE_DEMO === '1'
 const KEY = 'brainet_admin_token'
 
@@ -70,8 +70,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     error.status = response.status
     error.code = body.code
     error.data = body
-    if (response.status === 401 && token) window.dispatchEvent(new CustomEvent('brainet:session-ended', { detail: body.code }))
-    if (response.status === 403 && body.code?.startsWith('ACCOUNT_')) window.dispatchEvent(new CustomEvent('brainet:account-unavailable', { detail: body.code }))
+    if (response.status === 401 && token) window.dispatchEvent(new CustomEvent('yann:session-ended', { detail: body.code }))
+    if (response.status === 403 && body.code?.startsWith('ACCOUNT_')) window.dispatchEvent(new CustomEvent('yann:account-unavailable', { detail: body.code }))
     throw error
   }
   return body as T

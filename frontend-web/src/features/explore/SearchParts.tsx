@@ -58,7 +58,7 @@ export function SearchField({ query, active, onQueryChange, onActivate, onSubmit
       >
         <SearchGlyph className="bn-search__icon" />
         <label className="sr-only" htmlFor="bn-search-input">
-          Rechercher sur Brainet
+          Rechercher sur Yann
         </label>
         <input
           ref={input}
@@ -67,7 +67,7 @@ export function SearchField({ query, active, onQueryChange, onActivate, onSubmit
           type="search"
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="Rechercher sur Brainet"
+          placeholder="Rechercher sur Yann"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           onFocus={onActivate}
@@ -120,7 +120,7 @@ export function SearchTabs({ value, onChange }: { value: SearchTab; onChange: (t
   )
 }
 
-/** Ligne « Brainet Explorer / Historique » : horloge, requête, « Retirer » + croix (zone 44). */
+/** Ligne « Yann Explorer / Historique » : horloge, requête, « Retirer » + croix (zone 44). */
 export function HistoryRow({ query, onPick, onRemove }: { query: string; onPick: () => void; onRemove: () => void }) {
   return (
     <li className="bn-history">

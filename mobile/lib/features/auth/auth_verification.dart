@@ -103,12 +103,12 @@ class _VerificationEmailScreenState extends State<VerificationEmailScreen> with 
       return AuthPage(
         onRetour: widget.onRetour,
         contenu: [
-          const SymboleEtat(icone: BrainetIcons.courrier),
+          const SymboleEtat(icone: YannIcons.courrier),
           Introduction('Consultez votre boîte mail', description: 'Un lien de vérification a été envoyé à $email.'),
           const Aide('Vous ne voyez pas le message ? Pensez à vérifier vos courriers indésirables.'),
         ],
         actions: [
-          BoutonBrainet('Ouvrir ma messagerie', onPressed: () async {
+          BoutonYann('Ouvrir ma messagerie', onPressed: () async {
             unawaited(ouvrirMessagerie());
             await widget.onTermine?.call();
           }),
@@ -123,13 +123,13 @@ class _VerificationEmailScreenState extends State<VerificationEmailScreen> with 
         CadreValeur(libelle: 'Adresse du compte', valeur: email),
         if (etat == EtatVerification.envoi) const Aide('Envoi de votre lien de vérification…'),
         if (etat == EtatVerification.echec)
-          AlerteBrainet(
+          AlerteYann(
             message == null || message!.startsWith('Une erreur') ? 'Le lien n’a pas pu être envoyé. Vérifiez votre connexion et réessayez.' : message!,
             erreur: true,
           ),
       ],
       actions: [
-        BoutonBrainet(
+        BoutonYann(
           etat == EtatVerification.echec ? 'Réessayer' : 'Envoyer le lien de vérification',
           onPressed: envoyer,
           enCours: etat == EtatVerification.envoi ? 'Envoi en cours…' : null,
@@ -184,18 +184,18 @@ class _ModifierEmailScreenState extends State<ModifierEmailScreen> {
   Widget build(BuildContext context) => AuthPage(
         contenu: [
           const Introduction('Modifier mon adresse e-mail', description: 'Nous enverrons un lien de confirmation à la nouvelle adresse.'),
-          ChampBrainet(libelle: 'Nouvelle adresse e-mail', controller: email, indication: 'vous@exemple.fr', clavier: TextInputType.emailAddress, erreur: erreurEmail),
-          ChampBrainet(
+          ChampYann(libelle: 'Nouvelle adresse e-mail', controller: email, indication: 'vous@exemple.fr', clavier: TextInputType.emailAddress, erreur: erreurEmail),
+          ChampYann(
             libelle: 'Mot de passe',
             controller: motDePasse,
             indication: 'Votre mot de passe',
             masque: masque,
-            accessoire: masque ? BrainetIcons.oeil : BrainetIcons.oeilBarre,
+            accessoire: masque ? YannIcons.oeil : YannIcons.oeilBarre,
             onAccessoire: () => setState(() => masque = !masque),
           ),
-          if (erreur != null) AlerteBrainet(erreur!, erreur: true),
+          if (erreur != null) AlerteYann(erreur!, erreur: true),
         ],
-        actions: [BoutonBrainet('Enregistrer', onPressed: enregistrer, enCours: occupe ? 'Enregistrement…' : null)],
+        actions: [BoutonYann('Enregistrer', onPressed: enregistrer, enCours: occupe ? 'Enregistrement…' : null)],
       );
 }
 
@@ -267,20 +267,20 @@ class _ResultatEmailScreenState extends State<ResultatEmailScreen> {
             enTete: EnTete.identite,
             hautContenu: 130,
             contenu: const [
-              SymboleEtat(icone: BrainetIcons.coche),
-              Introduction('Adresse e-mail vérifiée', description: 'Votre adresse a été confirmée. Vous pouvez continuer sur Brainet.'),
+              SymboleEtat(icone: YannIcons.coche),
+              Introduction('Adresse e-mail vérifiée', description: 'Votre adresse a été confirmée. Vous pouvez continuer sur Yann.'),
             ],
-            actions: [BoutonBrainet('Découvrir Brainet', onPressed: accueil)],
+            actions: [BoutonYann('Découvrir Yann', onPressed: accueil)],
           ),
         EtatResultatEmail.invalide => AuthPage(
             enTete: EnTete.identite,
             hautContenu: 130,
             contenu: const [
-              SymboleEtat(icone: BrainetIcons.lienRompu),
+              SymboleEtat(icone: YannIcons.lienRompu),
               Introduction('Ce lien n’est plus valide', description: 'Demandez un nouveau lien pour vérifier votre adresse.'),
             ],
             actions: [
-              BoutonBrainet('Envoyer un nouveau lien', onPressed: nouveauLien, enCours: envoi ? 'Envoi en cours…' : null),
+              BoutonYann('Envoyer un nouveau lien', onPressed: nouveauLien, enCours: envoi ? 'Envoi en cours…' : null),
               LienAction('Retour à la connexion', onTap: connexion),
             ],
           ),
@@ -288,23 +288,23 @@ class _ResultatEmailScreenState extends State<ResultatEmailScreen> {
             enTete: EnTete.identite,
             hautContenu: 130,
             contenu: const [
-              SymboleEtat(icone: BrainetIcons.coche),
+              SymboleEtat(icone: YannIcons.coche),
               Introduction('Ce lien a déjà été utilisé', description: 'Votre adresse e-mail est déjà vérifiée.'),
             ],
-            actions: [BoutonBrainet('Continuer', onPressed: accueil)],
+            actions: [BoutonYann('Continuer', onPressed: accueil)],
           ),
         EtatResultatEmail.inconnu => AuthPage(
             enTete: EnTete.identite,
             hautContenu: 130,
             contenu: const [
-              SymboleEtat(icone: BrainetIcons.aide),
+              SymboleEtat(icone: YannIcons.aide),
               Introduction(
                 'Ce lien a déjà été utilisé',
                 description: 'Nous ne pouvons pas confirmer si votre adresse e-mail est vérifiée. Connectez-vous pour vérifier son état ou demandez un nouveau lien.',
               ),
             ],
             actions: [
-              BoutonBrainet('Retour à la connexion', onPressed: connexion),
+              BoutonYann('Retour à la connexion', onPressed: connexion),
               LienAction('Demander un nouveau lien', onTap: nouveauLien),
             ],
           ),

@@ -52,7 +52,7 @@ Future<bool> confirmerAbandon(BuildContext context, {required Map<String, dynami
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Fermer',
-    barrierColor: BrainetColors.mediaNoir.withValues(alpha: 0.6),
+    barrierColor: YannColors.mediaNoir.withValues(alpha: 0.6),
     pageBuilder: (ctx, _, _) => Material(
       type: MaterialType.transparency,
       child: SafeArea(

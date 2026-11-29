@@ -6,7 +6,7 @@ export const referralTitles: Record<ReferralView, string> = { invite: 'Parrainag
 export const referralAside: Record<ReferralView, string> = {
   invite: 'Une remise de 10 % par filleul validé. Une seule remise par paiement : les remises ne sont pas cumulables.',
   referrals: 'Un filleul est validé après vérification de son e-mail et complétion de son profil. Son adresse e-mail n’est jamais affichée ici.',
-  rewards: 'Les remises sont réservées aux paiements du badge Brainet. Leur date d’expiration est celle indiquée par le service.',
+  rewards: 'Les remises sont réservées aux paiements du badge Yann. Leur date d’expiration est celle indiquée par le service.',
 }
 
 export const howItWorks = ['Votre proche utilise votre code ou votre lien', 'Il vérifie son e-mail et complète son profil', 'Sa validation vous donne une remise de 10 %']
@@ -25,8 +25,8 @@ export const referrals: Referral[] = [
 
 export type Reward = { title: string; status: string; dates: string; action?: string }
 export const rewards: Reward[] = [
-  { title: '10 % sur le badge Brainet', status: 'Disponible · Filleul validé', dates: 'Obtenue le [DATE_OBTENTION] · Expire le [DATE_EXPIRATION]', action: 'Utiliser cette remise' },
-  { title: '10 % sur le badge Brainet', status: 'Disponible · Filleul validé', dates: 'Obtenue le [DATE_OBTENTION] · Expire le [DATE_EXPIRATION]', action: 'Utiliser cette remise' },
+  { title: '10 % sur le badge Yann', status: 'Disponible · Filleul validé', dates: 'Obtenue le [DATE_OBTENTION] · Expire le [DATE_EXPIRATION]', action: 'Utiliser cette remise' },
+  { title: '10 % sur le badge Yann', status: 'Disponible · Filleul validé', dates: 'Obtenue le [DATE_OBTENTION] · Expire le [DATE_EXPIRATION]', action: 'Utiliser cette remise' },
 ]
 
 /** Bloc d’état du Parrainage : titre 24 · texte 15 ; `extra` = lignes 14 en couleur principale ; `retry` = « Réessayer » texte seul ; `actions` = boutons contour pleine largeur. */
@@ -47,7 +47,7 @@ export const refStates: Record<ReferralView, Record<string, RefState>> = {
     'code-disponible': info('Votre code personnel', 'Un code et un lien uniques, réservés à votre compte.'),
     'code-copie': info('Code copié', 'Vous pouvez transmettre votre code personnel.'),
     'lien-copie': info('Lien copié', 'Le lien contient votre code unique.'),
-    partage: { b: { t: 'Partager l’invitation', d: 'Dans Brainet · Partage du navigateur. QR uniquement si disponible.', actions: ['Partager dans Brainet', 'Partager avec le navigateur', 'Copier le lien'] }, only: true },
+    partage: { b: { t: 'Partager l’invitation', d: 'Dans Yann · Partage du navigateur. QR uniquement si disponible.', actions: ['Partager dans Yann', 'Partager avec le navigateur', 'Copier le lien'] }, only: true },
   },
   referrals: {
     chargement: loading,

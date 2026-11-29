@@ -1,5 +1,5 @@
 /**
- * Client HTTP du backend Brainet.
+ * Client HTTP du backend Yann.
  * Aucune donnée fictive de repli : une erreur réseau ou serveur est remontée telle quelle
  * pour que l’interface affiche les états « erreur » et « hors connexion » du Figma.
  */
@@ -38,7 +38,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   // « Session expirée » seulement si une session était réellement envoyée (pas sur la page de connexion,
   // ni pour un mauvais mot de passe ou un appel public sans jeton).
   if (response.status === 401 && !suppressAuthEvent && token && !path.startsWith('/auth/')) {
-    window.dispatchEvent(new CustomEvent('brainet:session-expired'))
+    window.dispatchEvent(new CustomEvent('yann:session-expired'))
   }
   if (!response.ok) {
     throw new ApiError(payload.error || 'Une erreur est survenue.', response.status)
@@ -47,17 +47,17 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
 }
 
 /** Le backend nomme le compte connecté « student » (voir backend/src/routes/studentRoutes.js). */
-export type BrainetUser = { id: string; firstName?: string; lastName?: string; email?: string; avatar_url?: string; role?: string }
+export type YannUser = { id: string; firstName?: string; lastName?: string; email?: string; avatar_url?: string; role?: string }
 
-export function persistSession(token: string, user?: BrainetUser) {
+export function persistSession(token: string, user?: YannUser) {
   localStorage.setItem('brainet_token', token)
   if (user) localStorage.setItem('brainet_user', JSON.stringify(user))
 }
 
-export function getSessionUser(): BrainetUser | null {
+export function getSessionUser(): YannUser | null {
   try {
     const raw = localStorage.getItem('brainet_user')
-    return raw ? (JSON.parse(raw) as BrainetUser) : null
+    return raw ? (JSON.parse(raw) as YannUser) : null
   } catch {
     return null
   }

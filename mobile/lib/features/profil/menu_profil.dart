@@ -36,7 +36,7 @@ enum StyleBouton { secondaire, principal, danger }
 
 class LigneMenu {
   const LigneMenu(this.icone, this.libelle, this.onTap, {this.danger = false});
-  final BrainetIconData icone;
+  final YannIconData icone;
   final String libelle;
   final VoidCallback onTap;
   final bool danger;
@@ -59,7 +59,7 @@ class FeuilleMenu extends StatelessWidget {
   final List<BoutonMenu> boutons;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final mq = MediaQuery.of(context);
     final clavier = mq.viewInsets.bottom > 0;
     final enfants = <Widget>[
@@ -73,8 +73,8 @@ class FeuilleMenu extends StatelessWidget {
           ),
         ),
       ),
-      Semantics(header: true, child: Text(titre, style: BrainetText.titre18.copyWith(color: c.texte))),
-      if (texte != null) Text(texte!, style: BrainetText.texte14.copyWith(color: c.texteSecondaire)),
+      Semantics(header: true, child: Text(titre, style: YannText.titre18.copyWith(color: c.texte))),
+      if (texte != null) Text(texte!, style: YannText.texte14.copyWith(color: c.texteSecondaire)),
       if (lignes.isNotEmpty)
         Column(children: [
           for (final l in lignes)
@@ -91,16 +91,16 @@ class FeuilleMenu extends StatelessWidget {
                   foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure)),
                   child: Row(children: [
                     const SizedBox(width: 1),
-                    BrainetIcon(l.icone, taille: 22, couleur: l.danger ? c.danger : c.texte),
+                    YannIcon(l.icone, taille: 22, couleur: l.danger ? c.danger : c.texte),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(l.libelle, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.texte14.copyWith(color: l.danger ? c.danger : c.texte))),
+                    Expanded(child: Text(l.libelle, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.texte14.copyWith(color: l.danger ? c.danger : c.texte))),
                   ]),
                 ),
               ),
             ),
         ]),
       if (champ != null) champ!,
-      if (note != null) Text(note!, style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
+      if (note != null) Text(note!, style: YannText.meta12.copyWith(color: c.texteSecondaire)),
       for (final b in boutons)
         Semantics(
           button: true,
@@ -115,17 +115,17 @@ class FeuilleMenu extends StatelessWidget {
               decoration: BoxDecoration(
                 color: switch (b.style) {
                   StyleBouton.principal => c.actionFond,
-                  StyleBouton.danger => BrainetColors.dangerPlein,
+                  StyleBouton.danger => YannColors.dangerPlein,
                   StyleBouton.secondaire => c.surfaceTertiaire,
                 },
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 b.libelle,
-                style: BrainetText.bouton14.copyWith(
+                style: YannText.bouton14.copyWith(
                   color: switch (b.style) {
                     StyleBouton.principal => c.actionTexte,
-                    StyleBouton.danger => BrainetColors.mediaBlanc,
+                    StyleBouton.danger => YannColors.mediaBlanc,
                     StyleBouton.secondaire => c.texte,
                   },
                 ),
@@ -233,7 +233,7 @@ class _MenuProfilState extends State<MenuProfil> {
     return Stack(children: [
       Positioned.fill(
         top: mq.padding.top,
-        child: GestureDetector(onTap: _fermer, child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.6))),
+        child: GestureDetector(onTap: _fermer, child: ColoredBox(color: YannColors.mediaNoir.withValues(alpha: 0.6))),
       ),
       if (etape == EtapeMenu.compact)
         Positioned(left: 0, right: 0, top: mq.padding.top + 276, bottom: 0, child: _compact())
@@ -246,8 +246,8 @@ class _MenuProfilState extends State<MenuProfil> {
 
   /// 94.1 : panneau « Menu de relation » (comme le panneau d'informations du fil).
   Widget _compact() {
-    final c = BrainetColors.of(context);
-    Widget ligne(BrainetIconData i, String l, VoidCallback onTap, {bool danger = false}) => Semantics(
+    final c = YannColors.of(context);
+    Widget ligne(YannIconData i, String l, VoidCallback onTap, {bool danger = false}) => Semantics(
           button: true,
           label: l,
           excludeSemantics: true,
@@ -257,9 +257,9 @@ class _MenuProfilState extends State<MenuProfil> {
             child: SizedBox(
               height: 44,
               child: Row(children: [
-                BrainetIcon(i, taille: 22, couleur: danger ? c.danger : c.texte),
+                YannIcon(i, taille: 22, couleur: danger ? c.danger : c.texte),
                 const SizedBox(width: 12),
-                Expanded(child: Text(l, style: BrainetText.texte14.copyWith(height: 19.6 / 14, color: danger ? c.danger : c.texte))),
+                Expanded(child: Text(l, style: YannText.texte14.copyWith(height: 19.6 / 14, color: danger ? c.danger : c.texte))),
               ]),
             ),
           ),
@@ -285,18 +285,18 @@ class _MenuProfilState extends State<MenuProfil> {
           SizedBox(
             height: 44,
             child: Row(children: [
-              Expanded(child: Semantics(header: true, child: Text('@${widget.pseudo}', style: BrainetText.titre17.copyWith(color: c.texte)))),
-              Touche(libelle: 'Fermer', onTap: _fermer, child: BrainetIcon(BrainetIcons.fermer, taille: 24, couleur: c.texte)),
+              Expanded(child: Semantics(header: true, child: Text('@${widget.pseudo}', style: YannText.titre17.copyWith(color: c.texte)))),
+              Touche(libelle: 'Fermer', onTap: _fermer, child: YannIcon(YannIcons.fermer, taille: 24, couleur: c.texte)),
             ]),
           ),
           const SizedBox(height: 12),
-          ligne(BrainetIcons.favori, 'Partager le profil', () => _aller(EtapeMenu.partage)),
-          ligne(BrainetIcons.lien, 'Copier le lien', _copier),
-          ligne(BrainetIcons.partagerSysteme, 'Sourdine publications', () => _executer(() async => widget.onSourdine?.call('posts', true), succes: EtapeMenu.sourdinePublications)),
-          ligne(BrainetIcons.republier, 'Sourdine Moments', () => _executer(() async => widget.onSourdine?.call('moments', true), succes: EtapeMenu.sourdineMoments)),
-          ligne(BrainetIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
-          ligne(BrainetIcons.aide, 'Bloquer', () => _aller(EtapeMenu.confirmationBlocage)),
-          ligne(BrainetIcons.drapeau, 'Signaler', () => _aller(EtapeMenu.motifs), danger: true),
+          ligne(YannIcons.favori, 'Partager le profil', () => _aller(EtapeMenu.partage)),
+          ligne(YannIcons.lien, 'Copier le lien', _copier),
+          ligne(YannIcons.partagerSysteme, 'Sourdine publications', () => _executer(() async => widget.onSourdine?.call('posts', true), succes: EtapeMenu.sourdinePublications)),
+          ligne(YannIcons.republier, 'Sourdine Moments', () => _executer(() async => widget.onSourdine?.call('moments', true), succes: EtapeMenu.sourdineMoments)),
+          ligne(YannIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
+          ligne(YannIcons.aide, 'Bloquer', () => _aller(EtapeMenu.confirmationBlocage)),
+          ligne(YannIcons.drapeau, 'Signaler', () => _aller(EtapeMenu.motifs), danger: true),
         ]),
       ),
     );
@@ -310,23 +310,23 @@ class _MenuProfilState extends State<MenuProfil> {
         return const SizedBox.shrink();
       case EtapeMenu.moi:
         return FeuilleMenu(titre: p, lignes: [
-          LigneMenu(BrainetIcons.partagerSysteme, 'Partager mon profil', () => _aller(EtapeMenu.partage)),
-          LigneMenu(BrainetIcons.lien, 'Copier le lien', _copier),
-          LigneMenu(BrainetIcons.lien, 'Brouillons', () {
+          LigneMenu(YannIcons.partagerSysteme, 'Partager mon profil', () => _aller(EtapeMenu.partage)),
+          LigneMenu(YannIcons.lien, 'Copier le lien', _copier),
+          LigneMenu(YannIcons.lien, 'Brouillons', () {
             _fermer();
             widget.onBrouillons?.call();
           }),
-          LigneMenu(BrainetIcons.reglages, 'Paramètres', () {
+          LigneMenu(YannIcons.reglages, 'Paramètres', () {
             _fermer();
             widget.onParametres?.call();
           }),
         ]);
       case EtapeMenu.prive:
         return FeuilleMenu(titre: p, lignes: [
-          LigneMenu(BrainetIcons.partagerSysteme, 'Partager ce profil', () => _aller(EtapeMenu.partage)),
-          LigneMenu(BrainetIcons.lien, 'Copier le lien du profil', _copier),
-          LigneMenu(BrainetIcons.oeilBarre, 'Bloquer', () => _aller(EtapeMenu.confirmationBlocage), danger: true),
-          LigneMenu(BrainetIcons.drapeau, 'Signaler', () => _aller(EtapeMenu.motifs), danger: true),
+          LigneMenu(YannIcons.partagerSysteme, 'Partager ce profil', () => _aller(EtapeMenu.partage)),
+          LigneMenu(YannIcons.lien, 'Copier le lien du profil', _copier),
+          LigneMenu(YannIcons.oeilBarre, 'Bloquer', () => _aller(EtapeMenu.confirmationBlocage), danger: true),
+          LigneMenu(YannIcons.drapeau, 'Signaler', () => _aller(EtapeMenu.motifs), danger: true),
         ]);
       case EtapeMenu.confirmationBlocage:
         return FeuilleMenu(
@@ -336,9 +336,9 @@ class _MenuProfilState extends State<MenuProfil> {
         );
       case EtapeMenu.bloque:
         return FeuilleMenu(titre: p, texte: 'Vous avez bloqué ce compte.', lignes: [
-          LigneMenu(BrainetIcons.oeilBarre, 'Débloquer', () => _aller(EtapeMenu.confirmationDeblocage)),
-          LigneMenu(BrainetIcons.partagerSysteme, 'Partager ce profil', () => _aller(EtapeMenu.partage)),
-          LigneMenu(BrainetIcons.lien, 'Copier le lien', _copier),
+          LigneMenu(YannIcons.oeilBarre, 'Débloquer', () => _aller(EtapeMenu.confirmationDeblocage)),
+          LigneMenu(YannIcons.partagerSysteme, 'Partager ce profil', () => _aller(EtapeMenu.partage)),
+          LigneMenu(YannIcons.lien, 'Copier le lien', _copier),
         ]);
       case EtapeMenu.confirmationDeblocage:
         return FeuilleMenu(
@@ -353,26 +353,26 @@ class _MenuProfilState extends State<MenuProfil> {
           titre: 'Partager ce profil',
           texte: 'Choisissez une destination de partage.',
           lignes: [
-            LigneMenu(BrainetIcons.lien, 'Conversation Brainet', () {
+            LigneMenu(YannIcons.lien, 'Conversation Yann', () {
               _fermer();
               widget.onPartagerConversation?.call();
             }),
-            LigneMenu(BrainetIcons.lien, 'Autres applications', () => unawaited(SharePlus.instance.share(ShareParams(text: widget.lien)))),
-            LigneMenu(BrainetIcons.lien, 'Copier le lien', _copier),
+            LigneMenu(YannIcons.lien, 'Autres applications', () => unawaited(SharePlus.instance.share(ShareParams(text: widget.lien)))),
+            LigneMenu(YannIcons.lien, 'Copier le lien', _copier),
           ],
           boutons: [annuler],
         );
       case EtapeMenu.sourdinePublications:
         return FeuilleMenu(titre: p, texte: 'Les publications de ce membre sont en sourdine.', lignes: [
-          LigneMenu(BrainetIcons.lien, 'Réactiver les publications', () => _executer(() async => widget.onSourdine?.call('posts', false))),
-          LigneMenu(BrainetIcons.republier, 'Mettre les Moments en sourdine', () => _executer(() async => widget.onSourdine?.call('moments', true), succes: EtapeMenu.sourdineMoments)),
-          LigneMenu(BrainetIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
+          LigneMenu(YannIcons.lien, 'Réactiver les publications', () => _executer(() async => widget.onSourdine?.call('posts', false))),
+          LigneMenu(YannIcons.republier, 'Mettre les Moments en sourdine', () => _executer(() async => widget.onSourdine?.call('moments', true), succes: EtapeMenu.sourdineMoments)),
+          LigneMenu(YannIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
         ]);
       case EtapeMenu.sourdineMoments:
         return FeuilleMenu(titre: p, texte: 'Les Moments de ce membre sont en sourdine.', lignes: [
-          LigneMenu(BrainetIcons.republier, 'Réactiver les Moments', () => _executer(() async => widget.onSourdine?.call('moments', false))),
-          LigneMenu(BrainetIcons.lien, 'Mettre les publications en sourdine', () => _executer(() async => widget.onSourdine?.call('posts', true), succes: EtapeMenu.sourdinePublications)),
-          LigneMenu(BrainetIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
+          LigneMenu(YannIcons.republier, 'Réactiver les Moments', () => _executer(() async => widget.onSourdine?.call('moments', false))),
+          LigneMenu(YannIcons.lien, 'Mettre les publications en sourdine', () => _executer(() async => widget.onSourdine?.call('posts', true), succes: EtapeMenu.sourdinePublications)),
+          LigneMenu(YannIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
         ]);
       case EtapeMenu.enCours:
         return const FeuilleMenu(titre: 'Action en cours', texte: 'Veuillez patienter. L’action n’est pas encore confirmée.');
@@ -389,7 +389,7 @@ class _MenuProfilState extends State<MenuProfil> {
           titre: 'Pourquoi signalez-vous ce compte ?',
           lignes: [
             for (final m in const ['Faux compte', 'Usurpation d’identité', 'Spam ou arnaque', 'Harcèlement', 'Contenu inapproprié', 'Autre'])
-              LigneMenu(BrainetIcons.lien, m, () {
+              LigneMenu(YannIcons.lien, m, () {
                 motif = m;
                 _aller(EtapeMenu.precisions);
               }),
@@ -413,7 +413,7 @@ class _MenuProfilState extends State<MenuProfil> {
       case EtapeMenu.envoiSignalement:
         return const FeuilleMenu(titre: 'Envoi du signalement', texte: 'Veuillez patienter. Votre signalement n’est pas encore confirmé.');
       case EtapeMenu.signalementRecu:
-        return FeuilleMenu(titre: 'Votre signalement a été reçu', texte: 'Merci. Brainet examinera les informations transmises.', boutons: [BoutonMenu('Terminer', _fermer, style: StyleBouton.principal)]);
+        return FeuilleMenu(titre: 'Votre signalement a été reçu', texte: 'Merci. Yann examinera les informations transmises.', boutons: [BoutonMenu('Terminer', _fermer, style: StyleBouton.principal)]);
       case EtapeMenu.confirmationNePlusSuivre:
         return FeuilleMenu(
           titre: 'Ne plus suivre $p ?',
@@ -431,7 +431,7 @@ class _ChampPrecisions extends StatelessWidget {
   final TextEditingController controleur;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -443,9 +443,9 @@ class _ChampPrecisions extends StatelessWidget {
         child: TextField(
           controller: controleur,
           maxLines: 1,
-          style: BrainetText.texte14.copyWith(color: c.texte),
+          style: YannText.texte14.copyWith(color: c.texte),
           cursorColor: c.texte,
-          decoration: InputDecoration.collapsed(hintText: 'Précisions facultatives', hintStyle: BrainetText.texte14.copyWith(color: c.texte)).copyWith(isDense: true, filled: false),
+          decoration: InputDecoration.collapsed(hintText: 'Précisions facultatives', hintStyle: YannText.texte14.copyWith(color: c.texte)).copyWith(isDense: true, filled: false),
         ),
       ),
     );

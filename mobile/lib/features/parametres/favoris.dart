@@ -65,16 +65,16 @@ class FavorisScreen extends StatelessWidget {
   final Widget? clavier;
 
   Widget _carte(BuildContext context, Favori f) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     switch (f) {
       case FavoriMedia(:final image, :final titre, :final meta, :final onOuvrir, :final onRetirer):
         if (detaillee) {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SizedBox(height: 150, child: image == null ? ColoredBox(color: c.surface) : Image(image: image, fit: BoxFit.cover)),
             const SizedBox(height: 8),
-            Text(titre, style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte)),
+            Text(titre, style: YannText.regular14.copyWith(height: 20 / 14, color: c.texte)),
             const SizedBox(height: 8),
-            Text(meta, style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texteSecondaire)),
+            Text(meta, style: YannText.regular14.copyWith(height: 20 / 14, color: c.texteSecondaire)),
           ]);
         }
         return GestureDetector(
@@ -102,7 +102,7 @@ class FavorisScreen extends StatelessWidget {
                       height: 44,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
-                      child: BrainetIcon(BrainetIcons.favoriCoche, taille: 24, couleur: c.texte),
+                      child: YannIcon(YannIcons.favoriCoche, taille: 24, couleur: c.texte),
                     ),
                     ),
                   ),
@@ -110,9 +110,9 @@ class FavorisScreen extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 8),
-            SizedBox(height: 17, child: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi14Serre.copyWith(height: 16.9 / 14, color: c.texte))),
+            SizedBox(height: 17, child: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi14Serre.copyWith(height: 16.9 / 14, color: c.texte))),
             const SizedBox(height: 8),
-            Text(meta, maxLines: 1, style: BrainetText.regular11.copyWith(color: c.texteSecondaire)),
+            Text(meta, maxLines: 1, style: YannText.regular11.copyWith(color: c.texteSecondaire)),
           ]),
           ),
         );
@@ -121,11 +121,11 @@ class FavorisScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           color: c.surface,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            BrainetIcon(BrainetIcons.favoriCoche, taille: 24, couleur: c.texte),
+            YannIcon(YannIcons.favoriCoche, taille: 24, couleur: c.texte),
             const SizedBox(height: 12),
-            Text(extrait, style: BrainetText.titre22.copyWith(height: 27.5 / 22, color: c.texte)),
+            Text(extrait, style: YannText.titre22.copyWith(height: 27.5 / 22, color: c.texte)),
             const SizedBox(height: 12),
-            Text(auteur, style: BrainetText.regular12.copyWith(color: c.texteSecondaire)),
+            Text(auteur, style: YannText.regular12.copyWith(color: c.texteSecondaire)),
           ]),
         );
       case FavoriMemoLigne(:final titre, :final citation, :final meta):
@@ -135,13 +135,13 @@ class FavorisScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget onglet(String t, bool actif) => Container(
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           alignment: Alignment.center,
           foregroundDecoration: actif ? BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))) : null,
-          child: Text(t, style: (actif ? BrainetText.semi12Auto : BrainetText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
+          child: Text(t, style: (actif ? YannText.semi12Auto : YannText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
         );
     final corps = <Widget>[
       if (!detaillee && entete) ...[

@@ -3,24 +3,24 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/creation/abandon.dart';
-import 'package:brainet_app/features/creation/assistance.dart';
-import 'package:brainet_app/features/creation/cadrage.dart';
-import 'package:brainet_app/features/creation/collaborateurs.dart';
-import 'package:brainet_app/features/creation/envoi.dart';
-import 'package:brainet_app/features/creation/creation_screen.dart';
-import 'package:brainet_app/features/creation/galerie.dart';
-import 'package:brainet_app/features/creation/hashtags.dart';
-import 'package:brainet_app/features/creation/legende.dart';
-import 'package:brainet_app/features/creation/lieux.dart';
-import 'package:brainet_app/features/creation/memo.dart';
-import 'package:brainet_app/features/creation/mentions.dart';
-import 'package:brainet_app/features/creation/moment.dart';
-import 'package:brainet_app/features/creation/reel_creation.dart';
-import 'package:brainet_app/features/profil/personnes.dart' show PersonneVue;
-import 'package:brainet_app/ui/icons.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/creation/abandon.dart';
+import 'package:yann_app/features/creation/assistance.dart';
+import 'package:yann_app/features/creation/cadrage.dart';
+import 'package:yann_app/features/creation/collaborateurs.dart';
+import 'package:yann_app/features/creation/envoi.dart';
+import 'package:yann_app/features/creation/creation_screen.dart';
+import 'package:yann_app/features/creation/galerie.dart';
+import 'package:yann_app/features/creation/hashtags.dart';
+import 'package:yann_app/features/creation/legende.dart';
+import 'package:yann_app/features/creation/lieux.dart';
+import 'package:yann_app/features/creation/memo.dart';
+import 'package:yann_app/features/creation/mentions.dart';
+import 'package:yann_app/features/creation/moment.dart';
+import 'package:yann_app/features/creation/reel_creation.dart';
+import 'package:yann_app/features/profil/personnes.dart' show PersonneVue;
+import 'package:yann_app/ui/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,8 +34,8 @@ ImageProvider _f(String nom, bool clair) => MemoryImage(File('test/figma/fixture
 
 List<BrouillonVue> _brouillons(bool c) => [
       BrouillonVue(id: '1', titre: 'Les ruelles de Porto', resume: 'Publication · 3 médias', extrait: 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto…', image: _f('brouillon', c)),
-      const BrouillonVue(id: '2', titre: 'Prendre le temps', type: 'Mémo', icone: BrainetIcons.fichier, conservation: 'Texte conservé'),
-      const BrouillonVue(id: '3', titre: 'Le Douro au petit matin', type: 'Reel', icone: BrainetIcons.clap, conservation: 'Vidéo et couverture conservées'),
+      const BrouillonVue(id: '2', titre: 'Prendre le temps', type: 'Mémo', icone: YannIcons.fichier, conservation: 'Texte conservé'),
+      const BrouillonVue(id: '3', titre: 'Le Douro au petit matin', type: 'Reel', icone: YannIcons.clap, conservation: 'Vidéo et couverture conservées'),
     ];
 
 CreationScreen _vue(bool c, VueCreation v) => CreationScreen(vue: v, brouillons: _brouillons(c), avatar: _f('claire40', c), nom: 'Claire Martin', pseudo: 'claire.photo');
@@ -376,7 +376,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final session = Session(
-          BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
+          YannApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
           tokenStore: JetonsTest(),
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(

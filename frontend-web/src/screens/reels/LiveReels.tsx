@@ -1,7 +1,7 @@
 /** Reels réels : fil des publications « reel », onglets Pour vous / Abonnements, lecture une par une. */
 import { useState } from 'react'
 import { useApi } from '../../lib/useApi'
-import { fetchFeed, relativeTime, type FeedPost } from '../../lib/brainet'
+import { fetchFeed, relativeTime, type FeedPost } from '../../lib/yann'
 import type { Reel, ReelTab } from '../../data/reels'
 import { Reels } from './Reels'
 

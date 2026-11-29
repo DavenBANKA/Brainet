@@ -1,6 +1,6 @@
-# Brainet — réseau social
+# Yann — réseau social
 
-Brainet est un réseau social centré sur les publications, photos, vidéos, Reels, Moments et échanges entre membres, avec une expérience mobile de type Instagram.
+Yann est un réseau social centré sur les publications, photos, vidéos, Reels, Moments et échanges entre membres, avec une expérience mobile de type Instagram.
 
 ## Périmètre du dépôt
 

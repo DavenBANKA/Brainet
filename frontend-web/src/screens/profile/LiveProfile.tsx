@@ -18,7 +18,7 @@ import { api } from '../../lib/api'
 import { isMe,
   blockUser, fetchFeed, fetchFollowers, fetchFollowing, fetchProfile, fetchRelationship,
   openConversation, reportContent, toPerson, toggleFollow, unblockUser, updateProfile, uploadFile, type FeedPost, type Relationship,
-} from '../../lib/brainet'
+} from '../../lib/yann'
 import { BackButton, Btn, ContentTile, Field, HeaderButton, PathState, SettingRow, Tabs, Title, VerifiedBadge, Workspace } from '../../features/profile/ProfileParts'
 import type { Tile } from '../../data/profile'
 import type { Person } from '../../data/people'
@@ -59,7 +59,7 @@ function Empty({ title, text, action }: { title: string; text: string; action?: 
 
 function shareProfile(handle: string) {
   const url = appUrl(`/u/${handle}`)
-  shareVia({ url, title: `@${handle} sur Brainet` })
+  shareVia({ url, title: `@${handle} sur Yann` })
 }
 
 function postToTile(p: FeedPost): Tile & { id: string } {

@@ -1,11 +1,11 @@
-// Jetons du design system « Brainet Mobile » (Figma m8sHJqCQtsIvw8mIlP8lwG,
-// page 01 — Brainet Design System). Ne jamais coder une couleur en dur dans un
-// écran : toujours passer par BrainetColors.of(context) et BrainetText.
+// Jetons du design system « Yann Mobile » (Figma m8sHJqCQtsIvw8mIlP8lwG,
+// page 01 — Yann Design System). Ne jamais coder une couleur en dur dans un
+// écran : toujours passer par YannColors.of(context) et YannText.
 import 'package:flutter/material.dart';
 
 @immutable
-class BrainetColors extends ThemeExtension<BrainetColors> {
-  const BrainetColors({
+class YannColors extends ThemeExtension<YannColors> {
+  const YannColors({
     required this.fond,
     required this.surface,
     required this.surfaceSecondaire,
@@ -63,7 +63,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
   static const mediaNoir = Color(0xFF000000);
   static const mediaSecondaire = Color(0xFFA3A3A3);
 
-  static const sombre = BrainetColors(
+  static const sombre = YannColors(
     fond: Color(0xFF000000),
     surface: Color(0xFF111111),
     surfaceSecondaire: Color(0xFF111111),
@@ -79,7 +79,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     surfaceTertiaire: Color(0xFF171717),
   );
 
-  static const clair = BrainetColors(
+  static const clair = YannColors(
     fond: Color(0xFFFAFAFA),
     surface: Color(0xFFFFFFFF),
     surfaceSecondaire: Color(0xFFF3F3F3),
@@ -95,11 +95,11 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     surfaceTertiaire: Color(0xFFF3F3F3),
   );
 
-  static BrainetColors of(BuildContext context) =>
-      Theme.of(context).extension<BrainetColors>() ?? sombre;
+  static YannColors of(BuildContext context) =>
+      Theme.of(context).extension<YannColors>() ?? sombre;
 
   @override
-  BrainetColors copyWith({
+  YannColors copyWith({
     Color? fond,
     Color? surface,
     Color? surfaceSecondaire,
@@ -114,7 +114,7 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
     Color? feuille,
     Color? surfaceTertiaire,
   }) =>
-      BrainetColors(
+      YannColors(
         fond: fond ?? this.fond,
         surface: surface ?? this.surface,
         surfaceSecondaire: surfaceSecondaire ?? this.surfaceSecondaire,
@@ -131,10 +131,10 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
       );
 
   @override
-  BrainetColors lerp(ThemeExtension<BrainetColors>? other, double t) {
-    if (other is! BrainetColors) return this;
+  YannColors lerp(ThemeExtension<YannColors>? other, double t) {
+    if (other is! YannColors) return this;
     Color l(Color a, Color b) => Color.lerp(a, b, t)!;
-    return BrainetColors(
+    return YannColors(
       fond: l(fond, other.fond),
       surface: l(surface, other.surface),
       surfaceSecondaire: l(surfaceSecondaire, other.surfaceSecondaire),
@@ -152,13 +152,13 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
   }
 }
 
-/// Styles de texte du Figma (« Brainet/Typographie/… »). Police Inter 4
+/// Styles de texte du Figma (« Yann/Typographie/… »). Police Inter 4
 /// variable (opsz 14, comme dans Figma) : la graisse passe par l'axe `wght`.
-/// La couleur est appliquée par l'écran (BrainetColors), pas ici.
+/// La couleur est appliquée par l'écran (YannColors), pas ici.
 /// `height: null` = interligne « auto » de Figma (métriques typo d'Inter, 1,21 ;
 /// les métriques « win » du fichier ont été alignées sur celles-ci).
 /// Couleurs d'état du Combiné (07B), identiques dans les deux thèmes du Figma.
-abstract final class BrainetEtat {
+abstract final class YannEtat {
   /// Action destructrice (« Retirer »).
   static const danger = Color(0xFFEF4444);
   static const dangerFond = Color(0xFF2A1A1A);
@@ -169,7 +169,7 @@ abstract final class BrainetEtat {
   static const dangerFonce = Color(0xFFB42318);
 }
 
-abstract final class BrainetText {
+abstract final class YannText {
   static const _f = 'Inter';
   /// Interligne « auto » de Figma pour Inter (ascendante + descendante = 1,21).
   static const auto = 1.2099609375;
@@ -290,7 +290,7 @@ abstract final class BrainetText {
 }
 
 /// Mesures récurrentes du Figma (cadre iPhone 390 × 844).
-abstract final class BrainetSize {
+abstract final class YannSize {
   static const largeurMaquette = 390.0;
   static const hauteurMaquette = 844.0;
   static const margeEcran = 24.0;

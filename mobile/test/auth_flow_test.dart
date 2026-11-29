@@ -3,10 +3,10 @@
 // → Bienvenue finale → Parrainage (passé) → Vérification e-mail → fil.
 import 'dart:convert';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/auth/auth_ui.dart';
-import 'package:brainet_app/main.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/auth/auth_ui.dart';
+import 'package:yann_app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -26,7 +26,7 @@ void main() {
     final corps = <String, dynamic>{};
     var termine = false;
     final etudiant = {'id': 'u1', 'firstName': 'Camille', 'lastName': 'Martin', 'email': 'camille@exemple.fr'};
-    final api = BrainetApi(
+    final api = YannApi(
       client: MockClient((r) async {
         final cle = '${r.method} ${r.url.path}';
         appels.add(cle);
@@ -56,7 +56,7 @@ void main() {
         return http.Response(jsonEncode(reponse), 200, headers: {'content-type': 'application/json; charset=utf-8'});
       }),
     );
-    await tester.pumpWidget(BrainetApp(session: Session(api, tokenStore: MemoryTokens())));
+    await tester.pumpWidget(YannApp(session: Session(api, tokenStore: MemoryTokens())));
     await tester.pumpAndSettle();
 
     // 02 Bienvenue → 04 Inscription
@@ -64,15 +64,15 @@ void main() {
     await tester.pumpAndSettle();
     final champs = find.byType(TextField);
     await tester.enterText(champs.at(0), 'camille@exemple.fr');
-    await tester.enterText(champs.at(1), 'Brainet2026!');
-    await tester.enterText(champs.at(2), 'Brainet2026!');
+    await tester.enterText(champs.at(1), 'Yann2026!');
+    await tester.enterText(champs.at(2), 'Yann2026!');
     // Sans consentement : refus local.
-    await tester.ensureVisible(find.widgetWithText(BoutonBrainet, 'Créer mon compte'));
-    await tester.tap(find.widgetWithText(BoutonBrainet, 'Créer mon compte'));
+    await tester.ensureVisible(find.widgetWithText(BoutonYann, 'Créer mon compte'));
+    await tester.tap(find.widgetWithText(BoutonYann, 'Créer mon compte'));
     await tester.pumpAndSettle();
     expect(find.text('Acceptez les Conditions d’utilisation pour continuer.'), findsOneWidget);
-    await tester.tap(find.byType(CaseBrainet));
-    await tester.tap(find.widgetWithText(BoutonBrainet, 'Créer mon compte'));
+    await tester.tap(find.byType(CaseYann));
+    await tester.tap(find.widgetWithText(BoutonYann, 'Créer mon compte'));
     await tester.pumpAndSettle();
 
     // 05 Profil
@@ -83,16 +83,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(BoutonBrainet, 'Continuer'));
+    await tester.tap(find.widgetWithText(BoutonYann, 'Continuer'));
     await tester.pumpAndSettle();
     expect(corps['POST /api/auth/register'], containsPair('email', 'camille@exemple.fr'));
     expect(appels, contains('PATCH /api/me/personal'));
 
     // 06 Conditions
     expect(find.text('Quelques règles avant de commencer'), findsOneWidget);
-    await tester.tap(find.byType(CaseBrainet));
+    await tester.tap(find.byType(CaseYann));
     await tester.pump();
-    await tester.tap(find.widgetWithText(BoutonBrainet, 'Accepter et continuer'));
+    await tester.tap(find.widgetWithText(BoutonYann, 'Accepter et continuer'));
     await tester.pumpAndSettle();
 
     // 07 Pseudo
@@ -100,25 +100,25 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
     expect(find.text('Ce pseudo est disponible.'), findsOneWidget);
-    await tester.tap(find.widgetWithText(BoutonBrainet, 'Continuer'));
+    await tester.tap(find.widgetWithText(BoutonYann, 'Continuer'));
     await tester.pumpAndSettle();
     expect(corps['PUT /api/students/u1/onboarding'], containsPair('username', 'camille.martin'));
     expect(corps['PUT /api/students/u1/onboarding'], containsPair('firstName', 'Camille'));
 
     // 08 Bienvenue finale → 09 Parrainage (passé) → 10 Vérification
-    expect(find.text('Bienvenue sur Brainet, Camille'), findsOneWidget);
-    await tester.tap(find.widgetWithText(BoutonBrainet, 'Continuer'));
+    expect(find.text('Bienvenue sur Yann, Camille'), findsOneWidget);
+    await tester.tap(find.widgetWithText(BoutonYann, 'Continuer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Passer pour le moment'));
     await tester.pumpAndSettle();
     expect(find.text('camille@exemple.fr'), findsOneWidget);
-    await tester.tap(find.widgetWithText(BoutonBrainet, 'Envoyer le lien de vérification'));
+    await tester.tap(find.widgetWithText(BoutonYann, 'Envoyer le lien de vérification'));
     // Pas de pumpAndSettle : le compte à rebours de 60 s irait jusqu'au bout.
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Consultez votre boîte mail'), findsOneWidget);
     expect(find.text('Renvoyer le lien · 60 secondes'), findsOneWidget);
-    await tester.tap(find.widgetWithText(BoutonBrainet, 'Ouvrir ma messagerie'));
+    await tester.tap(find.widgetWithText(BoutonYann, 'Ouvrir ma messagerie'));
     await tester.pumpAndSettle();
 
     // Fil
@@ -132,13 +132,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final appels = <String>[];
-    final api = BrainetApi(
+    final api = YannApi(
       client: MockClient((r) async {
         appels.add('${r.method} ${r.url.path}');
         return http.Response(jsonEncode({'sent': true}), 200, headers: {'content-type': 'application/json'});
       }),
     );
-    await tester.pumpWidget(BrainetApp(session: Session(api, tokenStore: MemoryTokens())));
+    await tester.pumpWidget(YannApp(session: Session(api, tokenStore: MemoryTokens())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
@@ -151,7 +151,7 @@ void main() {
     expect(appels, isNot(contains('POST /api/auth/password/forgot')));
     await tester.enterText(find.byType(TextField), 'camille.martin@exemple.fr');
     await tester.pump();
-    await tester.tap(find.widgetWithText(BoutonBrainet, 'Envoyer le lien'));
+    await tester.tap(find.widgetWithText(BoutonYann, 'Envoyer le lien'));
     await tester.pumpAndSettle();
     expect(appels, contains('POST /api/auth/password/forgot'));
     expect(find.text('Consultez votre boîte mail'), findsOneWidget);

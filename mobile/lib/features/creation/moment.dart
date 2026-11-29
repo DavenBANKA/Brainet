@@ -103,7 +103,7 @@ class _MomentScreenState extends State<MomentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final clavier = widget.clavier != null || focus.hasFocus;
     Widget bandeau(Widget enfant, {EdgeInsets marge = const EdgeInsets.all(8)}) => Container(
           padding: marge,
@@ -114,7 +114,7 @@ class _MomentScreenState extends State<MomentScreen> {
           width: 180,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
-          child: Text(t, style: BrainetText.regular13h189.copyWith(color: c.texte)),
+          child: Text(t, style: YannText.regular13h189.copyWith(color: c.texte)),
         );
     final edition = switch (calque) {
       CalqueMoment.mention => bulle('@leo.vagabond'),
@@ -130,9 +130,9 @@ class _MomentScreenState extends State<MomentScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Text('Partager ce Moment ?', style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
+            Text('Partager ce Moment ?', style: YannText.semi13.copyWith(height: 1.45, color: c.texte)),
             const SizedBox(height: 12),
-            Text('Vérifiez vos droits sur le média et les personnes mentionnées.', style: BrainetText.regular13h189.copyWith(color: c.texte)),
+            Text('Vérifiez vos droits sur le média et les personnes mentionnées.', style: YannText.regular13h189.copyWith(color: c.texte)),
             const SizedBox(height: 12),
             ActionCreation('Confirmer le partage', principale: true, onTap: _partager),
             const SizedBox(height: 12),
@@ -145,7 +145,7 @@ class _MomentScreenState extends State<MomentScreen> {
               PastilleCreation(son ? 'Son activé' : 'Son coupé', onTap: () => setState(() => son = !son)),
             ])),
           FormatMoment.texte => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-              Text('Texte du Moment', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+              Text('Texte du Moment', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
               const SizedBox(height: 8),
               Container(
                 height: 156,
@@ -158,7 +158,7 @@ class _MomentScreenState extends State<MomentScreen> {
                   maxLines: null,
                   showCursor: widget.clavier == null,
                   cursorColor: c.texte,
-                  style: BrainetText.regular15.copyWith(color: c.texte),
+                  style: YannText.regular15.copyWith(color: c.texte),
                   decoration: const InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none),
                 ),
               ),
@@ -178,7 +178,7 @@ class _MomentScreenState extends State<MomentScreen> {
         bandeau(Wrap(spacing: 8, runSpacing: 8, children: [
           for (final o in const ['Texte', 'Dessin', 'Sticker', 'Mention', 'Localisation', 'Annuler', 'Rétablir']) PastilleCreation(o),
         ])),
-      if (widget.lien != null) bandeau(Text('${widget.lien} · Ouvrir le lien', style: BrainetText.regular13h189.copyWith(color: c.texte)), marge: const EdgeInsets.all(12)),
+      if (widget.lien != null) bandeau(Text('${widget.lien} · Ouvrir le lien', style: YannText.regular13h189.copyWith(color: c.texte)), marge: const EdgeInsets.all(12)),
       Expanded(
         child: Align(
           alignment: alignement,
@@ -190,10 +190,10 @@ class _MomentScreenState extends State<MomentScreen> {
           padding: const EdgeInsets.all(12),
           color: c.surface,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(widget.duree24 ? 'Visible pendant 24 heures' : 'Moment temporaire', style: BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
+            Text(widget.duree24 ? 'Visible pendant 24 heures' : 'Moment temporaire', style: YannText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
             const SizedBox(height: 8),
             LigneOption(
-              icone: BrainetIcons.personnes,
+              icone: YannIcons.personnes,
               libelle: 'Audience',
               precision: widget.audience,
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: AudienceMomentScreen()))),
@@ -257,22 +257,22 @@ class _AudienceMomentScreenState extends State<AudienceMomentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    Widget interrupteur(bool v) => BrainetIcon(v ? BrainetIcons.interrupteurActif : BrainetIcons.interrupteur, taille: 20, couleur: c.texte);
-    Widget choix(bool v) => BrainetIcon(v ? BrainetIcons.coche : BrainetIcons.cercle, taille: 20, couleur: c.texte);
+    final c = YannColors.of(context);
+    Widget interrupteur(bool v) => YannIcon(v ? YannIcons.interrupteurActif : YannIcons.interrupteur, taille: 20, couleur: c.texte);
+    Widget choix(bool v) => YannIcon(v ? YannIcons.coche : YannIcons.cercle, taille: 20, couleur: c.texte);
     final corps = <Widget>[
-      Semantics(header: true, child: Text('Qui peut voir votre Moment ?', style: BrainetText.titre20.copyWith(color: c.texte))),
-      Text('Votre Moment est temporaire.', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
-      LigneOption(icone: BrainetIcons.personnes, libelle: 'Tous les abonnés autorisés', precision: 'Audience par défaut', fin: choix(!limitee), onTap: () => setState(() => limitee = false)),
-      if (limitee) LigneOption(icone: BrainetIcons.personnes, libelle: 'Amis proches', precision: 'Audience choisie', fin: choix(true)),
+      Semantics(header: true, child: Text('Qui peut voir votre Moment ?', style: YannText.titre20.copyWith(color: c.texte))),
+      Text('Votre Moment est temporaire.', style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
+      LigneOption(icone: YannIcons.personnes, libelle: 'Tous les abonnés autorisés', precision: 'Audience par défaut', fin: choix(!limitee), onTap: () => setState(() => limitee = false)),
+      if (limitee) LigneOption(icone: YannIcons.personnes, libelle: 'Amis proches', precision: 'Audience choisie', fin: choix(true)),
       LigneOption(
-        icone: BrainetIcons.oeilBarre,
+        icone: YannIcons.oeilBarre,
         libelle: 'Masquer à certaines personnes',
         precision: widget.masques.isEmpty ? null : widget.masques.map((m) => '$m · Retirer').join(', '),
       ),
       if (widget.recherche != null)
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Rechercher une personne à masquer', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+          Text('Rechercher une personne à masquer', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
           const SizedBox(height: 8),
           Container(
             constraints: const BoxConstraints(minHeight: 52),
@@ -282,13 +282,13 @@ class _AudienceMomentScreenState extends State<AudienceMomentScreen> {
             child: TextField(
               controller: recherche,
               cursorColor: c.texte,
-              style: BrainetText.regular15.copyWith(color: c.texte),
+              style: YannText.regular15.copyWith(color: c.texte),
               decoration: const InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none),
             ),
           ),
         ]),
-      LigneOption(icone: BrainetIcons.bulle, libelle: 'Autoriser les réponses', fin: interrupteur(reponses), onTap: () => setState(() => reponses = !reponses)),
-      LigneOption(icone: BrainetIcons.envoyer, libelle: 'Autoriser le partage', fin: interrupteur(partage), onTap: () => setState(() => partage = !partage)),
+      LigneOption(icone: YannIcons.bulle, libelle: 'Autoriser les réponses', fin: interrupteur(reponses), onTap: () => setState(() => reponses = !reponses)),
+      LigneOption(icone: YannIcons.envoyer, libelle: 'Autoriser le partage', fin: interrupteur(partage), onTap: () => setState(() => partage = !partage)),
       const NoticeCreation('Audience choisie, pas encore publiée', 'Confirmez vos paramètres puis partagez votre Moment.'),
       ActionCreation('Confirmer l’audience', principale: true, onTap: () => Navigator.maybePop(context)),
       ActionCreation('Retour au Moment', onTap: () => Navigator.maybePop(context)),

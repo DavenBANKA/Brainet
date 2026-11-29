@@ -1,7 +1,7 @@
-/** Annonce officielle de Brainet (créée dans la console d'administration), affichée dans le fil comme une publicité. */
+/** Annonce officielle de Yann (créée dans la console d'administration), affichée dans le fil comme une publicité. */
 import { BadgeCheck, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { mediaUrl } from '../../lib/brainet'
+import { mediaUrl } from '../../lib/yann'
 import { Link } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { logoOfficiel } from '../../lib/brandAssets'
@@ -59,7 +59,7 @@ export function OfficialCard({ ad }: { ad: Official }) {
       <header className="bn-official__head">
         <span className="bn-official__logo"><img src={logoOfficiel} alt="" /></span>
         <span className="bn-official__id">
-          <strong>Brainet <BadgeCheck size={15} aria-label="Compte officiel" /></strong>
+          <strong>Yann <BadgeCheck size={15} aria-label="Compte officiel" /></strong>
           <small>Annonce officielle · Sponsorisé</small>
         </span>
       </header>

@@ -29,10 +29,10 @@ class CriteresMotDePasse {
 bool pseudoValide(String v) => RegExp(r'^[a-z0-9._]{3,30}$').hasMatch(v);
 
 /// Site public (documents légaux, liens de vérification).
-const siteBrainet = String.fromEnvironment('BRAINET_SITE_URL', defaultValue: 'https://yann.horyzonshq.tech');
+const siteYann = String.fromEnvironment('YANN_SITE_URL', defaultValue: 'https://yann.horyzonshq.tech');
 
 Future<void> ouvrirDocument(String chemin) =>
-    launchUrl(Uri.parse('$siteBrainet$chemin'), mode: LaunchMode.externalApplication);
+    launchUrl(Uri.parse('$siteYann$chemin'), mode: LaunchMode.externalApplication);
 
 /// Code d'invitation reçu par lien (`/invite?ref=…`), gardé jusqu'à l'étape Parrainage.
 class InvitationEnAttente {

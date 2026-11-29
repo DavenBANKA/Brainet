@@ -1,6 +1,6 @@
 /**
  * ollamaService.js
- * Service IA centralisé Brainet — Ollama qwen3:8b
+ * Service IA centralisé Yann — Ollama qwen3:8b
  * 
  * Fonctionnalités :
  *  - Suggestions de contenu (posts, reels, moments)
@@ -72,7 +72,7 @@ async function suggestPostContent(partialContent = '', postType = 'post', userCo
 
   const typeLabel = typeLabels[postType] || 'publication';
 
-  const prompt = `Tu es un assistant de création de contenu pour Brainet, un réseau social éducatif.
+  const prompt = `Tu es un assistant de création de contenu pour Yann, un réseau social éducatif.
 L'utilisateur rédige une ${typeLabel}.
 ${userContext ? `Contexte utilisateur : ${userContext}` : ''}
 ${partialContent ? `Début de texte : "${partialContent}"` : 'Pas encore de texte.'}
@@ -185,7 +185,7 @@ async function moderateContent(content) {
     return { flagged: false, score: 0, reasons: [], suggestion: '' };
   }
 
-  const prompt = `Tu es un modérateur de contenu pour Brainet, un réseau social éducatif.
+  const prompt = `Tu es un modérateur de contenu pour Yann, un réseau social éducatif.
 Analyse ce contenu et détermine s'il viole les règles suivantes :
 - Langage haineux ou discriminatoire
 - Contenu violent ou choquant
@@ -240,7 +240,7 @@ async function summarizeFeed(recentPosts, userName = 'Utilisateur') {
     `${i + 1}. [${p.author || 'Anonyme'}] "${(p.content || '').substring(0, 100)}" (${p.likes_count || 0} likes)`
   ).join('\n');
 
-  const prompt = `Tu es l'IA de Brainet, un réseau social éducatif.
+  const prompt = `Tu es l'IA de Yann, un réseau social éducatif.
 Génère un résumé court et dynamique du fil d'actualité pour ${userName}.
 Le résumé doit être en 2-3 phrases max, mentionner les thèmes principaux et donner envie de lire.
 Réponds directement avec le résumé, sans introduction.
@@ -280,7 +280,7 @@ async function scorePostsForUser(posts, userProfile = {}) {
     type:    p.media_type || 'text',
   }));
 
-  const prompt = `Tu es un algorithme de recommandation pour Brainet, réseau social éducatif.
+  const prompt = `Tu es un algorithme de recommandation pour Yann, réseau social éducatif.
 Profil utilisateur — Intérêts : ${interests} | Topics récents : ${recentTopics}
 
 Attribue un score 0-100 à chaque post selon sa pertinence pour cet utilisateur.
@@ -350,8 +350,8 @@ Réponds UNIQUEMENT avec un JSON valide :
  * @returns {Promise<string>}
  */
 async function whyFollow(profile, userProfile = {}) {
-  const prompt = `En une phrase courte et engageante (max 80 caractères), explique pourquoi ${userProfile.name || 'cet utilisateur'} devrait suivre ce profil sur Brainet.
-Profil à suivre : ${profile.name || 'Anonyme'} — ${profile.bio || profile.headline || 'Membre Brainet'}
+  const prompt = `En une phrase courte et engageante (max 80 caractères), explique pourquoi ${userProfile.name || 'cet utilisateur'} devrait suivre ce profil sur Yann.
+Profil à suivre : ${profile.name || 'Anonyme'} — ${profile.bio || profile.headline || 'Membre Yann'}
 Réponds directement avec la phrase, sans guillemets ni introduction.`;
 
   try {

@@ -1,12 +1,12 @@
-# Brainet — Console d'administration
+# Yann — Console d'administration
 
-Console distincte de l'application membre, reproduite d'après le Figma « Brainet-Administration-design » (toile 1366 × 1024, thème sombre unique, français). Elle consomme les routes `/api/admin`.
+Console distincte de l'application membre, reproduite d'après le Figma « Yann-Administration-design » (toile 1366 × 1024, thème sombre unique, français). Elle consomme les routes `/api/admin`.
 
 ## Démarrer
 
 ```bash
 npm install
-cp .env.example .env   # VITE_BRAINET_API_URL=http://localhost:3000/api
+cp .env.example .env   # VITE_YANN_API_URL=http://localhost:3000/api
 npm run dev
 ```
 

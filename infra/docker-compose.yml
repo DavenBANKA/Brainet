@@ -1,4 +1,4 @@
-# Brainet — stack complète (core-api Node + media-service Rust + gateway Go).
+# Yann — stack complète (core-api Node + media-service Rust + gateway Go).
 #
 # Seule la passerelle expose un port sur l'hôte (:8080) : c'est le point d'entrée.
 # core-api et media-service ne sont joignables que sur le réseau interne.

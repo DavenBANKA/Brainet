@@ -37,7 +37,7 @@ export const constellationService = {
                     label: 'PUBLICATIONS',
                     type: 'hub',
                     val: 22,
-                    meta: { description: 'Index de votre communication sur Brainet.' }
+                    meta: { description: 'Index de votre communication sur Yann.' }
                 });
                 links.push({ source: 'core', target: socialHubId, distance: 180 });
 

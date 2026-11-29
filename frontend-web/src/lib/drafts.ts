@@ -1,6 +1,6 @@
 /** Brouillons réels (API /me/drafts) : enregistrement de la création en cours, reprise et suppression. */
 import { api } from './api'
-import { uploadFile } from './brainet'
+import { uploadFile } from './yann'
 import { addFiles, clearPicked, getLiveDraft, getPicked, setLiveDraft, type LiveDraft } from './creation'
 import { invalidate } from './useApi'
 

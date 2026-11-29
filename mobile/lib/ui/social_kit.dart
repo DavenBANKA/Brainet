@@ -1,4 +1,4 @@
-// Kit social du Figma (01 — Design System › Brainet/Social/…) : en-tête du fil,
+// Kit social du Figma (01 — Design System › Yann/Social/…) : en-tête du fil,
 // Moments, publication (auteur, texte introductif, média, actions sociales,
 // informations), squelette, états vide / erreur, menus flottants, panneaux,
 // confirmations, barre de navigation inférieure. Mesures relevées dans 03A.
@@ -10,7 +10,7 @@ import 'icons.dart';
 import 'pictos.dart';
 import 'tokens.dart';
 
-const symboleBrainet = 'assets/Logo abstrait blanc sur fond transparent.png';
+const symboleYann = 'assets/Logo abstrait blanc sur fond transparent.png';
 
 List<Widget> _gap(double g, Iterable<Widget?> w) {
   final l = w.whereType<Widget>().toList();
@@ -38,8 +38,8 @@ class Touche extends StatelessWidget {
 }
 
 /// Avatar rond : photo ou initiales, bord 1 (ou [bord]).
-class AvatarBrainet extends StatelessWidget {
-  const AvatarBrainet({super.key, required this.taille, this.image, this.initiales = '', this.styleInitiales, this.bord, this.epaisseurBord = 1});
+class AvatarYann extends StatelessWidget {
+  const AvatarYann({super.key, required this.taille, this.image, this.initiales = '', this.styleInitiales, this.bord, this.epaisseurBord = 1});
   final double taille;
   final ImageProvider? image;
   final String initiales;
@@ -48,7 +48,7 @@ class AvatarBrainet extends StatelessWidget {
   final double epaisseurBord;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       width: taille,
       height: taille,
@@ -60,7 +60,7 @@ class AvatarBrainet extends StatelessWidget {
       foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: bord ?? c.bordure, width: epaisseurBord)),
       alignment: Alignment.center,
       child: image == null
-          ? Text(initiales, maxLines: 1, style: (styleInitiales ?? BrainetText.medium13).copyWith(color: c.texte))
+          ? Text(initiales, maxLines: 1, style: (styleInitiales ?? YannText.medium13).copyWith(color: c.texte))
           : null,
     );
   }
@@ -68,15 +68,15 @@ class AvatarBrainet extends StatelessWidget {
 
 // ——————————————————————————— En-tête du fil ———————————————————————————
 
-/// « Brainet/Social/En-tête du fil » (56) : Créer · logo (menu Brainet) · Notifications, Paramètres, Informations.
+/// « Yann/Social/En-tête du fil » (56) : Créer · logo (menu Yann) · Notifications, Paramètres, Informations.
 class EnTeteFil extends StatelessWidget {
-  const EnTeteFil({super.key, this.onCreer, this.onBrainet, this.onNotifications, this.onParametres, this.onInformations});
-  final VoidCallback? onCreer, onBrainet, onNotifications, onParametres, onInformations;
+  const EnTeteFil({super.key, this.onCreer, this.onYann, this.onNotifications, this.onParametres, this.onInformations});
+  final VoidCallback? onCreer, onYann, onNotifications, onParametres, onInformations;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return SizedBox(
-      height: BrainetSize.enTete,
+      height: YannSize.enTete,
       child: Stack(
         children: [
           Positioned(left: 0, top: 6, child: Touche(libelle: 'Créer', onTap: onCreer, child: const Pictogramme(picPlus))),
@@ -86,8 +86,8 @@ class EnTeteFil extends StatelessWidget {
             top: 6,
             child: Center(
               child: Touche(
-                libelle: 'Menu Brainet',
-                onTap: onBrainet,
+                libelle: 'Menu Yann',
+                onTap: onYann,
                 taille: 44,
                 child: OverflowBox(
                   maxWidth: 54,
@@ -95,7 +95,7 @@ class EnTeteFil extends StatelessWidget {
                   child: SizedBox(
                     width: 54,
                     height: 40,
-                    child: Image.asset(symboleBrainet, fit: BoxFit.cover, color: c.texte, colorBlendMode: BlendMode.srcIn),
+                    child: Image.asset(symboleYann, fit: BoxFit.cover, color: c.texte, colorBlendMode: BlendMode.srcIn),
                   ),
                 ),
               ),
@@ -128,7 +128,7 @@ class MomentApercu {
   final bool personnel;
 }
 
-/// « Brainet/Social/Moments » (100) : défilement horizontal, contours de 60.
+/// « Yann/Social/Moments » (100) : défilement horizontal, contours de 60.
 class BarreMoments extends StatelessWidget {
   const BarreMoments({super.key, required this.moments, this.onOuvrir, this.onAjouter});
   final List<MomentApercu> moments;
@@ -136,7 +136,7 @@ class BarreMoments extends StatelessWidget {
   final VoidCallback? onAjouter;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return SizedBox(
       height: 100,
       child: ListView.separated(
@@ -167,7 +167,7 @@ class BarreMoments extends StatelessWidget {
                             height: 60,
                             padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: m.vu ? c.bordure : c.texte)),
-                            child: AvatarBrainet(taille: 52, image: m.image, initiales: m.initiales),
+                            child: AvatarYann(taille: 52, image: m.image, initiales: m.initiales),
                           ),
                           if (m.personnel)
                             Positioned(
@@ -179,7 +179,7 @@ class BarreMoments extends StatelessWidget {
                                 decoration: BoxDecoration(color: c.actionFond, shape: BoxShape.circle),
                                 foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.bordure, width: 2)),
                                 alignment: Alignment.center,
-                                child: Text('+', style: BrainetText.plus16.copyWith(color: c.actionTexte, height: 1)),
+                                child: Text('+', style: YannText.plus16.copyWith(color: c.actionTexte, height: 1)),
                               ),
                             ),
                         ],
@@ -191,7 +191,7 @@ class BarreMoments extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: BrainetText.moment10.copyWith(color: c.texte),
+                      style: YannText.moment10.copyWith(color: c.texte),
                     ),
                   ],
                 ),
@@ -332,8 +332,8 @@ class AuteurPublication extends StatelessWidget {
   final bool optionsOuvertes;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final meta = YannText.meta12.copyWith(color: c.texteSecondaire);
     return SizedBox(
       height: 72,
       child: Padding(
@@ -343,7 +343,7 @@ class AuteurPublication extends StatelessWidget {
           children: [
             GestureDetector(
               onTap: onAuteur,
-              child: Padding(padding: const EdgeInsets.only(top: 4), child: AvatarBrainet(taille: 40, image: p.avatar, initiales: p.initiales)),
+              child: Padding(padding: const EdgeInsets.only(top: 4), child: AvatarYann(taille: 40, image: p.avatar, initiales: p.initiales)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -356,7 +356,7 @@ class AuteurPublication extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Flexible(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.nom14.copyWith(color: c.texte))),
+                        Flexible(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.nom14.copyWith(color: c.texte))),
                         if (p.officiel) ...[
                           const SizedBox(width: 6),
                           Semantics(
@@ -461,7 +461,7 @@ class TexteIntroductif extends StatelessWidget {
   final bool gras;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Stack(
@@ -471,7 +471,7 @@ class TexteIntroductif extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: TexteRepliable(
               texte,
-              style: gras ? BrainetText.intro16.copyWith(color: c.texte, fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]) : BrainetText.intro16.copyWith(color: c.texte),
+              style: gras ? YannText.intro16.copyWith(color: c.texte, fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]) : YannText.intro16.copyWith(color: c.texte),
               lignes: gras ? 3 : 2,
               couleurPlus: c.texteSecondaire,
               onPlus: onPlus,
@@ -491,7 +491,7 @@ class MediaPublication extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final contenu = Container(
       height: pleineLargeur ? 292 : 268,
       decoration: BoxDecoration(
@@ -514,9 +514,9 @@ class ActionsSociales extends StatelessWidget {
   final VoidCallback? onJaime, onCommenter, onRepublier, onPartager, onEnregistrer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final compteur = BrainetText.medium13.copyWith(color: c.texte);
-    Widget action(String libelle, BrainetPictogramme pic, int? n, VoidCallback? onTap) => Semantics(
+    final c = YannColors.of(context);
+    final compteur = YannText.medium13.copyWith(color: c.texte);
+    Widget action(String libelle, YannPictogramme pic, int? n, VoidCallback? onTap) => Semantics(
           button: true,
           label: n == null ? libelle : '$libelle, $n',
           excludeSemantics: true,
@@ -566,7 +566,7 @@ class InformationsPublication extends StatelessWidget {
   final VoidCallback? onCommentaires, onTraduire;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 2, 24, 20),
       child: Column(
@@ -580,7 +580,7 @@ class InformationsPublication extends StatelessWidget {
                   : p.commentaires == 1
                       ? 'Voir le commentaire'
                       : 'Voir les ${p.commentaires} commentaires',
-              style: BrainetText.meta12.copyWith(color: c.texteSecondaire),
+              style: YannText.meta12.copyWith(color: c.texteSecondaire),
             ),
           ),
           const SizedBox(height: 6),
@@ -588,7 +588,7 @@ class InformationsPublication extends StatelessWidget {
             onTap: onTraduire,
             child: Text(
               [p.dateLongue, if (p.traduisible) 'Voir la traduction'].where((e) => e.isNotEmpty).join(' · '),
-              style: BrainetText.info11.copyWith(color: c.texteSecondaire),
+              style: YannText.info11.copyWith(color: c.texteSecondaire),
             ),
           ),
         ],
@@ -604,15 +604,15 @@ class ContenuTextuel extends StatelessWidget {
   final VoidCallback? onPlus;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final paragraphes = texte.split(RegExp(r'\n\s*\n')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-    final style = BrainetText.texte15.copyWith(color: c.texte);
+    final style = YannText.texte15.copyWith(color: c.texte);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (titre.isNotEmpty) Text(titre, style: BrainetText.titre20.copyWith(color: c.texte)),
+          if (titre.isNotEmpty) Text(titre, style: YannText.titre20.copyWith(color: c.texte)),
           for (final para in paragraphes) ...[
             const SizedBox(height: 14),
             TexteRepliable(para, style: style, couleurPlus: c.texteSecondaire, lignes: 3, onPlus: onPlus),
@@ -636,7 +636,7 @@ class _MediaCarrouselState extends State<MediaCarrousel> {
   int index = 0;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final n = widget.images.length;
     return Column(children: [
       Padding(
@@ -661,8 +661,8 @@ class _MediaCarrouselState extends State<MediaCarrousel> {
                 right: 12,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(color: BrainetColors.mediaNoir, borderRadius: BorderRadius.circular(8)),
-                  child: Text('${index + 1}/$n', style: BrainetText.petit12.copyWith(color: BrainetColors.mediaBlanc)),
+                  decoration: BoxDecoration(color: YannColors.mediaNoir, borderRadius: BorderRadius.circular(8)),
+                  child: Text('${index + 1}/$n', style: YannText.petit12.copyWith(color: YannColors.mediaBlanc)),
                 ),
               ),
             ]),
@@ -694,7 +694,7 @@ class MediaVideo extends StatelessWidget {
     Widget rond(Widget enfant) => Container(
           width: 44,
           height: 44,
-          decoration: const BoxDecoration(color: BrainetColors.mediaNoir, shape: BoxShape.circle),
+          decoration: const BoxDecoration(color: YannColors.mediaNoir, shape: BoxShape.circle),
           alignment: Alignment.center,
           child: enfant,
         );
@@ -711,7 +711,7 @@ class MediaVideo extends StatelessWidget {
           height: 201.4,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: BrainetColors.mediaSecondaire,
+            color: YannColors.mediaSecondaire,
             borderRadius: BorderRadius.circular(14),
             image: etat == EtatVideo.lecture && couverture != null ? DecorationImage(image: couverture!, fit: BoxFit.cover) : null,
           ),
@@ -727,11 +727,11 @@ class MediaVideo extends StatelessWidget {
                       EtatVideo.chargement => picChargementVideo,
                       EtatVideo.indisponible => picVideoIndisponible,
                     },
-                    couleur: BrainetColors.mediaBlanc,
+                    couleur: YannColors.mediaBlanc,
                   )),
                   if (message != null) ...[
                     const SizedBox(height: 8),
-                    Text(message, textAlign: TextAlign.center, style: BrainetText.regular13.copyWith(color: BrainetColors.mediaBlanc)),
+                    Text(message, textAlign: TextAlign.center, style: YannText.regular13.copyWith(color: YannColors.mediaBlanc)),
                   ],
                 ]),
               ),
@@ -744,8 +744,8 @@ class MediaVideo extends StatelessWidget {
                   libelle: sonActif ? 'Couper le son' : 'Activer le son',
                   onTap: onSon,
                   child: rond(sonActif
-                      ? BrainetIcon(BrainetIcons.volume, taille: 23, couleur: BrainetColors.mediaBlanc)
-                      : const Pictogramme(picSonCoupe, couleur: BrainetColors.mediaBlanc)),
+                      ? YannIcon(YannIcons.volume, taille: 23, couleur: YannColors.mediaBlanc)
+                      : const Pictogramme(picSonCoupe, couleur: YannColors.mediaBlanc)),
                 ),
               ),
           ]),
@@ -762,7 +762,7 @@ class ApercuCombine extends StatelessWidget {
   final VoidCallback? onOuvrir;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       GestureDetector(
         onTap: onOuvrir,
@@ -774,12 +774,12 @@ class ApercuCombine extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (p.surtitre.isNotEmpty) Text(p.surtitre, style: BrainetText.onglet11.copyWith(color: c.texteSecondaire)),
+          if (p.surtitre.isNotEmpty) Text(p.surtitre, style: YannText.onglet11.copyWith(color: c.texteSecondaire)),
           const SizedBox(height: 8),
-          Text(p.titre, style: BrainetText.titre20.copyWith(color: c.texte)),
+          Text(p.titre, style: YannText.titre20.copyWith(color: c.texte)),
           if (p.sousTitre.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(p.sousTitre, style: BrainetText.petit12.copyWith(color: c.texteSecondaire)),
+            Text(p.sousTitre, style: YannText.petit12.copyWith(color: c.texteSecondaire)),
           ],
           const SizedBox(height: 8),
           BoutonPlein('Ouvrir le Combiné', onTap: onOuvrir),
@@ -796,17 +796,17 @@ class LegendeInformations extends StatelessWidget {
   final VoidCallback? onCommentaires;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (p.legende.isNotEmpty) ...[
           Text.rich(
             TextSpan(children: [
-              TextSpan(text: p.pseudo, style: BrainetText.semi13.copyWith(color: c.texte)),
+              TextSpan(text: p.pseudo, style: YannText.semi13.copyWith(color: c.texte)),
               TextSpan(text: ' ${p.legende}'),
             ]),
-            style: BrainetText.regular13.copyWith(color: c.texte),
+            style: YannText.regular13.copyWith(color: c.texte),
           ),
           const SizedBox(height: 6),
         ],
@@ -814,20 +814,20 @@ class LegendeInformations extends StatelessWidget {
           onTap: onCommentaires,
           child: Text(
             p.commentaires == 0 ? 'Aucun commentaire' : (p.commentaires == 1 ? 'Voir le commentaire' : 'Voir les ${p.commentaires} commentaires'),
-            style: BrainetText.regular13.copyWith(color: c.texteSecondaire),
+            style: YannText.regular13.copyWith(color: c.texteSecondaire),
           ),
         ),
         const SizedBox(height: 6),
         Text(
           [p.dateLongue, if (p.traduisible) 'Voir la traduction'].where((e) => e.isNotEmpty).join(' · '),
-          style: BrainetText.moment10.copyWith(color: c.texteSecondaire),
+          style: YannText.moment10.copyWith(color: c.texteSecondaire),
         ),
       ]),
     );
   }
 }
 
-/// « Brainet/Social/Publication » — photo, texte, carrousel, vidéo, Combiné.
+/// « Yann/Social/Publication » — photo, texte, carrousel, vidéo, Combiné.
 class CartePublication extends StatelessWidget {
   const CartePublication({
     super.key,
@@ -852,7 +852,7 @@ class CartePublication extends StatelessWidget {
   final VoidCallback? onAuteur, onOptions, onOuvrir, onMedia, onSon, onJaime, onCommenter, onRepublier, onPartager, onEnregistrer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final compact = p.format == FormatPublication.texte || p.format == FormatPublication.combine;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -892,7 +892,7 @@ class MenuOptionsPublication extends StatelessWidget {
   final VoidCallback? onEnregistrer, onPartager, onCopier, onMasquer, onSignaler;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget ligne(String libelle, Widget icone, VoidCallback? onTap, {Color? couleur}) => Semantics(
           button: true,
           label: libelle,
@@ -907,7 +907,7 @@ class MenuOptionsPublication extends StatelessWidget {
                 child: Row(children: [
                   SizedBox.square(dimension: 20, child: icone),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(libelle, style: BrainetText.regular15.copyWith(color: couleur ?? c.texte))),
+                  Expanded(child: Text(libelle, style: YannText.regular15.copyWith(color: couleur ?? c.texte))),
                 ]),
               ),
             ),
@@ -919,11 +919,11 @@ class MenuOptionsPublication extends StatelessWidget {
       decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         ligne(enregistree ? 'Retirer des favoris' : 'Enregistrer', Pictogramme(enregistree ? picFavoriActif : picFavori), onEnregistrer),
-        ligne('Partager', BrainetIcon(BrainetIcons.envoyer, taille: 20, couleur: c.texte), onPartager),
-        ligne('Copier le lien', BrainetIcon(BrainetIcons.lien, taille: 20, couleur: c.texte), onCopier),
+        ligne('Partager', YannIcon(YannIcons.envoyer, taille: 20, couleur: c.texte), onPartager),
+        ligne('Copier le lien', YannIcon(YannIcons.lien, taille: 20, couleur: c.texte), onCopier),
         Container(height: 1, color: c.bordure),
-        ligne('Masquer cette publication', BrainetIcon(BrainetIcons.oeilBarre, taille: 20, couleur: c.texte), onMasquer),
-        ligne('Signaler', BrainetIcon(BrainetIcons.drapeau, taille: 20, couleur: c.danger), onSignaler, couleur: c.danger),
+        ligne('Masquer cette publication', YannIcon(YannIcons.oeilBarre, taille: 20, couleur: c.texte), onMasquer),
+        ligne('Signaler', YannIcon(YannIcons.drapeau, taille: 20, couleur: c.danger), onSignaler, couleur: c.danger),
       ]),
     );
   }
@@ -936,7 +936,7 @@ class SqueletteFil extends StatelessWidget {
   const SqueletteFil({super.key});
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget barre(double l, double h) => Container(width: l, height: h, color: c.surface);
     return Semantics(
       label: 'Chargement du fil',
@@ -977,25 +977,25 @@ class SqueletteFil extends StatelessWidget {
 /// « État de contenu » : icône 36, titre 20, texte ou alerte, bouton.
 class EtatContenu extends StatelessWidget {
   const EtatContenu({super.key, required this.icone, required this.titre, this.texte, this.alerte, this.action, this.onAction});
-  final BrainetIconData icone;
+  final YannIconData icone;
   final String titre;
   final String? texte, alerte, action;
   final VoidCallback? onAction;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(child: BrainetIcon(icone, taille: 36, couleur: c.texte)),
+          Center(child: YannIcon(icone, taille: 36, couleur: c.texte)),
           const SizedBox(height: 16),
-          Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, style: BrainetText.titre20.copyWith(color: c.texte))),
+          Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, style: YannText.titre20.copyWith(color: c.texte))),
           if (texte != null) ...[
             const SizedBox(height: 16),
-            Text(texte!, textAlign: TextAlign.center, style: BrainetText.menu14.copyWith(color: c.texteSecondaire)),
+            Text(texte!, textAlign: TextAlign.center, style: YannText.menu14.copyWith(color: c.texteSecondaire)),
           ],
           if (alerte != null) ...[const SizedBox(height: 16), Confirmation(alerte!, erreur: true)],
           if (action != null) ...[const SizedBox(height: 16), BoutonPlein(action!, onTap: onAction)],
@@ -1013,7 +1013,7 @@ class BoutonPlein extends StatelessWidget {
   final bool secondaire;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       label: libelle,
@@ -1029,7 +1029,7 @@ class BoutonPlein extends StatelessWidget {
             border: Border.all(color: secondaire ? c.bordure : c.actionFond),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(libelle, style: BrainetText.semi15.copyWith(color: secondaire ? c.texte : c.actionTexte)),
+          child: Text(libelle, style: YannText.semi15.copyWith(color: secondaire ? c.texte : c.actionTexte)),
         ),
       ),
     );
@@ -1043,16 +1043,16 @@ class Confirmation extends StatelessWidget {
   final bool erreur;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       liveRegion: true,
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
-          BrainetIcon(erreur ? BrainetIcons.alerte : BrainetIcons.info, taille: 18, couleur: c.texte),
+          YannIcon(erreur ? YannIcons.alerte : YannIcons.info, taille: 18, couleur: c.texte),
           const SizedBox(width: 12),
-          Expanded(child: Text(texte, style: BrainetText.regular13.copyWith(color: c.texteSecondaire))),
+          Expanded(child: Text(texte, style: YannText.regular13.copyWith(color: c.texteSecondaire))),
         ]),
       ),
     );
@@ -1065,8 +1065,8 @@ class Confirmation extends StatelessWidget {
 class ElementMenu {
   const ElementMenu(this.libelle, {this.icone, this.picto, this.onTap});
   final String libelle;
-  final BrainetIconData? icone;
-  final BrainetPictogramme? picto;
+  final YannIconData? icone;
+  final YannPictogramme? picto;
   final VoidCallback? onTap;
 }
 
@@ -1078,7 +1078,7 @@ class MenuFlottant extends StatelessWidget {
   final double retraitTexte;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       width: largeur,
       padding: const EdgeInsets.all(8),
@@ -1101,10 +1101,10 @@ class MenuFlottant extends StatelessWidget {
                     child: Row(children: [
                       SizedBox.square(
                         dimension: 20,
-                        child: e.picto != null ? Pictogramme(e.picto!) : BrainetIcon(e.icone!, taille: 20, couleur: c.texte),
+                        child: e.picto != null ? Pictogramme(e.picto!) : YannIcon(e.icone!, taille: 20, couleur: c.texte),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(e.libelle, style: BrainetText.menu14.copyWith(color: c.texte))),
+                      Expanded(child: Text(e.libelle, style: YannText.menu14.copyWith(color: c.texte))),
                     ]),
                   ),
                 ),
@@ -1123,13 +1123,13 @@ class EnTetePanneau extends StatelessWidget {
   final VoidCallback? onFermer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return SizedBox(
       height: 44,
       child: Row(children: [
-        Expanded(child: Semantics(header: true, child: Text(titre, style: BrainetText.semi15.copyWith(color: c.texte)))),
+        Expanded(child: Semantics(header: true, child: Text(titre, style: YannText.semi15.copyWith(color: c.texte)))),
         const SizedBox(width: 8),
-        Touche(libelle: 'Fermer', onTap: onFermer, child: BrainetIcon(BrainetIcons.fermer, taille: 20, couleur: c.texte)),
+        Touche(libelle: 'Fermer', onTap: onFermer, child: YannIcon(YannIcons.fermer, taille: 20, couleur: c.texte)),
       ]),
     );
   }
@@ -1142,7 +1142,7 @@ class Panneau extends StatelessWidget {
   final double? largeur;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       width: largeur,
       padding: const EdgeInsets.all(16),
@@ -1163,7 +1163,7 @@ class LienUtile extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       link: true,
       label: libelle,
@@ -1175,9 +1175,9 @@ class LienUtile extends StatelessWidget {
           height: 44,
           decoration: BoxDecoration(border: Border(top: BorderSide(color: c.bordure))),
           child: Row(children: [
-            Expanded(child: Text(libelle, style: BrainetText.medium13.copyWith(color: c.texte))),
+            Expanded(child: Text(libelle, style: YannText.medium13.copyWith(color: c.texte))),
             const SizedBox(width: 12),
-            BrainetIcon(BrainetIcons.chevronDroite, taille: 16, epaisseur: 1.17, couleur: c.texteSecondaire),
+            YannIcon(YannIcons.chevronDroite, taille: 16, epaisseur: 1.17, couleur: c.texteSecondaire),
           ]),
         ),
       ),
@@ -1189,7 +1189,7 @@ class LienUtile extends StatelessWidget {
 
 enum Destination { accueil, explorer, reels, messages, profil }
 
-/// « Brainet/Social/Navigation inférieure » (52 + zone de sécurité, filet en haut).
+/// « Yann/Social/Navigation inférieure » (52 + zone de sécurité, filet en haut).
 class NavigationInferieure extends StatelessWidget {
   const NavigationInferieure({super.key, required this.active, required this.onChoisir, this.initiales = '', this.avatar});
   final Destination active;
@@ -1199,7 +1199,7 @@ class NavigationInferieure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final bas = MediaQuery.paddingOf(context).bottom;
     Widget onglet(Destination d, String libelle, Widget icone) {
       final actif = d == active;
@@ -1221,7 +1221,7 @@ class NavigationInferieure extends StatelessWidget {
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.visible,
-                style: (actif ? BrainetText.onglet11Actif : BrainetText.onglet11).copyWith(color: actif ? c.texte : c.texteSecondaire),
+                style: (actif ? YannText.onglet11Actif : YannText.onglet11).copyWith(color: actif ? c.texte : c.texteSecondaire),
               ),
             ]),
           ),
@@ -1248,11 +1248,11 @@ class NavigationInferieure extends StatelessWidget {
               'Profil',
               Padding(
                 padding: const EdgeInsets.only(bottom: 0),
-                child: AvatarBrainet(
+                child: AvatarYann(
                   taille: 24,
                   image: avatar,
                   initiales: initiales,
-                  styleInitiales: BrainetText.initiales10,
+                  styleInitiales: YannText.initiales10,
                   bord: c.texte,
                   epaisseurBord: active == Destination.profil ? 2 : 1.6,
                 ),

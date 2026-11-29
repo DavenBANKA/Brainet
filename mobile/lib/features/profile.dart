@@ -254,7 +254,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       ? SharePlus.instance.share(
                                           ShareParams(
                                             text:
-                                                '${const String.fromEnvironment('PUBLIC_WEB_URL', defaultValue: 'https://www.lebrainet.com')}/profile/$id',
+                                                '${const String.fromEnvironment('PUBLIC_WEB_URL', defaultValue: 'https://yann.horyzonshq.tech')}/profile/$id',
                                           ),
                                         )
                                       : demarrerConversation(context, {

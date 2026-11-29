@@ -14,7 +14,7 @@ export type ConfirmOptions = {
  */
 export function askConfirm(options: ConfirmOptions): Promise<boolean> {
   return new Promise((resolve) => {
-    window.dispatchEvent(new CustomEvent('brainet:confirm', { detail: { ...options, resolve } }))
+    window.dispatchEvent(new CustomEvent('yann:confirm', { detail: { ...options, resolve } }))
   })
 }
 

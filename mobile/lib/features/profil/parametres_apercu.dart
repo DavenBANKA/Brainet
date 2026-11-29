@@ -11,7 +11,7 @@ enum EtatParametres { charge, chargement, erreur }
 /// Entrée de l'aperçu des paramètres (libellé, icône, destination).
 class EntreeParametres {
   const EntreeParametres(this.icone, this.libelle, {this.danger = false, this.onTap});
-  final BrainetIconData icone;
+  final YannIconData icone;
   final String libelle;
   final bool danger;
   final VoidCallback? onTap;
@@ -27,29 +27,29 @@ class ApercuParametres extends StatelessWidget {
 
   static List<List<EntreeParametres>> groupesParDefaut({VoidCallback? onDeconnexion, void Function(String)? ouvrir}) => [
         [
-          EntreeParametres(BrainetIcons.utilisateur, 'Compte', onTap: () => ouvrir?.call('compte')),
-          EntreeParametres(BrainetIcons.cadenas, 'Confidentialité', onTap: () => ouvrir?.call('confidentialite')),
-          EntreeParametres(BrainetIcons.bouclier, 'Sécurité', onTap: () => ouvrir?.call('securite')),
+          EntreeParametres(YannIcons.utilisateur, 'Compte', onTap: () => ouvrir?.call('compte')),
+          EntreeParametres(YannIcons.cadenas, 'Confidentialité', onTap: () => ouvrir?.call('confidentialite')),
+          EntreeParametres(YannIcons.bouclier, 'Sécurité', onTap: () => ouvrir?.call('securite')),
         ],
         [
-          EntreeParametres(BrainetIcons.cloche, 'Notifications', onTap: () => ouvrir?.call('notifications')),
-          EntreeParametres(BrainetIcons.contraste, 'Apparence', onTap: () => ouvrir?.call('apparence')),
+          EntreeParametres(YannIcons.cloche, 'Notifications', onTap: () => ouvrir?.call('notifications')),
+          EntreeParametres(YannIcons.contraste, 'Apparence', onTap: () => ouvrir?.call('apparence')),
         ],
         [
-          EntreeParametres(BrainetIcons.etoile, 'Favoris', onTap: () => ouvrir?.call('favoris')),
-          EntreeParametres(BrainetIcons.badgeCoche, 'Badge Brainet', onTap: () => ouvrir?.call('badge')),
-          EntreeParametres(BrainetIcons.cadeau, 'Parrainage', onTap: () => ouvrir?.call('parrainage')),
+          EntreeParametres(YannIcons.etoile, 'Favoris', onTap: () => ouvrir?.call('favoris')),
+          EntreeParametres(YannIcons.badgeCoche, 'Badge Yann', onTap: () => ouvrir?.call('badge')),
+          EntreeParametres(YannIcons.cadeau, 'Parrainage', onTap: () => ouvrir?.call('parrainage')),
         ],
         [
-          EntreeParametres(BrainetIcons.aide, 'Aide', onTap: () => ouvrir?.call('aide')),
-          EntreeParametres(BrainetIcons.info, 'À propos', onTap: () => ouvrir?.call('a-propos')),
-          EntreeParametres(BrainetIcons.deconnexion, 'Déconnexion', danger: true, onTap: onDeconnexion),
+          EntreeParametres(YannIcons.aide, 'Aide', onTap: () => ouvrir?.call('aide')),
+          EntreeParametres(YannIcons.info, 'À propos', onTap: () => ouvrir?.call('a-propos')),
+          EntreeParametres(YannIcons.deconnexion, 'Déconnexion', danger: true, onTap: onDeconnexion),
         ],
       ];
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final g = groupes ?? groupesParDefaut();
     return ColoredBox(
       color: c.fond,
@@ -59,9 +59,9 @@ class ApercuParametres extends StatelessWidget {
           height: 56,
           child: Row(children: [
             const SizedBox(width: 8),
-            Touche(libelle: 'Retour', onTap: () => Navigator.maybePop(context), child: BrainetIcon(BrainetIcons.retour, taille: 22, couleur: c.texte)),
+            Touche(libelle: 'Retour', onTap: () => Navigator.maybePop(context), child: YannIcon(YannIcons.retour, taille: 22, couleur: c.texte)),
             const SizedBox(width: 4),
-            Expanded(child: Semantics(header: true, child: Text('Paramètres', style: BrainetText.titre17.copyWith(height: 20.6 / 17, color: c.texte)))),
+            Expanded(child: Semantics(header: true, child: Text('Paramètres', style: YannText.titre17.copyWith(height: 20.6 / 17, color: c.texte)))),
           ]),
         ),
         Expanded(
@@ -78,9 +78,9 @@ class ApercuParametres extends StatelessWidget {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const SizedBox.square(dimension: 48, child: Pictogramme(picChargementVideo, taille: Size(48, 48))),
                       const SizedBox(height: 16),
-                      Text('Chargement en cours…', style: BrainetText.semi15.copyWith(color: c.texte)),
+                      Text('Chargement en cours…', style: YannText.semi15.copyWith(color: c.texte)),
                       const SizedBox(height: 8),
-                      Text('Récupération de vos paramètres', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                      Text('Récupération de vos paramètres', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
                       const SizedBox(height: 16),
                       for (final (i, l) in const [342.0, 342.0, 342.0, 310.0, 342.0, 290.0].indexed) ...[
                         if (i > 0) const SizedBox(height: 8),
@@ -103,16 +103,16 @@ class ApercuParametres extends StatelessWidget {
                         height: 64,
                         decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
                         alignment: Alignment.center,
-                        child: BrainetIcon(BrainetIcons.oeilBarre, taille: 28, couleur: c.danger),
+                        child: YannIcon(YannIcons.oeilBarre, taille: 28, couleur: c.danger),
                       ),
                     ),
                     const SizedBox(height: 24),
-                    Semantics(liveRegion: true, child: Text('Impossible de charger', textAlign: TextAlign.center, style: BrainetText.titre17.copyWith(height: 20.6 / 17, color: c.texte))),
+                    Semantics(liveRegion: true, child: Text('Impossible de charger', textAlign: TextAlign.center, style: YannText.titre17.copyWith(height: 20.6 / 17, color: c.texte))),
                     const SizedBox(height: 8),
                     Text(
                       'Une erreur est survenue lors du chargement de vos paramètres. Vérifiez votre connexion et réessayez.',
                       textAlign: TextAlign.center,
-                      style: BrainetText.regular15.copyWith(fontSize: 14, height: 20 / 14, color: c.texteSecondaire),
+                      style: YannText.regular15.copyWith(fontSize: 14, height: 20 / 14, color: c.texteSecondaire),
                     ),
                     const SizedBox(height: 24),
                     BoutonPlein('Réessayer', onTap: onReessayer),
@@ -122,7 +122,7 @@ class ApercuParametres extends StatelessWidget {
                 ),
               ),
             EtatParametres.charge => ListView(padding: const EdgeInsets.all(16), children: [
-                Text('Votre compte et vos préférences', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                Text('Votre compte et vos préférences', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
                 for (var gi = 0; gi < g.length; gi++) ...[
                   for (var i = 0; i < g[gi].length; i++) ...[
                     const SizedBox(height: 8),
@@ -131,7 +131,7 @@ class ApercuParametres extends StatelessWidget {
                   if (gi < g.length - 1) ...[const SizedBox(height: 8), Container(height: 1, color: c.bordure)],
                 ],
                 const SizedBox(height: 8),
-                Text(version.isEmpty ? 'Brainet · Version de l’application' : 'Brainet · Version $version', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                Text(version.isEmpty ? 'Yann · Version de l’application' : 'Yann · Version $version', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
               ]),
           },
           ),
@@ -146,7 +146,7 @@ class _Ligne extends StatelessWidget {
   final EntreeParametres e;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final couleur = e.danger ? c.danger : c.texte;
     return Semantics(
       button: true,
@@ -158,9 +158,9 @@ class _Ligne extends StatelessWidget {
         child: SizedBox(
           height: 44,
           child: Row(children: [
-            SizedBox.square(dimension: 24, child: Center(child: BrainetIcon(e.icone, taille: 22, couleur: couleur))),
+            SizedBox.square(dimension: 24, child: Center(child: YannIcon(e.icone, taille: 22, couleur: couleur))),
             const SizedBox(width: 12),
-            Expanded(child: Text(e.libelle, style: BrainetText.menu15.copyWith(color: couleur))),
+            Expanded(child: Text(e.libelle, style: YannText.menu15.copyWith(color: couleur))),
           ]),
         ),
       ),

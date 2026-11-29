@@ -36,16 +36,16 @@ class AssistanceScreen extends StatelessWidget {
       case VueAssistance.principale:
         return PageParametre(titre: 'Contacter l’assistance', hautCorps: 8, page: '1 / 2', hauteurCorps: 528, pied: piedBadge(context, 'Envoyer la demande'), corps: [
           const SectionParametres('Catégorie'),
-          for (final cat in categoriesAssistance) LigneParametre(cat, fin: cat == 'Badge et paiement' ? BrainetIcons.cercleCoche : BrainetIcons.cercle),
+          for (final cat in categoriesAssistance) LigneParametre(cat, fin: cat == 'Badge et paiement' ? YannIcons.cercleCoche : YannIcons.cercle),
           const RechercheSimple('Sujet', indication: 'Vérifier le statut de mon paiement'),
         ]);
       case VueAssistance.principaleSuite:
         return PageParametre(titre: 'Contacter l’assistance', hautCorps: 8, page: '2 / 2', hauteurCorps: 456, pied: piedBadge(context, 'Envoyer la demande'), corps: const [
           RechercheSimple('Description', indication: 'Mon paiement est toujours en attente de confirmation.'),
           RechercheSimple('Référence de paiement · Facultatif', indication: '[RÉFÉRENCE_PAIEMENT]'),
-          LigneParametre('Pièces jointes', icone: BrainetIcons.trombone, precision: 'Ajouter un fichier'),
+          LigneParametre('Pièces jointes', icone: YannIcons.trombone, precision: 'Ajouter un fichier'),
           SectionParametres('Canal de réponse privé'),
-          LigneParametre('Votre adresse e-mail', icone: BrainetIcons.courrier, precision: 'camille.martin@exemple.fr\nVisible uniquement dans votre compte privé.'),
+          LigneParametre('Votre adresse e-mail', icone: YannIcons.courrier, precision: 'camille.martin@exemple.fr\nVisible uniquement dans votre compte privé.'),
           InfoParametre(_secret),
         ]);
       case VueAssistance.detail:

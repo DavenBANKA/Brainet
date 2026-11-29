@@ -12,8 +12,8 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 
 /// Croix de fermeture du Figma : deux diagonales sur toute la boîte de 23.
-const picFermerImmersif = BrainetPictogramme(Size(23, 23), [
-  BrainetForme('M 0,0 L 23,23 M 23,0 L 0,23', trait: BrainetRole.texte, epaisseur: 1.6),
+const picFermerImmersif = YannPictogramme(Size(23, 23), [
+  YannForme('M 0,0 L 23,23 M 23,0 L 0,23', trait: YannRole.texte, epaisseur: 1.6),
 ]);
 
 /// Thème sombre forcé + barre système claire.
@@ -22,10 +22,10 @@ class _Immersif extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => Theme(
-        data: brainetTheme(Brightness.dark),
+        data: yannTheme(Brightness.dark),
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.light,
-          child: ColoredBox(color: BrainetColors.mediaNoir, child: child),
+          child: ColoredBox(color: YannColors.mediaNoir, child: child),
         ),
       );
 }
@@ -37,7 +37,7 @@ class _EnTeteImmersif extends StatelessWidget {
   final VoidCallback? onOptions;
   @override
   Widget build(BuildContext context) {
-    final style = BrainetText.regular13.copyWith(color: BrainetColors.mediaBlanc);
+    final style = YannText.regular13.copyWith(color: YannColors.mediaBlanc);
     return SizedBox(
       height: 56,
       child: Stack(children: [
@@ -48,7 +48,7 @@ class _EnTeteImmersif extends StatelessWidget {
           child: Touche(
             libelle: libelleFermer,
             onTap: () => Navigator.maybePop(context),
-            child: const SizedBox.square(dimension: 44, child: Center(child: Pictogramme(picFermerImmersif, couleur: BrainetColors.mediaBlanc))),
+            child: const SizedBox.square(dimension: 44, child: Center(child: Pictogramme(picFermerImmersif, couleur: YannColors.mediaBlanc))),
           ),
         ),
         Positioned(
@@ -57,7 +57,7 @@ class _EnTeteImmersif extends StatelessWidget {
           child: Touche(
             libelle: 'Options',
             onTap: onOptions,
-            child: const SizedBox.square(dimension: 44, child: TroisPoints(couleur: BrainetColors.mediaBlanc)),
+            child: const SizedBox.square(dimension: 44, child: TroisPoints(couleur: YannColors.mediaBlanc)),
           ),
         ),
       ]),
@@ -144,7 +144,7 @@ class _VisionneusePhotoState extends State<VisionneusePhoto> {
     final position = [if (widget.lieu.isNotEmpty) widget.lieu, if (n > 1) '${index + 1} sur $n'].join(' · ');
     return _Immersif(
       child: Builder(builder: (context) {
-        final c = BrainetColors.of(context);
+        final c = YannColors.of(context);
         return Stack(children: [
           // Zone photo : 390 × 520 à 124 sous la barre système ; zoomée : 590 à 68.
           Positioned(
@@ -192,7 +192,7 @@ class _VisionneusePhotoState extends State<VisionneusePhoto> {
               right: 0,
               top: haut + 680,
               child: Column(children: [
-                Text('@${widget.p.pseudo}', textAlign: TextAlign.center, style: BrainetText.medium13.copyWith(color: c.texte)),
+                Text('@${widget.p.pseudo}', textAlign: TextAlign.center, style: YannText.medium13.copyWith(color: c.texte)),
                 const SizedBox(height: 10),
                 SizedBox(
                   height: 44,
@@ -208,7 +208,7 @@ class _VisionneusePhotoState extends State<VisionneusePhoto> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                if (position.isNotEmpty) Text(position, textAlign: TextAlign.center, style: BrainetText.petit12.copyWith(color: c.texteSecondaire)),
+                if (position.isNotEmpty) Text(position, textAlign: TextAlign.center, style: YannText.petit12.copyWith(color: c.texteSecondaire)),
               ]),
             ),
           ],
@@ -339,7 +339,7 @@ class _LecteurVideoState extends State<LecteurVideo> {
     Widget rond(Widget enfant) => Container(
           width: 44,
           height: 44,
-          decoration: const BoxDecoration(color: BrainetColors.mediaNoir, shape: BoxShape.circle),
+          decoration: const BoxDecoration(color: YannColors.mediaNoir, shape: BoxShape.circle),
           alignment: Alignment.center,
           child: enfant,
         );
@@ -347,7 +347,7 @@ class _LecteurVideoState extends State<LecteurVideo> {
     final v = video;
     return _Immersif(
       child: Builder(builder: (context) {
-        final c = BrainetColors.of(context);
+        final c = YannColors.of(context);
         return Stack(children: [
           Positioned(left: 0, right: 0, top: haut, child: _EnTeteImmersif(titre: '@${widget.p.pseudo}', libelleFermer: 'Fermer le lecteur')),
           Positioned(
@@ -359,7 +359,7 @@ class _LecteurVideoState extends State<LecteurVideo> {
               onTap: _basculer,
               child: Container(
                 decoration: BoxDecoration(
-                  color: BrainetColors.mediaSecondaire,
+                  color: YannColors.mediaSecondaire,
                   image: avecImage && widget.p.media != null && (v == null || !v.value.isInitialized)
                       ? DecorationImage(image: widget.p.media!, fit: BoxFit.cover)
                       : null,
@@ -376,27 +376,27 @@ class _LecteurVideoState extends State<LecteurVideo> {
                             libelle: etat == EtatLecteur.lecture ? 'Mettre en pause' : 'Lire',
                             onTap: _basculer,
                             child: rond(etat == EtatLecteur.lecture
-                                ? const Pictogramme(picPause, couleur: BrainetColors.mediaBlanc)
-                                : BrainetIcon(BrainetIcons.lecture, taille: 23, couleur: BrainetColors.mediaBlanc)),
+                                ? const Pictogramme(picPause, couleur: YannColors.mediaBlanc)
+                                : YannIcon(YannIcons.lecture, taille: 23, couleur: YannColors.mediaBlanc)),
                           ),
                         ),
                       EtatLecteur.terminee => Center(child: SizedBox(width: 144, child: BoutonPlein('Revoir', onTap: _revoir))),
                       EtatLecteur.chargement => Semantics(
                           liveRegion: true,
                           child: Column(children: [
-                            const SizedBox.square(dimension: 44, child: Center(child: Pictogramme(picChargementVideo, couleur: BrainetColors.mediaBlanc))),
+                            const SizedBox.square(dimension: 44, child: Center(child: Pictogramme(picChargementVideo, couleur: YannColors.mediaBlanc))),
                             const SizedBox(height: 8),
-                            Text('Chargement de la vidéo…', textAlign: TextAlign.center, style: BrainetText.regular13.copyWith(color: BrainetColors.mediaBlanc)),
+                            Text('Chargement de la vidéo…', textAlign: TextAlign.center, style: YannText.regular13.copyWith(color: YannColors.mediaBlanc)),
                           ]),
                         ),
                       EtatLecteur.indisponible => Padding(
                           padding: const EdgeInsets.all(24),
                           child: Column(children: [
-                            Pictogramme(picVideoIndisponible, couleur: BrainetColors.mediaBlanc, taille: const Size(36, 36)),
+                            Pictogramme(picVideoIndisponible, couleur: YannColors.mediaBlanc, taille: const Size(36, 36)),
                             const SizedBox(height: 16),
-                            Text('Média indisponible', textAlign: TextAlign.center, style: BrainetText.titre20.copyWith(color: BrainetColors.mediaBlanc)),
+                            Text('Média indisponible', textAlign: TextAlign.center, style: YannText.titre20.copyWith(color: YannColors.mediaBlanc)),
                             const SizedBox(height: 16),
-                            Text('Cette vidéo ne peut plus être lue.', textAlign: TextAlign.center, style: BrainetText.menu14.copyWith(color: c.texteSecondaire)),
+                            Text('Cette vidéo ne peut plus être lue.', textAlign: TextAlign.center, style: YannText.menu14.copyWith(color: c.texteSecondaire)),
                           ]),
                         ),
                     },
@@ -411,7 +411,7 @@ class _LecteurVideoState extends State<LecteurVideo> {
               right: 16,
               top: haut + 650,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(_titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi15.copyWith(color: c.texte)),
+                Text(_titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi15.copyWith(color: c.texte)),
                 const SizedBox(height: 14),
                 _Progression(
                   part: duree.inMilliseconds == 0 ? 0 : position.inMilliseconds / duree.inMilliseconds,
@@ -421,7 +421,7 @@ class _LecteurVideoState extends State<LecteurVideo> {
                 SizedBox(
                   height: 44,
                   child: Row(children: [
-                    Text('${_temps(position)} / ${_temps(duree)}', style: BrainetText.petit12.copyWith(color: c.texte)),
+                    Text('${_temps(position)} / ${_temps(duree)}', style: YannText.petit12.copyWith(color: c.texte)),
                     const Spacer(),
                     Touche(
                       libelle: son ? 'Couper le son' : 'Activer le son',
@@ -430,7 +430,7 @@ class _LecteurVideoState extends State<LecteurVideo> {
                         dimension: 44,
                         child: Center(
                           child: son
-                              ? BrainetIcon(BrainetIcons.volume, taille: 23, couleur: c.texte)
+                              ? YannIcon(YannIcons.volume, taille: 23, couleur: c.texte)
                               : Pictogramme(picSonCoupe, couleur: c.texte),
                         ),
                       ),
@@ -452,7 +452,7 @@ class _Progression extends StatelessWidget {
   final ValueChanged<double>? onChercher;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return LayoutBuilder(builder: (context, box) {
       final l = box.maxWidth;
       final p = borne(part, 0, 1);

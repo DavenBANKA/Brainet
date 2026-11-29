@@ -19,7 +19,7 @@ router.use(authenticateToken);
 router.get('/badge/offers', (req, res) => res.json({ currency: 'XOF', available: SALES_OPEN(), offers: SALES_OPEN() ? OFFERS : [], providerConfigured: Boolean(process.env.PAYMENT_CHECKOUT_URL) }));
 router.get('/badge/subscriptions', async (req, res, next) => { try { const { data, error } = await supabase.from('badge_subscriptions').select('*').eq('member_id', String(req.user.userId)).order('created_at', { ascending: false }); if (error) throw error; res.json(data || []); } catch (e) { next(e); } });
 router.post('/badge/checkout', async (req, res, next) => { try {
-  if (!SALES_OPEN()) return res.status(503).json({ error: 'Le badge Brainet sera bientôt disponible.', code: 'BADGE_COMING_SOON' });
+  if (!SALES_OPEN()) return res.status(503).json({ error: 'Le badge Yann sera bientôt disponible.', code: 'BADGE_COMING_SOON' });
   const offer = OFFERS.find((item) => item.code === req.body.offerCode);
   if (!offer) return res.status(400).json({ error: 'Offre invalide.' });
   // Sans prestataire de paiement, ne rien réserver ni créer d'abonnement « en attente » orphelin.
@@ -42,7 +42,7 @@ router.get('/badge/status', async (req, res, next) => { try {
   if (error) throw error;
   const now = new Date();
   const active = (data || []).find((s) => s.status === 'active' && (!s.ends_at || new Date(s.ends_at) > now));
-  // Badge attribué par l'équipe Brainet (sans paiement).
+  // Badge attribué par l'équipe Yann (sans paiement).
   let grant = null;
   if (!active && student?.id) {
     const g = await supabase.from('admin_badge_grants').select('expires_at, created_at').eq('member_id', String(student.id)).is('revoked_at', null).order('created_at', { ascending: false }).limit(1).maybeSingle();

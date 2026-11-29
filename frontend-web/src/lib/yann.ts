@@ -1,11 +1,11 @@
 /**
- * Accès aux données Brainet (API de production https://api.horyzonshq.tech).
+ * Accès aux données Yann (API de production https://api.horyzonshq.tech).
  * Chaque fonction renvoie des objets prêts pour les composants (types de src/data/*),
  * convertis depuis les réponses de l'API par les adaptateurs ci-dessous.
  */
 import { locale } from './i18n'
 import { invalidate, mutateMatching } from './useApi'
-import { api, authToken, getSessionUser, persistSession, type BrainetUser } from './api'
+import { api, authToken, getSessionUser, persistSession, type YannUser } from './api'
 import type { Person } from '../data/people'
 import type { Post, Comment } from '../data/feed'
 
@@ -94,7 +94,7 @@ export function isMe(id: unknown): boolean {
 export async function fetchMe(): Promise<Me> {
   const me = await api<Me>('/me')
   const stored = getSessionUser()
-  persistSession(authToken(), { ...(stored || {}), id: me.id, firstName: me.firstName, lastName: me.lastName, email: me.email, avatar_url: me.avatarUrl || undefined } as BrainetUser)
+  persistSession(authToken(), { ...(stored || {}), id: me.id, firstName: me.firstName, lastName: me.lastName, email: me.email, avatar_url: me.avatarUrl || undefined } as YannUser)
   localStorage.setItem('brainet_me', JSON.stringify(me))
   return me
 }
@@ -117,7 +117,7 @@ export function mediaUrl(url?: string | null): string | undefined {
 }
 
 export function toPerson(a?: ApiAuthor | null, fallbackId = ''): Person {
-  const name = (a?.displayName || a?.name || [a?.first_name, a?.last_name].filter(Boolean).join(' ') || 'Membre Brainet').trim()
+  const name = (a?.displayName || a?.name || [a?.first_name, a?.last_name].filter(Boolean).join(' ') || 'Membre Yann').trim()
   const id = String(a?.id || a?.uid || fallbackId || name)
   return {
     id,

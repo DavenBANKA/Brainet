@@ -3,7 +3,7 @@ import { CircleCheck, CircleHelp, CircleX, LoaderCircle, Square, SquareCheck, Tr
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
-import { logout } from '../../lib/brainet'
+import { logout } from '../../lib/yann'
 import { useMe } from '../../lib/session'
 import { Avatar } from '../../ui/Avatar'
 import { BackButton, Btn, SettingRow, Title, VerifiedBadge } from '../../features/profile/ProfileParts'
@@ -25,7 +25,7 @@ const titles: Record<AccountView, string> = {
 const asides: Record<AccountView, string> = {
   logout: 'Vous pourrez vous reconnecter avec votre méthode habituelle. La déconnexion ne supprime pas votre compte.',
   'before-delete': 'La suppression est une démarche sensible. Vous devrez vérifier votre identité, puis confirmer explicitement votre demande.',
-  delete: 'Le compte reste connecté tant que la demande n’est pas confirmée par Brainet. Aucun succès n’est affiché sans confirmation du service.',
+  delete: 'Le compte reste connecté tant que la demande n’est pas confirmée par Yann. Aucun succès n’est affiché sans confirmation du service.',
 }
 
 const isPreview = () => window.location.pathname.startsWith('/screen')

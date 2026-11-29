@@ -44,7 +44,7 @@ router.get('/og-image', async (req, res) => {
             default:
                 svg = ogImageGenerator.generateTextPostImage(
                     author || 'Utilisateur',
-                    content || 'Publication sur Brainet',
+                    content || 'Publication sur Yann',
                     group
                 );
                 break;

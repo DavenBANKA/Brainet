@@ -5,7 +5,7 @@
 import { Camera, Check, ChevronLeft, ChevronRight, ImagePlus, Lock, Globe2, Plus, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { api } from '../../lib/api'
-import { myId, searchUsers, toPerson, uploadFile, type ApiAuthor } from '../../lib/brainet'
+import { myId, searchUsers, toPerson, uploadFile, type ApiAuthor } from '../../lib/yann'
 import type { Person } from '../../data/people'
 import { toast } from '../../lib/store'
 import { invalidate, useApi } from '../../lib/useApi'

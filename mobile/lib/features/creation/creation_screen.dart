@@ -25,7 +25,7 @@ class EnTeteCreation extends StatelessWidget {
   final VoidCallback? onAction, onFermer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       height: 56,
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
@@ -33,16 +33,16 @@ class EnTeteCreation extends StatelessWidget {
         if (retour)
           Padding(
             padding: const EdgeInsets.only(left: 8, right: 8),
-            child: Touche(libelle: 'Retour', onTap: onFermer ?? () => Navigator.maybePop(context), child: BrainetIcon(BrainetIcons.retour, taille: 22, couleur: c.texte)),
+            child: Touche(libelle: 'Retour', onTap: onFermer ?? () => Navigator.maybePop(context), child: YannIcon(YannIcons.retour, taille: 22, couleur: c.texte)),
           )
         else
           Touche(
             libelle: 'Fermer',
             onTap: onFermer ?? () => Navigator.maybePop(context),
             taille: 44,
-            child: BrainetIcon(BrainetIcons.fermer, taille: 20, couleur: c.texte),
+            child: YannIcon(YannIcons.fermer, taille: 20, couleur: c.texte),
           ).largeur(60),
-        Expanded(child: Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, maxLines: 1, style: BrainetText.semi15.copyWith(color: c.texte)))),
+        Expanded(child: Semantics(header: true, child: Text(titre, textAlign: TextAlign.center, maxLines: 1, style: YannText.semi15.copyWith(color: c.texte)))),
         SizedBox(
           width: 80,
           height: 44,
@@ -56,7 +56,7 @@ class EnTeteCreation extends StatelessWidget {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: actionActive ? onAction : null,
-                    child: Center(child: Opacity(opacity: actionActive ? 1 : 0.35, child: Text(action!, style: BrainetText.semi13.copyWith(color: c.texte)))),
+                    child: Center(child: Opacity(opacity: actionActive ? 1 : 0.35, child: Text(action!, style: YannText.semi13.copyWith(color: c.texte)))),
                   ),
                 ),
         ),
@@ -74,13 +74,13 @@ class LigneOption extends StatelessWidget {
   const LigneOption({super.key, required this.icone, required this.libelle, this.precision, this.onTap, this.fin});
   /// Élément de fin (interrupteur, coche) ; par défaut, chevron.
   final Widget? fin;
-  final BrainetIconData icone;
+  final YannIconData icone;
   final String libelle;
   final String? precision;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       label: precision == null ? libelle : '$libelle. $precision',
@@ -93,18 +93,18 @@ class LigneOption extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 2),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
           child: Row(children: [
-            BrainetIcon(icone, taille: 20, couleur: c.texte),
+            YannIcon(icone, taille: 20, couleur: c.texte),
             const SizedBox(width: 12),
             Expanded(
               child: Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: libelle, style: BrainetText.menu14.copyWith(color: c.texte)),
-                  if (precision != null) TextSpan(text: '\n$precision', style: BrainetText.menu14.copyWith(fontSize: 12, color: c.texteSecondaire)),
+                  TextSpan(text: libelle, style: YannText.menu14.copyWith(color: c.texte)),
+                  if (precision != null) TextSpan(text: '\n$precision', style: YannText.menu14.copyWith(fontSize: 12, color: c.texteSecondaire)),
                 ]),
               ),
             ),
             const SizedBox(width: 12),
-            fin ?? BrainetIcon(BrainetIcons.chevronDroite, taille: 20, epaisseur: 1.4583, couleur: c.texteSecondaire),
+            fin ?? YannIcon(YannIcons.chevronDroite, taille: 20, epaisseur: 1.4583, couleur: c.texteSecondaire),
           ]),
         ),
       ),
@@ -120,7 +120,7 @@ class ActionCreation extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       label: libelle,
@@ -136,7 +136,7 @@ class ActionCreation extends StatelessWidget {
             border: Border.all(color: principale ? c.actionFond : c.bordure),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text(libelle, style: BrainetText.semi15.copyWith(color: principale ? c.actionTexte : c.texte)),
+          child: Text(libelle, style: YannText.semi15.copyWith(color: principale ? c.actionTexte : c.texte)),
         ),
       ),
     );
@@ -145,9 +145,9 @@ class ActionCreation extends StatelessWidget {
 
 /// Brouillon de création.
 class BrouillonVue {
-  const BrouillonVue({required this.id, required this.titre, this.type = 'Publication', this.icone = BrainetIcons.fichier, this.resume = '', this.extrait = '', this.image, this.conservation = ''});
+  const BrouillonVue({required this.id, required this.titre, this.type = 'Publication', this.icone = YannIcons.fichier, this.resume = '', this.extrait = '', this.image, this.conservation = ''});
   final String id, titre, type, resume, extrait, conservation;
-  final BrainetIconData icone;
+  final YannIconData icone;
   final ImageProvider? image;
 }
 
@@ -189,7 +189,7 @@ class _CreationScreenState extends State<CreationScreen> {
         id: id,
         titre: texte.isEmpty ? 'Sans titre' : texte.split('\n').first,
         type: switch (format) { 'reel' => 'Reel', 'moment' => 'Moment', 'album' => 'Combiné', _ => 'Publication' },
-        icone: switch (format) { 'reel' => BrainetIcons.clap, 'moment' => BrainetIcons.cercle, 'album' => BrainetIcons.calques, _ => BrainetIcons.fichier },
+        icone: switch (format) { 'reel' => YannIcons.clap, 'moment' => YannIcons.cercle, 'album' => YannIcons.calques, _ => YannIcons.fichier },
         extrait: texte,
       ));
     }
@@ -270,12 +270,12 @@ class _CreationScreenState extends State<CreationScreen> {
 
   List<Widget> _espaces(List<Widget> w) => [for (final (i, x) in w.indexed) ...[if (i > 0) const SizedBox(height: 16), x]];
 
-  Widget _info(BuildContext context, String t) => Text(t, style: BrainetText.regular13h189.copyWith(color: BrainetColors.of(context).texteSecondaire));
+  Widget _info(BuildContext context, String t) => Text(t, style: YannText.regular13h189.copyWith(color: YannColors.of(context).texteSecondaire));
 
   List<Widget> _principal(BuildContext context) => _espaces([
         _info(context, 'Quel contenu souhaitez-vous partager ?'),
         LigneOption(
-          icone: BrainetIcons.image,
+          icone: YannIcons.image,
           libelle: 'Publication',
           precision: 'Partagez du texte, des photos ou des vidéos.',
           onTap: () => setState(() => vue = vue == VueCreation.raccourcis ? VueCreation.principal : VueCreation.raccourcis),
@@ -284,46 +284,46 @@ class _CreationScreenState extends State<CreationScreen> {
           ActionCreation('Ajouter un média', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: GalerieScreen())))),
           ActionCreation('Écrire un texte ou Mémo', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: MemoScreen())))),
         ],
-        LigneOption(icone: BrainetIcons.rectangleVertical, libelle: 'Reel', precision: 'Créez une vidéo courte et immersive.', onTap: _reel),
-        LigneOption(icone: BrainetIcons.cercle, libelle: 'Moment', precision: 'Partagez un contenu temporaire avec vos abonnés.', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: MomentScreen(format: FormatMoment.texte))))),
-        LigneOption(icone: BrainetIcons.calques, libelle: 'Combiné', precision: 'Assemblez plusieurs Posts et Mémos dans un seul contenu.', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ParcoursCombine()))),
-        LigneOption(icone: BrainetIcons.fichier, libelle: 'Brouillons', precision: 'Reprendre une création', onTap: () => setState(() => vue = VueCreation.brouillons)),
+        LigneOption(icone: YannIcons.rectangleVertical, libelle: 'Reel', precision: 'Créez une vidéo courte et immersive.', onTap: _reel),
+        LigneOption(icone: YannIcons.cercle, libelle: 'Moment', precision: 'Partagez un contenu temporaire avec vos abonnés.', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const Scaffold(body: MomentScreen(format: FormatMoment.texte))))),
+        LigneOption(icone: YannIcons.calques, libelle: 'Combiné', precision: 'Assemblez plusieurs Posts et Mémos dans un seul contenu.', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ParcoursCombine()))),
+        LigneOption(icone: YannIcons.fichier, libelle: 'Brouillons', precision: 'Reprendre une création', onTap: () => setState(() => vue = VueCreation.brouillons)),
       ]);
 
   List<Widget> _combine(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final s = SessionScope.of(context);
     final nom = widget.nom ?? s.name;
     final pseudo = widget.pseudo ?? s.username;
-    final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
+    final meta = YannText.meta12.copyWith(color: c.texteSecondaire);
     return _espaces([
       // Identité : cadre de 64, contenu de 42 centré (déborde de 1 px, Figma).
       Container(
         height: 64,
         padding: const EdgeInsets.only(left: 16),
         child: Row(children: [
-          AvatarBrainet(taille: 40, image: widget.avatar, initiales: initialesDe(nom), styleInitiales: BrainetText.medium13),
+          AvatarYann(taille: 40, image: widget.avatar, initiales: initialesDe(nom), styleInitiales: YannText.medium13),
           const SizedBox(width: 12),
           Expanded(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.nom14.copyWith(color: c.texte)),
+              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.nom14.copyWith(color: c.texte)),
               const SizedBox(height: 4),
               SizedBox(height: 18, child: Row(children: [Text('@$pseudo', style: meta), const SizedBox(width: 6), Text('·', style: meta)])),
             ]),
           ),
         ]),
       ),
-      Text('Une histoire, plusieurs parties.', style: BrainetText.titre24.copyWith(height: 1.45, color: c.texte)),
+      Text('Une histoire, plusieurs parties.', style: YannText.titre24.copyWith(height: 1.45, color: c.texte)),
       _info(context, 'Assemblez des Posts et des Mémos dans un même contenu.'),
-      const LigneOption(icone: BrainetIcons.image, libelle: 'Post · Les ruelles de Porto', precision: 'Partie conservée dans le brouillon'),
-      const LigneOption(icone: BrainetIcons.fichier, libelle: 'Mémo · Prendre le temps'),
+      const LigneOption(icone: YannIcons.image, libelle: 'Post · Les ruelles de Porto', precision: 'Partie conservée dans le brouillon'),
+      const LigneOption(icone: YannIcons.fichier, libelle: 'Mémo · Prendre le temps'),
       _info(context, 'Cette destination présente l’entrée du parcours. Le créateur complet sera conçu séparément.'),
       ActionCreation('Retour aux formats', onTap: () => setState(() => vue = VueCreation.principal)),
     ]);
   }
 
   List<Widget> _brouillons(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     if (brouillons.isEmpty) {
       return [_info(context, 'Vos créations non publiées'), const SizedBox(height: 16), _info(context, 'Aucun brouillon pour le moment.')];
     }
@@ -332,16 +332,16 @@ class _CreationScreenState extends State<CreationScreen> {
     return _espaces([
       _info(context, 'Vos créations non publiées'),
       if (b.image != null) SizedBox(height: 240, child: Image(image: b.image!, fit: BoxFit.cover)),
-      Text(b.titre, style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
-      Text('${b.resume}\n${reprise ? 'Votre légende et vos médias ont été retrouvés.' : b.extrait}', maxLines: 2, overflow: TextOverflow.ellipsis, style: BrainetText.regular13h189.copyWith(color: c.texte)),
+      Text(b.titre, style: YannText.semi13.copyWith(height: 1.45, color: c.texte)),
+      Text('${b.resume}\n${reprise ? 'Votre légende et vos médias ont été retrouvés.' : b.extrait}', maxLines: 2, overflow: TextOverflow.ellipsis, style: YannText.regular13h189.copyWith(color: c.texte)),
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
         foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Brouillon enregistré', style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
+          Text('Brouillon enregistré', style: YannText.semi13.copyWith(height: 1.45, color: c.texte)),
           const SizedBox(height: 4),
-          Text('Dernière sauvegarde il y a quelques secondes', style: BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
+          Text('Dernière sauvegarde il y a quelques secondes', style: YannText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
         ]),
       ),
       ActionCreation(reprise ? 'Reprendre la création' : 'Reprendre ce brouillon', principale: true, onTap: () => _composer(_bruts[b.id]?['format'] ?? 'post', brouillon: _bruts[b.id])),
@@ -359,7 +359,7 @@ class PastilleCreation extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       button: true,
       selected: active,
@@ -373,7 +373,7 @@ class PastilleCreation extends StatelessWidget {
           decoration: BoxDecoration(color: active ? c.actionFond : c.surface, borderRadius: BorderRadius.circular(24)),
           foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(24)),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-            Text(libelle, style: BrainetText.regular13.copyWith(color: active ? c.actionTexte : c.texte)),
+            Text(libelle, style: YannText.regular13.copyWith(color: active ? c.actionTexte : c.texte)),
           ]),
         ),
       ),
@@ -387,7 +387,7 @@ class BarreProgression extends StatelessWidget {
   final double valeur;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       value: '${(valeur * 100).round()} %',
       child: Container(

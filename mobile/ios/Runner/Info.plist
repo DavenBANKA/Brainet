@@ -10,9 +10,9 @@
         <string>remote-notification</string>
     </array>
     <key>NSCameraUsageDescription</key>
-    <string>Prendre une photo ou une vidéo à partager sur Brainet.</string>
+    <string>Prendre une photo ou une vidéo à partager sur Yann.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>Choisir les photos et vidéos à partager sur Brainet.</string>
+    <string>Choisir les photos et vidéos à partager sur Yann.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Enregistrer un message vocal ou le son de vos vidéos.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
@@ -20,7 +20,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Brainet</string>
+	<string>Yann</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -28,7 +28,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>brainet_app</string>
+	<string>yann_app</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

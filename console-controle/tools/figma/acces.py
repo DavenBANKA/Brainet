@@ -9,7 +9,7 @@ async def main():
         async def shot(n): await pg.mouse.move(3,3); await pg.wait_for_timeout(250); await pg.screenshot(path=f"mine-{n}.png")
         await pg.goto(B+"/"); await pg.wait_for_timeout(120); await pg.screenshot(path="mine-a001a.png"); await pg.wait_for_timeout(350); await pg.screenshot(path="mine-a001b.png")
         await pg.goto(B+"/connexion"); await pg.wait_for_timeout(500)
-        await pg.fill("input[type=email]","admin@brainet.com"); await pg.click("input[type=password]"); await pg.keyboard.press("CapsLock"); await pg.keyboard.type("abcdefghijkl"); await pg.keyboard.press("CapsLock")
+        await pg.fill("input[type=email]","admin@yann.com"); await pg.click("input[type=password]"); await pg.keyboard.press("CapsLock"); await pg.keyboard.type("abcdefghijkl"); await pg.keyboard.press("CapsLock")
         await pg.click("text=Rester connecté sur cet appareil"); await pg.click("input[type=email]"); await shot("a002b")
         await pg.click("button:has-text('Se connecter')"); await pg.wait_for_timeout(700); await shot("a002d")
         await pg.goto(B+"/recuperation"); await pg.wait_for_timeout(400); await pg.fill("input[type=email]","admin@"); await pg.click("button:has-text('Envoyer le lien')"); await pg.wait_for_timeout(300); await shot("a005b")

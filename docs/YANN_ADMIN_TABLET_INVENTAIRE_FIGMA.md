@@ -1,8 +1,8 @@
-# Brainet Admin Tablet — Inventaire Figma révisé
+# Yann Admin Tablet — Inventaire Figma révisé
 
 ## Vision du produit
 
-Brainet Admin Tablet est une console de supervision et de gestion conçue en priorité pour une tablette en mode paysage.
+Yann Admin Tablet est une console de supervision et de gestion conçue en priorité pour une tablette en mode paysage.
 
 L’interface doit rester simple, contemporaine et reconnaissable :
 
@@ -22,7 +22,7 @@ L’interface doit rester simple, contemporaine et reconnaissable :
 
 ## A. Accès et sécurité
 
-1. **Lancement Brainet Admin** — Fond noir avec logo Brainet centré.
+1. **Lancement Yann Admin** — Fond noir avec logo Yann centré.
 2. **Connexion administrateur** — E-mail, mot de passe et connexion sécurisée.
 3. **Connexion avec authentification renforcée** — Code à usage unique ou méthode de sécurité configurée.
 4. **Code incorrect, expiré ou nouvelle demande**.
@@ -80,7 +80,7 @@ L’interface doit rester simple, contemporaine et reconnaissable :
 
     Au centre :
 
-    - Logo Brainet officiel.
+    - Logo Yann officiel.
     - Aucun graphique au repos.
     - Aucun cadre autour du logo.
 
@@ -627,7 +627,7 @@ Chaque bouton respecte les règles suivantes :
 
 ---
 
-# Signatures visuelles de Brainet Admin
+# Signatures visuelles de Yann Admin
 
 ## 1. Le centre vivant
 

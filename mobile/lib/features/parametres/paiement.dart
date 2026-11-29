@@ -28,7 +28,7 @@ const _payer = 'Payer [MONTANT_OFFICIEL]';
 
 /// Barre de paiement (60) : bouton 52 dont le libellé 14 est centré sur 44.
 Widget piedPaiement(BuildContext context) {
-  final c = BrainetColors.of(context);
+  final c = YannColors.of(context);
   return Container(
     height: 60,
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -37,7 +37,7 @@ Widget piedPaiement(BuildContext context) {
       height: 52,
       alignment: Alignment.topCenter,
       decoration: BoxDecoration(color: c.actionFond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-      child: SizedBox(height: 44, child: Center(child: Text(_payer, style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.actionTexte)))),
+      child: SizedBox(height: 44, child: Center(child: Text(_payer, style: YannText.regular14.copyWith(height: 20 / 14, color: c.actionTexte)))),
     ),
   );
 }
@@ -49,7 +49,7 @@ class PaiementScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     PageParametre page(List<Widget> corps) => PageParametre(titre: 'Récapitulatif et paiement', corps: corps);
     Widget t(String s, {bool principal = false}) => texteParametre(context, s, secondaire: !principal);
     List<Widget> valeur(String l, String v) => [t(l), t(v, principal: true)];
@@ -57,7 +57,7 @@ class PaiementScreen extends StatelessWidget {
     const suite = LigneParametre('Conditions du badge · Conditions d’utilisation', precision: 'Politique de remboursement : si disponible', recherche: true);
     List<Widget> recap(String remise) => [
           titreParametre(context, 'Récapitulatif du paiement'),
-          const LigneParametre('Offre mensuelle', precision: 'Badge Brainet', recherche: true),
+          const LigneParametre('Offre mensuelle', precision: 'Badge Yann', recherche: true),
           ...valeur('Offre mensuelle · par mois', '[PRIX_MENSUEL_OFFICIEL]'),
           ...valeur('Devise', '[DEVISE]'),
           ...valeur('Taxes applicables', '[TAXES_APPLICABLES]'),
@@ -72,7 +72,7 @@ class PaiementScreen extends StatelessWidget {
       case VuePaiement.principale:
         return PageParametre(titre: 'Récapitulatif et paiement', hautCorps: 8, page: '1 / 2', hauteurCorps: 644, pied: piedPaiement(context), corps: const [
           SectionParametres('Votre offre'),
-          LigneParametre('Badge Brainet · Mensuelle', precision: 'Par mois'),
+          LigneParametre('Badge Yann · Mensuelle', precision: 'Par mois'),
           LigneOfficielle(['Prix officiel', '[PRIX_MENSUEL_OFFICIEL]  [DEVISE]']),
           LigneParametre('Remise de parrainage', precision: '−10 % · [ID_REMISE] · Réservée'),
           SectionParametres('Total du paiement'),
@@ -85,11 +85,11 @@ class PaiementScreen extends StatelessWidget {
         ]);
       case VuePaiement.principaleSuite:
         return PageParametre(titre: 'Récapitulatif et paiement', hautCorps: 8, page: '2 / 2', hauteurCorps: 269, pied: piedPaiement(context), corps: [
-          const LigneParametre('Prestataire sécurisé', icone: BrainetIcons.bouclierCoche, precision: '[MOYEN_MASQUÉ]'),
+          const LigneParametre('Prestataire sécurisé', icone: YannIcons.bouclierCoche, precision: '[MOYEN_MASQUÉ]'),
           const LigneParametre('Ajouter / modifier le moyen'),
           SizedBox(
             height: 48,
-            child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(_conditions, style: BrainetText.regular13.copyWith(height: 20 / 13, color: c.texteSecondaire))),
+            child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(_conditions, style: YannText.regular13.copyWith(height: 20 / 13, color: c.texteSecondaire))),
           ),
           const LigneParametre('Conditions du badge'),
           const LigneParametre('Conditions d’utilisation'),

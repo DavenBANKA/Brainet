@@ -32,7 +32,7 @@ class Brand extends StatelessWidget {
     width: width,
     height: width * .75,
     fit: BoxFit.contain,
-    semanticLabel: 'Brainet',
+    semanticLabel: 'Yann',
   );
 }
 

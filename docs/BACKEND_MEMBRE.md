@@ -11,12 +11,12 @@ L'API tourne sur le VPS Hostinger, sur **https://api.horyzonshq.tech**, avec Pos
 
 | Action | Route |
 |---|---|
-| Inscription / connexion e-mail + mot de passe Brainet | `POST /api/auth/register`, `POST /api/auth/login` |
+| Inscription / connexion e-mail + mot de passe Yann | `POST /api/auth/register`, `POST /api/auth/login` |
 | Connexion Google, **Apple**, Microsoft, Facebook, GitHub, e-mail Firebase | `POST /api/auth/firebase` `{ idToken, firstName?, lastName? }` (alias `/api/auth/google`). Crée le compte, ou le relie à un compte existant si le fournisseur a vérifié l'e-mail. Codes d'erreur : `EMAIL_NOT_VERIFIED`, `ACCOUNT_EXISTS`, `EMAIL_REQUIRED` |
 | Moyens de connexion (lister, ajouter, retirer) | `GET /api/me/identities`, `POST /api/me/identities` `{ idToken }`, `DELETE /api/me/identities/:provider` |
 | Vérifier son adresse e-mail | `POST /api/auth/email/verify/send` (connecté), `POST /api/auth/email/verify` `{ token }` |
 
-**E-mails envoyés automatiquement** (HTML aux couleurs de Brainet + version texte) : bienvenue, vérification d'adresse, mot de passe oublié, mot de passe modifié, nouvelle connexion depuis un appareil inconnu, changement d'adresse (confirmation sur la nouvelle, alerte sur l'ancienne), nouveau moyen de connexion, suppression programmée ou annulée, badge activé, réponse de l'assistance. Pages du site attendues : `/verify-email?token=`, `/reset-password?token=`, `/settings/informations/confirmer?token=`.
+**E-mails envoyés automatiquement** (HTML aux couleurs de Yann + version texte) : bienvenue, vérification d'adresse, mot de passe oublié, mot de passe modifié, nouvelle connexion depuis un appareil inconnu, changement d'adresse (confirmation sur la nouvelle, alerte sur l'ancienne), nouveau moyen de connexion, suppression programmée ou annulée, badge activé, réponse de l'assistance. Pages du site attendues : `/verify-email?token=`, `/reset-password?token=`, `/settings/informations/confirmer?token=`.
 
 ## Paramètres
 

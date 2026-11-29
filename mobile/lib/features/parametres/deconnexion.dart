@@ -18,7 +18,7 @@ class DeconnexionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     Widget t(String s) => texteParametre(context, s);
     Widget cadre(List<Widget> enfants) => Container(
           padding: const EdgeInsets.all(16),
@@ -34,7 +34,7 @@ class DeconnexionScreen extends StatelessWidget {
       case VueDeconnexion.principale:
         final page = PageParametre(titre: 'Paramètres', hautCorps: 8, corps: const [
           BlocCompte(nom: 'Camille Martin', pseudo: 'camille.martin'),
-          LigneParametre('Déconnexion', icone: BrainetIcons.deconnexion, danger: true),
+          LigneParametre('Déconnexion', icone: YannIcons.deconnexion, danger: true),
           LigneParametre('Retour aux paramètres'),
         ]);
         Widget action(String libelle, {bool danger = false}) => GestureDetector(
@@ -42,14 +42,14 @@ class DeconnexionScreen extends StatelessWidget {
               child: Container(
               height: 52,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: danger ? BrainetEtat.dangerFonce : c.fond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-              child: Text(libelle, style: (danger ? BrainetText.semi13 : BrainetText.semi15).copyWith(color: danger ? BrainetColors.mediaBlanc : c.texte)),
+              decoration: BoxDecoration(color: danger ? YannEtat.dangerFonce : c.fond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
+              child: Text(libelle, style: (danger ? YannText.semi13 : YannText.semi15).copyWith(color: danger ? YannColors.mediaBlanc : c.texte)),
             ),
             );
         return Stack(children: [
           Positioned.fill(child: page),
           // Le voile du Figma laisse la barre système visible.
-          Positioned(left: 0, right: 0, top: 44, bottom: 0, child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.64))),
+          Positioned(left: 0, right: 0, top: 44, bottom: 0, child: ColoredBox(color: YannColors.mediaNoir.withValues(alpha: 0.64))),
           Positioned(
             left: 24,
             right: 24,
@@ -58,9 +58,9 @@ class DeconnexionScreen extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('Se déconnecter ?', style: BrainetText.titre20h24.copyWith(color: c.texte)),
+                Text('Se déconnecter ?', style: YannText.titre20h24.copyWith(color: c.texte)),
                 const SizedBox(height: 16),
-                Text(_reconnexion, style: BrainetText.regular14.copyWith(height: 20.3 / 14, color: c.texteSecondaire)),
+                Text(_reconnexion, style: YannText.regular14.copyWith(height: 20.3 / 14, color: c.texteSecondaire)),
                 const SizedBox(height: 16),
                 action('Annuler'),
                 const SizedBox(height: 16),

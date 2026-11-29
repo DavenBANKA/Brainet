@@ -19,7 +19,7 @@ type Mods = Set<string>
 
 function shareProfile(handle: string) {
   const url = appUrl(`/u/${handle}`)
-  if (navigator.share) void navigator.share({ title: `@${handle} sur Brainet`, url }).catch(() => undefined)
+  if (navigator.share) void navigator.share({ title: `@${handle} sur Yann`, url }).catch(() => undefined)
   else void copyText(url, 'Lien du profil copié')
 }
 

@@ -258,7 +258,7 @@ function PublicContext({ title, intro, items, subtitle, note }: { title: string;
       <h3 className="bn-public-context__subtitle">{subtitle}</h3>
       <p className="bn-public-context__text">{note}</p>
       <p className="bn-public-context__legal">
-        <Link to="/help">Brainet</Link> · <Link to="/help/confidentialite">Confidentialité</Link> · <Link to="/help/conditions">Conditions</Link>
+        <Link to="/help">Yann</Link> · <Link to="/help/confidentialite">Confidentialité</Link> · <Link to="/help/conditions">Conditions</Link>
       </p>
     </aside>
   )
@@ -335,7 +335,7 @@ function NoResults({ query, tab, onEdit, network }: { query: string; tab: Search
         )}
       </div>
       <PublicContext
-        title="Recherche sur Brainet"
+        title="Recherche sur Yann"
         intro="Découvrez des publications, des personnes et des communautés publiques."
         items={['Publications', 'Personnes', 'Communautés publiques']}
         subtitle="Une recherche, trois catégories"

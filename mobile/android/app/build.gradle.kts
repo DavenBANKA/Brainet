@@ -10,7 +10,7 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-    namespace = "com.brainet.brainet_app"
+    namespace = "com.yann.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.brainet.brainet_app"
+        applicationId = "com.yann.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

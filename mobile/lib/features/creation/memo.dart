@@ -89,29 +89,29 @@ class _MemoScreenState extends State<MemoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final s = SessionScope.of(context);
     final nom = widget.nom ?? s.name;
     final pseudo = widget.pseudo ?? s.username;
     if (apercu) return _apercu(context, nom, pseudo);
-    final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
+    final meta = YannText.meta12.copyWith(color: c.texteSecondaire);
     final actif = widget.clavier != null || focus.hasFocus;
     final n = widget.caracteres ?? texte.text.length;
     final limite = etat == EtatMemo.limite || n > widget.maximum;
     final publier = texte.text.trim().isNotEmpty && !limite && etat != EtatMemo.chargement;
-    Widget interrupteur(bool v) => BrainetIcon(v ? BrainetIcons.interrupteurActif : BrainetIcons.interrupteur, taille: 20, couleur: c.texte);
-    final autoriser = LigneOption(icone: BrainetIcons.bulle, libelle: 'Autoriser les commentaires', fin: interrupteur(commentaires), onTap: () => setState(() => commentaires = !commentaires));
-    final style = BrainetText.regular15.copyWith(color: c.texte);
+    Widget interrupteur(bool v) => YannIcon(v ? YannIcons.interrupteurActif : YannIcons.interrupteur, taille: 20, couleur: c.texte);
+    final autoriser = LigneOption(icone: YannIcons.bulle, libelle: 'Autoriser les commentaires', fin: interrupteur(commentaires), onTap: () => setState(() => commentaires = !commentaires));
+    final style = YannText.regular15.copyWith(color: c.texte);
     final corps = <Widget>[
       Container(
         height: 64,
         padding: const EdgeInsets.only(left: 16),
         child: Row(children: [
-          AvatarBrainet(taille: 40, image: widget.avatar, initiales: initialesDe(nom), styleInitiales: BrainetText.medium13),
+          AvatarYann(taille: 40, image: widget.avatar, initiales: initialesDe(nom), styleInitiales: YannText.medium13),
           const SizedBox(width: 12),
           Expanded(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.nom14.copyWith(color: c.texte)),
+              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.nom14.copyWith(color: c.texte)),
               const SizedBox(height: 4),
               SizedBox(height: 18, child: Row(children: [Text('@$pseudo', style: meta), const SizedBox(width: 6), Text('·', style: meta)])),
             ]),
@@ -119,7 +119,7 @@ class _MemoScreenState extends State<MemoScreen> {
         ]),
       ),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Partagez une idée…', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+        Text('Partagez une idée…', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
         const SizedBox(height: 8),
         Container(
           constraints: BoxConstraints(minHeight: actif ? 206 : 172),
@@ -139,7 +139,7 @@ class _MemoScreenState extends State<MemoScreen> {
           ),
         ),
       ]),
-      Text(limite ? 'Limite atteinte · Votre texte est conservé' : '$n caractère${n > 1 ? 's' : ''}', style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+      Text(limite ? 'Limite atteinte · Votre texte est conservé' : '$n caractère${n > 1 ? 's' : ''}', style: YannText.regular11h16.copyWith(color: c.texteSecondaire)),
       if (!actif) ...[
         if (widget.miseEnForme || citation)
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -162,16 +162,16 @@ class _MemoScreenState extends State<MemoScreen> {
         },
         if (etat != EtatMemo.confirmation) ...(widget.options || limite)
             ? [
-                LigneOption(icone: BrainetIcons.oeil, libelle: 'Aperçu dans le fil', onTap: () => setState(() => apercu = true)),
-                const LigneOption(icone: BrainetIcons.reglagesHorizontaux, libelle: 'Options du Mémo', precision: 'Mentions, hashtags, lieu et collaborateurs'),
+                LigneOption(icone: YannIcons.oeil, libelle: 'Aperçu dans le fil', onTap: () => setState(() => apercu = true)),
+                const LigneOption(icone: YannIcons.reglagesHorizontaux, libelle: 'Options du Mémo', precision: 'Mentions, hashtags, lieu et collaborateurs'),
                 autoriser,
               ]
             : [
-                const LigneOption(icone: BrainetIcons.arobase, libelle: 'Mentionner'),
-                const LigneOption(icone: BrainetIcons.diese, libelle: 'Hashtags'),
-                const LigneOption(icone: BrainetIcons.repere, libelle: 'Localisation'),
-                const LigneOption(icone: BrainetIcons.personnes, libelle: 'Collaborateurs'),
-                const LigneOption(icone: BrainetIcons.etincelles, libelle: 'Assistance IA'),
+                const LigneOption(icone: YannIcons.arobase, libelle: 'Mentionner'),
+                const LigneOption(icone: YannIcons.diese, libelle: 'Hashtags'),
+                const LigneOption(icone: YannIcons.repere, libelle: 'Localisation'),
+                const LigneOption(icone: YannIcons.personnes, libelle: 'Collaborateurs'),
+                const LigneOption(icone: YannIcons.etincelles, libelle: 'Assistance IA'),
                 autoriser,
               ],
       ],

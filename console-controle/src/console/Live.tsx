@@ -18,7 +18,7 @@ const FILTERS = [
 ] as const
 const EVENT_LABEL: Record<string, string> = { publication: 'Publication', reel: 'Reel', moment: 'Moment', memo: 'Mémo', combined: 'Combiné', community: 'Communauté', report: 'Signalement' }
 const KIND_LABEL: Record<string, string> = { image: 'Photo', video: 'Vidéo', text: 'Mémo', memo: 'Mémo', pdf: 'Document', audio: 'Audio', reel: 'Reel', moment: 'Moment', combined: 'Combiné' }
-const API_ORIGIN = String(import.meta.env.VITE_BRAINET_API_URL || '').replace(/\/api\/?$/, '')
+const API_ORIGIN = String(import.meta.env.VITE_YANN_API_URL || '').replace(/\/api\/?$/, '')
 /** URL de média absolue (les fichiers locaux sont servis par l’API). */
 const src = (u?: string | null) => (!u ? '' : /^(https?:|data:|blob:)/.test(u) ? u : `${API_ORIGIN}${u.startsWith('/') ? '' : '/'}${u}`)
 /** Libellé sous l’événement (maquette : « Photo », « Combiné », « Reel »…). */

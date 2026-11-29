@@ -166,7 +166,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => search(),
             decoration: InputDecoration(
-              hintText: 'Rechercher sur Brainet',
+              hintText: 'Rechercher sur Yann',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: IconButton(
                 tooltip: 'Rechercher',

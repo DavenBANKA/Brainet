@@ -47,9 +47,9 @@ class EnvoiScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    final info = BrainetText.regular13h189.copyWith(color: c.texteSecondaire);
-    final petit = BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire);
+    final c = YannColors.of(context);
+    final info = YannText.regular13h189.copyWith(color: c.texteSecondaire);
+    final petit = YannText.regular12.copyWith(height: 1.45, color: c.texteSecondaire);
     final minuscule = _nom.toLowerCase();
     final succes = etape == EtapeEnvoi.succes;
     final erreur = switch (etape) {
@@ -76,8 +76,8 @@ class EnvoiScreen extends StatelessWidget {
           width: 32,
           height: 32,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(color: BrainetColors.mediaNoir, shape: BoxShape.circle),
-          child: Text(n, style: BrainetText.semi13.copyWith(color: BrainetColors.mediaBlanc)),
+          decoration: const BoxDecoration(color: YannColors.mediaNoir, shape: BoxShape.circle),
+          child: Text(n, style: YannText.semi13.copyWith(color: YannColors.mediaBlanc)),
         );
     final corps = <Widget>[
       Text('$_nom · $auteur', style: info),
@@ -91,14 +91,14 @@ class EnvoiScreen extends StatelessWidget {
                 width: 48,
                 height: 48,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: BrainetColors.mediaNoir.withValues(alpha: 0.7), shape: BoxShape.circle),
-                child: const BrainetIcon(BrainetIcons.lecture, taille: 20, couleur: BrainetColors.mediaBlanc),
+                decoration: BoxDecoration(color: YannColors.mediaNoir.withValues(alpha: 0.7), shape: BoxShape.circle),
+                child: const YannIcon(YannIcons.lecture, taille: 20, couleur: YannColors.mediaBlanc),
               ),
             ),
           if (type == TypeEnvoi.publication || type == TypeEnvoi.combine) Positioned(top: 8, right: 8, child: ordre('1/3')),
         ]),
       ),
-      Semantics(header: true, liveRegion: true, child: Text(titre, style: BrainetText.titre24.copyWith(fontSize: 22, height: 1.45, color: c.texte))),
+      Semantics(header: true, liveRegion: true, child: Text(titre, style: YannText.titre24.copyWith(fontSize: 22, height: 1.45, color: c.texte))),
       ...switch (etape) {
         EtapeEnvoi.preparation => [
             Text('Optimisation et vérification des médias', style: info),
@@ -109,7 +109,7 @@ class EnvoiScreen extends StatelessWidget {
         EtapeEnvoi.televersement || EtapeEnvoi.arrierePlan => [
             Text('Téléversement des médias · ${(progression * 100).round()} %', style: info),
             BarreProgression(progression),
-            if (etape == EtapeEnvoi.arrierePlan) NoticeCreation('Publication en cours d’envoi', '$_nom · Vous pourrez continuer à utiliser Brainet.'),
+            if (etape == EtapeEnvoi.arrierePlan) NoticeCreation('Publication en cours d’envoi', '$_nom · Vous pourrez continuer à utiliser Yann.'),
             Text('Gardez votre création ouverte pendant l’envoi.', style: info),
             ActionCreation('Annuler l’envoi', onTap: onAnnuler),
           ],

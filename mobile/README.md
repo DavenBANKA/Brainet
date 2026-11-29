@@ -1,6 +1,6 @@
-# Brainet — application Flutter
+# Yann — application Flutter
 
-Application française pour Android, iOS et navigateur, construite à partir du [fichier Figma Brainet](https://www.figma.com/design/m8sHJqCQtsIvw8mIlP8lwG/Brainet--the-social-network?node-id=0-1). SDK de référence : Flutter **3.44.8**, Dart **3.12.2**. Le paiement du badge reste en attente.
+Application française pour Android, iOS et navigateur, construite à partir du [fichier Figma Yann](https://www.figma.com/design/m8sHJqCQtsIvw8mIlP8lwG/Yann--the-social-network?node-id=0-1). SDK de référence : Flutter **3.44.8**, Dart **3.12.2**. Le paiement du badge reste en attente.
 
 ## Démonstration sans les accès de l’équipe
 
@@ -22,8 +22,8 @@ Ouvrir [l’application locale](http://127.0.0.1:8081). Comptes fictifs :
 
 | Adresse | Mot de passe |
 | --- | --- |
-| demo@brainet.local | BrainetDemo2026! |
-| claire@brainet.local | BrainetDemo2026! |
+| demo@yann.local | YannDemo2026! |
+| claire@yann.local | YannDemo2026! |
 
 Les données sont en mémoire et disparaissent au redémarrage. Utiliser deux profils de navigateur pour les conversations, invitations et sessions. Les e-mails, Google, IA et services distants ne sont pas simulés comme des succès. Ce serveur est réservé à la machine locale : ne pas le déployer. Il vérifie les contrats de l’interface sans remplacer les tests du vrai backend.
 

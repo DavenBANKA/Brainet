@@ -703,7 +703,7 @@
 .bn-com-post__actions button[aria-pressed='true'] { color: var(--texte-principal); font-weight: 500; }
 button.bn-com-post__play { display: block; text-align: left; }
 
-/* ── États d’interaction (planches « Brainet Communautés / Widgets natifs W053–W059 ») ──
+/* ── États d’interaction (planches « Yann Communautés / Widgets natifs W053–W059 ») ──
    Survol : fond 6 % · Focus : contour 2 px texte · Actif / Sélectionné : fond 10 % (contour 1 px conservé)
    Désactivé : texte 28 % · Erreur : contour + texte erreur. Le focus 2 px garde la taille (padding − 1). */
 .bn-com-btn:is(a, button):hover:not(:disabled) {

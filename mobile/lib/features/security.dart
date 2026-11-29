@@ -97,7 +97,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.devices_outlined),
                       title: Text(
-                        '${item['device'] ?? 'Application Brainet'}',
+                        '${item['device'] ?? 'Application Yann'}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 13),

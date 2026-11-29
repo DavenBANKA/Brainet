@@ -92,14 +92,14 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    Widget regle(BrainetIconData icone, String texte) => SizedBox(
+    final c = YannColors.of(context);
+    Widget regle(YannIconData icone, String texte) => SizedBox(
           height: 36,
           child: Row(
             children: [
-              BrainetIcon(icone, taille: 22, couleur: c.texte),
+              YannIcon(icone, taille: 22, couleur: c.texte),
               const SizedBox(width: 12),
-              Expanded(child: Text(texte, style: BrainetText.medium13.copyWith(color: c.texte))),
+              Expanded(child: Text(texte, style: YannText.medium13.copyWith(color: c.texte))),
             ],
           ),
         );
@@ -112,14 +112,14 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
               height: 44,
               child: Row(
                 children: [
-                  Expanded(child: Text(titre, style: BrainetText.medium13.copyWith(color: c.texte))),
-                  BrainetIcon(BrainetIcons.chevronDroite, taille: 18, epaisseur: 1.31, couleur: c.texteSecondaire),
+                  Expanded(child: Text(titre, style: YannText.medium13.copyWith(color: c.texte))),
+                  YannIcon(YannIcons.chevronDroite, taille: 18, epaisseur: 1.31, couleur: c.texteSecondaire),
                 ],
               ),
             ),
           ),
         );
-    final fort = BrainetText.regular13.copyWith(color: c.texte);
+    final fort = YannText.regular13.copyWith(color: c.texte);
     return AuthPage(
       onRetour: widget.onRetour,
       contenu: [
@@ -127,9 +127,9 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: espaces(8, [
-            regle(BrainetIcons.personnes, 'Respecter les autres.'),
-            regle(BrainetIcons.bouclierCoche, 'Garder le contrôle de ses données.'),
-            regle(BrainetIcons.documentCoche, 'Partager du contenu conforme aux règles.'),
+            regle(YannIcons.personnes, 'Respecter les autres.'),
+            regle(YannIcons.bouclierCoche, 'Garder le contrôle de ses données.'),
+            regle(YannIcons.documentCoche, 'Partager du contenu conforme aux règles.'),
           ]),
         ),
         Column(
@@ -144,7 +144,7 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CaseBrainet(coche: accepte, onChanged: (v) => setState(() => accepte = v)),
+            CaseYann(coche: accepte, onChanged: (v) => setState(() => accepte = v)),
             const SizedBox(width: 8),
             Expanded(
               child: GestureDetector(
@@ -158,14 +158,14 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
                     const TextSpan(text: ' et l’utilisation des '),
                     TextSpan(text: 'cookies.', style: fort),
                   ]),
-                  style: BrainetText.regular13.copyWith(color: c.texteSecondaire),
+                  style: YannText.regular13.copyWith(color: c.texteSecondaire),
                 ),
               ),
             ),
           ],
         ),
       ],
-      actions: [BoutonBrainet('Accepter et continuer', actif: accepte, onPressed: widget.onAccepte)],
+      actions: [BoutonYann('Accepter et continuer', actif: accepte, onPressed: widget.onAccepte)],
     );
   }
 }
@@ -256,16 +256,16 @@ class _PseudoScreenState extends State<PseudoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final suggestions = etat == EtatPseudo.pris ? this.suggestions : const <String>[];
     return AuthPage(
       onRetour: widget.onRetour,
       contenu: [
-        const Introduction('Comment vous retrouver ?', description: 'Choisissez un pseudo unique pour votre profil Brainet.'),
+        const Introduction('Comment vous retrouver ?', description: 'Choisissez un pseudo unique pour votre profil Yann.'),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: espaces(12, [
-            ChampBrainet(
+            ChampYann(
               libelle: 'Pseudo',
               controller: champ,
               prefixe: '@',
@@ -278,17 +278,17 @@ class _PseudoScreenState extends State<PseudoScreen> {
                 _ => null,
               },
             ),
-            if (etat == EtatPseudo.verification) const LigneEtat(icone: BrainetIcons.chargement, texte: 'Vérification de la disponibilité…'),
-            if (etat == EtatPseudo.disponible) const LigneEtat(icone: BrainetIcons.coche, texte: 'Ce pseudo est disponible.', blanc: true),
+            if (etat == EtatPseudo.verification) const LigneEtat(icone: YannIcons.chargement, texte: 'Vérification de la disponibilité…'),
+            if (etat == EtatPseudo.disponible) const LigneEtat(icone: YannIcons.coche, texte: 'Ce pseudo est disponible.', blanc: true),
             const Aide('Vous pourrez le modifier plus tard dans les paramètres.'),
-            if (erreur != null) AlerteBrainet(erreur!, erreur: true),
+            if (erreur != null) AlerteYann(erreur!, erreur: true),
           ]),
         ),
         if (suggestions.isNotEmpty)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Essayez plutôt', style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+              Text('Essayez plutôt', style: YannText.medium13.copyWith(color: c.texteSecondaire)),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -309,9 +309,9 @@ class _PseudoScreenState extends State<PseudoScreen> {
                             decoration: BoxDecoration(
                               color: c.fond,
                               border: Border.all(color: c.bordure),
-                              borderRadius: BorderRadius.circular(BrainetSize.rayonChamp),
+                              borderRadius: BorderRadius.circular(YannSize.rayonChamp),
                             ),
-                            child: Text('@${suggestions[i]}', maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi11.copyWith(color: c.texte)),
+                            child: Text('@${suggestions[i]}', maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi11.copyWith(color: c.texte)),
                           ),
                         ),
                       ),
@@ -323,7 +323,7 @@ class _PseudoScreenState extends State<PseudoScreen> {
           ),
       ],
       actions: [
-        BoutonBrainet('Continuer', actif: etat == EtatPseudo.disponible, onPressed: continuer, enCours: envoi ? 'Enregistrement…' : null),
+        BoutonYann('Continuer', actif: etat == EtatPseudo.disponible, onPressed: continuer, enCours: envoi ? 'Enregistrement…' : null),
       ],
     );
   }
@@ -337,7 +337,7 @@ class BienvenueFinaleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final initiales = [prenom, nom].where((e) => e.trim().isNotEmpty).map((e) => e.trim()[0].toUpperCase()).join();
     return AuthPage(
       enTete: EnTete.identite,
@@ -349,13 +349,13 @@ class BienvenueFinaleScreen extends StatelessWidget {
             height: 96,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle, border: Border.all(color: c.bordure)),
-            child: Text(initiales, style: BrainetText.titre30.copyWith(color: c.texte)),
+            child: Text(initiales, style: YannText.titre30.copyWith(color: c.texte)),
           ),
         ),
-        Introduction(prenom.isEmpty ? 'Bienvenue sur Brainet' : 'Bienvenue sur Brainet, $prenom', description: 'Votre profil est prêt. Place aux rencontres et aux découvertes.', centre: true),
-        Text('@$pseudo', textAlign: TextAlign.center, style: BrainetText.medium13.copyWith(color: c.texte)),
+        Introduction(prenom.isEmpty ? 'Bienvenue sur Yann' : 'Bienvenue sur Yann, $prenom', description: 'Votre profil est prêt. Place aux rencontres et aux découvertes.', centre: true),
+        Text('@$pseudo', textAlign: TextAlign.center, style: YannText.medium13.copyWith(color: c.texte)),
       ],
-      actions: [BoutonBrainet('Continuer', onPressed: onContinuer)],
+      actions: [BoutonYann('Continuer', onPressed: onContinuer)],
     );
   }
 }
@@ -409,11 +409,11 @@ class _ParrainageScreenState extends State<ParrainageScreen> {
       return AuthPage(
         onRetour: widget.onRetour,
         contenu: const [
-          SymboleEtat(icone: BrainetIcons.coche),
+          SymboleEtat(icone: YannIcons.coche),
           Introduction('Invitation enregistrée', description: 'Votre invitation a bien été enregistrée.'),
-          AlerteBrainet(_texteRemise),
+          AlerteYann(_texteRemise),
         ],
-        actions: [BoutonBrainet('Continuer', onPressed: widget.onSuivant)],
+        actions: [BoutonYann('Continuer', onPressed: widget.onSuivant)],
       );
     }
     final erreur = switch (etat) {
@@ -426,11 +426,11 @@ class _ParrainageScreenState extends State<ParrainageScreen> {
     return AuthPage(
       onRetour: widget.onRetour,
       contenu: [
-        const Introduction('Vous avez été invité ?', description: 'Ajoutez le code de la personne qui vous a fait découvrir Brainet.'),
+        const Introduction('Vous avez été invité ?', description: 'Ajoutez le code de la personne qui vous a fait découvrir Yann.'),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: espaces(12, [
-            ChampBrainet(
+            ChampYann(
               libelle: 'Code de parrainage',
               controller: champ,
               majuscules: true,
@@ -444,13 +444,13 @@ class _ParrainageScreenState extends State<ParrainageScreen> {
             if (champ.text.trim().isNotEmpty) const Aide('Le code figure dans votre lien ou message d’invitation.'),
           ]),
         ),
-        if (depuisLien && etat == EtatParrainage.saisie) const AlerteBrainet('Un code a été trouvé dans votre lien d’invitation.'),
+        if (depuisLien && etat == EtatParrainage.saisie) const AlerteYann('Un code a été trouvé dans votre lien d’invitation.'),
         if (depuisLien && etat == EtatParrainage.saisie) const Aide('Confirmez ce code pour enregistrer votre invitation. Aucun parrain n’est attribué avant votre validation.'),
         if (enCours) const Aide('Vérification du code… L’invitation n’est pas encore enregistrée.'),
-        const AlerteBrainet(_texteRemise),
+        const AlerteYann(_texteRemise),
       ],
       actions: [
-        BoutonBrainet(
+        BoutonYann(
           'Valider le code',
           actif: champ.text.trim().isNotEmpty && etat != EtatParrainage.dejaAssocie,
           onPressed: valider,

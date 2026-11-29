@@ -22,7 +22,7 @@ import { ReelsStateBlock, type ReelsStatus } from '../../features/reels/ReelStat
 import { Menu, type MenuEntry } from '../../ui/Menu';
 import '../../features/reels/reels.css';
 import { CommentsSheet } from '../../features/feed/FeedSheets';
-import { deletePost, hidePost, repostPost, reportContent, toggleFavorite, toggleFollow, toggleLike, updatePost, type FeedPost } from '../../lib/brainet';
+import { deletePost, hidePost, repostPost, reportContent, toggleFavorite, toggleFollow, toggleLike, updatePost, type FeedPost } from '../../lib/yann';
 import { toast } from '../../lib/store';
 
 /** Reel réel (API) : navigation, onglets et actions branchées. */
@@ -436,7 +436,7 @@ export function Reels({
               <Avatar person={author} size={44} className="bn-reel-author__avatar" />
               <p className="bn-reel-author__name">{author.name}</p>
               <p className="bn-reel-author__handle">@{author.handle}</p>
-              {reel.badge ? <p className="bn-reel-author__badge">✓ Badge Brainet</p> : null}
+              {reel.badge ? <p className="bn-reel-author__badge">✓ Badge Yann</p> : null}
               {own ? null : <button
                 type="button"
                 className={'bn-reel-follow bn-reel-author__follow' + (s.following ? ' is-on' : '')}

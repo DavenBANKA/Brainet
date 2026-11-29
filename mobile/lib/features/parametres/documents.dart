@@ -14,7 +14,7 @@ class AProposScreen extends StatelessWidget {
   final VueAPropos vue;
   final String version, numero, site;
   final ValueChanged<String>? onLigne;
-  /// Symbole Brainet (par défaut : image embarquée).
+  /// Symbole Yann (par défaut : image embarquée).
   final ImageProvider? logo;
 
   @override
@@ -25,15 +25,15 @@ class AProposScreen extends StatelessWidget {
           // Fond noir dans les deux thèmes, comme le Figma.
           Container(
             height: 104,
-            color: BrainetColors.mediaNoir,
+            color: YannColors.mediaNoir,
             child: Center(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image(image: logo ?? const AssetImage(brainetSymbole), width: 64, height: 64, fit: BoxFit.cover, semanticLabel: 'Brainet'),
+                child: Image(image: logo ?? const AssetImage(yannSymbole), width: 64, height: 64, fit: BoxFit.cover, semanticLabel: 'Yann'),
               ),
             ),
           ),
-          const SectionParametres('Brainet'),
+          const SectionParametres('Yann'),
           explicationParametre(
             context,
             'Un réseau social pour partager vos publications, vos Reels et vos Combinés, et échanger avec vos proches, vos groupes et vos communautés.',
@@ -41,16 +41,16 @@ class AProposScreen extends StatelessWidget {
           ),
           LigneParametre('Version', precision: version),
           explicationParametre(context, numero),
-          LigneParametre('Site officiel', icone: BrainetIcons.lienExterne, precision: site, onTap: () => onLigne?.call('Site officiel')),
+          LigneParametre('Site officiel', icone: YannIcons.lienExterne, precision: site, onTap: () => onLigne?.call('Site officiel')),
           for (final e in ['Centre d’aide', 'Règles de la communauté', 'Conditions d’utilisation', 'Politique de confidentialité'])
             LigneParametre(e, onTap: () => onLigne?.call(e)),
           LigneParametre('Licences', precision: 'Selon les exigences applicables', onTap: () => onLigne?.call('Licences')),
         ]);
       case VueAPropos.chargement:
-        return PageParametre(titre: 'À propos', corps: [titreParametre(context, 'Brainet'), ...squeletteParametres(context, 8, court: 240, rayon: 0)]);
+        return PageParametre(titre: 'À propos', corps: [titreParametre(context, 'Yann'), ...squeletteParametres(context, 8, court: 240, rayon: 0)]);
       case VueAPropos.erreur:
         return PageParametre(titre: 'À propos', corps: [
-          titreParametre(context, 'À propos de Brainet'),
+          titreParametre(context, 'À propos de Yann'),
           texteParametre(context, 'Les informations n’ont pas pu être chargées.'),
           const BoutonParametre('Réessayer'),
         ]);
@@ -101,8 +101,8 @@ class DocumentScreen extends StatelessWidget {
     final dates = <Widget>[
       const LigneParametre('Entrée en vigueur', precision: '[DATE_ENTRÉE_EN_VIGUEUR]'),
       const LigneParametre('Dernière mise à jour', precision: '[DATE_MISE_À_JOUR]'),
-      const LigneParametre('Ouvrir dans le navigateur', icone: BrainetIcons.lienExterne),
-      const LigneParametre('Partager', icone: BrainetIcons.partage),
+      const LigneParametre('Ouvrir dans le navigateur', icone: YannIcons.lienExterne),
+      const LigneParametre('Partager', icone: YannIcons.partage),
     ];
     const position = LigneParametre('Position de lecture', precision: '[POSITION_LECTURE]');
     switch (vue) {

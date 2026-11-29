@@ -1,4 +1,4 @@
-# CLAUDE.md — Brainet / console d’administration
+# CLAUDE.md — Yann / console d’administration
 
 > Lis ce fichier en premier. Ne refais pas l’exploration du dépôt ni l’audit Figma : tout ce qu’il faut est ici.
 > Mets à jour la section « État » à la fin de chaque session (court, factuel).
@@ -15,7 +15,7 @@
 - Ne jamais écrire d’identifiants réels (e-mail, mot de passe) dans le dépôt ou dans une commande.
 
 ## Dépôt
-- GitHub `DavenBANKA/Brainet`. Branche de travail : **`Daven-admin`** (partie de `console-control`).
+- GitHub `DavenBANKA/Yann`. Branche de travail : **`Daven-admin`** (partie de `console-control`).
 - Push : `git -c push.negotiate=true push origin Daven-admin`. Commits terminés par les lignes d’attribution.
 - `backend/` : Node/Express + Supabase. Admin dans `src/modules/admin/` (`auth.js`, `security.js`,
   `routes.js`, `service.js`, `validation.js`). Schéma : `backend/supabase_schema.sql`
@@ -81,7 +81,7 @@
 ## Variables d’environnement
 - Backend : `ADMIN_CONSOLE_URL`, `ADMIN_MFA_REQUIRED`, `RESEND_API_KEY`, `MAIL_FROM`. Premier compte :
   `ADMIN_EMAIL=… ADMIN_PASSWORD=… npm run admin:create`.
-- Console : `VITE_BRAINET_API_URL` (avec `/api`), `VITE_DEMO`, `VITE_HASH_ROUTER`, `VITE_DEMO_CREDENTIALS_SHA256`.
+- Console : `VITE_YANN_API_URL` (avec `/api`), `VITE_DEMO`, `VITE_HASH_ROUTER`, `VITE_DEMO_CREDENTIALS_SHA256`.
 
 ## État (mettre à jour)
 - 2026-11-21 : console refaite et alignée sur le Figma (accès, accueil, flux, analyses, recherche, hors ligne, identité).
@@ -96,7 +96,7 @@
   analyses (titre 59, onglets 100, indicateurs 190, liste 300), lignes au gabarit A018 (72 px, avatar 40, 15/500 + 14/500 .66),
   panneau de détail 440 px rayon 16, boutons 56/18. Page de garde A001 : symbole centré fixe, « Admin » apparaît dessous.
   Accès mesurés : A001 0 %, A002D 0,8 %, A005B 0,4 %, A007D 1 % (non-correspondance en direct), A008D 0,4 %, A009A 0,5 %,
-  A010A 0,7 %, A012B 1,3 %. Script `tools/figma/acces.py` (build démo avec empreinte de test admin@brainet.com:Essai-12345678).
+  A010A 0,7 %, A012B 1,3 %. Script `tools/figma/acces.py` (build démo avec empreinte de test admin@yann.com:Essai-12345678).
 - 2026-11-21 (15h) : page de garde = A001B (`14:6`, identique à la couverture `14:2595`) : symbole 112 + « Admin » affichés
   ensemble (écart 0 %). Écrans d’accès à l’échelle 1:1 (plus de réduction ; colonne centrée +109/+16 par padding, `margin:auto`
   pour défiler si l’écran est court). Modération/Gestion : aucune maquette (A015D/E vides, recherche faite) ; barre de défilement discrète.

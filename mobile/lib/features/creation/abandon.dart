@@ -38,17 +38,17 @@ class AbandonScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final s = SessionScope.of(context);
     final nom = this.nom ?? s.name;
     final pseudo = this.pseudo ?? s.username;
-    final meta = BrainetText.meta12.copyWith(color: c.texteSecondaire);
-    final style = BrainetText.regular15.copyWith(color: c.texte);
+    final meta = YannText.meta12.copyWith(color: c.texteSecondaire);
+    final style = YannText.regular15.copyWith(color: c.texte);
     final memo = type == TypeAbandon.memo;
     final grand = type == TypeAbandon.reel || type == TypeAbandon.moment;
     final dialogue = etat == EtatAbandon.dialogue || etat == EtatAbandon.brouillon || etat == EtatAbandon.echecBrouillon || etat == EtatAbandon.envoi;
     Widget champ(String libelle, double hauteur) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(libelle, style: BrainetText.medium13.copyWith(color: c.texteSecondaire)),
+          Text(libelle, style: YannText.medium13.copyWith(color: c.texteSecondaire)),
           const SizedBox(height: 8),
           Container(
             height: hauteur,
@@ -58,17 +58,17 @@ class AbandonScreen extends StatelessWidget {
             child: Text(texte, style: style),
           ),
         ]);
-    const mentions = LigneOption(icone: BrainetIcons.arobase, libelle: 'Mentions et hashtags', precision: '@leo.vagabond · #photographie');
+    const mentions = LigneOption(icone: YannIcons.arobase, libelle: 'Mentions et hashtags', precision: '@leo.vagabond · #photographie');
     final corps = <Widget>[
       Container(
         height: 64,
         padding: const EdgeInsets.only(left: 16),
         child: Row(children: [
-          AvatarBrainet(taille: 40, image: avatar, initiales: initialesDe(nom), styleInitiales: BrainetText.medium13),
+          AvatarYann(taille: 40, image: avatar, initiales: initialesDe(nom), styleInitiales: YannText.medium13),
           const SizedBox(width: 12),
           Expanded(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.nom14.copyWith(color: c.texte)),
+              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.nom14.copyWith(color: c.texte)),
               const SizedBox(height: 4),
               SizedBox(height: 18, child: Row(children: [Text('@$pseudo', style: meta), const SizedBox(width: 6), Text('·', style: meta)])),
             ]),
@@ -88,8 +88,8 @@ class AbandonScreen extends StatelessWidget {
                   width: 48,
                   height: 48,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: BrainetColors.mediaNoir.withValues(alpha: 0.7), shape: BoxShape.circle),
-                  child: const BrainetIcon(BrainetIcons.lecture, taille: 20, couleur: BrainetColors.mediaBlanc),
+                  decoration: BoxDecoration(color: YannColors.mediaNoir.withValues(alpha: 0.7), shape: BoxShape.circle),
+                  child: const YannIcon(YannIcons.lecture, taille: 20, couleur: YannColors.mediaBlanc),
                 ),
               ),
             if (type == TypeAbandon.carrousel)
@@ -100,25 +100,25 @@ class AbandonScreen extends StatelessWidget {
                   width: 32,
                   height: 32,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(color: BrainetColors.mediaNoir, shape: BoxShape.circle),
-                  child: Text('1/3', style: BrainetText.semi13.copyWith(color: BrainetColors.mediaBlanc)),
+                  decoration: const BoxDecoration(color: YannColors.mediaNoir, shape: BoxShape.circle),
+                  child: Text('1/3', style: YannText.semi13.copyWith(color: YannColors.mediaBlanc)),
                 ),
               ),
           ]),
         ),
         if (type == TypeAbandon.combine) ...[
-          const LigneOption(icone: BrainetIcons.image, libelle: 'Post · Les ruelles de Porto'),
-          const LigneOption(icone: BrainetIcons.fichier, libelle: 'Mémo · Prendre le temps'),
+          const LigneOption(icone: YannIcons.image, libelle: 'Post · Les ruelles de Porto'),
+          const LigneOption(icone: YannIcons.fichier, libelle: 'Mémo · Prendre le temps'),
         ],
         if (!grand) champ('Légende', 112),
       ],
       if (etat == EtatAbandon.envoi) ...[
-        Text('Envoi de votre publication · 42 %', style: BrainetText.semi13.copyWith(height: 1.45, color: c.texte)),
+        Text('Envoi de votre publication · 42 %', style: YannText.semi13.copyWith(height: 1.45, color: c.texte)),
         const BarreProgression(150 / 358),
       ],
       if (etat == EtatAbandon.sauvegardeLocale) ...[
         const NoticeCreation('Brouillon enregistré', 'Dernière sauvegarde il y a quelques secondes'),
-        Text('Brouillon local · Sur cet appareil', style: BrainetText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
+        Text('Brouillon local · Sur cet appareil', style: YannText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
       ],
       if (etat == EtatAbandon.reprise) ...[
         const NoticeCreation('Votre création a été restaurée', 'La légende, les 3 médias et les réglages ont été conservés.'),
@@ -147,7 +147,7 @@ class AbandonScreen extends StatelessWidget {
       if (dialogue)
         Positioned.fill(
           child: ColoredBox(
-            color: BrainetColors.mediaNoir.withValues(alpha: 0.6),
+            color: YannColors.mediaNoir.withValues(alpha: 0.6),
             child: SafeArea(
               child: Align(
                 alignment: Alignment.bottomCenter,
@@ -168,11 +168,11 @@ class DialogueAbandon extends StatelessWidget {
   final VoidCallback? onContinuer, onBrouillon, onAbandonner;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final envoi = etat == EtatAbandon.envoi;
     final d = <Widget>[
-      Semantics(header: true, child: Text(envoi ? 'Arrêter la publication ?' : 'Abandonner cette création ?', style: BrainetText.titre20.copyWith(color: c.texte))),
-      Text(envoi ? 'L’envoi en cours sera annulé.' : 'Vos modifications non enregistrées seront perdues.', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire)),
+      Semantics(header: true, child: Text(envoi ? 'Arrêter la publication ?' : 'Abandonner cette création ?', style: YannText.titre20.copyWith(color: c.texte))),
+      Text(envoi ? 'L’envoi en cours sera annulé.' : 'Vos modifications non enregistrées seront perdues.', style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
       if (etat == EtatAbandon.brouillon) const NoticeCreation('Brouillon enregistré', 'Dernière sauvegarde il y a quelques secondes'),
       if (etat == EtatAbandon.echecBrouillon) const NoticeCreation('Échec de sauvegarde du brouillon', 'Votre texte et vos médias sont conservés dans l’éditeur.'),
       ActionCreation(envoi ? 'Continuer l’envoi' : 'Continuer à modifier', principale: true, onTap: onContinuer),
@@ -187,7 +187,7 @@ class DialogueAbandon extends StatelessWidget {
             height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),
-            child: Text(envoi ? 'Arrêter et supprimer' : 'Abandonner', style: BrainetText.semi15.copyWith(color: BrainetColors.abandon)),
+            child: Text(envoi ? 'Arrêter et supprimer' : 'Abandonner', style: YannText.semi15.copyWith(color: YannColors.abandon)),
           ),
         ),
       ),

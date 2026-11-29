@@ -60,9 +60,9 @@ export function Shell({ variant, dock = 'large', children }: { variant: 'home' |
   useEffect(() => {
     const ended = (e: Event) => navigate(`/session${(e as CustomEvent).detail === 'SESSION_CLOSED' ? '?etat=fermee' : ''}`)
     const unavailable = (e: Event) => navigate(`/compte-indisponible?etat=${(e as CustomEvent).detail === 'ACCOUNT_DISABLED' ? 'desactive' : (e as CustomEvent).detail === 'ACCOUNT_REVIEW' ? 'examen' : 'suspendu'}`)
-    window.addEventListener('brainet:session-ended', ended)
-    window.addEventListener('brainet:account-unavailable', unavailable)
-    return () => { window.removeEventListener('brainet:session-ended', ended); window.removeEventListener('brainet:account-unavailable', unavailable) }
+    window.addEventListener('yann:session-ended', ended)
+    window.addEventListener('yann:account-unavailable', unavailable)
+    return () => { window.removeEventListener('yann:session-ended', ended); window.removeEventListener('yann:account-unavailable', unavailable) }
   }, [navigate])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -260,7 +260,7 @@ function SearchOverlay({ onClose, can }: { onClose: () => void; can: (p: string)
       <div className="search__bar">
         <div className="search__field">
           <Lucide icon={Search} size={20} />
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher dans Brainet Admin" aria-label="Recherche" />
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher dans Yann Admin" aria-label="Recherche" />
           {state === 'loading' ? <Spinner /> : q && <button type="button" aria-label="Effacer" onClick={() => setQ('')}><Lucide icon={X} size={20} /></button>}
         </div>
         <button type="button" className="search__close" onClick={onClose}>Fermer <Lucide icon={X} size={18} /></button>

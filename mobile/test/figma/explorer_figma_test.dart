@@ -6,13 +6,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/explorer/explorer_screen.dart';
-import 'package:brainet_app/features/explorer/profil_recherche.dart';
-import 'package:brainet_app/features/profil/personnes.dart' show PersonneVue, SuiviLigne;
-import 'package:brainet_app/features/profil/profil_screen.dart' show FormatTuile, ProfilVue, TuileVue;
-import 'package:brainet_app/ui/social_kit.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/explorer/explorer_screen.dart';
+import 'package:yann_app/features/explorer/profil_recherche.dart';
+import 'package:yann_app/features/profil/personnes.dart' show PersonneVue, SuiviLigne;
+import 'package:yann_app/features/profil/profil_screen.dart' show FormatTuile, ProfilVue, TuileVue;
+import 'package:yann_app/ui/social_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -194,7 +194,7 @@ void main() {
         addTearDown(tester.view.reset);
         final (clavier, ecran) = e.value;
         final session = Session(
-          BrainetApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
+          YannApi(client: MockClient((r) async => http.Response(jsonEncode([]), 200))),
           tokenStore: JetonsTest(),
         )..loading = false;
         await tester.pumpWidget(RepaintBoundary(

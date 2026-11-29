@@ -1,5 +1,5 @@
 /**
- * E-mails Brainet : gabarit HTML commun (compatible clients mail, mode sombre,
+ * E-mails Yann : gabarit HTML commun (compatible clients mail, mode sombre,
  * version texte systématique) et messages transactionnels.
  *
  * Usage : `await emails.welcome({ to, firstName })` → true si accepté par le transport.
@@ -30,18 +30,18 @@ export function layout({ preheader = '', title, paragraphs = [], action = null, 
 <span style="display:none!important;opacity:0;color:transparent;height:0;width:0;overflow:hidden">${esc(preheader)}</span>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f4f8;padding:32px 12px"><tr><td align="center">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px">
-    <tr><td style="padding:0 8px 20px;font-size:22px;font-weight:800;letter-spacing:-0.5px;color:#5b3df5">Brainet</td></tr>
+    <tr><td style="padding:0 8px 20px;font-size:22px;font-weight:800;letter-spacing:-0.5px;color:#5b3df5">Yann</td></tr>
     <tr><td style="background:#ffffff;border-radius:20px;padding:32px 28px">
       <h1 style="margin:0 0 20px;font-size:22px;line-height:30px;color:#11131a">${esc(title)}</h1>
       ${p}${button}
       ${footnote ? `<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #eceef3;font-size:13px;line-height:20px;color:#6b7080">${esc(footnote)}</p>` : ''}
     </td></tr>
     <tr><td style="padding:20px 8px;font-size:12px;line-height:18px;color:#8a8fa0;text-align:center">
-      Vous recevez cet e-mail car il concerne votre compte Brainet.<br>Besoin d'aide ? <a href="mailto:${esc(SUPPORT())}" style="color:#5b3df5">${esc(SUPPORT())}</a>
+      Vous recevez cet e-mail car il concerne votre compte Yann.<br>Besoin d'aide ? <a href="mailto:${esc(SUPPORT())}" style="color:#5b3df5">${esc(SUPPORT())}</a>
     </td></tr>
   </table>
 </td></tr></table></body></html>`;
-  const text = [title, '', ...paragraphs, ...(action ? ['', `${action.label} : ${action.url}`] : []), ...(footnote ? ['', footnote] : []), '', `— Brainet · ${SUPPORT()}`].join('\n');
+  const text = [title, '', ...paragraphs, ...(action ? ['', `${action.label} : ${action.url}`] : []), ...(footnote ? ['', footnote] : []), '', `— Yann · ${SUPPORT()}`].join('\n');
   return { html, text };
 }
 
@@ -50,11 +50,11 @@ const hello = (name) => (name ? `Bonjour ${name},` : 'Bonjour,');
 const when = (d = new Date()) => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }).format(d) + ' (UTC)';
 
 export const emails = {
-  welcome: ({ to, firstName }) => send(to, 'Bienvenue sur Brainet', 'welcome', {
+  welcome: ({ to, firstName }) => send(to, 'Bienvenue sur Yann', 'welcome', {
     preheader: 'Votre compte est prêt.',
-    title: `Bienvenue sur Brainet${firstName ? `, ${firstName}` : ''} !`,
+    title: `Bienvenue sur Yann${firstName ? `, ${firstName}` : ''} !`,
     paragraphs: ['Votre compte est prêt. Complétez votre profil, suivez des comptes et rejoignez des communautés pour faire vivre votre fil.'],
-    action: { label: 'Découvrir Brainet', url: `${SITE()}/home` },
+    action: { label: 'Découvrir Yann', url: `${SITE()}/home` },
   }),
 
   verifyEmail: ({ to, firstName, token }) => send(to, 'Confirmez votre adresse e-mail', 'verify_email', {
@@ -62,10 +62,10 @@ export const emails = {
     title: 'Confirmez votre adresse e-mail',
     paragraphs: [hello(firstName), 'Confirmez votre adresse pour sécuriser votre compte et pouvoir récupérer votre mot de passe. Ce lien est valable 24 heures.'],
     action: { label: 'Confirmer mon adresse', url: `${SITE()}/verify-email?token=${encodeURIComponent(token)}` },
-    footnote: 'Vous n’avez pas créé de compte Brainet ? Ignorez ce message.',
+    footnote: 'Vous n’avez pas créé de compte Yann ? Ignorez ce message.',
   }),
 
-  passwordReset: ({ to, firstName, token }) => send(to, 'Réinitialisez votre mot de passe Brainet', 'password_reset', {
+  passwordReset: ({ to, firstName, token }) => send(to, 'Réinitialisez votre mot de passe Yann', 'password_reset', {
     preheader: 'Lien valable 1 heure.',
     title: 'Choisissez un nouveau mot de passe',
     paragraphs: [hello(firstName), 'Nous avons reçu une demande de réinitialisation du mot de passe de votre compte. Ce lien est valable 1 heure et ne peut servir qu’une fois.'],
@@ -88,10 +88,10 @@ export const emails = {
     footnote: 'Si c’était vous, aucune action n’est nécessaire. Sinon, déconnectez cet appareil et changez votre mot de passe.',
   }),
 
-  emailChange: ({ to, token }) => send(to, 'Confirmez votre nouvelle adresse Brainet', 'email_change', {
+  emailChange: ({ to, token }) => send(to, 'Confirmez votre nouvelle adresse Yann', 'email_change', {
     preheader: 'Confirmez votre nouvelle adresse.',
     title: 'Confirmez votre nouvelle adresse e-mail',
-    paragraphs: ['Vous avez demandé à utiliser cette adresse pour votre compte Brainet. Ce lien est valable 24 heures.'],
+    paragraphs: ['Vous avez demandé à utiliser cette adresse pour votre compte Yann. Ce lien est valable 24 heures.'],
     action: { label: 'Confirmer cette adresse', url: `${SITE()}/settings/informations/confirmer?token=${encodeURIComponent(token)}` },
     footnote: 'Vous n’êtes pas à l’origine de cette demande ? Ignorez ce message.',
   }),
@@ -99,7 +99,7 @@ export const emails = {
   emailChanged: ({ to, newEmail }) => send(to, 'L’adresse de votre compte a changé', 'email_changed', {
     preheader: 'Alerte de sécurité.',
     title: 'L’adresse e-mail de votre compte a changé',
-    paragraphs: [`Votre compte Brainet utilise désormais l’adresse ${newEmail} (modification du ${when()}).`],
+    paragraphs: [`Votre compte Yann utilise désormais l’adresse ${newEmail} (modification du ${when()}).`],
     footnote: 'Ce n’était pas vous ? Contactez immédiatement le support.',
   }),
 
@@ -123,7 +123,7 @@ export const emails = {
     paragraphs: [hello(firstName), 'La suppression programmée de votre compte a été annulée. Content de vous garder parmi nous !'],
   }),
 
-  badgeActivated: ({ to, firstName, endsAt, amount, currency }) => send(to, 'Votre badge Brainet est actif', 'badge_activated', {
+  badgeActivated: ({ to, firstName, endsAt, amount, currency }) => send(to, 'Votre badge Yann est actif', 'badge_activated', {
     preheader: 'Merci pour votre soutien.',
     title: 'Votre badge est actif',
     paragraphs: [hello(firstName), `Paiement reçu : ${amount} ${currency}.`, `Votre badge est actif jusqu’au ${when(new Date(endsAt))}.`],
@@ -131,7 +131,7 @@ export const emails = {
   }),
 
   supportReply: ({ to, firstName, subject }) => send(to, `Réponse à votre demande : ${subject}`, 'support_reply', {
-    title: 'L’équipe Brainet vous a répondu',
+    title: 'L’équipe Yann vous a répondu',
     paragraphs: [hello(firstName), `Une réponse a été apportée à votre demande « ${subject} ».`],
     action: { label: 'Lire la réponse', url: `${SITE()}/aide/assistance` },
   }),

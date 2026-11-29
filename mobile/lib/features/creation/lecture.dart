@@ -54,7 +54,7 @@ class ActionLecture {
   const ActionLecture(this.libelle, this.icone, {this.danger = false, this.aDroite = false, this.onTap});
   final VoidCallback? onTap;
   final String libelle;
-  final BrainetIconData icone;
+  final YannIconData icone;
   final bool danger;
   /// Icône à droite du libellé (menu du Combiné enregistré).
   final bool aDroite;
@@ -73,11 +73,11 @@ class PanneauLecture extends StatelessWidget {
   final bool fermer;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     if (simple) {
       final items = <Widget>[
         Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: c.texteSecondaire, borderRadius: BorderRadius.circular(2)))),
-        SizedBox(height: 25, child: Text(titre, style: BrainetText.semi15.copyWith(fontSize: 17, height: 1.45, color: c.texte))),
+        SizedBox(height: 25, child: Text(titre, style: YannText.semi15.copyWith(fontSize: 17, height: 1.45, color: c.texte))),
         ...contenu,
       ];
       return Container(
@@ -104,15 +104,15 @@ class PanneauLecture extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Text.rich(TextSpan(children: [
-                TextSpan(text: titre, style: BrainetText.semi15.copyWith(fontSize: 17, height: 1.45, color: c.texte)),
-                if (sousTitre != null) TextSpan(text: '  $sousTitre', style: BrainetText.regular12.copyWith(color: c.texteSecondaire)),
+                TextSpan(text: titre, style: YannText.semi15.copyWith(fontSize: 17, height: 1.45, color: c.texte)),
+                if (sousTitre != null) TextSpan(text: '  $sousTitre', style: YannText.regular12.copyWith(color: c.texteSecondaire)),
               ])),
             ),
             if (fermer)
               Semantics(
                 button: true,
                 label: 'Fermer',
-                child: GestureDetector(onTap: onFermer, child: SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.fermer, taille: 24, couleur: c.texte)))),
+                child: GestureDetector(onTap: onFermer, child: SizedBox.square(dimension: 44, child: Center(child: YannIcon(YannIcons.fermer, taille: 24, couleur: c.texte)))),
               ),
           ]),
         ),
@@ -129,9 +129,9 @@ class PanneauLecture extends StatelessWidget {
              child: SizedBox(
               height: 44,
               child: Row(children: [
-                if (!a.aDroite) ...[BrainetIcon(a.icone, taille: 22, couleur: a.danger ? c.erreur : c.texte), const SizedBox(width: 12)],
-                Expanded(child: Text(a.libelle, style: BrainetText.menu14.copyWith(height: 1.4, color: a.danger ? c.erreur : c.texte))),
-                if (a.aDroite) BrainetIcon(a.icone, taille: 22, couleur: a.danger ? c.erreur : c.texte),
+                if (!a.aDroite) ...[YannIcon(a.icone, taille: 22, couleur: a.danger ? c.erreur : c.texte), const SizedBox(width: 12)],
+                Expanded(child: Text(a.libelle, style: YannText.menu14.copyWith(height: 1.4, color: a.danger ? c.erreur : c.texte))),
+                if (a.aDroite) YannIcon(a.icone, taille: 22, couleur: a.danger ? c.erreur : c.texte),
               ]),
              ),
             ),
@@ -198,13 +198,13 @@ class LectureCombineScreen extends StatelessWidget {
       f == null ? enfant : Semantics(button: true, label: libelle, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: f, child: enfant));
 
   Widget _bloc(BuildContext context, BlocLecture b) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return switch (b) {
-      BlocEtiquette(:final texte) => Text(texte, style: BrainetText.texte15h218.copyWith(color: c.texteSecondaire)),
+      BlocEtiquette(:final texte) => Text(texte, style: YannText.texte15h218.copyWith(color: c.texteSecondaire)),
       BlocMedia(:final image, :final hauteur, :final indication) => ApercuPartie(image, hauteur: hauteur, indication: indication),
       BlocTexte(:final texte, :final secondaire) =>
-        Text(texte, style: (secondaire ? BrainetText.regular13h189 : BrainetText.texte15h218).copyWith(color: secondaire ? c.texteSecondaire : c.texte)),
-      BlocTitre(:final texte) => Text(texte, style: BrainetText.titre26.copyWith(color: c.texte)),
+        Text(texte, style: (secondaire ? YannText.regular13h189 : YannText.texte15h218).copyWith(color: secondaire ? c.texteSecondaire : c.texte)),
+      BlocTitre(:final texte) => Text(texte, style: YannText.titre26.copyWith(color: c.texte)),
       BlocCarte(:final numero, :final partie) => CartePartie(numero, partie),
       BlocWidget(:final enfant) => enfant,
     };
@@ -212,7 +212,7 @@ class LectureCombineScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final segments = Row(children: [
       for (var i = 0; i < total; i++) ...[
         if (i > 0) const SizedBox(width: 4),
@@ -223,14 +223,14 @@ class LectureCombineScreen extends StatelessWidget {
       height: 44,
       child: navigationTexte
           ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              _tap(onPrecedente, 'Précédent', Opacity(opacity: partie <= 1 ? 0.6 : 1, child: Text('Précédent', style: BrainetText.regular12.copyWith(color: partie <= 1 ? c.texteSecondaire : c.texte)))),
-              _tap(onSommaire, 'Sommaire', Text('Sommaire', style: BrainetText.regular13.copyWith(color: c.texte))),
-              _tap(onSuivante, 'Suivant', Text('Suivant', style: BrainetText.regular12.copyWith(color: c.texte))),
+              _tap(onPrecedente, 'Précédent', Opacity(opacity: partie <= 1 ? 0.6 : 1, child: Text('Précédent', style: YannText.regular12.copyWith(color: partie <= 1 ? c.texteSecondaire : c.texte)))),
+              _tap(onSommaire, 'Sommaire', Text('Sommaire', style: YannText.regular13.copyWith(color: c.texte))),
+              _tap(onSuivante, 'Suivant', Text('Suivant', style: YannText.regular12.copyWith(color: c.texte))),
             ])
           : Row(children: [
-              _tap(onPrecedente, 'Partie précédente', BrainetIcon(BrainetIcons.chevronGauche, taille: 22, couleur: c.texte)),
-              Expanded(child: _tap(onSommaire, 'Sommaire', Center(child: Text('Sommaire', style: BrainetText.semi15.copyWith(color: c.texte))))),
-              _tap(onSuivante, 'Partie suivante', BrainetIcon(BrainetIcons.chevronDroite, taille: 22, couleur: c.texte)),
+              _tap(onPrecedente, 'Partie précédente', YannIcon(YannIcons.chevronGauche, taille: 22, couleur: c.texte)),
+              Expanded(child: _tap(onSommaire, 'Sommaire', Center(child: Text('Sommaire', style: YannText.semi15.copyWith(color: c.texte))))),
+              _tap(onSuivante, 'Partie suivante', YannIcon(YannIcons.chevronDroite, taille: 22, couleur: c.texte)),
             ]),
     );
     final page = SafeArea(
@@ -243,7 +243,7 @@ class LectureCombineScreen extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                       child: Align(
                         alignment: Alignment.topLeft,
-                        child: Opacity(opacity: 0.25, child: Text(arrierePlan!, style: BrainetText.regular15.copyWith(color: c.texte))),
+                        child: Opacity(opacity: 0.25, child: Text(arrierePlan!, style: YannText.regular15.copyWith(color: c.texte))),
                       ),
                     )
                   : null) ??
@@ -257,20 +257,20 @@ class LectureCombineScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (voirCombine && progression) ...[
-                SizedBox(height: 19, child: Text('Voir le Combiné complet', style: BrainetText.semi13h189.copyWith(color: c.texte))),
+                SizedBox(height: 19, child: Text('Voir le Combiné complet', style: YannText.semi13h189.copyWith(color: c.texte))),
                 const SizedBox(height: 8),
               ],
               if (voirCombine && !progression) ...[
-                const OptionPartie('Voir le Combiné complet', icone: BrainetIcons.retour),
+                const OptionPartie('Voir le Combiné complet', icone: YannIcons.retour),
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 44,
                   child: Row(children: [
-                    for (final t in ['Précédente', 'Retour au sommaire', 'Suivante']) Expanded(child: Text(t, style: BrainetText.apercu12.copyWith(color: c.texte))),
+                    for (final t in ['Précédente', 'Retour au sommaire', 'Suivante']) Expanded(child: Text(t, style: YannText.apercu12.copyWith(color: c.texte))),
                   ]),
                 ),
               ] else ...[
-                SizedBox(height: 19, child: Text('Partie $partie sur $total', style: BrainetText.regular13h189.copyWith(color: c.texteSecondaire))),
+                SizedBox(height: 19, child: Text('Partie $partie sur $total', style: YannText.regular13h189.copyWith(color: c.texteSecondaire))),
                 const SizedBox(height: 8),
                 segments,
                 const SizedBox(height: 8),
@@ -318,13 +318,13 @@ class NumeroPartie extends StatelessWidget {
   final String texte;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return SizedBox(
       height: 24,
       child: Row(children: [
         Container(width: 1, color: c.bordure),
         const SizedBox(width: 8),
-        Text(texte, style: BrainetText.semi13h189.copyWith(color: c.texte)),
+        Text(texte, style: YannText.semi13h189.copyWith(color: c.texte)),
       ]),
     );
   }

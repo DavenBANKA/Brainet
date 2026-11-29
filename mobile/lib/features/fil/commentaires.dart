@@ -240,7 +240,7 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final mq = MediaQuery.of(context);
     final clavier = mq.viewInsets.bottom;
     final bas = clavier > 0 ? 0.0 : mq.padding.bottom;
@@ -254,7 +254,7 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
         top: mq.padding.top,
         child: GestureDetector(
           onTap: () => Navigator.maybePop(context),
-          child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: widget.opaciteVoile)),
+          child: ColoredBox(color: YannColors.mediaNoir.withValues(alpha: widget.opaciteVoile)),
         ),
       ),
       Positioned(
@@ -295,10 +295,10 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(children: [
-                    Semantics(header: true, child: Text(reponses ? 'Réponses' : 'Commentaires', style: BrainetText.titre17.copyWith(color: c.texte))),
+                    Semantics(header: true, child: Text(reponses ? 'Réponses' : 'Commentaires', style: YannText.titre17.copyWith(color: c.texte))),
                     if (compteVisible) ...[
                       const SizedBox(width: 8),
-                      Text('$total', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                      Text('$total', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
                     ],
                   ]),
                 ),
@@ -314,12 +314,12 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
   }
 
   /// Mode « Réponses » : parent, « Voir les réponses (n) », filet, réponses ou état, « Masquer les réponses ».
-  Widget _reponses(BrainetColors c) {
+  Widget _reponses(YannColors c) {
     final p = widget.parent!;
     Widget lien(String t, VoidCallback onTap) => _Lien(
           t,
           onTap,
-          SizedBox(height: 44, child: Padding(padding: const EdgeInsets.only(left: 60), child: Align(alignment: Alignment.centerLeft, child: Text(t, style: BrainetText.semi12.copyWith(color: c.texte))))),
+          SizedBox(height: 44, child: Padding(padding: const EdgeInsets.only(left: 60), child: Align(alignment: Alignment.centerLeft, child: Text(t, style: YannText.semi12.copyWith(color: c.texte))))),
         );
     return ListView(padding: EdgeInsets.zero, children: [
       LigneCommentaire(p, onJaime: null, onRepondre: () => setState(() => repondreA = p.pseudo)),
@@ -335,7 +335,7 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
                   child: Column(children: [
                     const SizedBox.square(dimension: 44, child: Center(child: Pictogramme(picChargementVideo))),
                     const SizedBox(height: 14),
-                    Text('Chargement des réponses…', textAlign: TextAlign.center, style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                    Text('Chargement des réponses…', textAlign: TextAlign.center, style: YannText.regular13.copyWith(color: c.texteSecondaire)),
                     for (var i = 0; i < 2; i++) ...[
                       const SizedBox(height: 14),
                       Padding(
@@ -348,7 +348,7 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
               ),
             ],
           EtatCommentaires.vide => [
-              EtatContenu(icone: BrainetIcons.bulle, titre: 'Aucune réponse', texte: 'Répondez à ${_prenom(p)} pour poursuivre l’échange.'),
+              EtatContenu(icone: YannIcons.bulle, titre: 'Aucune réponse', texte: 'Répondez à ${_prenom(p)} pour poursuivre l’échange.'),
             ],
           EtatCommentaires.erreur => [
               Padding(
@@ -374,23 +374,23 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
     return m.isEmpty ? '@${p.pseudo}' : '${m[0].toUpperCase()}${m.substring(1)}';
   }
 
-  Widget _liste(BrainetColors c) => switch (etat) {
+  Widget _liste(YannColors c) => switch (etat) {
         EtatCommentaires.chargement => const Center(child: SizedBox.square(dimension: 23, child: Pictogramme(picChargementVideo))),
         EtatCommentaires.vide => Align(
             alignment: Alignment.topCenter,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 92 + 24, 24, 24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                BrainetIcon(BrainetIcons.bulle, taille: 36, epaisseur: 1.6 * 36 / 24, couleur: c.texte),
+                YannIcon(YannIcons.bulle, taille: 36, epaisseur: 1.6 * 36 / 24, couleur: c.texte),
                 const SizedBox(height: 16),
-                Text('Lancez la conversation.', textAlign: TextAlign.center, style: BrainetText.titre20.copyWith(color: c.texte)),
+                Text('Lancez la conversation.', textAlign: TextAlign.center, style: YannText.titre20.copyWith(color: c.texte)),
                 const SizedBox(height: 16),
-                Text('Soyez la première personne à commenter.', textAlign: TextAlign.center, style: BrainetText.menu14.copyWith(color: c.texteSecondaire)),
+                Text('Soyez la première personne à commenter.', textAlign: TextAlign.center, style: YannText.menu14.copyWith(color: c.texteSecondaire)),
               ]),
             ),
           ),
         EtatCommentaires.erreur => EtatContenu(
-            icone: BrainetIcons.alerte,
+            icone: YannIcons.alerte,
             titre: 'Commentaires indisponibles',
             texte: 'Vérifiez votre connexion puis réessayez.',
             action: 'Réessayer',
@@ -412,7 +412,7 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
           ),
       };
 
-  Widget _redaction(BrainetColors c, double bas) {
+  Widget _redaction(YannColors c, double bas) {
     final actif = saisie.text.trim().isNotEmpty && !envoiEnCours;
     return Container(
       padding: EdgeInsets.fromLTRB(12, 10, 12, 10 + bas),
@@ -423,11 +423,11 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
           SizedBox(
             height: 30,
             child: Row(children: [
-              Expanded(child: Text('Réponse à @$repondreA', maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.petit12.copyWith(color: c.texte))),
+              Expanded(child: Text('Réponse à @$repondreA', maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.petit12.copyWith(color: c.texte))),
               _Lien('Annuler la réponse', () {
                 focus.unfocus();
                 setState(() => repondreA = null);
-              }, Text('Annuler', style: BrainetText.semi12.copyWith(color: c.texte))),
+              }, Text('Annuler', style: YannText.semi12.copyWith(color: c.texte))),
             ]),
           ),
           const SizedBox(height: 6),
@@ -435,7 +435,7 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
         SizedBox(
           height: 52,
           child: Row(children: [
-            AvatarBrainet(taille: 28, image: widget.avatar, initiales: widget.initiales, styleInitiales: BrainetText.initiales10),
+            AvatarYann(taille: 28, image: widget.avatar, initiales: widget.initiales, styleInitiales: YannText.initiales10),
             const SizedBox(width: 8),
             Expanded(
               child: Container(
@@ -446,18 +446,18 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
                 // Hors saisie, un texte long se termine par « … » comme dans le Figma.
                 child: Stack(alignment: Alignment.centerLeft, children: [
                   if (!focus.hasFocus && saisie.text.isNotEmpty)
-                    ExcludeSemantics(child: Text(saisie.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.regular15.copyWith(color: c.texteSecondaire))),
+                    ExcludeSemantics(child: Text(saisie.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.regular15.copyWith(color: c.texteSecondaire))),
                   TextField(
                   focusNode: focus,
                   controller: saisie,
                   maxLines: 1,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => envoyer(),
-                  style: BrainetText.regular15.copyWith(color: !focus.hasFocus && saisie.text.isNotEmpty ? Colors.transparent : c.texteSecondaire),
+                  style: YannText.regular15.copyWith(color: !focus.hasFocus && saisie.text.isNotEmpty ? Colors.transparent : c.texteSecondaire),
                   cursorColor: c.texte,
                   decoration: InputDecoration.collapsed(
                     hintText: 'Ajouter un commentaire…',
-                    hintStyle: BrainetText.regular15.copyWith(color: c.texteSecondaire),
+                    hintStyle: YannText.regular15.copyWith(color: c.texteSecondaire),
                   ).copyWith(isDense: true, filled: false),
                 ),
                 ]),
@@ -478,8 +478,8 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
           SizedBox(
             height: 17,
             child: Row(children: [
-              Expanded(child: Text('Échec d’envoi. Texte conservé.', style: BrainetText.onglet11.copyWith(color: c.texteSecondaire))),
-              _Lien('Réessayer l’envoi', envoyer, Text('Réessayer', style: BrainetText.semi12.copyWith(color: c.texte))),
+              Expanded(child: Text('Échec d’envoi. Texte conservé.', style: YannText.onglet11.copyWith(color: c.texteSecondaire))),
+              _Lien('Réessayer l’envoi', envoyer, Text('Réessayer', style: YannText.semi12.copyWith(color: c.texte))),
             ]),
           ),
         ],
@@ -497,25 +497,25 @@ class LigneCommentaire extends StatelessWidget {
   final VoidCallback? onJaime, onRepondre;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final meta = k.envoi ? 'Envoi en cours…' : [if (k.moment.isNotEmpty) k.moment, '${k.jaime} J’aime'].join(' · ');
     return Padding(
       padding: EdgeInsets.fromLTRB(reponse ? 50 : 16, 12, 12, 8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         reponse
-            ? AvatarBrainet(taille: 28, image: k.avatar, initiales: k.initiales, styleInitiales: BrainetText.initiales10)
-            : AvatarBrainet(taille: 34, image: k.avatar, initiales: k.initiales, styleInitiales: BrainetText.medium13),
+            ? AvatarYann(taille: 28, image: k.avatar, initiales: k.initiales, styleInitiales: YannText.initiales10)
+            : AvatarYann(taille: 34, image: k.avatar, initiales: k.initiales, styleInitiales: YannText.medium13),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('@${k.pseudo}', style: BrainetText.semi12.copyWith(color: c.texte)),
+            Text('@${k.pseudo}', style: YannText.semi12.copyWith(color: c.texte)),
             const SizedBox(height: 4),
-            Text(k.texte, style: BrainetText.regular13.copyWith(color: c.texte)),
+            Text(k.texte, style: YannText.regular13.copyWith(color: c.texte)),
             const SizedBox(height: 4),
-            Text(meta, style: BrainetText.onglet11.copyWith(color: c.texteSecondaire)),
+            Text(meta, style: YannText.onglet11.copyWith(color: c.texteSecondaire)),
             if (!k.envoi) ...[
               const SizedBox(height: 4),
-              _Lien('Répondre à @${k.pseudo}', onRepondre, Text('Répondre', style: BrainetText.onglet11Actif.copyWith(color: c.texteSecondaire))),
+              _Lien('Répondre à @${k.pseudo}', onRepondre, Text('Répondre', style: YannText.onglet11Actif.copyWith(color: c.texteSecondaire))),
             ],
           ]),
         ),
@@ -551,16 +551,16 @@ class _Alerte extends StatelessWidget {
   final String texte;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       liveRegion: true,
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          BrainetIcon(BrainetIcons.alerte, taille: 18, epaisseur: 1.5, couleur: c.texteSecondaire),
+          YannIcon(YannIcons.alerte, taille: 18, epaisseur: 1.5, couleur: c.texteSecondaire),
           const SizedBox(width: 12),
-          Expanded(child: Text(texte, style: BrainetText.regular13.copyWith(color: c.texteSecondaire))),
+          Expanded(child: Text(texte, style: YannText.regular13.copyWith(color: c.texteSecondaire))),
         ]),
       ),
     );

@@ -523,7 +523,7 @@ export function ProfilePage() {
 
 const DOCS: Record<string, { title: string; body: string[] }> = {
   'politique-administrative': { title: 'Politique administrative', body: [
-    'L’accès à la console Brainet est personnel. Il ne se partage pas, ne se prête pas et ne s’utilise que pour les missions confiées par votre rôle.',
+    'L’accès à la console Yann est personnel. Il ne se partage pas, ne se prête pas et ne s’utilise que pour les missions confiées par votre rôle.',
     'Chaque action sensible est motivée, peut demander de confirmer votre identité et est inscrite au journal d’audit, consultable par les super administrateurs.',
     'Toute suspicion de compromission d’un accès doit être signalée immédiatement ; les sessions concernées sont alors fermées.',
   ] },

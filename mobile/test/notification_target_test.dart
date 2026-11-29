@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/invitations.dart';
-import 'package:brainet_app/features/notification_target.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/invitations.dart';
+import 'package:yann_app/features/notification_target.dart';
 import 'widget_test.dart' show MemoryTokens;
 
 void main() {
@@ -15,7 +15,7 @@ void main() {
     tester,
   ) async {
     final session = Session(
-      BrainetApi(client: MockClient((_) async => http.Response('[]', 200))),
+      YannApi(client: MockClient((_) async => http.Response('[]', 200))),
       tokenStore: MemoryTokens(),
     )..user = {'id': 'alice'};
     await tester.pumpWidget(
@@ -47,7 +47,7 @@ void main() {
     (tester) async {
       final paths = <String>[];
       final session = Session(
-        BrainetApi(
+        YannApi(
           client: MockClient((req) async {
             paths.add(req.url.path);
             return http.Response('[]', 200);

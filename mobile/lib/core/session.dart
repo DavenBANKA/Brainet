@@ -31,7 +31,7 @@ class SecureTokenStore implements TokenStore {
 class Session extends ChangeNotifier {
   Future<void> _draftWrites = Future.value();
   bool _signingOut = false;
-  final BrainetApi api;
+  final YannApi api;
   final TokenStore tokenStore;
   final DeviceNotifications notifications;
   Map<String, dynamic>? user;

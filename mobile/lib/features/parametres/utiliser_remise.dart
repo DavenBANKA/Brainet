@@ -17,7 +17,7 @@ class UtiliserRemiseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     PageParametre page(List<Widget> corps) => PageParametre(titre: 'Utiliser une remise', corps: corps);
     final cumul = texteParametre(context, _cumul);
     const remise = LigneParametre('Remise de 10 %', precision: 'Filleul validé\n[ID_REMISE] · Expire : [DATE_EXPIRATION]', recherche: true);
@@ -32,8 +32,8 @@ class UtiliserRemiseScreen extends StatelessWidget {
         return PageParametre(titre: 'Utiliser une remise', hautCorps: 8, hauteurCorps: 251, pied: piedBadge(context, 'Continuer'), corps: const [
           InfoParametre(_cumul),
           SectionParametres('Remises disponibles'),
-          LigneParametre('10 % sur le badge Brainet', precision: 'Filleul validé · Expire le [DATE_EXPIRATION] · [ID_REMISE]', lignesPrecision: 2, fin: BrainetIcons.cercle),
-          LigneParametre('Continuer sans remise', fin: BrainetIcons.cercleCoche),
+          LigneParametre('10 % sur le badge Yann', precision: 'Filleul validé · Expire le [DATE_EXPIRATION] · [ID_REMISE]', lignesPrecision: 2, fin: YannIcons.cercle),
+          LigneParametre('Continuer sans remise', fin: YannIcons.cercleCoche),
         ]);
       case VueUtiliserRemise.aucune:
         return page([
@@ -82,9 +82,9 @@ class UtiliserRemiseScreen extends StatelessWidget {
             height: 52,
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
             child: Row(children: [
-              Expanded(child: Text('Total sans remise', style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte))),
+              Expanded(child: Text('Total sans remise', style: YannText.regular14.copyWith(height: 20 / 14, color: c.texte))),
               const SizedBox(width: 12),
-              BrainetIcon(BrainetIcons.chevronDroite, taille: 24, couleur: c.texteSecondaire),
+              YannIcon(YannIcons.chevronDroite, taille: 24, couleur: c.texteSecondaire),
             ]),
           ),
           texteParametre(context, '[MONTANT_OFFICIEL]', secondaire: false),

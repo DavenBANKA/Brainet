@@ -27,5 +27,5 @@ Périmètre de Mike, repris sur la branche `console-control`. Le thème, la pale
 - L’en-tête affiche « Consol Control ».
 - Le trait sous l’en-tête et le trait à droite de la barre sont retirés.
 - Le logo blanc est atténué pour ne plus dominer le fond noir.
-- Le favicon est une version noire du même signe, en 512 px, dans `public/brand/brainet-mark-black.png`.
+- Le favicon est une version noire du même signe, en 512 px, dans `public/brand/yann-mark-black.png`.
 - Déconnexion ouvre une confirmation. Annuler laisse la session ouverte. Se déconnecter efface le jeton et renvoie à la connexion.

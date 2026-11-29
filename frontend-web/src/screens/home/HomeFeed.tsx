@@ -20,7 +20,7 @@ import { Menu } from '../../ui/Menu'
 import { toast, useHidden } from '../../lib/store'
 import { toPost, useMyPosts } from '../../lib/publish'
 import { useApi, invalidate } from '../../lib/useApi'
-import { deletePost, fetchFeed, reportContent, type FeedPost } from '../../lib/brainet'
+import { deletePost, fetchFeed, reportContent, type FeedPost } from '../../lib/yann'
 
 type FeedPanel = { title: string; text: string; actions?: { label: string; w: number; to?: string }[] }
 
@@ -142,7 +142,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
       <FeedHeader logoMenuOpen={overlay === 'logo-menu'} onLogoMenu={() => setOverlay((o) => (o === 'logo-menu' ? 'none' : 'logo-menu'))} />
       {overlay === 'logo-menu' ? (
         <Menu
-          label="Menu Brainet"
+          label="Menu Yann"
           className="bn-logo-menu"
           onClose={close}
           entries={[

@@ -1,4 +1,4 @@
-# Specs Figma — Brainet Admin (extraites le 2026-11-20)
+# Specs Figma — Yann Admin (extraites le 2026-11-20)
 
 Fichier qUE606Pz6GmpT4tIqMncUD. Format de référence 1366×1024. Police Inter (Regular 400 / Medium 500).
 
@@ -10,7 +10,7 @@ Fichier qUE606Pz6GmpT4tIqMncUD. Format de référence 1366×1024. Police Inter (
 - Icônes : Lucide, trait 1.5 absolu (20 px et 32 px), blanc
 
 ## Accès (A001–A012) — colonne 440 px, x=572 (centre de l'écran + 109 px), centrée verticalement (+16 px)
-- En-tête : symbole 36×36 à (48,40) ; texte à (96,38) « Brainet Admin » 16 Medium blanc / « Administration · Accès sécurisé » 12 Regular .66, interligne 150 %
+- En-tête : symbole 36×36 à (48,40) ; texte à (96,38) « Yann Admin » 16 Medium blanc / « Administration · Accès sécurisé » 12 Regular .66, interligne 150 %
 - Pile verticale gap 24 : [icône 32 optionnelle] titre 32 Medium 120 % ; texte 16 Regular .66 150 % ; [message 14 Regular, couleur selon état] ; formulaire gap 20 ; case ; actions gap 4
 - Champ : label 14 Regular .66 ; gap 8 ; zone 56 h, contour 1px .18, rayon 12, padding 0 16 ; valeur 16 Regular (placeholder .42 ; saisie blanc) ; focus contour 2px blanc ; erreur contour #ff9b9b (2px si actif) + texte 13 Regular #ff9b9b sous la zone (gap 8)
 - Mot de passe : zone padding 0 4 0 16, bouton circulaire 48 fond .06 rayon 100, icône eye 20 .66 ; « Verr Maj est activé. » 13 Regular .66 sous la zone

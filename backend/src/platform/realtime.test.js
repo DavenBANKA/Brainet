@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { ouvrirFlux, publish } from './realtime.js';
+process.env.SUPABASE_URL ||= 'http://localhost:54321';
+process.env.SUPABASE_KEY ||= 'cle-de-test';
+const { ouvrirFlux, publish } = await import('./realtime.js');
 
 function connexion() {
   const req = new EventEmitter();

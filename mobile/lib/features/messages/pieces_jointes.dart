@@ -36,13 +36,13 @@ class EcranPieceJointe extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (immersif && Theme.of(context).brightness == Brightness.light) {
-      return Theme(data: brainetTheme(Brightness.dark), child: Builder(builder: _corps));
+      return Theme(data: yannTheme(Brightness.dark), child: Builder(builder: _corps));
     }
     return _corps(context);
   }
 
   Widget _corps(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     final haut = MediaQuery.paddingOf(context).top;
     final page = ColoredBox(
       color: c.fond,
@@ -52,7 +52,7 @@ class EcranPieceJointe extends StatelessWidget {
           titre,
           sousTitre: sousTitre,
           onRetour: onRetour,
-          action: commande != null ? Padding(padding: const EdgeInsets.only(right: 8), child: commande) : fermer ? Padding(padding: const EdgeInsets.only(right: 8), child: BoutonIcone(BrainetIcons.fermer, libelle: 'Fermer', onTap: onFermer)) : null,
+          action: commande != null ? Padding(padding: const EdgeInsets.only(right: 8), child: commande) : fermer ? Padding(padding: const EdgeInsets.only(right: 8), child: BoutonIcone(YannIcons.fermer, libelle: 'Fermer', onTap: onFermer)) : null,
         ),
         Expanded(
           child: ListView(
@@ -69,7 +69,7 @@ class EcranPieceJointe extends StatelessWidget {
     if (dialogue == null) return page;
     return Stack(children: [
       page,
-      Positioned(top: haut + 64, left: 0, right: 0, bottom: 0, child: const ColoredBox(color: BrainetColors.voile)),
+      Positioned(top: haut + 64, left: 0, right: 0, bottom: 0, child: const ColoredBox(color: YannColors.voile)),
       Positioned(left: 0, right: 0, bottom: 0, child: dialogue!),
     ]);
   }
@@ -116,19 +116,19 @@ class ApercuDocument extends StatelessWidget {
   final String nom, details;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: c.surfaceTertiaire, borderRadius: BorderRadius.circular(12)),
       foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: c.bordure)),
       child: Row(children: [
-        BrainetIcon(BrainetIcons.fichier, taille: 28, couleur: c.texte),
+        YannIcon(YannIcons.fichier, taille: 28, couleur: c.texte),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(nom, style: BrainetText.nomConversation.copyWith(color: c.texte)),
+            Text(nom, style: YannText.nomConversation.copyWith(color: c.texte)),
             const SizedBox(height: 4),
-            Text(details, style: BrainetText.apercu12.copyWith(color: c.texteSecondaire)),
+            Text(details, style: YannText.apercu12.copyWith(color: c.texteSecondaire)),
           ]),
         ),
       ]),
@@ -146,8 +146,8 @@ class InfoTexte extends StatelessWidget {
   final bool petit;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
-    var st = (petit ? BrainetText.apercu12 : BrainetText.regular13h189).copyWith(color: fort || semi ? c.texte : c.texteSecondaire);
+    final c = YannColors.of(context);
+    var st = (petit ? YannText.apercu12 : YannText.regular13h189).copyWith(color: fort || semi ? c.texte : c.texteSecondaire);
     if (semi) st = st.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]);
     return Text(texte, style: st);
   }
@@ -163,7 +163,7 @@ class Progression extends StatelessWidget {
   final int? pourcentage;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Semantics(
       label: libelle,
       value: '${pourcentage ?? (valeur * 100).round()} %',
@@ -179,7 +179,7 @@ class Progression extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Text('${pourcentage ?? (valeur * 100).round()} %', style: BrainetText.apercu12.copyWith(color: c.texteSecondaire)),
+        Text('${pourcentage ?? (valeur * 100).round()} %', style: YannText.apercu12.copyWith(color: c.texteSecondaire)),
       ]),
     );
   }
@@ -193,13 +193,13 @@ class ApercuPosition extends StatelessWidget {
   final double hauteur;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ClipRRect(borderRadius: BorderRadius.circular(12), child: Image(image: carte, height: hauteur, fit: BoxFit.cover, semanticLabel: 'Carte indicative')),
       const SizedBox(height: 12),
       InfoTexte(lieu, semi: true),
       const SizedBox(height: 12),
-      Text(mention, style: BrainetText.regular11h16.copyWith(color: c.texteSecondaire)),
+      Text(mention, style: YannText.regular11h16.copyWith(color: c.texteSecondaire)),
     ]);
   }
 }
@@ -213,7 +213,7 @@ class Visionneuse extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         height: hauteur,
-        color: BrainetColors.mediaNoir,
+        color: YannColors.mediaNoir,
         alignment: Alignment.center,
         child: plein
             ? Image(image: image, height: hauteur, width: double.infinity, fit: BoxFit.cover, semanticLabel: 'Image reçue')
@@ -230,9 +230,9 @@ class CommandesMedia extends StatelessWidget {
   final VoidCallback? onTelecharger, onPartager;
   @override
   Widget build(BuildContext context) => Row(children: [
-        BoutonIcone(BrainetIcons.telecharger, libelle: 'Télécharger', onTap: onTelecharger),
+        BoutonIcone(YannIcons.telecharger, libelle: 'Télécharger', onTap: onTelecharger),
         const SizedBox(width: 16),
-        BoutonIcone(BrainetIcons.partage, libelle: 'Partager', onTap: onPartager),
+        BoutonIcone(YannIcons.partage, libelle: 'Partager', onTap: onPartager),
       ]);
 }
 
@@ -247,9 +247,9 @@ class CommandesVideo extends StatelessWidget {
         Progression(libelle: temps, valeur: valeur, pourcentage: pourcentage),
         const SizedBox(height: 8),
         const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          BoutonIcone(BrainetIcons.lecture, libelle: 'Lire'),
-          BoutonIcone(BrainetIcons.volume, libelle: 'Son'),
-          BoutonIcone(BrainetIcons.agrandir, libelle: 'Plein écran'),
+          BoutonIcone(YannIcons.lecture, libelle: 'Lire'),
+          BoutonIcone(YannIcons.volume, libelle: 'Son'),
+          BoutonIcone(YannIcons.agrandir, libelle: 'Plein écran'),
         ]),
       ]);
 }

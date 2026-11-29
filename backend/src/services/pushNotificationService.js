@@ -83,12 +83,12 @@ export async function notifyStudentPush({ recipientId, title, body, data = {} })
 
   const messaging = getMessaging();
   const link =
-    process.env.PUBLIC_APP_URL || process.env.REACT_APP_PUBLIC_URL || 'https://www.lebrainet.com';
+    process.env.PUBLIC_APP_URL || process.env.REACT_APP_PUBLIC_URL || 'https://yann.horyzonshq.tech';
 
   try {
     const res = await messaging.sendEachForMulticast({
       tokens,
-      notification: { title: title || 'Brainet', body: body || '' },
+      notification: { title: title || 'Yann', body: body || '' },
       data: dataStrings,
       webpush: {
         fcmOptions: {

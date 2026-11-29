@@ -36,8 +36,8 @@ class ConfidentialiteScreen extends StatelessWidget {
       case VueConfidentialite.principale:
         return PageParametre(titre: 'Confidentialité', hautCorps: 8, page: '1 / 2', corps: [
           const SectionParametres('Visibilité du compte'),
-          LigneParametre('Public', precision: 'Vos contenus publics sont visibles sur Brainet.', fin: prive ? BrainetIcons.cercle : BrainetIcons.cercleCoche),
-          LigneParametre('Privé', precision: 'Seuls les abonnés approuvés voient vos contenus privés.', lignesPrecision: 2, fin: prive ? BrainetIcons.cercleCoche : BrainetIcons.cercle),
+          LigneParametre('Public', precision: 'Vos contenus publics sont visibles sur Yann.', fin: prive ? YannIcons.cercle : YannIcons.cercleCoche),
+          LigneParametre('Privé', precision: 'Seuls les abonnés approuvés voient vos contenus privés.', lignesPrecision: 2, fin: prive ? YannIcons.cercleCoche : YannIcons.cercle),
           const SectionParametres('Qui peut…'),
           for (final l in ['Me suivre', 'M’envoyer un message', 'Commenter mes publications', 'Répondre à mes Moments', 'Me mentionner', 'M’identifier', 'M’inviter comme collaborateur'])
             LigneParametre(l, precision: audience),

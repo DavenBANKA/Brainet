@@ -18,7 +18,7 @@ class EvenementTempsReel {
 
 class TempsReel {
   TempsReel(this.api);
-  final BrainetApi api;
+  final YannApi api;
   final _flux = StreamController<EvenementTempsReel>.broadcast();
   http.Client? _client;
   StreamSubscription<String>? _lecture;

@@ -1,4 +1,4 @@
-# Brainet Admin — control.horyzonshq.tech (Caddy : HTTPS automatique Let's Encrypt)
+# Yann Admin — control.horyzonshq.tech (Caddy : HTTPS automatique Let's Encrypt)
 control.horyzonshq.tech {
   root * /srv
   encode zstd gzip

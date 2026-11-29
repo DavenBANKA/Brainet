@@ -51,8 +51,8 @@ async function maybeAlert() {
     mailer ||= await import('./mailer.js');
     await mailer.sendMail({
       to,
-      subject: `Brainet — alerte sécurité : ${failures.length} connexions échouées en 10 min`,
-      text: `${failures.length} tentatives de connexion ont échoué ces 10 dernières minutes sur l'API Brainet.\n\nCela peut indiquer une attaque par essais de mots de passe. Les limites de tentatives et Cloudflare bloquent déjà les abus ; consultez la table security_events et le tableau de bord Cloudflare (Security → Events) pour voir les adresses en cause.`,
+      subject: `Yann — alerte sécurité : ${failures.length} connexions échouées en 10 min`,
+      text: `${failures.length} tentatives de connexion ont échoué ces 10 dernières minutes sur l'API Yann.\n\nCela peut indiquer une attaque par essais de mots de passe. Les limites de tentatives et Cloudflare bloquent déjà les abus ; consultez la table security_events et le tableau de bord Cloudflare (Security → Events) pour voir les adresses en cause.`,
       tag: 'security-alert',
     });
   } catch (err) {

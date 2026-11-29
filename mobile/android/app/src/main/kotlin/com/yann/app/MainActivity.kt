@@ -1,4 +1,4 @@
-package com.brainet.brainet_app
+package com.yann.app
 
 import io.flutter.embedding.android.FlutterActivity
 import android.os.Build

@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'tokens.dart';
 
 /// Thème Material construit uniquement à partir des jetons du Figma (tokens.dart).
-ThemeData brainetTheme(Brightness brightness) {
-  final c = brightness == Brightness.dark ? BrainetColors.sombre : BrainetColors.clair;
+ThemeData yannTheme(Brightness brightness) {
+  final c = brightness == Brightness.dark ? YannColors.sombre : YannColors.clair;
   OutlineInputBorder border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(BrainetSize.rayonChamp),
+        borderRadius: BorderRadius.circular(YannSize.rayonChamp),
         borderSide: BorderSide(color: color),
       );
   return ThemeData(
@@ -35,13 +35,13 @@ ThemeData brainetTheme(Brightness brightness) {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
-      titleTextStyle: BrainetText.semi15.copyWith(fontSize: 16, color: c.texte),
+      titleTextStyle: YannText.semi15.copyWith(fontSize: 16, color: c.texte),
     ),
     dividerTheme: DividerThemeData(color: c.bordure, thickness: 1, space: 1),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: c.surface,
-      hintStyle: BrainetText.regular15.copyWith(color: c.texteSecondaire),
+      hintStyle: YannText.regular15.copyWith(color: c.texteSecondaire),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: border(c.bordure),
       enabledBorder: border(c.bordure),
@@ -53,18 +53,18 @@ ThemeData brainetTheme(Brightness brightness) {
       style: FilledButton.styleFrom(
         backgroundColor: c.actionFond,
         foregroundColor: c.actionTexte,
-        minimumSize: const Size(double.infinity, BrainetSize.bouton),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(BrainetSize.rayonChamp)),
-        textStyle: BrainetText.semi15,
+        minimumSize: const Size(double.infinity, YannSize.bouton),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(YannSize.rayonChamp)),
+        textStyle: YannText.semi15,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: c.texte,
-        minimumSize: const Size(double.infinity, BrainetSize.bouton),
+        minimumSize: const Size(double.infinity, YannSize.bouton),
         side: BorderSide(color: c.bordure),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(BrainetSize.rayonChamp)),
-        textStyle: BrainetText.semi15,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(YannSize.rayonChamp)),
+        textStyle: YannText.semi15,
       ),
     ),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: c.texte)),

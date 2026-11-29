@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Dialog } from '../../ui/Dialog'
 
-/** « Brainet Reels / Édition légende » 620 × 454 (W-035B). */
+/** « Yann Reels / Édition légende » 620 × 454 (W-035B). */
 export function ReelEditDialog({ onClose, initial, failed = false, onSave }: { onClose: () => void; initial: string; failed?: boolean; onSave?: (text: string) => void }) {
   const [text, setText] = useState(initial)
   return (
@@ -35,7 +35,7 @@ export function ReelEditDialog({ onClose, initial, failed = false, onSave }: { o
   )
 }
 
-/** « Brainet Reels / Suppression » 620 × 334 (W-035B). */
+/** « Yann Reels / Suppression » 620 × 334 (W-035B). */
 export function ReelDeleteDialog({ onClose, onDelete, failed = false }: { onClose: () => void; onDelete: () => void; failed?: boolean }) {
   return (
     <Dialog label="Supprimer ce Reel ?" width={620} onClose={onClose} className="bn-reel-dialog bn-reel-dialog--delete">

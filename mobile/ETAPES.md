@@ -11,7 +11,7 @@
 
 1. Se placer sur la bonne branche : `git checkout Daven-mobile && git pull`.
 2. Lire `SUIVI.md` : quelle page est en cours, quel écran, ce qui reste.
-3. Regarder la dernière CI : `gh run list -R DavenBANKA/Brainet --branch Daven-mobile --limit 1`.
+3. Regarder la dernière CI : `gh run list -R DavenBANKA/Yann --branch Daven-mobile --limit 1`.
    - Si elle est **rouge** : la réparer **avant** toute nouvelle chose (`gh run view <id> --log-failed`).
 4. Récupérer les données Figma si ce n'est pas déjà fait :
    `git fetch origin figma-exports && git worktree add /tmp/fx origin/figma-exports`.
@@ -35,7 +35,7 @@ Ne commence **jamais** une page tant que la précédente n'est pas cochée « te
 - [ ] Lire les `noeuds/<id>.txt` de la page et repérer ce qui revient (barre du bas, en-tête, carte de publication, bouton, champ…).
 - [ ] Vérifier s'il existe déjà dans `lib/features/auth/auth_ui.dart` ou `lib/ui/`.
 - [ ] Créer les composants manquants **une seule fois** (dans `lib/ui/` s'ils servent à plusieurs pages).
-- [ ] Ajouter les icônes manquantes (`tool/figma/generer_icones.py`) et les styles de texte manquants (`BrainetText`).
+- [ ] Ajouter les icônes manquantes (`tool/figma/generer_icones.py`) et les styles de texte manquants (`YannText`).
 
 ### Étape B3 — Un écran à la fois (répéter pour chaque section)
 - [ ] Lire le `.txt` de **chaque état** de l'écran : positions, tailles, couleurs, textes.
@@ -75,9 +75,9 @@ Ne commence **jamais** une page tant que la précédente n'est pas cochée « te
 |---|---|
 | La CI échoue sur `analyze` | Lire l'erreur exacte (`--log-failed`), corriger l'import / le type indiqué |
 | Un test échoue « RenderFlex overflowed » | Un `Row` déborde : mettre le texte en `Flexible` / `Expanded` |
-| Tout l'écran est décalé de quelques px vers le bas | Un style de texte sans interligne : utiliser `BrainetText` (interligne 1,21 par défaut) |
-| Le texte paraît trop gras | Ne jamais mettre `fontWeight` > 400 : la graisse passe par `FontVariation` (`BrainetText._s`) |
-| Un champ a un fond / bord en trop | `InputDecoration` explicite sans fond ni bord (voir `ChampBrainet`) |
+| Tout l'écran est décalé de quelques px vers le bas | Un style de texte sans interligne : utiliser `YannText` (interligne 1,21 par défaut) |
+| Le texte paraît trop gras | Ne jamais mettre `fontWeight` > 400 : la graisse passe par `FontVariation` (`YannText._s`) |
+| Un champ a un fond / bord en trop | `InputDecoration` explicite sans fond ni bord (voir `ChampYann`) |
 | Une icône n'existe pas | Même nom que le cadre Figma dans Lucide → `generer_icones.py` |
 | Je ne sais pas quelle route API appeler | Chercher l'action dans le site web, puis la route dans le backend |
 | Le Figma montre une note de maquette | Garder la place, mettre un vrai texte utile, le signaler dans le commit |

@@ -18,13 +18,13 @@ class ConsentementParametre extends StatelessWidget {
   final bool coche;
   @override
   Widget build(BuildContext context) {
-    final c = BrainetColors.of(context);
+    final c = YannColors.of(context);
     return SizedBox(
       height: 40,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(width: 24, height: 24, decoration: BoxDecoration(color: coche ? c.actionFond : c.surface, border: Border.all(color: c.bordure))),
         const SizedBox(width: 8),
-        Expanded(child: Text(coche ? '✓ $texte' : texte, style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte))),
+        Expanded(child: Text(coche ? '✓ $texte' : texte, style: YannText.regular14.copyWith(height: 20 / 14, color: c.texte))),
       ]),
     );
   }
@@ -58,12 +58,12 @@ class SuppressionCompteScreen extends StatelessWidget {
       case VueSuppression.principale:
         return PageParametre(titre: 'Supprimer le compte', hautCorps: 8, page: '1 / 2', hauteurCorps: 591, pied: piedBadge(context, 'Continuer vers la suppression', actif: false), corps: [
           const SectionParametres('Avant de supprimer votre compte'),
-          const LigneParametre('Votre profil sera inaccessible', icone: BrainetIcons.utilisateurRetire),
-          const LigneParametre('Vos publications, Reels, Moments et Combinés', icone: BrainetIcons.calques, precision: 'Retirés selon la politique officielle.', lignesPrecision: 2),
-          const LigneParametre('Groupes et communautés', icone: BrainetIcons.personnes, precision: 'Vous perdrez l’accès lié à votre compte.'),
-          const LigneParametre('Badge et renouvellement', icone: BrainetIcons.badgeCoche, precision: 'Selon les conditions officielles du badge.'),
-          const LigneParametre('Remises inutilisées', icone: BrainetIcons.ticketPourcent, precision: 'Vos remises inutilisées seront perdues.'),
-          const LigneParametre('Conservation des données', icone: BrainetIcons.bouclierSimple, precision: 'Selon la politique de confidentialité officielle.'),
+          const LigneParametre('Votre profil sera inaccessible', icone: YannIcons.utilisateurRetire),
+          const LigneParametre('Vos publications, Reels, Moments et Combinés', icone: YannIcons.calques, precision: 'Retirés selon la politique officielle.', lignesPrecision: 2),
+          const LigneParametre('Groupes et communautés', icone: YannIcons.personnes, precision: 'Vous perdrez l’accès lié à votre compte.'),
+          const LigneParametre('Badge et renouvellement', icone: YannIcons.badgeCoche, precision: 'Selon les conditions officielles du badge.'),
+          const LigneParametre('Remises inutilisées', icone: YannIcons.ticketPourcent, precision: 'Vos remises inutilisées seront perdues.'),
+          const LigneParametre('Conservation des données', icone: YannIcons.bouclierSimple, precision: 'Selon la politique de confidentialité officielle.'),
           explicationParametre(context, 'Certains contenus liés à la sécurité, à la conformité et aux échanges avec d’autres membres peuvent être conservés selon les règles officielles.', lignes: 4),
           const InfoParametre(_delai),
         ]);
@@ -73,7 +73,7 @@ class SuppressionCompteScreen extends StatelessWidget {
           LigneParametre('Consulter le statut du badge'),
           LigneParametre('Annuler le renouvellement du badge'),
           LigneParametre('Contacter l’assistance'),
-          LigneParametre(_comprends, lignesLibelle: 2, fin: BrainetIcons.carre),
+          LigneParametre(_comprends, lignesLibelle: 2, fin: YannIcons.carre),
         ]);
       case VueSuppression.nonCochee:
         return page([...consequences(), const ConsentementParametre(_comprends), const BoutonParametre('Continuer', actif: false)]);

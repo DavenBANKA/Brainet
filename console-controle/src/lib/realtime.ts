@@ -6,7 +6,7 @@
 import { useEffect, useRef } from 'react'
 import { authToken } from './api'
 
-const BASE_URL = (import.meta.env.VITE_BRAINET_API_URL || 'http://localhost:3000/api').replace(/\/$/, '')
+const BASE_URL = (import.meta.env.VITE_YANN_API_URL || import.meta.env.VITE_BRAINET_API_URL || 'http://localhost:3000/api').replace(/\/$/, '')
 export type RealtimeEvent = { type: string; data: Record<string, unknown> }
 type Handler = (e: RealtimeEvent) => void
 const handlers = new Set<Handler>()

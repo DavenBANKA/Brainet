@@ -2,10 +2,10 @@
 // suivi d'une personne, historique des recherches récentes.
 import 'dart:convert';
 
-import 'package:brainet_app/core/api.dart';
-import 'package:brainet_app/core/session.dart';
-import 'package:brainet_app/features/explorer/explorer_screen.dart';
-import 'package:brainet_app/ui/theme.dart';
+import 'package:yann_app/core/api.dart';
+import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/explorer/explorer_screen.dart';
+import 'package:yann_app/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -42,8 +42,8 @@ void main() {
       return http.Response(jsonEncode([]), 200);
     });
     await tester.pumpWidget(SessionScope(
-      session: Session(BrainetApi(client: client), tokenStore: MemoryTokens())..user = {'id': 'me'},
-      child: MaterialApp(theme: brainetTheme(Brightness.dark), home: const Scaffold(body: ExplorerScreen())),
+      session: Session(YannApi(client: client), tokenStore: MemoryTokens())..user = {'id': 'me'},
+      child: MaterialApp(theme: yannTheme(Brightness.dark), home: const Scaffold(body: ExplorerScreen())),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Explorer'), findsOneWidget);

@@ -173,7 +173,17 @@ class ConversationScreen extends StatelessWidget {
     this.pied,
     this.bandeau,
     this.dialogue,
+    this.controleur,
+    this.defilement,
+    this.enregistrement = false,
   });
+
+  /// Saisie réelle du composeur (bouton Envoyer dès qu'il y a du texte).
+  final TextEditingController? controleur;
+  final ScrollController? defilement;
+
+  /// Vocal en cours d'enregistrement : le micro devient « Arrêter et envoyer ».
+  final bool enregistrement;
 
   /// Remplace le composeur (panneaux vocaux, consignes).
   final Widget? pied;
@@ -319,13 +329,25 @@ class ConversationScreen extends StatelessWidget {
                 child: Row(children: [
                   BoutonIcone(BrainetIcons.plus, libelle: 'Ajouter une pièce jointe', onTap: () => onAction?.call('piece')),
                   const SizedBox(width: 4),
-                  Expanded(child: ChampMessages(texte: composeur == Composeur.saisie ? saisie : 'Écrire un message…')),
+                  Expanded(
+                    child: controleur == null
+                        ? ChampMessages(texte: composeur == Composeur.saisie ? saisie : 'Écrire un message…')
+                        : ChampMessages(texte: enregistrement ? 'Enregistrement en cours…' : 'Écrire un message…', controleur: controleur, onSubmitted: (_) => onAction?.call('envoyer')),
+                  ),
                   const SizedBox(width: 4),
                   BoutonIcone(BrainetIcons.sourire, libelle: 'Emoji', onTap: () => onAction?.call('emoji')),
                   const SizedBox(width: 4),
-                  composeur == Composeur.saisie
-                      ? BoutonIcone(BrainetIcons.envoyer, libelle: 'Envoyer', onTap: () => onAction?.call('envoyer'))
-                      : BoutonIcone(BrainetIcons.micro, libelle: 'Enregistrer un vocal', onTap: () => onAction?.call('vocal')),
+                  if (controleur != null)
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: controleur!,
+                      builder: (context, v, _) => v.text.trim().isNotEmpty
+                          ? BoutonIcone(BrainetIcons.envoyer, libelle: 'Envoyer', onTap: () => onAction?.call('envoyer'))
+                          : BoutonIcone(enregistrement ? BrainetIcons.envoyer : BrainetIcons.micro, libelle: enregistrement ? 'Arrêter et envoyer le vocal' : 'Enregistrer un vocal', onTap: () => onAction?.call('vocal')),
+                    )
+                  else
+                    composeur == Composeur.saisie
+                        ? BoutonIcone(BrainetIcons.envoyer, libelle: 'Envoyer', onTap: () => onAction?.call('envoyer'))
+                        : BoutonIcone(BrainetIcons.micro, libelle: 'Enregistrer un vocal', onTap: () => onAction?.call('vocal')),
                 ]),
               ),
             ]),
@@ -339,7 +361,7 @@ class ConversationScreen extends StatelessWidget {
         Column(children: [
           SizedBox(height: haut),
           enTete,
-          Expanded(child: ListView(padding: const EdgeInsets.all(16), physics: const ClampingScrollPhysics(), children: contenu)),
+          Expanded(child: ListView(controller: defilement, padding: const EdgeInsets.all(16), physics: const ClampingScrollPhysics(), children: contenu)),
           if (basDePage != null) basDePage,
           if (clavier != null) clavier!,
         ]),

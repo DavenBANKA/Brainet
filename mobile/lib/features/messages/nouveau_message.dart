@@ -61,7 +61,9 @@ class TitreBloc extends StatelessWidget {
 
 /// Champ avec libellé 13/500 au-dessus (76 au total).
 class ChampLibelle extends StatelessWidget {
-  const ChampLibelle({super.key, required this.libelle, required this.texte, this.saisi = false, this.lignes = 1, this.actif = false, this.erreur, this.inactif = false, this.accessoire});
+  const ChampLibelle({super.key, required this.libelle, required this.texte, this.saisi = false, this.lignes = 1, this.actif = false, this.erreur, this.inactif = false, this.accessoire, this.controleur, this.onChanged});
+  final TextEditingController? controleur;
+  final ValueChanged<String>? onChanged;
   final BrainetIconData? accessoire;
   final String libelle, texte;
   final bool saisi, actif, inactif;
@@ -75,7 +77,7 @@ class ChampLibelle extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(libelle, style: BrainetText.medium13.copyWith(color: c.texte)),
       const SizedBox(height: 8),
-      Opacity(opacity: inactif ? 0.55 : 1, child: ChampMessages(texte: texte, saisi: saisi, lignes: lignes, actif: actif, erreur: erreur != null, accessoire: accessoire)),
+      Opacity(opacity: inactif ? 0.55 : 1, child: ChampMessages(texte: texte, saisi: saisi, lignes: lignes, actif: actif, erreur: erreur != null, accessoire: accessoire, controleur: controleur, onChanged: onChanged)),
       if (erreur != null) ...[
         const SizedBox(height: 8),
         Text(erreur!, style: BrainetText.apercu12.copyWith(height: 1.5, color: rougeMessages(context))),
@@ -224,8 +226,12 @@ class NouveauMessage extends StatelessWidget {
     this.onChoisir,
     this.onReessayer,
     this.onSuivant,
+    this.controleur,
+    this.onChanged,
   });
   final VoidCallback? onSuivant;
+  final TextEditingController? controleur;
+  final ValueChanged<String>? onChanged;
   final EtatNouveau etat;
   final List<PersonneVue> recents, suivis, resultats;
   final String? recherche, choisi;
@@ -241,7 +247,7 @@ class NouveauMessage extends StatelessWidget {
     Widget ligne(PersonneVue p) => SelecteurPersonne(p, choisi: p.id == choisi, onTap: () => onChoisir?.call(p));
     final nomChoisi = [...recents, ...suivis].where((p) => p.id == choisi).map((p) => p.nom).firstOrNull;
     final enfants = <Widget>[
-      ChampLibelle(libelle: 'Rechercher une personne', texte: recherche ?? 'Nom ou pseudo', saisi: false),
+      ChampLibelle(libelle: 'Rechercher une personne', texte: recherche ?? 'Nom ou pseudo', saisi: false, controleur: controleur, onChanged: onChanged),
       ...switch (etat) {
         EtatNouveau.contacts => [
             if (nomChoisi != null) EncadreInfo('$nomChoisi sélectionné. Votre conversation existante sera ouverte.'),

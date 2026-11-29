@@ -14,7 +14,7 @@ import 'profil/profil_screen.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'media.dart';
-import 'messages.dart';
+import 'messages/messages_en_direct.dart' show MessagesEnDirect;
 import 'profile.dart';
 import 'settings.dart';
 import 'parametres/parcours_parametres.dart';
@@ -84,7 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           1 => const ExplorerScreen(),
           2 => const ReelsEnDirect(),
-          3 => const SafeArea(bottom: false, child: MessagesScreen()),
+          3 => const MessagesEnDirect(),
           _ => ProfilScreen(
               onCreer: () => _ouvrir(const Scaffold(body: CreationScreen()), rafraichir: true),
               onNotifications: () => _ouvrir(const ActiviteScreen()),

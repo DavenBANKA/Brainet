@@ -58,14 +58,17 @@ class OngletsTexte extends StatelessWidget {
 
 /// « Entrée communauté » : 125, avatar rond 48, infos, bouton 64 × 44.
 class LigneCommunaute extends StatelessWidget {
-  const LigneCommunaute(this.v, {super.key, this.onAction});
+  const LigneCommunaute(this.v, {super.key, this.onAction, this.onTap});
   final CommunauteVue v;
-  final VoidCallback? onAction;
+  final VoidCallback? onAction, onTap;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     final sec = BrainetText.regular11h16.copyWith(color: c.texteSecondaire);
-    return Container(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
       height: 125,
       padding: const EdgeInsets.only(top: 16),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
@@ -98,6 +101,7 @@ class LigneCommunaute extends StatelessWidget {
           ),
         ),
       ]),
+    ),
     );
   }
 }
@@ -118,7 +122,18 @@ class CommunautesScreen extends StatelessWidget {
     this.clavier,
     this.onRetour,
     this.onCreer,
+    this.controleur,
+    this.onChanged,
+    this.onOnglet,
+    this.onOuvrir,
+    this.onAction,
+    this.onReessayer,
   });
+  final TextEditingController? controleur;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<int>? onOnglet;
+  final ValueChanged<CommunauteVue>? onOuvrir, onAction;
+  final VoidCallback? onReessayer;
   final EtatCommunautes etat;
   final List<CommunauteVue> communautes, decouvrir;
   final List<String> onglets;
@@ -131,20 +146,22 @@ class CommunautesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
-    Widget liste(List<CommunauteVue> l) => Column(children: [for (final v in l) LigneCommunaute(v)]);
+    Widget liste(List<CommunauteVue> l) => Column(children: [
+          for (final v in l) LigneCommunaute(v, onTap: onOuvrir == null ? null : () => onOuvrir!(v), onAction: onAction == null ? null : () => onAction!(v)),
+        ]);
     final enfants = <Widget>[
-      ChampMessages(texte: recherche ?? 'Rechercher une communauté', actif: rechercheActive),
-      OngletsTexte(onglets: onglets, actif: onglet),
+      ChampMessages(texte: recherche ?? 'Rechercher une communauté', actif: rechercheActive, controleur: controleur, onChanged: onChanged),
+      OngletsTexte(onglets: onglets, actif: onglet, onChoisir: onOnglet),
       if (bandeau != null) bandeau!,
       ...switch (etat) {
         EtatCommunautes.liste => [liste(communautes)],
         EtatCommunautes.aucunResultat => [const VideCompact(icone: BrainetIcons.recherche, titre: 'Aucun résultat', texte: 'Essayez un autre nom ou centre d’intérêt.')],
         EtatCommunautes.aucune => [
-            const VideCompact(
+            VideCompact(
               icone: BrainetIcons.journal,
               titre: 'Trouvez votre communauté',
               texte: 'Vous n’avez pas encore rejoint de communauté.',
-              action: BoutonInverse('Découvrir les communautés'),
+              action: BoutonInverse('Découvrir les communautés', onTap: onOnglet == null ? null : () => onOnglet!(1)),
             ),
             const TitreBloc('À découvrir'),
             liste(decouvrir),
@@ -152,7 +169,7 @@ class CommunautesScreen extends StatelessWidget {
         EtatCommunautes.chargement => [const ChargementPersonnes(marge: 0)],
         EtatCommunautes.erreur => [
             const EncadreInfo('Les communautés n’ont pas pu être chargées.', erreur: true),
-            const BoutonInverse('Réessayer'),
+            BoutonInverse('Réessayer', onTap: onReessayer),
           ],
       },
     ];

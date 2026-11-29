@@ -4,7 +4,7 @@ import '../core/session.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'invitations.dart';
-import 'messages.dart';
+import 'messages/messages_en_direct.dart' show conversationDepuisApi;
 import 'profile.dart';
 
 /// Resolve against the authenticated API instead of trusting notification data.
@@ -35,12 +35,7 @@ Future<bool> openNotificationTarget(
     if (matches.isEmpty) {
       throw const ApiException('Cette conversation n’est plus disponible.');
     }
-    screen = ChatScreen(
-      conversationId: id,
-      person: Map<String, dynamic>.from(
-        matches.first['otherParticipant'] ?? {},
-      ),
-    );
+    screen = conversationDepuisApi(context, matches.first);
   } else if (id.isNotEmpty && ['student', 'user', 'profile'].contains(kind)) {
     screen = ProfileScreen(userId: id);
   }

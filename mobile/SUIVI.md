@@ -7,7 +7,7 @@
 
 - **Page en cours :** 08B Paramètres réalisée (sections 97 à 125, 580/586) ; 07B réalisée (134/184 comptés, 50 cadres exclus)
 - **Dernière CI verte :** 46172671418 (28/11/2026)
-- **Prochaine action :** 08B : brancher centre d'aide, à propos et documents (liens web) ; 6 écrans de la section 124 à 1,06-1,19 % (rendu des textes denses) ; 07B : Long Combiné, Fin de lecture, Vidéo en cours, Mémo long
+- **Prochaine action :** lecture du Combiné depuis le détail ; page groupe/communauté (Figma 05) ; aide, à propos, documents (liens) ; profil contenus/menu/aperçu des paramètres.
 
 ## Pages
 
@@ -609,3 +609,4 @@ Méthode 08A :
 - 29/11/2026 (suite) — 08B : sections 107 (favoris : publication, Reel et Combiné réutilisent 03A/04), 109 à 125 (filleuls, remises, badge, offre, paiement, résultat, gestion, aide, feedback, assistance, à propos, documents juridiques, déconnexion, suppression du compte) ; 580/586 sous 1 %. Cadre de test : indicateur d'accueil réglable (cadres courts du Figma). Mesures locales (Flutter 3.50.1), CI toujours bloquée par la facturation.
 - 29/11/2026 (nuit) — 08B branchée : ParcoursParametres remplace SettingsScreen (Fil, Profil) ; apparence → Session.setTheme ; déconnexion → Session.signOut. Données encore d'exemple.
 - 29/11/2026 (nuit, suite) — Création de groupe privé (2 étapes) et de communauté (4 étapes) au niveau du web, branchées sur l'API. 08B branchée sur l'API : informations personnelles, sécurité (sessions, mot de passe), confidentialité, notifications, langue, thème, comptes bloqués (/api/me/blocks), favoris, parrainage, badge (statut, offres, paiement, liste d'attente), assistance (/api/member/support/tickets), feedback, suppression du compte. Correctif : un 401 sur une vérification de mot de passe ne déconnecte plus. Tests : creation_espaces_test, parametres_donnees_test.
+- 29/11/2026 — 04 Reels branchés (ReelsEnDirect remplace l'ancien onglet). 05 Messages branchés : MessagesEnDirect (onglet 3) → hub, conversations (recherche, suppression), échange (saisie réelle, envoi, photo/vidéo, vocal, blocage, suppression, actualisation 5 s), nouveau message (contacts récents, abonnements, recherche → conversations/init), groupes privés et communautés (mes espaces, découvrir, rejoindre, discussion = flux du groupe, quitter). Bouton « Message » du profil et notifications de conversation ouvrent l'écran Figma. 05 toujours 400/400. Test : messages_en_direct_test. Reste : page de groupe/communauté du Figma (FilCommunaute, réglages), lecture du Combiné, aide/à propos/documents, profil contenus.

@@ -9,6 +9,7 @@ import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
+import '../messages/messages_en_direct.dart' show demarrerConversation;
 import 'menu_profil.dart';
 import 'modifier.dart';
 import 'personnes.dart';
@@ -392,7 +393,7 @@ class ProfilScreenState extends State<ProfilScreen> {
     };
     final suivre = BoutonProfil(libelle, compact: true, principal: principal, onTap: _basculerSuivi);
     final message = widget.messageAutorise && !(widget.prive && relation != Relation.suivi);
-    return [suivre, if (message) BoutonProfil('Message', compact: true, onTap: widget.onMessage)];
+    return [suivre, if (message) BoutonProfil('Message', compact: true, onTap: widget.onMessage ?? (widget.membreId == null ? null : () => demarrerConversation(context, {'id': widget.membreId, 'name': profil?.nom ?? '', 'username': (profil?.pseudo ?? '').replaceFirst('@', '')})))];
   }
 
   Future<void> _basculerSuivi() async {

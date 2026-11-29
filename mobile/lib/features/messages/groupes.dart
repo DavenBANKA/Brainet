@@ -79,7 +79,11 @@ class GroupesScreen extends StatelessWidget {
     this.onCreer,
     this.onOuvrir,
     this.onReessayer,
+    this.controleur,
+    this.onChanged,
   });
+  final TextEditingController? controleur;
+  final ValueChanged<String>? onChanged;
   final EtatGroupes etat;
   final List<GroupeVue> groupes;
   final String? recherche;
@@ -92,7 +96,7 @@ class GroupesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     final enfants = <Widget>[
-      ChampMessages(texte: recherche ?? 'Rechercher un groupe privé', actif: rechercheActive),
+      ChampMessages(texte: recherche ?? 'Rechercher un groupe privé', actif: rechercheActive, controleur: controleur, onChanged: onChanged),
       ...switch (etat) {
         EtatGroupes.liste => [Column(children: [for (final g in groupes) LigneGroupe(g, onTap: () => onOuvrir?.call(g))])],
         EtatGroupes.aucunResultat => [const VideCompact(icone: BrainetIcons.recherche, titre: 'Aucun groupe trouvé', texte: 'Essayez un autre nom de groupe.')],

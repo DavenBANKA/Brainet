@@ -6,7 +6,7 @@ import '../core/api.dart';
 import '../core/session.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
-import 'messages.dart';
+import 'messages/messages_en_direct.dart' show demarrerConversation;
 import 'parametres/parcours_parametres.dart';
 import 'auth.dart';
 
@@ -257,7 +257,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                 '${const String.fromEnvironment('PUBLIC_WEB_URL', defaultValue: 'https://www.lebrainet.com')}/profile/$id',
                                           ),
                                         )
-                                      : startConversation(context, {
+                                      : demarrerConversation(context, {
                                           ...p,
                                           'id': id,
                                         }),

@@ -33,8 +33,12 @@ class PastilleNonLus extends StatelessWidget {
 
 /// Champ de recherche 358 × 52 (surface, bord, rayon 12, texte 15).
 class ChampMessages extends StatelessWidget {
-  const ChampMessages({super.key, required this.texte, this.saisi = false, this.actif = false, this.onTap, this.lignes = 1, this.erreur = false, this.accessoire});
+  const ChampMessages({super.key, required this.texte, this.saisi = false, this.actif = false, this.onTap, this.lignes = 1, this.erreur = false, this.accessoire, this.controleur, this.onChanged, this.onSubmitted});
   final String texte;
+
+  /// Saisie réelle : [texte] devient l'indication du champ.
+  final TextEditingController? controleur;
+  final ValueChanged<String>? onChanged, onSubmitted;
   final bool saisi, actif, erreur;
 
   /// Icône 20 à droite dans une zone de 44 (liste déroulante).
@@ -59,7 +63,24 @@ class ChampMessages extends StatelessWidget {
           ),
           alignment: Alignment.centerLeft,
           child: Row(children: [
-            Expanded(child: Text(texte, maxLines: lignes, overflow: TextOverflow.ellipsis, style: BrainetText.regular15.copyWith(color: saisi ? c.texte : c.texteSecondaire))),
+            Expanded(
+              child: controleur == null
+                  ? Text(texte, maxLines: lignes, overflow: TextOverflow.ellipsis, style: BrainetText.regular15.copyWith(color: saisi ? c.texte : c.texteSecondaire))
+                  : Material(
+                      type: MaterialType.transparency,
+                      child: TextField(
+                        controller: controleur,
+                        onChanged: onChanged,
+                        onSubmitted: onSubmitted,
+                        minLines: 1,
+                        maxLines: lignes > 1 ? lignes : 4,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: BrainetText.regular15.copyWith(color: c.texte),
+                        cursorColor: c.texte,
+                        decoration: InputDecoration.collapsed(hintText: texte, hintStyle: BrainetText.regular15.copyWith(color: c.texteSecondaire)),
+                      ),
+                    ),
+            ),
             if (accessoire != null) SizedBox(width: 44, height: 44, child: Center(child: BrainetIcon(accessoire!, taille: 20, couleur: c.texteSecondaire))),
           ]),
         ),
@@ -207,7 +228,9 @@ class ActiviteHub {
 }
 
 class HubMessages extends StatelessWidget {
-  const HubMessages({super.key, this.etat = EtatHub.activite, this.espaces = const [], this.activites = const [], this.onNouveau, this.onEspace, this.onReessayer});
+  const HubMessages({super.key, this.etat = EtatHub.activite, this.espaces = const [], this.activites = const [], this.onNouveau, this.onEspace, this.onReessayer, this.onRecherche, this.onActivite});
+  final VoidCallback? onRecherche;
+  final ValueChanged<int>? onActivite;
   final EtatHub etat;
   final List<EspaceHub> espaces;
   final List<ActiviteHub> activites;
@@ -231,7 +254,7 @@ class HubMessages extends StatelessWidget {
             ]),
           ),
         ),
-        const Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, 12), child: ChampMessages(texte: 'Rechercher dans les messages')),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12), child: ChampMessages(texte: 'Rechercher dans les messages', onTap: onRecherche)),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: Column(children: [
@@ -244,7 +267,7 @@ class HubMessages extends StatelessWidget {
         ...switch (etat) {
           EtatHub.activite => [
               const TitreSectionMessages('Activité récente', info: 'Aujourd’hui'),
-              for (final a in activites) _LigneActivite(a),
+              for (final (i, a) in activites.indexed) GestureDetector(behavior: HitTestBehavior.opaque, onTap: onActivite == null ? null : () => onActivite!(i), child: _LigneActivite(a)),
             ],
           EtatHub.vide => [
               EtatMessages(
@@ -433,7 +456,11 @@ class ConversationsScreen extends StatelessWidget {
     this.onOuvrir,
     this.onReessayer,
     this.onAction,
+    this.controleur,
+    this.onChanged,
   });
+  final TextEditingController? controleur;
+  final ValueChanged<String>? onChanged;
   final StyleConversations style;
   final EtatConversations etat;
   final List<ConversationVue> conversations;
@@ -455,7 +482,7 @@ class ConversationsScreen extends StatelessWidget {
     final haut = MediaQuery.paddingOf(context).top;
     final compact = style == StyleConversations.compact;
     final nonLus = conversations.fold<int>(0, (s, e) => s + (e.nonLus > 0 ? 1 : 0));
-    final champ = ChampMessages(texte: recherche ?? 'Rechercher une conversation', saisi: rechercheActive, actif: rechercheActive);
+    final champ = ChampMessages(texte: recherche ?? 'Rechercher une conversation', saisi: rechercheActive, actif: rechercheActive, controleur: controleur, onChanged: onChanged);
 
     final enTete = compact
         ? SizedBox(

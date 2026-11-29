@@ -51,20 +51,8 @@ function sauverEtat(w) {
   } catch { /* sans importance */ }
 }
 
-function splash() {
-  const s = new BrowserWindow({
-    width: 420, height: 300, frame: false, resizable: false, movable: true, show: false,
-    transparent: false, backgroundColor: '#0a0a0c', skipTaskbar: true, alwaysOnTop: true,
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
-  })
-  s.loadFile(path.join(__dirname, 'splash.html'))
-  s.once('ready-to-show', () => s.show())
-  return s
-}
-
 function creer() {
   const e = lireEtat()
-  const ecran = splash()
   const w = fenetre = new BrowserWindow({
     x: e.x, y: e.y, width: e.width, height: e.height, minWidth: 1100, minHeight: 680,
     show: false,
@@ -84,12 +72,7 @@ function creer() {
   })
   if (e.maximized) w.maximize()
   w.loadURL(`app://${HOTE}/index.html`)
-  w.once('ready-to-show', () => {
-    setTimeout(() => {
-      w.show()
-      if (!ecran.isDestroyed()) ecran.close()
-    }, 450)
-  })
+  w.once('ready-to-show', () => w.show())
   if (process.env.YANN_AUTOTEST) {
     w.webContents.on('did-finish-load', () => setTimeout(async () => {
       const r = await w.webContents.executeJavaScript("({ titre: document.title, url: location.href, html: document.getElementById('root')?.innerHTML.length, texte: document.body.textContent.replace(/\s+/g,' ').slice(0, 160) })")

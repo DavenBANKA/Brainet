@@ -11,6 +11,7 @@ gen postgres_password 24
 gen authenticator_password 24
 gen pgrst_jwt_secret 32
 gen jwt_secret 48
+gen turn_secret 32
 if [ ! -s "$D/service_role_key" ]; then
   b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
   header=$(printf '{"alg":"HS256","typ":"JWT"}' | b64url)

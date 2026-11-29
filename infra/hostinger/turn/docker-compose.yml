@@ -1,0 +1,50 @@
+# Relais TURN des appels et lives (projet Docker « yann-turn » sur le VPS).
+# Le secret partagé vient du volume des secrets de l'API (généré sur le serveur) ;
+# l'API délivre des identifiants éphémères (12 h) signés avec ce secret.
+# Pare-feu : UDP/TCP 3478 et UDP 49160-49400 ouverts.
+services:
+  turn:
+    image: coturn/coturn:4.6
+    restart: unless-stopped
+    network_mode: host
+    user: "0:0"
+    volumes:
+      - brainet-secrets:/run/brainet:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        until [ -s /run/brainet/turn_secret ]; do echo "En attente du secret TURN…"; sleep 10; done
+        umask 077
+        {
+          echo "listening-port=3478"
+          echo "fingerprint"
+          echo "use-auth-secret"
+          echo "static-auth-secret=$$(cat /run/brainet/turn_secret)"
+          echo "realm=horyzonshq.tech"
+          echo "min-port=49160"
+          echo "max-port=49400"
+          echo "total-quota=200"
+          echo "user-quota=12"
+          echo "stale-nonce=600"
+          echo "no-cli"
+          echo "no-tls"
+          echo "no-dtls"
+          echo "no-multicast-peers"
+          echo "no-software-attribute"
+          echo "denied-peer-ip=0.0.0.0-0.255.255.255"
+          echo "denied-peer-ip=10.0.0.0-10.255.255.255"
+          echo "denied-peer-ip=100.64.0.0-100.127.255.255"
+          echo "denied-peer-ip=127.0.0.0-127.255.255.255"
+          echo "denied-peer-ip=169.254.0.0-169.254.255.255"
+          echo "denied-peer-ip=172.16.0.0-172.31.255.255"
+          echo "denied-peer-ip=192.168.0.0-192.168.255.255"
+          echo "denied-peer-ip=::1"
+          echo "denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
+          echo "log-file=stdout"
+          echo "simple-log"
+        } > /tmp/turnserver.conf
+        exec turnserver -c /tmp/turnserver.conf
+volumes:
+  brainet-secrets:
+    external: true

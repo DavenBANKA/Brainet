@@ -18,7 +18,7 @@
  *   POST /api/rtc/lives/:id/join|leave|end|comment|react
  */
 import express from 'express';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { authenticateToken } from '../../middleware/auth.js';
 import { resolveCallerIds } from '../../platform/identity.js';
 import { publish } from '../../platform/realtime.js';
@@ -55,15 +55,30 @@ async function profil(id) {
 /** Mon identifiant tel qu'il figure dans la liste (conversation, groupe). */
 const moiDans = (keys, liste) => liste.find((x) => keys.has(String(x))) || null;
 
-export function iceServers() {
+/**
+ * Serveurs ICE : STUN public, puis le relais TURN de Yann.
+ * Identifiants TURN éphémères (schéma « TURN REST » de coturn) : nom
+ * « expiration:membre », mot de passe = HMAC-SHA1(secret partagé, nom). Le secret
+ * est généré sur le serveur (volume des secrets) et n'est jamais transmis.
+ */
+export function iceServers(membre = 'invite') {
   const servers = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
-  if (process.env.TURN_URL) {
-    servers.push({ urls: process.env.TURN_URL.split(',').map((u) => u.trim()), username: process.env.TURN_USERNAME || '', credential: process.env.TURN_CREDENTIAL || '' });
+  // Le relais écoute sur l'adresse publique du VPS (Cloudflare ne relaie pas l'UDP).
+  const hote = process.env.TURN_HOST || (process.env.TURN_SECRET ? '93.188.165.202' : '');
+  const defaut = hote ? `turn:${hote}:3478?transport=udp,turn:${hote}:3478?transport=tcp` : '';
+  const urls = (process.env.TURN_URL || defaut).split(',').map((u) => u.trim()).filter(Boolean);
+  if (!urls.length) return servers;
+  if (process.env.TURN_SECRET) {
+    const username = `${Math.floor(Date.now() / 1000) + 12 * 3600}:${String(membre).replace(/:/g, '')}`;
+    const credential = createHmac('sha1', process.env.TURN_SECRET).update(username).digest('base64');
+    servers.push({ urls, username, credential });
+  } else if (process.env.TURN_USERNAME) {
+    servers.push({ urls, username: process.env.TURN_USERNAME, credential: process.env.TURN_CREDENTIAL || '' });
   }
   return servers;
 }
 
-router.get('/ice', (req, res) => res.json({ iceServers: iceServers() }));
+router.get('/ice', h(async (req) => ({ iceServers: iceServers([...(await resolveCallerIds(req))][0]) })));
 
 /** Vue publique d'un appel. */
 const vueAppel = (a) => ({ id: a.id, kind: a.kind, group: a.group, from: a.from, participants: a.participants, joined: [...a.joined], startedAt: a.startedAt });
@@ -109,7 +124,7 @@ router.post('/calls', h(async (req) => {
   if (!group) for (const o of autres) await assertNotBlocked(moi, o, 'Vous ne pouvez pas appeler ce membre.');
   // Déjà en appel dans cette conversation : on rejoint l'appel existant.
   const existant = [...appels.values()].find((a) => (conversationId && a.conversationId === conversationId) || (group && a.group?.id === group.id));
-  if (existant) return { call: vueAppel(existant), me: moi, iceServers: iceServers(), existing: true };
+  if (existant) return { call: vueAppel(existant), me: moi, iceServers: iceServers(moi), existing: true };
   const a = {
     id: randomUUID(),
     kind,
@@ -124,7 +139,7 @@ router.post('/calls', h(async (req) => {
   a.minuterie = setTimeout(() => { if (a.joined.size < 2) finir(a, 'no-answer'); }, SONNERIE_MS);
   appels.set(a.id, a);
   publish({ type: 'call:incoming', to: autres, data: { call: vueAppel(a) } });
-  return { call: vueAppel(a), me: moi, iceServers: iceServers() };
+  return { call: vueAppel(a), me: moi, iceServers: iceServers(moi) };
 }));
 
 function appelDe(id) {
@@ -144,7 +159,7 @@ router.post('/calls/:id/accept', h(async (req) => {
   a.connectedAt ??= Date.now();
   publish({ type: 'call:joined', to: a.participants, data: { callId: a.id, member: await profil(moi) } });
   // Le nouveau venu enverra une offre à chacun des présents.
-  return { call: vueAppel(a), me: moi, peers: await Promise.all(deja.map(profil)), iceServers: iceServers() };
+  return { call: vueAppel(a), me: moi, peers: await Promise.all(deja.map(profil)), iceServers: iceServers(moi) };
 }));
 
 router.post('/calls/:id/decline', h(async (req) => {
@@ -238,7 +253,7 @@ router.post('/lives', h(async (req) => {
   lives.set(l.id, l);
   publish({ type: 'live:started', followersOf: moi, data: { live: vueLive(l) } });
   publish({ type: 'live:list', audience: 'all', data: { liveId: l.id } });
-  return { live: vueLive(l), me: moi, iceServers: iceServers() };
+  return { live: vueLive(l), me: moi, iceServers: iceServers(moi) };
 }));
 
 router.post('/lives/:id/join', h(async (req) => {
@@ -253,7 +268,7 @@ router.post('/lives/:id/join', h(async (req) => {
   // L'animateur envoie son flux au nouveau spectateur (offre WebRTC).
   publish({ type: 'live:viewer', to: [l.host.id], data: { liveId: l.id, viewer: p, viewers: l.viewers.size } });
   publish({ type: 'live:count', to: [l.host.id, ...l.viewers.keys()], data: { liveId: l.id, viewers: l.viewers.size } });
-  return { live: vueLive(l), me: moi, iceServers: iceServers() };
+  return { live: vueLive(l), me: moi, iceServers: iceServers(moi) };
 }));
 
 router.post('/lives/:id/leave', h(async (req) => {

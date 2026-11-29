@@ -10,4 +10,7 @@ fi
 if [ -s "$S/jwt_secret" ] && [ -z "${JWT_SECRET:-}" ]; then
   export JWT_SECRET="$(cat $S/jwt_secret)"
 fi
+if [ -s "$S/turn_secret" ] && [ -z "${TURN_SECRET:-}" ]; then
+  export TURN_SECRET="$(cat $S/turn_secret)"
+fi
 exec "$@"

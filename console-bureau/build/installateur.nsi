@@ -57,8 +57,6 @@ VIAddVersionKey /LANG=1036 "LegalCopyright" "© 2026 ${EDITEUR}"
 !define MUI_WELCOMEPAGE_TITLE "Bienvenue dans l'installation de ${NOM}"
 !define MUI_WELCOMEPAGE_TEXT "Cet assistant installe la console d'administration de Yann sur cet ordinateur.$\r$\n$\r$\nModération, membres, signalements, statistiques et activité en temps réel, dans une application dédiée, rapide et sécurisée.$\r$\n$\r$\nFermez ${NOM} si elle est ouverte, puis cliquez sur Suivant."
 !insertmacro MUI_PAGE_WELCOME
-!define MUI_LICENSEPAGE_CHECKBOX
-!insertmacro MUI_PAGE_LICENSE "licence.txt"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "${NOM} est installée"

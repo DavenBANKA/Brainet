@@ -52,6 +52,12 @@ android {
 
     buildTypes {
         release {
+            // Pas de réduction R8 : des plugins (shared_preferences, path_provider…)
+            // sont appelés depuis Dart par JNI avec les noms Java/Kotlin exacts ;
+            // R8 renommait ou supprimait ces classes (NoSuchMethodError,
+            // ClassNotFoundException au démarrage).
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }

@@ -1,0 +1,176 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
+
+class ApiException implements Exception {
+  final String message;
+  final int status;
+  const ApiException(this.message, [this.status = 0]);
+  @override
+  String toString() => message;
+}
+
+/// API URLs are configuration, never credentials. Tests inject a real HTTP
+/// transport against the isolated local fixture server.
+class BrainetApi {
+  final String baseUrl;
+  final http.Client client;
+  String? token;
+  Future<String?> Function()? refreshToken;
+  void Function()? onUnauthorized;
+  BrainetApi({String? baseUrl, http.Client? client})
+    : baseUrl =
+          (baseUrl ??
+                  const String.fromEnvironment(
+                    'API_BASE_URL',
+                    defaultValue: 'http://localhost:8080',
+                  ))
+              .replaceFirst(RegExp(r'/$'), ''),
+      client = client ?? http.Client();
+
+  Uri uri(String path, [Map<String, dynamic>? query]) =>
+      Uri.parse('$baseUrl$path').replace(
+        queryParameters: query?.map((key, value) => MapEntry(key, '$value')),
+      );
+
+  Future<dynamic> request(
+    String method,
+    String path, {
+    Map<String, dynamic>? query,
+    Object? body,
+  }) async {
+    if (refreshToken != null) token = await refreshToken!();
+    final req = http.Request(method, uri(path, query));
+    req.headers['Accept'] = 'application/json';
+    if (token != null) req.headers['Authorization'] = 'Bearer $token';
+    if (body != null) {
+      req.headers['Content-Type'] = 'application/json';
+      req.body = jsonEncode(body);
+    }
+    try {
+      final response = await http.Response.fromStream(
+        await client.send(req).timeout(const Duration(seconds: 25)),
+      );
+      return decode(response, path);
+    } on TimeoutException {
+      throw const ApiException(
+        'Le serveur met trop de temps à répondre. Réessayez.',
+      );
+    } on http.ClientException {
+      throw const ApiException(
+        'Connexion impossible. Vérifiez votre connexion et réessayez.',
+      );
+    }
+  }
+
+  /// [chemin] : un 401 sur une vérification de mot de passe (mot de passe actuel faux)
+  /// ne ferme pas la session.
+  dynamic decode(http.Response response, [String? chemin]) {
+    dynamic data;
+    try {
+      data = response.body.isEmpty
+          ? null
+          : jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      throw ApiException('Réponse du serveur invalide.', response.statusCode);
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final verificationMotDePasse = chemin != null && (chemin.endsWith('/change-password') || chemin.endsWith('/me/email'));
+      if (token != null &&
+          !verificationMotDePasse &&
+          (response.statusCode == 401 ||
+              (response.statusCode == 403 &&
+                  data is Map &&
+                  '${data['error']}'.contains('Token invalide')))) {
+        onUnauthorized?.call();
+      }
+      throw ApiException(
+        data is Map
+            ? '${data['error'] ?? data['message'] ?? 'Action impossible.'}'
+            : 'Action impossible.',
+        response.statusCode,
+      );
+    }
+    return data;
+  }
+
+  Future<dynamic> get(String path, [Map<String, dynamic>? query]) =>
+      request('GET', path, query: query);
+  Future<dynamic> post(String path, [Object? body]) =>
+      request('POST', path, body: body);
+  Future<dynamic> put(String path, Object body) =>
+      request('PUT', path, body: body);
+  Future<dynamic> patch(String path, Object body) =>
+      request('PATCH', path, body: body);
+  Future<dynamic> delete(String path, [Map<String, dynamic>? query, Object? body]) =>
+      request('DELETE', path, query: query, body: body);
+
+  Future<Map<String, dynamic>> upload(
+    Uint8List bytes,
+    String filename, {
+    String type = 'post',
+    String? mime,
+    Map<String, String> fields = const {},
+  }) async {
+    if (refreshToken != null) token = await refreshToken!();
+    final route = type == 'avatar'
+        ? 'avatar'
+        : type == 'audio'
+        ? 'audio'
+        : 'media';
+    final req = http.MultipartRequest('POST', uri('/api/upload/$route'));
+    if (token != null) req.headers['Authorization'] = 'Bearer $token';
+    req.fields.addAll(fields);
+    final extension = filename.split('.').last.toLowerCase();
+    final contentType =
+        mime ??
+        switch (extension) {
+          'jpg' || 'jpeg' => 'image/jpeg',
+          'png' => 'image/png',
+          'webp' => 'image/webp',
+          'mp4' => 'video/mp4',
+          'mov' => 'video/quicktime',
+          'm4a' => 'audio/mp4',
+          'wav' => 'audio/wav',
+          'webm' => type == 'audio' ? 'audio/webm' : 'video/webm',
+          _ => 'application/octet-stream',
+        };
+    req.files.add(
+      http.MultipartFile.fromBytes(
+        route == 'avatar' ? 'avatar' : 'file',
+        bytes,
+        filename: filename,
+        contentType: MediaType.parse(contentType),
+      ),
+    );
+    try {
+      final response = await http.Response.fromStream(
+        await client.send(req).timeout(const Duration(minutes: 3)),
+      );
+      return Map<String, dynamic>.from(decode(response) as Map);
+    } on TimeoutException {
+      throw const ApiException(
+        'Le transfert a expiré. Votre brouillon est conservé.',
+      );
+    } on http.ClientException {
+      throw const ApiException('Transfert interrompu. Réessayez.');
+    }
+  }
+
+  String mediaUrl(String value) =>
+      value.startsWith('/') ? '$baseUrl$value' : value;
+  void close() => client.close();
+}
+
+List<Map<String, dynamic>> rows(dynamic data, [String? key]) {
+  final value = key == null ? data : (data is Map ? data[key] : null);
+  return value is List
+      ? value.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+      : [];
+}
+
+String displayName(Map<String, dynamic> data) =>
+    '${data['name'] ?? data['displayName'] ?? [data['first_name'] ?? data['firstName'], data['last_name'] ?? data['lastName']].where((v) => v != null && '$v'.isNotEmpty).join(' ')}'
+        .trim();

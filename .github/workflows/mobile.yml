@@ -1,0 +1,143 @@
+# Application mobile Flutter (branche Daven-mobile) : analyse, tests et captures « golden »,
+# APK de test. Les captures produites sont publiées comme artefacts pour comparaison au Figma.
+name: mobile
+on:
+  push:
+    branches: [Daven-mobile]
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: Régénérer les captures de référence (goldens)
+        type: boolean
+        default: false
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      # Phase de reproduction du Figma : les captures sont régénérées à chaque
+      # exécution, l'écart avec le Figma est mesuré par tool/figma_diff.py.
+      - name: Tests (+ captures)
+        run: flutter test --update-goldens --reporter expanded
+      - name: Récupérer les références Figma du Fil
+        if: always()
+        uses: actions/checkout@v4
+        with:
+          ref: figma-exports
+          path: figma-mobile-reference
+          sparse-checkout: |
+            03A-fil/ref
+            03A-fil/ref-corrigees
+            08A-profil/ref
+            05-messages/ref
+            04-reels/ref
+            03B-explorer/ref
+            03B-explorer/ref-corrigees
+            07A-creation/ref
+            07B-combine/ref
+            08B-parametres/ref
+          persist-credentials: false
+      - name: Écart avec le Figma
+        if: always()
+        run: |
+          pip install --quiet pillow numpy
+          set -o pipefail
+          python3 tool/figma_diff.py 02 --diffs test/figma/diffs/02 | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p test/figma/ref/03A
+          cp ../figma-mobile-reference/03A-fil/ref/*.png test/figma/ref/03A/
+          cp ../figma-mobile-reference/03A-fil/ref-corrigees/*.png test/figma/ref/03A/ 2>/dev/null || true
+          python3 tool/figma_diff.py 03A --diffs test/figma/diffs/03A | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p test/figma/ref/08A
+          cp ../figma-mobile-reference/08A-profil/ref/*.png ../figma-mobile-reference/08A-profil/ref/masques.json test/figma/ref/08A/
+          python3 tool/figma_diff.py 08A --diffs test/figma/diffs/08A | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p test/figma/ref/05
+          cp ../figma-mobile-reference/05-messages/ref/*.png test/figma/ref/05/
+          cp ../figma-mobile-reference/05-messages/ref/masques.json test/figma/ref/05/ 2>/dev/null || true
+          python3 tool/figma_diff.py 05 --diffs test/figma/diffs/05 | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p test/figma/ref/04
+          cp ../figma-mobile-reference/04-reels/ref/*.png test/figma/ref/04/
+          cp ../figma-mobile-reference/04-reels/ref/masques.json test/figma/ref/04/ 2>/dev/null || true
+          python3 tool/figma_diff.py 04 --diffs test/figma/diffs/04 | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p test/figma/ref/03B
+          cp ../figma-mobile-reference/03B-explorer/ref/*.png test/figma/ref/03B/
+          cp ../figma-mobile-reference/03B-explorer/ref/masques.json test/figma/ref/03B/ 2>/dev/null || true
+          cp ../figma-mobile-reference/03B-explorer/ref-corrigees/*.png test/figma/ref/03B/ 2>/dev/null || true
+          python3 tool/figma_diff.py 03B --diffs test/figma/diffs/03B | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p test/figma/ref/07A
+          cp ../figma-mobile-reference/07A-creation/ref/*.png test/figma/ref/07A/
+          cp ../figma-mobile-reference/07A-creation/ref/masques.json test/figma/ref/07A/ 2>/dev/null || true
+          python3 tool/figma_diff.py 07A --diffs test/figma/diffs/07A | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p test/figma/ref/07B
+          cp ../figma-mobile-reference/07B-combine/ref/*.png test/figma/ref/07B/
+          cp ../figma-mobile-reference/07B-combine/ref/masques.json test/figma/ref/07B/ 2>/dev/null || true
+          python3 tool/figma_diff.py 07B --diffs test/figma/diffs/07B | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p test/figma/ref/08B
+          cp ../figma-mobile-reference/08B-parametres/ref/*.png test/figma/ref/08B/
+          cp ../figma-mobile-reference/08B-parametres/ref/masques.json test/figma/ref/08B/ 2>/dev/null || true
+          python3 tool/figma_diff.py 08B --diffs test/figma/diffs/08B | tee -a "$GITHUB_STEP_SUMMARY"
+      # Copie des captures sur une branche dédiée (consultable sans artefact).
+      - name: Publier les captures (branche Daven-mobile-captures)
+        if: always()
+        run: |
+          set -e
+          dir=$(mktemp -d)
+          mkdir -p "$dir/figma" && cp -r test/figma/goldens test/figma/diffs "$dir/figma/" 2>/dev/null || true
+          cp test/figma/ecarts-*.json "$dir/figma/" 2>/dev/null || true
+          mkdir -p "$dir/legacy" && cp -r test/goldens/. "$dir/legacy/" 2>/dev/null || true
+          cd "$dir" && git init -q -b Daven-mobile-captures
+          git -c user.name=ci -c user.email=ci@brainet add -A
+          git -c user.name=ci -c user.email=ci@brainet commit -qm "Captures ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" Daven-mobile-captures
+      - name: Captures produites
+        if: always()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: captures
+          retention-days: 3
+          path: |
+            mobile/test/goldens/**
+            mobile/test/figma/goldens/**
+            mobile/test/figma/diffs/**
+            mobile/test/figma/ecarts-*.json
+            mobile/test/failures/**
+            mobile/test/**/failures/**
+          if-no-files-found: ignore
+  # APK en parallèle (≈ 9 min) : ne retarde plus les captures (≈ 2 min).
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: APK de test
+        run: flutter build apk --debug --dart-define=BRAINET_API_URL=https://api.horyzonshq.tech
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: apk-debug
+          retention-days: 7
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk

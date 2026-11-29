@@ -1,0 +1,14 @@
+{
+  "name": "Brainet — Export des écrans",
+  "id": "brainet-export-ecrans",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:8765"],
+    "reasoning": "Envoie les exports au récepteur local de l'ordinateur (aucun envoi sur Internet)."
+  }
+}

@@ -376,6 +376,8 @@ class InfoParametre extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     return Container(
+      height: principal ? 68 : null,
+      alignment: Alignment.topLeft,
       padding: EdgeInsets.fromLTRB(16, 16, 16, principal ? 12 : 16),
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8)),
       foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(8)),

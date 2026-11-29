@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
+import '../../ui/tokens.dart';
 import 'parametres_screen.dart';
 
 enum VueSecurite { accueil, sessions, motDePasse, motDePasseSuite, actuelIncorrect, criteres, confirmations, echec, enregistrement, succes, sessionExpiree, deconnecterAppareil, deconnecterTous, appareils }
@@ -28,7 +29,12 @@ class SecuriteScreen extends StatelessWidget {
       const ChampParametre('Nouveau mot de passe', valeur: '••••••••••'),
       const ChampParametre('Confirmer le nouveau mot de passe', valeur: '••••••••••'),
       if (clavier == null) texteParametre(context, 'Afficher / masquer : aucun mot de passe n’est révélé ici.'),
-      if (clavier == null) texteParametre(context, 'Critères : [CRITÈRES_OFFICIELS_DU_MOT_DE_PASSE]\nRobustesse : [ÉVALUATION_OFFICIELLE]'),
+      // Critères et robustesse fournis par le service : une ligne chacun, sans retour automatique.
+      if (clavier == null)
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final l in ['Critères : [CRITÈRES_OFFICIELS_DU_MOT_DE_PASSE]', 'Robustesse : [ÉVALUATION_OFFICIELLE]'])
+            Text(l, softWrap: false, overflow: TextOverflow.visible, style: BrainetText.regular14.copyWith(height: 20 / 14, color: BrainetColors.of(context).texteSecondaire)),
+        ]),
     ];
     Widget erreur(String t) => texteParametre(context, t, erreur: true);
     return switch (vue) {

@@ -46,7 +46,10 @@ class FavorisScreen extends StatelessWidget {
     this.erreur = false,
     this.vide = false,
     this.clavier,
+    this.entete = true,
   });
+  /// Recherche, filtres et tri en tête (premier écran de la vue principale).
+  final bool entete;
   final List<Favori> favoris;
   final bool detaillee;
   /// Recherche affichée (null : absente ; '' : champ vide).
@@ -131,7 +134,7 @@ class FavorisScreen extends StatelessWidget {
           child: Text(t, style: (actif ? BrainetText.semi12Auto : BrainetText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
         );
     final corps = <Widget>[
-      if (!detaillee) ...[
+      if (!detaillee && entete) ...[
         const RechercheSimple('Rechercher dans les favoris'),
         SizedBox(
           height: 48,
@@ -145,7 +148,7 @@ class FavorisScreen extends StatelessWidget {
         // Écart du Figma entre les filtres et le tri.
         const SizedBox(height: 40),
         if (tri != null) LigneParametre('Trier', precision: tri),
-      ] else ...[
+      ] else if (detaillee) ...[
         if (recherche != null) ChampParametre('Rechercher dans les favoris', valeur: recherche!),
         if (filtres) LigneParametre(filtresFavoris.join(' · '), recherche: true),
         if (tri != null) LigneParametre('Tri', precision: tri, recherche: true),

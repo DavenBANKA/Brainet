@@ -23,7 +23,7 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -37,7 +37,7 @@ jobs:
         run: flutter test --update-goldens --reporter expanded
       - name: Récupérer les références Figma du Fil
         if: always()
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: figma-exports
           path: figma-mobile-reference
@@ -126,7 +126,7 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: gradle/actions/setup-gradle@v4
       - uses: subosito/flutter-action@v2
         with:

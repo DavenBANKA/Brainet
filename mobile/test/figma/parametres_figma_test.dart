@@ -11,6 +11,7 @@ import 'package:brainet_app/features/parametres/compte.dart';
 import 'package:brainet_app/features/parametres/badge.dart';
 import 'package:brainet_app/features/parametres/comptes_bloques.dart';
 import 'package:brainet_app/features/parametres/confidentialite.dart';
+import 'package:brainet_app/features/parametres/deconnexion.dart';
 import 'package:brainet_app/features/parametres/documents.dart';
 import 'package:brainet_app/features/parametres/favoris.dart';
 import 'package:brainet_app/features/parametres/favoris_video.dart';
@@ -316,6 +317,13 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-63949', '253-83790'): (c) => DocumentScreen(politiqueConfidentialite, vue: VueDocument.clavier, clavier: Image(image: _f('clavier', c), width: 390, height: 240)),
   ('253-64094', '253-83890'): (c) => const DocumentScreen(politiqueConfidentialite, vue: VueDocument.chargement),
   ('253-64176', '253-83928'): (c) => const DocumentScreen(politiqueConfidentialite, vue: VueDocument.erreur),
+  // 123 — Déconnexion.
+  ('250-48772', '253-83955'): (c) => const DeconnexionScreen(vue: VueDeconnexion.principale),
+  ('253-64246', '253-84006'): (c) => const DeconnexionScreen(vue: VueDeconnexion.detail),
+  ('253-64319', '253-84061'): (c) => const DeconnexionScreen(vue: VueDeconnexion.brouillons),
+  ('253-64379', '253-84105'): (c) => const DeconnexionScreen(vue: VueDeconnexion.enCours),
+  ('253-64419', '253-84131'): (c) => const DeconnexionScreen(vue: VueDeconnexion.connexion),
+  ('253-64472', '253-84187'): (c) => const DeconnexionScreen(vue: VueDeconnexion.echec),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.

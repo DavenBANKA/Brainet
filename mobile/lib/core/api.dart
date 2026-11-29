@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -14,6 +15,14 @@ class ApiException implements Exception {
 
 /// API URLs are configuration, never credentials. Tests inject a real HTTP
 /// transport against the isolated local fixture server.
+/// API de production dans les builds publiés, serveur local en développement ;
+/// --dart-define=API_BASE_URL=… remplace les deux.
+String _urlParDefaut() {
+  const choisi = String.fromEnvironment('API_BASE_URL');
+  if (choisi.isNotEmpty) return choisi;
+  return kReleaseMode ? 'https://api.horyzonshq.tech' : 'http://localhost:8080';
+}
+
 class YannApi {
   final String baseUrl;
   final http.Client client;
@@ -22,12 +31,7 @@ class YannApi {
   void Function()? onUnauthorized;
   YannApi({String? baseUrl, http.Client? client})
     : baseUrl =
-          (baseUrl ??
-                  const String.fromEnvironment(
-                    'API_BASE_URL',
-                    defaultValue: 'http://localhost:8080',
-                  ))
-              .replaceFirst(RegExp(r'/$'), ''),
+          (baseUrl ?? _urlParDefaut()).replaceFirst(RegExp(r'/$'), ''),
       client = client ?? http.Client();
 
   Uri uri(String path, [Map<String, dynamic>? query]) =>

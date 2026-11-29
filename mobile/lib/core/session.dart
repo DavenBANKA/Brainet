@@ -20,7 +20,18 @@ class SecureTokenStore implements TokenStore {
   final FlutterSecureStorage storage;
   const SecureTokenStore([this.storage = const FlutterSecureStorage()]);
   @override
-  Future<String?> read() => storage.read(key: 'brainet.token');
+  Future<String?> read() async {
+    try {
+      return await storage.read(key: 'brainet.token');
+    } catch (_) {
+      // Stockage illisible (ex. restauré par la sauvegarde Android d'une autre
+      // installation) : on repart d'une session vierge au lieu de bloquer l'app.
+      try {
+        await storage.deleteAll();
+      } catch (_) {}
+      return null;
+    }
+  }
   @override
   Future<void> write(String token) =>
       storage.write(key: 'brainet.token', value: token);

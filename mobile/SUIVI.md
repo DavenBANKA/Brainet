@@ -7,7 +7,7 @@
 
 - **Page en cours :** 08B Paramètres réalisée (sections 97 à 125, 580/586) ; 07B réalisée (134/184 comptés, 50 cadres exclus)
 - **Dernière CI verte :** 46172671418 (28/11/2026)
-- **Prochaine action :** 08B : 6 écrans de la section 124 à 1,06-1,19 % (rendu des textes denses) ; brancher les écrans 08B dans l'app ; 07B : Long Combiné, Fin de lecture, Vidéo en cours, Mémo long
+- **Prochaine action :** 08B : 6 écrans de la section 124 à 1,06-1,19 % (rendu des textes denses) ; 08B branchée dans l'app (navigation, apparence, déconnexion) : brancher les données API section par section (parrainage /api/referrals, bloqués /api/member/blocked, assistance /api/member/support, favoris, suppression /api/students/:id/account) ; 07B : Long Combiné, Fin de lecture, Vidéo en cours, Mémo long
 
 ## Pages
 
@@ -607,3 +607,4 @@ Méthode 08A :
 - 25/11/2026 — 03A : 66 cadres recensés depuis `figma-exports/03A-fil/index.json`.
 - 29/11/2026 — 08B : sections 98 à 106 et 108 (parrainage) ; 238/238 écrans implémentés sous 1 %. CI GitHub bloquée (facturation) : mesure faite en local avec Flutter 3.50.1.
 - 29/11/2026 (suite) — 08B : sections 107 (favoris : publication, Reel et Combiné réutilisent 03A/04), 109 à 125 (filleuls, remises, badge, offre, paiement, résultat, gestion, aide, feedback, assistance, à propos, documents juridiques, déconnexion, suppression du compte) ; 580/586 sous 1 %. Cadre de test : indicateur d'accueil réglable (cadres courts du Figma). Mesures locales (Flutter 3.50.1), CI toujours bloquée par la facturation.
+- 29/11/2026 (nuit) — 08B branchée : ParcoursParametres remplace SettingsScreen (Fil, Profil) ; apparence → Session.setTheme ; déconnexion → Session.signOut. Données encore d'exemple.

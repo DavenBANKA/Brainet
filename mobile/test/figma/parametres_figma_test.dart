@@ -14,6 +14,7 @@ import 'package:brainet_app/features/parametres/favoris_video.dart';
 import 'package:brainet_app/features/parametres/langue.dart';
 import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/offre.dart';
+import 'package:brainet_app/features/parametres/paiement.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
 import 'package:brainet_app/features/parametres/filleuls.dart';
 import 'package:brainet_app/features/parametres/parrainage.dart';
@@ -216,10 +217,25 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-58320', '253-79638'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.expiree),
   ('253-58362', '253-79669'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.erreurReservation),
   ('253-58411', '253-79706'): (c) => const UtiliserRemiseScreen(vue: VueUtiliserRemise.sansRemise),
+  // 114 — Récapitulatif et paiement.
+  ('250-47927', '253-79741'): (c) => const PaiementScreen(vue: VuePaiement.principale),
+  ('253-58455', '253-79853'): (c) => const PaiementScreen(vue: VuePaiement.avecRemise),
+  ('250-47982', '253-79806'): (c) => const PaiementScreen(vue: VuePaiement.principaleSuite),
+  ('253-58562', '253-79912'): (c) => const PaiementScreen(vue: VuePaiement.avecRemiseSuite),
+  ('253-58632', '253-79943'): (c) => const PaiementScreen(vue: VuePaiement.sansRemise),
+  ('253-58739', '253-80002'): (c) => const PaiementScreen(vue: VuePaiement.sansRemiseSuite),
+  ('253-58809', '253-80033'): (c) => const PaiementScreen(vue: VuePaiement.moyenAbsent),
+  ('253-58893', '253-80078'): (c) => const PaiementScreen(vue: VuePaiement.verification),
+  ('253-58969', '253-80115'): (c) => const PaiementScreen(vue: VuePaiement.authentification),
+  ('253-59041', '253-80148'): (c) => const PaiementScreen(vue: VuePaiement.enCours),
+  ('253-59115', '253-80184'): (c) => const PaiementScreen(vue: VuePaiement.annule),
+  ('253-59182', '253-80213'): (c) => const PaiementScreen(vue: VuePaiement.sessionExpiree),
+  ('253-59247', '253-80240'): (c) => const PaiementScreen(vue: VuePaiement.remiseExpiree),
+  ('253-59317', '253-80272'): (c) => const PaiementScreen(vue: VuePaiement.montantActualise),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.
-const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5};
+const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5, '250-47927': 818.5, '253-79741': 818.5, '250-47982': 443.5, '253-79806': 443.5};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -49,6 +49,9 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
     super.dispose();
   }
 
+  /// Dernière consigne envoyée (pour « Réessayer »).
+  String _dernier = 'ameliorer';
+
   Future<void> _proposer(String libelle, String consigne) async {
     if (texte.text.trim().isEmpty) {
       setState(() => etat = EtatAssistance.vide);
@@ -60,21 +63,22 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
     }
     setState(() {
       action = libelle;
+      _dernier = consigne;
       etat = EtatAssistance.generation;
     });
     final s = SessionScope.of(context);
     try {
       // Routes du serveur (backend/src/modules/ai/aiOllamaRoutes.js) :
-      // improve-text { text, tone } → { improved } ; hashtags { content } → { hashtags: [] }.
+      // rewrite { text, mode } → { text } (503 si l'IA est indisponible) ; hashtags { content } → { hashtags: [] }.
       final hashtags = consigne == _hashtags;
       final r = hashtags
           ? await s.api.post('/api/ai/ollama/hashtags', {'content': texte.text, 'count': 5})
-          : await s.api.post('/api/ai/ollama/improve-text', {'text': texte.text, 'tone': consigne});
+          : await s.api.post('/api/ai/ollama/rewrite', {'text': texte.text, 'mode': consigne});
       if (!mounted || etat != EtatAssistance.generation) return;
       final m = r is Map ? r : const {};
       final t = hashtags
           ? [for (final h in (m['hashtags'] is List ? m['hashtags'] as List : const [])) '#${'$h'.replaceFirst('#', '')}'].join(' ')
-          : '${m['improved'] ?? ''}'.trim();
+          : '${m['text'] ?? m['improved'] ?? ''}'.trim();
       setState(() {
         proposition = t;
         // Le serveur renvoie le texte d'origine quand le modèle ne répond pas.
@@ -128,10 +132,10 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
         ];
     // Le serveur n'offre qu'une amélioration par ton (casual, professional, academic, inspiring).
     const actions = [
-      ('Corriger l’orthographe', 'Orthographe corrigée', 'casual'),
-      ('Rendre le texte plus clair', 'Texte plus clair', 'casual'),
-      ('Raccourcir', 'Texte raccourci', 'casual'),
-      ('Développer', 'Texte développé', 'academic'),
+      ('Corriger l’orthographe', 'Orthographe corrigée', 'corriger'),
+      ('Rendre le texte plus clair', 'Texte plus clair', 'ameliorer'),
+      ('Raccourcir', 'Texte raccourci', 'raccourcir'),
+      ('Développer', 'Texte développé', 'developper'),
     ];
     final corps = <Widget>[
       Text('À partir de vos mots, sans changer votre histoire.', style: info),
@@ -158,7 +162,7 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
               ...apercu(),
               ActionCreation('Remplacer mon texte', principale: true, onTap: () => setState(() => etat = EtatAssistance.remplacer)),
               ActionCreation('Insérer à la suite', onTap: () => setState(() => etat = EtatAssistance.inserer)),
-              ActionCreation('Réessayer', onTap: () => _proposer(action, 'casual')),
+              ActionCreation('Réessayer', onTap: () => _proposer(action, _dernier)),
             ],
           EtatAssistance.remplacer || EtatAssistance.inserer => [
               ...apercu(),
@@ -179,11 +183,11 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
                   fin: YannIcon(t == ton ? YannIcons.coche : YannIcons.cercle, taille: 20, couleur: c.texte),
                   onTap: () => setState(() => ton = t),
                 ),
-              ActionCreation('Proposer avec ce ton', principale: true, onTap: () => _proposer('Ton ${ton.toLowerCase()}', switch (ton) { 'Professionnel' => 'professional', 'Inspirant' => 'inspiring', _ => 'casual' })),
+              ActionCreation('Proposer avec ce ton', principale: true, onTap: () => _proposer('Ton ${ton.toLowerCase()}', switch (ton) { 'Professionnel' => 'pro', 'Inspirant' => 'accrocheur', 'Chaleureux' || 'Humoristique' => 'fun', _ => 'ameliorer' })),
             ],
           EtatAssistance.erreur || EtatAssistance.indisponible => [
               NoticeCreation(etat == EtatAssistance.erreur ? 'La proposition n’a pas pu être générée' : 'Le service est indisponible', 'Votre texte est conservé. Vous pouvez continuer sans assistance.'),
-              ActionCreation('Réessayer', principale: true, onTap: () => _proposer(action, 'casual')),
+              ActionCreation('Réessayer', principale: true, onTap: () => _proposer(action, _dernier)),
               sans,
             ],
           EtatAssistance.tropLong => [

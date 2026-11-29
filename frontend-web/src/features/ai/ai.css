@@ -1,0 +1,30 @@
+.bn-ai { position: relative; margin-top: 8px; }
+.bn-ai__toggle { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--contour-36);
+  background: transparent; color: var(--texte-principal); font: 600 13px var(--police); cursor: pointer; }
+.bn-ai__toggle:hover, .bn-ai__toggle[aria-expanded="true"] { background: var(--etat-survol); }
+.bn-ai__panel { position: absolute; z-index: 30; left: 0; top: 42px; width: min(440px, calc(100vw - 32px)); padding: 14px; border-radius: 16px;
+  background: var(--surface-fond); border: 1px solid var(--contour-18); box-shadow: 0 18px 48px rgba(0,0,0,.28); animation: bn-ai-in .16s ease-out; }
+.is-compact .bn-ai__panel { top: auto; bottom: 42px; }
+.bn-ai__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font: 600 14px var(--police); color: var(--texte-principal); }
+.bn-ai__head span { display: inline-flex; align-items: center; gap: 6px; }
+.bn-ai__head button { width: 30px; height: 30px; border-radius: 50%; border: 0; background: transparent; color: var(--texte-secondaire); cursor: pointer; display: grid; place-items: center; }
+.bn-ai__modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.bn-ai__modes button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--contour-18);
+  background: transparent; color: var(--texte-principal); font: 500 13px var(--police); cursor: pointer; }
+.bn-ai__modes button:hover:not(:disabled) { border-color: var(--contour-36); background: var(--etat-survol); }
+.bn-ai__modes button:disabled { opacity: .6; cursor: default; }
+.bn-ai__idea label { display: block; font-size: 13px; color: var(--texte-secondaire); margin-bottom: 8px; }
+.bn-ai__idea div { display: flex; gap: 8px; }
+.bn-ai__idea input { flex: 1; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--contour-36); background: transparent; color: var(--texte-principal); font: 400 14px var(--police); }
+.bn-ai__idea button, .bn-ai__actions .is-primary { height: 38px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--action-fond); color: var(--action-texte); font: 600 13px var(--police); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.bn-ai__proposal { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--contour-18); }
+.bn-ai__label { margin: 0 0 6px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--texte-secondaire); }
+.bn-ai__text { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.5; color: var(--texte-principal); max-height: 220px; overflow: auto; }
+.bn-ai__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bn-ai__actions button:not(.is-primary) { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--contour-36); background: transparent; color: var(--texte-principal); font: 500 13px var(--police); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.bn-ai__note { margin: 10px 0 0; font-size: 12px; color: var(--texte-secondaire); }
+.bn-ai__error { margin: 10px 0 0; font-size: 13px; color: var(--erreur, #e5484d); }
+.bn-ai__spin { animation: bn-ai-spin 1s linear infinite; }
+@keyframes bn-ai-spin { to { transform: rotate(360deg); } }
+@keyframes bn-ai-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .bn-ai__panel, .bn-ai__spin { animation: none; } }

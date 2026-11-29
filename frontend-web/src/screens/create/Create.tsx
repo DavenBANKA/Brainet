@@ -1,3 +1,4 @@
+import { AiWriter } from '../../features/ai/AiWriter'
 import { saveCurrentDraft } from '../../lib/drafts'
 import { MomentCaption } from '../../features/feed/MomentCaption'
 import { useEffect, useRef, useState } from 'react'
@@ -287,6 +288,7 @@ function Compose({ state }: { state?: string }) {
             <textarea className="bn-create-text bn-create-text--memo" placeholder="Écrivez une légende…" value={text} maxLength={2200} onChange={(e) => setText(e.target.value)} />
             <span className="bn-create-count">{text.length} {text.length > 1 ? 'caractères' : 'caractère'}</span>
           </label>
+          {live ? <AiWriter value={text} onChange={(t) => setText(t.slice(0, 2200))} /> : null}
           <nav className="bn-create-options" aria-label="Options de publication">
             <CreateOption icon={AtSign} title="Mentionner une personne" to="/creer/mentions" />
             <CreateOption icon={Hash} title="Ajouter des hashtags" to="/creer/hashtags" />
@@ -579,6 +581,7 @@ function Memo({ state }: { state?: string }) {
             <textarea ref={area} className="bn-create-text bn-create-text--memo" style={{ height: 400 }} placeholder="Partagez une idée…" value={text} onChange={(e) => setText(e.target.value)} />
             <span className="bn-create-count">{text.length} caractère{text.length > 1 ? 's' : ''}</span>
           </label>
+          {isLive() && !state ? <AiWriter value={text} onChange={setText} /> : null}
         </div>
         <aside className="bn-create-editor__side">
           <p className="bn-create-side-title">Options du Mémo</p>
@@ -626,6 +629,7 @@ function ReelEditor({ state }: { state?: string }) {
             <textarea className="bn-create-text" style={{ height: 130 }} value={text} onChange={(e) => setText(e.target.value)} />
             <span className="bn-create-count">{text.length} caractères</span>
           </label>
+          {isLive() ? <AiWriter value={text} onChange={setText} kind="reel" /> : null}
           <nav className="bn-create-options" aria-label="Options du Reel">{publishOptions}</nav>
           <CreateOption icon={Share2} title="Partage" detail="Autorisé" />
           <CreateOption avatar="/media/creation/camille-36.webp" title="Afficher sur le profil" detail="Activé" />
@@ -697,6 +701,7 @@ function LiveMomentEditor() {
             <textarea className="bn-create-text" style={{ height: 96 }} maxLength={140} placeholder="Écrivez quelque chose (facultatif)…" value={text} onChange={(e) => setText(e.target.value)} />
             <span className="bn-create-count">{text.length} / 140</span>
           </label>
+          {isLive() ? <AiWriter value={text} onChange={(t) => setText(t.slice(0, 140))} kind="moment" /> : null}
           <ul className="bn-moment-studio__facts">
             <li><CircleDashed size={18} aria-hidden="true" /> Visible 24 heures, puis disparaît du fil</li>
             <li><Users size={18} aria-hidden="true" /> Vu par vos abonnés et les visiteurs de votre profil</li>

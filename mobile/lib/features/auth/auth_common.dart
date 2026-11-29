@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 // Logique partagée du parcours d'authentification : validation, liens
 // légaux, connexion Google (même route que le web : POST /api/auth/firebase).
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api.dart';
@@ -31,8 +33,17 @@ bool pseudoValide(String v) => RegExp(r'^[a-z0-9._]{3,30}$').hasMatch(v);
 /// Site public (documents légaux, liens de vérification).
 const siteYann = String.fromEnvironment('YANN_SITE_URL', defaultValue: 'https://yann.horyzonshq.tech');
 
+/// Documents légaux : affichés dans l'app (onglet intégré), sans quitter Yann.
 Future<void> ouvrirDocument(String chemin) =>
-    launchUrl(Uri.parse('$siteYann$chemin'), mode: LaunchMode.externalApplication);
+    launchUrl(Uri.parse('$siteYann$chemin'), mode: LaunchMode.inAppBrowserView);
+
+/// Client OAuth « Web » du projet Firebase (public) : sert à obtenir l'idToken
+/// Google du sélecteur de compte natif d'Android.
+const _clientGoogleServeur = String.fromEnvironment(
+  'GOOGLE_SERVER_CLIENT_ID',
+  defaultValue: '660766549988-g4mco8qnessagidaq98kpc8i86d4k0f4.apps.googleusercontent.com',
+);
+bool _googlePret = false;
 
 /// Code d'invitation reçu par lien (`/invite?ref=…`), gardé jusqu'à l'étape Parrainage.
 class InvitationEnAttente {
@@ -52,7 +63,26 @@ Future<bool> connexionGoogle(BuildContext context) async {
   if (!await configureFirebase()) {
     throw const ApiException('La connexion Google n’est pas encore disponible sur cette version. Utilisez votre e-mail.');
   }
-  final credential = await FirebaseAuth.instance.signInWithProvider(GoogleAuthProvider());
+  final UserCredential credential;
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    // Sélecteur de compte Google natif (feuille du système), sans navigateur.
+    if (!_googlePret) {
+      await GoogleSignIn.instance.initialize(serverClientId: _clientGoogleServeur);
+      _googlePret = true;
+    }
+    final GoogleSignInAccount compte;
+    try {
+      compte = await GoogleSignIn.instance.authenticate();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return false;
+      throw ApiException('Connexion Google impossible (${e.code.name}). Réessayez ou utilisez votre e-mail.');
+    }
+    final jeton = compte.authentication.idToken;
+    if (jeton == null) return false;
+    credential = await FirebaseAuth.instance.signInWithCredential(GoogleAuthProvider.credential(idToken: jeton));
+  } else {
+    credential = await FirebaseAuth.instance.signInWithProvider(GoogleAuthProvider());
+  }
   final idToken = await credential.user?.getIdToken();
   if (idToken == null) return false;
   final names = (credential.user?.displayName ?? '').trim().split(RegExp(r'\s+'));

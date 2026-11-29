@@ -501,6 +501,12 @@ abstract final class BrainetIcons {
   static const lune = BrainetIconData([
     'M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401',
   ]);
+  /// lucide « mail-check »
+  static const courrierCoche = BrainetIconData([
+    'M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8',
+    'm22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7',
+    'm16 19 2 2 4-4',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

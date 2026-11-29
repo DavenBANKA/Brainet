@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/parametres/compte.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,6 +33,17 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-47987', '253-71934'): (c) => const ParametresScreen(recherche: 'badge', resultats: _badge),
   ('253-48088', '253-71985'): (c) => const ParametresScreen(recherche: 'inexistant'),
   ('253-48169', '253-72019'): (c) => ParametresScreen(recherche: 'badge', resultats: _badge, detailResultats: false, clavier: Image(image: _f('clavier', c), width: 390, height: 240)),
+  // 98 — Informations personnelles.
+  ('250-46555', '253-72137'): (c) => const InfosPersonnellesScreen(),
+  ('253-46489', '253-72200'): (c) => const InfosPersonnellesScreen(verifie: false),
+  ('253-48336', '253-72263'): (c) => const InfosPersonnellesScreen(etat: EtatEmail.modification),
+  ('253-48414', '253-72307'): (c) => const InfosPersonnellesScreen(etat: EtatEmail.reauthentification),
+  ('253-48495', '253-72354'): (c) => const InfosPersonnellesScreen(etat: EtatEmail.lienEnvoye),
+  ('253-48556', '253-72381'): (c) => const InfosPersonnellesScreen(etat: EtatEmail.succes),
+  ('253-48623', '253-72413'): (c) => const InfosPersonnellesScreen(etat: EtatEmail.echec),
+  ('253-48702', '253-72458'): (c) => const InfosPersonnellesScreen(etat: EtatEmail.adresseUtilisee),
+  ('253-48781', '253-72503'): (c) => const InfosPersonnellesScreen(etat: EtatEmail.lienExpire),
+  ('253-48860', '253-72548'): (c) => InfosPersonnellesScreen(etat: EtatEmail.modification, clavier: Image(image: _f('clavier98', c), width: 390, height: 240)),
 };
 
 void main() {

@@ -768,7 +768,8 @@ class _GroupesEnDirectState extends State<GroupesEnDirect> {
 }
 
 class CommunautesEnDirect extends StatefulWidget {
-  const CommunautesEnDirect({super.key});
+  const CommunautesEnDirect({super.key, this.onglet = 0});
+  final int onglet;
   @override
   State<CommunautesEnDirect> createState() => _CommunautesEnDirectState();
 }
@@ -778,7 +779,7 @@ class _CommunautesEnDirectState extends State<CommunautesEnDirect> {
   final _champ = TextEditingController();
   List<Map<String, dynamic>>? _miennes, _publiques;
   bool _erreur = false;
-  int _onglet = 0;
+  late int _onglet = widget.onglet;
   final _brut = <CommunauteVue, Map<String, dynamic>>{};
   final _rejointes = <String>{};
 

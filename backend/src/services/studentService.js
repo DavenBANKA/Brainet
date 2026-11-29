@@ -1,3 +1,4 @@
+import { engagement, textRelevance } from '../modules/social/discovery.js';
 import { supabase } from '../config/supabase.js';
 import { byStudentKey } from '../platform/identity.js';
 import { getPgPool } from '../config/dbPool.js';
@@ -1095,12 +1096,9 @@ export const studentService = {
     // 4. Recherche dans les étudiants (Membres de la plateforme)
     const { data: students, error: studentsError } = await supabase
       .from('students')
-      .select('id, uid, first_name, last_name, avatar_url, headline, is_premium')
-      .or(`first_name.ilike.${safePattern},last_name.ilike.${safePattern}`)
-      .limit(12);
-
-    console.log('Search query:', query);
-    console.log('Students found:', students?.length || 0);
+      .select('id, uid, first_name, last_name, avatar_url, headline, is_premium, settings')
+      .or(`first_name.ilike.${safePattern},last_name.ilike.${safePattern},settings->>username.ilike.${safePattern}`)
+      .limit(40);
     if (studentsError) console.error('Students search error:', studentsError);
 
     // Enrichir et filtrer les étudiants
@@ -1108,7 +1106,9 @@ export const studentService = {
       ...s,
       name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Étudiant',
       is_verified: Boolean(s.is_premium),
-      fullName: `${s.first_name || ''} ${s.last_name || ''}`.trim().toLowerCase()
+      username: s.settings?.username || null,
+      fullName: `${s.first_name || ''} ${s.last_name || ''}`.trim().toLowerCase(),
+      settings: undefined,
     }));
 
     // Filtrer aussi par nom complet si la recherche contient un espace
@@ -1119,18 +1119,30 @@ export const studentService = {
       );
     }
 
-    enrichedStudents = enrichedStudents.slice(0, 8);
+    // Pertinence : exact > début de mot > contenu ; comptes suivis et certifiés d'abord à égalité.
+    let suivis = new Set();
+    if (orgStudent) {
+      const { data: f } = await supabase.from('social_follows').select('following_id').in('follower_id', [orgStudent.id, orgStudent.uid].filter(Boolean).map(String));
+      suivis = new Set((f || []).map((r) => String(r.following_id)));
+    }
+    enrichedStudents = enrichedStudents
+      .map((s) => ({ s, r: textRelevance(query, [s.name, s.username]) + (suivis.has(String(s.id)) || suivis.has(String(s.uid)) ? 3 : 0) + (s.is_verified ? 1 : 0) }))
+      .filter((x) => x.r > 0)
+      .sort((a, b) => b.r - a.r)
+      .map((x) => ({ ...x.s, fullName: undefined }))
+      .slice(0, 8);
+    enrichedGroups.sort((a, b) => textRelevance(query, [b.name, b.category]) - textRelevance(query, [a.name, a.category]) || (b.member_count || 0) - (a.member_count || 0));
 
     // 5. Posts (contenu)
     let posts = [];
     try {
       const { data: postRows, error: postErr } = await supabase
         .from('social_posts')
-        .select('id, content, author_id, author_type, created_at, media_type, group_id')
+        .select('id, content, author_id, author_type, created_at, media_type, group_id, likes_count, comments_count')
         .is('deleted_at', null)
         .ilike('content', safePattern)
         .order('created_at', { ascending: false })
-        .limit(10);
+        .limit(40);
 
       if (!postErr && postRows?.length) {
         const uids = [...new Set(postRows.map((p) => p.author_id).filter(Boolean))];
@@ -1147,7 +1159,10 @@ export const studentService = {
             };
           });
         }
-        posts = postRows.map((p) => {
+        // Publications : pertinence du texte × engagement amorti par l'âge.
+        const rang = (p) => (textRelevance(query, [p.content]) + 1) * (engagement(p) / Math.pow((Date.now() - new Date(p.created_at).getTime()) / 36e5 + 24, 0.5));
+        postRows.sort((a, b) => rang(b) - rang(a));
+        posts = postRows.slice(0, 10).map((p) => {
           const raw = p.content || '';
           const snippet = raw.length > 200 ? `${raw.slice(0, 200)}…` : raw;
           return {

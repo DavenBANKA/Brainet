@@ -11,6 +11,7 @@ import { MomentsViewer } from '../../features/feed/MomentsViewer'
 import { LiveMoments } from '../../features/feed/LiveMoments'
 import { DeletePostDialog, EditPostDialog, ReportDialog } from '../../features/feed/PostDialogs'
 import { FeedAside } from '../../features/feed/FeedAside'
+import { AccountsCarousel, CommunitiesCarousel, useSuggestions } from '../../features/feed/FeedSuggestions'
 import { FeedHeader, FeedTabs, MomentsRow, PostCard } from '../../features/feed/FeedParts'
 import { useFeedState } from '../../features/feed/feedState'
 import { AppLayout } from '../../layout/AppLayout'
@@ -120,6 +121,7 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
   const [overlay, setOverlay] = useState<HomeOverlay>(initialOverlay)
   const [menuPost, setMenuPost] = useState(preview ? feedPosts[0].id : '')
   const [viewerPost, setViewerPost] = useState<FeedPost | null>(null)
+  const reco = useSuggestions()
   const activePost = livePosts.find((p) => p.id === menuPost)
   const hiddenList = useHidden()
   const [myPosts] = useMyPosts()
@@ -174,6 +176,9 @@ export function HomeFeed({ overlay: initialOverlay = 'none', variant = 'default'
         {(preview ? (variant === 'reading' && !video ? readingPosts : [...(st ? [] : myPosts.map(toPost)), ...feedPosts]) : livePosts).filter((p) => !hidden.includes(p.id)).map((post, i) => (
           <Fragment key={(post as FeedPost).repost?.id ?? post.id}>
           {!preview && officialAt(i) ? <OfficialCard ad={officialAt(i)!} /> : null}
+          {!preview && i === 3 ? <AccountsCarousel accounts={reco.accounts} /> : null}
+          {!preview && i === 8 ? <CommunitiesCarousel communities={reco.communities} /> : null}
+          {!preview && i > 8 && i % 15 === 3 && reco.accounts.length > 6 ? <AccountsCarousel title="D’autres comptes à découvrir" accounts={reco.accounts.slice(6)} /> : null}
           <PostCard
             key={(post as FeedPost).repost?.id ?? post.id}
             post={post}

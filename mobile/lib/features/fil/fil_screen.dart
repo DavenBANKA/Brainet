@@ -12,6 +12,9 @@ import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
+import '../messages/messages_en_direct.dart' show CommunauteEnDirect, CommunautesEnDirect;
+import '../profil/profil_screen.dart' show ProfilScreen;
+import 'suggestions.dart';
 import 'visionneuse.dart';
 
 enum EtatFil { charge, chargement, vide, erreur }
@@ -91,16 +94,84 @@ class FilScreenState extends State<FilScreen> {
   /// Haut du menu d'options (repère de la pile), calculé depuis la carte visée.
   double? _hautOptions;
 
+  /// Fil en direct : recommandations, défilement infini.
+  RecommandationsFil? _reco;
+  final _defilement = ScrollController();
+  bool _fin = false, _suite = false;
+  static const _page = 20;
+
   @override
   void initState() {
     super.initState();
-    if (widget.etat == null) WidgetsBinding.instance.addPostFrameCallback((_) => charger());
+    if (widget.etat == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => charger());
+      _defilement.addListener(() {
+        final pos = _defilement.position;
+        if (pos.pixels > pos.maxScrollExtent - 1200) chargerSuite();
+      });
+    }
   }
 
   @override
   void dispose() {
     _toast?.cancel();
+    _defilement.dispose();
+    _reco?.dispose();
     super.dispose();
+  }
+
+  void _recharger() {
+    if (mounted) setState(() {});
+  }
+
+  /// Page suivante du fil (« Pour vous » est classé côté serveur sur un vivier élargi).
+  Future<void> chargerSuite() async {
+    if (_fin || _suite || etat != EtatFil.charge) return;
+    setState(() => _suite = true);
+    try {
+      final api = _s.api;
+      final r = await api.get('/api/social/feed', {..._s.identity, 'limit': _page, 'offset': publications.length});
+      if (!mounted) return;
+      final vus = {for (final p in publications) p.id};
+      final nouvelles = [for (final p in lignes(r)) publicationDepuisApi(p, api.mediaUrl)].whereType<PublicationVue>().where((p) => !vus.contains(p.id)).toList();
+      setState(() {
+        publications = [...publications, ...nouvelles];
+        _fin = nouvelles.isEmpty;
+      });
+    } catch (_) {
+      // Nouvelle tentative au prochain défilement.
+    } finally {
+      if (mounted) setState(() => _suite = false);
+    }
+  }
+
+  void _ouvrirProfil(String id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: ProfilScreen(membreId: id))));
+
+  Widget? _encart(int apres) {
+    final r = _reco;
+    if (r == null) return null;
+    if (apres == 2 && r.comptes.isNotEmpty) {
+      return CarrouselComptes(
+        comptes: r.comptes,
+        onSuivre: r.suivre,
+        onRetirer: r.retirer,
+        onProfil: (p) => _ouvrirProfil(p.id),
+        onVoirTout: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: ToutesLesSuggestions(reco: r, onProfil: _ouvrirProfil)))),
+      );
+    }
+    if (apres == 7 && r.communautes.isNotEmpty) {
+      return CarrouselCommunautes(
+        communautes: r.communautes,
+        onRejoindre: r.rejoindre,
+        onOuvrir: (g) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: CommunauteEnDirect(groupe: {'id': g.id, 'name': g.nom})))),
+        onVoirTout: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: CommunautesEnDirect(onglet: 1)))),
+      );
+    }
+    // Plus bas dans le fil : nouvelles suggestions de comptes, sans répéter les premières.
+    if (apres > 7 && apres % 15 == 2 && r.comptes.length > 6) {
+      return CarrouselComptes(titre: 'D’autres comptes à découvrir', comptes: r.comptes.skip(6).toList(), onSuivre: r.suivre, onRetirer: r.retirer, onProfil: (p) => _ouvrirProfil(p.id));
+    }
+    return null;
   }
 
   Session get _s => SessionScope.of(context);
@@ -113,7 +184,12 @@ class FilScreenState extends State<FilScreen> {
       final m = await api.get('/api/social/feed', {..._s.identity, 'mediaType': 'moment', 'limit': 30}).catchError((_) => const []);
       if (!mounted) return;
       final pubs = [for (final p in lignes(r)) publicationDepuisApi(p, api.mediaUrl)];
+      if (widget.etat == null) {
+        _reco ??= RecommandationsFil(_s)..addListener(_recharger);
+        _reco!.charger().catchError((_) {});
+      }
       setState(() {
+        _fin = pubs.length < _page;
         publications = pubs.whereType<PublicationVue>().toList();
         moments = momentsDepuisApi(lignes(m), _s, api.mediaUrl);
         etat = publications.isEmpty ? EtatFil.vide : EtatFil.charge;
@@ -259,6 +335,12 @@ class FilScreenState extends State<FilScreen> {
               ),
             ),
           ),
+          if (_reco != null && _reco!.comptes.isNotEmpty)
+            CarrouselComptes(titre: 'Commencez par suivre', comptes: _reco!.comptes, onSuivre: _reco!.suivre, onRetirer: _reco!.retirer, onProfil: (p) => _ouvrirProfil(p.id)),
+          if (_reco != null && _reco!.communautes.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            CarrouselCommunautes(communautes: _reco!.communautes, onRejoindre: _reco!.rejoindre),
+          ],
         ],
       EtatFil.erreur => [
           SizedBox(
@@ -275,7 +357,7 @@ class FilScreenState extends State<FilScreen> {
           ),
         ],
       EtatFil.charge => [
-          for (var i = 0; i < publications.length; i++)
+          for (var i = 0; i < publications.length; i++) ...[
             CartePublication(
               key: _cartes.putIfAbsent(publications[i].id, GlobalKey.new),
               p: publications[i],
@@ -292,6 +374,9 @@ class FilScreenState extends State<FilScreen> {
               onPartager: () => nav.partager?.call(publications[i]),
               onEnregistrer: () => enregistrer(i),
             ),
+            if (_encart(i) case final e?) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: e),
+          ],
+          if (_suite) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator.adaptive())),
         ],
     };
     final ouvert = superposition != SuperpositionFil.aucune;
@@ -317,6 +402,7 @@ class FilScreenState extends State<FilScreen> {
                   backgroundColor: c.surface,
                   onRefresh: charger,
                   child: ListView(
+                    controller: widget.etat == null ? _defilement : null,
                     padding: EdgeInsets.zero,
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [

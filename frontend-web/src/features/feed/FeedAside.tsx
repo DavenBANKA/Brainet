@@ -46,14 +46,14 @@ function LiveFollow({ person }: { person: Person }) {
 
 /** Colonne de l’accueil branchée sur l’API : suggestions, communautés publiques, dernière activité. */
 function LiveAside() {
-  const people = useApi('aside:people', () => api<(ApiAuthor & { bio?: string | null })[]>('/social/search/suggestions?limit=5'), 120_000)
-  const groups = useApi('groups:public', () => api<{ id: string; name: string; member_count?: number; description?: string | null }[]>('/students/groups/public'), 120_000)
+  const people = useApi('aside:people', () => api<(ApiAuthor & { bio?: string | null; reason?: string })[]>('/social/search/suggestions?limit=5'), 120_000)
+  const groups = useApi('aside:communities', () => api<{ id: string; name: string; member_count?: number; description?: string | null; reason?: string }[]>('/social/search/suggestions/communities?limit=3'), 120_000)
   const notifs = useApi('aside:notifs', fetchNotifications, 60_000)
   const last = (notifs.data || [])[0]
   const unfollowed = useSyncExternalStore(unfollowedStore.subscribe, unfollowedStore.get)
   const suggested = [
     ...unfollowed.map((person) => ({ person, sub: 'Vous ne le suivez plus' })),
-    ...(people.data || []).map((a) => ({ person: toPerson(a, a.id), sub: a.bio || `@${toPerson(a, a.id).handle}` })),
+    ...(people.data || []).map((a) => ({ person: toPerson(a, a.id), sub: a.reason || a.bio || `@${toPerson(a, a.id).handle}` })),
   ].filter((x, i, l) => l.findIndex((y) => y.person.id === x.person.id) === i).slice(0, 5)
   const combinedQ = useApi('aside:combined', () => fetchFeed({ mediaType: 'combined', limit: 6 }), 120_000)
   const combined = [...(combinedQ.data || [])].sort((a, b) => b.likes + b.commentCount - (a.likes + a.commentCount))[0]
@@ -91,7 +91,7 @@ function LiveAside() {
           {groups.data.slice(0, 3).map((c) => (
             <div key={c.id} style={{ display: 'contents' }}>
               <Link to={`/messages/communautes/${c.id}`} className="bn-rail__name bn-rail__link">{c.name}</Link>
-              <p className="bn-rail__meta">{c.member_count ?? 0} membre{(c.member_count ?? 0) > 1 ? 's' : ''}</p>
+              <p className="bn-rail__meta">{c.reason || `${c.member_count ?? 0} membre${(c.member_count ?? 0) > 1 ? 's' : ''}`}</p>
             </div>
           ))}
           <Link to="/messages/communautes/decouvrir" className="bn-rail__muted bn-rail__link">Voir toutes les communautés</Link>

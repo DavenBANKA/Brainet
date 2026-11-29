@@ -1,5 +1,6 @@
 import { publicProfile } from '../platform/publicProfile.js';
 import { byStudentKey } from '../platform/identity.js';
+import { readerContext, rankFeed } from '../modules/social/discovery.js';
 /** Appel RPC sans exception (supabase-js renvoie { data, error }). */
 async function rpcSafe(name, args) {
     try { return await supabase.rpc(name, args); } catch (error) { return { data: null, error }; }
@@ -29,6 +30,10 @@ export const socialService = {
             // → tous les posts sont vus en défilant, 20 par 20
             const isGlobalDiscovery = !profileUserId && !groupId && Number(offset) === 0;
             const fetchLimit = limit; // exact — pas de pool élargi
+            // « Pour vous » : on classe un vivier plus large que la page demandée, puis on découpe,
+            // pour que la pagination reste cohérente avec le classement.
+            const forYou = !profileUserId && !groupId && scope !== 'following' && !mediaType && Boolean(viewerId);
+            const pool = Math.min(Math.max((Number(offset) + Number(limit)) * 3, 60), 300);
 
             // Ordre du fil choisi par les responsables du groupe (« Ordre du fil »).
             let popularFirst = false;
@@ -56,7 +61,7 @@ export const socialService = {
             if (popularFirst) query = query.order('likes_count', { ascending: false }).order('comments_count', { ascending: false });
             query = query
                 .order('created_at', { ascending: false })
-                .range(offset, offset + fetchLimit - 1);
+                .range(forYou ? 0 : offset, forYou ? pool - 1 : offset + fetchLimit - 1);
 
             // ── Filtre mediaType ──
             // Si mediaType='reel'   → seulement les reels
@@ -125,7 +130,7 @@ export const socialService = {
             }
             // « Pour vous » (fil principal sans filtre) : classement par intérêt, pas seulement chronologique,
             // avec une place pour les comptes que l'on ne suit pas encore — l'onglet « Abonnements » reste chronologique.
-            if (!profileUserId && !groupId && scope !== 'following' && !mediaType && viewerId) {
+            if (forYou) {
                 posts = await this._rankForYou(posts, viewerId, viewerType);
                 return this._enrichPosts(posts.slice(Number(offset) || 0, (Number(offset) || 0) + Number(limit)), viewerId, viewerType, { feedGroupId: null, profileView: false });
             }
@@ -179,35 +184,14 @@ export const socialService = {
     },
 
     async _rankForYou(posts, viewerId, viewerType) {
-        const mine = new Set((await this._resolveIdentityKeys(viewerId, viewerType)).map(String));
-        let followed = new Set();
+        const keys = await this._resolveIdentityKeys(viewerId, viewerType);
         try {
-            const { data: follows } = await supabase.from('social_follows').select('following_id').in('follower_id', [...mine]);
-            followed = new Set((follows || []).map((f) => String(f.following_id)));
-        } catch { /* sans abonnements : tout est découverte */ }
-        const now = Date.now();
-        const scored = posts
-            .filter((p) => p.media_type !== 'repost' || String(p.content || '').trim())
-            .map((p) => {
-                const hours = Math.max(0, (now - new Date(p.created_at).getTime()) / 36e5);
-                const engagement = 1 + (p.likes_count || 0) * 2 + (p.comments_count || 0) * 3 + (p.reposts_count || 0) * 4 + (p.views_count || 0) * 0.05;
-                let score = engagement / Math.pow(hours + 2, 1.25);
-                const author = String(p.author_id);
-                if (mine.has(author)) score *= 0.35;
-                else if (!followed.has(author)) score *= 1.5;
-                if (p.media_type === 'combined') score *= 1.2;
-                return { p, score, author };
-            })
-            .sort((a, b) => b.score - a.score);
-        const out = [];
-        const pending = [...scored];
-        while (pending.length) {
-            const last = out.slice(-2).map((x) => x.author);
-            let i = pending.findIndex((x) => !(last.length === 2 && last[0] === x.author && last[1] === x.author));
-            if (i < 0) i = 0;
-            out.push(pending.splice(i, 1)[0]);
+            const ctx = await readerContext(keys);
+            return rankFeed(posts, ctx);
+        } catch (err) {
+            console.error('[feed] classement indisponible, ordre chronologique :', err.message);
+            return posts;
         }
-        return out.map((x) => x.p);
     },
 
     // Récupérer les posts "Trending" (Virole / TikTok style)

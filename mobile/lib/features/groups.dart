@@ -6,6 +6,7 @@ import '../ui/widgets.dart';
 import 'auth.dart';
 import 'compose.dart';
 import 'feed.dart';
+import 'messages/creation_espaces.dart';
 
 class GroupsScreen extends StatefulWidget {
   final bool private;
@@ -39,7 +40,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
           onPressed: () async {
             await openScreen(
               context,
-              CreateGroupScreen(private: widget.private),
+              (widget.private ? const ParcoursCreationGroupe() : const ParcoursCreationCommunaute()),
             );
             if (mounted) reload();
           },
@@ -71,7 +72,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 action: 'Créer',
                 onAction: () => openScreen(
                   context,
-                  CreateGroupScreen(private: widget.private),
+                  (widget.private ? const ParcoursCreationGroupe() : const ParcoursCreationCommunaute()),
                 ).then((_) => reload()),
               )
             : ListView(

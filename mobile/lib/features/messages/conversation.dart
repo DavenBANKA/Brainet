@@ -431,7 +431,10 @@ class LigneAction extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: info == null ? 56 : 62,
+          // Hauteur du Figma (56 / 62), qui grandit si l'information passe sur deux lignes.
+          constraints: BoxConstraints(minHeight: info == null ? 56 : 62),
+          alignment: Alignment.centerLeft,
+          padding: info == null ? null : const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
           child: Row(children: [
             Expanded(

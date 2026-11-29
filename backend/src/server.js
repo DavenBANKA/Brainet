@@ -32,6 +32,9 @@ const allowedOrigins = (process.env.CORS_ORIGINS || '')
   .map((o) => o.trim())
   .filter(Boolean);
 
+// Origine fixe de l'application de bureau (console d'administration Electron).
+const ORIGINES_APPLIS = ['app://yann-admin'];
+
 if (allowedOrigins.length === 0) {
   logger.warn('[cors] CORS_ORIGINS non défini — toutes les origines sont autorisées (à restreindre en production)');
 }
@@ -41,7 +44,7 @@ app.use(
     origin(origin, callback) {
       // Requêtes same-origin / outils (pas d'en-tête Origin) : autorisées.
       if (!origin || allowedOrigins.length === 0) return callback(null, true);
-      if (allowedOrigins.includes(origin)) return callback(null, true);
+      if (allowedOrigins.includes(origin) || ORIGINES_APPLIS.includes(origin)) return callback(null, true);
       return callback(new Error(`Origine non autorisée par CORS : ${origin}`));
     },
     credentials: true,

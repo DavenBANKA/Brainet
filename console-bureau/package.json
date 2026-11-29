@@ -1,0 +1,55 @@
+{
+  "name": "yann-console",
+  "productName": "Yann Console",
+  "version": "1.0.0",
+  "description": "Console d'administration de Yann",
+  "author": {
+    "name": "Horyzons Group",
+    "email": "contact@horyzonshq.tech"
+  },
+  "homepage": "https://horyzonshq.tech",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "web": "cd ../console-controle && VITE_DEMO=0 VITE_HASH_ROUTER=1 VITE_YANN_API_URL=${API_URL:-https://api.horyzonshq.tech/api} node ./node_modules/vite/bin/vite.js build --outDir ../console-bureau/web --emptyOutDir",
+    "start": "electron .",
+    "dist:win": "npm run web && electron-builder --win dir --x64 -c.win.signAndEditExecutable=false && node scripts/ressources-exe.mjs \"dist/win-unpacked/Yann Console.exe\" build/icon.ico $npm_package_version && node scripts/installateur.mjs",
+    "dist:mac": "npm run web && electron-builder --mac dmg",
+    "dist:linux": "npm run web && electron-builder --linux AppImage"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "com.yann.console",
+    "productName": "Yann Console",
+    "copyright": "© 2026 Horyzons Group",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "web/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "icon": "build/icon.ico",
+      "legalTrademarks": "Yann",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.business"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Office"
+    }
+  }
+}

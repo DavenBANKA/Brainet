@@ -360,6 +360,7 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-66254', '253-85515'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.enregistree),
   ('253-66322', '253-85553'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.echec),
   // 107 — Détail d'un favori (états simples).
+  ('250-47322', '253-76845'): (c) => FavoriDetailScreen(vue: VueFavoriDetail.publication, image: _f('fav_porto', c), avatar: _f('fav_avatar', c)),
   ('253-55189', '253-77231'): (c) => FavoriDetailScreen(vue: VueFavoriDetail.partieCombine, image: _f('porto', c)),
   ('253-55239', '253-77271'): (c) => FavoriDetailScreen(vue: VueFavoriDetail.memo, image: _f('porto', c)),
   ('253-55286', '253-77308'): (c) => FavoriDetailScreen(vue: VueFavoriDetail.retire, image: _f('porto', c)),

@@ -10,8 +10,10 @@ enum VueAPropos { principale, chargement, erreur }
 
 /// 120 — À propos.
 class AProposScreen extends StatelessWidget {
-  const AProposScreen({super.key, this.vue = VueAPropos.principale, this.logo});
+  const AProposScreen({super.key, this.vue = VueAPropos.principale, this.logo, this.version = '[VERSION_APPLICATION]', this.numero = '[NUMÉRO_VERSION]', this.site = '[SITE_OFFICIEL]', this.onLigne});
   final VueAPropos vue;
+  final String version, numero, site;
+  final ValueChanged<String>? onLigne;
   /// Symbole Brainet (par défaut : image embarquée).
   final ImageProvider? logo;
 
@@ -37,14 +39,12 @@ class AProposScreen extends StatelessWidget {
             'Un réseau social pour partager vos publications, vos Reels et vos Combinés, et échanger avec vos proches, vos groupes et vos communautés.',
             lignes: 3,
           ),
-          const LigneParametre('Version', precision: '[VERSION_APPLICATION]'),
-          explicationParametre(context, '[NUMÉRO_VERSION]'),
-          const LigneParametre('Site officiel', icone: BrainetIcons.lienExterne, precision: '[SITE_OFFICIEL]'),
-          const LigneParametre('Centre d’aide'),
-          const LigneParametre('Règles de la communauté'),
-          const LigneParametre('Conditions d’utilisation'),
-          const LigneParametre('Politique de confidentialité'),
-          const LigneParametre('Licences', precision: 'Selon les exigences applicables'),
+          LigneParametre('Version', precision: version),
+          explicationParametre(context, numero),
+          LigneParametre('Site officiel', icone: BrainetIcons.lienExterne, precision: site, onTap: () => onLigne?.call('Site officiel')),
+          for (final e in ['Centre d’aide', 'Règles de la communauté', 'Conditions d’utilisation', 'Politique de confidentialité'])
+            LigneParametre(e, onTap: () => onLigne?.call(e)),
+          LigneParametre('Licences', precision: 'Selon les exigences applicables', onTap: () => onLigne?.call('Licences')),
         ]);
       case VueAPropos.chargement:
         return PageParametre(titre: 'À propos', corps: [titreParametre(context, 'Brainet'), ...squeletteParametres(context, 8, court: 240, rayon: 0)]);

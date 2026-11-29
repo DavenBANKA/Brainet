@@ -56,6 +56,12 @@ void main() {
           ]);
         }
         if (p == '/api/students/groups/public') return _r([{'id': 'g3', 'name': 'Jardins urbains', 'description': 'Potagers en ville'}]);
+        if (p == '/api/groups/g2') return _r({'id': 'g2', 'name': 'Passion céramique', 'type': 'public', 'myRole': 'member', 'membersCount': 12, 'rules': ['Bienveillance']});
+        if (p == '/api/students/me/groups/g2/feed' && r.method == 'GET') {
+          return _r([
+            {'id': 'p9', 'author_id': 'ines', 'content': 'Les pièces du week-end', 'created_at': '2026-11-20T09:00:00Z', 'student_author': {'first_name': 'Inès', 'last_name': 'Morel'}},
+          ]);
+        }
         if (p == '/api/students/me/groups/g1/feed') {
           return _r([
             {'id': 'p1', 'author_id': 'claire', 'content': 'Rendez-vous au port', 'created_at': '2026-11-20T09:00:00Z', 'student_author': {'first_name': 'Claire', 'last_name': 'Martin'}},
@@ -108,5 +114,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(appels.any((a) => a.startsWith('POST /api/groups/g3/join')), isTrue);
     expect(find.text('Voir'), findsOneWidget);
+    await tester.tap(find.text('Mes communautés'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Passion céramique'));
+    await tester.pumpAndSettle();
+    expect(find.text('Les pièces du week-end'), findsOneWidget);
+    expect(find.text('12 membres'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Publier'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Nouvelle fournée');
+    await tester.tap(find.text('Publier'));
+    await tester.pumpAndSettle();
+    expect(appels, contains('POST /api/students/me/groups/g2/feed {"content":"Nouvelle fournée"}'));
   });
 }

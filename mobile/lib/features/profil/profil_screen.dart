@@ -10,6 +10,7 @@ import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import '../messages/messages_en_direct.dart' show demarrerConversation;
+import 'contenus.dart';
 import 'menu_profil.dart';
 import 'modifier.dart';
 import 'personnes.dart';
@@ -127,6 +128,8 @@ class ProfilScreen extends StatefulWidget {
 class ProfilScreenState extends State<ProfilScreen> {
   late ProfilVue? profil = widget.profil;
   late List<TuileVue> tuiles = widget.tuiles ?? const [];
+  /// Contenus chargés depuis l'API (onglets Reels et Combinés) ; null pour les captures.
+  List<Map<String, dynamic>>? _lignes;
   late EtatProfil etat = widget.etat ?? (widget.profil == null ? EtatProfil.chargement : EtatProfil.charge);
   late VueProfil vue = widget.vue;
   OngletProfil onglet = OngletProfil.publications;
@@ -168,7 +171,8 @@ class ProfilScreenState extends State<ProfilScreen> {
           badge: p.badge,
           restreint: p.restreint,
         );
-        tuiles = [for (final l in lignes) if (l is Map) tuileDepuisApi(Map<String, dynamic>.from(l), _s.api.mediaUrl)];
+        _lignes = [for (final l in lignes) if (l is Map) Map<String, dynamic>.from(l)];
+        tuiles = [for (final l in _lignes!) if ('${l['media_type']}' != 'reel') tuileDepuisApi(l, _s.api.mediaUrl)];
         etat = EtatProfil.charge;
       });
     } catch (_) {
@@ -338,7 +342,9 @@ class ProfilScreenState extends State<ProfilScreen> {
             const EtatPrive(icone: BrainetIcons.cadenas, titre: 'Ce compte est privé', texte: 'Suivez ce compte pour voir ses publications et ses Reels.')
           else ...[
             OngletsProfil(actif: onglet, onChoisir: (o) => setState(() => onglet = o)),
-            if (p.restreint)
+            if (_lignes != null && onglet != OngletProfil.publications && !p.restreint)
+              ..._ongletEnDirect(membre)
+            else if (p.restreint)
               EtatProfilVide(titre: 'Compte temporairement restreint', texte: 'Certaines actions sont temporairement indisponibles.', action: 'Voir les informations', onAction: () {})
             else if (tuiles.isEmpty)
               membre
@@ -350,6 +356,57 @@ class ProfilScreenState extends State<ProfilScreen> {
         ]);
     }
   }
+
+  List<Widget> _ongletEnDirect(bool membre) {
+    final l = _lignes!;
+    final absolue = _s.api.mediaUrl;
+    ImageProvider? img(dynamic u) => u is String && u.isNotEmpty && !u.startsWith('[') ? NetworkImage(absolue(u)) : null;
+    switch (onglet) {
+      case OngletProfil.reels:
+        final reels = [
+          for (final r in l)
+            if ('${r['media_type']}' == 'reel') ReelTuileVue(id: '${r['id']}', image: img(r['cover_url']), vues: vuesCourtes(int.tryParse('${r['views_count'] ?? r['views'] ?? 0}') ?? 0)),
+        ];
+        if (reels.isEmpty) return [_videOnglet(membre, 'Aucun Reel pour le moment', 'Créer un Reel')];
+        return [GrilleReels(reels, onTap: (r) => widget.onTuile?.call(TuileVue(id: r.id, image: r.image, format: FormatTuile.video)))];
+      case OngletProfil.combines:
+        final combines = <CombineCarteVue>[];
+        for (final r in l) {
+          if ('${r['media_type']}' != 'combined') continue;
+          final extra = r['extra'] is Map ? Map<String, dynamic>.from(r['extra']) : const <String, dynamic>{};
+          final parts = extra['parts'] is List ? extra['parts'] as List : const [];
+          final premiere = parts.whereType<Map>().map((m) => m['url'] ?? m['media_url']).whereType<String>().firstOrNull;
+          combines.add(CombineCarteVue(
+            id: '${r['id']}',
+            titre: '${extra['title'] ?? '${r['content'] ?? 'Combiné'}'.split('\n').first}',
+            parties: parts.length,
+            couverture: img(extra['cover'] ?? premiere),
+          ));
+        }
+        if (combines.isEmpty) return [_videOnglet(membre, 'Aucun Combiné pour le moment', 'Créer un Combiné')];
+        return [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(children: [
+              for (final (i, k) in combines.indexed) ...[
+                if (i > 0) const SizedBox(height: 12),
+                CarteCombine(k, onTap: () => widget.onTuile?.call(TuileVue(id: k.id, image: k.couverture))),
+              ],
+            ]),
+          ),
+        ];
+      case OngletProfil.identifications:
+      case OngletProfil.publications:
+        return [const EtatProfilVide(titre: 'Aucune identification visible', texte: 'Les publications où ce compte est identifié apparaîtront ici.')];
+    }
+  }
+
+  Widget _videOnglet(bool membre, String titre, String action) => EtatProfilVide(
+        titre: titre,
+        texte: membre ? 'Les contenus accessibles apparaîtront ici.' : 'Vos contenus apparaîtront ici.',
+        action: membre ? null : action,
+        onAction: membre ? null : widget.onCreer,
+      );
 
   void _menu(ProfilVue p) => MenuProfil.ouvrir(
         context,

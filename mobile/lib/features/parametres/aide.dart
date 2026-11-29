@@ -4,14 +4,17 @@ import 'package:flutter/material.dart';
 import '../../ui/icons.dart';
 import 'parametres_screen.dart';
 
-enum VueAide { principale, principaleSuite, accueil, recherche, resultats, aucunResultat, chargement, erreur, article, articleUtile, articleNonUtile, clavier, accueilSuite }
+enum VueAide { complete, principale, principaleSuite, accueil, recherche, resultats, aucunResultat, chargement, erreur, article, articleUtile, articleNonUtile, clavier, accueilSuite }
 
 const categoriesAide = ['Premiers pas', 'Profil et confidentialité', 'Publications et Combinés', 'Messages, groupes et communautés', 'Parrainage', 'Badge et paiement', 'Sécurité', 'Signalements'];
 
 /// 117 — Centre d'aide.
 class AideScreen extends StatelessWidget {
-  const AideScreen({super.key, this.vue = VueAide.principale, this.clavier});
+  const AideScreen({super.key, this.vue = VueAide.principale, this.clavier, this.onLigne});
   final VueAide vue;
+
+  /// Ligne touchée (catégorie, article, « Contacter l’assistance »).
+  final ValueChanged<String>? onLigne;
   final Widget? clavier;
 
   @override
@@ -29,7 +32,20 @@ class AideScreen extends StatelessWidget {
           titreParametre(context, 'Cet article vous a-t-il aidé ?'),
           ...avis,
         ];
+    LigneParametre l(String libelle, {String? precision}) => LigneParametre(libelle, precision: precision, onTap: () => onLigne?.call(libelle));
     switch (vue) {
+      case VueAide.complete:
+        return PageParametre(titre: 'Centre d’aide', hautCorps: 8, corps: [
+          const SectionParametres('Catégories'),
+          for (final cat in categoriesAide) l(cat),
+          const SectionParametres('Articles populaires'),
+          l('Comment obtenir une remise ?', precision: 'Parrainage'),
+          l('Gérer mon abonnement', precision: 'Badge et paiement'),
+          const SectionParametres('Questions fréquentes'),
+          l('Comment changer mon e-mail ?'),
+          l('Comment rendre mon compte privé ?'),
+          l('Contacter l’assistance'),
+        ]);
       case VueAide.principale:
         return PageParametre(titre: 'Centre d’aide', hautCorps: 8, page: '1 / 2', corps: [
           const RechercheSimple('Rechercher dans l’aide'),

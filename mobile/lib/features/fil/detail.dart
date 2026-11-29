@@ -1,4 +1,5 @@
 // 03A — section 17 : détail de publication (photo, Combiné, indisponible).
+import 'lecture_combine.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -280,7 +281,15 @@ class _DetailPublicationState extends State<DetailPublication> {
       ),
       for (var i = 0; i < n; i++) ...[
         if (i > 0) const SizedBox(height: 10),
-        _partie(c, i + 1, parties[i]),
+        Semantics(
+          button: true,
+          label: 'Lire la partie ${i + 1}',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: LectureCombineEnDirect(parties: parties, depart: i, titre: q.titre.isEmpty ? 'Combiné' : q.titre)))),
+            child: _partie(c, i + 1, parties[i]),
+          ),
+        ),
       ],
       _actions(q),
       Padding(

@@ -54,8 +54,9 @@ class ChampMessages extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 52,
-          padding: EdgeInsets.only(left: 16, right: accessoire != null ? 4 : 16),
+          height: controleur == null || lignes == 1 ? 52 : null,
+          constraints: controleur == null || lignes == 1 ? null : const BoxConstraints(minHeight: 52),
+          padding: EdgeInsets.only(left: 16, right: accessoire != null ? 4 : 16, top: controleur == null || lignes == 1 ? 0 : 14, bottom: controleur == null || lignes == 1 ? 0 : 14),
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
@@ -72,8 +73,8 @@ class ChampMessages extends StatelessWidget {
                         controller: controleur,
                         onChanged: onChanged,
                         onSubmitted: onSubmitted,
-                        minLines: 1,
-                        maxLines: lignes > 1 ? lignes : 4,
+                        minLines: lignes > 1 ? 3 : 1,
+                        maxLines: lignes,
                         textCapitalization: TextCapitalization.sentences,
                         style: BrainetText.regular15.copyWith(color: c.texte),
                         cursorColor: c.texte,

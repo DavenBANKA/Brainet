@@ -256,7 +256,18 @@ class FilCommunaute extends StatelessWidget {
     this.peutPublier = true,
     this.avantPublications = const [],
     this.onRetour,
+    this.onPublier,
+    this.onInfos,
+    this.onRecherche,
+    this.onReessayer,
+    this.onOnglet,
+    this.onglet = 0,
+    this.texteVide = 'Aucune publication pour le moment. Partagez votre premier regard sur Porto.',
   });
+  final VoidCallback? onPublier, onInfos, onRecherche, onReessayer;
+  final ValueChanged<int>? onOnglet;
+  final int onglet;
+  final String texteVide;
   final String nom, details;
   final ImageProvider? image;
   final List<PublicationVue> publications;
@@ -285,26 +296,30 @@ class FilCommunaute extends StatelessWidget {
       marge(SizedBox(
         height: 44,
         child: Row(children: [
-          Text('Récentes', style: BrainetText.semi15.copyWith(fontSize: 13, color: c.texte)),
-          const SizedBox(width: 24),
-          Text('Populaires', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+          for (final (i, t) in ['Récentes', 'Populaires'].indexed) ...[
+            if (i > 0) const SizedBox(width: 24),
+            GestureDetector(
+              onTap: onOnglet == null ? null : () => onOnglet!(i),
+              child: Text(t, style: i == onglet ? BrainetText.semi15.copyWith(fontSize: 13, color: c.texte) : BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+            ),
+          ],
         ]),
       )),
       for (final w in avantPublications) marge(w),
       ...switch (etat) {
         EtatFilCommunaute.publications => [for (final p in publications) CartePublication(p: p)],
         EtatFilCommunaute.vide => [
-            marge(const VideCompact(
+            marge(VideCompact(
               icone: BrainetIcons.journal,
               titre: 'À vous de donner le ton',
-              texte: 'Aucune publication pour le moment. Partagez votre premier regard sur Porto.',
-              action: BoutonInverse('Créer une publication'),
+              texte: texteVide,
+              action: peutPublier ? BoutonInverse('Créer une publication', onTap: onPublier) : null,
             )),
           ],
         EtatFilCommunaute.chargement => [marge(const ChargementPersonnes(marge: 0))],
         EtatFilCommunaute.erreur => [
             marge(const EncadreInfo('Le fil de la communauté n’a pas pu être chargé.', erreur: true)),
-            marge(const BoutonInverse('Réessayer')),
+            marge(BoutonInverse('Réessayer', onTap: onReessayer)),
           ],
       },
     ];
@@ -325,10 +340,10 @@ class FilCommunaute extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 4),
-            const BoutonIcone(BrainetIcons.recherche, libelle: 'Rechercher'),
+            BoutonIcone(BrainetIcons.recherche, libelle: 'Rechercher', onTap: onRecherche),
             const SizedBox(width: 4),
-            const BoutonIcone(BrainetIcons.info, libelle: 'Informations'),
-            if (peutPublier) ...[const SizedBox(width: 4), const BoutonIcone(BrainetIcons.plus, libelle: 'Publier')],
+            BoutonIcone(BrainetIcons.info, libelle: 'Informations', onTap: onInfos),
+            if (peutPublier) ...[const SizedBox(width: 4), BoutonIcone(BrainetIcons.plus, libelle: 'Publier', onTap: onPublier)],
             const SizedBox(width: 8),
           ]),
         ),

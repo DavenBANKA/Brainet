@@ -11,6 +11,7 @@ import 'package:record/record.dart';
 import '../../core/api.dart';
 import '../../core/session.dart';
 import '../../ui/icons.dart';
+import '../../ui/social_kit.dart' show PublicationVue, FormatPublication;
 import '../../ui/widgets.dart' show showError, showMessage;
 import 'communautes.dart';
 import 'conversation.dart';
@@ -834,7 +835,7 @@ class _CommunautesEnDirectState extends State<CommunautesEnDirect> {
   }
 
   Future<void> _voir(Map<String, dynamic> g) async {
-    await _ouvrir(context, EspaceEnDirect(groupe: g));
+    await _ouvrir(context, CommunauteEnDirect(groupe: g));
     if (mounted) _charger();
   }
 
@@ -1021,4 +1022,193 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
       },
     );
   }
+}
+
+/// Fil d'une communauté (Figma 56) : publications du groupe, publier, infos,
+/// règles, recherche, rejoindre et quitter.
+class CommunauteEnDirect extends StatefulWidget {
+  const CommunauteEnDirect({super.key, required this.groupe});
+  final Map<String, dynamic> groupe;
+  @override
+  State<CommunauteEnDirect> createState() => _CommunauteEnDirectState();
+}
+
+class _CommunauteEnDirectState extends State<CommunauteEnDirect> {
+  late final Session _s = SessionScope.of(context);
+  late Map<String, dynamic> _g = widget.groupe;
+  final _recherche = TextEditingController();
+  List<Map<String, dynamic>>? _posts;
+  bool _erreur = false, _cherche = false;
+  int _onglet = 0;
+
+  String get _id => '${widget.groupe['id']}';
+  String? get _role => _g['myRole'] as String?;
+  bool get _membre => _role != null && _g['myStatus'] != 'pending';
+  bool get _peutPublier => _membre && (_g['whoCanPost'] != 'admin' || ['owner', 'admin', 'moderator'].contains(_role));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_posts == null && !_erreur) _charger();
+  }
+
+  @override
+  void dispose() {
+    _recherche.dispose();
+    super.dispose();
+  }
+
+  Future<void> _charger() async {
+    setState(() => _erreur = false);
+    try {
+      final g = _carte(await _s.api.get('/api/groups/$_id'));
+      if (g.isNotEmpty) _g = {...widget.groupe, ...g};
+      List<Map<String, dynamic>> posts = const [];
+      if (_membre || _g['type'] != 'closed') {
+        try {
+          posts = rows(await _s.api.get('/api/students/${_s.id}/groups/$_id/feed'));
+        } catch (_) {
+          if (_membre) rethrow;
+        }
+      }
+      if (mounted) setState(() => _posts = posts);
+    } catch (_) {
+      if (mounted) setState(() => _erreur = true);
+    }
+  }
+
+  PublicationVue _vue(Map<String, dynamic> p) {
+    final a = _carte(p['student_author']).isNotEmpty ? _carte(p['student_author']) : _carte(p['org_author']);
+    final nom = a['name'] != null ? '${a['name']}' : (displayName(a).trim().isEmpty ? 'Membre' : displayName(a));
+    return PublicationVue(
+      id: '${p['id']}',
+      nom: nom,
+      pseudo: '',
+      date: heureCourte(p['created_at']),
+      format: FormatPublication.texte,
+      texte: '${p['content'] ?? ''}',
+      initiales: _initiales(nom),
+      avatar: _image(_s, a['avatar_url'] ?? a['logo_url']),
+    );
+  }
+
+  Future<void> _rejoindre() async {
+    try {
+      final r = _carte(await _s.api.post('/api/groups/$_id/join', _s.identity));
+      if (!mounted) return;
+      showMessage(context, r['status'] == 'pending' || _g['joinPolicy'] == 'approval' ? 'Demande envoyée.' : 'Bienvenue dans ${_g['name']}.');
+      _charger();
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Future<void> _publier() async {
+    final texte = await _panneau<String>(context, (c) => const _SaisiePublication());
+    if (texte == null || texte.isEmpty) return;
+    try {
+      await _s.api.post('/api/students/${_s.id}/groups/$_id/feed', {'content': texte});
+      if (mounted) _charger();
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Future<void> _infos() async {
+    final regles = [for (final r in (_g['rules'] as List? ?? const [])) '$r'];
+    final choix = await _panneau<String>(
+      context,
+      (c) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.8),
+        child: SingleChildScrollView(
+          child: PanneauLignes(titre: '${_g['name'] ?? 'Communauté'}', lignes: [
+            if ('${_g['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: EncadreInfo('${_g['description']}')),
+            for (final (i, r) in regles.indexed) Padding(padding: const EdgeInsets.only(top: 8), child: CarteRegle(titre: 'Règle ${i + 1}', description: r)),
+            if (_membre) LigneAction('Quitter la communauté', BrainetIcons.deconnexion, danger: true, onTap: () => Navigator.pop(c, 'quitter')),
+          ]),
+        ),
+      ),
+    );
+    if (choix != 'quitter' || !mounted) return;
+    if (!await _confirmer(context, titre: 'Quitter ${_g['name'] ?? 'la communauté'} ?', texte: 'Vous ne verrez plus ses publications dans votre liste.', action: 'Quitter')) return;
+    try {
+      await _s.api.delete('/api/groups/$_id/membership');
+      if (mounted) Navigator.maybePop(context);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _recherche.text.trim().toLowerCase();
+    var posts = [...?_posts];
+    if (_onglet == 1) {
+      int score(Map<String, dynamic> p) => int.tryParse('${p['likes_count'] ?? p['likes'] ?? 0}') ?? 0;
+      posts.sort((a, b) => score(b).compareTo(score(a)));
+    }
+    if (q.isNotEmpty) posts = posts.where((p) => '${p['content']}'.toLowerCase().contains(q)).toList();
+    final membres = int.tryParse('${_g['membersCount'] ?? ''}');
+    return FilCommunaute(
+      nom: '${_g['name'] ?? 'Communauté'}',
+      details: [
+        if (membres != null) '$membres membre${membres > 1 ? 's' : ''}',
+        if (_g['category'] != null) '${_g['category']}',
+      ].join(' · '),
+      image: _image(_s, _g['avatarUrl'] ?? _g['avatar_url']),
+      etat: _erreur
+          ? EtatFilCommunaute.erreur
+          : _posts == null
+              ? EtatFilCommunaute.chargement
+              : posts.isEmpty && q.isEmpty
+                  ? EtatFilCommunaute.vide
+                  : EtatFilCommunaute.publications,
+      texteVide: _membre ? 'Aucune publication pour le moment. Partagez la première.' : 'Rejoignez la communauté pour voir et partager des publications.',
+      publications: [for (final p in posts) _vue(p)],
+      peutPublier: _peutPublier,
+      onglet: _onglet,
+      onOnglet: (i) => setState(() => _onglet = i),
+      avantPublications: [
+        if (_cherche) ChampMessages(texte: 'Rechercher dans la communauté', actif: true, controleur: _recherche, onChanged: (_) => setState(() {})),
+        if (!_membre && _posts != null)
+          _g['myStatus'] == 'pending'
+              ? const EncadreInfo('Votre demande d’adhésion est en attente.')
+              : BoutonInverse(_g['joinPolicy'] == 'approval' ? 'Demander à rejoindre' : 'Rejoindre', onTap: _rejoindre),
+      ],
+      onRetour: () => Navigator.maybePop(context),
+      onReessayer: _charger,
+      onPublier: _publier,
+      onInfos: _infos,
+      onRecherche: () => setState(() {
+        _cherche = !_cherche;
+        if (!_cherche) _recherche.clear();
+      }),
+    );
+  }
+}
+
+class _SaisiePublication extends StatefulWidget {
+  const _SaisiePublication();
+  @override
+  State<_SaisiePublication> createState() => _SaisiePublicationState();
+}
+
+class _SaisiePublicationState extends State<_SaisiePublication> {
+  final _champ = TextEditingController();
+  @override
+  void dispose() {
+    _champ.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: PanneauLignes(titre: 'Nouvelle publication', lignes: [
+          const SizedBox(height: 8),
+          ChampMessages(texte: 'Partagez avec la communauté…', controleur: _champ, lignes: 5),
+          const SizedBox(height: 12),
+          BoutonInverse('Publier', onTap: () => Navigator.pop(context, _champ.text.trim())),
+        ]),
+      );
 }

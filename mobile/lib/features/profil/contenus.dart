@@ -185,14 +185,14 @@ class _ContenusProfilState extends State<ContenusProfil> {
           ],
         ],
       OngletProfil.identifications => [GrilleProfil(tuiles: widget.identifications)],
-      OngletProfil.reels => [_GrilleReels(widget.reels)],
+      OngletProfil.reels => [GrilleReels(widget.reels)],
       OngletProfil.combines => [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(children: [
               for (var i = 0; i < widget.combines.length; i++) ...[
                 if (i > 0) const SizedBox(height: 12),
-                _CarteCombine(widget.combines[i]),
+                CarteCombine(widget.combines[i]),
               ],
             ]),
           ),
@@ -227,9 +227,10 @@ class _GrilleEpinglee extends StatelessWidget {
 }
 
 /// Reels : tuiles 127,3 × 196 (intervalle 4), bandeau noir de 32 avec « ▷ vues ».
-class _GrilleReels extends StatelessWidget {
-  const _GrilleReels(this.reels);
+class GrilleReels extends StatelessWidget {
+  const GrilleReels(this.reels, {super.key, this.onTap});
   final List<ReelTuileVue> reels;
+  final ValueChanged<ReelTuileVue>? onTap;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -249,7 +250,9 @@ class _GrilleReels extends StatelessWidget {
                         button: true,
                         label: 'Reel, ${rangees[r][i].vues} vues',
                         excludeSemantics: true,
-                        child: Container(
+                        child: GestureDetector(
+                         onTap: onTap == null ? null : () => onTap!(rangees[r][i]),
+                         child: Container(
                           decoration: BoxDecoration(
                             color: c.surface,
                             image: rangees[r][i].image == null ? null : DecorationImage(image: rangees[r][i].image!, fit: BoxFit.cover),
@@ -261,6 +264,7 @@ class _GrilleReels extends StatelessWidget {
                             color: c.fond,
                             child: Text('▷ ${rangees[r][i].vues}', style: BrainetText.meta12.copyWith(color: c.texte)),
                           ),
+                         ),
                         ),
                       ),
               ),
@@ -273,9 +277,10 @@ class _GrilleReels extends StatelessWidget {
 }
 
 /// « Carte de Combiné » : 358 × 155, couverture 334 × 76, titre 15/21, parties 12/18.
-class _CarteCombine extends StatelessWidget {
-  const _CarteCombine(this.k);
+class CarteCombine extends StatelessWidget {
+  const CarteCombine(this.k, {super.key, this.onTap});
   final CombineCarteVue k;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -283,7 +288,9 @@ class _CarteCombine extends StatelessWidget {
       button: true,
       label: 'Combiné ${k.titre}, ${k.parties} parties',
       excludeSemantics: true,
-      child: Container(
+      child: GestureDetector(
+       onTap: onTap,
+       child: Container(
         padding: const EdgeInsets.all(12),
         color: c.surface,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -293,6 +300,7 @@ class _CarteCombine extends StatelessWidget {
           const SizedBox(height: 8),
           Text('Combiné · ${k.parties} parties', style: BrainetText.meta12.copyWith(color: c.texteSecondaire)),
         ]),
+       ),
       ),
     );
   }

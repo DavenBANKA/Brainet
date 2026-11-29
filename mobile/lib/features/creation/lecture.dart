@@ -51,7 +51,8 @@ class BlocWidget extends BlocLecture {
 
 /// Action d'un panneau de lecture.
 class ActionLecture {
-  const ActionLecture(this.libelle, this.icone, {this.danger = false, this.aDroite = false});
+  const ActionLecture(this.libelle, this.icone, {this.danger = false, this.aDroite = false, this.onTap});
+  final VoidCallback? onTap;
   final String libelle;
   final BrainetIconData icone;
   final bool danger;
@@ -61,7 +62,8 @@ class ActionLecture {
 
 /// Panneau bas de la lecture : poignée, titre (17 Semi Bold), fermeture, actions 44.
 class PanneauLecture extends StatelessWidget {
-  const PanneauLecture({super.key, required this.titre, this.actions = const [], this.contenu = const [], this.fermer = true, this.sousTitre, this.simple = false});
+  const PanneauLecture({super.key, required this.titre, this.actions = const [], this.contenu = const [], this.fermer = true, this.sousTitre, this.simple = false, this.onFermer});
+  final VoidCallback? onFermer;
   /// Panneau des sections 86-87 récentes : marge haute 16, poignée, titre, options espacées de 12.
   final bool simple;
   final String titre;
@@ -106,7 +108,12 @@ class PanneauLecture extends StatelessWidget {
                 if (sousTitre != null) TextSpan(text: '  $sousTitre', style: BrainetText.regular12.copyWith(color: c.texteSecondaire)),
               ])),
             ),
-            if (fermer) SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.fermer, taille: 24, couleur: c.texte))),
+            if (fermer)
+              Semantics(
+                button: true,
+                label: 'Fermer',
+                child: GestureDetector(onTap: onFermer, child: SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.fermer, taille: 24, couleur: c.texte)))),
+              ),
           ]),
         ),
         const SizedBox(height: 12),
@@ -116,13 +123,17 @@ class PanneauLecture extends StatelessWidget {
             button: true,
             label: a.libelle,
             excludeSemantics: true,
-            child: SizedBox(
+            child: GestureDetector(
+             behavior: HitTestBehavior.opaque,
+             onTap: a.onTap,
+             child: SizedBox(
               height: 44,
               child: Row(children: [
                 if (!a.aDroite) ...[BrainetIcon(a.icone, taille: 22, couleur: a.danger ? c.erreur : c.texte), const SizedBox(width: 12)],
                 Expanded(child: Text(a.libelle, style: BrainetText.menu14.copyWith(height: 1.4, color: a.danger ? c.erreur : c.texte))),
                 if (a.aDroite) BrainetIcon(a.icone, taille: 22, couleur: a.danger ? c.erreur : c.texte),
               ]),
+             ),
             ),
           ),
       ]),
@@ -151,7 +162,13 @@ class LectureCombineScreen extends StatelessWidget {
     this.arrierePlan,
     this.hautPanneau,
     this.hautDialogue = 300,
+    this.onRetour,
+    this.onOptions,
+    this.onPrecedente,
+    this.onSuivante,
+    this.onSommaire,
   });
+  final VoidCallback? onRetour, onOptions, onPrecedente, onSuivante, onSommaire;
   /// Fond d'un panneau ouvert sur la couverture : seul le titre, atténué (opacité 0,25).
   final String? arrierePlan;
   /// Ordonnée Figma du haut du panneau (il descend jusqu'en bas de l'écran).
@@ -176,6 +193,9 @@ class LectureCombineScreen extends StatelessWidget {
   final Widget? centre;
   final bool pied;
   final double espacement;
+
+  Widget _tap(VoidCallback? f, String libelle, Widget enfant) =>
+      f == null ? enfant : Semantics(button: true, label: libelle, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: f, child: enfant));
 
   Widget _bloc(BuildContext context, BlocLecture b) {
     final c = BrainetColors.of(context);
@@ -203,19 +223,19 @@ class LectureCombineScreen extends StatelessWidget {
       height: 44,
       child: navigationTexte
           ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Opacity(opacity: partie <= 1 ? 0.6 : 1, child: Text('Précédent', style: BrainetText.regular12.copyWith(color: partie <= 1 ? c.texteSecondaire : c.texte))),
-              Text('Sommaire', style: BrainetText.regular13.copyWith(color: c.texte)),
-              Text('Suivant', style: BrainetText.regular12.copyWith(color: c.texte)),
+              _tap(onPrecedente, 'Précédent', Opacity(opacity: partie <= 1 ? 0.6 : 1, child: Text('Précédent', style: BrainetText.regular12.copyWith(color: partie <= 1 ? c.texteSecondaire : c.texte)))),
+              _tap(onSommaire, 'Sommaire', Text('Sommaire', style: BrainetText.regular13.copyWith(color: c.texte))),
+              _tap(onSuivante, 'Suivant', Text('Suivant', style: BrainetText.regular12.copyWith(color: c.texte))),
             ])
           : Row(children: [
-              BrainetIcon(BrainetIcons.chevronGauche, taille: 22, couleur: c.texte),
-              Expanded(child: Center(child: Text('Sommaire', style: BrainetText.semi15.copyWith(color: c.texte)))),
-              BrainetIcon(BrainetIcons.chevronDroite, taille: 22, couleur: c.texte),
+              _tap(onPrecedente, 'Partie précédente', BrainetIcon(BrainetIcons.chevronGauche, taille: 22, couleur: c.texte)),
+              Expanded(child: _tap(onSommaire, 'Sommaire', Center(child: Text('Sommaire', style: BrainetText.semi15.copyWith(color: c.texte))))),
+              _tap(onSuivante, 'Partie suivante', BrainetIcon(BrainetIcons.chevronDroite, taille: 22, couleur: c.texte)),
             ]),
     );
     final page = SafeArea(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCombine(titre, retour: true, decalage: 27, gauche: gauche, action: favori ? '☆   …' : '…'),
+        EnTeteCombine(titre, retour: true, decalage: 27, gauche: gauche, action: favori ? '☆   …' : '…', onFermer: onRetour, onAction: onOptions),
         Expanded(
           child: centre ??
               (arrierePlan != null

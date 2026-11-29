@@ -6,6 +6,7 @@ import '../../ui/tokens.dart';
 import 'aide.dart';
 import 'apparence.dart';
 import 'deconnexion.dart';
+import '../auth/auth_common.dart' show ouvrirDocument, siteBrainet;
 import 'documents.dart';
 import 'parametres_donnees.dart';
 import 'parametres_screen.dart';
@@ -27,12 +28,10 @@ class ParcoursParametres extends StatelessWidget {
         'Favoris' => const FavorisEnDirect(),
         'Parrainage' => const ParrainageEnDirect(),
         'Badge Brainet' => const BadgeEnDirect(),
-        'Centre d’aide' => const AideScreen(),
+        'Centre d’aide' => const _Aide(),
         'Envoyer un feedback' => const FeedbackEnDirect(),
         'Contacter l’assistance' => const AssistanceEnDirect(),
-        'À propos' => const AProposScreen(),
-        'Conditions d’utilisation' => const DocumentScreen(conditionsUtilisation),
-        'Politique de confidentialité' => const DocumentScreen(politiqueConfidentialite),
+        'À propos' => const _APropos(),
         'Déconnexion' => const _Deconnexion(),
         'Supprimer le compte' => const SuppressionEnDirect(),
         _ => null,
@@ -55,12 +54,51 @@ class ParcoursParametres extends StatelessWidget {
             onVoirProfil?.call();
             return;
           }
+          if (documentsWeb.containsKey(entree)) {
+            ouvrirDocument(documentsWeb[entree]!);
+            return;
+          }
           final ecran = ecranDe(entree, s);
           if (ecran != null) ouvrir(context, ecran);
         },
       ),
     );
   }
+}
+
+/// Textes officiels publiés sur le site (le Figma ne contient que des gabarits).
+const documentsWeb = {
+  'Conditions d’utilisation': '/terms',
+  'Politique de confidentialité': '/terms',
+  'Règles de la communauté': '/terms',
+};
+
+const versionApplication = String.fromEnvironment('BRAINET_VERSION', defaultValue: '1.0.0');
+
+/// Centre d'aide : catégories et articles ouverts sur le site, assistance dans l'app.
+class _Aide extends StatelessWidget {
+  const _Aide();
+  @override
+  Widget build(BuildContext context) => AideScreen(
+        vue: VueAide.complete,
+        onLigne: (l) => l == 'Contacter l’assistance' ? ParcoursParametres.ouvrir(context, const AssistanceEnDirect()) : ouvrirDocument('/help'),
+      );
+}
+
+class _APropos extends StatelessWidget {
+  const _APropos();
+  @override
+  Widget build(BuildContext context) => AProposScreen(
+        version: versionApplication,
+        numero: 'Brainet $versionApplication',
+        site: Uri.parse(siteBrainet).host,
+        onLigne: (l) => switch (l) {
+          'Site officiel' => ouvrirDocument('/'),
+          'Centre d’aide' => ParcoursParametres.ouvrir(context, const _Aide()),
+          'Licences' => showLicensePage(context: context, applicationName: 'Brainet', applicationVersion: versionApplication),
+          _ => documentsWeb[l] == null ? null : ouvrirDocument(documentsWeb[l]!),
+        },
+      );
 }
 
 /// Apparence : choix du thème, enregistré dans la session.

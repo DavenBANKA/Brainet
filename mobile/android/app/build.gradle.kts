@@ -9,6 +9,12 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+// Clé d'envoi Play Store : android/key.properties (jamais versionné), sinon clé de débogage.
+val cleEnvoi = java.util.Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.yann.app"
     compileSdk = flutter.compileSdkVersion
@@ -30,11 +36,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (cleEnvoi.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = file(cleEnvoi.getProperty("storeFile"))
+                storePassword = cleEnvoi.getProperty("storePassword")
+                keyAlias = cleEnvoi.getProperty("keyAlias")
+                keyPassword = cleEnvoi.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }

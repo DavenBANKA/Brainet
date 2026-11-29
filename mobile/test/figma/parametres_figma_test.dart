@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/parametres/compte.dart';
+import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
 import 'package:brainet_app/features/parametres/securite.dart';
 import 'package:flutter/material.dart';
@@ -61,6 +62,19 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-50051', '253-73291'): (c) => SecuriteScreen(vue: VueSecurite.deconnecterAppareil),
   ('253-50143', '253-73338'): (c) => SecuriteScreen(vue: VueSecurite.deconnecterTous),
   ('253-50235', '253-73385'): (c) => SecuriteScreen(vue: VueSecurite.appareils),
+  // 100 — Notifications.
+  ('253-46372', '253-73422'): (c) => const NotificationsScreen(vue: VueNotifications.proposition, fin: 9, page: '1 / 2'),
+  ('253-46438', '253-73490'): (c) => const NotificationsScreen(vue: VueNotifications.proposition, debut: 9, page: '2 / 2'),
+  ('253-50316', '253-73540'): (c) => const NotificationsScreen(fin: 8),
+  ('253-50426', '253-73605'): (c) => const NotificationsScreen(debut: 8),
+  ('253-50521', '253-73660'): (c) => const NotificationsScreen(toutes: false, actives: {'Sécurité'}, fin: 8),
+  ('253-50631', '253-73725'): (c) => const NotificationsScreen(toutes: false, actives: {'Sécurité'}, debut: 8),
+  ('253-50726', '253-73780'): (c) => const NotificationsScreen(vue: VueNotifications.pushRefusees),
+  ('253-50816', '253-73827'): (c) => const NotificationsScreen(vue: VueNotifications.silence),
+  ('253-50909', '253-73879'): (c) => const NotificationsScreen(vue: VueNotifications.silence, enregistrement: true),
+  ('253-51004', '253-73933'): (c) => const NotificationsScreen(echec: true, fin: 7),
+  ('253-51114', '253-73998'): (c) => const NotificationsScreen(debut: 7),
+  ('253-51214', '253-74058'): (c) => const NotificationsScreen(vue: VueNotifications.detail),
 };
 
 void main() {

@@ -6,9 +6,12 @@ import '../../ui/tokens.dart';
 
 /// En-tête des paramètres : retour 44 (marge 16), titre aligné à gauche à 76.
 class EnTeteParametres extends StatelessWidget {
-  const EnTeteParametres(this.titre, {super.key, this.onRetour});
+  const EnTeteParametres(this.titre, {super.key, this.onRetour, this.action, this.onAction});
   final String titre;
   final VoidCallback? onRetour;
+  /// Action à droite (« Enregistrer », 12 Semi Bold, zone de 96).
+  final String? action;
+  final VoidCallback? onAction;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -26,6 +29,12 @@ class EnTeteParametres extends StatelessWidget {
           ),
         ),
         Expanded(child: Semantics(header: true, child: Text(titre, maxLines: 1, style: BrainetText.semi15.copyWith(color: c.texte)))),
+        if (action != null)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onAction,
+            child: SizedBox(width: 96, height: 44, child: Align(alignment: Alignment.centerLeft, child: Text(action!, style: BrainetText.semi12Auto.copyWith(color: c.texte)))),
+          ),
       ]),
     );
   }
@@ -49,7 +58,7 @@ class LigneParametre extends StatelessWidget {
     final couleur = danger ? c.erreur : c.texte;
     final h = recherche ? 20.0 : 18.0;
     final lignes = precision == null ? 0 : '\n'.allMatches(precision!).length + 1;
-    final hauteur = precision == null ? 40.0 : (recherche ? 16.0 + 20 * (lignes + 1) : 17.0 + 18 * (lignes + 1));
+    final hauteur = precision == null ? (interrupteur != null ? 42.0 : 40.0) : (recherche ? 16.0 + 20 * (lignes + 1) : 17.0 + 18 * (lignes + 1));
     return Semantics(
       button: true,
       label: precision == null ? libelle : '$libelle, $precision',
@@ -74,13 +83,16 @@ class LigneParametre extends StatelessWidget {
             if (interrupteur == null)
               BrainetIcon(BrainetIcons.chevronDroite, taille: 24, couleur: c.texteSecondaire)
             else
-              Container(
-                width: 44,
-                height: 26,
-                padding: const EdgeInsets.all(3),
-                alignment: interrupteur! ? Alignment.centerRight : Alignment.centerLeft,
-                decoration: BoxDecoration(color: interrupteur! ? c.actionFond : c.surface, borderRadius: BorderRadius.circular(13), border: interrupteur! ? null : Border.all(color: c.bordure)),
-                child: Container(width: 20, height: 20, decoration: BoxDecoration(color: interrupteur! ? c.actionTexte : c.texteSecondaire, shape: BoxShape.circle)),
+              Opacity(
+                opacity: interrupteur! ? 1 : 0.45,
+                child: Container(
+                  width: 44,
+                  height: 26,
+                  padding: const EdgeInsets.all(3),
+                  alignment: interrupteur! ? Alignment.centerRight : Alignment.centerLeft,
+                  decoration: BoxDecoration(color: c.actionFond, borderRadius: BorderRadius.circular(13)),
+                  child: Container(width: 20, height: 20, decoration: BoxDecoration(color: c.actionTexte, shape: BoxShape.circle)),
+                ),
               ),
           ]),
         ),
@@ -352,8 +364,10 @@ class BoutonParametre extends StatelessWidget {
 
 /// Encadré d'information : icône 18, texte 13/18 secondaire.
 class InfoParametre extends StatelessWidget {
-  const InfoParametre(this.texte, {super.key, this.icone = BrainetIcons.info});
+  const InfoParametre(this.texte, {super.key, this.icone = BrainetIcons.info, this.principal = false});
   final String texte;
+  /// Texte 14/20 en couleur principale (avis d'échec).
+  final bool principal;
   final BrainetIconData icone;
   @override
   Widget build(BuildContext context) {
@@ -365,7 +379,7 @@ class InfoParametre extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         BrainetIcon(icone, taille: 18, couleur: c.texte),
         const SizedBox(width: 12),
-        Expanded(child: Text(texte, style: BrainetText.regular13.copyWith(height: 18 / 13, color: c.texteSecondaire))),
+        Expanded(child: Text(texte, style: principal ? BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte) : BrainetText.regular13.copyWith(height: 18 / 13, color: c.texteSecondaire))),
       ]),
     );
   }
@@ -381,7 +395,10 @@ Widget titreParametre(BuildContext context, String t) => Text(t, style: BrainetT
 
 /// Squelette commun : en-tête, corps défilant (marges 16, écart 8), clavier éventuel.
 class PageParametre extends StatelessWidget {
-  const PageParametre({super.key, required this.titre, required this.corps, this.hautCorps = 16, this.clavier, this.ecart = 8, this.dialogue, this.hautDialogue = 316});
+  const PageParametre({super.key, required this.titre, required this.corps, this.hautCorps = 16, this.clavier, this.ecart = 8, this.dialogue, this.hautDialogue = 316, this.action, this.page});
+  final String? action;
+  /// Position « n / total » en bas à droite.
+  final String? page;
   final String titre;
   final List<Widget> corps;
   final double hautCorps, ecart;
@@ -402,10 +419,13 @@ class PageParametre extends StatelessWidget {
 
   Widget _page(BuildContext context) => SafeArea(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          EnTeteParametres(titre),
+          EnTeteParametres(titre, action: action),
           Expanded(
-            child: ListView(padding: EdgeInsets.fromLTRB(16, hautCorps, 16, 16), children: [
-              for (final (i, w) in corps.indexed) ...[if (i > 0) SizedBox(height: ecart), w],
+            child: Stack(children: [
+              ListView(padding: EdgeInsets.fromLTRB(16, hautCorps, 16, 16), children: [
+                for (final (i, w) in corps.indexed) ...[if (i > 0) SizedBox(height: ecart), w],
+              ]),
+              if (page != null) Positioned(right: 16, bottom: 4, child: Text(page!, style: BrainetText.regular10.copyWith(color: BrainetColors.of(context).texteSecondaire))),
             ]),
           ),
           ?clavier,

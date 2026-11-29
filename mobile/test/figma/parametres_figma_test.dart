@@ -4,7 +4,9 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/parametres/apparence.dart';
 import 'package:brainet_app/features/parametres/compte.dart';
+import 'package:brainet_app/features/parametres/comptes_bloques.dart';
 import 'package:brainet_app/features/parametres/confidentialite.dart';
 import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
@@ -93,6 +95,23 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-52279', '253-74742'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.motsMasques),
   ('253-70400', '253-74798'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.detailLecture2),
   ('253-70483', '253-74829'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.detailLecture2, prive: true),
+  // 102 — Comptes bloqués.
+  ('250-46922', '253-74861'): (c) => ComptesBloquesScreen(vue: VueBloques.liste, avatar: _f('bloque', c)),
+  ('253-52376', '253-74930'): (c) => const ComptesBloquesScreen(vue: VueBloques.comptes),
+  ('253-52444', '253-74980'): (c) => const ComptesBloquesScreen(vue: VueBloques.conversations),
+  ('253-52503', '253-75015'): (c) => const ComptesBloquesScreen(vue: VueBloques.recherche),
+  ('253-52564', '253-75056'): (c) => const ComptesBloquesScreen(vue: VueBloques.aucunCompte),
+  ('253-52611', '253-75081'): (c) => const ComptesBloquesScreen(vue: VueBloques.aucuneConversation),
+  ('253-52657', '253-75105'): (c) => const ComptesBloquesScreen(vue: VueBloques.chargement),
+  ('253-52713', '253-75139'): (c) => const ComptesBloquesScreen(vue: VueBloques.erreur),
+  ('253-52761', '253-75165'): (c) => const ComptesBloquesScreen(vue: VueBloques.confirmation),
+  // 103 — Apparence.
+  ('250-47004', '253-75215'): (c) => const ApparenceScreen(vue: VueApparence.principale),
+  ('253-52828', '253-75281'): (c) => const ApparenceScreen(vue: VueApparence.detail),
+  ('253-52902', '253-75328'): (c) => const ApparenceScreen(vue: VueApparence.detail, theme: ThemeChoisi.clair),
+  ('253-52976', '253-75375'): (c) => const ApparenceScreen(vue: VueApparence.detail, theme: ThemeChoisi.systeme),
+  ('253-53050', '253-75422'): (c) => const ApparenceScreen(vue: VueApparence.transition, theme: ThemeChoisi.clair),
+  ('253-53112', '253-75457'): (c) => const ApparenceScreen(vue: VueApparence.echec),
 };
 
 void main() {

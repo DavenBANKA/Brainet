@@ -9,6 +9,7 @@ import 'package:brainet_app/features/parametres/compte.dart';
 import 'package:brainet_app/features/parametres/comptes_bloques.dart';
 import 'package:brainet_app/features/parametres/confidentialite.dart';
 import 'package:brainet_app/features/parametres/favoris.dart';
+import 'package:brainet_app/features/parametres/favoris_video.dart';
 import 'package:brainet_app/features/parametres/langue.dart';
 import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
@@ -140,6 +141,15 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-70658', '253-76434'): (c) => FavorisScreen(detaillee: true, filtres: false, favoris: [FavoriMedia(_f('fav_70658_0', c), 'Publication vidéo · [DURÉE]', '@claire.photo · Favori actif · …'), FavoriMedia(_f('fav_70658_1', c), 'Reel · Le Douro au petit matin · [DURÉE]', '@leo.vagabond · Favori actif · …'), FavoriMedia(_f('fav_70658_2', c), 'Combiné · Porto, au fil des ruelles · 3 parties', '@claire.photo · Posts et Mémos · Favori actif · …')]),
   ('253-70712', '253-76469'): (c) => const FavorisScreen(detaillee: true, filtres: false, favoris: [FavoriMemoLigne('Mémo · Prendre le temps', '« Regarder les ruelles avant de repartir. »', '@ines.crea · Favori actif · …')]),
   ('253-70754', '253-76498'): (c) => FavorisScreen(detaillee: true, filtres: false, favoris: [FavoriMedia(_f('fav_70754_0', c), 'Publication vidéo · [DURÉE]', '@claire.photo · Favori actif · …'), FavoriMedia(_f('fav_70754_1', c), 'Carrousel · Petits instants · 1 / 3', '@claire.photo · Favori actif · …'), FavoriMedia(_f('fav_70754_2', c), 'Photo · La lumière de Porto', 'Claire Martin · @claire.photo · [DATE_ENREGISTREMENT] · Favori actif · …')]),
+  // 106 — Favoris vidéo.
+  ('250-47239', '253-76534'): (c) => FavorisVideoScreen(videos: [VideoFavorite(_f('vid_47239_0', c), 'Reel', '@leo.vagabond'), VideoFavorite(_f('vid_47239_1', c), 'Vidéo de publication', '@claire.photo'), VideoFavorite(_f('vid_47239_2', c), 'Vidéo de publication', '@claire.photo'), VideoFavorite(_f('vid_47239_3', c), 'Reel', '@leo.vagabond')]),
+  ('253-54244', '253-76616'): (c) => FavorisVideoScreen(vue: VueFavorisVideo.grille, grille: [(_f('vid_54244_0', c), 'Reel · [DURÉE]\n@leo.vagabond'), (_f('vid_54244_1', c), 'Publication vidéo · [DURÉE]\n@claire.photo')]),
+  ('253-54335', '253-76653'): (c) => FavorisVideoScreen(vue: VueFavorisVideo.liste, filtre: 'Reels · Sélectionné', liste: FavoriMedia(_f('vid_54335_0', c), 'Reel · Le Douro au petit matin · [DURÉE]', '@leo.vagabond · Favori actif')),
+  ('253-54422', '253-76686'): (c) => FavorisVideoScreen(vue: VueFavorisVideo.liste, filtre: 'Publications vidéo · Sélectionné', liste: FavoriMedia(_f('vid_54422_0', c), 'Publication vidéo · Porto · [DURÉE]', '@claire.photo · Favori actif')),
+  ('253-54509', '253-76719'): (c) => const FavorisVideoScreen(vue: VueFavorisVideo.indisponible),
+  ('253-54595', '253-76751'): (c) => const FavorisVideoScreen(vue: VueFavorisVideo.aucunReel),
+  ('253-54680', '253-76782'): (c) => const FavorisVideoScreen(vue: VueFavorisVideo.chargement),
+  ('253-54769', '253-76818'): (c) => const FavorisVideoScreen(vue: VueFavorisVideo.erreur),
 };
 
 void main() {

@@ -13,6 +13,7 @@ import 'package:brainet_app/features/parametres/favoris_video.dart';
 import 'package:brainet_app/features/parametres/langue.dart';
 import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
+import 'package:brainet_app/features/parametres/filleuls.dart';
 import 'package:brainet_app/features/parametres/parrainage.dart';
 import 'package:brainet_app/features/parametres/securite.dart';
 import 'package:flutter/material.dart';
@@ -163,6 +164,16 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-55892', '253-77771'): (c) => const ParrainageScreen(vue: VueParrainage.chargement),
   ('253-55959', '253-77803'): (c) => const ParrainageScreen(vue: VueParrainage.indisponible),
   ('253-56021', '253-77830'): (c) => const ParrainageScreen(vue: VueParrainage.erreur),
+  // 109 — Mes filleuls.
+  ('250-47542', '253-77857'): (c) => FilleulsScreen(vue: VueFilleuls.liste, avatarClaire: _f('filleul_cm', c), avatarInes: _f('filleul_im', c)),
+  ('250-47629', '253-77936'): (c) => const FilleulsScreen(vue: VueFilleuls.listeSuite),
+  ('253-56082', '253-77964'): (c) => const FilleulsScreen(vue: VueFilleuls.tous),
+  ('253-56180', '253-78045'): (c) => const FilleulsScreen(vue: VueFilleuls.enAttente),
+  ('253-56257', '253-78101'): (c) => const FilleulsScreen(vue: VueFilleuls.valides),
+  ('253-56327', '253-78146'): (c) => const FilleulsScreen(vue: VueFilleuls.aucun),
+  ('253-56387', '253-78179'): (c) => const FilleulsScreen(vue: VueFilleuls.chargement),
+  ('253-56454', '253-78219'): (c) => const FilleulsScreen(vue: VueFilleuls.pagination),
+  ('253-56536', '253-78280'): (c) => const FilleulsScreen(vue: VueFilleuls.erreur),
 };
 
 void main() {

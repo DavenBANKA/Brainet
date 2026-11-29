@@ -18,6 +18,8 @@ services:
         umask 077
         {
           echo "listening-port=3478"
+          echo "listening-ip=93.188.165.202"
+          echo "relay-ip=93.188.165.202"
           echo "fingerprint"
           echo "use-auth-secret"
           echo "static-auth-secret=$$(cat /run/brainet/turn_secret)"

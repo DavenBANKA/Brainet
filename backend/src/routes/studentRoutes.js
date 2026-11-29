@@ -822,7 +822,8 @@ router.get('/:studentId', optionalAuth, async (req, res) => {
       created_at: student.created_at,
       auth_provider: student.auth_provider,
       username: s.username ?? null,
-      onboarding_completed: s.onboarding_completed ?? false,
+      // Un pseudo choisi (site ou mobile) vaut parcours d'accueil terminé.
+      onboarding_completed: Boolean(s.onboarding_completed || s.username),
       date_of_birth: s.date_of_birth ?? null,
       gender: s.gender ?? null,
       settings: student.settings ?? null

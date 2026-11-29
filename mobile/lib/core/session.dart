@@ -67,10 +67,15 @@ class Session extends ChangeNotifier {
   String get username =>
       '${user?['settings']?['username'] ?? user?['username'] ?? name.toLowerCase().replaceAll(' ', '.')}';
   Map<String, dynamic> get identity => {'userId': id, 'userType': role};
-  bool get needsOnboarding =>
-      user != null &&
-      role == 'student' &&
-      user?['settings']?['onboarding_completed'] != true;
+  /// Parcours d'accueil (conditions, pseudo…) : seulement pour un compte neuf.
+  /// Un compte déjà utilisé ailleurs (site web) a un pseudo : on entre directement.
+  bool get needsOnboarding {
+    if (user == null || role != 'student') return false;
+    final reglages = user?['settings'];
+    if (user?['onboarding_completed'] == true || (reglages is Map && reglages['onboarding_completed'] == true)) return false;
+    final pseudo = '${user?['username'] ?? (reglages is Map ? reglages['username'] : null) ?? ''}'.trim();
+    return pseudo.isEmpty;
+  }
 
   Future<void> initialize() async {
     startupError = null;
@@ -100,10 +105,8 @@ class Session extends ChangeNotifier {
       } else {
         startupError = e.message;
       }
-    } catch (e, pile) {
-      // Diagnostic temporaire (1.0.3) : cause technique affichée sous le message.
-      final ligne = pile.toString().split('\n').firstWhere((l) => l.contains('package:'), orElse: () => '');
-      startupError = 'Impossible de restaurer votre session. Réessayez.\n\nCause : ${e.runtimeType} — ${'$e'.length > 300 ? '${'$e'.substring(0, 300)}…' : e}${ligne.isEmpty ? '' : '\n$ligne'}';
+    } catch (_) {
+      startupError = 'Impossible de restaurer votre session. Réessayez.';
     }
     loading = false;
     notifyListeners();

@@ -46,7 +46,7 @@ void main() {
             reponse = {
               'user': {
                 ...etudiant,
-                'settings': {'onboarding_completed': termine, 'username': 'camille.martin'},
+                'settings': {'onboarding_completed': termine, if (termine) 'username': 'camille.martin'},
               },
               'role': 'student',
             };

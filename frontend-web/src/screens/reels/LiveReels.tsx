@@ -1,3 +1,7 @@
+import { useSearchParams } from 'react-router-dom'
+import { LivesHub } from '../live/Lives'
+import { reelTabs } from '../../data/reels'
+import '../live/lives.css'
 /** Reels réels : fil des publications « reel », onglets Pour vous / Abonnements, lecture une par une. */
 import { useState } from 'react'
 import { useApi } from '../../lib/useApi'
@@ -30,14 +34,28 @@ function toReel(p: FeedPost): Reel {
 }
 
 export function LiveReels() {
-  const [tab, setTab] = useState<ReelTab>('Pour vous')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<ReelTab>(params.get('tab') === 'live' ? 'Live' : 'Pour vous')
   const [index, setIndex] = useState(0)
-  const feed = useApi(`reels:${tab}`, () => fetchReels(tab === 'Abonnements'), 30_000)
+  const feed = useApi(tab === 'Live' ? null : `reels:${tab}`, () => fetchReels(tab === 'Abonnements'), 30_000)
+  if (tab === 'Live') {
+    return (
+      <LivesHub tabs={
+        <div className="bn-reels__tabs" role="tablist" aria-label="Fils de Reels">
+          {reelTabs.map((t) => (
+            <button key={t} type="button" role="tab" aria-selected={tab === t} className={'bn-reels__tab' + (tab === t ? ' is-selected' : '') + (t === 'Live' ? ' is-live' : '')} onClick={() => { setTab(t); setIndex(0) }}>
+              {t === 'Live' ? <span className="bn-reels__livedot" aria-hidden="true" /> : null}{t}
+            </button>
+          ))}
+        </div>
+      } />
+    )
+  }
   const list = feed.data || []
   const i = Math.min(index, Math.max(0, list.length - 1))
   const post = list[i]
   const status = feed.loading ? 'loading' : feed.error ? 'error' : !post ? 'empty' : 'ready'
-  if (!post) return <Reels key={`${tab}-${status}`} status={status} onRetry={feed.refresh} />
+  if (!post) return <Reels key={`${tab}-${status}`} status={status} onRetry={feed.refresh} tab={tab} onTab={(t) => { setTab(t); setIndex(0) }} />
   return (
     <Reels
       key={post.id}

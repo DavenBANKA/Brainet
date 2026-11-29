@@ -1,5 +1,6 @@
+import { useCalls } from '../../features/calls/CallProvider'
 /** Messages réels façon WhatsApp : liste + discussion (API /api/messages), nouveau message, pièces jointes. */
-import { Ban, UserRound } from 'lucide-react'
+import { Ban, Phone, UserRound, Video } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
@@ -60,6 +61,7 @@ function Chat({ id }: { id: string }) {
   const person = conv ? toPerson(conv.otherParticipant, conv.otherParticipant?.id) : toPerson({ name: '…' }, id)
   // Lien du profil : pseudo réel, sinon identifiant (le profil sait le résoudre) — jamais un pseudo deviné du nom.
   const other = conv?.otherParticipant as { username?: string | null; settings?: { username?: string } ; id?: string } | undefined
+  const calls = useCalls()
   const profileHref = other ? `/u/${encodeURIComponent(other.username || other.settings?.username || String(other.id || ''))}` : ''
   const list: ChatMessage[] = (msgs.data || []).map((m) => ({
     id: m.id, mine: isMe(m.sender_id), text: m.content, time: m.created_at, read: Boolean(m.is_read),
@@ -87,7 +89,11 @@ function Chat({ id }: { id: string }) {
       title={person.name}
       subtitle={person.handle ? `@${person.handle}` : undefined}
       onTitle={profileHref ? () => navigate(profileHref) : undefined}
-      actions={profileHref ? <button type="button" className="bn-wa-icon" aria-label="Voir le profil" title="Voir le profil" onClick={() => navigate(profileHref)}><UserRound size={20} /></button> : null}
+      actions={<>
+        <button type="button" className="bn-wa-icon" aria-label="Appel audio" title="Appel audio" disabled={calls.busy} onClick={() => calls.start({ conversationId: id, kind: 'audio', title: person.name, avatar: (conv?.otherParticipant as { avatar_url?: string | null } | undefined)?.avatar_url })}><Phone size={20} /></button>
+        <button type="button" className="bn-wa-icon" aria-label="Appel vidéo" title="Appel vidéo" disabled={calls.busy} onClick={() => calls.start({ conversationId: id, kind: 'video', title: person.name, avatar: (conv?.otherParticipant as { avatar_url?: string | null } | undefined)?.avatar_url })}><Video size={20} /></button>
+        {profileHref ? <button type="button" className="bn-wa-icon" aria-label="Voir le profil" title="Voir le profil" onClick={() => navigate(profileHref)}><UserRound size={20} /></button> : null}
+      </>}
       messages={list}
       loading={msgs.loading}
       error={Boolean(msgs.error)}

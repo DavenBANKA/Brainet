@@ -18,7 +18,7 @@ export type Reel = {
   badge: boolean
 }
 
-export const reelTabs = ['Pour vous', 'Abonnements'] as const
+export const reelTabs = ['Pour vous', 'Abonnements', 'Live'] as const
 export type ReelTab = (typeof reelTabs)[number]
 
 export const currentReel: Reel = {

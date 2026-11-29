@@ -57,6 +57,9 @@ export type ReelsProps = {
   live?: LiveReel;
   /** Fil réel : relance le chargement depuis l’état d’erreur. */
   onRetry?: () => void;
+  /** Onglet affiché hors lecture (états vides) et changement d’onglet. */
+  tab?: ReelTab;
+  onTab?: (t: ReelTab) => void;
 };
 
 export type PlayerState = {
@@ -100,11 +103,13 @@ export function Reels({
   panelState,
   live,
   onRetry,
+  tab: tabProp,
+  onTab,
 }: ReelsProps) {
   const [status, setStatus] = useState<ReelsStatus>(initialStatus);
   const [localTab, setLocalTab] = useState<ReelTab>('Pour vous');
-  const tab = live ? live.tab : localTab;
-  const setTab = live ? live.onTab : setLocalTab;
+  const tab = live ? live.tab : tabProp ?? localTab;
+  const setTab = live ? live.onTab : onTab ?? setLocalTab;
   if (live) own = live.post.mine;
   const [overlay, setOverlay] = useState<ReelOverlay>(initialOverlay);
   const [s, setS] = useState<PlayerState>({
@@ -240,10 +245,10 @@ export function Reels({
                 type="button"
                 role="tab"
                 aria-selected={tab === t}
-                className={'bn-reels__tab' + (tab === t ? ' is-selected' : '')}
+                className={'bn-reels__tab' + (tab === t ? ' is-selected' : '') + (t === 'Live' ? ' is-live' : '')}
                 onClick={() => setTab(t)}
               >
-                {t}
+                {t === 'Live' ? <span className="bn-reels__livedot" aria-hidden="true" /> : null}{t}
               </button>
             ))}
           </div>

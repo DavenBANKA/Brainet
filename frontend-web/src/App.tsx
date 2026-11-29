@@ -26,6 +26,7 @@ import {
 } from './pages/AuthPages'
 import { authToken } from './lib/api'
 import { onRealtime, startRealtime } from './lib/realtime'
+import { CallProvider } from './features/calls/CallProvider'
 import { toast } from './lib/store'
 import { HomeFeed } from './screens/home/HomeFeed'
 import { CookiePolicyPage } from './pages/CookiePolicy'
@@ -37,6 +38,8 @@ const Help = lazyRoute(() => import('./screens/help/Help').then((m) => ({ defaul
 const Account = lazyRoute(() => import('./screens/account/Account').then((m) => ({ default: m.Account })))
 const LiveBadge = lazyRoute(() => import('./screens/badge/LiveBadge').then((m) => ({ default: m.LiveBadge })))
 const LiveExplore = lazyRoute(() => import('./screens/explore/LiveExplore').then((m) => ({ default: m.LiveExplore })))
+const LiveStudio = lazyRoute(() => import('./screens/live/Lives').then((m) => ({ default: m.LiveStudio })))
+const LiveWatch = lazyRoute(() => import('./screens/live/Lives').then((m) => ({ default: m.LiveWatch })))
 const LiveReels = lazyRoute(() => import('./screens/reels/LiveReels').then((m) => ({ default: m.LiveReels })))
 const LiveMessages = lazyRoute(() => import('./screens/messages/LiveMessages').then((m) => ({ default: m.LiveMessages })))
 const Combine = lazyRoute(() => import('./screens/combine/Combine').then((m) => ({ default: m.Combine })))
@@ -101,6 +104,7 @@ export default function App() {
     <CookieConsentHost />
     <QuoteHost />
     <Suspense fallback={<RouteLoading />}>
+    <CallProvider>
     <Routes>
       {/* 1. Connexion et démarrage (W-001 → W-012) */}
       <Route path="/" element={<LaunchPage />} />
@@ -131,6 +135,8 @@ export default function App() {
       <Route path="/u/:handle/abonnements" element={<Private><LiveProfile view="following" /></Private>} />
       <Route path="/u/:handle/options" element={<Private><LiveProfile view="options" /></Private>} />
       <Route path="/reels" element={<Private><LiveReels /></Private>} />
+      <Route path="/live/studio" element={<Private><LiveStudio /></Private>} />
+      <Route path="/live/:id" element={<Private><LiveWatch /></Private>} />
       <Route path="/messages" element={<Private><LiveMessages view="list" /></Private>} />
       <Route path="/messages/conversations" element={<Private><LiveMessages view="list" /></Private>} />
       <Route path="/messages/nouveau" element={<Private><LiveMessages view="new" /></Private>} />
@@ -229,6 +235,7 @@ export default function App() {
       {/* 4. Fallback */}
       <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>
+    </CallProvider>
     </Suspense>
     </>
   )

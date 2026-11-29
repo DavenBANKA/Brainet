@@ -1,3 +1,4 @@
+import { useCalls } from '../../features/calls/CallProvider'
 /**
  * Groupes privés et communautés réels (API) : liste, découverte, création, fil de discussion,
  * informations, membres, ajout, lien d’invitation, départ, invitation par lien.
@@ -5,7 +6,7 @@
 import { PageLoader } from '../../ui/PageLoader'
 import { Choices, GroupWizard } from '../../features/groups/GroupWizard'
 import { joinChoices, postChoices } from '../../features/groups/wizard'
-import { Info, Link2, LogOut, Trash2 } from 'lucide-react'
+import { Info, Link2, LogOut, Phone, Trash2, Video } from 'lucide-react'
 import { askConfirm } from '../../lib/confirm'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -144,6 +145,7 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
   const navigate = useNavigate()
   const g = useGroup(id)
   const isMember = Boolean(g.data?.myRole)
+  const calls = useCalls()
   const isAdmin = g.data?.myRole === 'owner' || g.data?.myRole === 'moderator'
   const readOnly = isMember && !isAdmin && g.data?.whoCanPost === 'admin'
   const canRead = isMember || g.data?.type === 'public'
@@ -183,6 +185,10 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
       actions={<>
         {g.data?.myRole === 'owner' ? <button type="button" className="bn-wa-icon" aria-label={kind === 'groups' ? 'Supprimer le groupe' : 'Supprimer la communauté'} title={kind === 'groups' ? 'Supprimer le groupe' : 'Supprimer la communauté'} onClick={() => void exit.remove(g.data!)}><Trash2 size={20} /></button>
           : g.data?.myRole ? <button type="button" className="bn-wa-icon" aria-label={kind === 'groups' ? 'Quitter le groupe' : 'Quitter la communauté'} title={kind === 'groups' ? 'Quitter le groupe' : 'Quitter la communauté'} onClick={() => void exit.leave(g.data!)}><LogOut size={20} /></button> : null}
+        {isMember ? <>
+          <button type="button" className="bn-wa-icon" aria-label="Appel audio de groupe" title="Appel audio" disabled={calls.busy} onClick={() => calls.start({ groupId: id, kind: 'audio', title: g.data?.name || 'Groupe', avatar: (g.data as { avatarUrl?: string | null } | undefined)?.avatarUrl })}><Phone size={20} /></button>
+          <button type="button" className="bn-wa-icon" aria-label="Appel vidéo de groupe" title="Appel vidéo" disabled={calls.busy} onClick={() => calls.start({ groupId: id, kind: 'video', title: g.data?.name || 'Groupe', avatar: (g.data as { avatarUrl?: string | null } | undefined)?.avatarUrl })}><Video size={20} /></button>
+        </> : null}
         <button type="button" className="bn-wa-icon" aria-label="Informations" title="Informations" onClick={info}><Info size={20} /></button>
       </>}
       group

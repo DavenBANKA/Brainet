@@ -13,10 +13,12 @@ import fluxRoutes from './fluxRoutes.js';
 import searchRoutes from './searchRoutes.js';
 import memberRoutes from './memberRoutes.js';
 import realtimeRoutes from './realtimeRoutes.js';
+import rtcRoutes from './rtcRoutes.js';
 
 /** Monte les routes du domaine social (ordre identique au server.js d'origine). */
 export function registerSocialRoutes(app) {
   app.use('/api/realtime', realtimeRoutes);
+  app.use('/api/rtc', rtcRoutes);
   app.use('/api/recommendations', recommendationRoutes);
   app.use('/api/constellation', constellationRoutes);
   app.use('/api/referrals', referralRoutes);

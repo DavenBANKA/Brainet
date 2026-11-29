@@ -13,6 +13,7 @@ import 'package:brainet_app/features/parametres/comptes_bloques.dart';
 import 'package:brainet_app/features/parametres/confidentialite.dart';
 import 'package:brainet_app/features/parametres/deconnexion.dart';
 import 'package:brainet_app/features/parametres/documents.dart';
+import 'package:brainet_app/features/parametres/favori_detail.dart';
 import 'package:brainet_app/features/parametres/favoris.dart';
 import 'package:brainet_app/features/parametres/favoris_video.dart';
 import 'package:brainet_app/features/parametres/gestion_badge.dart';
@@ -358,6 +359,12 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-66197', '253-85488'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.enCours),
   ('253-66254', '253-85515'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.enregistree),
   ('253-66322', '253-85553'): (c) => const SuppressionFinaleScreen(vue: VueSuppressionFinale.echec),
+  // 107 — Détail d'un favori (états simples).
+  ('253-55189', '253-77231'): (c) => FavoriDetailScreen(vue: VueFavoriDetail.partieCombine, image: _f('porto', c)),
+  ('253-55239', '253-77271'): (c) => FavoriDetailScreen(vue: VueFavoriDetail.memo, image: _f('porto', c)),
+  ('253-55286', '253-77308'): (c) => FavoriDetailScreen(vue: VueFavoriDetail.retire, image: _f('porto', c)),
+  ('253-55330', '253-77343'): (c) => FavoriDetailScreen(vue: VueFavoriDetail.retraitAnnule, image: _f('porto', c)),
+  ('253-55366', '253-77371'): (c) => FavoriDetailScreen(vue: VueFavoriDetail.indisponible, image: _f('porto', c)),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.

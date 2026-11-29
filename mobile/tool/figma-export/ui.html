@@ -1,0 +1,51 @@
+<style>
+  body { font: 13px Inter, system-ui, sans-serif; margin: 16px; color: #111; }
+  h1 { font-size: 15px; margin: 0 0 8px; }
+  button { width: 100%; height: 36px; margin-top: 10px; border: 0; border-radius: 8px; background: #111; color: #fff; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .4; }
+  label { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  #bar { height: 6px; margin-top: 12px; border-radius: 3px; background: #eee; overflow: hidden; }
+  #bar i { display: block; height: 100%; width: 0; background: #111; }
+  #log { margin-top: 8px; color: #666; white-space: pre-wrap; }
+</style>
+<h1>Exporter les écrans de cette page</h1>
+<div>Images + description complète de chaque écran, envoyées au récepteur local (workplace\figma-mobile).</div>
+<label><input type="checkbox" id="comp"> Inclure les composants (page Design System)</label>
+<button id="go">Exporter la page</button>
+<div id="bar"><i></i></div>
+<div id="log"></div>
+<script>
+const enc = new TextEncoder();
+const safe = (s) => s.replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim().slice(0, 80);
+let page = 'page'; let folder = 'page'; let errors = 0; let pending = Promise.resolve(); const index = [];
+const send = (path, data) => fetch('http://localhost:8765/save?path=' + encodeURIComponent(folder + '/' + path), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: data }).then((r) => { if (!r.ok) throw new Error(r.status); });
+document.getElementById('go').onclick = () => {
+  errors = 0; index.length = 0;
+  document.getElementById('go').disabled = true;
+  parent.postMessage({ pluginMessage: { type: 'export', components: document.getElementById('comp').checked, scale: 1 } }, '*');
+};
+onmessage = (ev) => {
+  const m = ev.data.pluginMessage; if (!m) return;
+  const bar = document.querySelector('#bar i'); const log = document.getElementById('log');
+  if (m.type === 'start') { page = m.page; folder = safe(page); log.textContent = `${m.total} éléments à exporter…`; return; }
+  if (m.i) bar.style.width = (100 * m.i / m.total) + '%';
+  const queue = (fn) => { pending = pending.then(fn).catch(() => { errors++; }); };
+  if (m.type === 'screen') {
+    const base = `ecrans/${m.id.replace(/[:;]/g, '-')}`;
+    index.push({ id: m.id, name: m.name, section: m.section, png: base + '.png', json: base + '.json' });
+    queue(() => send(base + '.png', m.png).then(() => send(base + '.json', enc.encode(JSON.stringify(m.json)))));
+    log.textContent = `${m.i} / ${m.total} · ${m.name}`;
+  } else if (m.type === 'component') {
+    const base = `composants/${m.id.replace(/[:;]/g, '-')}`;
+    index.push({ id: m.id, name: m.name, kind: 'component', svg: base + '.svg', png: base + '@2x.png', json: base + '.json' });
+    queue(() => send(base + '.svg', m.svg).then(() => send(base + '@2x.png', m.png)).then(() => send(base + '.json', enc.encode(JSON.stringify(m.json)))));
+  } else if (m.type === 'error') { errors++; }
+  else if (m.type === 'done') {
+    queue(() => send('index.json', enc.encode(JSON.stringify({ page, exportedAt: new Date().toISOString(), items: index }, null, 1))));
+    pending.then(() => {
+      log.textContent = `TERMINÉ : ${index.length} éléments${errors ? `, ${errors} en erreur` : ''} → figma-mobile\\${folder}`;
+      document.getElementById('go').disabled = false;
+    });
+  }
+};
+</script>

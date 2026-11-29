@@ -1,4 +1,4 @@
-// Commande gateway : passerelle Brainet (reverse proxy + hub SSE + rate-limit).
+// Commande gateway : passerelle Yann (reverse proxy + hub SSE + rate-limit).
 //
 // Rôle (Phase 1) : bord du système, sans déplacer de logique métier.
 //   - proxifie tout /api/* (et le reste) vers le core-api Node ;
@@ -15,10 +15,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/brainet/gateway/internal/config"
-	"github.com/brainet/gateway/internal/proxy"
-	"github.com/brainet/gateway/internal/ratelimit"
-	"github.com/brainet/gateway/internal/sse"
+	"github.com/yann/gateway/internal/config"
+	"github.com/yann/gateway/internal/proxy"
+	"github.com/yann/gateway/internal/ratelimit"
+	"github.com/yann/gateway/internal/sse"
 )
 
 func main() {
@@ -54,7 +54,11 @@ func main() {
 	mux.HandleFunc("/api/public/signups-stream", signups.Handler)
 
 	// Pipeline média → media-service (Rust).
-	mux.Handle("/media/", rpMedia)
+	// Le media-service n'est exposé publiquement que si MEDIA_PUBLIC=true :
+	// sinon n'importe qui pourrait l'utiliser comme service de compression gratuit.
+	if os.Getenv("MEDIA_PUBLIC") == "true" {
+		mux.Handle("/media/", rpMedia)
+	}
 
 	// Tout le reste → core-api. Le proxy est streaming, donc /api/flux (SSE) passe aussi.
 	mux.Handle("/", rp)

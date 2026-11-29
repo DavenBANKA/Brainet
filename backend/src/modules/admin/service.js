@@ -1,4 +1,6 @@
 import { supabase } from '../../config/supabase.js';
+import { emails } from '../../platform/emails.js';
+import { revokeSessions, deviceLabel } from '../member/sessions.js';
 import { parsePeriod } from './validation.js';
 
 function fail(error) {
@@ -11,29 +13,6 @@ async function count(table, configure = (query) => query) {
   return result.count || 0;
 }
 
-function dayKey(value) {
-  return new Date(value).toISOString().slice(0, 10);
-}
-
-function aggregateByDay(rows = [], field = 'created_at') {
-  const values = new Map();
-  for (const row of rows) {
-    if (!row[field]) continue;
-    const key = dayKey(row[field]);
-    values.set(key, (values.get(key) || 0) + 1);
-  }
-  return [...values.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, value]) => ({ date, value }));
-}
-
-async function createdSeries(table, period, configure = (query) => query) {
-  const window = parsePeriod(period);
-  let query = supabase.from(table).select('created_at').gte('created_at', window.start).lte('created_at', window.end);
-  query = configure(query);
-  const { data, error } = await query;
-  fail(error);
-  return aggregateByDay(data);
-}
-
 async function page(table, { limit, offset }, configure = (query) => query, select = '*') {
   let query = supabase
     .from(table)
@@ -44,6 +23,11 @@ async function page(table, { limit, offset }, configure = (query) => query, sele
   const { data, error, count: total } = await query;
   fail(error);
   return { items: data || [], total: total || 0, limit, offset };
+}
+
+/** Retire les caractères qui changeraient la structure d'un filtre PostgREST `.or()`. */
+function cleanSearch(value) {
+  return String(value || '').replace(/[,()*%\\"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 }
 
 async function audit({ adminId, action, targetType, targetId = null, reason = null, result = 'success', metadata = {} }) {
@@ -93,36 +77,139 @@ export const adminService = {
     };
   },
 
-  async dashboardMetric(metric, period = '30d') {
-    const allowed = {
-      members: ['students', (q) => q],
-      account_creations: ['students', (q) => q],
-      publications: ['social_posts', (q) => q.is('deleted_at', null)],
-      presence: ['admin_member_presence', (q) => q],
+  /**
+   * Détail d'un indicateur de l'accueil (écrans A026–A031).
+   * `mode` : 'day' | 'month' pour les créations de comptes (A028 / A029).
+   * Les séries sont complètes (zéros inclus) pour que le graphique garde ses repères.
+   */
+  async dashboardMetric(metric, mode = 'day') {
+    const now = new Date();
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const rows = async (table, field, from, configure = (q) => q) => {
+      const { data, error } = await configure(supabase.from(table).select(field).gte(field, from.toISOString()).lte(field, now.toISOString()));
+      fail(error);
+      return (data || []).map((row) => new Date(row[field]));
     };
-    if (metric === 'health') return this.health();
-    if (!allowed[metric]) {
-      const error = new Error('Indicateur inconnu');
-      error.status = 404;
-      throw error;
+    const byHour = (dates) => Array.from({ length: 25 }, (_, hour) => ({ label: `${String(hour).padStart(2, '0')}h`, value: dates.filter((d) => d.getHours() < hour).length }));
+    const byDay = (dates, from, days) => Array.from({ length: days }, (_, i) => {
+      const day = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
+      const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+      return { label: String(i + 1), value: dates.filter((d) => d >= day && d < next).length };
+    });
+    if (metric === 'health') return { metric, ...(await this.health()) };
+    if (metric === 'members') {
+      const from = new Date(startOfDay.getTime() - 29 * 86400000);
+      const [total, created] = await Promise.all([count('students'), rows('students', 'created_at', from)]);
+      const before = total - created.length;
+      let running = before;
+      const series = byDay(created, from, 30).map((point) => ({ ...point, value: (running += point.value) }));
+      const today = created.filter((d) => d >= startOfDay).length;
+      return { metric, value: total, change: today, series, updatedAt: now.toISOString() };
     }
-    const [table, configure] = allowed[metric];
-    return { metric, period, series: await createdSeries(table, period, configure), updatedAt: new Date().toISOString() };
+    if (metric === 'presence') {
+      const from = new Date(now.getTime() - 15 * 60000);
+      const seen = await rows('admin_member_presence', 'seen_at', from);
+      const series = Array.from({ length: 16 }, (_, i) => ({ label: String(i - 15), value: seen.filter((d) => d <= new Date(from.getTime() + i * 60000)).length }));
+      return { metric, value: seen.length, series, windowMinutes: 15, updatedAt: now.toISOString() };
+    }
+    if (metric === 'account_creations') {
+      if (mode === 'month') {
+        const created = await rows('students', 'created_at', startOfMonth);
+        const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const prevSame = new Date(prevStart.getTime() + (now - startOfMonth));
+        const previous = await count('students', (q) => q.gte('created_at', prevStart.toISOString()).lt('created_at', prevSame.toISOString()));
+        let running = 0;
+        const series = byDay(created, startOfMonth, now.getDate()).map((point) => ({ ...point, value: (running += point.value) }));
+        return { metric, mode, value: created.length, changePercent: previous ? Number((((created.length - previous) / previous) * 100).toFixed(1)) : null, series, updatedAt: now.toISOString() };
+      }
+      const created = await rows('students', 'created_at', startOfDay);
+      const yesterdayStart = new Date(startOfDay.getTime() - 86400000);
+      const yesterdaySame = new Date(yesterdayStart.getTime() + (now - startOfDay));
+      const previous = await count('students', (q) => q.gte('created_at', yesterdayStart.toISOString()).lt('created_at', yesterdaySame.toISOString()));
+      return { metric, mode: 'day', value: created.length, changePercent: previous ? Number((((created.length - previous) / previous) * 100).toFixed(1)) : null, series: byHour(created), updatedAt: now.toISOString() };
+    }
+    if (metric === 'publications') {
+      const created = await rows('social_posts', 'created_at', startOfDay, (q) => q.is('deleted_at', null));
+      const month = await count('social_posts', (q) => q.gte('created_at', startOfMonth.toISOString()).is('deleted_at', null));
+      return { metric, value: created.length, month, series: byHour(created), updatedAt: now.toISOString() };
+    }
+    const error = new Error('Indicateur inconnu');
+    error.status = 404;
+    throw error;
   },
 
+  /** Contenus publics du flux (A036–A051), avec l'auteur public. */
   async liveFeed({ pagination, type }) {
-    return page('social_posts', pagination, (query) => {
-      let q = query.is('deleted_at', null);
-      if (type && type !== 'all') q = q.eq('media_type', type);
-      return q;
+    // Tous les contenus publics, chacun avec son type : publications, Reels, Moments, Mémos, Combinés.
+    const MEDIA = { publications: ['image', 'video', 'pdf', 'audio'], reels: ['reel'], moments: ['moment'], memos: ['text', 'memo'], combined: ['combined'] };
+    if (type && type !== 'all' && !MEDIA[type]) return { items: [], total: 0, ...pagination };
+    const result = await page('social_posts', pagination, (query) => {
+      const q = query.is('deleted_at', null).neq('media_type', 'repost').is('group_id', null);
+      return type && MEDIA[type] ? q.in('media_type', MEDIA[type]) : q;
+    }, 'id,author_id,author_type,content,media_type,media_url,cover_url,extra,created_at,likes_count,comments_count,views_count');
+    const ids = [...new Set(result.items.map((item) => String(item.author_id || '')).filter(Boolean))];
+    const uuids = ids.filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+    const rows = [];
+    if (ids.length) {
+      const { data: byUid } = await supabase.from('students').select('id,uid,first_name,last_name,avatar_url,settings,is_premium').in('uid', ids);
+      rows.push(...(byUid || []));
+      if (uuids.length) { const { data: byId } = await supabase.from('students').select('id,uid,first_name,last_name,avatar_url,settings,is_premium').in('id', uuids); rows.push(...(byId || [])); }
+    }
+    const byKey = new Map();
+    for (const a of rows) { byKey.set(String(a.id), a); if (a.uid) byKey.set(String(a.uid), a); }
+    const firstUrl = (raw) => {
+      let url = raw || null;
+      if (url && /^\s*[[{]/.test(url)) {
+        try { const v = JSON.parse(url); const f = Array.isArray(v) ? v[0] : v; url = typeof f === 'string' ? f : f?.url || null; } catch { /* tel quel */ }
+      }
+      return url;
+    };
+    result.items = result.items.map((item) => {
+      const author = byKey.get(String(item.author_id));
+      let extra = item.extra;
+      if (typeof extra === 'string') { try { extra = JSON.parse(extra); } catch { extra = null; } }
+      const url = firstUrl(item.media_url);
+      const isVideo = /\.(mp4|mov|webm|m4v|mkv)(\?|#|$)/i.test(url || '') || ['video', 'reel'].includes(item.media_type);
+      return {
+        ...item,
+        extra: undefined,
+        media_url: url,
+        media_kind: url ? (isVideo ? 'video' : 'image') : null,
+        title: item.media_type === 'combined' ? extra?.title || null : null,
+        parts: item.media_type === 'combined' && Array.isArray(extra?.parts) ? extra.parts.length : null,
+        expires_at: item.media_type === 'moment' ? extra?.expiresAt || null : null,
+        author: author ? { id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre', avatarUrl: author.avatar_url || null, handle: author.settings?.username || null, verified: Boolean(author.is_premium) } : null,
+      };
     });
+    return result;
+  },
+
+  /** A047 : informations publiques de l’auteur (aucune donnée privée). */
+  async liveAuthor(id) {
+    const { data: author, error } = await supabase.from('students').select('id,first_name,last_name,avatar_url,bio,settings,is_premium').eq('id', id).maybeSingle();
+    if (error) throw error;
+    if (!author) { const e = new Error('Auteur introuvable'); e.status = 404; throw e; }
+    const tally = async (query) => { const { count: c, error: e } = await query; return e ? null : c ?? 0; };
+    const [publications, followers, following] = await Promise.all([
+      tally(supabase.from('social_posts').select('id', { count: 'exact', head: true }).eq('author_id', id).is('deleted_at', null)),
+      tally(supabase.from('social_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', id)),
+      tally(supabase.from('social_follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', id)),
+    ]);
+    return {
+      id: author.id, name: [author.first_name, author.last_name].filter(Boolean).join(' ').trim() || 'Membre',
+      avatarUrl: author.avatar_url || null, handle: author.settings?.username || null, bio: author.bio || null, verified: Boolean(author.is_premium),
+      counts: { publications, followers, following },
+    };
   },
 
   liveEvents({ pagination, type }) {
-    return page('admin_live_events', pagination, (query) => type && type !== 'all' ? query.eq('event_type', type) : query);
+    const EVENTS = { publications: 'publication', reels: 'reel', moments: 'moment', memos: 'memo', combined: 'combined', communities: 'community', reports: 'report' };
+    return page('admin_live_events', pagination, (query) => (type && type !== 'all' ? query.eq('event_type', EVENTS[type] || type) : query));
   },
 
-  async analytics(domain, period = '30d') {
+  /** `endAt` permet la comparaison : la période comparée se termine où commence la période principale. */
+  async analytics(domain, period = '30d', endAt = new Date()) {
     const supported = new Set([
       'global', 'growth', 'users', 'engagement', 'retention', 'publications', 'reels-moments',
       'combined', 'messaging', 'private-groups', 'communities', 'paid-badge', 'referrals', 'reports', 'performance',
@@ -132,7 +219,7 @@ export const adminService = {
       error.status = 404;
       throw error;
     }
-    const window = parsePeriod(period);
+    const window = parsePeriod(period, endAt);
     const { data, error } = await supabase.rpc('get_brainet_admin_analytics', {
       p_domain: domain,
       p_start: window.start,
@@ -232,7 +319,7 @@ export const adminService = {
   },
 
   async search(query, pagination) {
-    const term = query.trim();
+    const term = cleanSearch(query);
     if (!term) return { items: [], total: 0, ...pagination };
     const pattern = `%${term.replaceAll('%', '\\%').replaceAll('_', '\\_')}%`;
     const [users, communities, reports] = await Promise.all([
@@ -253,7 +340,8 @@ export const adminService = {
     return page('students', pagination, (q) => {
       let query = q;
       if (filters.status) query = query.eq('status', filters.status);
-      if (filters.q) query = query.or(`email.ilike.%${filters.q}%,first_name.ilike.%${filters.q}%,last_name.ilike.%${filters.q}%`);
+      const term = cleanSearch(filters.q);
+      if (term) query = query.or(`email.ilike.%${term}%,first_name.ilike.%${term}%,last_name.ilike.%${term}%`);
       return query;
     }, 'id,first_name,last_name,email,status,avatar_url,created_at,is_premium');
   },
@@ -295,7 +383,38 @@ export const adminService = {
     const { data, error } = await supabase.from('students').update({ status, restriction_until: until }).eq('id', id).select('id,status,restriction_until').single();
     fail(error);
     await audit({ adminId, action: `user.${status}`, targetType: 'user', targetId: id, reason, metadata: { durationHours } });
+    // Compte suspendu : tous ses appareils sont déconnectés.
+    if (status === 'suspended') await revokeSessions(id, { reason: 'admin_suspension' }).catch(() => 0);
     return data;
+  },
+
+  /** Sécurité et relations d'un membre (vue support / modération). */
+  async userSafety(id) {
+    const count = async (table, column, value, extra = (q) => q) => {
+      const { count: n, error } = await extra(supabase.from(table).select('*', { count: 'exact', head: true }).eq(column, value));
+      return error ? null : n || 0;
+    };
+    const { data: student, error } = await supabase.from('students').select('id, is_private, deletion_requested_at, deletion_scheduled_for').eq('id', id).maybeSingle();
+    fail(error);
+    if (!student) { const e = new Error('Membre introuvable'); e.status = 404; throw e; }
+    const { data: sessions } = await supabase.from('member_sessions').select('id, user_agent, ip, created_at, last_seen_at').eq('member_id', id).is('revoked_at', null).order('last_seen_at', { ascending: false });
+    return {
+      isPrivate: Boolean(student.is_private),
+      deletion: student.deletion_scheduled_for ? { requestedAt: student.deletion_requested_at, scheduledFor: student.deletion_scheduled_for } : null,
+      sessions: (sessions || []).map((s) => ({ id: s.id, device: deviceLabel(s.user_agent), ip: s.ip, createdAt: s.created_at, lastSeenAt: s.last_seen_at })),
+      blocksMade: await count('member_blocks', 'member_id', id),
+      blockedBy: await count('member_blocks', 'blocked_id', id),
+      reportsMade: await count('moderation_reports', 'reporter_id', id),
+      reportsReceived: await count('moderation_reports', 'target_id', id, (q) => q.eq('target_type', 'profile')),
+      pendingFollowRequests: await count('social_follow_requests', 'target_id', id, (q) => q.eq('status', 'pending')),
+    };
+  },
+
+  /** Déconnecte tous les appareils d'un membre. */
+  async revokeUserSessions({ id, reason, adminId }) {
+    const revoked = await revokeSessions(id, { reason: 'admin' });
+    await audit({ adminId, action: 'user.sessions.revoke', targetType: 'user', targetId: id, reason, metadata: { revoked } });
+    return { revoked };
   },
 
   groups(pagination) { return page('organization_groups', pagination, (q) => q.in('type', ['private', 'closed'])); },
@@ -309,6 +428,7 @@ export const adminService = {
     let query = q;
     if (filters.adminId) query = query.eq('admin_id', filters.adminId);
     if (filters.action) query = query.eq('action', filters.action);
+    if (filters.actionPrefix) query = query.like('action', `${filters.actionPrefix.replaceAll('_', '\\_')}%`);
     if (filters.result) query = query.eq('result', filters.result);
     return query;
   }); },
@@ -337,6 +457,12 @@ export const adminService = {
     fail(error);
     await supabase.from('admin_support_tickets').update({ status: 'waiting_member', updated_at: new Date().toISOString() }).eq('id', id);
     await audit({ adminId, action: 'support.reply', targetType: 'support_ticket', targetId: id });
+    // Prévenir le membre par e-mail.
+    const { data: ticket } = await supabase.from('admin_support_tickets').select('subject, member_id').eq('id', id).maybeSingle();
+    if (ticket?.member_id) {
+      const { data: member } = await supabase.from('students').select('email, first_name').or(`id.eq.${/^[0-9a-f-]{36}$/i.test(ticket.member_id) ? ticket.member_id : '00000000-0000-0000-0000-000000000000'},uid.eq.${ticket.member_id}`).maybeSingle();
+      if (member?.email) emails.supportReply({ to: member.email, firstName: member.first_name, subject: ticket.subject || 'Votre demande' }).catch(() => {});
+    }
     return data;
   },
 

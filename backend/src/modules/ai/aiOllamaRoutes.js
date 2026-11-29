@@ -1,6 +1,6 @@
 /**
  * aiOllamaRoutes.js
- * Routes IA Ollama (qwen3:8b) pour Brainet
+ * Routes IA Ollama (qwen3:8b) pour Yann
  * Montées sous : /api/ai/ollama
  */
 

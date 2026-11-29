@@ -1,0 +1,363 @@
+/* ───────── Paramètres (W-097 → W-104) ─────────
+ * « Navigation de section » 180 px à gauche du contenu (gap 32 de l’espace de travail). */
+.bn-set-nav {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  width: 180px;
+}
+
+.bn-set-nav__title {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+  color: var(--texte-principal);
+}
+
+.bn-set-nav__item {
+  padding: 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.bn-set-nav__item.is-active {
+  color: var(--texte-principal);
+  background: var(--etat-selection);
+}
+
+/* Groupe éditorial : titre 20 / 30, gap 16 */
+.bn-set-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bn-set-group__title {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+  color: var(--texte-principal);
+}
+
+.bn-set-lead {
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--texte-secondaire);
+}
+
+.bn-set-foot {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--texte-secondaire);
+}
+
+.bn-set-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Rubriques (W-097) : deux colonnes, gap 28 ; rubrique gap 8 ; titre 12 / 18 */
+.bn-set-rubrics {
+  display: flex;
+  gap: 28px;
+}
+
+.bn-set-rubrics__col {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.bn-set-rubric {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bn-set-rubric__title {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--texte-secondaire);
+}
+
+/* Lignes de réglage : valeur 13 px + libellé secondaire 12 / 18 */
+.bn-pro-row__labels {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.bn-pro-row__sub {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--texte-secondaire);
+}
+
+.bn-pro-row__value {
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--texte-secondaire);
+  white-space: nowrap;
+}
+
+.bn-pro-field__input::placeholder {
+  color: var(--texte-principal);
+  opacity: 1;
+}
+
+/* Réglage interrupteur : py 8, gap 16 ; interrupteur 40 × 24 */
+.bn-set-toggle {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.bn-set-toggle__label {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--texte-principal);
+}
+
+.bn-set-toggle__state {
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--texte-secondaire);
+  white-space: nowrap;
+}
+
+.bn-set-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  background: var(--etat-selection);
+  border-radius: 12px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.bn-set-switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  content: '';
+  background: var(--texte-secondaire);
+  border-radius: 50%;
+}
+
+.bn-set-switch:checked {
+  background: var(--action-fond);
+}
+
+.bn-set-switch:checked::after {
+  left: 19px;
+  background: var(--action-texte);
+}
+
+.bn-set-toggles {
+  display: flex;
+  gap: 24px;
+}
+
+.bn-set-toggles__col {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Choix de thème (W-103) */
+.bn-set-themes {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.bn-set-theme {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--texte-principal);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.bn-set-theme.is-selected {
+  background: var(--etat-selection);
+}
+
+/* Miniaperçus statiques : couleurs propres à chaque thème montré (valeurs du Figma). */
+.bn-set-preview {
+  display: flex;
+  gap: 12px;
+  align-self: stretch;
+  height: 180px;
+  padding: 12px;
+  overflow: hidden;
+  background: var(--surface-fond);
+  border-radius: 6px;
+  --mini-fort: #111;
+  --mini-moyen: rgba(17, 17, 17, 0.4);
+  --mini-faible: rgba(17, 17, 17, 0.09);
+}
+
+.bn-set-preview.is-dark {
+  background: #000;
+  --mini-fort: #fff;
+  --mini-moyen: rgba(255, 255, 255, 0.4);
+  --mini-faible: rgba(255, 255, 255, 0.1);
+}
+
+.bn-set-preview.is-light {
+  background: #fafafa;
+}
+
+.bn-set-preview__nav {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 10px;
+  width: 24px;
+}
+
+.bn-set-preview__nav i {
+  width: 16px;
+  height: 16px;
+  background: var(--mini-moyen);
+  border-radius: 3px;
+}
+
+.bn-set-preview__body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bn-set-preview__body b {
+  height: 8px;
+  background: var(--mini-fort);
+}
+
+.bn-set-preview__body em {
+  height: 88px;
+  background: var(--mini-faible);
+}
+
+.bn-set-preview__body s {
+  height: 6px;
+  background: var(--mini-moyen);
+}
+
+/* Langue sélectionnée (W-104) : p 20, r 6, gap 16 */
+.bn-set-lang {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+  color: var(--texte-principal);
+  background: var(--etat-selection);
+  border-radius: 6px;
+}
+
+.bn-set-lang__name,
+.bn-set-lang__state {
+  flex: 1 1 0;
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.bn-set-lang__name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.bn-set-lang__state {
+  font-size: 13px;
+  color: var(--texte-secondaire);
+}
+
+@media (max-width: 1147px) {
+  .bn-set-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-set-rubrics,
+  .bn-set-toggles,
+  .bn-set-themes {
+    flex-direction: column;
+  }
+
+  .bn-set-theme,
+  .bn-set-rubrics__col,
+  .bn-set-toggles__col {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* ── Interactions ── */
+.bn-set-edit { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; }
+.bn-set-search { display: flex; flex-direction: column; }
+.bn-set-pass { display: contents; }
+.bn-set-toggle.is-disabled { opacity: 0.5; }
+
+/* « Qui peut… » : un menu de choix par réglage */
+.bn-set-audience {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--contour-18);
+}
+.bn-set-audience__label {
+  font-size: 15px;
+}
+.bn-set-audience__select {
+  flex: none;
+  height: 36px;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--contour-18);
+  border-radius: 999px;
+  background: var(--surface-fond) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: var(--texte-principal);
+  font: 500 13.5px/1 inherit;
+  cursor: pointer;
+  appearance: none;
+}
+.bn-set-audience__select:focus-visible {
+  outline: 2px solid var(--texte-principal);
+  outline-offset: 2px;
+}

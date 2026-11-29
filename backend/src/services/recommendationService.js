@@ -1,6 +1,6 @@
 /**
  * recommendationService.js
- * Système de recommandation IA pour Brainet - Ollama (qwen3:8b)
+ * Système de recommandation IA pour Yann - Ollama (qwen3:8b)
  *
  * Fonctionnalités :
  *  - Recommandations de posts personnalisés
@@ -152,7 +152,7 @@ async function getContentCandidatePool(userId, limit = 50) {
  * À quelle fréquence et où afficher les différents types de suggestions
  */
 async function generateSuggestionPattern(userProfile) {
-  const prompt = `Tu es un algorithme de recommandation pour Brainet, réseau social éducatif.
+  const prompt = `Tu es un algorithme de recommandation pour Yann, réseau social éducatif.
 
 PROFIL UTILISATEUR:
 - Nom: ${userProfile?.name || 'Inconnu'}
@@ -222,7 +222,7 @@ async function scoreAndRankContents(contents, userProfile) {
   const interests = (userProfile?.interests || []).join(', ') || 'général';
   const recentTopics = (userProfile?.recentLikes || []).map(c => c.substring(0, 50)).join('; ') || 'aucun';
 
-  const prompt = `Tu es l'algorithme de recommandation de Brainet.
+  const prompt = `Tu es l'algorithme de recommandation de Yann.
 
 PROFIL UTILISATEUR:
 Intérêts: ${interests}
@@ -391,7 +391,7 @@ async function getSuggestionsByType(userId, userType = 'student', suggestionType
 
   return ranked.slice(0, limit).map(item => ({
     ...item,
-    reason: 'Recommandé pour vous par Brainet AI',
+    reason: 'Recommandé pour vous par Yann AI',
   }));
 }
 

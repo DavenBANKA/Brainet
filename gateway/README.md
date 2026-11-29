@@ -1,4 +1,4 @@
-# Brainet Gateway (Go) — Phase 1
+# Yann Gateway (Go) — Phase 1
 
 Passerelle de bord (edge) placée devant le `core-api` Node, **sans déplacer de logique métier**.
 

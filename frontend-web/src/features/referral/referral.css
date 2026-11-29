@@ -1,0 +1,109 @@
+/* Parrainage (W-108 → W-110) */
+.bn-ref-title {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 36px;
+  color: var(--texte-principal);
+}
+
+.bn-ref-lead {
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--texte-principal);
+}
+
+.bn-ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bn-ref-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.bn-ref-row img {
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.bn-ref-row__id {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.bn-ref-row__name {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 23px;
+  color: var(--texte-principal);
+}
+
+.bn-ref-row__handle {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--texte-secondaire);
+}
+
+.bn-ref-row__sub {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+
+.bn-ref-row__status {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--texte-principal);
+}
+
+.bn-ref-reward__status {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-secondaire);
+}
+
+.bn-ref-reward__dates {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--texte-secondaire);
+}
+
+@media (max-width: 819px) {
+  .bn-ref-row__status {
+    flex: 0 0 auto;
+    max-width: 40%;
+    text-align: right;
+  }
+}
+
+.bn-ref-extra {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 17px;
+  color: var(--texte-principal);
+}
+
+.bn-ref-retry {
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  line-height: 17px;
+  color: var(--texte-principal);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}

@@ -1,6 +1,6 @@
 /**
  * recommendationRoutes.js
- * Routes API pour le système de recommandation IA Brainet
+ * Routes API pour le système de recommandation IA Yann
  * Montées sous : /api/recommendations
  */
 

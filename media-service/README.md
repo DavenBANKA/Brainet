@@ -1,20 +1,23 @@
-# Brainet media-service (Rust) — Phase 2
+# Yann media-service (Rust) — Phase 2
 
-Pipeline média CPU-bound, extrait du core-api. Premier incrément : **compression d'images en Rust pur** (crate `image`, aucune dépendance système).
+Pipeline média CPU-bound, extrait du core-api : images en **WebP** (métadonnées GPS/EXIF supprimées, orientation appliquée), vidéos H.264 optimisées, audio, PDF et documents Office.
 
 ## Endpoints
 
 | Méthode | Route | Description | Dépendance runtime |
 |---------|-------|-------------|--------------------|
 | `GET` | `/healthz` | `{"status":"OK","service":"media"}` | — |
-| `POST` | `/media/image?type=<profil>` | Image → **JPEG** compressé | Rust pur |
+| `POST` | `/media/image?type=<profil>&format=webp\|jpeg` | Image → **WebP** (défaut) ou JPEG ; GIF → WebP animé. En-tête `X-Output-Extension` | Rust (libwebp) · ffmpeg pour les GIF |
 | `POST` | `/media/svg` | SVG → **PNG** (OG images) | resvg + polices |
-| `POST` | `/media/video` | Vidéo → **MP4** H.264/AAC 720p (+ watermark si logo) | `ffmpeg` |
+| `POST` | `/media/video` | Vidéo → **MP4** H.264/AAC 720p, 30 i/s max, débit plafonné à 2,5 Mbit/s, métadonnées supprimées (+ watermark si logo) | `ffmpeg` |
+| `POST` | `/media/video/thumbnail` | Miniature JPEG 640 px, proportions conservées | `ffmpeg` |
+| `POST` | `/media/audio` | Audio → MP3 mono 64 kbit/s (voix) | `ffmpeg` |
+| `POST` | `/media/office` | docx/xlsx/pptx/odt : images internes réduites à 1600 px, archive recompressée (original renvoyé si rien n'est gagné) | Rust (zip) |
 | `POST` | `/media/pdf` | PDF → PDF compressé `/ebook` (fallback : original) | `ghostscript` |
 
 Toutes les routes `/media/*` prennent les octets bruts en corps et renvoient les octets traités, avec en-têtes `X-Original-Size` / `X-Compressed-Size`.
 
-**Profils image** (identiques au core-api) : `avatar` 200×200 q85 · `cover` 1200×400 q80 · `post` 800×600 q75 (défaut) · `community` 600×300 q80. Redimensionnement « cover » centré.
+**Profils image** : `avatar` 400×400 · `cover` 1500×500 · `community` 1200×600 (recadrés au centre) · `post` (défaut) tient dans 1600×1600 **sans recadrage** et n'est jamais agrandie · `thumbnail` 640 px. Exemple mesuré : photo 3024×4032 de 648 Ko → 51 Ko en WebP.
 
 ## Configuration
 

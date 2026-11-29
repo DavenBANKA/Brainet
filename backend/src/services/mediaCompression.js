@@ -25,26 +25,22 @@ class MediaCompressionService {
      */
     async compressImage(inputPath, outputPath, type = 'post') {
         try {
-            // Délégation au media-service (Rust) : lecture → compression → écriture.
+            // WebP (sauf demande contraire), orientation appliquée, métadonnées GPS/EXIF supprimées.
             const input = fs.readFileSync(inputPath);
-            const jpeg = await mediaServiceClient.compressImage(input, type);
-            fs.writeFileSync(outputPath, jpeg);
+            const { buffer, contentType, extension } = await mediaServiceClient.compressImageDetailed(input, type);
+            const finalPath = outputPath.replace(/\.[a-z0-9]+$/i, `.${extension}`);
+            fs.writeFileSync(finalPath, buffer);
 
             const originalSize = input.length;
-            const compressedSize = jpeg.length;
+            const compressedSize = buffer.length;
             const compressionRatio = ((originalSize - compressedSize) / originalSize * 100).toFixed(1);
+            console.log(`Compression image (media-service): ${Math.round(originalSize / 1024)}KB → ${Math.round(compressedSize / 1024)}KB (${compressionRatio}% réduit, ${extension})`);
 
-            console.log(`Compression (media-service): ${Math.round(originalSize / 1024)}KB → ${Math.round(compressedSize / 1024)}KB (${compressionRatio}% réduit)`);
-
-            // Supprimer le fichier original
             fs.unlinkSync(inputPath);
-
-            return {
-                success: true,
-                originalSize,
-                compressedSize,
-                compressionRatio: parseFloat(compressionRatio)
-            };
+            const result = { success: true, originalSize, compressedSize, compressionRatio: parseFloat(compressionRatio), contentType, extension };
+            // Chemin interne, non énumérable : jamais renvoyé au client dans la réponse JSON.
+            Object.defineProperty(result, 'outputPath', { value: finalPath, enumerable: false });
+            return result;
         } catch (error) {
             console.error('Erreur compression image:', error);
             throw new Error(`Échec compression image: ${error.message}`);
@@ -117,9 +113,9 @@ class MediaCompressionService {
         // Générer le nom de fichier compressé
         const compressedName = `${baseName}_compressed`;
         
-        if (['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tiff'].includes(ext)) {
-            // Image - toujours convertir en JPEG pour une meilleure compression
-            const outputPath = path.join(dir, `${compressedName}.jpg`);
+        if (['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tiff', '.gif'].includes(ext)) {
+            // Image : WebP (GIF animé → WebP animé)
+            const outputPath = path.join(dir, `${compressedName}.webp`);
             return await this.compressImage(inputPath, outputPath, type);
         } 
         else if (['.mp4', '.avi', '.mov', '.mkv', '.webm'].includes(ext)) {
@@ -189,6 +185,21 @@ class MediaCompressionService {
             if (ext === '.pdf') {
                 // Tenter de compresser le PDF
                 return await this.compressPDF(inputPath, outputPath);
+            } else if (['.docx', '.xlsx', '.pptx', '.odt', '.ods', '.odp'].includes(ext)) {
+                // Documents Office : images internes réduites, archive recompressée.
+                try {
+                    const input = fs.readFileSync(inputPath);
+                    const out = await mediaServiceClient.compressOffice(input);
+                    fs.writeFileSync(outputPath, out);
+                    fs.unlinkSync(inputPath);
+                    const ratio = ((input.length - out.length) / input.length * 100).toFixed(1);
+                    console.log(`Compression Office (media-service): ${Math.round(input.length / 1024)}KB → ${Math.round(out.length / 1024)}KB (${ratio}% réduit)`);
+                    return { success: true, originalSize: input.length, compressedSize: out.length, compressionRatio: parseFloat(ratio) };
+                } catch (officeError) {
+                    console.warn('[office] compression impossible, fichier conservé tel quel :', officeError.message);
+                    fs.renameSync(inputPath, outputPath);
+                    return { success: true, originalSize: originalStats.size, compressedSize: originalStats.size, compressionRatio: 0 };
+                }
             } else {
                 // Pour les autres documents, simplement déplacer le fichier
                 fs.renameSync(inputPath, outputPath);

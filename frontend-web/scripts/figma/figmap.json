@@ -1,0 +1,1502 @@
+{
+ "1": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-001A — Normal — 1440",
+  "base": "4:22894",
+  "n1440": 1,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 1
+ },
+ "2": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-002A — Normal — 1440",
+  "base": "4:22903",
+  "n1440": 3,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 3
+ },
+ "3": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-003A — Normal — 1440",
+  "base": "4:22989",
+  "n1440": 7,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "4": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-004A — Formulaire vide — 1440",
+  "base": "4:23269",
+  "n1440": 10,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 10
+ },
+ "5": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-005A — Vide — 1440",
+  "base": "4:23789",
+  "n1440": 7,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "6": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-006A — Non accepté — 1440",
+  "base": "4:24108",
+  "n1440": 3,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 3
+ },
+ "7": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-007A — Vide — 1440",
+  "base": "4:24321",
+  "n1440": 6,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "8": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-008A — Normal — 1440",
+  "base": "4:24568",
+  "n1440": 2,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 2
+ },
+ "9": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-009A — Saisie manuelle — Vide — 1440",
+  "base": "4:24677",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "10": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-010A — Demande — 1440",
+  "base": "4:24997",
+  "n1440": 4,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 4
+ },
+ "11": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-011A — En cours — 1440",
+  "base": "4:25098",
+  "n1440": 6,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "12": {
+  "page": "02 — Connexion et démarrage",
+  "title": "W-012A — Demande — Vide — 1440",
+  "base": "4:25207",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "13": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-013 — Fil d’actualité",
+  "base": "16:25695",
+  "n1440": 60,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 17
+ },
+ "14": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-014 — Menu du logo",
+  "base": "16:26119",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "15": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-015 — Formats du fil",
+  "base": "22:41854",
+  "n1440": 36,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 5
+ },
+ "16": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-016 — Visionneuse et lecteur",
+  "base": "16:26545",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 2
+ },
+ "17": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-017 — Détail d’une publication",
+  "base": "16:26702",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 9
+ },
+ "18": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-018 — Commentaires",
+  "base": "16:26964",
+  "n1440": 56,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "19": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-019 — Réponses",
+  "base": "16:27140",
+  "n1440": 44,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 10
+ },
+ "20": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-020 — Partage",
+  "base": "16:27338",
+  "n1440": 62,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 13
+ },
+ "21": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-021 — Menu du post",
+  "base": "16:27528",
+  "n1440": 42,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 4
+ },
+ "22": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-022 — Modifier son post",
+  "base": "16:27650",
+  "n1440": 50,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "23": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-023 — Supprimer son post",
+  "base": "16:27798",
+  "n1440": 26,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "24": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-024 — Signalement",
+  "base": "16:27904",
+  "n1440": 48,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 9
+ },
+ "25": {
+  "page": "03 — Accueil & Publications",
+  "title": "W-025 — Moments",
+  "base": "16:28272",
+  "n1440": 36,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 17
+ },
+ "26": {
+  "page": "04 — Explorer & Recherche",
+  "title": "W-026 — Explorer",
+  "base": "33:37611",
+  "n1440": 30,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "27": {
+  "page": "04 — Explorer & Recherche",
+  "title": "W-027 — Résultats Publications",
+  "base": "33:39741",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 3
+ },
+ "28": {
+  "page": "04 — Explorer & Recherche",
+  "title": "W-028 — Résultats Personnes",
+  "base": "33:41035",
+  "n1440": 24,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 3
+ },
+ "29": {
+  "page": "04 — Explorer & Recherche",
+  "title": "W-029 — Résultats Communautés publiques",
+  "base": "33:27280",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "30": {
+  "page": "04 — Explorer & Recherche",
+  "title": "W-030 — Recherche sans résultat",
+  "base": "33:31066",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 2
+ },
+ "31": {
+  "page": "04 — Explorer & Recherche",
+  "title": "W-031 — Accès à un profil ou une publication",
+  "base": "33:33275",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 3
+ },
+ "32": {
+  "page": "05 — Reels",
+  "title": "W-032 — Lecteur vertical de Reels",
+  "base": "33:42492",
+  "n1440": 26,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 3
+ },
+ "33": {
+  "page": "05 — Reels",
+  "title": "W-033 — Commentaires du Reel",
+  "base": "33:47257",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 3
+ },
+ "34": {
+  "page": "05 — Reels",
+  "title": "W-034 — Partage du Reel",
+  "base": "33:62581",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 3
+ },
+ "35": {
+  "page": "05 — Reels",
+  "title": "W-035 — Menu du Reel",
+  "base": "33:67263",
+  "n1440": 52,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 3
+ },
+ "36": {
+  "page": "05 — Reels",
+  "title": "W-036 — Chargement, liste vide et erreurs",
+  "base": "33:78211",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "37": {
+  "page": "06 — Messages",
+  "title": "W-037 — Hub Messages",
+  "base": "45:9442",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "38": {
+  "page": "06 — Messages",
+  "title": "W-038 — Conversations",
+  "base": "45:9643",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "39": {
+  "page": "06 — Messages",
+  "title": "W-039 — Nouvelle conversation",
+  "base": "45:9946",
+  "n1440": 16,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "40": {
+  "page": "06 — Messages",
+  "title": "W-040 — Conversation privée",
+  "base": "45:10161",
+  "n1440": 32,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "41": {
+  "page": "06 — Messages",
+  "title": "W-041 — Pièces jointes",
+  "base": "45:10458",
+  "n1440": 32,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "42": {
+  "page": "06 — Messages",
+  "title": "W-042 — Message vocal",
+  "base": "45:10649",
+  "n1440": 30,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "43": {
+  "page": "06 — Messages",
+  "title": "W-043 — Médias reçus",
+  "base": "45:10820",
+  "n1440": 56,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 5
+ },
+ "44": {
+  "page": "06 — Messages",
+  "title": "W-044 — Menu de conversation",
+  "base": "45:10843",
+  "n1440": 34,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 5
+ },
+ "45": {
+  "page": "07 — Groupes privés",
+  "title": "W-045 — Liste des groupes privés",
+  "base": "45:11064",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "46": {
+  "page": "07 — Groupes privés",
+  "title": "W-046 — Créer un groupe privé",
+  "base": "45:11311",
+  "n1440": 16,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "47": {
+  "page": "07 — Groupes privés",
+  "title": "W-047 — Fil du groupe privé",
+  "base": "45:11500",
+  "n1440": 16,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "48": {
+  "page": "07 — Groupes privés",
+  "title": "W-048 — Informations et membres",
+  "base": "45:11815",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "49": {
+  "page": "07 — Groupes privés",
+  "title": "W-049 — Ajouter des membres",
+  "base": "45:12068",
+  "n1440": 16,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "50": {
+  "page": "07 — Groupes privés",
+  "title": "W-050 — Inviter par e-mail",
+  "base": "45:12275",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "51": {
+  "page": "07 — Groupes privés",
+  "title": "W-051 — Paramètres du groupe",
+  "base": "45:12446",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "52": {
+  "page": "07 — Groupes privés",
+  "title": "W-052 — Quitter ou retirer un membre",
+  "base": "45:12693",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "53": {
+  "page": "08 — Communautés",
+  "title": "W-053 — Liste et découverte",
+  "base": "45:12912",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "54": {
+  "page": "08 — Communautés",
+  "title": "W-054 — Créer une communauté",
+  "base": "45:13279",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "55": {
+  "page": "08 — Communautés",
+  "title": "W-055 — Présentation avant adhésion",
+  "base": "45:13480",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 5
+ },
+ "56": {
+  "page": "08 — Communautés",
+  "title": "W-056 — Fil de communauté",
+  "base": "45:13677",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "57": {
+  "page": "08 — Communautés",
+  "title": "W-057 — Informations et membres",
+  "base": "45:13962",
+  "n1440": 34,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "58": {
+  "page": "08 — Communautés",
+  "title": "W-058 — Paramètres de communauté",
+  "base": "45:14257",
+  "n1440": 42,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "59": {
+  "page": "08 — Communautés",
+  "title": "W-059 — Quitter une communauté",
+  "base": "45:14536",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 6
+ },
+ "60": {
+  "page": "09 — Création de contenu",
+  "title": "W-060 — Sélecteur de format",
+  "base": "66:76356",
+  "n1440": 10,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "61": {
+  "page": "09 — Création de contenu",
+  "title": "W-061 — Galerie",
+  "base": "66:76394",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "62": {
+  "page": "09 — Création de contenu",
+  "title": "W-062 — Aperçu et cadrage",
+  "base": "66:76482",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 10
+ },
+ "63": {
+  "page": "09 — Création de contenu",
+  "title": "W-063 — Rédaction",
+  "base": "66:76556",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "64": {
+  "page": "09 — Création de contenu",
+  "title": "W-064 — Mentionner",
+  "base": "66:76619",
+  "n1440": 16,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 8
+ },
+ "65": {
+  "page": "09 — Création de contenu",
+  "title": "W-065 — Hashtags",
+  "base": "66:76658",
+  "n1440": 16,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 9
+ },
+ "66": {
+  "page": "09 — Création de contenu",
+  "title": "W-066 — Localisation",
+  "base": "66:76707",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 9
+ },
+ "67": {
+  "page": "09 — Création de contenu",
+  "title": "W-067 — Collaborateurs",
+  "base": "66:76749",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "68": {
+  "page": "09 — Création de contenu",
+  "title": "W-068 — Aide à la rédaction",
+  "base": "66:76788",
+  "n1440": 16,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 8
+ },
+ "69": {
+  "page": "09 — Création de contenu",
+  "title": "W-069 — Mémo sans média",
+  "base": "66:76862",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "70": {
+  "page": "09 — Création de contenu",
+  "title": "W-070 — Reel",
+  "base": "66:76930",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "71": {
+  "page": "09 — Création de contenu",
+  "title": "W-071 — Moment",
+  "base": "66:77015",
+  "n1440": 24,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 14
+ },
+ "72": {
+  "page": "09 — Création de contenu",
+  "title": "W-072 — Envoi et résultat commun",
+  "base": "66:77084",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "73": {
+  "page": "09 — Création de contenu",
+  "title": "W-073 — Abandon",
+  "base": "66:77109",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "74": {
+  "page": "10 — Combiné",
+  "title": "W-074 — Introduction Combiné",
+  "base": "66:77133",
+  "n1440": 10,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "75": {
+  "page": "10 — Combiné",
+  "title": "W-075 — Ajouter une partie",
+  "base": "66:77200",
+  "n1440": 10,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "76": {
+  "page": "10 — Combiné",
+  "title": "W-076 — Partie Post",
+  "base": "66:77228",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 10
+ },
+ "77": {
+  "page": "10 — Combiné",
+  "title": "W-077 — Partie Mémo",
+  "base": "66:77285",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "78": {
+  "page": "10 — Combiné",
+  "title": "W-078 — Partie ajoutée",
+  "base": "66:77344",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 8
+ },
+ "79": {
+  "page": "10 — Combiné",
+  "title": "W-079 — Assemblage",
+  "base": "66:77372",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 10
+ },
+ "80": {
+  "page": "10 — Combiné",
+  "title": "W-080 — Modifier une partie",
+  "base": "66:77473",
+  "n1440": 16,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 10
+ },
+ "81": {
+  "page": "10 — Combiné",
+  "title": "W-081 — Réordonner",
+  "base": "66:77526",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 8
+ },
+ "82": {
+  "page": "10 — Combiné",
+  "title": "W-082 — Retirer une partie",
+  "base": "66:77599",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 8
+ },
+ "83": {
+  "page": "10 — Combiné",
+  "title": "W-083 — Couverture et présentation",
+  "base": "66:77623",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 10
+ },
+ "84": {
+  "page": "10 — Combiné",
+  "title": "W-084 — Aperçu final",
+  "base": "66:77700",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 8
+ },
+ "85": {
+  "page": "10 — Combiné",
+  "title": "W-085 — Publication du Combiné",
+  "base": "66:77802",
+  "n1440": 10,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "86": {
+  "page": "10 — Combiné",
+  "title": "W-086 — Lecture signature",
+  "base": "66:77845",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 13
+ },
+ "87": {
+  "page": "10 — Combiné",
+  "title": "W-087 — Lecture d’une partie",
+  "base": "66:78005",
+  "n1440": 26,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 15
+ },
+ "88": {
+  "page": "11 — Profils",
+  "title": "W-088 — Mon profil",
+  "base": "73:155486",
+  "n1440": 24,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 14
+ },
+ "89": {
+  "page": "11 — Profils",
+  "title": "W-089 — Autre profil",
+  "base": "73:155678",
+  "n1440": 34,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 22
+ },
+ "90": {
+  "page": "11 — Profils",
+  "title": "W-090 — Contenus du profil",
+  "base": "73:156138",
+  "n1440": 30,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 17
+ },
+ "91": {
+  "page": "11 — Profils",
+  "title": "W-091 — Abonnés",
+  "base": "73:156305",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "92": {
+  "page": "11 — Profils",
+  "title": "W-092 — Abonnements",
+  "base": "73:156460",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "93": {
+  "page": "11 — Profils",
+  "title": "W-093 — Modifier le profil",
+  "base": "73:156625",
+  "n1440": 40,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 22
+ },
+ "94": {
+  "page": "11 — Profils",
+  "title": "W-094 — Menu profil",
+  "base": "73:156752",
+  "n1440": 24,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 17
+ },
+ "95": {
+  "page": "11 — Profils",
+  "title": "W-095 — Accès aux paramètres",
+  "base": "73:157139",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 9
+ },
+ "96": {
+  "page": "12 — Activité",
+  "title": "W-096 — Activité",
+  "base": "73:157334",
+  "n1440": 36,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 20
+ },
+ "97": {
+  "page": "13 — Paramètres",
+  "title": "W-097 — Paramètres",
+  "base": "73:157488",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 8
+ },
+ "98": {
+  "page": "13 — Paramètres",
+  "title": "W-098 — Informations personnelles",
+  "base": "73:157700",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 13
+ },
+ "99": {
+  "page": "13 — Paramètres",
+  "title": "W-099 — Sécurité",
+  "base": "73:157844",
+  "n1440": 26,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 15
+ },
+ "100": {
+  "page": "13 — Paramètres",
+  "title": "W-100 — Notifications",
+  "base": "73:157990",
+  "n1440": 22,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 13
+ },
+ "101": {
+  "page": "13 — Paramètres",
+  "title": "W-101 — Confidentialité",
+  "base": "73:158201",
+  "n1440": 30,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 17
+ },
+ "102": {
+  "page": "13 — Paramètres",
+  "title": "W-102 — Comptes bloqués",
+  "base": "73:158362",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "103": {
+  "page": "13 — Paramètres",
+  "title": "W-103 — Apparence",
+  "base": "73:158548",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "104": {
+  "page": "13 — Paramètres",
+  "title": "W-104 — Langue",
+  "base": "73:158694",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "105": {
+  "page": "14 — Favoris",
+  "title": "W-105 — Favoris",
+  "base": "73:158806",
+  "n1440": 26,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 15
+ },
+ "106": {
+  "page": "14 — Favoris",
+  "title": "W-106 — Favoris vidéo",
+  "base": "73:159002",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "107": {
+  "page": "14 — Favoris",
+  "title": "W-107 — Détail favori",
+  "base": "73:159268",
+  "n1440": 24,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 14
+ },
+ "108": {
+  "page": "15 — Parrainage",
+  "title": "W-108 — Code et lien",
+  "base": "73:159388",
+  "n1440": 16,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 10
+ },
+ "109": {
+  "page": "15 — Parrainage",
+  "title": "W-109 — Filleuls",
+  "base": "73:159528",
+  "n1440": 24,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 14
+ },
+ "110": {
+  "page": "15 — Parrainage",
+  "title": "W-110 — Remises",
+  "base": "73:159677",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "111": {
+  "page": "16 — Badge & Paiement",
+  "title": "W-111 — Badge Yann",
+  "base": "73:159808",
+  "n1440": 12,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 8
+ },
+ "112": {
+  "page": "16 — Badge & Paiement",
+  "title": "W-112 — Offres",
+  "base": "73:159934",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 9
+ },
+ "113": {
+  "page": "16 — Badge & Paiement",
+  "title": "W-113 — Utiliser une remise",
+  "base": "73:160060",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "114": {
+  "page": "16 — Badge & Paiement",
+  "title": "W-114 — Paiement",
+  "base": "73:160197",
+  "n1440": 24,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 14
+ },
+ "115": {
+  "page": "16 — Badge & Paiement",
+  "title": "W-115 — Résultat",
+  "base": "73:160341",
+  "n1440": 28,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 19
+ },
+ "116": {
+  "page": "16 — Badge & Paiement",
+  "title": "W-116 — Gestion du badge",
+  "base": "73:160817",
+  "n1440": 26,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 15
+ },
+ "117": {
+  "page": "17 — Aide & Légal",
+  "title": "W-117 — Centre d’aide",
+  "base": "73:160968",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "118": {
+  "page": "17 — Aide & Légal",
+  "title": "W-118 — Envoyer un feedback",
+  "base": "73:161098",
+  "n1440": 18,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 11
+ },
+ "119": {
+  "page": "17 — Aide & Légal",
+  "title": "W-119 — Assistance",
+  "base": "73:161211",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "120": {
+  "page": "17 — Aide & Légal",
+  "title": "W-120 — À propos",
+  "base": "73:161329",
+  "n1440": 10,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 7
+ },
+ "121": {
+  "page": "17 — Aide & Légal",
+  "title": "W-121 — Conditions d’utilisation",
+  "base": "73:161438",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 9
+ },
+ "122": {
+  "page": "17 — Aide & Légal",
+  "title": "W-122 — Politique de confidentialité",
+  "base": "73:161526",
+  "n1440": 14,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 9
+ },
+ "123": {
+  "page": "18 — Gestion du compte",
+  "title": "W-123 — Déconnexion",
+  "base": "73:161642",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 12
+ },
+ "124": {
+  "page": "18 — Gestion du compte",
+  "title": "W-124 — Avant de supprimer votre compte",
+  "base": "73:161766",
+  "n1440": 20,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 13
+ },
+ "125": {
+  "page": "18 — Gestion du compte",
+  "title": "W-125 — Réauthentification et suppression",
+  "base": "73:162016",
+  "n1440": 48,
+  "bps": [
+   "1024",
+   "1280",
+   "1440"
+  ],
+  "nstates": 31
+ }
+}

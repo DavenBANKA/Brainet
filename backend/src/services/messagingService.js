@@ -1,8 +1,10 @@
+import { publish } from '../platform/realtime.js';
 import { supabase } from '../config/supabase.js';
+import { shouldNotify } from '../modules/member/policy.js';
 import { notifyStudentPush } from './pushNotificationService.js';
 
 /** Colonnes réelles de `students` (pas de colonne `name` en base). */
-const STUDENT_SEL = 'id, uid, first_name, last_name, avatar_url, email, headline';
+const STUDENT_SEL = 'id, uid, first_name, last_name, avatar_url, headline, is_premium';
 
 /**
  * Aligné sur GET /api/students/:id — uid Firebase en premier, puis clé primaire id.
@@ -85,6 +87,18 @@ async function resolveOrganizationProfile(userId) {
 }
 
 export const messagingService = {
+    async findAuthorizedMember(conversationId, callerIds) {
+        const { data, error } = await supabase.from('conversation_participants')
+            .select('user_id').eq('conversation_id', conversationId);
+        if (error) throw error;
+        return data?.find((row) => callerIds.has(String(row.user_id)))?.user_id || null;
+    },
+
+    async markConversationRead(conversationId, userId) {
+        const { error } = await supabase.from('direct_messages').update({ read: true })
+            .eq('conversation_id', conversationId).neq('sender_id', userId).eq('read', false);
+        if (error) throw error;
+    },
     // Récupérer toutes les conversations d'un utilisateur
     async getConversations(userId) {
         try {
@@ -174,6 +188,7 @@ export const messagingService = {
                             first_name: profile.first_name || '',
                             last_name: profile.last_name || '',
                             avatar_url: profile.avatar_url || null,
+                            is_verified: Boolean(profile.is_premium),
                             user_type: isOrg ? 'organization' : 'student'
                         };
                     }
@@ -216,7 +231,7 @@ export const messagingService = {
     },
 
     // Envoyer un message
-    async sendMessage(conversationId, senderId, senderType, content, mediaType = 'text') {
+    async sendMessage(conversationId, senderId, senderType, content, mediaType = 'text', mediaUrl = null) {
         // 1. Insérer le message
         const { data: message, error: mError } = await supabase
             .from('direct_messages')
@@ -225,12 +240,21 @@ export const messagingService = {
                 sender_id: senderId,
                 sender_type: senderType,
                 content,
-                media_type: mediaType
+                media_type: mediaType,
+                media_url: mediaUrl || null
             })
             .select()
             .single();
 
         if (mError) throw mError;
+
+        // Temps réel : tous les participants (le sens « moi » est décidé par le client).
+        supabase.from('conversation_participants').select('user_id').eq('conversation_id', conversationId)
+            .then(({ data }) => publish({
+                type: 'message:new',
+                to: (data || []).map((p) => String(p.user_id)),
+                data: { conversationId, message: { id: message.id, sender_id: message.sender_id, content: String(message.content || '').slice(0, 2000), media_type: message.media_type, created_at: message.created_at } },
+            }), () => null);
 
         // 2. Mettre à jour last_message_at de la conversation
         await supabase
@@ -247,7 +271,9 @@ export const messagingService = {
 
             const recipient = participants?.find(p => String(p.user_id) !== String(senderId));
 
-            if (recipient && recipient.user_type === 'student') {
+            const notify = recipient && recipient.user_type === 'student'
+                && (await shouldNotify(recipient.user_id, 'direct_message', { actorId: senderId, conversationId }));
+            if (notify) {
                 const senderProf =
                     senderType === 'organization'
                         ? await resolveOrganizationProfile(senderId)

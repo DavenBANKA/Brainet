@@ -1,4 +1,4 @@
-Brainet — services du réseau social
+Yann — services du réseau social
 
 À la racine :
 npm run setup

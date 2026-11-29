@@ -21,7 +21,7 @@ const sendVerificationEmail =
     : undefined;
 export const referralService = createReferralService({
   db: supabase,
-  baseUrl: process.env.PUBLIC_SITE_URL || 'https://www.lebrainet.com',
+  baseUrl: process.env.PUBLIC_SITE_URL || 'https://yann.horyzonshq.tech',
   discountPercent: Number(process.env.REFERRAL_BADGE_DISCOUNT_PERCENT || 10),
   rewardBoth: process.env.REFERRAL_REWARD_BOTH === 'true',
   sendVerificationEmail,

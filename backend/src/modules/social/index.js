@@ -11,9 +11,12 @@ import feedbackRoutes from './feedbackRoutes.js';
 import announcementRoutes from './announcementRoutes.js';
 import fluxRoutes from './fluxRoutes.js';
 import searchRoutes from './searchRoutes.js';
+import memberRoutes from './memberRoutes.js';
+import realtimeRoutes from './realtimeRoutes.js';
 
 /** Monte les routes du domaine social (ordre identique au server.js d'origine). */
 export function registerSocialRoutes(app) {
+  app.use('/api/realtime', realtimeRoutes);
   app.use('/api/recommendations', recommendationRoutes);
   app.use('/api/constellation', constellationRoutes);
   app.use('/api/referrals', referralRoutes);
@@ -24,4 +27,5 @@ export function registerSocialRoutes(app) {
   app.use('/api/announcements', announcementRoutes);
   app.use('/api/flux', fluxRoutes);
   app.use('/api/social/search', searchRoutes);
+  app.use('/api/member', memberRoutes);
 }

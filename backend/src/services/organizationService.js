@@ -1,12 +1,13 @@
+import { publish } from '../platform/realtime.js';
 import { supabase } from '../config/supabase.js';
 import bcrypt from 'bcrypt';
 
 export const organizationService = {
-  // CrÉ©er une organisation (inscription entreprise)
+  // Créer une organisation (inscription entreprise)
   async createOrganization(orgData) {
     const { name, email, password, phone, address, siret } = orgData;
 
-    // VÉ©rifier si l'email existe dÉ©jÉ
+    // Vérifier si l'email existe déjÉ
     const { data: existing } = await supabase
       .from('organizations')
       .select('id')
@@ -14,13 +15,13 @@ export const organizationService = {
       .single();
 
     if (existing) {
-      throw new Error('Cet email est dÉ©jÉ  utilisÉ©');
+      throw new Error('Cet email est déjà  utilisé');
     }
 
     // Hasher le mot de passe
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // CrÉ©er l'organisation (le trigger gÉ©nÉ©rera automatiquement le code d'accÉ¨s)
+    // Créer l'organisation (le trigger générera automatiquement le code d'accès)
     const { data, error } = await supabase
       .from('organizations')
       .insert({
@@ -40,7 +41,7 @@ export const organizationService = {
     return data;
   },
 
-  // RÉ©cupÉ©rer une organisation par ID
+  // Récupérer une organisation par ID
   async getOrganization(orgId) {
     const { data, error } = await supabase
       .from('organizations')
@@ -52,7 +53,7 @@ export const organizationService = {
     return data;
   },
 
-  // RÉ©cupÉ©rer une organisation par email
+  // Récupérer une organisation par email
   async getOrganizationByEmail(email) {
     const { data, error } = await supabase
       .from('organizations')
@@ -64,12 +65,12 @@ export const organizationService = {
     return data;
   },
 
-  // VÉ©rifier le mot de passe
+  // Vérifier le mot de passe
   async verifyPassword(organization, password) {
     return await bcrypt.compare(password, organization.password_hash);
   },
 
-  // RÉ©cupÉ©rer les É©tudiants d'une organisation
+  // Récupérer les étudiants d'une organisation
   async getOrganizationStudents(orgId) {
     const { data, error } = await supabase
       .from('students')
@@ -99,16 +100,16 @@ export const organizationService = {
     return { groupsCount: groups.count || 0, membersCount: members.count || 0, postsCount: posts.count || 0 };
   },
 
-  // GÉ©nÉ©rer un nouveau code d'accÉ¨s
+  // Générer un nouveau code d'accès
   async regenerateAccessCode(orgId) {
-    // Appeler la fonction PostgreSQL pour gÉ©nÉ©rer un nouveau code
+    // Appeler la fonction PostgreSQL pour générer un nouveau code
     const { data, error } = await supabase.rpc('generate_access_code');
 
     if (error) throw error;
 
     const newCode = data;
 
-    // Mettre É  jour l'organisation avec le nouveau code
+    // Mettre à jour l'organisation avec le nouveau code
     const { data: org, error: updateError } = await supabase
       .from('organizations')
       .update({ access_code: newCode })
@@ -120,7 +121,7 @@ export const organizationService = {
     return org;
   },
 
-  // Mettre É  jour le profil de l'organisation
+  // Mettre à jour le profil de l'organisation
   async updateOrganization(orgId, updates) {
     const { data, error } = await supabase
       .from('organizations')
@@ -135,7 +136,7 @@ export const organizationService = {
 
   // --- GESTION DES GROUPES ---
 
-  // CrÉ©er un nouveau groupe pour une organisation
+  // Créer un nouveau groupe pour une organisation
   async createGroup(orgId, groupData) {
     const { name, description } = groupData;
     const { data, error } = await supabase
@@ -221,7 +222,7 @@ export const organizationService = {
     return true;
   },
 
-  // RÉ©cupÉ©rer les É©tudiants d'un groupe spÉ©cifique
+  // Récupérer les étudiants d'un groupe spécifique
   async getGroupStudents(groupId) {
     // Manual Join
     const { data: studentGroups, error } = await supabase
@@ -266,10 +267,11 @@ export const organizationService = {
       .single();
 
     if (error) throw error;
+    publish({ type: 'group:post', audience: 'all', data: { groupId } });
     return data;
   },
 
-  // RÉ©cupÉ©rer le flux d'un groupe
+  // Récupérer le flux d'un groupe
   async getGroupFeed(groupId) {
     const { data: posts, error } = await supabase
       .from('group_posts')

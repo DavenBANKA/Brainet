@@ -1,10 +1,10 @@
-# Brainet mobile — inventaire Figma révisé
+# Yann mobile — inventaire Figma révisé
 
 ## Navigation demandée
 
 **Accueil · Explorer · Reels · Messages · Profil**
 
-- Accueil : ligne des Moments et fil de publications. En haut, logo Brainet avec chevron ; un petit menu ouvre les Favoris ou le parcours « S’abonner au badge ».
+- Accueil : ligne des Moments et fil de publications. En haut, logo Yann avec chevron ; un petit menu ouvre les Favoris ou le parcours « S’abonner au badge ».
 - Explorer : la page de recherche sociale. Le backend identifie cette entrée via `/api/social/explore` (alias de recherche). Le fil peut continuer d'utiliser `/api/social/feed`.
 - Reels : lecteur de vidéos verticales.
 - Messages : hub avec trois entrées visibles : **Conversations, Groupes privés, Communautés**. Il distribue vers les API existantes de messagerie et de groupes ; ce hub est une interface à construire.
@@ -28,7 +28,7 @@ Les éléments ci-dessous sont des maquettes à créer : pages, panneaux et vari
 
 ### Connexion et démarrage
 
-1. **Lancement Brainet**.
+1. **Lancement Yann**.
 2. **Bienvenue : connexion / inscription**.
 3. **Connexion e-mail et Google**.
 4. **Inscription membre**.
@@ -43,7 +43,7 @@ Les éléments ci-dessous sont des maquettes à créer : pages, panneaux et vari
 
 ### Accueil
 
-13. **Fil d’actualité : logo Brainet avec chevron, actions de création, ligne des Moments puis publications**.
+13. **Fil d’actualité : logo Yann avec chevron, actions de création, ligne des Moments puis publications**.
 14. **Petit menu sous le logo : Favoris / S’abonner au badge**.
 15. **Lecture du fil : texte, photo, carrousel, vidéo et aperçu de Combiné**.
 16. **Visionneuse de photo et lecteur vidéo**.
@@ -117,7 +117,7 @@ Les éléments ci-dessous sont des maquettes à créer : pages, panneaux et vari
 72. **Envoi : progression, succès ou échec**.
 73. **Abandon d’une création : confirmation**.
 
-### Combiné : différence Brainet
+### Combiné : différence Yann
 
 74. **Introduction au format Combiné**.
 75. **Choix de partie : Post ou Mémo**.
@@ -171,7 +171,7 @@ Les éléments ci-dessous sont des maquettes à créer : pages, panneaux et vari
 117. **Centre d’aide et détail d’un article**.
 118. **Envoyer un feedback**.
 119. **Contacter l’assistance**.
-120. **À propos de Brainet**.
+120. **À propos de Yann**.
 121. **Conditions d’utilisation**.
 122. **Politique de confidentialité**.
 123. **Déconnexion : confirmation**.

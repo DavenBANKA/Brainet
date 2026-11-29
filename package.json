@@ -2,7 +2,7 @@
   "name": "brainet-social",
   "version": "1.0.0",
   "private": true,
-  "description": "Backend du réseau social Brainet",
+  "description": "Backend du réseau social Yann",
   "scripts": {
     "start": "npm --prefix backend start",
     "dev": "npm --prefix backend run dev",

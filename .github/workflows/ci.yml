@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, Daven-backend]
   pull_request:
 
 jobs:
@@ -16,8 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - run: npm install
+          node-version: '22'
+      - run: npm ci
       - run: npm run lint
       - run: npm test
         env:
@@ -33,9 +33,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.22'
+          go-version: '1.25'
       - run: go build ./...
       - run: go vet ./...
+      - run: go test ./...
 
   media-service:
     name: Media-service (Rust)

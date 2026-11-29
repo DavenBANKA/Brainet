@@ -4,7 +4,31 @@ import { studentService } from '../services/studentService.js';
 import { organizationService } from '../services/organizationService.js';
 import { supabase } from '../config/supabase.js';
 import { localPartFromEmail } from '../utils/nameFromEmail.js';
-import { protectMutations, assertSelf } from '../platform/identity.js';
+import { protectMutations, assertSelf, resolveCallerIds } from '../platform/identity.js';
+import { publicProfile } from '../platform/publicProfile.js';
+import { authenticateToken, optionalAuth } from '../middleware/auth.js';
+import { assertAudience, assertNotBlocked } from '../modules/member/policy.js';
+import { purgeStudent } from '../modules/member/account.js';
+import { loadGroup, roleIn } from '../modules/member/groups.js';
+import { findStudent, keysOf } from '../modules/member/context.js';
+
+/**
+ * Accès au fil d'un groupe : lecture libre pour une communauté publique,
+ * réservée aux membres actifs sinon ; écriture toujours réservée aux membres.
+ */
+async function assertGroupFeedAccess(groupId, studentId, { write = false } = {}) {
+  const group = await loadGroup(groupId);
+  if (group.archived_at && write) { const e = new Error('Ce groupe est archivé : il n’accepte plus de publications.'); e.status = 409; throw e; }
+  if (!write && group.type === 'public') return group;
+  const student = await findStudent(studentId);
+  const { role } = await roleIn(group, student ? { id: String(student.id), keys: keysOf(student) } : null);
+  if (!role) { const e = new Error('Réservé aux membres du groupe.'); e.status = 403; throw e; }
+  // Réglage « seuls les administrateurs écrivent » (who_can_post = admin).
+  if (write && group.who_can_post === 'admin' && !['owner', 'moderator'].includes(role)) {
+    const e = new Error('Seuls les administrateurs peuvent écrire dans cet espace.'); e.status = 403; throw e;
+  }
+  return group;
+}
 
 const router = express.Router();
 
@@ -23,16 +47,16 @@ function resolveStudentNames({ email, firstName, lastName, displayName }) {
     if (!fn || fn === 'Utilisateur') {
       fn = parts[0] || '';
     }
-    if ((!ln || ln === 'Brainet') && parts.length > 1) {
+    if ((!ln || ln === 'Yann') && parts.length > 1) {
       ln = parts.slice(1).join(' ');
-    } else if (ln === 'Brainet') {
+    } else if (ln === 'Yann') {
       ln = '';
     }
   }
 
   const badFirst = !fn || fn === 'Utilisateur';
   if (badFirst) fn = fromMail;
-  if (ln === 'Brainet') ln = '';
+  if (ln === 'Yann') ln = '';
   if (!fn) fn = 'membre';
 
   return { first_name: fn, last_name: ln };
@@ -60,7 +84,7 @@ router.get('/popular', async (req, res) => {
     res.json(enrichedStudents);
   } catch (error) {
     console.error('[GET /students/popular]', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
@@ -104,7 +128,7 @@ router.get('/check-username/:username', async (req, res) => {
     res.json({ available: !taken, reason: taken ? 'Ce pseudo existe déjà' : undefined });
   } catch (error) {
     console.error('[GET /students/check-username]', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
@@ -184,7 +208,7 @@ router.put('/:uid/onboarding', async (req, res) => {
     });
   } catch (error) {
     console.error('[PUT /students/:uid/onboarding]', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
@@ -227,7 +251,7 @@ router.post('/create-from-firebase', async (req, res) => {
       }
       const isPlaceholderName =
         existingStudent.first_name === 'Utilisateur' &&
-        (existingStudent.last_name === 'Brainet' || !existingStudent.last_name);
+        (existingStudent.last_name === 'Yann' || !existingStudent.last_name);
 
       if (displayName && (!existingStudent.first_name || !existingStudent.last_name)) {
         const names = displayName.split(/\s+/);
@@ -313,17 +337,22 @@ router.post('/create-from-firebase', async (req, res) => {
     });
   } catch (error) {
     console.error('Erreur création profil Firebase:', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
 // Créer un étudiant
 router.post('/', async (req, res) => {
   try {
+    // Un compte ne peut créer que sa propre fiche (uid du token).
+    if (req.user?.role !== 'super_admin') {
+      if (!req.body?.uid) return res.status(400).json({ error: 'uid requis.' });
+      await assertSelf(req, req.body.uid);
+    }
     const student = await studentService.createStudent(req.body);
     res.status(201).json(student);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
@@ -384,41 +413,42 @@ router.put('/:uid/profile', async (req, res) => {
     });
   } catch (error) {
     console.error('Erreur mise à jour profil:', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
 
 // --- COMMUNITIES & GROUPS ---
 
-// Lister TOUTES les communautÉ©s publiques disponibles sur Brainet
+// Lister TOUTES les communautés publiques disponibles sur Yann
 router.get('/groups/public', async (req, res) => {
   try {
     const publicGroups = await studentService.getPublicGroups();
     res.json(publicGroups);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
-// Lister les communautÉ©s "Trending"
+// Lister les communautés "Trending"
 router.get('/groups/trending', async (req, res) => {
   try {
     const trending = await studentService.getTrendingGroups(3);
     res.json(trending);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
-// CrÉ©er une nouvelle communautÉ© publique (par un É©tudiant)
+// Créer une nouvelle communauté publique (par un étudiant)
 router.post('/:studentId/communities', async (req, res) => {
   try {
     const { studentId } = req.params;
+    await assertSelf(req, studentId);
     const community = await studentService.createCommunity(studentId, req.body);
     res.status(201).json(community);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
@@ -426,28 +456,41 @@ router.post('/:studentId/communities', async (req, res) => {
 router.post('/:studentId/private-groups', async (req, res) => {
   try {
     const { studentId } = req.params;
+    await assertSelf(req, studentId);
     const group = await studentService.createPrivateClosedGroup(studentId, req.body);
     res.status(201).json(group);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
 router.post('/:studentId/groups/:groupId/members', async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
+    await assertSelf(req, studentId);
     const { email, studentUid } = req.body || {};
+    // « Qui peut vous ajouter à un groupe » et blocages.
+    let target = studentUid || null;
+    if (!target && email) {
+      const { data: byEmail } = await supabase.from('students').select('id').eq('email', String(email).trim().toLowerCase()).maybeSingle();
+      target = byEmail?.id || null;
+    }
+    if (target) {
+      await assertNotBlocked(studentId, target, 'Vous ne pouvez pas ajouter ce membre.');
+      await assertAudience(target, studentId, 'group_add', 'Ce membre n’accepte pas d’être ajouté à un groupe par vous.');
+    }
     const result = await studentService.addClosedGroupMember(studentId, groupId, { email, studentUid });
     res.status(201).json(result);
   } catch (error) {
-    const status = /Seul l’administrateur|uniquement les groupes privés/.test(error.message) ? 403 : 400;
-    res.status(status).json({ error: error.message });
+    const status = error.status || (/Seul l’administrateur|uniquement les groupes privés/.test(error.message) ? 403 : 400);
+    res.status(status).json({ error: error.message, ...(error.code && { code: error.code }) });
   }
 });
 
 router.post('/:studentId/groups/:groupId/members/batch', async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
+    await assertSelf(req, studentId);
     const { studentUids } = req.body || {};
     const result = await studentService.addClosedGroupMembersBatch(studentId, groupId, studentUids);
     res.status(201).json(result);
@@ -457,9 +500,10 @@ router.post('/:studentId/groups/:groupId/members/batch', async (req, res) => {
   }
 });
 
-router.get('/:studentId/groups/:groupId/members', async (req, res) => {
+router.get('/:studentId/groups/:groupId/members', authenticateToken, async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
+    await assertSelf(req, studentId);
     const members = await studentService.listGroupMembers(studentId, groupId);
     res.json(members);
   } catch (error) {
@@ -470,6 +514,7 @@ router.get('/:studentId/groups/:groupId/members', async (req, res) => {
 router.delete('/:adminId/groups/:groupId/members/:targetId', async (req, res) => {
   try {
     const { adminId, groupId, targetId } = req.params;
+    await assertSelf(req, adminId);
     await studentService.removeClosedGroupMember(adminId, groupId, targetId);
     res.json({ success: true });
   } catch (error) {
@@ -482,11 +527,12 @@ router.delete('/:adminId/groups/:groupId/members/:targetId', async (req, res) =>
 router.post('/:studentId/groups/:groupId/join', async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
+    await assertSelf(req, studentId);
     const { accessCode } = req.body;
     const membership = await studentService.joinGroup(studentId, groupId, accessCode);
-    res.status(201).json({ message: 'CommunautÉ© rejointe !', membership });
+    res.status(201).json({ message: 'Communauté rejointe !', membership });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
@@ -494,10 +540,11 @@ router.post('/:studentId/groups/:groupId/join', async (req, res) => {
 router.delete('/:studentId/groups/:groupId/leave', async (req, res) => {
   try {
     const { studentId, groupId } = req.params;
+    await assertSelf(req, studentId);
     await studentService.leaveGroup(studentId, groupId);
-    res.json({ message: 'Vous avez quittÉ© la communautÉ©' });
+    res.json({ message: 'Vous avez quitté la communauté' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
@@ -506,17 +553,19 @@ router.post('/:studentId/join-organization', async (req, res) => {
   try {
     const { studentId } = req.params;
     const { accessCode } = req.body;
+    await assertSelf(req, studentId);
     const result = await studentService.joinOrganizationByCode(studentId, accessCode);
     res.json(result);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(error.status || 400).json({ error: error.message });
   }
 });
 
-// RÉ©cupÉ©rer un groupe spÉ©cifique par ID (?viewer=uid pour groupes privés et métadonnées admin)
-router.get('/groups/:groupId', async (req, res) => {
+// Récupérer un groupe spécifique par ID (?viewer=uid pour groupes privés et métadonnées admin)
+router.get('/groups/:groupId', authenticateToken, async (req, res) => {
   try {
     const viewer = req.query.viewer || null;
+    await assertSelf(req, viewer);
     const group = await studentService.getGroupById(req.params.groupId, { viewerUserId: viewer });
     res.json(group);
   } catch (error) {
@@ -528,68 +577,76 @@ router.get('/groups/:groupId', async (req, res) => {
         error: 'Ce groupe est privé. Seuls les membres invités par l’administrateur peuvent le consulter.'
       });
     }
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
-// Lister les groupes de l'É©tudiant
-router.get('/:studentId/groups', async (req, res) => {
+// Lister les groupes de l'étudiant
+router.get('/:studentId/groups', authenticateToken, async (req, res) => {
   try {
     const { studentId } = req.params;
+    await assertSelf(req, studentId);
     const groups = await studentService.getStudentGroups(studentId);
     res.json(groups);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
-// RÉ©cupÉ©rer les groupes d'une organisation (pour les intranets)
+// Récupérer les groupes d'une organisation (pour les intranets)
 router.get('/organization/:orgId/groups', async (req, res) => {
   try {
     const { orgId } = req.params;
     const groups = await organizationService.getOrganizationGroups(orgId);
     res.json(groups);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
-// RÉ©cupÉ©rer le flux d'un groupe
-router.get('/:studentId/groups/:groupId/feed', async (req, res) => {
+// Récupérer le flux d'un groupe
+router.get('/:studentId/groups/:groupId/feed', authenticateToken, async (req, res) => {
   try {
-    const { groupId } = req.params;
+    const { groupId, studentId } = req.params;
+    await assertSelf(req, studentId);
+    await assertGroupFeedAccess(groupId, studentId);
     const feed = await organizationService.getGroupFeed(groupId);
     res.json(feed);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
-// CrÉ©er un post dans un groupe
+// Créer un post dans un groupe
 router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
   try {
     const { groupId, studentId } = req.params;
-    const { content } = req.body;
+    await assertSelf(req, studentId);
+    await assertGroupFeedAccess(groupId, studentId, { write: true });
+    const content = String(req.body?.content || '').trim().slice(0, 5000);
+    if (!content) return res.status(400).json({ error: 'Message vide.' });
     const post = await organizationService.createGroupPost(groupId, studentId, 'student', content);
     res.status(201).json(post);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
 // --- NOTIFICATIONS ---
 
-router.get('/:studentId/notifications', async (req, res) => {
+router.get('/:studentId/notifications', authenticateToken, async (req, res) => {
   try {
+    await assertSelf(req, req.params.studentId);
     const notifications = await studentService.getNotifications(req.params.studentId);
     res.json(notifications);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
 router.put('/:studentId/notifications/read-all', async (req, res) => {
   try {
+    await assertSelf(req, req.params.studentId);
     // FIRE AND FORGET: On répond immédiatement 200 pour libérer le client
     res.json({ message: 'Toutes les notifications sont lues' });
 
@@ -600,6 +657,7 @@ router.put('/:studentId/notifications/read-all', async (req, res) => {
   } catch (error) {
     // Cette partie ne devrait jamais être atteinte avec le try/catch du service,
     // mais on garde une sécurité pour la route.
+    if (error.status && !res.headersSent) return res.status(error.status).json({ error: error.message });
     console.error(`[Fatal Route Error] read-all:`, error);
     if (!res.headersSent) {
       res.json({ message: 'Opération en cours' });
@@ -609,35 +667,38 @@ router.put('/:studentId/notifications/read-all', async (req, res) => {
 
 router.put('/:studentId/notifications/:notificationId/read', async (req, res) => {
   try {
+    await assertSelf(req, req.params.studentId);
     await studentService.markNotificationRead(req.params.studentId, req.params.notificationId);
     res.json({ message: 'Notification lue' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
 router.delete('/:studentId/notifications/all', async (req, res) => {
   try {
+    await assertSelf(req, req.params.studentId);
     await studentService.deleteAllNotifications(req.params.studentId);
     res.json({ message: 'Toutes les alertes ont été supprimées' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
 router.delete('/:studentId/notifications/:notificationId', async (req, res) => {
   try {
+    await assertSelf(req, req.params.studentId);
     await studentService.deleteNotification(req.params.studentId, req.params.notificationId);
     res.json({ message: 'Alerte supprimée' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
 // --- SEARCH ---
 
 // Simple user search (for @mentions)
-router.get('/search', async (req, res) => {
+router.get('/search', optionalAuth, async (req, res) => {
   try {
     const { q } = req.query;
 
@@ -645,37 +706,65 @@ router.get('/search', async (req, res) => {
       return res.json([]);
     }
 
-    const searchTerm = q.trim().toLowerCase();
+    // Pas de recherche ni d'affichage par e-mail (donnée privée) ; caractères de filtre neutralisés.
+    const searchTerm = q.trim().toLowerCase().replace(/[%,()*\\]/g, '').slice(0, 60);
+    if (!searchTerm) return res.json([]);
 
     const { data, error } = await supabase
       .from('students')
-      .select('id, first_name, last_name, email, avatar_url')
-      .or(`first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`)
-      .limit(10);
+      .select('id, uid, first_name, last_name, avatar_url, settings, is_premium')
+      .or(`first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%`)
+      .limit(20);
 
     if (error) throw error;
 
-    res.json(data || []);
+    // « Qui peut vous mentionner » et blocages, pour le membre connecté.
+    const viewerId = req.user?.userId || null;
+    const allowed = [];
+    for (const s of data || []) {
+      try {
+        await assertAudience(s.id, viewerId, 'mention');
+        allowed.push({ id: s.id, first_name: s.first_name, last_name: s.last_name, avatar_url: s.avatar_url, username: s.settings?.username || null, is_verified: Boolean(s.is_premium) });
+      } catch { /* masqué */ }
+      if (allowed.length >= 10) break;
+    }
+    res.json(allowed);
   } catch (error) {
     console.error('Error searching students:', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
-router.get('/:studentId/search', async (req, res) => {
+router.get('/:studentId/search', authenticateToken, async (req, res) => {
   try {
     const { studentId } = req.params;
+    await assertSelf(req, studentId);
     const { q } = req.query;
     const results = await studentService.globalSearch(studentId, q);
     res.json(results);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
 // Profil étudiant (Firebase UID ou id PK). Placé après /search pour ne pas intercepter GET /search.
 // .limit(1) évite l'erreur PostgREST « plusieurs lignes » sur doublons éventuels.
-router.get('/:studentId', async (req, res) => {
+// Profil public par pseudo (/u/:pseudo du site).
+router.get('/by-username/:username', async (req, res) => {
+  try {
+    const username = String(req.params.username || '').trim().toLowerCase().replace(/^@/, '');
+    if (!/^[a-z0-9._]{2,30}$/.test(username)) return res.status(400).json({ error: 'Pseudo invalide.' });
+    const { data, error } = await supabase.from('students').select('*').eq('settings->>username', username).limit(1);
+    if (error) throw error;
+    if (!data?.[0]) return res.status(404).json({ error: 'Profil introuvable.' });
+    const s = data[0];
+    res.json(publicProfile({ ...s, name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || s.name }, 'student'));
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
+  }
+});
+
+router.get('/:studentId', optionalAuth, async (req, res) => {
   try {
     const param = req.params.studentId;
 
@@ -739,10 +828,26 @@ router.get('/:studentId', async (req, res) => {
       settings: student.settings ?? null
     };
 
+    // Données personnelles (e-mail, date de naissance, genre, réglages) : réservées
+    // au titulaire du compte et aux super-admins.
+    let isOwner = req.user?.role === 'super_admin';
+    if (!isOwner && req.user) {
+      const ids = await resolveCallerIds(req);
+      isOwner = ids.has(String(student.uid)) || ids.has(String(student.id));
+    }
+    if (!isOwner) {
+      delete formattedStudent.email;
+      delete formattedStudent.date_of_birth;
+      delete formattedStudent.gender;
+      delete formattedStudent.auth_provider;
+      delete formattedStudent.onboarding_completed;
+      formattedStudent.settings = null;
+    }
+
     res.json(formattedStudent);
   } catch (error) {
     console.error('Erreur récupération étudiant:', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
@@ -750,12 +855,13 @@ router.get('/:studentId', async (req, res) => {
 router.put('/:studentId/settings', async (req, res) => {
   try {
     const { studentId } = req.params;
+    await assertSelf(req, studentId);
     const { settings } = req.body;
     const updatedStudent = await studentService.updateSettings(studentId, settings);
     res.json(updatedStudent);
   } catch (error) {
     console.error('[PUT /students/:id/settings]', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 
@@ -764,6 +870,7 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
   try {
     const { groupId } = req.params;
     const { userId, whoCanPost, name, description } = req.body;
+    await assertSelf(req, userId);
 
     const owns = await studentService.assertUserOwnsGroup(userId, groupId);
     if (!owns) {
@@ -783,8 +890,22 @@ router.put('/groups/:groupId/permissions', async (req, res) => {
     if (error) throw error;
     res.json({ success: true, ...updateData });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
+});
+
+router.get('/:uid/account/consequences', authenticateToken, async (req, res) => {
+  try {
+    await assertSelf(req, req.params.uid);
+    const uid = req.params.uid;
+    const [posts, comments, groups, subscriptions] = await Promise.all([
+      supabase.from('social_posts').select('*', { count: 'exact', head: true }).eq('author_id', uid).is('deleted_at', null),
+      supabase.from('social_comments').select('*', { count: 'exact', head: true }).eq('author_id', uid),
+      supabase.from('student_groups').select('*', { count: 'exact', head: true }).eq('student_id', uid),
+      supabase.from('badge_subscriptions').select('*', { count: 'exact', head: true }).eq('member_id', uid).in('status', ['pending', 'active', 'past_due'])
+    ]);
+    res.json({ posts: posts.count || 0, comments: comments.count || 0, groups: groups.count || 0, activeSubscriptions: subscriptions.count || 0, irreversible: true });
+  } catch (error) { res.status(error.status || 500).json({ error: error.message }); }
 });
 
 // Supprimer définitivement le compte étudiant
@@ -792,12 +913,13 @@ router.delete('/:uid/account', async (req, res) => {
   try {
     const { uid } = req.params;
     await assertSelf(req, uid);
+    if (req.body?.confirmation !== 'SUPPRIMER') return res.status(400).json({ error: 'Saisissez SUPPRIMER pour confirmer.' });
 
     // Vérifier que l'étudiant existe
     const { data: student, error: findErr } = await supabase
       .from('students')
       .select('uid, id, email')
-      .eq('uid', uid)
+      .or(`uid.eq.${uid}${/^[0-9a-f-]{36}$/i.test(uid) ? `,id.eq.${uid}` : ''}`)
       .maybeSingle();
 
     if (findErr || !student) {
@@ -805,46 +927,14 @@ router.delete('/:uid/account', async (req, res) => {
     }
 
 
-    // 1. Supprimer les notifications
-    await supabase.from('student_notifications').delete().eq('student_id', uid);
-
-    // 2. Supprimer les favoris
-    await supabase.from('user_favorites').delete().eq('user_id', uid);
-
-    // 3. Supprimer les abonnements (follows)
-    await supabase.from('social_follows').delete().or(`follower_id.eq.${uid},following_id.eq.${uid}`);
-
-    // 4. Supprimer les likes
-    await supabase.from('social_likes').delete().eq('user_id', uid);
-
-    // 5. Supprimer les commentaires
-    await supabase.from('social_comments').delete().eq('author_id', uid);
-
-    // 6. Supprimer les posts (soft delete)
-    await supabase
-      .from('social_posts')
-      .update({ deleted_at: new Date().toISOString() })
-      .eq('author_id', uid);
-
-    // 7. Supprimer les participations aux conversations
-    await supabase.from('conversation_participants').delete().eq('user_id', uid);
-
-    // 8. Supprimer les messages directs envoyés
-    await supabase.from('direct_messages').delete().eq('sender_id', uid);
-
-    // 10. Supprimer le profil étudiant
-    const { error: deleteErr } = await supabase
-      .from('students')
-      .delete()
-      .eq('uid', uid);
-
-    if (deleteErr) throw deleteErr;
+    // Toutes les données du membre (identifiants id ET uid, réglages, blocages, brouillons…).
+    await purgeStudent(student);
 
     console.log(`🗑️ Compte supprimé: ${uid} (${student.email})`);
     res.json({ success: true, message: 'Compte supprimé avec succès' });
   } catch (error) {
     console.error('Erreur suppression compte:', error);
-    res.status(500).json({ error: error.message });
+    res.status(error.status || 500).json({ error: error.message });
   }
 });
 

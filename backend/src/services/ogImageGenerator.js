@@ -52,7 +52,7 @@ function generateTextPostSvg(author, content, group = null) {
     </foreignObject>
     
     <!-- Footer -->
-    <text x="600" y="540" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#667eea" text-anchor="middle">Brainet</text>
+    <text x="600" y="540" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#667eea" text-anchor="middle">Yann</text>
     <text x="600" y="570" font-family="Arial, sans-serif" font-size="16" fill="#64748b" text-anchor="middle">Le réseau social professionnel</text>
 </svg>`;
 }
@@ -94,7 +94,7 @@ function generateVideoPostSvg(author, title, group = null) {
     
     <!-- Footer Bar -->
     <rect x="80" y="470" width="1040" height="80" rx="20" fill="rgba(0,0,0,0.7)"/>
-    <text x="600" y="520" font-family="Arial, sans-serif" font-size="22" font-weight="600" fill="white" text-anchor="middle">Vidéo sur Brainet</text>
+    <text x="600" y="520" font-family="Arial, sans-serif" font-size="22" font-weight="600" fill="white" text-anchor="middle">Vidéo sur Yann</text>
 </svg>`;
 }
 
@@ -140,7 +140,7 @@ function generateDocumentPostSvg(author, filename, group = null) {
     <text x="600" y="400" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#334155" text-anchor="middle">${escapeXml(filename || 'Document')}</text>
     
     <!-- Footer -->
-    <text x="600" y="500" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#667eea" text-anchor="middle">Document partagé sur Brainet</text>
+    <text x="600" y="500" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#667eea" text-anchor="middle">Document partagé sur Yann</text>
 </svg>`;
 }
 
@@ -182,7 +182,7 @@ function generateLocationPostSvg(author, address, group = null) {
     <text x="600" y="420" font-family="Arial, sans-serif" font-size="22" fill="#334155" text-anchor="middle">${escapeXml(address || 'Localisation partagée')}</text>
     
     <!-- Footer -->
-    <text x="600" y="500" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#667eea" text-anchor="middle">Localisation sur Brainet</text>
+    <text x="600" y="500" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#667eea" text-anchor="middle">Localisation sur Yann</text>
 </svg>`;
 }
 

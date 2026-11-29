@@ -29,7 +29,33 @@ export const mediaServiceClient = {
    * Retourne un Buffer JPEG.
    */
   async compressImage(buffer, type = 'post') {
-    return postBinary(`/media/image?type=${encodeURIComponent(type)}`, buffer, 'application/octet-stream');
+    return postBinary(`/media/image?type=${encodeURIComponent(type)}&format=jpeg`, buffer, 'application/octet-stream');
+  },
+
+  /**
+   * Compresse une image en WebP (défaut) : orientation appliquée, métadonnées
+   * (GPS…) supprimées, GIF → WebP animé. Renvoie { buffer, contentType, extension }.
+   */
+  async compressImageDetailed(buffer, type = 'post', format = 'webp') {
+    const res = await fetch(`${BASE}/media/image?type=${encodeURIComponent(type)}&format=${encodeURIComponent(format)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: buffer,
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      throw new Error(`media-service /media/image → HTTP ${res.status} ${detail}`.trim());
+    }
+    return {
+      buffer: Buffer.from(await res.arrayBuffer()),
+      contentType: res.headers.get('content-type') || 'image/webp',
+      extension: res.headers.get('x-output-extension') || 'webp',
+    };
+  },
+
+  /** Allège un document Office (docx, xlsx, pptx, odt…). Renvoie l'original si rien n'est gagné. */
+  async compressOffice(buffer) {
+    return postBinary('/media/office', buffer, 'application/octet-stream');
   },
 
   /** Rasterise un SVG (chaîne ou Buffer) en PNG. Retourne un Buffer PNG. */

@@ -1,6 +1,8 @@
+import { engagement, textRelevance } from '../modules/social/discovery.js';
 import { supabase } from '../config/supabase.js';
+import { byStudentKey } from '../platform/identity.js';
 import { getPgPool } from '../config/dbPool.js';
-import { normalizeUuid } from '../config/brainetOrg.js';
+import { normalizeUuid } from '../config/yannOrg.js';
 
 /** Valeur pour colonnes id / FK : UUID canonique, sinon chaîne (schémas students.id en VARCHAR). */
 function sqlIdForFk(value) {
@@ -218,7 +220,8 @@ async function createStudentGroupLikeCommunity(svc, studentId, { name, descripti
     const membershipData = {
       group_id: data.id,
       student_id: student.id,
-      status: 'active'
+      status: 'active',
+      role: 'owner'
     };
 
     const { error: memErr } = await supabase
@@ -306,7 +309,7 @@ function omitInviteCodeFromGroupRow(group) {
 }
 
 export const studentService = {
-  // CrÉ©er un É©tudiant
+  // Créer un étudiant
   async createStudent(studentData) {
     const { data, error } = await supabase
       .from('students')
@@ -321,7 +324,7 @@ export const studentService = {
     return data;
   },
 
-  // RÉ©cupÉ©rer un É©tudiant
+  // Récupérer un étudiant
   async getStudent(studentId) {
     const { data, error } = await supabase
       .from('students')
@@ -384,7 +387,7 @@ export const studentService = {
     return { admin, group };
   },
 
-  // RÉ©cupÉ©rer un groupe par son ID (les groupes « closed » exigent d’être membre)
+  // Récupérer un groupe par son ID (les groupes « closed » exigent d’être membre)
   async getGroupById(groupId, options = {}) {
     const viewerUserId = options.viewerUserId ?? null;
 
@@ -488,7 +491,7 @@ export const studentService = {
     }
 
     if (!target?.id) {
-      throw new Error('Aucun compte Brainet trouvé : la personne doit d’abord créer un compte.');
+      throw new Error('Aucun compte Yann trouvé : la personne doit d’abord créer un compte.');
     }
 
     const admin = await resolveStudentRowForGroupMembership(supabase, adminUserId);
@@ -560,7 +563,7 @@ export const studentService = {
 
     const { data: studs, error: se } = await supabase
       .from('students')
-      .select('id, uid, first_name, last_name, email, avatar_url')
+      .select('id, uid, first_name, last_name, avatar_url, settings, is_premium')
       .in('id', ids);
 
     if (se) throw se;
@@ -578,7 +581,8 @@ export const studentService = {
       student_pk: s.id,
       first_name: s.first_name,
       last_name: s.last_name,
-      email: s.email,
+      username: s.settings?.username || null,
+      is_verified: Boolean(s.is_premium),
       avatar_url: s.avatar_url,
       is_admin: !!(effectiveCreatorPk && String(effectiveCreatorPk) === String(s.id))
     }));
@@ -612,190 +616,111 @@ export const studentService = {
     return { success: true };
   },
 
-  // RÉ©cupÉ©rer les inscriptions d'un É©tudiant (avec mise à jour auto du jour actuel)
+  // Récupérer les inscriptions d'un étudiant (avec mise à jour auto du jour actuel)
 
-  // RÉ©cupÉ©rer une inscription spÉ©cifique par son ID
+  // Récupérer une inscription spécifique par son ID
 
-  // Mettre É  jour automatiquement le current_day basÉ© sur la date d'inscription
+  // Mettre à jour automatiquement le current_day basé sur la date d'inscription
 
   // --- GESTION DES GROUPES & NOTIFICATIONS ---
 
-  // RÉ©cupÉ©rer les notifications d'un É©tudiant
+  // Récupérer les notifications d'un étudiant
+  /** Toutes les clés d'un membre (id interne et uid Firebase) : les notifications peuvent être rangées sous l'une ou l'autre. */
+  async _notifKeys(studentId) {
+    const keys = new Set([String(studentId)]);
+    try {
+      const { data } = await byStudentKey(supabase.from('students').select('id, uid'), studentId).maybeSingle();
+      if (data?.id) keys.add(String(data.id));
+      if (data?.uid) keys.add(String(data.uid));
+    } catch { /* clé seule */ }
+    return [...keys];
+  },
+
   async getNotifications(studentId) {
     try {
+      const keys = await this._notifKeys(studentId);
       const { data: notifications, error } = await supabase
         .from('student_notifications')
         .select('*')
-        .eq('student_id', studentId)
-        .order('created_at', { ascending: false });
-
+        .in('student_id', keys)
+        .order('created_at', { ascending: false })
+        .limit(150);
       if (error) {
         if (error.code === 'PGRST204') return [];
         throw error;
       }
+      if (!notifications?.length) return [];
 
-      if (!notifications || notifications.length === 0) return [];
-
-      const orgIds = [...new Set(notifications.map(n => n.organization_id).filter(Boolean))];
-      const groupIds = [...new Set(notifications.map(n => n.group_id).filter(Boolean))];
-      // Récupérer les avatars des expéditeurs
-      const senderIds = [...new Set(notifications.map(n => n.sender_id).filter(Boolean))];
-
-      let orgs = [], groups = [], senders = [];
-
-      if (orgIds.length > 0) {
-        const { data } = await supabase.from('organizations').select('id, name, avatar_url').in('id', orgIds);
-        if (data) orgs = data;
-      }
-
-      if (groupIds.length > 0) {
-        const { data } = await supabase.from('organization_groups').select('id, name').in('id', groupIds);
-        if (data) groups = data;
-      }
-
-      // Enrichir avec les avatars des expéditeurs (étudiants)
-      if (senderIds.length > 0) {
-        const { data: byUid } = await supabase
-          .from('students')
-          .select('uid, id, first_name, last_name, avatar_url')
-          .in('uid', senderIds);
-        if (byUid) senders.push(...byUid);
-
-        // Aussi chercher par id pour les anciens enregistrements
-        const missingIds = senderIds.filter(sid => !senders.find(s => s.uid === sid));
-        if (missingIds.length > 0) {
-          const { data: byId } = await supabase
-            .from('students')
-            .select('uid, id, first_name, last_name, avatar_url')
-            .in('id', missingIds);
-          if (byId) senders.push(...byId);
+      // Auteurs des actions (actor_id = id interne ou uid).
+      const actorIds = [...new Set(notifications.map((n) => n.actor_id).filter(Boolean).map(String))];
+      const actors = new Map();
+      if (actorIds.length) {
+        const uuids = actorIds.filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+        const rows = [];
+        const { data: byUid } = await supabase.from('students').select('id, uid, first_name, last_name, username, avatar_url, is_premium').in('uid', actorIds);
+        rows.push(...(byUid || []));
+        if (uuids.length) {
+          const { data: byId } = await supabase.from('students').select('id, uid, first_name, last_name, username, avatar_url, is_premium').in('id', uuids);
+          rows.push(...(byId || []));
+        }
+        for (const r of rows) {
+          const actor = { id: r.id, uid: r.uid, first_name: r.first_name, last_name: r.last_name, username: r.username, avatar_url: r.avatar_url, is_verified: Boolean(r.is_premium), name: `${r.first_name || ''} ${r.last_name || ''}`.trim() };
+          actors.set(String(r.id), actor);
+          if (r.uid) actors.set(String(r.uid), actor);
         }
       }
+      const groupIds = [...new Set(notifications.map((n) => n.group_id || (n.resource_type === 'group' ? n.resource_id : null)).filter(Boolean))];
+      const groups = new Map();
+      if (groupIds.length) {
+        const { data } = await supabase.from('organization_groups').select('id, name, type').in('id', groupIds);
+        for (const g of data || []) groups.set(String(g.id), g);
+      }
 
-      return notifications.map(n => {
-        const sender = senders.find(s => s.uid === n.sender_id || s.id === n.sender_id);
-        return {
-          ...n,
-          organization: orgs.find(o => String(o.id) === String(n.organization_id)) || null,
-          group: groups.find(g => String(g.id) === String(n.group_id)) || null,
-          sender_name: sender ? `${sender.first_name || ''} ${sender.last_name || ''}`.trim() : (n.sender_name || null),
-          sender_avatar: sender?.avatar_url || null
-        };
+      return notifications.map((n) => {
+        const actor = n.actor_id ? actors.get(String(n.actor_id)) || null : null;
+        const gid = n.group_id || (n.resource_type === 'group' ? n.resource_id : null);
+        const group = gid ? groups.get(String(gid)) || null : null;
+        const data = {};
+        let link = null;
+        if (n.resource_type === 'post' && n.resource_id) { data.postId = n.resource_id; link = `/publication/${n.resource_id}`; }
+        else if (n.resource_type === 'conversation' && n.resource_id) { data.conversationId = n.resource_id; link = `/messages/conversations/${n.resource_id}`; }
+        else if (group) link = `${group.type === 'closed' ? '/messages/groupes' : '/messages/communautes'}/${group.id}`;
+        else if (actor && /follow/.test(n.type || '')) link = actor.username ? `/u/${actor.username}` : null;
+        if (n.resource_type === 'campaign_media' && n.resource_id) data.media = n.resource_id;
+        if (n.type === 'announcement' || n.type === 'badge') data.official = true;
+        return { ...n, is_read: Boolean(n.read), actor, group, data, link };
       });
     } catch (e) {
-      console.warn("Notifications table could not be fetched (maybe missing):", e.message);
+      console.warn('Notifications could not be fetched:', e.message);
       return [];
     }
   },
 
-  // Marquer une notification comme lue
   async markNotificationRead(studentId, notificationId) {
-    try {
-      if (!studentId || !notificationId) return true;
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
-      let targetId = studentId;
-
-      if (!isUuid) {
-        const { data: student } = await supabase
-          .from('students')
-          .select('id')
-          .eq('uid', studentId)
-          .maybeSingle();
-
-        if (student?.id) {
-          targetId = student.id;
-        } else {
-          return true;
-        }
-      }
-
-      await supabase
-        .from('student_notifications')
-        .update({ read: true })
-        .eq('id', notificationId)
-        .eq('student_id', targetId);
-
-      return true;
-    } catch (e) {
-      console.error('[Notifications] markRead Error:', e.message);
-      return true;
-    }
+    const keys = await this._notifKeys(studentId);
+    await supabase.from('student_notifications').update({ read: true }).eq('id', notificationId).in('student_id', keys);
+    return true;
   },
 
   async markAllNotificationsRead(studentId) {
-    try {
-      if (!studentId) return true;
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
-      let targetId = studentId;
-
-      if (!isUuid) {
-        const { data: student } = await supabase
-          .from('students')
-          .select('id')
-          .eq('uid', studentId)
-          .maybeSingle();
-
-        if (student?.id) {
-          targetId = student.id;
-        } else {
-          return true;
-        }
-      }
-
-      await supabase
-        .from('student_notifications')
-        .update({ read: true })
-        .eq('student_id', targetId)
-        .eq('read', false);
-
-      return true;
-    } catch (e) {
-      console.error('[Notifications] markAllRead Error:', e.message);
-      return true;
-    }
+    if (!studentId) return true;
+    const keys = await this._notifKeys(studentId);
+    await supabase.from('student_notifications').update({ read: true }).in('student_id', keys).eq('read', false);
+    return true;
   },
 
   async deleteNotification(studentId, notificationId) {
-    const { error } = await supabase
-      .from('student_notifications')
-      .delete()
-      .eq('id', notificationId)
-      .eq('student_id', studentId);
-
+    const keys = await this._notifKeys(studentId);
+    const { error } = await supabase.from('student_notifications').delete().eq('id', notificationId).in('student_id', keys);
     if (error) throw error;
     return true;
   },
 
   async deleteAllNotifications(studentId) {
-    try {
-      if (!studentId) return true;
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(studentId);
-      let targetId = studentId;
-
-      if (!isUuid) {
-        const { data: student } = await supabase
-          .from('students')
-          .select('id')
-          .eq('uid', studentId)
-          .maybeSingle();
-
-        if (student?.id) {
-          targetId = student.id;
-        } else {
-          return true;
-        }
-      }
-
-      await supabase
-        .from('student_notifications')
-        .delete()
-        .eq('student_id', targetId);
-
-      return true;
-    } catch (e) {
-      console.error('[Notifications] deleteAll Error:', e.message);
-      return true;
-    }
+    if (!studentId) return true;
+    const keys = await this._notifKeys(studentId);
+    await supabase.from('student_notifications').delete().in('student_id', keys);
+    return true;
   },
 
   // Rejoindre une organisation via code d'accès
@@ -923,7 +848,7 @@ export const studentService = {
         }
       }
 
-      // 4. InsÉ©rer dans student_groups (Polymorphique)
+      // 4. Insérer dans student_groups (Polymorphique)
       const insertData = {
         group_id: groupId,
         status: 'active'
@@ -958,7 +883,7 @@ export const studentService = {
     }
   },
 
-  // CrÉ©er une communautÉ© publique
+  // Créer une communauté publique
   async createCommunity(studentId, groupData) {
     try {
       return await createStudentGroupLikeCommunity(this, studentId, groupData);
@@ -968,7 +893,7 @@ export const studentService = {
     }
   },
 
-  // Lister les communautés publiques disponibles sur Brainet avec stats
+  // Lister les communautés publiques disponibles sur Yann avec stats
   async getPublicGroups() {
     try {
       // member_count est maintenu par trigger — lecture directe, pas de JOIN
@@ -1171,19 +1096,19 @@ export const studentService = {
     // 4. Recherche dans les étudiants (Membres de la plateforme)
     const { data: students, error: studentsError } = await supabase
       .from('students')
-      .select('id, uid, first_name, last_name, avatar_url, headline')
-      .or(`first_name.ilike.${safePattern},last_name.ilike.${safePattern}`)
-      .limit(12);
-
-    console.log('Search query:', query);
-    console.log('Students found:', students?.length || 0);
+      .select('id, uid, first_name, last_name, avatar_url, headline, is_premium, settings')
+      .or(`first_name.ilike.${safePattern},last_name.ilike.${safePattern},settings->>username.ilike.${safePattern}`)
+      .limit(40);
     if (studentsError) console.error('Students search error:', studentsError);
 
     // Enrichir et filtrer les étudiants
     let enrichedStudents = (students || []).map(s => ({
       ...s,
       name: `${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Étudiant',
-      fullName: `${s.first_name || ''} ${s.last_name || ''}`.trim().toLowerCase()
+      is_verified: Boolean(s.is_premium),
+      username: s.settings?.username || null,
+      fullName: `${s.first_name || ''} ${s.last_name || ''}`.trim().toLowerCase(),
+      settings: undefined,
     }));
 
     // Filtrer aussi par nom complet si la recherche contient un espace
@@ -1194,18 +1119,30 @@ export const studentService = {
       );
     }
 
-    enrichedStudents = enrichedStudents.slice(0, 8);
+    // Pertinence : exact > début de mot > contenu ; comptes suivis et certifiés d'abord à égalité.
+    let suivis = new Set();
+    if (orgStudent) {
+      const { data: f } = await supabase.from('social_follows').select('following_id').in('follower_id', [orgStudent.id, orgStudent.uid].filter(Boolean).map(String));
+      suivis = new Set((f || []).map((r) => String(r.following_id)));
+    }
+    enrichedStudents = enrichedStudents
+      .map((s) => ({ s, r: textRelevance(query, [s.name, s.username]) + (suivis.has(String(s.id)) || suivis.has(String(s.uid)) ? 3 : 0) + (s.is_verified ? 1 : 0) }))
+      .filter((x) => x.r > 0)
+      .sort((a, b) => b.r - a.r)
+      .map((x) => ({ ...x.s, fullName: undefined }))
+      .slice(0, 8);
+    enrichedGroups.sort((a, b) => textRelevance(query, [b.name, b.category]) - textRelevance(query, [a.name, a.category]) || (b.member_count || 0) - (a.member_count || 0));
 
     // 5. Posts (contenu)
     let posts = [];
     try {
       const { data: postRows, error: postErr } = await supabase
         .from('social_posts')
-        .select('id, content, author_id, author_type, created_at, media_type, group_id')
+        .select('id, content, author_id, author_type, created_at, media_type, group_id, likes_count, comments_count')
         .is('deleted_at', null)
         .ilike('content', safePattern)
         .order('created_at', { ascending: false })
-        .limit(10);
+        .limit(40);
 
       if (!postErr && postRows?.length) {
         const uids = [...new Set(postRows.map((p) => p.author_id).filter(Boolean))];
@@ -1222,7 +1159,10 @@ export const studentService = {
             };
           });
         }
-        posts = postRows.map((p) => {
+        // Publications : pertinence du texte × engagement amorti par l'âge.
+        const rang = (p) => (textRelevance(query, [p.content]) + 1) * (engagement(p) / Math.pow((Date.now() - new Date(p.created_at).getTime()) / 36e5 + 24, 0.5));
+        postRows.sort((a, b) => rang(b) - rang(a));
+        posts = postRows.slice(0, 10).map((p) => {
           const raw = p.content || '';
           const snippet = raw.length > 200 ? `${raw.slice(0, 200)}…` : raw;
           return {

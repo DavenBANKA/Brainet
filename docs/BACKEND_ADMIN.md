@@ -1,4 +1,4 @@
-# Backend Brainet Admin Tablet
+# Backend Yann Admin Tablet
 
 La nouvelle administration remplace l’ancienne surface sans créer une seconde base d’administration.
 

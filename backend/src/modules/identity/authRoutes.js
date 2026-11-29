@@ -1,19 +1,26 @@
+import { publish } from '../../platform/realtime.js';
 import express from 'express';
+import { byStudentKey } from '../../platform/identity.js';
 import bcrypt from 'bcrypt';
 import { supabase } from '../../config/supabase.js';
 import { generateToken, authenticateToken } from '../../middleware/auth.js';
 import { accessCodeService } from '../../services/accessCodeService.js';
+import { issueMemberToken, revokeSessions } from '../member/sessions.js';
+import { sendVerificationEmail } from '../member/identityRoutes.js';
+import { emails } from '../../platform/emails.js';
 
 const router = express.Router();
 
-// Valider un code d'accÉ¨s (avant inscription)
+// Connexion Google / Apple / Microsoft… : voir modules/member/identityRoutes.js (POST /api/auth/firebase, alias /api/auth/google).
+
+// Valider un code d'accès (avant inscription)
 router.post('/validate-code', async (req, res) => {
   try {
     const { accessCode } = req.body;
 
     if (!accessCode) {
       return res.status(400).json({
-        error: 'Code d\'accÉ¨s requis'
+        error: 'Code d\'accès requis'
       });
     }
 
@@ -35,7 +42,7 @@ router.post('/validate-code', async (req, res) => {
   }
 });
 
-// Inscription (É‰tape 1 : CrÉ©er un compte)
+// Inscription (Étape 1 : Créer un compte)
 router.post('/register', async (req, res) => {
   try {
     const { firstName, lastName, email, password, accessCode } = req.body;
@@ -43,13 +50,13 @@ router.post('/register', async (req, res) => {
     // Validation des champs globaux
     if (!firstName || !lastName || !email || !password) {
       return res.status(400).json({
-        error: 'Tous les champs obligatoires (prÉ©nom, nom, email, mot de passe) sont requis'
+        error: 'Tous les champs obligatoires (prénom, nom, email, mot de passe) sont requis'
       });
     }
 
     if (password.length < 6) {
       return res.status(400).json({
-        error: 'Le mot de passe doit contenir au moins 6 caractÉ¨res'
+        error: 'Le mot de passe doit contenir au moins 6 caractères'
       });
     }
 
@@ -57,7 +64,7 @@ router.post('/register', async (req, res) => {
     let organizationName = 'Grand Public';
     let cleanAccessCode = null;
 
-    // Si un code d'accÉ¨s est fourni, on le valide
+    // Si un code d'accès est fourni, on le valide
     if (accessCode) {
       const validation = await accessCodeService.validateAccessCode(accessCode);
 
@@ -72,23 +79,23 @@ router.post('/register', async (req, res) => {
       cleanAccessCode = accessCode.replace(/[\s-]/g, '').toUpperCase();
     }
 
-    // VÉ©rifier si l'email existe dÉ©jÉ
+    // Vérifier si l'email existe déjÉ
     const { data: existingStudent } = await supabase
       .from('students')
       .select('id')
       .eq('email', email)
-      .maybeSingle(); // maybeSingle É©vite l'erreur si non trouvÉ©
+      .maybeSingle(); // maybeSingle évite l'erreur si non trouvé
 
     if (existingStudent) {
       return res.status(409).json({
-        error: 'Cet email est dÉ©jÉ  utilisÉ©'
+        error: 'Cet email est déjà  utilisé'
       });
     }
 
     // Hasher le mot de passe
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // CrÉ©er le compte
+    // Créer le compte
     const { data: student, error } = await supabase
       .from('students')
       .insert({
@@ -103,12 +110,17 @@ router.post('/register', async (req, res) => {
       .single();
 
     if (error) throw error;
+    publish({ type: 'admin:signup', audience: 'admins', data: { id: student.id, provider: 'password' } });
 
-    // GÉ©nÉ©rer un token JWT
-    const token = generateToken(student.id, student.email, 'student');
+    // Générer un token JWT
+    const token = await issueMemberToken(req, student);
+
+    // E-mails : bienvenue + lien de vérification de l'adresse (sans bloquer la réponse).
+    emails.welcome({ to: student.email, firstName: student.first_name }).catch(() => {});
+    sendVerificationEmail(student).catch(() => {});
 
     res.status(201).json({
-      message: 'Compte crÉ©É© avec succÉ¨s',
+      message: 'Compte créé avec succès',
       student: {
         id: student.id,
         firstName: student.first_name,
@@ -126,7 +138,7 @@ router.post('/register', async (req, res) => {
   }
 });
 
-// Connexion unifiÉ©e (É©tudiant ou organisation)
+// Connexion unifiée (étudiant ou organisation)
 router.post('/unified-login', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -137,7 +149,7 @@ router.post('/unified-login', async (req, res) => {
       });
     }
 
-    // D'abord, vÉ©rifier si c'est un É©tudiant
+    // D'abord, vérifier si c'est un étudiant
     const { data: student, error: studentError } = await supabase
       .from('students')
       .select('*')
@@ -145,11 +157,11 @@ router.post('/unified-login', async (req, res) => {
       .single();
 
     if (student && !studentError) {
-      // VÉ©rifier le mot de passe de l'É©tudiant
+      // Vérifier le mot de passe de l'étudiant
       const isPasswordValid = await bcrypt.compare(password, student.password_hash);
 
       if (isPasswordValid) {
-        const token = generateToken(student.id, student.email, 'student');
+        const token = await issueMemberToken(req, student);
 
         return res.json({
           userType: 'student',
@@ -166,7 +178,7 @@ router.post('/unified-login', async (req, res) => {
       }
     }
 
-    // Ensuite, vÉ©rifier si c'est une organisation
+    // Ensuite, vérifier si c'est une organisation
     const { data: organization, error: orgError } = await supabase
       .from('organizations')
       .select('*')
@@ -182,13 +194,13 @@ router.post('/unified-login', async (req, res) => {
 
       if (organization.status === 'rejected') {
         return res.status(403).json({
-          error: 'Votre demande a É©tÉ© rejetÉ©e. Contactez le support pour plus d\'informations.'
+          error: 'Votre demande a été rejetée. Contactez le support pour plus d\'informations.'
         });
       }
 
       if (organization.status === 'suspended') {
         return res.status(403).json({
-          error: 'Votre compte a É©tÉ© suspendu. Contactez le support pour plus d\'informations.'
+          error: 'Votre compte a été suspendu. Contactez le support pour plus d\'informations.'
         });
       }
 
@@ -198,7 +210,7 @@ router.post('/unified-login', async (req, res) => {
         });
       }
 
-      // VÉ©rifier le mot de passe de l'organisation
+      // Vérifier le mot de passe de l'organisation
       const isPasswordValid = await bcrypt.compare(password, organization.password_hash);
 
       if (isPasswordValid) {
@@ -220,7 +232,7 @@ router.post('/unified-login', async (req, res) => {
       }
     }
 
-    // Si aucun utilisateur trouvÉ© ou mot de passe incorrect
+    // Si aucun utilisateur trouvé ou mot de passe incorrect
     return res.status(401).json({
       error: 'Email ou mot de passe incorrect'
     });
@@ -231,7 +243,7 @@ router.post('/unified-login', async (req, res) => {
   }
 });
 
-// Connexion É©tudiant (route existante maintenue pour compatibilitÉ©)
+// Connexion étudiant (route existante maintenue pour compatibilité)
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -264,14 +276,14 @@ router.post('/login', async (req, res) => {
       orgStatus = org?.status ?? null;
     }
 
-    // VÉ©rifier si l'organisation est suspendue
+    // Vérifier si l'organisation est suspendue
     if (orgStatus === 'suspended') {
       return res.status(403).json({
-        error: 'Votre organisation a É©tÉ© suspendue. Contactez votre administrateur pour plus d\'informations.'
+        error: 'Votre organisation a été suspendue. Contactez votre administrateur pour plus d\'informations.'
       });
     }
 
-    // VÉ©rifier le mot de passe
+    // Vérifier le mot de passe
     const isPasswordValid = await bcrypt.compare(password, student.password_hash);
 
     if (!isPasswordValid) {
@@ -280,11 +292,11 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // GÉ©nÉ©rer un token JWT
-    const token = generateToken(student.id, student.email, 'student');
+    // Générer un token JWT
+    const token = await issueMemberToken(req, student);
 
     res.json({
-      message: 'Connexion rÉ©ussie',
+      message: 'Connexion réussie',
       student: {
         id: student.id,
         firstName: student.first_name,
@@ -304,17 +316,15 @@ router.get('/me', authenticateToken, async (req, res) => {
     const { userId, role } = req.user;
     const table = role === 'student' ? 'students' : 'organizations';
 
-    const { data, error } = await supabase
-      .from(table)
-      .select('*')
-      .eq('id', userId)
-      .single();
+    // Membre Google : le jeton porte son uid Firebase, pas l'uuid de `students.id`.
+    const base = supabase.from(table).select('*');
+    const { data, error } = await (role === 'student' ? byStudentKey(base, userId) : base.eq('id', userId)).maybeSingle();
 
     if (error || !data) {
-      return res.status(404).json({ error: 'Utilisateur non trouvÉ©' });
+      return res.status(404).json({ error: 'Utilisateur non trouvé' });
     }
 
-    // Formatter la rÉ©ponse selon le type
+    // Formatter la réponse selon le type
     const user = role === 'student' ? {
       id: data.id,
       firstName: data.first_name,
@@ -348,18 +358,19 @@ router.post('/change-password', authenticateToken, async (req, res) => {
       return res.status(400).json({ error: 'Mot de passe actuel et nouveau mot de passe requis' });
     }
 
-    if (newPassword.length < 6) {
-      return res.status(400).json({ error: 'Le nouveau mot de passe doit contenir au moins 6 caractères' });
+    const minLength = userType === 'organization' ? 6 : 8;
+    if (newPassword.length < minLength) {
+      return res.status(400).json({ error: `Le nouveau mot de passe doit contenir au moins ${minLength} caractères` });
+    }
+    if (newPassword === currentPassword) {
+      return res.status(400).json({ error: 'Choisissez un mot de passe différent de l’actuel' });
     }
 
     const table = userType === 'organization' ? 'organizations' : 'students';
 
     // 1. Récupérer l'utilisateur pour vérifier l'ancien mot de passe
-    const { data: user, error: fetchError } = await supabase
-      .from(table)
-      .select('password_hash')
-      .eq('id', userId)
-      .single();
+    const sel = supabase.from(table).select(table === 'students' ? 'id, password_hash, email, first_name' : 'id, password_hash, email');
+    const { data: user, error: fetchError } = await (table === 'students' ? byStudentKey(sel, userId) : sel.eq('id', userId)).maybeSingle();
 
     if (fetchError || !user || !user.password_hash) {
       return res.status(404).json({ error: 'Utilisateur non trouvé ou compte externe' });
@@ -376,11 +387,16 @@ router.post('/change-password', authenticateToken, async (req, res) => {
     const { error: updateError } = await supabase
       .from(table)
       .update({ password_hash: newHash })
-      .eq('id', userId);
+      .eq('id', user.id);
 
     if (updateError) throw updateError;
 
-    res.json({ message: 'Mot de passe mis à jour avec succès' });
+    // Par sécurité, les autres appareils du membre sont déconnectés.
+    let otherSessionsRevoked = 0;
+    if (table === 'students') otherSessionsRevoked = await revokeSessions(userId, { except: req.user.sid || null, reason: 'password_change' }).catch(() => 0);
+
+    if (table === 'students' && user.email) emails.passwordChanged({ to: user.email, firstName: user.first_name }).catch(() => {});
+    res.json({ message: 'Mot de passe mis à jour avec succès', otherSessionsRevoked });
   } catch (error) {
     console.error('Change password error:', error);
     res.status(500).json({ error: error.message });

@@ -1,0 +1,523 @@
+/* ───────── Coque de l’application ─────────
+ * Valeurs relevées dans les frames W-013A (1440 / 1280 / 1024) :
+ *  1440 : navigation 240 px · fil à 1/6 + 40 px (280) · colonne à 2/3 + 80 px (1040)
+ *  1280 : rail 80 px · fil à 104 px · colonne à 848 px
+ *  1024 : rail 80 px · fil centré dans l’espace restant (192 px) · pas de colonne
+ *  < 820 : adaptation téléphone (barre d’onglets en bas), sans maquette Figma.
+ */
+.bn-app {
+  position: relative;
+  min-height: 100vh;
+  background: var(--surface-fond);
+}
+
+.bn-main {
+  position: relative;
+  width: var(--fil-largeur);
+  margin-left: calc(100% / 6 + 40px);
+}
+
+/* Colonne de droite figée : seul le fil défile ; si elle est plus haute que l'écran, elle défile seule. */
+.bn-aside {
+  position: fixed;
+  top: 0;
+  left: calc(200% / 3 + 80px);
+  width: var(--colonne-largeur);
+  padding: 32px 20px 32px 0;
+  will-change: transform;
+}
+.bn-aside::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Navigation 240 px ── */
+.bn-nav {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: var(--nav-large);
+  height: 100vh;
+  padding: 24px;
+  overflow: hidden;
+  background: var(--surface-fond);
+}
+
+.bn-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bn-nav__identity {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  flex-shrink: 0;
+  align-items: center;
+  height: 64px;
+}
+
+.bn-nav__logo {
+  flex-shrink: 0;
+  width: 64px;
+  height: 48px;
+  background: var(--logo) center / cover no-repeat;
+}
+
+.bn-nav__wordmark {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-nav__primary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bn-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: var(--rayon-controle);
+  color: var(--texte-secondaire);
+  font-size: 16px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-nav__item svg {
+  flex-shrink: 0;
+}
+
+.bn-nav__item:hover {
+  background: var(--etat-survol);
+}
+
+.bn-nav__item.is-active {
+  background: var(--etat-selection);
+  color: var(--texte-principal);
+  font-weight: 500;
+}
+
+.bn-nav__item .lucide {
+  color: var(--texte-principal);
+}
+
+.bn-nav__spacer {
+  flex: 1 0 0;
+  min-height: 1px;
+}
+
+.bn-nav__secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bn-nav__item--small {
+  height: 44px;
+  font-size: 14px;
+}
+
+.bn-nav__item--small.is-active {
+  background: var(--etat-selection);
+}
+
+.bn-nav__account {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.bn-nav__account-id {
+  display: flex;
+  flex-direction: column;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-nav__account-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bn-nav__account-handle {
+  color: var(--texte-secondaire);
+  font-size: 12px;
+}
+
+.bn-tabbar {
+  display: none;
+}
+
+/* ── 1148–1439 : rail 80 px, fil à 104 px, colonne à 848 px ── */
+@media (max-width: 1439px) {
+  .bn-nav {
+    gap: 12px;
+    width: var(--nav-rail);
+    padding: 20px 18px;
+  }
+
+  .bn-nav__identity {
+    height: 48px;
+  }
+
+  /* Logo 32 × 24 centré dans le rail (W-013A 1280 / 1024). */
+  .bn-nav__logo {
+    width: 32px;
+    height: 24px;
+    margin-inline: 6px;
+    background-size: contain;
+  }
+
+  .bn-nav__wordmark,
+  .bn-nav__label,
+  .bn-nav__account-id {
+    display: none;
+  }
+
+  .bn-nav__primary {
+    gap: 4px;
+  }
+
+  .bn-nav__item {
+    justify-content: center;
+    height: 44px;
+    padding: 0;
+  }
+
+  .bn-nav__account {
+    justify-content: center;
+  }
+
+  .bn-main {
+    margin-left: 104px;
+  }
+
+  .bn-aside {
+    left: 848px;
+  }
+}
+
+/* ── 820–1147 : rail 80 px, fil centré, pas de colonne (frame 1024) ── */
+@media (max-width: 1147px) {
+  .bn-main {
+    margin-left: calc((100% - var(--nav-rail) - var(--fil-largeur)) / 2 + var(--nav-rail));
+  }
+
+  .bn-aside {
+    display: none;
+  }
+}
+
+/* ── < 820 : téléphone ── */
+@media (max-width: 819px) {
+  .bn-nav {
+    display: none;
+  }
+
+  .bn-main {
+    width: 100%;
+    margin-left: 0;
+    padding: 0 16px calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .bn-tabbar {
+    position: fixed;
+    z-index: 30;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    justify-content: space-around;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding: 10px 8px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--contour-18);
+    background: var(--surface-fond);
+  }
+
+  .bn-tabbar__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--rayon-controle);
+    color: var(--texte-secondaire);
+  }
+
+  .bn-tabbar__item.is-active {
+    background: var(--etat-selection);
+    color: var(--texte-principal);
+  }
+}
+
+/* ── Variante « détail » (W-017) : colonne 680 px à 264 px, discussion 472 px collée à droite ── */
+.bn-app--detail .bn-main {
+  width: 680px;
+  margin-left: 264px;
+}
+
+.bn-app--detail .bn-aside {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: auto;
+  width: 472px;
+  height: 100vh;
+  padding: 0;
+  overflow-y: auto;
+}
+
+@media (max-width: 1439px) {
+  .bn-app--detail .bn-main {
+    width: auto;
+    margin-left: 104px;
+    margin-right: 496px;
+  }
+}
+
+@media (max-width: 1147px) {
+  .bn-app--detail .bn-main {
+    margin-right: 24px;
+  }
+
+  .bn-app--detail .bn-aside {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0 24px 0 104px;
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-app--detail .bn-main,
+  .bn-app--detail .bn-aside {
+    margin: 0;
+    padding: 0 16px;
+  }
+
+  .bn-app--detail .bn-aside {
+    padding-bottom: 88px;
+  }
+}
+
+/* ── Variante « surface » (Explorer) : contenu de la navigation au bord droit, marges 32 px ── */
+.bn-app--surface .bn-main {
+  width: auto;
+  min-height: 100vh;
+  margin-left: var(--nav-large);
+  padding: 28px 32px 24px;
+}
+
+@media (max-width: 1439px) {
+  .bn-app--surface .bn-main {
+    margin-left: var(--nav-rail);
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-app--surface .bn-main {
+    margin-left: 0;
+    padding: 20px 16px calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Rail des écrans « surface » (W-026A 1280 / W-026F 1024) : padding 24 × 12, destinations 56 × 48
+ * espacées de 12 px, icônes calées à 12 px à gauche, logo 48 × 36 — différent du rail du fil. */
+
+
+/* ── Navigation « reels » (W-032 → W-036) ──
+ * 1440 : destinations en texte secondaire (Accueil en texte principal), destination active en poids moyen.
+ * 1024–1439 : rail légendé de 88 px — destinations 64 × 52 espacées de 6 px, icône 22 px à 7 px du haut,
+ * libellé 9 px ; navigation secondaire 64 × 48 espacée de 6 px ; logo 56 × 42 à 16 × 20 ; avatar 36 px à 26 px. */
+.bn-nav__rail {
+  display: none;
+}
+
+
+
+/* Reels 1024–1439 : la scène garde sa position Figma (rail légendé 88 px) sous la navigation unifiée de 80 px. */
+@media (max-width: 1439px) and (min-width: 820px) {
+  .bn-app--immersive {
+    --nav-rail: 88px;
+  }
+
+  .bn-app--immersive .bn-nav {
+    width: 80px;
+  }
+}
+
+/* ── Variante « immersive » (Reels) : contenu pleine hauteur à droite de la navigation, sans marges ── */
+.bn-app--immersive .bn-main {
+  position: relative;
+  width: auto;
+  height: 100vh;
+  min-height: 600px;
+  margin-left: var(--nav-large);
+  padding: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 1439px) {
+  .bn-app--immersive .bn-main {
+    margin-left: var(--nav-rail);
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-app--immersive .bn-main {
+    height: 100dvh;
+    margin-left: 0;
+    padding: 0;
+  }
+}
+
+/* ── Navigation « messages » (W-037 → W-044, 1440) : logo 64 × 48 sans mot-symbole, destinations 208 × 44
+ * espacées de 10 px, icône à 12 px, libellé à 44 px ; secondaires espacées de 2 px ; avatar 32 px. */
+
+
+/* ── Variante « messages » : colonnes absolues à droite de la navigation ── */
+.bn-app--messages .bn-main {
+  position: relative;
+  width: auto;
+  height: 100vh;
+  min-height: 900px;
+  margin-left: var(--nav-large);
+  padding: 0;
+}
+
+@media (max-width: 1439px) {
+  .bn-app--messages .bn-main {
+    margin-left: var(--nav-rail);
+  }
+}
+
+@media (max-width: 819px) {
+  .bn-app--messages .bn-main {
+    height: auto;
+    min-height: 100dvh;
+    margin-left: 0;
+  }
+}
+
+/* ── Navigation « communities » (W-053 → W-059, 1440) : auto-layout p 20 × 24, gap 8 ; destinations 48 px
+ * sans marge interne (icône collée au bord), libellés 15 en texte principal ; secondaires 44 px, 14 secondaire. */
+
+
+/* ── Bascule de la navigation par le logo ── */
+.bn-nav {
+  transition: width 0.18s ease, padding 0.18s ease;
+}
+
+.bn-nav-backdrop {
+  position: fixed;
+  z-index: 19;
+  inset: 0;
+}
+
+/* ≥ 1440 : navigation réduite en rail (choix mémorisé). */
+@media (min-width: 1440px) {
+  .bn-nav.is-collapsed {
+    gap: 12px;
+    width: var(--nav-rail);
+    padding: 20px 18px;
+  }
+
+  .bn-nav.is-collapsed .bn-nav__identity {
+    height: 48px;
+  }
+
+  .bn-nav.is-collapsed .bn-nav__logo {
+    width: 32px;
+    height: 24px;
+    margin-inline: 6px;
+    background-size: contain;
+  }
+
+  .bn-nav.is-collapsed .bn-nav__wordmark,
+  .bn-nav.is-collapsed .bn-nav__label,
+  .bn-nav.is-collapsed .bn-nav__account-id {
+    display: none;
+  }
+
+  .bn-nav.is-collapsed .bn-nav__primary {
+    gap: 4px;
+  }
+
+  .bn-nav.is-collapsed .bn-nav__item {
+    justify-content: center;
+    height: 44px;
+    padding: 0;
+  }
+
+  .bn-nav.is-collapsed .bn-nav__account {
+    justify-content: center;
+  }
+}
+
+/* 820–1439 : rail ouvert en navigation complète, par-dessus la page. */
+@media (min-width: 820px) and (max-width: 1439px) {
+  .bn-nav.bn-nav.is-open {
+    z-index: 25;
+    gap: 22px;
+    width: var(--nav-large);
+    padding: 24px;
+    border-right: 1px solid var(--contour-18);
+    box-shadow: 0 0 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .bn-nav.is-open .bn-nav__identity {
+    height: 64px;
+  }
+
+  .bn-nav.is-open .bn-nav__logo {
+    width: 64px;
+    height: 48px;
+    margin-inline: 0;
+    background-size: cover;
+  }
+
+  .bn-nav.is-open .bn-nav__wordmark,
+  .bn-nav.is-open .bn-nav__label {
+    display: inline;
+  }
+
+  .bn-nav.is-open .bn-nav__account-id {
+    display: flex;
+  }
+
+  .bn-nav.is-open .bn-nav__primary {
+    gap: 12px;
+  }
+
+  .bn-nav.is-open .bn-nav__item {
+    justify-content: flex-start;
+    height: 48px;
+    padding: 0 12px;
+  }
+
+  .bn-nav.is-open .bn-nav__item--small {
+    height: 44px;
+  }
+
+  .bn-nav.is-open .bn-nav__account {
+    justify-content: flex-start;
+  }
+}

@@ -84,9 +84,21 @@ func (l *Limiter) Middleware(next http.Handler) http.Handler {
 	})
 }
 
+// clientIP renvoie l'adresse du visiteur.
+// Derrière Cloudflare, CF-Connecting-IP est posé par Cloudflare et ne peut pas
+// être falsifié par le client (le pare-feu du serveur n'accepte que Cloudflare).
+// Sinon on prend la DERNIÈRE entrée de X-Forwarded-For, ajoutée par notre
+// propre proxy (Caddy) : la première entrée est fournie par le client et ne
+// doit jamais servir à identifier quelqu'un.
 func clientIP(r *http.Request) string {
+	if cf := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); cf != "" && net.ParseIP(cf) != nil {
+		return cf
+	}
 	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		return strings.TrimSpace(strings.Split(xff, ",")[0])
+		parts := strings.Split(xff, ",")
+		if last := strings.TrimSpace(parts[len(parts)-1]); net.ParseIP(last) != nil {
+			return last
+		}
 	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {

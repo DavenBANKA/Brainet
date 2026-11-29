@@ -1,6 +1,6 @@
 # Dependencies
 node_modules/
-package-lock.json
+# package-lock.json : désormais versionné (installations reproductibles, audit des dépendances)
 yarn.lock
 
 # Environment variables
@@ -75,7 +75,7 @@ key.properties
 # Google Services (contient des clés API)
 google-services.json
 
-# Brainet — assets locaux (screenshots App Store, designs sources)
+# Yann — assets locaux (screenshots App Store, designs sources)
 .brainet_assets/
 
 # Binaires d'installeurs desktop/mobile : distribuer via GitHub Releases, pas Git.

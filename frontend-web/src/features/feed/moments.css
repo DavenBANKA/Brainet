@@ -1,0 +1,222 @@
+/* ── Visionneuse de Moments : plein écran, page figée, légère ── */
+.bn-mv {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: rgba(8, 8, 8, 0.94);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  animation: bn-mv-in 0.18s ease-out;
+}
+@keyframes bn-mv-in {
+  from { opacity: 0; transform: scale(0.985); }
+}
+.bn-mv__card {
+  position: relative;
+  height: min(92vh, 820px);
+  aspect-ratio: 9 / 16;
+  max-width: 100vw;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  user-select: none;
+  touch-action: manipulation;
+}
+.bn-mv__card > img,
+.bn-mv__card > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bn-mv__textonly {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 40px 28px;
+  background: linear-gradient(160deg, #1d2b4f, #4b1d3f);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  white-space: pre-wrap;
+}
+.bn-mv__shade {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 110px;
+  background: linear-gradient(rgba(0, 0, 0, 0.55), transparent);
+  pointer-events: none;
+}
+.bn-mv__bars {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+  z-index: 2;
+}
+.bn-mv__bars span {
+  flex: 1;
+  height: 2.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+.bn-mv__bars i {
+  display: block;
+  height: 100%;
+  background: #fff;
+}
+.bn-mv__head {
+  position: absolute;
+  top: 22px;
+  left: 12px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 3;
+  font-size: 14px;
+}
+.bn-mv__name {
+  font-weight: 600;
+}
+.bn-mv__time {
+  opacity: 0.7;
+  font-size: 13px;
+}
+.bn-mv__ctrls {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+.bn-mv__ctrls button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.9;
+}
+.bn-mv__caption {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 28px;
+  z-index: 2;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+  white-space: pre-wrap;
+  backdrop-filter: blur(4px);
+}
+.bn-mv__tap {
+  position: absolute;
+  top: 70px;
+  bottom: 0;
+  width: 35%;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.bn-mv__tap.is-left { left: 0; }
+.bn-mv__tap.is-right { right: 0; }
+.bn-mv__nav {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.bn-mv__nav:hover:not(:disabled) {
+  opacity: 1;
+  transform: scale(1.08);
+}
+.bn-mv__nav:disabled {
+  opacity: 0.15;
+  cursor: default;
+}
+.bn-mv__close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.bn-mv__close:hover {
+  opacity: 1;
+}
+@media (max-width: 700px) {
+  .bn-mv {
+    gap: 0;
+    background: #000;
+  }
+  .bn-mv__nav {
+    display: none;
+  }
+  .bn-mv__card {
+    height: 100dvh;
+    width: 100vw;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+  .bn-mv__close {
+    top: 22px;
+    right: 6px;
+    z-index: 5;
+  }
+  .bn-mv__ctrls {
+    margin-right: 40px;
+  }
+}
+
+.bn-mv__confirm {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 24px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(20, 20, 20, 0.92);
+  backdrop-filter: blur(10px);
+  color: #fff;
+}
+.bn-mv__confirm p { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.bn-mv__confirm p span { color: rgba(255, 255, 255, 0.7); font-size: 13px; }
+.bn-mv__confirm div { display: flex; justify-content: flex-end; gap: 10px; }
+.bn-mv__confirm button { height: 38px; padding: 0 18px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; background: none; color: #fff; font: 600 14px/1 inherit; cursor: pointer; }
+.bn-mv__confirm button.is-danger { border-color: #ff3040; background: #ff3040; }

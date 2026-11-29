@@ -2,6 +2,9 @@ import express from 'express';
 import { optionalAuth, authenticateToken } from '../../middleware/auth.js';
 import { studentService } from '../../services/studentService.js';
 import { supabase } from '../../config/supabase.js';
+import { blockedPeers } from '../member/policy.js';
+import { resolveCallerIds } from '../../platform/identity.js';
+import { suggestAccounts, suggestCommunities } from './discovery.js';
 
 const router = express.Router();
 
@@ -9,6 +12,27 @@ router.get('/', authenticateToken, async (req, res, next) => {
   try {
     const q = safeSearchTerm(req.query.q);
     res.json(await studentService.globalSearch(req.user.userId, q));
+  } catch (error) { next(error); }
+});
+
+// Personnes à découvrir : moteur de recommandation (amis d'amis, abonnés, espaces communs,
+// affinités, popularité), hors moi-même, comptes suivis et comptes bloqués.
+router.get('/suggestions', authenticateToken, async (req, res, next) => {
+  try {
+    const myKeys = [...(await resolveCallerIds(req))];
+    const limit = Math.min(30, Math.max(1, parseInt(req.query.limit, 10) || 4));
+    const blocked = await Promise.all(myKeys.map((k) => blockedPeers(k).catch(() => new Set())));
+    const exclude = new Set(blocked.flatMap((b) => [...b].map(String)));
+    res.json(await suggestAccounts(myKeys, { exclude, limit }));
+  } catch (error) { next(error); }
+});
+
+// Communautés à rejoindre (publiques, non rejointes, classées par affinité).
+router.get('/suggestions/communities', authenticateToken, async (req, res, next) => {
+  try {
+    const myKeys = [...(await resolveCallerIds(req))];
+    const limit = Math.min(20, Math.max(1, parseInt(req.query.limit, 10) || 6));
+    res.json(await suggestCommunities(myKeys, { limit }));
   } catch (error) { next(error); }
 });
 
@@ -37,7 +61,7 @@ router.get('/users', optionalAuth, async (req, res) => {
         // Étudiants — aligné sur GET /api/students/search (pas de colonne "name" sur students)
         let studentsQuery = supabase
             .from('students')
-            .select('id, first_name, last_name, avatar_url');
+            .select('id, first_name, last_name, avatar_url, is_premium');
 
         if (searchTerm.length > 0) {
             studentsQuery = studentsQuery.or(
@@ -90,7 +114,8 @@ router.get('/users', optionalAuth, async (req, res) => {
                         student.first_name || student.last_name
                             ? `${student.first_name || ''} ${student.last_name || ''}`.trim()
                             : null,
-                    avatar_url: student.avatar_url
+                    avatar_url: student.avatar_url,
+                    is_verified: Boolean(student.is_premium)
                 });
             });
         }

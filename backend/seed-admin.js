@@ -1,11 +1,17 @@
 import { supabase } from './src/config/supabase.js';
 import bcrypt from 'bcrypt';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 async function updateAdmin() {
     try {
-        const email = 'lionesspretty7@gmail.com';
-        const password = 'malikapretty7';
-        const name = 'Malika Elite';
+        const email = String(process.env.ADMIN_BOOTSTRAP_EMAIL || '').trim().toLowerCase();
+        const password = String(process.env.ADMIN_BOOTSTRAP_PASSWORD || '');
+        const name = String(process.env.ADMIN_BOOTSTRAP_NAME || 'Administrateur Yann').trim();
+        if (!email || password.length < 12) {
+            throw new Error('ADMIN_BOOTSTRAP_EMAIL et ADMIN_BOOTSTRAP_PASSWORD (12 caractères minimum) sont requis');
+        }
 
         // Check if exists
         const { data: existing } = await supabase
@@ -14,12 +20,12 @@ async function updateAdmin() {
             .eq('email', email)
             .single();
 
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await bcrypt.hash(password, 12);
 
         if (existing) {
             const { error } = await supabase
                 .from('super_admins')
-                .update({ password_hash: passwordHash, name: name })
+                .update({ password_hash: passwordHash, name, role: 'super_admin', status: 'active' })
                 .eq('email', email);
 
             if (error) throw error;
@@ -30,7 +36,9 @@ async function updateAdmin() {
                 .insert({
                     name,
                     email,
-                    password_hash: passwordHash
+                    password_hash: passwordHash,
+                    role: 'super_admin',
+                    status: 'active'
                 });
 
             if (error) throw error;

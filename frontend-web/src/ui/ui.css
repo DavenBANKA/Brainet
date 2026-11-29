@@ -1,0 +1,312 @@
+.bn-avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.bn-icon-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rayon-controle);
+  color: var(--texte-principal);
+}
+
+.bn-icon-button:hover {
+  background: var(--etat-survol);
+}
+
+/* Menu contextuel */
+.bn-menu {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px;
+  overflow: hidden;
+  border: 1px solid var(--contour-18);
+  border-radius: 14px;
+  background: var(--surface-fond);
+  outline: none;
+}
+
+.bn-menu__item {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--texte-principal);
+  font-size: 14px;
+  line-height: normal;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bn-menu__item:hover,
+.bn-menu__item:focus-visible {
+  background: var(--etat-survol);
+  outline: none;
+}
+
+.bn-menu__item.is-danger {
+  color: var(--etat-erreur);
+}
+
+/* Panneau inférieur */
+.bn-sheet-layer {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+}
+
+.bn-sheet {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 840px;
+  max-width: 100%;
+  max-height: calc(100vh - 24px);
+  /* Contour intérieur Figma : 1 px compté dans le cadre → padding réduit d’1 px */
+  padding: 11px 31px 23px;
+  overflow: hidden;
+  border: 1px solid var(--contour-18);
+  border-radius: 20px 20px 0 0;
+  background: var(--surface-fond);
+  transform: translateX(-50%);
+  outline: none;
+}
+
+.bn-sheet__handle {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+}
+
+.bn-sheet__handle span {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--texte-discret);
+}
+
+.bn-sheet__header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bn-sheet__title {
+  font-size: 22px;
+  line-height: 27px;
+  white-space: nowrap;
+}
+
+.bn-sheet__controls {
+  display: flex;
+  gap: 8px;
+}
+
+.bn-sheet__body {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 1px;
+  overflow-y: auto;
+}
+
+/* Contexte assombri derrière un panneau (Figma : opacité 24 %) */
+.bn-app.is-dimmed {
+  opacity: 0.24;
+}
+
+/* Champ (Design System › Yann / Champ) */
+.bn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bn-field__label {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.bn-field__input {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--action-fond);
+  border-radius: var(--rayon-controle);
+  background: var(--surface-fond);
+  color: var(--texte-principal);
+  font: inherit;
+  font-size: 14px;
+  line-height: normal;
+}
+
+.bn-field__input::placeholder {
+  color: var(--texte-secondaire);
+}
+
+@media (max-width: 819px) {
+  .bn-sheet {
+    padding: 10px 16px 16px;
+  }
+}
+
+.bn-menu--compact .bn-menu__item {
+  height: 48px;
+}
+
+/* Dialogue */
+.bn-dialog-layer {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.bn-dialog {
+  position: relative;
+  max-width: 100%;
+  max-height: calc(100vh - 32px);
+  padding: 31px;
+  overflow: auto;
+  border: 1px solid var(--contour-18);
+  border-radius: 20px;
+  background: var(--surface-fond);
+  outline: none;
+}
+
+/* Boutons (Design System › Bouton secondaire / principal / danger) */
+.bn-button-secondary {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 16px;
+  border: 1px solid var(--texte-principal);
+  border-radius: var(--rayon-controle);
+  color: var(--texte-principal);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.bn-button-danger {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 16px;
+  border-radius: var(--rayon-controle);
+  background: var(--etat-erreur);
+  color: #000;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.bn-button-focus-ring {
+  padding: 4px;
+  border: 2px solid var(--texte-principal);
+  border-radius: 16px;
+}
+
+/* Choix unique (radio) */
+.bn-radio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  font-size: 14px;
+  line-height: normal;
+  text-align: left;
+}
+
+.bn-radio__mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--contour-36);
+  border-radius: 50%;
+}
+
+.bn-radio.is-focus .bn-radio__mark {
+  border: 2px solid var(--texte-principal);
+}
+
+.bn-radio__mark span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--texte-principal);
+}
+
+/* ── Confirmations éphémères (toasts) ── */
+.bn-toaster {
+  position: fixed;
+  z-index: 1000;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.bn-toaster__item {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--texte-principal);
+  color: var(--surface-fond);
+  font-size: 14px;
+  line-height: 20px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+  animation: bn-toast-in 0.18s ease-out;
+}
+
+@keyframes bn-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (max-width: 819px) {
+  .bn-toaster { bottom: calc(88px + env(safe-area-inset-bottom)); }
+}
+
+/* Confirmation dans l’interface */
+.bn-dialog-layer:has(.bn-confirm) { background: rgba(0, 0, 0, 0.55); z-index: 90; }
+.bn-confirm { padding: 26px 24px 22px; }
+.bn-confirm__title { margin: 0 0 8px; color: var(--texte-principal); font-size: 19px; font-weight: 700; line-height: 1.3; }
+.bn-confirm__text { margin: 0; color: var(--texte-secondaire); font-size: 14px; line-height: 1.5; }
+.bn-confirm__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.bn-confirm__btn { min-width: 110px; height: 44px; padding: 0 18px; border: 1px solid var(--contour-18); border-radius: 999px; background: none; color: var(--texte-principal); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.bn-confirm__btn.is-danger { border-color: #ff3040; background: #ff3040; color: #fff; }
+.bn-confirm__btn.is-primary { border-color: var(--texte-principal); background: var(--texte-principal); color: var(--surface-fond); }
+@media (max-width: 520px) { .bn-confirm__actions { flex-direction: column-reverse; } .bn-confirm__btn { width: 100%; } }
+
+/* Badge Yann à côté d’un nom */
+.bn-vmark { display: inline-flex; flex: none; align-items: center; margin-left: 4px; vertical-align: -2px; color: currentColor; line-height: 0; }

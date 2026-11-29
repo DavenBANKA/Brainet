@@ -1,0 +1,17 @@
+# Configuration gitleaks (workflow « Sécurité »).
+# Les vraies fuites doivent être RÉVOQUÉES puis ajoutées à .gitleaksignore ;
+# on n'exclut ici que des faux positifs connus.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Faux positifs connus"
+paths = [
+  # Clé « apiKey » de la config web Firebase : publique par conception
+  # (protégée par les domaines autorisés et les règles Firebase).
+  '''frontend/src/firebase/firebaseConfig\.js''',
+  '''frontend/public/service-worker\.js''',
+  '''mobile-app/(ios|android)/.*/public/.*''',
+  # Test de fumée : comptes jetables créés sur exemple.test.
+  '''infra/smoke-test\.mjs''',
+]

@@ -1,7 +1,7 @@
 /**
  * Service de watermarking vidéo — délégué au media-service (Rust / ffmpeg).
  *
- * Le media-service ajoute le logo "Brainet" ET transcode (H.264/AAC 720p) en un
+ * Le media-service ajoute le logo "Yann" ET transcode (H.264/AAC 720p) en un
  * seul passage. Plus aucun appel FFmpeg local côté Node.
  */
 import fs from 'fs';

@@ -10,10 +10,15 @@
  * on refuse d'authentifier un utilisateur Firebase dont on ne peut pas vérifier
  * cryptographiquement le token (fini le `jwt.decode` sans signature).
  */
-import admin from 'firebase-admin';
+// API modulaire : depuis firebase-admin 13/14, l'export par défaut n'a plus `apps`, `auth()`, `credential`…
+import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { logger } from './logger.js';
 
 let firebaseReady = false;
+
+/** Projet Firebase de Yann (identifiant public, pas un secret). */
+const DEFAULT_PROJECT_ID = 'brainet-de5f7';
 
 /** Parse le compte de service (JSON brut ou base64) ; renvoie null si absent/invalide. */
 function loadServiceAccount() {
@@ -34,16 +39,25 @@ function loadServiceAccount() {
 /** Initialise (idempotent) le SDK admin. Renvoie true si prêt. */
 export function initFirebaseAdmin() {
   if (firebaseReady) return true;
-  if (admin.apps.length) {
+  if (getApps().length) {
     firebaseReady = true;
     return true;
   }
   const cred = loadServiceAccount();
-  if (!cred) return false;
   try {
-    admin.initializeApp({ credential: admin.credential.cert(cred) });
+    if (cred) {
+      initializeApp({ credential: cert(cred) });
+      logger.info('[firebase] SDK admin initialisé (compte de service)');
+    } else {
+      // Sans compte de service, la vérification des ID tokens reste possible et
+      // sûre : signature contrôlée avec les clés publiques de Google, audience =
+      // identifiant du projet. Seules les notifications push restent désactivées.
+      const projectId = (process.env.FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID).trim();
+      if (!projectId) return false;
+      initializeApp({ projectId });
+      logger.info({ projectId }, '[firebase] vérification des connexions active (sans compte de service : push désactivé)');
+    }
     firebaseReady = true;
-    logger.info('[firebase] SDK admin initialisé');
     return true;
   } catch (e) {
     logger.warn({ err: e.message }, '[firebase] initialisation admin échouée');
@@ -67,7 +81,5 @@ export async function verifyFirebaseToken(idToken) {
     err.code = 'firebase-not-configured';
     throw err;
   }
-  return admin.auth().verifyIdToken(idToken);
+  return getAuth().verifyIdToken(idToken);
 }
-
-export { admin };

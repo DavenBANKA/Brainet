@@ -6,13 +6,13 @@ export const PERIODS = Object.freeze({
   '1y': 365 * 24 * 60 * 60 * 1000,
 });
 
-export function parsePeriod(value = '30d') {
+export function parsePeriod(value = '30d', endAt = new Date()) {
   if (!PERIODS[value]) {
     const error = new Error('Période invalide');
     error.status = 400;
     throw error;
   }
-  const end = new Date();
+  const end = new Date(endAt);
   const start = new Date(end.getTime() - PERIODS[value]);
   return { key: value, start: start.toISOString(), end: end.toISOString() };
 }

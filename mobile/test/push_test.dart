@@ -231,4 +231,21 @@ void main() {
       );
     },
   );
+
+  test('premier lancement : autorisation demandée une seule fois, refus respecté', () async {
+    final device = FakeDevice()..allowed = false;
+    final api = YannApi(client: MockClient((_) async => throw StateError('No registration expected')));
+    final notifications = DeviceNotifications(api, device: device);
+    addTearDown(() async {
+      notifications.dispose();
+      api.client.close();
+      await device.close();
+    });
+    await notifications.proposer('alice', enabled: true);
+    expect(device.requests, 1);
+    await notifications.proposer('alice', enabled: true);
+    expect(device.requests, 1);
+    await notifications.proposer('bob', enabled: false);
+    expect(device.requests, 1);
+  });
 }

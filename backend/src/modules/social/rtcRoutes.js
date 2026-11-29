@@ -24,6 +24,7 @@ import { resolveCallerIds } from '../../platform/identity.js';
 import { publish } from '../../platform/realtime.js';
 import { supabase } from '../../config/supabase.js';
 import { assertNotBlocked } from '../member/policy.js';
+import { notifyStudentPush } from '../../services/pushNotificationService.js';
 
 const router = express.Router();
 router.use(authenticateToken);
@@ -139,6 +140,11 @@ router.post('/calls', h(async (req) => {
   a.minuterie = setTimeout(() => { if (a.joined.size < 2) finir(a, 'no-answer'); }, SONNERIE_MS);
   appels.set(a.id, a);
   publish({ type: 'call:incoming', to: autres, data: { call: vueAppel(a) } });
+  // Téléphone verrouillé ou app fermée : notification d'appel (canal « Appels »).
+  const titre = a.group ? `${a.from.name} · ${a.group.name}` : a.from.name;
+  for (const o of autres) {
+    notifyStudentPush({ recipientId: o, title: titre, body: kind === 'video' ? 'Appel vidéo entrant' : 'Appel vocal entrant', data: { type: 'call', resource_id: a.id, resource_type: 'call', conversation_id: conversationId || '', group_id: a.group?.id || '' } }).catch(() => undefined);
+  }
   return { call: vueAppel(a), me: moi, iceServers: iceServers(moi) };
 }));
 
@@ -147,6 +153,14 @@ function appelDe(id) {
   if (!a) throw erreur(404, 'Cet appel est terminé.');
   return a;
 }
+
+// Ouverture depuis une notification : l'appel sonne-t-il encore ?
+router.get('/calls/:id', h(async (req) => {
+  const keys = await resolveCallerIds(req);
+  const a = appelDe(req.params.id);
+  if (!moiDans(keys, a.participants)) throw erreur(403, 'Vous n’êtes pas invité à cet appel.');
+  return { call: vueAppel(a) };
+}));
 
 router.post('/calls/:id/accept', h(async (req) => {
   const keys = await resolveCallerIds(req);

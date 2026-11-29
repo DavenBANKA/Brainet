@@ -72,8 +72,24 @@ export async function notifyStudentPush({ recipientId, title, body, data = {} })
   const tokens = (rows || []).map((r) => r.fcm_token).filter(Boolean);
   if (!tokens.length) return;
 
+  // Destinataire (identifiant interne, pour l'app) et nombre de notifications non
+  // lues : pastille chiffrée sur l'icône de l'app (Android : number, iOS : badge).
+  let recipientInternal = String(recipientId);
+  let nonLues = 0;
+  try {
+    const { data: st } = await supabase.from('students').select('id, uid').or(`id.eq.${uid},uid.eq.${uid}`).limit(1);
+    if (st?.[0]?.id) recipientInternal = String(st[0].id);
+    const cles = [...new Set([String(recipientId), String(uid), recipientInternal])];
+    const { count } = await supabase.from('student_notifications').select('id', { count: 'exact', head: true }).in('student_id', cles).eq('read', false);
+    nonLues = Math.min(Number(count) || 0, 999);
+  } catch {
+    /* pastille facultative */
+  }
+  const type = data.type || 'alert';
+  const canal = ['direct_message', 'message', 'group_message'].includes(type) ? 'yann_messages' : type === 'call' ? 'yann_appels' : 'yann_activite';
+
   const dataStrings = {};
-  for (const [k, v] of Object.entries({ ...data, type: data.type || 'alert' })) {
+  for (const [k, v] of Object.entries({ ...data, type, recipient_id: recipientInternal })) {
     if (v === undefined || v === null) dataStrings[k] = '';
     else dataStrings[k] = String(v);
   }
@@ -87,6 +103,19 @@ export async function notifyStudentPush({ recipientId, title, body, data = {} })
       tokens,
       notification: { title: title || 'Yann', body: body || '' },
       data: dataStrings,
+      android: {
+        priority: 'high',
+        ttl: type === 'call' ? 45_000 : 7 * 24 * 3600 * 1000,
+        notification: {
+          channelId: canal,
+          icon: 'ic_stat_yann',
+          color: '#000000',
+          sound: 'default',
+          notificationCount: Math.max(1, nonLues),
+          ...(type === 'direct_message' && data.resource_id ? { tag: `conv-${data.resource_id}` } : {}),
+        },
+      },
+      apns: { payload: { aps: { badge: Math.max(1, nonLues), sound: 'default' } } },
       webpush: {
         fcmOptions: {
           link: `${link.replace(/\/$/, '')}/dashboard/notifications`,

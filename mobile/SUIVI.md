@@ -573,6 +573,8 @@ Méthode 08A :
 
 ## Journal
 
+- 29/11/2026 (après-midi) — Notifications du téléphone façon Facebook : autorisation demandée une fois après la connexion (refus respecté), canaux Messages / Appels / Activité, icône de notification monochrome, pastille chiffrée sur l'icône (nombre de non-lues envoyé par l'API), effacée à l'ouverture de l'app ; notification d'appel entrant qui rouvre l'écran d'appel. Écart volontaire au Figma 07A : hashtag suggéré « #yann » au lieu de « #brainet » (6 cadres 151-93517… échouent à 0,1 %).
+
 - 29/11/2026 — Appels et lives : moteur WebRTC (`lib/features/appels/rtc.dart`, flutter_webrtc, même protocole que le site), écran d'appel façon WhatsApp et appels entrants partout (`appels.dart`, installé dans `main.dart`), boutons d'appel des conversations et des espaces branchés, onglet « Live » des Reels → `lives.dart` (liste, studio, salle). Badge masqué (`badgeOuvert = false`), réponses aux Moments, assistance IA (/api/ai/rewrite), lien profil depuis les messages. Android : minSdk 23, signature par `android/key.properties` (hors dépôt). Test `screens_test` 390 px : golden `welcome.png` à régénérer depuis le renommage (échouait déjà avant).
 
 - 28/11/2026 (soir) — 07B : masques sur figma-exports (50 cadres « Clair » dessinés en sombre exclus du décompte, cartes non thémées masquées) ; figma_diff gère `_exclus` ; panneaux de lecture recalés ; parcours du Combiné branché dans « Créer » (galerie, Mémo, assemblage, réorganisation, présentation, aperçu, POST /api/social/combined). 08B : CI ajoutée, section 97 (paramètres) 16/16. CI : envoi d'artefacts non bloquant (quota de stockage GitHub atteint).

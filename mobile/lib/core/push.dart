@@ -142,6 +142,21 @@ class DeviceNotifications extends ChangeNotifier {
     }
   }
 
+  /// Premier lancement après la connexion : demande l'autorisation une seule
+  /// fois (Android 13+ affiche la fenêtre système), comme Facebook ou WhatsApp.
+  /// Un refus est respecté : on ne redemande plus, réactivation dans Paramètres.
+  Future<void> proposer(String owner, {required bool enabled}) async {
+    if (!enabled) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.containsKey('push.enabled.$owner') || prefs.getBool('push.propose.$owner') == true) return;
+    await prefs.setBool('push.propose.$owner', true);
+    try {
+      await enable(owner);
+    } catch (_) {
+      // Refus ou indisponible : l'utilisateur pourra activer depuis les Paramètres.
+    }
+  }
+
   Future<void> enable(String owner) => _queue(() async {
     try {
       await _connect(owner, request: true);

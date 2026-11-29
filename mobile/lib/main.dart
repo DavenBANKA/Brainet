@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'core/api.dart';
@@ -14,6 +15,7 @@ import 'features/settings.dart';
 import 'features/notification_target.dart';
 import 'core/push.dart';
 import 'features/appels/appels.dart';
+import 'core/notifications_tel.dart';
 import 'ui/startup_screen.dart';
 
 void main() {
@@ -53,6 +55,15 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
         return;
       }
       try {
+        if (message.data['type'] == 'call') {
+          // Appel touché depuis la notification : on rouvre l'écran s'il sonne encore.
+          final r = await widget.session.api.get('/api/rtc/calls/${message.data['resource_id']}');
+          final appel = Map<String, dynamic>.from((r as Map)['call'] as Map);
+          if (context.mounted && !CentreAppels.enAppel) {
+            await Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => AppelScreen(session: widget.session, entrant: appel)));
+          }
+          return;
+        }
         final opened = await openNotificationTarget(context, message.data);
         if (!opened && context.mounted) {
           await openScreen(context, const NotificationsScreen());
@@ -67,6 +78,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final s = widget.session;
+    if (state == AppLifecycleState.resumed) unawaited(NotificationsTelephone.toutEffacer());
     if (state == AppLifecycleState.resumed && s.user != null) {
       s.notifications.restore(
         s.id,
@@ -103,6 +115,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
       );
     };
     widget.session.addListener(sessionChanged);
+    unawaited(NotificationsTelephone.toutEffacer());
     initialize();
   }
 

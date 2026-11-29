@@ -100,11 +100,11 @@ class Session extends ChangeNotifier {
     final result = await api.get('/api/auth/me');
     user = Map<String, dynamic>.from(result['user']);
     role = result['role'] ?? 'student';
+    final actives = user?['settings']?['notifications']?['enabled'] != false;
     unawaited(
-      notifications.restore(
-        id,
-        enabled: user?['settings']?['notifications']?['enabled'] != false,
-      ),
+      notifications
+          .restore(id, enabled: actives)
+          .then((_) => notifications.proposer(id, enabled: actives)),
     );
     notifyListeners();
   }

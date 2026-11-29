@@ -546,3 +546,28 @@ class BlocCompte extends StatelessWidget {
     );
   }
 }
+
+/// Recherche de la vue principale : libellé 13 Medium, zone 52 « Rechercher » (bloc de 88).
+class RechercheSimple extends StatelessWidget {
+  const RechercheSimple(this.libelle, {super.key});
+  final String libelle;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return SizedBox(
+      height: 88,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(height: 16, child: Text(libelle, style: BrainetText.medium13.copyWith(color: c.texte))),
+        const SizedBox(height: 8),
+        Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          alignment: Alignment.centerLeft,
+          decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
+          foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
+          child: Text('Rechercher', style: BrainetText.regular15.copyWith(color: c.texteSecondaire)),
+        ),
+      ]),
+    );
+  }
+}

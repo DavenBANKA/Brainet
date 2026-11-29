@@ -8,6 +8,7 @@ import 'package:brainet_app/features/parametres/apparence.dart';
 import 'package:brainet_app/features/parametres/compte.dart';
 import 'package:brainet_app/features/parametres/comptes_bloques.dart';
 import 'package:brainet_app/features/parametres/confidentialite.dart';
+import 'package:brainet_app/features/parametres/langue.dart';
 import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
 import 'package:brainet_app/features/parametres/securite.dart';
@@ -112,6 +113,14 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-52976', '253-75375'): (c) => const ApparenceScreen(vue: VueApparence.detail, theme: ThemeChoisi.systeme),
   ('253-53050', '253-75422'): (c) => const ApparenceScreen(vue: VueApparence.transition, theme: ThemeChoisi.clair),
   ('253-53112', '253-75457'): (c) => const ApparenceScreen(vue: VueApparence.echec),
+  // 104 — Langue.
+  ('250-47064', '253-75501'): (c) => const LangueScreen(),
+  ('253-53184', '253-75537'): (c) => const LangueScreen(vue: VueLangue.detail),
+  ('253-53226', '253-75575'): (c) => const LangueScreen(vue: VueLangue.recherche),
+  ('253-53267', '253-75612'): (c) => const LangueScreen(vue: VueLangue.changement),
+  ('253-53301', '253-75642'): (c) => const LangueScreen(vue: VueLangue.indisponible),
+  ('253-53339', '253-75676'): (c) => const LangueScreen(vue: VueLangue.echec),
+  ('253-53378', '253-75711'): (c) => LangueScreen(vue: VueLangue.recherche, clavier: Image(image: _f('clavier104', c), width: 390, height: 240)),
 };
 
 void main() {

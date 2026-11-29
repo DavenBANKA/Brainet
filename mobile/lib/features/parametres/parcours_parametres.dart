@@ -5,14 +5,12 @@ import '../../core/session.dart';
 import '../../ui/tokens.dart';
 import 'aide.dart';
 import 'apparence.dart';
-import 'assistance.dart';
 import 'badge.dart';
 import 'compte.dart';
 import 'confidentialite.dart';
 import 'deconnexion.dart';
 import 'documents.dart';
 import 'favoris.dart';
-import 'feedback.dart';
 import 'langue.dart';
 import 'notifications.dart';
 import 'parametres_donnees.dart';
@@ -37,8 +35,8 @@ class ParcoursParametres extends StatelessWidget {
         'Parrainage' => const ParrainageEnDirect(),
         'Badge Brainet' => const BadgeScreen(),
         'Centre d’aide' => const AideScreen(),
-        'Envoyer un feedback' => const FeedbackScreen(),
-        'Contacter l’assistance' => const AssistanceScreen(),
+        'Envoyer un feedback' => const FeedbackEnDirect(),
+        'Contacter l’assistance' => const AssistanceEnDirect(),
         'À propos' => const AProposScreen(),
         'Conditions d’utilisation' => const DocumentScreen(conditionsUtilisation),
         'Politique de confidentialité' => const DocumentScreen(politiqueConfidentialite),

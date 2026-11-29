@@ -304,3 +304,137 @@ class ChampParametreSaisie extends StatelessWidget {
         child: ChampParametre(libelle, controleur: controleur, oeil: false, onChanged: onChanged),
       );
 }
+
+// --- 118 / 119 · Feedback et assistance -------------------------------------
+
+const _secret = 'Ne partagez pas de mot de passe ni d’informations bancaires.';
+
+/// Formulaire envoyé : choix unique, sujet, description, envoi, succès, échec (saisie conservée).
+class _Formulaire extends StatefulWidget {
+  const _Formulaire({required this.assistance});
+  final bool assistance;
+  @override
+  State<_Formulaire> createState() => _FormulaireState();
+}
+
+class _FormulaireState extends State<_Formulaire> {
+  static const _types = ['Idée ou suggestion', 'Problème rencontré', 'Expérience générale', 'Autre'];
+  static const _categories = {
+    'Compte': 'account',
+    'Sécurité': 'security',
+    'Publication': 'content',
+    'Messagerie': 'messages',
+    'Parrainage': 'referral',
+    'Badge et paiement': 'billing',
+    'Signalement': 'report',
+    'Autre': 'general',
+  };
+  late String _choix = widget.assistance ? 'Compte' : _types.first;
+  final _sujet = TextEditingController();
+  final _description = TextEditingController();
+  final _reference = TextEditingController();
+  bool _technique = false;
+  bool _envoi = false;
+  bool _echec = false;
+  bool _validation = false;
+  Map<String, dynamic>? _resultat;
+
+  static String _numero(String id) => id.isEmpty ? 'Enregistrée' : (id.length > 8 ? id.substring(0, 8) : id).toUpperCase();
+
+  String get _titre => widget.assistance ? 'Contacter l’assistance' : 'Envoyer un feedback';
+
+  @override
+  void dispose() {
+    _sujet.dispose();
+    _description.dispose();
+    _reference.dispose();
+    super.dispose();
+  }
+
+  Future<void> _envoyer() async {
+    setState(() => _validation = true);
+    if (_sujet.text.trim().isEmpty || _description.text.trim().isEmpty) return;
+    final s = SessionScope.of(context);
+    setState(() => (_envoi = true, _echec = false));
+    try {
+      final ref = _reference.text.trim();
+      final r = widget.assistance
+          ? await s.api.post('/api/member/support/tickets', {
+              'subject': _sujet.text.trim(),
+              'body': [_description.text.trim(), if (ref.isNotEmpty) 'Référence de paiement : $ref'].join('\n\n'),
+              'category': _categories[_choix],
+            })
+          : await s.api.post('/api/feedbacks', {
+              'content': [
+                '[$_choix] ${_sujet.text.trim()}',
+                _description.text.trim(),
+                if (_technique) 'Informations techniques partagées avec l’accord du membre : application mobile Brainet.',
+              ].join('\n\n'),
+            });
+      if (mounted) setState(() => (_resultat = r is Map ? Map<String, dynamic>.from(r) : {}, _envoi = false));
+    } catch (_) {
+      if (mounted) setState(() => (_envoi = false, _echec = true));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SessionScope.of(context);
+    final r = _resultat;
+    if (r != null) {
+      return PageParametre(titre: _titre, corps: [
+        titreParametre(context, widget.assistance ? 'Votre demande a été envoyée' : 'Merci pour votre retour.'),
+        if (widget.assistance) ...[
+          LigneParametre('Demande', precision: _numero('${r['id'] ?? ''}'), recherche: true),
+          const LigneParametre('Statut', precision: 'Envoyée', recherche: true),
+          texteParametre(context, 'L’assistance vous répondra via le canal indiqué.'),
+        ] else
+          texteParametre(context, 'Votre avis a été envoyé.'),
+        BoutonParametre('Retour aux paramètres', onTap: () => Navigator.maybePop(context)),
+      ]);
+    }
+    final choix = widget.assistance ? _categories.keys.toList() : _types;
+    final erreurSujet = _validation && _sujet.text.trim().isEmpty;
+    final erreurDescription = _validation && _description.text.trim().isEmpty;
+    return PageParametre(titre: _titre, corps: [
+      if (_echec) texteParametre(context, widget.assistance ? 'Votre demande n’a pas pu être envoyée.' : 'Votre retour n’a pas pu être envoyé.', erreur: true),
+      titreParametre(context, widget.assistance ? 'Votre demande' : 'Donner votre avis'),
+      SectionParametres(widget.assistance ? 'Catégorie' : 'Type de retour'),
+      for (final c in choix) LigneParametre(c, fin: c == _choix ? BrainetIcons.cercleCoche : BrainetIcons.cercle, onTap: () => setState(() => _choix = c)),
+      ChampParametreSaisie(libelle: 'Sujet', controleur: _sujet, onChanged: (_) => setState(() {})),
+      if (erreurSujet) texteParametre(context, 'Renseignez un sujet.', erreur: true),
+      ChampParametreSaisie(libelle: 'Description', controleur: _description, onChanged: (_) => setState(() {})),
+      if (erreurDescription) texteParametre(context, widget.assistance ? 'Décrivez votre demande.' : 'Décrivez votre retour.', erreur: true),
+      if (widget.assistance) ...[
+        if (_choix == 'Badge et paiement') ChampParametreSaisie(libelle: 'Référence de paiement facultative', controleur: _reference),
+        LigneParametre('Votre adresse e-mail', precision: '${s.user?['email'] ?? 'Adresse du compte'}', recherche: true),
+      ] else
+        LigneParametre(
+          'Partager des informations techniques minimales',
+          precision: 'Version de l’application et plateforme uniquement, avec votre accord.',
+          lignesPrecision: 3,
+          interrupteur: _technique,
+          pisteNeutre: !_technique,
+          onTap: () => setState(() => _technique = !_technique),
+        ),
+      texteParametre(context, _secret),
+      BoutonParametre(
+        _envoi ? 'Envoi…' : _echec ? 'Réessayer' : widget.assistance ? 'Envoyer une demande' : 'Envoyer',
+        actif: !_envoi,
+        onTap: _envoyer,
+      ),
+    ]);
+  }
+}
+
+class AssistanceEnDirect extends StatelessWidget {
+  const AssistanceEnDirect({super.key});
+  @override
+  Widget build(BuildContext context) => const _Formulaire(assistance: true);
+}
+
+class FeedbackEnDirect extends StatelessWidget {
+  const FeedbackEnDirect({super.key});
+  @override
+  Widget build(BuildContext context) => const _Formulaire(assistance: false);
+}

@@ -99,4 +99,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(corps, {'confirmation': 'SUPPRIMER'});
   });
+
+  testWidgets('assistance : validation, envoi du ticket, succès', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Map? corps;
+    await tester.pumpWidget(ecran(
+      const AssistanceEnDirect(),
+      MockClient((r) async {
+        corps = jsonDecode(r.body) as Map;
+        return _r({'id': 'abcdef1234', 'status': 'open'}, 201);
+      }),
+    ));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Badge et paiement'));
+    await tester.tap(find.text('Badge et paiement'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).at(0), 'Paiement du badge');
+    await tester.enterText(find.byType(TextField).at(1), 'Je souhaite vérifier le statut.');
+    await tester.enterText(find.byType(TextField).at(2), 'PAY-42');
+    await tester.pump();
+    await tester.ensureVisible(find.text('Envoyer une demande'));
+    await tester.tap(find.text('Envoyer une demande'));
+    await tester.pumpAndSettle();
+    expect(corps!['category'], 'billing');
+    expect(corps!['body'], contains('PAY-42'));
+    expect(find.text('Votre demande a été envoyée'), findsOneWidget);
+    expect(find.textContaining('ABCDEF12', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('assistance : sujet et description requis', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var envois = 0;
+    await tester.pumpWidget(ecran(const AssistanceEnDirect(), MockClient((r) async => (envois++, _r({})).$2)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Envoyer une demande'));
+    await tester.pump();
+    expect(find.text('Renseignez un sujet.'), findsOneWidget);
+    expect(find.text('Décrivez votre demande.'), findsOneWidget);
+    expect(envois, 0);
+  });
 }

@@ -1,3 +1,4 @@
+import { getConsent, saveConsent } from '../lib/consent'
 import { holdBoot } from '../lib/boot'
 import { Check as CheckIcon, CircleAlert, KeyRound, LoaderCircle } from 'lucide-react'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
@@ -72,7 +73,7 @@ export function WelcomePage() {
         <Link className="auth-btn auth-btn--primary" to="/register">Créer un compte</Link>
         <Link className="auth-btn auth-btn--secondary" to="/login">Se connecter</Link>
       </div>
-      <p className="auth-legal">En continuant, vous acceptez les <Link to="/terms">Conditions d’utilisation</Link> et reconnaissez avoir pris connaissance de la <Link to="/terms">Politique de confidentialité</Link> et de la <Link to="/cookies">Politique de cookies</Link>.</p>
+      <p className="auth-legal">En continuant, vous acceptez les <Link to="/terms">Conditions d’utilisation</Link>, la <Link to="/terms">Politique de confidentialité</Link> et l’utilisation des cookies décrite dans la <Link to="/cookies">Politique de cookies</Link>.</p>
       <a className="auth-help" href="#aide">Centre d’aide</a>
     </AuthShell>
   )
@@ -98,6 +99,8 @@ export function LoginPage() {
     try {
       const result = await api<{ token: string; student: { id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/login', { method: 'POST', headers: turnstileHeader(), body: JSON.stringify({ email: data.get('email'), password: data.get('password') }) })
       persistSession(result.token, result.student); await fetchMe().catch(() => undefined); setStatus('success')
+      // Cookies acceptés avec les Conditions (mention « En continuant… ») : plus de bandeau.
+      if (!getConsent()) saveConsent({ preferences: true, analytics: true }, 'accept_all')
       navigate(new URLSearchParams(window.location.search).get('returnTo') || '/home')
     } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Connexion impossible.'); window.turnstile?.reset?.() }
   }
@@ -157,7 +160,7 @@ export function RegisterPage() {
         </div>
         <details className="auth-referral" open={Boolean(invitedBy) || undefined}><summary>J’ai un code de parrainage</summary><Field label="Code de parrainage" name="referralCode" placeholder="Saisissez votre code" defaultValue={invitedBy} /></details>
         <TurnstileBox field="turnstileToken" />
-        <Check checked={accepted} onChange={setAccepted}>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</Check>
+        <Check checked={accepted} onChange={(v) => { setAccepted(v); if (v) saveConsent({ preferences: true, analytics: true }, 'accept_all') }}>J’accepte les Conditions d’utilisation, la Politique de confidentialité et l’utilisation des cookies décrite dans la Politique de cookies.</Check>
         {error && <Feedback tone="error">{error}</Feedback>}
         <PrimaryButton disabled={loading || !canSubmit}>Créer mon compte</PrimaryButton>
         <p className="auth-or">ou</p>
@@ -237,7 +240,7 @@ export function TermsPage() {
         {principles.map((p) => <div className="auth-principle" key={p.icon}><img src={`/brand/auth/${p.icon}.svg`} alt="" width={18} height={18} /><div><strong>{p.title}</strong><span>{p.text}</span></div></div>)}
       </div>
       <div className="auth-docs"><Link to="/terms">Conditions d’utilisation</Link><Link to="/terms">Politique de confidentialité</Link><Link to="/terms">Règles de la communauté</Link><Link to="/cookies">Politique de cookies</Link></div>
-      <Check checked={accepted} onChange={setAccepted}>J’accepte les Conditions d’utilisation et je reconnais avoir pris connaissance de la Politique de confidentialité.</Check>
+      <Check checked={accepted} onChange={(v) => { setAccepted(v); if (v) saveConsent({ preferences: true, analytics: true }, 'accept_all') }}>J’accepte les Conditions d’utilisation, la Politique de confidentialité et l’utilisation des cookies décrite dans la Politique de cookies.</Check>
       <PrimaryButton disabled={!accepted} onClick={() => navigate('/username')}>Accepter et continuer</PrimaryButton>
     </AuthShell>
   )

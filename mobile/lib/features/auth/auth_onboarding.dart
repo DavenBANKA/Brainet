@@ -138,6 +138,7 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
             document('Conditions d’utilisation', '/terms'),
             document('Politique de confidentialité', '/terms'),
             document('Règles de la communauté', '/terms'),
+            document('Politique de cookies', '/cookies'),
           ],
         ),
         Row(
@@ -152,8 +153,10 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
                   TextSpan(children: [
                     const TextSpan(text: 'J’accepte les '),
                     TextSpan(text: 'Conditions d’utilisation', style: fort),
-                    const TextSpan(text: ' et je reconnais avoir pris connaissance de la '),
-                    TextSpan(text: 'Politique de confidentialité.', style: fort),
+                    const TextSpan(text: ', la '),
+                    TextSpan(text: 'Politique de confidentialité', style: fort),
+                    const TextSpan(text: ' et l’utilisation des '),
+                    TextSpan(text: 'cookies.', style: fort),
                   ]),
                   style: BrainetText.regular13.copyWith(color: c.texteSecondaire),
                 ),

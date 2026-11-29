@@ -62,8 +62,10 @@ class BienvenueScreen extends StatelessWidget {
                   TextSpan(children: [
                     const TextSpan(text: 'En continuant, vous acceptez nos '),
                     TextSpan(text: 'Conditions d’utilisation', style: lien, recognizer: TapGestureRecognizer()..onTap = () => ouvrirDocument('/terms')),
-                    const TextSpan(text: ' et notre '),
+                    const TextSpan(text: ', notre '),
                     TextSpan(text: 'Politique de confidentialité', style: lien, recognizer: TapGestureRecognizer()..onTap = () => ouvrirDocument('/terms')),
+                    const TextSpan(text: ' et l’utilisation des '),
+                    TextSpan(text: 'cookies', style: lien, recognizer: TapGestureRecognizer()..onTap = () => ouvrirDocument('/cookies')),
                     const TextSpan(text: '.'),
                   ]),
                   textAlign: TextAlign.center,
@@ -340,8 +342,10 @@ class _InscriptionScreenState extends State<InscriptionScreen> {
                       TextSpan(children: [
                         const TextSpan(text: 'J’accepte les '),
                         TextSpan(text: 'Conditions d’utilisation', style: lien, recognizer: TapGestureRecognizer()..onTap = () => ouvrirDocument('/terms')),
-                        const TextSpan(text: ' et la '),
+                        const TextSpan(text: ', la '),
                         TextSpan(text: 'Politique de confidentialité', style: lien, recognizer: TapGestureRecognizer()..onTap = () => ouvrirDocument('/terms')),
+                        const TextSpan(text: ' et l’utilisation des '),
+                        TextSpan(text: 'cookies', style: lien, recognizer: TapGestureRecognizer()..onTap = () => ouvrirDocument('/cookies')),
                         const TextSpan(text: '.'),
                       ]),
                       style: BrainetText.legal11.copyWith(color: c.texteSecondaire),

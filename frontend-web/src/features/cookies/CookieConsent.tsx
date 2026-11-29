@@ -24,33 +24,13 @@ export function CookieConsentHost() {
   if (pathname.startsWith('/screen')) return null
   return (
     <>
-      {!record && !center ? <CookieBanner onCustomize={() => setCenter(true)} /> : null}
+      {/* Plus de bandeau : le consentement est donné avec les Conditions d’utilisation (inscription,
+          connexion) ; le centre de préférences reste ouvrable depuis « Gérer les cookies ». */}
       {center ? <CookieCenter record={record} onClose={() => setCenter(false)} /> : null}
     </>
   )
 }
 
-function CookieBanner({ onCustomize }: { onCustomize: () => void }) {
-  return (
-    <section className="bn-ck-banner" role="dialog" aria-modal="false" aria-labelledby="bn-ck-title" aria-describedby="bn-ck-text">
-      <button type="button" className="bn-ck-banner__skip" onClick={() => dismissConsent()}>Continuer sans accepter <X size={14} aria-hidden="true" /></button>
-      <div className="bn-ck-banner__head">
-        <span className="bn-ck-banner__icon" aria-hidden="true"><Cookie size={20} /></span>
-        <h2 id="bn-ck-title">Votre vie privée, vos choix</h2>
-      </div>
-      <p id="bn-ck-text">
-        Brainet utilise des cookies et un stockage local indispensables pour vous connecter et sécuriser votre compte. Avec votre accord, nous retenons aussi vos préférences (thème, langue…) et mesurons l’audience de façon anonyme, sans cookie.
-        {' '}Aucun cookie publicitaire. Vous pouvez changer d’avis à tout moment depuis « Gérer les cookies ».
-        {' '}<Link to="/cookies">Politique de cookies</Link>
-      </p>
-      <div className="bn-ck-banner__actions">
-        <button type="button" className="bn-ck-btn" onClick={() => rejectAll()}>Tout refuser</button>
-        <button type="button" className="bn-ck-btn" onClick={onCustomize}>Personnaliser</button>
-        <button type="button" className="bn-ck-btn" onClick={() => acceptAll()}>Tout accepter</button>
-      </div>
-    </section>
-  )
-}
 
 function CookieCenter({ record, onClose }: { record: ConsentRecord | null; onClose: () => void }) {
   const gpc = globalPrivacyControl()

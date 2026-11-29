@@ -15,6 +15,7 @@ import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
 import 'package:brainet_app/features/parametres/filleuls.dart';
 import 'package:brainet_app/features/parametres/parrainage.dart';
+import 'package:brainet_app/features/parametres/remises.dart';
 import 'package:brainet_app/features/parametres/securite.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -174,6 +175,16 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-56387', '253-78179'): (c) => const FilleulsScreen(vue: VueFilleuls.chargement),
   ('253-56454', '253-78219'): (c) => const FilleulsScreen(vue: VueFilleuls.pagination),
   ('253-56536', '253-78280'): (c) => const FilleulsScreen(vue: VueFilleuls.erreur),
+  // 110 — Mes remises.
+  ('250-47663', '253-78313'): (c) => const RemisesScreen(vue: VueRemises.disponibles),
+  ('253-56595', '253-78361'): (c) => const RemisesScreen(vue: VueRemises.disponible),
+  ('253-56649', '253-78396'): (c) => const RemisesScreen(vue: VueRemises.reservee),
+  ('253-56703', '253-78431'): (c) => const RemisesScreen(vue: VueRemises.utilisee),
+  ('253-56757', '253-78466'): (c) => const RemisesScreen(vue: VueRemises.expiree),
+  ('253-56811', '253-78501'): (c) => const RemisesScreen(vue: VueRemises.expireBientot),
+  ('253-56865', '253-78536'): (c) => const RemisesScreen(vue: VueRemises.aucune),
+  ('253-56911', '253-78563'): (c) => const RemisesScreen(vue: VueRemises.chargement),
+  ('253-56964', '253-78597'): (c) => const RemisesScreen(vue: VueRemises.erreur),
 };
 
 void main() {

@@ -1,5 +1,6 @@
 // Reels (04) branchés sur l'API : flux « Pour vous » / « Abonnements », lecture,
 // J'aime, commentaires, republication, enregistrement, partage, suivi de l'auteur.
+import '../appels/lives.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
@@ -246,9 +247,14 @@ class _ReelsEnDirectState extends State<ReelsEnDirect> {
       lecteur: lecteur,
       son: _son,
       flux: _flux,
+      live: true,
       onSon: () => setState(() => _son = !_son),
       onCamera: _camera,
       onFlux: (f) {
+        if (f == 2) {
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LivesEnDirect()));
+          return;
+        }
         if (f == _flux) return;
         setState(() => _flux = f);
         _charger();

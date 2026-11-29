@@ -54,6 +54,7 @@ dependencies:
   just_audio: ^0.10.6
   geolocator: ^14.1.1
   firebase_messaging: 17.0.0
+  flutter_webrtc: ^1.7.0
 
 dev_dependencies:
   flutter_test:

@@ -1,5 +1,6 @@
 // Messages (05) branchés sur l'API : hub, conversations, échange (texte, photo,
 // vocal, blocage, suppression), nouveau message, groupes privés et communautés.
+import '../appels/appels.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -547,7 +548,7 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
       case 'menu':
         _menu();
       case 'appel' || 'video':
-        showMessage(context, 'Les appels arrivent bientôt.');
+        CentreAppels.lancer(context, conversationId: widget.conversationId, video: a == 'video', nom: widget.nom);
       case 'emoji':
         _champ.text += '🙂';
       case 'profil':
@@ -1051,6 +1052,7 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
       nom: '${g['name'] ?? 'Groupe'}',
       sousTitre: _membres(g).isEmpty ? null : _membres(g),
       groupe: true,
+      appels: !_erreur,
       etat: _erreur ? EtatConversation.inaccessible : (posts != null && posts.isEmpty ? EtatConversation.vide : EtatConversation.echanges),
       vide: (YannIcons.personnes, 'Lancez la discussion', 'Le premier message donnera le ton de cet espace.'),
       inaccessible: _erreur ? ('Espace indisponible', 'Vous n’avez pas accès à cet espace ou il n’a pas pu être chargé.', 'Retour') : null,
@@ -1065,6 +1067,7 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
         'envoyer' => _envoyer(),
         'menu' => _menu(),
         'emoji' => _champ.text += '🙂',
+        'appel' || 'video' => CentreAppels.lancer(context, groupeId: _id, video: a == 'video', nom: '${g['name'] ?? 'Groupe'}', avatar: '${g['avatar_url'] ?? ''}'),
         _ => showMessage(context, 'Bientôt disponible dans les espaces.'),
       },
     );

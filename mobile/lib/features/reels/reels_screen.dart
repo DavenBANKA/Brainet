@@ -39,8 +39,10 @@ class ReelVue {
 
 /// En-tête des Reels (100, noir) : titre, son, caméra, choix du flux.
 class EnTeteReels extends StatelessWidget {
-  const EnTeteReels({super.key, this.son = false, this.flux = 0, this.onSon, this.onCamera, this.onFlux});
+  const EnTeteReels({super.key, this.son = false, this.flux = 0, this.onSon, this.onCamera, this.onFlux, this.live = false});
   final bool son;
+  /// Troisième onglet « Live » (lives en cours) ; absent des captures Figma.
+  final bool live;
   final int flux;
   final VoidCallback? onSon, onCamera;
   final ValueChanged<int>? onFlux;
@@ -91,6 +93,24 @@ class EnTeteReels extends StatelessWidget {
               onglet('Pour vous', 0),
               const SizedBox(width: 22),
               onglet('Abonnements', 1),
+              if (live) ...[
+                const SizedBox(width: 22),
+                Semantics(
+                  button: true,
+                  label: 'Live',
+                  child: GestureDetector(
+                    onTap: () => onFlux?.call(2),
+                    child: SizedBox(
+                      height: 44,
+                      child: Row(children: [
+                        Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFFFE2C55), shape: BoxShape.circle)),
+                        const SizedBox(width: 6),
+                        Text('Live', style: YannText.regular13.copyWith(color: c.texteSecondaire)),
+                      ]),
+                    ),
+                  ),
+                ),
+              ],
             ]),
           ),
         ),
@@ -363,8 +383,9 @@ class ConfirmationReel extends StatelessWidget {
 
 /// Écran Reels : force le thème sombre ; [surcouche] garde le thème de l'appelant.
 class ReelsScreen extends StatelessWidget {
-  const ReelsScreen({super.key, required this.lecteur, this.son = false, this.toast, this.surcouche, this.themeSurcouche, this.bannieres = const [], this.flux = 0, this.onSon, this.onCamera, this.onFlux});
+  const ReelsScreen({super.key, required this.lecteur, this.son = false, this.toast, this.surcouche, this.themeSurcouche, this.bannieres = const [], this.flux = 0, this.onSon, this.onCamera, this.onFlux, this.live = false});
   final Widget lecteur;
+  final bool live;
   final bool son;
   final int flux;
   final VoidCallback? onSon, onCamera;
@@ -388,7 +409,7 @@ class ReelsScreen extends StatelessWidget {
           color: YannColors.mediaNoir,
           child: Column(children: [
             SizedBox(height: haut),
-            EnTeteReels(son: son, flux: flux, onSon: onSon, onCamera: onCamera, onFlux: onFlux),
+            EnTeteReels(son: son, flux: flux, onSon: onSon, onCamera: onCamera, onFlux: onFlux, live: live),
             Expanded(child: lecteur),
           ]),
         ),

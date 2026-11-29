@@ -13,6 +13,7 @@ import 'features/profile.dart';
 import 'features/settings.dart';
 import 'features/notification_target.dart';
 import 'core/push.dart';
+import 'features/appels/appels.dart';
 import 'ui/startup_screen.dart';
 
 void main() {
@@ -88,6 +89,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    CentreAppels.installer(widget.session, navigator);
     widget.session.notifications.onOpen = openPush;
     widget.session.notifications.onMessage = (message) {
       messenger.currentState?.showSnackBar(

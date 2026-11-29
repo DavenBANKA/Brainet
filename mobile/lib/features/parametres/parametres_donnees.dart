@@ -155,7 +155,15 @@ class _ListeParrainage extends StatelessWidget {
   }
 }
 
-// --- 102 · Comptes bloqués --------------------------------------------------
+// --- 102 · Comptes bloqués (/api/me/blocks) ----------------------------------
+
+/// Élément bloqué : compte (déblocage par DELETE /api/me/blocks/:id) ou conversation.
+class _Bloque {
+  const _Bloque({required this.id, required this.nom, required this.pseudo, this.date, this.conversation = false});
+  final String id, nom, pseudo;
+  final String? date;
+  final bool conversation;
+}
 
 class BloquesEnDirect extends StatefulWidget {
   const BloquesEnDirect({super.key});
@@ -164,61 +172,126 @@ class BloquesEnDirect extends StatefulWidget {
 }
 
 class _BloquesEnDirectState extends State<BloquesEnDirect> {
-  Map<String, dynamic>? _confirmer;
+  bool _conversations = false;
+  List<_Bloque>? _comptes, _convs;
+  bool _erreur = false;
+  _Bloque? _confirmer;
   bool _envoi = false;
 
   @override
-  Widget build(BuildContext context) => _Charge<List<Map<String, dynamic>>>(
-        titre: 'Comptes bloqués',
-        titreErreur: 'La liste n’a pas pu être chargée',
-        charger: (s) async => rows(await s.api.get('/api/member/blocked')),
-        contenu: (context, liste, recharger) {
-          if (liste.isEmpty) {
-            return PageParametre(titre: 'Comptes bloqués', corps: [
-              titreParametre(context, 'Aucun compte bloqué'),
-              texteParametre(context, 'Les comptes que vous bloquez apparaîtront ici.'),
-            ]);
-          }
-          String pseudo(Map<String, dynamic> p) => '${p['username'] ?? p['handle'] ?? ''}';
-          final c = _confirmer;
-          return PageParametre(
-            titre: 'Comptes bloqués',
-            hautCorps: 8,
-            corps: [
-              for (final p in liste) ...[
-                BlocCompte(nom: '${p['name'] ?? 'Membre'}', pseudo: pseudo(p)),
-                LigneParametre('Compte bloqué', precision: _date(p['blocked_at'] ?? p['created_at']).isEmpty ? null : _date(p['blocked_at'] ?? p['created_at'])),
-                LigneParametre(pseudo(p).isEmpty ? 'Débloquer' : 'Débloquer @${pseudo(p)}', onTap: () => setState(() => _confirmer = p)),
-              ],
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_comptes == null && !_erreur) _charger();
+  }
+
+  Future<void> _charger() async {
+    final s = SessionScope.of(context);
+    setState(() => _erreur = false);
+    try {
+      final r = await Future.wait([s.api.get('/api/me/blocks'), s.api.get('/api/me/blocks/conversations')]);
+      final comptes = [
+        for (final m in rows(r[0]))
+          _Bloque(id: '${m['id']}', nom: '${m['name'] ?? 'Membre'}', pseudo: '${m['username'] ?? ''}', date: _date(m['blockedAt'])),
+      ];
+      final convs = [
+        for (final m in rows(r[1]))
+          _Bloque(
+            id: '${m['conversationId']}',
+            nom: '${(m['with'] as Map?)?['name'] ?? 'Conversation'}',
+            pseudo: '${(m['with'] as Map?)?['username'] ?? ''}',
+            conversation: true,
+          ),
+      ];
+      if (mounted) setState(() => (_comptes = comptes, _convs = convs));
+    } catch (_) {
+      if (mounted) setState(() => _erreur = true);
+    }
+  }
+
+  Future<void> _debloquer(_Bloque b) async {
+    final s = SessionScope.of(context);
+    setState(() => _envoi = true);
+    try {
+      if (b.conversation) {
+        await s.api.post('/api/messages/conversations/${b.id}/unblock', s.identity);
+      } else {
+        await s.api.delete('/api/me/blocks/${b.id}');
+      }
+      if (!mounted) return;
+      setState(() {
+        _comptes = [for (final x in _comptes!) if (b.conversation || x.id != b.id) x];
+        _convs = [for (final x in _convs!) if (!b.conversation || x.id != b.id) x];
+        _confirmer = null;
+        _envoi = false;
+      });
+      _avis(context, b.pseudo.isEmpty ? 'Débloqué' : '@${b.pseudo} débloqué');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _envoi = false);
+      _avis(context, 'Le déblocage a échoué. Réessayez.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    if (_erreur) return PageParametre(titre: 'Comptes bloqués', corps: [titreParametre(context, 'La liste n’a pas pu être chargée'), BoutonParametre('Réessayer', onTap: _charger)]);
+    if (_comptes == null) return PageParametre(titre: 'Comptes bloqués', corps: squeletteParametres(context, 10));
+    Widget onglet(String t, bool actif, VoidCallback onTap) => GestureDetector(
+          onTap: onTap,
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            alignment: Alignment.center,
+            foregroundDecoration: actif ? BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))) : null,
+            child: Text(t, style: (actif ? BrainetText.semi12Auto : BrainetText.regular12).copyWith(color: actif ? c.texte : c.texteSecondaire)),
+          ),
+        );
+    final liste = _conversations ? _convs! : _comptes!;
+    final b = _confirmer;
+    return PageParametre(
+      titre: 'Comptes bloqués',
+      hautCorps: 8,
+      corps: [
+        SizedBox(
+          height: 48,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Row(children: [
+              onglet('Comptes', !_conversations, () => setState(() => _conversations = false)),
+              const SizedBox(width: 4),
+              onglet('Conversations', _conversations, () => setState(() => _conversations = true)),
+            ]),
+          ),
+        ),
+        if (liste.isEmpty) ...[
+          titreParametre(context, _conversations ? 'Aucune conversation bloquée' : 'Aucun compte bloqué'),
+          texteParametre(context, _conversations ? 'Les conversations que vous bloquez apparaîtront ici.' : 'Les comptes que vous bloquez apparaîtront ici.'),
+        ] else
+          for (final x in liste) ...[
+            if (_conversations)
+              LigneParametre('Conversation avec ${x.nom}', precision: x.pseudo.isEmpty ? null : '@${x.pseudo}')
+            else ...[
+              BlocCompte(nom: x.nom, pseudo: x.pseudo),
+              LigneParametre('Compte bloqué', precision: (x.date ?? '').isEmpty ? null : x.date),
             ],
-            dialogue: c == null
-                ? null
-                : DialogueParametre(
-                    titre: pseudo(c).isEmpty ? 'Débloquer ce compte ?' : 'Débloquer @${pseudo(c)} ?',
-                    texte: 'Cette personne pourra de nouveau interagir avec vous selon vos paramètres de confidentialité.',
-                    action: _envoi ? 'Déblocage…' : 'Débloquer',
-                    plein: true,
-                    onAnnuler: () => setState(() => _confirmer = null),
-                    onConfirmer: _envoi
-                        ? null
-                        : () async {
-                            final s = SessionScope.of(context);
-                            setState(() => _envoi = true);
-                            try {
-                              await s.api.post('/api/messages/conversations/${c['conversation_id']}/unblock', s.identity);
-                              if (!mounted) return;
-                              setState(() => (_confirmer = null, _envoi = false));
-                              recharger();
-                            } catch (e) {
-                              if (!mounted) return;
-                              setState(() => _envoi = false);
-                              if (context.mounted) _avis(context, '$e');
-                            }
-                          },
-                  ),
-          );
-        },
-      );
+            LigneParametre(x.pseudo.isEmpty ? 'Débloquer' : 'Débloquer @${x.pseudo}', onTap: () => setState(() => _confirmer = x)),
+          ],
+      ],
+      dialogue: b == null
+          ? null
+          : DialogueParametre(
+              titre: b.pseudo.isEmpty ? 'Débloquer ?' : 'Débloquer @${b.pseudo} ?',
+              texte: b.conversation
+                  ? 'Vous pourrez de nouveau recevoir des messages dans cette conversation.'
+                  : 'Cette personne pourra de nouveau interagir avec vous selon vos paramètres de confidentialité.',
+              action: _envoi ? 'Déblocage…' : 'Débloquer',
+              plein: true,
+              onAnnuler: () => setState(() => _confirmer = null),
+              onConfirmer: _envoi ? null : () => _debloquer(b),
+            ),
+    );
+  }
 }
 
 // --- 124 / 125 · Suppression du compte --------------------------------------

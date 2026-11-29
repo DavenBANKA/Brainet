@@ -39,19 +39,20 @@ void main() {
 
   testWidgets('comptes bloqués : confirmation puis déblocage', (tester) async {
     await taille(tester);
-    var bloques = [
-      {'name': 'Claire Martin', 'username': 'claire.photo', 'conversation_id': 'conv1'},
+    var comptes = [
+      {'id': 'u2', 'name': 'Claire Martin', 'username': 'claire.photo', 'blockedAt': '2026-11-01T10:00:00Z'},
     ];
     String? debloque;
     await tester.pumpWidget(ecran(
       const BloquesEnDirect(),
       MockClient((r) async {
-        if (r.method == 'POST') {
+        if (r.method == 'DELETE') {
           debloque = r.url.path;
-          bloques = [];
-          return _r({'ok': true});
+          comptes = [];
+          return _r({'blocked': false});
         }
-        return _r(bloques);
+        if (r.url.path.endsWith('/conversations')) return _r([]);
+        return _r(comptes);
       }),
     ));
     await tester.pumpAndSettle();
@@ -60,7 +61,7 @@ void main() {
     expect(find.text('Débloquer @claire.photo ?'), findsOneWidget);
     await tester.tap(find.text('Débloquer'));
     await tester.pumpAndSettle();
-    expect(debloque, '/api/messages/conversations/conv1/unblock');
+    expect(debloque, '/api/me/blocks/u2');
     expect(find.text('Aucun compte bloqué'), findsOneWidget);
   });
 

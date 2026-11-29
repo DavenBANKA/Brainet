@@ -197,7 +197,50 @@ function Manage() {
   )
 }
 
+/** Le badge n'est pas encore ouvert : toutes ses pages affichent « Bientôt disponible ». */
+const BADGE_OUVERT = false
+
+function BadgeSoon() {
+  const [done, setDone] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const navigate = useNavigate()
+  return (
+    <div className="bn-soon" role="region" aria-labelledby="bn-soon-title">
+      <div className="bn-soon__mark" aria-hidden="true"><BadgeCheck size={44} strokeWidth={1.6} /></div>
+      <p className="bn-badge-soon__pill"><Sparkles size={14} aria-hidden="true" /> Bientôt disponible</p>
+      <h2 id="bn-soon-title" className="bn-soon__title">Le badge Yann arrive bientôt</h2>
+      <p className="bn-soon__text">Un signe distinctif près de votre nom, la mise en avant de votre profil et des avantages réservés. Nous finalisons son ouverture à tous les membres.</p>
+      <ul className="bn-soon__perks">
+        <li><BadgeCheck size={18} aria-hidden="true" /> Badge certifié à côté de votre nom</li>
+        <li><HeartHandshake size={18} aria-hidden="true" /> Profil mis en avant dans les suggestions</li>
+        <li><Bell size={18} aria-hidden="true" /> Accès en avant-première aux nouveautés</li>
+      </ul>
+      <div className="bn-soon__actions">
+        <Btn
+          primary
+          width={320}
+          disabled={busy || done}
+          onClick={async () => {
+            setBusy(true)
+            try { await api('/member/badge/waitlist', { method: 'POST', body: '{}' }); setDone(true); toast('Vous serez prévenu à l’ouverture.') } catch (e) { toast(err(e, 'Inscription impossible pour le moment')) } finally { setBusy(false) }
+          }}
+        >
+          {done ? <><BellRing size={16} aria-hidden="true" /> Vous serez prévenu</> : 'Me prévenir à l’ouverture'}
+        </Btn>
+        <Btn width={320} onClick={() => navigate('/settings')}>Retour aux paramètres</Btn>
+      </div>
+    </div>
+  )
+}
+
 export function LiveBadge({ view }: { view: BadgeView }) {
+  if (!BADGE_OUVERT) {
+    return (
+      <SettingsShell category="Badge Yann" title="Badge Yann" aside="Le badge Yann ouvrira prochainement. Inscrivez-vous pour être prévenu.">
+        <BadgeSoon />
+      </SettingsShell>
+    )
+  }
   const body = view === 'home' ? <Home /> : view === 'result' ? <Result /> : view === 'manage' ? <Manage /> : <Checkout />
   return (
     <SettingsShell category="Badge Yann" title={titles[view]} aside="Le badge Yann est un signe visuel affiché près de votre nom. Son ouverture à tous les membres est en préparation.">

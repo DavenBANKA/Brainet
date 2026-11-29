@@ -339,14 +339,14 @@ void main() {
       }),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Le badge Yann sera bientôt disponible.'), findsOneWidget);
+    expect(find.text('Le badge Yann arrive bientôt'), findsOneWidget);
     await tester.tap(find.text('Me prévenir à l’ouverture'));
     await tester.pumpAndSettle();
     expect(inscrit, isTrue);
-    expect(find.text('Quitter la liste d’attente'), findsOneWidget);
+    expect(find.text('Vous serez prévenu'), findsOneWidget);
   });
 
-  testWidgets('badge : offres ouvertes, choix puis paiement', (tester) async {
+  testWidgets('badge : offres ouvertes, choix puis paiement', skip: !badgeOuvert, (tester) async {
     tester.view.physicalSize = const Size(390, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

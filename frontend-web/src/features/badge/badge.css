@@ -224,3 +224,13 @@
 .bn-badge-soon__perks small { display: block; color: var(--texte-secondaire); font-size: 14px; line-height: 20px; }
 .bn-badge-soon__icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--etat-selection); color: var(--texte-principal); }
 .bn-badge-soon__btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* « Bientôt disponible » (badge pas encore ouvert). */
+.bn-soon { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 20px 32px; max-width: 520px; margin: 0 auto; }
+.bn-soon__mark { width: 96px; height: 96px; border-radius: 28px; display: grid; place-items: center; color: var(--texte-principal);
+  background: radial-gradient(120% 120% at 30% 20%, var(--contour-36), var(--surface-fond)); border: 1px solid var(--contour-18); margin-bottom: 20px; }
+.bn-soon__title { margin: 14px 0 8px; font-size: 24px; line-height: 1.25; font-weight: 700; color: var(--texte-principal); }
+.bn-soon__text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texte-secondaire); }
+.bn-soon__perks { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 10px; width: 100%; text-align: left; }
+.bn-soon__perks li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--contour-18); border-radius: 12px; font-size: 14px; color: var(--texte-principal); }
+.bn-soon__actions { display: flex; flex-direction: column; gap: 10px; width: 100%; }

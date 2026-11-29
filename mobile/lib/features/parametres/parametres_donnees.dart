@@ -1052,10 +1052,100 @@ String _xof(num v) {
   return '$b FCFA';
 }
 
+/// Le badge n'est pas encore ouvert : la page affiche « Bientôt disponible ».
+const badgeOuvert = false;
+
 class BadgeEnDirect extends StatefulWidget {
   const BadgeEnDirect({super.key});
   @override
   State<BadgeEnDirect> createState() => _BadgeEnDirectState();
+}
+
+/// « Bientôt disponible » : présentation du badge et inscription pour être prévenu.
+class BadgeBientot extends StatefulWidget {
+  const BadgeBientot({super.key});
+  @override
+  State<BadgeBientot> createState() => _BadgeBientotState();
+}
+
+class _BadgeBientotState extends State<BadgeBientot> {
+  bool _inscrit = false, _envoi = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final s = SessionScope.of(context);
+    s.api.get('/api/member/badge/waitlist').then((r) {
+      if (mounted && r is Map && r['joined'] == true) setState(() => _inscrit = true);
+    }, onError: (_) {});
+  }
+
+  Future<void> _prevenir() async {
+    setState(() => _envoi = true);
+    try {
+      await SessionScope.of(context).api.post('/api/member/badge/waitlist', const {});
+      if (mounted) setState(() => _inscrit = true);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content: Text('Inscription impossible pour le moment.')));
+    } finally {
+      if (mounted) setState(() => _envoi = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = YannColors.of(context);
+    Widget avantage(YannIconData i, String t) => Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: c.bordure)),
+          child: Row(children: [
+            YannIcon(i, taille: 18, couleur: c.texte),
+            const SizedBox(width: 12),
+            Expanded(child: Text(t, style: YannText.regular14.copyWith(color: c.texte))),
+          ]),
+        );
+    return PageParametre(titre: 'Badge Yann', hautCorps: 24, corps: [
+      Center(
+        child: Container(
+          width: 96,
+          height: 96,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: c.bordure),
+            gradient: RadialGradient(center: const Alignment(-0.4, -0.6), radius: 1.2, colors: [c.bordure, c.surface]),
+          ),
+          child: Center(child: YannIcon(YannIcons.badgeCoche, taille: 44, couleur: c.texte)),
+        ),
+      ),
+      const SizedBox(height: 16),
+      Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: c.bordure)),
+          child: Text('Bientôt disponible', style: YannText.semi13.copyWith(color: c.texte)),
+        ),
+      ),
+      const SizedBox(height: 14),
+      Text('Le badge Yann arrive bientôt', textAlign: TextAlign.center, style: YannText.titre20.copyWith(color: c.texte)),
+      const SizedBox(height: 8),
+      Text(
+        'Un signe distinctif près de votre nom, la mise en avant de votre profil et des avantages réservés. Nous finalisons son ouverture à tous les membres.',
+        textAlign: TextAlign.center,
+        style: YannText.regular14.copyWith(height: 1.45, color: c.texteSecondaire),
+      ),
+      const SizedBox(height: 24),
+      avantage(YannIcons.badgeCoche, 'Badge certifié à côté de votre nom'),
+      avantage(YannIcons.personnes, 'Profil mis en avant dans les suggestions'),
+      avantage(YannIcons.cloche, 'Accès en avant-première aux nouveautés'),
+      const SizedBox(height: 14),
+      BoutonParametre(
+        _inscrit ? 'Vous serez prévenu' : (_envoi ? 'Chargement…' : 'Me prévenir à l’ouverture'),
+        actif: !_inscrit && !_envoi,
+        onTap: _prevenir,
+      ),
+    ]);
+  }
 }
 
 class _BadgeEnDirectState extends State<BadgeEnDirect> {
@@ -1120,6 +1210,7 @@ class _BadgeEnDirectState extends State<BadgeEnDirect> {
 
   @override
   Widget build(BuildContext context) {
+    if (!badgeOuvert) return const BadgeBientot();
     if (_erreur) return PageParametre(titre: 'Badge Yann', corps: [titreParametre(context, 'Les offres n’ont pas pu être chargées'), BoutonParametre('Réessayer', onTap: _charger)]);
     final st = _statut;
     if (st == null) return PageParametre(titre: 'Badge Yann', corps: squeletteParametres(context, 8, court: 240, rayon: 0));

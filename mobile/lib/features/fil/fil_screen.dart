@@ -15,6 +15,7 @@ import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import '../messages/messages_en_direct.dart' show CommunauteEnDirect, CommunautesEnDirect;
 import '../profil/profil_screen.dart' show ProfilScreen;
+import 'moments_visionneuse.dart';
 import 'suggestions.dart';
 import 'visionneuse.dart';
 
@@ -103,6 +104,23 @@ class FilScreenState extends State<FilScreen> {
   /// Temps réel : nouvelles publications annoncées, compteurs mis à jour.
   StreamSubscription<EvenementTempsReel>? _direct;
   int _nouvelles = 0;
+  /// Moments regroupés par auteur (visionneuse) ; ordre de la barre (moi puis les autres).
+  List<HistoireMoments> _histoires = const [];
+
+  void _ouvrirMoment(int i) {
+    final moi = _histoires.where((h) => h.moi).toList();
+    final autres = _histoires.where((h) => !h.moi).toList();
+    if (i == 0) {
+      if (moi.isEmpty) {
+        widget.navigation.creer?.call('moment');
+        return;
+      }
+      VisionneuseMoments.ouvrir(context, [...moi, ...autres], 0);
+      return;
+    }
+    if (i - 1 >= autres.length) return;
+    VisionneuseMoments.ouvrir(context, autres, i - 1);
+  }
 
   @override
   void initState() {
@@ -221,6 +239,7 @@ class FilScreenState extends State<FilScreen> {
         _fin = pubs.length < _page;
         publications = pubs.whereType<PublicationVue>().toList();
         moments = momentsDepuisApi(lignes(m), _s, api.mediaUrl);
+        _histoires = histoiresDepuisApi(lignes(m), _s, api.mediaUrl);
         etat = publications.isEmpty ? EtatFil.vide : EtatFil.charge;
       });
     } catch (_) {
@@ -435,7 +454,7 @@ class FilScreenState extends State<FilScreen> {
                     padding: EdgeInsets.zero,
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
-                      if (widget.avecMoments) BarreMoments(moments: moments, onOuvrir: nav.moment, onAjouter: () => nav.creer?.call('moment')),
+                      if (widget.avecMoments) BarreMoments(moments: moments, onOuvrir: nav.moment ?? (widget.etat == null ? _ouvrirMoment : null), onAjouter: () => nav.creer?.call('moment')),
                       ...contenu,
                     ],
                   ),

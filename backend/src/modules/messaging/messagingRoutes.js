@@ -1,4 +1,5 @@
 import express from 'express';
+import { supabase } from '../../config/supabase.js';
 import { messagingService } from '../../services/messagingService.js';
 import { authenticateToken } from '../../middleware/auth.js';
 import { resolveCallerIds } from '../../platform/identity.js';
@@ -76,8 +77,17 @@ router.post('/messages', async (req, res) => {
         const others = await otherParticipants(conversationId, senderId);
         for (const other of others) await assertNotBlocked(senderId, other, 'Vous ne pouvez pas écrire à ce membre.');
         // Réponse à un Moment : « Qui peut répondre à vos Moments ».
-        if (replyToMomentId) await assertMomentReply(replyToMomentId, senderId);
-        const message = await messagingService.sendMessage(conversationId, senderId, senderType, content, mediaType, mediaUrl);
+        let type = mediaType, media = mediaUrl;
+        if (replyToMomentId) {
+            await assertMomentReply(replyToMomentId, senderId);
+            // Réponse à un Moment (comme Instagram) : le message garde la miniature du Moment.
+            const { data: m } = await supabase.from('social_posts').select('id, media_url, cover_url, content, extra').eq('id', replyToMomentId).maybeSingle();
+            let apercu = m?.cover_url || null;
+            if (!apercu && typeof m?.media_url === 'string' && !m.media_url.startsWith('{') && !/\.(mp4|mov|webm)(\?|$)/i.test(m.media_url)) apercu = m.media_url;
+            type = 'moment_reply';
+            media = JSON.stringify({ momentId: replyToMomentId, thumb: apercu, text: String(m?.content || '').slice(0, 80) });
+        }
+        const message = await messagingService.sendMessage(conversationId, senderId, senderType, content, type, media);
         res.status(201).json(message);
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message, ...(error.code && { code: error.code }) });

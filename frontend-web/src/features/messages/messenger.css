@@ -664,3 +664,8 @@
   font-size: 13px;
   color: var(--texte-secondaire);
 }
+
+/* Réponse à un Moment dans la conversation. */
+.bn-wa-moment { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 6px; border-radius: 10px; background: rgba(127,127,127,.12); font-size: 12px; color: var(--texte-secondaire); max-width: 260px; }
+.bn-wa-moment img, .bn-wa-moment__ph { width: 44px; height: 64px; border-radius: 8px; object-fit: cover; flex: none; background: var(--contour-36); }
+.bn-wa-moment em { display: block; font-style: normal; color: var(--texte-principal); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }

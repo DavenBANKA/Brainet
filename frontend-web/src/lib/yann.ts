@@ -408,6 +408,12 @@ export async function sendMessage(conversationId: string, content: string, media
   return api<ApiMessage>('/messages/messages', { method: 'POST', body: JSON.stringify({ conversationId, senderId: myId(), senderType: 'student', content, mediaType: media?.type || 'text', mediaUrl: media?.url || null }) })
 }
 
+/** Répond à un Moment (message privé à son auteur, avec la miniature du Moment). */
+export async function replyToMoment(authorId: string, momentId: string, text: string) {
+  const { conversationId } = await openConversation(authorId)
+  return api<ApiMessage>('/messages/messages', { method: 'POST', body: JSON.stringify({ conversationId, senderId: myId(), senderType: 'student', content: text, mediaType: 'text', replyToMomentId: momentId }) })
+}
+
 export async function openConversation(userId: string) {
   return api<{ conversationId: string }>('/messages/conversations/init', { method: 'POST', body: JSON.stringify({ userId1: myId(), type1: 'student', userId2: userId, type2: 'student' }) })
 }

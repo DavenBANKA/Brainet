@@ -1,12 +1,12 @@
 /** Moments réels (publications « moment » des dernières 24 h), regroupés par auteur, avec visionneuse. */
 import { MomentCaption } from './MomentCaption'
-import { ChevronLeft, ChevronRight, Pause, Play, Trash2, Volume2, VolumeX, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Pause, Play, Send, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import './moments.css'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { invalidate, useApi } from '../../lib/useApi'
 import { toast } from '../../lib/store'
-import { deletePost, fetchFeed, relativeTime, type FeedPost } from '../../lib/yann'
+import { deletePost, fetchFeed, relativeTime, replyToMoment, type FeedPost } from '../../lib/yann'
 import { useMe } from '../../lib/session'
 import type { Person } from '../../data/people'
 import { Avatar } from '../../ui/Avatar'
@@ -49,6 +49,9 @@ function Viewer({ stories, start, onClose, onDelete }: { stories: Story[]; start
   const [muted, setMuted] = useState(true)
   const [progress, setProgress] = useState(0)
   const video = useRef<HTMLVideoElement>(null)
+  const [reply, setReply] = useState('')
+  const [sending, setSending] = useState(false)
+  const [replying, setReplying] = useState(false)
   const story = stories[s]
   const item = story?.items[i]
   const isVideo = item?.mediaKind === 'video'
@@ -65,6 +68,19 @@ function Viewer({ stories, start, onClose, onDelete }: { stories: Story[]; start
   const goRef = useRef(go)
   goRef.current = go
   useEffect(() => { if (item) markSeen(item.id) }, [item])
+  // Pendant la saisie d’une réponse, le Moment reste en pause (comme Instagram).
+  useEffect(() => { setPaused(replying) }, [replying])
+  const sendReply = async (text: string) => {
+    const t = text.trim()
+    if (!t || !story || !item || sending) return
+    setSending(true)
+    try {
+      await replyToMoment(story.person.id, item.id, t)
+      setReply('')
+      setReplying(false)
+      toast(`Réponse envoyée à ${story.person.name}`)
+    } catch (e) { toast(e instanceof Error ? e.message : 'Réponse non envoyée') } finally { setSending(false) }
+  }
   // Page figée derrière la visionneuse.
   useEffect(() => {
     const prev = document.body.style.overflow
@@ -94,6 +110,7 @@ function Viewer({ stories, start, onClose, onDelete }: { stories: Story[]; start
   }, [paused, item?.id])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') return
       if (e.key === 'Escape') onClose()
       if (e.key === 'ArrowRight') goRef.current(1)
       if (e.key === 'ArrowLeft') goRef.current(-1)
@@ -144,6 +161,30 @@ function Viewer({ stories, start, onClose, onDelete }: { stories: Story[]; start
               <button type="button" className="is-danger" disabled={deleting} onClick={() => { setDeleting(true); onDelete(item.id).finally(() => setDeleting(false)) }}>{deleting ? 'Suppression…' : 'Supprimer'}</button>
             </div>
           </div>
+        ) : null}
+        {!story.mine ? (
+          <form className="bn-mv__reply" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); void sendReply(reply) }}>
+            {replying && !reply ? (
+              <div className="bn-mv__quick" role="group" aria-label="Réactions rapides">
+                {['❤️', '😂', '😮', '😢', '👏', '🔥'].map((r) => (
+                  <button key={r} type="button" aria-label={`Réagir ${r}`} disabled={sending} onClick={() => void sendReply(r)}>{r}</button>
+                ))}
+              </div>
+            ) : null}
+            <div className="bn-mv__replyrow">
+              <input
+                value={reply}
+                onChange={(e) => setReply(e.target.value)}
+                onFocus={() => setReplying(true)}
+                onBlur={() => { if (!reply) window.setTimeout(() => setReplying(false), 150) }}
+                onKeyDown={(e) => { if (e.key === 'Escape') { setReply(''); (e.target as HTMLInputElement).blur() } }}
+                placeholder={`Répondre à ${story.person.name}…`}
+                aria-label={`Répondre au Moment de ${story.person.name}`}
+                maxLength={1000}
+              />
+              {reply.trim() ? <button type="submit" aria-label="Envoyer la réponse" title="Envoyer" disabled={sending}><Send size={20} /></button> : null}
+            </div>
+          </form>
         ) : null}
         <button type="button" className="bn-mv__tap is-left" aria-hidden="true" tabIndex={-1} onClick={() => go(-1)} />
         <button type="button" className="bn-mv__tap is-right" aria-hidden="true" tabIndex={-1} onClick={() => go(1)} />

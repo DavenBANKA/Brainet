@@ -171,7 +171,17 @@ export function PaneScroll({ title, back, children, actions }: { title: string; 
   )
 }
 
-export type ChatMessage = { id: string; mine: boolean; text?: string | null; time: string; author?: Person; mediaUrl?: string | null; mediaType?: string | null; read?: boolean; pending?: boolean }
+export type ChatMessage = { id: string; mine: boolean; text?: string | null; time: string; author?: Person; mediaUrl?: string | null; mediaType?: string | null; read?: boolean; pending?: boolean; moment?: { thumb?: string | null; text?: string } | null }
+
+/** Rappel du Moment auquel le message répond (miniature + libellé), comme Instagram. */
+function MomentRef({ mine, moment }: { mine: boolean; moment: { thumb?: string | null; text?: string } }) {
+  return (
+    <div className="bn-wa-moment">
+      {moment.thumb ? <img src={moment.thumb} alt="" loading="lazy" /> : <span className="bn-wa-moment__ph" aria-hidden="true" />}
+      <span>{mine ? 'Vous avez répondu à son Moment' : 'A répondu à votre Moment'}{moment.text ? <em>{moment.text}</em> : null}</span>
+    </div>
+  )
+}
 
 function Media({ url, type }: { url: string; type: string }) {
   if (type.includes('image')) return <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="" className="bn-wa-media" /></a>
@@ -250,7 +260,7 @@ export function ChatPane({
           {group && !m.mine && first && m.author ? <Avatar person={m.author} size={28} className="bn-wa-msg__avatar" /> : group && !m.mine ? <span className="bn-wa-msg__spacer" /> : null}
           <div className={'bn-wa-bubble' + (m.pending ? ' is-pending' : '')}>
             {group && !m.mine && first && m.author ? <p className="bn-wa-bubble__author">{m.author.name}<VerifiedMark show={m.author.verified} /></p> : null}
-            {m.mediaUrl ? <Media url={m.mediaUrl} type={(m.mediaType || '').toLowerCase()} /> : null}
+            {m.moment ? <MomentRef mine={m.mine} moment={m.moment} /> : m.mediaUrl ? <Media url={m.mediaUrl} type={(m.mediaType || '').toLowerCase()} /> : null}
             {m.text ? <p className="bn-wa-bubble__text">{m.text}</p> : null}
             <span className="bn-wa-bubble__meta">
               {new Date(m.time).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}

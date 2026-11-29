@@ -76,6 +76,7 @@ String _apercuMedia(String? type, String contenu) => switch (type) {
       'image' => '📷 Photo',
       'video' => '🎬 Vidéo',
       'audio' => '🎤 Message vocal',
+      'moment_reply' => 'Réponse à un Moment : $contenu',
       _ => contenu,
     };
 
@@ -344,6 +345,7 @@ List<MessageVue> messagesDepuisApi(Session s, List<Map<String, dynamic>> lignes,
       'image' => MessageVue.photo(NetworkImage(s.api.mediaUrl(contenu)), texte: '', heure: heure, moi: moi),
       'audio' => MessageVue.vocal(heure: heure, moi: moi, source: s.api.mediaUrl(contenu)),
       'video' => MessageVue.texte('🎬 Vidéo', heure: heure, moi: moi),
+      'moment_reply' => MessageVue.texte(contenu, heure: heure, moi: moi, contexte: moi ? 'Vous avez répondu à son Moment' : 'A répondu à votre Moment'),
       _ => MessageVue.texte(contenu, heure: heure, moi: moi),
     });
   }

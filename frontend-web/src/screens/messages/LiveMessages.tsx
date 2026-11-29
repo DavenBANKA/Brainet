@@ -63,7 +63,8 @@ function Chat({ id }: { id: string }) {
   const profileHref = other ? `/u/${encodeURIComponent(other.username || other.settings?.username || String(other.id || ''))}` : ''
   const list: ChatMessage[] = (msgs.data || []).map((m) => ({
     id: m.id, mine: isMe(m.sender_id), text: m.content, time: m.created_at, read: Boolean(m.is_read),
-    mediaUrl: m.media_url ? mediaUrl(m.media_url) : null, mediaType: m.media_url ? m.media_type : null,
+    mediaUrl: m.media_url && m.media_type !== 'moment_reply' ? mediaUrl(m.media_url) : null, mediaType: m.media_url ? m.media_type : null,
+    moment: m.media_type === 'moment_reply' ? momentRef(m.media_url) : null,
   }))
   const send = async (text: string, media?: { url: string; type: string }) => {
     try {
@@ -101,6 +102,14 @@ function Chat({ id }: { id: string }) {
       ) : undefined}
     />
   )
+}
+
+
+function momentRef(raw?: string | null) {
+  try {
+    const r = JSON.parse(raw || '{}') as { thumb?: string | null; text?: string }
+    return { thumb: r.thumb ? mediaUrl(r.thumb) : null, text: r.text }
+  } catch { return { thumb: null } }
 }
 
 export function LiveMessages({ view }: { view: View }) {

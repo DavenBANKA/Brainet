@@ -220,3 +220,19 @@
 .bn-mv__confirm div { display: flex; justify-content: flex-end; gap: 10px; }
 .bn-mv__confirm button { height: 38px; padding: 0 18px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; background: none; color: #fff; font: 600 14px/1 inherit; cursor: pointer; }
 .bn-mv__confirm button.is-danger { border-color: #ff3040; background: #ff3040; }
+
+/* Réponse à un Moment : champ en bas et réactions rapides (comme Instagram). */
+.bn-mv__reply { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4; display: grid; gap: 10px; }
+.bn-mv__replyrow { display: flex; align-items: center; gap: 8px; }
+.bn-mv__replyrow input {
+  flex: 1; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.55);
+  background: rgba(0,0,0,.25); color: #fff; font: 400 15px var(--police); outline: none; backdrop-filter: blur(6px);
+}
+.bn-mv__replyrow input::placeholder { color: rgba(255,255,255,.8); }
+.bn-mv__replyrow input:focus { border-color: #fff; }
+.bn-mv__replyrow button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #000; display: grid; place-items: center; cursor: pointer; }
+.bn-mv__quick { display: flex; justify-content: space-around; padding: 8px 4px; animation: bn-mv-up .18s ease-out; }
+.bn-mv__quick button { font-size: 30px; line-height: 1; background: none; border: 0; cursor: pointer; padding: 6px; border-radius: 12px; transition: transform .12s ease; }
+.bn-mv__quick button:hover { transform: scale(1.18); }
+@keyframes bn-mv-up { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .bn-mv__quick { animation: none; } .bn-mv__quick button { transition: none; } }

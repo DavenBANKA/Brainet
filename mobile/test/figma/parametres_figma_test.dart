@@ -18,6 +18,7 @@ import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/offre.dart';
 import 'package:brainet_app/features/parametres/paiement.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
+import 'package:brainet_app/features/parametres/feedback.dart';
 import 'package:brainet_app/features/parametres/filleuls.dart';
 import 'package:brainet_app/features/parametres/parrainage.dart';
 import 'package:brainet_app/features/parametres/remises.dart';
@@ -275,10 +276,19 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-61668', '253-81956'): (c) => const AideScreen(vue: VueAide.articleNonUtile),
   ('253-61753', '253-82003'): (c) => AideScreen(vue: VueAide.clavier, clavier: Image(image: _f('clavier', c), width: 390, height: 240)),
   ('253-70808', '253-82104'): (c) => const AideScreen(vue: VueAide.accueilSuite),
+  // 118 — Envoyer un feedback.
+  ('250-48351', '253-82130'): (c) => const FeedbackScreen(vue: VueFeedback.principale),
+  ('250-48404', '253-82191'): (c) => const FeedbackScreen(vue: VueFeedback.principaleSuite),
+  ('253-61890', '253-82226'): (c) => const FeedbackScreen(vue: VueFeedback.detail),
+  ('253-61971', '253-82277'): (c) => FeedbackScreen(vue: VueFeedback.clavier, clavier: Image(image: _f('clavier', c), width: 390, height: 240)),
+  ('253-62100', '253-82378'): (c) => const FeedbackScreen(vue: VueFeedback.pieceJointe),
+  ('253-62188', '253-82435'): (c) => const FeedbackScreen(vue: VueFeedback.envoi),
+  ('253-62269', '253-82486'): (c) => const FeedbackScreen(vue: VueFeedback.succes),
+  ('253-62324', '253-82513'): (c) => const FeedbackScreen(vue: VueFeedback.echec),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.
-const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5, '250-47927': 818.5, '253-79741': 818.5, '250-47982': 443.5, '253-79806': 443.5, '250-48030': 783.5, '253-80304': 783.5, '250-48092': 334.5, '253-80373': 334.5};
+const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5, '250-47927': 818.5, '253-79741': 818.5, '250-47982': 443.5, '253-79806': 443.5, '250-48030': 783.5, '253-80304': 783.5, '250-48092': 334.5, '253-80373': 334.5, '250-48351': 675.5, '253-82130': 675.5, '250-48404': 363.5, '253-82191': 363.5};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -43,7 +43,9 @@ class EnTeteParametres extends StatelessWidget {
 
 /// Ligne de paramètre : icône 24, libellé 14/18 (précision 12 secondaire), chevron, filet bas.
 class LigneParametre extends StatelessWidget {
-  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.interrupteur, this.fin, this.lignesPrecision, this.lignesLibelle = 1, this.onTap});
+  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.interrupteur, this.fin, this.lignesPrecision, this.lignesLibelle = 1, this.pisteNeutre = false, this.onTap});
+  /// Interrupteur éteint dessiné en gris (piste filet, curseur secondaire).
+  final bool pisteNeutre;
   /// Libellé sur plusieurs lignes (texte long, sans précision).
   final int lignesLibelle;
   /// Nombre de lignes de la précision quand elle passe à la ligne (sinon : ses retours à la ligne).
@@ -98,14 +100,14 @@ class LigneParametre extends StatelessWidget {
               BrainetIcon(BrainetIcons.chevronDroite, taille: 24, couleur: c.texteSecondaire)
             else
               Opacity(
-                opacity: interrupteur! ? 1 : 0.45,
+                opacity: interrupteur! || pisteNeutre ? 1 : 0.45,
                 child: Container(
                   width: 44,
                   height: 26,
                   padding: const EdgeInsets.all(3),
                   alignment: interrupteur! ? Alignment.centerRight : Alignment.centerLeft,
-                  decoration: BoxDecoration(color: c.actionFond, borderRadius: BorderRadius.circular(13)),
-                  child: Container(width: 20, height: 20, decoration: BoxDecoration(color: c.actionTexte, shape: BoxShape.circle)),
+                  decoration: BoxDecoration(color: pisteNeutre ? c.bordure : c.actionFond, borderRadius: BorderRadius.circular(13)),
+                  child: Container(width: 20, height: 20, decoration: BoxDecoration(color: pisteNeutre ? c.texteSecondaire : c.actionTexte, shape: BoxShape.circle)),
                 ),
               ),
           ]),
@@ -301,7 +303,9 @@ class ParametresScreen extends StatelessWidget {
 
 /// Champ des paramètres : libellé 14/20, zone 52 (rayon 12), œil à droite.
 class ChampParametre extends StatelessWidget {
-  const ChampParametre(this.libelle, {super.key, this.valeur = '', this.indication = '', this.oeil = true, this.focus = false, this.controleur, this.masque = false});
+  const ChampParametre(this.libelle, {super.key, this.valeur = '', this.indication = '', this.oeil = true, this.focus = false, this.controleur, this.masque = false, this.lignes = 1});
+  /// Lignes de la valeur (texte replié dans la zone de 52).
+  final int lignes;
   final String libelle, valeur, indication;
   final bool oeil, focus, masque;
   final TextEditingController? controleur;
@@ -320,7 +324,7 @@ class ChampParametre extends StatelessWidget {
         child: Row(children: [
           Expanded(
             child: controleur == null
-                ? Text(valeur.isEmpty ? indication : valeur, maxLines: 1, style: style.copyWith(color: valeur.isEmpty ? c.texteSecondaire : c.texte))
+                ? Text(valeur.isEmpty ? indication : valeur, maxLines: lignes, style: style.copyWith(color: valeur.isEmpty ? c.texteSecondaire : c.texte))
                 : TextField(controller: controleur, obscureText: masque, style: style, cursorColor: c.texte, decoration: InputDecoration.collapsed(hintText: indication, hintStyle: style.copyWith(color: c.texteSecondaire))),
           ),
           if (oeil) SizedBox.square(dimension: 44, child: Center(child: BrainetIcon(BrainetIcons.oeil, taille: 20, couleur: c.texte))),
@@ -564,8 +568,8 @@ class BlocCompte extends StatelessWidget {
 
 /// Recherche de la vue principale : libellé 13 Medium, zone 52 « Rechercher » (bloc de 88).
 class RechercheSimple extends StatelessWidget {
-  const RechercheSimple(this.libelle, {super.key});
-  final String libelle;
+  const RechercheSimple(this.libelle, {super.key, this.indication = 'Rechercher'});
+  final String libelle, indication;
   @override
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
@@ -580,7 +584,7 @@ class RechercheSimple extends StatelessWidget {
           alignment: Alignment.centerLeft,
           decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
           foregroundDecoration: BoxDecoration(border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
-          child: Text('Rechercher', style: BrainetText.regular15.copyWith(color: c.texteSecondaire)),
+          child: Text(indication, style: BrainetText.regular15.copyWith(color: c.texteSecondaire)),
         ),
       ]),
     );

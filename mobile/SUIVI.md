@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 08B Paramètres (section 97 faite, 16/16) ; 07B réalisée (134/184 comptés, 50 cadres exclus)
+- **Page en cours :** 08B Paramètres (sections 97 à 106 et 108 faites, 238/238 implémentés, 238/586) ; 07B réalisée (134/184 comptés, 50 cadres exclus)
 - **Dernière CI verte :** 46172671418 (28/11/2026)
-- **Prochaine action :** 08B section 98 et suivantes ; 07B : Long Combiné, Fin de lecture, Vidéo en cours, Mémo long
+- **Prochaine action :** 08B section 109 et suivantes (107 reportée) ; 07B : Long Combiné, Fin de lecture, Vidéo en cours, Mémo long
 
 ## Pages
 
@@ -21,7 +21,7 @@
 | 03B Explorer | 66 | ✅ terminée | 28/11/2026 | 63/66 < 1 % (moyenne 0,50 %) ; 3 à 1,01-1,04 % |
 | 07A Création | 346 | ✅ terminée | 28/11/2026 | 336/346 < 1 % (moyenne 0,40 %) ; 10 entre 1,08 et 1,99 % (rendu du texte) |
 | 07B Combiné | 234 | réalisée, parcours branché | 134/184 (+50 exclus) | 50 cadres « Clair » restés sombres dans le Figma ; cartes de 79 non thémées en clair |
-| 08B Paramètres | 586 | à faire | | |
+| 08B Paramètres | 586 | en cours | 238 | 348 absents (107, 109-125) |
 
 ## 07A Création — avancement par section
 
@@ -605,3 +605,4 @@ Méthode 08A :
 
 - 25/11/2026 — Page 02 terminée (39 écrans), guide `AGENTS.md`, feuille de route `ETAPES.md`, export Figma complet sur `figma-exports`.
 - 25/11/2026 — 03A : 66 cadres recensés depuis `figma-exports/03A-fil/index.json`.
+- 29/11/2026 — 08B : sections 98 à 106 et 108 (parrainage) ; 238/238 écrans implémentés sous 1 %. CI GitHub bloquée (facturation) : mesure faite en local avec Flutter 3.50.1.

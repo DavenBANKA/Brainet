@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -10,7 +12,7 @@ if (file("google-services.json").exists()) {
 }
 
 // Clé d'envoi Play Store : android/key.properties (jamais versionné), sinon clé de débogage.
-val cleEnvoi = java.util.Properties().apply {
+val cleEnvoi = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }

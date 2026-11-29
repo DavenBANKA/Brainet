@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/parametres/compte.dart';
+import 'package:brainet_app/features/parametres/confidentialite.dart';
 import 'package:brainet_app/features/parametres/notifications.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
 import 'package:brainet_app/features/parametres/securite.dart';
@@ -75,6 +76,23 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-51004', '253-73933'): (c) => const NotificationsScreen(echec: true, fin: 7),
   ('253-51114', '253-73998'): (c) => const NotificationsScreen(debut: 7),
   ('253-51214', '253-74058'): (c) => const NotificationsScreen(vue: VueNotifications.detail),
+  // 101 — Confidentialité.
+  ('250-46802', '253-74108'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.principale),
+  ('250-46857', '253-74174'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.principaleSuite),
+  ('253-51304', '253-74242'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.detail),
+  ('253-51449', '253-74326'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.detailSuite),
+  ('253-51526', '253-74363'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.detail, prive: true),
+  ('253-51671', '253-74447'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.detailSuite, prive: true),
+  ('253-51748', '253-74484'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.selecteur),
+  ('253-51840', '253-74534'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.modification),
+  ('253-51916', '253-74571'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.enregistrement),
+  ('253-51986', '253-74603'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.succes),
+  ('253-52059', '253-74637'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.echec),
+  ('253-52136', '253-74675'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.indisponible),
+  ('253-52203', '253-74704'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.confirmationPrive),
+  ('253-52279', '253-74742'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.motsMasques),
+  ('253-70400', '253-74798'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.detailLecture2),
+  ('253-70483', '253-74829'): (c) => const ConfidentialiteScreen(vue: VueConfidentialite.detailLecture2, prive: true),
 };
 
 void main() {

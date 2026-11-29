@@ -42,9 +42,11 @@ class EnTeteParametres extends StatelessWidget {
 
 /// Ligne de paramètre : icône 24, libellé 14/18 (précision 12 secondaire), chevron, filet bas.
 class LigneParametre extends StatelessWidget {
-  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.interrupteur, this.onTap});
+  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.interrupteur, this.fin, this.onTap});
   /// Interrupteur à la place du chevron (null : chevron).
   final bool? interrupteur;
+  /// Icône de fin à la place du chevron (sélecteur : cercle coché ou vide).
+  final BrainetIconData? fin;
   final BrainetIconData? icone;
   final String libelle;
   final String? precision;
@@ -59,6 +61,11 @@ class LigneParametre extends StatelessWidget {
     final h = recherche ? 20.0 : 18.0;
     final lignes = precision == null ? 0 : '\n'.allMatches(precision!).length + 1;
     final hauteur = precision == null ? (interrupteur != null ? 42.0 : 40.0) : (recherche ? 16.0 + 20 * (lignes + 1) : 17.0 + 18 * (lignes + 1));
+    final ligne = _ligne(context, c, couleur, h, hauteur);
+    return recherche && precision == null ? SizedBox(height: 44, child: Align(alignment: Alignment.topCenter, child: ligne)) : ligne;
+  }
+
+  Widget _ligne(BuildContext context, BrainetColors c, Color couleur, double h, double hauteur) {
     return Semantics(
       button: true,
       label: precision == null ? libelle : '$libelle, $precision',
@@ -80,7 +87,9 @@ class LigneParametre extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            if (interrupteur == null)
+            if (fin != null)
+              BrainetIcon(fin!, taille: 24, couleur: c.texte)
+            else if (interrupteur == null)
               BrainetIcon(BrainetIcons.chevronDroite, taille: 24, couleur: c.texteSecondaire)
             else
               Opacity(
@@ -435,8 +444,10 @@ class PageParametre extends StatelessWidget {
 
 /// Dialogue de confirmation des paramètres : titre 18/28, texte, Annuler, action rouge.
 class DialogueParametre extends StatelessWidget {
-  const DialogueParametre({super.key, required this.titre, required this.texte, required this.action, this.onAnnuler, this.onConfirmer});
+  const DialogueParametre({super.key, required this.titre, required this.texte, required this.action, this.plein = false, this.onAnnuler, this.onConfirmer});
   final String titre, texte, action;
+  /// Action non destructrice (bouton plein habituel).
+  final bool plein;
   final VoidCallback? onAnnuler, onConfirmer;
   @override
   Widget build(BuildContext context) {
@@ -451,8 +462,44 @@ class DialogueParametre extends StatelessWidget {
         const SizedBox(height: 8),
         BoutonParametre('Annuler', onTap: onAnnuler),
         const SizedBox(height: 8),
-        BoutonParametre(action, confirmeDanger: true, onTap: onConfirmer),
+        BoutonParametre(action, confirmeDanger: !plein, onTap: onConfirmer),
       ]),
+    );
+  }
+}
+
+/// Choix d'un sélecteur unique : « ● » choisi (cercle coché, 40), « ○ » sinon (36), dans 44.
+class ChoixParametre extends StatelessWidget {
+  const ChoixParametre(this.libelle, {super.key, this.choisi = false, this.onTap});
+  final String libelle;
+  final bool choisi;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Semantics(
+      selected: choisi,
+      button: true,
+      label: libelle,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          height: 44,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Container(
+              height: choisi ? 40 : 36,
+              foregroundDecoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
+              child: Row(children: [
+                Expanded(child: Text('${choisi ? '●' : '○'} $libelle', style: BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte))),
+                if (choisi) BrainetIcon(BrainetIcons.cercleCoche, taille: 24, couleur: c.texte),
+              ]),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

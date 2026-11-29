@@ -67,7 +67,7 @@ class LigneParametre extends StatelessWidget {
     final couleur = danger ? c.erreur : c.texte;
     final h = recherche ? 20.0 : 18.0;
     final lignes = precision == null ? 0 : (lignesPrecision ?? '\n'.allMatches(precision!).length + 1);
-    final hauteur = precision == null ? (lignesLibelle > 1 ? 16.0 + 20 * lignesLibelle : (interrupteur != null ? 42.0 : 40.0)) : (recherche ? 16.0 + 20 * (lignes + 1) : 17.0 + 18 * (lignes + 1));
+    final hauteur = precision == null ? (lignesLibelle > 1 ? 16.0 + h * lignesLibelle : (interrupteur != null ? 42.0 : 40.0)) : (recherche ? 16.0 + 20 * (lignes + 1) : 17.0 + 18 * (lignes + 1));
     final ligne = _ligne(context, c, couleur, h, hauteur);
     return recherche && precision == null && lignesLibelle == 1 ? SizedBox(height: 44, child: Align(alignment: Alignment.topCenter, child: ligne)) : ligne;
   }

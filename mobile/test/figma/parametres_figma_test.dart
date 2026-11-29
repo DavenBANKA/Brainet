@@ -25,6 +25,7 @@ import 'package:brainet_app/features/parametres/feedback.dart';
 import 'package:brainet_app/features/parametres/filleuls.dart';
 import 'package:brainet_app/features/parametres/parrainage.dart';
 import 'package:brainet_app/features/parametres/remises.dart';
+import 'package:brainet_app/features/parametres/suppression_compte.dart';
 import 'package:brainet_app/features/parametres/resultat_paiement.dart';
 import 'package:brainet_app/features/parametres/utiliser_remise.dart';
 import 'package:brainet_app/features/parametres/securite.dart';
@@ -324,10 +325,19 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-64379', '253-84105'): (c) => const DeconnexionScreen(vue: VueDeconnexion.enCours),
   ('253-64419', '253-84131'): (c) => const DeconnexionScreen(vue: VueDeconnexion.connexion),
   ('253-64472', '253-84187'): (c) => const DeconnexionScreen(vue: VueDeconnexion.echec),
+  // 124 — Supprimer le compte.
+  ('250-48831', '253-84217'): (c) => const SuppressionCompteScreen(vue: VueSuppression.principale),
+  ('250-48888', '253-84288'): (c) => const SuppressionCompteScreen(vue: VueSuppression.principaleSuite),
+  ('253-64515', '253-84333'): (c) => const SuppressionCompteScreen(vue: VueSuppression.nonCochee),
+  ('253-64628', '253-84399'): (c) => const SuppressionCompteScreen(vue: VueSuppression.cochee),
+  ('253-64741', '253-84465'): (c) => const SuppressionCompteScreen(vue: VueSuppression.badgeActif),
+  ('253-64854', '253-84529'): (c) => const SuppressionCompteScreen(vue: VueSuppression.badgeActifSuite),
+  ('253-64927', '253-84561'): (c) => const SuppressionCompteScreen(vue: VueSuppression.chargement),
+  ('253-65006', '253-84599'): (c) => const SuppressionCompteScreen(vue: VueSuppression.erreur),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.
-const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5, '250-47927': 818.5, '253-79741': 818.5, '250-47982': 443.5, '253-79806': 443.5, '250-48030': 783.5, '253-80304': 783.5, '250-48092': 334.5, '253-80373': 334.5, '250-48351': 675.5, '253-82130': 675.5, '250-48404': 363.5, '253-82191': 363.5, '250-48445': 710.5, '253-82566': 710.5, '250-48501': 638.5, '253-82632': 638.5};
+const _indicateurs = {'250-47714': 813.5, '253-78625': 813.5, '250-47777': 370.5, '253-78697': 370.5, '250-47882': 433.5, '253-79401': 433.5, '250-47927': 818.5, '253-79741': 818.5, '250-47982': 443.5, '253-79806': 443.5, '250-48030': 783.5, '253-80304': 783.5, '250-48092': 334.5, '253-80373': 334.5, '250-48351': 675.5, '253-82130': 675.5, '250-48404': 363.5, '253-82191': 363.5, '250-48445': 710.5, '253-82566': 710.5, '250-48501': 638.5, '253-82632': 638.5, '250-48831': 773.5, '253-84217': 773.5, '250-48888': 434.5, '253-84288': 434.5};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

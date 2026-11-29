@@ -165,6 +165,8 @@ abstract final class BrainetEtat {
   static const avertissement = Color(0xFFD4A017);
   static const avertissementBord = Color(0xFFA3890A);
   static const avertissementFond = Color(0xFF1A1800);
+  /// Bouton de confirmation destructrice des paramètres (08B).
+  static const dangerFonce = Color(0xFFB42318);
 }
 
 abstract final class BrainetText {

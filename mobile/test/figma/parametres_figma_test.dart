@@ -6,6 +6,7 @@ import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
 import 'package:brainet_app/features/parametres/compte.dart';
 import 'package:brainet_app/features/parametres/parametres_screen.dart';
+import 'package:brainet_app/features/parametres/securite.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,22 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-48702', '253-72458'): (c) => const InfosPersonnellesScreen(etat: EtatEmail.adresseUtilisee),
   ('253-48781', '253-72503'): (c) => const InfosPersonnellesScreen(etat: EtatEmail.lienExpire),
   ('253-48860', '253-72548'): (c) => InfosPersonnellesScreen(etat: EtatEmail.modification, clavier: Image(image: _f('clavier98', c), width: 390, height: 240)),
+  // 99 — Sécurité.
+  ('250-46615', '253-72660'): (c) => SecuriteScreen(vue: VueSecurite.accueil),
+  ('253-49005', '253-72729'): (c) => SecuriteScreen(vue: VueSecurite.sessions),
+  ('253-49089', '253-72768'): (c) => SecuriteScreen(vue: VueSecurite.motDePasse),
+  ('253-49186', '253-72822'): (c) => SecuriteScreen(vue: VueSecurite.motDePasse, saisie: true, clavier: Image(image: _f('clavier99', c), width: 390, height: 240)),
+  ('253-49346', '253-72941'): (c) => SecuriteScreen(vue: VueSecurite.motDePasseSuite),
+  ('253-49423', '253-72964'): (c) => SecuriteScreen(vue: VueSecurite.actuelIncorrect),
+  ('253-49521', '253-73019'): (c) => SecuriteScreen(vue: VueSecurite.criteres),
+  ('253-49619', '253-73074'): (c) => SecuriteScreen(vue: VueSecurite.confirmations),
+  ('253-49717', '253-73129'): (c) => SecuriteScreen(vue: VueSecurite.echec),
+  ('253-49815', '253-73184'): (c) => SecuriteScreen(vue: VueSecurite.enregistrement),
+  ('253-49912', '253-73238'): (c) => SecuriteScreen(vue: VueSecurite.succes),
+  ('253-49981', '253-73264'): (c) => SecuriteScreen(vue: VueSecurite.sessionExpiree),
+  ('253-50051', '253-73291'): (c) => SecuriteScreen(vue: VueSecurite.deconnecterAppareil),
+  ('253-50143', '253-73338'): (c) => SecuriteScreen(vue: VueSecurite.deconnecterTous),
+  ('253-50235', '253-73385'): (c) => SecuriteScreen(vue: VueSecurite.appareils),
 };
 
 void main() {

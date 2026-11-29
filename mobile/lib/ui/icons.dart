@@ -507,6 +507,22 @@ abstract final class BrainetIcons {
     'm22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7',
     'm16 19 2 2 4-4',
   ]);
+  /// lucide « key-round »
+  static const cle2 = BrainetIconData([
+    'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z',
+    'M16.0 7.5a0.5 0.5 0 1 0 1.0 0a0.5 0.5 0 1 0 -1.0 0',
+  ]);
+  /// lucide « smartphone »
+  static const smartphone = BrainetIconData([
+    'M8.0 2.0h8.0a2.0 2.0 0 0 1 2.0 2.0v16.0a2.0 2.0 0 0 1 -2.0 2.0h-8.0a2.0 2.0 0 0 1 -2.0 -2.0v-16.0a2.0 2.0 0 0 1 2.0 -2.0z',
+    'M12 18h.01',
+  ]);
+  /// lucide « monitor »
+  static const ecran = BrainetIconData([
+    'M4.0 3.0h16.0a2.0 2.0 0 0 1 2.0 2.0v10.0a2.0 2.0 0 0 1 -2.0 2.0h-16.0a2.0 2.0 0 0 1 -2.0 -2.0v-10.0a2.0 2.0 0 0 1 2.0 -2.0z',
+    'M8 21L16 21',
+    'M12 17L12 21',
+  ]);
   /// lucide « x »
   static const fermer = BrainetIconData([
     'M18 6 6 18',

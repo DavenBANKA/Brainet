@@ -33,7 +33,9 @@ class EnTeteParametres extends StatelessWidget {
 
 /// Ligne de paramètre : icône 24, libellé 14/18 (précision 12 secondaire), chevron, filet bas.
 class LigneParametre extends StatelessWidget {
-  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.onTap});
+  const LigneParametre(this.libelle, {super.key, this.icone, this.precision, this.danger = false, this.recherche = false, this.interrupteur, this.onTap});
+  /// Interrupteur à la place du chevron (null : chevron).
+  final bool? interrupteur;
   final BrainetIconData? icone;
   final String libelle;
   final String? precision;
@@ -47,7 +49,7 @@ class LigneParametre extends StatelessWidget {
     final couleur = danger ? c.erreur : c.texte;
     final h = recherche ? 20.0 : 18.0;
     final lignes = precision == null ? 0 : '\n'.allMatches(precision!).length + 1;
-    final hauteur = precision == null ? 40.0 : (recherche ? 56.0 : (lignes >= 2 ? 71.0 : 53.0));
+    final hauteur = precision == null ? 40.0 : (recherche ? 16.0 + 20 * (lignes + 1) : 17.0 + 18 * (lignes + 1));
     return Semantics(
       button: true,
       label: precision == null ? libelle : '$libelle, $precision',
@@ -69,7 +71,17 @@ class LigneParametre extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            BrainetIcon(BrainetIcons.chevronDroite, taille: 24, couleur: c.texteSecondaire),
+            if (interrupteur == null)
+              BrainetIcon(BrainetIcons.chevronDroite, taille: 24, couleur: c.texteSecondaire)
+            else
+              Container(
+                width: 44,
+                height: 26,
+                padding: const EdgeInsets.all(3),
+                alignment: interrupteur! ? Alignment.centerRight : Alignment.centerLeft,
+                decoration: BoxDecoration(color: interrupteur! ? c.actionFond : c.surface, borderRadius: BorderRadius.circular(13), border: interrupteur! ? null : Border.all(color: c.bordure)),
+                child: Container(width: 20, height: 20, decoration: BoxDecoration(color: interrupteur! ? c.actionTexte : c.texteSecondaire, shape: BoxShape.circle)),
+              ),
           ]),
         ),
       ),
@@ -303,9 +315,11 @@ class ChampParametre extends StatelessWidget {
 
 /// Bouton des paramètres : 44, rayon 12, libellé 14/20 centré (plein par défaut).
 class BoutonParametre extends StatelessWidget {
-  const BoutonParametre(this.libelle, {super.key, this.plein = true, this.danger = false, this.onTap});
+  const BoutonParametre(this.libelle, {super.key, this.plein = true, this.danger = false, this.actif = true, this.confirmeDanger = false, this.onTap});
   final String libelle;
-  final bool plein, danger;
+  final bool plein, danger, actif;
+  /// Confirmation destructrice : fond rouge foncé, libellé blanc.
+  final bool confirmeDanger;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
@@ -316,12 +330,20 @@ class BoutonParametre extends StatelessWidget {
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: plein ? c.actionFond : c.fond, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
-          child: Text(libelle, style: BrainetText.regular14.copyWith(height: 20 / 14, color: danger ? c.erreur : (plein ? c.actionTexte : c.texte))),
+        onTap: actif ? onTap : null,
+        child: Opacity(
+          opacity: actif ? 1 : 0.4,
+          child: Container(
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: confirmeDanger ? BrainetEtat.dangerFonce : (plein ? c.actionFond : c.fond),
+              border: Border.all(color: c.bordure),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(libelle,
+                style: BrainetText.regular14.copyWith(height: 20 / 14, color: confirmeDanger ? BrainetColors.mediaBlanc : (danger ? c.erreur : (plein ? c.actionTexte : c.texte)))),
+          ),
         ),
       ),
     );
@@ -359,13 +381,26 @@ Widget titreParametre(BuildContext context, String t) => Text(t, style: BrainetT
 
 /// Squelette commun : en-tête, corps défilant (marges 16, écart 8), clavier éventuel.
 class PageParametre extends StatelessWidget {
-  const PageParametre({super.key, required this.titre, required this.corps, this.hautCorps = 16, this.clavier, this.ecart = 8});
+  const PageParametre({super.key, required this.titre, required this.corps, this.hautCorps = 16, this.clavier, this.ecart = 8, this.dialogue, this.hautDialogue = 316});
   final String titre;
   final List<Widget> corps;
   final double hautCorps, ecart;
   final Widget? clavier;
+  /// Dialogue de confirmation sur fond assombri (64 %).
+  final Widget? dialogue;
+  final double hautDialogue;
   @override
-  Widget build(BuildContext context) => SafeArea(
+  Widget build(BuildContext context) {
+    final page = _page(context);
+    if (dialogue == null) return page;
+    return Stack(children: [
+      Positioned.fill(child: page),
+      Positioned.fill(child: ColoredBox(color: BrainetColors.mediaNoir.withValues(alpha: 0.64))),
+      Positioned(left: 16, right: 16, top: hautDialogue, child: dialogue!),
+    ]);
+  }
+
+  Widget _page(BuildContext context) => SafeArea(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           EnTeteParametres(titre),
           Expanded(
@@ -376,4 +411,28 @@ class PageParametre extends StatelessWidget {
           ?clavier,
         ]),
       );
+}
+
+/// Dialogue de confirmation des paramètres : titre 18/28, texte, Annuler, action rouge.
+class DialogueParametre extends StatelessWidget {
+  const DialogueParametre({super.key, required this.titre, required this.texte, required this.action, this.onAnnuler, this.onConfirmer});
+  final String titre, texte, action;
+  final VoidCallback? onAnnuler, onConfirmer;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        titreParametre(context, titre),
+        const SizedBox(height: 8),
+        texteParametre(context, texte),
+        const SizedBox(height: 8),
+        BoutonParametre('Annuler', onTap: onAnnuler),
+        const SizedBox(height: 8),
+        BoutonParametre(action, confirmeDanger: true, onTap: onConfirmer),
+      ]),
+    );
+  }
 }

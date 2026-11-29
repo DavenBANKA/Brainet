@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/parametres/aide.dart';
 import 'package:brainet_app/features/parametres/apparence.dart';
 import 'package:brainet_app/features/parametres/compte.dart';
 import 'package:brainet_app/features/parametres/badge.dart';
@@ -260,6 +261,20 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-60794', '253-81374'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.chargement),
   ('253-60861', '253-81409'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.erreur),
   ('253-60919', '253-81435'): (c) => const GestionBadgeScreen(vue: VueGestionBadge.confirmationAnnulation),
+  // 117 — Centre d'aide.
+  ('250-48249', '253-81500'): (c) => const AideScreen(vue: VueAide.principale),
+  ('250-48304', '253-81565'): (c) => const AideScreen(vue: VueAide.principaleSuite),
+  ('253-61019', '253-81611'): (c) => const AideScreen(vue: VueAide.accueil),
+  ('253-61155', '253-81700'): (c) => const AideScreen(vue: VueAide.recherche),
+  ('253-61232', '253-81740'): (c) => const AideScreen(vue: VueAide.resultats),
+  ('253-61309', '253-81781'): (c) => const AideScreen(vue: VueAide.aucunResultat),
+  ('253-61375', '253-81811'): (c) => const AideScreen(vue: VueAide.chargement),
+  ('253-61447', '253-81847'): (c) => const AideScreen(vue: VueAide.erreur),
+  ('253-61509', '253-81873'): (c) => const AideScreen(vue: VueAide.article),
+  ('253-61590', '253-81916'): (c) => const AideScreen(vue: VueAide.articleUtile),
+  ('253-61668', '253-81956'): (c) => const AideScreen(vue: VueAide.articleNonUtile),
+  ('253-61753', '253-82003'): (c) => AideScreen(vue: VueAide.clavier, clavier: Image(image: _f('clavier', c), width: 390, height: 240)),
+  ('253-70808', '253-82104'): (c) => const AideScreen(vue: VueAide.accueilSuite),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.

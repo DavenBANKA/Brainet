@@ -5,7 +5,6 @@ import '../../core/session.dart';
 import '../../ui/tokens.dart';
 import 'aide.dart';
 import 'apparence.dart';
-import 'badge.dart';
 import 'deconnexion.dart';
 import 'documents.dart';
 import 'parametres_donnees.dart';
@@ -27,7 +26,7 @@ class ParcoursParametres extends StatelessWidget {
         'Langue' => const LangueEnDirect(),
         'Favoris' => const FavorisEnDirect(),
         'Parrainage' => const ParrainageEnDirect(),
-        'Badge Brainet' => const BadgeScreen(),
+        'Badge Brainet' => const BadgeEnDirect(),
         'Centre d’aide' => const AideScreen(),
         'Envoyer un feedback' => const FeedbackEnDirect(),
         'Contacter l’assistance' => const AssistanceEnDirect(),

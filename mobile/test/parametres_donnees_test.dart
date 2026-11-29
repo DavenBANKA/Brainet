@@ -279,8 +279,8 @@ void main() {
     await tester.pumpAndSettle();
     final champs = find.byType(TextField);
     await tester.enterText(champs.at(0), 'ancien123');
-    await tester.enterText(champs.at(1), 'nouveau123');
-    await tester.enterText(champs.at(2), 'nouveau123');
+    await tester.enterText(champs.at(1), 'Nouveau123');
+    await tester.enterText(champs.at(2), 'Nouveau123');
     await tester.pump();
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
@@ -319,5 +319,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mot de passe incorrect.'), findsOneWidget);
     expect(deconnecte, isFalse);
+  });
+
+  testWidgets('badge : vente fermée, inscription à la liste d’attente', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var inscrit = false;
+    await tester.pumpWidget(ecran(
+      const BadgeEnDirect(),
+      MockClient((r) async {
+        if (r.url.path.endsWith('/status')) return _r({'active': false, 'salesOpen': false});
+        if (r.url.path.endsWith('/offers')) return _r({'available': false, 'offers': [], 'providerConfigured': false});
+        if (r.url.path.endsWith('/waitlist')) {
+          if (r.method == 'POST') inscrit = true;
+          return _r({'joined': inscrit});
+        }
+        return _r({});
+      }),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Le badge Brainet sera bientôt disponible.'), findsOneWidget);
+    await tester.tap(find.text('Me prévenir à l’ouverture'));
+    await tester.pumpAndSettle();
+    expect(inscrit, isTrue);
+    expect(find.text('Quitter la liste d’attente'), findsOneWidget);
+  });
+
+  testWidgets('badge : offres ouvertes, choix puis paiement', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Object? commande;
+    await tester.pumpWidget(ecran(
+      const BadgeEnDirect(),
+      MockClient((r) async {
+        if (r.url.path.endsWith('/status')) return _r({'active': false, 'salesOpen': true});
+        if (r.url.path.endsWith('/offers')) {
+          return _r({
+            'available': true,
+            'providerConfigured': true,
+            'offers': [
+              {'code': 'monthly', 'label': 'Mensuel', 'months': 1, 'amount': 2500},
+              {'code': 'annual', 'label': 'Annuel', 'months': 12, 'amount': 25000},
+            ],
+          });
+        }
+        if (r.url.path.endsWith('/checkout')) {
+          commande = jsonDecode(r.body);
+          return _r({'checkoutUrl': null}, 201);
+        }
+        return _r({});
+      }),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('○ Annuel · 25 000 FCFA par an'), findsOneWidget);
+    await tester.tap(find.text('○ Annuel · 25 000 FCFA par an'));
+    await tester.pump();
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+    expect(commande, {'offerCode': 'annual'});
   });
 }

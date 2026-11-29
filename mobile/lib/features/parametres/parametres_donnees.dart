@@ -3,9 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api.dart';
 import '../../core/session.dart';
+import '../auth/auth_common.dart' show CriteresMotDePasse;
 import '../../ui/icons.dart';
 import '../../ui/social_kit.dart' show PublicationVue;
 import '../fil/detail.dart' show DetailPublication;
@@ -913,7 +915,7 @@ class _MotDePasseState extends State<_MotDePasse> {
     String? e;
     if (_actuel.text.isEmpty) {
       e = 'Saisissez votre mot de passe actuel.';
-    } else if (n.length < 8 || !RegExp(r'[A-Za-z]').hasMatch(n) || !RegExp(r'\d').hasMatch(n)) {
+    } else if (!CriteresMotDePasse(n).ok) {
       e = 'Le nouveau mot de passe ne satisfait pas les critères requis.';
     } else if (n != _confirmation.text) {
       e = 'Les deux nouveaux mots de passe sont différents.';
@@ -944,14 +946,15 @@ class _MotDePasseState extends State<_MotDePasse> {
         BoutonParametre('Retour à la sécurité', onTap: () => Navigator.maybePop(context)),
       ]);
     }
-    final n = _nouveau.text;
+    final k = CriteresMotDePasse(_nouveau.text);
     Widget critere(bool ok, String t) => texteParametre(context, '${ok ? '✓' : '○'} $t', secondaire: !ok);
     return PageParametre(titre: 'Sécurité', corps: [
       titreParametre(context, 'Modifier le mot de passe'),
       ChampParametre('Mot de passe actuel', controleur: _actuel, masque: true),
       ChampParametre('Nouveau mot de passe', controleur: _nouveau, masque: true, onChanged: (_) => setState(() {})),
-      critere(n.length >= 8, 'Au moins 8 caractères'),
-      critere(RegExp(r'[A-Za-z]').hasMatch(n) && RegExp(r'\d').hasMatch(n), 'Des lettres et des chiffres'),
+      critere(k.longueur && !k.tropLong, 'Entre 8 et 72 caractères'),
+      critere(k.majuscule && k.minuscule, 'Une majuscule et une minuscule'),
+      critere(k.chiffre, 'Au moins un chiffre'),
       ChampParametre('Confirmer le nouveau mot de passe', controleur: _confirmation, masque: true, onChanged: (_) => setState(() {})),
       if (_erreur != null) texteParametre(context, _erreur!, erreur: true),
       BoutonParametre(_envoi ? 'Enregistrement…' : 'Enregistrer', actif: !_envoi, onTap: _enregistrer),
@@ -1035,4 +1038,145 @@ class _InfosEnDirectState extends State<InfosEnDirect> {
         BoutonParametre(_envoiEmail ? 'Envoi…' : 'Changer d’adresse', actif: !_envoiEmail, onTap: _changerEmail),
         texteParametre(context, 'Certaines modifications peuvent nécessiter une nouvelle vérification.'),
       ]);
+}
+
+// --- 111 à 116 · Badge Brainet (/api/member/badge/*) --------------------------
+
+String _xof(num v) {
+  final s = v.round().toString();
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(' ');
+    b.write(s[i]);
+  }
+  return '$b FCFA';
+}
+
+class BadgeEnDirect extends StatefulWidget {
+  const BadgeEnDirect({super.key});
+  @override
+  State<BadgeEnDirect> createState() => _BadgeEnDirectState();
+}
+
+class _BadgeEnDirectState extends State<BadgeEnDirect> {
+  Map<String, dynamic>? _statut, _offres;
+  bool? _attente;
+  bool _erreur = false;
+  bool _envoi = false;
+  String? _choix;
+  String? _avisPaiement;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_statut == null && !_erreur) _charger();
+  }
+
+  Future<void> _charger() async {
+    final s = SessionScope.of(context);
+    setState(() => _erreur = false);
+    try {
+      final r = await Future.wait([s.api.get('/api/member/badge/status'), s.api.get('/api/member/badge/offers')]);
+      final statut = Map<String, dynamic>.from(r[0]);
+      bool? attente;
+      if (statut['active'] != true && statut['salesOpen'] != true) {
+        attente = (await s.api.get('/api/member/badge/waitlist'))['joined'] == true;
+      }
+      if (mounted) setState(() => (_statut = statut, _offres = Map<String, dynamic>.from(r[1]), _attente = attente));
+    } catch (_) {
+      if (mounted) setState(() => _erreur = true);
+    }
+  }
+
+  Future<void> _action(Future<dynamic> Function(Session s) appel, String reussite) async {
+    setState(() => _envoi = true);
+    try {
+      await appel(SessionScope.of(context));
+      if (!mounted) return;
+      setState(() => _envoi = false);
+      _avis(context, reussite);
+      _charger();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _envoi = false);
+      _avis(context, '$e');
+    }
+  }
+
+  Future<void> _payer() async {
+    final s = SessionScope.of(context);
+    setState(() => (_envoi = true, _avisPaiement = null));
+    try {
+      final r = await s.api.post('/api/member/badge/checkout', {'offerCode': _choix});
+      final url = r is Map ? r['checkoutUrl'] as String? : null;
+      if (url != null) await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      if (mounted) setState(() => (_envoi = false, _avisPaiement = 'Terminez le paiement auprès du prestataire, puis revenez ici. Le badge s’active dès la confirmation du paiement.'));
+    } on ApiException catch (e) {
+      if (mounted) setState(() => (_envoi = false, _avisPaiement = e.message));
+    } catch (_) {
+      if (mounted) setState(() => (_envoi = false, _avisPaiement = 'Le paiement n’a pas pu être lancé.'));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_erreur) return PageParametre(titre: 'Badge Brainet', corps: [titreParametre(context, 'Les offres n’ont pas pu être chargées'), BoutonParametre('Réessayer', onTap: _charger)]);
+    final st = _statut;
+    if (st == null) return PageParametre(titre: 'Badge Brainet', corps: squeletteParametres(context, 8, court: 240, rayon: 0));
+    final s = SessionScope.of(context);
+    final presentation = [
+      titreParametre(context, 'Affirmez votre présence sur Brainet'),
+      LigneParametre('${s.name} · @${s.username}', precision: 'Badge Brainet', recherche: true),
+      const LigneParametre('Badge visible sur votre profil', icone: BrainetIcons.badgeCoche),
+      const LigneParametre('Un profil clairement identifiable', icone: BrainetIcons.utilisateur),
+      const LigneParametre('Un abonnement que vous pouvez gérer', icone: BrainetIcons.recu),
+    ];
+    if (st['active'] == true) {
+      final sub = st['subscription'] is Map ? Map<String, dynamic>.from(st['subscription']) : null;
+      final renouvele = st['autoRenew'] == true;
+      return PageParametre(titre: 'Badge Brainet', corps: [
+        ...presentation,
+        texteParametre(context, 'Votre badge est actif.'),
+        if (st['endsAt'] != null) LigneParametre(renouvele ? 'Prochaine échéance' : 'Actif jusqu’au', precision: _date(st['endsAt']), recherche: true),
+        if (st['source'] == 'grant') texteParametre(context, 'Badge attribué par l’équipe Brainet.'),
+        if (sub != null && st['source'] == 'subscription')
+          renouvele
+              ? BoutonParametre(_envoi ? 'Annulation…' : 'Annuler le renouvellement',
+                  actif: !_envoi, onTap: () => _action((s) => s.api.post('/api/member/badge/subscriptions/${sub['id']}/cancel', {}), 'Le renouvellement a été annulé. Le badge reste actif jusqu’à la fin de la période.'))
+              : BoutonParametre(_envoi ? 'Réactivation…' : 'Réactiver le renouvellement',
+                  actif: !_envoi, onTap: () => _action((s) => s.api.post('/api/member/badge/subscriptions/${sub['id']}/reactivate', {}), 'Le renouvellement a été réactivé.')),
+      ]);
+    }
+    final offres = [for (final o in (_offres?['offers'] as List? ?? const [])) Map<String, dynamic>.from(o)];
+    if (st['salesOpen'] != true || offres.isEmpty) {
+      final inscrit = _attente == true;
+      return PageParametre(titre: 'Badge Brainet', corps: [
+        ...presentation,
+        texteParametre(context, 'Le badge Brainet sera bientôt disponible.'),
+        texteParametre(context, inscrit ? 'Vous êtes sur la liste d’attente : nous vous préviendrons à l’ouverture.' : 'Inscrivez-vous pour être prévenu à l’ouverture.'),
+        BoutonParametre(
+          _envoi ? 'Envoi…' : inscrit ? 'Quitter la liste d’attente' : 'Me prévenir à l’ouverture',
+          actif: !_envoi,
+          onTap: () => _action(
+            (s) => inscrit ? s.api.delete('/api/member/badge/waitlist') : s.api.post('/api/member/badge/waitlist', {}),
+            inscrit ? 'Vous avez quitté la liste d’attente.' : 'Vous serez prévenu à l’ouverture du badge.',
+          ),
+        ),
+      ]);
+    }
+    return PageParametre(titre: 'Badge Brainet', corps: [
+      ...presentation,
+      titreParametre(context, 'Choisir une offre'),
+      for (final o in offres)
+        ChoixParametre(
+          '${o['label']} · ${_xof(o['amount'] as num)}${o['months'] == 12 ? ' par an' : ' par mois'}',
+          choisi: _choix == o['code'],
+          onTap: () => setState(() => _choix = '${o['code']}'),
+        ),
+      texteParametre(context, 'Montants en FCFA, toutes taxes comprises selon la réglementation applicable. Le renouvellement peut être annulé à tout moment.'),
+      if (_offres?['providerConfigured'] != true) texteParametre(context, 'Le paiement en ligne n’est pas encore disponible.', erreur: true),
+      if (_avisPaiement != null) texteParametre(context, _avisPaiement!),
+      BoutonParametre(_envoi ? 'Ouverture du paiement…' : 'Continuer', actif: !_envoi && _choix != null && _offres?['providerConfigured'] == true, onTap: _payer),
+    ]);
+  }
 }

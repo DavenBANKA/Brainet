@@ -5,7 +5,7 @@ edition = "2021"
 description = "Yann media-service — compression des images (WebP), vidéos, audios, PDF et documents Office."
 
 [dependencies]
-axum = "0.7"
+axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
 # `image` en Rust pur (aucune dépendance système) — formats d'entrée usuels du réseau social.
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp"] }

@@ -100,8 +100,10 @@ class Session extends ChangeNotifier {
       } else {
         startupError = e.message;
       }
-    } catch (_) {
-      startupError = 'Impossible de restaurer votre session. Réessayez.';
+    } catch (e, pile) {
+      // Diagnostic temporaire (1.0.3) : cause technique affichée sous le message.
+      final ligne = pile.toString().split('\n').firstWhere((l) => l.contains('package:'), orElse: () => '');
+      startupError = 'Impossible de restaurer votre session. Réessayez.\n\nCause : ${e.runtimeType} — ${'$e'.length > 300 ? '${'$e'.substring(0, 300)}…' : e}${ligne.isEmpty ? '' : '\n$ligne'}';
     }
     loading = false;
     notifyListeners();

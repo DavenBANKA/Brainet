@@ -287,4 +287,37 @@ void main() {
     expect(find.text('Le mot de passe actuel est incorrect.'), findsOneWidget);
     expect(deconnecte, isFalse);
   });
+
+  testWidgets('informations : profil enregistré, e-mail refusé sans déconnexion', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Object? profil;
+    var deconnecte = false;
+    final session = Session(
+      BrainetApi(client: MockClient((r) async {
+        if (r.method == 'PATCH') {
+          profil = jsonDecode(r.body);
+          return _r({'ok': true});
+        }
+        if (r.url.path.endsWith('/me/email')) return _r({'error': 'Mot de passe incorrect.'}, 401);
+        return _r({'id': 'me', 'first_name': 'Camille', 'last_name': 'Martin', 'username': 'camille.m'});
+      })),
+      tokenStore: MemoryTokens(),
+    )..user = {'id': 'me', 'first_name': 'Camille', 'last_name': 'Martin', 'username': 'camille.martin', 'email': 'c@exemple.fr'};
+    session.api.token = 'jeton';
+    session.api.onUnauthorized = () => deconnecte = true;
+    await tester.pumpWidget(SessionScope(session: session, child: MaterialApp(theme: brainetTheme(Brightness.dark), home: const Scaffold(body: InfosEnDirect()))));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(2), 'camille.m');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    expect(profil, {'firstName': 'Camille', 'lastName': 'Martin', 'username': 'camille.m'});
+    await tester.enterText(find.byType(TextField).at(3), 'nouvelle@exemple.fr');
+    await tester.enterText(find.byType(TextField).at(4), 'faux');
+    await tester.tap(find.text('Changer d’adresse'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mot de passe incorrect.'), findsOneWidget);
+    expect(deconnecte, isFalse);
+  });
 }

@@ -77,7 +77,7 @@ class BrainetApi {
       throw ApiException('Réponse du serveur invalide.', response.statusCode);
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final verificationMotDePasse = chemin != null && chemin.endsWith('/change-password');
+      final verificationMotDePasse = chemin != null && (chemin.endsWith('/change-password') || chemin.endsWith('/me/email'));
       if (token != null &&
           !verificationMotDePasse &&
           (response.statusCode == 401 ||

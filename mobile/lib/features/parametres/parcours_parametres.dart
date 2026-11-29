@@ -6,7 +6,6 @@ import '../../ui/tokens.dart';
 import 'aide.dart';
 import 'apparence.dart';
 import 'badge.dart';
-import 'compte.dart';
 import 'deconnexion.dart';
 import 'documents.dart';
 import 'parametres_donnees.dart';
@@ -19,7 +18,7 @@ class ParcoursParametres extends StatelessWidget {
 
   /// Écran d'une entrée de la liste (null : entrée gérée à part).
   static Widget? ecranDe(String entree, Session s) => switch (entree) {
-        'Informations personnelles' => InfosPersonnellesScreen(nom: s.name, pseudo: s.username, email: '${s.user?['email'] ?? ''}'),
+        'Informations personnelles' => const InfosEnDirect(),
         'Sécurité' => const SecuriteEnDirect(),
         'Confidentialité' => const ConfidentialiteEnDirect(),
         'Comptes bloqués' => const BloquesEnDirect(),

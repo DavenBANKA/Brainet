@@ -959,3 +959,80 @@ class _MotDePasseState extends State<_MotDePasse> {
     ]);
   }
 }
+
+// --- 98 · Informations personnelles (/api/me/profile, /api/me/email) ----------
+
+class InfosEnDirect extends StatefulWidget {
+  const InfosEnDirect({super.key});
+  @override
+  State<InfosEnDirect> createState() => _InfosEnDirectState();
+}
+
+class _InfosEnDirectState extends State<InfosEnDirect> {
+  late final Session _s = SessionScope.of(context);
+  late final _prenom = TextEditingController(text: '${_s.user?['first_name'] ?? _s.user?['firstName'] ?? ''}');
+  late final _nom = TextEditingController(text: '${_s.user?['last_name'] ?? _s.user?['lastName'] ?? ''}');
+  late final _pseudo = TextEditingController(text: _s.username);
+  final _email = TextEditingController();
+  final _motDePasse = TextEditingController();
+  String? _erreur, _avisEmail, _erreurEmail;
+  bool _envoi = false, _envoiEmail = false;
+
+  @override
+  void dispose() {
+    for (final c in [_prenom, _nom, _pseudo, _email, _motDePasse]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _enregistrer() async {
+    final pseudo = _pseudo.text.trim().toLowerCase().replaceFirst('@', '');
+    if (_prenom.text.trim().isEmpty) return setState(() => _erreur = 'Le prénom est requis.');
+    if (!RegExp(r'^[a-z0-9._]{3,30}$').hasMatch(pseudo)) return setState(() => _erreur = 'Pseudo invalide : 3 à 30 caractères, lettres, chiffres, points et underscores.');
+    setState(() => (_envoi = true, _erreur = null));
+    try {
+      await _s.api.patch('/api/me/profile', {'firstName': _prenom.text.trim(), 'lastName': _nom.text.trim(), if (pseudo != _s.username) 'username': pseudo});
+      await _s.refreshUser();
+      if (!mounted) return;
+      setState(() => _envoi = false);
+      _avis(context, 'Informations enregistrées');
+    } on ApiException catch (e) {
+      if (mounted) setState(() => (_envoi = false, _erreur = e.status == 409 ? 'Ce pseudo existe déjà.' : e.message));
+    } catch (_) {
+      if (mounted) setState(() => (_envoi = false, _erreur = 'Vos informations n’ont pas pu être enregistrées.'));
+    }
+  }
+
+  Future<void> _changerEmail() async {
+    final email = _email.text.trim().toLowerCase();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) return setState(() => _erreurEmail = 'Adresse e-mail invalide.');
+    setState(() => (_envoiEmail = true, _erreurEmail = null, _avisEmail = null));
+    try {
+      await _s.api.post('/api/me/email', {'email': email, 'password': _motDePasse.text});
+      if (mounted) setState(() => (_envoiEmail = false, _avisEmail = 'Un lien de confirmation a été envoyé à $email. Il est valable 24 heures.', _motDePasse.text = ''));
+    } on ApiException catch (e) {
+      if (mounted) setState(() => (_envoiEmail = false, _erreurEmail = e.status == 401 ? 'Mot de passe incorrect.' : e.message));
+    } catch (_) {
+      if (mounted) setState(() => (_envoiEmail = false, _erreurEmail = 'La demande n’a pas pu être envoyée.'));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PageParametre(titre: 'Informations personnelles', corps: [
+        titreParametre(context, 'Profil'),
+        ChampParametre('Prénom', controleur: _prenom, oeil: false),
+        ChampParametre('Nom', controleur: _nom, oeil: false),
+        ChampParametre('Pseudo', controleur: _pseudo, oeil: false),
+        if (_erreur != null) texteParametre(context, _erreur!, erreur: true),
+        BoutonParametre(_envoi ? 'Enregistrement…' : 'Enregistrer', actif: !_envoi, onTap: _enregistrer),
+        titreParametre(context, 'Adresse e-mail'),
+        LigneParametre('Adresse actuelle', precision: '${_s.user?['email'] ?? '—'}', recherche: true),
+        ChampParametre('Nouvelle adresse e-mail', controleur: _email, oeil: false),
+        ChampParametre('Mot de passe actuel', controleur: _motDePasse, masque: true),
+        if (_erreurEmail != null) texteParametre(context, _erreurEmail!, erreur: true),
+        if (_avisEmail != null) texteParametre(context, _avisEmail!),
+        BoutonParametre(_envoiEmail ? 'Envoi…' : 'Changer d’adresse', actif: !_envoiEmail, onTap: _changerEmail),
+        texteParametre(context, 'Certaines modifications peuvent nécessiter une nouvelle vérification.'),
+      ]);
+}

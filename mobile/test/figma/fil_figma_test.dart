@@ -440,8 +440,13 @@ void main() {
     for (final e in panneaux.entries) e.key: (e.value.$1, _filDerriere, e.value.$2),
     for (final e in details.entries) e.key: (e.value.$1, e.value.$2, null),
   };
-  for (final e in tous.entries) {
-    testWidgets('Figma 03A · ${e.key}', (tester) async {
+  // 08B · 107 — Combiné enregistré en favori : même écran que le Fil (03A).
+  final favoris08B = <String, (bool, Widget Function(bool), Widget Function()?)>{
+    '253-55067': (false, (c) => _format(c, _claire(c, format: FormatPublication.combine)), null),
+    '253-77129': (true, (c) => _format(c, _claire(c, format: FormatPublication.combine)), null),
+  };
+  for (final (page, e) in [for (final e in tous.entries) ('03A', e), for (final e in favoris08B.entries) ('08B', e)]) {
+    testWidgets('Figma $page · ${e.key}', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -465,7 +470,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
-      await expectLater(find.byKey(const ValueKey('ecran')), matchesGoldenFile('goldens/03A/${e.key}.png'));
+      await expectLater(find.byKey(const ValueKey('ecran')), matchesGoldenFile('goldens/$page/${e.key}.png'));
     });
   }
 

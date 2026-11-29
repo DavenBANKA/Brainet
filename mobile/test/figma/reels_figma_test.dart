@@ -247,9 +247,14 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final e in {...lecteur, ...commentaires, ...partage, ...menus, ...etats}.entries) {
+  // 08B · 107 — Reel enregistré en favori : même lecteur que les Reels (04).
+  final favoris08B = <(String, String), Ecran Function()>{('253-54955', '253-77015'): () => _e(LecteurReel(r: _leo()))};
+  for (final (page, e) in [
+    for (final e in {...lecteur, ...commentaires, ...partage, ...menus, ...etats}.entries) ('04', e),
+    for (final e in favoris08B.entries) ('08B', e),
+  ]) {
     for (final (id, clair) in [(e.key.$1, false), (e.key.$2, true)]) {
-      testWidgets('Figma 04 · $id', (tester) async {
+      testWidgets('Figma $page · $id', (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -265,8 +270,10 @@ void main() {
             session,
             ReelsScreen(lecteur: ecran.lecteur, son: ecran.son, toast: ecran.toast, bannieres: ecran.bannieres, themeSurcouche: themeApp),
             actif: Destination.reels,
+            // Le cadre 08B (Reel en favori) n'a ni barre de navigation ni indicateur d'accueil : bas masqué en noir.
+            indicateur: page == '08B' ? 2000 : 824.5,
             dessus: ecran.dialogue == null
-                ? null
+                ? (page == '08B' ? const Align(alignment: Alignment.bottomCenter, child: SizedBox(height: 86, width: double.infinity, child: ColoredBox(color: BrainetColors.mediaNoir))) : null)
                 : Theme(data: themeApp, child: ecran.dialogue is DialogueReel ? Padding(padding: const EdgeInsets.only(top: 44), child: ecran.dialogue!) : ecran.dialogue!),
           ),
         ));
@@ -283,7 +290,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
-        await expectLater(find.byKey(const ValueKey('ecran')), matchesGoldenFile('goldens/04/$id.png'));
+        await expectLater(find.byKey(const ValueKey('ecran')), matchesGoldenFile('goldens/$page/$id.png'));
       });
     }
   }

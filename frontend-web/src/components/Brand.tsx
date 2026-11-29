@@ -7,7 +7,7 @@ export function Brand({ compact = false }: BrandProps) {
   return (
     <Link className={`brand ${compact ? 'brand--compact' : ''}`} to="/welcome" aria-label="Yann, accueil">
       <img src={logoOfficiel} alt="" />
-      {compact && <span>brainet</span>}
+      {compact && <span>yann</span>}
     </Link>
   )
 }

@@ -18,7 +18,7 @@ export const people = [
   { id: 'eli', name: 'Éli Martin', handle: '@eli.regards', avatar: '/media/creation/eli.webp' },
 ]
 
-export const hashtagSuggestions = ['#photographie', '#lomé', '#création', '#voyage', '#brainet']
+export const hashtagSuggestions = ['#photographie', '#lomé', '#création', '#voyage', '#yann']
 
 export const places = [
   { id: 'plage', name: 'Plage de Lomé', region: 'Lomé · Région maritime, Togo' },

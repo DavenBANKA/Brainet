@@ -441,7 +441,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         }
         final path = kIsWeb
             ? 'message.webm'
-            : '${(await getTemporaryDirectory()).path}/brainet-voice-${DateTime.now().millisecondsSinceEpoch}.m4a';
+            : '${(await getTemporaryDirectory()).path}/yann-voice-${DateTime.now().millisecondsSinceEpoch}.m4a';
         await recorder.start(
           RecordConfig(
             encoder: kIsWeb ? AudioEncoder.opus : AudioEncoder.aacLc,

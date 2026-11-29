@@ -204,7 +204,7 @@ function About() {
   return (
     <>
       <span className="bn-help-logo" aria-hidden="true" />
-      <p className="bn-help-brand">brainet</p>
+      <p className="bn-help-brand">yann</p>
       <p className="bn-help-lead">Un espace pour partager vos idées, vos créations et vos échanges.</p>
       <p className="bn-pro-note">Version Web · [VERSION_OFFICIELLE]</p>
       <section className="bn-help-group">

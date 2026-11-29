@@ -500,7 +500,7 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
         if (mounted) showMessage(context, 'Autorisez le microphone pour enregistrer un message vocal.');
         return;
       }
-      final chemin = kIsWeb ? 'message.webm' : '${(await getTemporaryDirectory()).path}/brainet-vocal-${DateTime.now().millisecondsSinceEpoch}.m4a';
+      final chemin = kIsWeb ? 'message.webm' : '${(await getTemporaryDirectory()).path}/yann-vocal-${DateTime.now().millisecondsSinceEpoch}.m4a';
       await micro.start(RecordConfig(encoder: kIsWeb ? AudioEncoder.opus : AudioEncoder.aacLc), path: chemin);
       if (mounted) setState(() => _enregistre = true);
     } catch (e) {

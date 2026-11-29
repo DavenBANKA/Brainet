@@ -12,7 +12,7 @@ enum EtatHashtags { suggestions, recherche, aucun, nouveau, limite, chargement }
 class HashtagsScreen extends StatefulWidget {
   const HashtagsScreen({
     super.key,
-    this.suggestions = const ['photographie', 'lomé', 'création', 'voyage', 'brainet'],
+    this.suggestions = const ['photographie', 'lomé', 'création', 'voyage', 'yann'],
     this.selection = const ['photographie', 'voyage'],
     this.coches = const ['photographie'],
     this.recents = const ['photographie', 'voyage'],

@@ -721,7 +721,7 @@ class _ParcoursCreationCommunauteState extends State<ParcoursCreationCommunaute>
         prefixe: '@',
         indication: 'nom.de.la.communaute',
         erreur: erreurIdentifiant,
-        aide: id.isEmpty ? 'Lettres, chiffres, points, tirets. Il identifie la communauté dans les liens.' : formatOk ? 'brainet · @$id' : null,
+        aide: id.isEmpty ? 'Lettres, chiffres, points, tirets. Il identifie la communauté dans les liens.' : formatOk ? 'yann · @$id' : null,
         longueurMax: 40,
         onChanged: (_) => setState(() {
           identifiantManuel = true;

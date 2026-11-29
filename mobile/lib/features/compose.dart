@@ -187,7 +187,7 @@ class _ComposerScreenState extends State<ComposerScreen> {
           if (cropped == null) continue;
           bytes = cropped.bytes;
           if (cropped.edited) {
-            filename = '${file.name.split('.').first}-brainet.png';
+            filename = '${file.name.split('.').first}-yann.png';
             mime = 'image/png';
           }
         }

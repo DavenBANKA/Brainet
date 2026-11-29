@@ -92,7 +92,7 @@ export function Navigation({ active }: { active: Section; tone?: NavTone }) {
         onClick={toggle}
       >
         <span className="bn-nav__logo" aria-hidden="true" />
-        <span className="bn-nav__wordmark">brainet</span>
+        <span className="bn-nav__wordmark">yann</span>
       </button>
 
       <ul className="bn-nav__primary">

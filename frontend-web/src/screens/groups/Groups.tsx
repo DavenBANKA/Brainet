@@ -497,7 +497,7 @@ export function Groups({ view = 'empty', state }: { view?: GroupsView; state?: s
                   Inviter par e-mail
                 </Link>
                 <p className="bn-grp-info__tabs">Médias{'   '}Liens{'   '}Documents</p>
-                <p className="bn-grp-info__files">Références.jpg · brainet.app · Brief.pdf</p>
+                <p className="bn-grp-info__files">Références.jpg · yann.app · Brief.pdf</p>
                 <p className="bn-grp-info__notif">Notifications{'   '}Activées</p>
                 <label className="bn-grp-search bn-grp-info__search1">
                   <Icon icon={Search} size={20} />

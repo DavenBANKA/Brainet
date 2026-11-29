@@ -590,3 +590,12 @@ class RechercheSimple extends StatelessWidget {
     );
   }
 }
+
+/// Explication (13/20 secondaire, 4 au-dessus et au-dessous) : bloc de 8 + 20 par ligne.
+Widget explicationParametre(BuildContext context, String texte, {int lignes = 1}) => SizedBox(
+      height: 8 + 20.0 * lignes,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(texte, style: BrainetText.regular13.copyWith(height: 20 / 13, color: BrainetColors.of(context).texteSecondaire)),
+      ),
+    );

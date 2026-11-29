@@ -11,6 +11,7 @@ import 'package:brainet_app/features/parametres/compte.dart';
 import 'package:brainet_app/features/parametres/badge.dart';
 import 'package:brainet_app/features/parametres/comptes_bloques.dart';
 import 'package:brainet_app/features/parametres/confidentialite.dart';
+import 'package:brainet_app/features/parametres/documents.dart';
 import 'package:brainet_app/features/parametres/favoris.dart';
 import 'package:brainet_app/features/parametres/favoris_video.dart';
 import 'package:brainet_app/features/parametres/gestion_badge.dart';
@@ -296,6 +297,25 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('253-62803', '253-82934'): (c) => const AssistanceScreen(vue: VueAssistance.succes),
   ('253-62880', '253-82973'): (c) => const AssistanceScreen(vue: VueAssistance.echec),
   ('253-62976', '253-83030'): (c) => const AssistanceScreen(vue: VueAssistance.indisponible),
+  // 120 — À propos ; 121 — Conditions d'utilisation ; 122 — Politique de confidentialité.
+  ('250-48558', '253-83060'): (c) => AProposScreen(vue: VueAPropos.principale, logo: _f('apropos_logo', c)),
+  ('253-63041', '253-83121'): (c) => AProposScreen(vue: VueAPropos.chargement, logo: _f('apropos_logo', c)),
+  ('253-63109', '253-83154'): (c) => AProposScreen(vue: VueAPropos.erreur, logo: _f('apropos_logo', c)),
+  ('250-48617', '253-83182'): (c) => const DocumentScreen(conditionsUtilisation, vue: VueDocument.principale),
+  ('253-63171', '253-83239'): (c) => const DocumentScreen(conditionsUtilisation, vue: VueDocument.lecture),
+  ('253-63277', '253-83307'): (c) => const DocumentScreen(conditionsUtilisation, vue: VueDocument.lectureSuite),
+  ('253-63334', '253-83333'): (c) => const DocumentScreen(conditionsUtilisation, vue: VueDocument.recherche),
+  ('253-63401', '253-83368'): (c) => DocumentScreen(conditionsUtilisation, vue: VueDocument.clavier, clavier: Image(image: _f('clavier', c), width: 390, height: 240)),
+  ('253-63533', '253-83468'): (c) => const DocumentScreen(conditionsUtilisation, vue: VueDocument.chargement),
+  ('253-63602', '253-83506'): (c) => const DocumentScreen(conditionsUtilisation, vue: VueDocument.erreur),
+  ('250-48673', '253-83533'): (c) => const DocumentScreen(politiqueConfidentialite, vue: VueDocument.principale),
+  ('250-48729', '253-83603'): (c) => const DocumentScreen(politiqueConfidentialite, vue: VueDocument.principaleSuite),
+  ('253-63659', '253-83643'): (c) => const DocumentScreen(politiqueConfidentialite, vue: VueDocument.lecture),
+  ('253-63799', '253-83729'): (c) => const DocumentScreen(politiqueConfidentialite, vue: VueDocument.lectureSuite),
+  ('253-63869', '253-83755'): (c) => const DocumentScreen(politiqueConfidentialite, vue: VueDocument.recherche),
+  ('253-63949', '253-83790'): (c) => DocumentScreen(politiqueConfidentialite, vue: VueDocument.clavier, clavier: Image(image: _f('clavier', c), width: 390, height: 240)),
+  ('253-64094', '253-83890'): (c) => const DocumentScreen(politiqueConfidentialite, vue: VueDocument.chargement),
+  ('253-64176', '253-83928'): (c) => const DocumentScreen(politiqueConfidentialite, vue: VueDocument.erreur),
 };
 
 /// Cadres du Figma dont l'indicateur d'accueil n'est pas en bas de l'écran.

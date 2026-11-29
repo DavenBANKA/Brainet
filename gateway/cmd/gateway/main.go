@@ -54,7 +54,11 @@ func main() {
 	mux.HandleFunc("/api/public/signups-stream", signups.Handler)
 
 	// Pipeline média → media-service (Rust).
-	mux.Handle("/media/", rpMedia)
+	// Le media-service n'est exposé publiquement que si MEDIA_PUBLIC=true :
+	// sinon n'importe qui pourrait l'utiliser comme service de compression gratuit.
+	if os.Getenv("MEDIA_PUBLIC") == "true" {
+		mux.Handle("/media/", rpMedia)
+	}
 
 	// Tout le reste → core-api. Le proxy est streaming, donc /api/flux (SSE) passe aussi.
 	mux.Handle("/", rp)

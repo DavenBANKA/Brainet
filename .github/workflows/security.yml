@@ -1,0 +1,54 @@
+name: Sécurité
+
+# Analyse des failles connues dans les dépendances et le code, à chaque push,
+# sur chaque PR et chaque lundi (de nouvelles failles sont publiées chaque jour).
+on:
+  push:
+    branches: [main, master, Daven-backend]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    name: Dépendances Node (npm audit)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm audit --omit=dev --audit-level=high
+
+  govulncheck:
+    name: Passerelle Go (govulncheck)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: gateway } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.25' }
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  cargo-audit:
+    name: Service média Rust (cargo audit)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: media-service } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit
+
+  secrets:
+    name: Secrets dans le code (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Recherche de secrets dans tout l'historique
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 detect --source /repo --config /repo/.gitleaks.toml --redact --no-banner -v

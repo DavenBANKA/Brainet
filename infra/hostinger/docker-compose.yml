@@ -1,0 +1,178 @@
+# Brainet API (api.horyzonshq.tech). Voir infra/hostinger/README.md.
+# Code cloné par « src » ; services sur images officielles ; scripts dans infra/hostinger/run.
+x-env: &env
+  NODE_ENV: production
+  PORT: "5000"
+  TRUST_PROXY_HOPS: "2"
+  SUPABASE_URL: http://restproxy:8000
+  MEDIA_SERVICE_URL: http://media:8090
+  CORS_ORIGINS: ${CORS_ORIGINS:-https://yann.horyzonshq.tech,https://control.horyzonshq.tech}
+  PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://yann.horyzonshq.tech}
+  PUBLIC_API_BASE: https://api.horyzonshq.tech
+  ADMIN_CONSOLE_URL: ${ADMIN_CONSOLE_URL:-https://control.horyzonshq.tech}
+  ADMIN_MFA_REQUIRED: ${ADMIN_MFA_REQUIRED:-false}
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
+  MAIL_FROM: ${MAIL_FROM:-Brainet <noreply@horyzonshq.tech>}
+  MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+  SUPPORT_EMAIL: ${SUPPORT_EMAIL:-support@horyzonshq.tech}
+  SECURITY_ALERT_EMAIL: ${SECURITY_ALERT_EMAIL:-}
+  SMTP_HOST: ${SMTP_HOST:-smtp.hostinger.com}
+  SMTP_PORT: ${SMTP_PORT:-465}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
+  FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-brainet-de5f7}
+  TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+  TURNSTILE_MODE: ${TURNSTILE_MODE:-monitor}
+  TRUST_CLOUDFLARE_IP: ${TRUST_CLOUDFLARE_IP:-true}
+  CLOUDFLARE_R2_ENDPOINT: ${CLOUDFLARE_R2_ENDPOINT:-}
+  CLOUDFLARE_R2_ACCESS_KEY_ID: ${CLOUDFLARE_R2_ACCESS_KEY_ID:-}
+  CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${CLOUDFLARE_R2_SECRET_ACCESS_KEY:-}
+  CLOUDFLARE_R2_BUCKET_NAME: ${CLOUDFLARE_R2_BUCKET_NAME:-}
+  CLOUDFLARE_R2_PUBLIC_URL: ${CLOUDFLARE_R2_PUBLIC_URL:-}
+  ALLOW_LOCAL_UPLOAD_FALLBACK: ${ALLOW_LOCAL_UPLOAD_FALLBACK:-true}
+  PAYMENT_CHECKOUT_URL: ${PAYMENT_CHECKOUT_URL:-}
+  PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+  ACCOUNT_DELETION_GRACE_DAYS: ${ACCOUNT_DELETION_GRACE_DAYS:-30}
+  ADMIN_BOOTSTRAP_NAME: ${ADMIN_BOOTSTRAP_NAME:-Administrateur Brainet}
+  ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@horyzonshq.tech}
+  ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
+
+x-node: &node
+  image: node:22-slim
+  working_dir: /src/repo/backend
+  environment: *env
+
+services:
+  src:
+    image: alpine/git:latest
+    restart: "no"
+    environment: { GH_TOKEN: "${GH_TOKEN}", BRANCH: "${BRANCH:-Daven-backend}" }
+    volumes: [src:/src, dbinit:/dbinit]
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e; rm -rf /src/new /src/old
+        git clone -q --depth 1 -b "$$BRANCH" "https://x-access-token:$${GH_TOKEN}@github.com/DavenBANKA/Brainet.git" /src/new
+        rm -rf /src/new/.git; [ -d /src/repo ] && mv /src/repo /src/old; mv /src/new /src/repo; rm -rf /src/old
+        sh /src/repo/infra/hostinger/run/prepare.sh
+
+  secrets:
+    image: alpine:3.20
+    restart: "no"
+    volumes: [src:/src:ro, secrets:/run/brainet]
+    entrypoint: ["/bin/sh", "-c", "apk add -q --no-cache openssl && sh /src/repo/infra/secrets/init.sh"]
+    depends_on: { src: { condition: service_completed_successfully } }
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: brainet
+      POSTGRES_USER: brainet
+      POSTGRES_PASSWORD_FILE: /run/brainet/postgres_password
+      AUTHENTICATOR_PASSWORD_FILE: /run/brainet/authenticator_password
+    volumes: [pgdata:/var/lib/postgresql/data, dbinit:/docker-entrypoint-initdb.d:ro, secrets:/run/brainet:ro]
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "effective_cache_size=2GB", "-c", "work_mem=8MB"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U brainet -d brainet"], interval: 10s, timeout: 5s, retries: 30 }
+    labels: [autoheal=true]
+    depends_on: { secrets: { condition: service_completed_successfully } }
+
+  migrate:
+    image: postgres:16-alpine
+    restart: "no"
+    environment: { PGHOST: db, POSTGRES_USER: brainet, POSTGRES_DB: brainet }
+    volumes: [dbinit:/docker-entrypoint-initdb.d:ro, src:/src:ro, secrets:/run/brainet:ro]
+    entrypoint: ["/bin/sh", "/src/repo/infra/db/migrate.sh"]
+    depends_on: { db: { condition: service_healthy } }
+
+  rest:
+    image: alpine:3.20
+    restart: unless-stopped
+    environment: { PGRST_DB_SCHEMAS: public, PGRST_DB_ANON_ROLE: anon, PGRST_DB_POOL: "20", PGRST_DB_CHANNEL_ENABLED: "true" }
+    volumes: [src:/src:ro, secrets:/run/brainet:ro, pgrstbin:/opt/postgrest]
+    entrypoint: ["/bin/sh", "/src/repo/infra/hostinger/run/rest.sh"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  restproxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    # supabase-js appelle /rest/v1/… : on retire le préfixe avant PostgREST.
+    entrypoint: ["/bin/sh", "-c", "printf ':8000 {\\n handle_path /rest/v1/* {\\n  reverse_proxy rest:3000\\n }\\n}\\n' > /tmp/C && exec caddy run --adapter caddyfile --config /tmp/C"]
+    depends_on: [rest]
+
+  media:
+    image: rust:1-slim-bookworm
+    restart: unless-stopped
+    environment: { PORT: "8090", MAX_BODY_MB: "200", CARGO_TARGET_DIR: /cache/target, CARGO_HOME: /cache/cargo, WATERMARK_LOGO_PATH: /src/repo/media-service/assets/logo_new.png }
+    volumes: [src:/src:ro, mediacache:/cache]
+    tmpfs: [/tmp]
+    entrypoint: ["/bin/sh", "/src/repo/infra/hostinger/run/media.sh"]
+    depends_on: { src: { condition: service_completed_successfully } }
+
+  api:
+    <<: *node
+    restart: unless-stopped
+    volumes: [src:/src, uploads:/src/repo/backend/public/uploads, secrets:/run/brainet:ro]
+    entrypoint: ["/bin/sh", "/src/repo/infra/hostinger/run/api.sh"]
+    depends_on: [restproxy, media]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+    labels: [autoheal=true]
+
+  seed-admin:
+    <<: *node
+    restart: "no"
+    volumes: [src:/src:ro, secrets:/run/brainet:ro]
+    entrypoint: ["/bin/sh", "-c", "[ -z \"$$ADMIN_BOOTSTRAP_PASSWORD\" ] && echo 'Pas de ADMIN_BOOTSTRAP_PASSWORD' || exec sh docker-entrypoint.sh node seed-admin.js"]
+    depends_on: { api: { condition: service_healthy } }
+
+  maintenance:
+    <<: *node
+    restart: unless-stopped
+    volumes: [src:/src:ro, secrets:/run/brainet:ro]
+    entrypoint: ["sh", "docker-entrypoint.sh", "node", "workers/memberMaintenanceWorker.js"]
+    depends_on: { api: { condition: service_healthy } }
+
+  gateway:
+    image: golang:1.25-alpine
+    restart: unless-stopped
+    working_dir: /src/repo/gateway
+    environment: { PORT: "8080", CORE_API_URL: "http://api:5000", MEDIA_SERVICE_URL: "http://media:8090", MEDIA_PUBLIC: "false", RATE_LIMIT_RPS: "${RATE_LIMIT_RPS:-20}", RATE_LIMIT_BURST: "${RATE_LIMIT_BURST:-60}", CGO_ENABLED: "0", GOCACHE: /cache/b, GOFLAGS: -buildvcs=false }
+    volumes: [src:/src:ro, gocache:/cache]
+    entrypoint: ["/bin/sh", "-c", "go build -o /tmp/gw ./cmd/gateway && exec /tmp/gw"]
+    depends_on: { api: { condition: service_healthy } }
+    networks: [default, edge]
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { PGHOST: db, PGUSER: brainet, PGDATABASE: brainet, KEEP_DAYS: "14", CLOUDFLARE_R2_ENDPOINT: "${CLOUDFLARE_R2_ENDPOINT:-}", BACKUP_R2_BUCKET: "${BACKUP_R2_BUCKET:-}", BACKUP_R2_ACCESS_KEY_ID: "${BACKUP_R2_ACCESS_KEY_ID:-}", BACKUP_R2_SECRET_ACCESS_KEY: "${BACKUP_R2_SECRET_ACCESS_KEY:-}", BACKUP_ENCRYPTION_PASSPHRASE: "${BACKUP_ENCRYPTION_PASSPHRASE:-}", BACKUP_HEARTBEAT_URL: "${BACKUP_HEARTBEAT_URL:-}" }
+    volumes: [backups:/backups, uploads:/uploads:ro, secrets:/run/brainet:ro, src:/src:ro]
+    entrypoint: ["/bin/sh", "/src/repo/infra/hostinger/run/backup.sh"]
+    depends_on: { db: { condition: service_healthy } }
+
+  autoheal:
+    image: willfarrell/autoheal:latest
+    restart: unless-stopped
+    environment: { AUTOHEAL_CONTAINER_LABEL: autoheal, AUTOHEAL_INTERVAL: "30" }
+    volumes: [/var/run/docker.sock:/var/run/docker.sock]
+
+networks:
+  edge: { name: brainet-edge }
+
+volumes:
+  src:
+  dbinit:
+  secrets: { name: brainet-secrets }
+  pgdata:
+  uploads:
+  backups:
+  pgrstbin:
+  mediacache:
+  gocache:

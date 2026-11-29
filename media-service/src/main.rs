@@ -1,7 +1,9 @@
 //! media-service (Rust / Axum) — Phase 2.
 //!
 //! Pipeline média extrait du core-api :
-//!   POST /media/image?type=…  compression image (Rust pur, remplace sharp)
+//!   POST /media/image?type=…&format=webp|jpeg  compression image (WebP par défaut,
+//!                             orientation appliquée, métadonnées EXIF/GPS supprimées ; GIF → WebP animé)
+//!   POST /media/office        allègement docx/xlsx/pptx/odt (images internes réduites)
 //!   POST /media/svg           rasterisation SVG → PNG (resvg, remplace sharp pour les OG)
 //!   POST /media/video         watermark + transcodage H.264/AAC 720p (ffmpeg)
 //!   POST /media/pdf           compression PDF /ebook (ghostscript)
@@ -10,6 +12,7 @@
 mod audio_pipeline;
 mod config;
 mod image_pipeline;
+mod office_pipeline;
 mod pdf_pipeline;
 mod svg_pipeline;
 mod util;
@@ -43,6 +46,7 @@ async fn main() {
         .route("/media/audio", post(process_audio))
         .route("/media/probe", post(probe_video))
         .route("/media/pdf", post(process_pdf))
+        .route("/media/office", post(process_office))
         .layer(DefaultBodyLimit::max(max_body))
         .with_state(cfg);
 
@@ -73,18 +77,51 @@ fn ok_bytes(content_type: &'static str, original: usize, out: Vec<u8>) -> Respon
 struct ImageParams {
     #[serde(default)]
     r#type: Option<String>,
+    #[serde(default)]
+    format: Option<String>,
 }
 
-async fn compress_image(Query(params): Query<ImageParams>, body: Bytes) -> Response {
+async fn compress_image(State(cfg): State<SharedCfg>, Query(params): Query<ImageParams>, body: Bytes) -> Response {
     if body.is_empty() {
         return (StatusCode::BAD_REQUEST, "corps de requête vide").into_response();
     }
     let original = body.len();
     let kind = params.r#type.unwrap_or_else(|| "post".to_string());
-    let res = tokio::task::spawn_blocking(move || image_pipeline::compress_image(&body, &kind)).await;
+    let format = image_pipeline::Format::parse(params.format.as_deref());
+    // GIF : conversion en WebP animé par ffmpeg (préserve l'animation).
+    if body.starts_with(b"GIF8") && format == image_pipeline::Format::Webp {
+        let res = tokio::task::spawn_blocking(move || video_pipeline::gif_to_webp(&cfg, &body)).await;
+        return match res {
+            Ok(Ok(out)) => with_ext(ok_bytes("image/webp", original, out), "webp"),
+            Ok(Err(e)) => (StatusCode::UNPROCESSABLE_ENTITY, format!("échec conversion GIF: {e}")).into_response(),
+            Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "tâche interrompue").into_response(),
+        };
+    }
+    let res = tokio::task::spawn_blocking(move || image_pipeline::compress_image(&body, &kind, format)).await;
     match res {
-        Ok(Ok(out)) => ok_bytes("image/jpeg", original, out),
+        Ok(Ok(out)) => with_ext(ok_bytes(format.content_type(), original, out), format.extension()),
         Ok(Err(e)) => (StatusCode::UNPROCESSABLE_ENTITY, format!("échec compression: {e}")).into_response(),
+        Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "tâche interrompue").into_response(),
+    }
+}
+
+/// Indique au client l'extension du fichier produit (x-output-extension).
+fn with_ext(mut res: Response, ext: &'static str) -> Response {
+    res.headers_mut().insert("x-output-extension", header::HeaderValue::from_static(ext));
+    res
+}
+
+async fn process_office(body: Bytes) -> Response {
+    if body.is_empty() {
+        return (StatusCode::BAD_REQUEST, "corps de requête vide").into_response();
+    }
+    let original = body.len();
+    let input = body.clone();
+    let res = tokio::task::spawn_blocking(move || office_pipeline::process_office(&input)).await;
+    match res {
+        Ok(Ok(out)) => ok_bytes("application/octet-stream", original, out),
+        // Archive illisible : on renvoie l'original plutôt que d'échouer.
+        Ok(Err(_)) => ok_bytes("application/octet-stream", original, body.to_vec()),
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "tâche interrompue").into_response(),
     }
 }

@@ -1,9 +1,11 @@
 import express from 'express';
 import multer from 'multer';
+import { verifyFileOnDisk } from '../platform/fileSniff.js';
 import path from 'path';
 import fs from 'fs';
 import { supabase } from '../config/supabase.js';
 import { mediaCompression } from '../services/mediaCompression.js';
+import { mediaServiceClient } from '../services/mediaServiceClient.js';
 import { cloudflareR2 } from '../services/cloudflareR2Service.js';
 import { videoWatermarkService } from '../services/videoWatermarkService.js';
 import { protectMutations, assertSelf } from '../platform/identity.js';
@@ -47,9 +49,9 @@ function guardLocalFallback(r2Error) {
 }
 
 if (process.env.NODE_ENV === 'production' && !cloudflareR2.isConfigured()) {
-    console.error(
-        '[upload] ⚠️ Cloudflare R2 non configuré en production — les uploads échoueront (repli local désactivé).'
-    );
+    console.error(ALLOW_LOCAL_FALLBACK
+        ? '[upload] Cloudflare R2 non configuré : les fichiers sont stockés sur le disque du serveur (public/uploads).'
+        : '[upload] ⚠️ Cloudflare R2 non configuré en production — les uploads échoueront (repli local désactivé).');
 }
 
 function safeUnlink(filePath) {
@@ -174,7 +176,8 @@ const storage = multer.diskStorage({
 const fileFilter = (req, file, cb) => {
         // Accepter images, vidéos, documents et audio
         const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|avi|mov|mkv|webm|pdf|doc|docx|xls|xlsx|ppt|pptx|txt|rtf|mp3|wav|ogg|m4a|aac/;
-        const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+        // Extension exacte (« photo.mp4html » ou « x.php.jpg.exe » refusés).
+        const extname = /^\.(jpe?g|png|gif|webp|mp4|m4v|avi|mov|mkv|webm|pdf|docx?|xlsx?|pptx?|txt|rtf|mp3|wav|ogg|oga|opus|m4a|aac)$/.test(path.extname(file.originalname).toLowerCase());
         const mimetype = allowedTypes.test(file.mimetype) || 
                         file.mimetype.includes('document') || 
                         file.mimetype.includes('spreadsheet') || 
@@ -190,19 +193,50 @@ const fileFilter = (req, file, cb) => {
         }
 };
 
+/**
+ * Après l'enregistrement par multer : contrôle du vrai contenu (signature) et
+ * remplacement du type annoncé par le type détecté. Fichier supprimé si refusé.
+ */
+function withContentCheck(instance) {
+    return {
+        single(field) {
+            const run = instance.single(field);
+            return (req, res, next) => run(req, res, async (err) => {
+                if (err) return next(err);
+                const file = req.file;
+                if (!file?.path) return next();
+                try {
+                    const check = await verifyFileOnDisk(file.path, file.originalname);
+                    if (!check.ok) {
+                        fs.promises.unlink(file.path).catch(() => {});
+                        return res.status(415).json({ error: 'Le contenu du fichier ne correspond pas à son type.', code: 'FILE_TYPE_MISMATCH' });
+                    }
+                    // Type audio/vidéo ambigu (webm) : on garde l'indication du client si cohérente.
+                    if (!(check.detected.kind === 'media' && /^(audio|video)\/webm/.test(file.mimetype || ''))) {
+                        if (check.detected.kind !== 'office') file.mimetype = check.detected.mime;
+                    }
+                    return next();
+                } catch (e) {
+                    return next(e);
+                }
+            });
+        },
+    };
+}
+
 /** Avatar, couvertures, audio : max 50 Mo */
-const uploadSmall = multer({
+const uploadSmall = withContentCheck(multer({
     storage,
     limits: { fileSize: MAX_SMALL_UPLOAD_BYTES },
     fileFilter
-});
+}));
 
 /** Posts / médias : vidéos jusqu’à 2 Go (contrôles supplémentaires dans enforceUploadLimits) */
-const uploadMedia = multer({
+const uploadMedia = withContentCheck(multer({
     storage,
     limits: { fileSize: MAX_VIDEO_BYTES },
     fileFilter
-});
+}));
 
 // Fonction helper pour traiter et compresser les fichiers
 async function processAndCompress(file, type = 'post') {
@@ -247,6 +281,9 @@ async function processAndCompress(file, type = 'post') {
                 console.warn('[Watermark] Upload de la vidéo sans watermark');
             }
             
+            // Taille réelle après transcodage (720p H.264) + watermark.
+            const processedSize = fs.existsSync(videoToUpload) ? fs.statSync(videoToUpload).size : originalStats.size;
+
             // ÉTAPE 2: Upload vers Cloudflare R2
             try {
                 // Upload direct vers Cloudflare R2
@@ -265,8 +302,8 @@ async function processAndCompress(file, type = 'post') {
                     compressionStats: {
                         success: true,
                         originalSize: originalStats.size,
-                        compressedSize: fs.existsSync(videoToUpload) ? fs.statSync(videoToUpload).size : originalStats.size,
-                        compressionRatio: 0,
+                        compressedSize: processedSize,
+                        compressionRatio: Math.round((1 - processedSize / originalStats.size) * 1000) / 10,
                         message: watermarkAdded 
                             ? 'Vidéo uploadée avec watermark Brainet' 
                             : 'Vidéo uploadée sans watermark (FFmpeg non disponible)',
@@ -296,8 +333,8 @@ async function processAndCompress(file, type = 'post') {
                     compressionStats: {
                         success: true,
                         originalSize: originalStats.size,
-                        compressedSize: originalStats.size,
-                        compressionRatio: 0,
+                        compressedSize: processedSize,
+                        compressionRatio: Math.round((1 - processedSize / originalStats.size) * 1000) / 10,
                         message: watermarkAdded 
                             ? 'Vidéo stockée localement avec watermark' 
                             : 'Vidéo stockée localement sans watermark',
@@ -312,16 +349,30 @@ async function processAndCompress(file, type = 'post') {
         
         // Pour les audios, uploader directement vers Cloudflare R2 (sans compression)
         if (isAudio) {
-            console.log(`Upload audio vers R2 (sans compression): ${file.originalname}`);
+            console.log(`Upload audio vers R2: ${file.originalname}`);
             
             const originalStats = fs.statSync(file.path);
             
             try {
                 // Upload direct vers Cloudflare R2
-                const fileKey = cloudflareR2.generateFileKey(file.originalname, 'audio');
+                let fileKey = cloudflareR2.generateFileKey(file.originalname, 'audio');
                 let contentType = file.mimetype || 'audio/webm';
                 if (path.extname(file.originalname).toLowerCase() === '.webm' && !contentType.startsWith('audio/')) {
                     contentType = 'audio/webm';
+                }
+
+                // Compression (MP3 mono 64 kbit/s, idéal pour la voix) quand elle fait gagner de la place.
+                try {
+                    const input = fs.readFileSync(file.path);
+                    const mp3 = await mediaServiceClient.compressAudio(input);
+                    if (mp3.length > 0 && mp3.length < input.length) {
+                        fs.writeFileSync(file.path, mp3);
+                        contentType = 'audio/mpeg';
+                        fileKey = fileKey.replace(/\.[a-z0-9]+$/i, '') + '.mp3';
+                        console.log(`Compression audio: ${Math.round(input.length / 1024)}KB → ${Math.round(mp3.length / 1024)}KB`);
+                    }
+                } catch (audioError) {
+                    console.warn('[audio] compression impossible, envoi de l’original :', audioError.message);
                 }
 
                 const uploadResult = await cloudflareR2.uploadFile(file.path, fileKey, contentType);
@@ -388,8 +439,8 @@ async function processAndCompress(file, type = 'post') {
             throw new Error('Fichier compressé non trouvé');
         }
 
-        const compressedFile = compressedFiles[0];
-        const tempCompressedPath = path.join(tempDir, compressedFile);
+        const compressedFile = compressionResult.outputPath ? path.basename(compressionResult.outputPath) : compressedFiles[0];
+        const tempCompressedPath = compressionResult.outputPath || path.join(tempDir, compressedFile);
         
         // Pour les documents, uploader vers Cloudflare R2
         if (isDocument) {
@@ -397,7 +448,7 @@ async function processAndCompress(file, type = 'post') {
                 const fileKey = cloudflareR2.generateFileKey(file.originalname, 'documents');
                 const contentType = file.mimetype || 'application/octet-stream';
                 
-                const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType);
+                const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType, { downloadName: file.originalname });
                 
                 // Nettoyer le fichier temporaire
                 if (fs.existsSync(tempCompressedPath)) {
@@ -432,7 +483,7 @@ async function processAndCompress(file, type = 'post') {
             // Pour les images, uploader vers Cloudflare R2
             try {
                 const fileKey = cloudflareR2.generateFileKey(file.originalname, 'images');
-                const contentType = 'image/jpeg';
+                const contentType = compressionResult.contentType || 'image/webp';
                 
                 const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType);
                 
@@ -693,5 +744,18 @@ router.post('/community-avatar', uploadSmall.single('avatar'), async (req, res) 
         res.status(500).json({ error: error.message || 'Erreur upload avatar communauté' });
     }
 });
+
+/** Téléversement depuis la console d'administration (images et vidéos des campagnes et annonces). */
+export const adminMediaUpload = [uploadMedia.single('file'), async (req, res) => {
+    try {
+        const file = req.file;
+        if (!file) return res.status(400).json({ error: 'Aucun fichier' });
+        if (!/^(image|video)\//.test(file.mimetype)) { safeUnlink(file.path); return res.status(400).json({ error: 'Image ou vidéo uniquement.' }); }
+        const result = await processAndCompress(file, 'post');
+        res.json({ url: result.url, type: file.mimetype.startsWith('video/') ? 'video' : 'image', filename: file.originalname });
+    } catch (error) {
+        res.status(error.status || 500).json({ error: error.message || 'Erreur upload média' });
+    }
+}];
 
 export default router;

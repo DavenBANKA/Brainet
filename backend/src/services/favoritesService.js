@@ -25,22 +25,9 @@ export const favoritesService = {
                         .single();
 
                     if (post) {
-                        // Get author info
-                        if (post.author_type === 'student') {
-                            const { data: author } = await supabase
-                                .from('students')
-                                .select('first_name, last_name, avatar_url')
-                                .eq('id', post.author_id)
-                                .single();
-                            post.author = author;
-                        } else {
-                            const { data: author } = await supabase
-                                .from('organizations')
-                                .select('name, logo_url')
-                                .eq('id', post.author_id)
-                                .single();
-                            post.author = author;
-                        }
+                        const { socialService } = await import('./socialService.js');
+                        post.author = await socialService._fetchAuthorProfile(post.author_id, post.author_type).catch(() => null);
+                        post.is_bookmarked = true;
                     }
                     details = post;
                 }

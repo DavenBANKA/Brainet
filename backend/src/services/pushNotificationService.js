@@ -1,27 +1,17 @@
-import admin from 'firebase-admin';
+import { getMessaging } from 'firebase-admin/messaging';
+import { initFirebaseAdmin as initShared } from '../platform/firebaseAdmin.js';
 import { supabase } from '../config/supabase.js';
+import { byStudentKey } from '../platform/identity.js';
 
 let firebaseReady = false;
 
+// Le push exige un compte de service (sans lui, l'app Firebase ne sert qu'à vérifier les connexions).
 function initFirebaseAdmin() {
   if (firebaseReady) return true;
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (!raw || !raw.trim()) {
-    return false;
-  }
-  try {
-    const cred = JSON.parse(raw);
-    if (!admin.apps.length) {
-      admin.initializeApp({
-        credential: admin.credential.cert(cred),
-      });
-    }
-    firebaseReady = true;
-    return true;
-  } catch (e) {
-    console.warn('[push] FIREBASE_SERVICE_ACCOUNT_JSON invalide ou absent — push désactivé:', e.message);
-    return false;
-  }
+  if (!raw || !raw.trim()) return false;
+  firebaseReady = initShared();
+  return firebaseReady;
 }
 
 /**
@@ -30,11 +20,7 @@ function initFirebaseAdmin() {
 export async function resolveStudentFirebaseUid(rawKey) {
   if (rawKey === undefined || rawKey === null) return null;
   const s = String(rawKey).trim();
-  const { data } = await supabase
-    .from('students')
-    .select('uid')
-    .or(`id.eq.${s},uid.eq.${s}`)
-    .maybeSingle();
+  const { data } = await byStudentKey(supabase.from('students').select('uid'), s).maybeSingle();
   return data?.uid || null;
 }
 
@@ -95,7 +81,7 @@ export async function notifyStudentPush({ recipientId, title, body, data = {} })
     else dataStrings[k] = String(v);
   }
 
-  const messaging = admin.messaging();
+  const messaging = getMessaging();
   const link =
     process.env.PUBLIC_APP_URL || process.env.REACT_APP_PUBLIC_URL || 'https://www.lebrainet.com';
 

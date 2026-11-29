@@ -13,7 +13,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Derrière la passerelle Go : faire confiance au proxy pour l'IP réelle.
-app.set('trust proxy', 1);
+// Nombre de relais devant l'API (Caddy + passerelle Go en production = 2).
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
 
 // En-têtes de sécurité. CSP désactivée ici (API) ; ressources cross-origin
 // autorisées pour que les médias (/uploads) se chargent depuis d'autres origines.
@@ -47,9 +48,19 @@ app.use(
   })
 );
 
-const JSON_BODY_LIMIT = process.env.JSON_BODY_LIMIT || '50mb';
+const JSON_BODY_LIMIT = process.env.JSON_BODY_LIMIT || '10mb';
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.use(express.urlencoded({ extended: true, limit: JSON_BODY_LIMIT }));
+
+// Sécurité : vraie IP derrière Cloudflare, puis anti-robot sur les formulaires sensibles.
+import { cloudflareClientIp } from './platform/clientIp.js';
+import { turnstileGuard } from './platform/turnstile.js';
+import { attemptLimiter } from './platform/attemptLimiter.js';
+import { securityLog } from './platform/securityLog.js';
+app.use(cloudflareClientIp);
+app.use(securityLog);
+app.use(attemptLimiter);
+app.use(turnstileGuard);
 
 import { registerIdentityRoutes } from './modules/identity/index.js';
 import { registerAiRoutes } from './modules/ai/index.js';
@@ -57,6 +68,7 @@ import { registerSocialRoutes } from './modules/social/index.js';
 import { registerMessagingRoutes } from './modules/messaging/index.js';
 import { registerSeoRoutes } from './modules/seo/index.js';
 import { registerAdminRoutes } from './modules/admin/index.js';
+import { registerMemberRoutes } from './modules/member/index.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
 import pushRoutes from './routes/pushRoutes.js';
@@ -72,6 +84,7 @@ app.get('/api', (req, res) => {
   res.json({ status: 'OK', message: 'Brainet API', version: '1.0.0' });
 });
 
+registerMemberRoutes(app);
 registerIdentityRoutes(app);
 registerAiRoutes(app);
 registerSocialRoutes(app);
@@ -97,6 +110,8 @@ app.use((err, req, res, next) => {
   if (res.headersSent) return;
   res.status(status).json({
     error: status >= 500 ? 'Erreur interne du serveur' : err.message,
+    // Code machine (ex. EMAIL_NOT_VERIFIED, BLOCKED) pour que les clients adaptent leur affichage.
+    ...(status < 500 && typeof err.code === 'string' && /^[A-Z_]+$/.test(err.code) && { code: err.code }),
   });
 });
 
@@ -104,6 +119,10 @@ export { app };
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
     logger.info({ port: PORT }, 'Brainet API démarré');
+    import('./services/cloudflareR2Service.js')
+      .then(({ cloudflareR2 }) => cloudflareR2.selfCheck())
+      .then((r) => (r.ok ? logger.info(r, '[r2] stockage Cloudflare R2 opérationnel') : logger.warn(r, '[r2] R2 indisponible — fichiers gardés sur le disque du serveur')))
+      .catch((err) => logger.warn({ err }, '[r2] contrôle impossible'));
   });
 }
 

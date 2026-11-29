@@ -1,47 +1,154 @@
-//! Compression / redimensionnement d'images — équivalent Rust du pipeline `sharp`.
+//! Compression d'images.
 //!
-//! Mêmes profils que le core-api :
-//!   avatar 200x200 q85 · cover 1200x400 q80 · post 800x600 q75 · community 600x300 q80
-//! Redimensionnement « cover » centré, sortie JPEG.
+//! - Orientation EXIF appliquée, puis TOUTES les métadonnées supprimées
+//!   (position GPS, appareil, date…) : l'image est ré-encodée depuis ses pixels.
+//! - Sortie WebP avec perte par défaut (25 à 35 % plus léger que JPEG à
+//!   qualité égale) ; `format=jpeg` reste disponible.
+//! - Profils : avatar 400² et community 1200×600 (recadrés au centre),
+//!   cover 1500×500 (recadrée), post : tient dans 1600×1600 sans recadrage
+//!   (les photos portrait ne sont plus coupées) et n'est jamais agrandie.
 
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
+use image::{DynamicImage, ImageDecoder, ImageReader};
 use std::io::Cursor;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Format {
+    Webp,
+    Jpeg,
+}
+
+impl Format {
+    pub fn parse(v: Option<&str>) -> Self {
+        match v {
+            Some("jpeg") | Some("jpg") => Format::Jpeg,
+            _ => Format::Webp,
+        }
+    }
+    pub fn content_type(self) -> &'static str {
+        match self {
+            Format::Webp => "image/webp",
+            Format::Jpeg => "image/jpeg",
+        }
+    }
+    pub fn extension(self) -> &'static str {
+        match self {
+            Format::Webp => "webp",
+            Format::Jpeg => "jpg",
+        }
+    }
+}
+
+enum Fit {
+    /// Remplit exactement la zone (recadrage centré).
+    Fill(u32, u32),
+    /// Tient dans la zone, proportions conservées, jamais agrandie.
+    Inside(u32, u32),
+}
+
 struct Profile {
-    width: u32,
-    height: u32,
-    quality: u8,
+    fit: Fit,
+    quality: f32,
 }
 
 fn profile_for(kind: &str) -> Profile {
     match kind {
-        "avatar" => Profile { width: 200, height: 200, quality: 85 },
-        "cover" => Profile { width: 1200, height: 400, quality: 80 },
-        "community" => Profile { width: 600, height: 300, quality: 80 },
+        "avatar" => Profile { fit: Fit::Fill(400, 400), quality: 82.0 },
+        "cover" => Profile { fit: Fit::Fill(1500, 500), quality: 80.0 },
+        "community" => Profile { fit: Fit::Fill(1200, 600), quality: 80.0 },
+        "thumbnail" => Profile { fit: Fit::Inside(640, 640), quality: 75.0 },
         // "post" par défaut
-        _ => Profile { width: 800, height: 600, quality: 75 },
+        _ => Profile { fit: Fit::Inside(1600, 1600), quality: 80.0 },
     }
 }
 
-/// Compresse `bytes` selon le profil `kind` et renvoie un JPEG.
-pub fn compress_image(bytes: &[u8], kind: &str) -> Result<Vec<u8>, String> {
+/// Décode l'image et applique son orientation EXIF (photos de téléphone).
+fn decode_oriented(bytes: &[u8]) -> Result<DynamicImage, String> {
+    let reader = ImageReader::new(Cursor::new(bytes))
+        .with_guessed_format()
+        .map_err(|e| format!("lecture: {e}"))?;
+    let mut decoder = reader.into_decoder().map_err(|e| format!("décodage: {e}"))?;
+    let orientation = decoder.orientation().ok();
+    let mut img = DynamicImage::from_decoder(decoder).map_err(|e| format!("décodage: {e}"))?;
+    if let Some(o) = orientation {
+        img.apply_orientation(o);
+    }
+    Ok(img)
+}
+
+fn resize(img: DynamicImage, fit: &Fit) -> DynamicImage {
+    match *fit {
+        Fit::Fill(w, h) => img.resize_to_fill(w, h, FilterType::Lanczos3),
+        Fit::Inside(w, h) => {
+            if img.width() <= w && img.height() <= h {
+                img
+            } else {
+                img.resize(w, h, FilterType::Lanczos3)
+            }
+        }
+    }
+}
+
+fn encode(img: &DynamicImage, format: Format, quality: f32) -> Result<Vec<u8>, String> {
+    match format {
+        Format::Webp => {
+            // libwebp gère RGB et RGBA (transparence des PNG conservée).
+            let img = if img.color().has_alpha() { DynamicImage::ImageRgba8(img.to_rgba8()) } else { DynamicImage::ImageRgb8(img.to_rgb8()) };
+            let encoder = webp::Encoder::from_image(&img).map_err(|e| format!("encodage WebP: {e}"))?;
+            Ok(encoder.encode(quality).to_vec())
+        }
+        Format::Jpeg => {
+            let rgb = img.to_rgb8();
+            let mut out = Cursor::new(Vec::new());
+            JpegEncoder::new_with_quality(&mut out, quality.round().clamp(1.0, 100.0) as u8)
+                .encode_image(&rgb)
+                .map_err(|e| format!("encodage JPEG: {e}"))?;
+            Ok(out.into_inner())
+        }
+    }
+}
+
+/// Compresse `bytes` selon le profil `kind`, au format demandé.
+pub fn compress_image(bytes: &[u8], kind: &str, format: Format) -> Result<Vec<u8>, String> {
     let profile = profile_for(kind);
+    let img = decode_oriented(bytes)?;
+    let img = resize(img, &profile.fit);
+    encode(&img, format, profile.quality)
+}
 
-    let img = image::load_from_memory(bytes).map_err(|e| format!("décodage: {e}"))?;
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use image::{ImageBuffer, Rgb};
 
-    // resize_to_fill = couvre la zone cible avec recadrage centré
-    // (équivalent fit:cover / position:center de sharp).
-    let resized = img.resize_to_fill(profile.width, profile.height, FilterType::Lanczos3);
+    fn sample_png(w: u32, h: u32) -> Vec<u8> {
+        let img: ImageBuffer<Rgb<u8>, Vec<u8>> = ImageBuffer::from_fn(w, h, |x, y| Rgb([(x % 256) as u8, (y % 256) as u8, ((x + y) % 256) as u8]));
+        let mut out = Cursor::new(Vec::new());
+        DynamicImage::ImageRgb8(img).write_to(&mut out, image::ImageFormat::Png).unwrap();
+        out.into_inner()
+    }
 
-    // JPEG n'a pas de canal alpha : on convertit en RGB8.
-    let rgb = resized.to_rgb8();
+    #[test]
+    fn post_portrait_non_recadre_et_webp() {
+        let out = compress_image(&sample_png(1200, 3000), "post", Format::Webp).unwrap();
+        assert_eq!(&out[0..4], b"RIFF");
+        assert_eq!(&out[8..12], b"WEBP");
+        let img = image::load_from_memory(&out).unwrap();
+        assert_eq!((img.width(), img.height()), (640, 1600));
+    }
 
-    let mut out = Cursor::new(Vec::new());
-    let mut encoder = JpegEncoder::new_with_quality(&mut out, profile.quality);
-    encoder
-        .encode_image(&rgb)
-        .map_err(|e| format!("encodage JPEG: {e}"))?;
+    #[test]
+    fn petite_image_jamais_agrandie() {
+        let out = compress_image(&sample_png(300, 200), "post", Format::Jpeg).unwrap();
+        let img = image::load_from_memory(&out).unwrap();
+        assert_eq!((img.width(), img.height()), (300, 200));
+    }
 
-    Ok(out.into_inner())
+    #[test]
+    fn avatar_recadre() {
+        let out = compress_image(&sample_png(1000, 500), "avatar", Format::Webp).unwrap();
+        let img = image::load_from_memory(&out).unwrap();
+        assert_eq!((img.width(), img.height()), (400, 400));
+    }
 }

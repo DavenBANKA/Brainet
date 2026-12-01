@@ -141,7 +141,10 @@ router.post('/register', async (req, res) => {
 // Connexion unifiée (étudiant ou organisation)
 router.post('/unified-login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const password = req.body?.password;
+    // Casse et espaces ignorés (« Nom@Mail.com » = « nom@mail.com »).
+    const email = String(req.body?.email || '').trim();
+    const emailMotif = email.replace(/[\\%_]/g, (c) => '\\' + c);
 
     if (!email || !password) {
       return res.status(400).json({
@@ -153,11 +156,17 @@ router.post('/unified-login', async (req, res) => {
     const { data: student, error: studentError } = await supabase
       .from('students')
       .select('*')
-      .eq('email', email)
+      .ilike('email', emailMotif)
       .single();
 
     if (student && !studentError) {
-      // Vérifier le mot de passe de l'étudiant
+      // Compte créé avec Google : pas de mot de passe enregistré.
+      if (!student.password_hash) {
+        return res.status(401).json({
+          code: 'GOOGLE_ACCOUNT',
+          error: 'Ce compte a été créé avec Google. Connectez-vous avec Google, ou choisissez un mot de passe avec « Mot de passe oublié ».'
+        });
+      }
       const isPasswordValid = await bcrypt.compare(password, student.password_hash);
 
       if (isPasswordValid) {
@@ -182,7 +191,7 @@ router.post('/unified-login', async (req, res) => {
     const { data: organization, error: orgError } = await supabase
       .from('organizations')
       .select('*')
-      .eq('email', email)
+      .ilike('email', emailMotif)
       .single();
 
     if (organization && !orgError) {

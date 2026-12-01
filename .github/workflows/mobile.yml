@@ -147,6 +147,16 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Configuration Firebase Android (si configurée)
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GSJ" ]; then
+            if echo "$GSJ" | head -c 1 | grep -q '{'; then printf '%s' "$GSJ" > android/app/google-services.json; else echo "$GSJ" | base64 -d > android/app/google-services.json; fi
+            echo "Firebase : google-services.json présent" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Firebase : aucun secret GOOGLE_SERVICES_JSON (connexion Google indisponible)" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: APK de test
         run: flutter build apk --debug --dart-define=API_BASE_URL=https://api.horyzonshq.tech
       - uses: actions/upload-artifact@v4
@@ -176,6 +186,16 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Configuration Firebase Android (si configurée)
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GSJ" ]; then
+            if echo "$GSJ" | head -c 1 | grep -q '{'; then printf '%s' "$GSJ" > android/app/google-services.json; else echo "$GSJ" | base64 -d > android/app/google-services.json; fi
+            echo "Firebase : google-services.json présent" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Firebase : aucun secret GOOGLE_SERVICES_JSON (connexion Google indisponible)" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Clé d'envoi (si configurée)
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

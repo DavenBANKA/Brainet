@@ -157,10 +157,10 @@ export const socialService = {
     async getTaggedPosts(profileUserId, viewerId, viewerType = 'student', limit = 30, offset = 0) {
         const keys = (await this._resolveIdentityKeys(profileUserId, 'student')).map(String);
         if (!keys.length) return [];
-        let query = supabase.from('students').select('id, uid, username, settings');
+        let query = supabase.from('students').select('id, uid, settings');
         query = byStudentKey(query, keys[0]);
         const { data: row } = await query.maybeSingle();
-        const pseudo = String(row?.username || row?.settings?.username || '').trim().toLowerCase().replace(/^@/, '');
+        const pseudo = String(row?.settings?.username || '').trim().toLowerCase().replace(/^@/, '');
         const or = keys.filter((k) => /^[\w-]+$/.test(k)).map((k) => `media_url.ilike.*"id":"${k}"*`);
         if (/^[a-z0-9._-]{2,40}$/.test(pseudo)) or.push(`content.ilike.*@${pseudo}*`);
         if (!or.length) return [];

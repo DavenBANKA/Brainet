@@ -657,14 +657,14 @@ export const studentService = {
       if (actorIds.length) {
         const uuids = actorIds.filter((x) => /^[0-9a-f-]{36}$/i.test(x));
         const rows = [];
-        const { data: byUid } = await supabase.from('students').select('id, uid, first_name, last_name, username, avatar_url, is_premium').in('uid', actorIds);
+        const { data: byUid } = await supabase.from('students').select('id, uid, first_name, last_name, settings, avatar_url, is_premium').in('uid', actorIds);
         rows.push(...(byUid || []));
         if (uuids.length) {
-          const { data: byId } = await supabase.from('students').select('id, uid, first_name, last_name, username, avatar_url, is_premium').in('id', uuids);
+          const { data: byId } = await supabase.from('students').select('id, uid, first_name, last_name, settings, avatar_url, is_premium').in('id', uuids);
           rows.push(...(byId || []));
         }
         for (const r of rows) {
-          const actor = { id: r.id, uid: r.uid, first_name: r.first_name, last_name: r.last_name, username: r.username, avatar_url: r.avatar_url, is_verified: Boolean(r.is_premium), name: `${r.first_name || ''} ${r.last_name || ''}`.trim() };
+          const actor = { id: r.id, uid: r.uid, first_name: r.first_name, last_name: r.last_name, username: r.settings?.username || null, avatar_url: r.avatar_url, is_verified: Boolean(r.is_premium), name: `${r.first_name || ''} ${r.last_name || ''}`.trim() };
           actors.set(String(r.id), actor);
           if (r.uid) actors.set(String(r.uid), actor);
         }

@@ -133,7 +133,8 @@ export async function readerContext(keys) {
     supabase.from('social_follows').select('following_id').in('follower_id', ids).limit(2000),
     supabase.from('social_likes').select('post_id').in('user_id', ids).order('created_at', { ascending: false }).limit(300),
     supabase.from('social_comments').select('post_id').in('author_id', ids).order('created_at', { ascending: false }).limit(200),
-    supabase.from('student_groups').select('group_id').in('student_id', ids).eq('status', 'active').limit(200),
+    // student_id est un uuid : on écarte l'uid Firebase (sinon la requête entière échoue).
+    supabase.from('student_groups').select('group_id').in('student_id', ids.filter((x) => /^[0-9a-f-]{36}$/i.test(x))).eq('status', 'active').limit(200),
   ]);
   const followed = set(follows.data, 'following_id');
   const poids = new Map();
@@ -261,7 +262,7 @@ export async function suggestCommunities(keys, { limit = 6 } = {}) {
   const suivis = [...ctx.followed].slice(0, 500);
   const semaine = new Date(Date.now() - 7 * 24 * HEURE).toISOString();
   const [amis, activite, miens] = await Promise.all([
-    suivis.length ? supabase.from('student_groups').select('group_id').in('group_id', gIds).in('student_id', suivis).eq('status', 'active').limit(3000) : { data: [] },
+    suivis.length ? supabase.from('student_groups').select('group_id').in('group_id', gIds).in('student_id', suivis.filter((x) => /^[0-9a-f-]{36}$/i.test(String(x)))).eq('status', 'active').limit(3000) : { data: [] },
     supabase.from('group_posts').select('group_id').in('group_id', gIds).gte('created_at', semaine).limit(3000),
     ctx.groups.size ? supabase.from('organization_groups').select('category').in('id', [...ctx.groups]) : { data: [] },
   ]);

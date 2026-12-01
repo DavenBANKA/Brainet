@@ -23,15 +23,19 @@ void main() {
     expect(find.text('Le Douro au petit matin.'), findsOneWidget);
     expect(find.text('Partie 1 sur 3'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Partie suivante'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Azulejos et escaliers.'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Partie précédente'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Partie 1 sur 3'), findsOneWidget);
     await tester.tap(find.text('Sommaire'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('3. Retour'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Dernier tram.'), findsOneWidget);
+    // Glisser vers la droite : partie précédente.
+    await tester.fling(find.text('Dernier tram.'), const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Partie 2 sur 3'), findsOneWidget);
   });
 }
